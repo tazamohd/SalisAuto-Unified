@@ -108,6 +108,27 @@ describe('TechnicianManagement (fixture build)', () => {
     expect(screen.queryByText('Save Changes')).toBeNull()
   })
 
+  it('profile: the board\'s suggestion card is a not-available region, and «His jobs» leads to the assigned job cards', async () => {
+    await seed({ name: 'Suggest Tech', specialty: 'Electrical', jobs: 0, rating: '4.1' })
+    const user = userEvent.setup()
+    renderWithProviders(<TechnicianManagement />, { role: 'owner', route: '/technician-management' })
+    const row = (await screen.findByText('Suggest Tech')).closest('tr') as HTMLElement
+    await user.click(within(row).getByRole('link', { name: 'View profile' }))
+
+    expect(await screen.findByRole('group', { name: 'Suggestions · Not available yet' })).toBeInTheDocument()
+    // jsdom implements no scrolling; a browser does. Record the call instead.
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
+    try {
+      await user.click(screen.getByRole('button', { name: 'Their jobs' }))
+      const heading = screen.getByRole('heading', { name: /Assigned job cards/ })
+      expect(heading).toHaveFocus()
+      expect(scroll.mock.contexts[0]).toBe(heading)
+    } finally {
+      delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView
+    }
+  })
+
   it('says a technician is not found instead of showing another one', async () => {
     renderWithProviders(<TechnicianManagement />, { role: 'owner', route: '/technician-management?tech=NOPE-0000' })
     expect(await screen.findByText('Technician not found')).toBeInTheDocument()

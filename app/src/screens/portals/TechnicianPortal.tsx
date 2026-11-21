@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, Loading, Skeleton } from '@/components/ui/State
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
+import type { TimeClockEntryRow } from '@/data/repository'
 import { railIndexFor, railLabelFor, type JobRow } from '@/screens/workshop/stages'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { detailRoute, isDone, isInProgress, todayIso, type AppointmentRow } from './portal-data'
@@ -27,6 +28,15 @@ export function TechnicianPortal() {
 
   const jobs = useCollection('jobs')
   const appointments = useCollection('appointments')
+  /* The shift chip's truth: this technician's own punches, newest first. The
+   *  live build reads them through the same collection the attendance screen
+   *  does; a build with no API holds no punches (the fixture stays empty by
+   *  design — a punch is stamped by the server's clock), so the chip says
+   *  "Not on shift" rather than pretending. Until the collection answers,
+   *  nothing is claimed at all. */
+  const punches = useCollection('timeClockEntries', { sort: 'clockInAt:desc', pageSize: 10 })
+  const entries = (punches.data ?? []) as readonly TimeClockEntryRow[]
+  const openPunch = entries.find((entry) => entry.clockOutAt === null && entry.status !== 'voided')
 
   const rows = (jobs.data ?? []) as readonly JobRow[]
   const active = rows.filter((row) => !isDone(row))
@@ -52,28 +62,50 @@ export function TechnicianPortal() {
         aria-label={t('Technician Portal')}
         className="flex flex-col gap-3.5 rounded-2xl bg-salis-gradient p-4 text-white shadow-[0_8px_24px_rgba(10,94,215,.25)]"
       >
-        <div className="flex items-center gap-2.5">
-          <span
-            aria-hidden
-            className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-white/20 text-base font-extrabold"
-          >
-            {userName.trim()[0] ?? '?'}
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-[15px] font-bold leading-tight">
-              {t('Welcome')}, {userName}
-            </p>
-            <p className="text-xs leading-tight opacity-80">{roleLabel}</p>
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span
+              aria-hidden
+              className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-white/20 text-base font-extrabold"
+            >
+              {userName.trim()[0] ?? '?'}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-[15px] font-bold leading-tight">
+                {t('Welcome')}, {userName}
+              </p>
+              <p className="text-xs leading-tight opacity-80">{roleLabel}</p>
+            </div>
           </div>
+          {/* The shift state, as a link: it both says where the technician
+           *  stands and lands on the one screen that can change it. Rendered
+           *  only once the punches have answered — a chip that guessed while
+           *  the collection was in flight would claim a shift it had not
+           *  read. */}
+          {punches.isLoading ? null : (
+            <Link
+              to="/technician-portal-time-clock"
+              className="flex flex-shrink-0 items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[11px] font-semibold text-white no-underline transition-colors hover:bg-white/25 hover:no-underline"
+            >
+              <Icon name="Clock" size={12} aria-hidden />
+              {t(openPunch ? (openPunch.status === 'on_break' ? 'On break' : 'On shift') : 'Not on shift')}
+            </Link>
+          )}
         </div>
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {stats.map((stat) => (
             <div key={stat.label} className="rounded-[10px] bg-white/10 p-2.5 text-center">
               <dd className="font-display text-xl font-black leading-none" dir="ltr">
-                {/* A numeral-sized placeholder, not an ellipsis: '…' reads as a
-                    value to a screen reader and jumps the tile when the
-                    figure lands. */}
-                {jobs.isLoading || appointments.isLoading ? <Skeleton className="mx-auto h-5 w-8" /> : stat.value}
+                {/* A skeleton numeral, not an ellipsis: the tile's number is
+                 *  still arriving and '…' is a character a screen reader
+                 *  announces and a reader parses as data. The block mirrors
+                 *  the numeral's shape so the tile does not jump when it
+                 *  lands. */}
+                {jobs.isLoading || appointments.isLoading ? (
+                  <Skeleton className="mx-auto h-6 w-10" />
+                ) : (
+                  stat.value
+                )}
               </dd>
               <dt className="mt-1 text-[10px] leading-tight opacity-80">{t(stat.label)}</dt>
             </div>
@@ -123,6 +155,30 @@ export function TechnicianPortal() {
                           {job.id}
                         </span>
                         <ServiceBadge value={job.svc} label={t(serviceLabel(job.svc))} />
+                        {/* The stage as dots — the board's at-a-glance answer
+                         *  to "where is this one". One image per row, its
+                         *  accessible name the stage itself, so a reader gets
+                         *  the same fact the dots draw. */}
+                        <span
+                          role="img"
+                          aria-label={`${t('Stage')}: ${t(railLabelFor(job.stage))}`}
+                          className="flex items-center gap-1"
+                        >
+                          {WORKSHOP_STAGES.map((_, index) => (
+                            <span
+                              key={index}
+                              aria-hidden
+                              className={
+                                'h-1.5 w-1.5 rounded-full ' +
+                                (index < railIndexFor(job.stage)
+                                  ? 'bg-salis-blue/50'
+                                  : index === railIndexFor(job.stage)
+                                    ? 'bg-salis-blue'
+                                    : 'bg-border-strong')
+                              }
+                            />
+                          ))}
+                        </span>
                       </span>
                     </Link>
                   </li>
@@ -236,6 +292,27 @@ function CurrentJobCard({ job }: { job: JobRow }) {
         >
           <div className="h-full rounded-full bg-salis-gradient" style={{ width: `${pct}%` }} />
         </div>
+      </div>
+
+      {/* The two things a technician does mid-job without leaving the board:
+       *  ask parts for it, and attach a photo to it. Secondary to Open Job,
+       *  which stays the primary action — the parts request is a detour and
+       *  the photo belongs to the job's own evidence. */}
+      <div className="grid grid-cols-2 gap-2">
+        <Link
+          to="/technician-portal-parts"
+          className="flex h-10 items-center justify-center gap-1.5 rounded-lg border border-border bg-card font-action text-[12px] font-semibold text-heading no-underline transition-colors hover:border-salis-blue hover:no-underline"
+        >
+          <Icon name="Package" size={13} />
+          {t('Request parts')}
+        </Link>
+        <Link
+          to={detailRoute(job.id)}
+          className="flex h-10 items-center justify-center gap-1.5 rounded-lg border border-border bg-card font-action text-[12px] font-semibold text-heading no-underline transition-colors hover:border-salis-blue hover:no-underline"
+        >
+          <Icon name="Camera" size={13} />
+          {t('Add photo')}
+        </Link>
       </div>
 
       <Link

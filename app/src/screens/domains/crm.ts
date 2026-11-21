@@ -16,6 +16,7 @@ import { CustomerFeedback } from '../registry/CustomerFeedback'
 import { FleetContract } from '../registry/FleetContract'
 import { FleetPlan } from '../registry/FleetPlan'
 import { FleetInvoice } from '../registry/FleetInvoice'
+import { FleetPortal } from '../registry/FleetPortal'
 import { NewCustomer } from '../registry/NewCustomer'
 import { LeadDetail } from '../crm/LeadDetail'
 import { CRMCalendar } from '../crm/CRMCalendar'
@@ -33,6 +34,8 @@ export const SCREENS: DomainScreens = {
   // Workshop flow · fleet: the account's bulk-maintenance and statement pages.
   FleetPlan,
   FleetInvoice,
+  // The fleet manager's own portal: awaiting estimates, vehicles in the workshop, budget.
+  FleetPortal,
   /* PLAN.md §2 class B′: the «Add New Customer» modal of `Customers`, with
    * its vehicle, carved into a page under the canvas name. */
   NewCustomer,

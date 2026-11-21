@@ -115,7 +115,7 @@ function useTicketOutcomeText(staff: readonly CrStaffRow[]) {
   return (next: CrTicketNextAction, taker: string): string => {
     switch (next.kind) {
       case 'link_incident':
-        return fill(t('Linked to {code}'), { code: next.incidentCode })
+        return t('Linked · automatic reply sent')
       case 'take':
         return fill(t('Taken · {name}'), { name: taker })
       case 'route': {
@@ -123,7 +123,7 @@ function useTicketOutcomeText(staff: readonly CrStaffRow[]) {
         return fill(t('Handed to {name}'), { name: member ? text.firstName(member) : '' })
       }
       case 'canned_reply':
-        return t('Ready reply added to the conversation')
+        return t('Explanation sent with the workshop identity link')
       case 'refer_tenant':
         return fill(t('Referred to {name} with a copy kept'), { name: text.name({ name: next.tenantName, nameAr: next.tenantNameAr }) })
       case 'approve':
@@ -210,6 +210,15 @@ function TicketsBody({ data }: { data: CrTicketBoard }) {
     }
   }
 
+  /** «تحويل للهندسة» / «تحويل لنجاح العملاء» — the hand-over names the team it
+   *  goes to; an unlisted target keeps the plain word. */
+  const routeLabel = (staffId: string): string => {
+    const member = data.staff.find((s) => s.id === staffId)
+    if (member?.role === 'engineering') return t('Hand to engineering')
+    if (member?.role === 'success') return t('Hand to customer success')
+    return words.actionLabel('route')
+  }
+
   /* «افتح»: the most urgent open ticket. */
   const urgent = [...data.items]
     .filter((i) => isOpen(i.ticket))
@@ -244,7 +253,7 @@ function TicketsBody({ data }: { data: CrTicketBoard }) {
               <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-3 desktop:gap-4">
                 {unowned > 0 && !suggestionDismissed ? (
                   <AiSuggestionCard
-                    action={distributed ? undefined : { label: 'Distribute', onClick: () => void distributeAll() }}
+                    action={distributed ? undefined : { label: fill(t('Distribute {count}'), { count: unowned }), onClick: () => void distributeAll() }}
                     onDismiss={() => setSuggestionDismissed(true)}
                   >
                     <span className="flex flex-col gap-1">
@@ -267,6 +276,17 @@ function TicketsBody({ data }: { data: CrTicketBoard }) {
                       const who = text.name({ name: k.requesterName, nameAr: k.requesterNameAr })
                       const next = item.next
                       const amount = next?.kind === 'approve' && next.amountHalalas !== null ? formatHalalas(next.amountHalalas, { bare: true }) : undefined
+                      /* An internal line carries what it waits on (the
+                       * approval, the deployment), not a priority chip;
+                       * the other tabs carry the priority, P1 solid. */
+                      const chip =
+                        k.requesterKind === 'internal'
+                          ? next?.kind === 'approve'
+                            ? next.what === 'deploy'
+                              ? { label: t('Deploy'), tone: 'progress' as const }
+                              : { label: t('Approval'), tone: 'attention' as const }
+                            : undefined
+                          : { label: k.priority, tone: k.priority === 'P1' ? ('hot' as const) : k.priority === 'P3' ? ('neutral' as const) : ('attention' as const) }
                       return (
                         <TicketLine
                           key={k.id}
@@ -278,12 +298,15 @@ function TicketsBody({ data }: { data: CrTicketBoard }) {
                             holder ?? t('No owner'),
                             isOpen(k) ? words.slaClock(k.slaDueAt, now) : words.ticketStatus(k.status),
                           ].join(' · ')}
-                          chip={{ label: k.priority, tone: k.priority === 'P3' ? 'neutral' : 'attention' }}
+                          chip={chip}
                           value={amount}
                           action={
                             next && !item.outcome
                               ? {
-                                  label: words.actionLabel(next.kind, next.kind === 'approve' ? next.what : undefined),
+                                  label:
+                                    next.kind === 'route'
+                                      ? routeLabel(next.staffId)
+                                      : words.actionLabel(next.kind, next.kind === 'approve' ? next.what : undefined),
                                   busy: busy === k.id,
                                   onClick: () => void act(item, next),
                                 }
@@ -326,7 +349,7 @@ function TicketsBody({ data }: { data: CrTicketBoard }) {
                 </CrPanel>
 
                 {urgent && urgentHref ? (
-                  <CrPanel title={t('Open')}>
+                  <CrPanel title={t('Quick open')}>
                     <CrLinkRow
                       to={urgentHref}
                       title={urgent.ticket.code}
@@ -367,7 +390,7 @@ function TicketLine({
   to: string | null
   title: string
   subtitle: string
-  chip: { label: string; tone: 'neutral' | 'attention' }
+  chip?: { label: string; tone: 'neutral' | 'attention' | 'hot' | 'progress' }
   value?: string
   action?: { label: string; onClick: () => void; busy?: boolean }
   outcome?: string
@@ -383,7 +406,7 @@ function TicketLine({
           ) : (
             <span className="text-sm font-semibold text-heading">{title}</span>
           )}
-          <StatusChip tone={chip.tone}>{chip.label}</StatusChip>
+          {chip ? <StatusChip tone={chip.tone}>{chip.label}</StatusChip> : null}
         </span>
         <span className="text-xs text-muted">{subtitle}</span>
       </span>

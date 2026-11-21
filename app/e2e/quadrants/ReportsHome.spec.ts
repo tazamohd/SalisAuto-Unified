@@ -1,96 +1,99 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { openAt, sideways } from '../quadrant-open'
+import { expectNoEndpointText, expectNotAvailable } from '../not-available'
+import { expectShellAppBar, say } from '../shell-app-bar'
 
-/** ReportsHome, in all four theme x direction quadrants.
+/** ReportsHome, in all four theme × direction quadrants.
  *
- *  The boards are `ReportsHome{,.Dark,.Mobile,.Mobile.Dark}.dc.html`; the screen is
- *  registered as `Reports` at `/reports`.
+ *  Named for the canvas (`ReportsHome{,.Dark,.Mobile,.Mobile.Dark}.dc.html`);
+ *  the screen is registered as `Reports` at `/reports`, tied together by
+ *  `REGISTRY_ALIAS`.
  *
- *  SCOPE. Both compositions, on the demo build: the key figures are a live-only read of the invoice summary; the demo build shows the report library.
+ *  The hub's report links are navigation and the saved-report list is the
+ *  server's, empty on the demo build; nothing is invented for the sweep. It
+ *  proves the heading, the direction, and that nothing overflows sideways at
+ *  desktop, tablet and phone widths.
  *
- *  NOTHING IS LOCATED BY A LABEL: every string on screen is translated.
+ *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated.
  */
 
-const PHONE = { width: 390, height: 844 }
-const DESKTOP = { width: 1280, height: 720 }
 const ROUTE = '/reports'
+
+const PHONE = { width: 390, height: 844 }
+const TABLET = { width: 768, height: 1024 }
+const DESKTOP = { width: 1280, height: 720 }
 
 async function open(
   browser: Browser,
   info: Parameters<typeof quadrant>[0],
-  viewport: { width: number; height: number } = DESKTOP,
+  viewport: { width: number; height: number },
 ) {
   const { theme, lang } = quadrant(info)
   const context = await browser.newContext({ viewport, colorScheme: theme })
   await seedRole(context, 'owner')
   await seedTheme(context, theme)
-  // After seedRole, which pins English.
   await seedLanguage(context, lang)
   const page = await context.newPage()
   await gotoReady(page, ROUTE)
-  return { context, page, theme, lang }
+  return { context, page, lang }
 }
 
 const overflow = (page: import('@playwright/test').Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
-test.describe('ReportsHome - desktop', () => {
-  test('renders one page heading in the quadrant direction', async ({ browser }, info) => {
-    const { context, page, lang } = await open(browser, info)
+for (const [name, viewport] of [
+  ['desktop', DESKTOP],
+  ['tablet', TABLET],
+  ['phone', PHONE],
+] as const) {
+  test.describe(`ReportsHome — ${name}`, () => {
+    test('renders a heading, mirrors with the language and does not overflow sideways', async ({ browser }, info) => {
+      const { context, page, lang } = await open(browser, info, viewport)
+      try {
+        await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+        expect(await page.evaluate(() => document.documentElement.dir)).toBe(lang === 'ar' ? 'rtl' : 'ltr')
+        expect(await overflow(page)).toBeLessThanOrEqual(0)
+        await expectNoEndpointText(page)
+      } finally {
+        await context.close()
+      }
+    })
+  })
+}
+
+// ── Board regions and phone chrome (acceptance review) ──
+test.describe('ReportsHome — board regions', () => {
+  test('draws the period tabs, the key figures as not-available values, the charts and the library', async ({ browser }, info) => {
+    const { context, page, lang } = await openAt(browser, info, { width: 1280, height: 720 }, '/reports')
     try {
-      await expect(page.locator('main').getByRole('heading', { level: 1 }).first()).toBeVisible()
-      await expect
-        .poll(() => page.evaluate(() => document.documentElement.dir))
-        .toBe(lang === 'ar' ? 'rtl' : 'ltr')
+      await expect(page.getByRole('tablist', { name: say(lang, 'Period') })).toBeVisible()
+      await expect(page.getByRole('tablist', { name: say(lang, 'Period') }).getByRole('tab')).toHaveCount(3)
+      const figures = page.getByRole('region', { name: say(lang, 'Key figures') })
+      await expect(figures).toBeVisible()
+      // Every key figure the server does not total is a not-available value,
+      // never a zero.
+      await expect(figures.locator('[data-unavailable]')).toHaveCount(6)
+      await expect(page.locator('main').getByRole('heading', { level: 2, name: say(lang, 'Daily revenue') }).first()).toBeVisible()
+      await expect(page.locator('main').getByRole('heading', { level: 2, name: say(lang, 'Revenue mix') }).first()).toBeVisible()
+      await expect(page.locator('main').getByRole('heading', { level: 2, name: say(lang, 'Invoiced by status') }).first()).toBeVisible()
+      await expect(page.locator('main').getByRole('heading', { level: 2, name: say(lang, 'Report library') }).first()).toBeVisible()
+      await expect(page.locator('main').getByRole('heading', { level: 2, name: say(lang, 'Saved reports') }).first()).toBeVisible()
+      await expectNotAvailable(page, lang, 'Suggestions')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
   })
-
-  test('fits 1280 with nothing spilling sideways', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info)
+  test('sits under the shell’s one app bar, titled for the page, with one h1', async ({ browser }, info) => {
+    const { context, page, lang } = await openAt(browser, info, { width: 390, height: 844 }, '/reports')
     try {
-      expect(await overflow(page)).toBeLessThanOrEqual(1)
-    } finally {
-      await context.close()
-    }
-  })
-})
-
-test.describe('ReportsHome - mobile', () => {
-  test('owns its chrome and scrolls in one place', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
-    try {
-      // In OWNS_MOBILE_CHROME: the screen's sub-header is the top of the
-      // viewport (back link, title, menu opener). Counted, not named.
-      const header = page.locator('header').first()
-      await expect(header).toBeVisible()
-      await expect(header.getByRole('link')).toHaveCount(1)
-      await expect(header.getByRole('button')).toHaveCount(1)
-      await expect(header.getByRole('heading', { level: 1 })).toHaveCount(1)
-
-      const mainScrollsY = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        if (!main) return 'no main'
-        const overflowY = getComputedStyle(main).overflowY
-        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
-      })
-      expect(mainScrollsY).toBe(false)
-    } finally {
-      await context.close()
-    }
-  })
-
-  test('fits the phone, mirrored and themed from the seeded session', async ({ browser }, info) => {
-    const { context, page, theme, lang } = await open(browser, info, PHONE)
-    try {
-      expect(await overflow(page)).toBeLessThanOrEqual(1)
-      await expect
-        .poll(() => page.evaluate(() => document.documentElement.dir))
-        .toBe(lang === 'ar' ? 'rtl' : 'ltr')
-      await expect
-        .poll(() => page.evaluate(() => document.documentElement.classList.contains('dark')))
-        .toBe(theme === 'dark')
+      // The shell's one navy app bar names the page (the board's mobile
+      // canvas puts the title there); the screen draws no navy header of its
+      // own, and the page keeps one h1.
+      await expectShellAppBar(page, say(lang, 'Reports'))
+      expect(await sideways(page)).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

@@ -4,12 +4,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Input } from '@/components/ui/Input'
 import { Toggle } from '@/components/ui/Toggle'
 import { EmptyState, ErrorState, Loading, PermissionDenied, ReadOnlyNotice } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { SettingsHubAside, SettingsHubCards } from './settings-hub'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -229,7 +229,6 @@ export function Settings() {
   const toast = useToast()
   const client = useQueryClient()
   const { can, roleMeta } = useSession()
-  const openNav = useMobileNav()
   const canEdit = can('settings', 'e')
   const orgWide = isOrgWideScope(roleMeta.scope)
 
@@ -279,34 +278,14 @@ export function Settings() {
   const subtitle = profile.data ? (language === 'ar' && profile.data.nameAr ? profile.data.nameAr : profile.data.name) : undefined
   const frame = (children: ReactNode) => {
     if (isMobile) {
-      /* `/settings` is in `OWNS_MOBILE_CHROME`: sub-header, one scroller. */
+      /* Under the shell's app bar: `PhoneBoard`'s `h1` with the workshop's
+       * name, then the hub. */
       return (
-        <>
-          <MobileSubHeader
-            backTo="/dashboard"
-            title={t('Settings')}
-            subtitle={subtitle}
-            action={
-              openNav ? (
-                <button
-                  type="button"
-                  onClick={openNav}
-                  /* The phone board draws no overflow control; the tablet gate
-                     requires a visible menu button, as on the workshop boards. */
-                  aria-label={t('Open menu')}
-                  className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-                >
-                  <Icon name="MoreHorizontal" size={20} />
-                </button>
-              ) : null
-            }
-          />
-          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-            <SettingsHubCards />
-            {children}
-            <SettingsHubAside />
-          </div>
-        </>
+        <PhoneBoard title="Settings" subtitle={subtitle}>
+          <SettingsHubCards />
+          {children}
+          <SettingsHubAside />
+        </PhoneBoard>
       )
     }
     return (
@@ -334,20 +313,10 @@ export function Settings() {
 
   if (orgSettingsApi === null) {
     return frame(
-      <Card className="p-6">
-        <EmptyState
-          icon="Settings"
-          title={t('Settings needs the API')}
-          description={t(
-            'This build has no API configured, so the workshop profile, notification preferences and plan cannot be read or saved. Set VITE_API_URL to manage settings. Nothing is shown here rather than invented settings.',
-          )}
-        />
-        <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-          <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-          {t('Served by the API at:')}{' '}
-          <span dir="ltr" translate="no" className="font-mono text-body">org-settings</span>
-        </p>
-      </Card>,
+      <NotAvailable
+        title="Workshop settings"
+        reason="The workshop profile, notification preferences and plan are kept on the workshop's server, which this build is not connected to."
+      />,
     )
   }
 
@@ -392,11 +361,16 @@ export function Settings() {
           <span>{t('You are editing your branch. Organization-wide settings are changed by an owner.')}</span>
         </p>
       ) : null}
+      {/* The read's empty state: the server holds no settings row yet. The
+          form still follows, so the first save creates the row. */}
       {row === null && orgRow === null ? (
-        <p className="flex items-start gap-1.5 rounded border border-border bg-inset px-3 py-2 text-[12px] text-body">
-          <Icon name="Info" size={13} className="mt-0.5 flex-shrink-0 text-salis-blue" />
-          <span>{t('No settings recorded yet. Fields show Not set until saved.')}</span>
-        </p>
+        <Card>
+          <EmptyState
+            icon="Settings"
+            title="No settings recorded yet"
+            description="No settings recorded yet. Fields show Not set until saved."
+          />
+        </Card>
       ) : null}
 
       <SettingsSection icon="Building" title={t('Workshop profile')}>

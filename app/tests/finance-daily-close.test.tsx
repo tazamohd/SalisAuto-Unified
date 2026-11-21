@@ -67,9 +67,10 @@ describe('DailyClose', () => {
     renderScreen(DailyClose, { role: 'manager' })
 
     const cash = await screen.findByRole('group', { name: 'Expected in the drawer' })
-    expect(within(cash).getByText('3,542.59')).toBeInTheDocument()
-    expect(within(screen.getByRole('group', { name: 'mada and cards' })).getByText('12,001.31')).toBeInTheDocument()
-    expect(within(screen.getByRole('group', { name: 'Transfers' })).getByText('1,859.35')).toBeInTheDocument()
+    // `Money` prints the figure with its currency: «3,542.59 SAR».
+    expect(within(cash).getByText(/^3,542\.59\b/)).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'mada and cards' })).getByText(/^12,001\.31\b/)).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'Transfers' })).getByText(/^1,859\.35\b/)).toBeInTheDocument()
     expect(within(screen.getByRole('group', { name: 'Invoices paid' })).getByText('9')).toBeInTheDocument()
   })
 

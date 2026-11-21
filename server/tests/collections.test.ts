@@ -42,13 +42,16 @@ describe('collection list endpoints — shape parity with the frontend fixtures'
        * card because nobody has estimated it; the keys are part of the contract
        * shape either way, and this stays an exact set so a leak still fails. */
       'appointmentId', 'assignedTechId', 'cust',
+      /* The linked customer record, so a screen fetches the person by id
+       * rather than by a display name two customers can share. */
+      'customerId',
       /* CC-08's live finish estimate, from the same expected duration. */
       'etaAt', 'etaPaused',
       'expectedMinutes', 'expectedSetBy', 'expectedSource',
       'id', 'odometerKm', 'pr', 'redoesJobCardId', 'st', 'stage', 'svc', 'veh',
       /* The vehicle label's parts and the check-in odometer (0052): null on a
        * seeded card, which was opened with a label only. */
-      'vehicleBrand', 'vehicleModel', 'vehicleSeries', 'vehicleYear',
+      'vehicleBrand', 'vehicleId', 'vehicleModel', 'vehicleSeries', 'vehicleYear',
     ])
     expect(Object.keys(res.body.rows[0]).filter((k) => k.startsWith('_')).sort()).toEqual(ENVELOPE)
     expect(res.body.rows[0]).toMatchObject({ id: 'A3F8B2C1', cust: 'Ahmed Al-Rashid', svc: 'maintenance', st: 'in_progress', pr: 'medium' })

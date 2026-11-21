@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
+import { expectEndpointKept } from '../helpers/server-gap'
 
 /** Loyalty Program (BLK-013 wave 2, pack AG). Was an honest `GapCard`; now the
  *  program's rate and tiers and whole-ledger totals from
@@ -51,7 +52,7 @@ describe('LoyaltyProgram', () => {
     const { LoyaltyProgram } = await import('@/screens/marketing/LoyaltyProgram')
     const { container } = renderWithProviders(<LoyaltyProgram />, { role: 'owner' })
     expect(await screen.findByText('The loyalty program needs the live API')).toBeInTheDocument()
-    expect(screen.getByText('crm/loyalty/settings')).toBeInTheDocument()
+    expect(expectEndpointKept('crm/loyalty/settings')).toHaveTextContent("Shown once this build is connected to the workshop's server.")
     expect(container.textContent).not.toContain('Points Outstanding')
   })
 

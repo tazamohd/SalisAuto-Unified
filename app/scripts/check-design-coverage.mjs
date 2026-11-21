@@ -207,8 +207,14 @@ const REGISTRY_ALIAS = new Map([
   // Settled by reading boards against screens, PLAN.md §2 class C resolved.
   ['Approvals', 'ApprovalInbox'],
   ['FleetAccount', 'FleetContract'],
+  ['RepairGuide', 'TechnicianKB'],
+  ['InspectionTemplates', 'Vehicle-Checklist'],
   ['Receivables', 'Accounts-Receivable'],
   ['TechBoard', 'Service-Bay-Dashboard'],
+  ['TechMyJobs', 'Technician-Portal-My-Jobs'],
+  // The staff-side view of one technician (`?tech=`), not the self-service
+  // Technician-Portal-Profile (a phone and emergency-contact form).
+  ['TechnicianProfile', 'Technician-Management'],
   ['CustomerJob', 'CustomerApp.ServiceTracking'],
   ['CustomerHome', 'CustomerApp.Home'],
   ['CustomerPay', 'CustomerApp.Orders'],
@@ -217,8 +223,11 @@ const REGISTRY_ALIAS = new Map([
   ['PartsQuotes', 'PartsNetwork.Quotations'],
   ['PartsRequest', 'PartsNetwork.SendRequest'],
   ['RevenueReport', 'SalesReports'],
+  ['DailyClose', 'Daily-Close'],
+  ['ReportsHome', 'Reports'],
   ['ShiftRoster', 'Staff-Scheduling'],
   ['SupplierBills', 'Accounts-Payable'],
+  ['QuoteNew', 'Quote-New'],
   ['SettingsTemplates', 'Templates'],
   ['Main', 'Dashboard'],
   ['QualityCheck', 'WorkshopQC'],
@@ -236,30 +245,17 @@ const REGISTRY_ALIAS = new Map([
   // The staff-side profile (Sidebar active="customers"), not CustomerApp.Profile.
   ['CustomerProfile', 'CustomerDetail'],
   ['VehicleProfile', 'VehicleDetail'],
-  // Settled by reading boards against screens, 2026-11-16 port lane.
-  ['GoodsReceipt', 'Goods-Receipt'],
-  ['PartDetail', 'Part-Detail'],
-  ['QuoteNew', 'Quote-New'],
-  ['TechMyJobs', 'Technician-Portal-My-Jobs'],
-  ['TechnicianProfile', 'Technician-Portal-Profile'],
-  // The single-guide board, not the Technician-Portal-Guides listing.
-  ['RepairGuide', 'AR-Repair-Guide'],
-  ['NotificationSettings', 'Notification-Settings'],
+  ['ReportExport', 'Report-Export'],
+  // The auth flow: sign-in, the one-time code, first-run setup.
   ['SignIn', 'Login'],
   ['VerifyCode', 'OTPVerification'],
   ['WorkshopSetup', 'Onboarding'],
-  ['DailyClose', 'Daily-Close'],
-  ['ReportExport', 'Report-Export'],
-  ['ReportsHome', 'Reports'],
-  //  Owner's call, 2026-11-21 (NET-NEW-SCREENS-DECISION.md §S). Two screens
-  //  could have carried this board; `admin/RolesPermissions` already draws the
-  //  module x view/create/edit/approve matrix the board draws, so it carries
-  //  it - and carries two boards, the older flat `project/RolesPermissions`
-  //  as well. Without this pair the gate could only say «no registry entry»
-  //  for SettingsRoles; with it, it names the regions still owed. It claims
-  //  nothing: the screen reaches the ledger through PORTED.json alone, and the
-  //  board's per-role discount limit is not built yet.
+  ['PartDetail', 'Part-Detail'],
+  ['GoodsReceipt', 'Goods-Receipt'],
+  // Reskinned onto the boards from the screens PLAN.md §2 named.
+  ['NotificationSettings', 'Notification-Settings'],
   ['SettingsRoles', 'RolesPermissions'],
+  ['Inbox', 'Chat'],
 ])
 
 /** Boards whose screen is public by design: reached from a link with no
@@ -267,7 +263,7 @@ const REGISTRY_ALIAS = new Map([
  *  a fiction. Exempt from that one check only, and only while the registry
  *  still calls the entry `surface: 'public'` — a staff screen listed here by
  *  mistake still owes its module. Decided by the owner, 2026-11-12. */
-const PUBLIC_BY_DESIGN = new Set(['CustomerEstimate'])
+const PUBLIC_BY_DESIGN = new Set(['CustomerEstimate', 'SignIn', 'VerifyCode', 'WorkshopSetup'])
 
 const entryFor = (screen) => {
   const names = [screen, ...(ALIASES_OF.get(screen) ?? [])]
@@ -339,7 +335,8 @@ for (const name of screens) {
     if (boards.mobile && !pointsAt(entry.designMobileSource, boards.mobile))
       gaps.push(`designMobileSource is not ${boards.mobile}`)
     if ((entry.flags ?? []).includes('PLACEHOLDER')) gaps.push('flagged PLACEHOLDER')
-    const publicByDesign = PUBLIC_BY_DESIGN.has(name) && entry.surface === 'public'
+    const publicByDesign =
+      PUBLIC_BY_DESIGN.has(name) && (entry.surface === 'public' || entry.surface === 'auth')
     if (!publicByDesign && (!entry.module || entry.module === 'ungated')) gaps.push('no RBAC module')
     if (!Array.isArray(entry.dataSource) || entry.dataSource.length === 0)
       gaps.push('no dataSource')

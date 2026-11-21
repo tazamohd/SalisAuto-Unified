@@ -43,7 +43,7 @@ describe('CRTickets', () => {
     const user = userEvent.setup()
     renderWithProviders(<CRTickets />)
     await user.click(await screen.findByRole('button', { name: 'Link to incident' }))
-    expect(await screen.findByText('Linked to INC-26-031', { selector: '[role="status"]' })).toBeInTheDocument()
+    expect(await screen.findByText('Linked · automatic reply sent', { selector: '[role="status"]' })).toBeInTheDocument()
     await user.click(await screen.findByRole('button', { name: 'Undo' }))
     expect(await screen.findByRole('button', { name: 'Link to incident' })).toBeInTheDocument()
   })
@@ -88,7 +88,9 @@ describe('CRTicket', () => {
   it('refuses an empty reply in place', async () => {
     const user = userEvent.setup()
     ticketRoute('tck-26-1842')
-    await user.click(await screen.findByRole('button', { name: 'Send and keep open' }))
+    /* The incident ticket opens with the prepared draft; clear it first. */
+    await user.clear(await screen.findByRole('textbox', { name: 'Reply text' }))
+    await user.click(screen.getByRole('button', { name: 'Send and keep open' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Write the reply first.')
   })
 
@@ -113,12 +115,12 @@ describe('CRComms', () => {
   it('switches a channel off from its toggle', async () => {
     const user = userEvent.setup()
     renderWithProviders(<CRComms />)
-    const toggle = await screen.findByRole('switch', { name: 'Email' })
+    const toggle = await screen.findByRole('switch', { name: 'Mail' })
     expect(toggle).toHaveAttribute('aria-checked', 'true')
     await user.click(toggle)
-    await waitFor(() => expect(screen.getByRole('switch', { name: 'Email' })).toHaveAttribute('aria-checked', 'false'))
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'Mail' })).toHaveAttribute('aria-checked', 'false'))
     await user.click(await screen.findByRole('button', { name: 'Undo' }))
-    await waitFor(() => expect(screen.getByRole('switch', { name: 'Email' })).toHaveAttribute('aria-checked', 'true'))
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'Mail' })).toHaveAttribute('aria-checked', 'true'))
   })
 })
 

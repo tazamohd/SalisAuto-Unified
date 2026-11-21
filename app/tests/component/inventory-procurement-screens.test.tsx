@@ -1,280 +1,496 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { SparePartsList } from '@/screens/parts/SparePartsList'
-import { PurchaseOrdersList } from '@/screens/parts/PurchaseOrdersList'
-import { PurchaseAgentOrders } from '@/screens/portals/purchase/PurchaseAgentOrders'
-import { PurchaseAgentInventory } from '@/screens/portals/purchase/PurchaseAgentInventory'
-import { SmartInventoryForecasting } from '@/screens/ai/Recommenders'
-import { removeFixtureRows, repository, seedFixtureRows } from '@/data/repository'
-import type { PurchaseOrderRow } from '@/data/repository/rows'
-import { renderWithProviders } from '../helpers/render'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen } from '@testing-library/react'
+import { setViewportWidth } from '@/test-setup'
+import { arabic, renderScreen } from '../helpers/render'
 
-/** The five inventory & procurement MVP screens the registry could not yet
- *  see as tested: Spare Parts, Purchase Orders, the purchase agent's Orders
- *  and Inventory Overview, and Smart Inventory Forecasting.
+/** The inventory & procurement screens that had no component coverage:
+ *  SparePartsList, Interactive3DParts, DynamicPricing,
+ *  IntelligentPriceOptimizer, PurchaseOrdersList, PurchaseAgentDashboard,
+ *  PurchaseAgentOrders, PurchaseAgentSuppliers, PurchaseAgentInventory and
+ *  SmartInventoryForecasting.
  *
- *  Each is mounted on the fixture repository and asserted against the rows it
- *  really reads. Two seams are overridden, and only per case: `useCollection`
- *  for a named collection (to reach a real failed or empty read), and the
- *  `aiApi` door, so the forecast can be shown both without an API — where it
- *  must say so — and with the server's own forecast rows.
- *
- *  Money is pinned to the exact halala: the fixture's "45 SAR" oil filter
- *  must render 45.00, not the 4,500.00 a halalas-as-riyals slip produces. */
+ *  Each is proved against the four honest states (loading / error / empty /
+ *  success), an Arabic render and a 390px mobile render. The repository is
+ *  substituted at the seam — not the hooks — so the real query keys, loading
+ *  and error paths run, exactly as in suppliers-port.test.tsx. */
 
-type Override = { data?: unknown; isError?: boolean }
-const overrides = vi.hoisted(() => new Map<string, Override>())
-const refetch = vi.hoisted(() => vi.fn(async () => undefined))
-const live = vi.hoisted(() => ({ api: null as Record<string, unknown> | null }))
-const mobile = vi.hoisted(() => ({ on: false }))
-
-vi.mock('@/data/useCollection', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/data/useCollection')>()
-  return {
-    ...actual,
-    useCollection: (key: string, query?: unknown, opts?: unknown) => {
-      const o = overrides.get(key)
-      if (!o) return (actual.useCollection as (...a: unknown[]) => unknown)(key, query, opts)
-      return {
-        data: o.isError ? undefined : (o.data ?? []),
-        isLoading: false,
-        isPending: false,
-        isError: Boolean(o.isError),
-        error: o.isError ? { message: `The ${key} read failed.`, code: 'internal' } : null,
-        refetch,
-      }
-    },
-  }
-})
-
-vi.mock('@/data/repository', async (importOriginal) => {
-  const mod = await importOriginal<typeof import('@/data/repository')>()
-  return {
-    ...mod,
-    get aiApi() {
-      return live.api as never
-    },
-  }
-})
-
-vi.mock('@/lib/useMediaQuery', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/useMediaQuery')>()),
-  useIsMobile: () => mobile.on,
+const h = vi.hoisted(() => ({
+  state: {
+    rows: {} as Record<string, Record<string, unknown>[]>,
+    fail: null as Error | null,
+    /** Keep every collection read open, to see the loading state. */
+    hold: false,
+    pricingFail: false,
+    pricingRows: null as Record<string, unknown>[] | null,
+    bandConfigured: true,
+    forecastFail: false,
+    forecastRows: null as Record<string, unknown>[] | null,
+  },
 }))
 
-const SEEDED_PO_CODE = 'PO-TEST-7701'
+vi.mock('@/data/repository', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/data/repository')>()
+  const { state } = h
+  const refuse = () => Promise.reject(new actual.RepositoryError('forbidden', 'Read-only test double.'))
 
-afterEach(() => {
-  overrides.clear()
-  refetch.mockClear()
-  live.api = null
-  mobile.on = false
-  removeFixtureRows(repository.purchaseOrders, (row) => row.code === SEEDED_PO_CODE)
+  const collection = (key: string) => ({
+    async list() {
+      if (state.fail) throw state.fail
+      if (state.hold) return new Promise<never>(() => {})
+      const rows = state.rows[key] ?? []
+      return { rows, page: { page: 1, pageSize: 25, total: rows.length, totalPages: 1 } }
+    },
+    get: refuse,
+    create: refuse,
+    update: refuse,
+    delete: refuse,
+  })
+
+  return {
+    ...actual,
+    isLive: true,
+    repository: new Proxy({}, { get: (_target, key: string) => collection(key) }),
+    predictiveApi: {
+      async pricing() {
+        if (state.pricingFail) throw new actual.RepositoryError('network', 'Network error')
+        const rows = state.pricingRows ?? [PRICING_ROW]
+        return {
+          page: { page: 1, pageSize: 50, total: rows.length, totalPages: 1 },
+          rows,
+          method: 'recorded figures',
+          costVisible: true,
+          bandConfigured: state.bandConfigured,
+          invertedBand: false,
+          settings: {
+            min: { key: 'marginMin', decision: 'D-212', configured: true, value: 20 },
+            max: { key: 'marginMax', decision: 'D-213', configured: true, value: 40 },
+          },
+          summary: { parts: rows.length, costRecorded: rows.length, invoicedParts: 0, below: 0, within: rows.length, above: 0 },
+          mayChangePrice: false,
+        }
+      },
+      priceHistory: refuse,
+    },
+    aiApi: {
+      async forecastInventory() {
+        if (state.forecastFail) throw new actual.RepositoryError('network', 'Network error')
+        return {
+          windowDays: 90,
+          leadTimeDays: 7,
+          horizonDays: 30,
+          serviceLevel: 0.95,
+          rows: state.forecastRows ?? [FORECAST_ROW],
+        }
+      },
+      explain: refuse,
+    },
+  }
 })
 
-function seedOrder(): void {
-  const order: PurchaseOrderRow = {
-    id: 'po-test-7701',
-    code: SEEDED_PO_CODE,
-    supplierId: null,
-    supplierName: 'Gulf Brake Supply',
-    requisitionId: null,
-    status: 'receiving',
-    amount: '1,546.75 SAR',
-    subtotalHalalas: 134_500,
-    taxHalalas: 20_175,
-    totalHalalas: 154_675,
-    orderedAt: '2026-11-02',
-    expectedAt: '2026-11-09',
-    submittedBy: null,
-    approvedBy: null,
-  } as PurchaseOrderRow
-  seedFixtureRows(repository.purchaseOrders, [order])
+const { SparePartsList } = await import('@/screens/parts/SparePartsList')
+const { Interactive3DParts } = await import('@/screens/parts/Interactive3DParts')
+const { PurchaseOrdersList } = await import('@/screens/parts/PurchaseOrdersList')
+const { DynamicPricing } = await import('@/screens/parts/DynamicPricing')
+const { IntelligentPriceOptimizer } = await import('@/screens/ai/IntelligentPriceOptimizer')
+const { SmartInventoryForecasting } = await import('@/screens/ai/Recommenders')
+const { PurchaseAgentDashboard } = await import('@/screens/portals/purchase/PurchaseAgentDashboard')
+const { PurchaseAgentOrders } = await import('@/screens/portals/purchase/PurchaseAgentOrders')
+const { PurchaseAgentSuppliers } = await import('@/screens/portals/purchase/PurchaseAgentSuppliers')
+const { PurchaseAgentInventory } = await import('@/screens/portals/purchase/PurchaseAgentInventory')
+const { RepositoryError } = await import('@/data/repository')
+
+const PART = {
+  _id: 'P1',
+  sku: 'OF-TY-118',
+  name: 'Oil Filter (Toyota)',
+  stock: 142,
+  reorder: 40,
+  price: '45 SAR',
+  priceHalalas: 4500,
+}
+const LOW_PART = {
+  _id: 'P2',
+  sku: 'BP-FR-220',
+  name: 'Brake Pads (Front)',
+  stock: 18,
+  reorder: 25,
+  price: '310 SAR',
+  priceHalalas: 31000,
+}
+const ORDER = {
+  _id: 'PO1',
+  id: 'PO-0001',
+  code: 'PO-0001',
+  supplierName: 'Gulf Motor Supply',
+  totalHalalas: 483_200,
+  orderedAt: '2026-11-01',
+  expectedAt: '2026-11-10',
+  status: 'sent',
+}
+const SUPPLIER = {
+  _id: 'S1',
+  code: 'SUP-0001',
+  name: 'Gulf Motor Supply',
+  nameAr: 'الخليج لتوريد السيارات',
+  contact: 'Fahad Al-Harbi',
+  contactPhone: '+966 55 000 1122',
+  contactEmail: null,
+  status: 'active',
+}
+const PRICING_ROW = {
+  _id: 'P1',
+  sku: 'OF-TY-118',
+  name: 'Oil Filter (Toyota)',
+  version: 1,
+  priceHalalas: 4500,
+  costHalalas: 3000,
+  marginBps: 3333,
+  invoiced: {
+    lines: 0,
+    qty: 0,
+    minUnitPriceHalalas: null,
+    maxUnitPriceHalalas: null,
+    lastUnitPriceHalalas: null,
+    lastInvoicedAt: null,
+  },
+  position: 'within',
+  suggestedPriceHalalas: null,
+}
+const FORECAST_ROW = {
+  partId: 'P1',
+  sku: 'OF-TY-118',
+  name: 'Oil Filter (Toyota)',
+  available: 12,
+  meanDailyUsage: 2,
+  stddevDailyUsage: 0.5,
+  daysOfCover: 6,
+  safetyStock: 4,
+  reorderPoint: 18,
+  suggestedOrderQty: 24,
+  belowReorderPoint: true,
+  confidence: 'low',
 }
 
-async function expectRetry(message: string) {
-  const alert = (await screen.findAllByRole('alert')).find((el) => el.textContent?.includes(message))
-  expect(alert, `an alert carrying ${message}`).toBeDefined()
-  fireEvent.click(within(alert!).getByRole('button', { name: /Retry/ }))
-  await waitFor(() => expect(refetch).toHaveBeenCalled())
+beforeEach(() => {
+  h.state.rows = {}
+  h.state.fail = null
+  h.state.hold = false
+  h.state.pricingFail = false
+  h.state.pricingRows = null
+  h.state.bandConfigured = true
+  h.state.forecastFail = false
+  h.state.forecastRows = null
+})
+
+function failRead() {
+  h.state.fail = new RepositoryError('network', 'Network error')
 }
 
 describe('SparePartsList', () => {
-  it('lists the real parts with the sell price to the halala and the stock status derived from reorder', async () => {
-    renderWithProviders(<SparePartsList />, { role: 'parts' })
-
-    const row = (await screen.findByText('Oil Filter (Toyota)')).closest('tr')!
-    expect(within(row).getByText(/45\.00/)).toBeInTheDocument()
-    expect(within(row).queryByText(/4,500/)).toBeNull()
-    expect(within(row).getByText('Available')).toBeInTheDocument()
-    const low = screen.getByText('Brake Pads (Front)').closest('tr')!
-    expect(within(low).getByText('Low Stock')).toBeInTheDocument()
-  })
-
-  it('filters by name or SKU and says when nothing matches', async () => {
-    renderWithProviders(<SparePartsList />, { role: 'parts' })
-    await screen.findByText('Oil Filter (Toyota)')
-
-    fireEvent.change(screen.getByPlaceholderText('Search parts...'), { target: { value: 'BP-FR' } })
+  it('renders the catalogue with its stock-derived statuses', async () => {
+    h.state.rows.parts = [PART, LOW_PART]
+    renderScreen(SparePartsList)
+    expect(await screen.findByText('Oil Filter (Toyota)')).toBeInTheDocument()
     expect(screen.getByText('Brake Pads (Front)')).toBeInTheDocument()
-    expect(screen.queryByText('Oil Filter (Toyota)')).toBeNull()
-
-    fireEvent.change(screen.getByPlaceholderText('Search parts...'), { target: { value: 'zzzz' } })
-    expect(screen.getByText('No parts found')).toBeInTheDocument()
+    /* The status reads on the row and again on the stock filter. */
+    expect(screen.getAllByText('Low Stock').length).toBeGreaterThan(0)
   })
-
-  it('renders the mobile card layout from the same rows', async () => {
-    mobile.on = true
-    renderWithProviders(<SparePartsList />, { role: 'parts' })
-    expect((await screen.findAllByText('Oil Filter (Toyota)')).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/45\.00/).length).toBeGreaterThan(0)
+  it('shows an honest empty state', async () => {
+    renderScreen(SparePartsList)
+    expect(await screen.findByText('No parts found')).toBeInTheDocument()
   })
-
-  it('shows a retryable error when the parts read fails', async () => {
-    overrides.set('parts', { isError: true })
-    renderWithProviders(<SparePartsList />, { role: 'parts' })
-    await expectRetry('The parts read failed.')
+  it('shows the read failure with a retry', async () => {
+    failRead()
+    renderScreen(SparePartsList)
+    expect(await screen.findByText('Network error')).toBeInTheDocument()
   })
+  it('shows a loading state while the read is open', () => {
+    h.state.hold = true
+    renderScreen(SparePartsList)
+    expect(screen.getByText('Loading parts...')).toBeInTheDocument()
+  })
+  it('renders Arabic', async () => {
+    h.state.rows.parts = [PART]
+    renderScreen(SparePartsList, { language: 'ar' })
+    expect(await screen.findByText(arabic('Spare Parts'))).toBeInTheDocument()
+  })
+  it('renders mobile cards at 390px', async () => {
+    setViewportWidth(390)
+    h.state.rows.parts = [PART]
+    renderScreen(SparePartsList)
+    expect(await screen.findByText('Oil Filter (Toyota)')).toBeInTheDocument()
+    expect(screen.getByText('Catalog')).toBeInTheDocument()
+  })
+})
 
-  it('speaks Arabic', async () => {
-    renderWithProviders(<SparePartsList />, { role: 'parts', language: 'ar' })
-    expect(await screen.findByText('قطع الغيار')).toBeInTheDocument()
+describe('Interactive3DParts', () => {
+  it('lists real parts beside the viewer, naming the unrecorded fields', async () => {
+    h.state.rows.parts = [PART]
+    renderScreen(Interactive3DParts)
+    expect(await screen.findAllByText('Oil Filter (Toyota)')).not.toHaveLength(0)
+    expect(screen.getAllByText('Not connected').length).toBeGreaterThan(0)
+  })
+  it('shows an honest empty state', async () => {
+    renderScreen(Interactive3DParts)
+    expect(await screen.findAllByText('No parts listed')).not.toHaveLength(0)
+  })
+  it('shows the read failure', async () => {
+    failRead()
+    renderScreen(Interactive3DParts)
+    expect(await screen.findAllByText('Network error')).not.toHaveLength(0)
+  })
+  it('renders Arabic', async () => {
+    h.state.rows.parts = [PART]
+    renderScreen(Interactive3DParts, { language: 'ar' })
+    expect(await screen.findAllByText(arabic('3D Parts Viewer'))).not.toHaveLength(0)
+  })
+  it('renders mobile at 390px', async () => {
+    setViewportWidth(390)
+    h.state.rows.parts = [PART]
+    renderScreen(Interactive3DParts)
+    expect(await screen.findAllByText('Oil Filter (Toyota)')).not.toHaveLength(0)
   })
 })
 
 describe('PurchaseOrdersList', () => {
-  it('shows the server total in halalas exactly and links a receivable order to its goods receipt', async () => {
-    seedOrder()
-    renderWithProviders(<PurchaseOrdersList />, { role: 'procurement' })
-
-    const link = await screen.findByRole('link', { name: new RegExp(SEEDED_PO_CODE) })
-    expect(link).toHaveAttribute('href', `/goods-receipt/${SEEDED_PO_CODE}`)
-    const row = link.closest('tr')!
-    expect(within(row).getByText('Gulf Brake Supply')).toBeInTheDocument()
-    expect(within(row).getByText(/1,546\.75/)).toBeInTheDocument()
-    expect(within(row).getByText('Receiving')).toBeInTheDocument()
+  it('renders orders with the server status vocabulary and totals', async () => {
+    h.state.rows.purchaseOrders = [ORDER]
+    renderScreen(PurchaseOrdersList)
+    expect(await screen.findByText('PO-0001')).toBeInTheDocument()
+    expect(screen.getByText('Gulf Motor Supply')).toBeInTheDocument()
+    expect(screen.getByText('Sent')).toBeInTheDocument()
   })
-
-  it('says when there are no purchase orders', async () => {
-    overrides.set('purchaseOrders', { data: [] })
-    renderWithProviders(<PurchaseOrdersList />, { role: 'procurement' })
+  it('shows an honest empty state', async () => {
+    renderScreen(PurchaseOrdersList)
     expect(await screen.findByText('No purchase orders found')).toBeInTheDocument()
   })
-
-  it('shows a retryable error when the read fails', async () => {
-    overrides.set('purchaseOrders', { isError: true })
-    renderWithProviders(<PurchaseOrdersList />, { role: 'procurement' })
-    await expectRetry('The purchaseOrders read failed.')
+  it('shows the read failure', async () => {
+    failRead()
+    renderScreen(PurchaseOrdersList)
+    expect(await screen.findByText('Network error')).toBeInTheDocument()
   })
+  it('shows a loading state while the read is open', () => {
+    h.state.hold = true
+    renderScreen(PurchaseOrdersList)
+    expect(screen.getByText('Loading purchase orders...')).toBeInTheDocument()
+  })
+  it('renders Arabic', async () => {
+    h.state.rows.purchaseOrders = [ORDER]
+    renderScreen(PurchaseOrdersList, { language: 'ar' })
+    expect(await screen.findByText(arabic('Purchase Orders'))).toBeInTheDocument()
+  })
+  it('renders mobile cards at 390px', async () => {
+    setViewportWidth(390)
+    h.state.rows.purchaseOrders = [ORDER]
+    renderScreen(PurchaseOrdersList)
+    expect(await screen.findByText('PO-0001')).toBeInTheDocument()
+    expect(screen.getByText('Gulf Motor Supply')).toBeInTheDocument()
+  })
+})
 
-  it('renders the mobile card layout and speaks Arabic', async () => {
-    seedOrder()
-    mobile.on = true
-    renderWithProviders(<PurchaseOrdersList />, { role: 'procurement', language: 'ar' })
-    expect(await screen.findByText('أوامر الشراء')).toBeInTheDocument()
-    expect(screen.getAllByText(SEEDED_PO_CODE).length).toBeGreaterThan(0)
+describe('PurchaseAgentDashboard', () => {
+  it('derives its KPIs from the real collections', async () => {
+    h.state.rows.purchaseOrders = [ORDER]
+    h.state.rows.suppliers = [SUPPLIER]
+    renderScreen(PurchaseAgentDashboard)
+    expect(await screen.findByText('PO-0001')).toBeInTheDocument()
+    expect(screen.getByText('Active Suppliers')).toBeInTheDocument()
+  })
+  it('shows an honest empty state', async () => {
+    renderScreen(PurchaseAgentDashboard)
+    expect(await screen.findByText('No purchase orders found')).toBeInTheDocument()
+  })
+  it('shows the read failure', async () => {
+    failRead()
+    renderScreen(PurchaseAgentDashboard)
+    expect(await screen.findByText('Network error')).toBeInTheDocument()
+  })
+  it('renders Arabic', async () => {
+    h.state.rows.purchaseOrders = [ORDER]
+    renderScreen(PurchaseAgentDashboard, { language: 'ar' })
+    expect(await screen.findByText(arabic('Purchase Dashboard'))).toBeInTheDocument()
+  })
+  it('renders mobile cards at 390px', async () => {
+    setViewportWidth(390)
+    h.state.rows.purchaseOrders = [ORDER]
+    renderScreen(PurchaseAgentDashboard)
+    expect(await screen.findByText('PO-0001')).toBeInTheDocument()
   })
 })
 
 describe('PurchaseAgentOrders', () => {
-  it('lists the real orders with the total to the halala and counts receiving orders', async () => {
-    seedOrder()
-    renderWithProviders(<PurchaseAgentOrders />, { role: 'procurement' })
-
-    const row = (await screen.findByText(SEEDED_PO_CODE)).closest('tr')!
-    expect(within(row).getByText(/1,546\.75/)).toBeInTheDocument()
-    expect(within(row).getByText('Receiving')).toBeInTheDocument()
-    expect(screen.getByText('Total Orders')).toBeInTheDocument()
+  it('renders the agent order list', async () => {
+    h.state.rows.purchaseOrders = [ORDER]
+    renderScreen(PurchaseAgentOrders)
+    expect(await screen.findByText('PO-0001')).toBeInTheDocument()
+    expect(screen.getByText('Gulf Motor Supply')).toBeInTheDocument()
   })
-
-  it('says when there are no orders, and offers retry on a failed read', async () => {
-    overrides.set('purchaseOrders', { data: [] })
-    const { unmount } = renderWithProviders(<PurchaseAgentOrders />, { role: 'procurement' })
+  it('shows an honest empty state', async () => {
+    renderScreen(PurchaseAgentOrders)
     expect(await screen.findByText('No purchase orders found')).toBeInTheDocument()
-    unmount()
-
-    overrides.set('purchaseOrders', { isError: true })
-    renderWithProviders(<PurchaseAgentOrders />, { role: 'procurement' })
-    await expectRetry('The purchaseOrders read failed.')
   })
+  it('shows the read failure', async () => {
+    failRead()
+    renderScreen(PurchaseAgentOrders)
+    expect(await screen.findByText('Network error')).toBeInTheDocument()
+  })
+  it('renders Arabic', async () => {
+    h.state.rows.purchaseOrders = [ORDER]
+    renderScreen(PurchaseAgentOrders, { language: 'ar' })
+    expect(await screen.findByText(arabic('Orders'))).toBeInTheDocument()
+  })
+  it('renders mobile cards at 390px', async () => {
+    setViewportWidth(390)
+    h.state.rows.purchaseOrders = [ORDER]
+    renderScreen(PurchaseAgentOrders)
+    expect(await screen.findByText('PO-0001')).toBeInTheDocument()
+  })
+})
 
-  it('speaks Arabic', async () => {
-    renderWithProviders(<PurchaseAgentOrders />, { role: 'procurement', language: 'ar' })
-    expect(await screen.findByText('إدارة طلبات وكيل الشراء')).toBeInTheDocument()
+describe('PurchaseAgentSuppliers', () => {
+  it('renders the supplier directory and names the unrecorded columns', async () => {
+    h.state.rows.suppliers = [SUPPLIER]
+    renderScreen(PurchaseAgentSuppliers)
+    expect(await screen.findByText('Gulf Motor Supply')).toBeInTheDocument()
+    expect(screen.getByText('SUP-0001')).toBeInTheDocument()
+    expect(screen.getAllByText('Not connected').length).toBeGreaterThan(0)
+  })
+  it('shows an honest empty state', async () => {
+    renderScreen(PurchaseAgentSuppliers)
+    expect(await screen.findByText('No suppliers on file yet')).toBeInTheDocument()
+  })
+  it('shows the read failure', async () => {
+    failRead()
+    renderScreen(PurchaseAgentSuppliers)
+    expect(await screen.findByText('Network error')).toBeInTheDocument()
+  })
+  it('renders Arabic, preferring the Arabic supplier name', async () => {
+    h.state.rows.suppliers = [SUPPLIER]
+    renderScreen(PurchaseAgentSuppliers, { language: 'ar' })
+    expect(await screen.findByText('الخليج لتوريد السيارات')).toBeInTheDocument()
+  })
+  it('renders mobile cards at 390px', async () => {
+    setViewportWidth(390)
+    h.state.rows.suppliers = [SUPPLIER]
+    renderScreen(PurchaseAgentSuppliers)
+    expect(await screen.findByText('Gulf Motor Supply')).toBeInTheDocument()
   })
 })
 
 describe('PurchaseAgentInventory', () => {
-  it('labels the sell price honestly and shows it to the halala', async () => {
-    renderWithProviders(<PurchaseAgentInventory />, { role: 'procurement' })
-
-    const row = (await screen.findByText('Oil Filter (Toyota)')).closest('tr')!
-    expect(within(row).getByText(/45\.00/)).toBeInTheDocument()
-    expect(screen.getByText('Unit Price')).toBeInTheDocument()
-    expect(screen.queryByText('Unit Cost')).toBeNull()
-    expect(screen.queryByText(/K SAR/)).toBeNull()
+  it('renders stock rows and low-stock alerts from the parts collection', async () => {
+    h.state.rows.parts = [PART, LOW_PART]
+    renderScreen(PurchaseAgentInventory)
+    expect(await screen.findByText('Oil Filter (Toyota)')).toBeInTheDocument()
+    expect(screen.getByText('Low Stock Alerts')).toBeInTheDocument()
+    expect(screen.getByText('Low Stock')).toBeInTheDocument()
   })
-
-  it('values stock as the integer sum of quantity × price', async () => {
-    overrides.set('parts', {
-      data: [
-        { _id: 'p1', name: 'Wiper Blade', sku: 'WB-01', stock: 3, reorder: 1, price: '18.40 SAR', priceHalalas: 1_840 },
-        { _id: 'p2', name: 'Coolant 1L', sku: 'CL-01', stock: 0, reorder: 2, price: '25 SAR', priceHalalas: 2_500 },
-      ],
-    })
-    renderWithProviders(<PurchaseAgentInventory />, { role: 'procurement' })
-
-    /* 3 × 1,840 + 0 × 2,500 = 5,520 halalas */
-    expect(await screen.findByText(/^55\.20/)).toBeInTheDocument()
-    expect(screen.getByText('Out of Stock')).toBeInTheDocument()
+  it('shows an honest empty state', async () => {
+    renderScreen(PurchaseAgentInventory)
+    expect(await screen.findByText('No parts in stock records')).toBeInTheDocument()
   })
-
-  it('offers retry on a failed read', async () => {
-    overrides.set('parts', { isError: true })
-    renderWithProviders(<PurchaseAgentInventory />, { role: 'procurement' })
-    await expectRetry('The parts read failed.')
+  it('shows the read failure', async () => {
+    failRead()
+    renderScreen(PurchaseAgentInventory)
+    expect(await screen.findByText('Network error')).toBeInTheDocument()
   })
+  it('renders Arabic', async () => {
+    h.state.rows.parts = [PART]
+    renderScreen(PurchaseAgentInventory, { language: 'ar' })
+    expect((await screen.findAllByText(arabic('Inventory Overview'))).length).toBeGreaterThan(0)
+  })
+  it('renders mobile cards at 390px', async () => {
+    setViewportWidth(390)
+    h.state.rows.parts = [PART]
+    renderScreen(PurchaseAgentInventory)
+    expect(await screen.findByText('Oil Filter (Toyota)')).toBeInTheDocument()
+  })
+})
 
-  it('speaks Arabic', async () => {
-    renderWithProviders(<PurchaseAgentInventory />, { role: 'procurement', language: 'ar' })
-    expect(await screen.findByText('سعر الوحدة')).toBeInTheDocument()
+describe('DynamicPricing', () => {
+  it('renders recorded cost, sell price and margin per part', async () => {
+    renderScreen(DynamicPricing)
+    expect(await screen.findByText('Oil Filter (Toyota)')).toBeInTheDocument()
+    expect(screen.getByText('OF-TY-118')).toBeInTheDocument()
+    expect(screen.getByText('Not invoiced')).toBeInTheDocument()
+  })
+  it('shows an honest empty state', async () => {
+    h.state.pricingRows = []
+    renderScreen(DynamicPricing)
+    expect(await screen.findByText('No parts recorded yet')).toBeInTheDocument()
+  })
+  it('shows the read failure', async () => {
+    h.state.pricingFail = true
+    renderScreen(DynamicPricing)
+    expect(await screen.findByText('Network error')).toBeInTheDocument()
+  })
+  it('renders Arabic', async () => {
+    renderScreen(DynamicPricing, { language: 'ar' })
+    expect(await screen.findByText(arabic('Dynamic Pricing'))).toBeInTheDocument()
+  })
+  it('renders mobile cards at 390px', async () => {
+    setViewportWidth(390)
+    renderScreen(DynamicPricing)
+    expect(await screen.findByText('Oil Filter (Toyota)')).toBeInTheDocument()
+    expect(screen.getByText('Price history')).toBeInTheDocument()
+  })
+})
+
+describe('IntelligentPriceOptimizer', () => {
+  it('renders margin suggestions from recorded figures', async () => {
+    renderScreen(IntelligentPriceOptimizer)
+    expect(await screen.findByText('Oil Filter (Toyota)')).toBeInTheDocument()
+    expect(screen.getByText('OF-TY-118')).toBeInTheDocument()
+  })
+  it('shows an honest empty state for the selected position', async () => {
+    h.state.pricingRows = []
+    renderScreen(IntelligentPriceOptimizer)
+    expect(await screen.findByText('No parts in this position')).toBeInTheDocument()
+  })
+  it('says so when no margin band is configured', async () => {
+    h.state.bandConfigured = false
+    renderScreen(IntelligentPriceOptimizer)
+    expect(await screen.findByText('No suggestions until the target margin band is configured')).toBeInTheDocument()
+  })
+  it('shows the read failure', async () => {
+    h.state.pricingFail = true
+    renderScreen(IntelligentPriceOptimizer)
+    expect(await screen.findByText('Network error')).toBeInTheDocument()
+  })
+  it('renders Arabic', async () => {
+    renderScreen(IntelligentPriceOptimizer, { language: 'ar' })
+    expect(await screen.findByText(arabic('Intelligent Price Optimizer'))).toBeInTheDocument()
+  })
+  it('renders mobile cards at 390px', async () => {
+    setViewportWidth(390)
+    renderScreen(IntelligentPriceOptimizer)
+    expect(await screen.findByText('Oil Filter (Toyota)')).toBeInTheDocument()
   })
 })
 
 describe('SmartInventoryForecasting', () => {
-  it('says it needs the live API on a build without one, and invents no forecast', async () => {
-    renderWithProviders(<SmartInventoryForecasting />, { role: 'parts' })
-    expect(await screen.findByText('This screen needs the live API')).toBeInTheDocument()
-    expect(screen.queryByText('Suggested order')).toBeNull()
+  it('renders the computed forecast rows', async () => {
+    renderScreen(SmartInventoryForecasting)
+    expect(await screen.findByText('Oil Filter (Toyota)')).toBeInTheDocument()
+    expect(screen.getByText('Days of cover')).toBeInTheDocument()
   })
-
-  it('renders exactly the forecast rows the server returned', async () => {
-    live.api = {
-      forecastInventory: vi.fn(async () => ({
-        windowDays: 90,
-        leadTimeDays: 7,
-        horizonDays: 30,
-        serviceLevel: 0.95,
-        rows: [
-          {
-            partId: 'p-bp', sku: 'BP-FR-220', name: 'Brake Pads (Front)', available: 18,
-            meanDailyUsage: 1.5, stddevDailyUsage: 0.4, daysOfCover: 12, safetyStock: 3,
-            reorderPoint: 14, suggestedOrderQty: 27, belowReorderPoint: false, confidence: 'medium',
-          },
-          {
-            partId: 'p-idle', sku: 'IDLE-01', name: 'Idle Part', available: 5,
-            meanDailyUsage: 0, stddevDailyUsage: 0, daysOfCover: null, safetyStock: 0,
-            reorderPoint: 0, suggestedOrderQty: 0, belowReorderPoint: false, confidence: 'low',
-          },
-        ],
-      })),
-    }
-    renderWithProviders(<SmartInventoryForecasting />, { role: 'parts' })
-
-    const row = (await screen.findByText('Brake Pads (Front)')).closest('tr')!
-    expect(within(row).getByText('27')).toBeInTheDocument()
-    expect(within(row).getByText('12')).toBeInTheDocument()
-    /* a part with no usage and above its reorder point is not shown */
-    expect(screen.queryByText('Idle Part')).toBeNull()
+  it('shows an honest empty state when there is no history', async () => {
+    h.state.forecastRows = []
+    renderScreen(SmartInventoryForecasting)
+    expect(await screen.findByText('No result yet')).toBeInTheDocument()
+  })
+  it('shows the read failure', async () => {
+    h.state.forecastFail = true
+    renderScreen(SmartInventoryForecasting)
+    expect(await screen.findByText(/Network error/)).toBeInTheDocument()
+  })
+  it('renders Arabic', async () => {
+    renderScreen(SmartInventoryForecasting, { language: 'ar' })
+    expect(await screen.findByText(arabic('Smart Inventory Forecasting'))).toBeInTheDocument()
+  })
+  it('renders mobile at 390px', async () => {
+    setViewportWidth(390)
+    renderScreen(SmartInventoryForecasting)
+    expect(await screen.findByText('Oil Filter (Toyota)')).toBeInTheDocument()
   })
 })

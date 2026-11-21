@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar, say } from '../shell-app-bar'
+import { expectNoEndpointText } from '../not-available'
 
 /** QualityCheck, in all four theme × direction quadrants.
  *
@@ -57,6 +59,7 @@ test.describe('QualityCheck — desktop', () => {
 
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await expect(page.locator('[aria-current="step"]')).toHaveCount(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -79,6 +82,7 @@ test.describe('QualityCheck — desktop', () => {
       await main.locator('label').filter({ has: page.locator('input[type="checkbox"]') }).first().click()
       await expect(main.getByRole('checkbox', { checked: true })).toHaveCount(1)
       await expect(bar).toHaveAttribute('aria-valuenow', '1')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -92,6 +96,7 @@ test.describe('QualityCheck — desktop', () => {
       // read at check-in, so neither may appear.
       const body = await page.locator('main').innerText()
       expect(body).not.toMatch(/\d[\d,.]*\s?(km|كم)/i)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -104,6 +109,7 @@ test.describe('QualityCheck — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -111,35 +117,29 @@ test.describe('QualityCheck — desktop', () => {
 })
 
 test.describe('QualityCheck — mobile', () => {
-  test('owns its chrome: sub-header, stage strip, one scroller', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, the stage strip and the checklist, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      // `/workshop-qc` is in OWNS_MOBILE_CHROME, so the shell renders no
-      // MobileHeader and this screen's navy sub-header is the top of the
-      // viewport: the back link and exactly one button, the navigation opener
-      // the board draws nowhere and the tablet gate requires. Counted.
-      const header = page.locator('header').first()
-      await expect(header).toBeVisible()
-      await expect(header.getByRole('button')).toHaveCount(1)
-      await expect(header.getByRole('link')).toHaveCount(1)
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; no navy header of the
+      // screen's own, and one `h1` on the page.
+      await expectShellAppBar(page, say(lang, 'Quality Check'))
 
-      // The board's strip: the six-segment bar, decorative.
-      const bar = page.locator('[aria-hidden="true"].grid-cols-6')
+      // The board's six-segment stage bar (`StageProgressBar`): one
+      // progressbar named for the job stage that says "n of 6" in words, its
+      // six segments aria-hidden so they carry no meaning of their own.
+      const bar = page.getByRole('progressbar', { name: say(lang, 'Job stage') })
       await expect(bar).toHaveCount(1)
-      await expect(bar.locator('> span')).toHaveCount(6)
+      await expect(bar).toHaveAttribute('aria-valuemax', '6')
+      await expect(bar.locator('> span[aria-hidden="true"]')).toHaveCount(6)
 
       await expect(page.locator('main').getByRole('checkbox')).toHaveCount(STANDARD_POINTS)
 
-      // `main` must not scroll vertically — the screen's own body is the
-      // scroller, and a second one above it carries the action bar off the
-      // bottom.
-      const mainScrollsY = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        if (!main) return 'no main'
-        const overflowY = getComputedStyle(main).overflowY
-        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
-      })
-      expect(mainScrollsY).toBe(false)
+      const sideways = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(sideways).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -152,6 +152,7 @@ test.describe('QualityCheck — mobile', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -166,6 +167,7 @@ test.describe('QualityCheck — mobile', () => {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.dir))
         .toBe(lang === 'ar' ? 'rtl' : 'ltr')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

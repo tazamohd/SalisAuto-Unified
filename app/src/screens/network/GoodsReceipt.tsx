@@ -1,6 +1,6 @@
-// Design: project/workshop-flow/GoodsReceipt.dc.html (desktop), project/workshop-flow/GoodsReceipt.Mobile.dc.html (phone)
-import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { useParams } from 'react-router'
+// Design: project/workshop-flow/GoodsReceipt.dc.html (and .Mobile)
+import { useMemo, useRef, useState } from 'react'
+import { useParams, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Button } from '@/components/ui/Button'
@@ -27,18 +27,19 @@ import {
   type PurchaseOrderRow,
 } from '@/data/repository'
 import { canApprove as roleCanApprove } from '@/data/rbac'
-import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import {
   procurementApi,
   procurementIdempotencyKey,
-  procurementUnavailableReason,
   type ProcurementApi,
 } from './Procurement'
 import { checkReceive } from './purchase-order/shared'
 import { PartsStageHeader, partsFlowHrefs } from './parts-flow'
+import { PurchaseOrderPicker } from './parts-flow-pickers'
+import { NotAvailable } from '@/components/shell/NotAvailable'
+import { fillText, Sentence } from '@/screens/finance/sentence'
 
 type PoStatus = PurchaseOrderRow['status']
 
@@ -89,6 +90,12 @@ function defaultLoadOrder(id: string): Promise<PurchaseOrderRow> {
  *  receive dialog uses before `overReceiptApproved` is sent. The server runs
  *  the same check and owns the boundary.
  *
+ *  The board's barcode scan, its «short delivery: back-order or credit?»
+ *  choice and the supplier-invoice photo have nothing behind them — parts
+ *  carry no barcode, the receive body (`purchaseOrderReceiveBody`) records no
+ *  shortfall decision, and a document cannot be linked to a purchase order —
+ *  so each is a `NotAvailable` region with its heading, not a dead control.
+ *
  *  `api`, `loadOrder` and `partRequests` are injected only by tests. */
 export function GoodsReceipt({
   api: injectedApi,
@@ -100,7 +107,12 @@ export function GoodsReceipt({
   partRequests?: PartRequestsApi | null
 } = {}) {
   const { t } = usePreferences()
-  const { poId = '' } = useParams()
+  /* The order is addressed by path (`/goods-receipt/:poId`) or, on the static
+   * route, by `?po=` — the way `/claims/detail` takes `?id=`. With neither
+   * there is no order to read and the screen offers the real ones to choose. */
+  const { poId: pathPoId } = useParams()
+  const [query] = useSearchParams()
+  const poId = pathPoId ?? query.get('po') ?? ''
   const api = injectedApi === undefined ? procurementApi() : injectedApi
   const requestsApi = injectedRequests === undefined ? partRequestsApi : injectedRequests
 
@@ -132,36 +144,45 @@ export function GoodsReceipt({
     />
   )
 
-  if (!api) {
+  if (!poId) {
     return (
-      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
+      <>
         {header}
-        <Card padded>
-          <EmptyState
-            icon="PackageCheck"
-            title="Receiving needs the live server"
-            description={procurementUnavailableReason()}
-          />
-        </Card>
-      </div>
+        <PurchaseOrderPicker />
+      </>
+    )
+  }
+
+  /* Purchase orders exist only on the workshop's server. Without it the
+   * board's two steps — «Confirm receipt» and «Issue to job» — keep their
+   * headings and say so in user words (the shared procurement reason names the
+   * API URL, which is for the operator, not for the storekeeper). */
+  if (!api) {
+    const reason = "Purchase orders are kept on the workshop's server, which this build is not connected to."
+    return (
+      <>
+        {header}
+        <NotAvailable title="Confirm receipt" reason={reason} />
+        <NotAvailable title="Issue to job" reason={reason} />
+      </>
     )
   }
 
   if (orderQuery.isLoading) {
     return (
-      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
+      <>
         {header}
         <Card>
           <Loading label="Loading the purchase order" />
         </Card>
-      </div>
+      </>
     )
   }
 
   if (orderQuery.isError || !order) {
     const missing = orderQuery.error instanceof RepositoryError && orderQuery.error.code === 'not_found'
     return (
-      <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
+      <>
         {header}
         <Card padded>
           {missing ? (
@@ -174,26 +195,20 @@ export function GoodsReceipt({
             <ErrorState title={t("Couldn't load the purchase order")} onRetry={() => void orderQuery.refetch()} />
           )}
         </Card>
-      </div>
+      </>
     )
   }
 
-  /* The board's order: the lines to count on the left, what the receipt
-   * compares against and does on the right, then the issue step below. */
   return (
-    <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
+    <>
       {header}
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="min-w-0 flex-[999_1_560px]">
-          <ReceivePanel order={order} api={api} />
-        </div>
-        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
-          <ReceiptMatch order={order} api={api} />
-          <AfterReceipt order={order} />
-        </aside>
+      <ReceivePanel order={order} api={api} />
+      <div className="flex flex-wrap gap-6">
+        <ReceiptMatch order={order} api={api} />
+        <AfterReceipt order={order} />
       </div>
       <IssuePanel order={order} api={api} requestsApi={requestsApi} />
-    </div>
+    </>
   )
 }
 
@@ -270,18 +285,6 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
   const [typed, setTyped] = useState<Record<string, string>>({})
   const [issues, setIssues] = useState<readonly ValidationIssue[]>([])
   const [formError, setFormError] = useState<string | null>(null)
-  // The last receipt booked in this visit, for the board's confirmation band.
-  const [receivedUnits, setReceivedUnits] = useState<number | null>(null)
-  const [scan, setScan] = useState('')
-  const [scanMissed, setScanMissed] = useState(false)
-  // Where each part is put away: the part's warehouse zone, read off the parts
-  // register by SKU. A part not yet put away shows no zone.
-  const parts = useCollection('parts', { pageSize: MAX_PAGE_SIZE })
-  const zoneBySku = useMemo(() => {
-    const map = new Map<string, string>()
-    for (const part of parts.data ?? []) if (part.zoneCode) map.set(part.sku.toUpperCase(), part.zoneCode)
-    return map
-  }, [parts.data])
   // One key per attempt: a retry of the same receipt replays instead of
   // booking twice. Changing a quantity makes it a different receipt, so the
   // key is renewed with it, and again after a receipt lands.
@@ -298,10 +301,12 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
       api.receivePurchaseOrder(order.id, input.lines, input.over, attemptKey.current),
     onSuccess: (_saved, input) => {
       const units = input.lines.reduce((sum, line) => sum + line.qty, 0)
-      toast.show({ title: t('Receipt recorded'), description: `${order.code} — ${units} ${t('units')}` })
+      toast.show({
+        title: t('Receipt recorded'),
+        description: fillText(t('{code} — {count} units'), { code: order.code, count: units }),
+      })
       attemptKey.current = procurementIdempotencyKey()
       setTyped({})
-      setReceivedUnits(units)
       void client.invalidateQueries({ queryKey: ['purchase-order-lines', order.id] })
       void client.invalidateQueries({ queryKey: ['purchase-order'] })
       void client.invalidateQueries({ queryKey: ['procurement-purchase-orders'] })
@@ -320,7 +325,7 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
         fieldId: qtyFieldId(line),
         message:
           reason === 'over'
-            ? `${line.description}: ${t('Over the ordered quantity by')} ${overBy}. ${t('Over-receipt needs approval by a role with approve authority on procurement.')}`
+            ? `${fillText(t('{item}: over the ordered quantity by {count}.'), { item: line.description, count: overBy ?? 0 })} ${t('Over-receipt needs approval by a role with approve authority on procurement.')}`
             : `${line.description}: ${t(reason === 'not_whole' ? 'Quantity must be a whole number of units.' : 'Receive a positive whole number of units.')}`,
       })),
     )
@@ -334,9 +339,9 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
     if (overLines.length) {
       const ok = await confirm({
         title: 'Over-receipt needs approval',
-        description: `${t('This delivery exceeds the ordered quantity on')} ${overLines
-          .map(({ line, overBy }) => `${line.description} (+${overBy})`)
-          .join(', ')}. ${t('Approving records the excess explicitly against the order.')}`,
+        description: `${fillText(t('This delivery exceeds the ordered quantity on {lines}.'), {
+          lines: overLines.map(({ line, overBy }) => `${line.description} (+${overBy})`).join(', '),
+        })} ${t('Approving records the excess explicitly against the order.')}`,
         subject: order.code,
         confirmLabel: 'Approve Over-Receipt',
         cancelLabel: 'Cancel',
@@ -351,21 +356,6 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
     receive.mutate({ lines: booking, over })
   }
 
-  /* The board's scan field: a scanner types the part number and presses Enter.
-   * The matching line's quantity takes focus; a number no line carries says so. */
-  function onScanKey(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key !== 'Enter') return
-    event.preventDefault()
-    const wanted = scan.trim().toUpperCase()
-    if (!wanted) return
-    const hit = lines.find((line) => line.partSku?.toUpperCase() === wanted)
-    setScanMissed(!hit)
-    if (hit) {
-      setScan('')
-      document.getElementById(qtyFieldId(hit))?.focus()
-    }
-  }
-
   const outstanding = lines.reduce((sum, line) => sum + remainingOf(line), 0)
   const blockedReason = !mayReceive
     ? t('Your role can view this order but not receive against it.')
@@ -378,14 +368,15 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
       <StatusChip tone="done">{t('Fully received')}</StatusChip>
     ) : line.receivedQty > 0 ? (
       <StatusChip tone="progress">
-        {t('Partly received')} · <span dir="ltr" className="font-mono">{remainingOf(line)}</span> {t('Outstanding')}
+        <Sentence template={t('Partly received · {count} outstanding')} values={{ count: remainingOf(line) }} />
       </StatusChip>
     ) : (
       <StatusChip tone="attention">{t('Awaiting delivery')}</StatusChip>
     )
 
-  // Column order follows `PartsReceive.dc.html`: part, ordered, received,
-  // part number, then the line's outcome.
+  // The board's part, received / ordered and result columns, with the
+  // receiving-now stepper, the part number and the unit cost between them.
+  // The board's put-away bin has no column on an order line and is not drawn.
   const columns: Column<PurchaseOrderLineRow>[] = [
     {
       header: 'Item',
@@ -396,13 +387,6 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
     {
       header: 'Receiving now',
       cell: (line) => <QtyInput line={line} value={valueOf(line)} onChange={setValue} disabled={Boolean(blockedReason)} invalid={issues.some((i) => i.fieldId === qtyFieldId(line))} />,
-    },
-    {
-      header: 'Zone',
-      cell: (line) => {
-        const zone = line.partSku ? zoneBySku.get(line.partSku.toUpperCase()) : undefined
-        return zone ? <span dir="ltr" className="font-mono">{zone}</span> : <span className="text-muted">—</span>
-      },
     },
     {
       header: 'Part number',
@@ -443,35 +427,6 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
           ) : null
         }
       />
-      {receivedUnits !== null ? (
-        <p role="status" className="m-0 flex items-center gap-2 rounded-md bg-blue-tint px-4 py-3 text-sm font-semibold text-blue-ink">
-          <Icon name="CheckCircle2" size={16} className="flex-shrink-0" />
-          {t('Stock updated')} — <span dir="ltr" className="font-mono">{receivedUnits}</span> {t('units')}
-        </p>
-      ) : null}
-      {lines.length ? (
-        <label className="flex h-12 items-center gap-2 rounded-md border-2 border-salis-blue px-3 text-salis-blue focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-salis-blue">
-          <Icon name="ScanLine" size={20} className="flex-shrink-0" />
-          <input
-            dir="ltr"
-            className="min-w-0 flex-1 border-0 bg-transparent font-mono text-[15px] text-heading outline-none placeholder:text-muted"
-            aria-label={t('Scan part barcode')}
-            placeholder={t('Scan part barcode')}
-            value={scan}
-            disabled={Boolean(blockedReason)}
-            onChange={(event) => {
-              setScan(event.target.value)
-              setScanMissed(false)
-            }}
-            onKeyDown={onScanKey}
-          />
-        </label>
-      ) : null}
-      {scanMissed ? (
-        <p role="alert" className="m-0 text-sm font-medium text-orange-ink">
-          {t('No line on this order has that part number.')}
-        </p>
-      ) : null}
       {issues.length ? <ValidationSummary issues={issues} /> : null}
       {formError ? (
         <p role="alert" className="m-0 flex items-start gap-2 text-sm font-medium text-orange-ink">
@@ -479,6 +434,10 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
           {formError}
         </p>
       ) : null}
+      <NotAvailable
+        title="Scan part barcode"
+        reason="Parts carry no barcode in this system, so a scan cannot find the line. Enter the quantity on each line instead."
+      />
       {linesQuery.isError ? (
         <ErrorState title={t("Couldn't load the order lines")} onRetry={() => void linesQuery.refetch()} />
       ) : (
@@ -511,6 +470,16 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
           )}
         />
       )}
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <NotAvailable
+          title="Short delivery: back-order or credit"
+          reason="What is not delivered stays outstanding on the order. Choosing a back-order or a supplier credit for the rest is not recorded in this system."
+        />
+        <NotAvailable
+          title="Invoice photo"
+          reason="A receipt is not stored as a document, so the supplier invoice photo cannot be attached to it."
+        />
+      </div>
       {blockedReason ? <ReadOnlyNotice message={blockedReason} /> : null}
       {isMobile ? (
         <BottomActionBar>{primary}</BottomActionBar>
@@ -607,7 +576,7 @@ function ReceiptMatch({ order, api }: { order: PurchaseOrderRow; api: Procuremen
   const ordered = lines.reduce((sum, line) => sum + line.qty, 0)
   const received = lines.reduce((sum, line) => sum + line.receivedQty, 0)
   return (
-    <Card padded className="flex min-w-0 flex-col gap-4">
+    <Card padded className="flex min-w-0 flex-[999_1_420px] flex-col gap-4">
       <CardHeader icon="Scale" title={<Bilingual en="Order vs. received" inline />} />
       <dl className="m-0 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(160px,1fr))]">
         <div className="flex flex-col gap-1 rounded-md bg-chip px-4 py-3">
@@ -642,7 +611,7 @@ function ReceiptMatch({ order, api }: { order: PurchaseOrderRow; api: Procuremen
 function AfterReceipt({ order }: { order: PurchaseOrderRow }) {
   const { t } = usePreferences()
   return (
-    <Card padded tint="blue" className="flex min-w-0 flex-col gap-3">
+    <Card padded tint="blue" className="flex min-w-0 flex-[1_1_320px] flex-col gap-3">
       <CardHeader icon="Info" title={<Bilingual en="After confirmation" inline />} />
       <p className="m-0 text-sm text-body">
         {t('Confirming books the received quantities into stock against %code.')
@@ -719,7 +688,6 @@ function IssuePanel({
         queue.data?.canIssue ? (
           <Button
             variant="secondary"
-            size="sm"
             loading={issue.isPending && issue.variables?.id === row.id}
             disabled={issue.isPending}
             onClick={() => issue.mutate(row)}
@@ -778,7 +746,7 @@ function IssuePanel({
                 <span dir="ltr" className="font-mono">{row.qty}</span>
               </MobileCardRow>
               {queue.data?.canIssue ? (
-                <Button variant="secondary" size="sm" disabled={issue.isPending} onClick={() => issue.mutate(row)}>
+                <Button variant="secondary" disabled={issue.isPending} onClick={() => issue.mutate(row)}>
                   {t('Issue to job card')}
                 </Button>
               ) : null}

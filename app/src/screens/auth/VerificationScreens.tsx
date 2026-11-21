@@ -1,10 +1,9 @@
 // Design: project/workshop-flow/VerifyCode.dc.html
-// Design: project/workshop-flow/VerifyCode.Mobile.dc.html
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { AuthLayout } from '@/components/shell/AuthLayout'
-import { OneTimeCodeInput } from './OneTimeCodeInput'
-import { AuthAside, AuthPhoneHeader, AuthSplit } from './auth-parts'
+import { AuthCard } from '@/components/shell/AuthCard'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { useToast } from '@/components/ui/Toast'
@@ -13,11 +12,22 @@ import { useSession } from '@/providers/SessionProvider'
 import { API_URL } from '@/data/repository'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { AuthBrandPanel } from './AuthBrandPanel'
+import { EnglishPair } from './EnglishPair'
+import { formatCountdown } from './firstRun'
+import { OneTimeCodeInput } from './OneTimeCodeInput'
+import { resendRefusal, verifyRefusal, type CodeRefusal } from './otpRefusal'
 
 const CODE_LENGTH = 6
 /** Resend throttle from README §6b — the server enforces the same 60 seconds
  *  and answers 429 with a `retry-after`; this is the client half of it. */
 const RESEND_SECONDS = 60
+
+/** English lines the board draws under its Arabic ones; Arabic session only. */
+const EN = {
+  code: 'Enter the 6-digit code',
+  branch: 'Welcome back — choose a branch',
+} as const
 
 /** Where the flow that sent the code says it went — a phone number or an email
  *  address, carried in router state so this screen never has to invent one. */
@@ -29,8 +39,7 @@ function destinationFrom(state: unknown): string | null {
   return null
 }
 
-function maskDestination(destination: string | null): string {
-  if (!destination) return '—'
+function maskDestination(destination: string): string {
   if (destination.includes('@')) {
     const [name, domain] = destination.split('@')
     return `${(name ?? '').slice(0, 2)}•••@${domain ?? ''}`
@@ -50,72 +59,52 @@ function issueLocalCode(): string {
   return String((random[0] as number) % 10 ** CODE_LENGTH).padStart(CODE_LENGTH, '0')
 }
 
-/** The 6-digit code screen (`VerifyCode.dc.html`, `VerifyCode.Mobile.dc.html`).
- *
- *  Drawn by the board but omitted, because the server cannot do them:
- *  - the branch picker after «Verified» — `POST /auth/verify-otp` answers
- *    `{ verified, destination }` and nothing else: no session, no branches;
- *  - «Send via WhatsApp» — `POST /auth/request-otp` accepts the channels
- *    `email` and `sms` only;
- *  - «Last sign-in» on the brand panel — no endpoint reports it.
- *  Recorded as owner questions.
- *
- *  Loading is the verify button's busy state; there is no empty state (the
- *  screen is a form). Error is the inline status line carrying the server's
- *  own message, which names the attempts left. */
-function CodeScreen({
-  icon,
-  title,
-  titleEn,
-  description,
-  children,
-}: {
-  icon: string
-  title: string
-  titleEn: string
-  description: ReactNode
-  children: ReactNode
-}) {
-  const { t, rtl } = usePreferences()
-  const isMobile = useIsMobile()
-  const heading = (
-    <div className="flex flex-col items-center gap-2 text-center">
-      <span className="inline-flex rounded-full bg-tint-blue p-3.5 text-salis-blue">
-        <Icon name={icon} size={26} />
-      </span>
-      <h1 className="m-0 font-display text-2xl font-bold leading-8 text-heading">{t(title)}</h1>
-      {rtl ? (
-        <p lang="en" className="m-0 text-xs text-muted">
-          {titleEn}
-        </p>
-      ) : null}
-      <p className="m-0 text-sm leading-5 text-muted">{description}</p>
-    </div>
-  )
-  if (isMobile) {
-    return (
-      <AuthLayout className="mx-auto max-w-full !p-0">
-        <AuthPhoneHeader title={title} titleEn={titleEn} />
-        <div className="flex flex-col gap-4 p-4">
-          <p className="m-0 text-center text-sm leading-5 text-muted">{description}</p>
-          {children}
-        </div>
-      </AuthLayout>
-    )
-  }
+/** A refusal in the reading language, with the attempts count kept as a
+ *  left-to-right value rather than spliced into a translated sentence. */
+function RefusalText({ refusal }: { refusal: CodeRefusal }) {
+  const { t } = usePreferences()
   return (
-    <AuthLayout className="mx-auto max-w-[1040px]">
-      <AuthSplit aside={<AuthAside />}>
-        {heading}
-        {children}
-      </AuthSplit>
-    </AuthLayout>
+    <>
+      {t(refusal.key)}
+      {refusal.attemptsLeft !== undefined ? (
+        <>
+          {' '}
+          {t('Attempts left')}:{' '}
+          <span dir="ltr" className="font-mono">
+            {refusal.attemptsLeft}
+          </span>
+        </>
+      ) : null}
+    </>
   )
 }
 
-/** SMS one-time code, sent during customer self-signup. */
+const postJson = (path: string, body: unknown) =>
+  fetch(`${API_URL.replace(/\/$/, '')}/${path}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify(body),
+  })
+
+/** The six-digit code check (`VerifyCode.dc.html` and its Dark and Mobile
+ *  boards), then the board's second state.
+ *
+ *  The code goes to `POST /auth/verify-otp`. A refusal is shown under the
+ *  field in the reading language (`otpRefusal.ts`), never as the server's
+ *  English sentence, and the field is cleared for the next attempt.
+ *
+ *  After a verified code the board greets the person by name and offers their
+ *  branches. Neither exists here: verifying a code answers `{ verified: true }`
+ *  and opens no session, so there is no name to greet and no membership list
+ *  to read — the server has no branch-choice route at all; a branch comes with
+ *  the account. The second state keeps the board's heading and shows the
+ *  branch region as not available, then continues where it always did.
+ *
+ *  The board's "Send via WhatsApp" and "last sign-in" panels are drawn the
+ *  same way: no WhatsApp provider is configured, and the last sign-in is read
+ *  from a session this visitor does not have. */
 export function OTPVerification() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const navigate = useNavigate()
   const location = useLocation()
@@ -125,162 +114,235 @@ export function OTPVerification() {
   const [code, setCode] = useState('')
   const [cooldown, setCooldown] = useState(RESEND_SECONDS)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [refusal, setRefusal] = useState<CodeRefusal | null>(null)
+  const [verified, setVerified] = useState(false)
   const [localCode, setLocalCode] = useState(() => (live ? null : issueLocalCode()))
+  const inFlight = useRef(false)
 
   useEffect(() => {
     if (cooldown <= 0) return
-    const timer = setInterval(() => setCooldown((s) => s - 1), 1000)
+    const timer = setInterval(() => setCooldown((s) => Math.max(0, s - 1)), 1000)
     return () => clearInterval(timer)
   }, [cooldown])
 
-  /* A refused code is cleared so the next attempt starts empty, and the
-   * reason stays on screen where the person is looking. */
-  const reject = useCallback((message: string) => {
-    setError(message)
+  const refuse = useCallback((next: CodeRefusal) => {
+    setRefusal(next)
     setCode('')
   }, [])
 
   const verify = useCallback(
     async (entered: string) => {
+      if (inFlight.current) return
+      if (entered.length < CODE_LENGTH) {
+        setRefusal({ key: 'Enter the 6-digit code' })
+        return
+      }
       if (!live) {
-        if (entered !== localCode) return reject(t('That code is not correct.'))
-        navigate('/dashboard', { replace: true })
+        if (entered !== localCode) refuse({ key: 'That code is not correct.' })
+        else setVerified(true)
         return
       }
       if (!destination) {
         /* Reaching this screen without knowing where the code went means the
          * flow that sent it did not pass it on. Saying so beats verifying
          * against nothing and reporting success. */
-        return reject(t('This link is missing the number the code was sent to. Request a new code.'))
+        refuse({ key: 'This link is missing the number the code was sent to. Request a new code.' })
+        return
       }
+
+      inFlight.current = true
       setBusy(true)
-      let ok = false
-      let message = t('That code is not correct.')
+      let outcome: CodeRefusal | null = null
       try {
-        const response = await fetch(`${API_URL.replace(/\/$/, '')}/auth/verify-otp`, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', accept: 'application/json' },
-          body: JSON.stringify({ destination, otp: entered }),
-        })
-        const body = (await response.json().catch(() => null)) as { error?: { message?: string } } | null
-        ok = response.ok
-        if (!ok) message = t(body?.error?.message ?? message)
+        const response = await postJson('auth/verify-otp', { destination, otp: entered })
+        if (!response.ok) {
+          const body = (await response.json().catch(() => null)) as { error?: { message?: string } } | null
+          outcome = verifyRefusal(response.status, body?.error?.message)
+        }
       } catch {
-        message = t('The server could not be reached.')
+        outcome = verifyRefusal(0, undefined)
+      } finally {
+        inFlight.current = false
+        setBusy(false)
       }
-      setBusy(false)
-      if (!ok) return reject(message)
-      navigate('/dashboard', { replace: true })
+      if (outcome) refuse(outcome)
+      else setVerified(true)
     },
-    [destination, live, localCode, navigate, reject, t],
+    [destination, live, localCode, refuse]
   )
 
   const resend = useCallback(async () => {
-    setCooldown(RESEND_SECONDS)
-    setError(null)
+    setRefusal(null)
     if (!live) {
       const next = issueLocalCode()
       setLocalCode(next)
-      toast.show({ title: t('Resend Code'), description: `${t('Development code')}: ${next}` })
+      setCooldown(RESEND_SECONDS)
+      toast.show({ title: t('Resend Code'), description: t('A new code was issued in this build.') })
       return
     }
     if (!destination) {
-      reject(t('This link is missing the number the code was sent to. Request a new code.'))
+      setRefusal({ key: 'This link is missing the number the code was sent to. Request a new code.' })
       return
     }
-    const response = await fetch(`${API_URL.replace(/\/$/, '')}/auth/request-otp`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ channel: destination.includes('@') ? 'email' : 'sms', destination }),
+    const response = await postJson('auth/request-otp', {
+      channel: destination.includes('@') ? 'email' : 'sms',
+      destination,
     }).catch(() => null)
     if (!response || !response.ok) {
-      const seconds = Number(response?.headers.get('retry-after') ?? RESEND_SECONDS)
+      const retry = Number(response?.headers.get('retry-after'))
+      setCooldown(Number.isFinite(retry) && retry > 0 ? retry : RESEND_SECONDS)
       toast.show({
         title: t('Resend Code'),
-        description: `${t('Another code can be requested in')} ${seconds}s`,
+        description: t(resendRefusal(response?.status ?? 0).key),
         error: true,
       })
       return
     }
+    setCooldown(RESEND_SECONDS)
     toast.show({ title: t('Resend Code'), description: t('A new code is on its way.') })
-  }, [destination, live, reject, t, toast])
+  }, [destination, live, t, toast])
 
-  const status = error ?? `${code.length} / ${CODE_LENGTH}`
+  const back = (
+    <Link to="/login" className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold">
+      <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={18} aria-hidden />
+      {t('Change number')}
+    </Link>
+  )
 
   return (
-    <CodeScreen
-      icon="MessageSquareText"
-      title="OTP Verification"
-      titleEn="OTP Verification"
-      description={
-        <>
-          {t('Enter the 6-digit code sent to')}{' '}
-          {/* Saudi numbers are Latin digits inside Arabic copy — pinned LTR
-              so the country code doesn't jump to the wrong end. */}
-          <span className="font-semibold text-heading" dir="ltr">
-            {destination ? maskDestination(destination) : t('your registered number')}
-          </span>
-        </>
-      }
-    >
-      <div className="flex flex-col gap-3">
-        <OneTimeCodeInput
-          value={code}
-          onChange={(next) => {
-            setError(null)
-            setCode(next)
-          }}
-          onComplete={(entered) => void verify(entered)}
-          length={CODE_LENGTH}
-          label={t('Verification code')}
-          invalid={error !== null}
-          disabled={busy}
-          autoFocus
-        />
-        <p
-          role="status"
-          className={cn('m-0 text-center text-[13px]', error ? 'font-semibold text-orange-ink' : 'text-muted')}
-        >
-          {busy ? t('Verifying…') : status}
-        </p>
-      </div>
-
-      {localCode ? (
-        /* Labelled, not hidden. This build has no messaging provider, so the
-           code was issued here and delivered nowhere — and the screen says
-           so rather than implying an SMS arrived. */
-        <p className="m-0 rounded border border-border bg-inset px-3 py-2 text-[12px] text-muted">
-          {t('No messaging provider is configured in this build. Code issued locally')}:{' '}
-          <span data-testid="local-code" className="font-mono font-bold text-heading" dir="ltr">
-            {localCode}
-          </span>
-        </p>
-      ) : null}
-
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
-        <span>{t("Didn't receive a code?")}</span>
-        <Button variant="ghost" size="sm" disabled={cooldown > 0} onClick={() => void resend()}>
-          {t('Resend Code')}
-          {cooldown > 0 ? (
-            <span data-testid="resend-countdown" dir="ltr" className="ms-1 font-mono">
-              {`(${cooldown}s)`}
-            </span>
-          ) : null}
-        </Button>
-      </div>
-      <span className="sr-only" aria-live="polite">
-        {cooldown > 0 ? `${t('Resend available in')} ${cooldown}s` : t('You can request a new code now.')}
-      </span>
-      <p className="m-0 text-center text-xs text-muted">{t('We never ask for this code by phone.')}</p>
-      <button
-        type="button"
-        onClick={() => navigate(-1)}
-        className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1 border-none bg-transparent p-0 text-sm font-semibold text-link focus-visible:ring-2 focus-visible:ring-salis-blue"
+    <div className="flex min-h-viewport flex-wrap bg-page font-ui text-body">
+      <main
+        id="main-content"
+        className="flex flex-[1_1_560px] flex-col items-center justify-center px-4 pb-[calc(2rem+var(--safe-bottom))] pt-[calc(2rem+var(--safe-top))] desktop:px-6 desktop:py-12"
       >
-        {t('Change number')}
-      </button>
-    </CodeScreen>
+        <div className="flex w-full max-w-[440px] flex-col gap-6">
+          {back}
+          {verified ? (
+            <>
+              <span
+                role="status"
+                className="inline-flex items-center gap-2 self-start rounded-full bg-blue-tint px-3 py-1.5 text-sm font-semibold text-salis-blue-ink"
+              >
+                <Icon name="Check" size={16} strokeWidth={3} aria-hidden />
+                {t('Verified')}
+              </span>
+              <div className="flex flex-col gap-1">
+                <h1 className="m-0 font-display text-[28px] font-bold leading-9 text-heading">{t('Choose a branch')}</h1>
+                <EnglishPair text={EN.branch} className="text-[15px] leading-6" />
+              </div>
+              <NotAvailable
+                title="Branch"
+                reason="Verifying a code does not open a session, and the server has no branch choice before sign-in. The branch comes with the account."
+              />
+              {/* The verify opened no session, so the button says only
+                  "Continue": it goes where the route guard sends a reader
+                  with no session (sign-in) rather than promising a signed-in
+                  dashboard. Whether verify-otp should open a session is an
+                  open owner decision. */}
+              <Button size="lg" className="w-full" onClick={() => navigate('/dashboard', { replace: true })}>
+                {t('Continue')}
+              </Button>
+            </>
+          ) : (
+            <>
+              <div className="flex flex-col gap-1">
+                <h1 className="m-0 font-display text-[28px] font-bold leading-9 text-heading">{t('OTP Verification')}</h1>
+                <EnglishPair text={EN.code} className="text-[15px] leading-6" />
+                <p className="m-0 mt-1 text-[15px] text-muted">
+                  {t('Enter the 6-digit code sent to')}{' '}
+                  {/* Saudi numbers are Latin digits inside Arabic copy — pinned
+                      LTR so the country code doesn't jump to the wrong end. */}
+                  <span className="font-semibold text-heading" dir="ltr">
+                    {destination ? maskDestination(destination) : t('your registered number')}
+                  </span>
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <OneTimeCodeInput
+                  id="otp-code"
+                  value={code}
+                  onChange={(next) => {
+                    setCode(next)
+                    if (next) setRefusal(null)
+                  }}
+                  onComplete={(entered) => void verify(entered)}
+                  length={CODE_LENGTH}
+                  label={t('Verification code')}
+                  invalid={Boolean(refusal)}
+                  disabled={busy}
+                  autoFocus
+                />
+                <p
+                  id="otp-code-message"
+                  role="status"
+                  className={cn('m-0 -mt-3 text-center text-[13px]', refusal ? 'text-orange-ink' : 'text-muted')}
+                >
+                  {refusal ? (
+                    <RefusalText refusal={refusal} />
+                  ) : (
+                    <span dir="ltr" className="font-mono">{`${code.length} / ${CODE_LENGTH}`}</span>
+                  )}
+                </p>
+              </div>
+
+              <Button size="lg" className="w-full" onClick={() => void verify(code)} disabled={busy}>
+                {busy ? t('Verifying…') : t('Verify')}
+              </Button>
+
+              {localCode ? (
+                /* Labelled, not hidden. This build has no messaging provider,
+                   so the code was issued here and delivered nowhere — and the
+                   screen says so rather than implying an SMS arrived. */
+                <p className="m-0 rounded-lg border border-border bg-inset px-3 py-2 text-[13px] text-muted">
+                  {t('No messaging provider is configured in this build. Code issued locally')}:{' '}
+                  <span data-testid="local-code" className="font-mono font-bold text-heading" dir="ltr">
+                    {localCode}
+                  </span>
+                </p>
+              ) : null}
+
+              <div className="flex flex-wrap items-center justify-between gap-3 text-[13px] text-muted">
+                <span>
+                  {cooldown > 0 ? (
+                    <>
+                      {t('Resend available in')}{' '}
+                      <span data-testid="resend-countdown" dir="ltr" className="font-mono font-semibold text-heading">
+                        {formatCountdown(cooldown)}
+                      </span>
+                    </>
+                  ) : (
+                    t("Didn't receive a code?")
+                  )}
+                </span>
+                {/* Throttled rather than a live link that could be hammered. */}
+                <Button variant="ghost" disabled={cooldown > 0} onClick={() => void resend()}>
+                  {t('Resend Code')}
+                </Button>
+              </div>
+              {/* Announced once per state, not every second the timer ticks. */}
+              <span aria-live="polite" className="sr-only">
+                {cooldown > 0 ? t('A new code can be requested when the timer ends.') : t('You can request a new code now.')}
+              </span>
+
+              <NotAvailable
+                title="Send via WhatsApp"
+                reason="No WhatsApp provider is configured, so the code cannot be sent by WhatsApp."
+              />
+
+              <p className="m-0 text-xs text-muted">{t('We never ask for this code by phone.')}</p>
+            </>
+          )}
+        </div>
+      </main>
+
+      <AuthBrandPanel>
+        <NotAvailable
+          title="Last sign-in"
+          reason="The last sign-in is read from your session, which opens after this step."
+        />
+      </AuthBrandPanel>
+    </div>
   )
 }
 
@@ -295,19 +357,25 @@ export function TwoFactorVerification() {
   const { t } = usePreferences()
   const navigate = useNavigate()
   const { live } = useSession()
+  const isMobile = useIsMobile()
   const [code, setCode] = useState('')
-  const [error, setError] = useState<string | null>(null)
   const [localCode, setLocalCode] = useState(() => (live ? null : issueLocalCode()))
+  const [error, setError] = useState<string | null>(null)
 
   function verify(entered: string) {
-    setCode('')
+    if (entered.length < CODE_LENGTH) {
+      setError(t('Enter the 6-digit code'))
+      return
+    }
     if (live) {
+      setCode('')
       setError(
-        t('Two-factor sign-in is not available on this deployment: no authenticator has been enrolled.'),
+        t('Two-factor sign-in is not available on this deployment: no authenticator has been enrolled.')
       )
       return
     }
     if (entered !== localCode) {
+      setCode('')
       setError(t('That code is not correct.'))
       return
     }
@@ -315,135 +383,67 @@ export function TwoFactorVerification() {
   }
 
   return (
-    <CodeScreen
-      icon="ShieldCheck"
-      title="Two-Factor Verification"
-      titleEn="Two-Factor Verification"
-      description={t('Enter the code from your authenticator app')}
-    >
-      <OneTimeCodeInput
-        value={code}
-        onChange={(next) => {
-          setError(null)
-          setCode(next)
-        }}
-        onComplete={verify}
-        length={CODE_LENGTH}
-        label={t('Verification code')}
-        invalid={error !== null}
-        autoFocus
-      />
-      {error ? (
-        <p role="status" className="m-0 text-center text-[13px] font-semibold text-orange-ink">
-          {error}
+    <AuthLayout className={isMobile ? 'mx-auto max-w-full' : 'mx-auto max-w-[420px]'}>
+      <AuthCard
+        center
+        icon="ShieldCheck"
+        title={t('Two-Factor Verification')}
+        titleEn="Two-Factor Verification"
+        description={t('Enter the code from your authenticator app')}
+        className={isMobile ? 'p-4' : undefined}
+      >
+        <OneTimeCodeInput
+          value={code}
+          onChange={(next) => {
+            setCode(next)
+            if (error) setError(null)
+          }}
+          onComplete={verify}
+          length={CODE_LENGTH}
+          autoFocus
+          label={t('Verification code')}
+          invalid={error !== null || undefined}
+        />
+        <CodeError message={error} />
+        <Button size="lg" className="w-full" onClick={() => verify(code)}>
+          {t('Verify')}
+        </Button>
+        {localCode ? (
+          <p className="mt-3 rounded border border-border bg-inset px-3 py-2 text-[12px] text-muted">
+            {t('No authenticator is enrolled in this build. Code issued locally')}:{' '}
+            <span data-testid="local-code" className="font-mono font-bold text-heading" dir="ltr">
+              {localCode}
+            </span>{' '}
+            <button
+              type="button"
+              onClick={() => setLocalCode(issueLocalCode())}
+              className="inline-flex min-h-11 cursor-pointer items-center border-none bg-transparent p-0 font-semibold text-salis-blue focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+            >
+              {t('Refresh')}
+            </button>
+          </p>
+        ) : null}
+        <p className="mt-3.5 text-xs text-muted">
+          {t('Code refreshes every 30 seconds')}
         </p>
-      ) : null}
-      {localCode ? (
-        <p className="m-0 rounded border border-border bg-inset px-3 py-2 text-[12px] text-muted">
-          {t('No authenticator is enrolled in this build. Code issued locally')}:{' '}
-          <span data-testid="local-code" className="font-mono font-bold text-heading" dir="ltr">
-            {localCode}
-          </span>{' '}
-          <button
-            type="button"
-            onClick={() => setLocalCode(issueLocalCode())}
-            className="cursor-pointer border-none bg-transparent p-0 font-semibold text-salis-blue focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-          >
-            {t('Refresh')}
-          </button>
-        </p>
-      ) : null}
-      <p className="m-0 text-center text-xs text-muted">{t('Code refreshes every 30 seconds')}</p>
-    </CodeScreen>
-  )
-}
-
-/** Device PIN entry with an on-screen keypad. */
-export function CreatePIN() {
-  const { t } = usePreferences()
-  const navigate = useNavigate()
-  const isMobile = useIsMobile()
-  const [pin, setPin] = useState('')
-
-  // Four digits in and the PIN is set — advance to biometric enrolment.
-  useEffect(() => {
-    if (pin.length < 4) return
-    const timer = setTimeout(() => navigate('/biometric-setup'), 300)
-    return () => clearTimeout(timer)
-  }, [pin, navigate])
-
-  const press = (key: string) => {
-    if (key === '⌫') setPin((p) => p.slice(0, -1))
-    else if (key) setPin((p) => (p.length < 4 ? p + key : p))
-  }
-
-  return (
-    <AuthLayout controls={false} className={isMobile ? 'mx-auto max-w-full' : 'mx-auto max-w-[340px]'}>
-      <div className="flex flex-col items-center gap-5">
-        <h2 className={`font-display font-bold text-heading ${isMobile ? 'text-lg' : 'text-xl'}`}>{t('Create PIN')}</h2>
-
-        <div className="flex gap-3" dir="ltr" role="status" aria-label={`${t('Digits entered')}: ${pin.length}/4`}>
-          {Array.from({ length: 4 }, (_, i) => (
-            <span
-              key={i}
-              className={cn(
-                'h-4 w-4 rounded-full border border-border',
-                i < pin.length ? 'bg-salis-gradient' : 'bg-inset'
-              )}
-            />
-          ))}
-        </div>
-
-        <div className={`grid gap-3 ${isMobile ? 'grid-cols-[repeat(3,56px)]' : 'grid-cols-[repeat(3,64px)]'}`}>
-          {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map((key, index) =>
-            key ? (
-              <button
-                key={key}
-                type="button"
-                onClick={() => press(key)}
-                aria-label={key === '⌫' ? t('Delete') : key}
-                className={`cursor-pointer rounded-full border border-border bg-card font-display font-bold text-heading transition-colors duration-150 hover:bg-inset ${isMobile ? 'h-14 w-14 text-lg' : 'h-16 w-16 text-xl'} focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2`}
-              >
-                {key}
-              </button>
-            ) : (
-              <span key={`gap-${index}`} />
-            )
-          )}
-        </div>
-      </div>
+      </AuthCard>
     </AuthLayout>
   )
 }
 
-/** Optional biometric enrolment. Skippable — the design offers both paths. */
-export function BiometricSetup() {
-  const { t } = usePreferences()
-  const isMobile = useIsMobile()
-
+/** The reason a code was refused, beside the field it belongs to: orange with
+ *  an icon, and announced, because a toast is gone before a screen reader
+ *  finishes it. */
+function CodeError({ message }: { message: string | null }) {
+  if (!message) return null
   return (
-    <AuthLayout controls={false} className={isMobile ? 'mx-auto max-w-full' : 'mx-auto max-w-[360px]'}>
-      <div className={`flex flex-col items-center text-center ${isMobile ? 'gap-3' : 'gap-4'}`}>
-        <span className={`inline-flex animate-pulse motion-reduce:animate-none rounded-full bg-tint-blue text-salis-blue ${isMobile ? 'p-4' : 'p-[22px]'}`}>
-          <Icon name="Fingerprint" size={isMobile ? 32 : 40} />
-        </span>
-        <h1 className={`font-display font-extrabold text-heading ${isMobile ? 'text-lg' : 'text-xl'}`}>{t('Biometric Setup')}</h1>
-        <p className="font-action text-sm text-muted">
-          {t('Use your fingerprint or face to sign in faster')}
-        </p>
-        <Link
-          to="/dashboard"
-          className="mt-2 box-border inline-flex h-12 w-full items-center justify-center whitespace-nowrap rounded-lg bg-salis-orange text-sm font-semibold text-on-orange no-underline hover:text-on-orange hover:no-underline"
-        >
-          {t('Continue')}
-        </Link>
-        <Link
-          to="/dashboard"
-          className="whitespace-nowrap font-action text-[13px] text-muted no-underline hover:no-underline"
-        >
-          {t('Skip for now')}
-        </Link>
-      </div>
-    </AuthLayout>
+    <p role="alert" className="-mt-3 mb-4 flex items-center justify-center gap-1.5 text-[13px] text-orange-ink">
+      <Icon name="AlertCircle" size={14} />
+      {message}
+    </p>
   )
 }
+
+/* Create PIN and Biometric Setup live in `DeviceSecurityScreens.tsx`; the
+ * route table imports them from here. */
+export { BiometricSetup, CreatePIN } from './DeviceSecurityScreens'

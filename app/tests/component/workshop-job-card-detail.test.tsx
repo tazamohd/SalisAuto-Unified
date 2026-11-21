@@ -161,7 +161,10 @@ describe('JobCardDetail — finish estimate', () => {
     renderWithProviders(<JobCardDetail />, { role: 'owner', route: '/job-card-detail?id=JC-ETA-02' })
     await screen.findByRole('heading', { level: 1, name: 'JC-ETA-02' })
 
-    expect(screen.getByText('Paused')).toBeInTheDocument()
-    expect(screen.queryByText(/Dec 24, 2026/)).not.toBeInTheDocument()
+    // Both readers of the server's estimate say so: the hero's Expected done
+    // figure (the board's) and the assignment block's Est. Completion cell.
+    expect(screen.getAllByText('Paused')).toHaveLength(2)
+    // Neither reader leaks the withdrawn time, with or without its year.
+    expect(screen.queryByText(/Dec 24/)).not.toBeInTheDocument()
   })
 })

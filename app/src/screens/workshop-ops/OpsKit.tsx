@@ -11,6 +11,7 @@ import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useToast } from '@/components/ui/Toast'
 import { RepositoryError } from '@/data/repository'
 import { useCollection } from '@/data/useCollection'
+import { refusalText } from '@/lib/refusal-text'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import type { JobRow } from '@/screens/workshop/stages'
@@ -25,15 +26,6 @@ export interface OpsKpi {
 
 /** The page frame: desktop header or mobile header, with the primary action
  *  beside it. `title`/`subtitle` arrive already translated. */
-/** A secondary button drawn as a link: raised, line border, ink text. Shared
- *  by the workshop-ops screens that send the reader to another screen rather
- *  than acting on this one - a real `<a href>`, so it is a navigation to the
- *  browser and to a screen reader, not a button that happens to navigate. */
-export const LINK_BUTTON =
-  'inline-flex h-11 items-center gap-2 rounded border border-border bg-card px-4 text-sm font-semibold text-body no-underline ' +
-  'transition-colors duration-200 hover:border-salis-blue hover:no-underline ' +
-  'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue'
-
 export function OpsPage({
   icon,
   title,
@@ -86,19 +78,25 @@ export function KpiGrid({ kpis }: { kpis: readonly OpsKpi[] }) {
 }
 
 /** Why the tiles are absent on a build with no API, rather than figures
- *  counted in the browser from one page of rows. */
+ *  counted in the browser from one page of rows.
+ *
+ *  `endpoint` names the server aggregate the tiles come from. It is kept on
+ *  the element (`data-endpoint`) for whoever inspects the page, and is never
+ *  printed: an API path means nothing to the person reading the note. */
 export function ServerTotalsNote({ endpoint }: { endpoint: string }) {
   const { t } = usePreferences()
   return (
-    <div className="flex items-start gap-3 rounded-lg border border-border bg-salis-blue/[.05] px-4 py-3">
+    <div
+      data-endpoint={endpoint}
+      className="flex items-start gap-3 rounded-lg border border-border bg-salis-blue/[.05] px-4 py-3"
+    >
       <span className="flex flex-shrink-0 rounded-lg bg-tint-blue p-2 text-salis-blue">
         <Icon name="Info" size={16} />
       </span>
       <div className="min-w-0 text-[13px]">
         <p className="font-semibold text-heading">{t('Totals are computed by the server')}</p>
         <p className="mt-0.5 text-muted">
-          {t('These figures count every record, so they need a server aggregate this build has no API for:')}{' '}
-          <span dir="ltr" translate="no" className="font-mono text-[11px] text-body">{endpoint}</span>
+          {t('These figures count every record, so they need the live server, which this build is not connected to.')}
         </p>
       </div>
     </div>
@@ -138,10 +136,12 @@ export function Section({ title, children, trailing }: { title: string; children
   )
 }
 
-/** Runs a write, reports the server's own words on failure, and refreshes the
- *  pack's summaries and the named collections on success. */
+/** Runs a write, reports a refusal in the reader's language (`refusalText`:
+ *  the server's reason when it sent both languages, a translated sentence for
+ *  its code otherwise), and refreshes the pack's summaries and the named
+ *  collections on success. A build with no API (`liveOnly`) is told so plainly. */
 export function useOpsAction(collections: readonly string[] = []) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const [busy, setBusy] = useState(false)
@@ -157,7 +157,10 @@ export function useOpsAction(collections: readonly string[] = []) {
     } catch (cause) {
       toast.show({
         title: t('That did not go through'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description:
+          cause instanceof RepositoryError && cause.code === 'unsupported'
+            ? t('Needs the live server')
+            : refusalText(cause, t, rtl),
         error: true,
       })
       return null

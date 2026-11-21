@@ -40,24 +40,19 @@ const rows = vi.hoisted(() => ({
 
 vi.mock('@/data/useCollection', async () => {
   const actual = await vi.importActual<typeof import('@/data/useCollection')>('@/data/useCollection')
+  const collection = (key: string) => ({
+    data: rows.failing.includes(key) ? undefined : ((rows as Record<string, unknown[]>)[key] ?? []),
+    isLoading: false,
+    isError: rows.failing.includes(key),
+    error: null,
+    refetch: () => undefined,
+  })
   return {
     ...actual,
-    useCollection: (key: string) => ({
-      data: rows.failing.includes(key) ? undefined : ((rows as Record<string, unknown[]>)[key] ?? []),
-      isLoading: false,
-      isError: rows.failing.includes(key),
-      error: null,
-      refetch: () => undefined,
-    }),
-    /* The invoice register reads the whole collection at once (it totals
-     * every row), through the same rows as `useCollection`. */
-    useWholeCollection: (key: string) => ({
-      data: rows.failing.includes(key) ? undefined : ((rows as Record<string, unknown[]>)[key] ?? []),
-      isLoading: false,
-      isError: rows.failing.includes(key),
-      error: rows.failing.includes(key) ? new Error(`${key} unavailable`) : null,
-      refetch: () => undefined,
-    }),
+    useCollection: collection,
+    /* The register reads the whole collection, every page, so its totals are
+     * the register's rather than one page's. The rows are the same rows. */
+    useWholeCollection: collection,
     useEntity: (key: string, id?: string) => ({
       data:
         id === undefined
@@ -311,7 +306,8 @@ describe('recording a payment', () => {
   })
 
   it('reuses the key when the same payment is retried after a failure', async () => {
-    spies.recordPayment.mockRejectedValueOnce(new Error('The server could not be reached.'))
+    const { RepositoryError } = await import('@/data/repository')
+    spies.recordPayment.mockRejectedValueOnce(new RepositoryError('network', 'fetch failed'))
     spies.recordPayment.mockResolvedValueOnce({ payment: {}, invoice: { balanceHalalas: 0 } })
     const user = await openPaymentDialog()
     const dialog = await screen.findByRole('dialog')
@@ -343,19 +339,46 @@ describe('recording a payment', () => {
     expect(spies.recordPayment.mock.calls[0][2]).not.toBe(spies.recordPayment.mock.calls[1][2])
   })
 
-  it('shows the server’s own words when it refuses, and claims nothing', async () => {
+  it('says a refusal in the reader’s words, never the server’s raw sentence, and claims nothing', async () => {
     const { RepositoryError } = await import('@/data/repository')
     spies.recordPayment.mockRejectedValue(
-      new RepositoryError('rule_violated', 'A cancelled invoice cannot take a payment.')
+      new RepositoryError('rule_violated', 'raw server sentence')
     )
     const user = await openPaymentDialog()
     const dialog = await screen.findByRole('dialog')
     await user.click(within(dialog).getByRole('button', { name: /Record payment/ }))
 
     expect(
-      await within(dialog).findByText('A cancelled invoice cannot take a payment.')
-    ).toBeInTheDocument()
+      (await within(dialog).findAllByText('The server refused this because of a workshop rule.')).length
+    ).toBeGreaterThan(0)
+    expect(within(dialog).queryByText('raw server sentence')).not.toBeInTheDocument()
     expect(screen.queryByText('Payment recorded')).not.toBeInTheDocument()
+  })
+
+  it('uses the server’s reason when it sent it in both languages', async () => {
+    const { RepositoryError } = await import('@/data/repository')
+    spies.recordPayment.mockRejectedValue(
+      new RepositoryError('rule_violated', 'raw server sentence', {
+        messages: { en: 'A cancelled invoice cannot take a payment.', ar: 'لا تقبل فاتورة ملغاة أي دفعة.' },
+      })
+    )
+    const user = await openPaymentDialog()
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: /Record payment/ }))
+
+    expect(
+      (await within(dialog).findAllByText('A cancelled invoice cannot take a payment.')).length
+    ).toBeGreaterThan(0)
+    expect(within(dialog).queryByText('raw server sentence')).not.toBeInTheDocument()
+  })
+
+  it('names the payment methods from the contract’s labels', async () => {
+    await openPaymentDialog()
+    const dialog = await screen.findByRole('dialog')
+    const method = within(dialog).getByLabelText(/Method/) as HTMLSelectElement
+    const labels = Array.from(method.options).map((option) => option.textContent)
+    expect(labels).toContain('Credit card')
+    expect(labels).toContain('Bank transfer')
   })
 })
 
@@ -367,6 +390,15 @@ describe('recording a payment in Arabic', () => {
     const amount = within(dialog).getAllByText(/ SAR$/)[0]
     expect(amount).toHaveAttribute('dir', 'ltr')
     expect(amount.className).toContain('font-mono')
+  })
+
+  it('names the payment methods in Arabic', async () => {
+    await openPaymentDialog('accountant', 'ar')
+    const dialog = await screen.findByRole('dialog')
+    const method = dialog.querySelector('select[name="method"]') as HTMLSelectElement
+    const labels = Array.from(method.options).map((option) => option.textContent)
+    expect(labels).toEqual(expect.arrayContaining(['مدى', 'نقدًا', 'تحويل بنكي', 'بطاقة ائتمان']))
+    expect(labels).not.toContain('Bank transfer')
   })
 })
 

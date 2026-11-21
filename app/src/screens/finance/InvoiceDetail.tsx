@@ -1,16 +1,4 @@
-// Design: project/finance-flow/CustomerInvoice.dc.html
-/*  These two lines named project/workshop-flow/InvoiceDetail.dc.html and its
- *  phone board until a review read both. That was wrong. Those boards draw a
- *  printable simplified tax invoice: a letterhead carrying the workshop's VAT
- *  and CR numbers, one bordered article, a VAT-inclusive five-column line
- *  table, a QR that is always on the page, and a navy total pill. This screen
- *  is the accounting form the docblock below describes, and every region it
- *  draws - the accounting menu, the breadcrumb, the status rail, the smart
- *  buttons, the four tabs, the totals down to the amount due, the chatter - is
- *  on CustomerInvoice and on no other board. The tax-invoice document is the
- *  shape of app/src/screens/workshop/InvoicePrint.tsx, which carries no design
- *  header; it has not been reviewed against that board, so this comment claims
- *  nothing for it. */
+/* Design: project/workshop-flow/InvoiceDetail.dc.html (and .Mobile) */
 import { useId, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { cn } from '@/lib/cn'
@@ -28,24 +16,29 @@ import { Tab, TabList, TabPanel, Tabs } from '@/components/ui/Tabs'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { AccountingMenu } from '@/screens/accounting/AccountingMenu'
-import { BillingPhoneFrame } from './billing-phone-parts'
 import { InvoiceStatusBadge, paymentStateOf } from './Invoices'
+import { AccountPaymentStateChip } from '@/components/ui/AccountPaymentStateChip'
+import { PaymentStateChip } from '@/components/ui/PaymentStateChip'
 import { invoiceActionsFor, useInvoiceLifecycle } from './InvoiceActions'
 import { InvoiceQr } from './InvoiceQr'
-import { RecordPaymentModal, type PayableInvoice } from './RecordPaymentModal'
+import type { PayableInvoice } from './RecordPaymentModal'
+import { NotAvailable } from '@/components/shell/NotAvailable'
+import { Unavailable } from '@/components/ui/Unavailable'
+import { PAYMENT_METHOD_LABELS, type PaymentMethodCode } from '@contract'
 import { fromHalalas, invoiceMoney, lineUnitHalalas, paymentHalalas, roundHalfUp } from './money'
+import { Sentence } from './sentence'
 import { zatcaLabel } from './zatca-label'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useEntity, MAX_PAGE_SIZE } from '@/data/useCollection'
 import { JournalItemsPanel } from '@/screens/accounting/journal-items-panel'
-import { Chatter, KeyValue, LinesTable, MatchedPayments, Notice } from './invoice-detail-parts'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 
 /** The Phase-2 and document-chain columns `GET /invoices/:id` serves beside the
  *  design's fixture shape (`invoiceRow` in packages/contract). All optional: a
  *  fixture row carries none of them, and a Phase-1 invoice has the ZATCA ones
  *  null. */
-export interface InvoiceExtras {
+interface InvoiceExtras {
   _id?: string
   _version?: number
   _createdAt?: string
@@ -63,8 +56,8 @@ export interface InvoiceExtras {
 
 /** The status rail, from the invoice's own columns.
  *
- *  `CustomerInvoice.dc.html` draws Draft → Posted → ZATCA cleared → Partially
- *  paid → Paid. The rail drawn here follows the order the server actually
+ *  The finance boards draw Draft → Posted → ZATCA cleared → Partially paid →
+ *  Paid. The rail drawn here follows the order the server actually
  *  moves in (`invoiceStatus` in packages/contract):
  *
  *  - a **standard** (B2B) Phase-2 invoice is cleared by ZATCA *before* it is
@@ -107,11 +100,12 @@ export function invoiceRail(invoice: { status: string; paidHalalas?: number } & 
   }
 }
 
-/** One customer invoice, Odoo-form style (`CustomerInvoice.dc.html`):
- *  accounting menu, breadcrumb, title with the mono document number, the
- *  status rail, smart buttons, a key/value header, tabs for lines, journal
- *  items, ZATCA and other info, the totals with the amount due, and a chatter
- *  built from what the invoice and its payments record.
+/** One customer invoice, laid out as the workshop-flow board
+ *  `InvoiceDetail{,.Mobile}.dc.html`: accounting menu, breadcrumb, title with
+ *  the mono document number, the status rail, smart buttons, a key/value
+ *  header, tabs for lines, journal items, ZATCA and other info, the totals with
+ *  the amount due, the payment and ZATCA side cards, and the activity log
+ *  («السجل · Activity») built from what the invoice and its payments record.
  *
  *  **Every figure in the totals is the server's.** `subtotalHalalas`,
  *  `taxHalalas`, `discountHalalas`, `totalHalalas`, `paidHalalas` and
@@ -125,18 +119,17 @@ export function invoiceRail(invoice: { status: string; paidHalalas?: number } & 
  *  one of them. That is the honest answer to two sources of truth, and the
  *  seeded data has exactly that disagreement today.
  *
- *  Drawn on the board, not here: the per-line revenue account and tax code
- *  (an invoice line carries neither — VAT is invoice-level), payment terms
- *  and the analytic branch (no column), the customer statement smart button
- *  (no per-customer statement route yet), and the chatter's log-note and
- *  activity buttons (invoices have no notes endpoint). */
+ *  Drawn on the board and not backed, each a `NotAvailable` region on the
+ *  page: the workshop letterhead and the vehicle (the invoice carries neither)
+ *  and sending by WhatsApp (no messaging provider). A build with no API shows
+ *  the fixture's unattributed lines and says the invoice's own lines and its
+ *  subtotal/VAT split need the live server. */
 export function InvoiceDetail() {
   const { t, rtl, language } = usePreferences()
   const { can, canScreen } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const [paying, setPaying] = useState<PayableInvoice | null>(null)
   const [tab, setTab] = useState('lines')
   const chatterId = useId()
 
@@ -150,6 +143,10 @@ export function InvoiceDetail() {
   const isLoading = invoiceId ? single.isLoading : list.isLoading
   const error = invoiceId ? single.error : list.error
   const extras = (invoice ?? {}) as InvoiceExtras
+  /* On a phone the shell's navy app bar is the only header, and it names
+   * the page as the board's mobile canvas does; without this it fell back
+   * to the wordmark or the nav section's label. */
+  useMobileAppBar({ title: invoice ? `${t('Customer invoice')} ${invoice.id}` : t('Customer invoice') })
 
   /* The API attributes lines and payments to their invoice; the design bundle's
    * fixtures carry one unattributed set of each. Filtering on a column the
@@ -184,33 +181,22 @@ export function InvoiceDetail() {
 
   const { issue, cancel, busy } = useInvoiceLifecycle()
 
-  /* The phone keeps its own sub-header in the states that have no invoice yet
-   * (`/invoice-detail` is in `OWNS_MOBILE_CHROME`). */
-  const bare = (node: ReactNode) =>
-    isMobile ? (
-      <BillingPhoneFrame backTo="/invoices" title="Invoice">
-        {node}
-      </BillingPhoneFrame>
-    ) : (
-      node
-    )
-
-  if (isLoading) return bare(<Loading label="Loading invoice..." />)
+  if (isLoading) return <Loading label="Loading invoice..." />
 
   if (error) {
-    return bare(
+    return (
       <Card className="p-6">
         <ErrorState
           title={t("Couldn't load this invoice")}
           description={error.message}
           onRetry={() => void (invoiceId ? single.refetch() : list.refetch())}
         />
-      </Card>,
+      </Card>
     )
   }
 
   if (!invoice) {
-    return bare(
+    return (
       <Card className="p-6">
         <EmptyState
           icon="FileQuestion"
@@ -222,7 +208,7 @@ export function InvoiceDetail() {
             </Link>
           }
         />
-      </Card>,
+      </Card>
     )
   }
 
@@ -254,91 +240,47 @@ export function InvoiceDetail() {
     'text-[13px] font-semibold text-heading no-underline hover:border-salis-blue hover:bg-blue-tint ' +
     'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue'
 
-  const phonePrimary = allowed.pay ? (
-    <Button size="lg" disabled={pending} onClick={() => setPaying(payable)}>
-      <Icon name="CreditCard" size={15} />
-      {t('Record payment')}
-    </Button>
-  ) : allowed.issue ? (
-    <Button size="lg" disabled={pending} onClick={() => void issue(payable)}>
-      <Icon name="Send" size={15} />
-      {t('Issue invoice')}
-    </Button>
-  ) : null
+  return (
+    <div className="flex max-w-[1280px] flex-col gap-5">
+      <AccountingMenu active="customers" />
 
-  if (isMobile) {
-    return (
-      <>
-        <BillingPhoneFrame
-          backTo="/invoices"
-          title={invoice.id}
-          code
-          subtitle={`${t('Tax invoice')} · ${invoice.cust}`}
-          primary={phonePrimary}
-        >
-          <Card
-            tint={money.balanceHalalas > 0 ? 'orange' : 'blue'}
-            aria-label={t('Payment status')}
-            className="flex flex-col gap-2 p-4"
+      {isMobile ? (
+        <BackLink to="/invoices" label="Invoices" />
+      ) : (
+        <BreadcrumbNav
+          items={[
+            { label: 'Customers' },
+            { label: 'Customer invoices', to: '/invoices' },
+            { label: invoice.id },
+          ]}
+        />
+      )}
+
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1
+            className={cn(
+              'm-0 flex flex-wrap items-baseline gap-x-3 font-display font-bold text-heading',
+              isMobile ? 'text-2xl leading-8' : 'text-[26px] leading-[34px]'
+            )}
           >
+            <span>{t('Customer invoice')}</span>
+            <span dir="ltr" className={cn('font-mono', isMobile ? 'text-xl' : 'text-[22px]')}>
+              {invoice.id}
+            </span>
+          </h1>
+          <p className="m-0 flex flex-wrap items-center gap-2 text-sm text-muted">
+            <Bilingual en="Tax invoice" ar="فاتورة ضريبية" inline />
+            <span aria-hidden="true">·</span>
+            <span>{invoice.cust}</span>
             <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />
-            <Money sar={fromHalalas(money.totalHalalas)} className="font-mono text-[32px] font-semibold text-heading" />
-          </Card>
-          <div className="flex flex-wrap items-center gap-2">
-          {/* The page's one orange action is the next step on the rail: take
-           * the money on an issued invoice, issue a draft. */}
-          {/* An issued invoice is never edited: it is credited (ZATCA type
-           * 381) from the credit-note screen, which raises the note. */}
-          {mayCredit ? (
-            <Button variant="secondary" onClick={() => navigate('/refund-management')}>
-              <Icon name="FilePlus" size={15} />
-              {t('Credit note')}
-            </Button>
-          ) : null}
-          {/* Chasing payment needs the notification service (Part 4), which is
-              not built and has no endpoint in API_ENDPOINTS.md. Shown and
-              disabled with the reason, rather than wired to nothing. */}
-          <Button
-            variant="secondary"
-            disabled
-            title={t('Reminders need the notification service, which is not built yet.')}
-          >
-            <Icon name="Bell" size={15} />
-            {t('Send reminder')}
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => window.open(`/invoice-print?id=${encodeURIComponent(invoice.id)}`, '_blank')}
-          >
-            <Icon name="Printer" size={15} />
-            {t('Print')}
-          </Button>
-          {/* Cancel sits apart from the forward actions: it is the destructive one. */}
-          {allowed.cancel ? (
-            <Button variant="ghost" disabled={pending} onClick={() => void cancel(payable)}>
-              <Icon name="CircleX" size={15} />
-              {t('Cancel invoice')}
-            </Button>
-          ) : null}
+          </p>
         </div>
+      </div>
+
+      {rail && !isMobile ? <WorkflowStepper stages={rail.stages} current={rail.current} /> : null}
 
       <div className="flex flex-wrap gap-2">
-        {extras.jobCardId ? (
-          <Link
-            to={`/job-card-detail?id=${encodeURIComponent(job.data?.id ?? extras.jobCardId)}`}
-            className={smartClass}
-          >
-            <span className="flex items-center gap-1.5">
-              <Icon name="Wrench" size={14} className="text-link" />
-              {t('Job card')}
-            </span>
-            {job.data?.id ? (
-              <span dir="ltr" className="font-mono text-xs font-medium text-muted">
-                {job.data.id}
-              </span>
-            ) : null}
-          </Link>
-        ) : null}
         <button
           type="button"
           className={smartClass}
@@ -369,9 +311,10 @@ export function InvoiceDetail() {
 
       <div className="flex flex-wrap items-start gap-5">
         <Card className="flex min-w-0 flex-[999_1_560px] flex-col gap-5 p-5 desktop:px-6">
+          {/* The board's document header: issue date in both calendars, customer,
+              the job it bills and the due date. */}
           <dl className={cn('m-0 grid gap-x-8 gap-y-3.5 text-sm', isMobile ? 'grid-cols-1' : 'grid-cols-2')}>
-            <KeyValue label={t('Customer')}>{invoice.cust}</KeyValue>
-            <KeyValue label={t('Invoice date')}>
+            <KeyValue label={t('Issued')}>
               {issuedPair ? (
                 <>
                   <span lang="ar" className="block">{issuedPair.hijri}</span>
@@ -383,9 +326,31 @@ export function InvoiceDetail() {
                 <span className="text-muted">{t('Not yet issued')}</span>
               )}
             </KeyValue>
-            <KeyValue label={t('Due date')}>{t(invoice.due)}</KeyValue>
-            <KeyValue label={t('ZATCA')}>{t(zatcaLabel(invoice.status, extras.zatcaStatus))}</KeyValue>
+            <KeyValue label={t('Customer')}>{invoice.cust}</KeyValue>
+            <KeyValue label={t('Job')}>
+              {extras.jobCardId ? (
+                <Link
+                  to={`/job-card-detail?id=${encodeURIComponent(job.data?.id ?? extras.jobCardId)}`}
+                  className="font-mono text-salis-blue"
+                  dir="ltr"
+                >
+                  {job.data?.id ?? t('Job card')}
+                </Link>
+              ) : (
+                '—'
+              )}
+            </KeyValue>
+            <KeyValue label={t('Due date')}>
+              {/* Through `formatDate`: the fixture carries a pre-formatted
+                * English date, and the server an ISO one. Either read as
+                * English on an Arabic page until it goes through here. */}
+              <span dir="ltr" className="font-mono">{formatDate(invoice.due, language)}</span>
+            </KeyValue>
           </dl>
+          <NotAvailable
+            title="The workshop letterhead and the vehicle are not available yet"
+            reason="The invoice carries no workshop name, VAT or CR number, and no vehicle, so the board's header block is not drawn."
+          />
 
           <Tabs value={tab} onChange={setTab}>
             <TabList label="Invoice tabs">
@@ -399,20 +364,22 @@ export function InvoiceDetail() {
               <LinesTable lines={lines} rtl={rtl} isMobile={isMobile} />
               {!serverId && lines.length > 0 ? (
                 <p className="m-0 text-xs text-muted">
-                  {t(
-                    'The design fixtures carry one unattributed set of line items. Set VITE_API_URL to see this invoice’s own lines.'
-                  )}
+                  {t('These are sample line items, not this invoice’s own. Its lines need the live server.')}
                 </p>
               ) : null}
 
               {subtotalDisagrees ? (
                 <Notice>
-                  {t('These lines total')}{' '}
-                  <Money sar={fromHalalas(lineSumHalalas)} className="font-semibold" />{' '}
-                  {t('but the server holds a subtotal of')}{' '}
-                  <Money sar={fromHalalas(money.subtotalHalalas)} className="font-semibold" />
-                  {'. '}
-                  {t('The server’s figure is the invoice; the difference is reported, not reconciled here.')}
+                  <span>
+                    <Sentence
+                      template={t('These lines total {lines}, but the server holds a subtotal of {subtotal}.')}
+                      values={{
+                        lines: <Money sar={fromHalalas(lineSumHalalas)} className="font-semibold" />,
+                        subtotal: <Money sar={fromHalalas(money.subtotalHalalas)} className="font-semibold" />,
+                      }}
+                    />{' '}
+                    {t('The server’s figure is the invoice; the difference is reported, not reconciled here.')}
+                  </span>
                 </Notice>
               ) : null}
 
@@ -428,9 +395,7 @@ export function InvoiceDetail() {
                     <SummaryRow label={t('VAT 15%')} halalas={money.taxHalalas} />
                   </>
                 ) : (
-                  <p className="m-0 text-xs text-muted">
-                    {t('The subtotal and VAT split is computed by the API. Set VITE_API_URL to see it.')}
-                  </p>
+                  <Unavailable label="Subtotal and VAT" reason="Needs the live server" />
                 )}
                 <div className="flex justify-between border-0 border-t border-solid border-border pt-2 text-base font-bold text-heading">
                   <span>{t('Total')}</span>
@@ -540,83 +505,25 @@ export function InvoiceDetail() {
           <MatchedPayments matched={invoice.matchedPayments ?? []} paymentState={paymentStateOf(invoice)} />
         </Card>
 
-        <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
-          <Card
-            tint={money.balanceHalalas > 0 ? 'orange' : 'blue'}
-            aria-label={t('Payment status')}
-            className="flex flex-col gap-2 p-5"
-          >
-            <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-5">
+          <Card className="flex flex-col gap-3 p-5">
+            <Bilingual en="Payment" as="h2" inline className="m-0 font-display text-base font-bold text-heading" />
+            <div className="flex items-center justify-between gap-2">
               <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />
-              <Money
-                sar={fromHalalas(money.balanceHalalas)}
-                className={money.balanceHalalas > 0 ? 'text-2xl font-bold text-orange-ink' : 'text-2xl font-bold text-salis-blue'}
-              />
+              {money.fromServer ? (
+                <Money
+                  sar={fromHalalas(money.balanceHalalas)}
+                  className={
+                    money.balanceHalalas > 0 ? 'text-lg font-bold text-orange-ink' : 'text-lg font-bold text-salis-blue'
+                  }
+                />
+              ) : null}
             </div>
-            <p className="m-0 text-xs text-muted">
-              {money.fromServer ? t('Balance on the invoice, as the server holds it.') : t('The balance is computed by the API. Set VITE_API_URL to see it.')}
-            </p>
-          </Card>
-          <Card id={chatterId} className="flex flex-col gap-1 p-5">
-            <h2 className="m-0 mb-1.5 font-display text-base font-bold text-heading">
-              <Bilingual en="Activity" ar="السجل" />
-            </h2>
-            <Chatter
-              payments={payments}
-              invoice={invoice}
-              extras={extras}
-              rtl={rtl}
-              language={language}
-            />
-          </Card>
-        </aside>
-      </div>
-
-        </BillingPhoneFrame>
-        {paying ? (
-          <RecordPaymentModal invoice={paying} open onClose={() => setPaying(null)} />
-      ) : null}
-      </>
-    )
-  }
-
-  return (
-    <div className="flex max-w-[1280px] flex-col gap-5">
-      <AccountingMenu active="customers" />
-
-      {isMobile ? (
-        <BackLink to="/invoices" label="Invoices" />
-      ) : (
-        <BreadcrumbNav
-          items={[{ label: 'Invoices', to: '/invoices' }, { label: invoice.id }]}
-        />
-      )}
-
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1
-            className={cn(
-              'm-0 flex flex-wrap items-baseline gap-x-3 font-display font-bold text-heading',
-              isMobile ? 'text-2xl leading-8' : 'text-[26px] leading-[34px]'
-            )}
-          >
-            <span>{t('Customer invoice')}</span>
-            <span dir="ltr" className={cn('font-mono', isMobile ? 'text-xl' : 'text-[22px]')}>
-              {invoice.id}
-            </span>
-          </h1>
-          <p className="m-0 flex flex-wrap items-center gap-2 text-sm text-muted">
-            <Bilingual en="Tax invoice" ar="فاتورة ضريبية" inline />
-            <span aria-hidden="true">·</span>
-            <span>{invoice.cust}</span>
-            <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col gap-2 [&>*]:w-full [&>*]:justify-center">
           {/* The page's one orange action is the next step on the rail: take
            * the money on an issued invoice, issue a draft. */}
           {allowed.pay ? (
-            <Button disabled={pending} onClick={() => setPaying(payable)}>
+            <Button disabled={pending} onClick={() => navigate(`/invoice-payment?id=${encodeURIComponent(invoice.id)}`)}>
               <Icon name="CreditCard" size={15} />
               {t('Record payment')}
             </Button>
@@ -661,263 +568,284 @@ export function InvoiceDetail() {
             </Button>
           ) : null}
         </div>
-      </div>
 
-      {rail && !isMobile ? <WorkflowStepper stages={rail.stages} current={rail.current} /> : null}
-
-      <div className="flex flex-wrap gap-2">
-        {extras.jobCardId ? (
-          <Link
-            to={`/job-card-detail?id=${encodeURIComponent(job.data?.id ?? extras.jobCardId)}`}
-            className={smartClass}
-          >
-            <span className="flex items-center gap-1.5">
-              <Icon name="Wrench" size={14} className="text-link" />
-              {t('Job card')}
-            </span>
-            {job.data?.id ? (
-              <span dir="ltr" className="font-mono text-xs font-medium text-muted">
-                {job.data.id}
-              </span>
-            ) : null}
-          </Link>
-        ) : null}
-        <button
-          type="button"
-          className={smartClass}
-          onClick={() => document.getElementById(chatterId)?.scrollIntoView({ block: 'start' })}
-        >
-          <span className="flex items-center gap-1.5">
-            <Icon name="CreditCard" size={14} className="text-link" />
-            {t('Payments')}
-          </span>
-          <span dir="ltr" className="font-mono text-xs font-medium text-muted">
-            {payments.length}
-          </span>
-        </button>
-        {mayViewLedger ? (
-          <button type="button" className={smartClass} onClick={() => setTab('journal')}>
-            <span className="flex items-center gap-1.5">
-              <Icon name="BookOpen" size={14} className="text-link" />
-              {t('Journal items')}
-            </span>
-            {journal.data ? (
-              <span dir="ltr" className="font-mono text-xs font-medium text-muted">
-                {entries.length}
-              </span>
-            ) : null}
-          </button>
-        ) : null}
-      </div>
-
-      <div className="flex flex-wrap items-start gap-5">
-        <Card className="flex min-w-0 flex-[999_1_560px] flex-col gap-5 p-5 desktop:px-6">
-          <dl className={cn('m-0 grid gap-x-8 gap-y-3.5 text-sm', isMobile ? 'grid-cols-1' : 'grid-cols-2')}>
-            <KeyValue label={t('Customer')}>{invoice.cust}</KeyValue>
-            <KeyValue label={t('Invoice date')}>
-              {issuedPair ? (
-                <>
-                  <span lang="ar" className="block">{issuedPair.hijri}</span>
-                  <span lang="en" dir="ltr" className="block text-xs font-normal text-muted">
-                    {issuedPair.gregorian}
-                  </span>
-                </>
-              ) : (
-                <span className="text-muted">{t('Not yet issued')}</span>
-              )}
-            </KeyValue>
-            <KeyValue label={t('Due date')}>{t(invoice.due)}</KeyValue>
-            <KeyValue label={t('ZATCA')}>{t(zatcaLabel(invoice.status, extras.zatcaStatus))}</KeyValue>
-          </dl>
-
-          <Tabs value={tab} onChange={setTab}>
-            <TabList label="Invoice tabs">
-              <Tab id="lines">{t('Line items')}</Tab>
-              <Tab id="journal">{t('Journal items')}</Tab>
-              <Tab id="zatca">{t('ZATCA')}</Tab>
-              <Tab id="other">{t('Other info')}</Tab>
-            </TabList>
-
-            <TabPanel id="lines" className="flex flex-col gap-4 pt-4">
-              <LinesTable lines={lines} rtl={rtl} isMobile={isMobile} />
-              {!serverId && lines.length > 0 ? (
-                <p className="m-0 text-xs text-muted">
-                  {t(
-                    'The design fixtures carry one unattributed set of line items. Set VITE_API_URL to see this invoice’s own lines.'
-                  )}
-                </p>
-              ) : null}
-
-              {subtotalDisagrees ? (
-                <Notice>
-                  {t('These lines total')}{' '}
-                  <Money sar={fromHalalas(lineSumHalalas)} className="font-semibold" />{' '}
-                  {t('but the server holds a subtotal of')}{' '}
-                  <Money sar={fromHalalas(money.subtotalHalalas)} className="font-semibold" />
-                  {'. '}
-                  {t('The server’s figure is the invoice; the difference is reported, not reconciled here.')}
-                </Notice>
-              ) : null}
-
-              <div className="flex w-full max-w-[420px] flex-col gap-2 self-end">
-                {money.fromServer ? (
-                  <>
-                    <SummaryRow label={t('Subtotal')} halalas={money.subtotalHalalas} />
-                    {money.discountHalalas > 0 ? (
-                      <SummaryRow label={t('Discount')} halalas={-money.discountHalalas} />
-                    ) : null}
-                    {/* Its own line (MASTER §9), in the same `… SAR` form as
-                        every other amount (see `Money`). */}
-                    <SummaryRow label={t('VAT 15%')} halalas={money.taxHalalas} />
-                  </>
-                ) : (
-                  <p className="m-0 text-xs text-muted">
-                    {t('The subtotal and VAT split is computed by the API. Set VITE_API_URL to see it.')}
-                  </p>
-                )}
-                <div className="flex justify-between border-0 border-t border-solid border-border pt-2 text-base font-bold text-heading">
-                  <span>{t('Total')}</span>
-                  <Money sar={fromHalalas(money.totalHalalas)} className="font-bold" />
-                </div>
-                <SummaryRow label={t('Paid')} halalas={-money.paidHalalas} muted />
-                <div className="flex justify-between border-0 border-t border-solid border-border pt-2 text-base font-bold">
-                  {/* Outstanding money is orange; settled is brand blue. */}
-                  <span className={money.balanceHalalas > 0 ? 'text-orange-ink' : 'text-heading'}>
-                    {t('Amount due')}
-                  </span>
-                  <Money
-                    sar={fromHalalas(money.balanceHalalas)}
-                    className={
-                      money.balanceHalalas > 0 ? 'text-lg font-bold text-orange-ink' : 'text-lg font-bold text-salis-blue'
-                    }
-                  />
-                </div>
-                {paidDisagrees ? (
-                  <p className="m-0 text-xs text-orange-ink">
-                    {t('The payments listed do not add up to the paid figure on the invoice.')}
-                  </p>
-                ) : null}
-              </div>
-            </TabPanel>
-
-            <TabPanel id="journal" className="pt-4">
-              {/* The ledger behind the invoice, read from the server's own
-                  document read: the entries the invoice posted and the
-                  accounts each one moved — the depth a bookkeeper reads a
-                  journal items tab at. */}
-              <JournalItemsPanel kind="invoice" documentId={serverId} />
-            </TabPanel>
-
-            <TabPanel id="zatca" className="flex flex-col gap-4 pt-4">
-              <dl className={cn('m-0 grid gap-x-8 gap-y-3.5 text-sm', isMobile ? 'grid-cols-1' : 'grid-cols-2')}>
-                <KeyValue label={t('Status')}>{t(zatcaLabel(invoice.status, extras.zatcaStatus))}</KeyValue>
-                <KeyValue label={t('Profile')}>
-                  {extras.zatcaProfile ? t(extras.zatcaProfile === 'standard' ? 'Standard (B2B)' : 'Simplified (B2C)') : '—'}
-                </KeyValue>
-                <KeyValue label={t('UUID')}>
-                  {extras.zatcaUuid ? <span dir="ltr" className="break-all font-mono text-xs">{extras.zatcaUuid}</span> : '—'}
-                </KeyValue>
-                <KeyValue label={t('Invoice counter (ICV)')}>
-                  {extras.icv != null ? <span dir="ltr" className="font-mono">{extras.icv}</span> : '—'}
-                </KeyValue>
-              </dl>
-              {extras.zatcaStatus ? null : (
-                <p className="m-0 text-xs text-muted">
-                  {invoice.status === 'draft'
-                    ? t('A draft is not submitted to ZATCA. It is signed and submitted when it is issued.')
-                    : t('Issued without a ZATCA Phase 2 certificate: this invoice carries the Phase 1 QR only and was not submitted for clearance or reporting.')}
-                </p>
-              )}
-              <div className="flex items-start gap-3 rounded-lg border border-border p-4">
-                {qrCode ? (
-                  <InvoiceQr payload={qrCode} size={96} />
-                ) : (
-                  <span className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded border border-dashed border-border-strong bg-inset text-muted">
-                    <Icon name="QrCode" size={28} />
-                  </span>
-                )}
-                <div className="min-w-0">
-                  <p className="m-0 text-xs leading-[1.5] text-body">
-                    {t('ZATCA-compliant e-invoice. Scan the QR to verify with the tax authority.')}
-                  </p>
-                  {qrCode ? (
-                    <p className="m-0 mt-1.5 truncate font-mono text-xs text-muted" dir="ltr" title={qrCode}>
-                      {qrCode}
-                    </p>
-                  ) : (
-                    <p className="m-0 mt-1.5 text-xs text-muted">
-                      {t('The QR payload is assigned when the invoice is issued.')}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </TabPanel>
-
-            <TabPanel id="other" className="pt-4">
-              <dl className={cn('m-0 grid gap-x-8 gap-y-3.5 text-sm', isMobile ? 'grid-cols-1' : 'grid-cols-2')}>
-                <KeyValue label={t('Estimate')}>
-                  {extras.estimateId && canScreen('EstimateDetail') ? (
-                    <MonoId id={extras.estimateId} to={`/estimate-detail?id=${encodeURIComponent(extras.estimateId)}`} />
-                  ) : extras.estimateId ? (
-                    <MonoId id={extras.estimateId} />
-                  ) : (
-                    '—'
-                  )}
-                </KeyValue>
-                <KeyValue label={t('Credited')}>
-                  {money.fromServer ? <Money sar={fromHalalas(extras.creditedHalalas ?? 0)} /> : '—'}
-                </KeyValue>
-                <KeyValue label={t('Created')}>
-                  {extras._createdAt ? (
-                    <span dir="ltr" className="font-mono text-xs">{formatDate(extras._createdAt, language, DATE_TIME)}</span>
-                  ) : '—'}
-                </KeyValue>
-                <KeyValue label={t('Last updated')}>
-                  {extras._updatedAt ? (
-                    <span dir="ltr" className="font-mono text-xs">{formatDate(extras._updatedAt, language, DATE_TIME)}</span>
-                  ) : '—'}
-                </KeyValue>
-              </dl>
-            </TabPanel>
-          </Tabs>
-          <MatchedPayments matched={invoice.matchedPayments ?? []} paymentState={paymentStateOf(invoice)} />
-        </Card>
-
-        <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
-          <Card
-            tint={money.balanceHalalas > 0 ? 'orange' : 'blue'}
-            aria-label={t('Payment status')}
-            className="flex flex-col gap-2 p-5"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <InvoiceStatusBadge status={invoice.status} paymentState={paymentStateOf(invoice)} />
-              <Money
-                sar={fromHalalas(money.balanceHalalas)}
-                className={money.balanceHalalas > 0 ? 'text-2xl font-bold text-orange-ink' : 'text-2xl font-bold text-salis-blue'}
-              />
-            </div>
-            <p className="m-0 text-xs text-muted">
-              {money.fromServer ? t('Balance on the invoice, as the server holds it.') : t('The balance is computed by the API. Set VITE_API_URL to see it.')}
-            </p>
-          </Card>
-          <Card id={chatterId} className="flex flex-col gap-1 p-5">
-            <h2 className="m-0 mb-1.5 font-display text-base font-bold text-heading">
-              <Bilingual en="Activity" ar="السجل" />
-            </h2>
-            <Chatter
-              payments={payments}
-              invoice={invoice}
-              extras={extras}
-              rtl={rtl}
-              language={language}
+            <NotAvailable
+              title="Sending by WhatsApp is not available yet"
+              reason="There is no messaging service to send the invoice through; print it or share the PDF from the print page."
             />
           </Card>
-        </aside>
+
+          <Card className="flex flex-col gap-3 p-5">
+            <Bilingual en="ZATCA" ar="منصة فاتورة" as="h2" inline className="m-0 font-display text-base font-bold text-heading" />
+            <dl className="m-0 grid grid-cols-1 gap-y-3 text-sm">
+              <KeyValue label={t('Status')}>{t(zatcaLabel(invoice.status, extras.zatcaStatus))}</KeyValue>
+              <KeyValue label={t('Invoice counter (ICV)')}>
+                {extras.icv != null ? <span dir="ltr" className="font-mono">{extras.icv}</span> : '—'}
+              </KeyValue>
+              <KeyValue label={t('UUID')}>
+                {extras.zatcaUuid ? <span dir="ltr" className="break-all font-mono text-xs">{extras.zatcaUuid}</span> : '—'}
+              </KeyValue>
+            </dl>
+          </Card>
+
+        <Card id={chatterId} className="flex min-w-0 flex-[1_1_300px] flex-col gap-1 p-5">
+          <h2 className="m-0 mb-1.5 font-display text-base font-bold text-heading">
+            <Bilingual en="Activity" ar="السجل" inline />
+          </h2>
+          <Chatter
+            payments={payments}
+            invoice={invoice}
+            extras={extras}
+            rtl={rtl}
+            language={language}
+          />
+        </Card>
+        </div>
       </div>
 
-      {paying ? (
-        <RecordPaymentModal invoice={paying} open onClose={() => setPaying(null)} />
+    </div>
+  )
+}
+
+type LineRow = { desc: string; ar?: string; qty: number; part?: string; unit?: number; unitPriceHalalas?: number; kind?: string }
+
+function LinesTable({ lines, rtl, isMobile }: { lines: readonly LineRow[]; rtl: boolean; isMobile: boolean }) {
+  const { t } = usePreferences()
+  if (lines.length === 0) {
+    return (
+      <EmptyState
+        icon="List"
+        title={t('No line items')}
+        description={t('This invoice carries no priced lines.')}
+      />
+    )
+  }
+  if (isMobile) {
+    /* Five columns in 358px wrap every word of the item name, so on a phone
+     * each line reads as a small card: item and amount on top, code and
+     * qty × unit price beneath. */
+    return (
+      <ul className="m-0 flex list-none flex-col p-0">
+        {lines.map((line, index) => (
+          <li key={`${line.part || line.desc}-${index}`} className="flex flex-col gap-1 border-0 border-t border-solid border-border py-3">
+            <div className="flex items-start justify-between gap-3">
+              <span className="min-w-0 text-sm text-body">{rtl && line.ar ? line.ar : line.desc}</span>
+              <Money
+                sar={fromHalalas(roundHalfUp(line.qty * lineUnitHalalas(line)))}
+                className="flex-shrink-0 font-semibold text-heading"
+              />
+            </div>
+            <div className="flex items-center justify-between gap-3 text-xs text-muted">
+              <span className="font-mono" dir="ltr">{line.part || '—'}</span>
+              <span className="flex items-center gap-1" dir="ltr">
+                <span className="font-mono">{line.qty} ×</span>
+                <Money sar={fromHalalas(lineUnitHalalas(line))} />
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-sm">
+        <thead>
+          <tr>
+            <Th align="start">{t('Item')}</Th>
+            <Th align="start">{t('Code')}</Th>
+            <Th align="end">{t('Qty')}</Th>
+            <Th align="end">{t('Unit price')}</Th>
+            <Th align="end">{t('Amount')}</Th>
+          </tr>
+        </thead>
+        <tbody>
+          {lines.map((line, index) => (
+            <tr key={`${line.part || line.desc}-${index}`}>
+              <td className="border-0 border-b border-solid border-border px-2.5 py-2.5 align-top text-body">
+                {rtl && line.ar ? line.ar : line.desc}
+              </td>
+              <td className="border-0 border-b border-solid border-border px-2.5 py-2.5 align-top">
+                <span className="font-mono text-xs text-muted" dir="ltr">{line.part || '—'}</span>
+              </td>
+              <td className="border-0 border-b border-solid border-border px-2.5 py-2.5 text-end align-top text-body">
+                <span dir="ltr" className="font-mono">{line.qty}</span>
+              </td>
+              <td className="border-0 border-b border-solid border-border px-2.5 py-2.5 text-end align-top">
+                <Money sar={fromHalalas(lineUnitHalalas(line))} className="text-body" />
+              </td>
+              <td className="border-0 border-b border-solid border-border px-2.5 py-2.5 text-end align-top">
+                <Money
+                  sar={fromHalalas(roundHalfUp(line.qty * lineUnitHalalas(line)))}
+                  className="font-semibold text-heading"
+                />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+type PaymentRow = { date: string; method: string; ar_method?: string; ref?: string; amount?: number; amountHalalas?: number }
+
+/** A payment's method in the session's language, from the contract's own
+ *  names (`PAYMENT_METHOD_LABELS`). A method the contract does not name is the
+ *  record's own text — its Arabic where the row carries one — never a raw
+ *  value passed to `t()`. */
+function methodLabel(payment: PaymentRow, rtl: boolean): string {
+  if (Object.hasOwn(PAYMENT_METHOD_LABELS, payment.method)) {
+    return PAYMENT_METHOD_LABELS[payment.method as PaymentMethodCode][rtl ? 'ar' : 'en']
+  }
+  return rtl && payment.ar_method ? payment.ar_method : payment.method
+}
+
+/** The chatter, from what the records hold: each payment, the ZATCA state,
+ *  the issue and the draft's creation — newest first. Nothing here is a
+ *  message a person wrote; invoices have no notes endpoint, so the board's
+ *  log-note and activity buttons are not drawn. */
+function Chatter({
+  payments,
+  invoice,
+  extras,
+  rtl,
+  language,
+}: {
+  payments: readonly PaymentRow[]
+  invoice: { id: string; status: string }
+  extras: InvoiceExtras
+  rtl: boolean
+  language: Parameters<typeof formatDate>[1]
+}) {
+  const { t } = usePreferences()
+  const stamp = (value: string) => (
+    <span dir="ltr" className="font-mono">{formatDate(value, language, DATE_TIME)}</span>
+  )
+  return (
+    <ol className="m-0 flex list-none flex-col p-0">
+      {payments.length === 0 ? (
+        <LogEntry title={t('No payments yet')} muted>
+          {t('Record one from the actions above.')}
+        </LogEntry>
+      ) : (
+        payments.map((payment, index) => (
+          <LogEntry
+            key={`${payment.ref || 'payment'}-${index}`}
+            title={
+              <>
+                {t('Payment recorded')}{' '}
+                {payment.ref ? <span dir="ltr" className="font-mono">{payment.ref}</span> : null}
+              </>
+            }
+          >
+            <Money sar={fromHalalas(paymentHalalas(payment))} className="font-semibold text-heading" />
+            {' · '}
+            {methodLabel(payment, rtl)}
+            {' · '}
+            {/* The date only, so no 00:00 is implied where the fixture
+              * carries no time; `stamp` above is for a real timestamp. */}
+            <span dir="ltr" className="font-mono">{formatDate(payment.date, language)}</span>
+          </LogEntry>
+        ))
+      )}
+      {extras.zatcaStatus ? (
+        <LogEntry title={t(zatcaLabel(invoice.status, extras.zatcaStatus))}>
+          {extras.zatcaUuid ? (
+            <>
+              UUID <span dir="ltr" className="font-mono">{extras.zatcaUuid}</span>
+            </>
+          ) : null}
+        </LogEntry>
       ) : null}
+      {extras.issuedAt ? (
+        <LogEntry
+          title={invoice.status === 'pending_clearance' ? t('Issued, awaiting ZATCA clearance') : t('Issued and posted')}
+        >
+          {stamp(extras.issuedAt)}
+        </LogEntry>
+      ) : null}
+      {extras._createdAt ? <LogEntry title={t('Draft created')}>{stamp(extras._createdAt)}</LogEntry> : null}
+    </ol>
+  )
+}
+
+function LogEntry({ title, children, muted }: { title: ReactNode; children?: ReactNode; muted?: boolean }) {
+  return (
+    <li className="flex flex-col gap-0.5 border-0 border-b border-solid border-border py-2.5 text-[13px] last:border-b-0">
+      <strong className={muted ? 'font-semibold text-muted' : 'font-semibold text-heading'}>{title}</strong>
+      {children ? <span className="text-muted">{children}</span> : null}
+    </li>
+  )
+}
+
+function KeyValue({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs font-semibold text-muted">{label}</dt>
+      <dd className="m-0 mt-0.5 font-semibold text-heading">{children}</dd>
+    </div>
+  )
+}
+
+function Notice({ children }: { children: ReactNode }) {
+  return (
+    <p
+      role="status"
+      className="m-0 flex flex-wrap items-center gap-1.5 rounded-lg border border-orange-tint-border bg-orange-tint px-3 py-2 text-[13px] text-orange-ink"
+    >
+      <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange-ink" />
+      {children}
+    </p>
+  )
+}
+
+function Th({ children, align }: { children: ReactNode; align: 'start' | 'end' }) {
+  return (
+    <th
+      scope="col"
+      className={cn(
+        'border-0 border-b border-solid border-border px-2.5 py-2.5 text-xs font-semibold text-muted',
+        align === 'end' ? 'text-end' : 'text-start'
+      )}
+    >
+      {children}
+    </th>
+  )
+}
+
+/** The payments matched against this invoice's move in Accounting (finance
+ *  F1-07): each with the amount it settled, its journal and its own state,
+ *  under the invoice's payment state. Renders nothing for an invoice with no
+ *  move yet or no match — the chatter above still lists every payment taken. */
+function MatchedPayments({
+  matched,
+  paymentState,
+}: {
+  matched: readonly { paymentId: string; amountHalalas: number; paymentDate: string; state: string; journalCode: string | null }[]
+  paymentState: string | null
+}) {
+  const { t } = usePreferences()
+  if (matched.length === 0) return null
+  return (
+    <div className="border-t border-border">
+      <div className="flex items-center justify-between gap-3 px-[18px] py-[13px]">
+        <p className="font-display text-sm font-bold text-heading">{t('Matched in Accounting')}</p>
+        <PaymentStateChip state={paymentState} />
+      </div>
+      <div className="flex flex-col">
+        {matched.map((payment) => (
+          <div key={payment.paymentId} className="flex items-center gap-3 border-t border-border px-[18px] py-3">
+            <div className="min-w-0 flex-1">
+              <p className="font-mono text-[12px] text-heading" dir="ltr">
+                {payment.journalCode ?? '—'} · {payment.paymentDate}
+              </p>
+            </div>
+            <AccountPaymentStateChip state={payment.state} />
+            <Money sar={fromHalalas(payment.amountHalalas)} className="font-semibold text-heading" />
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

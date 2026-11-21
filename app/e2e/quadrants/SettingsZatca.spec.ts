@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar, say } from '../shell-app-bar'
+import { expectNoEndpointText } from '../not-available'
 
 /**
  * SettingsZatca → `ZATCA-Settings` (`/zatca-settings`), both compositions, in
@@ -25,7 +27,7 @@ async function open(
   await seedLanguage(context, lang)
   const page = await context.newPage()
   await gotoReady(page, '/zatca-settings')
-  return { context, page }
+  return { context, page, lang }
 }
 
 test.describe('SettingsZatca — desktop', () => {
@@ -38,6 +40,7 @@ test.describe('SettingsZatca — desktop', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await expect(page.locator('main aside')).toBeVisible()
       await expect(page.locator('main').getByRole('heading', { level: 2 })).toHaveCount(3)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -47,6 +50,7 @@ test.describe('SettingsZatca — desktop', () => {
     const { context, page } = await open(browser, info)
     try {
       await expect(page.locator('main').getByRole('button')).toHaveCount(0)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -57,6 +61,7 @@ test.describe('SettingsZatca — desktop', () => {
     try {
       const body = await page.locator('main').innerText()
       expect(body).not.toMatch(/certified|compliant|approved|معتمد|متوافق/i)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -69,6 +74,7 @@ test.describe('SettingsZatca — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -76,15 +82,19 @@ test.describe('SettingsZatca — desktop', () => {
 })
 
 test.describe('SettingsZatca — phone', () => {
-  test('owns its chrome: sub-header with a menu opener, one scroller', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      await expect(page.locator('button[aria-label]').filter({ has: page.locator('svg') }).first()).toBeVisible()
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      const overflow = await page.evaluate(
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; no navy header of the
+      // screen's own, and one `h1` on the page.
+      await expectShellAppBar(page, say(lang, 'E-invoicing'))
+
+      const sideways = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
-      expect(overflow).toBeLessThanOrEqual(1)
+      expect(sideways).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

@@ -11,7 +11,7 @@ import {
 import { renderWithProviders } from '../helpers/render'
 
 /** The phone composition of the Quotations screen (`PartsQuotes.Mobile`):
- *  sub-header, request picker and reply count, the compact quote cards, and an
+ *  title block, request picker and reply count, the compact quote cards, and an
  *  action bar carrying the chosen quote's order total. jsdom has no viewport,
  *  so the phone branch is selected by pinning `useIsMobile`; the four-quadrant
  *  e2e (`e2e/quadrants/PartsQuotes.spec.ts`) proves the real layout. */
@@ -27,7 +27,7 @@ function seedOne<TRow>(collection: Collection<TRow>, row: unknown): TRow {
 }
 
 describe('PartsNetworkQuotations — phone', () => {
-  it('draws the sub-header, the cards and the order total in the action bar', async () => {
+  it('draws the title block, the cards and the order total in the action bar', async () => {
     const request = (seedOne(repository.partsNetworkRequests, {
       code: 'NRQ-PHONE1',
       direction: 'outgoing',
@@ -68,10 +68,14 @@ describe('PartsNetworkQuotations — phone', () => {
     renderWithProviders(<PartsNetworkQuotations />, { role: 'procurement' })
 
     await screen.findAllByText('Phone Board Vendor')
+    /* The page's title block: the one h1, with the request under it. The way
+     * back is the shell app bar's, so the screen draws no back link of its
+     * own and no second navy header. */
     const header = screen.getByRole('banner')
     expect(within(header).getByRole('heading', { level: 1, name: /Supplier quotes/ })).toBeInTheDocument()
     expect(within(header).getByText('Phone Board Pads × 3')).toBeInTheDocument()
-    expect(within(header).getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/parts-network')
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.queryByRole('link', { name: 'Back' })).toBeNull()
 
     const radios = within(screen.getByRole('radiogroup')).getAllByRole('radio')
     expect(radios).toHaveLength(1)

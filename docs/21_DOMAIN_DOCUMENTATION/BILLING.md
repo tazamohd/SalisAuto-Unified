@@ -66,7 +66,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| POST | `/api/v1/accounting/supplier-bills/:id/payments` | payments:c | explicit | yes | 8 |
+| POST | `/api/v1/accounting/supplier-bills/:id/payments` | payments:c | explicit | yes | 9 |
 | GET | `/api/v1/credit-notes` | invoices:v | explicit | — | 2 |
 | GET | `/api/v1/credit-notes/:id` | invoices:v | explicit | — | 3 |
 | POST | `/api/v1/credit-notes/:id/cancel` | invoices:e | explicit | — | 2 |
@@ -88,8 +88,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | generated | — | 2 |
-| GET | `/api/v1/invoices` | invoices:? | generated | — | 22 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 64 |
+| GET | `/api/v1/invoices` | invoices:? | generated | — | 23 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 65 |
 | GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 24 |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 9 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | **0** |
@@ -207,7 +207,7 @@ stateDiagram-v2
 | D-Receipts | `/receipts` | app | yes | yes | yes | yes | verified | yes |
 | D-FleetInvoice | `/fleet-invoice` | app | yes | yes | yes | yes | verified | yes |
 | D-Daily-Close | `/daily-close` | app | yes | yes | yes | yes | verified | yes |
-| D-RecordPayment | `/record-payment` | app | yes | yes | yes | yes | verified | yes |
+| D-RecordPayment | `/invoice-payment` | app | yes | yes | yes | yes | verified | yes |
 | F-052 | `/stripe-payment-processing` | app | **mock** | — | — | — | verified | yes |
 | F-053 | `/refund-management` | app | yes | yes | yes | yes | verified | yes |
 | F-152 | `/accounts-receivable` | app | yes | yes | yes | yes | verified | yes |

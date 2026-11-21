@@ -439,14 +439,6 @@
 // beside it in SCREEN_MODULE with no marker there: port-design-data.mjs reads
 // that literal as JSON, so a comment inside it breaks the generator.
 // ── end Control Room · requests group ──
-// ── InspectionTemplates ──
-// "InspectionTemplates" is "jobcards", hand-applied and mirrored into
-// project/gms-data.js. The screen reads and writes `checklistTemplates`, the
-// same collection "Vehicle-Checklist" walks and the same module the server's
-// registry already enforces on it (`server/src/registry-workshop-ops.ts`), so
-// no grant moves and no role gains anything. (No marker inside the literal:
-// port-design-data.mjs reads it back as JSON.)
-// ── end InspectionTemplates ──
 import type { Role, PermissionMatrix, FieldRule, SodRule } from '../types'
 
 export const ROLES = [
@@ -1293,6 +1285,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "FleetContract": "vehicles",
   "FleetPlan": "vehicles",
   "FleetInvoice": "invoices",
+  "FleetPortal": "portalcustomer",
   "Inventory": "inventory",
   "PurchaseOrder": "procurement",
   "PartsNetwork": "network",
@@ -1452,8 +1445,8 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Quotes": "estimates",
   "Quote-New": "estimates",
   "Daily-Close": "payments",
-  "Report-Export": "reports",
   "RecordPayment": "payments",
+  "Report-Export": "reports",
   "Accounting-Dashboard": "accounting",
   "Part-Detail": "inventory",
   "Parts-Quotes": "network",
@@ -1569,7 +1562,6 @@ export const SCREEN_MODULE: Record<string, string> = {
   "License-Plate-Recognition": "vehicles",
   "Blockchain-Service-History": "vehicles",
   "Vehicle-Inspections": "jobcards",
-  "InspectionTemplates": "jobcards",
   "Quality-Control": "jobcards",
   "Drone-Inspection": "jobcards",
   "Stripe-Payment-Processing": "payments",

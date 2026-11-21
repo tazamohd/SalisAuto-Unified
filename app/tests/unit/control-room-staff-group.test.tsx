@@ -235,13 +235,16 @@ describe('Control Room staff group (live client)', () => {
 })
 
 describe('Control Room More hub', () => {
-  it('lists every routed list destination the tab bar does not carry, linked by crHref', () => {
+  it("lists the board's three groups, every routed list destination linked by crHref", () => {
+    /* The design board's hub: «التواصل», «المنصة», «الفريق» — with صحة المنصة
+     * listed even though the phone tab bar carries it. */
     const tabs = new Set(CR_TABS.map((t) => t.key))
     const listed = moreDestinations(() => true).flatMap((s) => s.items)
-    const expected = CR_DESTINATIONS.filter((d) => !d.detail && !tabs.has(d.key) && CONTROL_ROOM_ROUTED.has(d.key))
+    const expected = CR_DESTINATIONS.filter((d) => !d.detail && (d.key === 'health' || !tabs.has(d.key)) && CONTROL_ROOM_ROUTED.has(d.key))
     expect(listed.map((i) => i.destination.key).sort()).toEqual(expected.map((d) => d.key).sort())
     for (const item of listed) expect(item.to).toBe(crHref(item.destination.key))
-    expect(listed.map((i) => i.destination.key)).toEqual(expect.arrayContaining(['staff', 'security', 'help']))
+    expect(moreDestinations(() => true).map((s) => s.group.ar)).toEqual(['التواصل', 'المنصة', 'الفريق'])
+    expect(listed.map((i) => i.destination.key)).toEqual(expect.arrayContaining(['staff', 'security', 'help', 'health']))
     expect(listed.some((i) => i.destination.key === 'more')).toBe(false)
   })
 

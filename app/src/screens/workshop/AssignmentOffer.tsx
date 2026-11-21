@@ -149,7 +149,7 @@ export function AssignmentOfferPanel({ jobRef }: { jobRef: string | null | undef
     return (
       <ReadOnlyNotice
         message={t(
-          'Who the job was offered to, and what they answered, comes from the API. Set VITE_API_URL to see it.'
+          "Who the job was offered to, and what they answered, comes from the workshop's server, which this build is not connected to."
         )}
       />
     )

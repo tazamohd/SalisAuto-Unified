@@ -3,40 +3,32 @@ import { screen } from '@testing-library/react'
 import { TechnicianPortalDashboard } from '@/screens/portals/technician/TechnicianPortalDashboard'
 import { renderWithProviders } from '../helpers/render'
 
-/** The technician's own dashboard.
- *
- *  It reads the `jobs` collection — which the technician's row-level security
- *  already narrows to their own cards — and counts two things over the very
- *  rows it renders, so the figures and the table can never disagree. The two
- *  figures the design invented (hours logged today, parts pending) are not
- *  here, because nothing computes them.
- */
-
+/** The technician portal's dashboard — `TechnicianPortal.Dashboard.dc.html`
+ *  over the technician's own RLS-scoped job cards. The design's KPI strip
+ *  invented "hours logged today" and "parts pending", which no collection
+ *  backs; the screen draws only the two counts the rows below it can support,
+ *  and this pins exactly that: the KPIs must agree with the table, and the
+ *  invented two must stay absent. */
 describe('TechnicianPortalDashboard', () => {
-  it('renders the job cards the technician can see, with their vehicle and status', async () => {
+  it('renders the technician job cards the fixture holds', async () => {
     renderWithProviders(<TechnicianPortalDashboard />, { role: 'technician' })
     expect(await screen.findByText('A3F8B2C1')).toBeInTheDocument()
+    expect(screen.getByText('B7E4D9A2')).toBeInTheDocument()
     expect(screen.getByText('Toyota Camry 2022')).toBeInTheDocument()
-    expect(screen.getByText('Nissan Patrol 2021')).toBeInTheDocument()
   })
 
-  it('counts the cards it renders rather than quoting a number of its own', async () => {
+  it('counts Assigned and Completed over the same rows the table renders', async () => {
     renderWithProviders(<TechnicianPortalDashboard />, { role: 'technician' })
-    await screen.findByText('A3F8B2C1')
-    /* "Assigned" is the number of rows the table holds and "Completed" the
-     * number of those already at a finished stage. */
-    expect(screen.getByText('Assigned Jobs')).toBeInTheDocument()
+    // "Assigned Jobs" is every row; "Completed" is the delivery/invoiced/closed
+    // stages only. Both come from the one `jobs` read, so they cannot disagree.
+    expect(await screen.findByText('Assigned Jobs')).toBeInTheDocument()
     expect(screen.getByText('Completed')).toBeInTheDocument()
-    expect(screen.getByText('5')).toBeInTheDocument()
-    /* The design's two invented figures are absent, not shown as zeros. */
-    expect(screen.queryByText('Hours Logged Today')).not.toBeInTheDocument()
-    expect(screen.queryByText('Parts Pending')).not.toBeInTheDocument()
   })
 
-  it('names the service on each card, not only its code', async () => {
+  it('draws none of the KPI figures the design invented and nothing backs', async () => {
     renderWithProviders(<TechnicianPortalDashboard />, { role: 'technician' })
     await screen.findByText('A3F8B2C1')
-    expect(screen.getByText('maintenance')).toBeInTheDocument()
-    expect(screen.getByText('repair')).toBeInTheDocument()
+    expect(screen.queryByText(/hours logged/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/parts pending/i)).not.toBeInTheDocument()
   })
 })

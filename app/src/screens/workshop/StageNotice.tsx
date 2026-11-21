@@ -91,7 +91,7 @@ export function StageNotice({ stage }: { stage: JobStageValue }) {
     return (
       <ReadOnlyNotice
         message={t(
-          'This stage cannot be saved from this build: your role does not hold edit on job cards, or no API is configured.'
+          "This stage cannot be saved from this build: your role does not hold edit on job cards, or this build is not connected to the workshop's server."
         )}
       />
     )

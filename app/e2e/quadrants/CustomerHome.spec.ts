@@ -1,5 +1,6 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectNoEndpointText } from '../not-available'
 
 /** CustomerHome, in all four theme × direction quadrants.
  *
@@ -55,6 +56,7 @@ test.describe('CustomerHome — phone', () => {
       await expect(tabs.first()).toHaveAttribute('aria-current', 'page')
       expect(await page.evaluate(() => document.documentElement.dir)).toBe(lang === 'ar' ? 'rtl' : 'ltr')
       expect(await overflow(page)).toBeLessThanOrEqual(0)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -70,6 +72,7 @@ test.describe('CustomerHome — wide viewport', () => {
       expect(frame!.width).toBeLessThanOrEqual(431)
       expect(await page.evaluate(() => document.documentElement.dir)).toBe(lang === 'ar' ? 'rtl' : 'ltr')
       expect(await overflow(page)).toBeLessThanOrEqual(0)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

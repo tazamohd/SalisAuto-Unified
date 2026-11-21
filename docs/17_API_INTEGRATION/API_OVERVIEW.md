@@ -12,13 +12,13 @@
 
 **Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-11-20
 
-1545 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1556 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **758 of them are generated.** `server/src/registry.ts` describes each of the 138 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 138 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**787 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**798 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -78,7 +78,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 
 | Domain | Endpoints | Generated | Explicit | With a stated permission guard |
 | --- | --- | --- | --- | --- |
-| accounting | 146 | 88 | 58 | 145 |
+| accounting | 149 | 88 | 61 | 148 |
 | admin | 84 | 24 | 60 | 84 |
 | ai | 35 | 20 | 15 | 35 |
 | aiadmin | 16 | 6 | 10 | 16 |
@@ -89,24 +89,24 @@ Everything reachable without a token, in full. This list is short on purpose and
 | callcenter | 20 | 11 | 9 | 20 |
 | compliance | 25 | 16 | 9 | 25 |
 | crm | 92 | 51 | 41 | 92 |
-| customers | 31 | 22 | 9 | 31 |
+| customers | 34 | 22 | 12 | 34 |
 | dashboard | 22 | 17 | 5 | 22 |
 | departments | 9 | 8 | 1 | 9 |
 | estimates | 46 | 17 | 29 | 46 |
 | execreports | 5 | 0 | 5 | 5 |
 | hr | 81 | 64 | 17 | 81 |
 | insurance | 102 | 47 | 55 | 102 |
-| inventory | 73 | 38 | 35 | 73 |
+| inventory | 75 | 38 | 37 | 75 |
 | invoices | 37 | 6 | 31 | 37 |
 | jobcards | 206 | 120 | 86 | 201 |
 | network | 38 | 32 | 6 | 38 |
 | payments | 23 | 6 | 17 | 23 |
 | performance | 12 | 8 | 4 | 10 |
-| platform | 62 | 0 | 62 | 0 |
+| platform | 64 | 0 | 64 | 0 |
 | portalcustomer | 29 | 0 | 29 | 29 |
 | portalsupplier | 1 | 0 | 1 | 1 |
 | portaltech | 5 | 0 | 5 | 5 |
-| procurement | 38 | 17 | 21 | 37 |
+| procurement | 39 | 17 | 22 | 38 |
 | quality | 29 | 24 | 5 | 29 |
 | safety | 10 | 8 | 2 | 10 |
 | settings | 34 | 6 | 28 | 34 |

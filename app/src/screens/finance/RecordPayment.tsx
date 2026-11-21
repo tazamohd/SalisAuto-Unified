@@ -1,112 +1,71 @@
+import type { ReactNode } from 'react'
 // Design: project/workshop-flow/RecordPayment.dc.html
-// Design (phone): project/workshop-flow/RecordPayment.Mobile.dc.html
-import { useRef, useState, type ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { useQueryClient } from '@tanstack/react-query'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { Input } from '@/components/ui/Input'
 import { Money } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
-import { ValidationSummary, type ValidationIssue } from '@/components/ui/ValidationSummary'
-import { isLive } from '@/data/repository'
-import { queryKeys, useEntity } from '@/data/useCollection'
-import { useIsMobile } from '@/lib/useMediaQuery'
+import {
+  Field,
+  Form,
+  FormActions,
+  FormErrorSummary,
+  SubmitButton,
+} from '@/components/ui/Form'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { NotAvailable } from '@/components/shell/NotAvailable'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { PAYMENT_METHODS, newIdempotencyKey, recordPayment, writeFailureMessage, type PaymentMethod } from './api'
-import { invoiceEligibility, type PayableInvoice } from './eligibility'
-import { invoiceMoney, toHalalas } from './money'
-import { BillingPhoneFrame } from './billing-phone-parts'
+import { useEntity } from '@/data/useCollection'
+import { isLive } from '@/data/repository'
+import { CloseJobCardButton } from '@/screens/workshop/CloseJobCard'
+import type { JobRow } from '@/screens/workshop/stages'
+import { fromHalalas } from './money'
+import { BalanceNeedsServer, paymentMethodOptions, useRecordPayment, type PayableInvoice } from './RecordPaymentModal'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 
-/** Record payment as a page — `RecordPayment.dc.html`, the desk-side version of
- *  `RecordPaymentModal` (same endpoint, same rules, same idempotency).
+/** Record payment, as the page the `RecordPayment` board draws
+ *  (`/invoice-payment?id=`), reached from the invoice's own page.
  *
- *  **A split is several payments.** The board lets the cashier add a line per
- *  method; the API takes one payment per `POST /invoices/:id/payments`, so each
- *  line is its own request with its own Idempotency-Key, sent in order. If a
- *  later line is refused the earlier ones stand — they are real payments the
- *  server has already taken — so a settled line is locked and marked, the
- *  refusal names the line that failed, and a retry sends only what is left.
+ *  It is the same desk-side payment record as `RecordPaymentModal` —
+ *  `POST /invoices/:id/payments` with an idempotency key — through the same
+ *  `useRecordPayment`, so the dialog and the page cannot take a payment two
+ *  ways. Every amount is the server's: the balance due is the invoice's
+ *  `balanceHalalas`, the amount typed is checked against it by the schema and
+ *  again by the API, and the balance shown after a payment is the one the
+ *  server returns. Nothing here sums, splits or rounds money.
  *
- *  **Card methods are recorded, not charged.** Mada, Visa and Mastercard here
- *  note money the terminal already took; nothing in this screen reaches a
- *  payment provider (G-16 is not involved).
+ *  The settled card's «Print» opens the invoice's print view (`/invoice-print`),
+ *  which lists the payments recorded against it, and «Close job card» is the
+ *  workshop's own `CloseJobCardButton` for the invoice's job card: the same
+ *  `POST /jobs/:id/transition`, the same permission and the same server gate.
  *
- *  **The balance is the server's.** The remainder shown under the lines is the
- *  server's balance less what is still to be sent — a display, never sent. A
- *  settled line is already inside that balance (the server returned it, and
- *  the refetched invoice carries it), so it is not subtracted a second time. The
- *  server re-checks the ceiling on every line, and the balance after the last
- *  payment is the one it returns.
- *
- *  Drawn on the board and left out: Apple Pay as a method (the API has no such
- *  method; it arrives as a mada terminal payment), over-payment "goes to
- *  customer credit" (the server refuses a payment above the balance), the
- *  customer-credit "available" figure, the receipt number on the confirmation,
- *  and the Send receipt and Close job card buttons (no receipt-send or close
- *  endpoint is reachable from here). */
-
-interface Line {
-  id: number
-  method: PaymentMethod
-  amount: string
-  tendered: string
-  reference: string
-}
-
-const fieldId = (line: Line, name: string) => `record-payment-${name}-${line.id}`
-
+ *  Board regions with no capability behind them keep their place as
+ *  `NotAvailable`: a split across several methods at once (the API records one
+ *  method per payment), customer credit (the payment methods have none;
+ *  `Credit` is a credit card), the cash tendered / change helper (the API
+ *  records the amount received, and change would be this page's arithmetic),
+ *  and «Send receipt» (no messaging provider is configured). Card methods are
+ *  recorded, not charged, so G-16 is not involved. */
 export function RecordPayment() {
-  const { t } = usePreferences()
-  const { can } = useSession()
-  const isMobile = useIsMobile()
+  const { t, rtl } = usePreferences()
+  /* On a phone the shell's navy app bar is the only header, and it names
+   * the page as the board's mobile canvas does; without this it fell back
+   * to the wordmark or the nav section's label. */
+  useMobileAppBar({ title: t('Record payment') })
   const [params] = useSearchParams()
-  const invoiceId = params.get('id')
+  const id = params.get('id')
+  const invoice = useEntity('invoices', id ?? undefined)
 
-  const single = useEntity('invoices', invoiceId ?? undefined)
-  const invoice = single.data as unknown as PayableInvoice | undefined
-
-  const header = (
-    <PageHeader
-      title="Record payment"
-      titleEn="Record payment"
-      subtitle={invoice ? `${invoice.cust} · ${invoice.id}` : undefined}
-      compact={isMobile}
-      breadcrumb={
-        isMobile
-          ? undefined
-          : [
-              { label: 'Invoices', to: '/invoices' },
-              ...(invoice ? [{ label: invoice.id, to: `/invoice-detail?id=${encodeURIComponent(invoice.id)}` }] : []),
-              { label: 'Payment' },
-            ]
-      }
-    />
-  )
-
-  /* The phone draws its own sub-header and one scroller (RecordPayment.Mobile);
-   * `/record-payment` is in `OWNS_MOBILE_CHROME`. */
-  const framed = (body: ReactNode, back = '/invoices') =>
-    isMobile ? (
-      <BillingPhoneFrame backTo={back} title="Record payment" subtitle={invoice?.id ?? invoiceId ?? undefined}>
-        {body}
-      </BillingPhoneFrame>
-    ) : (
-      <div className="flex flex-col gap-6">
-        {header}
-        {body}
-      </div>
-    )
-
-  if (!invoiceId) {
-    return framed(
-        <Card padded>
+  if (!id) {
+    return (
+      <PaymentFrame>
+        <Card className="p-6">
           <EmptyState
-            icon="Receipt"
-            title={t('Choose an invoice to take a payment against')}
+            icon="FileQuestion"
+            title={t('Choose an invoice to record a payment against')}
             description={t('Open an invoice and choose Record payment.')}
             action={
               <Link to="/invoices" className="font-action text-[13px] font-medium">
@@ -114,405 +73,213 @@ export function RecordPayment() {
               </Link>
             }
           />
-        </Card>,
+        </Card>
+      </PaymentFrame>
     )
   }
-  if (single.isLoading) {
-    return framed(
-      <Card padded>
+  if (invoice.isLoading) {
+    return (
+      <PaymentFrame>
         <Loading label={t('Loading invoice...')} />
-      </Card>,
+      </PaymentFrame>
     )
   }
-  if (single.error || !invoice) {
-    return framed(
-        <Card padded>
-          {single.error ? (
-            <ErrorState
-              title={t("Couldn't load this invoice")}
-              description={single.error.message}
-              onRetry={() => void single.refetch()}
-            />
-          ) : (
-            <EmptyState
-              icon="FileQuestion"
-              title={t('Invoice not found')}
-              description={t('It may have been deleted, or the link is out of date.')}
-            />
-          )}
-        </Card>,
+  if (invoice.error) {
+    return (
+      <PaymentFrame>
+        <Card className="p-6">
+          <ErrorState
+            title={t("Couldn't load this invoice")}
+            description={refusalText(invoice.error, t, rtl)}
+            onRetry={() => void invoice.refetch()}
+          />
+        </Card>
+      </PaymentFrame>
     )
   }
+  if (!invoice.data) {
+    return (
+      <PaymentFrame>
+        <Card className="p-6">
+          <EmptyState
+            icon="FileQuestion"
+            title={t('Invoice not found')}
+            description={t('It may have been deleted, or the link is out of date.')}
+            action={
+              <Link to="/invoices" className="font-action text-[13px] font-medium">
+                {t('Invoices')}
+              </Link>
+            }
+          />
+        </Card>
+      </PaymentFrame>
+    )
+  }
+  return <PaymentPage invoice={invoice.data as unknown as PayableInvoice} />
+}
 
-  if (!can('payments', 'c')) {
-    return framed(<ReadOnlyNotice message={t('Only a role that takes payments can record one.')} />, `/invoice-detail?id=${encodeURIComponent(invoice.id)}`)
-  }
-  if (isMobile) return <PaymentLines key={invoice.id} invoice={invoice} isMobile />
+/** The page frame for the states before an invoice is open: the same heading
+ *  as the payment page, so the route always has its one page heading. */
+function PaymentFrame({ children }: { children: ReactNode }) {
+  const { t } = usePreferences()
   return (
-    <div className="flex max-w-[1240px] flex-col gap-6">
-      {header}
-      <PaymentLines key={invoice.id} invoice={invoice} isMobile={false} />
+    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <PageHeader
+        title="Record payment"
+        titleEn="Record payment"
+        breadcrumb={[{ label: t("Invoices"), to: "/invoices" }, { label: t("Payment") }]}
+      />
+      {children}
     </div>
   )
 }
 
-function PaymentLines({ invoice, isMobile }: { invoice: PayableInvoice; isMobile: boolean }) {
-  const { t } = usePreferences()
-  const client = useQueryClient()
-  const money = invoiceMoney(invoice)
-  const blocked = invoiceEligibility(invoice).paymentBlock
-  const reference = invoice._id ?? invoice.id
-  const nextId = useRef(2)
-  /* One key per line attempt: a retry of the same line replays on the server. */
-  const keys = useRef(new Map<string, string>())
-
-  const [lines, setLines] = useState<Line[]>([
-    {
-      id: 1,
-      method: 'Mada',
-      amount: money.fromServer && money.balanceHalalas > 0 ? halalasInput(money.balanceHalalas) : '',
-      tendered: '',
-      reference: '',
-    },
-  ])
-  const [settled, setSettled] = useState<ReadonlySet<number>>(new Set())
-  const [issues, setIssues] = useState<ValidationIssue[]>([])
-  const [saving, setSaving] = useState(false)
-  const [after, setAfter] = useState<{ balanceHalalas: number | null } | null>(null)
-  /* The balance the server returned after the last line it took. Once a line
-   * has settled this is the base, not the invoice prop: the prop catches up
-   * only when the invalidated query refetches, and until then it still counts
-   * the settled line as owed. */
-  const [settledBalance, setSettledBalance] = useState<number | null>(null)
-
-  const pending = lines.reduce(
-    (sum, line) => (settled.has(line.id) ? sum : sum + (toHalalas(line.amount) ?? 0)),
-    0,
-  )
-  const base = settled.size > 0 && settledBalance !== null ? settledBalance : money.balanceHalalas
-  const remaining = money.fromServer ? base - pending : null
-  const locked = after !== null
-
-  const update = (id: number, patch: Partial<Line>) =>
-    setLines((current) => current.map((line) => (line.id === id ? { ...line, ...patch } : line)))
-  const addLine = (method: PaymentMethod) => {
-    const id = nextId.current++
-    setLines((current) => [
-      ...current,
-      { id, method, amount: remaining !== null && remaining > 0 ? halalasInput(remaining) : '', tendered: '', reference: '' },
-    ])
-  }
-
-  function validate(): ValidationIssue[] {
-    const found: ValidationIssue[] = []
-    if (lines.length === 0) {
-      found.push({ fieldId: 'record-payment-methods', message: t('Add a payment method.') })
-    }
-    for (const line of lines) {
-      if (settled.has(line.id)) continue
-      const halalas = toHalalas(line.amount)
-      if (halalas === null) {
-        found.push({ fieldId: fieldId(line, 'amount'), message: `${t(line.method)}: ${t('Enter the amount received.')}` })
-      } else if (halalas <= 0) {
-        found.push({ fieldId: fieldId(line, 'amount'), message: `${t(line.method)}: ${t('A payment must be greater than zero.')}` })
-      }
-    }
-    if (remaining !== null && remaining < 0) {
-      found.push({ fieldId: 'record-payment-methods', message: t('A payment cannot exceed the outstanding balance.') })
-    }
-    return found
-  }
-
-  async function submit() {
-    const found = validate()
-    setIssues(found)
-    if (found.length) return
-    setSaving(true)
-    const done = new Set(settled)
-    let latest: number | null = null
-    let current: Line | null = null
-    try {
-      for (const line of lines) {
-        if (done.has(line.id)) continue
-        current = line
-        const amountHalalas = toHalalas(line.amount) as number
-        const signature = [reference, line.id, amountHalalas, line.method, line.reference.trim()].join('|')
-        let key = keys.current.get(signature)
-        if (!key) {
-          key = newIdempotencyKey('pay')
-          keys.current.set(signature, key)
-        }
-        const result = await recordPayment(
-          reference,
-          {
-            amountHalalas,
-            method: line.method,
-            ...(line.reference.trim() ? { reference: line.reference.trim() } : {}),
-          },
-          key,
-        )
-        done.add(line.id)
-        setSettled(new Set(done))
-        const body = result.invoice
-        latest =
-          typeof body?.balanceHalalas === 'number'
-            ? body.balanceHalalas
-            : typeof body?.totalHalalas === 'number' && typeof body?.paidHalalas === 'number'
-              ? body.totalHalalas - body.paidHalalas
-              : null
-        setSettledBalance(latest)
-      }
-      for (const key of ['invoices', 'invoicePayments', 'receipts'] as const) {
-        void client.invalidateQueries({ queryKey: queryKeys.all(key) })
-      }
-      setAfter({ balanceHalalas: latest })
-    } catch (error) {
-      for (const key of ['invoices', 'invoicePayments', 'receipts'] as const) {
-        void client.invalidateQueries({ queryKey: queryKeys.all(key) })
-      }
-      const message = writeFailureMessage(error, t('The payment could not be recorded.'))
-      setIssues([
-        {
-          fieldId: current ? fieldId(current, 'amount') : 'record-payment-methods',
-          message: current ? `${t(current.method)}: ${message}` : message,
-        },
-      ])
-    } finally {
-      setSaving(false)
-    }
-  }
-
+function PaymentPage({ invoice }: { invoice: PayableInvoice }) {
+  const { t, rtl } = usePreferences()
+  const navigate = useNavigate()
+  const { form, settled, blocked, money } = useRecordPayment(invoice)
   const back = `/invoice-detail?id=${encodeURIComponent(invoice.id)}`
-  const phone = (body: ReactNode, primary?: ReactNode) =>
-    isMobile ? (
-      <BillingPhoneFrame backTo={back} title="Record payment" subtitle={invoice.id} primary={primary}>
-        {body}
-      </BillingPhoneFrame>
-    ) : (
-      body
-    )
 
-  if (after) {
-    return phone(
-      <Card padded tint="blue" role="status" className="flex flex-col gap-3">
-        <p className="m-0 flex items-center gap-2 font-display text-xl font-bold text-heading">
-          <Icon name="CircleCheck" size={20} className="text-salis-blue" />
-          {t('Payment recorded')}
-        </p>
-        <p className="m-0 text-sm text-body">
-          {after.balanceHalalas === null ? (
-            t('The receipt has been raised against this invoice.')
-          ) : after.balanceHalalas > 0 ? (
-            <>
-              {t('Remaining')} <Money halalas={after.balanceHalalas} className="font-semibold text-orange-ink" />
-              {' · '}
-              {t('Partially paid')}
-            </>
-          ) : (
-            t('Paid in full')
-          )}
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            to={`/invoice-detail?id=${encodeURIComponent(invoice.id)}`}
-            className="inline-flex min-h-[44px] items-center font-action text-sm font-medium"
-          >
-            {t('Back to the invoice')}
-          </Link>
-        </div>
-      </Card>,
-    )
-  }
+  return (
+    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <PageHeader
+        title="Record payment"
+        titleEn="Record payment"
+        subtitle={`${invoice.id} · ${invoice.cust}`}
+        breadcrumb={[
+          { label: t('Invoices'), to: '/invoices' },
+          { label: invoice.id, to: back },
+          { label: t('Payment') },
+        ]}
+      />
 
-  if (blocked) {
-    return phone(
-      <Card padded className="flex flex-col gap-3">
-        <p role="alert" className="m-0 flex items-start gap-2.5 text-[13px] text-body">
-          <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
-          {t(blocked)}
-        </p>
-        <Link to={`/invoice-detail?id=${encodeURIComponent(invoice.id)}`} className="font-action text-sm font-medium">
-          {t('Back to the invoice')}
-        </Link>
-      </Card>,
-    )
-  }
-
-  const verdict =
-    remaining === null
-      ? null
-      : remaining > 0
-        ? 'Remaining (partial payment)'
-        : remaining < 0
-          ? 'Over the balance'
-          : 'Fully paid'
-  const submitLabel = remaining !== null && remaining > 0 ? 'Record partial payment' : 'Record payment'
-
-  const submitButton = (
-    <Button
-      size="lg"
-      loading={saving}
-      disabled={saving || locked || lines.length === 0}
-      onClick={() => void submit()}
-      className={isMobile ? 'w-full' : undefined}
-    >
-      {t(submitLabel)}
-    </Button>
-  )
-
-  return phone(
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex flex-col">
-          <span className="text-sm text-muted">{t('Amount due')}</span>
-          {money.fromServer ? (
-            <Money halalas={money.balanceHalalas} className="font-mono text-[32px] font-semibold text-heading" />
-          ) : (
-            <span className="text-sm text-muted">{t('This build has no API configured, so the outstanding balance is unknown.')}</span>
-          )}
-        </div>
-      </div>
-
-      <Card padded className="flex flex-col gap-4">
-        <h2 className="m-0 font-display text-xl font-bold text-heading">{t('Add a payment method')}</h2>
-        <p className="m-0 text-xs text-muted">
-          {t('Card amounts are recorded as taken on your terminal. Nothing is charged from this screen.')}
-        </p>
-        <div id="record-payment-methods" className="flex flex-wrap gap-2" role="group" aria-label={t('Payment methods')}>
-          {PAYMENT_METHODS.map((method) => (
-            <Button key={method} variant="secondary" size="md" disabled={saving} onClick={() => addLine(method)}>
-              <Icon name="Plus" size={14} />
-              {t(method)}
+      <Card className="flex max-w-xl flex-col gap-4 p-5">
+        {settled ? (
+          <>
+            <p role="status" className="flex items-center gap-2 text-sm font-semibold text-heading">
+              <Icon name="CircleCheck" size={16} className="text-salis-blue" />
+              {t('Payment recorded')}
+            </p>
+            <div className="flex items-center justify-between border-t border-border pt-3 text-sm">
+              <span className="text-body">{t('Amount received')}</span>
+              <Money sar={fromHalalas(settled.amountHalalas)} className="font-semibold text-heading" />
+            </div>
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-body">{t('Balance due')}</span>
+              <Money
+                sar={fromHalalas(settled.balanceHalalas)}
+                className={settled.balanceHalalas > 0 ? 'font-bold text-salis-orange-ink' : 'font-bold text-salis-blue'}
+              />
+            </div>
+            <p className="text-xs text-muted">{t('Balance as the server reports it after this payment.')}</p>
+            <SettledActions invoice={invoice} />
+            <NotAvailable
+              title="Send receipt"
+              reason="Sending the receipt by WhatsApp needs a messaging provider, and none is configured."
+            />
+            <Button size="lg" onClick={() => navigate(back)}>
+              {t('Back to the invoice')}
             </Button>
-          ))}
-        </div>
-        <ValidationSummary issues={issues} />
-
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
-          {lines.map((line) => {
-            const isSettled = settled.has(line.id)
-            const amountHalalas = toHalalas(line.amount)
-            const tenderedHalalas = toHalalas(line.tendered)
-            const change =
-              line.method === 'Cash' && amountHalalas !== null && tenderedHalalas !== null
-                ? Math.max(0, tenderedHalalas - amountHalalas)
-                : null
-            return (
-              <li key={line.id} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="flex items-center gap-2 text-sm font-semibold text-heading">
-                    {t(line.method)}
-                    {isSettled ? (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-ink">
-                        <Icon name="CircleCheck" size={14} />
-                        {t('Recorded')}
-                      </span>
-                    ) : null}
-                  </span>
-                  {lines.length > 1 && !isSettled ? (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={saving}
-                      aria-label={`${t('Remove')} ${t(line.method)}`}
-                      onClick={() => setLines((current) => current.filter((item) => item.id !== line.id))}
-                    >
-                      <Icon name="Trash2" size={14} />
-                    </Button>
-                  ) : null}
-                </div>
-                <div className={isMobile ? 'flex flex-col gap-3' : 'grid grid-cols-3 gap-3'}>
-                  <label htmlFor={fieldId(line, 'amount')} className="flex flex-col gap-1 text-sm font-semibold">
-                    {t('Amount')}
-                    <Input
-                      id={fieldId(line, 'amount')}
-                      inputMode="decimal"
-                      dir="ltr"
-                      className="font-mono"
-                      value={line.amount}
-                      disabled={isSettled || saving}
-                      invalid={issues.some((issue) => issue.fieldId === fieldId(line, 'amount'))}
-                      aria-label={`${t('Amount')} ${t(line.method)}`}
-                      onChange={(event) => update(line.id, { amount: event.target.value })}
-                    />
-                  </label>
-                  {line.method === 'Cash' ? (
-                    <label htmlFor={fieldId(line, 'tendered')} className="flex flex-col gap-1 text-sm font-semibold">
-                      {t('Tendered')}
-                      <Input
-                        id={fieldId(line, 'tendered')}
-                        inputMode="decimal"
-                        dir="ltr"
-                        className="font-mono"
-                        value={line.tendered}
-                        disabled={isSettled || saving}
-                        aria-label={`${t('Tendered')} ${t(line.method)}`}
-                        onChange={(event) => update(line.id, { tendered: event.target.value })}
-                      />
-                      {change !== null ? (
-                        <span className="text-xs font-normal text-muted">
-                          {t('Change due')} <Money halalas={change} />
-                        </span>
-                      ) : null}
-                    </label>
-                  ) : (
-                    <label htmlFor={fieldId(line, 'reference')} className="flex flex-col gap-1 text-sm font-semibold">
-                      {t('Reference')}
-                      <Input
-                        id={fieldId(line, 'reference')}
-                        dir="ltr"
-                        className="font-mono"
-                        value={line.reference}
-                        disabled={isSettled || saving}
-                        aria-label={`${t('Reference')} ${t(line.method)}`}
-                        onChange={(event) => update(line.id, { reference: event.target.value })}
-                      />
-                    </label>
-                  )}
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-
-        {remaining !== null && verdict ? (
-          <div
-            className={
-              remaining === 0
-                ? 'flex items-center justify-between gap-3 rounded-lg bg-blue-tint px-4 py-3 text-sm font-semibold text-blue-ink'
-                : 'flex items-center justify-between gap-3 rounded-lg bg-orange-tint px-4 py-3 text-sm font-semibold text-orange-ink'
-            }
-          >
-            <span>{t(verdict)}</span>
-            <Money halalas={Math.abs(remaining)} />
-          </div>
-        ) : null}
-
-        {!isLive ? (
-          <p className="m-0 text-xs text-muted">{t('Writes need the API. Set VITE_API_URL to record a real payment.')}</p>
-        ) : null}
-
-        {isMobile ? null : (
-          <div className="flex flex-wrap justify-end gap-3">
-            <Link
-              to={back}
-              className="inline-flex min-h-[44px] items-center px-3 font-action text-sm font-medium"
-            >
-              {t('Cancel')}
-            </Link>
-            {submitButton}
-          </div>
+          </>
+        ) : blocked ? (
+          <>
+            <p role="alert" className="flex items-start gap-2.5 text-[13px] text-body">
+              <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
+              {t(blocked)}
+            </p>
+            <Button variant="outline" size="lg" onClick={() => navigate(back)}>
+              {t('Back to the invoice')}
+            </Button>
+          </>
+        ) : (
+          <Form form={form}>
+            <FormErrorSummary />
+            {money.fromServer ? (
+              <div className="flex items-center justify-between rounded border border-border bg-inset px-3 py-2.5 text-[13px]">
+                <span className="text-body">{t('Balance due')}</span>
+                <Money sar={fromHalalas(money.balanceHalalas)} className="font-semibold text-heading" />
+              </div>
+            ) : (
+              <BalanceNeedsServer />
+            )}
+            <Field
+              name="amount"
+              label="Amount received"
+              kind="currency"
+              required
+              placeholder="0.00"
+              hint="The amount the customer handed over, not the invoice total."
+            />
+            <Field
+              name="method"
+              label="Method"
+              kind="select"
+              required
+              placeholder={t('Select a method')}
+              options={paymentMethodOptions(rtl)}
+            />
+            <Field name="reference" label="Reference" />
+            <Field name="paidOn" label="Received on" kind="date" />
+            <Field name="note" label="Note" kind="textarea" rows={2} />
+            {!isLive ? (
+              <NotAvailable
+                title="Needs the live server"
+                reason="Payments are recorded on the workshop's server, which this build is not connected to."
+              />
+            ) : null}
+            <FormActions>
+              <Button type="button" variant="outline" size="lg" onClick={() => navigate(back)}>
+                {t('Cancel')}
+              </Button>
+              <SubmitButton label="Record payment" />
+            </FormActions>
+          </Form>
         )}
       </Card>
-    </div>,
-    submitButton,
+
+      {settled || blocked ? null : (
+        <div className="flex max-w-xl flex-col gap-3">
+          <NotAvailable
+            title="Split payment"
+            reason="One payment is recorded per method. Save this one, then record the next method from the invoice."
+          />
+          <NotAvailable
+            title="Customer credit"
+            reason="The payment methods have no customer-credit balance to draw on."
+          />
+          <NotAvailable
+            title="Tendered and change"
+            reason="The payment records the amount received. Cash tendered and change are not recorded."
+          />
+        </div>
+      )}
+    </div>
   )
 }
 
-/** Halalas → the plain decimal an amount field takes (`1546.75`), integer
- *  arithmetic only. */
-function halalasInput(halalas: number): string {
-  const sign = halalas < 0 ? '-' : ''
-  const abs = Math.abs(halalas)
-  return `${sign}${Math.trunc(abs / 100)}.${String(abs % 100).padStart(2, '0')}`
+/** «Print» and «Close job card» on the settled card. Print is the invoice's
+ *  print view; closing is the job card's own control, which renders nothing
+ *  for a role the server would refuse. */
+function SettledActions({ invoice }: { invoice: PayableInvoice }) {
+  const { t } = usePreferences()
+  const { can } = useSession()
+  const jobCardId = (invoice as PayableInvoice & { jobCardId?: string | null }).jobCardId ?? undefined
+  const job = useEntity('jobs', can('jobcards', 'v') ? jobCardId : undefined)
+
+  return (
+    <div className="flex flex-wrap items-center gap-3 border-t border-border pt-3">
+      <Link
+        to={`/invoice-print?id=${encodeURIComponent(invoice.id)}`}
+        className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-4 text-[14px] font-semibold text-salis-blue no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
+      >
+        <Icon name="Printer" size={16} />
+        {t('Print')}
+      </Link>
+      {!jobCardId ? (
+        <span className="text-xs text-muted">{t('This invoice is not linked to a job card.')}</span>
+      ) : job.data ? (
+        <CloseJobCardButton job={job.data as JobRow} />
+      ) : null}
+    </div>
+  )
 }

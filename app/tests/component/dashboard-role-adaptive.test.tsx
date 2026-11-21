@@ -21,7 +21,7 @@ describe('Dashboard — role-adaptive', () => {
     // No API in this build: the counts are server aggregates, so the board
     // says so once instead of counting the fixture page.
     expect(
-      screen.getByText('The workshop’s counts, revenue and bays are computed by the server, and this build has no API.'),
+      screen.getByText('The workshop’s counts, revenue and bays are computed on the workshop’s server, which this build is not connected to.'),
     ).toBeInTheDocument()
   })
 

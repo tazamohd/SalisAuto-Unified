@@ -14,6 +14,7 @@
  */
 import { z } from 'zod'
 import { halalas, isoDate, nonEmpty, ulid } from '../primitives'
+import { pageMeta } from '../envelope'
 import { appRow } from './common'
 
 /* ------------------------------------------------------------- enumerations */
@@ -260,6 +261,121 @@ export const purchaseOrderRow = appRow({
   receivedAt: z.string().nullable(),
 })
 export type PurchaseOrderRow = z.infer<typeof purchaseOrderRow>
+
+
+/* ───────────────────────────────────────────────────── open payables (A10) */
+
+/** Why a capture is not possible, in the server's own vocabulary.
+ *
+ *  The screen words it in the reader's language; the server never sends a
+ *  sentence, because a sentence the client cannot translate is an English
+ *  label in an Arabic session.
+ *
+ *  - `none` — the capture may go ahead.
+ *  - `no_permission` — the caller's role may not capture payments at all
+ *    (`payments:c` + `accounting:v` + approval authority).
+ *  - `no_bill` — the order has no supplier bill yet. This system pays
+ *    against a **bill** — the supplier's own tax invoice — and never against
+ *    an order, so an order with nothing invoiced on it has nothing to pay.
+ *  - `bill_not_payable` — the bill is a draft, a void bill or otherwise not
+ *    on the books yet.
+ *  - `bill_paid` — the bill is settled; there is nothing left to capture.
+ */
+export const captureBlockedBy = z.enum([
+  'none',
+  'no_permission',
+  'no_bill',
+  'bill_not_payable',
+  'bill_paid',
+])
+export type CaptureBlockedBy = z.infer<typeof captureBlockedBy>
+
+/** One open purchase order, as the open-payables report presents it.
+ *
+ *  `totalHalalas` is the **order's** figure — what the organization
+ *  committed. `billPaidHalalas` and `billBalanceHalalas` are the **bill's**
+ *  figures — what has been captured against the supplier's invoice and what
+ *  that invoice still owes. The two are deliberately not combined into one
+ *  "outstanding" number: an order's total and a bill's gross are different
+ *  documents' amounts (the bill is the supplier's own document, and a
+ *  receipt clears only part of an order), so their difference is a figure
+ *  neither document states.
+ */
+export const openPayablesOrder = z.object({
+  _id: z.string(),
+  code: z.string(),
+  supplierId: z.string().nullable(),
+  supplierName: z.string(),
+  status: purchaseOrderStatus,
+  /** The order's own VAT-inclusive total, in halalas. */
+  totalHalalas: z.number().int().min(0),
+  subtotalHalalas: z.number().int().min(0),
+  taxHalalas: z.number().int().min(0),
+  orderedAt: z.string().nullable(),
+  expectedAt: z.string().nullable(),
+  /** The supplier bill this order's goods were invoiced on, when there is one. */
+  billId: z.string().nullable(),
+  billCode: z.string().nullable(),
+  billStatus: z.string().nullable(),
+  /** What has been captured against that bill, in halalas. */
+  billPaidHalalas: z.number().int().min(0).nullable(),
+  /** What that bill still owes, in halalas — the bill's own balance. */
+  billBalanceHalalas: z.number().int().min(0).nullable(),
+  /** Whether a capture may go against this order right now, and what stops it
+   *  when it may not. */
+  canCapture: z.boolean(),
+  blockedBy: captureBlockedBy,
+})
+export type OpenPayablesOrder = z.infer<typeof openPayablesOrder>
+
+/** `GET /procurement/reports/open-payables` — the Purchase Agent Payments
+ *  screen's figures, aggregated by the server (§A10).
+ *
+ *  Two sums, kept apart because they answer two different questions:
+ *
+ *  - `openOrders` is what the organization has **committed** on purchase
+ *    orders that are neither a draft nor closed. It is a commitment, not a
+ *    payment, and it is not money that has left.
+ *  - `capturedPayments` is what has actually been **captured** — payments
+ *    recorded against the supplier bills those orders were invoiced on. A
+ *    capture is money that left.
+ *
+ *  The orders list holds a page; the totals never do.
+ */
+export const openPayablesReport = z.object({
+  asOf: z.string(),
+  openOrders: z.object({
+    /** How many open orders the organization has. */
+    count: z.number().int().min(0),
+    subtotalHalalas: z.number().int().min(0),
+    taxHalalas: z.number().int().min(0),
+    /** The committed total, summed by the server over every open order. */
+    totalHalalas: z.number().int().min(0),
+    /** True when the orders list holds fewer rows than there are open orders. */
+    truncated: z.boolean(),
+  }),
+  capturedPayments: z.object({
+    /** How many captures were recorded against those orders' bills. */
+    count: z.number().int().min(0),
+    /** What was captured, in halalas. */
+    totalHalalas: z.number().int().min(0),
+  }),
+  /** Whether this caller may capture a supplier payment at all. */
+  capture: z.object({
+    available: z.boolean(),
+    blockedBy: captureBlockedBy,
+    /** The caller's approval ceiling in halalas; null means unlimited. The
+     *  pay route judges a capture against the bill's *running* paid total,
+     *  so a bill already partly paid can be over the ceiling before any
+     *  further capture is refused. */
+    ceilingHalalas: z.number().int().min(0).nullable(),
+  }),
+  orders: z.object({
+    page: pageMeta,
+    rows: z.array(openPayablesOrder),
+  }),
+})
+export type OpenPayablesReport = z.infer<typeof openPayablesReport>
 
 /** A purchase-order line as the lines sub-route returns it. */
 export const purchaseOrderLineRow = z.object({

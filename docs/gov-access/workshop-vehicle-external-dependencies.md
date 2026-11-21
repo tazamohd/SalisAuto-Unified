@@ -1,148 +1,52 @@
-# Workshop & vehicles — the seven screens that wait on something outside this repository
+# Workshop & vehicle external dependencies — the seven future/external screens
 
-Written 2026-11-16, while completing the 29 remaining MVP workshop screens and
-the 13 remaining MVP vehicle screens. **Nothing here has been confirmed with any
-provider, authority or vendor.** No endpoint, field name, signing scheme, fee
-or eligibility rule below is authoritative, and no code in this repository
-calls any of them.
+The open-questions doc REGISTER.md row **G-22** points at. Written 2026-11-18 by the
+workshop & vehicles lane while assessing the seven screens the MVP capability matrix
+classes as FUTURE or EXTERNAL_DEPENDENCY (all BLOCKED in the master registry).
+An earlier version of this file was cited by G-22 (recorded 2026-11-16) but never
+written; this closes that dangling reference.
 
-## What these seven are
+None of the seven calls a provider today. Each keeps its registry blocker, and the
+boundary rule is REGISTER.md's standing one: an unconfigured integration returns
+`GovAccessNotConfigured` with a localized message, and no screen may print a
+position, a plate read, a model verdict or a chain proof it did not receive.
 
-The MVP capability matrix lists seven screens in the workshop and vehicle
-capabilities whose delivery class is *future* or *external dependency*. The
-registry records each of them as `EXTERNAL_DEPENDENCY` / `BLOCKED`, with the
-dependency named in its `blockers` field, so none of them can be mistaken for
-work that is merely unfinished.
+## The seven, one by one
 
-| Registry | Screen | Route | The named dependency | What exists today |
-|---|---|---|---|---|
-| `F-025` | Vehicle Tracking | `/vehicle-tracking` | GPS/telematics device | generic feature kit |
-| `F-029` | Fleet Tracking | `/fleet-tracking` | GPS/telematics device fleet | a real component (`app/src/screens/workshop/FleetTracking.tsx`), no data |
-| `F-034` | Telematics Integration | `/telematics-integration` | telematics provider integration | generic feature kit |
-| `F-036` | License Plate Recognition | `/license-plate-recognition` | camera + LPR vision service | generic feature kit |
-| `F-211` | Blockchain Service History | `/blockchain-service-history` | chain endpoint + wallet | generic feature kit |
-| `F-046` | Computer Vision QC | `/computer-vision-qc` | computer-vision model service | a real component (`app/src/screens/workshop-ops/ComputerVisionQC.tsx`) reading the `quality_control` register |
-| `F-207` | Drone Inspection | `/drone-inspection` | drone hardware + flight service | generic feature kit |
+| Screen | What it would need | What exists today (verified 2026-11-18) |
+|---|---|---|
+| `F-025` Vehicle Tracking `/vehicle-tracking` | A live position feed per vehicle (telematics provider) | No screen file, no route, no port. Registry blocker `EXTERNAL_DEPENDENCY` |
+| `F-029` Fleet Tracking `/fleet-tracking` | The same feed, aggregated per fleet customer | Screen exists (`app/src/screens/workshop/FleetTracking.tsx`). Until 2026-11-18 it drew five invented trucks with invented locations; it now renders the honest refusal state — see the register note. No route serves positions |
+| `F-034` Telematics Integration `/telematics-integration` | A configured telematics connector | No screen file, no route, no port. The integration catalog (G-02) lists telematics as `not_connected` with `hasAdapter: false` |
+| `F-036` License Plate Recognition `/license-plate-recognition` | An ANPR service (camera → plate text) | No screen file, no route, no port. `ScanButton`/`CameraCapture` photograph and let a human read; no OCR claim is made anywhere |
+| `F-046` Computer Vision QC `/computer-vision-qc` | A model service scoring repair photos | Screen exists and is honest (`app/src/screens/workshop-ops/ComputerVisionQC.tsx`): it reads the garage's own QC gate decisions and photos (`GET /workshop/qc/results`) and says the model service is not attached |
+| `F-207` Drone Inspection `/drone-inspection` | A drone feed and its flight-authority rules | No screen file, no route, no port |
+| `F-211` Blockchain Service History `/blockchain-service-history` | A ledger/anchor provider for service records | No screen file, no route, no port |
 
-"Generic feature kit" means the screen renders through the shared feature-map
-layout with no implementation of its own — it is the honest placeholder the
-seam provides, and it is deliberately *not* given a fake data source. Only
-`F-046` reads real data; it is the one of the seven that is a finished screen
-waiting for a model service rather than a screen waiting to be written.
+## Open questions for whoever builds one of these
 
-## Why none of them may simply be built
+1. **Provider choice per screen.** Vehicle/fleet tracking needs one telematics
+   provider (or the on-prem OBD bridge's successor) chosen by the operator;
+   LPR, drone inspection and CV-QC each need a named vendor before a port can
+   be typed. None is chosen; nothing may be guessed.
+2. **Is a plate read a Moroor question?** A recognized plate number is personal
+   data and the traffic authority (`G-03`, `docs/gov-access/moroor-traffic-records.md`)
+   is the nearest government row. Building `F-036` must re-check that row first.
+3. **Retention for positions and plate images.** Both are PDPL personal data;
+   the retention class for a vehicle's location history does not exist yet
+   (`G-07`, `docs/gov-access/pdpl-retention.md`).
+4. **Blockchain history: what is actually being anchored?** The per-job invoice
+   chain (`G-06`/ZATCA) already gives a tamper-evident record of the money half.
+   A chain proof of *service* history duplicates that unless the owner says what
+   a third party is meant to verify — this may be better answered by exporting
+   the existing history than by a new provider.
+5. **Port shape.** Each screen gets its own port under `server/src/gov/ports/`;
+   none of the four existing ports (`identity-verifier`, `document-verifier`,
+   `commercial-registry`, `online-payment`) fits any of these.
 
-Three of the seven touch something a person, a regulator or a vendor owns, and
-building them would mean either guessing or faking:
+## What was checked and not touched
 
-1. **Telematics (F-025, F-029, F-034).** A position is not a fact about the
-   garage; it is a reading from a device the garage does not own, delivered by a
-   provider we would have to contract with. The register already carries the
-   commercial side of this: row **G-02** (Integration Center) lists the
-   telematics providers in the catalog with no connector, and the demo
-   integration fixture note (2026-10-23) records that Wialon has no connector
-   in this repository.
-2. **Licence-plate recognition (F-036).** A camera reading a plate is a
-   vision service; the *plate* it reads belongs to a person, and in the Kingdom
-   the record behind a plate sits with the traffic authority. The register
-   already has a row for that authority — `docs/gov-access/moroor-traffic-records.md`
-   (Moroor / General Department of Traffic) — and that row is itself explicit
-   that the access route is unknown and that it may be brokered through
-   Absher/Nafath rather than direct.
-3. **Drone inspection (F-207).** A drone is hardware, and flying it over a
-   vehicle in a garage yard is a regulated activity with a licensing authority
-   and airspace rules. Which authority, and what a garage may do, is not
-   something this repository can assert.
-
-`F-211` (blockchain service history) and `F-046` (computer-vision QC) are
-different in kind: a chain endpoint and a model service are commercial products
-with commercial contracts. Their open questions are contracts, not authorities
-— except that `F-211` names a *wallet*, and a wallet is a key to an identity
-and, if any value is ever carried on the chain, a regulated-adjacent concern.
-
-## Where our code would stop, when the time comes
-
-Per the repository's own rule, code that talks to a government or regulated
-authority lives under `server/src/gov/`, with the interface in
-`server/src/gov/ports/` and the provider code in `server/src/gov/adapters/`.
-The ports that exist today are `identity-verifier.ts`, `document-verifier.ts`,
-`commercial-registry.ts` and `online-payment.ts`. **None of them fits these
-seven**, so each would need its own port, and each port would need an adapter
-before any screen could read a real answer.
-
-The honest intermediate state for a screen in this position is the one the
-repository already uses: an explicit refusal, not a stub. `GovAccessNotConfigured`
-is the error a route raises when the integration is not configured, and the
-client already renders a named "not configured" state rather than a fabricated
-row. `F-046` is the screen that shows what that looks like — it reads the
-garage's own `quality_control` register and says the model service is not
-attached, instead of returning a pass it did not compute.
-
-## Open questions for a human
-
-**Telematics (F-025, F-029, F-034)**
-
-1. Which provider, and under what commercial terms? The catalog has candidates
-   but no connector, so no position has ever been read.
-2. Is a position record personal data under PDPL (register row G-07)? A
-   vehicle's location is a location of a person who is in it. If it is, the
-   retention question belongs with counsel, and the answer may constrain
-   whether tracking is offered at all.
-3. Does a garage need the *history* of a position, or only the current one?
-   The distinction decides whether the screen is a live map or a report, and
-   the registry's `purpose` says "live location tracking for vehicles in
-   service or delivery" — which is the harder of the two.
-
-**Licence plate recognition (F-036)**
-
-4. Is the plate read only to *match* a car already in the garage's book, or is
-   it read to *discover* a car? Matching against the tenant's own plates is an
-   internal lookup; discovering cars raises the traffic-authority question that
-   `moroor-traffic-records.md` leaves open.
-5. If a plate is read, does the garage need the authority's record behind it,
-   or only the characters on the metal? The first is a government access
-   question (row G-03's neighbourhood); the second is a camera question.
-6. Is the captured image of the vehicle retained, and for how long? A plate
-   photograph is personal data in the same way the plate is.
-
-**Drone inspection (F-207)**
-
-7. Which authority licenses the flight, and does a garage hold that licence?
-   No answer may be written into code until this is known.
-8. Is the drone's camera the same case as the LPR camera above — a vision
-   service with a regulated flight on top?
-
-**Blockchain service history (F-211)**
-
-9. Which chain, and whose endpoint? A wallet implies a key; a key that signs
-   anything a customer cares about is a security product, not a feature.
-10. What is on the chain, and is it a copy of the garage's own records? If the
-    chain holds a *service history*, then a customer reading it reads a record
-    the garage also holds — which raises the same question the shared vehicle
-    history screen already answers (`server/src/routes/public-vehicle-history.ts`):
-    what may be exposed, to whom, and for how long.
-11. Is any value ever carried on the chain, or is it purely a tamper-evident
-    record of the garage's own history? The answer decides whether a regulated
-    activity is in scope at all.
-
-**Computer vision QC (F-046)**
-
-12. Which model, run where, and who is accountable for a pass it computes? A
-    quality control record that a customer or an insurer reads has to name
-    what judged it.
-
-## What was checked, and what was not touched
-
-No code for these seven was changed in this work, and no provider was called.
-The screens keep their registry blocker, which is the fact a reader needs:
-these are not unfinished screens, they are screens waiting on something outside
-this repository.
-
-The nearest existing rows in `docs/gov-access/REGISTER.md` are **G-02** (the
-integration catalog and credentials, which the commercial providers sit on),
-**G-03** (vehicle and driver document sources — the nearest neighbour for the
-plate, and the row the vehicle screens in this work already stop at), and
-**G-07** (PDPL/SDAIA, which the location and the retained image both belong
-under). `docs/gov-access/moroor-traffic-records.md` holds the traffic-authority
-questions for the plate, and `docs/gov-access/workshop-floor-pdpl.md` holds the
-floor's retention questions.
+`server/src/gov/`, `server/src/integrations/obd.ts` (the on-prem bridge that is
+itself unconfigured), `server/src/integrations/config.ts`, and the integration
+center catalog. No provider is named in code, config or env example for any of
+the seven, and no endpoint, field name or signing scheme was guessed.

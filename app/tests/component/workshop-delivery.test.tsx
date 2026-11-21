@@ -70,7 +70,10 @@ describe('WorkshopDelivery (fixture build)', () => {
   })
 
   it('will not claim a delivery it cannot persist', async () => {
-    renderWithProviders(<WorkshopDelivery />, { role: 'advisor', route: '/x?id=A3F8B2C1' })
+    /* Frontdesk, not advisor: the advisor holds `jobcards:e` and may deliver,
+     *  so the refusal this test pins belongs to a role the matrix actually
+     *  withholds the action from — frontdesk reads and creates, never edits. */
+    renderWithProviders(<WorkshopDelivery />, { role: 'frontdesk', route: '/x?id=A3F8B2C1' })
     await screen.findByRole('heading', { name: /Vehicle Delivery/ })
     expect(
       await screen.findByText(/does not hold edit on job cards, or no API is configured/)

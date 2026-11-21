@@ -57,7 +57,7 @@ describe('CustomerPortalBooking (fixture build)', () => {
       role: 'customer',
     })
     expect(
-      await screen.findByText(/no API configured, so a booking cannot be saved/)
+      await screen.findByText("This build is not connected to the workshop's server, so a booking cannot be saved here.")
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Confirm Booking/ })).toBeDisabled()
   })

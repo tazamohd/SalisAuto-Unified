@@ -1,23 +1,18 @@
-// Design: project/workshop-flow/ReportsHome.dc.html
-// Design (phone): project/workshop-flow/ReportsHome.Mobile.dc.html
-import { Link, useNavigate } from 'react-router'
+// Design: project/workshop-flow/ReportsHome.dc.html (and .Mobile)
+import { Link } from 'react-router'
 import { Section } from '@/components/shell/FeatureScreen'
-import { Button } from '@/components/ui/Button'
-import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { formatSar } from '@/components/ui/Money'
 import { EmptyState } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, usePagedCollection } from '@/data/useCollection'
 import { isLive, type CollectionKey } from '@/data/repository'
-import { fromHalalas } from '@/screens/finance/money'
-import { BillingPhoneFrame } from '@/screens/finance/billing-phone-parts'
 import { ServerScopeNote } from './ReportControls'
-import { useInvoicesSummary } from './useFinanceReports'
+import { ReportsOverview } from './report-suite/overview'
 
 /* SalesReports, ReportsAnalytics and CustomReports live in `./report-suite/`,
  * one file each; this path stays the barrel the routes and tests import from. */
@@ -142,52 +137,9 @@ function ReportCard({ link }: { link: ReportLink }) {
   )
 }
 
-/** The board's key-figure strip, as far as the server answers it:
- *  `GET /invoices/summary` for the whole register — invoiced, paid,
- *  outstanding and output VAT, each a sum the server computed. Live only, like
- *  every aggregate (the fixture build has no summary and says nothing here).
- *
- *  The board also draws jobs, average ticket, gross margin, bay utilisation
- *  and CSAT, and a daily revenue chart with a revenue mix by service line and
- *  week/month/quarter periods. No endpoint computes those, and a browser
- *  adding up one page of rows would report a page as the period (§A10), so
- *  they are not drawn. */
-function KeyFigures() {
-  const { t } = usePreferences()
-  const summary = useInvoicesSummary({})
-  if (!isLive) return null
-  if (summary.isLoading) return <p className="m-0 text-[13px] text-muted">{t('Summing the period…')}</p>
-  if (summary.error || !summary.data) {
-    return <ErrorState description={summary.error?.message} onRetry={() => void summary.refetch()} />
-  }
-  const s = summary.data
-  return (
-    <KpiGrid label="Key figures">
-      <KpiCard
-        label={t('Invoiced')}
-        labelEn="Invoiced"
-        icon="FileText"
-        value={formatSar(fromHalalas(s.invoicedHalalas))}
-        context={`${s.count} ${t('invoices in range')}`}
-      />
-      <KpiCard label={t('Paid')} labelEn="Paid" icon="CircleCheck" value={formatSar(fromHalalas(s.paidHalalas))} context={t('Received')} />
-      <KpiCard
-        label={t('Outstanding')}
-        labelEn="Outstanding"
-        icon="Wallet"
-        tone={s.outstandingHalalas > 0 ? 'attention' : 'default'}
-        value={formatSar(fromHalalas(s.outstandingHalalas))}
-        context={t('Still receivable')}
-      />
-      <KpiCard label={t('Output VAT')} labelEn="Output VAT" icon="Percent" value={formatSar(fromHalalas(s.vatHalalas))} context={t('On the period')} />
-    </KpiGrid>
-  )
-}
-
 export function Reports() {
   const { t } = usePreferences()
-  const { can, canScreen } = useSession()
-  const navigate = useNavigate()
+  const { can } = useSession()
   const isMobile = useIsMobile()
   const visible = REPORT_LINKS.filter((link) => can(link.module, 'v'))
 
@@ -241,22 +193,10 @@ export function Reports() {
 
   if (isMobile) {
     return (
-      /* `/reports` is in `OWNS_MOBILE_CHROME` (ReportsHome.Mobile): sub-header,
-       * one scroller, and «Export» in the action bar for a role that may open it. */
-      <BillingPhoneFrame
-        backTo="/dashboard"
-        title="Reports"
-        primary={
-          canScreen('Report-Export') ? (
-            <Button size="lg" onClick={() => navigate('/report-export')}>
-              <Icon name="Download" size={15} />
-              {t('Export')}
-            </Button>
-          ) : null
-        }
-      >
-        <KeyFigures />
-        <Section title={t('Available reports')}>
+      <>
+        <MobilePageHeader icon="FileText" title={t('Reports')} />
+        <ReportsOverview />
+        <Section title={t('Report library')}>
           {visible.length === 0 ? (
             <EmptyState
               icon="Lock"
@@ -273,7 +213,7 @@ export function Reports() {
           <ServerScopeNote />
         </Section>
         {savedSection}
-      </BillingPhoneFrame>
+      </>
     )
   }
 
@@ -282,24 +222,12 @@ export function Reports() {
       <PageHeader
         title="Reports"
         titleEn="Reports"
-        subtitle="Standard operational and financial reports"
+        subtitle="Reports and analytics"
         breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Reports' }]}
-        primaryAction={
-          canScreen('Report-Export') ? (
-            //  «تصدير وجدولة · Export» is the board's single orange action and the dark
-            //  board keeps it orange, so it belongs in the header's primary slot
-            //  rather than beside it. Drawn secondary, the page had no orange
-            //  action at all and the primary slot sat empty.
-            <Button size="md" onClick={() => navigate('/report-export')}>
-              <Icon name="Download" size={15} />
-              {t('Export')}
-            </Button>
-          ) : null
-        }
       />
-      <KeyFigures />
+      <ReportsOverview />
       <Section
-        title={t('Available reports')}
+        title={t('Report library')}
         subtitle={t('Each opens a report over live server data')}
       >
         {visible.length === 0 ? (

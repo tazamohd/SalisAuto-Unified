@@ -67,3 +67,30 @@ export const warrantyRow = appRow({
   notes: z.string().nullable(),
 })
 export type WarrantyRow = z.infer<typeof warrantyRow>
+
+/* ------------------------------------------------------------- the summary */
+
+/** How many days out a warranty is shown as "expiring soon" (F-169). The
+ *  server and the screen derive the same window from this one constant. */
+export const WARRANTY_EXPIRING_WINDOW_DAYS = 90
+
+const warrantyCount = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER)
+
+/** Whole-scope status totals, derived server-side from the stored status and
+ *  the coverage end date against the server's own calendar day. `active` is
+ *  cover that has not ended; `expiring` is the active subset inside the
+ *  90-day window (so it is at most `active`); `claimed` counts regardless of
+ *  date, because a filed claim stays on record after the cover lapses. */
+export const warrantySummary = z
+  .object({
+    total: warrantyCount,
+    active: warrantyCount,
+    expiring: warrantyCount,
+    claimed: warrantyCount,
+    expired: warrantyCount,
+    windowDays: z.literal(WARRANTY_EXPIRING_WINDOW_DAYS),
+    /** The calendar day the verdicts were computed for. */
+    asOf: isoDate,
+  })
+  .strict()
+export type WarrantySummary = z.infer<typeof warrantySummary>

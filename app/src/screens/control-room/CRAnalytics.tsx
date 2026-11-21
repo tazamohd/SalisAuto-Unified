@@ -84,7 +84,7 @@ function AnalyticsBody({ data }: { data: CrAnalyticsData }) {
       const done = await nudgeFunnelStep.mutateAsync(row.step)
       const index = data.funnel.findIndex((r) => r.step === row.step)
       const stopped = index > 0 ? data.funnel[index - 1].tenants - row.tenants : 0
-      say(`${words.funnelStep(row.step)} · ${fill(t('Help message sent to {count} workshops'), { count: stopped })}`, done.undo)
+      say(`${words.funnelStep(row.step)} · ${fill(t('Sent the «first card» video to {count} workshops'), { count: stopped })}`, done.undo)
     } catch {
       say(t('That did not go through. Nothing was changed.'), undefined, { error: true })
     } finally {
@@ -97,7 +97,6 @@ function AnalyticsBody({ data }: { data: CrAnalyticsData }) {
       case 'onboarding':
         return data.funnel.map((row, index) => {
           const stalled = row.step === stall
-          const last = index === data.funnel.length - 1
           return {
             id: row.step,
             title: words.funnelStep(row.step),
@@ -106,16 +105,13 @@ function AnalyticsBody({ data }: { data: CrAnalyticsData }) {
                 ? fill(t('Last {days} days'), { days: data.windowDays })
                 : [words.pct(share(row.tenants)), stalled ? t('The biggest drop is here') : null].filter(Boolean).join(' · '),
             value: words.num(row.tenants),
-            chip: stalled
-              ? { label: t('Stall'), tone: 'attention' }
-              : last
-                ? { label: t('Subscribed'), tone: 'done' }
-                : undefined,
+            /* The board chips only the stall; the last row carries none. */
+            chip: stalled ? { label: t('Stall'), tone: 'attention' } : undefined,
             action:
               stalled && !row.nudge
                 ? { label: t('Help message'), busy: busy === row.step, onClick: () => void nudge(row) }
                 : undefined,
-            outcome: row.nudge ? fill(t('Help message sent to {count} workshops'), { count: row.nudge.tenants }) : undefined,
+            outcome: row.nudge ? fill(t('Sent the «first card» video to {count} workshops'), { count: row.nudge.tenants }) : undefined,
           }
         })
       case 'features':
@@ -126,7 +122,9 @@ function AnalyticsBody({ data }: { data: CrAnalyticsData }) {
             .filter(Boolean)
             .join(' · '),
           value: words.pct(f.adoptionPct),
-          chip: f.isNew ? { label: t('New'), tone: 'progress' } : f.attention ? { label: t('Low use'), tone: 'attention' } : undefined,
+          /* Only a new feature is chipped; the board marks low use in the
+           * line itself, not with a chip. */
+          chip: f.isNew ? { label: t('New'), tone: 'progress' } : undefined,
         }))
       case 'retention': {
         const list: (CrActionRowProps & { id: string })[] = data.retention.map((r) => ({
@@ -141,7 +139,6 @@ function AnalyticsBody({ data }: { data: CrAnalyticsData }) {
             id: 'top-cancellation',
             title: t('Top reason for cancelling'),
             subtitle: `«${words.bi(c.reason)}» · ${fill(t('{count} of {total}'), { count: c.count, total: c.of })}`,
-            chip: { label: t('Follow-up'), tone: 'attention' },
           })
         }
         return list
@@ -154,9 +151,11 @@ function AnalyticsBody({ data }: { data: CrAnalyticsData }) {
       case 'onboarding':
         return t('Onboarding path')
       case 'features':
-        return t('Features')
+        /* Not the public site's 'Features' («المميزات»): the tab is «الميزات». */
+        return t('Feature use')
       case 'retention':
-        return t('Retention')
+        /* Not the app-wide 'Retention': the tab is «الاحتفاظ». */
+        return t('Retention rate')
     }
   }
 

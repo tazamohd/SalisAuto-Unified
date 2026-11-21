@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**314 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 274 tenant-scoped tables, **0 lack a policy**.
+**315 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 275 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -1047,6 +1047,10 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_external` | `plans` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 | `r_external` | `supplier_applications` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 | `r_external` | `system_health` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `fleet_estimate_decisions` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `fleet_estimate_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `fleet_estimate_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR fleet_id = (SELECT app_fleet())` |
+| `r_external` | `fleet_estimate_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 
 ## Triggers
 
@@ -1385,6 +1389,7 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `fiscal_periods_bump_version` | `fiscal_periods` | `bump_version` | `server/drizzle/0157_fiscal_periods.sql` |
 | `year_end_closes_bump_version` | `year_end_closes` | `bump_version` | `server/drizzle/0158_year_end_close.sql` |
 | `workflow_definitions_bump_version` | `workflow_definitions` | `bump_version` | `server/drizzle/0162_workflow_definitions.sql` |
+| `fleet_estimate_decisions_bump_version` | `fleet_estimate_decisions` | `bump_version` | `server/drizzle/0165_fleet_estimate_decisions.sql` |
 
 ## Sequence: a request that reads tenant data
 

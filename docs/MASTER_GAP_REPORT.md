@@ -8,9 +8,9 @@ Computed from the registry. Every line is a query, not an opinion.
 
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
-| BLK-012 | HIGH | 3 rendering capabilities are visited but assert nothing | 07 | W2 |
+| BLK-012 | HIGH | 1 rendering capabilities are visited but assert nothing | 07 | W2 |
 | BLK-009 | MEDIUM | 1 designs are not in the registry | 02 | W0 |
-| BLK-010 | MEDIUM | 52 screen files are unreachable from any route | 02 | W0 |
+| BLK-010 | MEDIUM | 55 screen files are unreachable from any route | 02 | W0 |
 
 ## BLK-013 — screens with no backend collection
 
@@ -22,8 +22,8 @@ _None — every product screen has a backend collection._
 
 | Flag | Count | Meaning |
 |---|---|---|
-| CONTENT_ONLY | 69 | auth or public surface: renders content, reads no collection by design |
-| NO_CONTENT_ASSERTION | 3 | the route is visited but nothing is asserted about it |
+| CONTENT_ONLY | 61 | auth or public surface: renders content, reads no collection by design |
+| NO_CONTENT_ASSERTION | 1 | the route is visited but nothing is asserted about it |
 | ARABIC_MISSING | 0 | Arabic not certified: outside the CI Arabic audit, with an untranslated or dynamic key |
 | DESKTOP_ONLY | 0 | renders on desktop with no mobile treatment |
 | DUPLICATE | 0 | two entries claim one route |
@@ -72,6 +72,8 @@ Measured by `app/scripts/golden-paths.mjs` — 23 passing, 0 failing, 0 unwritte
 
 ## Screen files no route reaches
 
+- `app/src/screens/accounting/AccountsReceivable-parts.tsx`
+- `app/src/screens/accounting/accounts-payable-parts.tsx`
 - `app/src/screens/admin/SettingsShell.tsx`
 - `app/src/screens/admin/useSystemIntegrations.ts`
 - `app/src/screens/ai/AIAutomation.tsx`
@@ -80,13 +82,15 @@ Measured by `app/scripts/golden-paths.mjs` — 23 passing, 0 failing, 0 unwritte
 - `app/src/screens/ai/AIServiceAdvisor.tsx`
 - `app/src/screens/ai/SmartPartsRecommendations.tsx`
 - `app/src/screens/auth/AuthFormField.tsx`
-- `app/src/screens/auth/firstRun.ts`
+- `app/src/screens/auth/auth-parts.tsx`
 - `app/src/screens/dashboard/OperationalDashboard.tsx`
 - `app/src/screens/feature/FeatureLayouts.tsx`
 - `app/src/screens/feature/layouts.ts`
+- `app/src/screens/finance/invoice-detail-parts.tsx`
 - `app/src/screens/hr/StaffGap.tsx`
 - `app/src/screens/hr/payroll-modals.tsx`
 - `app/src/screens/hr/staff-modals.tsx`
+- `app/src/screens/hr/staff-scheduling-parts.tsx`
 - `app/src/screens/inventory/AddPartModal.tsx`
 - `app/src/screens/inventory/InventoryBits.tsx`
 - `app/src/screens/inventory/InventoryReportPanels.tsx`
@@ -117,12 +121,11 @@ Measured by `app/scripts/golden-paths.mjs` — 23 passing, 0 failing, 0 unwritte
 - `app/src/screens/public/sections/TrustBand.tsx`
 - `app/src/screens/public/sections/ValueProposition.tsx`
 - `app/src/screens/registry/registryShared.tsx`
+- `app/src/screens/workshop-ops/TechBoardPanels.tsx`
 - `app/src/screens/workshop/ScheduleTimeline.tsx`
 - `app/src/screens/workshop/delivery-parts.tsx`
 - `app/src/screens/workshop/estimate-parts.tsx`
 - `app/src/screens/workshop/inspection-parts.tsx`
-- `app/src/screens/workshop/job-card-detail-parts.tsx`
-- `app/src/screens/workshop/stage-chrome.tsx`
 - `app/src/screens/workshop/workshop-qc-parts.tsx`
 
 ## Retained as reference, deliberately not routed

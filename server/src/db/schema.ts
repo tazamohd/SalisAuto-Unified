@@ -221,6 +221,9 @@ export const users = pgTable(
   {
     ...tenant,
     email: varchar('email', { length: 254 }).notNull(),
+    /** Canonical E.164 mobile number used for OTP sign-in. Null until the
+     * account registers or verifies one; unique within a tenant, like email. */
+    phone: varchar('phone', { length: 32 }),
     name: varchar('name', { length: 200 }).notNull(),
     nameAr: varchar('name_ar', { length: 200 }),
     /** One of the `RBAC.md` roles. */
@@ -280,6 +283,9 @@ export const users = pgTable(
   },
   (t) => ({
     emailPerOrg: uniqueIndex('users_org_email_idx').on(t.orgId, t.email),
+    phonePerOrg: uniqueIndex('users_org_phone_idx')
+      .on(t.orgId, t.phone)
+      .where(sql`phone IS NOT NULL AND deleted_at IS NULL`),
     byCustomer: index('users_customer_idx').on(t.orgId, t.customerId),
     bySupplier: index('users_supplier_idx').on(t.orgId, t.supplierId),
     /* BLK-013 pack U: a legal composite FK target for `employees.user_id`
@@ -494,6 +500,9 @@ export const fleets = pgTable(
     contactName: varchar('contact_name', { length: 200 }),
     contactPhone: varchar('contact_phone', { length: 32 }),
     contactEmail: varchar('contact_email', { length: 254 }),
+    /* Fleet portal terms (`drizzle/0162`). Integer halalas, null = not set. */
+    monthlyBudgetHalalas: money('monthly_budget_halalas'),
+    autoApprovalLimitHalalas: money('auto_approval_limit_halalas'),
   },
   (t) => ({
     byOrg: index('fleets_org_idx').on(t.orgId),
@@ -623,6 +632,10 @@ export const customers = pgTable(
     email: varchar('email', { length: 254 }),
     type: varchar('type', { length: 16 }).notNull().default('individual'),
     fleetId: varchar('fleet_id', { length: ULID_LENGTH }),
+    /** This customer may sign in to the fleet portal and decide estimates for
+     *  every customer on `fleet_id` (`drizzle/0162`). Set only by staff through
+     *  `PUT /fleets/:id/portal-settings`; never accepted from a client. */
+    fleetPortalManager: boolean('fleet_portal_manager').notNull().default(false),
     /** Derived from `vehicles`; never accepted from a client. */
     vehicleCount: integer('vehicle_count').notNull().default(0),
     /** Derived from paid invoices; never accepted from a client. */
@@ -3533,6 +3546,42 @@ export const yearEndCloses = pgTable(
   }),
 )
 
+/** A fleet manager's decision on an estimate over the fleet's auto-approval
+ *  limit (`drizzle/0163`). Append-only in spirit: one FINAL decision
+ *  (`approved` | `declined`) per estimate, enforced by a partial unique index,
+ *  and any number of `question` rows. It never moves `estimates.status`. */
+export const fleetEstimateDecisions = pgTable(
+  'fleet_estimate_decisions',
+  {
+    ...tenant,
+    fleetId: varchar('fleet_id', { length: ULID_LENGTH }).notNull(),
+    estimateId: varchar('estimate_id', { length: ULID_LENGTH }).notNull(),
+    decision: varchar('decision', { length: 12 }).notNull(),
+    note: text('note'),
+    /** The estimate total when the decision was made, so the budget arithmetic
+     *  is stable if the estimate is later revised. */
+    totalHalalas: money('total_halalas').notNull(),
+    decidedBy: varchar('decided_by', { length: ULID_LENGTH }).notNull(),
+    decidedAt: timestamp('decided_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    finalPerEstimate: uniqueIndex('fleet_estimate_decisions_final_idx')
+      .on(t.orgId, t.estimateId)
+      .where(sql`decision in ('approved','declined')`),
+    byFleet: index('fleet_estimate_decisions_fleet_idx').on(t.orgId, t.fleetId, t.decidedAt),
+    fleet: foreignKey({
+      name: 'fleet_estimate_decisions_fleet_fk',
+      columns: [t.orgId, t.fleetId],
+      foreignColumns: [fleets.orgId, fleets.id],
+    }).onDelete('restrict'),
+    estimate: foreignKey({
+      name: 'fleet_estimate_decisions_estimate_fk',
+      columns: [t.orgId, t.estimateId],
+      foreignColumns: [estimates.orgId, estimates.id],
+    }).onDelete('restrict'),
+  }),
+)
+
 /** A planned amount for one account over one period (BLK-013 wave 2, pack AA,
  *  `drizzle/0067_budgets.sql`). Only the plan is stored: the actual it is
  *  compared against is derived from posted `journal_lines` on the same account
@@ -5890,7 +5939,19 @@ export const webhookEvents = pgTable(
  *  Not tenant-owned, like `otp_challenges`: a sign-in code goes out before
  *  there is a tenant, so the table carries no tenant column at all. A
  *  campaign's messages are attributed through `campaign_id`, which is only
- *  ever read after the campaign itself was resolved under RLS. */
+ *  ever read after the campaign itself was resolved under RLS.
+ *
+ *  **That last sentence is an invariant this table cannot enforce.** With no
+ *  org_id there is no policy to fall back on, and `scripts/migrate.ts` grants
+ *  the application role blanket SELECT, so a query keyed on `campaign_id`,
+ *  `recipient_masked` or `purpose` that has *not* already resolved the campaign
+ *  under RLS reads every tenant's rows and the database will not object. The
+ *  campaign lookup is the fence — see `GET /crm/campaigns/:id/deliveries` in
+ *  `routes/messaging.ts`, which does it in that order on purpose. Note also
+ *  that a campaign row's tenant *is* known when the row is written
+ *  (`integrations/messaging.ts` passes the caller's `campaignId`), so the
+ *  "before there is a tenant" reasoning above covers the sign-in and receipt
+ *  rows, not these. */
 export const messageDeliveries = pgTable(
   'message_deliveries',
   {

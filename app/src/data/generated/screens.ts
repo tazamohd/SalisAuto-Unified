@@ -21,17 +21,6 @@ import type { ScreenMeta } from '../types'
  *  - `Close-The-Month` — the month-end checklist (finance F2-11): what is
  *    unposted, unreconciled, unpaid, the month's VAT, and the close itself.
  *    No design source exists for it either.
- *  - `InspectionTemplates` — authoring the points a checklist walks. Boards
- *    for it DO exist, but on the workshop canvas
- *    (`project/workshop-flow/InspectionTemplates{,.Mobile}.dc.html`), not in
- *    the handoff bundle `SCREEN_MAP.md` records, so there is no row there for
- *    `port-design-data.mjs` to parse. `hasMobile` is false for the same reason
- *    it is false for `ForcePasswordChange`: this flag means `project/<name>.
- *    Mobile.dc.html` exists, that file does not, and `build-registry.mjs`
- *    writes the path verbatim into `designMobileSource` when the flag is set.
- *    The canvas boards reach the registry through
- *    `project-control/design-port/PORTED.json` alone, which does not list this
- *    screen yet. All this entry does is give the screen its route.
  *  - `ForcePasswordChange` — the only screen a session whose password an
  *    administrator reset may open (OC-05/T13). The design bundle has no
  *    screen for it because the capability did not exist when the bundle was
@@ -136,12 +125,6 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/customer-portal/health-check-report",
     "hasMobile": true,
     "purpose": "Customer-facing digital vehicle health check: findings, severity and photo/video evidence for one visit"
-  },
-  {
-    "name": "InspectionTemplates",
-    "route": "/inspection-templates",
-    "hasMobile": false,
-    "purpose": "Author the points a vehicle checklist walks: the sections they are grouped under, which of them require a photo, and the template a job card picks"
   },
   {
     "name": "AuditLog",

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { VehicleHistory } from '@/screens/workshop/VehicleHistory'
 
 /** `VehicleHistory` (workshop/VehicleHistory.tsx).
  *
@@ -11,7 +16,6 @@ import { renderScreen } from './helpers/render'
  *  nothing real behind it (no fixture technician id, no matching invoice)
  *  reads "—" rather than a fabricated figure.
  */
-const { VehicleHistory } = await import('@/screens/workshop/VehicleHistory')
 
 describe('VehicleHistory', () => {
   it('shows real completed/delivered job rows, not the old invented technicians', async () => {

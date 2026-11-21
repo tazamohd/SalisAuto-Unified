@@ -1,4 +1,4 @@
-// Design: project/workshop-flow/QuoteNew.dc.html (desktop), project/workshop-flow/QuoteNew.Mobile.dc.html (phone)
+// Design: project/workshop-flow/QuoteNew.dc.html
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Bilingual } from '@/components/ui/Bilingual'
@@ -12,13 +12,18 @@ import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import { ValidationSummary, type ValidationIssue } from '@/components/ui/ValidationSummary'
-import { PhoneFrame } from './finance-phone-parts'
-import { isLive } from '@/data/repository'
+import { BottomActionBar } from '@/components/shell/BottomActionBar'
+import { NotAvailable } from '@/components/shell/NotAvailable'
+import { isLive, RepositoryError, type CannedJobRow } from '@/data/repository'
 import { useCreate, type RowOf } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { writeFailureMessage } from './api'
+import { fetchCannedJobLines } from '@/screens/workshop/canned-job-api'
 import { computeInvoiceTotals, toHalalas } from './money'
+import { QuoteCustomerCard, type QuoteCustomerValue } from './QuoteCustomerCard'
+import { QuotePriceList } from './QuotePriceList'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 
 /** Quick quote (QuoteNew.dc.html) — a price for a customer before the car is
  *  checked in.
@@ -28,7 +33,15 @@ import { computeInvoiceTotals, toHalalas } from './money'
  *  signed and invoiced through the estimate controls and opens on the
  *  estimate screen once saved. The totals beside the lines are a provisional
  *  preview from the same VAT rule the server applies (`money.ts`); the
- *  estimate's figures are the server's sum of these lines. */
+ *  estimate's figures are the server's sum of these lines.
+ *
+ *  Board regions: the customer block (name, a +966 mobile that finds an
+ *  existing customer, that customer's vehicles) is `QuoteCustomerCard`; the
+ *  price list is the workshop's canned jobs (`QuotePriceList`), whose lines
+ *  are copied onto the quote. Send via WhatsApp, PDF / Book and the
+ *  suggestion card are shown as not available: no WhatsApp provider is
+ *  configured, an unsaved quote has no document to print, no route books an
+ *  appointment from a quote, and nothing generates suggestions. */
 
 interface DraftLine {
   key: number
@@ -36,6 +49,11 @@ interface DraftLine {
   kind: 'part' | 'labour'
   qty: string
   price: string
+  descriptionAr?: string
+  partSku?: string
+  /** The price-list package this line was copied from, so unticking the
+   *  package removes exactly its lines. */
+  pkg?: string
 }
 
 const QTY = /^\d+(\.\d{1,3})?$/
@@ -45,16 +63,32 @@ const blankLine = (): DraftLine => ({ key: nextKey++, description: '', kind: 'la
 
 const fieldId = (key: number, field: string) => `quote-line-${key}-${field}`
 
+/** Halalas as the SAR text the price field holds: exact, no float maths. */
+const sarText = (halalas: number) => `${Math.floor(halalas / 100)}.${String(halalas % 100).padStart(2, '0')}`
+
+const isBlank = (line: DraftLine) => !line.pkg && !line.description.trim() && !line.price.trim()
+
 export function QuoteNew() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
+  /* On a phone the shell's navy app bar is the only header, and it names
+   * the page as the board's mobile canvas does; without this it fell back
+   * to the wordmark or the nav section's label. */
+  useMobileAppBar({ title: t('Quick quote') })
   const navigate = useNavigate()
   const toast = useToast()
   const isMobile = useIsMobile()
   const create = useCreate('estimates')
 
-  const [customerName, setCustomerName] = useState('')
-  const [vehicleLabel, setVehicleLabel] = useState('')
-  const [validUntil, setValidUntil] = useState('')
+  const [who, setWho] = useState<QuoteCustomerValue>({
+    customerName: '',
+    phone: '',
+    customer: null,
+    vehicleId: '',
+    vehicleLabel: '',
+    validUntil: '',
+  })
+  const [packages, setPackages] = useState<ReadonlySet<string>>(() => new Set())
+  const [busyPackage, setBusyPackage] = useState<string | null>(null)
   const [notes, setNotes] = useState('')
   const [lines, setLines] = useState<DraftLine[]>(() => [blankLine()])
   const [issues, setIssues] = useState<ValidationIssue[]>([])
@@ -74,7 +108,41 @@ export function QuoteNew() {
     setLines((current) => current.map((line) => (line.key === key ? { ...line, ...patch } : line)))
   }
 
+  async function togglePackage(pkg: CannedJobRow, on: boolean) {
+    const id = pkg._id ?? pkg.name
+    if (!on) {
+      setLines((current) => {
+        const kept = current.filter((line) => line.pkg !== id)
+        return kept.length ? kept : [blankLine()]
+      })
+      setPackages((current) => new Set([...current].filter((item) => item !== id)))
+      return
+    }
+    if (!pkg._id) return
+    setBusyPackage(id)
+    try {
+      const { rows } = await fetchCannedJobLines(pkg._id)
+      const copied: DraftLine[] = rows.map((row) => ({
+        key: nextKey++,
+        description: row.description,
+        kind: row.kind === 'part' ? 'part' : 'labour',
+        qty: String(row.qty),
+        price: sarText(row.unitPriceHalalas),
+        ...(row.descriptionAr ? { descriptionAr: row.descriptionAr } : {}),
+        ...(row.partSku ? { partSku: row.partSku } : {}),
+        pkg: id,
+      }))
+      setLines((current) => [...current.filter((line) => !isBlank(line)), ...copied])
+      setPackages((current) => new Set([...current, id]))
+    } catch {
+      toast.show({ title: t('The package lines could not be loaded. Nothing was added.'), error: true })
+    } finally {
+      setBusyPackage(null)
+    }
+  }
+
   function validate(): ValidationIssue[] {
+    const { customerName, vehicleLabel } = who
     const found: ValidationIssue[] = []
     if (!customerName.trim()) found.push({ fieldId: 'quote-customer', message: t('Enter the customer name.') })
     if (!vehicleLabel.trim()) found.push({ fieldId: 'quote-vehicle', message: t('Enter the vehicle.') })
@@ -102,15 +170,19 @@ export function QuoteNew() {
     try {
       const created = await create.mutateAsync({
         input: {
-          customerName: customerName.trim(),
-          vehicleLabel: vehicleLabel.trim(),
+          customerName: who.customerName.trim(),
+          vehicleLabel: who.vehicleLabel.trim(),
+          ...(who.customer ? { customerId: who.customer.id } : {}),
+          ...(who.vehicleId ? { vehicleId: who.vehicleId } : {}),
           lines: lines.map((line, index) => ({
             description: line.description.trim(),
+            ...(line.descriptionAr ? { descriptionAr: line.descriptionAr } : {}),
             kind: line.kind,
             qty: priced[index]?.qty as number,
             unitPriceHalalas: priced[index]?.unitPriceHalalas as number,
+            ...(line.partSku ? { partSku: line.partSku } : {}),
           })),
-          ...(validUntil ? { validUntil: new Date(`${validUntil}T23:59:59`).toISOString() } : {}),
+          ...(who.validUntil ? { validUntil: new Date(`${who.validUntil}T23:59:59`).toISOString() } : {}),
           ...(notes.trim() ? { notes: notes.trim() } : {}),
         } as unknown as Partial<RowOf<'estimates'>>,
       })
@@ -118,52 +190,47 @@ export function QuoteNew() {
       toast.show({ title: t('Quote saved'), description: ref.id })
       navigate(ref._id || ref.id ? `/estimate-detail?id=${encodeURIComponent((ref._id ?? ref.id) as string)}` : '/quotes')
     } catch (error) {
-      setIssues([{ fieldId: 'quote-customer', message: writeFailureMessage(error, t('The quote could not be saved.')) }])
+      /* The fixture build's refusal names a build variable; a user is told
+       * the plain fact instead. A server refusal is said in the reader's
+       * language, never as the server's English sentence. */
+      const message = !(error instanceof RepositoryError)
+        ? t('The quote could not be saved.')
+        : error.code === 'unsupported'
+          ? t('Saving needs the live server. This build is not connected to it, so the quote cannot be saved here.')
+          : refusalText(error, t, rtl)
+      setIssues([{ fieldId: 'quote-customer', message }])
     } finally {
       setSaving(false)
     }
   }
 
   const save = (
-    <Button variant="primary" size="lg" loading={saving} onClick={() => void submit()} className={isMobile ? 'w-full' : undefined}>
+    <Button variant="primary" size="lg" loading={saving} onClick={() => void submit()} className={isMobile ? 'flex-1' : undefined}>
       {t('Save quote')}
     </Button>
   )
-  /* The board's blocked-send reason, shown before the press: the first thing
-   * a save would refuse, in the words the validation already uses. */
-  const hint = !customerName.trim()
-    ? t('Enter the customer name.')
-    : preview.totalHalalas === 0
-      ? t('Enter the unit price, e.g. 250.00.')
-      : null
   const invalid = (id: string) => issues.some((issue) => issue.fieldId === id)
 
-  const body = (
-    <>
-      <ValidationSummary issues={issues} />
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Quick quote"
+        titleEn="Quick quote"
+        subtitle="Phone enquiry"
+        breadcrumb={[{ label: t('Quotations'), to: '/quotes' }, { label: t('Quick quote') }]}
+      />
+      {issues.length ? <ValidationSummary issues={issues} /> : null}
 
-      <div className={isMobile ? 'flex flex-col gap-4' : 'flex flex-wrap gap-6'}>
-        <div className={isMobile ? 'flex min-w-0 flex-col gap-4' : 'flex min-w-0 flex-[999_1_560px] flex-col gap-6'}>
-          <Card padded className="flex flex-col gap-4">
-            <Bilingual en="Customer" as="h2" className="font-display text-xl font-bold text-heading" />
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label htmlFor="quote-customer" className="flex flex-col gap-1.5">
-                <Bilingual en="Customer name" size="sm" />
-                <Input id="quote-customer" value={customerName} maxLength={160} invalid={invalid('quote-customer')} onChange={(e) => setCustomerName(e.target.value)} />
-              </label>
-              <label htmlFor="quote-vehicle" className="flex flex-col gap-1.5">
-                <Bilingual en="Vehicle" size="sm" />
-                <Input id="quote-vehicle" value={vehicleLabel} maxLength={120} invalid={invalid('quote-vehicle')} onChange={(e) => setVehicleLabel(e.target.value)} />
-              </label>
-              <label htmlFor="quote-valid" className="flex flex-col gap-1.5">
-                <Bilingual en="Valid until" size="sm" />
-                <Input id="quote-valid" type="date" dir="ltr" className="font-mono" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
-              </label>
-            </div>
-          </Card>
+      <div className="flex flex-wrap gap-6">
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
+          <QuoteCustomerCard value={who} onChange={(patch) => setWho((current) => ({ ...current, ...patch }))} invalid={invalid} />
 
           <Card padded className="flex flex-col gap-4">
-            <Bilingual en="Items" as="h2" className="font-display text-xl font-bold text-heading" />
+            <h2 className="m-0 flex flex-wrap items-baseline gap-x-2 font-display text-xl font-bold text-heading">
+              {t('Items')}
+              <span className="text-xs font-normal text-muted">{t('From the price list')}</span>
+            </h2>
+            <QuotePriceList selected={packages} busyId={busyPackage} onToggle={(pkg, on) => void togglePackage(pkg, on)} />
             {lines.map((line, index) => (
               <fieldset key={line.key} className="m-0 grid grid-cols-1 gap-3 rounded-lg border border-border p-4 sm:grid-cols-[minmax(0,1fr)_140px_100px_140px_auto]">
                 <legend className="px-1 text-xs text-muted">
@@ -217,10 +284,10 @@ export function QuoteNew() {
           </Card>
         </div>
 
-        <aside className={isMobile ? 'flex min-w-0 flex-col gap-4' : 'flex min-w-0 flex-[1_1_320px] flex-col gap-4'}>
+        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
           <Card padded className="flex flex-col gap-3" aria-label={t('Quote total')}>
             <div className="flex items-center justify-between gap-2">
-              <Bilingual en="Quote total" as="h2" className="font-display text-xl font-bold text-heading" />
+              <Bilingual en="Total" as="h2" className="font-display text-xl font-bold text-heading" />
               <span className="text-xs text-muted">{t('Provisional')}</span>
             </div>
             <div className="flex items-baseline justify-between gap-3 text-sm text-body">
@@ -232,42 +299,29 @@ export function QuoteNew() {
               <span className="font-semibold text-heading">{t('Total')}</span>
               <Money halalas={preview.totalHalalas} className="text-xl font-bold text-heading" />
             </div>
-            {validUntil ? (
-              <p className="m-0 text-xs text-muted">
-                {t('Valid until')} <span dir="ltr" className="font-mono">{validUntil}</span>
-              </p>
-            ) : null}
-            {hint ? <p className="m-0 text-xs font-semibold text-orange-ink">{hint}</p> : null}
             <p className="m-0 text-xs text-muted">{t('A preview. The server prices the quote when it is saved.')}</p>
             {!isLive ? (
-              <p className="m-0 text-xs text-muted">{t('Writes need the API. Set VITE_API_URL to save a real quote.')}</p>
+              <p role="note" className="m-0 text-xs font-semibold text-muted">{t('Saving needs the live server. This build is not connected to it, so the quote cannot be saved here.')}</p>
             ) : null}
           </Card>
           {!isMobile ? <div className="flex justify-end">{save}</div> : null}
+          <NotAvailable
+            title="Send via WhatsApp"
+            reason="No WhatsApp provider is configured, so a quote cannot be sent from here."
+          />
+          <NotAvailable
+            title="PDF and booking"
+            reason="An unsaved quote has no document to print, and no route books an appointment from a quote."
+          />
+          <NotAvailable title="Suggestion only" reason="Nothing generates suggestions from past quotes yet." />
         </aside>
       </div>
 
-    </>
-  )
-
-  /* Phone: the board's sub-header over one scroller over the action bar. */
-  if (isMobile) {
-    return (
-      <PhoneFrame backTo="/quotes" title="Quick quote" action={save}>
-        {body}
-      </PhoneFrame>
-    )
-  }
-
-  return (
-    <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
-      <PageHeader
-        title="Quick quote"
-        titleEn="Quick quote"
-        subtitle="A price for the customer before the car is checked in"
-        breadcrumb={[{ label: t('Quotations'), to: '/quotes' }, { label: t('Quick quote') }]}
-      />
-      {body}
+      {isMobile ? (
+        <BottomActionBar secondary={{ label: t('Add line'), icon: 'Plus', onClick: () => setLines((current) => [...current, blankLine()]) }}>
+          {save}
+        </BottomActionBar>
+      ) : null}
     </div>
   )
 }

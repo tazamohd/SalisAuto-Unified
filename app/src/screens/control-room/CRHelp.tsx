@@ -189,15 +189,22 @@ function HelpBody({ data }: { data: CrHelp }) {
     )
   }
 
+  /* The most-asked open question carries the solid chip and names the gap;
+   * the rest stay tinted, as the design draws them. */
+  const maxAsked = Math.max(0, ...data.gaps.map((g) => g.askedThisMonth))
+
   const gapRow = (g: CrHelpGapRow) => {
     const title = `«${g.question}»`
     const result = t('Draft created from earlier replies')
+    const top = g.askedThisMonth === maxAsked
     return (
       <CrActionRow
         key={g.id}
         title={title}
-        chip={{ label: t('Gap'), tone: 'attention' }}
-        subtitle={`${fill(t('Asked {count} times this month'), { count: g.askedThisMonth })} · ${t('No article yet')}`}
+        chip={{ label: t('Gap'), tone: top ? 'hot' : 'attention' }}
+        subtitle={[fill(t('Asked {count} times this month'), { count: g.askedThisMonth }), top ? t('No article yet') : null]
+          .filter(Boolean)
+          .join(' · ')}
         value={String(g.askedThisMonth)}
         outcome={g.draftArticleId ? result : undefined}
         action={{
@@ -261,7 +268,7 @@ function HelpBody({ data }: { data: CrHelp }) {
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-3 desktop:gap-4">
           {(openGaps.length > 0 || actions.draftAllGaps.isSuccess) && !suggestionDismissed ? (
             <AiSuggestionCard
-              action={openGaps.length > 0 ? { label: 'Create the drafts', onClick: () => void draftAll() } : undefined}
+              action={openGaps.length > 0 ? { label: fill(t('Create {count} drafts'), { count: openGaps.length }), onClick: () => void draftAll() } : undefined}
               onDismiss={() => setSuggestionDismissed(true)}
             >
               <span className="flex flex-col gap-1">
@@ -288,13 +295,13 @@ function HelpBody({ data }: { data: CrHelp }) {
         </div>
 
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 desktop:gap-4">
-          <CrPanel title={t('Impact')}>
+          <CrPanel title={t('The impact')}>
             <CrStatRow label={t('Tickets avoided this month')} value={data.impact.ticketsAvoidedThisMonth.toLocaleString('en-US')} mono />
             <CrStatRow label={t('Most-read section')} value={mostRead ? words.helpSection(mostRead[0]) : t('No reads yet')} />
             <CrStatRow label={t('Reader satisfaction')} value={`${data.impact.readerSatisfactionPct}%`} mono />
           </CrPanel>
 
-          <CrPanel title={t('Display')}>
+          <CrPanel title={t('Presentation')}>
             {SETTINGS.map((key) => {
               const { label, caption } = words.helpSetting(key)
               const on = data.settings[key]
@@ -332,9 +339,11 @@ function NewArticleDrawer({ open, onClose, reviewerName }: { open: boolean; onCl
   const words = useCrStaffText()
   const say = useUndoToast()
   const { createArticle } = useStaffGroupActions()
-  const [title, setTitle] = useState('')
+  /* The drawer opens with the top recurring question drafted, as the design
+   * prepares it; saving or clearing starts the next one empty. */
+  const [title, setTitle] = useState(() => t('How do I cancel an invoice after it was sent to ZATCA?'))
   const [section, setSection] = useState<CrHelpSection>('invoicing')
-  const [body, setBody] = useState('')
+  const [body, setBody] = useState(() => t('A submitted invoice is not deleted. Issue a credit note from the invoice screen…'))
   const [english, setEnglish] = useState(true)
   const [error, setError] = useState<{ field?: string; message: string } | null>(null)
 

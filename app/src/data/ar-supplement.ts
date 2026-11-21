@@ -4,6 +4,17 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // BreadcrumbNav, BulkActionBar, AiSuggestionCard and the KPI target bar.
   // Wording is the design's: «اقتراح فقط» is fixed copy on every AI card.
   "Force password change": "تغيير كلمة المرور إلزامي",
+  "Please enter your mobile number.": "يرجى إدخال رقم الجوال.",
+  "Enter a valid mobile number, including the country code.": "أدخل رقم جوال صحيحًا متضمنًا رمز الدولة.",
+  "Enter the six-digit code.": "أدخل الرمز المكوّن من ستة أرقام.",
+  "Enter the six-digit code sent to your mobile number.": "أدخل الرمز المكوّن من ستة أرقام المرسل إلى رقم جوالك.",
+  "Resend code": "إعادة إرسال الرمز",
+  "Change mobile number": "تغيير رقم الجوال",
+  "Sending code…": "جارٍ إرسال الرمز…",
+  "Verify and sign in": "تحقق وسجّل الدخول",
+  "Code not sent": "لم يُرسل الرمز",
+  "That phone number or code is not correct.": "رقم الجوال أو الرمز غير صحيح.",
+  "SMS delivery is not configured on this server. Ask your administrator to configure messaging, or use email and password.": "خدمة الرسائل النصية غير مُعدّة على هذا الخادم. اطلب من المشرف إعداد الرسائل، أو استخدم البريد الإلكتروني وكلمة المرور.",
   "Job detail": "تفاصيل العمل",
   "Bulk actions": "إجراءات جماعية",
   "Suggestion only": "اقتراح فقط",
@@ -701,8 +712,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Review and decide leave": "مراجعة طلبات الإجازة والبت فيها",
   "Runs, lines and posting": "الدورات والبنود والترحيل",
   "Revenue and expense totals are summed by the server over your whole organization. Connect the API to see them — no figures are estimated here.": "تُجمَع إجماليات الإيرادات والمصروفات على الخادم لكامل مؤسستك. اربط الـ API لعرضها — لا تُقدَّر هنا أي أرقام.",
-  "Insurance claims and their lifecycle live on the server. The fixture build has none, and a claim decision cannot be faked — connect a live API to file and settle claims.": "تُحفظ مطالبات التأمين ودورة حياتها على الخادم. لا يحتوي الإصدار التجريبي على أي منها، ولا يمكن اصطناع قرار بشأن مطالبة — اربط API فعلية لتقديم المطالبات وتسويتها.",
-  "No claims to show": "لا توجد مطالبات لعرضها",
   "Claim totals are computed by the server over your whole organization. Connect the API to see them — no figures are estimated here.": "تُحتسب إجماليات المطالبات على الخادم لكامل مؤسستك. اربط الـ API لعرضها — لا تُقدَّر هنا أي أرقام.",
   "Commerce": "التجارة",
   "Government": "الجهات الحكومية",
@@ -725,7 +734,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Stock Status": "حالة المخزون",
   "Parts at or below their reorder point": "القطع عند حد إعادة الطلب أو دونه",
   "Parts needing attention": "قطع تحتاج إلى انتباه",
-  "Stock movements need the API. This build is reading design fixtures, which hold no ledger and refuse writes.": "تتطلب حركات المخزون الـ API. يقرأ هذا الإصدار بيانات تصميم تجريبية لا تحتوي على دفتر أستاذ وترفض الكتابة.",
   "Total quantity in stock": "إجمالي الكمية في المخزون",
   "Fee": "الرسوم",
   "Optional. Required only for VAT-registered customers.": "اختياري. مطلوب فقط للعملاء المسجلين في ضريبة القيمة المضافة.",
@@ -1147,7 +1155,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Account types": "أنواع الحسابات",
   "Claims in view": "المطالبات المعروضة",
   "Distinct": "فريدة",
-  "Each figure below is a value the API computed for one record. A cross-record total for the selected range needs a server aggregate that does not exist yet:": "كل رقم أدناه قيمة احتسبتها واجهة البرمجة لسجل واحد. يتطلب الإجمالي عبر السجلات للفترة المحددة تجميعًا من الخادم غير متوفر بعد:",
   "In view": "المعروض",
   "AI Administration": "إدارة الذكاء الاصطناعي",
   "Distance Saved": "المسافة الموفّرة",
@@ -1455,7 +1462,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Last Frame": "آخر إطار",
   "Outcome": "النتيجة",
   "Projected Need": "الاحتياج المتوقع",
-  "Gap": "الفجوة",
+  "Gap": "فجوة",
   "Distance": "المسافة",
   "Days": "الأيام",
   "Tread": "عمق النقشة",
@@ -1723,6 +1730,12 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Checked in": "تم الاستلام",
   "Inbound Deliveries": "التوريدات الواردة",
   "Purchase Agent Orders": "أوامر وكيل المشتريات",
+  /* The two portal surface titles PortalShell renders in its header and nav
+   * labels. Not new translations: both reuse the term the dictionaries
+   * already give this role and this portal (وكيل المشتريات above, and
+   * بوابة العميل in the Client Portal screen titles below). */
+  "Purchase Agent": "وكيل المشتريات",
+  "Client Portal": "بوابة العميل",
   "All purchase orders with full lifecycle tracking": "جميع أوامر الشراء مع تتبع كامل لدورة حياتها",
   "No purchase orders": "لا توجد أوامر شراء",
   "Purchase Agent Suppliers": "موردو وكيل المشتريات",
@@ -2534,7 +2547,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Case": "الحالة",
   "Who acts next": "من يتحرك الآن",
   "Missing": "المفقود",
-  "Next update": "التحديث القادم",
+  "Next update": "التحديث التالي",
   "Incident type": "نوع الحادث",
   "Fault": "المسؤولية",
   "Liability": "المسؤولية عن الحادث",
@@ -2627,13 +2640,11 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "BLOCKED": "محجوب",
   "SANDBOX": "بيئة تجريبية",
   "siren": "إنذار",
-  "No incidents to show": "لا توجد حوادث لعرضها",
   "Loading incidents...": "جارٍ تحميل الحوادث…",
   "Insurance incidents": "حوادث التأمين",
   "No incidents yet": "لا توجد حوادث بعد",
   "Tell us what happened. The workshop and your insurer review this record; it does not file a claim.":
     "أخبرنا بما حدث. تراجع الورشة وشركة التأمين هذا السجل؛ لا يُقدَّم بحثًا عن مطالبة.",
-  "No providers to show": "لا يوجد مزوّدون لعرضهم",
   "Loading providers...": "جارٍ تحميل المزوّدين…",
   "Insurance providers": "مزوّدو التأمين",
   "No providers yet": "لا يوجد مزوّدون بعد",
@@ -2649,13 +2660,9 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Next update due": "موعد التحديث القادم",
 
   // ── screens/insurance/ProductBrowsing.tsx ─────────────────────────────────────
-  "No policies to show": "لا توجد وثائق لعرضها",
-  "Insurance policies are served by the API. The fixture build has none — connect a live API to browse them.": "تُقدَّم وثائق التأمين عبر API. لا تحتوي النسخة التجريبية على أي منها — اربط API مباشرًا لاستعراضها.",
   "Loading policies...": "جارٍ تحميل الوثائق…",
   "No policies yet": "لا توجد وثائق بعد",
   "Policies filed against a vehicle appear here once the insurer records are loaded.": "تظهر هنا الوثائق المسجلة على المركبة بعد تحميل سجلات شركة التأمين.",
-  "No finance to show": "لا يوجد تمويل لعرضه",
-  "Auto-loan contracts and their repayment schedule are served by the API. The fixture build has none — connect a live API to browse them.": "تُقدَّم عقود تمويل السيارات وجداول سدادها عبر API. لا تحتوي النسخة التجريبية على أي منها — اربط API مباشرًا لاستعراضها.",
   "Loading contracts...": "جارٍ تحميل العقود…",
   "No contracts yet": "لا توجد عقود بعد",
   "Auto-loan contracts appear here once the finance records are loaded.": "تظهر عقود تمويل السيارات هنا بعد تحميل سجلات التمويل.",
@@ -3035,7 +3042,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // scripts/arabic-audit-allow.json instead — nothing here invents a
   // translation for a proper noun.
   // FlowSpec flows, steps, triggers and notifications (specs.tsx).
-  "Approval": "اعتماد",
+  "Approval": "موافقة",
   "Customer SMS on status change": "رسالة نصية للعميل عند تغير الحالة",
   "Manager email on approval needed": "بريد المدير عند الحاجة لاعتماد",
   "Technician push on assignment": "إشعار الفني عند الإسناد",
@@ -3254,8 +3261,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No price list is on record for this fleet. Propose a revision with its price bands.":
     "لا توجد قائمة أسعار مسجلة لهذا الأسطول. اقترح نسخة جديدة بنطاقات الأسعار.",
   "Loading utilisation...": "جارٍ تحميل نسبة الاستخدام...",
-  "The utilisation and the service promise come from the API. Set VITE_API_URL to see them.":
-    "نسبة الاستخدام ووعد الخدمة يأتيان من واجهة البرمجة. عيّن VITE_API_URL لعرضهما.",
   "Utilisation now": "نسبة الاستخدام الآن",
   "Vehicles in the workshop": "مركبات في الورشة",
   "No vehicles are linked to this fleet through its customer accounts yet, so there is no utilisation to report.":
@@ -3389,7 +3394,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Walk-in added": "أُضيف العميل إلى الطابور",
   "Display link created": "أُنشئ رابط العرض",
   "Display link revoked": "أُلغي رابط العرض",
-  "The reception queue needs the live API": "يحتاج طابور الاستقبال إلى الواجهة البرمجية المباشرة",
   "Ticket numbers are handed out by the database so that two counters never call the same one; they cannot be numbered from fixtures.": "تُصدر قاعدة البيانات أرقام التذاكر حتى لا ينادي كاونتران الرقم نفسه؛ ولا يمكن ترقيمها من بيانات تجريبية.",
 
   // ── CC-03: the technician answers an assignment (W9 · N20), 2026-10 ──
@@ -3418,8 +3422,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The assignment could not be loaded.": "تعذّر تحميل الإسناد.",
   "The answer could not be sent.": "تعذّر إرسال الرد.",
   "Your answer could not be sent.": "تعذّر إرسال ردك.",
-  "Who the job was offered to, and what they answered, comes from the API. Set VITE_API_URL to see it.":
-    "تأتي بيانات مَن عُرض عليه العمل وما أجاب به من الواجهة البرمجية. اضبط VITE_API_URL لعرضها.",
   "This job was offered to you": "عُرض عليك هذا العمل",
   "Answering an assignment needs edit on job cards, which your role does not hold.":
     "يتطلب الرد على الإسناد صلاحية التعديل على أوامر العمل، وهي غير متاحة لدورك.",
@@ -3437,13 +3439,9 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "What technicians and advisors earn, and when it is earned":
     "ما يستحقه الفنيون ومستشارو الخدمة، ومتى يُستحق",
   "No commission rules yet": "لا توجد قواعد عمولة بعد",
-  "No commission rules to show": "لا توجد قواعد عمولة لعرضها",
   "With no rules, no commission is accrued and payroll totals are unaffected.":
     "بدون قواعد لا تُستحق أي عمولة، ولا تتأثر إجماليات الرواتب.",
-  "Commission rules decide what an invoice pays a technician or an advisor, and the lines they earn are derived by the server inside the invoice’s own transaction. Connect a live API to read and set them.":
-    "تحدد قواعد العمولة ما تصرفه الفاتورة للفني أو لمستشار الخدمة، وتُستخرج بنود العمولة على الخادم داخل معاملة الفاتورة نفسها. اربط واجهة برمجية فعلية لقراءتها وضبطها.",
   "Loading commission rules...": "جارٍ تحميل قواعد العمولة...",
-  "Connect a live API to add a rule": "اربط واجهة برمجية فعلية لإضافة قاعدة",
   "Your role cannot add a commission rule": "دورك لا يسمح بإضافة قاعدة عمولة",
   "Your role cannot edit a commission rule": "دورك لا يسمح بتعديل قاعدة عمولة",
   "Could not add the rule": "تعذّرت إضافة القاعدة",
@@ -3474,8 +3472,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Loading commission...": "جارٍ تحميل العمولة...",
   "No commission was earned in this period. Payroll is unaffected.":
     "لم تُستحق أي عمولة في هذه الفترة، ولا تتأثر الرواتب.",
-  "Commission is summed on the server. Connect a live API to read this period’s statement.":
-    "تُجمع العمولة على الخادم. اربط واجهة برمجية فعلية لقراءة كشف هذه الفترة.",
   "Enter an employee’s net commission as their allowances on this run. A reversed commission lowers it.":
     "أدخل صافي عمولة الموظف كبدلات له في هذه الدورة، والعمولة المرتجعة تخفضه.",
   // ── V5-01 business registration and verification states (2026-10) ──
@@ -4155,10 +4151,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
 
   "Expiry dates": "تواريخ الانتهاء",
 
-  "Expiry dates are recorded by the server": "تواريخ الانتهاء يُسجّلها الخادم",
 
-  "The day a document runs out is a fact the server holds:":
-    "اليوم الذي ينتهي فيه المستند حقيقة يحتفظ بها الخادم:",
 
   "No expiry dates recorded for this vehicle.": "لا توجد تواريخ انتهاء مسجّلة لهذه المركبة.",
 
@@ -4386,7 +4379,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Loading templates…": "جارٍ تحميل القوالب…",
   "No template selected": "لم يُختر قالب",
   "This template uses no placeholders.": "لا يستخدم هذا القالب أي متغيرات.",
-  "The preview is rendered by the API. This build has none, so none is shown.": "تُعرض المعاينة من خلال الواجهة البرمجية. هذا الإصدار لا يحتوي عليها، لذا لا تظهر معاينة.",
   "Shown with labelled sample values, not a real customer’s.": "تُعرض بقيم مثال موسومة، لا ببيانات عميل حقيقي.",
   // Main / Dashboard (Main.dc.html, Dashboard.Mobile.dc.html) — Arabic from the boards.
   "View all": "عرض الكل",
@@ -4395,7 +4387,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Here is the workshop today.": "إليك الورشة اليوم.",
   "Loading bays...": "جارٍ تحميل مسارات الخدمة...",
   "Loading the workshop pipeline...": "جارٍ تحميل مسار الورشة...",
-  "The workshop’s counts, revenue and bays are computed by the server, and this build has no API.": "أعداد الورشة وإيرادها ومسارات الخدمة يحسبها الخادم، وهذا الإصدار لا يتصل بواجهة برمجية.",
   "Today’s revenue (incl. VAT)": "إيراد اليوم (شامل الضريبة)",
   "in repair": "قيد الإصلاح",
   "occupied": "مشغولة",
@@ -4421,7 +4412,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Not done yet": "لم يكتمل بعد",
   "samples checked": "عينات فُحصت",
   "Certificate expires": "تنتهي الشهادة",
-  "The e-invoicing status is read from the API. This build has none, so none is shown.": "تُقرأ حالة الفوترة الإلكترونية من الواجهة البرمجية. هذا الإصدار لا يحتوي عليها، لذا لا تظهر حالة.",
   "Reading the e-invoicing status…": "جارٍ قراءة حالة الفوترة الإلكترونية…",
   "Reading the e-invoicing status needs the admin permission, which this role does not have.": "قراءة حالة الفوترة الإلكترونية تتطلب صلاحية الإدارة، وهذا الدور لا يملكها.",
   "Could not read the e-invoicing status": "تعذّرت قراءة حالة الفوترة الإلكترونية",
@@ -4431,7 +4421,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The production certificate has expired.": "انتهت صلاحية شهادة الإنتاج.",
   "Days until the certificate expires:": "الأيام المتبقية على انتهاء الشهادة:",
   "Submission queue": "طابور الإرسال",
-  "Submissions are read from the API. This build has none, so none is shown.": "تُقرأ الإرسالات من الواجهة البرمجية. هذا الإصدار لا يحتوي عليها، لذا لا تظهر إرسالات.",
   "Reading submissions…": "جارٍ قراءة الإرسالات…",
   "The submission queue belongs to the organization; reading it needs an organization-wide role with invoice access.": "طابور الإرسال خاص بالمنشأة كلها؛ قراءته تتطلب دوراً على مستوى المنشأة مع صلاحية الفواتير.",
   "Could not read submissions": "تعذّرت قراءة الإرسالات",
@@ -4454,7 +4443,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No EGS unit onboarded": "لا يوجد جهاز EGS مربوط",
   "Onboarding status and submissions": "حالة الربط والإرسالات",
   "templates on record": "قالباً مسجلاً",
-  "Read from the API. This build has none, so nothing is shown.": "تُقرأ من الواجهة البرمجية. هذا الإصدار لا يحتوي عليها، لذا لا يظهر شيء.",
   "Your role cannot read this here.": "لا يستطيع دورك قراءة هذا هنا.",
   "All integrations": "كل التكاملات",
   "No integration in this build has an adapter yet.": "لا يوجد بعد تكامل له محوّل في هذا الإصدار.",
@@ -4763,4 +4751,84 @@ export const AR_SUPPLEMENT: Record<string, string> = {
     "إغلاق الشهر يتطلب صلاحية محاسبية لا يملكها دورك.",
   "Closing a month reads the ledger periods and the finance reports, which need the live API.":
     "إغلاق الشهر يقرأ فترات الأستاذ العام والتقارير المالية، وهي تتطلب الواجهة الحيّة.",
+  "Shift rota": "جدول الورديات",
+  "Shift rota for the week": "جدول ورديات الأسبوع",
+  "Blue: published": "الأزرق: منشور",
+  "Orange: draft": "البرتقالي: مسودة",
+  "Day of the week": "يوم الأسبوع",
+  "No shifts this week": "لا ورديات هذا الأسبوع",
+  "Shifts added to this week appear here.": "تظهر هنا الورديات المضافة لهذا الأسبوع.",
+  "Publish rota": "نشر الجدول",
+  "Rest": "راحة",
+  "Shift swap requests": "طلبات تبديل الورديات",
+  "Swap requests are not recorded yet, so there is nothing to approve or decline here.": "طلبات التبديل غير مسجّلة بعد، فلا شيء هنا للموافقة عليه أو رفضه.",
+  "Copy last week": "نسخ الأسبوع السابق",
+  "Copying a whole week needs a server action that does not exist yet. Add shifts one by one above.": "نسخ أسبوع كامل يحتاج إجراءً على الخادم غير متوفر بعد. أضف الورديات واحدة واحدة أعلاه.",
+  "Technicians & bays": "الفنيون والمنصات",
+  "Technician view": "عرض الفني",
+  "My jobs": "مهامي",
+  "Also in hand": "قيد التنفيذ أيضاً",
+  "Time on job": "الوقت على المهمة",
+  "Pause with a reason": "إيقاف مؤقت بسبب",
+  "Pausing the timer with a reason is not offered on this screen yet. Use the job timer screen.": "إيقاف المؤقت مع ذكر السبب غير متاح في هذه الشاشة بعد. استخدم شاشة مؤقت المهمة.",
+  "On shift, utilisation and billing efficiency": "على رأس العمل والإشغال وكفاءة الفوترة",
+  "Nothing records who is on shift today or the hours clocked and billed per day, so these figures are not shown.": "لا شيء يسجّل من هو على رأس العمل اليوم ولا الساعات المسجّلة والمفوترة يومياً، لذا لا تُعرض هذه الأرقام.",
+  "This week: hours, efficiency and comebacks": "هذا الأسبوع: الساعات والكفاءة وإعادة العمل",
+  "Clocked and billed hours, efficiency and comebacks are not held per technician and week yet, so none is shown.": "ساعات الحضور والفوترة والكفاءة وإعادة العمل غير محفوظة لكل فني وأسبوع بعد، لذا لا يُعرض أيٌّ منها.",
+  "Daily hours and today's time log": "الساعات اليومية وسجل اليوم",
+  "Daily hours and the time log are not available per technician yet.": "الساعات اليومية وسجل الوقت غير متاحة لكل فني بعد.",
+  "Certificates and their expiry dates are not recorded yet.": "الشهادات وتواريخ انتهائها غير مسجّلة بعد.",
+  "Every job has a technician": "لكل مهمة فني",
+  "Jobs waiting for a technician appear here.": "تظهر هنا المهام التي تنتظر فنياً.",
+  "Has jobs": "لديه مهام",
+  "In a bay": "في منصة",
+  "No active job": "لا مهمة نشطة",
+  "Technicians added to this workshop appear here.": "يظهر هنا الفنيون المضافون إلى هذه الورشة.",
+  "Saturday": "السبت",
+  "Sunday": "الأحد",
+  "Monday": "الاثنين",
+  "Tuesday": "الثلاثاء",
+  "Wednesday": "الأربعاء",
+  "Thursday": "الخميس",
+  "Friday": "الجمعة",
+  "View": "عرض",
+  "Loading the week...": "جارٍ تحميل الأسبوع...",
+  "Confirm PIN": "تأكيد الرمز السري",
+  "Choose a 4-digit PIN": "اختر رمزاً سرياً من 4 أرقام",
+  "Enter the same 4 digits again": "أدخل الأرقام الأربعة نفسها مرة أخرى",
+  "The PINs did not match. Start again.": "الرمزان غير متطابقين. ابدأ من جديد.",
+  "PIN sign-in": "الدخول بالرمز السري",
+  "This deployment has no PIN sign-in, so your PIN was not saved. Sign in with your password, or set up biometric sign-in next.": "لا يدعم هذا النظام الدخول بالرمز السري، لذلك لم يُحفظ رمزك. سجّل الدخول بكلمة المرور، أو فعّل الدخول بالبصمة في الخطوة التالية.",
+  "Continue to biometric setup": "المتابعة إلى إعداد البصمة",
+  "This device": "هذا الجهاز",
+  "This device or browser cannot use biometric sign-in.": "لا يدعم هذا الجهاز أو المتصفح الدخول بالبصمة.",
+  "Biometric setup was cancelled or not confirmed on this device. Try again.": "أُلغي إعداد البصمة أو لم يُؤكَّد على هذا الجهاز. حاول مرة أخرى.",
+  "Biometric enrolment needs the live server, and this build has none.": "يتطلب تسجيل البصمة الخادم الفعلي، وهذه النسخة لا تتصل بخادم.",
+  "Biometric sign-in": "الدخول بالبصمة",
+  "Biometric sign-in is set up on this device.": "تم إعداد الدخول بالبصمة على هذا الجهاز.",
+  "Waiting for your device…": "بانتظار جهازك…",
+  "Set up biometric sign-in": "إعداد الدخول بالبصمة",
+  "Self check-in needs the workshop’s live server, and this build has none. Please check in at the front desk.": "يتطلب تسجيل الوصول الذاتي خادم الورشة الفعلي، وهذه النسخة لا تتصل بخادم. يرجى تسجيل الوصول لدى الاستقبال.",
+  "Your identity provider did not complete the sign-in. Start again.": "لم يُكمل مزوّد الهوية لديك تسجيل الدخول. ابدأ من جديد.",
+  "Finishing single sign-on…": "جارٍ إكمال تسجيل الدخول الموحّد…",
+  "Enter your workspace ID to sign in with your organization’s identity provider": "أدخل معرّف مساحة العمل لتسجيل الدخول عبر مزوّد الهوية الخاص بمؤسستك",
+  "Single sign-on needs the live server, and this build has none.": "يتطلب تسجيل الدخول الموحّد الخادم الفعلي، وهذه النسخة لا تتصل بخادم.",
+  "Workspace ID": "معرّف مساحة العمل",
+  "Please enter your workspace ID.": "يرجى إدخال معرّف مساحة العمل.",
+  "Your administrator can tell you your workspace ID.": "يمكن لمسؤول النظام إخبارك بمعرّف مساحة العمل.",
+  "Contacting your identity provider…": "جارٍ الاتصال بمزوّد الهوية…",
+  // The workspace-slug example the SSO field shows. The slug itself is typed
+  // in Latin (dir="ltr"), but the example is the brand's own name and city, so
+  // Arabic gets the transliteration rather than an exemption.
+  "salis-riyadh": "صالس-الرياض",
+  "Single sign-on is not configured on this server.": "تسجيل الدخول الموحّد غير مُعدّ على هذا الخادم.",
+  // Fleet Tracking (F-029) after its honesty fix: the screen says there is no
+  // telematics feed and points at the fleet register, which is real.
+  "Live vehicle positions": "مواقع المركبات الحيّة",
+  "No position feed is connected": "لا يوجد اتصال بمزوّد مواقع",
+  "Fleet tracking needs a telematics provider this deployment does not have. No vehicle reports where it is, so no location, driver or status is shown rather than invented.":
+    "يتطلب تتبّع الأسطول مزوّد تِليَماتِريا غير متوفر في هذه النسخة. لا تُبلِّغ أي مركبة عن موقعها، لذلك لا يُعرض موقع ولا سائق ولا حالة بدلاً من اختلاقها.",
+  "The fleet register itself is on the Fleet Management screen; vehicles and their service history are real there.":
+    "سجلّ الأسطول نفسه في شاشة إدارة الأسطول؛ المركبات وسجلّ صيانتها حقيقي هناك.",
+  "Single sign-on did not complete. Start again.": "لم يكتمل تسجيل الدخول الموحّد. ابدأ من جديد.",
 }

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { SmartDamageAssessment } from '@/screens/ai/SmartDamageAssessment'
 import { renderWithProviders } from '../helpers/render'
 

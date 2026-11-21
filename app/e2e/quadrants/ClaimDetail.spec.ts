@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBarForRecord } from '../shell-app-bar'
+import { expectNoEndpointText, expectNotAvailable } from '../not-available'
 
 /** ClaimDetail, in all four theme × direction quadrants.
  *
@@ -46,8 +48,12 @@ test.describe('ClaimDetail — desktop', () => {
       await expect(crumbs.getByRole('link')).toHaveCount(1)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await expect(page.locator('main nav a[href="/insurance-claims"]')).toBeVisible()
+      // The claim region keeps its heading and says plainly it is not available.
+      await expectNotAvailable(page, lang, 'Claim')
+      await expectNoEndpointText(page)
       expect(await page.evaluate(() => document.documentElement.dir)).toBe(lang === 'ar' ? 'rtl' : 'ltr')
       expect(await overflow(page)).toBeLessThanOrEqual(0)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -55,12 +61,17 @@ test.describe('ClaimDetail — desktop', () => {
 })
 
 test.describe('ClaimDetail — phone', () => {
-  test('owns its chrome: sub-header with back, a menu opener, one scroller', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      await expect(page.locator('header a[href="/insurance-claims"]')).toBeVisible()
-      await expect(page.locator('header button[aria-label]')).toHaveCount(1)
+      // The shell's one navy app bar, titled with the record the page's
+      // `h1` names, and its menu opener; no navy header of the screen's own.
+      await expectShellAppBarForRecord(page)
+      await expectNotAvailable(page, lang, 'Claim')
+      await expectNoEndpointText(page)
+
       expect(await overflow(page)).toBeLessThanOrEqual(0)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

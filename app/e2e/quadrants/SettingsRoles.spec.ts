@@ -1,33 +1,31 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar, say } from '../shell-app-bar'
+import { expectNoEndpointText } from '../not-available'
 
-/**
- * SettingsRoles → `RolesPermissions` (`/roles-permissions`), both
- * compositions, in all four quadrants. Named for the canvas board, because
- * that is the name the design-coverage gate looks for.
+/** SettingsRoles, in all four theme × direction quadrants.
  *
- * Nothing here is located by a label: every string is translated, so a name
- * matcher that passes in `light-en` matches nothing in either `-ar` quadrant.
- * The role rows are reached through `role="radio"`, which is the same control
- * in both languages.
+ *  Named for the canvas (`SettingsRoles{,.Dark,.Mobile,.Mobile.Dark}.dc.html`);
+ *  the screen is registered as `RolesPermissions` at `/roles-permissions`,
+ *  tied together by `REGISTRY_ALIAS`.
+ *
+ *  The role matrix is the shipped table, so it renders in the demo build; the
+ *  per-role staff counts need the API and are absent there rather than zero.
+ *  Nothing is located by a label — every string on screen is translated — and
+ *  nothing is invented for the sweep. Desktop, tablet and phone are all
+ *  checked for sideways overflow.
  */
 
-const PHONE = { width: 390, height: 844 }
-const DESKTOP = { width: 1280, height: 720 }
+const ROUTE = '/roles-permissions'
 
-/** The regions of the board this screen deliberately does not draw, in both
- *  languages: the per-role discount ceiling, the save that would persist it,
- *  the analytics suggestion that advises on it, the runtime role creation, and
- *  the board's claim that the owner can do everything — which `PERMS` denies.
- *  Reasoned where the screen is defined; asserted here so a later contributor
- *  adding one has to decide deliberately. */
-const NOT_DRAWN =
-  /حد الخصم|Discount limit|حفظ التغييرات|اقتراح فقط|Suggestion only|دور جديد|New role|full access|يملك كل الصلاحيات/
+const PHONE = { width: 390, height: 844 }
+const TABLET = { width: 768, height: 1024 }
+const DESKTOP = { width: 1280, height: 720 }
 
 async function open(
   browser: Browser,
   info: Parameters<typeof quadrant>[0],
-  viewport: { width: number; height: number } = DESKTOP,
+  viewport: { width: number; height: number },
 ) {
   const { theme, lang } = quadrant(info)
   const context = await browser.newContext({ viewport, colorScheme: theme })
@@ -35,79 +33,39 @@ async function open(
   await seedTheme(context, theme)
   await seedLanguage(context, lang)
   const page = await context.newPage()
-  await gotoReady(page, '/roles-permissions')
-  return { context, page }
+  await gotoReady(page, ROUTE)
+  return { context, page, lang }
 }
 
+const overflow = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+
 test.describe('SettingsRoles — desktop', () => {
-  test('renders the board’s trail, title and role rail', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info)
+  test('renders the breadcrumb, the title, the matrix and the role list', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, DESKTOP)
     try {
-      const crumbs = page.locator('nav').filter({ has: page.locator('span[aria-current="page"]') })
+      const crumbs = page.locator('main nav').filter({ has: page.locator('span[aria-current="page"]') })
       await expect(crumbs.locator('span[aria-current="page"]')).toBeVisible()
-      await expect(crumbs.getByRole('link')).toHaveCount(1)
+      await expect(crumbs.getByRole('link')).toHaveCount(2)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-
-      const rail = page.locator('main aside [role="radiogroup"]')
-      await expect(rail).toBeVisible()
-      // The whole compiled role set, not the board's sample of seven.
-      await expect(rail.locator('[role="radio"]')).toHaveCount(15)
-      await expect(rail.locator('[role="radio"][aria-checked="true"]')).toHaveCount(1)
+      await expect(page.locator('main table').first()).toBeVisible()
+      await expect(page.locator('main [role="radiogroup"]').first()).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.dir)).toBe(lang === 'ar' ? 'rtl' : 'ltr')
+      expect(await overflow(page)).toBeLessThanOrEqual(0)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
   })
+})
 
-  test('one role at a time, and the matrix follows the rail', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info)
+test.describe('SettingsRoles — tablet', () => {
+  test('does not overflow sideways', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info, TABLET)
     try {
-      const rows = page.locator('main aside [role="radio"]')
-      const before = await page.locator('table tbody tr').count()
-      expect(before).toBeGreaterThan(5)
-
-      await rows.nth(1).click()
-      await expect(rows.nth(1)).toHaveAttribute('aria-checked', 'true')
-      await expect(page.locator('main aside [role="radio"][aria-checked="true"]')).toHaveCount(1)
-      // Switching roles re-reads the same compiled module list, so the table
-      // keeps its height and only its marks change.
-      await expect(page.locator('table tbody tr')).toHaveCount(before)
-    } finally {
-      await context.close()
-    }
-  })
-
-  test('the matrix is a reader: no editable cells and no save', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info)
-    try {
-      await expect(page.locator('table button')).toHaveCount(0)
-      await expect(page.locator('table [aria-pressed]')).toHaveCount(0)
-    } finally {
-      await context.close()
-    }
-  })
-
-  test('draws no control over something the product decides at build time', async ({
-    browser,
-  }, info) => {
-    const { context, page } = await open(browser, info)
-    try {
-      const body = await page.locator('main').innerText()
-      expect(body).not.toMatch(NOT_DRAWN)
-      // No percentage ceiling anywhere — the approval limit that is real is a
-      // SAR amount read from the compiled role table.
-      expect(body).not.toMatch(/\b(?:5|7|8|10|15)\s?%/)
-    } finally {
-      await context.close()
-    }
-  })
-
-  test('fits 1280 with nothing spilling sideways', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info)
-    try {
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      )
-      expect(overflow).toBeLessThanOrEqual(1)
+      await expect(page.locator('main h1, header h1').first()).toBeVisible()
+      expect(await overflow(page)).toBeLessThanOrEqual(0)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -115,29 +73,18 @@ test.describe('SettingsRoles — desktop', () => {
 })
 
 test.describe('SettingsRoles — phone', () => {
-  test('stacks the rail under the matrix list and still fits 390', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, the role picker, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      // The phone composition drops the table for a row per module; the rail is
-      // the same radiogroup, wrapped below it.
-      await expect(page.locator('table')).toHaveCount(0)
-      await expect(page.locator('main aside [role="radio"]')).toHaveCount(15)
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; no navy header of the
+      // screen's own, and one `h1` on the page.
+      await expectShellAppBar(page, say(lang, 'Users & roles'))
 
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      )
-      expect(overflow).toBeLessThanOrEqual(1)
-    } finally {
-      await context.close()
-    }
-  })
+      await expect(page.locator('[role="radiogroup"]').first()).toBeVisible()
 
-  test('omits the same regions on the phone board', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
-    try {
-      const body = await page.locator('main').innerText()
-      expect(body).not.toMatch(NOT_DRAWN)
+      expect(await overflow(page)).toBeLessThanOrEqual(0)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

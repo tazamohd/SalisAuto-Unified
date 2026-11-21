@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { cn } from '@/lib/cn'
-import { BackLink } from '@/components/ui/BackLink'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
@@ -15,10 +14,12 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import { StageNotice, stageBusy, stageLabel } from './StageNotice'
+import { StageTrail } from './StageFrame'
 import { useJobStage } from './useJobStage'
 import { transitionFailureMessage } from './api'
 import { createInspectionFinding, type InspectionSeverity } from './inspection-api'
 import { InspectionEvidence } from './InspectionEvidence'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 
 type Verdict = 'pass' | 'fail' | 'na'
 type Finding = RowOf<'inspectionFindings'>
@@ -104,6 +105,9 @@ const CATEGORY_OUTCOME = [...OUTCOMES].reverse()
 
 export function WorkshopInspection() {
   const { t, rtl, ar } = usePreferences()
+  /* The shell's phone app bar names the page; this screen draws no header of
+   * its own above the page's `h1`. */
+  useMobileAppBar({ title: t('Vehicle Inspection') })
   /* Action-level RBAC (S3-3): recording a finding, editing its severity and
    * notes, and attaching media are all `jobcards:e` on the server
    * (`routes/inspection.ts` — creation included; there is no `jobcards:c`
@@ -249,7 +253,7 @@ export function WorkshopInspection() {
 
   return (
     <div className="flex max-w-[1200px] flex-col gap-6">
-      <BackLink to="/job-cards" label="Back to Job Cards" />
+      <StageTrail stage="Inspection" title="Vehicle Inspection" job={stage.job} />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <PageHeader
@@ -258,12 +262,26 @@ export function WorkshopInspection() {
           subtitle={<span dir="ltr">{stage.job ? `${stage.job.id} · ${stage.job.veh}` : '—'}</span>}
           compact={isMobile}
         />
-        <span className="font-mono text-[13px] text-muted">
-          {checked}/{total} {t('checks recorded')}
-        </span>
+        <div className="flex flex-col items-end gap-2">
+          {/* The board's legend beside the title: the three readings the
+            * result panel counts, a disc in each one's own tint and the
+            * reading in words — the disc is decoration, the word is the key. */}
+          <ul className="m-0 flex list-none flex-wrap items-center gap-3 p-0">
+            {OUTCOMES.map((outcome) => (
+              <li key={outcome.key} className="flex items-center gap-1.5 text-xs text-body">
+                <span aria-hidden="true" className={cn('h-2.5 w-2.5 rounded-full', outcome.tone)} />
+                <BiLabel label={outcome.label} size="sm" />
+              </li>
+            ))}
+          </ul>
+          <span className="font-mono text-[13px] text-muted">
+            {checked}/{total} {t('checks recorded')}
+          </span>
+        </div>
       </div>
 
-      <WorkflowStepper current={stage.stageLabel} />
+      {/* On a phone the stage bar above stands in for the rail. */}
+      {isMobile ? null : <WorkflowStepper current={stage.stageLabel} />}
 
       {/* What the inspection has found so far — the board's result panel. Three
         * readings rather than one "fail" count, because a pad worth watching
@@ -409,7 +427,7 @@ export function WorkshopInspection() {
                             onClick={() => toggleExpanded(key)}
                             aria-expanded={expanded}
                             aria-label={t('Notes and evidence')}
-                            className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded text-muted hover:text-salis-blue"
+                            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded text-muted hover:text-salis-blue"
                           >
                             <Icon name={expanded ? 'ChevronUp' : 'ChevronDown'} size={14} />
                           </button>
@@ -425,7 +443,7 @@ export function WorkshopInspection() {
                               disabled={busy}
                               onClick={() => void setVerdict(category.label, item, 'fail', s.value)}
                               className={cn(
-                                'h-[22px] cursor-pointer whitespace-nowrap rounded-[4px] border-none px-2 font-action text-[10px] font-semibold disabled:cursor-not-allowed disabled:opacity-60',
+                                'min-h-11 cursor-pointer whitespace-nowrap rounded-[4px] border-none px-2 font-action text-[10px] font-semibold disabled:cursor-not-allowed disabled:opacity-60',
                                 finding?.severity === s.value
                                   ? SEVERITY_TONE[s.value]
                                   : 'bg-inset text-muted'
@@ -508,7 +526,7 @@ function VerdictButton({
       disabled={disabled}
       onClick={onSelect}
       className={cn(
-        'h-[26px] cursor-pointer whitespace-nowrap rounded-[4px] border-none px-2 font-action text-[10px] font-semibold disabled:cursor-not-allowed disabled:opacity-60',
+        'min-h-11 min-w-11 cursor-pointer whitespace-nowrap rounded-[4px] border-none px-2 font-action text-[11px] tablet:min-h-16 tablet:min-w-16 tablet:text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-60',
         selected ? TONES[tone] : 'bg-inset text-muted focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2'
       )}
     >

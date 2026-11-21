@@ -13,8 +13,10 @@ import type { MessagingState } from '@/data/repository'
  *  Loyalty Program, Customer Loyalty, Referral Program, Marketing Automation,
  *  Appointment Reminders and Chat screens. */
 
-/** The screen's API does not exist in this build. Said plainly, with the
- *  endpoint named, rather than a fixture standing in for it. */
+/** The screen's API does not exist in this build. Said plainly rather than a
+ *  fixture standing in for it. The endpoint is kept on the element
+ *  (`data-endpoint`) for whoever inspects the page and never printed: an API
+ *  path means nothing to the person reading the notice. */
 export function ApiRequiredNotice({
   icon,
   title,
@@ -28,14 +30,11 @@ export function ApiRequiredNotice({
 }) {
   const { t } = usePreferences()
   return (
-    <Card className="p-5">
+    <Card className="p-5" data-endpoint={endpoint}>
       <EmptyState icon={icon} title={t(title)} description={t(description)} />
       <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
         <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-        {t('Connect the API — no data source yet:')}{' '}
-        <span dir="ltr" translate="no" className="font-mono text-body">
-          {endpoint}
-        </span>
+        {t("Shown once this build is connected to the workshop's server.")}
       </p>
     </Card>
   )

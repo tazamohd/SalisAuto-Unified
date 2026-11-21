@@ -1,81 +1,102 @@
-import { test, expect, type Browser, type Page } from '@playwright/test'
+import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar, say } from '../shell-app-bar'
+import { openAt } from '../quadrant-open'
+import { expectNoEndpointText, expectNotAvailable } from '../not-available'
 
 /** Inbox, in all four theme × direction quadrants.
  *
  *  Named for the canvas (`Inbox{,.Dark,.Mobile,.Mobile.Dark}.dc.html`); the
- *  screen is `Inbox` at `/inbox`.
+ *  screen is registered as `Chat` at `/chat`, tied together by
+ *  `REGISTRY_ALIAS`.
  *
- *  Asserts what holds in every state the demo build can reach: the board's
- *  trail, title, channel filter and conversation column; that none of the four
- *  regions the boards draw over data this product does not have is rendered;
- *  that the direction follows the language; and that nothing overflows
- *  sideways at 1280 or 390.
- *
- *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated.
+ *  The demo build has no chat API, so the screen shows its not-connected
+ *  notice and no conversation is invented. Nothing is located by a label —
+ *  every string on screen is translated. Desktop, tablet and phone are all
+ *  checked for sideways overflow.
  */
 
+const ROUTE = '/chat'
+
 const PHONE = { width: 390, height: 844 }
+const TABLET = { width: 768, height: 1024 }
 const DESKTOP = { width: 1280, height: 720 }
 
-/** The regions left out, in both languages: the per-row unread badge has no
- *  per-staff read state behind it, a customer has no tier to mark «مميز», no
- *  payment-link or photo-send path exists, and the three quick replies are
- *  board literals with no template store to read them from. Reasoned in
- *  `screens/call-center/Inbox.tsx`. */
-const NOT_DRAWN = /رابط الدفع|Pay link|صور الفحص|\bPhotos\b|مميز|\bVIP\b|Premium/
-
-async function open(browser: Browser, info: Parameters<typeof quadrant>[0], viewport: { width: number; height: number }) {
+async function open(
+  browser: Browser,
+  info: Parameters<typeof quadrant>[0],
+  viewport: { width: number; height: number },
+) {
   const { theme, lang } = quadrant(info)
   const context = await browser.newContext({ viewport, colorScheme: theme })
   await seedRole(context, 'owner')
   await seedTheme(context, theme)
   await seedLanguage(context, lang)
   const page = await context.newPage()
-  await gotoReady(page, '/inbox')
+  await gotoReady(page, ROUTE)
   return { context, page, lang }
 }
 
-const overflow = (page: Page) =>
+const overflow = (page: import('@playwright/test').Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
-for (const [label, viewport] of [['desktop', DESKTOP], ['phone', PHONE]] as const) {
-  test.describe(`Inbox — ${label}`, () => {
-    test('renders its heading, follows the language direction and does not overflow', async ({ browser }, info) => {
-      const { context, page, lang } = await open(browser, info, viewport)
-      try {
-        await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
-        expect(await page.evaluate(() => document.documentElement.dir)).toBe(lang === 'ar' ? 'rtl' : 'ltr')
-        expect(await overflow(page)).toBeLessThanOrEqual(0)
-      } finally {
-        await context.close()
-      }
-    })
-
-    test('draws the board’s trail, channel filter and conversation column', async ({ browser }, info) => {
-      const { context, page } = await open(browser, info, viewport)
-      try {
-        // The board's trail: «لوحة التحكم / المحادثات».
-        const crumbs = page.locator('nav').filter({ has: page.locator('span[aria-current="page"]') })
-        await expect(crumbs.locator('span[aria-current="page"]')).toBeVisible()
-        await expect(crumbs.getByRole('link')).toHaveCount(1)
-        // One channel per chip the role may read, as a radio group.
-        await expect(page.locator('main [role="radio"]').first()).toBeVisible()
-        // The conversations card, headed as the board heads it.
-        await expect(page.locator('main').getByRole('heading', { level: 2 }).first()).toBeVisible()
-      } finally {
-        await context.close()
-      }
-    })
-
-    test('draws no region the data cannot serve', async ({ browser }, info) => {
-      const { context, page } = await open(browser, info, viewport)
-      try {
-        const body = await page.locator('main').innerText()
-        expect(body).not.toMatch(NOT_DRAWN)
-      } finally {
-        await context.close()
-      }
-    })
+test.describe('Inbox — desktop', () => {
+  test('renders the breadcrumb and the title', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, DESKTOP)
+    try {
+      const crumbs = page.locator('main nav').filter({ has: page.locator('span[aria-current="page"]') })
+      await expect(crumbs.locator('span[aria-current="page"]')).toBeVisible()
+      await expect(crumbs.getByRole('link')).toHaveCount(1)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.dir)).toBe(lang === 'ar' ? 'rtl' : 'ltr')
+      expect(await overflow(page)).toBeLessThanOrEqual(0)
+      await expectNoEndpointText(page)
+    } finally {
+      await context.close()
+    }
   })
-}
+})
+
+test.describe('Inbox — tablet', () => {
+  test('does not overflow sideways', async ({ browser }, info) => {
+    const { context, page } = await open(browser, info, TABLET)
+    try {
+      await expect(page.locator('main h1, header h1').first()).toBeVisible()
+      expect(await overflow(page)).toBeLessThanOrEqual(0)
+      await expectNoEndpointText(page)
+    } finally {
+      await context.close()
+    }
+  })
+})
+
+test.describe('Inbox — phone', () => {
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
+    try {
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; no navy header of the
+      // screen's own, and one `h1` on the page.
+      await expectShellAppBar(page, say(lang, 'Inbox'))
+
+      expect(await overflow(page)).toBeLessThanOrEqual(0)
+      await expectNoEndpointText(page)
+    } finally {
+      await context.close()
+    }
+  })
+})
+
+// ── Board regions and phone chrome (acceptance review) ──
+test.describe('Inbox — board regions', () => {
+  test('says the conversations are not available, in plain words with no endpoint', async ({ browser }, info) => {
+    const { context, page, lang } = await openAt(browser, info, { width: 1280, height: 720 }, '/chat')
+    try {
+      await expectNotAvailable(page, lang, 'Conversations')
+      await expect(page.locator('main [translate="no"]')).toHaveCount(0)
+      await expectNoEndpointText(page)
+    } finally {
+      await context.close()
+    }
+  })
+})

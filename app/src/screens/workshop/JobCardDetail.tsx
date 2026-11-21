@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -28,6 +29,15 @@ import { isJobStage, railIndexFor, railLabelFor, jobStatusFor, nextStageOf, stag
 import { useJobStage } from './useJobStage'
 import { JobCardHeaderActions } from './JobCardHeaderActions'
 import { PartWarrantyPanel } from './PartWarrantyPanel'
+import { fetchWorkLines, type JobWorkLines } from './api'
+import {
+  ActivityCard,
+  ExpectedDone,
+  Figure,
+  TechnicianNotesPanel,
+  WorkItemsPanel,
+  type EstimateRow,
+} from './job-card-detail-parts'
 /* ── CC-03: who the job was offered to, and what they answered ── */
 import { AssignmentOfferPanel } from './AssignmentOffer'
 import { AssignTechnicianControl } from './AssignTechnician'
@@ -80,9 +90,31 @@ export function JobCardDetail() {
    * `name`, vehicles `ownerName`) at the page-size ceiling and matched exactly
    * below. The technician is linked by id and fetched by it. */
   const byCustomer = { q: job?.cust ?? '', pageSize: MAX_PAGE_SIZE }
-  const customers = useCollection('customers', byCustomer, { enabled: Boolean(job?.cust) })
-  const vehicles = useCollection('vehicles', byCustomer, { enabled: Boolean(job?.cust) })
+  /* A card opened against a customer and vehicle record carries their ids
+   * (`customerId`, `vehicleId`); those are fetched by id. The name search
+   * below is only the fallback for a card opened with a name alone. */
+  const linkedCustomer = useEntity('customers', job?.customerId ?? undefined)
+  const linkedVehicle = useEntity('vehicles', job?.vehicleId ?? undefined)
+  const customers = useCollection('customers', byCustomer, { enabled: Boolean(job?.cust) && !job?.customerId })
+  const vehicles = useCollection('vehicles', byCustomer, { enabled: Boolean(job?.cust) && !job?.vehicleId })
   const technicians = useEntity('technicians', job?.assignedTechId ?? undefined)
+  const jobRef = job?._id ?? job?.id ?? ''
+
+  /* The board's work items: `GET /jobs/:id/work-lines`, the live state of the
+   * card's approved estimate lines — the endpoint the technician's repair
+   * panel reads. `retry: false`: a card with no approved estimate answers 404,
+   * which is an answer. Without the API the panel says it has nothing. */
+  const workLines = useQuery<JobWorkLines>({
+    queryKey: ['job-work-lines', jobRef],
+    queryFn: () => fetchWorkLines(jobRef),
+    enabled: Boolean(jobRef) && !isMobile && can('jobcards', 'v'),
+    retry: false,
+  })
+  const workRows = workLines.data?.rows ?? []
+  /* The approval the activity trail falls back to: only an `approved`
+   * estimate on this card is one. */
+  const estimates = useCollection('estimates', { filter: { jobCardId: job?._id ?? '' } }, { enabled: Boolean(job?._id) })
+  const approvedEstimate = ((estimates.data ?? []) as readonly EstimateRow[]).find((row) => row.status === 'approved')
 
   /* The navy app bar names the card and its place on the rail, «2 من 6». */
   useMobileAppBar({
@@ -119,12 +151,22 @@ export function JobCardDetail() {
     )
   }
 
-  const customer = (customers.data as readonly CustomerRow[] | undefined)?.find(
-    (row) => row.name === job.cust
-  )
-  const vehicle = (vehicles.data as readonly VehicleRow[] | undefined)?.find(
-    (row) => row.make === job.veh && row.owner === job.cust
-  )
+  /* By id when the card is linked. Otherwise a name match is used only when it
+   * is unambiguous: two customers with the same name would otherwise put one
+   * person's phone number or VIN on the other's job card. */
+  const onlyMatch = <T,>(rows: readonly T[] | undefined, test: (row: T) => boolean): T | undefined => {
+    const matches = (rows ?? []).filter(test)
+    return matches.length === 1 ? matches[0] : undefined
+  }
+  const customer = job.customerId
+    ? (linkedCustomer.data as CustomerRow | undefined)
+    : onlyMatch(customers.data as readonly CustomerRow[] | undefined, (row) => row.name === job.cust)
+  const vehicle = job.vehicleId
+    ? (linkedVehicle.data as VehicleRow | undefined)
+    : onlyMatch(
+        vehicles.data as readonly VehicleRow[] | undefined,
+        (row) => row.make === job.veh && row.owner === job.cust
+      )
   const technician = job.assignedTechId
     ? (technicians.data as TechnicianRow | undefined)
     : undefined
@@ -195,6 +237,7 @@ export function JobCardDetail() {
           <div className="flex flex-wrap items-center gap-2">
             <JobStatusChip status={status.key} />
             <PriorityBadge value={job.pr} label={`${t(job.pr)} ${t('Priority')}`} />
+            <ServiceBadge value={job.svc} label={t(job.svc.replace(/_/g, ' '))} />
             {actions}
             <Button variant="secondary" onClick={() => window.print()}>
               <Icon name="Printer" size={18} />
@@ -204,6 +247,24 @@ export function JobCardDetail() {
         </div>
       </div>
 
+      {/* The board's hero figures: five cells, not the board's six — its
+        * sixth is a bay, and `job_cards` has no bay column. The technician
+        * is assigned from here, beside the cell that names them. */}
+      <Card className="flex flex-col gap-5 p-6">
+        <dl className="m-0 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          <Figure label={t('Plate')} value={vehicle?.plate} code />
+          <Figure label="VIN" value={vehicle?.vin} code className="lg:col-span-2" />
+          <Figure
+            label={t('Odometer')}
+            value={job.odometerKm !== null && job.odometerKm !== undefined ? formatKm(job.odometerKm) : vehicle?.mileage}
+            code
+          />
+          <Figure label={t('Technician')} value={technician?.name} hint={technician?.specialty} />
+          <ExpectedDone job={job} />
+        </dl>
+        <AssignmentPanel job={job} technician={technician} />
+      </Card>
+
       <Card padded>
         <WorkflowStepper current={stageLabel} />
       </Card>
@@ -211,14 +272,17 @@ export function JobCardDetail() {
       <div className="flex flex-wrap items-start gap-6">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
           <NextStep job={job} invoice={invoice} />
-          <CustomerPanel job={job} customer={customer} vehicle={vehicle} hideContact={hideContact} />
-          <ServicesPanel job={job} />
+          <WorkItemsPanel rows={workRows} loading={workLines.isLoading} />
+          <TechnicianNotesPanel rows={workRows} loading={workLines.isLoading} />
           <PartsPanel lines={shared.lines} loading={shared.linesLoading} invoice={invoice} />
-          <PartWarrantyPanel jobCardId={job._id} lines={shared.lines} />
+          {/* The replaced parts' warranties belong to the Parts section above:
+            * a sub-heading, so the page keeps the board's six sections. */}
+          <PartWarrantyPanel jobCardId={job._id} lines={shared.lines} headingLevel={3} />
         </div>
-        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6" aria-label={t('Assignment & Schedule')}>
-          <AssignmentPanel job={job} technician={technician} />
-          <CostSummary invoice={invoice} />
+        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6" aria-label={t('Customer')}>
+          <CustomerPanel job={job} customer={customer} vehicle={vehicle} hideContact={hideContact} />
+          <CostSummary invoice={invoice} heading />
+          <ActivityCard job={job} rows={workRows} estimate={approvedEstimate} />
         </aside>
       </div>
     </div>
@@ -461,9 +525,14 @@ function CustomerPanel({
 function AssignmentPanel({ job, technician }: { job: JobRow; technician?: TechnicianRow }) {
   const { t } = usePreferences()
   const title = useBiLabel('Assignment & Schedule')
+  const titleId = useId()
 
   return (
-    <Panel icon="Users" title={title.both}>
+    /* Inside the hero, under the figure that names the technician: the board
+     * draws no assignment section of its own, so this is a labelled region
+     * rather than a seventh headed card. */
+    <section aria-labelledby={titleId} className="flex flex-col gap-3 border-0 border-t border-solid border-border pt-4">
+      <p id={titleId} className="m-0 text-xs font-semibold text-muted">{title.both}</p>
       {technician ? (
         <div className="flex items-center gap-2.5 rounded-lg border border-border bg-inset p-3">
           <Avatar name={technician.name} size={36} />
@@ -512,7 +581,7 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
           value={<PriorityBadge value={job.pr} label={t(job.pr)} />}
         />
       </div>
-    </Panel>
+    </section>
   )
 }
 
@@ -617,12 +686,27 @@ function PartsPanel({
  *  The design splits the total into parts and labour. Deriving that split in
  *  the browser would be a frontend financial calculation, which Part 5b forbids
  *  — `invoices` exposes subtotal, tax and total, so those are the three rows. */
-function CostSummary({ invoice, className }: { invoice?: InvoiceRow; className?: string }) {
+function CostSummary({
+  invoice,
+  className,
+  heading,
+}: {
+  invoice?: InvoiceRow
+  className?: string
+  /** The desktop board titles this card «الملخص المالي · Totals»; the
+   *  heading stays when there is no invoice, so the region says what it is
+   *  and that it is empty rather than vanishing. */
+  heading?: boolean
+}) {
   const { t } = usePreferences()
+  const title = heading ? (
+    <h2 className="m-0 font-display text-title-md text-heading">{t('Totals')}</h2>
+  ) : null
 
   if (!invoice) {
     return (
-      <Card className={cn('p-5', className)}>
+      <Card className={cn('flex flex-col gap-2 p-5', className)}>
+        {title}
         <EmptyState
           icon="Receipt"
           title={t('Not invoiced yet')}
@@ -634,6 +718,7 @@ function CostSummary({ invoice, className }: { invoice?: InvoiceRow; className?:
 
   return (
     <Card className={cn('flex flex-col gap-2 p-5', className)}>
+      {title}
       <SummaryRow label={t('Subtotal')} halalas={invoice.subtotalHalalas} />
       <SummaryRow label={t('VAT (15%)')} halalas={invoice.taxHalalas} />
       <div className="h-px bg-border" />

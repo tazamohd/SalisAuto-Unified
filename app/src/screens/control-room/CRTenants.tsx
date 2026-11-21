@@ -11,7 +11,7 @@ import type { CrTenantDirectory, CrTenantDirectoryRow } from '@/data/repository/
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { isNotServed, useCrTenantDirectory, useCrTenantsActions } from './data'
 import { crHref } from './nav'
-import { CrFilterCards, CrPanel, CrRecordRow, CrStatRow, useUndoToast, type CrActionRowProps } from './parts'
+import { CrFilterCards, CrLinkRow, CrPanel, CrRecordRow, CrStatRow, useUndoToast, type CrActionRowProps } from './parts'
 import { fill, tenantFlagTone, useCrText, useCrTenantsText } from './text'
 
 type TenantsFilter = 'all' | 'trial' | 'at_risk' | 'enterprise'
@@ -115,7 +115,8 @@ function TenantsBody({ data, q }: { data: CrTenantDirectory; q: string }) {
     data.counts.atRisk !== null
       ? { key: 'at_risk' as const, label: t('At risk of cancelling'), value: numbers(data.counts.atRisk), attention: true }
       : null,
-    data.counts.enterprise !== null ? { key: 'enterprise' as const, label: t('Enterprise'), value: numbers(data.counts.enterprise) } : null,
+    /* The card's «مؤسسات» is plural — not the plan name 'Enterprise'. */
+    data.counts.enterprise !== null ? { key: 'enterprise' as const, label: t('Enterprises'), value: numbers(data.counts.enterprise) } : null,
   ].filter((c): c is NonNullable<typeof c> => c !== null)
 
   const shown = data.rows.filter((row) => {
@@ -162,8 +163,16 @@ function TenantsBody({ data, q }: { data: CrTenantDirectory; q: string }) {
         const days = Math.max(0, Math.ceil((Date.parse(health.trialEndsAt) - now.getTime()) / DAY_MS))
         return `${fill(t('{days} days left'), { days })} · ${fill(t('{count} job cards'), { count: numbers(health.jobCardsThisMonth) })}`
       }
-      if (row.atRisk && tenant.lastActiveAt) {
-        return fill(t('No sign-in for {days} days'), { days: Math.floor((now.getTime() - Date.parse(tenant.lastActiveAt)) / DAY_MS) })
+      if (row.atRisk) {
+        /* An at-risk line shows every signal it has, the way the board does:
+         * «لا دخول منذ 12 يوماً · دفع فاشل 3 مرات». */
+        const signals = [
+          tenant.lastActiveAt
+            ? fill(t('No sign-in for {days} days'), { days: Math.floor((now.getTime() - Date.parse(tenant.lastActiveAt)) / DAY_MS) })
+            : null,
+          health && health.failedPayments > 0 ? fill(t('Payment failed {count} times'), { count: health.failedPayments }) : null,
+        ].filter(Boolean)
+        if (signals.length) return signals.join(' · ')
       }
       if (health && health.failedPayments > 0) return fill(t('Payment failed {count} times'), { count: health.failedPayments })
       if (row.openP1) return t('P1 ticket open')
@@ -196,14 +205,16 @@ function TenantsBody({ data, q }: { data: CrTenantDirectory; q: string }) {
     }
 
     if (health?.stage === 'trial') {
-      if (sameDay(health.lastCallAt, now)) return { ...base, outcome: t('Call logged') }
+      /* Not the call-centre's 'Call logged' («تم تسجيل المكالمة»): the board
+       * writes «اتصال» on the button and «سُجّلت المكالمة» as the outcome. */
+      if (sameDay(health.lastCallAt, now)) return { ...base, outcome: t('The call was logged') }
       if (!canAct) return base
       return {
         ...base,
         action: {
-          label: t('Log a call'),
+          label: t('Call the workshop'),
           busy: busy === tenant.id,
-          onClick: () => void run(row, () => logCall.mutateAsync(tenant.id), t('Call logged')),
+          onClick: () => void run(row, () => logCall.mutateAsync(tenant.id), t('The call was logged')),
         },
       }
     }
@@ -231,6 +242,14 @@ function TenantsBody({ data, q }: { data: CrTenantDirectory; q: string }) {
         </span>
       </AiSuggestionCard>
     ) : null
+
+  /* «افتح» — the board's quick-open link to the first tenant's full profile. */
+  const open = (() => {
+    const first = data.rows[0]
+    if (!first) return null
+    const to = crHref('tenant', first.tenant.id)
+    return to ? { to, tenant: first.tenant } : null
+  })()
 
   return (
     <>
@@ -275,6 +294,12 @@ function TenantsBody({ data, q }: { data: CrTenantDirectory; q: string }) {
                 value={`${data.month.netMrrChangeHalalas > 0 ? '+' : ''}${formatHalalas(data.month.netMrrChangeHalalas, { bare: true })}`}
                 mono
               />
+            </CrPanel>
+          ) : null}
+
+          {open ? (
+            <CrPanel title={t('Quick open')}>
+              <CrLinkRow to={open.to} title={text.name(open.tenant)} caption={t('Full tenant profile')} />
             </CrPanel>
           ) : null}
         </div>

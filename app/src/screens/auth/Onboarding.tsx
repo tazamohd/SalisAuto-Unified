@@ -1,120 +1,79 @@
 // Design: project/workshop-flow/WorkshopSetup.dc.html
-// Design: project/workshop-flow/WorkshopSetup.Mobile.dc.html
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Bilingual } from '@/components/ui/Bilingual'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
+import { Loading, ErrorState } from '@/components/ui/States'
+import { useToast } from '@/components/ui/Toast'
+import { organizationApi, orgSettingsApi, type OrgTaxProfile } from '@/data/repository'
 import { Field } from '@/components/shell/AuthCard'
-import { BottomActionBar } from '@/components/shell/BottomActionBar'
-import { BrandLogo } from '@/components/shell/BrandLogo'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-
-/** The steps of workshop setup, Arabic first with the English under it
- *  (`WorkshopSetup.dc.html`). The English is the dictionary key.
- *
- *  The board draws four: business details, branch and bays, team, ready. The
- *  team step is omitted — it sends a WhatsApp invite per member, and no
- *  endpoint creates a member before the workshop itself exists. The board's
- *  working days and hours sit on the branch step, as they do here. */
-const STEPS = [
-  { key: 'workshop', en: 'Business details', ar: 'بيانات النشاط' },
-  { key: 'branch', en: 'Branch and bays', ar: 'الفرع والمنصات' },
-  { key: 'review', en: 'Ready', ar: 'جاهز' },
-] as const
+import { useSession } from '@/providers/SessionProvider'
+import { Wordmark } from './AuthBrandPanel'
+import { EnglishPair } from './EnglishPair'
+import { BayStepper, LogoPicker, saveFailureKey, SetupStepper, STEPS } from './onboarding-parts'
+import { blankMember, sendInvites, TeamStep, type TeamMember } from './onboarding-team'
 
 const CITIES = ['Riyadh', 'Jeddah', 'Dammam', 'Makkah'] as const
-const DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'] as const
-const DAY_EN: Record<(typeof DAYS)[number], string> = {
-  Sat: 'Saturday', Sun: 'Sunday', Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday',
-}
-const DAY_AR: Record<(typeof DAYS)[number], string> = {
-  Sat: 'السبت', Sun: 'الأحد', Mon: 'الاثنين', Tue: 'الثلاثاء', Wed: 'الأربعاء', Thu: 'الخميس', Fri: 'الجمعة',
-}
-const MAX_BAYS = 20
+/** Saturday first, the Saudi working week. `day` is `Date#getDay()` numbering,
+ *  the one `businessHours` in the contract uses (0 = Sunday). */
+const DAYS = [
+  { key: 'Sat', day: 6, en: 'Saturday', ar: 'السبت' },
+  { key: 'Sun', day: 0, en: 'Sunday', ar: 'الأحد' },
+  { key: 'Mon', day: 1, en: 'Monday', ar: 'الاثنين' },
+  { key: 'Tue', day: 2, en: 'Tuesday', ar: 'الثلاثاء' },
+  { key: 'Wed', day: 3, en: 'Wednesday', ar: 'الأربعاء' },
+  { key: 'Thu', day: 4, en: 'Thursday', ar: 'الخميس' },
+  { key: 'Fri', day: 5, en: 'Friday', ar: 'الجمعة' },
+] as const
+
+/** English lines the board draws beside its Arabic ones; Arabic session only. */
+const EN = { setup: 'Workshop setup · about 10 minutes' } as const
 
 /** Format checks the board states under each field. They test shape only —
- *  whether a registration exists is the registry's answer, and nothing here
- *  asks it (G-05: the Ministry check has no adapter). */
+ *  whether a registration exists is the registry's answer, not this screen's. */
 const crError = (v: string) => (v !== '' && !/^\d{10}$/.test(v) ? 'The commercial registration is 10 digits.' : null)
 const vatError = (v: string) =>
   v !== '' && !/^3\d{13}3$/.test(v) ? 'The VAT number is 15 digits, starting and ending with 3.' : null
 
-/** Why «Continue» is unavailable on a step, in the board's words; null when
- *  the step may be left. */
-function blockedReason(
-  step: number,
-  form: { name: string; commercialRegistration: string; vatNumber: string },
-  openDays: number,
-): string | null {
-  if (step === 0) {
-    if (form.name.trim().length < 2) return 'Enter the trade name'
-    if (crError(form.commercialRegistration) || !form.commercialRegistration) return 'Complete the CR number'
-    if (vatError(form.vatNumber) || !form.vatNumber) return 'Complete the VAT number'
-  }
-  if (step === 1 && openDays === 0) return 'Pick at least one working day'
-  return null
-}
-
-/** The board's vertical step list; a step is reachable once reached. */
-function SetupNav({ step, onGo }: { step: number; onGo: (index: number) => void }) {
-  const { t } = usePreferences()
-  return (
-    <nav aria-label={t('Workshop setup steps')} className="flex flex-col gap-1">
-      {STEPS.map((item, index) => {
-        const state = index < step ? 'done' : index === step ? 'current' : 'future'
-        return (
-          <button
-            key={item.key}
-            type="button"
-            aria-current={state === 'current' ? 'step' : undefined}
-            disabled={state === 'future'}
-            onClick={() => onGo(index)}
-            className={cn(
-              'flex min-h-[56px] items-center gap-3 rounded-lg border px-3 py-2 text-start',
-              state === 'current' ? 'border-border bg-card text-heading' : 'border-transparent bg-transparent',
-              state === 'future' ? 'cursor-default text-muted' : 'cursor-pointer',
-            )}
-          >
-            <span
-              className={cn(
-                'flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-sm font-semibold',
-                state === 'done' && 'bg-salis-blue text-white',
-                state === 'current' && 'bg-salis-orange text-on-orange',
-                state === 'future' && 'bg-chip text-muted',
-              )}
-            >
-              {state === 'done' ? <Icon name="Check" size={16} strokeWidth={3} aria-hidden /> : index + 1}
-            </span>
-            <Bilingual en={item.en} ar={item.ar} size="sm" />
-          </button>
-        )
-      })}
-    </nav>
-  )
-}
-
-/** First-run workshop setup (`/onboarding`).
+/** First-run workshop setup (`/onboarding`, `WorkshopSetup.dc.html` and its
+ *  Dark and Mobile boards): business details, branch and bays, team, ready.
  *
- *  This deployment has no endpoint that creates an organization, a branch or
- *  a profile from this wizard, so nothing entered here is stored — the review
- *  step says so rather than ending in «your workspace is ready». The board's
- *  «Saved automatically» and «Save & exit» are omitted for the same reason.
- *  The fields are controlled so Back never loses what was typed. The CR and
- *  VAT numbers are checked for shape only; the CR is never verified against
- *  the commercial registry (G-05). VAT is 15% for every Saudi workshop and is
- *  stated, not asked.
- *
- *  Loading and empty states do not apply (no data is read); the error state is
- *  the inline field message and the reason «Continue» is unavailable. */
+ *  What is stored, and where — each through a route that already exists:
+ *  - business details: `PATCH /organization` (trade name, CR, VAT), read back
+ *    first from `GET /organization` to fill what registration recorded;
+ *  - the logo: `POST /documents/upload`, then `PUT /brand-profile`
+ *    (`LogoPicker`);
+ *  - the working week: `PATCH /org-settings/org` (`businessHours`);
+ *  - the team: `POST /admin/staff` in invite mode, one call per person.
+ *  The city, the branch name and the bay count have no write here —
+ *  `PATCH /organization` takes no city, the server has no branch rename, and
+ *  bays are records of their own (Service bays) — so the
+ *  review says they were not stored. Every write needs a signed-in session and
+ *  the live server; without one nothing is stored and the review says that
+ *  instead of "your workshop is ready". A refusal keeps the person on the
+ *  step and is said in the reading language. Fields are controlled, so Back
+ *  never loses what was typed. VAT is 15% for every Saudi workshop and is
+ *  stated, not asked. */
 export function Onboarding() {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
+  const toast = useToast()
+  const client = useQueryClient()
+  const { status } = useSession()
+  const canSave = organizationApi !== null && status === 'authenticated'
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState({ profile: false, hours: false })
+  const [prefilled, setPrefilled] = useState(false)
   const [step, setStep] = useState(0)
+  const [why, setWhy] = useState<string | null>(null)
+  const [team, setTeam] = useState<TeamMember[]>(() => [blankMember()])
   const [form, setForm] = useState({
     name: '',
     nameEn: '',
@@ -126,238 +85,356 @@ export function Onboarding() {
     days: ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu'] as string[],
     opens: '08:00',
     closes: '18:00',
-    logoName: '',
   })
-  const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) =>
+  const profile = useQuery<OrgTaxProfile>({
+    queryKey: ['organization'],
+    queryFn: () => organizationApi!.taxProfile(),
+    enabled: canSave,
+  })
+  /* Once, and only into fields still empty: what the person has typed wins
+   * over what the registration form recorded. */
+  useEffect(() => {
+    const data = profile.data
+    if (!data || prefilled) return
+    setPrefilled(true)
+    setForm((f) => ({
+      ...f,
+      nameEn: f.nameEn || data.name,
+      name: f.name || data.nameAr || '',
+      commercialRegistration: f.commercialRegistration || data.crNumber || '',
+      vatNumber: f.vatNumber || data.vatNumber || '',
+    }))
+  }, [profile.data, prefilled])
+
+  const set = <K extends keyof typeof form>(key: K) => (value: (typeof form)[K]) => {
+    setWhy(null)
     setForm((f) => ({ ...f, [key]: value }))
-  const dayLabel = (d: (typeof DAYS)[number]) => (rtl ? DAY_AR[d] : DAY_EN[d])
-  const toggleDay = (d: string) =>
-    set('days', form.days.includes(d) ? form.days.filter((x) => x !== d) : [...form.days, d])
-
-  const last = step === STEPS.length - 1
-  const current = STEPS[step] as (typeof STEPS)[number]
-  const why = blockedReason(step, form, form.days.length)
-  const next = () => {
-    if (why) return
-    if (last) navigate('/dashboard', { replace: true })
-    else setStep((s) => s + 1)
   }
-  const primary = (
-    <Button variant="primary" size={isMobile ? 'lg' : 'md'} className={isMobile ? 'flex-1' : undefined} onClick={next} disabled={why !== null}>
-      {t(last ? 'Get Started' : 'Continue')}
-    </Button>
-  )
-  const whyLine = why ? (
-    <span role="status" className="text-xs text-muted">
-      {t(why)}
-    </span>
-  ) : null
+  const toggleDay = (d: string) =>
+    set('days')(form.days.includes(d) ? form.days.filter((x) => x !== d) : [...form.days, d])
+  const dayLabel = (d: (typeof DAYS)[number]) => (rtl ? d.ar : d.en)
 
-  const crMsg = crError(form.commercialRegistration)
-  const vatMsg = vatError(form.vatNumber)
+  const current = STEPS[step] as (typeof STEPS)[number]
+  const last = step === STEPS.length - 1
+  const invitesSent = team.filter((m) => m.status === 'sent').length
 
-  const body = (
-    <section className="flex flex-col gap-5 rounded-lg border border-border bg-card p-6 desktop:p-8">
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted">
-          {t('Step')} <span dir="ltr">{step + 1}</span> {t('of')} <span dir="ltr">{STEPS.length}</span>
-        </span>
-        <h1 className="m-0 font-display text-2xl font-bold leading-8 text-heading desktop:text-[34px] desktop:leading-[40px]">
-          <Bilingual as="span" inline en={current.en} ar={current.ar} />
-        </h1>
-      </div>
+  function refused(error: unknown) {
+    toast.show({ title: t('Could not save'), description: t(saveFailureKey(error)), error: true })
+  }
 
-      {current.key === 'workshop' ? (
-        <div className="flex flex-col gap-4">
-          <Field label={`${t('Trade name')} — ${t('Arabic')}`} htmlFor="ob-name">
-            <Input id="ob-name" dir="rtl" value={form.name} onChange={(e) => set('name', e.target.value)} />
-          </Field>
-          <Field label={`${t('Trade name')} — ${t('English')}`} htmlFor="ob-name-en">
-            <Input id="ob-name-en" dir="ltr" value={form.nameEn} onChange={(e) => set('nameEn', e.target.value)} />
-          </Field>
-          <Field label={t('Commercial Registration')} htmlFor="ob-cr" hint={t('10 digits')}>
-            <Input
-              id="ob-cr"
-              dir="ltr"
-              inputMode="numeric"
-              invalid={Boolean(crMsg)}
-              value={form.commercialRegistration}
-              onChange={(e) => set('commercialRegistration', e.target.value.replace(/\D/g, ''))}
-            />
-            {crMsg ? (
-              <p role="alert" className="m-0 text-xs text-orange-ink">
-                {t(crMsg)}
-              </p>
-            ) : null}
-            <p className="m-0 text-xs text-muted">{t('The number is checked for its shape only, not against the commercial registry.')}</p>
-          </Field>
-          <Field label={t('VAT Number')} htmlFor="ob-vat" hint={t('VAT is charged at 15% on every invoice.')}>
-            <Input
-              id="ob-vat"
-              dir="ltr"
-              inputMode="numeric"
-              invalid={Boolean(vatMsg)}
-              value={form.vatNumber}
-              onChange={(e) => set('vatNumber', e.target.value.replace(/\D/g, ''))}
-            />
-            {vatMsg ? (
-              <p role="alert" className="m-0 text-xs text-orange-ink">
-                {t(vatMsg)}
-              </p>
-            ) : null}
-          </Field>
-          <Field label={t('City')} htmlFor="ob-city">
-            <select
-              id="ob-city"
-              value={form.city}
-              onChange={(e) => set('city', e.target.value)}
-              className="h-11 rounded border border-border bg-inset px-3 text-sm text-heading"
-            >
-              {CITIES.map((c) => (
-                <option key={c} value={c}>
-                  {t(c)}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label={t('Workshop logo')} htmlFor="ob-logo" hint={t('PNG or SVG. It appears on quotes and invoices.')}>
-            <Input id="ob-logo" type="file" accept="image/png,image/svg+xml" onChange={(e) => set('logoName', e.target.files?.[0]?.name ?? '')} />
-          </Field>
-        </div>
+  /** Step one writes the organization's identity. A bad format or a server
+   *  refusal keeps the person here. */
+  async function saveProfile(): Promise<boolean> {
+    if (crError(form.commercialRegistration) || vatError(form.vatNumber)) {
+      toast.show({ title: t('Error'), description: t('Check the highlighted fields.'), error: true })
+      return false
+    }
+    if (!canSave) return true
+    const trade = (form.nameEn || form.name).trim()
+    setSaving(true)
+    try {
+      await organizationApi!.updateProfile({
+        ...(trade ? { name: trade } : {}),
+        nameAr: form.name.trim() || null,
+        crNumber: form.commercialRegistration || null,
+        vatNumber: form.vatNumber || null,
+      })
+      await client.invalidateQueries({ queryKey: ['organization'] })
+      setSaved((s) => ({ ...s, profile: true }))
+      return true
+    } catch (error) {
+      refused(error)
+      return false
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  /** Step two writes the working week to the organization's settings. */
+  async function saveHours(): Promise<boolean> {
+    if (form.days.length === 0) {
+      setWhy('Pick at least one working day.')
+      return false
+    }
+    if (form.closes <= form.opens) {
+      setWhy('Closing time must be after opening time.')
+      return false
+    }
+    if (!canSave || !orgSettingsApi) return true
+    const open = new Set(form.days)
+    const businessHours = DAYS.map((d) =>
+      open.has(d.key)
+        ? { day: d.day, closed: false, opensAt: form.opens, closesAt: form.closes }
+        : { day: d.day, closed: true, opensAt: null, closesAt: null }
+    )
+    setSaving(true)
+    try {
+      const admin = await orgSettingsApi.admin()
+      await orgSettingsApi.saveOrg({ businessHours }, admin.org?._version)
+      setSaved((s) => ({ ...s, hours: true }))
+      return true
+    } catch (error) {
+      refused(error)
+      return false
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function saveTeam(): Promise<boolean> {
+    if (!canSave) return true
+    const filled = team.filter((m) => m.name.trim() || m.email.trim())
+    if (filled.length === 0) {
+      setWhy('Add at least one member, or skip this step.')
+      return false
+    }
+    setSaving(true)
+    try {
+      const result = await sendInvites(team)
+      setTeam(result.members)
+      return result.done
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const saveCurrent = (): Promise<boolean> =>
+    current.key === 'business' ? saveProfile() : current.key === 'branch' ? saveHours() : current.key === 'team' ? saveTeam() : Promise.resolve(true)
+
+  const go = (index: number) => {
+    setWhy(null)
+    setStep(index)
+  }
+  const next = async () => {
+    if (last) {
+      navigate('/dashboard', { replace: true })
+      return
+    }
+    if (!(await saveCurrent())) return
+    go(step + 1)
+  }
+  /** Stores what this step can store, then leaves. The team step's invitations
+   *  are sent only by its own button, never on the way out. */
+  const saveAndExit = async () => {
+    if (current.key !== 'team' && !(await saveCurrent())) return
+    navigate('/dashboard', { replace: true })
+  }
+
+  const teamEnabled = canSave
+  const primaryLabel = last ? 'Open dashboard' : current.key === 'team' && teamEnabled ? 'Send invites' : 'Continue'
+  const stepOf = `${t('Step')} ${step + 1} ${t('of')} ${STEPS.length}`
+
+  const storedNote = saved.profile || saved.hours || invitesSent > 0
+    ? 'What was saved is marked above. The city, the branch name and the bay count were not stored — add bays from Service bays and set the branch from Settings.'
+    : 'This deployment does not save organization, branch or profile setup yet — nothing you entered was stored. You can configure your workshop from the Settings page once it is available.'
+
+  const summary: { label: string; value: string; stored: boolean }[] = [
+    {
+      label: 'Business details',
+      value: [`${form.name} ${form.nameEn}`.trim(), form.commercialRegistration && `${t('Commercial Registration')} ${form.commercialRegistration}`, form.vatNumber && `${t('VAT Number')} ${form.vatNumber}`].filter(Boolean).join(' · '),
+      stored: saved.profile,
+    },
+    /* The organization write carries no city, and no route on this step
+     * stores one, so the city is listed on its own as not stored. */
+    {
+      label: 'City',
+      value: t(form.city),
+      stored: false,
+    },
+    {
+      label: 'Branch and bays',
+      value: [form.branchName, `${form.bays} ${t('bays')}`, `${form.days.length} ${t('working days')}`, `${form.opens}–${form.closes}`].filter(Boolean).join(' · '),
+      stored: saved.hours,
+    },
+    { label: 'Team', value: `${invitesSent} ${t('invitations sent')}`, stored: invitesSent > 0 },
+  ]
+
+  const actions = (
+    <div className="flex flex-wrap items-center gap-3 border-t border-border pt-5">
+      <Button variant="secondary" disabled={step === 0 || saving} onClick={() => go(step - 1)}>
+        {t('Back')}
+      </Button>
+      <span role="status" className="min-w-0 flex-1 text-[13px] text-orange-ink">
+        {why ? t(why) : null}
+      </span>
+      {current.key === 'team' && teamEnabled ? (
+        <Button variant="ghost" disabled={saving} onClick={() => go(step + 1)}>
+          {t('Skip')}
+        </Button>
       ) : null}
-
-      {current.key === 'branch' ? (
-        <div className="flex flex-col gap-5">
-          <Field label={t('Branch Name')} htmlFor="ob-branch">
-            <Input id="ob-branch" value={form.branchName} onChange={(e) => set('branchName', e.target.value)} />
-          </Field>
-          <div className="flex flex-col gap-2">
-            <span className="text-sm font-semibold text-heading">{t('Service Bays')}</span>
-            <span className="text-xs text-muted">{t('How many cars can be worked on at once.')}</span>
-            <span className="flex items-center gap-3">
-              <Button variant="secondary" aria-label={t('Fewer')} disabled={form.bays <= 1} onClick={() => set('bays', form.bays - 1)}>
-                <Icon name="Minus" size={16} />
-              </Button>
-              <span dir="ltr" aria-live="polite" className="min-w-[40px] text-center font-mono text-xl font-semibold text-heading">
-                {form.bays}
-              </span>
-              <Button variant="secondary" aria-label={t('More')} disabled={form.bays >= MAX_BAYS} onClick={() => set('bays', form.bays + 1)}>
-                <Icon name="Plus" size={16} />
-              </Button>
-            </span>
-          </div>
-          <div role="group" aria-label={t('Working days')} className="flex flex-wrap gap-2">
-            {DAYS.map((d) => {
-              const on = form.days.includes(d)
-              return (
-                <button
-                  key={d}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => toggleDay(d)}
-                  className={cn(
-                    'h-11 min-w-[72px] cursor-pointer rounded-full border px-3 text-sm font-semibold',
-                    on ? 'border-salis-blue bg-salis-blue text-white' : 'border-dashed border-border bg-card text-muted',
-                  )}
-                >
-                  {dayLabel(d)}
-                </button>
-              )
-            })}
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label={t('Opens')} htmlFor="ob-opens">
-              <Input id="ob-opens" type="time" dir="ltr" value={form.opens} onChange={(e) => set('opens', e.target.value)} />
-            </Field>
-            <Field label={t('Closes')} htmlFor="ob-closes">
-              <Input id="ob-closes" type="time" dir="ltr" value={form.closes} onChange={(e) => set('closes', e.target.value)} />
-            </Field>
-          </div>
-        </div>
-      ) : null}
-
-      {current.key === 'review' ? (
-        <div className="flex flex-col gap-4">
-          <dl className="m-0 grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
-            {(
-              [
-                ['Trade name', `${form.name} ${form.nameEn}`.trim()],
-                ['Commercial Registration', form.commercialRegistration],
-                ['VAT Number', form.vatNumber],
-                ['Branch Name', form.branchName],
-                ['City', t(form.city)],
-                ['Service Bays', String(form.bays)],
-                ['Working days', form.days.map((d) => dayLabel(d as (typeof DAYS)[number])).join(rtl ? '، ' : ', ')],
-                ['Opens', form.opens],
-                ['Closes', form.closes],
-                ['Workshop logo', form.logoName],
-              ] as const
-            ).map(([label, value]) => (
-              <div key={label} className="contents">
-                <dt className="text-muted">{t(label)}</dt>
-                <dd className="m-0 font-semibold text-heading" dir="auto">
-                  {value || '—'}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p className="m-0 flex gap-2 rounded-lg border border-orange-tint-border bg-orange-tint p-3 text-sm text-orange-ink">
-            <Icon name="Info" size={16} className="mt-0.5 shrink-0" aria-hidden />
-            <span>
-              {t(
-                'This deployment does not save organization, branch or profile setup yet — nothing you entered was stored. You can configure your workshop from the Settings page once it is available.',
-              )}
-            </span>
-          </p>
-        </div>
-      ) : null}
-    </section>
+      <Button variant="primary" size="lg" disabled={saving} onClick={() => void next()} className={cn(isMobile && 'flex-1')}>
+        {t(primaryLabel)}
+      </Button>
+    </div>
   )
 
   return (
-    <div className="flex min-h-viewport flex-col bg-page">
-      <header className="flex items-center gap-3 border-b border-border bg-card px-4 py-3 desktop:px-10">
-        <BrandLogo className="h-auto w-[96px]" />
+    <div className="flex min-h-viewport flex-col bg-page font-ui text-body">
+      <header className="flex items-center justify-between gap-4 bg-sidebar px-4 pb-3 pt-[calc(0.75rem+var(--safe-top))] text-on-navy desktop:px-10">
+        <Wordmark onNavy />
+        <button
+          type="button"
+          onClick={() => void saveAndExit()}
+          disabled={saving}
+          className="inline-flex h-11 items-center rounded-lg border border-navy-line bg-transparent px-3.5 text-[13px] font-semibold text-on-navy hover:bg-navy-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+        >
+          {t('Save and exit')}
+        </button>
       </header>
-      <main id="main-content" className="mx-auto flex w-full max-w-[1040px] flex-col gap-6 px-4 py-6 desktop:flex-row desktop:items-start desktop:px-10 desktop:py-10">
-        {isMobile ? (
+
+      <div className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-6 px-4 pb-[calc(2rem+var(--safe-bottom))] pt-6 desktop:flex-row desktop:items-start desktop:gap-8 desktop:px-8 desktop:pt-10">
+        <nav aria-label={t('Workshop setup')} className="flex flex-col gap-2 desktop:w-[260px] desktop:shrink-0">
+          <span className="flex flex-col gap-0.5 desktop:px-3 desktop:pb-3">
+            <span className="text-base font-bold text-heading">{t('Workshop setup')}</span>
+            <EnglishPair text={EN.setup} />
+            <span className="text-[13px] text-muted">
+              {t('Welcome to SALIS AUTO')} · {t("Let's get your workspace set up")}
+            </span>
+          </span>
+          <SetupStepper step={step} compact={isMobile} onPick={(index) => index <= step && go(index)} />
+        </nav>
+
+        <main id="main-content" className="flex min-w-0 flex-1 flex-col gap-6 rounded-xl border border-border bg-card p-5 desktop:p-8">
           <div className="flex flex-col gap-1">
-            <h2 className="m-0 font-display text-lg font-bold text-heading">{t('Welcome to SALIS AUTO')}</h2>
-            <p className="m-0 text-sm text-muted">{t("Let's get your workspace set up")}</p>
+            <span className="text-[13px] font-semibold text-muted">{stepOf}</span>
+            <h1 className="m-0 font-display text-2xl font-bold leading-8 text-heading desktop:text-[28px] desktop:leading-9">
+              {t(current.heading)}
+            </h1>
+            <span className="text-[15px] text-muted">{t(current.sub)}</span>
+            <EnglishPair text={current.subEn} />
           </div>
-        ) : (
-          <div className="flex w-[240px] shrink-0 flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <h2 className="m-0 font-display text-lg font-bold text-heading">{t('Welcome to SALIS AUTO')}</h2>
-              <p className="m-0 text-sm text-muted">{t("Let's get your workspace set up")}</p>
+
+          {current.key === 'business' && canSave && profile.isLoading ? <Loading label={t('Loading your workshop details')} /> : null}
+          {current.key === 'business' && canSave && profile.isError ? (
+            <ErrorState
+              title={t("Couldn't load your workshop details")}
+              description={t('You can still fill them in and continue.')}
+              onRetry={() => void profile.refetch()}
+            />
+          ) : null}
+          {current.key === 'business' && !(canSave && profile.isLoading) ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label={`${t('Trade name')} — ${t('Arabic')}`} htmlFor="ob-name">
+                <Input id="ob-name" dir="rtl" value={form.name} onChange={(e) => set('name')(e.target.value)} />
+              </Field>
+              <Field label={`${t('Trade name')} — ${t('English')}`} htmlFor="ob-name-en">
+                <Input id="ob-name-en" dir="ltr" value={form.nameEn} onChange={(e) => set('nameEn')(e.target.value)} />
+              </Field>
+              <Field label={t('Commercial Registration')} htmlFor="ob-cr" hint={t('10 digits')}>
+                <Input id="ob-cr" dir="ltr" inputMode="numeric" className="font-mono" invalid={Boolean(crError(form.commercialRegistration))} value={form.commercialRegistration} onChange={(e) => set('commercialRegistration')(e.target.value)} />
+                {crError(form.commercialRegistration) ? <p role="alert" className="m-0 text-xs text-orange-ink">{t(crError(form.commercialRegistration) as string)}</p> : null}
+              </Field>
+              <Field label={t('VAT Number')} htmlFor="ob-vat" hint={t('VAT is charged at 15% on every invoice.')}>
+                <Input id="ob-vat" dir="ltr" inputMode="numeric" className="font-mono" invalid={Boolean(vatError(form.vatNumber))} value={form.vatNumber} onChange={(e) => set('vatNumber')(e.target.value)} />
+                {vatError(form.vatNumber) ? <p role="alert" className="m-0 text-xs text-orange-ink">{t(vatError(form.vatNumber) as string)}</p> : null}
+              </Field>
+              <Field label={t('City')} htmlFor="ob-city">
+                <select id="ob-city" value={form.city} onChange={(e) => set('city')(e.target.value)} className="h-11 rounded border border-border bg-inset px-3 text-sm text-heading">
+                  {CITIES.map((c) => <option key={c} value={c}>{t(c)}</option>)}
+                </select>
+              </Field>
+              <div className="sm:col-span-2">
+                <LogoPicker enabled={canSave} names={{ ar: form.name, en: form.nameEn }} />
+              </div>
             </div>
-            <SetupNav step={step} onGo={setStep} />
-          </div>
-        )}
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
-          {body}
-          {isMobile ? (
-            <BottomActionBar
-              secondary={
-                step > 0
-                  ? { label: t('Back'), icon: rtl ? 'ArrowRight' : 'ArrowLeft', onClick: () => setStep((s) => s - 1) }
-                  : undefined
-              }
-            >
-              {primary}
-            </BottomActionBar>
-          ) : (
-            <div className="flex items-center justify-between gap-3">
-              <Button variant="ghost" disabled={step === 0} onClick={() => setStep((s) => s - 1)}>
-                {t('Back')}
-              </Button>
-              {whyLine}
-              {primary}
+          ) : null}
+
+          {current.key === 'branch' ? (
+            <div className="flex flex-col gap-5">
+              <Field label={t('Branch Name')} htmlFor="ob-branch">
+                <Input id="ob-branch" value={form.branchName} onChange={(e) => set('branchName')(e.target.value)} />
+              </Field>
+              <BayStepper value={form.bays} onChange={set('bays')} />
+              <div className="flex flex-col gap-2">
+                <span id="ob-days-label" className="text-sm font-semibold leading-5 text-heading">{t('Working days')}</span>
+                <div role="group" aria-labelledby="ob-days-label" className="flex flex-wrap gap-2">
+                  {DAYS.map((d) => {
+                    const on = form.days.includes(d.key)
+                    return (
+                      <button
+                        key={d.key}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => toggleDay(d.key)}
+                        className={cn(
+                          'h-11 min-w-[72px] rounded-full border px-3.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2',
+                          on ? 'border-salis-blue bg-salis-blue text-white' : 'border-dashed border-border bg-card text-muted'
+                        )}
+                      >
+                        {dayLabel(d)}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Field label={t('Opens')} htmlFor="ob-opens">
+                  <Input id="ob-opens" type="time" dir="ltr" value={form.opens} onChange={(e) => set('opens')(e.target.value)} />
+                </Field>
+                <Field label={t('Closes')} htmlFor="ob-closes">
+                  <Input id="ob-closes" type="time" dir="ltr" value={form.closes} onChange={(e) => set('closes')(e.target.value)} />
+                </Field>
+              </div>
+              <p className="m-0 flex gap-2 text-[13px] text-muted">
+                <Icon name="Info" size={16} className="mt-0.5 shrink-0" aria-hidden />
+                <span>
+                  {t(
+                    canSave
+                      ? 'The working days and hours are saved to your workshop settings when you continue. The branch name and bay count are not stored by this step.'
+                      : 'Nothing on this step is stored without a signed-in session on the live server.'
+                  )}
+                </span>
+              </p>
             </div>
-          )}
-          {isMobile ? whyLine : null}
-        </div>
-      </main>
+          ) : null}
+
+          {current.key === 'team' ? <TeamStep enabled={teamEnabled} members={team} onChange={setTeam} /> : null}
+
+          {current.key === 'ready' ? (
+            <div className="flex flex-col gap-4">
+              <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                {summary.map((row) => (
+                  <li key={row.label} className="flex items-start gap-3 rounded-lg border border-border p-3">
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full',
+                        row.stored ? 'bg-salis-blue text-white' : 'bg-chip text-muted'
+                      )}
+                    >
+                      <Icon name={row.stored ? 'Check' : 'Minus'} size={14} strokeWidth={3} />
+                    </span>
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <span className="text-sm font-semibold text-heading">{t(row.label)}</span>
+                      <span className="text-[13px] text-body" dir="auto">{row.value || '—'}</span>
+                      <span className="text-xs text-muted">{t(row.stored ? 'Saved' : 'Not stored')}</span>
+                    </span>
+                  </li>
+                ))}
+                <li className="flex items-start gap-3 rounded-lg border border-border p-3">
+                  <span aria-hidden className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-chip text-muted">
+                    <Icon name="Minus" size={14} strokeWidth={3} />
+                  </span>
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="text-sm font-semibold text-heading">{t('ZATCA e-invoicing')}</span>
+                    <span className="text-[13px] text-body">{t('Connect it from the ZATCA settings after setup.')}</span>
+                  </span>
+                </li>
+              </ul>
+              <p className="m-0 flex gap-2 rounded-lg border border-orange-tint-border bg-orange-tint p-3 text-sm text-orange-ink">
+                <Icon name="Info" size={16} className="mt-0.5 shrink-0" aria-hidden />
+                <span>{t(storedNote)}</span>
+              </p>
+              <NotAvailable
+                title="Suggestion only"
+                reason="A suggestion to import your customers and vehicles from a spreadsheet would appear here. Suggestions are not generated yet."
+              />
+            </div>
+          ) : null}
+
+          {actions}
+        </main>
+      </div>
     </div>
   )
 }

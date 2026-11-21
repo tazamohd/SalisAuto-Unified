@@ -1,3 +1,4 @@
+// Design: project/workshop-flow/DailyClose.dc.html (and .Mobile)
 import { Fragment, useRef, useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bilingual } from '@/components/ui/Bilingual'
@@ -6,15 +7,17 @@ import { Card } from '@/components/ui/Card'
 import { DatePill } from '@/components/ui/DatePill'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { Money } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
+import { Unavailable } from '@/components/ui/Unavailable'
 import { ValidationSummary, type ValidationIssue } from '@/components/ui/ValidationSummary'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
+import { BottomActionBar } from '@/components/shell/BottomActionBar'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import {
   dailyCloseApi,
   dailyCloseKey,
@@ -25,19 +28,17 @@ import { formatDualDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { AccountingMenu } from '@/screens/accounting/AccountingMenu'
+import { AccountingMenu, ACCOUNTING_DASHBOARD_ROUTE } from '@/screens/accounting/AccountingMenu'
 import { newIdempotencyKey, writeFailureMessage } from './api'
-import { BillingPhoneFrame } from './billing-phone-parts'
 import { fromHalalas, toHalalas } from './money'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 
-// Design: project/workshop-flow/DailyClose.dc.html
-// Design (phone): project/workshop-flow/DailyClose.Mobile.dc.html
-/** Also drawn on project/finance-flow/CashBox.dc.html
+/** Daily close — the branch cash box, one session per business day, laid out
+ *  as the workshop-flow board `DailyClose{,.Mobile}.dc.html`.
  *
- *  Daily close — the branch cash box, one session per business day.
- *
- *  Four tiles are the server's sums of the day's payments for this branch
- *  (`GET /daily-close`): cash, card, transfer, and the invoices paid. The
+ *  The cash, mada and transfer cards (workshop-flow DailyClose board) are the
+ *  server's sums of the day's payments for this branch (`GET /daily-close`).
+ *  A board region with no data behind it renders `Unavailable`. The
  *  cashier types only what is in the drawer — as one figure, or note by note
  *  in the denomination count, which fills that figure in; the variance shown
  *  while typing is `counted − expected` against the server's figure, and the
@@ -99,7 +100,10 @@ type Header = (meta?: string, primary?: ReactNode) => ReactNode
 
 export function DailyClose() {
   const { t } = usePreferences()
-  const isMobile = useIsMobile()
+  /* On a phone the shell's navy app bar is the only header, and it names
+   * the page as the board's mobile canvas does; without this it fell back
+   * to the wordmark or the nav section's label. */
+  useMobileAppBar({ title: t('Daily close') })
   const [date, setDate] = useState<string | undefined>(undefined)
 
   const day = useQuery({
@@ -115,7 +119,7 @@ export function DailyClose() {
         title="Daily close"
         titleEn="Daily close"
         subtitle="One session per business day: count the drawer against the day's payments, then close it."
-        breadcrumb={[{ label: 'Invoices', to: '/invoices' }, { label: 'Daily close' }]}
+        breadcrumb={[{ label: 'Accounting', to: ACCOUNTING_DASHBOARD_ROUTE }, { label: 'Daily close' }]}
         primaryAction={primary}
       >
         <DatePill date={meta ? `${meta}T12:00:00` : undefined} />
@@ -123,49 +127,48 @@ export function DailyClose() {
     </>
   )
 
-  /* The phone draws its own sub-header and one scroller (DailyClose.Mobile). */
-  const framed = (body: ReactNode, meta?: string) =>
-    isMobile ? (
-      <BillingPhoneFrame backTo="/invoices" title="Daily close" subtitle={meta}>
-        {body}
-      </BillingPhoneFrame>
-    ) : (
-      <div className="flex flex-col gap-6">
-        {header(meta)}
-        {body}
-      </div>
-    )
-
+  /* DailyClose.dc.html has two regions — the day's receipts and «Before
+   * closing». Without the server neither has anything true to show, so each
+   * keeps its heading and says so; no payment is summed and no count invented. */
   if (!dailyCloseApi) {
-    return framed(
-        <Card padded>
-          <p className="m-0 flex items-start gap-2 text-sm text-body">
-            <Icon name="Info" size={16} className="mt-0.5 flex-shrink-0 text-muted" />
-            {t("The daily close sums the day's payments on the server. Set VITE_API_URL to run it against the API.")}
-          </p>
-        </Card>,
+    return (
+      <div className="flex flex-col gap-6">
+        {header()}
+        <NotAvailable
+          title="Receipts of the day"
+          reason="The daily close sums the day's payments on the server, and this build is not connected to it."
+        />
+        <NotAvailable
+          title="Before closing"
+          reason="Counting the drawer and closing the day are saved on the workshop's server, which this build is not connected to."
+        />
+      </div>
     )
   }
 
   if (day.isLoading) {
-    return framed(
-      <Card padded>
-        <Loading label={t("Loading the day's payments...")} />
-      </Card>,
-      date,
+    return (
+      <div className="flex flex-col gap-6">
+        {header(date)}
+        <Card padded>
+          <Loading label={t("Loading the day's payments...")} />
+        </Card>
+      </div>
     )
   }
 
   if (day.error || !day.data) {
-    return framed(
+    return (
+      <div className="flex flex-col gap-6">
+        {header(date)}
         <Card padded>
           <ErrorState
             title={t("Couldn't load this")}
             description={day.error ? writeFailureMessage(day.error, t("The day's payments could not be read.")) : undefined}
             onRetry={() => void day.refetch()}
           />
-        </Card>,
-      date,
+        </Card>
+      </div>
     )
   }
 
@@ -202,7 +205,7 @@ function DayPicker({ value, onChange }: { value: string; onChange: (next: string
   )
 }
 
-function DailyCloseBody({ view, header, picker }: { view: DailyCloseView; header: Header; picker: ReactNode }) {
+export function DailyCloseBody({ view, header, picker }: { view: DailyCloseView; header: Header; picker: ReactNode }) {
   const { t } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
@@ -318,52 +321,6 @@ function DailyCloseBody({ view, header, picker }: { view: DailyCloseView; header
     }
   }
 
-  const varianceCard = (
-    <Card
-      padded
-      tint={variance !== null && !balanced ? 'orange' : undefined}
-      role="status"
-      aria-label={t('Variance')}
-      className="flex flex-col gap-3"
-    >
-      <Bilingual en="Variance" as="h2" className="font-display text-lg font-bold text-heading" />
-      <dl className="m-0 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
-        <dt className="text-body">{t('Counted cash')}</dt>
-        <dd className="m-0 text-end">
-          {shownCounted == null ? (
-            <span className="text-muted">—</span>
-          ) : (
-            <Money halalas={shownCounted} className="font-semibold text-heading" />
-          )}
-        </dd>
-        <dt className="text-body">{t('Expected in the drawer')}</dt>
-        <dd className="m-0 text-end">
-          <Money halalas={expected} className="text-body" />
-        </dd>
-      </dl>
-      {variance === null ? (
-        <p className="m-0 border-t border-border pt-3 text-sm text-muted">
-          {t('Enter the counted cash to see the variance.')}
-        </p>
-      ) : (
-        <div className="flex flex-col gap-2 border-t border-border pt-3">
-          <Money
-            halalas={variance}
-            className={balanced ? 'text-[26px] font-semibold text-heading' : 'text-[26px] font-semibold text-orange-ink'}
-          />
-          <p className={balanced ? 'm-0 flex items-center gap-1.5 text-sm text-blue-ink' : 'm-0 flex items-center gap-1.5 text-sm text-orange-ink'}>
-            <Icon name={balanced ? 'CircleCheck' : 'AlertTriangle'} size={16} />
-            {balanced
-              ? t('The drawer matches the expected cash.')
-              : variance < 0
-                ? t('The drawer is short of the expected cash.')
-                : t('The drawer holds more than the expected cash.')}
-          </p>
-        </div>
-      )}
-    </Card>
-  )
-
   const primary =
     !closed && mayWrite ? (
       <Button
@@ -372,20 +329,143 @@ function DailyCloseBody({ view, header, picker }: { view: DailyCloseView; header
         loading={saving === 'close'}
         disabled={saving !== null}
         onClick={() => void save('close')}
-        className={isMobile ? 'flex-1' : undefined}
+        className={isMobile ? 'flex-1' : 'w-full'}
       >
         {t('Close the day')}
       </Button>
     ) : null
 
-  const body = (
-    <>
-      <section aria-label={t('Collected today')} className="flex flex-col gap-1">
-        <span className="text-sm text-muted">{t('Collected today')}</span>
-        <Money
-          halalas={view.expected.cashHalalas + view.expected.cardHalalas + view.expected.transferHalalas + view.expected.otherHalalas}
-          className="font-mono text-[32px] font-semibold text-heading"
-        />
+  const hasVariance = variance !== null && !balanced
+  const varianceText =
+    variance === null
+      ? t('Enter the counted cash to see the variance.')
+      : balanced
+        ? t('The drawer matches the expected cash.')
+        : variance < 0
+          ? t('The drawer is short of the expected cash.')
+          : t('The drawer holds more than the expected cash.')
+
+  return (
+    <div className="flex flex-col gap-6">
+      {header(view.businessDate, undefined)}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        {picker}
+        <div className="flex flex-col gap-1 sm:items-end">
+          <span className="text-xs text-muted">{t('Collected today')}</span>
+          <Unavailable
+            label="Collected today"
+            reason="The server returns the day per tender, not a single total."
+          />
+        </div>
+      </div>
+
+      <section aria-label={t("The day's payments")} className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Card padded tint={hasVariance ? 'orange' : undefined} className="flex min-w-0 flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <Bilingual en="Cash" as="h2" className="font-display text-base font-bold text-heading" />
+            {variance !== null ? (
+              <StatusChip tone={balanced ? 'done' : 'attention'}>{balanced ? t('Balanced') : t('Variance')}</StatusChip>
+            ) : null}
+          </div>
+          <div className="flex items-start justify-between gap-3 text-sm text-body">
+            <span>{t('Opening float')}</span>
+            <Unavailable
+              label="Opening float"
+              reason="The server does not record an opening float."
+              className="max-w-[60%]"
+            />
+          </div>
+          <div className="flex items-center justify-between gap-3 text-sm text-body">
+            <span>{t('Cash sales')}</span>
+            <Money halalas={view.expected.cashHalalas} />
+          </div>
+          <div
+            role="group"
+            aria-label={t('Expected in the drawer')}
+            className="flex items-center justify-between gap-3 text-sm font-semibold text-heading"
+          >
+            <span>{t('Expected in the drawer')}</span>
+            <Money halalas={expected} />
+          </div>
+          {closed ? (
+            <div className="flex items-center justify-between gap-3 text-sm text-body">
+              <span>{t('Counted cash')}</span>
+              {shownCounted == null ? <span className="text-muted">—</span> : <Money halalas={shownCounted} />}
+            </div>
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={COUNT_FIELD}>
+                <Bilingual en="Counted cash (SAR)" size="sm" />
+              </label>
+              <Input
+                id={COUNT_FIELD}
+                inputMode="decimal"
+                dir="ltr"
+                className="font-mono"
+                placeholder="0.00"
+                value={counted}
+                disabled={!mayWrite}
+                invalid={issues.some((issue) => issue.fieldId === COUNT_FIELD)}
+                aria-describedby={`${COUNT_FIELD}-hint daily-close-variance`}
+                onChange={(event) => setCounted(event.target.value)}
+              />
+              <p id={`${COUNT_FIELD}-hint`} className="m-0 text-xs text-muted">
+                {t('The notes and coins in the drawer, without the opening float.')}
+              </p>
+            </div>
+          )}
+          <div
+            id="daily-close-variance"
+            role="status"
+            aria-label={t('Variance')}
+            className="flex flex-col gap-1 border-t border-border pt-3"
+          >
+            {variance !== null ? (
+              <Money
+                halalas={variance}
+                className={balanced ? 'text-2xl font-semibold text-heading' : 'text-2xl font-semibold text-orange-ink'}
+              />
+            ) : null}
+            <p className={hasVariance ? 'm-0 flex items-center gap-1.5 text-sm text-orange-ink' : 'm-0 flex items-center gap-1.5 text-sm text-body'}>
+              {variance !== null ? <Icon name={balanced ? 'CircleCheck' : 'AlertTriangle'} size={16} /> : null}
+              {varianceText}
+            </p>
+          </div>
+        </Card>
+
+        <Card padded role="group" aria-label={t('mada and cards')} className="flex min-w-0 flex-col gap-3">
+          <Bilingual en="mada and cards" as="h2" className="font-display text-base font-bold text-heading" />
+          <div className="flex items-center justify-between gap-3 text-sm text-body">
+            <span>{t('In the system')}</span>
+            <Money halalas={cardTotal} className="font-semibold text-heading" />
+          </div>
+          <div className="flex items-start justify-between gap-3 text-sm text-body">
+            <span>{t('Terminal batch')}</span>
+            <Unavailable
+              label="Terminal batch"
+              reason="The payment terminal batch is not connected to this system."
+              className="max-w-[60%]"
+            />
+          </div>
+          <p className="m-0 text-xs text-muted">{t('Mada, Visa and Mastercard, as recorded on payments.')}</p>
+        </Card>
+
+        <Card padded role="group" aria-label={t('Transfers')} className="flex min-w-0 flex-col gap-3">
+          <Bilingual en="Transfers" as="h2" className="font-display text-base font-bold text-heading" />
+          <div className="flex items-center justify-between gap-3 text-sm text-body">
+            <span>{t('Recorded')}</span>
+            <Money halalas={transferTotal} className="font-semibold text-heading" />
+          </div>
+          <div className="flex items-start justify-between gap-3 text-sm text-body">
+            <span>{t('Bank-confirmed')}</span>
+            <Unavailable
+              label="Bank-confirmed"
+              reason="Bank confirmation is not matched to the day close yet."
+              className="max-w-[60%]"
+            />
+          </div>
+          <p className="m-0 text-xs text-muted">{t('Pending transfers do not block closing.')}</p>
+        </Card>
       </section>
 
       <div className="flex flex-col gap-2">
@@ -397,37 +477,6 @@ function DailyCloseBody({ view, header, picker }: { view: DailyCloseView; header
           </p>
         ) : null}
       </div>
-
-      <KpiGrid label="The day's payments">
-        <KpiCard
-          label={t('Expected in the drawer')}
-          labelEn="Expected in the drawer"
-          icon="Banknote"
-          value={<Money halalas={expected} bare />}
-          context={t('SAR, from cash payments')}
-        />
-        <KpiCard
-          label={t('mada and cards')}
-          labelEn="mada and cards"
-          icon="CreditCard"
-          value={<Money halalas={cardTotal} bare />}
-          context={t('SAR, Mada, Visa and Mastercard')}
-        />
-        <KpiCard
-          label={t('Transfers')}
-          labelEn="Transfers"
-          icon="Landmark"
-          value={<Money halalas={transferTotal} bare />}
-          context={t('SAR, bank transfers')}
-        />
-        <KpiCard
-          label={t('Invoices paid')}
-          labelEn="Invoices paid"
-          icon="FileText"
-          value={invoiceCount}
-          context={`${view.expected.paymentCount} ${t('payments')}`}
-        />
-      </KpiGrid>
 
       {view.expected.otherHalalas > 0 ? (
         <p className="m-0 flex items-center gap-2 text-sm text-body">
@@ -443,7 +492,7 @@ function DailyCloseBody({ view, header, picker }: { view: DailyCloseView; header
             <Bilingual en="This day is closed" as="h2" className="font-display text-xl font-bold text-heading" />
             <StatusChip tone="done">{t('Closed')}</StatusChip>
           </div>
-          <dl className="m-0 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <dl className="m-0 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="flex flex-col gap-1">
               <dt className="text-xs text-muted">{t('Counted cash')}</dt>
               <dd className="m-0">
@@ -456,173 +505,168 @@ function DailyCloseBody({ view, header, picker }: { view: DailyCloseView; header
                 {record.closedAt ? formatDualDate(record.closedAt)?.gregorian ?? record.closedAt : '—'}
               </dd>
             </div>
+            <div className="flex flex-col gap-1">
+              <dt className="text-xs text-muted">{t('Close report number')}</dt>
+              <dd className="m-0">
+                <Unavailable
+                  label="Close report number"
+                  reason="The server does not issue a Z-report number."
+                />
+              </dd>
+            </div>
           </dl>
           {record.note ? <p className="m-0 text-sm text-body">{record.note}</p> : null}
         </Card>
       ) : null}
 
       <div className="flex flex-wrap items-start gap-6">
-        {!closed ? (
-          <Card padded className="flex min-w-0 flex-[999_1_420px] flex-col gap-4">
-            <Bilingual en="Count the drawer" as="h2" className="font-display text-xl font-bold text-heading" />
-            {!mayWrite ? <ReadOnlyNotice message={t('Only a manager or an accountant can close the day.')} /> : null}
-            <ValidationSummary issues={issues} />
-
-            <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-              <legend className="mb-2 p-0">
-                <Bilingual en="Cash count by denomination" size="sm" />
-              </legend>
-              <div className="grid grid-cols-3 items-center gap-x-3 gap-y-2 text-sm">
-                <span aria-hidden="true" className="text-xs text-muted">{t('Note value')}</span>
-                <span aria-hidden="true" className="text-xs text-muted">{t('Count')}</span>
-                <span aria-hidden="true" className="text-end text-xs text-muted">{t('Amount')}</span>
-                {NOTES.map((value) => {
-                  const id = `daily-close-note-${value}`
-                  const raw = notes[value] ?? ''
-                  const valid = noteValid(raw)
-                  return (
-                    <Fragment key={value}>
-                      <label htmlFor={id} className="font-mono text-heading">
-                        <span className="sr-only">{t('Number of notes of')} </span>
-                        <Money halalas={value * 100} />
-                      </label>
-                      <Input
-                        id={id}
-                        inputMode="numeric"
-                        dir="ltr"
-                        className="font-mono"
-                        placeholder="0"
-                        value={raw}
-                        disabled={!mayWrite}
-                        invalid={!valid}
-                        onChange={(event) => {
-                          const next = { ...notes, [value]: event.target.value }
-                          setNotes(next)
-                          recount(next, coins)
-                        }}
-                      />
-                      <span className="text-end">
-                        {valid && raw.trim() !== '' ? (
-                          <Money halalas={Number(raw.trim()) * value * 100} className="text-body" />
-                        ) : (
-                          <span className="text-muted">—</span>
-                        )}
-                      </span>
-                    </Fragment>
-                  )
-                })}
-                <label htmlFor={COINS_FIELD} className="text-heading">
-                  {t('Coins (SAR)')}
-                </label>
-                <Input
-                  id={COINS_FIELD}
-                  inputMode="decimal"
-                  dir="ltr"
-                  className="font-mono"
-                  placeholder="0.00"
-                  value={coins}
-                  disabled={!mayWrite}
-                  invalid={!coinsValid}
-                  onChange={(event) => {
-                    setCoins(event.target.value)
-                    recount(notes, event.target.value)
-                  }}
-                />
-                <span className="text-end">
-                  {coinsValid && coins.trim() !== '' ? (
-                    <Money halalas={coinsHalalas} className="text-body" />
-                  ) : (
-                    <span className="text-muted">—</span>
-                  )}
-                </span>
+        <div className="flex min-w-0 flex-[999_1_480px] flex-col gap-6">
+          <Card className="flex flex-col gap-3 p-6">
+            <Bilingual en="Receipts of the day" as="h2" className="font-display text-xl font-bold text-heading" />
+            <dl className="m-0 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+              <div role="group" aria-label={t('Payments')} className="flex items-baseline gap-2">
+                <dt className="text-body">{t('Payments')}</dt>
+                <dd dir="ltr" className="m-0 font-mono font-semibold text-heading">{view.expected.paymentCount}</dd>
               </div>
-            </fieldset>
-
-            <div className="flex flex-col gap-1.5 border-t border-border pt-4">
-              <label htmlFor={COUNT_FIELD}>
-                <Bilingual en="Counted cash (SAR)" size="sm" />
-              </label>
-              <Input
-                id={COUNT_FIELD}
-                inputMode="decimal"
-                dir="ltr"
-                className="font-mono"
-                placeholder="0.00"
-                value={counted}
-                disabled={!mayWrite}
-                invalid={issues.some((issue) => issue.fieldId === COUNT_FIELD)}
-                aria-describedby={`${COUNT_FIELD}-hint`}
-                onChange={(event) => setCounted(event.target.value)}
-              />
-              <p id={`${COUNT_FIELD}-hint`} className="m-0 text-xs text-muted">
-                {t('The notes and coins in the drawer, without the opening float.')}
-              </p>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor={NOTE_FIELD}>
-                <Bilingual en="Variance reason (required)" size="sm" />
-              </label>
-              <Textarea
-                id={NOTE_FIELD}
-                rows={2}
-                maxLength={500}
-                value={note}
-                disabled={!mayWrite}
-                invalid={issues.some((issue) => issue.fieldId === NOTE_FIELD)}
-                aria-describedby={`${NOTE_FIELD}-hint`}
-                onChange={(event) => setNote(event.target.value)}
-              />
-              <p id={`${NOTE_FIELD}-hint`} className="m-0 text-xs text-muted">
-                {t('Required when the count does not match.')}
-              </p>
-            </div>
-            {mayWrite && !isMobile ? (
-              <div className="flex flex-wrap justify-end gap-3">
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  loading={saving === 'open'}
-                  disabled={saving !== null}
-                  onClick={() => void save('open')}
-                >
-                  {t('Save count')}
-                </Button>
+              <div role="group" aria-label={t('Invoices paid')} className="flex items-baseline gap-2">
+                <dt className="text-body">{t('Invoices paid')}</dt>
+                <dd dir="ltr" className="m-0 font-mono font-semibold text-heading">{invoiceCount}</dd>
               </div>
-            ) : null}
+            </dl>
+            <Unavailable
+              label="Receipts of the day"
+              reason="The server returns the day totals, not a list of receipts."
+            />
           </Card>
+
+          {!closed ? (
+            <Card padded className="flex flex-col gap-4">
+              <Bilingual en="Count the drawer" as="h2" className="font-display text-xl font-bold text-heading" />
+              {!mayWrite ? <ReadOnlyNotice message={t('Only a manager or an accountant can close the day.')} /> : null}
+              {issues.length ? <ValidationSummary issues={issues} /> : null}
+
+              <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+                <legend className="mb-2 p-0">
+                  <Bilingual en="Cash count by denomination" size="sm" />
+                </legend>
+                <div className="grid grid-cols-3 items-center gap-x-3 gap-y-2 text-sm">
+                  <span aria-hidden="true" className="text-xs text-muted">{t('Note value')}</span>
+                  <span aria-hidden="true" className="text-xs text-muted">{t('Count')}</span>
+                  <span aria-hidden="true" className="text-end text-xs text-muted">{t('Amount')}</span>
+                  {NOTES.map((value) => {
+                    const id = `daily-close-note-${value}`
+                    const raw = notes[value] ?? ''
+                    const valid = noteValid(raw)
+                    return (
+                      <Fragment key={value}>
+                        <label htmlFor={id} className="font-mono text-heading">
+                          <span className="sr-only">{t('Number of notes of')} </span>
+                          <Money halalas={value * 100} />
+                        </label>
+                        <Input
+                          id={id}
+                          inputMode="numeric"
+                          dir="ltr"
+                          className="font-mono"
+                          placeholder="0"
+                          value={raw}
+                          disabled={!mayWrite}
+                          invalid={!valid}
+                          onChange={(event) => {
+                            const next = { ...notes, [value]: event.target.value }
+                            setNotes(next)
+                            recount(next, coins)
+                          }}
+                        />
+                        <span className="text-end">
+                          {valid && raw.trim() !== '' ? (
+                            <Money halalas={Number(raw.trim()) * value * 100} className="text-body" />
+                          ) : (
+                            <span className="text-muted">—</span>
+                          )}
+                        </span>
+                      </Fragment>
+                    )
+                  })}
+                  <label htmlFor={COINS_FIELD} className="text-heading">
+                    {t('Coins (SAR)')}
+                  </label>
+                  <Input
+                    id={COINS_FIELD}
+                    inputMode="decimal"
+                    dir="ltr"
+                    className="font-mono"
+                    placeholder="0.00"
+                    value={coins}
+                    disabled={!mayWrite}
+                    invalid={!coinsValid}
+                    onChange={(event) => {
+                      setCoins(event.target.value)
+                      recount(notes, event.target.value)
+                    }}
+                  />
+                  <span className="text-end">
+                    {coinsValid && coins.trim() !== '' ? (
+                      <Money halalas={coinsHalalas} className="text-body" />
+                    ) : (
+                      <span className="text-muted">—</span>
+                    )}
+                  </span>
+                </div>
+              </fieldset>
+            </Card>
+          ) : null}
+        </div>
+
+        {!closed ? (
+          <aside aria-label={t('Before closing')} className="flex min-w-0 flex-[1_1_320px] flex-col">
+            <Card padded className="flex flex-col gap-3">
+              <Bilingual en="Before closing" as="h2" className="font-display text-base font-bold text-heading" />
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor={NOTE_FIELD}>
+                  <Bilingual en="Variance reason (required)" size="sm" />
+                </label>
+                <Textarea
+                  id={NOTE_FIELD}
+                  rows={3}
+                  maxLength={500}
+                  value={note}
+                  disabled={!mayWrite}
+                  invalid={issues.some((issue) => issue.fieldId === NOTE_FIELD)}
+                  aria-describedby={`${NOTE_FIELD}-hint`}
+                  onChange={(event) => setNote(event.target.value)}
+                />
+                <p id={`${NOTE_FIELD}-hint`} className="m-0 text-xs text-muted">
+                  {t('Required when the count does not match.')}
+                </p>
+              </div>
+              {mayWrite && !isMobile ? (
+                <>
+                  {primary}
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    loading={saving === 'open'}
+                    disabled={saving !== null}
+                    onClick={() => void save('open')}
+                    className="w-full"
+                  >
+                    {t('Save count')}
+                  </Button>
+                </>
+              ) : null}
+            </Card>
+          </aside>
         ) : null}
-        <div className="flex min-w-0 flex-[1_1_300px] flex-col">{varianceCard}</div>
       </div>
 
-    </>
-  )
-
-  if (isMobile) {
-    return (
-      <BillingPhoneFrame
-        backTo="/invoices"
-        title="Daily close"
-        subtitle={view.businessDate}
-        primary={mayWrite ? primary : null}
-        secondary={
-          mayWrite && !closed ? (
-            <Button variant="secondary" size="lg" disabled={saving !== null} loading={saving === 'open'} onClick={() => void save('open')}>
-              {t('Save count')}
-            </Button>
-          ) : null
-        }
-      >
-        {picker}
-        {body}
-      </BillingPhoneFrame>
-    )
-  }
-
-  return (
-    <div className="flex flex-col gap-6">
-      {header(view.businessDate, primary)}
-      {picker}
-      {body}
+      {mayWrite && isMobile && primary ? (
+        <BottomActionBar
+          secondary={{ label: t('Save count'), icon: 'Save', onClick: () => void save('open'), disabled: saving !== null }}
+        >
+          {primary}
+        </BottomActionBar>
+      ) : null}
     </div>
   )
 }

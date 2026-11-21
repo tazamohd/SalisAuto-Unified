@@ -83,7 +83,7 @@ export function InspectionEvidence({
         onClick={() => inputRef.current?.click()}
         className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg border border-dashed border-border text-muted transition-colors hover:border-salis-blue hover:text-salis-blue disabled:cursor-not-allowed disabled:opacity-50"
         aria-label={t('Add evidence photo or video')}
-        title={isLive ? t('Add evidence photo or video') : t('Set VITE_API_URL to run against the API')}
+        title={isLive ? t('Add evidence photo or video') : t("Evidence needs the workshop's server, which this build is not connected to.")}
       >
         {uploading ? <Loading inline /> : <Icon name={native ? 'Paperclip' : 'Camera'} size={18} />}
       </button>

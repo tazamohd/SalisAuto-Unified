@@ -26,7 +26,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { recordKeys, scanFile } from './lib/i18n-scan.mjs'
-import { arabicStateFrom, hasMobileLayout, layoutFacts } from './lib/screen-facts.mjs'
+import { arabicStateFrom, layoutFacts } from './lib/screen-facts.mjs'
 import { routedShells } from './lib/route-shells.mjs'
 import { computeI18nCoverage, renderI18nCoverage } from './lib/i18n-coverage.mjs'
 import { passesScreenFrameQuery, passesTableLoading } from './lib/jsx-props.mjs'
@@ -313,42 +313,18 @@ const ROUTE_LITERALS = (() => {
 /** The routed-only screens, shaped like a `screens.ts` row so the loop below
  *  builds them the way it builds every other screen. `built` is true by
  *  construction: a route that renders a component is not a placeholder. */
-/** A sample path for each `:param` route the sweeps can now visit.
- *
- *  The axe inventory, tablet, RTL and Arabic sweeps walk registry routes
- *  literally, so a `:param` route used to be held out entirely. Each one
- *  listed here carries a real id the fixture build can open, published on
- *  its entry as `sampleRoute`; every sweep visits `sampleRoute ?? route`
- *  and keys its results by `route`, so a baseline allowance still names the
- *  pattern. A param route with no sample stays held, as before.
- *
- *    /parts/:id            OF-TY-118 is the first part in the generated PARTS
- *                          table, so the fixture build opens it in full.
- *    /goods-receipt/:poId  the fixture build holds no purchase orders, so any
- *                          id reaches the screen's explicit "procurement is
- *                          unavailable in this build" state; the sweep checks
- *                          that state, which is what a demo user sees. */
-const PARAM_SAMPLES = new Map([
-  ['/parts/:id', '/parts/OF-TY-118'],
-  ['/goods-receipt/:poId', '/goods-receipt/PO-SWEEP'],
-])
-/** Whether a browser sweep can visit this route: a plain path, or a param
- *  route with a sample above. */
-const sweepableRoute = (route) => !route.includes(':') || PARAM_SAMPLES.has(route)
-
 const ROUTED_ONLY = ROUTE_LITERALS.filter((r) => r.kind !== 'view')
   /* A route with a `:param` (`/parts/:id`, `/goods-receipt/:poId`) is left
    * out for now: the axe inventory, tablet and Arabic sweeps walk registry
    * routes literally and skip any with a `:`, so such an entry could never be
    * verified and would sit in the UX ratchet as a permanent gap. Registering
    * them waits on those sweeps learning a sample value per parameter. */
-  .filter((r) => sweepableRoute(r.route))
+  .filter((r) => !r.route.includes(':'))
   .filter((r) => !SCREENS.some((s) => s.name === r.name || s.route === r.route))
   .filter((r) => !SPEC_SCREENS.some((s) => s.name === r.name || s.route === r.route))
   .map((r) => ({
     name: r.name,
     route: r.route,
-    sampleRoute: PARAM_SAMPLES.get(r.route),
     routedOnly: r.kind,
     purpose: r.kind === 'public'
       ? 'Routed with no session: reached from a link or a display, ungated by design.'
@@ -423,8 +399,14 @@ const CANVAS_NAME = new Map([
   // Inert until the screen is in PORTED.json: `isPorted` is the only reader.
   ['ApprovalInbox', 'Approvals'],
   ['FleetContract', 'FleetAccount'],
+  // The technician knowledge base is the repair-guide board: its library, torque, time and code are real.
+  ['TechnicianKB', 'RepairGuide'],
+  // The template half of the vehicle checklist is the inspection-templates board.
+  ['Vehicle-Checklist', 'InspectionTemplates'],
   ['Accounts-Receivable', 'Receivables'],
   ['Service-Bay-Dashboard', 'TechBoard'],
+  ['Technician-Portal-My-Jobs', 'TechMyJobs'],
+  ['Technician-Management', 'TechnicianProfile'],
   ['CustomerApp.ServiceTracking', 'CustomerJob'],
   ['CustomerApp.Home', 'CustomerHome'],
   ['CustomerApp.Orders', 'CustomerPay'],
@@ -435,6 +417,7 @@ const CANVAS_NAME = new Map([
   ['SalesReports', 'RevenueReport'],
   ['Staff-Scheduling', 'ShiftRoster'],
   ['Accounts-Payable', 'SupplierBills'],
+  ['Quote-New', 'QuoteNew'],
   ['Templates', 'SettingsTemplates'],
   ['WorkshopQC', 'QualityCheck'],
   ['ZATCA-Settings', 'SettingsZatca'],
@@ -451,26 +434,18 @@ const CANVAS_NAME = new Map([
   // The staff-side profile (Sidebar active="customers"), not CustomerApp.Profile.
   ['CustomerDetail', 'CustomerProfile'],
   ['VehicleDetail', 'VehicleProfile'],
-  // Settled by reading boards against screens, 2026-11-16 port lane.
-  ['Goods-Receipt', 'GoodsReceipt'],
-  ['Part-Detail', 'PartDetail'],
-  ['Quote-New', 'QuoteNew'],
-  ['Technician-Portal-My-Jobs', 'TechMyJobs'],
-  ['Technician-Portal-Profile', 'TechnicianProfile'],
-  // The single-guide board, not the Technician-Portal-Guides listing.
-  ['AR-Repair-Guide', 'RepairGuide'],
-  ['Notification-Settings', 'NotificationSettings'],
+  ['Report-Export', 'ReportExport'],
+  // The auth flow's three boards: sign-in, the one-time code, first-run setup.
   ['Login', 'SignIn'],
   ['OTPVerification', 'VerifyCode'],
   ['Onboarding', 'WorkshopSetup'],
   ['Daily-Close', 'DailyClose'],
-  ['Report-Export', 'ReportExport'],
   ['Reports', 'ReportsHome'],
-  //  Owner's call, 2026-11-21 (NET-NEW-SCREENS-DECISION.md §S). The reverse of
-  //  the pair in check-design-coverage.mjs. Inert until the screen is in
-  //  PORTED.json: `isPorted` is the only reader, so the entry keeps the
-  //  designSource it has today.
+  ['Part-Detail', 'PartDetail'],
+  ['Goods-Receipt', 'GoodsReceipt'],
+  ['Notification-Settings', 'NotificationSettings'],
   ['RolesPermissions', 'SettingsRoles'],
+  ['Chat', 'Inbox'],
 ])
 
 const isPorted = (name) => ported.has(name) || ported.has(CANVAS_NAME.get(name))
@@ -587,15 +562,9 @@ const WRAPPER_TARGET = (() => {
   return map
 })()
 
-/** Screens whose source file already contains a useIsMobile / isMobile branch,
- *  or renders a shared frame that draws the mobile layout itself.
- *
+/** Screens whose source file already contains a useIsMobile / isMobile branch.
  *  This is how the builder upgrades a designed-mobile screen from MISSING → DONE
- *  once an agent has actually wired up the mobile layout. The predicate lives in
- *  `lib/screen-facts.mjs` (`hasMobileLayout`) so a test can show it firing and
- *  not firing: a screen that renders the shared `OpsPage` frame, or that gives
- *  the data table a `mobileCard`, has a phone layout even though the word
- *  "isMobile" never appears in its own file. */
+ *  once an agent has actually wired up the mobile layout. */
 const mobileImplemented = (() => {
   const names = new Set()
   const screensDir = path.join(APP, 'src/screens')
@@ -607,7 +576,7 @@ const mobileImplemented = (() => {
       if (!entry.name.endsWith('.tsx')) continue
       try {
         const src = fs.readFileSync(full, 'utf8')
-        if (!hasMobileLayout(src)) continue
+        if (!src.includes('useIsMobile') && !src.includes('isMobile')) continue
         for (const m of src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)) {
           names.add(m[1])
         }
@@ -621,6 +590,37 @@ const mobileImplemented = (() => {
     if (!names.has(wrapper) && names.has(target)) names.add(wrapper)
   }
 
+  /* Page-frame delegation: a screen whose whole page frame is `OpsPage` has
+   * the mobile layout, because OpsKit's own file branches on useIsMobile and
+   * renders the MobilePageHeader frame (the same claim Vehicles.tsx makes in
+   * its own file). The wrapper rule above cannot see this — a screen body
+   * composes many children besides the frame, and that rule deliberately
+   * refuses compositions. Mounting the frame is the different signal: the
+   * frame decides the page's layout at every width, whatever the body holds.
+   * OpsPage is listed by name rather than by scanning for "any component from
+   * a useIsMobile file", which would credit a screen for mounting one small
+   * mobile-aware widget while its page stayed desktop-only. */
+  const screensMountingOpsPage = (() => {
+    const mounted = new Set()
+    const walk2 = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name)
+        if (entry.isDirectory()) { walk2(full); continue }
+        if (!entry.name.endsWith('.tsx')) continue
+        try {
+          const src = fs.readFileSync(full, 'utf8')
+          if (!/<OpsPage\b/.test(src)) continue
+          for (const m of src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)) {
+            mounted.add(m[1])
+          }
+        } catch (_) { /* skip unreadable */ }
+      }
+    }
+    walk2(screensDir)
+    return mounted
+  })()
+  if (names.has('OpsPage')) for (const name of screensMountingOpsPage) names.add(name)
+
   // Also resolve domain barrel aliases: a barrel maps ScreenName → ImportedComponent,
   // so if the ImportedComponent is in our set, the ScreenName should be too.
   for (const [screenName, componentName] of BARREL_ALIASES) {
@@ -630,12 +630,50 @@ const mobileImplemented = (() => {
   return names
 })()
 
+/** Component names this file imports from a relative path (`./config/TaxesConfig`,
+ *  `../shared/Panel`): the screen's own building blocks, as opposed to the
+ *  shared kit under `@/components`. */
+const relativeImports = (src) => {
+  const names = new Set()
+  for (const m of src.matchAll(/import\s+\{([^}]*)\}\s*from\s*['"]\.\.?\/[^'"]*['"]/g)) {
+    for (const clause of m[1].split(',')) {
+      if (/^\s*type\s/.test(clause)) continue
+      const local = clause.trim().split(/\s+as\s+/)
+      const name = (local[1] ?? local[0]).trim()
+      if (/^[A-Z]/.test(name)) names.add(name)
+    }
+  }
+  return names
+}
+
 /** Screens whose source file imports Loading / ErrorState / EmptyState from
  *  the UI States module. Maps component name → { loading, error, empty }. */
 const stateImplemented = (() => {
   const map = new Map()
   const screensDir = path.join(APP, 'src/screens')
   if (!fs.existsSync(screensDir)) return map
+  /** The state heuristics, applied to any text: a whole file, or one export. */
+  const statesIn = (src) => {
+    /* `<ReportState isLoading error onRetry>` (accounting/PeriodControls.tsx)
+     * is the shared loading-and-error pair the report screens render. */
+    const reportState = /<ReportState\b[^>]*\berror=/.test(src)
+    const screenFrameQuery = passesScreenFrameQuery(src)
+    const loading = reportState || screenFrameQuery ||
+      (src.includes('Loading') && (src.includes('isLoading') || src.includes('<Loading'))) ||
+      passesTableLoading(src)
+    const error = reportState || screenFrameQuery || src.includes('ErrorState') || (src.includes('isError') && src.includes('error'))
+    /* `<FinanceList>` falls back to its own `<EmptyState>` when it has no rows
+     * (components/finance/FinanceList.tsx), so a screen that lists through it
+     * shows an empty state without naming one. */
+    const empty = src.includes('EmptyState') || src.includes('GapCard') || src.includes('<FinanceList') ||
+      (src.includes('empty') && (src.includes('length === 0') || src.includes('.length')))
+    return { loading, error, empty }
+  }
+  /** Each export's own state facts, read from its body alone. A panel file can
+   *  hold one component with every state beside another with none
+   *  (`ai/AiShared.tsx`), so crediting a composer by the panel's whole file
+   *  would hand it states the panel it mounts never renders. */
+  const panelStates = new Map()
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name)
@@ -643,64 +681,49 @@ const stateImplemented = (() => {
       if (!entry.name.endsWith('.tsx')) continue
       try {
         const src = fs.readFileSync(full, 'utf8')
-        /* `<ReportState isLoading error onRetry>` (accounting/PeriodControls.tsx)
-         * is the shared loading-and-error pair the report screens render. */
-        const reportState = /<ReportState\b[^>]*\berror=/.test(src)
-        const screenFrameQuery = passesScreenFrameQuery(src)
-        const hasLoading = reportState || screenFrameQuery ||
-          (src.includes('Loading') && (src.includes('isLoading') || src.includes('<Loading'))) ||
-          passesTableLoading(src)
-        const hasError = reportState || screenFrameQuery || src.includes('ErrorState') ||
-          (src.includes('isError') && src.includes('error')) ||
-          (src.includes('role="alert"') && /\berror\b/.test(src))
-        /* `<FinanceList>` (components/finance/FinanceList.tsx) renders an
-         * `EmptyState` whenever its rows are empty, unless the caller passes
-         * its own `empty`, so a panel that mounts it owns an empty state. */
-        const hasEmpty = src.includes('EmptyState') || src.includes('GapCard') || src.includes('<FinanceList') || src.includes('empty') && (src.includes('length === 0') || src.includes('.length'))
+        const starts = [...src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)]
+        starts.forEach((m, i) => {
+          panelStates.set(m[1], statesIn(src.slice(m.index, i + 1 < starts.length ? starts[i + 1].index : src.length)))
+        })
+        const { loading: hasLoading, error: hasError, empty: hasEmpty } = statesIn(src)
+        const exported = starts.map((m) => m[1])
+        if (!(hasLoading && hasError && hasEmpty)) {
+          const relative = relativeImports(src)
+          if (relative.size) composers.push({ exported, src, relative, own: { loading: hasLoading, error: hasError, empty: hasEmpty } })
+        }
         if (!hasLoading && !hasError && !hasEmpty) continue
-        for (const m of src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)) {
-          map.set(m[1], { loading: hasLoading, error: hasError, empty: hasEmpty })
+        for (const name of exported) {
+          map.set(name, { loading: hasLoading, error: hasError, empty: hasEmpty })
         }
       } catch (_) { /* skip unreadable */ }
     }
   }
+  /* A screen whose panels come from sibling files (`AccountingConfig`'s six
+   * `./config/*Config.tsx` tabs) renders their states, not its own: the same
+   * one-level, relative-import-only rule `dataBackedScreens` credits reads by. */
+  const composers = []
   walk(screensDir)
-
-  /* A composed screen owns the states of the local panels it mounts, just as
-   * dataBackedScreens owns their reads. Resolve one import level, per exported
-   * component, so RolesPermissions is credited with AccessPolicyPanel's and
-   * AdminIpAllowlistPanel's existing states without crediting an unrelated
-   * export in the same file. */
-  const inheritMounted = (dir) => {
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, entry.name)
-      if (entry.isDirectory()) { inheritMounted(full); continue }
-      if (!entry.name.endsWith('.tsx')) continue
-      const src = fs.readFileSync(full, 'utf8')
-      const imported = new Set()
-      for (const match of src.matchAll(/import\s*\{([^}]+)\}\s*from\s*['"](?:\.[^'"]*|@\/screens\/[^'"]*)['"]/g)) {
-        for (const spec of match[1].split(',')) {
-          const name = spec.trim().replace(/^type\s+/, '').split(/\s+as\s+/).pop()?.trim()
-          if (name && map.has(name)) imported.add(name)
-        }
-      }
-      if (!imported.size) continue
-      const exports = [...src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)]
-      exports.forEach((match, index) => {
-        const body = src.slice(match.index, index + 1 < exports.length ? exports[index + 1].index : src.length)
-        const own = map.get(match[1]) ?? { loading: false, error: false, empty: false }
-        for (const name of imported) {
-          if (!new RegExp(`<${name}\\b`).test(body)) continue
-          const states = map.get(name)
-          own.loading ||= states.loading
-          own.error ||= states.error
-          own.empty ||= states.empty
-        }
-        map.set(match[1], own)
+  for (const { exported, src, relative, own } of composers) {
+    const fromPanels = { loading: false, error: false, empty: false }
+    for (const panel of relative) {
+      const facts = panelStates.get(panel)
+      if (!facts || !new RegExp(`<${panel}\\b`).test(src)) continue
+      fromPanels.loading ||= facts.loading
+      fromPanels.error ||= facts.error
+      fromPanels.empty ||= facts.empty
+    }
+    if (!fromPanels.loading && !fromPanels.error && !fromPanels.empty) continue
+    /* Merged, never replaced: a name exported by more than one file keeps
+     * whatever the other file already earned. */
+    for (const name of exported) {
+      const prev = map.get(name) ?? own
+      map.set(name, {
+        loading: prev.loading || own.loading || fromPanels.loading,
+        error: prev.error || own.error || fromPanels.error,
+        empty: prev.empty || own.empty || fromPanels.empty,
       })
     }
   }
-  inheritMounted(screensDir)
 
   for (const [screenName, componentName] of BARREL_ALIASES) {
     if (map.has(componentName) && !map.has(screenName)) map.set(screenName, map.get(componentName))
@@ -846,12 +869,17 @@ const honestGapScreens = (() => {
  *  endpoint the hook actually reads, for the same reason `dataSource` records
  *  a collection name elsewhere: so the registry says what a screen is backed
  *  by, not just that it is. */
-const REPORT_HOOK_CALL = /\buse(TrialBalanceByPeriod|GeneralLedger|TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\s*\(/g
-const REPORT_HOOK_ANY = /\buse(?:TrialBalanceByPeriod|GeneralLedger|TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\b/
+const REPORT_HOOK_CALL = /\buse(TrialBalanceByPeriod|GeneralLedger|PartnerLedger|Aging|TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue|OpenPayables|LowStock)\s*\(/g
+const REPORT_HOOK_ANY = /\buse(?:TrialBalanceByPeriod|GeneralLedger|PartnerLedger|Aging|TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue|OpenPayables|LowStock)\b/
 const REPORT_HOOK_ENDPOINT = {
   TrialBalance: 'accounting/reports/trial-balance',
+  /* `useFinanceReports.ts`'s period-scoped reads. `GeneralLedger` and
+   * `TrialBalance` read only these, so without them both screens read as
+   * having no backend (BLK-013) while calling `GET /accounting/reports/*`. */
   TrialBalanceByPeriod: 'accounting/reports/trial-balance-by-period',
   GeneralLedger: 'accounting/reports/general-ledger',
+  Aging: 'accounting/reports/aging',
+  PartnerLedger: 'accounting/reports/partner-ledger',
   InvoicesSummary: 'invoices/summary',
   TaxReturn: 'accounting/tax/return',
   InsuranceClaimsSummary: 'insurance/claims/summary',
@@ -872,6 +900,18 @@ const REPORT_HOOK_ENDPOINT = {
   BusinessHeatmap: 'bi/reports/heatmap',
   KpiReport: 'bi/reports/kpis',
   CustomerValue: 'crm/reports/customer-value',
+  /* `src/data/stock-reports.ts`. Both hooks read a registered endpoint
+   * (GET /api/v1/procurement/reports/open-payables and
+   * GET /api/v1/inventory/reports/low-stock), and neither was listed here, so
+   * a screen whose only read is one of them was credited with no backend.
+   * That is how `Purchase-Agent-Payments` (F-082) came to carry MOCK_ONLY
+   * while calling the open-payables report and posting captures through
+   * POST /accounting/supplier-bills/:id/payments - and, being the one
+   * mock-only product screen left, it alone raised BLK-004 to CRITICAL and
+   * failed release gate RB-02. Same omission, same remedy as the
+   * `useFinanceReports` note above. */
+  OpenPayables: 'procurement/reports/open-payables',
+  LowStock: 'inventory/reports/low-stock',
   // ── BLK-013 wave 2 · pack AC ── (hooks in screens/workshop-ops/useWorkshopOps.ts)
   BayBoard: 'workshop/bays/board',
   QcResults: 'workshop/qc/results',
@@ -948,17 +988,19 @@ const BESPOKE_APIS = (() => {
     src = [readApp('src/data/repository.ts'),
       ...(fs.existsSync(path.join(APP, dir)) ? fs.readdirSync(path.join(APP, dir)) : []).filter((f) => f.endsWith('.ts')).sort()
         .map((f) => readApp(`${dir}/${f}`))].join('\n')
+    /* A Windows checkout carries CRLF, and the factory's end is found with
+     * `\n}\n`: without this every factory ran to the end of the whole text and
+     * its methods picked up the next file's endpoints, so the registry read
+     * differently on Windows than in CI. */
+    src = src.replace(/\r\n/g, '\n')
   } catch (_) { return apis }
 
   for (const [, accessor, factory] of src.matchAll(
     /export const (\w+)\s*:\s*[\w<>,[\] ]+\|\s*null\s*=\s*API_URL[\s\n]*\?[\s\n]*(\w+)\(API_URL\)/g)) {
     const start = src.indexOf(`export function ${factory}(`)
     if (start < 0) continue
-    // CRLF checkouts must stop at the same factory boundary as LF checkouts.
-    // If the boundary is absent, do not attribute the rest of the file to it.
-    const close = src.slice(start).search(/\n\}[^\S\n]*(?=\n|$)/)
-    if (close < 0) continue
-    let body = src.slice(start, start + close)
+    const close = src.indexOf('\n}\n', start)
+    let body = src.slice(start, close < 0 ? src.length : close)
     /* A factory may route its URLs through a local helper — `const device = (id)
      * => `${root}/diagnostics/devices/${id}`` — so the paths are one expansion
      * away rather than in the method. Inlining that helper once reaches them
@@ -974,22 +1016,17 @@ const BESPOKE_APIS = (() => {
      * arrow property (`queue: () => request(…)`, as `createWorkshopFloorApi`
      * writes every one of its methods). Reading only the first left that
      * accessor's screens with no data source at all. */
-    // The system-status factory returns its sole method on one line.
-    // Normalize only the returned object's first arrow method, not arbitrary
-    // object properties inside a request body.
-    body = body.replace(/return\s+\{\s*(\w+\s*:\s*(?:async\s*)?\()/, 'return {\n    $1')
-    const rootPath = /const root = `\$\{[^`]*?\}(\/[\w/-]+)`/.exec(body)?.[1] ?? null
-    const methods = [...body.matchAll(/\n {4}(?:async )?(\w+)(?:\(|:\s*(?:async\s*)?\()/g)]
+    /* A one-method factory may return its object on one line —
+     * `return { get: () => request(`${root}/system/status`) }` in
+     * `apis-system-status.ts` — so the opening `return {` is a method's
+     * start too, or that accessor reads as having no methods at all. */
+    const methods = [...body.matchAll(/(?:\n {4}|\breturn \{ )(?:async )?(\w+)(?:\(|:\s*(?:async\s*)?\()/g)]
     const byMethod = new Map()
     methods.forEach((m, i) => {
       const segment = body.slice(m.index, i + 1 < methods.length ? methods[i + 1].index : body.length)
       const endpoints = new Set()
       const record = (raw) => { const label = endpointLabel(raw); if (label) endpoints.add(label) }
       for (const hit of segment.matchAll(/\$\{root\}(\/[^`]*)/g)) record(hit[1])
-      /* A factory whose `root` already names the resource (`const root =
-       * `${base…}/daily-close``) calls `request(root, …)` or `${root}?…` with
-       * nothing after it, so the path lives on the `root` line itself. */
-      if (rootPath && (/request(?:<[^>]*>)?\(\s*root\b/.test(segment) || /\$\{root\}\?/.test(segment))) record(rootPath)
       for (const hit of segment.matchAll(/reportUrl\(baseUrl,\s*'([^']+)'/g)) record(hit[1])
       if (endpoints.size) byMethod.set(m[1], [...endpoints])
     })
@@ -1006,14 +1043,7 @@ const BESPOKE_APIS = (() => {
  *  the four that hold the accessor from the eighteen that hold the word. */
 const repositoryImports = (src) => {
   const names = new Set()
-  /* The barrel is the public seam, but a screen may import one of its slices
-   * directly (`from '@/data/repository/apis-notification-preferences'`) — the
-   * slice files' own headers say so, and the entry chunk pulls the barrel in
-   * whole, which a settings screen does not want. The accessor is the same
-   * module's export either way, and `BESPOKE_APIS` already reads the slice
-   * files as part of the barrel text, so the import is credited on the
-   * `/data/repository…` prefix rather than the exact barrel path. */
-  for (const m of src.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"][^'"]*data\/repository(?:\/[\w.-]+)?['"]/g)) {
+  for (const m of src.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"][^'"]*data\/repository(?:\/[\w-]+)?['"]/g)) {
     for (const clause of m[1].split(',')) {
       const local = clause.trim().replace(/^type\s+/, '').split(/\s+as\s+/)
       names.add((local[1] ?? local[0]).trim())
@@ -1050,14 +1080,35 @@ const PROFILE_API_CALL = /\b(?:updateProfile|changePassword)\(/
  *  for the whole of its table; `SEAM_CALL` only knows `useCollection`. */
 const STAFF_API_CALL = /\blistStaff\(/
 
-/** The same `screens/admin/api.ts` convention for the access-policy panel and
- *  the IP-allowlist panel: `getAccessPolicy` is `GET /admin/access-policy`,
- *  the grants helpers are `admin/user-access-grants`, and the allowlist
- *  helpers are `security/admin-ip-allowlist`. All live-only (the module
- *  refuses on a fixture build), all called by the panels `RolesPermissions`
- *  mounts, which is what the cross-file sibling pass below resolves. */
-const ACCESS_POLICY_API_CALL = /\b(?:getAccessPolicy|setAccessPolicy|listUserAccessGrants|putUserAccessGrant|deleteUserAccessGrant)\(/
-const ALLOWLIST_API_CALL = /\b(?:getAdminIpAllowlist|putAdminIpAllowlist|addAdminIpAllowlistRule|deleteAdminIpAllowlistRule)\(/
+/** The auth screens' own calls. None goes through a collection hook or a
+ *  `data/repository` accessor: `Login` signs in through `useSession()`'s
+ *  `signInWithPassword` (`POST /auth/login`), and `OTPVerification` posts to
+ *  the two OTP routes with `fetch`. Each is a write the person fires - nothing
+ *  loads when the page opens - so the labels are in `WRITE_ONLY_SOURCES`
+ *  below, which is what makes loading, empty and error `N/A` rather than
+ *  owed. Matched on the call or the literal route, never on a word. */
+const AUTH_ENDPOINT_CALLS = [
+  [/\bsignInWithPassword\(/, 'auth/login'],
+  [/\/auth\/verify-otp/, 'auth/verify-otp'],
+  [/\/auth\/request-otp/, 'auth/request-otp'],
+  /* The website's lead forms (Book Demo, Contact, Request Demo) submit to the
+   * public, rate-limited `POST /public/leads`; reading them as content-only
+   * hid a real write behind the CONTENT_ONLY label. */
+  [/\/public\/leads/, 'public/leads'],
+  /* Biometric Setup enrols a passkey through `lib/passkeyEnrolment.ts`
+   * (`POST /auth/biometric/enrol` + `/enrol/verify`). */
+  [/\benrolPasskey\(/, 'auth/biometric/enrol'],
+  /* SSO Login starts OIDC with `POST /auth/sso/start` (`lib/ssoSignIn.ts`) and
+   * finishes it with `POST /auth/sso/callback` (`completeSso`). */
+  [/\bstartSso\(|\bcompleteSso\(/, 'auth/sso'],
+]
+/** The endpoints above that are writes with nothing to read back into a list. */
+const WRITE_ONLY_ENDPOINTS = new Set(['public/leads', 'auth/biometric/enrol', 'auth/sso'])
+/** `dailyCloseApi.get/save` — the branch cash box's live-only client
+ *  (`data/repository/apis-daily-close.ts`, `GET|POST /daily-close`). It is
+ *  imported by its own subpath rather than the `repository` barrel, so the
+ *  barrel-import rule above cannot credit it. */
+const DAILY_CLOSE_API_CALL = /\bdailyCloseApi\s*[!?]?\.\s*(?:get|save)\(/
 
 /** Which letter of CRUD each seam hook is.
  *
@@ -1075,7 +1126,7 @@ const ALLOWLIST_API_CALL = /\b(?:getAdminIpAllowlist|putAdminIpAllowlist|addAdmi
  *  reading real rows, not `built`, which only ever meant "a component
  *  renders". */
 const CRUD_OF_HOOK = {
-  Collection: 'read', PagedCollection: 'read', WholeCollection: 'read', Entity: 'read', Record: 'read', ServerSearch: 'read', RegistryPage: 'read',
+  Collection: 'read', PagedCollection: 'read', Entity: 'read', Record: 'read', ServerSearch: 'read', RegistryPage: 'read',
   Create: 'create', Update: 'update', Delete: 'delete',
 }
 const NO_CRUD = { create: false, read: false, update: false, delete: false }
@@ -1103,6 +1154,9 @@ const crudFrom = (calls, body) => {
  *  every one of them with everything any of them does. */
 const dataBackedScreens = (() => {
   const map = new Map()
+  /** Exports that fetch nothing themselves but import local components; resolved
+   *  against `map` once every file has been scanned. */
+  const composers = []
   const screensDir = path.join(APP, 'src/screens')
   if (!fs.existsSync(screensDir)) return map
 
@@ -1129,15 +1183,16 @@ const dataBackedScreens = (() => {
       for (const call of reportCalls) keys.add(REPORT_HOOK_ENDPOINT[call[1]])
       /* A method call on a bespoke accessor this file imports. `!`, `?.` and a
        * bare dot all appear at these call sites; an unknown method name adds
-       * nothing, so a renamed accessor fails closed rather than guessing.
-       * Live-only accessors are typed `X | null`, and a screen calls one it
-       * has just narrowed with `(x as NonNullable<typeof x>).list()` — the
-       * cast puts `>)` between the name and the dot, which the pattern below
-       * cannot see. Normalising that one cast shape back to the bare name
-       * first is the whole fix; anything more elaborate is a call graph, and
-       * this detector has stayed out of that business on purpose. */
-      const bodyUncast = body.replace(/\(\s*(\w+)\s+as\s+NonNullable<typeof\s+\1\s*>\s*\)/g, '$1')
-      for (const [, object, method] of bodyUncast.matchAll(/\b(\w+)\s*[!?]?\.\s*(\w+)\s*\(/g)) {
+       * nothing, so a renamed accessor fails closed rather than guessing. */
+      for (const [, object, method] of body.matchAll(/\b(\w+)\s*[!?]?\.\s*(\w+)\s*\(/g)) {
+        if (!imported.has(object)) continue
+        for (const endpoint of BESPOKE_APIS.get(object)?.get(method) ?? []) keys.add(endpoint)
+      }
+      /* The same call through a type cast: `(systemStatusApi as
+       * NonNullable<typeof systemStatusApi>).get()`, the form a `useQuery`
+       * gated on `enabled: api !== null` takes. The loop above needs the
+       * accessor right before the dot, so `SystemStatus` read as mock-only. */
+      for (const [, object, method] of body.matchAll(/\(\s*(\w+)\s+as\s+[^()]*\)\s*[!?]?\.\s*(\w+)\s*\(/g)) {
         if (!imported.has(object)) continue
         for (const endpoint of BESPOKE_APIS.get(object)?.get(method) ?? []) keys.add(endpoint)
       }
@@ -1153,21 +1208,24 @@ const dataBackedScreens = (() => {
       if (usesProfileApi) keys.add('auth/me')
       const usesStaffApi = STAFF_API_CALL.test(body)
       if (usesStaffApi) keys.add('admin/staff')
-      const usesAccessPolicyApi = ACCESS_POLICY_API_CALL.test(body)
-      if (usesAccessPolicyApi) { keys.add('admin/access-policy'); keys.add('admin/user-access-grants') }
-      const usesAllowlistApi = ALLOWLIST_API_CALL.test(body)
-      if (usesAllowlistApi) keys.add('security/admin-ip-allowlist')
+      for (const [pattern, label] of AUTH_ENDPOINT_CALLS) if (pattern.test(body)) keys.add(label)
+      const usesDailyCloseApi = DAILY_CLOSE_API_CALL.test(body)
+      if (usesDailyCloseApi) keys.add('daily-close')
       const crud = crudFrom(calls, body)
-      if (reportCalls.length || usesProcurementApi || usesHealthCheckApi || usesStaffApi
-        || usesAccessPolicyApi || usesAllowlistApi) crud.read = true
+      if (reportCalls.length || usesProcurementApi || usesHealthCheckApi || usesStaffApi || usesDailyCloseApi) crud.read = true
       if (usesProfileApi) crud.update = true
       /* Every seam call a write and nothing else reached (no report hook, no
        * bespoke accessor): a form like QuoteNew, which POSTs and reads
        * nothing, so it has no loading, empty or error state of a read. */
       const seamKeys = new Set(calls.map((c) => c[2]))
-      const writeOnly = calls.length > 0 &&
+      /* Endpoints outside the seam that only ever write (a lead form's POST, a
+       * passkey enrolment) count as writes here too: such a form reads
+       * nothing, so it owes no loading, empty or error state of a read. */
+      const extraKeys = [...keys].filter((k) => !seamKeys.has(k))
+      if (extraKeys.some((k) => WRITE_ONLY_ENDPOINTS.has(k))) crud.create = true
+      const writeOnly = (calls.length > 0 || extraKeys.length > 0) &&
         calls.every((c) => /^(Create|Update|Delete|Bulk)$/.test(c[1])) &&
-        keys.size === seamKeys.size && !crud.read
+        extraKeys.every((k) => WRITE_ONLY_ENDPOINTS.has(k)) && !crud.read
       direct.set(name, { body, keys: [...keys].sort(), crud, writeOnly })
     }
     /* A screen that renders a sibling from the same file rather than fetching
@@ -1190,50 +1248,6 @@ const dataBackedScreens = (() => {
     return direct
   }
 
-  /** Cross-file sibling resolution, one level, mirroring the in-file wrapper
-   *  rule exactly: a screen that mounts a panel imported from a sibling file
-   *  (`RolesPermissions` renders `AccessPolicyPanel` from
-   *  `./AccessPolicyPanel`) is backed by that panel's reads. The in-file rule
-   *  cannot see it because the panel is a different module; a call graph
-   *  would, and this stays deliberately one level for the same reason the
-   *  in-file rule does. Resolved after the whole tree is scanned, against the
-   *  sibling's own resolved result. */
-  const resolveSiblings = (dirScans) => {
-    // Snapshot direct evidence before inheritance; scan order must not grow
-    // this deliberately one-level lookup into a recursive call graph.
-    const byFile = new Map(dirScans.map(({ file, direct }) => [file,
-      new Map([...direct].map(([name, own]) => [name, { ...own }]))]))
-    for (const { imports, direct } of dirScans) {
-      for (const own of direct.values()) {
-        if (own.keys.length) continue
-        const inherited = new Set()
-        let crud = { ...NO_CRUD }
-        for (const { imported, local, target } of imports) {
-          const sib = byFile.get(target)?.get(imported)
-          if (!sib?.keys.length || !mounts(own.body, local)) continue
-          for (const k of sib.keys) inherited.add(k)
-          crud = mergeCrud(crud, sib.crud)
-        }
-        if (inherited.size) { own.keys = [...inherited].sort(); own.crud = crud }
-      }
-    }
-  }
-  const dirScans = []
-  const importsOf = (src, dir) => {
-    const names = []
-    for (const m of src.matchAll(/import\s+\{([^}]+)\}\s+from\s+['"]\.\/((?:[\w.-]+\/)*[\w.-]+)['"]/g)) {
-      const target = path.resolve(dir, m[2].endsWith('.tsx') ? m[2] : `${m[2]}.tsx`)
-      for (const raw of m[1].split(',')) {
-        const [imported, alias] = raw.trim().split(/\s+as\s+/)
-        const local = alias ?? imported
-        if (/^[A-Z]\w*$/.test(imported) && /^[A-Z]\w*$/.test(local)) {
-          names.push({ imported, local, target })
-        }
-      }
-    }
-    return names
-  }
-
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name)
@@ -1253,17 +1267,24 @@ const dataBackedScreens = (() => {
           && !HEALTH_CHECK_API_CALL.test(src)
           && !PROFILE_API_CALL.test(src)
           && !STAFF_API_CALL.test(src)
-          && !ACCESS_POLICY_API_CALL.test(src)
-          && !ALLOWLIST_API_CALL.test(src)
-          && !/data\/repository(?:\/[\w.-]+)?['"]/.test(src)
-          /* A screen that mounts a sibling panel may be backed by it even when
-           * the screen itself holds no import the clauses above recognise —
-           * `RolesPermissions` imports only the panels and the static rbac
-           * table. A relative import is cheap to admit and `scan` still
-           * decides on real evidence, so the admission is wide on purpose. */
-          && !/from '\.\.?\//.test(src)) continue
-        dirScans.push({ file: path.resolve(full), imports: importsOf(src, dir), direct: scan(src) })
-        for (const [name, { keys, crud, writeOnly }] of dirScans[dirScans.length - 1].direct) {
+          && !AUTH_ENDPOINT_CALLS.some(([pattern]) => pattern.test(src))
+          && !DAILY_CLOSE_API_CALL.test(src)
+          && !/data\/repository(?:\/[\w-]+)?['"]/.test(src)) {
+          /* No seam of its own, but it may compose panels that have one. */
+          const relative = relativeImports(src)
+          if (relative.size) {
+            for (const [name, body] of exportBodies(src)) composers.push({ name, body, relative })
+          }
+          continue
+        }
+        const scanned = scan(src)
+        const relative = relativeImports(src)
+        if (relative.size) {
+          for (const [name, { body, keys }] of scanned) {
+            if (!keys.length) composers.push({ name, body, relative })
+          }
+        }
+        for (const [name, { keys, crud, writeOnly }] of scanned) {
           if (!keys.length) continue
           const prev = map.get(name)
           map.set(name, {
@@ -1278,21 +1299,24 @@ const dataBackedScreens = (() => {
   }
   walk(screensDir)
 
-  /* Sibling panels first (their keys may be resolved by the regex passes in
-   * `scan`), then the screens that mount them — then re-record: a screen the
-   * in-file pass left keyless can now hold its panel's keys. */
-  resolveSiblings(dirScans)
-  for (const { direct } of dirScans) {
-    for (const [name, { keys, crud, writeOnly }] of direct) {
-      if (!keys.length) continue
-      const prev = map.get(name)
-      if (prev && (prev.keys.length >= keys.length)) continue
-      map.set(name, {
-        keys: [...new Set([...(prev?.keys ?? []), ...keys])].sort(),
-        crud: mergeCrud(prev?.crud, crud),
-        writeOnly: Boolean(writeOnly) && (prev ? Boolean(prev.writeOnly) : true),
-      })
+  /* A screen built from panels that live in sibling files — `AccountingConfig`
+   * renders six tabs, each its own `./config/*Config.tsx` reading its own
+   * collection — fetches nothing in its own body, so the in-file sibling rule
+   * above cannot see it and it read as mock-only. It is backed by what the
+   * panels it mounts read. One level, and only through a relative import, so
+   * a shared primitive (`<Card>`) or a same-named component elsewhere credits
+   * nothing. */
+  for (const { name, body, relative } of composers) {
+    const inherited = new Set()
+    let crud = { ...NO_CRUD }
+    for (const panel of relative) {
+      const facts = map.get(panel)
+      if (!facts?.keys.length || !mounts(body, panel)) continue
+      for (const k of facts.keys) inherited.add(k)
+      crud = mergeCrud(crud, facts.crud)
     }
+    if (!inherited.size || map.has(name)) continue
+    map.set(name, { keys: [...inherited].sort(), crud, writeOnly: false })
   }
 
   /* Through the barrel, same as the detectors above. Without this the registry
@@ -1360,6 +1384,7 @@ const WRITE_ONLY_SOURCES = new Set([
   'auth/me',
   'public/customers/register', 'public/customers/resend-otp', 'public/customers/verify-otp',
   'data-import/:id',
+  'auth/login', 'auth/verify-otp', 'auth/request-otp',
 ])
 
 /** Reads whose answer is never empty, so an empty state would be one the
@@ -1368,10 +1393,8 @@ const WRITE_ONLY_SOURCES = new Set([
  *  `listTemplates`); `org-settings/effective` always answers every field,
  *  `null` with source 'unset' where nothing is configured, which the screen
  *  already shows as "Not set". Only 'empty' is waived: both still load and
- *  can still fail. `notification-preferences` answers every notification
- *  category with its default filled in (server/src/routes/push.ts), so the
- *  list it returns is never empty either. */
-const NEVER_EMPTY_SOURCES = new Set(['templates', 'org-settings/effective', 'notification-preferences'])
+ *  can still fail. */
+const NEVER_EMPTY_SOURCES = new Set(['templates', 'org-settings/effective'])
 
 /** Loading, error and empty are states of a READ. A built screen whose every
  *  data source is write-only has none to show, and 'N/A' says so rather than
@@ -1530,7 +1553,7 @@ const ARABIC_AUDITED_IN_CI = (() => {
   return /npm run audit-arabic\b/.test(fs.readFileSync(workflow, 'utf8'))
 })()
 const arabicAuditedRoute = (route) =>
-  ARABIC_AUDITED_IN_CI && sweepableRoute(route)
+  ARABIC_AUDITED_IN_CI && !route.includes(':')
 
 /** Whether a browser walks every route at tablet widths on every CI run.
  *
@@ -1573,7 +1596,7 @@ const TABLET_OVERFLOW_ROUTES = (() => {
  * says so about itself in its own header. Credit what the browser visits. */
 const tabletSweptRoute = (route) =>
   TABLET_SWEPT_IN_CI &&
-  sweepableRoute(route) &&
+  !route.includes(':') &&
   !TABLET_OVERFLOW_ROUTES.has(route)
 
 /** Whether a browser walks every route mirrored, on every CI run.
@@ -1614,7 +1637,7 @@ const RTL_OVERFLOW_ROUTES = (() => {
  * e2e/rtl-layout.spec.ts loops the generated registry unfiltered too. */
 const rtlSweptRoute = (route) =>
   RTL_SWEPT_IN_CI &&
-  sweepableRoute(route) &&
+  !route.includes(':') &&
   !RTL_OVERFLOW_ROUTES.has(route)
 /** Which screens a vitest test actually renders, and which kind of test does
  *  it, read from the test files' own imports.
@@ -1664,24 +1687,6 @@ const VITEST_SCREEN_TESTS = (() => {
         if (rtl) rec.component = true
         else rec.unit = true
         rec.files.add(path.relative(APP, file).split(path.sep).join('/'))
-        byComponent.set(name, rec)
-      }
-    }
-    /* The suites that mount a screen lazily destructure it out of a dynamic
-     * import — `const { Organizations } = await import('@/screens/admin/
-     * Organizations')` — the house style since the suite grew past a few
-     * hundred files, because a static import would pull every screen into
-     * every worker. The import is the same evidence the static form is: the
-     * test imports the screen and renders it. Both spellings are credited,
-     * .tsx for component and .ts for unit, exactly as above. */
-    for (const m of src.matchAll(/const\s*\{([^}]+)\}\s*=\s*await\s+import\(\s*['"]@\/screens\/[^'"]+['"]\s*\)/g)) {
-      for (const raw of m[1].split(',')) {
-        const name = raw.trim().split(/\s+as\s+/)[0].trim()
-        if (!name || !/^[A-Z]/.test(name)) continue
-        const rec = byComponent.get(name) ?? { component: false, unit: false, files: new Set() }
-        if (rtl) rec.component = true
-        else rec.unit = true
-        rec.files.add(path.relative(APP, file))
         byComponent.set(name, rec)
       }
     }
@@ -1826,6 +1831,7 @@ const arabicFacts = (() => {
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-1.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-2.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-3.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-4.ts')),
     ])
   } catch (_) {
     return map // no dictionary to judge against; leave every screen unclaimed
@@ -1970,7 +1976,7 @@ const SURFACE_RULES = [
   [/^CustomerApp\./,            'customer-app', 'CustomerAppShell',  'customerapp', '16'],
   [/^(Splash|Welcome|LanguageSelection|RegionSelection|Login|Register|SSOLogin|SocialLogin|ForgotPassword|ResetPassword|OTPVerification|TwoFactorVerification|CreatePIN|BiometricSetup|RoleSelection|WorkspaceSelection|OrganizationSelection|ProfileCompletion|InviteAcceptance|Onboarding|TermsConditions|PrivacyPolicy|CookiePolicy|Maintenance|Error404|Unauthorized|SessionExpired|AccountLocked|LogoutConfirmation|CustomerRegister)$/,
                                 'auth',         'AuthLayout',        'auth',        '06'],
-  [/^(Dashboard|JobCards|JobDetail|JobCardDetail|Workshop|Appointments|AppointmentCalendar|InspectionTemplates|OBDDiagnostics|DiagnosticReport|TechnicianKB|TechnicianSchedule|Technicians|Estimates|EstimateDetail|ApprovalInbox|CustomerApproval|WorkshopReports)/,
+  [/^(Dashboard|JobCards|JobDetail|JobCardDetail|Workshop|Appointments|AppointmentCalendar|OBDDiagnostics|DiagnosticReport|TechnicianKB|TechnicianSchedule|Technicians|Estimates|EstimateDetail|ApprovalInbox|CustomerApproval|WorkshopReports)/,
                                 'app',          'AppShell',          'workshop',    '08'],
   [/^(Customers|CustomerDetail|CustomerFeedback|Vehicles|VehicleDetail|FleetManagement|FleetContract|Lead|Opportunities|Campaigns|EmailMarketing|SMSCampaigns|WhatsAppCampaigns|CustomerSegments|CRM)/,
                                 'app',          'AppShell',          'crm',         '09'],
@@ -2132,7 +2138,6 @@ for (const s of [...SCREENS, ...ROUTED_ONLY]) {
     name: s.name,
     title: s.name.replace(/\./g, ' · '),
     route: s.route,
-    ...(s.sampleRoute ? { sampleRoute: s.sampleRoute } : {}),
     surface,
     shell: built ? shell : shell,
     module,
@@ -2227,17 +2232,15 @@ for (const s of SPEC_SCREENS) {
     purpose: s.purpose,
     desktop: owned ? 'DONE' : kit ? 'PARTIAL' : 'MISSING',
     tablet: tabletStateOf(s.name, s.route, owned || kit),
-    /* The design loop above reads `mobileImplemented` so a screen that has
-     * wired up its mobile layout is reported as DONE. This branch used to
-     * hard-code PARTIAL for every spec screen, so a feature-map screen that
-     * owns a real component with a real `useIsMobile` branch — the same
-     * component, the same file, the same layout — was still recorded as
-     * having no mobile layout, and the ladder could not lift it past TESTED
-     * however much work was done. A field that cannot move is not a
-     * measurement. The kit screens keep PARTIAL: the generic kit has no
-     * per-screen mobile composition of its own. */
-    mobile: owned ? (mobileImplemented.has(s.name) ? 'DONE' : 'PARTIAL') : kit ? 'PARTIAL' : 'MISSING',
-    responsive: owned ? (mobileImplemented.has(s.name) ? 'DONE' : 'PARTIAL') : kit ? 'PARTIAL' : 'MISSING',
+    /* The same `mobileImplemented` verdict the design loop above reads: an
+     * owned spec screen whose file carries a real useIsMobile branch has a
+     * mobile layout, and the hard 'PARTIAL' this used to be could never see
+     * it — a featuremap screen was capped at TESTED by construction, however
+     * much responsive code its owner wrote. The kit fallback keeps PARTIAL:
+     * the generic kit renders one responsive table and claims no designed
+     * mobile layout of its own. */
+    mobile: owned && mobileImplemented.has(s.name) ? 'DONE' : owned || kit ? 'PARTIAL' : 'MISSING',
+    responsive: owned && mobileImplemented.has(s.name) ? 'DONE' : owned || kit ? 'PARTIAL' : 'MISSING',
     arabic: arabicStateOf(s.name, s.route, owned || kit),
     rtl: rtlStateOf(s.name, s.route, owned || kit),
     loadingState: loadStateOf(s.name, owned || kit, 'loading'),
@@ -2273,7 +2276,7 @@ const REGISTERED_ROUTES = new Set(entries.map((e) => e.route))
 const REGISTERED_NAMES = new Set(entries.map((e) => e.name))
 /* `:param` routes are held out of ROUTED_ONLY until the sweeps can visit
  * them (see there); they are listed on every run so they stay visible. */
-const PARAM_ROUTES_HELD = ROUTE_LITERALS.filter((r) => r.kind !== 'view' && !sweepableRoute(r.route))
+const PARAM_ROUTES_HELD = ROUTE_LITERALS.filter((r) => r.kind !== 'view' && r.route.includes(':'))
 const UNREGISTERED_ROUTES = ROUTE_LITERALS.filter((r) => !PARAM_ROUTES_HELD.includes(r)).filter((r) =>
   r.kind === 'view' ? !REGISTERED_NAMES.has(r.name) : !REGISTERED_ROUTES.has(r.route)
 )
@@ -2451,19 +2454,19 @@ const RETAINED_REFERENCE = [
   'src/screens/public/landing/homepage/SocialProofBand.tsx',
 ]
 
-/*  Both lists reach MASTER_REGISTRY.json, BLOCKERS.json and the gap report,
- *  which are committed and then checked against a fresh generation - so
- *  neither may carry anything the platform decided. `path.relative` gives
- *  `src\screens\...` here and `src/screens/...` on the runner, and the walk
- *  order is case-insensitive on NTFS and something else elsewhere. Either
- *  difference fails the check for whoever did not generate the file. The
- *  conversion comes before the `RETAINED_REFERENCE` filter below, because that
- *  list is written with forward slashes: filtering native paths against it
- *  would call a retained file an orphan on Windows only. */
+/* Repository-relative, '/'-separated and sorted by code unit, so this list is
+ * the same on every platform. It is committed -- BLK-010's detail, the gap
+ * report's "Screen files no route reaches", and MASTER_REGISTRY's
+ * orphanScreenFiles -- and the CI gate re-runs this generator and fails if
+ * what it produces differs from what was committed. `path.relative` gives
+ * backslashes on Windows, and the directory walk's order is whatever the
+ * filesystem hands back, so a registry generated on Windows could never match
+ * one generated on Linux: the gate failed on separators and on case ordering
+ * alone, with nothing in the repository actually out of date. */
 const unreached = screenFiles
   .filter((f) => !reached.has(f))
   .map((f) => path.relative(APP, f).split(path.sep).join('/'))
-  .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+  .sort()
 const retainedFiles = unreached.filter((f) => RETAINED_REFERENCE.includes(f))
 const orphanFiles = unreached.filter((f) => !RETAINED_REFERENCE.includes(f))
 
@@ -3122,8 +3125,8 @@ outputs.push(write(path.join(DOCS, 'MASTER_GAP_REPORT.md'),
     : `_Never measured. \`project-control/GOLDEN_PATHS.json\` does not exist, so all ${GOLDEN_PATH_NAMES.length} read UNWRITTEN — ` +
       'which is "nobody has checked", not "checked and passing" and not "checked and failing". Run `npm run golden`._'}` +
   `\n\n## Designs not in the registry\n\n${unregistered.length ? unregistered.map((u) => `- \`project/${u}.dc.html\``).join('\n') : '_None — the registry covers every design file._'}` +
-  `\n\n## Screen files no route reaches\n\n${orphanFiles.length ? orphanFiles.map((o) => `- \`app/${o}\``).join('\n') : '_None._'}` +
-  `\n\n## Retained as reference, deliberately not routed\n\nPre-kit implementations of feature-map routes that render \`FeatureScreenView\` today. Kept as the reference for building the real screen; routing one would put a legacy screen back in front of users. See \`RETAINED_REFERENCE\` in \`app/scripts/build-registry.mjs\`.\n\n${retainedFiles.length ? retainedFiles.map((o) => `- \`app/${o}\``).join('\n') : '_None._'}` +
+  `\n\n## Screen files no route reaches\n\n${orphanFiles.length ? orphanFiles.map((o) => `- \`app/${o.split(path.sep).join('/')}\``).join('\n') : '_None._'}` +
+  `\n\n## Retained as reference, deliberately not routed\n\nPre-kit implementations of feature-map routes that render \`FeatureScreenView\` today. Kept as the reference for building the real screen; routing one would put a legacy screen back in front of users. See \`RETAINED_REFERENCE\` in \`app/scripts/build-registry.mjs\`.\n\n${retainedFiles.length ? retainedFiles.map((o) => `- \`app/${o.split(path.sep).join('/')}\``).join('\n') : '_None._'}` +
   `\n\n## Placeholder routes by domain\n\n| Domain | Placeholder | Total |\n|---|---|---|\n` +
   Object.entries(byDomain).filter(([, v]) => v.placeholder).sort((a, b) => b[1].placeholder - a[1].placeholder)
     .map(([k, v]) => `| ${DOMAIN_LABEL[k] ?? k} | ${v.placeholder} | ${v.total} |`).join('\n') + '\n'))

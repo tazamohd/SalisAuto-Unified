@@ -16,7 +16,8 @@ import { fill, useCrStaffText, useCrText } from './text'
 type SecurityFilter = 'all' | 'high' | 'locked' | 'mfa'
 
 const LEVEL_TONE: Record<CrSecurityLevel, NonNullable<CrActionRowProps['chip']>['tone']> = {
-  high: 'attention',
+  /* The board's «عالٍ» chip is the solid-orange hot chip. */
+  high: 'hot',
   review: 'attention',
   locked: 'neutral',
   cleanup: 'progress',
@@ -197,7 +198,7 @@ function SecurityBody({ data }: { data: CrSecurity }) {
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-3 desktop:gap-4">
           {data.ownersWithoutMfa > 0 && !suggestionDismissed ? (
             <AiSuggestionCard
-              action={mfaSent ? undefined : { label: 'Send the activation', onClick: () => void sendActivation() }}
+              action={mfaSent ? undefined : { label: fill(t('Send {count}'), { count: data.ownersWithoutMfa }), onClick: () => void sendActivation() }}
               onDismiss={() => setSuggestionDismissed(true)}
             >
               <span className="flex flex-col gap-1">

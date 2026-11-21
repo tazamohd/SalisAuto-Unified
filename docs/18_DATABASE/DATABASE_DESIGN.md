@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-20
 
-PostgreSQL, accessed through Drizzle ORM. 285 tables, 5227 columns, 164 migrations.
+PostgreSQL, accessed through Drizzle ORM. 286 tables, 5247 columns, 168 migrations.
 
 ## Migrations
 
@@ -180,24 +180,28 @@ PostgreSQL, accessed through Drizzle ORM. 285 tables, 5227 columns, 164 migratio
 | `server/drizzle/0161_opening_balance_single_entry.sql` | — |
 | `server/drizzle/0162_workflow_definitions.sql` | — |
 | `server/drizzle/0163_rls_gap_tables.sql` | — |
+| `server/drizzle/0164_fleet_portal_terms.sql` | — |
+| `server/drizzle/0165_fleet_estimate_decisions.sql` | — |
+| `server/drizzle/0166_fleet_portal_scope.sql` | — |
+| `server/drizzle/0167_user_login_phones.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 314 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 314 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 315 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 315 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 35 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 314 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 315 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 265 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 82 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 266 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 83 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **411 of 853** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 442 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **414 of 857** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 443 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -208,6 +212,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `tenant_feature_flags` | `tenant_feature_flags_org_idx` | no | orgId, key |
 | `branches` | `branches_org_idx` | no | orgId |
 | `users` | `users_org_email_idx` | yes | orgId, email |
+| `users` | `users_org_phone_idx` | yes | orgId, phone |
 | `users` | `users_customer_idx` | no | orgId, customerId |
 | `users` | `users_supplier_idx` | no | orgId, supplierId |
 | `users` | `users_org_id_key` | yes | orgId, id |
@@ -395,6 +400,8 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `year_end_closes` | `year_end_closes_org_year_idx` | yes | orgId, fiscalYear |
 | `year_end_closes` | `year_end_closes_org_idx` | no | orgId, fiscalYear |
 | `year_end_closes` | `year_end_closes_entry_idx` | no | orgId, journalEntryId |
+| `fleet_estimate_decisions` | `fleet_estimate_decisions_final_idx` | yes | orgId, estimateId |
+| `fleet_estimate_decisions` | `fleet_estimate_decisions_fleet_idx` | no | orgId, fleetId, decidedAt |
 | `budgets` | `budgets_org_code_idx` | yes | orgId, code |
 | `budgets` | `budgets_org_account_period_idx` | yes | orgId, accountCode, periodStart, periodEnd |
 | `sales_targets` | `sales_targets_org_code_idx` | yes | orgId, code |

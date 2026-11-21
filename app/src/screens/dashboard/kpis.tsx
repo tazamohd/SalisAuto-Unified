@@ -1,4 +1,3 @@
-import { EndpointRef } from '@/components/ui/EndpointRef'
 import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { formatSar } from '@/components/ui/Money'
@@ -28,8 +27,8 @@ export function useRevenueMetric(): { value: string; footer: React.ReactNode } {
     return {
       value: '—',
       footer: (
-        <span className="text-xs text-muted">
-          {t('Not connected')} · <EndpointRef value={AGGREGATE_GAP.sales} />
+        <span className="text-xs text-muted" data-endpoint={AGGREGATE_GAP.sales}>
+          {t('Not available yet')}
         </span>
       ),
     }

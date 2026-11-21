@@ -1,8 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -64,7 +63,6 @@ const STATUS_LABEL: Record<string, string> = { draft: 'Draft', active: 'Active',
 export function Templates() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const { can } = useSession()
   const mayWrite = can('admin', 'c')
   const mayEdit = can('admin', 'e')
@@ -209,8 +207,8 @@ export function Templates() {
   )
 
   if (isMobile) {
-    /* `/templates` is in `OWNS_MOBILE_CHROME`: this screen draws its own
-     * sub-header, one scroller and the action bar. */
+    /* Under the shell's app bar: `PhoneBoard`'s `h1`, the content, and the
+     * edit or new action in a `BottomActionBar`. */
     const primary = selected && mayEdit ? (
       <Button size="lg" onClick={() => setEditing(selected)}>
         <Icon name="Pencil" size={18} />
@@ -218,38 +216,21 @@ export function Templates() {
       </Button>
     ) : newButton
     return (
-      <>
-        <MobileSubHeader
-          backTo="/settings"
-          title={t('Message templates')}
-          subtitle={t('Document and message wording')}
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws no overflow control; the tablet gate
-                   requires a visible menu button, as on the workshop boards. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null
-          }
-        />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-          {modals}
-          {notice}
-          {content ?? (
-            <>
-              {editor}
-              {list}
-            </>
-          )}
-        </div>
-        {primary ? <MobileActionBar primary={primary} secondary={selected && mayEdit ? newButton : undefined} /> : null}
-      </>
+      <PhoneBoard
+        title="Message templates"
+        subtitle="Document and message wording"
+        actionBar={primary ?? undefined}
+        actionBarSecondary={primary && selected && mayEdit ? newButton : undefined}
+      >
+        {modals}
+        {notice}
+        {content ?? (
+          <>
+            {editor}
+            {list}
+          </>
+        )}
+      </PhoneBoard>
     )
   }
 
@@ -367,7 +348,7 @@ function TemplatePane({ template, statusBadge, kindLine, mayEdit, onEdit, onBran
       <Card className="flex flex-col gap-2.5 p-5">
         <h3 className="m-0 text-[14px] font-bold text-heading">{t('Preview')}</h3>
         {adminRemainderApi === null ? (
-          <p className="m-0 text-[13px] text-muted">{t('The preview is rendered by the API. This build has none, so none is shown.')}</p>
+          <p className="m-0 text-[13px] text-muted">{t("The preview is rendered on the workshop's server, which this build is not connected to, so none is shown.")}</p>
         ) : preview.isLoading ? (
           <Loading label={t('Rendering preview...')} />
         ) : preview.isError ? (

@@ -1,11 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AppointmentCalendar } from '@/screens/workshop/AppointmentCalendar'
 import { BookAppointment } from '@/screens/workshop/BookAppointment'
 import { TechnicianSchedule } from '@/screens/workshop/TechnicianSchedule'
+import { removeFixtureRows, repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
+import { todayIso } from '@/screens/portals/portal-data'
 import { renderWithProviders } from '../helpers/render'
-import { acceptFixtureWrites } from '../helpers/fixture-writes'
 
 /** The schedule over the real `appointments` collection
  *  (AppointmentsCalendar.dc.html). */
@@ -88,62 +89,73 @@ describe('AppointmentCalendar', () => {
 })
 
 /** The booking page (BookAppointment.dc.html) — the same form, as a page. */
-describe('BookAppointment — fixture refusal (D1)', () => {
-  /* The cases above stand in for the server; these pin what the fixture
-   * build itself does with a write — refuse it, and show nothing as saved. */
-  beforeEach(() => {
-    vi.restoreAllMocks()
-  })
-
-  it('keeps a valid fixture booking open and reports that no appointment was saved', async () => {
-    const user = userEvent.setup()
-    renderWithProviders(<BookAppointment />, { role: 'owner' })
-    expect(await screen.findByRole('heading', { name: 'Book an appointment' })).toBeInTheDocument()
-    /* The form appears once the garage's services and bays have answered. */
-    await user.type(await screen.findByLabelText(/^Customer/), 'Test Customer')
-    await user.type(screen.getByLabelText(/^Plate/), 'RUH 1234')
-    await user.selectOptions(screen.getByLabelText(/^Brand/), 'toyota')
-    await user.type(screen.getByLabelText(/^Series/), 'Corolla')
-    await user.selectOptions(screen.getByLabelText(/^Model Year/), '2020')
-    await user.selectOptions(screen.getByLabelText(/^Service/), 'Maintenance')
-    await user.type(screen.getByLabelText(/^Bay/), 'Bay 1')
-    const days = screen.getByRole('radiogroup', { name: 'Day' })
-    await user.click(within(days).getAllByRole('radio')[1])
-    const times = screen.getByRole('radiogroup', { name: 'Time' })
-    await user.click(within(times).getByRole('radio', { name: /^9:00 AM/ }))
-    expect(within(times).getByRole('radio', { name: /^9:00 AM/ })).toHaveAttribute('aria-checked', 'true')
-    await user.click(screen.getByRole('button', { name: /Confirm booking/ }))
-
-    expect(await screen.findByText(/This build reads demo data/)).toBeInTheDocument()
-    expect(screen.queryByText('Booking made')).toBeNull()
-    expect(screen.getByLabelText(/^Customer/)).toHaveValue('Test Customer')
-  })
-})
-
 describe('BookAppointment', () => {
-  it('books an appointment from the day strip and the time grid, and confirms it', async () => {
-    /* The fixture repository refuses writes (D1); the server's part is stood in for. */
-    acceptFixtureWrites('appointments')
-    const user = userEvent.setup()
-    renderWithProviders(<BookAppointment />, { role: 'owner' })
-    expect(await screen.findByRole('heading', { name: 'Book an appointment' })).toBeInTheDocument()
-    /* The form appears once the garage's services and bays have answered. */
+  /** Fills the board's three sections the way a receptionist would: who and
+   *  which car, the service, then the second day in the strip at 9:00. */
+  async function fillBooking(user: ReturnType<typeof userEvent.setup>) {
     await user.type(await screen.findByLabelText(/^Customer/), 'Test Customer')
-    await user.type(screen.getByLabelText(/^Plate/), 'RUH 1234')
+    await user.type(screen.getByLabelText(/^Plate/), 'ruh 1234')
     await user.selectOptions(screen.getByLabelText(/^Brand/), 'toyota')
     await user.type(screen.getByLabelText(/^Series/), 'Corolla')
     await user.selectOptions(screen.getByLabelText(/^Model Year/), '2020')
     await user.selectOptions(screen.getByLabelText(/^Service/), 'Maintenance')
     await user.type(screen.getByLabelText(/^Bay/), 'Bay 1')
     const days = screen.getByRole('radiogroup', { name: 'Day' })
-    await user.click(within(days).getAllByRole('radio')[1])
+    const day = within(days).getAllByRole('radio')[1]!
+    await user.click(day)
+    expect(day).toHaveAttribute('aria-checked', 'true')
     const times = screen.getByRole('radiogroup', { name: 'Time' })
     await user.click(within(times).getByRole('radio', { name: /^9:00 AM/ }))
     expect(within(times).getByRole('radio', { name: /^9:00 AM/ })).toHaveAttribute('aria-checked', 'true')
+  }
+
+  it('books an appointment from the day strip and the time grid, and confirms it', async () => {
+    /* The fixture repository refuses every write by design (D1), so the
+     * server's acceptance is stubbed at the repository seam: what is asserted
+     * is what the page sends and that the confirmation follows the answer. */
+    const create = vi
+      .spyOn(repository.appointments, 'create')
+      .mockImplementation(async (input) => ({ ...(input as object), _id: 'apt_test_1', _version: 1 }) as never)
+    const user = userEvent.setup()
+    renderWithProviders(<BookAppointment />, { role: 'owner' })
+    expect(await screen.findByRole('heading', { name: 'Book an appointment' })).toBeInTheDocument()
+    await fillBooking(user)
+    expect(screen.queryByText('Booking made')).toBeNull()
     await user.click(screen.getByRole('button', { name: /Confirm booking/ }))
+
     const done = await screen.findByRole('status')
     expect(within(done).getByText('Booking made')).toBeInTheDocument()
+    expect(within(done).getByText(/Test Customer · Bay 1/)).toBeInTheDocument()
+    expect(within(done).getByText(/9:00 AM/)).toBeInTheDocument()
     expect(within(done).getByRole('link', { name: /View in calendar/ })).toHaveAttribute('href', '/appointment-calendar')
+    expect(within(done).getByRole('button', { name: /Book another/ })).toBeInTheDocument()
+
+    expect(create).toHaveBeenCalledTimes(1)
+    const sent = create.mock.calls[0]![0] as Record<string, unknown>
+    expect(sent).toMatchObject({
+      customerName: 'Test Customer',
+      plate: 'RUH 1234',
+      serviceLabel: 'Maintenance',
+      bay: 'Bay 1',
+      timeLabel: '9:00 AM',
+      startMinute: 9 * 60,
+      vehicleBrand: 'Toyota',
+      vehicleSeries: 'Corolla',
+      vehicleYear: 2020,
+    })
+    expect(sent.scheduledDate).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(sent.scheduledDate).not.toBe(todayIso())
+  })
+
+  it('on the demo build, says the booking was refused and shows no confirmation', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<BookAppointment />, { role: 'owner' })
+    await fillBooking(user)
+    await user.click(screen.getByRole('button', { name: /Confirm booking/ }))
+    const refusal = "This build shows demo data. Saving needs the workshop's server, which this build is not connected to."
+    expect((await screen.findAllByText(refusal)).length).toBeGreaterThan(0)
+    expect(screen.queryByText('Booking made')).toBeNull()
+    expect(screen.getByRole('button', { name: /Confirm booking/ })).toBeInTheDocument()
   })
 
   it('refuses to book without a time, a service or a vehicle, and says what is missing', async () => {
@@ -174,10 +186,22 @@ describe('TechnicianSchedule', () => {
     expect((await screen.findAllByRole('progressbar')).length).toBeGreaterThan(0)
   })
 
-  it("groups a technician's appointments under them", async () => {
-    renderWithProviders(<TechnicianSchedule />, { role: 'owner' })
-    await screen.findByRole('heading', { name: 'Technician Schedule' })
-    // Saeed Al-Zahrani appears via the appointment union (seed has no id link).
-    expect(await screen.findByText('Saeed Al-Zahrani')).toBeInTheDocument()
+  it("groups today's appointments under their technician, and leaves other days out", async () => {
+    const appointments = (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).appointments
+    const base = { time: '9:00 AM', veh: 'Toyota Camry 2022', plate: 'RUH 4821', svc: 'Maintenance', status: 'confirmed', bay: 'Bay 1', tech: 'Saeed Al-Zahrani', mins: 60 }
+    seedFixtureRows(appointments, [
+      { ...base, cust: 'Booked For Today', scheduledDate: todayIso() },
+      { ...base, cust: 'Booked For Another Day', scheduledDate: '2000-01-03' },
+    ])
+    try {
+      renderWithProviders(<TechnicianSchedule />, { role: 'owner' })
+      await screen.findByRole('heading', { name: 'Technician Schedule' })
+      expect(await screen.findByText('Booked For Today')).toBeInTheDocument()
+      // Saeed Al-Zahrani appears via the appointment union (seed has no id link).
+      expect(screen.getAllByText('Saeed Al-Zahrani').length).toBeGreaterThan(0)
+      expect(screen.queryByText('Booked For Another Day')).not.toBeInTheDocument()
+    } finally {
+      removeFixtureRows(appointments, (row) => String(row.cust).startsWith('Booked For '))
+    }
   })
 })

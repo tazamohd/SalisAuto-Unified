@@ -1,15 +1,13 @@
-// Design: project/workshop-flow/RevenueReport.dc.html
-// Design (phone): project/workshop-flow/RevenueReport.Mobile.dc.html
+// Design: project/workshop-flow/RevenueReport.dc.html (and .Mobile)
 import { useMemo, useState } from 'react'
-import { Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
-import { PageHeader } from '@/components/ui/PageHeader'
+import { FeatureHeader, Section } from '@/components/shell/FeatureScreen'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import { BillingPhoneFrame } from '@/screens/finance/billing-phone-parts'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { Input } from '@/components/ui/Input'
-import { Money, formatSar } from '@/components/ui/Money'
+import { Money } from '@/components/ui/Money'
 import { BarList } from '@/components/ui/Charts'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
@@ -18,14 +16,15 @@ import { isLive } from '@/data/repository'
 import { InvoiceStatusBadge } from '@/screens/finance/Invoices'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import {
-  AggregateGapNotice,
   DateRangeFilter,
   ExportPrintActions,
   ServerScopeNote,
   ServerTotalsNote,
 } from '../ReportControls'
-import { AGGREGATE_GAP, downloadCsv, inDateRange, rowDateIso, toCsv } from '../reporting'
+import { downloadCsv, inDateRange, rowDateIso, toCsv } from '../reporting'
 import { useInvoicesSummary } from '../useFinanceReports'
+import { RevenueBoardView } from './revenue-board'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 
 /* ═══════════════════════════════════════════ SalesReports — revenue ═══════ */
 
@@ -35,6 +34,10 @@ const SALES_STATUSES = ['all', 'draft', 'unpaid', 'partial', 'paid', 'overdue', 
 
 export function SalesReports() {
   const { t } = usePreferences()
+  /* On a phone the shell's navy app bar is the only header, and it names
+   * the page as the board's mobile canvas does; without this it fell back
+   * to the wordmark or the nav section's label. */
+  useMobileAppBar({ title: t('Revenue analysis') })
   const isMobile = useIsMobile()
   const { data: invoices = [], isLoading, error, refetch } = useCollection('invoices')
 
@@ -129,12 +132,15 @@ export function SalesReports() {
 
   if (isMobile) {
     return (
-      /* `/sales-reports` is in `OWNS_MOBILE_CHROME` (RevenueReport.Mobile). */
-      <BillingPhoneFrame backTo="/reports" title="Sales Reports">
+      <>
+        <MobilePageHeader icon="TrendingUp" title={t('Revenue analysis')} />
         {isLive ? (
           <SalesSummaryPanel from={from} to={to} status={status === 'all' ? undefined : status} />
         ) : (
-          <AggregateGapNotice endpoint={AGGREGATE_GAP.sales} />
+          <NotAvailable
+            title="Period totals"
+            reason="Period totals are summed on the workshop's server, which this build is not connected to."
+          />
         )}
         <Section title={t('Invoices')} toolbar={salesToolbar}>
           {error ? (
@@ -169,24 +175,26 @@ export function SalesReports() {
           )}
           <ServerScopeNote />
         </Section>
-      </BillingPhoneFrame>
+      </>
     )
   }
 
   return (
     <>
-      <PageHeader
-        title="Sales Reports"
-        titleEn="Sales reports"
-        subtitle="Revenue, VAT and receivable by invoice"
-        breadcrumb={[{ label: 'Reports', to: '/reports' }, { label: 'Sales Reports' }]}
-        secondaryActions={<ExportPrintActions onExport={exportRows} exportDisabled={rows.length === 0} />}
+      <FeatureHeader
+        icon="TrendingUp"
+        title={t('Revenue analysis')}
+        subtitle={t('Revenue, VAT and receivable by invoice')}
+        actions={<ExportPrintActions onExport={exportRows} exportDisabled={rows.length === 0} />}
       />
 
       {isLive ? (
         <SalesSummaryPanel from={from} to={to} status={status === 'all' ? undefined : status} />
       ) : (
-        <AggregateGapNotice endpoint={AGGREGATE_GAP.sales} />
+        <NotAvailable
+            title="Period totals"
+            reason="Period totals are summed on the workshop's server, which this build is not connected to."
+          />
       )}
 
       <Section
@@ -268,43 +276,10 @@ function SalesSummaryPanel({
     )
   }
 
-  const s = query.data
-  const stats: Stat[] = [
-    {
-      label: 'Invoiced',
-      value: formatSar(fromHalalas(s.invoicedHalalas)),
-      caption: `${s.count} ${t('invoices in range')}`,
-      highlight: true,
-    },
-    { label: 'Paid', value: formatSar(fromHalalas(s.paidHalalas)), caption: 'Received', tone: 'info' },
-    {
-      label: 'Outstanding',
-      value: formatSar(fromHalalas(s.outstandingHalalas)),
-      caption: 'Still receivable',
-      tone: 'warning',
-    },
-    { label: 'Output VAT', value: formatSar(fromHalalas(s.vatHalalas)), caption: 'On the period' },
-  ]
-
   return (
     <>
       <ServerTotalsNote endpoint="GET /invoices/summary" />
-      <StatRow stats={stats} />
-      {s.byStatus.length ? (
-        <Section title={t('Invoiced by status')} subtitle={t('The server’s total for each state')}>
-          <BarList
-            rows={s.byStatus.map((row) => ({
-              //  `BarList` translates the whole label it is given, and an
-              //  interpolated string is never a dictionary key, so the status is
-              //  translated here or an Arabic reader gets the server's English
-              //  token. The table's own status goes through `InvoiceStatusBadge`,
-              //  which translates the same word, so the two now read alike.
-              label: `${t(row.status)} (${row.count})`,
-              value: fromHalalas(row.invoicedHalalas),
-            }))}
-          />
-        </Section>
-      ) : null}
+      <RevenueBoardView summary={query.data} />
     </>
   )
 }

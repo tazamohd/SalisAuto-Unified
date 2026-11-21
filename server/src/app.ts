@@ -29,6 +29,7 @@ import { registerCollectionRoutes } from './routes/collections'
 import { registerCrmRoutes } from './routes/crm'
 import { registerEstimateRoutes } from './routes/estimates'
 import { registerExpenseRoutes } from './routes/expenses'
+import { registerEquipmentWarrantyRoutes } from './routes/equipment-warranties'
 import { registerEstimateOtpRoutes } from './routes/estimate-otp'
 import { registerObdRoutes } from './routes/obd'
 import { registerAiReportRoutes } from './routes/ai-reports'
@@ -57,6 +58,7 @@ import { registerOrgAdminRoutes } from './routes/org-admin'
 import { registerSupportReportRoutes } from './routes/support-reports'
 import { registerComplianceReportRoutes } from './routes/compliance-reports'
 import { registerFleetRoutes } from './routes/fleets'
+import { registerFleetPortalRoutes } from './routes/fleet-portal'
 import { registerHealthRoutes } from './routes/health'
 import { registerHistoryRoutes } from './routes/history'
 import { registerMetrics } from './observability/plugin'
@@ -1182,6 +1184,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerCustomerSegmentRoutes(api, { db: deps.db })
       registerBankRoutes(api, { db: deps.db })
       registerFleetRoutes(api, { db: deps.db })
+      registerFleetPortalRoutes(api, { db: deps.db })
       registerInsuranceClaimRoutes(api, { db: deps.db })
       /* ── NS7 insurance cases ── */
       registerInsuranceCaseRoutes(api, { db: deps.db })
@@ -1192,6 +1195,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerPayrollRoutes(api, { db: deps.db })
       registerCommissionRoutes(api, { db: deps.db })
       registerExpenseRoutes(api, { db: deps.db })
+      registerEquipmentWarrantyRoutes(api, { db: deps.db })
       registerLeaveRoutes(api, { db: deps.db })
       registerProcurementRoutes(api, { db: deps.db })
       registerPartsNetworkRoutes(api, { db: deps.db })

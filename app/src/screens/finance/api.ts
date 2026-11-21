@@ -91,12 +91,7 @@ export type PaymentMethod =
   | 'Cheque'
   | 'Credit'
 
-/*  The methods the UI offers. Deliberately not the board's set: RecordPayment
- *  draws five - mada, Apple Pay, cash, bank transfer and customer credit. Apple
- *  Pay is absent because the API has no such method (it reaches us as a mada
- *  terminal payment), and Visa, Mastercard and Cheque are here and not on the
- *  board because the server accepts them and a cashier holding a Visa slip or a
- *  cheque has nowhere else to record it. */
+/** The methods offered in the UI, in the order the design lists them. */
 export const PAYMENT_METHODS: readonly PaymentMethod[] = [
   'Mada',
   'Cash',
@@ -555,7 +550,14 @@ export async function importBankStatement(input: {
 /* ---------------------------------------------------------------- errors */
 
 interface ErrorBody {
-  error?: { code?: string; message?: string; field?: string; requestId?: string }
+  error?: {
+    code?: string
+    message?: string
+    field?: string
+    requestId?: string
+    /** Both languages, when the refusal is one a user acts on (`server/src/http/errors.ts`). */
+    messages?: { en: string; ar: string }
+  }
 }
 
 function errorFrom(body: unknown, status: number): RepositoryError {
@@ -563,16 +565,23 @@ function errorFrom(body: unknown, status: number): RepositoryError {
   return new RepositoryError(
     (envelope.error?.code as RepositoryError['code']) ?? 'internal',
     envelope.error?.message ?? `Request failed with status ${status}.`,
-    { field: envelope.error?.field, status, requestId: envelope.error?.requestId }
+    {
+      field: envelope.error?.field,
+      status,
+      requestId: envelope.error?.requestId,
+      messages: envelope.error?.messages,
+    }
   )
 }
 
-/** The message to put in front of the user for a failed money write.
+/** The message for a failed money write, in the API's own (English) words.
  *
  *  The API's own wording is used wherever it has any: it is the only party that
- *  knows *why* — which rule, which ceiling, which balance. A generic "something
- *  went wrong" over the top of "a payment cannot exceed the outstanding
- *  balance" is a downgrade, not a polish. */
+ *  knows *why* — which rule, which ceiling, which balance. That wording is
+ *  English, so the payment and quote screens put a refusal in front of the
+ *  reader through `refusalText` (`@/lib/refusal-text`) instead: the server's
+ *  reason in both languages when it sent them (`messages`, which `errorFrom`
+ *  keeps), a translated sentence for the error's code otherwise. */
 export function writeFailureMessage(error: unknown, fallback: string): string {
   if (error instanceof RepositoryError) {
     if (error.code === 'unauthenticated') return 'Your session has ended. Sign in and try again.'

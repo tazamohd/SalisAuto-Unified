@@ -28,7 +28,7 @@ describe('EstimateApproval — the states without a usable token', () => {
 
     expect(screen.getByText('Customer approval not connected')).toBeInTheDocument()
     expect(
-      screen.getByText(/Connect VITE_API_URL to enable customer-side approval/),
+      screen.getByText("Approving an estimate needs the workshop's server, which this build is not connected to."),
     ).toBeInTheDocument()
     /* Never a priced estimate behind the notice. */
     expect(screen.queryByText(/Verify and sign/)).not.toBeInTheDocument()

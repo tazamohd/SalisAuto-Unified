@@ -21,7 +21,7 @@ const executablePath =
 /** `npm run build && npm run preview` on 4173, unless something is already
  *  serving there. Without this every run needed a second terminal, and a spec
  *  that hit a stale preview silently tested the previous build. */
-const PORT = 4173
+const PORT = Number(process.env.MOCK_PREVIEW_PORT ?? 4173)
 
 /** The live lane (S1-T4). Every other spec runs against the fixture
  *  repository — the build has no VITE_API_URL — so a golden path there proves
@@ -187,15 +187,7 @@ export default defineConfig({
         },
       }
     : {
-        // Match the live lane: typechecking is a separate required job, while
-        // this server needs a fresh bundle. Avoid running a second `tsc -b`
-        // inside every Playwright invocation (and its incremental-build I/O).
-        command:
-          'node scripts/check-production-delivery.mjs' +
-          ' && node scripts/check-api-config.mjs' +
-          ' && npx vite build' +
-          ' && node scripts/build-sw.mjs' +
-          ` && npm run preview -- --port ${PORT} --strictPort`,
+        command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
         url: `http://localhost:${PORT}`,
         // Never reuse, for the same reason the live lane does: a preview
         // already listening on this port may be serving another checkout
@@ -206,7 +198,9 @@ export default defineConfig({
         // nothing in the output to say so. This lane already rebuilds on every
         // run, so refusing reuse costs a build and buys a trustworthy result.
         reuseExistingServer: false,
-        timeout: 180_000,
+        // Overridable for a loaded machine, where `tsc -b && vite build` can
+        // outlast three minutes; the default is unchanged.
+        timeout: Number(process.env.MOCK_WEBSERVER_TIMEOUT ?? 180_000),
         // The fixture lane: no VITE_API_URL, so the screens read the design
         // fixtures. Declared so the build gate (scripts/check-api-config.mjs)
         // reads it as the test build it is.
