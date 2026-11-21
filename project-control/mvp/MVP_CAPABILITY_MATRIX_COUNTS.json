@@ -1,8 +1,8 @@
 {
   "total": 471,
   "counts": {
-    "DONE": 212,
-    "NEEDS OWNERSHIP FIX": 195,
+    "DONE": 357,
+    "NEEDS OWNERSHIP FIX": 50,
     "MVP GAP": 5,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 7,
@@ -13,7 +13,7 @@
     "FULL": 140,
     "REFERENCE": 28
   },
-  "generatedAt": "2026-11-20",
+  "generatedAt": "2026-11-21",
   "capabilitySlices": [
     {
       "capability": "CAP-ACCOUNTING",
