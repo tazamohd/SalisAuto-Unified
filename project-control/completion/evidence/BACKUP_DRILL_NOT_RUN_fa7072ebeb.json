@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-21",
+  "releaseSha": "fa7072ebeb77396737c2aab105c60848b02bf2a8",
+  "verdict": "NOT_RUN",
+  "warning": "This file records why a fresh backup/restore drill was not run, and the code defect that was found and fixed while trying. It is not a drill result. project-control/BACKUP_RESTORE_DRILL.json still carries the 2026-10-05 run, which is what makes RB-12 stale.",
+  "defectFoundAndFixed": {
+    "file": "server/scripts/backup-restore-drill.ts",
+    "defect": "The output path fell through `options.outFile ?? env.DRILL_OUTPUT ?? DEFAULT_DRILL_OUTPUT` at two call sites. `??` does not catch an empty string, and DRILL_OUTPUT is set-but-empty in this environment, so the empty string was taken as a real path.",
+    "symptom": "The drill did the whole expensive job - dump, restore into a scratch database, and all four verifications - and then died on the last line with `ENOENT: open ''`, discarding the result.",
+    "whyItMatters": "This is how RB-12 went stale without anyone noticing a failure: the drill was being run and was passing, and the record the gate reads was simply never written. A gate that reads a file cannot tell 'never ran' from 'ran and could not save'.",
+    "fix": "Added configuredPath(), which treats an empty or whitespace-only value as unset, and applied it at both call sites (runDrill and the CLI entry point).",
+    "verified": "After the fix the drill writes its record at the given --out path. Confirmed by a run that reached writeRecord and produced a file; that run's own verdict was FAILED for the separate reason below."
+  },
+  "whyNoFreshResult": {
+    "blocker": "CREDENTIAL-WITHHELD",
+    "detail": "A real drill needs a source database as a superuser or BYPASSRLS role (DRILL_SOURCE_URL or DATABASE_ADMIN_URL). A PostgreSQL 16 instance is running locally and the salis_auto database exists, but the admin password lives in server/.env, which this session's own security hook blocks from being read - correctly. Loading that file into the drill's environment without reading it was attempted and refused by the permission layer. I did not work around either guard.",
+    "whatWasProven": "The documented local admin DSN (postgres://postgres@localhost:5432/salis_auto, from .env.example) reaches the server and is refused with 'password authentication failed for user postgres'. So the host and database are reachable; only the credential is missing.",
+    "stagingPathAlsoBlocked": "The staging drill runs through .github/workflows/staging-backup-drill.yml with DRILL_SOURCE_URL from secrets.STAGING_DATABASE_ADMIN_URL. GitHub Actions is stopped for billing, so that route is unavailable too."
+  },
+  "ownerAction": [
+    "Run `cd server && PG_BIN=<pg16 bin> npm run ops:restore-drill` with DRILL_SOURCE_URL (or DATABASE_ADMIN_URL) set, and commit the record it writes; the path defect that used to discard it is fixed, or",
+    "restore GitHub Actions billing and let the staging-backup-drill workflow produce it."
+  ],
+  "gateEffect": "RB-11 and RB-12 both stay FAIL, unchanged from before this work. Nothing was recorded as passing."
+}

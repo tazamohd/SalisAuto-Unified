@@ -127,6 +127,13 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
       for (const table of ['plans', 'supplier_applications', 'system_health']) {
         await db.execute(sql.raw(`revoke insert, update, delete on ${table} from "${role}"`))
       }
+      /* D-1 (0163_rls_gap_tables): `webhook_events` and `message_deliveries`
+       * keep their RLS open question (see the migration) but lose the grant
+       * nothing uses — no code path deletes from either. The webhook ledger is
+       * evidence, and delivery history is never row-removed. */
+      await db.execute(
+        sql.raw(`revoke delete on webhook_events, message_deliveries from "${role}"`),
+      )
 
       // ── BLK-013 wave 2 · pack AG ──
       /* The loyalty points ledger, chat messages and the automation run log are

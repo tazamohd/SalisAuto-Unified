@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-21",
+  "releaseSha": "fa7072ebeb77396737c2aab105c60848b02bf2a8",
+  "verdict": "NOT_MEASURED",
+  "warning": "This file records WHY golden paths could not be measured on this machine. It is not a result. It must never be read as a pass, and it does not replace project-control/GOLDEN_PATHS.json, which still carries the 2026-11-07 run and still has no releaseSha.",
+  "whatWasAttempted": [
+    "node app/scripts/golden-paths.mjs (desktop + mobile), the command release gate RB-03 reads",
+    "SALIS_BUILD_KIND=test npm run build in app/, four separate attempts",
+    "the same build with TMP/TEMP/TMPDIR redirected to C:/Users/Salisco/salis-build-tmp",
+    "the same build with --minify false"
+  ],
+  "blocker": {
+    "id": "ENV-ESBUILD-TEMP-DENIED",
+    "stage": "vite:esbuild-transpile, while rendering chunks",
+    "error": "remove C:\\Users\\Salisco\\AppData\\Local\\Temp\\esbuild-<hash>: Access is denied.",
+    "isProjectDefect": false,
+    "diagnosis": "esbuild passes a large transform input through a temp file and then deletes it. On this machine that delete is refused, so every chunk-rendering build fails. Reproduced outside the repository in three lines: esbuild.transform() on a ~1.2 MB source fails with the same message, while the same call on a 25-byte source succeeds. The size dependence is the temp-file path, so the fault is the host's file-system policy (real-time scanning holding the newly written file open without FILE_SHARE_DELETE), not this project's build configuration.",
+    "reproduce": "cd app && node -e \"require('esbuild').transform('const x='+JSON.stringify('a'.repeat(1200000))+';',{loader:'js',minify:true}).then(()=>console.log('OK')).catch(e=>console.log('FAIL:',e.message))\"",
+    "whatDidBuild": "npx vite build --target esnext --minify false succeeded in 30s because it skips esbuild-transpile entirely. That artefact is NOT the production build configuration (no minification, no target lowering), so a suite run against it would not be evidence about the shipped bundle, and no such run is recorded here."
+  },
+  "whyNoReuseWorkaround": "app/playwright.config.ts sets reuseExistingServer: false on the fixture lane on purpose: a preview already listening may be serving another checkout, which would make every assertion report on code that is not under test. A sibling session is in fact serving port 4173 from a different dist in this very workspace, which is the hazard that setting guards against. Pointing the suite at a hand-started preview was therefore refused rather than forced.",
+  "ownerAction": [
+    "Exclude the build temp directory from real-time scanning on this host (a security setting, and so the owner's to make, not mine), or",
+    "run the gate on CI, which needs GitHub Actions restored - it is currently stopped for billing, also owner-only."
+  ],
+  "codeFixLandedMeanwhile": {
+    "file": "app/scripts/golden-paths.mjs",
+    "defect": "PORT was scraped with /const PORT\\s*=\\s*(\\d+)/, which cannot match the current config line: const PORT = Number(process.env.MOCK_PREVIEW_PORT ?? 4173). Every run silently fell through to the literal 4173.",
+    "consequence": "Harmless while nobody overrode the port, and a false record the moment somebody did: the suite would preview on MOCK_PREVIEW_PORT while the record claimed 4173 - the exact failure the comment above that line says must not happen.",
+    "fix": "Honour MOCK_PREVIEW_PORT the way playwright.config.ts does, and read the default out of the ?? expression it is actually written in."
+  },
+  "gateEffect": "RB-03 stays UNCHECKABLE. It was already UNCHECKABLE before this work, and for a different reason: the committed GOLDEN_PATHS.json is a 23/23 run from 2026-11-07 that carries no releaseSha, so nothing ties it to a commit.",
+  "supersededInPartBy": {
+    "note": "Golden paths WERE measured on this branch, by another session, at a different commit. This file remains accurate for fa7072ebeb and for this machine; it is not a record of failure anywhere.",
+    "record": "project-control/GOLDEN_PATHS.json as merged",
+    "releaseSha": "ff238dacfcfcfacdcdfcd84848645a8dc75e39d4",
+    "totals": {
+      "paths": 23,
+      "passing": 23,
+      "failing": 0,
+      "unwritten": 0
+    },
+    "caveat": "That record carries releaseDirty: true, so its SHA does not pin the tree it ran against.",
+    "gateStillUncheckable": "RB-03 remains UNCHECKABLE at the merge commit because release-gates.mjs refuses a record written for another commit as evidence for this tree.",
+    "recordedAt": "08ee2adf3cfda282437047767580f7bad98f2b57"
+  }
+}

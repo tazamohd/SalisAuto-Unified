@@ -12,6 +12,7 @@ import { RouteLoader } from '@/components/shell/RouteLoader'
 import { controlRoomRoutes } from '@/screens/control-room/nav'
 import { FeatureScreenRoute } from './FeatureScreenRoute'
 import { lazyBarrel, lazyNamed } from './lazyScreens'
+import { partnerRouteElements, partnerScreenEntries } from './partnerPortals'
 
 /** Everything below reaches its screen through `React.lazy(() => import(...))`
  *  rather than a static import. The routes, guards, shells and screen-name
@@ -641,6 +642,7 @@ export const SCREEN_ENTRIES = composeScreens({
     CONTROL_ROOM_ROUTES.map((route) => route.name),
     { shell: ControlRoomShell }
   ),
+  ...partnerScreenEntries(),
   reference: lazyBarrel(() => import('@/screens/domains/reference'), [
     'UI.ListView', 'UI.TableView', 'UI.CardView', 'UI.TimelineView',
     'UI.CalendarView', 'UI.KanbanView', 'UI.MapView', 'UI.Charts',
@@ -931,6 +933,8 @@ function AppRouteTable() {
             />
           )
         })}
+
+        {partnerRouteElements(SCREEN_ENTRIES)}
 
         {/* ── Workshop Flow · fleet & insurance ── */}
         {FLEET_INSURANCE_ROUTES.map(({ name, path }) => {
