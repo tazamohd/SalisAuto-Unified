@@ -68,7 +68,7 @@ describe('Control Room tenants group screens', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Subscription' }))
     const line = (await screen.findByText('Extra branch · Al-Narjis')).closest('div.border-t') as HTMLElement
     fireEvent.click(within(line).getByRole('button', { name: 'Approve' }))
-    await waitFor(() => expect(within(line).getByRole('status').textContent).toContain('Approved'))
+    await waitFor(() => expect(within(line).getByRole('status').textContent).toContain('Signed off'))
     await undoFromToast()
     await waitFor(() => expect(within(line).getByRole('button', { name: 'Approve' })).toBeTruthy())
   })

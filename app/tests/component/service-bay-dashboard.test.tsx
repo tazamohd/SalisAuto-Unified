@@ -8,6 +8,11 @@ import {
   type CollectionKey,
 } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { ServiceBayDashboard } from '@/screens/workshop-ops/ServiceBayDashboard'
 
 /** Service Bay Dashboard (BLK-013 wave 2 · pack AC). Was a zero-stat kit; now
  *  bays are `serviceBays` and occupancy comes from `GET /workshop/bays/board`,
@@ -82,7 +87,8 @@ describe('ServiceBayDashboard', () => {
     const { ServiceBayDashboard } = await import('@/screens/workshop-ops/ServiceBayDashboard')
     const { container } = renderWithProviders(<ServiceBayDashboard />, { role: 'manager' })
     expect(await screen.findByText('No service bays yet')).toBeInTheDocument()
-    expect(screen.getByText('workshop/bays/board')).toBeInTheDocument()
+    expect(document.querySelector('[data-endpoint="workshop/bays/board"]')).not.toBeNull()
+    expect(screen.queryByText('workshop/bays/board')).toBeNull()
     expect(container.textContent).not.toContain('Occupied')
   })
 
@@ -101,10 +107,11 @@ describe('ServiceBayDashboard', () => {
     renderWithProviders(<ServiceBayDashboard />, { role: 'manager' })
     /* 14 bays on the server though only two cards are on screen. */
     expect(await screen.findByText('14')).toBeInTheDocument()
-    expect(screen.getByText('A3F8B2C1')).toBeInTheDocument()
+    /* The job code is on the bay card and, beside its technician, on the technicians panel. */
+    expect(screen.getAllByText('A3F8B2C1').length).toBeGreaterThan(0)
     expect(screen.getByText(/Saeed Al-Zahrani/)).toBeInTheDocument()
     expect(screen.getByText('Laser head recalibration')).toBeInTheDocument()
-    expect(screen.queryByText('workshop/bays/board')).not.toBeInTheDocument()
+    expect(document.querySelector('[data-endpoint="workshop/bays/board"]')).toBeNull()
   })
 
   it('names time-in-bay as unmeasured and a partial view as such', async () => {
@@ -120,7 +127,7 @@ describe('ServiceBayDashboard', () => {
     live.api = { bayBoard: () => new Promise(() => {}) }
     const { ServiceBayDashboard } = await import('@/screens/workshop-ops/ServiceBayDashboard')
     const first = renderWithProviders(<ServiceBayDashboard />, { role: 'manager' })
-    expect(await screen.findByText('Loading...')).toBeInTheDocument()
+    expect(await screen.findByText('Loading bays...')).toBeInTheDocument()
     first.unmount()
 
     live.api = { bayBoard: async () => Promise.reject(new RepositoryError('internal', 'Board unavailable')) }

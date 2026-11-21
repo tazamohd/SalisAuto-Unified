@@ -53,7 +53,16 @@ const blank = (): Draft => ({
   labourWarrantyEnd: '',
 })
 
-export function PartWarrantyPanel({ jobCardId, lines }: { jobCardId: string | undefined; lines: readonly LineRow[] }) {
+export function PartWarrantyPanel({
+  jobCardId,
+  lines,
+  headingLevel,
+}: {
+  jobCardId: string | undefined
+  lines: readonly LineRow[]
+  /** 3 where it sits under the card's Parts section, as on the desktop board. */
+  headingLevel?: 2 | 3
+}) {
   const { t } = usePreferences()
   const { can } = useSession()
   const warranties = useCollection('partWarranties', { filter: { jobCardId: jobCardId ?? '' } }, { enabled: Boolean(jobCardId) })
@@ -88,6 +97,7 @@ export function PartWarrantyPanel({ jobCardId, lines }: { jobCardId: string | un
     <Panel
       icon="ShieldCheck"
       title={t('Replaced parts and warranty')}
+      headingLevel={headingLevel}
       action={
         mayRecord && !draft ? (
           <Button size="sm" variant="subtle" onClick={() => setDraft(blank())} disabled={!opsApi || !jobCardId}>

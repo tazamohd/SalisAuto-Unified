@@ -72,7 +72,7 @@ function IncidentHeader({ title, subtitle, action }: { title?: string; subtitle?
   return (
     <>
       <CrDetailBack to="health" label={t('Platform health')} />
-      <PageHeader title={title ?? t('Incident')} subtitle={subtitle} primaryAction={action} />
+      <PageHeader title={title ?? t('The incident')} subtitle={subtitle} primaryAction={action} />
     </>
   )
 }
@@ -182,8 +182,8 @@ function IncidentBody({ data }: { data: CrIncidentDetail }) {
             id: 'next-update',
             title: t('Next update'),
             subtitle: left.late ? fill(t('{time} overdue'), { time: left.label }) : fill(t('Within {minutes} minutes'), { minutes: left.minutes }),
-            chip: { label: t('Due'), tone: 'attention' },
-            action: { label: t('Send now'), onClick: () => setDrawerOpen(true) },
+            chip: { label: t('Update due'), tone: 'attention' },
+            action: { label: t('Send it now'), onClick: () => setDrawerOpen(true) },
           })
         }
         return list
@@ -214,7 +214,7 @@ function IncidentBody({ data }: { data: CrIncidentDetail }) {
   const tabLabel = (id: IncidentTab) => {
     switch (id) {
       case 'timeline':
-        return t('Timeline')
+        return t('Incident timeline')
       case 'affected':
         return t('Affected')
       case 'comms':
@@ -298,8 +298,8 @@ function IncidentBody({ data }: { data: CrIncidentDetail }) {
             </ol>
           </CrPanel>
 
-          <CrPanel title={t('Incident')}>
-            <CrStatRow label={t('Lead')} value={data.lead ? text.name(data.lead) : t('Not assigned')} />
+          <CrPanel title={t('The incident')}>
+            <CrStatRow label={t('Incident commander')} value={data.lead ? text.name(data.lead) : t('Not assigned')} />
             <CrStatRow label={t('Communication')} value={data.comms ? text.name(data.comms) : t('Not assigned')} />
             <CrStatRow label={t('Duration')} value={duration} mono />
             <CrStatRow label={t('Linked tickets')} value={words.num(data.linkedTickets)} mono />

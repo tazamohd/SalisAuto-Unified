@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar, say } from '../shell-app-bar'
+import { expectNoEndpointText } from '../not-available'
 
 /** Expenses, in all four theme × direction quadrants.
  *
@@ -47,6 +49,7 @@ test.describe('Expenses — desktop', () => {
       await expect(page.locator('main h2')).toHaveCount(2)
       await expect(page.locator('main table')).toHaveCount(1)
       await expect(page.locator('main table tbody tr').first()).toBeVisible()
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -60,6 +63,7 @@ test.describe('Expenses — desktop', () => {
       await expect(main.locator('[role="tablist"]')).toHaveCount(0)
       const body = await main.innerText()
       expect(body).not.toMatch(/212,230\.00|142,000|EXP-26-0418/)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -72,6 +76,7 @@ test.describe('Expenses — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -79,25 +84,19 @@ test.describe('Expenses — desktop', () => {
 })
 
 test.describe('Expenses — mobile', () => {
-  test('owns its chrome: sub-header, one scroller, action bar', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      // In OWNS_MOBILE_CHROME: this screen's sub-header is the top of the
-      // viewport, holding the back link and the navigation opener. Counted,
-      // not named.
-      const header = page.locator('header').first()
-      await expect(header).toBeVisible()
-      await expect(header.getByRole('button')).toHaveCount(1)
-      await expect(header.getByRole('link')).toHaveCount(1)
-      await expect(header.getByRole('heading', { level: 1 })).toHaveCount(1)
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; no navy header of the
+      // screen's own, and one `h1` on the page.
+      await expectShellAppBar(page, say(lang, 'Expenses'))
 
-      const mainScrollsY = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        if (!main) return 'no main'
-        const overflowY = getComputedStyle(main).overflowY
-        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
-      })
-      expect(mainScrollsY).toBe(false)
+      const sideways = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(sideways).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -110,6 +109,7 @@ test.describe('Expenses — mobile', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -124,6 +124,7 @@ test.describe('Expenses — mobile', () => {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.dir))
         .toBe(lang === 'ar' ? 'rtl' : 'ltr')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

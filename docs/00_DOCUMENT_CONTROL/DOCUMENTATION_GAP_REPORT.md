@@ -18,20 +18,20 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 148 |
-| Documents authored by hand | 712 |
+| Documents authored by hand | 721 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 285 of 285 |
-| Relationships documented | 853 (411 FK-backed, 442 convention only) |
-| Endpoints documented | 1545 of 1545 |
-| Endpoints with a linked test | 1348 of 1545 |
+| Entities documented | 286 of 286 |
+| Relationships documented | 857 (414 FK-backed, 443 convention only) |
+| Endpoints documented | 1556 of 1556 |
+| Endpoints with a linked test | 1359 of 1556 |
 | Business rules documented | 138, each naming its enforcing function |
 | Lifecycles with a declared transition table | 60 of 106 |
-| Screens registered and mapped to a capability | 467 of 467 |
-| Screens wired to the live API | 330 of 467 |
-| Product screens still to connect (no backend collection, or reading fixtures) | 8 of 467 |
-| Test suites catalogued | 889 containing 9147 cases |
+| Screens registered and mapped to a capability | 471 of 471 |
+| Screens wired to the live API | 351 of 471 |
+| Product screens still to connect (no backend collection, or reading fixtures) | 1 of 471 |
+| Test suites catalogued | 948 containing 9729 cases |
 | Capabilities with no linked test suite | 1 |
-| Canonical registers at least 3 days behind the newest | 7 of 9 |
+| Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 2 |
 
 ## What is not verified
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-442 of 853 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+443 of 857 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 60 of 106 lifecycles declare their legal transitions
 
@@ -104,9 +104,9 @@ The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `req
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
-### 5. 137 of 467 screens are not wired to the live API
+### 5. 120 of 471 screens are not wired to the live API
 
-Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 2 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 6 still render design fixtures (MOCK_ONLY, BLK-004). The other 129 are unwired by design: 72 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 464 of 467 have a content assertion.
+Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 0 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 1 still render design fixtures (MOCK_ONLY, BLK-004). The other 119 are unwired by design: 62 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 471 of 471 have a content assertion.
 
 ## Implementation findings surfaced by documenting the system
 
@@ -141,7 +141,7 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-11-20; 7 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-11-20; 5 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
@@ -149,16 +149,14 @@ The registries under `project-control/` are each generated at their own time by 
 | `project-control/DEPENDENCIES.json` | 2026-09-25 | 56 |
 | `project-control/BASELINE.json` | 2026-09-26 | 55 |
 | `project-control/RISK_REGISTER.json` | 2026-10-05 | 46 |
-| `project-control/RELEASE_GATES.json` | 2026-10-27 | 23 |
 | `project-control/GOLDEN_PATHS.json` | 2026-11-07 | 13 |
-| `project-control/BLOCKERS.json` | 2026-11-17 | 3 |
 
 Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
 
 | Claim | Current reality |
 | --- | --- |
-| RELEASE_GATES.json gate RB-01 quotes 0 open blockers | BLOCKERS.json currently holds 6 |
-| RELEASE_GATES.json gate RB-02 quotes 0 open blockers | BLOCKERS.json currently holds 6 |
+| RELEASE_GATES.json gate RB-01 quotes 3 open blockers | BLOCKERS.json currently holds 4 |
+| RELEASE_GATES.json gate RB-02 quotes 3 open blockers | BLOCKERS.json currently holds 4 |
 
 A contradiction between two canonical registers is worse than a single stale document, because it carries the authority of two sources. It is reported rather than resolved here: picking a winner would hide the disagreement, which is the fact a reader most needs. Regenerating the stale registers is the fix, and it belongs to their owners rather than to the documentation toolchain.
 
@@ -246,5 +244,5 @@ _None — every required document is present._
 3. **Confirm the 29 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
 4. **Drive the 197 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
-6. **Connect the remaining 8 product screens to the API** (2 with no backend collection, 6 still on design fixtures). This is the bulk of the product work still outstanding. The other 129 unwired screens read no collection by design.
+6. **Connect the remaining 1 product screens to the API** (0 with no backend collection, 1 still on design fixtures). This is the bulk of the product work still outstanding. The other 119 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

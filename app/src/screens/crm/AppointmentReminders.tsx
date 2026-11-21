@@ -12,8 +12,9 @@ import { PlateTag } from '@/components/ui/PlateTag'
 import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { formatDate, DATE_TIME } from '@/lib/format'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
@@ -69,14 +70,24 @@ export function AppointmentReminders() {
     enabled: remindersApi !== null,
   })
 
-  const header = (
+  /* The phone keeps the same page under the shell's app bar: the compact
+   *  header and the tighter gap are the only differences, because the cards
+   *  below already collapse through DataTable's mobileCard. */
+  const isMobile = useIsMobile()
+  const header = isMobile ? (
+    <MobilePageHeader
+      icon="BellRing"
+      title={t('Appointment Reminders')}
+      subtitle={t('SMS and WhatsApp reminders for booked appointments')}
+    />
+  ) : (
     <PageHeader
       title="Appointment Reminders"
       titleEn="Appointment Reminders"
       subtitle={t('SMS and WhatsApp reminders for booked appointments')}
     />
   )
-  const shell = 'flex min-w-0 animate-fade-up flex-col gap-6 motion-reduce:animate-none'
+  const shell = `flex min-w-0 animate-fade-up flex-col ${isMobile ? 'gap-4' : 'gap-6'} motion-reduce:animate-none`
 
   const act = async (work: () => Promise<unknown>, done: string) => {
     setBusy(true)

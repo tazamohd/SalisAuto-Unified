@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 12 screens, 60 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 13 screens, 60 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
 
 
 ## Actors
@@ -66,30 +66,30 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| POST | `/api/v1/accounting/supplier-bills/:id/payments` | payments:c | explicit | yes | 8 |
+| POST | `/api/v1/accounting/supplier-bills/:id/payments` | payments:c | explicit | yes | 9 |
 | GET | `/api/v1/credit-notes` | invoices:v | explicit | — | 2 |
 | GET | `/api/v1/credit-notes/:id` | invoices:v | explicit | — | 3 |
 | POST | `/api/v1/credit-notes/:id/cancel` | invoices:e | explicit | — | 2 |
 | POST | `/api/v1/credit-notes/:id/card-refund` | payments:c | explicit | yes | 3 |
 | POST | `/api/v1/credit-notes/:id/issue` | invoices:e | explicit | — | 12 |
 | POST | `/api/v1/credit-notes/:id/refund` | payments:c | explicit | yes | 4 |
-| GET | `/api/v1/daily-close` | payments:v | explicit | — | 1 |
-| POST | `/api/v1/daily-close` | payments:a | explicit | yes | 1 |
+| GET | `/api/v1/daily-close` | payments:v | explicit | — | 2 |
+| POST | `/api/v1/daily-close` | payments:a | explicit | yes | 2 |
 | GET | `/api/v1/debit-notes/:id` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/debit-notes/:id/cancel` | invoices:e | explicit | — | 1 |
 | GET | `/api/v1/debit-notes/:id/credit-notes` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | explicit | yes | 3 |
 | POST | `/api/v1/debit-notes/:id/issue` | invoices:e | explicit | — | 4 |
 | POST | `/api/v1/debit-notes/:id/payments` | payments:c | explicit | yes | 3 |
-| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 10 |
+| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 11 |
 | POST | `/api/v1/gateway-payments/:id/confirm` | payments:c | explicit | — | 4 |
 | GET | `/api/v1/gateway-payments/:id/refunds` | payments:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoice-lines/:id` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | generated | — | 2 |
-| GET | `/api/v1/invoices` | invoices:? | generated | — | 21 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 63 |
+| GET | `/api/v1/invoices` | invoices:? | generated | — | 23 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 65 |
 | GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 24 |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 9 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | **0** |
@@ -101,7 +101,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | explicit | yes | 4 |
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | explicit | — | 2 |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 43 |
+| POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 44 |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 6 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 5 |
 | POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 34 |
@@ -202,11 +202,12 @@ stateDiagram-v2
 | D-InvoiceCreate | `/invoice-create` | app | yes | yes | yes | yes | verified | yes |
 | D-InvoiceDetail | `/invoice-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-InvoicePreview | `/invoice-preview` | app | yes | yes | yes | yes | verified | yes |
-| D-Invoices | `/invoices` | app | **mock** | yes | yes | yes | verified | yes |
+| D-Invoices | `/invoices` | app | yes | yes | yes | yes | verified | yes |
 | D-Payments | `/payments` | app | yes | yes | yes | yes | verified | yes |
 | D-Receipts | `/receipts` | app | yes | yes | yes | yes | verified | yes |
 | D-FleetInvoice | `/fleet-invoice` | app | yes | yes | yes | yes | verified | yes |
-| D-Daily-Close | `/daily-close` | app | **mock** | yes | yes | yes | verified | yes |
+| D-Daily-Close | `/daily-close` | app | yes | yes | yes | yes | verified | yes |
+| D-RecordPayment | `/invoice-payment` | app | yes | yes | yes | yes | verified | yes |
 | F-052 | `/stripe-payment-processing` | app | **mock** | — | — | — | verified | yes |
 | F-053 | `/refund-management` | app | yes | yes | yes | yes | verified | yes |
 | F-152 | `/accounts-receivable` | app | yes | yes | yes | yes | verified | yes |
@@ -214,7 +215,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **3 of 12 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **1 of 13 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **1 of 60 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`dailyCloseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **7 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.

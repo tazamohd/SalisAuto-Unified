@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { formatSar } from '@/components/ui/Money'
 import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
-import { type ProcurementInsightsApi } from '@/data/repository'
+import { type InventoryValuation, type ProcurementInsightsApi } from '@/data/repository'
 import { MAX_PAGE_SIZE, usePagedCollection } from '@/data/useCollection'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -181,10 +181,92 @@ export interface OpenOrders {
   isError: boolean
 }
 
-/** Open purchase orders, one server-filtered read per open status. The count
- *  is the server's own total; the value is summed only when every open order
- *  arrived in the one page, so it is never a partial figure. */
-export function useOpenOrders(enabled: boolean): OpenOrders {
+/** The board's figures, whoever states them.
+ *
+ *  The server owns these on a live build: its valuation counts every part in
+ *  scope and prices the stock in integer halalas, so the tile is the whole
+ *  stock rather than a page of it. A build with no server has no aggregate to
+ *  read, and states the same figures over its own **whole** collection — the
+ *  one case where a browser sum is not a page's worth of stock.
+ */
+export interface StockFiguresData {
+  /** Parts in scope. */
+  trackedSkus: number
+  unitsOnHand: number
+  /** Units held for jobs. Null when the dataset records no reservations. */
+  unitsReserved: number | null
+  /** Parts at or below their reorder level (an empty shelf included). */
+  lowCount: number
+  /** Parts with nothing on hand. */
+  outCount: number
+  /** The value of the stock, in halalas. Null when the role may see neither
+   *  the cost nor the sell price. */
+  valueHalalas: number | null
+  /** Which basis `valueHalalas` is on — the server's own decision. */
+  basis: 'cost' | 'retail' | 'units'
+  /** Parts with no cost on record, so the cost figure is a lower bound. */
+  partsWithoutCost: number
+}
+
+/** The figures, as the server states them. */
+export function figuresFromValuation(valuation: InventoryValuation): StockFiguresData {
+  return {
+    trackedSkus: valuation.trackedSkus,
+    unitsOnHand: valuation.unitsOnHand,
+    unitsReserved: valuation.unitsReserved,
+    lowCount: valuation.lowCount,
+    outCount: valuation.outCount,
+    valueHalalas:
+      valuation.basis === 'cost'
+        ? valuation.costValueHalalas
+        : valuation.basis === 'retail'
+          ? valuation.retailValueHalalas
+          : null,
+    basis: valuation.basis,
+    partsWithoutCost: valuation.partsWithoutCost,
+  }
+}
+
+/** The figures, as a collection with no server states them.
+ *
+ *  The same rule the server uses — `on_hand <= reorder_level` is low, and an
+ *  empty shelf is out — so the tile and the list below it are the same
+ *  measurement. The value is at cost when every part carries a cost the role
+ *  may see, else at the sell price, else there is no value to show.
+ */
+export function figuresFromCollection(
+  parts: readonly Part[],
+  hidePrice: boolean,
+  hideCost: boolean,
+): StockFiguresData {
+  const atCost = !hideCost && parts.length > 0 && parts.every((part) => costHalalasOf(part) !== null)
+  const basis: StockFiguresData['basis'] = atCost ? 'cost' : !hidePrice ? 'retail' : 'units'
+  const knowsReserved = parts.some((part) => reservedOf(part) !== null)
+  return {
+    trackedSkus: parts.length,
+    unitsOnHand: parts.reduce((sum, part) => sum + part.stock, 0),
+    unitsReserved: knowsReserved
+      ? parts.reduce((sum, part) => sum + (reservedOf(part) ?? 0), 0)
+      : null,
+    lowCount: parts.filter((part) => matchesFilter(part, 'low')).length,
+    outCount: parts.filter((part) => matchesFilter(part, 'out')).length,
+    valueHalalas: atCost
+      ? parts.reduce((sum, part) => sum + (costHalalasOf(part) ?? 0) * part.stock, 0)
+      : !hidePrice
+        ? parts.reduce((sum, part) => sum + priceHalalasOf(part) * part.stock, 0)
+        : null,
+    basis,
+    partsWithoutCost: parts.filter((part) => costHalalasOf(part) === null).length,
+  }
+}
+
+/** Open purchase orders from the collection, for a build with no server.
+ *
+ *  One server-filtered read per open status. The count is the server's own
+ *  total; the value is summed only when every open order arrived in the one
+ *  page, so it is never a partial figure. On a live build the board reads
+ *  the open-payables report instead, and this is not used. */
+export function useCollectionOpenOrders(enabled: boolean): OpenOrders {
   const approved = usePagedCollection(
     'purchaseOrders',
     { pageSize: MAX_PAGE_SIZE, filter: { status: OPEN_PO_STATUSES[0] } },
@@ -306,62 +388,83 @@ function FilterFigure({
   )
 }
 
-/** The board's four figures, each from data the screen holds:
+/** The board's four figures:
  *
- *  1. Stock value — at cost when every part carries a cost the role may see;
- *     else at sell price, said so; else, for a role that may see neither, the
- *     units on hand.
- *  2. Below reorder point and 3. Out of stock — counts over every part, and
- *     buttons that set the level filter.
+ *  1. Stock value — at cost when the server says the stock is valued at
+ *     cost; else at sell price, said so; else, for a role that may see
+ *     neither, the units on hand.
+ *  2. Below reorder point and 3. Out of stock — the server's counts over
+ *     every part, and buttons that set the level filter.
  *  4. Open purchase orders, with their value when the role may see purchase
  *     prices, and the units held for jobs. Without procurement access, the
- *     units held for jobs alone. */
+ *     units held for jobs alone.
+ *
+ *  The figures arrive as one object the server or the whole collection
+ *  stated; the board never sums a page of rows itself. */
 export function StockFigures({
-  parts,
+  figures,
   hidePrice,
-  hideCost,
   filter,
   onFilter,
   orders,
   ordersVisible,
 }: {
-  parts: readonly Part[]
+  figures: StockFiguresData | null
   hidePrice: boolean
-  hideCost: boolean
   filter: StockFilter
   onFilter: (next: StockFilter) => void
   orders: OpenOrders
   ordersVisible: boolean
 }) {
   const { t } = usePreferences()
-  const low = parts.filter((part) => matchesFilter(part, 'low')).length
-  const out = parts.filter((part) => matchesFilter(part, 'out')).length
-  const knowsReserved = parts.some((part) => reservedOf(part) !== null)
-  const reserved = parts.reduce((sum, part) => sum + (reservedOf(part) ?? 0), 0)
-  const atCost = !hideCost && parts.length > 0 && parts.every((part) => costHalalasOf(part) !== null)
+  const low = figures?.lowCount ?? null
+  const out = figures?.outCount ?? null
+  const reserved = figures?.unitsReserved ?? null
+  const knowsReserved = reserved !== null
 
-  const value = atCost ? (
+  const value = !figures ? (
     <KpiCard
       label={t('Stock Value')}
       labelEn="Stock Value"
       icon="Coins"
-      value={formatSar(parts.reduce((sum, part) => sum + (costHalalasOf(part) ?? 0) * part.stock, 0) / 100, { bare: true })}
+      value="—"
+      context={t('The server did not answer')}
+    />
+  ) : figures.basis === 'cost' && figures.valueHalalas !== null ? (
+    <KpiCard
+      label={t('Stock Value')}
+      labelEn="Stock Value"
+      icon="Coins"
+      value={formatSar(figures.valueHalalas / 100, { bare: true })}
       context={t('At cost')}
     />
-  ) : !hidePrice ? (
+  ) : figures.basis === 'retail' && figures.valueHalalas !== null ? (
     <KpiCard
       label={t('Stock Value')}
       labelEn="Stock Value"
       icon="Coins"
-      value={formatSar(parts.reduce((sum, part) => sum + priceHalalasOf(part) * part.stock, 0) / 100, { bare: true })}
-      context={t('On hand at sell price')}
+      value={formatSar(figures.valueHalalas / 100, { bare: true })}
+      context={
+        figures.partsWithoutCost > 0 ? (
+          <>
+            {t('On hand at sell price')}
+            {' · '}
+            <span dir="ltr" className="font-mono">
+              {figures.partsWithoutCost}
+            </span>{' '}
+            {t('parts have no cost on record')}
+          </>
+        ) : (
+          t('On hand at sell price')
+        )
+      }
     />
   ) : (
     <KpiCard
       label={t('Units On Hand')}
       labelEn="Units On Hand"
       icon="Boxes"
-      value={NUMBER.format(parts.reduce((sum, part) => sum + part.stock, 0))}
+      value={NUMBER.format(figures.unitsOnHand)}
       context={t('Across every tracked part')}
     />
   )
@@ -377,21 +480,26 @@ export function StockFigures({
     t('Not recorded in this dataset')
   )
 
-  const ordersValue = orders.count === null ? (orders.isError ? '—' : '…') : `${NUMBER.format(orders.count)}${orders.countIsLowerBound ? '+' : ''}`
+  const ordersValue =
+    orders.count === null
+      ? orders.isError
+        ? '—'
+        : '…'
+      : `${NUMBER.format(orders.count)}${orders.countIsLowerBound ? '+' : ''}`
 
   return (
     <KpiGrid label="Key figures">
       {value}
       <FilterFigure
         label="Below reorder point"
-        value={NUMBER.format(low)}
+        value={low === null ? '—' : NUMBER.format(low)}
         context={t('Show list')}
         pressed={filter === 'low'}
         onPress={() => onFilter(filter === 'low' ? 'all' : 'low')}
       />
       <FilterFigure
         label="Out of stock"
-        value={NUMBER.format(out)}
+        value={out === null ? '—' : NUMBER.format(out)}
         context={t('Show list')}
         pressed={filter === 'out'}
         onPress={() => onFilter(filter === 'out' ? 'all' : 'out')}

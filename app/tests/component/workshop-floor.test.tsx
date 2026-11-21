@@ -3,6 +3,16 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { RepositoryError } from '@/data/repository'
 import { ageLabel } from '@/screens/workshop-ops/floor-time'
 import { arabic, renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { BlockedWork } from '@/screens/workshop-ops/BlockedWork'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { ReceptionQueue } from '@/screens/workshop-ops/ReceptionQueue'
 
 /** CC-10 — blocked work, the reception queue and the waiting-room board.
  *

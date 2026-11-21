@@ -2,8 +2,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Section, TabBar } from '@/components/shell/FeatureScreen'
-import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { Button } from '@/components/ui/Button'
 import { ScanButton } from '@/components/ui/CameraCapture'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
@@ -13,7 +12,8 @@ import { Input } from '@/components/ui/Input'
 import { Money } from '@/components/ui/Money'
 import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, ReadOnlyNotice } from '@/components/ui/States'
-import { procurementInsights } from '@/data/repository'
+import { procurementInsights, type ProcurementInsightsApi } from '@/data/repository'
+import { useOpenPayables, useStockValuation } from '@/data/stock-reports'
 import { usePagedCollection, useWholeCollection } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -31,7 +31,6 @@ import { PricingTab } from './inventory/tabs'
 import { LedgerTab } from './inventory/ledger-views'
 import { PartLedgerModal, AddPartModal } from './inventory/part-modals'
 import {
-  type AvailabilityReader,
   type StockFilter,
   AvailabilityCell,
   LINK_PRIMARY,
@@ -43,10 +42,12 @@ import {
   STOCK_FILTERS,
   StockFigures,
   byShortfall,
+  figuresFromCollection,
+  figuresFromValuation,
   matchesFilter,
   stockLevel,
+  useCollectionOpenOrders,
   useOnOrder,
-  useOpenOrders,
 } from './inventory/stock-list'
 
 /* The ledger arithmetic, the transport, the tabs and the dialogs live in
@@ -71,6 +72,17 @@ export {
 } from './inventory/transport'
 export type { MovementInput, ReservationInput, MovementApi } from './inventory/transport'
 export { MOVEMENT_KINDS } from './inventory/movement-modal'
+
+/** The server reads the screen makes.
+ *
+ *  Three of them, and all three are the server's to answer: what is on
+ *  order (the availability report), what the stock is worth (the valuation)
+ *  and what is committed on open purchase orders (the open-payables report).
+ *  A test injects a stand-in; production uses the real transport. */
+export type InventoryReader = Pick<
+  ProcurementInsightsApi,
+  'availability' | 'valuation' | 'openPayables'
+>
 
 /* ═════════════════════════════════════════════════════════════════ the screen */
 
@@ -99,9 +111,9 @@ const NO_ZONE = '__none__'
  *  action «Reorder low stock», the four figures, the level filter, then the
  *  stock table — part and SKU, bin, available against the reorder point with
  *  its bar, unit cost, level, and «Reorder» on a low part. Phone:
- *  `MobileSubHeader` (back, title, low and out counts) over one scroller —
- *  views, search, filter, cards — over `MobileActionBar`. `/inventory` is in
- *  `OWNS_MOBILE_CHROME`.
+ *  the shell's app bar titled «Inventory», `PhoneBoard`'s `h1` with the low
+ *  and out counts, the views, search, filter and cards, over a
+ *  `BottomActionBar` holding «Receive goods» and «Add part».
  *
  *  Every part is read (`useWholeCollection`), not the first page: the figures
  *  and the filter counts are over the whole stock, and the search and the
@@ -133,11 +145,10 @@ export function Inventory({
 }: {
   api?: MovementApi | null
   branchStockApi?: BranchStockApi | null
-  insights?: AvailabilityReader | null
+  insights?: InventoryReader | null
 } = {}) {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const { can, canScreen, fieldHidden, user } = useSession()
   const { data: parts = [], isLoading, isError, refetch } = useWholeCollection('parts')
   // The headline SKU count is the server's own total for a one-row page, as
@@ -173,15 +184,46 @@ export function Inventory({
   const mayReorder = canScreen('Parts-Auto-Reorder')
   const mayRequest = canScreen('PartsNetwork.SendRequest')
   const ordersVisible = can('procurement', 'v')
-  const orders = useOpenOrders(ordersVisible)
-  const onOrder = useOnOrder(insights === undefined ? procurementInsights : insights, ordersVisible)
+  /* `undefined` means "not injected" — the production path. `null` means
+   * "there is no server", which is a different statement and must not be
+   * overwritten by the real one. */
+  const reports = insights === undefined ? procurementInsights : insights
+  const onOrder = useOnOrder(reports, ordersVisible)
   const onOrderOf = (part: Part) => onOrder?.get(part.sku) ?? 0
+  /* The server owns the board's figures (§A10): its valuation counts every
+   * part in scope and prices the stock in integer halalas, and its
+   * open-payables report counts every open order. */
+  const valuation = useStockValuation(reports)
+  const openPayables = useOpenPayables(reports, {}, ordersVisible)
+  /* The collection read is the fallback for a build with no server. Its
+   * collection holds the whole dataset on that build, so the figures over it
+   * are the whole stock — the one case where a browser sum is not a page's
+   * worth of it. On a live build this read is not made at all. */
+  const collectionOrders = useCollectionOpenOrders(ordersVisible && reports === null)
+  const orders = openPayables.data
+    ? {
+        count: openPayables.data.openOrders.count,
+        countIsLowerBound: false,
+        totalHalalas: openPayables.data.openOrders.totalHalalas,
+        isError: false,
+      }
+    : reports === null
+      ? collectionOrders
+      : { count: null, countIsLowerBound: false, totalHalalas: null, isError: openPayables.isError }
   // Purchase price is hidden from advisors, technicians, QC, front desk and
   // call centre (FIELD_RULES), so the price column drops out entirely for them
   // rather than showing a column of dashes.
   const hidePrice = fieldHidden('Supplier purchase price')
   const hideCost = fieldHidden('Part cost / margin')
   const showCost = !hideCost && parts.some((part) => costHalalasOf(part) !== null)
+  /* The figures, from the server when it answered and from the whole
+   * collection when there is no server. A server that answered with an error
+   * leaves them absent rather than showing a number nobody counted. */
+  const figures = valuation.data
+    ? figuresFromValuation(valuation.data)
+    : reports === null
+      ? figuresFromCollection(parts, hidePrice, hideCost)
+      : null
 
   const searched = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -208,10 +250,14 @@ export function Inventory({
     return filter === 'all' ? rows : rows.slice().sort(byShortfall)
   }, [searched, filter, zone, onOrder])
 
+  /* The low and out counts are the server's when it answered — the same
+   * measurement the tiles show — and the list's own when there is no server.
+   * The «On order» count is the availability report's, which is the only
+   * read that knows which parts are still to arrive. */
   const counts: Record<StockFilter, number> = {
     all: parts.length,
-    low: parts.filter((part) => matchesFilter(part, 'low')).length,
-    out: parts.filter((part) => matchesFilter(part, 'out')).length,
+    low: figures?.lowCount ?? parts.filter((part) => matchesFilter(part, 'low')).length,
+    out: figures?.outCount ?? parts.filter((part) => matchesFilter(part, 'out')).length,
     onOrder: parts.filter((part) => matchesFilter(part, 'onOrder', onOrder)).length,
   }
   const filters = STOCK_FILTERS.filter(([key]) => key !== 'onOrder' || onOrder !== null)
@@ -490,9 +536,8 @@ export function Inventory({
   if (isMobile) {
     return (
       <>
-        <MobileSubHeader
-          backTo="/dashboard"
-          title={t('Inventory')}
+        <PhoneBoard
+          title="Inventory"
           subtitle={
             isLoading || isError ? undefined : (
               <>
@@ -508,31 +553,13 @@ export function Inventory({
               </>
             )
           }
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws its own tab bar's «More»; the shell's
-                   drawer is reached from here instead, as on the other ported
-                   screens — the tablet gate requires a visible menu button on
-                   every app-shell route at a phone width. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null
-          }
-        />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+          actionBar={receiveGoods ?? addPart ?? undefined}
+          actionBarSecondary={receiveGoods ? addPart : undefined}
+        >
           <TabBar tabs={VIEWS} value={view} onChange={setView} />
           {readOnly}
           {panel}
-        </div>
-        {receiveGoods || addPart ? (
-          <MobileActionBar primary={receiveGoods ?? addPart} secondary={receiveGoods ? addPart : undefined} />
-        ) : null}
+        </PhoneBoard>
         {modals}
       </>
     )
@@ -584,9 +611,8 @@ export function Inventory({
 
         {isError ? null : (
           <StockFigures
-            parts={parts}
+            figures={figures}
             hidePrice={hidePrice}
-            hideCost={hideCost}
             filter={filter}
             onFilter={(next) => {
               setFilter(next)

@@ -64,6 +64,19 @@ export const REPO_JOURNAL = resolve(here, '..', 'drizzle', 'meta', '_journal.jso
 export const DEFAULT_DRILL_OUTPUT = resolve(here, '..', '..', 'project-control', 'BACKUP_RESTORE_DRILL.json')
 export const DRILL_COMMAND = 'cd server && npm run ops:restore-drill'
 
+/** `??` falls through on null and undefined but not on an empty string, so a
+ *  `DRILL_OUTPUT=` line in an .env file (or an unset `${{ runner.temp }}`
+ *  expansion in a workflow) used to be taken as a real path. The drill then did
+ *  the whole expensive job — dump, restore, four verifications — and died on
+ *  the last line with `ENOENT: open ''`, discarding the result. That is how
+ *  release gate RB-12 went stale: the drill was being run and was passing, and
+ *  the record it is read from was never written. An empty or whitespace-only
+ *  value means "not set". */
+function configuredPath(value: string | undefined): string | undefined {
+  const trimmed = value?.trim()
+  return trimmed ? trimmed : undefined
+}
+
 /** Tenant id used for the "sees nothing at all" pass. 26 characters like a
  *  ULID, so it satisfies any length expectation, and it exists in no table. */
 export const SYNTHETIC_ORG_ID = 'DRILLPROBE'.padEnd(26, '0')
@@ -672,7 +685,7 @@ export async function runDrill(options: DrillOptions = {}): Promise<DrillRecord>
   const ranAt = new Date(started).toISOString()
   const sourceUrl = options.sourceUrl ?? env.DRILL_SOURCE_URL ?? env.DATABASE_ADMIN_URL
   const appUrl = options.appUrl ?? env.DATABASE_URL
-  const outFile = options.outFile ?? env.DRILL_OUTPUT ?? DEFAULT_DRILL_OUTPUT
+  const outFile = configuredPath(options.outFile) ?? configuredPath(env.DRILL_OUTPUT) ?? DEFAULT_DRILL_OUTPUT
 
   const record: DrillRecord = {
     schemaVersion: 1,
@@ -891,7 +904,7 @@ async function main(): Promise<void> {
     process.exitCode = 2
     return
   }
-  const outFile = args.outFile ?? process.env.DRILL_OUTPUT ?? DEFAULT_DRILL_OUTPUT
+  const outFile = configuredPath(args.outFile) ?? configuredPath(process.env.DRILL_OUTPUT) ?? DEFAULT_DRILL_OUTPUT
   const record = await runDrill({
     outFile,
     keepScratch: args.keepScratch,

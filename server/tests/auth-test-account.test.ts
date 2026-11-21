@@ -321,8 +321,18 @@ describe('POST /auth/register', () => {
   it('audits the organization and the user it created', async () => {
     const email = fresh()
     const body = (
-      await post('/auth/register', { name: 'Audited', email, password: PASSWORD, phone: '+966 5' })
+      /* A whole number, like the registrations above it. Owner registration
+       * normalizes the phone and refuses what cannot be one, so the '+966 5'
+       * this line used to send is now a 400 with no user to audit -- nothing
+       * here ever asserted on the number itself. */
+      await post('/auth/register', {
+        name: 'Audited',
+        email,
+        password: PASSWORD,
+        phone: '+966 55 111 2255',
+      })
     ).json()
+    expect(body.user).toBeDefined()
 
     const orgRow = await latestAudit('organization', body.user.orgId as string)
     expect(orgRow.action).toBe('create')

@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 12 screens, 73 API endpoints and 1 entities, gated by the `inventory` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 13 screens, 75 API endpoints and 1 entities, gated by the `inventory` permission module.
 
 
 ## Actors
@@ -55,21 +55,23 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/inventory` | inventory:v | explicit | — | 2 |
-| GET | `/api/v1/inventory` | inventory:? | generated | — | 22 |
-| POST | `/api/v1/inventory` | inventory:? | generated | — | 25 |
+| GET | `/api/v1/inventory` | inventory:? | generated | — | 23 |
+| POST | `/api/v1/inventory` | inventory:? | generated | — | 27 |
 | DELETE | `/api/v1/inventory/:id` | inventory:? | generated | — | 2 |
-| GET | `/api/v1/inventory/:id` | inventory:? | generated | — | 9 |
+| GET | `/api/v1/inventory/:id` | inventory:? | generated | — | 10 |
 | PATCH | `/api/v1/inventory/:id` | inventory:? | generated | — | 3 |
 | GET | `/api/v1/inventory/:id/history` | inventory:v | explicit | — | 1 |
-| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 9 |
+| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 11 |
 | GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 4 |
 | DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 3 |
-| POST | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 3 |
-| GET | `/api/v1/inventory/branch-stock` | inventory:v | explicit | — | 9 |
+| POST | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 5 |
+| GET | `/api/v1/inventory/branch-stock` | inventory:v | explicit | — | 10 |
 | POST | `/api/v1/inventory/bulk-delete` | inventory:? | generated | — | 2 |
 | POST | `/api/v1/inventory/bulk-update` | inventory:? | generated | — | 2 |
-| GET | `/api/v1/inventory/export` | inventory:? | generated | — | 9 |
+| GET | `/api/v1/inventory/export` | inventory:? | generated | — | 10 |
 | GET | `/api/v1/inventory/reports/availability` | inventory:v | explicit | — | 1 |
+| GET | `/api/v1/inventory/reports/low-stock` | inventory:v | explicit | — | 1 |
+| GET | `/api/v1/inventory/reports/valuation` | inventory:v | explicit | — | 1 |
 | POST | `/api/v1/part-requests/:id/issue` | inventory:e | explicit | — | 1 |
 | GET | `/api/v1/parts-catalog/lookups` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/parts-catalog/search` | inventory:v | explicit | — | 1 |
@@ -185,6 +187,7 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-Parts-Catalogue | `/parts-catalogue` | app | yes | yes | yes | yes | verified | yes |
 | D-Inventory | `/inventory` | app | yes | yes | yes | yes | verified | yes |
+| D-Part-Detail | `/part-detail` | app | yes | yes | yes | yes | verified | yes |
 | F-054 | `/inventory-management` | app | yes | yes | yes | yes | verified | yes |
 | F-055 | `/parts-availability` | app | yes | yes | yes | yes | verified | yes |
 | F-059 | `/smart-inventory-forecasting` | app | yes | yes | yes | yes | verified | yes |
@@ -198,7 +201,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **5 of 73 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **5 of 75 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **3 lifecycles (`toolStatus`, `toolWritableStatus`, `toolRequestStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 

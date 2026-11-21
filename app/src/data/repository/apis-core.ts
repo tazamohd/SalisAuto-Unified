@@ -497,8 +497,20 @@ export interface OrgTaxProfile {
   vatRateSource: string
 }
 
+/** The fields `PATCH /organization` accepts (`organizationProfileUpdate` in the
+ *  contract); each is optional and `null` clears a number. */
+export interface OrgProfilePatch {
+  name?: string
+  nameAr?: string | null
+  vatNumber?: string | null
+  crNumber?: string | null
+}
+
 export interface OrganizationApi {
   taxProfile(): Promise<OrgTaxProfile>
+  /** Writes the organization's own registration identity. The server answers
+   *  403 to a role without `admin` edit and 400 to a malformed VAT or CR. */
+  updateProfile(patch: OrgProfilePatch): Promise<OrgTaxProfile>
 }
 
 export function createOrganizationApi(baseUrl: string): OrganizationApi {
@@ -506,6 +518,9 @@ export function createOrganizationApi(baseUrl: string): OrganizationApi {
   return {
     async taxProfile() {
       return request<OrgTaxProfile>(`${root}/organization`)
+    },
+    async updateProfile(patch) {
+      return request<OrgTaxProfile>(`${root}/organization`, { method: 'PATCH', body: JSON.stringify(patch) })
     },
   }
 }

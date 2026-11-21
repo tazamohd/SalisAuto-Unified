@@ -51,7 +51,8 @@ import {
   type CommissionRuleInput,
   type CommissionStatement,
 } from './api'
-import { ConnectApi, Pay, StatusPill } from './bits'
+import { Pay, StatusPill } from './bits'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 
 const RULES_KEY = ['commissions', 'rules'] as const
 const statementKey = (period: string) => ['commissions', 'statement', period] as const
@@ -144,7 +145,7 @@ export function CommissionRulesCard() {
           disabled={!canCreate || !isLive}
           title={
             !isLive
-              ? t('Connect a live API to add a rule')
+              ? t("Adding a rule needs the workshop's server, which this build is not connected to.")
               : canCreate
                 ? undefined
                 : t('Your role cannot add a commission rule')
@@ -156,11 +157,10 @@ export function CommissionRulesCard() {
       </div>
 
       {!isLive ? (
-        <ConnectApi
-          icon="Percent"
-          title="No commission rules to show"
-          description="Commission rules decide what an invoice pays a technician or an advisor, and the lines they earn are derived by the server inside the invoice’s own transaction. Connect a live API to read and set them."
-          collection="commissions/rules"
+        <NotAvailable
+          level={3}
+          title="Rules"
+          reason="Commission rules are kept on the workshop's server, which this build is not connected to."
         />
       ) : rules.isLoading ? (
         <Loading label="Loading commission rules..." />
@@ -647,7 +647,7 @@ export function CommissionStatementCard({ period }: { period: string }) {
 
       {!isLive ? (
         <p className="text-[11px] text-muted">
-          {t('Commission is summed on the server. Connect a live API to read this period’s statement.')}
+          {t("Commission is summed on the workshop's server, which this build is not connected to.")}
         </p>
       ) : statement.isLoading ? (
         <Loading label="Loading commission..." />

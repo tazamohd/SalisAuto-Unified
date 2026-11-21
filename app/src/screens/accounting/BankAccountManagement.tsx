@@ -1,97 +1,101 @@
-import { useMemo } from 'react'
-import { Badge } from '@/components/ui/Badge'
-import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
-import { ErrorState } from '@/components/ui/States'
+import { useQuery } from '@tanstack/react-query'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { Money } from '@/components/ui/Money'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { Card } from '@/components/ui/Card'
+import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
+import { ErrorState, Loading } from '@/components/ui/States'
+import { financeTotalsApi } from '@/data/repository'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { ApiRequiredNotice } from '@/screens/marketing/crm-loyalty-ui'
 
-/** Bank Accounts (BLK-013). Previously an honest GAP state (BLK-004 bucket C)
- *  on the belief that no collection served it.
+/** Bank Accounts (F-154 · BLK-013). The ledger directory is
+ *  `GET /accounting/bank-accounts/summary`: every figure — line counts, the
+ *  reconciled and unreconciled halves, and the signed movement in integer
+ *  halalas — is summed in SQL over the caller's whole scope, so page size
+ *  can never change a total. There is still no bank-account master table and
+ *  no verified opening balance, so the screen claims **net imported
+ *  movement**, never a bank available balance, and says so in its own copy.
  *
- *  There is still no bank-account master table (a name, a number, an opening
- *  balance) anywhere in the schema — nothing here lets an account be added or
- *  edited, and that stays an honest gap. What does exist is `bankStatements`
- *  (F-028): real imported statement lines, each carrying a free-text
- *  `account` label, already used by `BankReconciliation.tsx` to match lines
- *  against receipts. This screen groups those same real lines by that label
- *  into a directory — line count, unreconciled count, and a net balance
- *  (credit lines minus debit lines, the same sign convention Reconciliation
- *  itself uses) — rather than inventing an account roster or an opening
- *  balance nothing backs. Importing a statement or reconciling a line stays
- *  `BankReconciliation.tsx`'s own action. */
-
-type Statement = RowOf<'bankStatements'>
-
-interface AccountSummary {
-  account: string
-  lines: number
-  unmatched: number
-  netHalalas: number
-  lastStatementDate: string
-}
-
-function summarize(statements: readonly Statement[]): AccountSummary[] {
-  const byAccount = new Map<string, AccountSummary>()
-  for (const line of statements) {
-    const key = line.account || '—'
-    const existing = byAccount.get(key) ?? {
-      account: key,
-      lines: 0,
-      unmatched: 0,
-      netHalalas: 0,
-      lastStatementDate: line.date,
-    }
-    existing.lines += 1
-    if (!line.matched) existing.unmatched += 1
-    existing.netHalalas += line.direction === 'credit' ? line.amountHalalas : -line.amountHalalas
-    if (line.date > existing.lastStatementDate) existing.lastStatementDate = line.date
-    byAccount.set(key, existing)
-  }
-  return [...byAccount.values()].sort((a, b) => a.account.localeCompare(b.account))
-}
+ *  Live only, like the Integration Center: a fixture that answered "what
+ *  does the whole ledger total" would be the fabricated figure this screen
+ *  exists to delete, so with no API configured it names the read instead. */
 
 export function BankAccountManagement() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const { data: statements = [], isLoading, isError, error, refetch } = useCollection('bankStatements')
+  const totals = useQuery({
+    queryKey: ['bank-account-summary'],
+    queryFn: () => financeTotalsApi!.bankAccounts(),
+    enabled: financeTotalsApi !== null,
+  })
 
-  const accounts = useMemo(() => summarize(statements), [statements])
-  const totalUnmatched = useMemo(() => accounts.reduce((sum, a) => sum + a.unmatched, 0), [accounts])
+  const header = isMobile ? (
+    <MobilePageHeader icon="Landmark" title={t('Bank Accounts')} subtitle={t('Accounting')} />
+  ) : (
+    <PageHeader icon="Landmark" title={t('Bank Accounts')} subtitle={t('Accounting')} />
+  )
+  const shell = isMobile
+    ? 'flex animate-fade-up flex-col gap-4 motion-reduce:animate-none'
+    : 'flex animate-fade-up flex-col gap-6 motion-reduce:animate-none'
 
+  if (!financeTotalsApi) {
+    return (
+      <div className={shell}>
+        {header}
+        <ApiRequiredNotice
+          icon="Landmark"
+          title="Bank balances require the live API"
+          description="Bank balances are summed server-side from every imported statement line."
+          endpoint="GET /accounting/bank-accounts/summary"
+        />
+      </div>
+    )
+  }
+
+  if (totals.isLoading) return <Loading label="Loading bank accounts..." />
+  if (totals.isError) {
+    return (
+      <div className={shell}>
+        {header}
+        <Card className="p-6">
+          <ErrorState description={totals.error?.message} onRetry={() => void totals.refetch()} />
+        </Card>
+      </div>
+    )
+  }
+
+  const summary = totals.data!
   const kpis = [
-    { label: t('Bank Accounts'), value: String(accounts.length), icon: 'Landmark' },
-    { label: t('Statement Lines'), value: String(statements.length), icon: 'Receipt' },
-    { label: t('Unreconciled'), value: String(totalUnmatched), icon: 'AlertTriangle' },
+    { label: t('Bank Accounts'), value: String(summary.totals.accountCount), icon: 'Landmark' },
+    { label: t('Statement Lines'), value: String(summary.totals.lineCount), icon: 'Receipt' },
+    { label: t('Unreconciled'), value: String(summary.totals.unmatchedCount), icon: 'AlertTriangle' },
+    {
+      label: t('Net Movement'),
+      value: <Money sar={summary.totals.netMovementHalalas / 100} className="font-semibold" />,
+      icon: 'Landmark',
+    },
   ] as const
 
   const kpiRow = (
-    <div className="grid grid-cols-3 gap-3 sm:gap-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
       {kpis.map((k) => (
         <KpiCard key={k.label} label={k.label} value={k.value} icon={k.icon} bg="var(--tint-blue)" fg="var(--salis-blue)" />
       ))}
     </div>
   )
 
-  if (isError) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <ErrorState description={error?.message} onRetry={() => void refetch()} />
-      </div>
-    )
-  }
-
-  const columns: Column<AccountSummary>[] = [
-    { header: t('Account'), cell: (a) => a.account },
-    { header: t('Statement Lines'), cell: (a) => a.lines, code: true },
-    { header: t('Unreconciled'), cell: (a) => a.unmatched, code: true },
+  const columns: Column<(typeof summary.accounts)[number]>[] = [
+    { header: t('Account'), cell: (a) => a.account ?? '—' },
+    { header: t('Statement Lines'), cell: (a) => a.lineCount, code: true },
+    { header: t('Unreconciled'), cell: (a) => a.unmatchedCount, code: true },
+    { header: t('Matched'), cell: (a) => a.matchedCount, code: true },
     {
-      header: t('Net Balance'),
-      cell: (a) => <Money sar={a.netHalalas / 100} className="font-semibold" />,
+      header: t('Net Movement'),
+      cell: (a) => <Money sar={a.netMovementHalalas / 100} className="font-semibold" />,
+      align: 'end',
     },
     { header: t('Last Statement'), cell: (a) => a.lastStatementDate },
   ]
@@ -100,9 +104,8 @@ export function BankAccountManagement() {
     <DataTable
       caption="Bank accounts, derived from imported statement lines"
       columns={columns}
-      rows={accounts}
-      rowKey={(a) => a.account}
-      loading={isLoading}
+      rows={summary.accounts}
+      rowKey={(a) => String(a.account ?? '')}
       empty={
         <EmptyState
           icon="Landmark"
@@ -110,40 +113,21 @@ export function BankAccountManagement() {
           description={t('No statement lines have been imported for your organization yet.')}
         />
       }
-      mobileCard={(a) => (
-        <>
-          <MobileCardHeader
-            title={a.account}
-            trailing={
-              a.unmatched > 0 ? (
-                <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">{a.unmatched}</Badge>
-              ) : undefined
-            }
-          />
-          <MobileCardRow label={t('Statement Lines')}>{String(a.lines)}</MobileCardRow>
-          <MobileCardRow label={t('Net Balance')}>
-            <Money sar={a.netHalalas / 100} className="font-semibold text-heading" />
-          </MobileCardRow>
-        </>
-      )}
     />
   )
 
-  if (isMobile) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="Landmark" title={t('Bank Accounts')} subtitle={t('Accounting')} />
-        {kpiRow}
-        {table}
-      </div>
-    )
-  }
+  const note = (
+    <p className="m-0 text-xs text-muted">
+      {t('Imported statement movement — not a verified bank available balance.')}
+    </p>
+  )
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Landmark" title={t('Bank Accounts')} subtitle={t('Accounting')} />
+    <div className={shell}>
+      {header}
       {kpiRow}
       {table}
+      {note}
     </div>
   )
 }

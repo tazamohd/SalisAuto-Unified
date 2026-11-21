@@ -250,7 +250,7 @@ export function TemplateFormModal({
             {previewing ? t('Rendering preview...') : t('Preview with sample values')}
           </Button>
         ) : (
-          <p className="m-0 text-[12px] text-muted">{t('Preview needs the API — set VITE_API_URL.')}</p>
+          <p className="m-0 text-[12px] text-muted">{t("The preview needs the workshop's server, which this build is not connected to.")}</p>
         )}
         {previewError ? <p role="alert" className="m-0 text-[12.5px] text-salis-orange">{previewError}</p> : null}
         {preview ? (

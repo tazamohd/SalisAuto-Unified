@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar, say } from '../shell-app-bar'
+import { expectNoEndpointText } from '../not-available'
 
 /**
  * SettingsHome → `Settings` (`/settings`), both compositions, in
@@ -25,7 +27,7 @@ async function open(
   await seedLanguage(context, lang)
   const page = await context.newPage()
   await gotoReady(page, '/settings')
-  return { context, page }
+  return { context, page, lang }
 }
 
 test.describe('SettingsHome — desktop', () => {
@@ -39,6 +41,7 @@ test.describe('SettingsHome — desktop', () => {
       await expect(page.locator('main section[aria-label] a[href]')).toHaveCount(4)
       await expect(page.locator('main aside')).toBeVisible()
       await expect(page.locator('main aside').getByRole('heading', { level: 2 })).toHaveCount(3)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -50,6 +53,7 @@ test.describe('SettingsHome — desktop', () => {
       await expect(page.locator('main [role="tab"]')).toHaveCount(0)
       const body = await page.locator('main').innerText()
       expect(body).not.toMatch(/Upgrade|ترقية|السعر/)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -62,6 +66,7 @@ test.describe('SettingsHome — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -69,15 +74,19 @@ test.describe('SettingsHome — desktop', () => {
 })
 
 test.describe('SettingsHome — phone', () => {
-  test('owns its chrome: sub-header with a menu opener, one scroller', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      await expect(page.locator('button[aria-label]').filter({ has: page.locator('svg') }).first()).toBeVisible()
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      const overflow = await page.evaluate(
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; no navy header of the
+      // screen's own, and one `h1` on the page.
+      await expectShellAppBar(page, say(lang, 'Settings'))
+
+      const sideways = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
-      expect(overflow).toBeLessThanOrEqual(1)
+      expect(sideways).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

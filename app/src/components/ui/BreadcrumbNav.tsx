@@ -7,6 +7,9 @@ export interface Crumb {
   label: string
   /** Omit on the current page — the last crumb is where you are, not a link. */
   to?: string
+  /** A record's own code (a job card's id): shown as it is rather than
+   *  translated, and pinned left-to-right so an Arabic trail cannot reverse it. */
+  code?: boolean
 }
 
 /** The trail above a page title: `لوحة التحكم / بطاقات العمل`.
@@ -27,16 +30,18 @@ export function BreadcrumbNav({ items, className }: { items: readonly Crumb[]; c
               {item.to && !last ? (
                 <Link
                   to={item.to}
+                  dir={item.code ? 'ltr' : undefined}
                   className="rounded-sm text-muted no-underline hover:text-link hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
                 >
-                  {t(item.label)}
+                  {item.code ? item.label : t(item.label)}
                 </Link>
               ) : (
                 <span
                   aria-current={last ? 'page' : undefined}
+                  dir={item.code ? 'ltr' : undefined}
                   className={last ? 'font-semibold text-heading' : undefined}
                 >
-                  {t(item.label)}
+                  {item.code ? item.label : t(item.label)}
                 </span>
               )}
               {last ? null : <span aria-hidden="true">/</span>}

@@ -16,10 +16,12 @@ test.describe('Employee Onboarding (Golden Path 14)', () => {
     await gotoReady(page, '/hr-management')
     const text = await bodyText(page)
     expect(text).toContain('Staff Directory')
-    // Employees live on the server; the fixture build shows the empty state
-    // and names the collection rather than inventing a record.
-    expect(text).toContain('No employees to show')
-    expect(text).toContain('employees')
+    // Employees live on the server; the fixture build says so in the empty
+    // state rather than inventing a record. The wording names the server
+    // now, where it used to name the collection the screen would read.
+    expect(text).toContain(
+      "Employee records are kept on the workshop's server, which this build is not connected to.",
+    )
   })
 
   test('staff directory page loads', async ({ page }) => {
@@ -31,7 +33,8 @@ test.describe('Employee Onboarding (Golden Path 14)', () => {
   test('staff scheduling page loads', async ({ page }) => {
     await gotoReady(page, '/staff-scheduling')
     const text = await bodyText(page)
-    expect(text).toContain('Staff Scheduling')
+    // The rota port replaced the «Staff Scheduling» heading.
+    expect(text).toContain('Shift rota')
   })
 
   test('staff performance review page loads', async ({ page }) => {
@@ -79,7 +82,7 @@ test.describe('Employee onboarding lifecycle', () => {
     expect(await bodyText(page)).toContain('Staff Directory')
 
     await gotoReady(page, '/staff-scheduling')
-    expect(await bodyText(page)).toContain('Staff Scheduling')
+    expect(await bodyText(page)).toContain('Shift rota')
 
     await gotoReady(page, '/timesheet-management')
     expect(await bodyText(page)).toContain('Timesheets')

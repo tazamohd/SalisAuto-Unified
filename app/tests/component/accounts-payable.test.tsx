@@ -92,21 +92,55 @@ beforeEach(() => {
 })
 
 describe('AccountsPayable — demo build', () => {
-  it('shows the empty state and the live-API note, with no GapCard and no invented figures', async () => {
+  /* The demo build has no supplier bills. The board's «Bills due» region
+   * keeps its heading and says so in user words; the old banner named "the
+   * live API", which is developer wording. */
+  it('says the bills due are not available, with no GapCard, no API wording and no invented figures', async () => {
     const { AccountsPayable } = await import('@/screens/accounting/AccountsPayable')
     const { container } = renderWithProviders(<AccountsPayable />, { role: 'accountant' })
 
-    expect(await screen.findByText('No supplier bills yet')).toBeInTheDocument()
+    const region = await screen.findByRole('group', { name: 'Bills due · Not available yet' })
+    expect(within(region).getByRole('heading', { level: 2, name: 'Bills due' })).toBeInTheDocument()
+    expect(region).toHaveTextContent(/workshop's server/)
     expect(screen.getByText('Accounts Payable')).toBeInTheDocument()
-    expect(screen.getAllByText('Recording and paying bills needs the live API').length).toBeGreaterThan(0)
+    expect(screen.queryByText('No supplier bills yet')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /New bill/ })).toBeDisabled()
+    expect(container.textContent).not.toMatch(/\bAPI\b|VITE_API_URL/)
     expect(container.textContent).not.toContain('No data source connected yet')
     expect(container.textContent).not.toContain('Bills outstanding')
     expect(container.textContent).not.toContain('Aging of open bills')
   })
+
+  it('says supplier returns and credit notes are not available, and offers no batch payment', async () => {
+    const { AccountsPayable } = await import('@/screens/accounting/AccountsPayable')
+    renderWithProviders(<AccountsPayable />, { role: 'accountant' })
+
+    const returns = await screen.findByRole('group', { name: /Supplier returns and credit notes · Not available yet/ })
+    expect(within(returns).getByText('Not available yet')).toBeInTheDocument()
+    expect(within(returns).getByText(/supplier returns and credit notes are not recorded in this system/i)).toBeInTheDocument()
+    expect(screen.getByText('Payment run')).toBeInTheDocument()
+    /* The run is a read-only sum: nothing pays or sends several bills at once. */
+    expect(screen.queryByRole('button', { name: /Pay selected|Send for approval|Request credit note/ })).toBeNull()
+  })
 })
 
 describe('AccountsPayable — live build', () => {
+  it('adds the ticked open bills into the payment run total, and nothing else', async () => {
+    seed(bill({ id: 'BILL-2031-0201', code: 'BILL-2031-0201', supplierBillNumber: 'GP-801', status: 'posted' }))
+    seed(bill({ id: 'BILL-2031-0202', code: 'BILL-2031-0202', supplierBillNumber: 'GP-802', status: 'draft' }))
+    live.isLive = true
+    live.api = { summary: vi.fn(async () => SUMMARY) }
+    const { AccountsPayable } = await import('@/screens/accounting/AccountsPayable')
+    renderWithProviders(<AccountsPayable />, { role: 'accountant' })
+
+    const open = await screen.findByRole('checkbox', { name: /BILL-2031-0201/ })
+    /* A draft is not owed yet, so it cannot join the run. */
+    expect(screen.getByRole('checkbox', { name: /BILL-2031-0202/ })).toBeDisabled()
+    const before = screen.getAllByText('1,150.00 SAR').length
+    fireEvent.click(open)
+    await waitFor(() => expect(screen.getAllByText('1,150.00 SAR').length).toBe(before + 1))
+  })
+
   it('renders the rows, the server aging and the KPIs', async () => {
     seed(bill({ id: 'BILL-2031-0101', code: 'BILL-2031-0101', supplierBillNumber: 'GP-778', status: 'posted' }))
     live.isLive = true

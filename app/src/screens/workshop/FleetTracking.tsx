@@ -1,110 +1,55 @@
-import { useMemo } from 'react'
-import { KpiCard } from '@/components/ui/KpiCard'
-import { Icon } from '@/components/ui/Icon'
-import { StatusChip } from '@/components/ui/StatusChip'
-import { DataTable, type Column } from '@/components/ui/DataTable'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { usePreferences } from '@/providers/PreferencesProvider'
-import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { Card } from '@/components/ui/Card'
+import { EmptyState } from '@/components/ui/States'
+import { Icon } from '@/components/ui/Icon'
+import { usePreferences } from '@/providers/PreferencesProvider'
 
-interface FleetVehicle {
-  id: string
-  vehicle: string
-  plate: string
-  driver: string
-  status: string
-  lastLocation: string
-}
-
-function useVehicles(t: (s: string) => string): FleetVehicle[] {
-  return useMemo(
-    () => [
-      { id: 'FV-001', vehicle: t('Toyota Hilux'), plate: 'FLT 1001', driver: t('Saeed Al-Otaibi'), status: t('Active'), lastLocation: t('Riyadh - Industrial Area') },
-      { id: 'FV-002', vehicle: t('Nissan Patrol'), plate: 'FLT 1002', driver: t('Omar Hassan'), status: t('Active'), lastLocation: t('Jeddah - Port Area') },
-      { id: 'FV-003', vehicle: t('Ford F-150'), plate: 'FLT 1003', driver: t('Ali Mohammed'), status: t('In Service'), lastLocation: t('Workshop Bay 2') },
-      { id: 'FV-004', vehicle: t('Isuzu D-Max'), plate: 'FLT 1004', driver: '—', status: t('Available'), lastLocation: t('Fleet Yard') },
-      { id: 'FV-005', vehicle: t('Toyota Land Cruiser'), plate: 'FLT 1005', driver: t('Khalid Ibrahim'), status: t('Active'), lastLocation: t('Dammam - Highway 40') },
-    ],
-    [t],
-  )
-}
-
+/** Fleet Tracking (`/fleet-tracking`, registry F-029) — BLOCKED on an external
+ *  telematics provider (REGISTER.md G-22).
+ *
+ *  Until 2026-11-18 this screen drew five invented trucks with invented
+ *  locations («Riyadh - Industrial Area», «Jeddah - Port Area») and KPIs
+ *  counted over them — exactly the fabrication the repo's honesty rules
+ *  forbid, on a screen whose registry entry says EXTERNAL_DEPENDENCY. It now
+ *  says what is true: no position feed exists in this deployment, no vehicle
+ *  reports where it is, and nothing here is invented. When a telematics port
+ *  exists (`server/src/gov/ports/`, per G-22's open questions), this screen
+ *  is where its read lands. */
 export function FleetTracking() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const vehicles = useVehicles(t)
 
-  const active = vehicles.filter((v) => v.status === t('Active')).length
-  const inService = vehicles.filter((v) => v.status === t('In Service')).length
-  const available = vehicles.filter((v) => v.status === t('Available')).length
-
-  const kpis = [
-    { label: t('Total Fleet'), labelEn: 'Total Fleet', value: String(vehicles.length), icon: 'Truck', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Active'), labelEn: 'Active', value: String(active), icon: 'Navigation', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
-    { label: t('In Service'), labelEn: 'In Service', value: String(inService), icon: 'Wrench', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
-    { label: t('Available'), labelEn: 'Available', value: String(available), icon: 'CheckCircle', bg: 'var(--tint-navy)', fg: 'var(--text-heading)' },
-  ]
-
-  function statusBadge(status: string) {
-    const tone = status === t('Active') ? 'progress' : status === t('In Service') ? 'attention' : 'neutral'
-    return <StatusChip tone={tone}>{status}</StatusChip>
-  }
-
-  const columns: Column<FleetVehicle>[] = [
-    { header: 'Vehicle', cell: (v) => v.vehicle },
-    { header: 'Plate', kind: 'plate', cell: (v) => v.plate },
-    { header: 'Driver', cell: (v) => v.driver },
-    { header: 'Last Location', cell: (v) => v.lastLocation },
-    { header: 'Status', cell: (v) => statusBadge(v.status) },
-  ]
-
-  const table = (
-    <DataTable
-      caption="Fleet vehicles"
-      columns={columns}
-      rows={vehicles}
-      rowKey={(v) => v.id}
-      mobileCard={(v) => (
-        <>
-          <MobileCardHeader title={v.vehicle} trailing={statusBadge(v.status)} />
-          <MobileCardRow label={t('Plate')}>{v.plate}</MobileCardRow>
-          <MobileCardRow label={t('Driver')}>{v.driver}</MobileCardRow>
-          <MobileCardRow label={t('Location')}>{v.lastLocation}</MobileCardRow>
-        </>
-      )}
-    />
+  const refusal = (
+    <Card className="p-6">
+      <EmptyState
+        icon="Truck"
+        title={t('No position feed is connected')}
+        description={t(
+          'Fleet tracking needs a telematics provider this deployment does not have. No vehicle reports where it is, so no location, driver or status is shown rather than invented.',
+        )}
+      />
+      <p className="m-0 mt-4 flex items-start gap-2 text-[12.5px] text-muted">
+        <Icon name="Info" size={14} className="mt-0.5 shrink-0 text-salis-blue" aria-hidden />
+        {t('The fleet register itself is on the Fleet Management screen; vehicles and their service history are real there.')}
+      </p>
+    </Card>
   )
 
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="Truck" title={t('Fleet Tracking')} subtitle={t('Operations')} />
-        <div className="grid grid-cols-2 gap-3">
-          {kpis.map((k) => (
-            <MobileCard key={k.label}>
-              <span className="flex rounded-lg p-1.5" style={{ background: k.bg, color: k.fg }} aria-hidden><Icon name={k.icon} size={14} /></span>
-              <p className="mt-1.5 text-xs text-muted">{k.label}</p>
-              <p className="font-mono text-sm font-bold text-heading">{k.value}</p>
-            </MobileCard>
-          ))}
-        </div>
-        {table}
+        <MobilePageHeader icon="Truck" title={t('Fleet Tracking')} subtitle={t('Live vehicle positions')} />
+        {refusal}
       </div>
     )
   }
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Truck" title={t('Fleet Tracking')} titleEn="Fleet Tracking" subtitle={t('Operations')} />
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {kpis.map((k) => (
-          <KpiCard key={k.label} {...k} />
-        ))}
-      </div>
-
-      {table}
+      <PageHeader icon="Truck" title={t('Fleet Tracking')} titleEn="Fleet Tracking" subtitle={t('Live vehicle positions')} />
+      {refusal}
     </div>
   )
 }

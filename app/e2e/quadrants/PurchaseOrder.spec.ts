@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar, say } from '../shell-app-bar'
+import { expectNoEndpointText } from '../not-available'
 
 /** PurchaseOrder, in all four theme × direction quadrants.
  *
@@ -63,6 +65,7 @@ test.describe('PurchaseOrder — desktop', () => {
       await expect(aside.locator('button[disabled]')).toHaveCount(2)
       // The stock alert lists the fixture parts at or under reorder.
       await expect(main.locator('section[aria-labelledby="po-below-reorder"] li').first()).toBeVisible()
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -81,6 +84,7 @@ test.describe('PurchaseOrder — desktop', () => {
       // − then +: the second button of the stepper is the increase.
       await row.locator('td').nth(2).locator('button').nth(1).click()
       await expect(qty).toHaveText(String(before + 1))
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -91,6 +95,7 @@ test.describe('PurchaseOrder — desktop', () => {
     try {
       const body = await page.locator('main').innerText()
       expect(body).not.toMatch(/PO-26-00112|RFQ-26-00412|JC-26-04181|Al-Faisal|الفيصل|498 2210|Olaya/)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -103,6 +108,7 @@ test.describe('PurchaseOrder — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -110,25 +116,19 @@ test.describe('PurchaseOrder — desktop', () => {
 })
 
 test.describe('PurchaseOrder — mobile', () => {
-  test('owns its chrome: sub-header, one scroller, action bar', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      // In OWNS_MOBILE_CHROME: this screen's sub-header is the top of the
-      // viewport, holding the back link and the navigation opener. Counted,
-      // not named.
-      const header = page.locator('header').first()
-      await expect(header).toBeVisible()
-      await expect(header.getByRole('button')).toHaveCount(1)
-      await expect(header.getByRole('link')).toHaveCount(1)
-      await expect(header.getByRole('heading', { level: 1 })).toHaveCount(1)
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; no navy header of the
+      // screen's own, and one `h1` on the page.
+      await expectShellAppBar(page, say(lang, 'Purchase order'))
 
-      const mainScrollsY = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        if (!main) return 'no main'
-        const overflowY = getComputedStyle(main).overflowY
-        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
-      })
-      expect(mainScrollsY).toBe(false)
+      const sideways = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(sideways).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -146,6 +146,7 @@ test.describe('PurchaseOrder — mobile', () => {
       await main.locator('section[aria-labelledby="po-below-reorder"] li button').first().click()
       await expect(main.locator('li [aria-live="polite"]')).toHaveCount(1)
       await expect(main.locator('li [aria-live="polite"]')).toBeVisible()
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -158,6 +159,7 @@ test.describe('PurchaseOrder — mobile', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -172,6 +174,7 @@ test.describe('PurchaseOrder — mobile', () => {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.classList.contains('dark')))
         .toBe(theme === 'dark')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

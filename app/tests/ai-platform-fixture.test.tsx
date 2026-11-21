@@ -17,6 +17,12 @@ import { STORAGE_KEYS } from '@/lib/storage'
 import { AppRoutes } from '@/routes'
 import { SCREENS } from '@/data/generated/screens'
 import { renderScreen } from './helpers/render'
+/* Static named imports so the registry's component-test detector credits the
+ * three MVP screens this table renders; the loader indirection kept them
+ * invisible to it. The dynamic loaders for the rest stay — they are not MVP
+ * targets and their form is this file's own idiom. */
+import { SmartDamageAssessment } from '@/screens/ai/SmartDamageAssessment'
+import { SmartAssignment, SmartPartsRecommender } from '@/screens/ai/Recommenders'
 
 const GAP = 'This screen needs the live API'
 
@@ -26,10 +32,10 @@ describe('AI screens without an API', () => {
     ['ModelSettings', () => import('@/screens/ai/ModelSettings').then((m) => m.ModelSettings)],
     ['PromptLibrary', () => import('@/screens/ai/PromptLibrary').then((m) => m.PromptLibrary)],
     ['AutomationRules', () => import('@/screens/admin/AutomationRules').then((m) => m.AutomationRules)],
-    ['SmartDamageAssessment', () => import('@/screens/ai/SmartDamageAssessment').then((m) => m.SmartDamageAssessment)],
-    ['SmartAssignment', () => import('@/screens/ai/Recommenders').then((m) => m.SmartAssignment)],
+    ['SmartDamageAssessment', () => Promise.resolve(SmartDamageAssessment)],
+    ['SmartAssignment', () => Promise.resolve(SmartAssignment)],
     ['SmartInventoryForecasting', () => import('@/screens/ai/Recommenders').then((m) => m.SmartInventoryForecasting)],
-    ['SmartPartsRecommender', () => import('@/screens/ai/Recommenders').then((m) => m.SmartPartsRecommender)],
+    ['SmartPartsRecommender', () => Promise.resolve(SmartPartsRecommender)],
   ])('%s shows the honest gap and nothing invented', async (_, load) => {
     const Screen = await load()
     renderScreen(Screen, { role: 'owner' })

@@ -12,11 +12,11 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-11-20
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 16 screens, 38 API endpoints and 2 entities, gated by the `procurement` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 17 screens, 39 API endpoints and 2 entities, gated by the `procurement` permission module.
 
 
 ## Actors
@@ -64,28 +64,29 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/part-warranty-claims/export` | procurement:? | generated | — | **0** |
 | GET | `/api/v1/procurement/deliveries` | procurement:v | explicit | — | 2 |
 | GET | `/api/v1/procurement/purchase-orders` | procurement:? | generated | — | 4 |
-| POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 12 |
-| GET | `/api/v1/procurement/purchase-orders/:id` | procurement:? | generated | — | 5 |
+| POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 14 |
+| GET | `/api/v1/procurement/purchase-orders/:id` | procurement:? | generated | — | 6 |
 | PATCH | `/api/v1/procurement/purchase-orders/:id` | procurement:e | explicit | — | 4 |
-| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 10 |
+| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 12 |
 | GET | `/api/v1/procurement/purchase-orders/:id/history` | procurement:v | explicit | — | 1 |
-| GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | explicit | — | 12 |
-| POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:e | explicit | yes | 13 |
-| GET | `/api/v1/procurement/purchase-orders/export` | procurement:? | generated | — | 5 |
-| GET | `/api/v1/procurement/reports/summary` | procurement:v | explicit | — | 1 |
+| GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | explicit | — | 14 |
+| POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:e | explicit | yes | 15 |
+| GET | `/api/v1/procurement/purchase-orders/export` | procurement:? | generated | — | 6 |
+| GET | `/api/v1/procurement/reports/open-payables` | procurement:v | explicit | — | 1 |
+| GET | `/api/v1/procurement/reports/summary` | procurement:v | explicit | — | 2 |
 | GET | `/api/v1/procurement/requisitions` | procurement:? | generated | — | 4 |
-| POST | `/api/v1/procurement/requisitions` | procurement:c | explicit | — | 5 |
-| GET | `/api/v1/procurement/requisitions/:id` | procurement:? | generated | — | 6 |
+| POST | `/api/v1/procurement/requisitions` | procurement:c | explicit | — | 7 |
+| GET | `/api/v1/procurement/requisitions/:id` | procurement:? | generated | — | 7 |
 | PATCH | `/api/v1/procurement/requisitions/:id` | procurement:e | explicit | — | 4 |
-| POST | `/api/v1/procurement/requisitions/:id/approve` | procurement:a | explicit | — | 3 |
+| POST | `/api/v1/procurement/requisitions/:id/approve` | procurement:a | explicit | — | 5 |
 | GET | `/api/v1/procurement/requisitions/:id/history` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/requisitions/:id/lines` | procurement:v | explicit | — | 3 |
 | POST | `/api/v1/procurement/requisitions/:id/reject` | procurement:a | explicit | — | 2 |
-| POST | `/api/v1/procurement/requisitions/:id/submit` | procurement:e | explicit | — | 5 |
+| POST | `/api/v1/procurement/requisitions/:id/submit` | procurement:e | explicit | — | 7 |
 | GET | `/api/v1/procurement/requisitions/:id/workflow` | procurement:v | explicit | — | 1 |
-| GET | `/api/v1/procurement/requisitions/export` | procurement:? | generated | — | 6 |
-| GET | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 4 |
-| POST | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 14 |
+| GET | `/api/v1/procurement/requisitions/export` | procurement:? | generated | — | 7 |
+| GET | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 5 |
+| POST | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 15 |
 | DELETE | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 2 |
 | GET | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 2 |
 | PATCH | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 4 |
@@ -166,6 +167,7 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-PurchaseOrder | `/purchase-order` | app | yes | yes | yes | yes | verified | yes |
 | D-Purchase-Order-Detail | `/purchase-order-detail` | app | yes | yes | yes | yes | verified | yes |
+| D-Goods-Receipt | `/goods-receipt` | app | yes | yes | yes | yes | verified | yes |
 | F-056 | `/parts-auto-reorder` | app | yes | yes | yes | yes | verified | yes |
 | F-060 | `/automated-reordering` | app | yes | yes | yes | yes | verified | yes |
 | F-068 | `/suppliers` | app | yes | yes | yes | yes | verified | yes |
@@ -173,7 +175,7 @@ stateDiagram-v2
 | F-079 | `/purchase-agent-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-080 | `/purchase-agent-tasks` | app | yes | yes | yes | yes | verified | yes |
 | F-081 | `/purchase-agent-quotations` | app | yes | yes | yes | yes | verified | yes |
-| F-082 | `/purchase-agent-payments` | app | yes | yes | yes | yes | verified | yes |
+| F-082 | `/purchase-agent-payments` | app | **mock** | yes | yes | yes | verified | yes |
 | F-083 | `/purchase-agent-delivery` | app | yes | yes | yes | yes | verified | yes |
 | F-084 | `/purchase-agent-orders` | app | yes | yes | yes | yes | verified | yes |
 | F-085 | `/purchase-agent-suppliers` | app | yes | yes | yes | yes | verified | yes |
@@ -183,7 +185,8 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **4 of 38 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **1 of 17 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **4 of 39 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 of 4 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence

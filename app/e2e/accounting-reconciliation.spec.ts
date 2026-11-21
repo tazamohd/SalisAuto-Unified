@@ -126,16 +126,17 @@ test.describe('Accounting reconciliation — the two sides of the match', () => 
     }
   })
 
-  test('there is no bank side to match against, and the screen names the collection it is missing', async ({ page }) => {
+  test('there is no bank side to match against, and the screen says so in plain words', async ({ page }) => {
     await gotoReady(page, '/bank-reconciliation')
 
     // The honest state of this path today: no statement table at all, an
-    // import control that is present and refused, and the missing server
-    // collection named rather than implied.
+    // import control that is present and refused, and the missing statement
+    // source said plainly — without printing the collection's identifier.
     await expect(page.getByRole('table', { name: 'Imported bank statement lines' })).toHaveCount(0)
     const text = await bodyText(page)
     expect(text).toContain('No bank statement source connected')
-    expect(text).toContain('Missing server collection: bankStatements')
+    expect(text).toContain('Reconciliation needs statement lines to match receipts against.')
+    expect(text).not.toContain('bankStatements')
     await expect(page.getByRole('button', { name: 'Import statement' })).toBeDisabled()
   })
 })

@@ -204,21 +204,29 @@ function ReleasesBody({ data }: { data: CrReleasesData }) {
 
   const flagRow = (f: CrFeatureFlagRow): CrActionRowProps => {
     const title = words.feature(f.feature)
-    const reach =
+    /* A flag with both a count and a note reads as one phrase, the way the
+     * board writes it — «6 ورش بأجهزة قراءة», never «6 ورشة · ورش بأجهزة قراءة». */
+    const subtitle =
       f.plans && f.plans.length
-        ? fill(t('Workshops on {plans}'), { plans: f.plans.map(text.plan).join(' · ') })
+        ? [fill(t('Workshops on {plans}'), { plans: f.plans.map(text.plan).join(' · ') }), f.note ? words.bi(f.note) : null].filter(Boolean).join(' · ')
         : f.tenants !== null
-          ? fill(t('{count} workshops'), { count: f.tenants })
-          : null
+          ? f.note
+            ? `${f.tenants} ${words.bi(f.note)}`
+            : fill(t('{count} workshops'), { count: f.tenants })
+          : f.note
+            ? words.bi(f.note)
+            : ''
     const tone: StatusTone = f.state === 'on' ? 'done' : f.state === 'pilot' ? 'progress' : 'neutral'
     const next = f.next
     return {
       title,
-      subtitle: [reach, f.note ? words.bi(f.note) : null].filter(Boolean).join(' · '),
+      subtitle,
       chip: { label: words.flagState(f.state), tone },
       action: next
         ? {
-            label: next.kind === 'add_tenants' ? fill(t('Add {count} workshops'), { count: next.tenants }) : t('Turn on'),
+            /* The board's button names no count — «إضافة ورش»; the count
+             * belongs to the outcome («أُضيفت 10 ورش»). */
+            label: next.kind === 'add_tenants' ? t('Add workshops') : t('Turn on'),
             busy: busy === f.id,
             onClick: () => void act({ kind: 'advance_flag', id: f.id }, title, () => flagResult(next.kind, next.tenants)),
           }
@@ -408,8 +416,9 @@ function NewReleaseDrawer({ open, onClose, suggested }: { open: boolean; onClose
           ))}
         </ChipGroup>
 
-        <span className="text-[13px] font-semibold text-heading">{t('When')}</span>
-        <ChipGroup label={t('When')}>
+        {/* Not the app-wide 'When' («الوقت»): the board's field is «الموعد». */}
+        <span className="text-[13px] font-semibold text-heading">{t('When it goes out')}</span>
+        <ChipGroup label={t('When it goes out')}>
           {WHENS.map((code) => (
             <Chip key={code} label={words.releaseWhen(code)} selected={when === code} onToggle={() => setWhen(code)} />
           ))}

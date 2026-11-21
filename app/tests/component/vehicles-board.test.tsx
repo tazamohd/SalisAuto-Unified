@@ -60,7 +60,11 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
-const { Vehicles } = await import('@/screens/registry/Vehicles')
+/* A static named import, not the dynamic form this used to use: the registry's
+ * component-test detector credits only the named-import form, and vi.mock is
+ * hoisted above it, so the repository seam above is in place before the screen
+ * module is evaluated. */
+import { Vehicles } from '@/screens/registry/Vehicles'
 
 const vehicle = (n: number, plate: string, status = 'active') => ({
   _id: `V${n}`,

@@ -118,6 +118,7 @@
       "fleet_contract_version_decisions",
       "fleet_contract_version_tiers",
       "fleet_contract_versions",
+      "fleet_estimate_decisions",
       "fleet_sla_targets",
       "fleets",
       "franchise_units",
@@ -434,6 +435,7 @@
       "fleet_contract_version_decisions",
       "fleet_contract_version_tiers",
       "fleet_contract_versions",
+      "fleet_estimate_decisions",
       "fleet_sla_targets",
       "fleets",
       "franchise_units",
@@ -9748,6 +9750,42 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0163_rls_gap_tables.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "fleet_estimate_decisions",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0165_fleet_estimate_decisions.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "fleet_estimate_decisions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0165_fleet_estimate_decisions.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "fleet_estimate_decisions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self' OR fleet_id = (SELECT app_fleet())",
+        "purpose": null,
+        "file": "server/drizzle/0165_fleet_estimate_decisions.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "fleet_estimate_decisions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0165_fleet_estimate_decisions.sql"
       }
     ],
     "triggers": [
@@ -11749,6 +11787,12 @@
         "table": "workflow_definitions",
         "function": "bump_version",
         "file": "server/drizzle/0162_workflow_definitions.sql"
+      },
+      {
+        "name": "fleet_estimate_decisions_bump_version",
+        "table": "fleet_estimate_decisions",
+        "function": "bump_version",
+        "file": "server/drizzle/0165_fleet_estimate_decisions.sql"
       }
     ],
     "contextFunctions": [
@@ -11758,9 +11802,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 274,
-      "rlsEnabled": 314,
-      "forced": 314,
+      "tenantScopedTables": 275,
+      "rlsEnabled": 315,
+      "forced": 315,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -11928,7 +11972,11 @@
       "server/drizzle/0160_bank_match_one_use.sql",
       "server/drizzle/0161_opening_balance_single_entry.sql",
       "server/drizzle/0162_workflow_definitions.sql",
-      "server/drizzle/0163_rls_gap_tables.sql"
+      "server/drizzle/0163_rls_gap_tables.sql",
+      "server/drizzle/0164_fleet_portal_terms.sql",
+      "server/drizzle/0165_fleet_estimate_decisions.sql",
+      "server/drizzle/0166_fleet_portal_scope.sql",
+      "server/drizzle/0167_user_login_phones.sql"
     ]
   },
   "authenticationSurface": [

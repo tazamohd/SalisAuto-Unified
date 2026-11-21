@@ -127,6 +127,13 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
       for (const table of ['plans', 'supplier_applications', 'system_health']) {
         await db.execute(sql.raw(`revoke insert, update, delete on ${table} from "${role}"`))
       }
+      /* D-1 (0163_rls_gap_tables): `webhook_events` and `message_deliveries`
+       * keep their RLS open question (see the migration) but lose the grant
+       * nothing uses — no code path deletes from either. The webhook ledger is
+       * evidence, and delivery history is never row-removed. */
+      await db.execute(
+        sql.raw(`revoke delete on webhook_events, message_deliveries from "${role}"`),
+      )
 
       // ── BLK-013 wave 2 · pack AG ──
       /* The loyalty points ledger, chat messages and the automation run log are
@@ -168,6 +175,18 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
        * direct write could put stock on a shelf without the movement that
        * explains it. */
       await db.execute(sql.raw(`revoke insert, update, delete on part_branch_stock from "${role}"`))
+
+      /* RLS-gap (draft `drizzle/drafts/0156_rls_gap_tables.sql`): the plan
+       * catalogue, supplier applications and the system health samples are
+       * platform-owned, and no path in `src/` writes any of them — the app
+       * reads `plans` (billing/plans.ts) and `system_health`
+       * (routes/system-status.ts, platform principals only). The blanket grant
+       * above would hand every tenant request INSERT/UPDATE/DELETE on all
+       * three; they hold SELECT and nothing else. A future writer needs this
+       * back, deliberately and with its own reason. */
+      await db.execute(
+        sql.raw(`revoke insert, update, delete on plans, supplier_applications, system_health from "${role}"`),
+      )
     }
   } finally {
     await client.end({ timeout: 5 })

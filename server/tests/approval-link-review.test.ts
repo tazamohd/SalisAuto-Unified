@@ -23,6 +23,7 @@ import { ulid } from 'ulid'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { computeInvoiceTotals } from '@salis/contract/rules'
 import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
+import { withAuthPlane } from '../src/auth/context'
 import { approvalLinks, customers, declinedJobs, estimateLines, estimates } from '../src/db/schema'
 import { systemPrincipal, withTenant, type Tx } from '../src/db/tenant'
 import { issueLink, revokeLink } from '../src/services/approval-link-service'
@@ -243,7 +244,10 @@ describe('finding 2: approval OTPs are bound to their estimate', () => {
     const requested = await pub('POST', link.token, '/request-otp')
     expect(requested.statusCode, requested.body).toBe(202)
     const { challengeId } = requested.json() as { challengeId: string }
-    const [row] = (await inSeedOrg((tx) =>
+    /* otp_challenges is auth-plane material (0166): an org-scoped tenant
+     * context reads zero rows there, so the fixture reads it the way the
+     * auth module does. */
+    const [row] = (await withAuthPlane(harness.handle.db, (tx) =>
       tx.execute(sql`select channel, purpose, subject_id from otp_challenges where id = ${challengeId}`),
     )) as unknown as { channel: string; purpose: string | null; subject_id: string | null }[]
     expect(row).toEqual({ channel: 'approval', purpose: 'estimate_approval', subject_id: est.id })
@@ -269,7 +273,7 @@ describe('finding 2: approval OTPs are bound to their estimate', () => {
     })
     expect(login.statusCode, login.body).toBe(202)
     const code = transport.codeFor(phone) as string
-    const [loginRow] = (await inSeedOrg((tx) =>
+    const [loginRow] = (await withAuthPlane(harness.handle.db, (tx) =>
       tx.execute(sql`select id from otp_challenges where destination = ${phone} order by created_at desc limit 1`),
     )) as unknown as { id: string }[]
 

@@ -259,7 +259,7 @@ describe('CustomerDetail', () => {
     expect(await screen.findByRole('button', { name: /Retry/ })).toBeInTheDocument()
   })
 
-  it('shows the phone design at 390 — its own header, figures, vehicles and the job-card bar', async () => {
+  it('shows the phone design at 390 — its title block under the shell bar, figures, vehicles and the job-card bar', async () => {
     renderWithProviders(<CustomerDetail />, at(`/customer-detail?id=${CUSTOMER_ID}`))
     await screen.findByRole('heading', { level: 1, name: 'Ahmed Al-Rashid' })
 
@@ -267,7 +267,10 @@ describe('CustomerDetail', () => {
     const heading = await screen.findByRole('heading', { level: 1 })
     expect(heading).toHaveTextContent('Ahmed Al-Rashid')
     const header = heading.closest('header') as HTMLElement
-    expect(within(header).getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/customers')
+    // The way back is the shell app bar's, so the title block draws no back
+    // link of its own and stays the page's one h1.
+    expect(within(header).queryByRole('link', { name: 'Back' })).toBeNull()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(within(header).getByRole('link', { name: 'Call' })).toHaveAttribute('href', 'tel:+966552104471')
     expect(within(header).getByText('+966 55 210 4471')).toBeInTheDocument()
 

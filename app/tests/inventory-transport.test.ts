@@ -220,6 +220,6 @@ describe('the movement transport', () => {
     vi.resetModules()
     const screen = await import('@/screens/feature/Inventory')
     expect(screen.httpMovementApi()).toBeNull()
-    expect(screen.movementUnavailableReason()).toMatch(/design fixtures/i)
+    expect(screen.movementUnavailableReason()).toBe("Stock movements are kept on the workshop's server, which this build is not connected to.")
   })
 })

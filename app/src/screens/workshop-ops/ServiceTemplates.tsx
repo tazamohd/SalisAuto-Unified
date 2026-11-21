@@ -9,7 +9,8 @@ import { Icon } from '@/components/ui/Icon'
 import { Modal } from '@/components/ui/Modal'
 import { Money } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { isLive, type RepositoryError } from '@/data/repository'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -72,6 +73,12 @@ const LINK_BUTTON =
 export function ServiceTemplates() {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
+  /* The phone keeps the catalogue under the shell's app bar with the compact
+   *  header; the cross-links fold into the header row and the table collapses
+   *  through its mobileCard. The board's own mobile variant is an editor with
+   *  Add/Save actions — this screen is the read half by design (editing lives
+   *  in Canned Jobs), so the phone shows the read half too. */
+  const isMobile = useIsMobile()
   const summary = useServiceTemplateSummary()
   const templates = useCollection('cannedJobs')
   const [viewing, setViewing] = useState<Template | null>(null)
@@ -104,31 +111,37 @@ export function ServiceTemplates() {
     { header: 'Status', cell: activeBadge },
   ]
 
+  const crossLinks = (
+    <>
+      <Link to="/technician-kb" className={LINK_BUTTON}>
+        <Icon name="BookOpen" size={16} />
+        {t('Repair guides')}
+      </Link>
+      {mayEdit ? (
+        <Link to="/canned-jobs" className={LINK_BUTTON}>
+          <Icon name="Pencil" size={16} />
+          {t('Edit in Canned Jobs')}
+        </Link>
+      ) : null}
+    </>
+  )
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className={`flex flex-col ${isMobile ? 'gap-4' : 'gap-6'}`}>
       {/* InspectionTemplates.dc.html: templates with a link across to the
           repair guides. This screen reads; editing happens in Canned Jobs,
           whose Save is the orange action, so none is drawn here. */}
-      <PageHeader
-        title="Service Templates"
-        titleEn="Service Templates"
-        breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Service Templates' }]}
-        subtitle="Reusable job definitions with standard parts and labour"
-        secondaryActions={
-          <>
-            <Link to="/technician-kb" className={LINK_BUTTON}>
-              <Icon name="BookOpen" size={16} />
-              {t('Repair guides')}
-            </Link>
-            {mayEdit ? (
-              <Link to="/canned-jobs" className={LINK_BUTTON}>
-                <Icon name="Pencil" size={16} />
-                {t('Edit in Canned Jobs')}
-              </Link>
-            ) : null}
-          </>
-        }
-      />
+      {isMobile ? (
+        <MobilePageHeader icon="ClipboardList" title={t('Service Templates')} subtitle={t('Reusable job definitions with standard parts and labour')} actions={crossLinks} />
+      ) : (
+        <PageHeader
+          title="Service Templates"
+          titleEn="Service Templates"
+          breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Service Templates' }]}
+          subtitle="Reusable job definitions with standard parts and labour"
+          secondaryActions={crossLinks}
+        />
+      )}
       <AbsentNote>
         {t('Service templates are the canned-job catalogue: the same packages an advisor copies onto an estimate. How often each is used is not recorded.')}
       </AbsentNote>

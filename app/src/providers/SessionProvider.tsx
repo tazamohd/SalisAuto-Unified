@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { normalizeLoginPhone } from '@contract/auth'
 import {
   DEFAULT_ROLE,
   can,
@@ -24,6 +25,8 @@ import { isOrganizationKind, type OrganizationKind } from '@/data/organization-k
 import { API_URL, setAccessTokenProvider } from '@/data/repository'
 import { usePreferences } from './PreferencesProvider'
 import { disablePush } from '@/lib/push'
+import { authFetch } from './auth-fetch'
+import { requestPhoneSignInCode, type RequestPhoneCodeResult } from './phone-auth'
 import { withRefreshLock } from './refresh-lock'
 import { clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 /** The role a self-registered account holds: the owner of the organization it
@@ -123,11 +126,19 @@ export type SignInResult =
     }
   | {
       ok: false
+      /** The server's English sentence. Not for display: a screen says the
+       *  refusal from `code` in the reader's language. */
       message: string
+      /** The envelope's error code (`unauthenticated`, `rate_limited`, …),
+       *  `network` when the server could not be reached, `unsupported` on a
+       *  build with no API. */
+      code: string
       /** Seconds until the server's brute-force lockout lifts: present only
        *  when it answered 429 with a `retry-after`, never assumed. */
       lockedForSeconds?: number
     }
+
+export type { RequestPhoneCodeResult } from './phone-auth'
 
 export interface SessionUser {
   id: string
@@ -257,6 +268,12 @@ interface SessionValue {
   /** Live mode. The role in the success case comes from the server's response,
    *  so the caller can route on it without having guessed it from the form. */
   signInWithPassword: (email: string, password: string) => Promise<SignInResult>
+  /** Send a login code through the server's configured SMS transport. */
+  requestPhoneSignInCode: (phone: string, locale: 'ar' | 'en') => Promise<RequestPhoneCodeResult>
+  /** Exchange the SMS code for the same token pair as password sign-in. */
+  signInWithPhone: (phone: string, code: string) => Promise<SignInResult>
+  /** `POST /auth/sso/callback`: the provider's `code` + `state` for our tokens. */
+  completeSso: (code: string, state: string) => Promise<SignInResult>
   signOut: () => void
   /** Called by anything that receives a 401 from the API, so one rejected
    *  request ends the session rather than every subsequent one failing. */
@@ -308,10 +325,6 @@ const SessionContext = createContext<SessionValue | null>(null)
 
 const LIVE = API_URL !== ''
 
-function authUrl(path: string): string {
-  return `${API_URL.replace(/\/$/, '')}/auth${path}`
-}
-
 interface TokenResponse {
   accessToken: string
   /** Absent under the server's cookie transport: the token is then an httpOnly
@@ -321,34 +334,9 @@ interface TokenResponse {
   user: SessionUser
 }
 
-async function authFetch(
-  path: string,
-  init: RequestInit & { token?: string; csrf?: boolean } = {},
-): Promise<{ ok: boolean; status: number; body: unknown; retryAfter?: number }> {
-  const { token, csrf, ...rest } = init
-  const headers = new Headers(rest.headers)
-  headers.set('accept', 'application/json')
-  if (rest.body) headers.set('content-type', 'application/json')
-  if (token) headers.set('authorization', `Bearer ${token}`)
-  /* The server's cookie transport refuses refresh and logout without it: a
-   * custom header forces a CORS preflight that only allowed origins pass. Sent
-   * in body mode too, where it is ignored, so switching the server over needs
-   * no client release. */
-  if (csrf) headers.set('x-salis-csrf', '1')
-  let response: Response
-  try {
-    response = await fetch(authUrl(path), { ...rest, headers, credentials: 'include' })
-  } catch {
-    return { ok: false, status: 0, body: null }
-  }
-  const text = await response.text()
-  const retryAfter = Number(response.headers?.get('retry-after') ?? NaN)
-  return {
-    ok: response.ok,
-    status: response.status,
-    body: text ? (JSON.parse(text) as unknown) : null,
-    ...(Number.isFinite(retryAfter) && retryAfter > 0 ? { retryAfter } : {}),
-  }
+function errorCode(body: unknown, fallback: string): string {
+  const envelope = body as { error?: { code?: string } } | null
+  return envelope?.error?.code ?? fallback
 }
 
 function errorMessage(body: unknown, fallback: string): string {
@@ -597,33 +585,28 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setDemoSignedIn(true)
   }, [])
 
-  const signInWithPassword = useCallback(
-    async (email: string, password: string): Promise<SignInResult> => {
+  /* Login and the SSO callback answer the same `TokenResponse`, adopted alike. */
+  const exchangeForSession = useCallback(
+    async (path: string, body: unknown, refused: string): Promise<SignInResult> => {
       if (!LIVE) {
         return {
           ok: false,
           message: 'This build has no API configured, so there is no account to sign in to.',
+          code: 'unsupported',
         }
       }
-      const result = await authFetch('/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      })
+      const result = await authFetch(path, { method: 'POST', body: JSON.stringify(body) })
       if (!result.ok) {
         return {
           ok: false,
-          message:
-            result.status === 0
-              ? 'The server could not be reached.'
-              : errorMessage(result.body, 'That email or password is not correct.'),
+          message: result.status === 0 ? 'The server could not be reached.' : errorMessage(result.body, refused),
+          code: result.status === 0 ? 'network' : errorCode(result.body, 'unauthenticated'),
           ...(result.status === 429 && result.retryAfter ? { lockedForSeconds: result.retryAfter } : {}),
         }
       }
       const tokens = result.body as TokenResponse
       adopt(tokens)
-      /* `isRoleId` guards the boundary: a role the client does not know is not
-       * silently treated as one it does. `roleMeta` fails closed on it either
-       * way, and the API decides regardless — this only picks a landing page. */
+      /* `isRoleId`: an unknown role is never treated as a known one. */
       return {
         ok: true,
         role: isRoleId(tokens.user?.role) ? tokens.user.role : DEFAULT_ROLE,
@@ -632,6 +615,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     },
     [adopt],
   )
+  const signInWithPassword = useCallback((email: string, password: string) =>
+    exchangeForSession('/login', { email, password }, 'That email or password is not correct.'), [exchangeForSession])
+  const signInWithPhone = useCallback(
+    async (phone: string, code: string): Promise<SignInResult> => {
+      const destination = normalizeLoginPhone(phone)
+      if (!destination) {
+        return { ok: false, message: 'That phone number or code is not correct.', code: 'bad_request' }
+      }
+      return exchangeForSession(
+        '/verify-otp',
+        { destination, otp: code, purpose: 'login' },
+        'That phone number or code is not correct.',
+      )
+    },
+    [exchangeForSession],
+  )
+  const completeSso = useCallback((code: string, state: string) =>
+    exchangeForSession('/sso/callback', { code, state }, 'Single sign-on was refused.'), [exchangeForSession])
 
   const signOut = useCallback(() => {
     if (LIVE) {
@@ -939,6 +940,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       deleteAccount,
       register,
       signInWithPassword,
+      requestPhoneSignInCode,
+      signInWithPhone,
+      completeSso,
       signOut,
       reportSessionInvalid,
       listDevices,
@@ -971,6 +975,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     user,
     signIn,
     signInWithPassword,
+    requestPhoneSignInCode,
+    signInWithPhone,
+    completeSso,
     signOut,
     reportSessionInvalid,
     listDevices,

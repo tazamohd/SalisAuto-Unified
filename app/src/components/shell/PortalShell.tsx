@@ -391,7 +391,11 @@ const SURFACES: readonly PortalConfig[] = [
     base: '/supplier-portal',
     title: 'Supplier Portal',
     icon: 'Truck',
-    /* The vendor self-service screen serves the same audience on a flat route. */
+    /* The vendor's entry route is registered flat, not under the base as a
+     * path segment — the same shape the technician screens use — so it is
+     * claimed here rather than by `base` alone. Without it the supplier's
+     * own landing screen rendered under the generic "Portal" chrome with no
+     * navigation at all. */
     routes: ['/vendor-supplier-portal'],
     nav: [
       { to: '/supplier-portal', icon: 'Home', label: 'Home', screen: 'SupplierPortal', end: true },
@@ -504,6 +508,15 @@ const SURFACES: readonly PortalConfig[] = [
       },
     ],
   },
+  /* The purchase agent's and the client portal's flat routes were claimed on
+   * this branch while the same two surfaces were landing on main. Both bases
+   * have an entry above now -- each with more destinations and the `primary`
+   * flags the phone bar reads -- and `surfaceFor` takes the first match, so
+   * the pair that stood here was never reached. One entry per base: a second
+   * is unreachable by construction.
+   *
+   * `ar-supplement.ts` still carries وكيل المشتريات and بوابة العميل from the
+   * titles those entries used; the titles above are the ones that render. */
 ]
 
 /** The last-resort identity for a portal route nobody registered: the shell
@@ -523,8 +536,9 @@ function claims(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`)
 }
 
-/** Which portal a route belongs to, or `UNREGISTERED` when none claims it.
- *  Exported so the route table can be checked without mounting the shell. */
+/** The surface a route belongs to: the first whose base or claimed routes
+ *  own the path, else the unregistered fallback. Exported so the routing table
+ *  can be checked without mounting the shell. */
 export function surfaceFor(pathname: string): PortalConfig {
   return (
     SURFACES.find(

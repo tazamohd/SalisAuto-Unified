@@ -12,7 +12,7 @@
 
 # Domain — Reporting and analytics
 
-**Status:** GENERATED · **Capability:** CAP-REPORTING · **Sources as of:** 2026-11-14
+**Status:** GENERATED · **Capability:** CAP-REPORTING · **Sources as of:** 2026-11-19
 
 ## Purpose and scope
 
@@ -75,7 +75,7 @@ _No lifecycle in the contract belongs to this domain._
 | D-ReportsAnalytics | `/reports-analytics` | app | yes | yes | yes | yes | verified | yes |
 | D-SalesReports | `/sales-reports` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopReports | `/workshop-reports` | app | yes | yes | yes | yes | verified | yes |
-| D-Report-Export | `/report-export` | app | **mock** | — | — | — | verified | yes |
+| D-Report-Export | `/report-export` | app | yes | yes | yes | yes | verified | yes |
 | F-129 | `/business-intelligence` | app | yes | yes | yes | yes | verified | yes |
 | F-130 | `/business-intelligence-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-131 | `/business-heatmaps` | app | yes | yes | yes | yes | verified | yes |
@@ -85,9 +85,7 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **1 of 18 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

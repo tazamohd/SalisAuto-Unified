@@ -166,7 +166,7 @@ describe('TrainingLMS (fixture build)', () => {
        * success is reported, and the percentage stays where the enrolments on
        * record put it. */
       expect(await screen.findByText('Could not update enrolment')).toBeInTheDocument()
-      expect(screen.getByText(/This build reads demo data/)).toBeInTheDocument()
+      expect(screen.getByText(/This build shows demo data\. Saving needs the workshop's server, which this build is not connected to\./)).toBeInTheDocument()
       expect(screen.queryByText('Marked as completed')).toBeNull()
       expect(within(await rowFor('Regulatory Compliance 2026')).getByText('0%')).toBeInTheDocument()
     } finally {
@@ -194,7 +194,7 @@ describe('TrainingLMS (fixture build)', () => {
        * success is reported, and the head count stays at zero because no
        * enrolment was written. */
       expect(await screen.findByText('Could not enrol employee')).toBeInTheDocument()
-      expect(screen.getByText(/This build reads demo data/)).toBeInTheDocument()
+      expect(screen.getByText(/This build shows demo data\. Saving needs the workshop's server, which this build is not connected to\./)).toBeInTheDocument()
       expect(screen.queryByText('Employee enrolled')).toBeNull()
       expect(within(await rowFor('Electrical Systems Overview')).getByText('0')).toBeInTheDocument()
     } finally {

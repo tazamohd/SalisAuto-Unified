@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { AppointmentReminders } from '@/screens/crm/AppointmentReminders'
 
 /** Appointment Reminders (BLK-013 wave 2, pack AG). Graduated from a FeatureDef
  *  whose tiles included "Sent Today · Delivered" and a "No-Show Rate" — neither
