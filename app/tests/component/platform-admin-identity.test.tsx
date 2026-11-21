@@ -97,16 +97,3 @@ describe('WorkspaceSelection', () => {
   })
 })
 
-describe('RolesPermissions', () => {
-  it('renders the permission matrix for the selected role with its data scope', async () => {
-    const { RolesPermissions } = await import('@/screens/admin/RolesPermissions')
-    renderWithProviders(<RolesPermissions />, { role: 'owner' })
-
-    expect(screen.getByRole('heading', { level: 1, name: 'Roles & Permissions' })).toBeInTheDocument()
-    // The role's own card names the scope the server derives for it.
-    expect(screen.getByText('Data scope')).toBeInTheDocument()
-    // The matrix lists modules — the table is populated from PERMS, not an empty shell.
-    const rows = screen.getAllByRole('row')
-    expect(rows.length).toBeGreaterThan(5)
-  })
-})

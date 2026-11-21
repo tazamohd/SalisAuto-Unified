@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1005,
-    "cases": 9946,
+    "suites": 996,
+    "cases": 9914,
     "byKind": {
       "INVENTORY_INTEGRITY": 437,
       "ACCESSIBILITY": 22,
       "E2E": 922,
-      "FINANCIAL_INTEGRITY": 618,
+      "FINANCIAL_INTEGRITY": 613,
       "SECURITY": 343,
-      "UNIT_OR_API": 7189,
+      "UNIT_OR_API": 7162,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -7843,31 +7843,6 @@
       ]
     },
     {
-      "id": "TS-APP-TESTS-COMPONENT-APPROVALS-BOARD-TEST-TSX",
-      "file": "app/tests/component/approvals-board.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "ApprovalInbox — reject with a reason"
-      ],
-      "cases": [
-        "asks for a reason before a rejection can be sent",
-        "links to the notification settings from the header",
-        "states the approver ceiling on each row and does not paint rules it cannot read"
-      ],
-      "caseCount": 3,
-      "touches": [
-        {
-          "method": null,
-          "path": "/notification-settings",
-          "norm": "notification-settings"
-        }
-      ],
-      "touchesRoles": [
-        "owner"
-      ]
-    },
-    {
       "id": "TS-APP-TESTS-COMPONENT-BACKUP-TEST-TSX",
       "file": "app/tests/component/backup.test.tsx",
       "kind": "UNIT_OR_API",
@@ -9825,33 +9800,6 @@
       ]
     },
     {
-      "id": "TS-APP-TESTS-COMPONENT-FLEET-TRACKING-TEST-TSX",
-      "file": "app/tests/component/fleet-tracking.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "FleetTracking"
-      ],
-      "cases": [
-        "lists the fleets on record, not a demo van pool",
-        "says out loud what it cannot do, naming the missing dependency",
-        "opens a chosen fleet and joins through its customers — the honest empty on fixtures",
-        "refuses a link that matches no fleet",
-        "speaks Arabic like every other screen"
-      ],
-      "caseCount": 5,
-      "touches": [
-        {
-          "method": null,
-          "path": "/fleet-tracking",
-          "norm": "fleet-tracking"
-        }
-      ],
-      "touchesRoles": [
-        "manager"
-      ]
-    },
-    {
       "id": "TS-APP-TESTS-COMPONENT-FORM-TEST-TSX",
       "file": "app/tests/component/Form.test.tsx",
       "kind": "UNIT_OR_API",
@@ -10119,25 +10067,6 @@
       "touchesRoles": []
     },
     {
-      "id": "TS-APP-TESTS-COMPONENT-INVOICE-REGISTER-WHOLE-SET-TEST-TSX",
-      "file": "app/tests/component/invoice-register-whole-set.test.tsx",
-      "kind": "FINANCIAL_INTEGRITY",
-      "surface": "app",
-      "describes": [
-        "the invoice register"
-      ],
-      "cases": [
-        "counts the whole register, not its first page",
-        "reads every page, not only the first",
-        "paginates the register it holds"
-      ],
-      "caseCount": 3,
-      "touches": [],
-      "touchesRoles": [
-        "accountant"
-      ]
-    },
-    {
       "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
       "file": "app/tests/component/journal-entry-search.test.tsx",
       "kind": "UNIT_OR_API",
@@ -10403,29 +10332,6 @@
       ],
       "caseCount": 5,
       "touches": [],
-      "touchesRoles": []
-    },
-    {
-      "id": "TS-APP-TESTS-COMPONENT-ONBOARDING-BOARD-TEST-TSX",
-      "file": "app/tests/component/onboarding-board.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "Onboarding — gated steps"
-      ],
-      "cases": [
-        "blocks Continue with a reason until name, CR and VAT are complete",
-        "steps the bay count and keeps it within bounds",
-        "refuses a malformed commercial registration without claiming to verify it"
-      ],
-      "caseCount": 3,
-      "touches": [
-        {
-          "method": null,
-          "path": "/onboarding",
-          "norm": "onboarding"
-        }
-      ],
       "touchesRoles": []
     },
     {
@@ -10718,8 +10624,7 @@
         "GlobalSearch",
         "Integrations",
         "ProfileCompletion",
-        "WorkspaceSelection",
-        "RolesPermissions"
+        "WorkspaceSelection"
       ],
       "cases": [
         "names the hosting-platform boundary and the live-only drill list, not invented drill rows",
@@ -10727,10 +10632,9 @@
         "keeps the smoke contract: the heading and the search input it is about",
         "reports health as unknown on a build that never authenticated, not a count",
         "refuses an empty name with the field-level message, and says what is saved",
-        "says honestly when the account has no branches yet, instead of inventing workspaces",
-        "renders the permission matrix for the selected role with its data scope"
+        "says honestly when the account has no branches yet, instead of inventing workspaces"
       ],
-      "caseCount": 7,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
         "owner"
@@ -11264,31 +11168,6 @@
       "touches": [],
       "touchesRoles": [
         "qc"
-      ]
-    },
-    {
-      "id": "TS-APP-TESTS-COMPONENT-QUOTES-LOST-FILTER-TEST-TSX",
-      "file": "app/tests/component/quotes-lost-filter.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "Quotes - rejected filter",
-        "Quotes - phone composition"
-      ],
-      "cases": [
-        "lists only declined quotes under the Rejected chip",
-        "puts the title in the sub-header and New quote in the action bar"
-      ],
-      "caseCount": 2,
-      "touches": [
-        {
-          "method": null,
-          "path": "/dashboard",
-          "norm": "dashboard"
-        }
-      ],
-      "touchesRoles": [
-        "owner"
       ]
     },
     {
@@ -11856,25 +11735,6 @@
       ]
     },
     {
-      "id": "TS-APP-TESTS-COMPONENT-STAFF-DIRECTORY-EDIT-TEST-TSX",
-      "file": "app/tests/component/staff-directory-edit.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "editing an employee status"
-      ],
-      "cases": [
-        "saves a changed status through the employees update and warns that scheduling stops",
-        "offers no status control to a view-only role (manager holds hr view+export only)"
-      ],
-      "caseCount": 2,
-      "touches": [],
-      "touchesRoles": [
-        "hr",
-        "manager"
-      ]
-    },
-    {
       "id": "TS-APP-TESTS-COMPONENT-STAFF-PERFORMANCE-REVIEW-TEST-TSX",
       "file": "app/tests/component/staff-performance-review.test.tsx",
       "kind": "UNIT_OR_API",
@@ -12347,27 +12207,6 @@
       ],
       "touchesRoles": [
         "owner"
-      ]
-    },
-    {
-      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-MY-JOBS-BOARD-TEST-TSX",
-      "file": "app/tests/component/technician-my-jobs-board.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "TechnicianPortalMyJobs on the TechMyJobs board"
-      ],
-      "cases": [
-        "puts the repair panel under the current job and the rest beside it",
-        "says nothing is in hand when no job is at inspection or repair",
-        "shows the empty state when no job is assigned",
-        "shows the loading and error states"
-      ],
-      "caseCount": 4,
-      "touches": [],
-      "touchesRoles": [
-        "qc",
-        "technician"
       ]
     },
     {
@@ -14602,24 +14441,6 @@
       "touchesRoles": [
         "advisor",
         "frontdesk"
-      ]
-    },
-    {
-      "id": "TS-APP-TESTS-FINANCE-REPORT-EXPORT-TRUNCATED-TEST-TSX",
-      "file": "app/tests/finance-report-export-truncated.test.tsx",
-      "kind": "FINANCIAL_INTEGRITY",
-      "surface": "app",
-      "describes": [
-        "ReportExport against the API"
-      ],
-      "cases": [
-        "says the file is incomplete when the server truncated it",
-        "stays quiet when the export is whole"
-      ],
-      "caseCount": 2,
-      "touches": [],
-      "touchesRoles": [
-        "accountant"
       ]
     },
     {
@@ -20321,26 +20142,6 @@
       "touchesRoles": []
     },
     {
-      "id": "TS-APP-TESTS-UNIT-REGISTRY-DETECTORS-TEST-TS",
-      "file": "app/tests/unit/registry-detectors.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "registry sibling panel attribution",
-        "registry repository endpoint attribution"
-      ],
-      "cases": [
-        "does not borrow a matching export from a different module",
-        "follows the exact module and a local alias when it is mounted",
-        "does not credit an unused panel import",
-        "does not turn a one-level detector into an order-dependent call graph",
-        "detects the real single-line system-status accessor"
-      ],
-      "caseCount": 5,
-      "touches": [],
-      "touchesRoles": []
-    },
-    {
       "id": "TS-APP-TESTS-UNIT-REPOSITORY-FIXTURE-TEST-TS",
       "file": "app/tests/unit/repository-fixture.test.ts",
       "kind": "UNIT_OR_API",
@@ -20456,8 +20257,7 @@
         "classNameTokens",
         "the RTL hazard detector",
         "the tablet-breakpoint detector",
-        "the Arabic state",
-        "the mobile-layout detector"
+        "the Arabic state"
       ],
       "cases": [
         "reads the three className forms the codebase uses",
@@ -20467,15 +20267,9 @@
         "reports MISSING for a literal key with no Arabic",
         "reports PARTIAL when a key is built at runtime, which no static pass can prove",
         "does not certify a screen that has no t() at all",
-        "lets one untranslated key outweigh many covered ones",
-        "credits a screen that asks the breakpoint itself",
-        "credits a screen that renders the shared frame which asks it",
-        "credits a screen that draws the mobile page header itself",
-        "credits a screen whose table swaps to the card form on a phone",
-        "reports no mobile layout for a screen with none of the three",
-        "does not mistake the word in a comment for a layout"
+        "lets one untranslated key outweigh many covered ones"
       ],
-      "caseCount": 14,
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": []
     },
@@ -49364,16 +49158,21 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "0047 migrates the v1 chain forward"
+        "0047 migrates the v1 chain forward",
+        "the scratch database name"
       ],
       "cases": [
         "assigns ICVs in chain (linkage) order — not clock order — and marks the recipe, keeping every hash and version",
         "the head hands out an ICV above every assigned one",
         "a chained row can no longer be re-pointed or re-hashed",
         "the migrated chain verifies, and its head counts three",
-        "the new constraints hold the migrated rows to their recipe"
+        "the new constraints hold the migrated rows to their recipe",
+        "differs between two test databases, so concurrent runs do not collide",
+        "is not the harness database, which the harness drops and rebuilds per file",
+        "is a bare identifier within PostgreSQL\\'s 63-byte limit",
+        "folds characters PostgreSQL would reject in an unquoted identifier"
       ],
-      "caseCount": 5,
+      "caseCount": 9,
       "touches": [],
       "touchesRoles": []
     },

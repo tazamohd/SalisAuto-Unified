@@ -5043,36 +5043,16 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Low stock alerts": "تنبيهات انخفاض المخزون",
   "Performance metrics not available": "مقاييس الأداء غير متاحة",
   "Average delivery time, on-time rate and fill rate are computed by the server once order history exists.": "يحسب الخادم متوسط وقت التسليم ومعدل الالتزام بالمواعيد ومعدل تنفيذ الطلبات عند توفر سجل الطلبات.",
-  "Manage notifications": "إدارة الإشعارات",
-  "Kinds of notice that reach your phone": "أنواع الإشعارات التي تصل إلى هاتفك",
-  "Your notification choices are saved on the server, so there is nothing to show without the live service.": "تُحفظ اختياراتك للإشعارات على الخادم، فلا يوجد ما يُعرض دون الخدمة المباشرة.",
   // Technicians & bays — the TechBoard port of Service Bay Dashboard.
-  "On a job": "على مهمة",
-  "No job on the floor": "لا مهمة في الورشة",
-  "Every job on the floor has a technician": "كل مهمة في الورشة لها فني",
-  "Unassigned job cards can be listed only with the whole floor in view, so none is listed here.": "لا يمكن إدراج بطاقات العمل غير المُسندة إلا مع عرض الورشة كاملة، لذا لا يُدرج هنا أي منها.",
-  "Shift presence, utilisation and billed-to-clocked efficiency are not shown here: they belong to the time clock and Technician KPIs.": "لا تُعرض هنا الحضور في الوردية ونسبة الإشغال وكفاءة الفوترة إلى الساعات المسجلة: فهي من ساعة الدوام ومؤشرات أداء الفنيين.",
   // Workshop flow port — group D (ShiftRoster, TechMyJobs, TechnicianProfile, RepairGuide)
-  "Shifts this week": "الورديات هذا الأسبوع",
   "No shift": "لا وردية",
   "Current job": "المهمة الحالية",
-  "On the clock": "يعمل الآن",
-  "Clocked this week": "ساعات الحضور هذا الأسبوع",
-  "Last week": "الأسبوع الماضي",
   "Daily hours": "الساعات اليومية",
-  "Hours are measured by the live time clock, which needs the API.": "تُقاس الساعات بساعة الدوام المباشرة، وتحتاج إلى الخادم.",
-  "Today's time log": "سجل اليوم",
-  "Nothing logged today": "لا سجل اليوم",
-  "Your punches for today appear here once you clock in.": "تظهر بصماتك لليوم هنا بعد تسجيل الحضور.",
   "Repair guide": "دليل الإصلاح",
   "Library": "المكتبة",
   "guides": "دليلاً",
-  "No guides match": "لا أدلة مطابقة",
-  "Specs & tools": "القيم والأدوات",
   "Standard time": "الوقت المعياري",
   "Bulletin": "نشرة",
-  "No repair guides yet": "لا أدلة إصلاح بعد",
-  "Guides appear here once procedures are added to the technician knowledge base.": "تظهر الأدلة هنا بعد إضافة الإجراءات إلى قاعدة معرفة الفنيين.",
   // Workshop flow port — group B (billing & reporting)
   "A payment cannot exceed the outstanding balance.": "لا يمكن أن تتجاوز الدفعة الرصيد المستحق.",
   "A payment must be greater than zero.": "يجب أن تكون الدفعة أكبر من الصفر.",
@@ -5082,13 +5062,10 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   //  generated dictionary reads it as variance, so this needs its own key.
   "Collected today": "المُحصّل اليوم",
   "Enter the amount received.": "أدخل المبلغ المستلم.",
-  "How the outstanding money splits by age": "توزيع المبالغ المستحقة حسب العمر",
-  "In this bucket": "في هذه الفئة",
   "No accounts in this bucket": "لا توجد حسابات في هذه الفئة",
   "Oldest": "الأقدم",
   "Open an invoice and choose Record payment.": "افتح فاتورة واختر تسجيل دفعة.",
   "Payment status": "حالة الدفع",
-  "Receivable balances by customer": "أرصدة الذمم حسب العميل",
   "Tendered": "المدفوع نقداً",
   // Report export — explicit empty list state (lead integration)
   "This list has no rows yet": "لا توجد صفوف في هذه القائمة بعد",
@@ -5108,7 +5085,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   //  The sign-in, OTP and two-factor screens share one navy footer, and it was
   //  the last English on all three in an Arabic session. The dictionary already
   //  reads the brand as «ساليس أوتو» elsewhere, so the footer follows it.
-  "© 2026 SALIS AUTO": "© 2026 ساليس أوتو",
   //  A fleet contract's own state, which the tracking list renders through
   //  `t()` the way it already renders «active».
   "renewal": "قابل للتجديد",

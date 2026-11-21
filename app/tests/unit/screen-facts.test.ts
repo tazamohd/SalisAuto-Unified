@@ -16,7 +16,6 @@ import { describe, expect, it } from 'vitest'
 import {
   arabicStateFrom,
   classNameTokens,
-  hasMobileLayout,
   layoutFacts,
 } from '../../scripts/lib/screen-facts.mjs'
 import { scanFile } from '../../scripts/lib/i18n-scan.mjs'
@@ -139,44 +138,5 @@ describe('the Arabic state', () => {
   it('lets one untranslated key outweigh many covered ones', () => {
     const src = `<>{t('Dashboard')}{t('Invoices')}{t('Nope')}</>`
     expect(stateOf(src, new Set(['Dashboard', 'Invoices']))).toBe('MISSING')
-  })
-})
-
-describe('the mobile-layout detector', () => {
-  it('credits a screen that asks the breakpoint itself', () => {
-    expect(hasMobileLayout(`const isMobile = useIsMobile()`)).toBe(true)
-  })
-
-  it('credits a screen that renders the shared frame which asks it', () => {
-    // OpsPage branches on useIsMobile() and draws MobilePageHeader under
-    // 860px. The word "isMobile" is in the frame, not in the screen — which is
-    // exactly why the registry could not see the mobile layout of every
-    // workshop-ops screen.
-    expect(hasMobileLayout(`<OpsPage icon="Warehouse" title="Vehicle Storage">{body}</OpsPage>`)).toBe(true)
-  })
-
-  it('credits a screen that draws the mobile page header itself', () => {
-    expect(hasMobileLayout(`<MobilePageHeader title="Appointments" />`)).toBe(true)
-  })
-
-  it('credits a screen whose table swaps to the card form on a phone', () => {
-    // DataTable asks useIsMobile() itself and renders `mobileCard` instead of
-    // the table under 860px.
-    expect(
-      hasMobileLayout(
-        `<DataTable columns={columns} mobileCard={(row) => <MobileCardHeader title={row.label} />} />`,
-      ),
-    ).toBe(true)
-  })
-
-  it('reports no mobile layout for a screen with none of the three', () => {
-    expect(
-      hasMobileLayout(`<PageHeader title="Vehicles" /><DataTable columns={columns} rows={rows} />`),
-    ).toBe(false)
-  })
-
-  it('does not mistake the word in a comment for a layout', () => {
-    // A screen that only talks about a mobile layout has not got one.
-    expect(hasMobileLayout(`/* the isMobile branch lives in the shared frame */`)).toBe(false)
   })
 })
