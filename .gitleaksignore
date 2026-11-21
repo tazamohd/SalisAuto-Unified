@@ -18,6 +18,51 @@ f8568f364a700e57737b3e2d9a4b9a95b5c05122:server/tests/storage-s3.test.ts:aws-acc
 8fe8b8bdabaed3b5a39d744782514747f2abc11c:server/tests/impersonation.test.ts:generic-api-key:280
 8fe8b8bdabaed3b5a39d744782514747f2abc11c:server/tests/impersonation.test.ts:generic-api-key:415
 8fe8b8bdabaed3b5a39d744782514747f2abc11c:server/tests/impersonation.test.ts:generic-api-key:435
+# server/tests/payment-acceptance-boundary.test.ts gives the Moyasar provider
+# mock a test-mode secret key, publishable key and webhook secret. They are the
+# provider's `sk_test_`/`pk_test_`/`whsec_` shapes with made-up bodies, accepted
+# only by the in-process mock (tests/provider-mocks.ts) and never by Moyasar.
+3bb4435306757beb693fe2b56691f30975f2968c:server/tests/payment-acceptance-boundary.test.ts:generic-api-key:36
+3bb4435306757beb693fe2b56691f30975f2968c:server/tests/payment-acceptance-boundary.test.ts:generic-api-key:37
+3bb4435306757beb693fe2b56691f30975f2968c:server/tests/payment-acceptance-boundary.test.ts:generic-api-key:38
+# motaz/conductor-state/snapshot.json records the SHA-256 of each file it
+# tracks, keyed by path. The key that trips `generic-api-key` is the path
+# project-control/SECRET_ROTATION_LOG.json, and the value is that file's
+# content hash: a digest, not a credential.
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:motaz/conductor-state/snapshot.json:generic-api-key:406
+8cd9935045088ae9a3b913d84a1c528cf1696b03:motaz/conductor-state/snapshot.json:generic-api-key:405
+5cee2b7b638687ef920887c00d53b2d36b03ac80:motaz/conductor-state/snapshot.json:generic-api-key:408
+
+# project/2/API keys _ Google AI Studio.mhtml is a saved copy of the Google AI
+# Studio API-keys page. PR #286 recorded the owner's choice not to rewrite
+# history for it, and these commit-scoped fingerprints suppress it in the
+# history that every PR scan range still covers. That is now the ONLY thing
+# they do: fix/main-green-2026-11-20 removed the file from the tracked tree,
+# and project-control/SECRET_ROTATION_LOG.json ROT-005 is the current
+# disposition - still `pending`, because the keys that existed when the page
+# was saved (2026-09) have not been revoked yet. Read ROT-005, not this block,
+# for what is owed.
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:483
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:565
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:600
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:608
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:617
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:633
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:668
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:676
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:685
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:701
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:737
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:745
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:754
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:770
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:805
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:822
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:942
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:950
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:959
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:975
+0e43e52e8dbb1387f5076f75c7af259f7e0c8b84:project/2/API keys _ Google AI Studio.mhtml:generic-api-key:18082
 
 # ---- 2026-11-20 full-tree dir scan (gitleaks 8.30.1, fix/main-green-2026-11-20) ----
 # Directory-scan fingerprints (file:rule:line). Every entry below is a

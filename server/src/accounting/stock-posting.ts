@@ -14,10 +14,34 @@
  *  never opened its books, and posts the entry.
  */
 import type { MovementType } from '@salis/contract'
-import { stockMovementPosting } from '@salis/contract/rules'
+import { STOCK_ACCOUNT, stockMovementPosting } from '@salis/contract/rules'
 import type { Principal, Tx } from '../db/tenant'
 import { ensureBaseChart } from './chart'
 import { postOnce } from './posting'
+
+/** Which account each side of the contract's stock rule lands on.
+ *
+ *  The rule names the base chart's accounts so both sides of the wire can read
+ *  it, but a posting resolves accounts the way every other posting rule does:
+ *  by the organization's default account for the role (finance F1-03,
+ *  `company_accounting_settings`). An accountant who maps Inventory to 1210
+ *  moves the goods receipt with it (`procurement.ts`, `role: 'inventory'`),
+ *  and a stock issue has to credit that same account or the two disagree.
+ *
+ *  Cost of sales is the one side with no role in `ACCOUNT_ROLES` yet, so it
+ *  stays on the chart's account by code until one is added. */
+type StockLineTarget = { role: 'inventory' | 'payable' | 'expense' } | { accountCode: string }
+
+const STOCK_LINE_TARGET: Readonly<Record<string, StockLineTarget>> = {
+  [STOCK_ACCOUNT.inventory]: { role: 'inventory' },
+  [STOCK_ACCOUNT.accountsPayable]: { role: 'payable' },
+  [STOCK_ACCOUNT.operatingExpenses]: { role: 'expense' },
+  [STOCK_ACCOUNT.costOfSales]: { accountCode: STOCK_ACCOUNT.costOfSales },
+}
+
+function stockLineTarget(accountCode: string): StockLineTarget {
+  return STOCK_LINE_TARGET[accountCode] ?? { accountCode }
+}
 
 /** The source a stock movement's entry is filed under.
  *
@@ -108,7 +132,7 @@ export async function postStockMovement(
     source: STOCK_POSTING_SOURCE,
     sourceId: args.movementId,
     lines: posting.lines.map((line) => ({
-      accountCode: line.accountCode,
+      ...stockLineTarget(line.accountCode),
       debitHalalas: line.debitHalalas,
       creditHalalas: line.creditHalalas,
     })),

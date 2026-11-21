@@ -96,7 +96,7 @@ export function TechnicianPortalJobDetail() {
     toast.show({ title: t('Job Detail'), description: job.id })
   }
 
-  if (jobs.isLoading) return <Loading label="Loading job card..." />
+  if (jobs.isLoading) return <Loading label={t('Loading job card...')} />
 
   if (jobs.isError) {
     return (

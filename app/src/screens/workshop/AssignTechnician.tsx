@@ -183,7 +183,7 @@ export function AssignTechnicianControl({
             ) : null}
             {options.map((row) => (
               <option key={row._id} value={row._id}>
-                {row.specialty ? `${row.name} · ${row.specialty}` : row.name}
+                {row.specialty ? `${row.name} · ${t(row.specialty)}` : row.name}
               </option>
             ))}
           </Select>

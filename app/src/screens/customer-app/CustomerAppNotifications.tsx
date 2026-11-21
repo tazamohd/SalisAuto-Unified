@@ -101,8 +101,8 @@ export function CustomerAppNotifications() {
       {notifications.length === 0 ? (
         <EmptyState
           icon="Bell"
-          title="No notifications yet"
-          description="Messages from the workshop about your service, estimates and invoices appear here."
+          title={t('No notifications yet')}
+          description={t('Messages from the workshop about your service, estimates and invoices appear here.')}
         />
       ) : (
         notifications.map((note) => (

@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { EmptyState, Loading, ErrorState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import { Money, parseSar } from '@/components/ui/Money'
+import { Money, formatHalalas, parseSar } from '@/components/ui/Money'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, type RowOf } from '@/data/useCollection'
@@ -18,7 +18,17 @@ type Part = RowOf<'parts'>
  * Reads the real `parts` collection Inventory.tsx already reads. There is
  * no category or warehouse field on this collection, so those columns are
  * dropped rather than invented; "Status" and "Low Stock Alerts" use the
- * same `stock <= reorder` rule Inventory.tsx uses for its own alerts. */
+ * same `stock <= reorder` rule Inventory.tsx uses for its own alerts.
+ *
+ * Money is the part's sell price in integer halalas, the same reading
+ * SparePartsList.tsx uses. The column used to say "Unit Cost" over the sell
+ * price, and the value KPI summed floats into a hand-built "K SAR" string;
+ * the cost basis is redacted from roles that may not see margin, so the
+ * honest figure this role can always read is stock valued at sell price. */
+function priceHalalasOf(part: Part): number {
+  return typeof part.priceHalalas === 'number' ? part.priceHalalas : Math.round(parseSar(part.price) * 100)
+}
+
 export function PurchaseAgentInventory() {
   const { t } = usePreferences()
   const { data: parts = [], isLoading, isError, error, refetch } = useCollection('parts')
@@ -33,13 +43,13 @@ export function PurchaseAgentInventory() {
   }
 
   const totalUnits = parts.reduce((sum, p) => sum + p.stock, 0)
-  const totalValue = parts.reduce((sum, p) => sum + p.stock * parseSar(p.price), 0)
+  const totalValueHalalas = parts.reduce((sum, p) => sum + p.stock * priceHalalasOf(p), 0)
   const lowStockCount = parts.filter((p) => p.stock <= p.reorder).length
 
   const kpis = [
     { label: t('Total SKUs'), value: parts.length.toLocaleString(), icon: 'Package', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('Units on Hand'), value: totalUnits.toLocaleString(), icon: 'Boxes', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
-    { label: t('Inventory Value'), value: `${(totalValue / 1000).toFixed(0)}K SAR`, icon: 'DollarSign', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Inventory Value'), value: formatHalalas(totalValueHalalas), icon: 'DollarSign', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('Low Stock Alerts'), value: String(lowStockCount), icon: 'AlertTriangle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   ]
 
@@ -48,7 +58,7 @@ export function PurchaseAgentInventory() {
     { header: t('Part #'), cell: (p) => p.sku, code: true },
     { header: t('Qty'), cell: (p) => p.stock.toLocaleString() },
     { header: t('Reorder Lvl'), cell: (p) => p.reorder },
-    { header: t('Unit Cost'), cell: (p) => <Money sar={parseSar(p.price)} /> },
+    { header: t('Unit Price'), cell: (p) => <Money halalas={priceHalalasOf(p)} /> },
     { header: t('Status'), cell: (p) => <Badge background={statusStyle[statusOf(p)].bg} color={statusStyle[statusOf(p)].fg}>{t(statusOf(p))}</Badge> },
   ]
 
@@ -76,7 +86,7 @@ export function PurchaseAgentInventory() {
             <MobileCardHeader title={p.name} trailing={<Badge background={statusStyle[statusOf(p)].bg} color={statusStyle[statusOf(p)].fg}>{t(statusOf(p))}</Badge>} />
             <MobileCardRow label={t('Part #')}>{p.sku}</MobileCardRow>
             <MobileCardRow label={t('Qty on Hand')}>{p.stock.toLocaleString()}</MobileCardRow>
-            <MobileCardRow label={t('Unit Cost')}><Money sar={parseSar(p.price)} /></MobileCardRow>
+            <MobileCardRow label={t('Unit Price')}><Money halalas={priceHalalasOf(p)} /></MobileCardRow>
           </>
         )}
       />

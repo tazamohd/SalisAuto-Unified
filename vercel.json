@@ -5,7 +5,12 @@
   "redirects": [
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "www.salisauto.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.salisauto.app"
+        }
+      ],
       "destination": "/2030/",
       "permanent": false
     }

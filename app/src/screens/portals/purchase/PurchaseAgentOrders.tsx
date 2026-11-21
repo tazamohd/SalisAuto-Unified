@@ -22,7 +22,7 @@ const STATUS_LABEL: Record<PurchaseOrder['status'], string> = {
 const STATUS_STYLES: Record<PurchaseOrder['status'], { bg: string; fg: string }> = {
   draft: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
   approved: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  sent: { bg: 'rgba(10,94,215,.15)', fg: 'var(--salis-blue)' },
+  sent: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   receiving: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   received: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
   closed: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
@@ -53,7 +53,7 @@ export function PurchaseAgentOrders() {
   const columns: Column<PurchaseOrder>[] = [
     { header: t('Order'), cell: (o) => o.code, code: true },
     { header: t('Supplier'), cell: (o) => o.supplierName },
-    { header: t('Total'), cell: (o) => <Money sar={o.totalHalalas / 100} /> },
+    { header: t('Total'), cell: (o) => <Money halalas={o.totalHalalas} /> },
     { header: t('Ordered'), cell: (o) => o.orderedAt ?? '—' },
     { header: t('Status'), cell: (o) => <Badge background={STATUS_STYLES[o.status].bg} color={STATUS_STYLES[o.status].fg}>{t(STATUS_LABEL[o.status])}</Badge> },
   ]
@@ -81,7 +81,7 @@ export function PurchaseAgentOrders() {
           <>
             <MobileCardHeader title={o.code} code trailing={<Badge background={STATUS_STYLES[o.status].bg} color={STATUS_STYLES[o.status].fg}>{t(STATUS_LABEL[o.status])}</Badge>} />
             <MobileCardRow label={t('Supplier')}>{o.supplierName}</MobileCardRow>
-            <MobileCardRow label={t('Total')}><Money sar={o.totalHalalas / 100} /></MobileCardRow>
+            <MobileCardRow label={t('Total')}><Money halalas={o.totalHalalas} /></MobileCardRow>
             <MobileCardRow label={t('Ordered')}>{o.orderedAt ?? '—'}</MobileCardRow>
           </>
         )}

@@ -22,6 +22,7 @@
  *  routes in `routes/workshop-ops/*`, because each of their writes reads other
  *  rows under a lock (a bay, a loaner, a slot) or appends to a ledger.
  */
+import type { ChecklistTemplateItem } from '@salis/contract'
 import type { PgTable } from 'drizzle-orm/pg-core'
 import * as s from './db/schema'
 import { count, meta } from './present'
@@ -117,7 +118,7 @@ export const WORKSHOP_OPS_COLLECTIONS: readonly CollectionDef[] = [
       ...meta(row),
       name: row.name,
       nameAr: row.nameAr ?? null,
-      items: list<{ key: string; label: string; labelAr?: string }>(row.items),
+      items: list<ChecklistTemplateItem>(row.items),
       itemCount: count(row.itemCount),
       active: row.active,
     }),
@@ -143,7 +144,7 @@ export const WORKSHOP_OPS_COLLECTIONS: readonly CollectionDef[] = [
       jobCardId: row.jobCardId ?? null,
       vehicleId: row.vehicleId ?? null,
       vehicleLabel: row.vehicleLabel,
-      items: list<{ key: string; label: string; labelAr?: string }>(row.items),
+      items: list<ChecklistTemplateItem>(row.items),
       answers: list<{ key: string; result: string; note?: string }>(row.answers),
       status: row.status,
       passCount: count(row.passCount),
