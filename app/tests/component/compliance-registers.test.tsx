@@ -4,6 +4,15 @@ import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
 import { acceptFixtureWrites } from '../helpers/fixture-writes'
 import { removeFixtureRows, repository, seedFixtureRows } from '@/data/repository'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { ContractManagement } from '@/screens/accounting/ContractManagement'
+import { EnvironmentalCompliance } from '@/screens/compliance/EnvironmentalCompliance'
+import { EquipmentCalibration } from '@/screens/compliance/EquipmentCalibration'
+import { ISOQualityManagement } from '@/screens/compliance/ISOQualityManagement'
+import { SafetyIncidents } from '@/screens/compliance/SafetyIncidents'
 
 /** The five compliance registers besides Compliance Management (BLK-013 wave
  *  2, pack AF): ISO Quality Management, Environmental Compliance, Safety

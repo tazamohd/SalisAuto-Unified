@@ -4,6 +4,11 @@ import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
 import { acceptFixtureWrites } from '../helpers/fixture-writes'
 import { removeFixtureRows, repository, seedFixtureRows } from '@/data/repository'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { ComplianceManagement } from '@/screens/compliance/ComplianceManagement'
 
 /** Compliance Management (BLK-013 wave 2, pack AF) — was an honest `GapCard`.
  *

@@ -3,6 +3,11 @@ import { screen, within } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
 import { setViewportWidth } from '@/test-setup'
 import { expectEndpointKept } from './helpers/server-gap'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { InvoicePreview } from '@/screens/finance/InvoicePreview'
 
 /** InvoicePreview, TaxManagement and BankReconciliation as a user meets them.
  *

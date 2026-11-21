@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { renderScreen } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { UsersTeams } from '@/screens/admin/UsersTeams'
+import { RoleManagement } from '@/screens/settings/RoleManagement'
 
 /** The error states added to live-only reads that do not go through
  *  `useCollection` (BLK-013 pack U): the staff list behind Users & Teams and

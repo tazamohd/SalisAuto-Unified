@@ -10,7 +10,7 @@ Computed from the registry. Every line is a query, not an opinion.
 |---|---|---|---|---|
 | BLK-012 | HIGH | 1 rendering capabilities are visited but assert nothing | 07 | W2 |
 | BLK-009 | MEDIUM | 1 designs are not in the registry | 02 | W0 |
-| BLK-010 | MEDIUM | 55 screen files are unreachable from any route | 02 | W0 |
+| BLK-010 | MEDIUM | 54 screen files are unreachable from any route | 02 | W0 |
 
 ## BLK-013 — screens with no backend collection
 
@@ -86,7 +86,6 @@ Measured by `app/scripts/golden-paths.mjs` — 23 passing, 0 failing, 0 unwritte
 - `app/src/screens/dashboard/OperationalDashboard.tsx`
 - `app/src/screens/feature/FeatureLayouts.tsx`
 - `app/src/screens/feature/layouts.ts`
-- `app/src/screens/finance/invoice-detail-parts.tsx`
 - `app/src/screens/hr/StaffGap.tsx`
 - `app/src/screens/hr/payroll-modals.tsx`
 - `app/src/screens/hr/staff-modals.tsx`

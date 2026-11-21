@@ -3,6 +3,13 @@ import { screen } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
 import { setViewportWidth } from '@/test-setup'
 import { expectEndpointKept, expectNoDeveloperText } from './helpers/server-gap'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { VATSettings } from '@/screens/compliance/VATSettings'
+import { ZATCASettings } from '@/screens/compliance/ZATCASettings'
+import { ZakatSettings } from '@/screens/compliance/ZakatSettings'
 
 /** BLK-004 — the three tax-compliance screens.
  *
