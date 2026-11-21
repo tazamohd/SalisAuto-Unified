@@ -5012,27 +5012,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
-    "screenId": "D-RecordPayment",
-    "name": "RecordPayment",
-    "title": "RecordPayment",
-    "route": "/record-payment",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": "payments",
-    "category": "PRODUCT",
-    "domain": "workshop",
-    "owner": "08",
-    "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
-    "flags": [
-      "NO_CONTENT_ASSERTION"
-    ],
-    "inNav": false,
-    "designSource": "project/workshop-flow/RecordPayment.dc.html",
-    "designMobileSource": "project/workshop-flow/RecordPayment.Mobile.dc.html",
-    "featureMapSource": null
-  },
-  {
     "screenId": "D-Accounting-Dashboard",
     "name": "Accounting-Dashboard",
     "title": "Accounting-Dashboard",
@@ -5087,25 +5066,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
-    "featureMapSource": null
-  },
-  {
-    "screenId": "D-Inbox",
-    "name": "Inbox",
-    "title": "Inbox",
-    "route": "/inbox",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": "callcenter",
-    "category": "PRODUCT",
-    "domain": "workshop",
-    "owner": "08",
-    "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
-    "flags": [],
-    "inNav": true,
-    "designSource": "project/workshop-flow/Inbox.dc.html",
-    "designMobileSource": "project/workshop-flow/Inbox.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -6735,7 +6695,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
     "designSource": null,
@@ -8844,8 +8804,10 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
-    "flags": [],
+    "status": "IMPLEMENTED",
+    "flags": [
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,

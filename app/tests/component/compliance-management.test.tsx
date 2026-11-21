@@ -88,7 +88,7 @@ describe('ComplianceManagement — fixture refusal (D1)', () => {
     await user.type(screen.getByLabelText(/Regulator or Standard/), 'Civil Defense')
     await user.click(screen.getByRole('button', { name: /Record Obligation/ }))
 
-    expect(await within(dialog).findAllByText(/This build reads demo data/)).not.toHaveLength(0)
+    expect(await within(dialog).findAllByText(/This build shows demo data/)).not.toHaveLength(0)
     expect(screen.queryByText('Obligation recorded')).toBeNull()
     expect(screen.queryByText('Civil Defense certificate')).toBeNull()
   })
@@ -127,7 +127,7 @@ describe('ComplianceManagement — fixture refusal (D1)', () => {
 
       await user.click(within(row()).getByRole('button', { name: /Mark Met/ }))
       expect(await screen.findByText('Could not update the status')).toBeInTheDocument()
-      expect(screen.getByText(/This build reads demo data/)).toBeInTheDocument()
+      expect(screen.getByText(/This build shows demo data/)).toBeInTheDocument()
       expect(within(row()).getByText('Open')).toBeInTheDocument()
       expect(within(row()).getByRole('button', { name: /Mark Met/ })).toBeInTheDocument()
     } finally {

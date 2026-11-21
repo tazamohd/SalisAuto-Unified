@@ -32,7 +32,7 @@ describe('JobCards — New Job Card — fixture refusal (D1)', () => {
     await user.type(within(dialog).getByLabelText(/^Odometer/), '42180')
     await user.click(container.ownerDocument.querySelector('button[type="submit"]') as HTMLElement)
 
-    expect(await within(dialog).findByText(/This build reads demo data/)).toBeInTheDocument()
+    expect((await within(dialog).findAllByText(/This build shows demo data/)).length).toBeGreaterThan(0)
     expect(within(dialog).getByLabelText(/^Customer/)).toHaveValue('Ahmed Al-Rashid')
     expect(screen.queryByText('Job card created')).toBeNull()
   })

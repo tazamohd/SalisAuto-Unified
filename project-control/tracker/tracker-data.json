@@ -395,15 +395,6 @@
           "category": "PRODUCT"
         },
         {
-          "name": "RecordPayment",
-          "route": "/record-payment",
-          "status": "built",
-          "mobile": "responsive",
-          "mobileDone": false,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
           "name": "Accounting-Dashboard",
           "route": "/accounting",
           "status": "built",
@@ -427,15 +418,6 @@
           "status": "built",
           "mobile": "responsive",
           "mobileDone": false,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "Inbox",
-          "route": "/inbox",
-          "status": "built",
-          "mobile": "responsive",
-          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -3239,7 +3221,7 @@
           "route": "/technician-portal-profile",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4094,7 +4076,7 @@
           "route": "/ar-repair-guide",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "spec",
           "category": "EXTERNAL_DEPENDENCY"
         },
@@ -4238,7 +4220,7 @@
           "route": "/user-settings",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4372,8 +4354,8 @@
     }
   ],
   "totals": {
-    "total": 473,
-    "built": 473,
+    "total": 471,
+    "built": 471,
     "designedMobile": 114
   }
 }

@@ -176,26 +176,6 @@ describe('GoodsReceipt', () => {
     expect(String(key).length).toBeGreaterThanOrEqual(8)
   })
 
-  it('confirms the stock update inline, and a scanned part number lands on its quantity', async () => {
-    const user = userEvent.setup()
-    const api = fakeProcurement([poLine()])
-    mountReceipt({ api, loadOrder: async () => poRow(), partRequests: fakeRequests([]) })
-
-    const quantity = await screen.findByRole('textbox', { name: /Receiving now: Brake Pads \(Front\)/ })
-    const scan = screen.getByRole('textbox', { name: 'Scan part barcode' })
-    await user.type(scan, 'NO-SUCH-PART{Enter}')
-    expect(await screen.findByRole('alert')).toHaveTextContent('No line on this order has that part number.')
-
-    await user.clear(scan)
-    await user.type(scan, '{Enter}')
-    await user.type(scan, 'bp-fr-220{Enter}')
-    await waitFor(() => expect(quantity).toHaveFocus())
-    expect(scan).toHaveValue('')
-
-    await user.click(screen.getByRole('button', { name: /Confirm receipt and update stock/ }))
-    expect(await screen.findByRole('status')).toHaveTextContent('Stock updated')
-  })
-
   it('asks for over-receipt approval before sending overReceiptApproved', async () => {
     const user = userEvent.setup()
     const api = fakeProcurement([poLine()])

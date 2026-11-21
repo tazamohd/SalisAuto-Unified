@@ -12,11 +12,11 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-11-21
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 31 screens, 111 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 111 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
 
 
 ## Actors
@@ -233,7 +233,6 @@ stateDiagram-v2
 | D-Opportunities | `/opportunities` | app | yes | yes | yes | yes | verified | yes |
 | D-SMSCampaigns | `/smscampaigns` | app | yes | yes | yes | yes | verified | yes |
 | D-WhatsAppCampaigns | `/whats-app-campaigns` | app | yes | yes | yes | yes | verified | yes |
-| D-Inbox | `/inbox` | app | yes | yes | yes | yes | verified | yes |
 | F-006 | `/customer-loyalty` | app | yes | yes | yes | yes | verified | yes |
 | F-007 | `/customer-reviews-ratings` | app | yes | yes | yes | yes | verified | yes |
 | F-008 | `/referral-program` | app | yes | yes | yes | yes | verified | yes |
@@ -255,7 +254,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **5 of 31 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **5 of 30 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **2 of 111 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **3 lifecycles (`referralStatus`, `automationRunStatus`, `chatThreadStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.

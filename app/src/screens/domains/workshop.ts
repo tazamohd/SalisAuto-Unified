@@ -18,7 +18,6 @@ import { EstimateDetail } from '../workshop/EstimateDetail'
 import { AppointmentCalendar } from '../workshop/AppointmentCalendar'
 import { TechnicianSchedule } from '../workshop/TechnicianSchedule'
 import { TechnicianKB } from '../workshop/TechnicianKB'
-import { RepairGuide } from '../workshop/RepairGuide'
 import { OBDDiagnostics } from '../workshop/OBDDiagnostics'
 import { DiagnosticReport } from '../workshop/DiagnosticReport'
 import { WorkshopReports } from '../workshop/WorkshopReports'
@@ -67,7 +66,6 @@ export const SCREENS: DomainScreens = {
   AppointmentCalendar,
   TechnicianSchedule,
   TechnicianKB,
-  'AR-Repair-Guide': RepairGuide,
   OBDDiagnostics,
   DiagnosticReport,
   WorkshopReports,

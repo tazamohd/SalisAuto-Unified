@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { arabic, renderScreen } from '../helpers/render'
 
 /** Staff Scheduling (`Staff-Scheduling`, BLK-013 pack U) on a live build.
@@ -89,7 +89,6 @@ beforeEach(() => {
       shift(),
       shift({
         _id: '01SHIFT0002',
-        employeeId: '01EMP0002',
         employeeName: 'Ahmed Al-Rashid',
         startMinute: 1320,
         endMinute: 1800,
@@ -144,31 +143,6 @@ describe('the roster', () => {
     state.shifts = { rows: [], isLoading: false, isError: false, error: null }
     renderScreen(StaffScheduling, { role: 'manager' })
     expect(screen.getByText('No shifts on this day')).toBeInTheDocument()
-  })
-})
-
-describe('the week grid', () => {
-  it('draws one row per employee and seven day buttons, with draft and published shifts told apart', () => {
-    renderScreen(StaffScheduling, { role: 'manager' })
-    const grid = screen.getByRole('table', { name: 'Shifts this week' })
-    expect(within(grid).getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual([
-      expect.stringContaining('Ahmed Al-Rashid'),
-      expect.stringContaining('Fatima Al-Zahrani'),
-    ])
-    expect(within(grid).getAllByRole('button', { pressed: undefined })).toHaveLength(7)
-    expect(screen.getAllByText('No shift').length).toBeGreaterThan(0)
-  })
-
-  it('publishes every draft of the week from Publish rota', async () => {
-    renderScreen(StaffScheduling, { role: 'manager' })
-    fireEvent.click(screen.getByRole('button', { name: 'Publish rota' }))
-    await waitFor(() => expect(bulk).toHaveBeenCalled())
-    expect(bulk.mock.calls[0]![0]).toMatchObject({ kind: 'update', patch: { published: true } })
-  })
-
-  it('offers no Publish rota to a role that may not edit', () => {
-    renderScreen(StaffScheduling, { role: 'technician' })
-    expect(screen.queryByRole('button', { name: 'Publish rota' })).not.toBeInTheDocument()
   })
 })
 

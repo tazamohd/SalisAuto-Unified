@@ -8,7 +8,7 @@
 
 # Frontend design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Sources as of:** 2026-11-21
 
 Covers: the repository seam, screen states, navigation, Arabic and RTL, the mobile shell.
 

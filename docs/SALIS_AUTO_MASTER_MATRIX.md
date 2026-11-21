@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-473 capabilities · 473 rendering · 0 placeholder · 356 data-backed.
+471 capabilities · 471 rendering · 0 placeholder · 352 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -263,11 +263,9 @@
 | Daily-Close | `/daily-close` | app | payments | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 7 roles | route | PRODUCTION_READY |
 | RecordPayment | `/invoice-payment` | app | payments | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | TESTED |
 | Report-Export | `/report-export` | app | reports | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
-| RecordPayment | `/record-payment` | app | payments | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | DATA_BACKED |
 | Accounting-Dashboard | `/accounting` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | TESTED |
 | Notification-Settings | `/notification-settings` | app | settings | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 4 roles | route | TESTED |
 | System-Status | `/system-status` | app | settings | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 4 roles | route | TESTED |
-| Inbox | `/inbox` | app | callcenter | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 7 roles | route | DATA_BACKED |
 | Part-Detail | `/part-detail` | app | inventory | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 9 roles | route | PRODUCTION_READY |
 | Goods-Receipt | `/goods-receipt` | app | procurement | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 8 roles | route | PRODUCTION_READY |
 | EstimateApproval | `/estimate-approval` | public | ungated | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | TESTED |
@@ -353,7 +351,7 @@
 | Technician Portal Time Clock | `/technician-portal-time-clock` | app | timeclock | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | TESTED |
 | Technician Portal Parts | `/technician-portal-parts` | app | portaltech | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | TESTED |
 | Technician Portal Documentation | `/technician-portal-documentation` | app | portaltech | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | TESTED |
-| Technician Portal Profile | `/technician-portal-profile` | app | portaltech | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | TESTED |
+| Technician Portal Profile | `/technician-portal-profile` | app | portaltech | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 7 roles | route | PRODUCTION_READY |
 | Technician Portal Attendance | `/technician-portal-attendance` | app | timeclock | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | TESTED |
 | Technician Portal Guides | `/technician-portal-guides` | app | portaltech | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | TESTED |
 | Technician Portal Software | `/technician-portal-software` | app | portaltech | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | TESTED |
@@ -448,7 +446,7 @@
 | Edge Computing | `/edge-computing` | app | ai | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 6 roles | route | EXTERNAL_DEPENDENCY |
 | Digital Twin Viewer | `/digital-twin-viewer` | app | ai | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 6 roles | route | EXTERNAL_DEPENDENCY |
 | Drone Inspection | `/drone-inspection` | app | jobcards | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 11 roles | route | EXTERNAL_DEPENDENCY |
-| AR Repair Guide | `/ar-repair-guide` | app | technicians | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 9 roles | route | EXTERNAL_DEPENDENCY |
+| AR Repair Guide | `/ar-repair-guide` | app | technicians | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 9 roles | route | EXTERNAL_DEPENDENCY |
 | AR Overlay | `/ar-overlay` | app | ai | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 6 roles | route | EXTERNAL_DEPENDENCY |
 | VR Showroom | `/vr-showroom` | app | crm | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 6 roles | route | EXTERNAL_DEPENDENCY |
 | Blockchain Service History | `/blockchain-service-history` | app | vehicles | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 10 roles | route | EXTERNAL_DEPENDENCY |
@@ -464,7 +462,7 @@
 | Data Backup | `/data-backup` | app | superadmin | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 1 roles | route | PRODUCTION_READY |
 | User Profile | `/user-profile` | app | dashboard | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 13 roles | route | PRODUCTION_READY |
 | System Settings | `/system-settings` | app | settings | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 4 roles | route | PRODUCTION_READY |
-| User Settings | `/user-settings` | app | dashboard | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 13 roles | route | DATA_BACKED |
+| User Settings | `/user-settings` | app | dashboard | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | 13 roles | route | IMPLEMENTED |
 | Security Settings | `/security-settings` | app | settings | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 4 roles | route | PRODUCTION_READY |
 | Role Management | `/role-management` | app | admin | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 4 roles | route | TESTED |
 | Tasks | `/tasks` | app | crm | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |

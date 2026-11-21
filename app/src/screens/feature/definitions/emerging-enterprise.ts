@@ -104,7 +104,31 @@ export const EMERGING_ENTERPRISE_DEFS: readonly FeatureDef[] = [
       },
     ],
   },
-  // '208' /ar-repair-guide graduated to its real screen (workshop/RepairGuide.tsx).
+  {
+    id: '208',
+    route: '/ar-repair-guide',
+    title: 'AR Repair Guide',
+    subtitle: 'Augmented reality overlays guiding technicians through repairs',
+    icon: 'Glasses',
+    stats: [
+      { label: 'Guides Available', value: 0, caption: 'Published', highlight: true },
+      { label: 'Sessions Today', value: 0, caption: 'AR sessions', tone: 'info' },
+      { label: 'Avg Completion', value: '0%', caption: 'Steps finished' },
+      { label: 'Devices Offline', value: 0, caption: 'Needs connection', tone: 'warning' },
+    ],
+    sections: [
+      {
+        title: 'Repair Guides',
+        searchable: true,
+        columns: ['Guide', 'Vehicle Model', 'Steps', 'Uses', 'Status'],
+        empty: {
+          icon: 'Glasses',
+          title: 'No AR repair guides available',
+          description: 'Connect an AR headset and upload repair guides to get started.',
+        },
+      },
+    ],
+  },
   {
     id: '209',
     route: '/ar-overlay',

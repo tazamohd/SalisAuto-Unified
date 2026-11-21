@@ -8,7 +8,7 @@
 
 # Documentation certification
 
-**Sources as of:** 2026-11-20 · **Score: 82 / 100**
+**Sources as of:** 2026-11-21 · **Score: 82 / 100**
 
 ## What this score is
 

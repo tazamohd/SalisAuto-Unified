@@ -38,7 +38,7 @@ describe('WarrantyManagement (fixture build) — fixture refusal (D1)', () => {
     await user.type(screen.getByLabelText(/End Date/), '2028-01-01')
     await user.click(screen.getByRole('button', { name: /Create Warranty/ }))
 
-    expect(await within(dialog).findAllByText(/This build reads demo data/)).not.toHaveLength(0)
+    expect(await within(dialog).findAllByText(/This build shows demo data/)).not.toHaveLength(0)
     expect(screen.queryByText('Warranty created')).toBeNull()
     expect(screen.queryByText('Frame Straightener Rig')).toBeNull()
   })
@@ -66,7 +66,7 @@ describe('WarrantyManagement (fixture build) — fixture refusal (D1)', () => {
       await user.click(within(row).getByRole('button', { name: /Mark as Claimed/ }))
 
       expect(await screen.findByText('Could not update warranty')).toBeInTheDocument()
-      expect(screen.getByText(/This build reads demo data/)).toBeInTheDocument()
+      expect(screen.getByText(/This build shows demo data/)).toBeInTheDocument()
       expect(within(row).getByText('Active')).toBeInTheDocument()
       expect(within(row).getByRole('button', { name: /Mark as Claimed/ })).toBeInTheDocument()
       expect(screen.queryByText('Warranty marked as claimed')).toBeNull()

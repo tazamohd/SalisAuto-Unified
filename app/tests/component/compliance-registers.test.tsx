@@ -67,7 +67,7 @@ function rowOf(text: string): HTMLElement {
 
 async function expectRefusal(dialog: HTMLElement) {
   /* NoWritesNotice and FormErrorSummary both repeat the central D1 message. */
-  expect(await within(dialog).findAllByText(/This build reads demo data/)).not.toHaveLength(0)
+  expect(await within(dialog).findAllByText(/This build shows demo data/)).not.toHaveLength(0)
   expect(screen.queryByText('Status updated')).toBeNull()
 }
 
