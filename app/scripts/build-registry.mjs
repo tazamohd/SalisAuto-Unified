@@ -869,8 +869,8 @@ const honestGapScreens = (() => {
  *  endpoint the hook actually reads, for the same reason `dataSource` records
  *  a collection name elsewhere: so the registry says what a screen is backed
  *  by, not just that it is. */
-const REPORT_HOOK_CALL = /\buse(TrialBalanceByPeriod|GeneralLedger|PartnerLedger|Aging|TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\s*\(/g
-const REPORT_HOOK_ANY = /\buse(?:TrialBalanceByPeriod|GeneralLedger|PartnerLedger|Aging|TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\b/
+const REPORT_HOOK_CALL = /\buse(TrialBalanceByPeriod|GeneralLedger|PartnerLedger|Aging|TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue|OpenPayables|LowStock)\s*\(/g
+const REPORT_HOOK_ANY = /\buse(?:TrialBalanceByPeriod|GeneralLedger|PartnerLedger|Aging|TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue|OpenPayables|LowStock)\b/
 const REPORT_HOOK_ENDPOINT = {
   TrialBalance: 'accounting/reports/trial-balance',
   /* `useFinanceReports.ts`'s period-scoped reads. `GeneralLedger` and
@@ -900,6 +900,18 @@ const REPORT_HOOK_ENDPOINT = {
   BusinessHeatmap: 'bi/reports/heatmap',
   KpiReport: 'bi/reports/kpis',
   CustomerValue: 'crm/reports/customer-value',
+  /* `src/data/stock-reports.ts`. Both hooks read a registered endpoint
+   * (GET /api/v1/procurement/reports/open-payables and
+   * GET /api/v1/inventory/reports/low-stock), and neither was listed here, so
+   * a screen whose only read is one of them was credited with no backend.
+   * That is how `Purchase-Agent-Payments` (F-082) came to carry MOCK_ONLY
+   * while calling the open-payables report and posting captures through
+   * POST /accounting/supplier-bills/:id/payments - and, being the one
+   * mock-only product screen left, it alone raised BLK-004 to CRITICAL and
+   * failed release gate RB-02. Same omission, same remedy as the
+   * `useFinanceReports` note above. */
+  OpenPayables: 'procurement/reports/open-payables',
+  LowStock: 'inventory/reports/low-stock',
   // ── BLK-013 wave 2 · pack AC ── (hooks in screens/workshop-ops/useWorkshopOps.ts)
   BayBoard: 'workshop/bays/board',
   QcResults: 'workshop/qc/results',

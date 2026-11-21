@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-18T17:08:09.743Z",
+  "generatedAt": "2026-11-21T01:02:08.226Z",
   "generator": "project-control/release-gates.mjs",
   "note": "The fourteen release blockers named in tracker/plan-structure.json, each decided by a check that ran, or reported UNCHECKABLE with the reason and the human action that would settle it. PASS means a check ran and the gate holds; nothing here is PASS because nobody contradicted it. Prose status documents (docs/release-blockers.md, docs/certification-report.md, docs/security-report.md) are deliberately not read.",
   "statusVocabulary": {
@@ -8,8 +8,8 @@
     "UNCHECKABLE": "the gate cannot be decided from this repository; evidence says why and what a human must do"
   },
   "summary": {
-    "PASS": 3,
-    "FAIL": 4,
+    "PASS": 5,
+    "FAIL": 2,
     "UNCHECKABLE": 7
   },
   "certifiable": false,
@@ -18,14 +18,14 @@
       "id": "RB-01",
       "title": "No P0 defect open",
       "status": "PASS",
-      "evidence": "No open item is graded P0. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades BLOCKER→P0, read across project-control/BLOCKERS.json (3 open: 1 HIGH, 2 MEDIUM) and project-control/FINDINGS.json (0 unresolved: none); a severity outside that mapping is ungraded, not cleared. project-control/DEFECTS.json (policy ratified 2026-09-25) holds 5 open defect(s) graded on its own P0–P3 scale.",
+      "evidence": "No open item is graded P0. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades BLOCKER→P0, read across project-control/BLOCKERS.json (2 open: 2 MEDIUM) and project-control/FINDINGS.json (0 unresolved: none); a severity outside that mapping is ungraded, not cleared. project-control/DEFECTS.json (policy ratified 2026-09-25) holds 5 open defect(s) graded on its own P0–P3 scale.",
       "checkedBy": "ratified severity mapping + defect ledger"
     },
     {
       "id": "RB-02",
       "title": "No P1 defect open",
       "status": "PASS",
-      "evidence": "No open item is graded P1. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades CRITICAL→P1, read across project-control/BLOCKERS.json (3 open: 1 HIGH, 2 MEDIUM) and project-control/FINDINGS.json (0 unresolved: none); a severity outside that mapping is ungraded, not cleared. project-control/DEFECTS.json (policy ratified 2026-09-25) holds 5 open defect(s) graded on its own P0–P3 scale.",
+      "evidence": "No open item is graded P1. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades CRITICAL→P1, read across project-control/BLOCKERS.json (2 open: 2 MEDIUM) and project-control/FINDINGS.json (0 unresolved: none); a severity outside that mapping is ungraded, not cleared. project-control/DEFECTS.json (policy ratified 2026-09-25) holds 5 open defect(s) graded on its own P0–P3 scale.",
       "checkedBy": "ratified severity mapping + defect ledger"
     },
     {
@@ -39,63 +39,63 @@
       "id": "RB-04",
       "title": "No cross-tenant access in the RBAC lab",
       "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. the operator passed --skip-server-suite Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: migrate.ts exited 1:     at async PgDialect.migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\pg-core\\dialect.ts:95:3) /     at async migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\postgres-js\\migrator.ts:10:2) /     at async runMigrations (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\scripts\\migrate.ts:53:5). Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
       "checkedBy": "server-suite (not run)"
     },
     {
       "id": "RB-05",
       "title": "No unauthorized financial operation",
       "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. the operator passed --skip-server-suite Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: migrate.ts exited 1:     at async PgDialect.migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\pg-core\\dialect.ts:95:3) /     at async migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\postgres-js\\migrator.ts:10:2) /     at async runMigrations (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\scripts\\migrate.ts:53:5). Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
       "checkedBy": "server-suite (not run)"
     },
     {
       "id": "RB-06",
       "title": "No financial calculation corruption",
       "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. the operator passed --skip-server-suite Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: migrate.ts exited 1:     at async PgDialect.migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\pg-core\\dialect.ts:95:3) /     at async migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\postgres-js\\migrator.ts:10:2) /     at async runMigrations (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\scripts\\migrate.ts:53:5). Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
       "checkedBy": "server-suite (not run)"
     },
     {
       "id": "RB-07",
       "title": "No inventory corruption",
       "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. the operator passed --skip-server-suite Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: migrate.ts exited 1:     at async PgDialect.migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\pg-core\\dialect.ts:95:3) /     at async migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\postgres-js\\migrator.ts:10:2) /     at async runMigrations (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\scripts\\migrate.ts:53:5). Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
       "checkedBy": "server-suite (not run)"
     },
     {
       "id": "RB-08",
       "title": "No authentication bypass",
       "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. the operator passed --skip-server-suite Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: migrate.ts exited 1:     at async PgDialect.migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\pg-core\\dialect.ts:95:3) /     at async migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\postgres-js\\migrator.ts:10:2) /     at async runMigrations (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\scripts\\migrate.ts:53:5). Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
       "checkedBy": "server-suite (not run)"
     },
     {
       "id": "RB-09",
       "title": "No critical security vulnerability",
-      "status": "FAIL",
-      "evidence": "`npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 8 high, 6 moderate, 3 low; server: 0 critical, 7 high, 13 moderate, 0 low; packages/contract: 0 critical, 7 high, 0 moderate, 0 low. 3 blocking advisory/advisories: app/zod (high, production) — Zod can exhaust memory while validating oversized constrained collections; server/@anthropic-ai/sdk (high, production) — zod; server/zod (high, production) — Zod can exhaust memory while validating oversized constrained collections. Failing rule: any critical advisory anywhere, or any high advisory that reaches a production dependency. A high in a dev-only tool and a high in the ORM that serves customer data are not the same finding, so the chain is traced through npm's own effects graph rather than counted flat. Note CI audits app/ only (`npm audit --audit-level=high` in the security job), so the server advisories are not currently gated there. Scope: this decides dependency advisories. Application-code vulnerabilities are covered only insofar as tests/security.test.ts and the authorization suites assert them; no SAST or penetration test has been run against this tree.",
+      "status": "PASS",
+      "evidence": "`npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 2 high, 6 moderate, 0 low; server: 0 critical, 2 high, 8 moderate, 1 low; packages/contract: 0 critical, 1 high, 0 moderate, 0 low. No critical advisory anywhere and no high advisory reaching a production dependency that is not already decided about in writing. 2 advisory/advisories do not block, read the same way CI's tools/ci/npm-audit.mjs reads tools/ci/npm-audit-allowlist.json: app/zod (high, production) — Zod can exhaust memory while validating oversized constrained collections [GHSA-mrhx-c7xc-m3w5, expires 2027-01-25]; server/zod (high, production) — Zod can exhaust memory while validating oversized constrained collections [GHSA-mrhx-c7xc-m3w5, expires 2027-01-25]. Each entry carries a written reachability argument and an expiry; an expired entry suppresses nothing. Failing rule: any critical advisory anywhere, or any high advisory that reaches a production dependency. A high in a dev-only tool and a high in the ORM that serves customer data are not the same finding, so the chain is traced through npm's own effects graph rather than counted flat. Scope: dependency advisories only; no SAST or penetration test has been run against this tree.",
       "checkedBy": "npm-audit"
     },
     {
       "id": "RB-10",
       "title": "No exposed secret (three chat-exposed PATs rotated)",
-      "status": "FAIL",
-      "evidence": "built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (12066 files, 323.7 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, google-api-key, stripe-live-key, npm-token) — 3 finding(s): audit-2026-11-14\\10-devops-ci-release-repo.md:105 [private-key-block], docs\\_WRITING\\02_full_topics\\10_integrations.md:265 [stripe-live-key], docs\\_WRITING\\03_wave1_expansion\\New folder\\01_cicd_pipeline.md:442 [private-key-block] (locations only; no matched text is recorded). CI secret scanning is configured in .github/workflows/ci.yml (job: security). Rotation of the three chat-exposed PATs is not recorded as done: no blocker is open; RISK_REGISTER.json R-03 \"Three GitHub PATs were pasted in chat\" is status=mitigated.",
+      "status": "PASS",
+      "evidence": "gitleaks 8.30.1 over the working tree and git history — 0 finding(s). CI secret scanning is configured in .github/workflows/ci.yml (job: security). Rotation is recorded: BLK-003 is closed and RISK_REGISTER.json R-03 is mitigated.",
       "checkedBy": "secret-scan + tracker"
     },
     {
       "id": "RB-11",
       "title": "No major data loss path",
       "status": "FAIL",
-      "evidence": "The server suite did not run, so this gate was not decided. the operator passed --skip-server-suite Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`. Schema scan of server/drizzle (165 migrations): 457 foreign keys, 6 with ON DELETE CASCADE, 0 destructive statements (DROP TABLE/COLUMN/SCHEMA, TRUNCATE), 467 deleted_at references. Cascades: 0111_auth_hardening.sql: user_login_devices_user_id_users_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_activities_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_licences_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_representatives_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_verification_states_application_id_fk (effective ON DELETE cascade). Scope: this decides the four data-loss paths a repository can express — deletes hide rows rather than destroying them, the audit log cannot be updated, deleted or truncated even by the application role, delete is gated behind the delete grant rather than export, and no foreign key cascades a parent's removal into its children. It says nothing about retention, replication or restorability; that is RB-12, which is UNCHECKABLE here.",
+      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: migrate.ts exited 1:     at async PgDialect.migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\pg-core\\dialect.ts:95:3) /     at async migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\postgres-js\\migrator.ts:10:2) /     at async runMigrations (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\scripts\\migrate.ts:53:5). Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`. Schema scan of server/drizzle (168 migrations): 457 foreign keys, 6 with ON DELETE CASCADE, 0 destructive statements (DROP TABLE/COLUMN/SCHEMA, TRUNCATE), 468 deleted_at references. Cascades: 0111_auth_hardening.sql: user_login_devices_user_id_users_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_activities_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_licences_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_representatives_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_verification_states_application_id_fk (effective ON DELETE cascade). Scope: this decides the four data-loss paths a repository can express — deletes hide rows rather than destroying them, the audit log cannot be updated, deleted or truncated even by the application role, delete is gated behind the delete grant rather than export, and no foreign key cascades a parent's removal into its children. It says nothing about retention, replication or restorability; that is RB-12, which is UNCHECKABLE here.",
       "checkedBy": "server-suite + schema-scan"
     },
     {
       "id": "RB-12",
       "title": "Backup restore drill passed",
       "status": "FAIL",
-      "evidence": "drill overdue: last passed 44 days ago (2026-10-05T14:25:47.447Z, against salis@localhost:5445/salis_drill_scale); the cadence is at most 30 days. Re-run `cd server && PG_BIN=/usr/lib/postgresql/16/bin DATABASE_ADMIN_URL=<owner or backup role with BYPASSRLS> DATABASE_URL=<app role> npm run ops:restore-drill` (docs/29_OPERATIONS_DEVOPS/BACKUP_RESTORE_DRILL.md §5).",
+      "evidence": "drill overdue: last passed 46 days ago (2026-10-05T14:25:47.447Z, against salis@localhost:5445/salis_drill_scale); the cadence is at most 30 days. Re-run `cd server && PG_BIN=/usr/lib/postgresql/16/bin DATABASE_ADMIN_URL=<owner or backup role with BYPASSRLS> DATABASE_URL=<app role> npm run ops:restore-drill` (docs/29_OPERATIONS_DEVOPS/BACKUP_RESTORE_DRILL.md §5).",
       "checkedBy": "drill record (server/scripts/backup-restore-drill.ts)"
     },
     {
@@ -109,20 +109,20 @@
       "id": "RB-14",
       "title": "Invoice and payment workflows intact",
       "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. the operator passed --skip-server-suite Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: migrate.ts exited 1:     at async PgDialect.migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\pg-core\\dialect.ts:95:3) /     at async migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\postgres-js\\migrator.ts:10:2) /     at async runMigrations (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\scripts\\migrate.ts:53:5). Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
       "checkedBy": "server-suite (not run)"
     }
   ],
   "runs": {
     "database": {
       "provisioned": false,
-      "note": null
+      "note": "DATABASE_URL is not set; self-provisioning failed: migrate.ts exited 1:     at async PgDialect.migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\pg-core\\dialect.ts:95:3) /     at async migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\postgres-js\\migrator.ts:10:2) /     at async runMigrations (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\scripts\\migrate.ts:53:5)"
     },
     "serverSuite": {
       "ran": false,
       "command": "node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)",
-      "reason": "the operator passed --skip-server-suite",
-      "skipped": true
+      "reason": "DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: migrate.ts exited 1:     at async PgDialect.migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\pg-core\\dialect.ts:95:3) /     at async migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\postgres-js\\migrator.ts:10:2) /     at async runMigrations (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\scripts\\migrate.ts:53:5).",
+      "skipped": false
     },
     "npmAudit": [
       {
@@ -130,11 +130,11 @@
         "command": "npm audit --json (in app)",
         "counts": {
           "info": 0,
-          "low": 3,
+          "low": 0,
           "moderate": 6,
-          "high": 8,
+          "high": 2,
           "critical": 0,
-          "total": 17
+          "total": 8
         },
         "highAndCritical": [
           {
@@ -144,52 +144,9 @@
             "direct": true,
             "advisories": [
               "Zod can exhaust memory while validating oversized constrained collections"
-            ]
-          },
-          {
-            "package": "@testing-library/jest-dom",
-            "severity": "high",
-            "production": false,
-            "direct": true,
-            "advisories": [
-              "vitest"
-            ]
-          },
-          {
-            "package": "@vitest/coverage-v8",
-            "severity": "high",
-            "production": false,
-            "direct": true,
-            "advisories": [
-              "vitest"
-            ]
-          },
-          {
-            "package": "fdir",
-            "severity": "high",
-            "production": false,
-            "direct": false,
-            "advisories": [
-              "picomatch"
-            ]
-          },
-          {
-            "package": "picomatch",
-            "severity": "high",
-            "production": false,
-            "direct": false,
-            "advisories": [
-              "picomatch vulnerable to ReDoS through single-branch repeated extglobs"
-            ]
-          },
-          {
-            "package": "tinyglobby",
-            "severity": "high",
-            "production": false,
-            "direct": false,
-            "advisories": [
-              "fdir",
-              "picomatch"
+            ],
+            "ghsa": [
+              "GHSA-mrhx-c7xc-m3w5"
             ]
           },
           {
@@ -201,17 +158,13 @@
               "launch-editor: escapeCmdArgs() omits % escaping on Windows",
               "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
               "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows"
-            ]
-          },
-          {
-            "package": "vitest",
-            "severity": "high",
-            "production": false,
-            "direct": true,
-            "advisories": [
-              "@vitest/coverage-v8",
-              "@vitest/mocker",
-              "picomatch"
+            ],
+            "ghsa": [
+              "GHSA-698v-4r3x-3vcv",
+              "GHSA-r825-w8mm-5pxw",
+              "GHSA-587h-7wmj-h5pm",
+              "GHSA-9jrq-w75r-8gcw",
+              "GHSA-rq7h-c2jc-7f22"
             ]
           }
         ]
@@ -221,22 +174,13 @@
         "command": "npm audit --json (in server)",
         "counts": {
           "info": 0,
-          "low": 0,
-          "moderate": 13,
-          "high": 7,
+          "low": 1,
+          "moderate": 8,
+          "high": 2,
           "critical": 0,
-          "total": 20
+          "total": 11
         },
         "highAndCritical": [
-          {
-            "package": "@anthropic-ai/sdk",
-            "severity": "high",
-            "production": true,
-            "direct": true,
-            "advisories": [
-              "zod"
-            ]
-          },
           {
             "package": "zod",
             "severity": "high",
@@ -244,34 +188,9 @@
             "direct": true,
             "advisories": [
               "Zod can exhaust memory while validating oversized constrained collections"
-            ]
-          },
-          {
-            "package": "fdir",
-            "severity": "high",
-            "production": false,
-            "direct": false,
-            "advisories": [
-              "picomatch"
-            ]
-          },
-          {
-            "package": "picomatch",
-            "severity": "high",
-            "production": false,
-            "direct": false,
-            "advisories": [
-              "picomatch vulnerable to ReDoS through single-branch repeated extglobs"
-            ]
-          },
-          {
-            "package": "tinyglobby",
-            "severity": "high",
-            "production": false,
-            "direct": false,
-            "advisories": [
-              "fdir",
-              "picomatch"
+            ],
+            "ghsa": [
+              "GHSA-mrhx-c7xc-m3w5"
             ]
           },
           {
@@ -283,17 +202,14 @@
               "launch-editor: escapeCmdArgs() omits % escaping on Windows",
               "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
               "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows"
-            ]
-          },
-          {
-            "package": "vitest",
-            "severity": "high",
-            "production": false,
-            "direct": true,
-            "advisories": [
-              "@vitest/mocker",
-              "picomatch",
-              "tinyglobby"
+            ],
+            "ghsa": [
+              "GHSA-698v-4r3x-3vcv",
+              "GHSA-r825-w8mm-5pxw",
+              "GHSA-587h-7wmj-h5pm",
+              "GHSA-9jrq-w75r-8gcw",
+              "GHSA-rq7h-c2jc-7f22",
+              "GHSA-vfpm-58rq-9qcg"
             ]
           }
         ]
@@ -305,69 +221,11 @@
           "info": 0,
           "low": 0,
           "moderate": 0,
-          "high": 7,
+          "high": 1,
           "critical": 0,
-          "total": 7
+          "total": 1
         },
         "highAndCritical": [
-          {
-            "package": "@vitest/mocker",
-            "severity": "high",
-            "production": false,
-            "direct": false,
-            "advisories": [
-              "vite"
-            ]
-          },
-          {
-            "package": "fdir",
-            "severity": "high",
-            "production": false,
-            "direct": false,
-            "advisories": [
-              "picomatch"
-            ]
-          },
-          {
-            "package": "picomatch",
-            "severity": "high",
-            "production": false,
-            "direct": false,
-            "advisories": [
-              "picomatch vulnerable to ReDoS through single-branch repeated extglobs"
-            ]
-          },
-          {
-            "package": "tinyglobby",
-            "severity": "high",
-            "production": false,
-            "direct": false,
-            "advisories": [
-              "fdir",
-              "picomatch"
-            ]
-          },
-          {
-            "package": "vite",
-            "severity": "high",
-            "production": false,
-            "direct": false,
-            "advisories": [
-              "picomatch",
-              "tinyglobby"
-            ]
-          },
-          {
-            "package": "vitest",
-            "severity": "high",
-            "production": false,
-            "direct": true,
-            "advisories": [
-              "@vitest/mocker",
-              "picomatch",
-              "tinyglobby"
-            ]
-          },
           {
             "package": "zod",
             "severity": "high",
@@ -375,33 +233,20 @@
             "direct": true,
             "advisories": [
               "Zod can exhaust memory while validating oversized constrained collections"
+            ],
+            "ghsa": [
+              "GHSA-mrhx-c7xc-m3w5"
             ]
           }
         ]
       }
     ],
     "secretScan": {
-      "tool": "built-in prefix rules (gitleaks is not installed here)",
-      "command": "node project-control/release-gates.mjs — internal scanner",
-      "scope": "working tree only, not git history",
-      "filesScanned": 12066,
-      "findings": [
-        {
-          "file": "audit-2026-11-14\\10-devops-ci-release-repo.md",
-          "line": 105,
-          "rule": "private-key-block"
-        },
-        {
-          "file": "docs\\_WRITING\\02_full_topics\\10_integrations.md",
-          "line": 265,
-          "rule": "stripe-live-key"
-        },
-        {
-          "file": "docs\\_WRITING\\03_wave1_expansion\\New folder\\01_cicd_pipeline.md",
-          "line": 442,
-          "rule": "private-key-block"
-        }
-      ],
+      "tool": "gitleaks 8.30.1",
+      "command": "gitleaks detect --redact --source <repo>",
+      "scope": "working tree and git history",
+      "filesScanned": null,
+      "findings": [],
       "note": "Findings carry file, line and rule only. Matched text is never captured or written.",
       "ciScanning": {
         "configured": true,
@@ -410,7 +255,7 @@
     },
     "schemaScan": {
       "ran": true,
-      "migrations": 165,
+      "migrations": 168,
       "foreignKeys": 457,
       "cascades": [
         "0111_auth_hardening.sql: user_login_devices_user_id_users_id_fk (effective ON DELETE cascade)",
@@ -421,7 +266,7 @@
         "0129_invoice_summary_rollup.sql: invoice_summary_rollup_org_id_organizations_id_fk (effective ON DELETE cascade)"
       ],
       "destructive": [],
-      "softDeleteColumns": 467
+      "softDeleteColumns": 468
     },
     "defectArtefacts": {
       "ran": true,
@@ -459,11 +304,6 @@
       "ledgerRatifiedAt": "2026-09-25",
       "openBlockers": [
         {
-          "id": "BLK-006",
-          "severity": "HIGH",
-          "title": "1 built screens owe their designed mobile layout"
-        },
-        {
           "id": "BLK-009",
           "severity": "MEDIUM",
           "title": "1 designs are not in the registry"
@@ -471,7 +311,7 @@
         {
           "id": "BLK-010",
           "severity": "MEDIUM",
-          "title": "51 screen files are unreachable from any route"
+          "title": "49 screen files are unreachable from any route"
         }
       ],
       "openFindings": [],
@@ -507,7 +347,7 @@
           "source": "DEFECTS.json"
         }
       ],
-      "blockerSeverities": "1 HIGH, 2 MEDIUM",
+      "blockerSeverities": "2 MEDIUM",
       "findingSeverities": "none"
     },
     "goldenPaths": {
@@ -554,7 +394,7 @@
       "ranAt": "2026-10-05T14:25:47.447Z",
       "passed": true,
       "source": "salis@localhost:5445/salis_drill_scale",
-      "ageDays": 44
+      "ageDays": 46
     },
     "mobile": {
       "mobileSuite": {
@@ -562,7 +402,7 @@
         "present": true,
         "covered": null,
         "of": null,
-        "note": "playwright.config.ts defines a mobile project at 390x844 that every spec runs in, and scripts/golden-paths.mjs records the result per project — which is what release gate RB-13 reads to decide whether a phone-facing workflow completes. That is workflow completion, not layout quality: app/scripts/mobile-audit.mjs measures horizontal overflow separately, and 292 of 471 screens have a mobile design implemented (the per-entry `mobile` field). None of those three is a per-screen pass count, so this reports null rather than inventing one."
+        "note": "playwright.config.ts defines a mobile project at 390x844 that every spec runs in, and scripts/golden-paths.mjs records the result per project — which is what release gate RB-13 reads to decide whether a phone-facing workflow completes. That is workflow completion, not layout quality: app/scripts/mobile-audit.mjs measures horizontal overflow separately, and 293 of 471 screens have a mobile design implemented (the per-entry `mobile` field). None of those three is a per-screen pass count, so this reports null rather than inventing one."
       },
       "tabletSuite": {
         "runner": "playwright",
@@ -578,9 +418,7 @@
         "of": 23,
         "note": "scripts/golden-paths.mjs — 0 failing, 0 unwritten"
       },
-      "openMobileBlockers": [
-        "BLK-006 (HIGH): 1 built screens owe their designed mobile layout"
-      ]
+      "openMobileBlockers": []
     },
     "invoiceScreens": {
       "total": 5,

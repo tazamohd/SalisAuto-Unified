@@ -32,3 +32,20 @@ demo content, not a connection.
 9. Is the platform's own subscription collection on the same provider and contract as a workshop's "Pay online", or a separate merchant account held by SALIS?
 10. Does a subscription payment link reuse `OnlinePaymentProvider.createCharge`, or does recurring collection (automatic retries on a saved mada card) need a second port for stored-credential and recurring charges?
 11. Which authority's rules apply to retrying a failed subscription charge (the screen shows three automatic retries in seven days), and what must the tenant be told before each retry?
+
+## Card tokenisation for the customer wallet — register row G-33
+
+The saved-method wallet is a **separate port**, `PaymentTokeniser`
+(`server/src/integrations/payments.ts`), beside this row's `OnlinePaymentProvider` and
+the counter/checkout gateway of the card-acquiring rows. Our code stops at
+`unconfiguredPaymentTokeniser`: `PAYMENT_TOKENISER_TRANSPORT` has **no live value**,
+the declared `PAYMENT_TOKENISER_URL` / `PAYMENT_TOKENISER_KEY` are read by no
+transport, and no card data passes through this server either way — only an opaque
+token reference is stored in `payment_tokens`.
+
+12. Is a saved-card wallet in MVP scope at all, and if so is Moyasar's own tokenisation
+    (which the card-acquiring path already supports through the publishable key)
+    sufficient — in which case **G-33 closes by reuse rather than by building a second
+    tokeniser**?
+13. If a second tokeniser is ever wanted, which acquirer holds it, and does it fall
+    under the same SAMA question as online payment acceptance (question 2 above)?

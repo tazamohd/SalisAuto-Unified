@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-20",
+  "generatedAt": "2026-11-21",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -9,11 +9,11 @@
     "externalDependency": 31,
     "rendered": 471,
     "placeholder": 0,
-    "designedMobileOwed": 1,
+    "designedMobileOwed": 0,
     "untested": 0,
-    "mockOnly": 1,
+    "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 351,
+    "dataBacked": 352,
     "e2eCovered": 471,
     "contentAsserted": 471,
     "renderedWithoutAssertion": 0,
@@ -37,7 +37,7 @@
     "crudDelete": 47,
     "unregisteredDesigns": 1,
     "orphanScreenFiles": 49,
-    "productionReady": 106
+    "productionReady": 107
   },
   "unregisteredDesigns": [
     "PublicPortal.Marketplace"
@@ -5433,7 +5433,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "parts"
+        "parts",
+        "procurement/reports/open-payables"
       ],
       "crud": {
         "create": true,
@@ -6656,8 +6657,8 @@
       "purpose": "Sign in — 14 demo roles fill credentials",
       "desktop": "DONE",
       "tablet": "DONE",
-      "mobile": "MISSING",
-      "responsive": "MISSING",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "N/A",
@@ -6692,14 +6693,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "TESTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOBILE_MISSING",
-        "DESKTOP_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-LogoutConfirmation",
@@ -22011,6 +22009,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "inventory/reports/low-stock",
         "parts"
       ],
       "crud": {
@@ -23716,8 +23715,10 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "procurement/reports/open-payables"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -23741,13 +23742,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-083",

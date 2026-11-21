@@ -1,23 +1,7 @@
 {
-  "generatedAt": "2026-11-20",
-  "open": 4,
+  "generatedAt": "2026-11-21",
+  "open": 2,
   "blockers": [
-    {
-      "id": "BLK-004",
-      "severity": "CRITICAL",
-      "title": "1 rendered capabilities are mock-only",
-      "detail": "They render, but read fixtures rather than an API. Auth and public pages read no collection by design, and honest gap states (NO_BACKEND) are counted under BLK-013, not here. Cleared per capability as G4+ lands.",
-      "owner": "05",
-      "wave": "W2"
-    },
-    {
-      "id": "BLK-006",
-      "severity": "HIGH",
-      "title": "1 built screens owe their designed mobile layout",
-      "detail": "A .Mobile.dc.html exists and is not yet implemented. Card lists, not narrowed tables.",
-      "owner": "18",
-      "wave": "W3"
-    },
     {
       "id": "BLK-009",
       "severity": "MEDIUM",

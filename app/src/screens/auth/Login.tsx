@@ -1,8 +1,10 @@
 // Design: project/workshop-flow/SignIn.dc.html
+//         project/workshop-flow/SignIn.Mobile.dc.html
 import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { normalizeLoginPhone } from '@contract'
 import { cn } from '@/lib/cn'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { REFUSAL_FALLBACK } from '@/lib/refusal-text'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
@@ -84,6 +86,15 @@ function signInRefusal(result: { message: string; code: string }): string {
  *  A build with no `VITE_API_URL` cannot sign in at all, and this screen says
  *  so plainly rather than failing at the network. */
 export function Login() {
+  /* The mobile board (SignIn.Mobile.dc.html) is not the desktop board reflowed:
+   * it puts the wordmark, the language switch and the page title into a navy
+   * header band, and it anchors the Terms line to a white footer bar so the
+   * form between them is the only part that scrolls. The desktop column's
+   * light header reads as an unstyled strip at 390px, which is what the
+   * registry was calling MOBILE_MISSING (BLK-006) while this screen is the way
+   * into all three MVP journeys. The brand panel beside the form already
+   * hides itself below the desktop breakpoint, so it needs nothing here. */
+  const isMobile = useIsMobile()
   const { t, rtl, theme, toggleTheme, toggleLanguage } = usePreferences()
   const { signInWithPassword, requestPhoneSignInCode, signInWithPhone, live } = useSession()
   const toast = useToast()
@@ -241,11 +252,43 @@ export function Login() {
 
   return (
     <div className="flex min-h-viewport flex-wrap bg-page font-ui text-body">
+      {isMobile ? (
+        <header className="flex w-full flex-col gap-4 bg-sidebar px-4 pb-6 pt-[calc(1rem+var(--safe-top))] text-on-navy">
+          <div className="flex items-center justify-between gap-3">
+            <Wordmark onNavy />
+            <span className="flex gap-2">
+              <button
+                type="button"
+                onClick={toggleLanguage}
+                aria-label={t('Toggle language')}
+                className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-navy-line bg-transparent px-3 text-[13px] font-semibold text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+              >
+                <Icon name="Globe" size={16} aria-hidden />
+                <span lang={rtl ? 'en' : 'ar'}>{rtl ? LANGUAGE_NAME.en : LANGUAGE_NAME.ar}</span>
+              </button>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={t('Toggle theme')}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-navy-line bg-transparent text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+              >
+                <Icon name={theme === 'dark' ? 'Sun' : 'Moon'} size={16} aria-hidden />
+              </button>
+            </span>
+          </div>
+          <span className="flex flex-col gap-0.5">
+            <h1 className="m-0 font-display text-2xl font-bold leading-8">{t('Sign In')}</h1>
+            <EnglishPair text={EN.title} className="text-[13px] leading-5 text-on-navy-muted" />
+          </span>
+        </header>
+      ) : null}
+
       <main
         id="main-content"
         className="flex flex-[1_1_560px] flex-col items-center justify-center px-4 pb-[calc(2rem+var(--safe-bottom))] pt-[calc(2rem+var(--safe-top))] desktop:px-6 desktop:py-12"
       >
         <div className="flex w-full max-w-[440px] flex-col gap-6">
+          {isMobile ? null : (
           <div className="flex items-center justify-between gap-3">
             <Wordmark />
             <span className="flex gap-2">
@@ -268,6 +311,7 @@ export function Login() {
               </button>
             </span>
           </div>
+          )}
 
           {/* What the first-run steps chose, with a way back to them. */}
           <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
@@ -285,12 +329,16 @@ export function Login() {
             </Link>
           </p>
 
+          {/* On mobile the navy header above already carries the title, so
+              repeating it here would give the page two <h1>s. */}
+          {isMobile ? null : (
           <div className="flex flex-col gap-1">
             <h1 className="m-0 font-display text-[28px] font-bold leading-9 text-heading desktop:text-[32px] desktop:leading-10">
               {t('Sign In')}
             </h1>
             <EnglishPair text={EN.title} className="text-[15px] leading-6" />
           </div>
+          )}
 
           <div role="tablist" aria-label={t('Sign-in method')} className="grid grid-cols-2 gap-1 rounded-[10px] bg-chip p-1">
             {METHODS.map((item) => {
@@ -568,7 +616,15 @@ export function Login() {
             </form>
           )}
 
-          <p className="m-0 text-xs leading-relaxed text-muted">
+          {/* The board keeps this on a white bar against the page's tinted
+              background, centred, below the scrolling form. */}
+          <p
+            className={cn(
+              'm-0 text-xs leading-relaxed text-muted',
+              isMobile &&
+                '-mx-4 -mb-[calc(2rem+var(--safe-bottom))] mt-auto border-t border-border bg-card px-4 pb-[calc(1rem+var(--safe-bottom))] pt-3 text-center'
+            )}
+          >
             {t('By continuing you accept the')}{' '}
             <Link to="/terms-conditions">{t('Terms')}</Link> {t('and the')}{' '}
             <Link to="/privacy-policy">{t('Privacy Policy')}</Link>{' '}

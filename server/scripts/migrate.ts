@@ -117,6 +117,29 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
         sql.raw(`grant update (attempts, verified_at) on otp_challenges to "${role}"`),
       )
 
+      /* 0166 (D-1): the catalogue and control-plane tables it gave RLS are
+       * read-only for the application role — no code path writes `plans`,
+       * `supplier_applications` or `system_health` through it, and the
+       * platform-only policies would refuse a write anyway. The REVOKEs are
+       * repeated from the migration because the blanket grant at the top of
+       * this block re-grants everything on every deploy. */
+      await db.execute(
+        sql.raw(
+          `revoke insert, update, delete on plans, supplier_applications, system_health from "${role}"`,
+        ),
+      )
+      /* 0166 (D-1): `webhook_events` and `message_deliveries` keep their RLS
+       * open question (see the migration) but lose the grant nothing uses:
+       * no code path deletes from either — the webhook ledger is evidence,
+       * and delivery history is never row-removed. */
+      await db.execute(
+        sql.raw(`revoke delete on webhook_events, message_deliveries from "${role}"`),
+      )
+      /* 0167: the automation outbox is a record of what was due. Re-queueing
+       * is a new row; erasing one is how an event pretends it never
+       * happened. */
+      await db.execute(sql.raw(`revoke delete on automation_events from "${role}"`))
+
       // ── BLK-013 wave 2 · pack AG ──
       /* The loyalty points ledger, chat messages and the automation run log are
        * append-only, on the same footing as the audit log: statement-level
