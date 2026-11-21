@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-21
 
-940 spec files containing 9407 test cases.
+942 spec files containing 9425 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 692 | 6905 | Handler behaviour, repository seam, presentation |
-| E2E | 120 | 827 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 693 | 6913 | Handler behaviour, repository seam, presentation |
+| E2E | 121 | 837 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 51 | 546 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 28 | 358 | Stock movement, reservation, procurement receipt arithmetic |
 | CONTRACT | 22 | 397 | The shared rule functions both sides depend on |
@@ -36,8 +36,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 355 | 4666 |
-| app | 447 | 3800 |
-| browser | 138 | 941 |
+| app | 448 | 3808 |
+| browser | 139 | 951 |
 
 ## Suites
 
@@ -117,6 +117,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/quadrants/GoodsReceipt.spec.ts` | E2E | 4 | owner |
 | `app/e2e/quadrants/Inbox.spec.ts` | E2E | 2 | owner |
 | `app/e2e/quadrants/Inspection.spec.ts` | E2E | 13 | owner |
+| `app/e2e/quadrants/InspectionTemplates.spec.ts` | E2E | 10 | advisor |
 | `app/e2e/quadrants/Inventory.spec.ts` | INVENTORY_INTEGRITY | 9 | owner |
 | `app/e2e/quadrants/InvoiceDetail.spec.ts` | FINANCIAL_INTEGRITY | 6 | owner |
 | `app/e2e/quadrants/Invoices.spec.ts` | FINANCIAL_INTEGRITY | 6 | owner |
@@ -429,6 +430,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-estimate.test.tsx` | UNIT_OR_API | 2 | advisor |
 | `app/tests/component/workshop-floor.test.tsx` | UNIT_OR_API | 10 | qc, parts, manager |
 | `app/tests/component/workshop-inspection-result.test.tsx` | UNIT_OR_API | 2 | technician |
+| `app/tests/component/workshop-inspection-templates.test.tsx` | UNIT_OR_API | 8 | advisor, qc |
 | `app/tests/component/workshop-inspection.test.tsx` | UNIT_OR_API | 3 | technician |
 | `app/tests/component/workshop-job-card-detail.test.tsx` | UNIT_OR_API | 11 | technician, owner |
 | `app/tests/component/workshop-job-cards-technician.test.tsx` | UNIT_OR_API | 1 | owner |

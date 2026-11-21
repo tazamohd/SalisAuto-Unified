@@ -262,6 +262,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Vehicles-List',
     'Vehicle-History',
     'Vehicle-Inspections',
+    'InspectionTemplates',
     'Fleet-Tracking',
     'Towing-Assistance',
     'Loaner-Vehicles',

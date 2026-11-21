@@ -1970,7 +1970,7 @@ const SURFACE_RULES = [
   [/^CustomerApp\./,            'customer-app', 'CustomerAppShell',  'customerapp', '16'],
   [/^(Splash|Welcome|LanguageSelection|RegionSelection|Login|Register|SSOLogin|SocialLogin|ForgotPassword|ResetPassword|OTPVerification|TwoFactorVerification|CreatePIN|BiometricSetup|RoleSelection|WorkspaceSelection|OrganizationSelection|ProfileCompletion|InviteAcceptance|Onboarding|TermsConditions|PrivacyPolicy|CookiePolicy|Maintenance|Error404|Unauthorized|SessionExpired|AccountLocked|LogoutConfirmation|CustomerRegister)$/,
                                 'auth',         'AuthLayout',        'auth',        '06'],
-  [/^(Dashboard|JobCards|JobDetail|JobCardDetail|Workshop|Appointments|AppointmentCalendar|OBDDiagnostics|DiagnosticReport|TechnicianKB|TechnicianSchedule|Technicians|Estimates|EstimateDetail|ApprovalInbox|CustomerApproval|WorkshopReports)/,
+  [/^(Dashboard|JobCards|JobDetail|JobCardDetail|Workshop|Appointments|AppointmentCalendar|InspectionTemplates|OBDDiagnostics|DiagnosticReport|TechnicianKB|TechnicianSchedule|Technicians|Estimates|EstimateDetail|ApprovalInbox|CustomerApproval|WorkshopReports)/,
                                 'app',          'AppShell',          'workshop',    '08'],
   [/^(Customers|CustomerDetail|CustomerFeedback|Vehicles|VehicleDetail|FleetManagement|FleetContract|Lead|Opportunities|Campaigns|EmailMarketing|SMSCampaigns|WhatsAppCampaigns|CustomerSegments|CRM)/,
                                 'app',          'AppShell',          'crm',         '09'],

@@ -25,6 +25,15 @@ export interface OpsKpi {
 
 /** The page frame: desktop header or mobile header, with the primary action
  *  beside it. `title`/`subtitle` arrive already translated. */
+/** A secondary button drawn as a link: raised, line border, ink text. Shared
+ *  by the workshop-ops screens that send the reader to another screen rather
+ *  than acting on this one - a real `<a href>`, so it is a navigation to the
+ *  browser and to a screen reader, not a button that happens to navigate. */
+export const LINK_BUTTON =
+  'inline-flex h-11 items-center gap-2 rounded border border-border bg-card px-4 text-sm font-semibold text-body no-underline ' +
+  'transition-colors duration-200 hover:border-salis-blue hover:no-underline ' +
+  'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue'
+
 export function OpsPage({
   icon,
   title,

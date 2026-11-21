@@ -2705,3 +2705,131 @@ Received this year, open bills, bills past due, the lead-time context line, the 
 lines, and the two empty-state descriptions. Suppliers, Active Suppliers, Avg Lead Time, Payables,
 Supplier bills, No suppliers found and No suppliers added yet were already in the dictionary, which
 wins (P6).
+
+## Screens — InspectionTemplates, 2026-11-21
+
+`InspectionTemplates{,.Mobile}.dc.html` → the new screen `InspectionTemplates` at
+`/inspection-templates`, both compositions. Class B, a screen that did not exist: nothing rendered
+these boards and no `SCREEN_MAP.md` row names them, so the registration is a hand-add — `screens.ts`
+(route, purpose, `hasMobile: false`) and `rbac.ts` (`SCREEN_MODULE` → `jobcards`), each with the
+header note `port-design-data.mjs` refuses to regenerate over, plus the `workshop` arm of
+`SURFACE_RULES` in `build-registry.mjs` so the row is owned by 08 and not the `admin` default.
+`hasMobile` is **false** although the Mobile board exists: the flag means
+`project/<name>.Mobile.dc.html` is in the handoff bundle, and `build-registry.mjs` writes that path
+verbatim into `designMobileSource`, so a true here would have claimed a file that is not there.
+Canvas boards reach the registry through `PORTED.json` instead, which is the line added here.
+Barrel (`screens/domains/workshop.ts`), `lazyBarrel()` (`routes/index.tsx`) and the
+`EXPECTED_TEXT` row in `smoke.mjs` complete the chain; the registry-wide axe sweep needed no edit.
+
+Desktop: the trail Dashboard / Inspection templates, the title with its English reading and the
+line «فحص 60 نقطة · {{ count }} بنود معروضة», one white header action («Repair guides»), then the
+sections column — a card per section, the point's label with its key under it, a photo-required
+switch on each — the add-item card with the section select, the 48px field and the page's single
+orange «حفظ القالب · Save», and the Templates rail with the selected row in blue tint behind a 2px
+blue line and «+ قالب جديد · New» under it. Phone: `MobilePageHeader` over the same column, with no
+header action — the Mobile board's header is a back link and the two-line title, nothing else.
+
+**No new server surface.** `checklist-templates` was already a writable generic collection
+(`server/src/registry-workshop-ops.ts`) gated on `jobcards`, with `itemCount` computed by the writer
+and a CHECK in 0042 refusing a row where the count and the array disagree; the contract already
+carried `checklistTemplateCreate` / `checklistTemplateUpdate`, key uniqueness and the 60-point cap.
+
+#### What turned out to be real
+
+- **The templates.** `GET /workshop/checklist-templates` through `usePagedCollection` at the
+  page-size ceiling, so the rail is the whole set and not a first page. The demo build serves it
+  empty (the tables are new in 0042 and no fixture rows were invented), so the empty composition is
+  what a fresh tenant sees and what the quadrants sweep.
+- **The photo-required switch.** A new optional `photoRequired` on the item, in the contract
+  (`packages/contract/src/entities/workshop-ops.ts`) and the row (`rows-blk013.ts`). No migration:
+  `items` is jsonb and its only CHECK constrains the array and its length, never an element's keys.
+  Absent means not required, so templates written before the field keep their meaning.
+- **The grouping.** `section` / `sectionAr` on the item, the same way — a label the author types,
+  not a key. Points with none collect under one named group («بدون مجموعة · Ungrouped»), which is
+  every template written before the field existed, and first appearance fixes the order so the
+  author's own sequence survives a round trip.
+- **One save over the whole template.** The board draws a single orange action, so a flipped switch
+  and an added point are both pending until it is pressed; the edit buffer is null until something
+  is touched, which is what makes the disabled state honest. `itemCount` is left to the writer.
+- **Create.** The board draws a bare «+ New», but `checklistItems` refuses an array shorter than one
+  («a checklist needs at least one point») and 0042 ties `item_count` to its length, so the button
+  opens the smallest form the server will accept: the name and the first point together. It is in
+  the empty state as well as the rail, or the first template could never be made.
+- **The saved line.** «✓ حُفظ القالب · يسري على الفحوص الجديدة فقط» — not a flourish: a checklist
+  copies the template's points when it starts, so a template edited now changes nothing already
+  walked. Drawn through `SuccessState`, the product's own polite live region and the surface
+  `build-registry.mjs` reads, in a `blue` tinted card — the board's `#E3EEFD` / `#C4D9F8` / `#0A4FB8`
+  is exactly `blue-tint` / `blue-tint-border` / `blue-ink`, in both themes.
+- **Who may change it.** `jobcards` `e` for the switches, the add-item form and save; `c` for a new
+  template. A role with view only (qc, parts, accountant, call centre) reads the points and is told
+  so once, by `ReadOnlyNotice`, instead of discovering it at a dead control.
+- **Reachability.** `VehicleChecklist` gains the inbound link, so the screen is not a route only a
+  typed URL finds. `LINK_BUTTON` moved from `ServiceTemplates` into `OpsKit` and is shared rather
+  than copied.
+
+#### What the boards draw that the data cannot hold — omitted, not stubbed
+
+- **The per-item blank rate** that closes the right rail: «بند "سماكة الفحمات الخلفية" يُترك فارغاً
+  في 22% من الفحوص». That is one point's unanswered share across every checklist ever walked.
+  `GET /workshop/checklists/summary` returns org-wide totals only, and `tallyChecklist` counts a
+  whole checklist's unanswered points, not one point's across many; computing it means grouping the
+  `answers` jsonb of `vehicle_checklists` by key, which is an analytics endpoint and not this
+  screen. Nothing on the page states a percentage, and a test asserts that. *Owner question: add a
+  per-key blank share to the checklists summary?*
+- **The descriptor under each label** («{{ i.kind }}»). A point has no kind and there is nothing for
+  one to vary over — `checklistResult` is `pass | fail | na` for every point alike. The slot carries
+  the point's `key`, which is real, is what a recorded answer is matched to, and is the thing an
+  author needs to see before renaming a label.
+
+#### Declined, with the reason recorded
+
+- **Composing the bilingual chrome pairs through `tPair`.** `CHROME_PAIRS`
+  (`app/src/data/chrome-pairs.ts`) is documented as chrome-only — nav, stage names, recurring table
+  headers — and 5 screens of some three hundred use `tPair`. The board's pairs here are a page
+  title, section headings and field labels; they go through `t()` and the Arabic catalog like every
+  other screen's, and the English reading under the title is `PageHeader`'s own `titleEn` slot.
+- **Field-level validation messages on the create form.** There is no rule beyond non-empty — the
+  contract's own constraint — and the disabled button already expresses it. The failure message that
+  does exist is the server's refusal, in `role="alert"` and orange ink.
+- **The `Toggle` knob's white fill in dark mode.** Real, but it is the shared component's, on every
+  screen with a switch; fixing it here would be a one-screen override of a system component. Raised
+  with the owner instead.
+
+#### Tests
+
+- `tests/component/workshop-inspection-templates.test.tsx` (new, 8): the empty state still offering
+  the first template; a role without `c` seeing no create action; the points grouped into their
+  sections with the key under each label and one switch each; no percentage anywhere on the page;
+  save dead until a switch moves; a typed point keyed from its label (`handbrake-travel`) into the
+  chosen section; a view-only role reading with every switch disabled and no form; and an Arabic
+  session drawing the author's own `nameAr` / `labelAr` while a point they never translated keeps
+  its single label.
+- `app/e2e/quadrants/InspectionTemplates.spec.ts` (new): both compositions in all four theme ×
+  direction quadrants — the trail, one h1 and the board's one header action; that action reaching
+  `/ar-repair-guide`; the empty composition's control count with no switches, no rail and no
+  percentage; the create form opening at two fields and refusing an empty submit; no sideways
+  overflow at 1280 or on a 390×844 phone; the desktop header absent at phone width; theme and
+  direction mirroring from the seeded session.
+- The whole app suite passes with the new screen and the `VehicleChecklist` link in place.
+
+The port was read back against both boards before this entry was written, and fourteen differences
+were corrected first: three utility classes that do not exist in `tailwind.config.js`
+(`bg-salis-blue-tint`, `text-danger`, `bg-surface`), five cards with no padding (`Card` pads only
+through `padded` / `dense`), the rail's solid navy selection where the board tints, `breadcrumbs`
+where the board draws the plain `breadcrumb` trail, the missing `titleEn`, the phone's extra header
+action, two busy labels that were not dictionary keys («Saving» / «Creating» for «Saving...» /
+«Creating...»), a 44px field where the board draws 48, a hand-rolled `<select>` beside a product
+`Input`, and a save button carrying a glyph the board's does not.
+
+#### Added to the Arabic catalog (InspectionTemplates)
+
+21 keys in `ar-overrides-3.ts`. The board writes most of them itself, Arabic first, and those are
+taken verbatim: «قوالب الفحص», «صورة إلزامية», «حفظ القالب», «حُفظ القالب», «يسري على الفحوص
+الجديدة فقط», «بنود معروضة», «إضافة بند», «اسم البند», and the «مثال: صوت عند الفرملة» placeholder.
+Composed here in the same register: Ungrouped («بدون مجموعة»), Add item to, Template name, First
+point, the other placeholder, the empty state and its description, the loading and error lines, and
+the two save failures — these are the ones worth a native read. `Item`, `Section`, `Templates`,
+`Template`, `Add`, `Cancel`, `New template`, `Dashboard` and `Repair guides` were already in the
+dictionary, which wins (P6). `checklist points` is its own key («بنود», the board's count word, the
+same word as the «البند · Item» column it heads) rather than the shared `points`, which carries
+«نقاط» for the loyalty screens and must not move.

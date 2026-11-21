@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { Button } from '@/components/ui/Button'
 import { DataTable, type Column } from '@/components/ui/DataTable'
@@ -13,7 +14,7 @@ import type { ChecklistAnswerRow, ChecklistPoint, ChecklistResult } from '@/data
 import { useCollection, useCreate, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { AbsentNote, KpiGrid, Labeled, OpsPage, Section, ServerTotalsNote, VehicleSelect, useOpsAction, when } from './OpsKit'
+import { AbsentNote, KpiGrid, Labeled, LINK_BUTTON, OpsPage, Section, ServerTotalsNote, VehicleSelect, useOpsAction, when } from './OpsKit'
 import { liveOnly, opsApi } from './ops-api'
 import { useChecklistSummary } from './useWorkshopOps'
 
@@ -147,6 +148,14 @@ export function VehicleChecklist() {
       subtitle={t('Standard condition checks, walked point by point')}
       action={
         <>
+          {/*  The authoring screen for the templates this one walks: sections,
+               a photo-required switch per point, and editing a point's label.
+               The modal beside it still exists for the quick case - a name and
+               a list of points typed in one go. */}
+          <Link to="/inspection-templates" className={LINK_BUTTON}>
+            <Icon name="ListChecks" size={14} />
+            {t('Inspection templates')}
+          </Link>
           {mayTemplate ? (
             <Button size="sm" variant="outline" onClick={() => setNewTemplate({ ...newTemplate, open: true })}>
               <Icon name="ListChecks" size={14} />

@@ -27,6 +27,7 @@ import { WorkshopCalendar } from '../workshop/WorkshopCalendar'
 import { VehiclesList } from '../workshop/VehiclesList'
 import { VehicleHistory } from '../workshop/VehicleHistory'
 import { VehicleInspections } from '../workshop/VehicleInspections'
+import { InspectionTemplates } from '../workshop/InspectionTemplates'
 import { FleetTracking } from '../workshop/FleetTracking'
 import { TowingAssistance } from '../workshop/TowingAssistance'
 import { LoanerVehicles } from '../fleet/LoanerVehicles'
@@ -76,6 +77,7 @@ export const SCREENS: DomainScreens = {
   'Vehicles-List': VehiclesList,
   'Vehicle-History': VehicleHistory,
   'Vehicle-Inspections': VehicleInspections,
+  InspectionTemplates,
   'Fleet-Tracking': FleetTracking,
   'Towing-Assistance': TowingAssistance,
   // Fleet-service feature-map screens graduated from the generic kit to their

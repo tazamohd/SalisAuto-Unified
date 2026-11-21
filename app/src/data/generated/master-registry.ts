@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-11-20'
+export const REGISTRY_GENERATED_AT = '2026-11-21'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -291,6 +291,25 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "inNav": false,
     "designSource": null,
     "designMobileSource": "project/HealthCheckReport.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-InspectionTemplates",
+    "name": "InspectionTemplates",
+    "title": "InspectionTemplates",
+    "route": "/inspection-templates",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "jobcards",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "PRODUCTION_READY",
+    "flags": [],
+    "inNav": false,
+    "designSource": "project/workshop-flow/InspectionTemplates.dc.html",
+    "designMobileSource": "project/workshop-flow/InspectionTemplates.Mobile.dc.html",
     "featureMapSource": null
   },
   {

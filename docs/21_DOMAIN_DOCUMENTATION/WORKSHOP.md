@@ -12,11 +12,11 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-11-21
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 281 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 52 screens, 281 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
 
 
 ## Actors
@@ -568,6 +568,7 @@ stateDiagram-v2
 | D-DeclinedJobs | `/declined-jobs` | app | yes | yes | yes | yes | verified | yes |
 | D-CannedJobs | `/canned-jobs` | app | yes | yes | yes | yes | verified | yes |
 | D-HealthCheckReport | `/customer-portal/health-check-report` | app | yes | yes | yes | yes | verified | yes |
+| D-InspectionTemplates | `/inspection-templates` | app | yes | yes | yes | yes | verified | yes |
 | D-CustomerApproval | `/customer-approval` | app | yes | yes | yes | yes | verified | yes |
 | D-DiagnosticReport | `/diagnostic-report` | app | yes | yes | yes | yes | verified | yes |
 | D-EstimateDetail | `/estimate-detail` | app | yes | yes | yes | yes | verified | yes |
@@ -617,7 +618,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **1 of 51 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **1 of 52 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **33 of 281 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **8 lifecycles (`reminderStatus`, `gatePassStatus`, `partWarrantyStatus`, `discountCodeStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **10 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.

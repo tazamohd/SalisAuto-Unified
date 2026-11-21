@@ -5237,4 +5237,36 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Every job from check-in to delivery": "كل أمر عمل من الاستلام حتى التسليم",
   "Estimates, invoices and payments in SAR": "عروض الأسعار والفواتير والمدفوعات بالريال السعودي",
   "Arabic and English on any device": "العربية والإنجليزية على أي جهاز",
+  // ── Inspection templates (project/workshop-flow/InspectionTemplates.dc.html) ──
+  // The board writes most of these itself, in Arabic first: «قوالب الفحص»,
+  // «صورة إلزامية», «حفظ القالب · Save», «البند · Item», «بنود معروضة», and the
+  // saved line «حُفظ القالب · يسري على الفحوص الجديدة فقط». Those are the
+  // designer's words, taken verbatim. The rest - the empty state, the two
+  // placeholders, the two failures, «بدون مجموعة» and the field labels - are
+  // composed here in the same register and are the ones worth a native read.
+  "Inspection templates": "قوالب الفحص",
+  "Photo required": "صورة إلزامية",
+  "Save template": "حفظ القالب",
+  "Template saved": "حُفظ القالب",
+  "it applies to new checklists only": "يسري على الفحوص الجديدة فقط",
+  "points shown": "بنود معروضة",
+  //  The board counts a template's and a section's points in «بنود», the same
+  //  word as «البند · Item» it heads the column with - not «نقاط», which the
+  //  shared "points" key carries for the loyalty screens. A key of its own, so
+  //  one screen's count word does not move the other's.
+  "checklist points": "بنود",
+  "Add item": "إضافة بند",
+  "Add item to": "إضافة بند إلى",
+  "Ungrouped": "بدون مجموعة",
+  "Item name": "اسم البند",
+  "First point": "البند الأول",
+  "Template name": "اسم القالب",
+  "No inspection templates yet": "لا توجد قوالب فحص بعد",
+  "A template is the list of points an inspection walks. Create one to start.": "القالب هو قائمة البنود التي يمشي عليها الفحص. أنشئ قالبًا للبدء.",
+  "For example: 60-point inspection": "مثال: فحص 60 نقطة",
+  "For example: noise when braking": "مثال: صوت عند الفرملة",
+  "Loading inspection templates": "جارٍ تحميل قوالب الفحص",
+  "Inspection templates did not load": "لم تُحمَّل قوالب الفحص",
+  "That did not save. Check the points and try again.": "لم يُحفَظ. تحقّق من البنود ثم أعد المحاولة.",
+  "That did not save. Check the name and the first point, then try again.": "لم يُحفَظ. تحقّق من الاسم والبند الأول ثم أعد المحاولة.",
 }

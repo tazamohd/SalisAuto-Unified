@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 940,
-    "cases": 9407,
+    "suites": 942,
+    "cases": 9425,
     "byKind": {
       "INVENTORY_INTEGRITY": 358,
       "ACCESSIBILITY": 22,
-      "E2E": 827,
+      "E2E": 837,
       "FINANCIAL_INTEGRITY": 546,
       "SECURITY": 334,
-      "UNIT_OR_API": 6905,
+      "UNIT_OR_API": 6913,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -3219,6 +3219,44 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-QUADRANTS-INSPECTIONTEMPLATES-SPEC-TS",
+      "file": "app/e2e/quadrants/InspectionTemplates.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "InspectionTemplates — desktop",
+        "InspectionTemplates — mobile"
+      ],
+      "cases": [
+        "InspectionTemplates — desktop",
+        "renders the board’s trail, title and its one secondary header action",
+        "the header action goes to the repair guides",
+        "the empty composition offers the first template, and invents no numbers",
+        "the create action opens the smallest form the server will accept",
+        "fits 1280 with nothing spilling sideways",
+        "InspectionTemplates — mobile",
+        "draws the phone header the Mobile board draws, not the desktop one",
+        "fits the phone with nothing spilling sideways",
+        "mirrors and themes itself from the seeded session"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/inspection-templates",
+          "norm": "inspection-templates"
+        },
+        {
+          "method": null,
+          "path": "/ar-repair-guide",
+          "norm": "ar-repair-guide"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
       ]
     },
     {
@@ -12582,6 +12620,31 @@
       "touches": [],
       "touchesRoles": [
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-INSPECTION-TEMPLATES-TEST-TSX",
+      "file": "app/tests/component/workshop-inspection-templates.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "InspectionTemplates"
+      ],
+      "cases": [
+        "fixture build with no templates: says so, and still offers the first one",
+        "a role with no create grant sees the empty state without a create action",
+        "groups a template’s points into its sections, with the key under each label",
+        "nothing on the page states a per-item blank rate, which nothing computes",
+        "save is dead until something changes, and a flipped switch wakes it",
+        "a typed point is keyed from its label and lands in the chosen section",
+        "a role with view and audit only reads the points: no switch moves, no add form",
+        "in Arabic the author’s own Arabic labels are the ones drawn"
+      ],
+      "caseCount": 8,
+      "touches": [],
+      "touchesRoles": [
+        "advisor",
+        "qc"
       ]
     },
     {

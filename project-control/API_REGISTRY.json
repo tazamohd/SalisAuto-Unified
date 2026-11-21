@@ -206,7 +206,9 @@
       "writable": true,
       "bespoke": false,
       "deletable": true,
-      "contracts": []
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ]
     },
     {
       "key": "vehicleChecklists",
@@ -237,7 +239,9 @@
       "writable": false,
       "bespoke": false,
       "deletable": true,
-      "contracts": []
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ]
     },
     {
       "key": "vehicleWalkarounds",
@@ -15294,7 +15298,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "List the collection with search, sort, filter and pagination — checklist_template.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -15330,7 +15336,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "Create one row — checklist_template.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -15368,7 +15376,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "Soft-delete one row — checklist_template.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -15404,7 +15414,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "Read one row by ULID or business code — checklist_template.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -15440,7 +15452,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "Update one row (optimistic concurrency on version) — checklist_template.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -15494,7 +15508,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": []
     },
@@ -15505,7 +15521,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "Soft-delete many rows — checklist_template.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -15541,7 +15559,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "Apply one patch to many rows — checklist_template.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -15577,7 +15597,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "Export the filtered collection as a file — checklist_template.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -59547,7 +59569,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "List the collection with search, sort, filter and pagination — vehicle_checklist.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -59635,7 +59659,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "Read one row by ULID or business code — vehicle_checklist.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -59741,7 +59767,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": []
     },
@@ -59752,7 +59780,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "Export the filtered collection as a file — vehicle_checklist.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",

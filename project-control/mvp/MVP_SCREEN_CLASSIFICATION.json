@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-20",
+  "generatedAt": "2026-11-21",
   "source": "project-control/MASTER_REGISTRY.json + CAPABILITY_REGISTRY.json + API_REGISTRY.json",
   "rule": {
     "screenAttribution": "surface, then permission module, then domain",
@@ -11,10 +11,10 @@
     }
   },
   "totals": {
-    "screens": 471,
+    "screens": 472,
     "endpoints": 1545,
     "byDeliveryClass": {
-      "DONE": 371,
+      "DONE": 372,
       "NEEDS OWNERSHIP FIX": 38,
       "MVP GAP": 3,
       "POST-MVP": 28,
@@ -22,7 +22,7 @@
       "FUTURE": 24
     },
     "byScopeClass": {
-      "MVP": 302,
+      "MVP": 303,
       "FULL": 141,
       "REFERENCE": 28
     },
@@ -30,7 +30,7 @@
       "CAP-IDENTITY": 30,
       "CAP-PLATFORM": 56,
       "CAP-AI": 22,
-      "CAP-WORKSHOP": 51,
+      "CAP-WORKSHOP": 52,
       "CAP-GOVERNANCE": 8,
       "CAP-INVENTORY": 13,
       "CAP-ACCOUNTING": 43,
@@ -48,7 +48,7 @@
     },
     "bySurface": {
       "auth": 30,
-      "app": 345,
+      "app": 346,
       "call-center": 2,
       "customer-app": 11,
       "portal": 9,
@@ -60,8 +60,8 @@
   },
   "reconciliation": {
     "screens": {
-      "total": 471,
-      "attributed": 471,
+      "total": 472,
+      "attributed": 472,
       "ok": true
     },
     "endpoints": {
@@ -385,6 +385,22 @@
       "route": "/customer-portal/health-check-report",
       "domain": "admin",
       "accountAbilityOwner": "—",
+      "repoStatus": "PRODUCTION_READY",
+      "dataBacked": true,
+      "deliveryClassification": "DONE",
+      "scopeClass": "MVP",
+      "slice": "ALL",
+      "sliceScope": "MVP_REQUIRED",
+      "journeys": []
+    },
+    {
+      "screenId": "D-InspectionTemplates",
+      "capability": "CAP-WORKSHOP",
+      "surface": "app",
+      "module": "jobcards",
+      "route": "/inspection-templates",
+      "domain": "workshop",
+      "accountAbilityOwner": "08",
       "repoStatus": "PRODUCTION_READY",
       "dataBacked": true,
       "deliveryClassification": "DONE",

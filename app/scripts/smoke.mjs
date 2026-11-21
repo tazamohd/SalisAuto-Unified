@@ -1370,6 +1370,7 @@ const EXPECTED_TEXT = {
   '/vehicles-list': "Vehicles List",
   '/vehicle-inspections': "Vehicle Inspections",
   '/vehicle-checklist': "Vehicle Checklist",
+  '/inspection-templates': "Inspection templates",
   '/vehicle-health-monitoring': "Vehicle Health Monitoring",
   '/vehicle-storage': "Vehicle Storage",
   '/towing-assistance': "Towing Assistance",

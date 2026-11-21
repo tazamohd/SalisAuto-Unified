@@ -97,6 +97,34 @@ export const checklistTemplateItem = z.object({
   key: checklistItemKey,
   label: nonEmpty.max(120),
   labelAr: z.string().max(120).optional(),
+  /** Whether walking this point requires a photo, which the templates screen
+   *  toggles per item («صورة إلزامية · Photo required» on
+   *  project/workshop-flow/InspectionTemplates.dc.html).
+   *
+   *  Optional, and absent means not required: every template written before
+   *  this field existed keeps its meaning, and `items` is a jsonb column whose
+   *  only CHECK (0042, `checklist_templates_items_check`) constrains the array
+   *  and its length, never the keys of an element — so this needed no
+   *  migration. It is advisory on the template; nothing here makes the walk
+   *  refuse an answer that arrives without a photo, and `tallyChecklist` still
+   *  counts pass/fail/na alone. */
+  photoRequired: z.boolean().optional(),
+  /** The group this point is listed under - «الفرامل · Brakes» and the rest of
+   *  the headings the templates board draws down its left column, each with
+   *  its own item count and its own «add item» form.
+   *
+   *  A label, not a key: the board shows one, groups by it, and nothing else
+   *  in the system reads it. Optional, and a point without one is listed
+   *  ungrouped, which is how every template written before this field renders.
+   *  Same jsonb column and same absent CHECK on element keys as
+   *  `photoRequired`, so it needed no migration either.
+   *
+   *  Deliberately not derived from `key`. Prefix-splitting `brakes_pad_rear`
+   *  would invent a grouping the author never stated and would regroup a
+   *  template the moment someone renamed a key, which is the one thing `key`
+   *  exists to prevent. */
+  section: z.string().max(80).optional(),
+  sectionAr: z.string().max(80).optional(),
 })
 export type ChecklistTemplateItem = z.infer<typeof checklistTemplateItem>
 

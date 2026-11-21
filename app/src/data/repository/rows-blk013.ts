@@ -42,6 +42,16 @@ export interface ChecklistPoint {
   key: string
   label: string
   labelAr?: string
+  /** Whether walking this point requires a photo. Optional, and absent means
+   *  not required, so templates written before the field existed keep their
+   *  meaning. Mirrors `checklistTemplateItem` in @salis/contract; advisory on
+   *  the template, and nothing refuses an answer that arrives without one. */
+  photoRequired?: boolean
+  /** The group the point is listed under on the templates screen. A label the
+   *  author types, not a key; absent means ungrouped. Mirrors
+   *  `checklistTemplateItem` in @salis/contract. */
+  section?: string
+  sectionAr?: string
 }
 
 export interface ChecklistTemplateRow extends EntityMeta {

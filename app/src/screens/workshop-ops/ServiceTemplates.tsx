@@ -16,7 +16,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { fromHalalas } from '@/screens/finance/money'
 import { fetchCannedJobLines, type CannedJobLineRow } from '@/screens/workshop/canned-job-api'
-import { AbsentNote, Section, ServerTotalsNote } from './OpsKit'
+import { AbsentNote, LINK_BUTTON, Section, ServerTotalsNote } from './OpsKit'
 import { opsApi } from './ops-api'
 import { useServiceTemplateSummary } from './useWorkshopOps'
 
@@ -62,12 +62,6 @@ function TemplateLines({ id }: { id: string }) {
     </ul>
   )
 }
-
-/** A secondary button drawn as a link: raised, line border, ink text. */
-const LINK_BUTTON =
-  'inline-flex h-11 items-center gap-2 rounded border border-border bg-card px-4 text-sm font-semibold text-body no-underline ' +
-  'transition-colors duration-200 hover:border-salis-blue hover:no-underline ' +
-  'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue'
 
 export function ServiceTemplates() {
   const { t, rtl } = usePreferences()

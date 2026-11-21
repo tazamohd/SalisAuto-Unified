@@ -26,10 +26,10 @@ This report exists to be read before anything else in the set is relied on. It i
 | Endpoints with a linked test | 1350 of 1545 |
 | Business rules documented | 138, each naming its enforcing function |
 | Lifecycles with a declared transition table | 60 of 106 |
-| Screens registered and mapped to a capability | 471 of 471 |
-| Screens wired to the live API | 347 of 471 |
-| Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 940 containing 9407 cases |
+| Screens registered and mapped to a capability | 472 of 472 |
+| Screens wired to the live API | 348 of 472 |
+| Product screens still to connect (no backend collection, or reading fixtures) | 0 of 472 |
+| Test suites catalogued | 942 containing 9425 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 2 |
@@ -104,9 +104,9 @@ The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `req
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
-### 5. 124 of 471 screens are not wired to the live API
+### 5. 124 of 472 screens are not wired to the live API
 
-Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 0 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 124 are unwired by design: 69 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 27 waiting on an external service. 468 of 471 have a content assertion.
+Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 0 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 124 are unwired by design: 69 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 27 waiting on an external service. 469 of 472 have a content assertion.
 
 ## Implementation findings surfaced by documenting the system
 
@@ -141,16 +141,16 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-11-20; 6 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-11-21; 6 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 59 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 56 |
-| `project-control/BASELINE.json` | 2026-09-26 | 55 |
-| `project-control/RISK_REGISTER.json` | 2026-10-05 | 46 |
-| `project-control/RELEASE_GATES.json` | 2026-10-27 | 23 |
-| `project-control/GOLDEN_PATHS.json` | 2026-11-07 | 13 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 60 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 57 |
+| `project-control/BASELINE.json` | 2026-09-26 | 56 |
+| `project-control/RISK_REGISTER.json` | 2026-10-05 | 47 |
+| `project-control/RELEASE_GATES.json` | 2026-10-27 | 24 |
+| `project-control/GOLDEN_PATHS.json` | 2026-11-07 | 14 |
 
 Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
 

@@ -48,8 +48,8 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 471,
-    "screensTotal": 471,
+    "screensMapped": 472,
+    "screensTotal": 472,
     "endpointsMapped": 1545,
     "endpointsTotal": 1545
   },
@@ -351,13 +351,14 @@
         "API-GET-WORKSHOP-SERVICE-TEMPLATES-SUMMARY",
         "API-GET-WORKSHOP-WALKAROUNDS-SUMMARY"
       ],
-      "screenCount": 51,
+      "screenCount": 52,
       "screens": [
         "D-AppointmentCalendar",
         "D-Appointments",
         "D-DeclinedJobs",
         "D-CannedJobs",
         "D-HealthCheckReport",
+        "D-InspectionTemplates",
         "D-CustomerApproval",
         "D-DiagnosticReport",
         "D-EstimateDetail",
@@ -405,7 +406,7 @@
         "F-091",
         "F-207"
       ],
-      "dataBackedScreens": 50,
+      "dataBackedScreens": 51,
       "entities": [
         "appointmentSeries",
         "appointments",

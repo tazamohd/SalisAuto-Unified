@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-20",
+  "generatedAt": "2026-11-21",
   "domains": [
     {
       "id": "workshop",
@@ -28,6 +28,15 @@
         {
           "name": "ApprovalInbox",
           "route": "/approval-inbox",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "InspectionTemplates",
+          "route": "/inspection-templates",
           "status": "built",
           "mobile": "responsive",
           "mobileDone": true,
@@ -4354,8 +4363,8 @@
     }
   ],
   "totals": {
-    "total": 471,
-    "built": 471,
+    "total": 472,
+    "built": 472,
     "designedMobile": 114
   }
 }

@@ -22,18 +22,18 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 | Measure | Value | Source |
 | --- | --- | --- |
-| Registered capabilities | 471 | `STATUS.json` |
-| Rendering | 471 of 471 | `STATUS.json` |
-| Wired to the API | 347 of 471 | `STATUS.json` |
-| Reading design fixtures | 0 of 471 | `STATUS.json` |
-| Product screens still to connect | 0 of 471 | `MASTER_REGISTRY.json` |
+| Registered capabilities | 472 | `STATUS.json` |
+| Rendering | 472 of 472 | `STATUS.json` |
+| Wired to the API | 348 of 472 | `STATUS.json` |
+| Reading design fixtures | 0 of 472 | `STATUS.json` |
+| Product screens still to connect | 0 of 472 | `MASTER_REGISTRY.json` |
 | Screens with no backend collection (BLK-013) | 0 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
-| End-to-end covered | 471 of 471 | `STATUS.json` |
+| End-to-end covered | 472 of 472 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
-| Arabic verified | 471 of 471 | `STATUS.json` |
-| Tablet verified | 471 of 471 | `STATUS.json` |
+| Arabic verified | 472 of 472 | `STATUS.json` |
+| Tablet verified | 472 of 472 | `STATUS.json` |
 | API endpoints | 1545 | the route files |
-| Test cases | 9407 | the spec files |
+| Test cases | 9425 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
 | Open blockers | 3 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
@@ -41,7 +41,7 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 ## The one number that matters most
 
-**0 of 471 product screens are still not connected to the API** (0 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
+**0 of 472 product screens are still not connected to the API** (0 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
 
 ## Open blockers
 
