@@ -6,9 +6,9 @@ Generated: 2026-11-21 from `project-control/MASTER_REGISTRY.json` (generator: `a
 
 | Classification | Count | Share |
 |---|---:|---:|
-| DONE | 357 | 75.8% |
+| DONE | 358 | 76.0% |
 | NEEDS OWNERSHIP FIX | 50 | 10.6% |
-| MVP GAP | 5 | 1.1% |
+| MVP GAP | 4 | 0.8% |
 | EXTERNAL DEPENDENCY | 7 | 1.5% |
 | POST-MVP | 28 | 5.9% |
 | FUTURE | 24 | 5.1% |
@@ -28,10 +28,10 @@ Registry status rungs (source of truth, not reclassified silently):
 
 | Registry status | Count | MVP class mapping |
 |---|---:|---|
-| PRODUCTION_READY | 190 | DONE |
+| PRODUCTION_READY | 191 | DONE |
 | TESTED | 109 | DONE |
 | DATA_BACKED | 50 | NEEDS OWNERSHIP FIX |
-| IMPLEMENTED | 63 | DONE (auth content) or MVP GAP |
+| IMPLEMENTED | 62 | DONE (auth content) or MVP GAP |
 | BLOCKED | 31 | EXTERNAL DEPENDENCY or FUTURE |
 | REFERENCE_ONLY | 28 | POST-MVP |
 
@@ -68,7 +68,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 | CAP-PLATFORM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
 | CAP-PORTALS | ALL | MVP_REQUIRED | MVP | 40 | 40 | 17 |
 | CAP-PORTALS | NATIVE | NOT_FROZEN | FULL | 2 | 0 | 0 |
-| CAP-PROCUREMENT | ALL | MVP_REQUIRED | MVP | 17 | 16 | 39 |
+| CAP-PROCUREMENT | ALL | MVP_REQUIRED | MVP | 17 | 17 | 39 |
 | CAP-REPORTING | ALL | NOT_FROZEN | FULL | 18 | 18 | 5 |
 | CAP-VEHICLES | ALL | MVP_REQUIRED | MVP | 14 | 14 | 135 |
 | CAP-VEHICLES | EXTERNAL | EXTERNAL_DEPENDENCY | FULL | 3 | 0 | 0 |
