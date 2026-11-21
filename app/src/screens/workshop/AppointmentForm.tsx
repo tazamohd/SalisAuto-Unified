@@ -7,7 +7,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Select } from '@/components/ui/Select'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Card } from '@/components/ui/Card'
-import { BottomActionBar } from '@/components/shell/BottomActionBar'
+import { MobileActionBar } from '@/components/shell/MobileShell'
 import {
   Field,
   Form,
@@ -23,7 +23,6 @@ import { useToast } from '@/components/ui/Toast'
 import { MAX_PAGE_SIZE, useCollection, useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { useServerSearch } from '@/data/useServerSearch'
 import { appointmentsApi, isLive, RepositoryError, type AppointmentRow, type ServiceBayRow } from '@/data/repository'
-import { repositoryMessage } from '@/screens/registry/writes'
 import { normalizeVin, vinAcceptable } from '@/lib/vin'
 import { rowId } from '../registry/writes'
 import { isValidTimeLabel, labelOfMinute, parseTimeLabel } from './schedule'
@@ -100,7 +99,10 @@ const appointmentSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
       repeatUntil: z.string(),
       onConflict: z.enum(['skip', 'fail']),
     })
-    .superRefine((values, ctx) => {
+    // zod 4 cannot name the output of an object spread over a generic shape,
+    // so the three fields this check reads are typed here.
+    .superRefine((raw, ctx) => {
+      const values = raw as { repeat: string; repeatUntil?: string; scheduledDate?: string }
       if (values.repeat === 'none') return
       const lastDate = values.repeatUntil ?? ''
       const firstDate = values.scheduledDate ?? ''
@@ -236,15 +238,14 @@ export function AppointmentForm({
    *  the time grid in place of the date and time inputs. New bookings only —
    *  an edit stays the modal over the schedule. */
   layout?: 'modal' | 'page'
-  /** `page` only: the phone composition — the sections over a
-   *  `BottomActionBar` holding the summary line and the confirm. */
+  /** `page` only: the phone composition — one scroller over an action bar. */
   compact?: boolean
   /** `page` only: called with what was booked, in place of `onClose`. */
   onBooked?: (booking: BookedSummary) => void
   /** `page` only: shown above the first section — the page's own notice. */
   notice?: ReactNode
 }) {
-  const { t, rtl } = usePreferences()
+  const { t } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const { confirm } = useModal()
@@ -404,10 +405,7 @@ export function AppointmentForm({
       } catch (cause) {
         if (cause instanceof RepositoryError) {
           if (cause.field) throw new ServerValidationError({ [cause.field]: cause.message })
-          /* In the reader's language: the bilingual reason when the server
-           * (or the demo build's refusal) sent one, else the server's own
-           * sentence through `t()`. */
-          throw new Error(repositoryMessage(cause, t, rtl) ?? cause.message)
+          throw new Error(cause.message)
         }
         throw cause
       }
@@ -836,20 +834,22 @@ function BookingPageLayout({
 
   if (compact) {
     return (
-      <Form form={form} className="flex flex-col gap-3">
-        <FormErrorSummary />
-        {notice}
-        {body}
-        {extra}
-        {/* Inside the form, because `confirm` is its submit button; the bar is
-            fixed to the bottom edge wherever it sits in the DOM. */}
-        <BottomActionBar>
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <span className="text-[13px] font-semibold text-heading">{when}</span>
-            {confirm}
-            {why}
-          </div>
-        </BottomActionBar>
+      <Form form={form} className="flex min-h-0 flex-1 flex-col gap-0">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+          <FormErrorSummary />
+          {notice}
+          {body}
+          {extra}
+        </div>
+        <MobileActionBar
+          primary={
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[13px] font-semibold text-heading">{when}</span>
+              {confirm}
+              {why}
+            </div>
+          }
+        />
       </Form>
     )
   }

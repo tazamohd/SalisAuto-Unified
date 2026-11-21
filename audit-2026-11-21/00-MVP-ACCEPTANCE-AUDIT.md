@@ -240,3 +240,48 @@ In dependency order, and none of it is code:
 
 Until 1 and 2 are done, the remaining gates are not failing. They are unmeasured,
 and this audit will not call an unmeasured gate a pass.
+
+---
+
+## Addendum, same day: after merging origin (85 commits)
+
+Everything above was derived at `fa7072ebeb`. Pushing this work meant merging the
+85 commits this branch had gained, and three of its statements have to be
+corrected against what that merge brought in. The verdict does not change.
+
+**Golden paths were measured, on this branch, elsewhere.** The merged branch
+carries a `project-control/GOLDEN_PATHS.json` written at
+`ff238dacfcfcfacdcdfcd84848645a8dc75e39d4` recording **23 of 23 PASSING, 0
+failing, 0 unwritten**, from a real Playwright run over desktop and mobile. So
+"golden paths 23/23" in the brief *was* met by another session, and the claim
+above that it could not be measured was true only of this machine. Two caveats
+stand: that record carries `releaseDirty: true`, so its SHA does not pin the
+tree it ran against, and RB-03 is still UNCHECKABLE here for a different and
+correct reason — the gate refuses it as evidence for a different commit, in its
+own words, "A green run from another commit or the other lane is not evidence
+for this tree."
+
+**RB-10 is FAIL again, on a finding that is not the one this work fixed.** The
+documentation placeholders are still clean and gitleaks reports 0 findings over
+the working tree and history. What fails the gate now is `ROT-005` in
+`project-control/SECRET_ROTATION_LOG.json`: **Google AI Studio API key material
+committed to the tracked tree inside a saved browser page**,
+`project/2/API keys _ Google AI Studio.mhtml`, where gitleaks flagged 22
+generic-api-key hits. That is a real credential in git history, not a
+placeholder. It is an owner action and it is the most urgent item in this
+document: rotate the key in Google AI Studio, then set `rotatedAt` and
+`confirmedBy` on the entry. Removing the file does not undo the exposure.
+
+**Gate count after the merge: 4 PASS / 3 FAIL / 7 UNCHECKABLE.** RB-09 held,
+RB-01, RB-02 and RB-13 held, RB-10 moved to FAIL on ROT-005, and RB-11/RB-12
+still wait on the database credential. The owner list below grows by one
+rotation and is otherwise unchanged.
+
+One more correction, to the migrations rather than the gates: the merge revealed
+that `0166_rls_gap_tables` committed here is the same migration the branch had
+already landed as `0163_rls_gap_tables`, promoted from `drizzle/drafts/`. Git
+merged the journal into duplicate indexes 166 and 167 without reporting a
+conflict. The duplicate was dropped, and `0167_automation_outbox` — genuinely
+new, but numbered onto indexes the remote had taken, and creating tables no code
+in the tree reads yet — was parked at `server/drizzle/drafts/automation_outbox.sql`
+with the reason in its header, to be promoted with `drizzle-kit generate`.

@@ -48,7 +48,7 @@ const groupForm = z
     nameAr: v.nameAr.trim() ? v.nameAr.trim() : null,
     parentId: v.parentId ? v.parentId : null,
   }))
-  .pipe(accountGroupCreate)
+  .pipe(accountGroupCreate as unknown as z.ZodType<z.output<typeof accountGroupCreate>, any>)
 
 type GroupFormValues = z.input<typeof groupForm>
 

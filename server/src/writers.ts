@@ -16,6 +16,8 @@ import {
   canWorkflowTransition,
   workflowCreate,
   workflowUpdate,
+  workflowDefinitionCreate,
+  workflowDefinitionUpdate,
   type WorkflowStatus,
 } from '@salis/contract'
 import {
@@ -115,6 +117,7 @@ import {
 import {
   checkBayFree,
   checkTransition,
+  lineAmountHalalas,
   payrollLineNetHalalas,
   type LifecycleKey,
   type TransitionOptions,
@@ -533,15 +536,6 @@ const RAW_WRITERS: Record<string, Writer> = {
         value.startMinute = minuteOfDay(value.timeLabel)
       }
       fillVehicleLabel(value, 'vehicleLabel')
-      /* A customer books a request, not a confirmed slot with staff on it:
-       * the status starts at `awaiting` and the technician is the workshop's
-       * to assign. Whatever a self-scoped caller sends for them is ignored. */
-      const selfScoped = ctx.principal.scope === 'self'
-      if (selfScoped) {
-        delete value.technicianId
-        delete value.technicianName
-        if (!existing) value.status = 'awaiting'
-      }
       const merged = { ...(existing ?? {}), ...value }
       const bay = merged.bay as string | undefined
       const scheduledDate = merged.scheduledDate as string | undefined
@@ -549,12 +543,7 @@ const RAW_WRITERS: Record<string, Writer> = {
       const durationMins = merged.durationMins as number | undefined
 
       /* A bay cannot be double-booked. Checked inside the request's
-       * transaction. A customer's own RLS shows only their own bookings, which
-       * would let them take a slot another customer holds — so for a
-       * self-scoped caller the read widens to the organization (`app.scope`
-       * 'org'; tenant RLS on `app.org_id` still applies) for this one query,
-       * selects timing columns only, and the scope is restored before anything
-       * else runs. No other customer's row reaches the caller. */
+       * transaction against the rows the caller may actually see. */
       if (bay && scheduledDate && startMinute !== undefined && durationMins !== undefined) {
         const conditions = [
           eq(appointments.scheduledDate, scheduledDate),
@@ -562,28 +551,16 @@ const RAW_WRITERS: Record<string, Writer> = {
           isNull(appointments.deletedAt),
         ]
         if (existing?.id) conditions.push(ne(appointments.id, existing.id as string))
-        const readBooked = () =>
-          ctx.tx
-            .select({
-              bay: appointments.bay,
-              scheduledDate: appointments.scheduledDate,
-              startMinute: appointments.startMinute,
-              durationMins: appointments.durationMins,
-              status: appointments.status,
-            })
-            .from(appointments)
-            .where(and(...conditions))
-        let booked: Awaited<ReturnType<typeof readBooked>>
-        if (selfScoped) {
-          await ctx.tx.execute(sql`select set_config('app.scope', 'org', true)`)
-          try {
-            booked = await readBooked()
-          } finally {
-            await ctx.tx.execute(sql`select set_config('app.scope', 'self', true)`)
-          }
-        } else {
-          booked = await readBooked()
-        }
+        const booked = await ctx.tx
+          .select({
+            bay: appointments.bay,
+            scheduledDate: appointments.scheduledDate,
+            startMinute: appointments.startMinute,
+            durationMins: appointments.durationMins,
+            status: appointments.status,
+          })
+          .from(appointments)
+          .where(and(...conditions))
 
         const failure = checkBayFree(
           { bay, scheduledDate, startMinute, durationMins },
@@ -771,6 +748,16 @@ const RAW_WRITERS: Record<string, Writer> = {
        * Reported as a P1 by Codex review on this PR. */
       return { ...input, branchId: null }
     },
+  },
+
+  /* D-26: the Workflow Builder's canvas documents. The database owns the
+   * defaults (`status` 'Draft', `definition` '{}'), so a definition is never
+   * half-born; the JSON is stored and returned exactly as sent — the
+   * survives-reload contract `tests/workflow-definitions.test.ts` pins. */
+  workflowDefinitions: {
+    create: workflowDefinitionCreate,
+    update: workflowDefinitionUpdate,
+    toColumns: passthrough,
   },
 
   feedback: {
@@ -1374,7 +1361,11 @@ const RAW_WRITERS: Record<string, Writer> = {
         }
         const qty = Number(value.qty ?? existing?.qty ?? 1)
         const unit = Number(value.unitPriceHalalas ?? existing?.unitPriceHalalas ?? 0)
-        value.totalHalalas = qty * unit
+        /* D-5: exact thousandths arithmetic, rounded half-up once — the
+         * contract's own line rule. The float multiply this replaces gave
+         * `0.7 × 115` as 80.49999…, which a bigint column then truncated
+         * against the half-up rule every other money path follows. */
+        value.totalHalalas = lineAmountHalalas({ qty, unitPriceHalalas: unit })
       }
       if ('status' in value) {
         const status = value.status

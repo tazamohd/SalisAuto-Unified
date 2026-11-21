@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-21T01:02:08.226Z",
+  "generatedAt": "2026-11-21T01:37:36.104Z",
   "generator": "project-control/release-gates.mjs",
   "note": "The fourteen release blockers named in tracker/plan-structure.json, each decided by a check that ran, or reported UNCHECKABLE with the reason and the human action that would settle it. PASS means a check ran and the gate holds; nothing here is PASS because nobody contradicted it. Prose status documents (docs/release-blockers.md, docs/certification-report.md, docs/security-report.md) are deliberately not read.",
   "statusVocabulary": {
@@ -8,8 +8,8 @@
     "UNCHECKABLE": "the gate cannot be decided from this repository; evidence says why and what a human must do"
   },
   "summary": {
-    "PASS": 5,
-    "FAIL": 2,
+    "PASS": 4,
+    "FAIL": 3,
     "UNCHECKABLE": 7
   },
   "certifiable": false,
@@ -18,77 +18,77 @@
       "id": "RB-01",
       "title": "No P0 defect open",
       "status": "PASS",
-      "evidence": "No open item is graded P0. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades BLOCKER→P0, read across project-control/BLOCKERS.json (2 open: 2 MEDIUM) and project-control/FINDINGS.json (0 unresolved: none); a severity outside that mapping is ungraded, not cleared. project-control/DEFECTS.json (policy ratified 2026-09-25) holds 5 open defect(s) graded on its own P0–P3 scale.",
+      "evidence": "No open item is graded P0. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades BLOCKER→P0, read across project-control/BLOCKERS.json (2 open: 2 MEDIUM) and project-control/FINDINGS.json (0 unresolved: none); a severity outside that mapping is ungraded, not cleared. project-control/DEFECTS.json (policy ratified 2026-09-25) holds 3 open defect(s) graded on its own P0–P3 scale.",
       "checkedBy": "ratified severity mapping + defect ledger"
     },
     {
       "id": "RB-02",
       "title": "No P1 defect open",
       "status": "PASS",
-      "evidence": "No open item is graded P1. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades CRITICAL→P1, read across project-control/BLOCKERS.json (2 open: 2 MEDIUM) and project-control/FINDINGS.json (0 unresolved: none); a severity outside that mapping is ungraded, not cleared. project-control/DEFECTS.json (policy ratified 2026-09-25) holds 5 open defect(s) graded on its own P0–P3 scale.",
+      "evidence": "No open item is graded P1. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades CRITICAL→P1, read across project-control/BLOCKERS.json (2 open: 2 MEDIUM) and project-control/FINDINGS.json (0 unresolved: none); a severity outside that mapping is ungraded, not cleared. project-control/DEFECTS.json (policy ratified 2026-09-25) holds 3 open defect(s) graded on its own P0–P3 scale.",
       "checkedBy": "ratified severity mapping + defect ledger"
     },
     {
       "id": "RB-03",
       "title": "No critical golden-path failure",
       "status": "UNCHECKABLE",
-      "evidence": "project-control\\GOLDEN_PATHS.json is not a record of this checkout: the golden-path record carries no releaseSha, so it cannot be attributed to a commit; the golden-path record is lane (none) / mode (none), expected fixture/fixture. A green run from another commit or the other lane is not evidence for this tree. Run `npm run golden -- --ratchet` in app/ from this checkout and re-evaluate.",
+      "evidence": "project-control\\GOLDEN_PATHS.json is not a record of this checkout: the golden-path record was written for release ff238dacfcfcfacdcdfcd84848645a8dc75e39d4, this checkout is 08ee2adf3cfda282437047767580f7bad98f2b57. A green run from another commit or the other lane is not evidence for this tree. Run `npm run golden -- --ratchet` in app/ from this checkout and re-evaluate.",
       "checkedBy": "golden-path record provenance"
     },
     {
       "id": "RB-04",
       "title": "No cross-tenant access in the RBAC lab",
       "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: migrate.ts exited 1:     at async PgDialect.migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\pg-core\\dialect.ts:95:3) /     at async migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\postgres-js\\migrator.ts:10:2) /     at async runMigrations (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\scripts\\migrate.ts:53:5). Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: seed.ts exited 1:     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\r / \r / Node.js v26.2.0. Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
       "checkedBy": "server-suite (not run)"
     },
     {
       "id": "RB-05",
       "title": "No unauthorized financial operation",
       "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: migrate.ts exited 1:     at async PgDialect.migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\pg-core\\dialect.ts:95:3) /     at async migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\postgres-js\\migrator.ts:10:2) /     at async runMigrations (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\scripts\\migrate.ts:53:5). Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: seed.ts exited 1:     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\r / \r / Node.js v26.2.0. Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
       "checkedBy": "server-suite (not run)"
     },
     {
       "id": "RB-06",
       "title": "No financial calculation corruption",
       "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: migrate.ts exited 1:     at async PgDialect.migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\pg-core\\dialect.ts:95:3) /     at async migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\postgres-js\\migrator.ts:10:2) /     at async runMigrations (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\scripts\\migrate.ts:53:5). Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: seed.ts exited 1:     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\r / \r / Node.js v26.2.0. Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
       "checkedBy": "server-suite (not run)"
     },
     {
       "id": "RB-07",
       "title": "No inventory corruption",
       "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: migrate.ts exited 1:     at async PgDialect.migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\pg-core\\dialect.ts:95:3) /     at async migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\postgres-js\\migrator.ts:10:2) /     at async runMigrations (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\scripts\\migrate.ts:53:5). Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: seed.ts exited 1:     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\r / \r / Node.js v26.2.0. Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
       "checkedBy": "server-suite (not run)"
     },
     {
       "id": "RB-08",
       "title": "No authentication bypass",
       "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: migrate.ts exited 1:     at async PgDialect.migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\pg-core\\dialect.ts:95:3) /     at async migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\postgres-js\\migrator.ts:10:2) /     at async runMigrations (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\scripts\\migrate.ts:53:5). Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: seed.ts exited 1:     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\r / \r / Node.js v26.2.0. Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
       "checkedBy": "server-suite (not run)"
     },
     {
       "id": "RB-09",
       "title": "No critical security vulnerability",
       "status": "PASS",
-      "evidence": "`npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 2 high, 6 moderate, 0 low; server: 0 critical, 2 high, 8 moderate, 1 low; packages/contract: 0 critical, 1 high, 0 moderate, 0 low. No critical advisory anywhere and no high advisory reaching a production dependency that is not already decided about in writing. 2 advisory/advisories do not block, read the same way CI's tools/ci/npm-audit.mjs reads tools/ci/npm-audit-allowlist.json: app/zod (high, production) — Zod can exhaust memory while validating oversized constrained collections [GHSA-mrhx-c7xc-m3w5, expires 2027-01-25]; server/zod (high, production) — Zod can exhaust memory while validating oversized constrained collections [GHSA-mrhx-c7xc-m3w5, expires 2027-01-25]. Each entry carries a written reachability argument and an expiry; an expired entry suppresses nothing. Failing rule: any critical advisory anywhere, or any high advisory that reaches a production dependency. A high in a dev-only tool and a high in the ORM that serves customer data are not the same finding, so the chain is traced through npm's own effects graph rather than counted flat. Scope: dependency advisories only; no SAST or penetration test has been run against this tree.",
+      "evidence": "`npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 1 high, 6 moderate, 0 low; server: 0 critical, 1 high, 8 moderate, 1 low; packages/contract: 0 critical, 0 high, 0 moderate, 0 low. No critical advisory anywhere and no high advisory reaching a production dependency that is not already decided about in writing. Failing rule: any critical advisory anywhere, or any high advisory that reaches a production dependency. A high in a dev-only tool and a high in the ORM that serves customer data are not the same finding, so the chain is traced through npm's own effects graph rather than counted flat. Scope: dependency advisories only; no SAST or penetration test has been run against this tree.",
       "checkedBy": "npm-audit"
     },
     {
       "id": "RB-10",
       "title": "No exposed secret (three chat-exposed PATs rotated)",
-      "status": "PASS",
-      "evidence": "gitleaks 8.30.1 over the working tree and git history — 0 finding(s). CI secret scanning is configured in .github/workflows/ci.yml (job: security). Rotation is recorded: BLK-003 is closed and RISK_REGISTER.json R-03 is mitigated.",
-      "checkedBy": "secret-scan + tracker"
+      "status": "FAIL",
+      "evidence": "gitleaks 8.30.1 over the working tree and git history — 0 finding(s). CI secret scanning is configured in .github/workflows/ci.yml (job: security). 1 leaked credential(s) are recorded as not yet rotated in project-control/SECRET_ROTATION_LOG.json: ROT-005 (Google AI Studio API key material in a saved browser page (project/2/API keys _ Google AI Studio.mhtml): an authenticated capture of the AI Studio key-management page, committed to the tracked tree. gitleaks (8.30.1, full-tree dir scan, 2026-11-20) flagged 22 generic-api-key hits inside it.). Rotate each, then set rotatedAt and confirmedBy on its entry.",
+      "checkedBy": "secret-scan + rotation log"
     },
     {
       "id": "RB-11",
       "title": "No major data loss path",
       "status": "FAIL",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: migrate.ts exited 1:     at async PgDialect.migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\pg-core\\dialect.ts:95:3) /     at async migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\postgres-js\\migrator.ts:10:2) /     at async runMigrations (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\scripts\\migrate.ts:53:5). Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`. Schema scan of server/drizzle (168 migrations): 457 foreign keys, 6 with ON DELETE CASCADE, 0 destructive statements (DROP TABLE/COLUMN/SCHEMA, TRUNCATE), 468 deleted_at references. Cascades: 0111_auth_hardening.sql: user_login_devices_user_id_users_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_activities_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_licences_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_representatives_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_verification_states_application_id_fk (effective ON DELETE cascade). Scope: this decides the four data-loss paths a repository can express — deletes hide rows rather than destroying them, the audit log cannot be updated, deleted or truncated even by the application role, delete is gated behind the delete grant rather than export, and no foreign key cascades a parent's removal into its children. It says nothing about retention, replication or restorability; that is RB-12, which is UNCHECKABLE here.",
+      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: seed.ts exited 1:     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\r / \r / Node.js v26.2.0. Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`. Schema scan of server/drizzle (168 migrations): 458 foreign keys, 6 with ON DELETE CASCADE, 0 destructive statements (DROP TABLE/COLUMN/SCHEMA, TRUNCATE), 469 deleted_at references. Cascades: 0111_auth_hardening.sql: user_login_devices_user_id_users_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_activities_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_licences_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_representatives_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_verification_states_application_id_fk (effective ON DELETE cascade). Scope: this decides the four data-loss paths a repository can express — deletes hide rows rather than destroying them, the audit log cannot be updated, deleted or truncated even by the application role, delete is gated behind the delete grant rather than export, and no foreign key cascades a parent's removal into its children. It says nothing about retention, replication or restorability; that is RB-12, which is UNCHECKABLE here.",
       "checkedBy": "server-suite + schema-scan"
     },
     {
@@ -109,19 +109,19 @@
       "id": "RB-14",
       "title": "Invoice and payment workflows intact",
       "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: migrate.ts exited 1:     at async PgDialect.migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\pg-core\\dialect.ts:95:3) /     at async migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\postgres-js\\migrator.ts:10:2) /     at async runMigrations (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\scripts\\migrate.ts:53:5). Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
+      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: seed.ts exited 1:     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\r / \r / Node.js v26.2.0. Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`.",
       "checkedBy": "server-suite (not run)"
     }
   ],
   "runs": {
     "database": {
       "provisioned": false,
-      "note": "DATABASE_URL is not set; self-provisioning failed: migrate.ts exited 1:     at async PgDialect.migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\pg-core\\dialect.ts:95:3) /     at async migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\postgres-js\\migrator.ts:10:2) /     at async runMigrations (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\scripts\\migrate.ts:53:5)"
+      "note": "DATABASE_URL is not set; self-provisioning failed: seed.ts exited 1:     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\r / \r / Node.js v26.2.0"
     },
     "serverSuite": {
       "ran": false,
       "command": "node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)",
-      "reason": "DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: migrate.ts exited 1:     at async PgDialect.migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\pg-core\\dialect.ts:95:3) /     at async migrate (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\node_modules\\src\\postgres-js\\migrator.ts:10:2) /     at async runMigrations (C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\server\\scripts\\migrate.ts:53:5).",
+      "reason": "DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Self-provisioning: DATABASE_URL is not set; self-provisioning failed: seed.ts exited 1:     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\r / \r / Node.js v26.2.0.",
       "skipped": false
     },
     "npmAudit": [
@@ -132,23 +132,11 @@
           "info": 0,
           "low": 0,
           "moderate": 6,
-          "high": 2,
+          "high": 1,
           "critical": 0,
-          "total": 8
+          "total": 7
         },
         "highAndCritical": [
-          {
-            "package": "zod",
-            "severity": "high",
-            "production": true,
-            "direct": true,
-            "advisories": [
-              "Zod can exhaust memory while validating oversized constrained collections"
-            ],
-            "ghsa": [
-              "GHSA-mrhx-c7xc-m3w5"
-            ]
-          },
           {
             "package": "vite",
             "severity": "high",
@@ -176,23 +164,11 @@
           "info": 0,
           "low": 1,
           "moderate": 8,
-          "high": 2,
+          "high": 1,
           "critical": 0,
-          "total": 11
+          "total": 10
         },
         "highAndCritical": [
-          {
-            "package": "zod",
-            "severity": "high",
-            "production": true,
-            "direct": true,
-            "advisories": [
-              "Zod can exhaust memory while validating oversized constrained collections"
-            ],
-            "ghsa": [
-              "GHSA-mrhx-c7xc-m3w5"
-            ]
-          },
           {
             "package": "vite",
             "severity": "high",
@@ -221,24 +197,11 @@
           "info": 0,
           "low": 0,
           "moderate": 0,
-          "high": 1,
+          "high": 0,
           "critical": 0,
-          "total": 1
+          "total": 0
         },
-        "highAndCritical": [
-          {
-            "package": "zod",
-            "severity": "high",
-            "production": false,
-            "direct": true,
-            "advisories": [
-              "Zod can exhaust memory while validating oversized constrained collections"
-            ],
-            "ghsa": [
-              "GHSA-mrhx-c7xc-m3w5"
-            ]
-          }
-        ]
+        "highAndCritical": []
       }
     ],
     "secretScan": {
@@ -256,7 +219,7 @@
     "schemaScan": {
       "ran": true,
       "migrations": 168,
-      "foreignKeys": 457,
+      "foreignKeys": 458,
       "cascades": [
         "0111_auth_hardening.sql: user_login_devices_user_id_users_id_fk (effective ON DELETE cascade)",
         "0114_business_registration.sql: organization_activities_application_id_fk (effective ON DELETE cascade)",
@@ -266,7 +229,7 @@
         "0129_invoice_summary_rollup.sql: invoice_summary_rollup_org_id_organizations_id_fk (effective ON DELETE cascade)"
       ],
       "destructive": [],
-      "softDeleteColumns": 468
+      "softDeleteColumns": 469
     },
     "defectArtefacts": {
       "ran": true,
@@ -332,18 +295,6 @@
           "id": "DEF-092",
           "severity": "P2",
           "title": "The repository secrets STAGING_DATABASE_ADMIN_URL and STAGING_DATABASE_URL hold a truncated connection string, so no staging workflow can reach the database",
-          "source": "DEFECTS.json"
-        },
-        {
-          "id": "DEF-093",
-          "severity": "P2",
-          "title": "zod ^3.25 (a direct dependency in app, server and packages/contract) carries GHSA-mrhx-c7xc-m3w5 (high): zod can exhaust memory validating oversized constrained collections; the fixed release 4.6.6 is the zod 4 major, which no workspace has migrated to",
-          "source": "DEFECTS.json"
-        },
-        {
-          "id": "DEF-094",
-          "severity": "P2",
-          "title": "drizzle journal when-timestamps are not monotonic: a migration dated before the applied tip is silently skipped by migrate()/db:migrate:deploy on any database that is not freshly built",
           "source": "DEFECTS.json"
         }
       ],
@@ -432,7 +383,12 @@
       ]
     },
     "patRotation": {
-      "pending": [],
+      "pending": [
+        {
+          "id": "ROT-005",
+          "what": "Google AI Studio API key material in a saved browser page (project/2/API keys _ Google AI Studio.mhtml): an authenticated capture of the AI Studio key-management page, committed to the tracked tree. gitleaks (8.30.1, full-tree dir scan, 2026-11-20) flagged 22 generic-api-key hits inside it."
+        }
+      ],
       "blocker": null,
       "risk": {
         "id": "R-03",

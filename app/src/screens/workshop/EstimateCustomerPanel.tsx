@@ -15,6 +15,7 @@ import {
   type ApprovalLinkDeliveryOutcome,
   type ApprovalLinkIssued,
 } from '@/data/repository'
+import { useUpdate } from '@/data/useCollection'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -52,6 +53,7 @@ export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApproval
   const [channel, setChannel] = useState<'whatsapp' | 'sms'>('whatsapp')
   const [sending, setSending] = useState(false)
   const [issued, setIssued] = useState<ApprovalLinkIssued | null>(null)
+  const putForward = useUpdate('estimates')
 
   const approved = estimate.status === 'approved'
   const signed = Boolean(estimate.customerSignedAt)
@@ -61,6 +63,13 @@ export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApproval
   async function send() {
     setSending(true)
     try {
+      /* SAL-11: a quote is priced first and put forward second, and neither
+       * the customer nor the shop may decide on a draft. Sending the customer
+       * their link is putting it forward, so a draft moves to `sent` here,
+       * through the same PATCH and status rules as any other edit. */
+      if (estimate.status === 'draft') {
+        await putForward.mutateAsync({ id: estimate._id ?? estimate.id, patch: { status: 'sent' } })
+      }
       const result = await approvalLinks!.issue(estimate._id ?? estimate.id, { channel })
       setIssued(result)
     } catch (cause) {

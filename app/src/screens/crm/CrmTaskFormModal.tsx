@@ -59,7 +59,7 @@ const taskForm = z
       ...(type ? { type } : {}),
     }
   })
-  .pipe(crmTaskCreate)
+  .pipe(crmTaskCreate as unknown as z.ZodType<z.output<typeof crmTaskCreate>, any>)
 
 type TaskFormValues = z.input<typeof taskForm>
 

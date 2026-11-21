@@ -262,8 +262,8 @@ Stripe Payments Platform. Used for online invoice payment (Payment Links), in-pe
 ### 6.2 The Envvars
 
 ```env
-STRIPE_SECRET_KEY=sk_live_<your-secret-key>
-VITE_STRIPE_PUBLIC_KEY=pk_live_<your-publishable-key>
+STRIPE_SECRET_KEY=sk_live_REPLACE_ME
+VITE_STRIPE_PUBLIC_KEY=pk_live_REPLACE_ME
 ```
 
 The `VITE_STRIPE_PUBLIC_KEY` is exposed to the browser bundle (it is, by Stripe's design, a public key); the secret key is server-only.

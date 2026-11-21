@@ -20,12 +20,12 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { queryKeys, useCollection, type RowOf } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { fetchCannedJobLines } from './canned-job-api'
-import { StageNotice, stageBusy, stageLabel } from './StageNotice'
 import { StageTrail } from './StageFrame'
-import { useJobStage } from './useJobStage'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { CreateEstimatePanel } from './CreateEstimatePanel'
 import { EstimateCustomerPanel } from './EstimateCustomerPanel'
+import { StageNotice } from './StageNotice'
+import { useJobStage } from './useJobStage'
 import {
   approveEstimate,
   fetchEstimateLines,
@@ -42,6 +42,8 @@ type Estimate = RowOf<'estimates'> & {
   totalHalalas?: number
   subtotalHalalas?: number
   taxHalalas?: number
+  /** When the customer signed it (link or SMS code); null until they do. */
+  customerSignedAt?: string | null
 }
 
 /** Stage 3 — price the work found during inspection.
@@ -230,7 +232,8 @@ export function WorkshopEstimate() {
     /* The shop's approval of the spend (ceiling, segregation of duties,
      * freshness — all the server's). It does not move the card itself: repair
      * waits for this *and* the customer's signature (gate D-215), and the
-     * server moves the card when the second of the two lands. */
+     * server moves the card when the second of the two lands. A hand move to
+     * repair is refused by the stage gate, so none is attempted here. */
     setApproving(true)
     try {
       const after = (await approveEstimate(estimate._id ?? estimate.id)) as {
@@ -339,15 +342,11 @@ export function WorkshopEstimate() {
 
       <StageNotice stage={stage} />
 
-      {/* The first line is typed here: lines are edited onto an estimate that
-          exists, so with none linked yet this is how the card gets one. */}
+      {/* No estimate yet: the first line is typed at the counter or taken
+        * from a canned job, and the server opens the estimate from the card. */}
       {!estimate && !estimates.isLoading && stage.job && stage.chosen && isLive && can('estimates', 'c') ? (
         <CreateEstimatePanel job={stage.job} />
       ) : null}
-
-      {/* The customer's half of the approval: send the link, or take the
-          signature at the counter. */}
-      {estimate ? <EstimateCustomerPanel estimate={estimate} /> : null}
 
       <Panel icon="Package" title={pageParts}>
         <DataTable
@@ -474,11 +473,13 @@ export function WorkshopEstimate() {
         </div>
       </Card>
 
+      {/* The customer's half of the approval: the approval link, and the
+        * signature state the server reports back. */}
+      {estimate ? <EstimateCustomerPanel estimate={estimate} /> : null}
+
       <div className={`flex gap-3 ${isMobile ? 'flex-col' : 'flex-wrap justify-end'}`}>
-        {/* Named "Preview", not "Send": nothing here delivers this to the
-            customer over any channel, and this screen's estimate is not yet
-            a real, savable record (§workshop-estimate — tracked separately),
-            so there is no id to link even in principle. */}
+        {/* Named "Preview", not "Send": the send is the customer-approval
+            panel above, which issues a real, single-use link. */}
         <Button variant="outline" size="lg" onClick={() => navigate('/customer-approval')} className={isMobile ? 'w-full' : ''}>
           <Icon name="ExternalLink" size={16} />
           {t('Preview Customer Approval')}
@@ -491,8 +492,7 @@ export function WorkshopEstimate() {
             estimate.status === 'approved' ||
             estimate.status === 'rejected' ||
             approving ||
-            !stage.chosen ||
-            (mayApprove && stageBusy(stage))
+            !stage.chosen
           }
           className={isMobile ? 'w-full' : ''}
         >
@@ -501,7 +501,7 @@ export function WorkshopEstimate() {
             ? t('Approved')
             : approving
               ? t('Saving...')
-              : t(stageLabel(stage, 'Approve Estimate'))}
+              : t('Approve Estimate')}
         </Button>
       </div>
 

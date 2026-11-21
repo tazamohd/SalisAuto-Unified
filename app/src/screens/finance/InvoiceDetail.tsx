@@ -341,7 +341,10 @@ export function InvoiceDetail() {
               )}
             </KeyValue>
             <KeyValue label={t('Due date')}>
-              <span dir="ltr" className="font-mono">{invoice.due}</span>
+              {/* Through `formatDate`: the fixture carries a pre-formatted
+                * English date, and the server an ISO one. Either read as
+                * English on an Arabic page until it goes through here. */}
+              <span dir="ltr" className="font-mono">{formatDate(invoice.due, language)}</span>
             </KeyValue>
           </dl>
           <NotAvailable
@@ -740,7 +743,9 @@ function Chatter({
             {' · '}
             {methodLabel(payment, rtl)}
             {' · '}
-            <span dir="ltr" className="font-mono">{payment.date}</span>
+            {/* The date only, so no 00:00 is implied where the fixture
+              * carries no time; `stamp` above is for a real timestamp. */}
+            <span dir="ltr" className="font-mono">{formatDate(payment.date, language)}</span>
           </LogEntry>
         ))
       )}

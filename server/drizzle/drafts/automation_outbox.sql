@@ -1,3 +1,20 @@
+-- DRAFT — not in meta/_journal.json, so `drizzle-kit migrate` does not run it.
+--
+-- Held back from the 2026-11-21 merge for two reasons, both recorded rather
+-- than worked around:
+--   1. It was numbered 0167 on a branch where the remote had already taken
+--      0166 and 0167 (fleet_portal_scope, user_login_phones). Renumbering the
+--      SQL is trivial; producing a correct drizzle snapshot chained onto the
+--      remote's 0167 state is not something to hand-write, so promotion should
+--      run `drizzle-kit generate` against the merged schema.
+--   2. The worker it exists for, `recoverPending` in src/ai/automation.ts, is
+--      not in the tree yet. The tables would be created and unused.
+--
+-- Promote by running drizzle-kit generate, then re-add the
+-- `revoke delete on automation_events` grant line to scripts/migrate.ts; it
+-- was removed from that file in the same merge, because revoking on a table no
+-- migration creates would fail the deploy.
+--
 -- The automation outbox (AI3 durability).
 --
 -- Until now an automation event existed only in memory: the `onSend` hook

@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-19
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-20
 
 ## The one thing to read first
 
-Of 855 relationships in the model, **413 are backed by a database foreign key** and **442 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 857 relationships in the model, **414 are backed by a database foreign key** and **443 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -784,6 +784,8 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-WORKFLOW-RUNS-BRANCH-ID | `workflow_runs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-WORKFLOW-RUN-STEPS-ORG-ID | `workflow_run_steps` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-WORKFLOW-RUN-STEPS-BRANCH-ID | `workflow_run_steps` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-WORKFLOW-DEFINITIONS-ORG-ID | `workflow_definitions` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-WORKFLOW-DEFINITIONS-BRANCH-ID | `workflow_definitions` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-COMMISSION-RULES-ORG-ID | `commission_rules` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-COMMISSION-RULES-BRANCH-ID | `commission_rules` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-COMMISSION-RULES-CANNED-JOB-ID | `commission_rules` | `canned_job_id` | `canned_jobs` | many-to-one | optional | **INFERRED** | yes |

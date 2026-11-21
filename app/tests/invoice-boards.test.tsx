@@ -227,7 +227,11 @@ describe('InvoiceDetail board', () => {
     renderScreen(InvoiceDetail, { role: 'owner', route: '/invoice-detail?id=INV-2026-0901', language: 'ar' })
     expect(screen.getByRole('heading', { name: /السجل/ })).toBeInTheDocument()
     expect(screen.queryByText(/Chatter/)).not.toBeInTheDocument()
-    const date = screen.getByText('2026-11-01')
+    /* The recorded day, read in the language of the page: the screen puts
+     * the stored date through `formatDate` now, where it used to print the
+     * ISO string the server stores. Still `dir="ltr"`, and still Gregorian
+     * with Western digits -- that is what `dateLocale('ar')` spells out. */
+    const date = screen.getByText('1 نوفمبر 2026')
     expect(date).toHaveAttribute('dir', 'ltr')
     expect(date.parentElement).toHaveTextContent('نقدًا')
   })
@@ -288,9 +292,11 @@ describe('Receivables board', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Receivables' })).toBeInTheDocument()
     // unpaid 10 + partial 3 + overdue 5 on the server; one open row is loaded.
     expect(screen.getByText('18')).toBeInTheDocument()
-    // The due date is the record's, untranslated and left-to-right.
+    // The due date is the record's, formatted for the reader and
+    // left-to-right. This screen renders in English here, so it reads as an
+    // English date; on an Arabic page the same call gives an Arabic one.
     const table = screen.getByRole('table', { name: 'Outstanding receivable invoices' })
-    expect(within(table).getByText('2026-12-31')).toHaveAttribute('dir', 'ltr')
+    expect(within(table).getByText('Dec 31, 2026')).toHaveAttribute('dir', 'ltr')
   })
 
   it('says ageing is not available when the API gives none, rather than showing zeros', async () => {

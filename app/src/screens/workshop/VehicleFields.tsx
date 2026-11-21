@@ -11,6 +11,7 @@ import {
   vehicleBrandByName,
   type VehicleParts,
 } from '@/data/vehicle-catalog'
+import { usePreferences } from '@/providers/PreferencesProvider'
 import { useVinFilled } from './VinAutofill'
 
 /** The vehicle, as four fields instead of one line.
@@ -175,6 +176,7 @@ function yearOptions(): FieldOption[] {
 
 export function VehicleFields({ disabled }: { disabled?: boolean }) {
   const form = useFormContext()
+  const { t } = usePreferences()
   const brandId = typeof form.values.vehicleBrand === 'string' ? form.values.vehicleBrand : ''
   const brand = vehicleBrandById(brandId)
   const typedSeries = typeof form.values.vehicleSeries === 'string' ? form.values.vehicleSeries : ''
@@ -201,11 +203,15 @@ export function VehicleFields({ disabled }: { disabled?: boolean }) {
   const seriesOptions = useMemo<FieldOption[]>(() => {
     const list = brand?.series ?? []
     const needle = typedSeries.trim().toLowerCase()
-    const matches = needle ? list.filter((series) => series.toLowerCase().includes(needle)) : list
+    // The list shows `t(series)`, so the name as displayed matches as well as
+    // the catalogue's own: in Arabic the advisor types what they can read.
+    const matches = needle
+      ? list.filter((series) => [series, t(series)].some((name) => name.toLowerCase().includes(needle)))
+      : list
     // An exact match is already chosen; suggesting it again is noise.
     if (matches.length === 1 && matches[0].toLowerCase() === needle) return []
     return matches.map((series) => ({ value: series, label: series }))
-  }, [brand, typedSeries])
+  }, [brand, typedSeries, t])
 
   return (
     <>

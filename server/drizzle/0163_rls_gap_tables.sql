@@ -1,7 +1,5 @@
--- DRAFT — not in drizzle/meta/_journal.json, so migrate.ts will not run it.
--- Review, then move it to drizzle/ with the next journal entry.
---
--- Closes the row-level-security gap found on salis_auto: seven tables had no
+-- 0163 (promoted 2026-11-20 from drizzle/drafts/0156_rls_gap_tables.sql,
+-- unchanged in substance; D-1). Closes the row-level-security gap found on salis_auto: seven tables had no
 -- RLS at all, and salis_app held write grants on six of them.
 --
 -- Policy shape follows the existing conventions:
@@ -78,12 +76,19 @@ CREATE POLICY r_self ON system_health AS RESTRICTIVE FOR ALL
 -- this reason. A REVOKE in a SQL migration alone would be re-granted on the
 -- next deploy. Put these REVOKEs in migrate.ts beside the otp_challenges block,
 -- and keep them here too so the database is correct when the migration runs
--- alone.
-REVOKE INSERT, UPDATE, DELETE ON plans FROM salis_app;
---> statement-breakpoint
-REVOKE INSERT, UPDATE, DELETE ON supplier_applications FROM salis_app;
---> statement-breakpoint
-REVOKE INSERT, UPDATE, DELETE ON system_health FROM salis_app;
+-- alone. Guarded: on a freshly built database (the backup/restore drill, a
+-- first deploy) migrations run before migrate.ts creates the role, and an
+-- unguarded REVOKE aborts the whole run with `role "salis_app" does not
+-- exist`. When the role is created later, migrate.ts applies the same
+-- narrowing right after its blanket grant.
+DO $$
+BEGIN
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'salis_app') THEN
+    REVOKE INSERT, UPDATE, DELETE ON plans FROM salis_app;
+    REVOKE INSERT, UPDATE, DELETE ON supplier_applications FROM salis_app;
+    REVOKE INSERT, UPDATE, DELETE ON system_health FROM salis_app;
+  END IF;
+END $$;
 
 --> statement-breakpoint
 -- B. NOT APPLIED. Pre-tenant auth-plane tables. Enable only after confirming
@@ -102,3 +107,22 @@ REVOKE INSERT, UPDATE, DELETE ON system_health FROM salis_app;
 --   USING ((SELECT app_scope()) <> 'self')
 --   WITH CHECK ((SELECT app_scope()) <> 'self');
 -- (repeat for auth_challenges, webhook_events, message_deliveries)
+
+--> statement-breakpoint
+-- The deny-by-default rule for portal logins, which
+-- tests/portal-supplier.test.ts pins for EVERY RLS-enabled table: an
+-- `r_external` restrictive policy, so a supplier principal is narrowed here
+-- by name and not merely by the absence of a permissive policy. The plan
+-- catalogue is workshop-facing (every tenant may read it); no external portal
+-- has business with any of the three.
+CREATE POLICY r_external ON plans AS RESTRICTIVE FOR ALL
+  USING ((SELECT app_scope()) <> 'external')
+  WITH CHECK ((SELECT app_scope()) <> 'external');
+--> statement-breakpoint
+CREATE POLICY r_external ON supplier_applications AS RESTRICTIVE FOR ALL
+  USING ((SELECT app_scope()) <> 'external')
+  WITH CHECK ((SELECT app_scope()) <> 'external');
+--> statement-breakpoint
+CREATE POLICY r_external ON system_health AS RESTRICTIVE FOR ALL
+  USING ((SELECT app_scope()) <> 'external')
+  WITH CHECK ((SELECT app_scope()) <> 'external');

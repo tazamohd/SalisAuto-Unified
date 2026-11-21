@@ -30,5 +30,19 @@
     "consequence": "Harmless while nobody overrode the port, and a false record the moment somebody did: the suite would preview on MOCK_PREVIEW_PORT while the record claimed 4173 - the exact failure the comment above that line says must not happen.",
     "fix": "Honour MOCK_PREVIEW_PORT the way playwright.config.ts does, and read the default out of the ?? expression it is actually written in."
   },
-  "gateEffect": "RB-03 stays UNCHECKABLE. It was already UNCHECKABLE before this work, and for a different reason: the committed GOLDEN_PATHS.json is a 23/23 run from 2026-11-07 that carries no releaseSha, so nothing ties it to a commit."
+  "gateEffect": "RB-03 stays UNCHECKABLE. It was already UNCHECKABLE before this work, and for a different reason: the committed GOLDEN_PATHS.json is a 23/23 run from 2026-11-07 that carries no releaseSha, so nothing ties it to a commit.",
+  "supersededInPartBy": {
+    "note": "Golden paths WERE measured on this branch, by another session, at a different commit. This file remains accurate for fa7072ebeb and for this machine; it is not a record of failure anywhere.",
+    "record": "project-control/GOLDEN_PATHS.json as merged",
+    "releaseSha": "ff238dacfcfcfacdcdfcd84848645a8dc75e39d4",
+    "totals": {
+      "paths": 23,
+      "passing": 23,
+      "failing": 0,
+      "unwritten": 0
+    },
+    "caveat": "That record carries releaseDirty: true, so its SHA does not pin the tree it ran against.",
+    "gateStillUncheckable": "RB-03 remains UNCHECKABLE at the merge commit because release-gates.mjs refuses a record written for another commit as evidence for this tree.",
+    "recordedAt": "08ee2adf3cfda282437047767580f7bad98f2b57"
+  }
 }

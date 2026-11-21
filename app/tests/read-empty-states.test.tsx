@@ -207,6 +207,21 @@ describe('workshop stage screens with a job card but empty side reads', () => {
     expect(screen.queryByText('No findings recorded yet')).toBeNull()
   })
 
+  it('WorkshopInspection takes no verdict on a chosen card until its saved findings have loaded', async () => {
+    /* A click before the read answered would save against nothing, or create
+     * a second finding for a check already recorded — so the checklist waits. */
+    rows.jobs = [JOB]
+    pending.add('inspectionFindings')
+    const { WorkshopInspection } = await import('@/screens/workshop/WorkshopInspection')
+    renderWithProviders(<WorkshopInspection />, {
+      role: 'owner',
+      route: `/workshop-inspection?id=${encodeURIComponent(String(JOB.id))}`,
+    })
+    expect(await screen.findByText('Loading saved findings...')).toBeInTheDocument()
+    const [firstPass] = screen.getAllByRole('radio', { name: 'Pass' })
+    expect(firstPass).toBeDisabled()
+  })
+
   it('WorkshopSignature says no invoice is raised for the job', async () => {
     rows.jobs = [JOB]
     const { WorkshopSignature } = await import('@/screens/workshop/WorkshopSignature')
