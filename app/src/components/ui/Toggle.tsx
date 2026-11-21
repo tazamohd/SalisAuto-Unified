@@ -37,23 +37,28 @@ export function Toggle({
         (on ? 'bg-salis-blue' : 'bg-border')
       }
     >
-      {/* The knob is white on light, where the track is pale
-          (--border-default on a white card) and the small shadow is what gives
-          its edge away - the same thing every platform switch does.
+      {/* --surface-card, which is where the boards put it: every artboard's
+          style kit carries the same `knobS`, and its value is the card fill of
+          whichever theme the board is drawn in - white on the light boards, the
+          dark card surface on the 143 `.Dark` ones. Not an ink, and not a fixed
+          white. `bg-card` is that one rule in one class.
 
-          On dark it is --text-heading, not white. That is the brightest ink the
-          dark palette has; pure white is reserved there for the navy sidebar
-          and for an orange fill. A pure-white 24px disc over --border-default
-          was instead the brightest thing on a dark page - about 20:1 against
-          the page, brighter than any heading on it - and in a column of them
-          (an inspection template's points, Approvals, the settings screens) it
-          read as a row of lights rather than a row of controls. The heading ink
-          keeps roughly 12:1 over the off track and 5:1 over the blue on track,
-          both well past the 3:1 a control's state needs, so nothing is lost but
-          the glare. The shadow stays: on a dark surface it draws nothing
-          either way. */}
+          It was a hardcoded `bg-white`, which on dark put a 24px pure-white
+          disc over --border-default: about 20:1 against the page, brighter than
+          any heading on it, and a column of them (an inspection template's
+          points, Approvals, the settings screens) read as a row of lights. The
+          knob's small shadow is what gives its edge away on light, where the
+          track is pale and the knob is the same white as the card under it -
+          what every platform switch does - and on dark it draws nothing, so the
+          off state there is a faint pill with a cutout, by design.
+
+          OWNER QUESTION, recorded in WAVE-0: the boards' dark knob is ~1.5:1
+          against the off track and ~2.8:1 against the blue on track, both under
+          the 3:1 WCAG 1.4.11 asks of a control's state. It is the design's own
+          choice, taken here over a brighter guess, but if it should be lightened
+          it belongs in the design system, not in one screen. */}
       <span
-        className="block h-6 w-6 rounded-full bg-white shadow-sm transition-transform dark:bg-heading"
+        className="block h-6 w-6 rounded-full bg-card shadow-sm transition-transform"
         style={{
           transform: on
             ? `translateX(${rtl ? '-20px' : '20px'})`

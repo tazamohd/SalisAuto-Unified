@@ -2793,9 +2793,16 @@ carried `checklistTemplateCreate` / `checklistTemplateUpdate`, key uniqueness an
   does exist is the server's refusal, in `role="alert"` and orange ink.
 - **The `Toggle` knob's white fill in dark mode.** Real, but not this screen's: it is the shared
   component's, on all 27 screens that import it, so a fix here would have been a one-screen override
-  of a system control. Raised with the owner, who took it — `components/ui/Toggle.tsx` now draws the
-  knob in `--text-heading` under `.dark` (`dark:bg-heading`) and keeps white on light, which is a
-  separate commit against the component and every switch in the app, not against this board.
+  of a system control. Raised with the owner, who took it, and it is a separate commit against the
+  component rather than against this board. The first fix was a guess — `--text-heading` under
+  `.dark` — made before anyone had read the boards' own style kit. **The kit settles it:** every
+  artboard carries the same `knobS`, and its value is `--surface-card` in whichever theme the board
+  is drawn in (white on the light boards, the dark card surface on all 143 `.Dark` ones). The knob is
+  `bg-card` now, which is that rule in one class and is the design rather than an inference.
+  *Owner question: the design's dark knob is about 1.5:1 against the off track and 2.8:1 against the
+  blue on track, both under the 3:1 WCAG 1.4.11 asks of a control's state. Taken as drawn, because a
+  brighter knob is a design-system decision and not a screen's to make — should the dark knob or the
+  dark off track be lightened?*
 
 #### Tests
 
@@ -2822,6 +2829,14 @@ where the board draws the plain `breadcrumb` trail, the missing `titleEn`, the p
 action, two busy labels that were not dictionary keys («Saving» / «Creating» for «Saving...» /
 «Creating...»), a 44px field where the board draws 48, a hand-rolled `<select>` beside a product
 `Input`, and a save button carrying a glyph the board's does not.
+
+`InspectionTemplates.Dark.dc.html` and `InspectionTemplates.Mobile.Dark.dc.html` were then read as
+well, and they are the same composition: strip the inline styles and the dark board differs from the
+light one only in its title, its sibling hrefs and whitespace. So the dark quadrants need no separate
+region, and the CSS variables are the whole mechanism. Their style kit also confirms, value for
+value, two of the fixes above — the selected rail row (`radioS` on dark: the dark blue tint, the dark
+blue ink, a 2px blue line; off: the card fill, heading ink, a 1px border) and the switch track
+(`togS`: the brand blue on, `--border-default` off, in both themes).
 
 #### Added to the Arabic catalog (InspectionTemplates)
 
