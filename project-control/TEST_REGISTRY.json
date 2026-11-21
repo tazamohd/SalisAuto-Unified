@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 990,
-    "cases": 9894,
+    "suites": 998,
+    "cases": 9941,
     "byKind": {
-      "INVENTORY_INTEGRITY": 436,
+      "INVENTORY_INTEGRITY": 437,
       "ACCESSIBILITY": 22,
       "E2E": 922,
       "FINANCIAL_INTEGRITY": 613,
-      "SECURITY": 342,
-      "UNIT_OR_API": 7144,
+      "SECURITY": 343,
+      "UNIT_OR_API": 7189,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -8355,16 +8355,19 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
+        "ComplianceManagement — fixture refusal (D1)",
         "ComplianceManagement"
       ],
       "cases": [
+        "keeps an obligation create open and reports the fixture refusal",
+        "offers only legal moves and leaves an open obligation open when the fixture refuses",
         "records an obligation through the form, and it appears in the register",
         "offers only the moves the transition table allows, and a move is a real write",
         "fixture build: explains the missing aggregates instead of counting the rows it holds",
         "live build: shows each register the role may view from its own server aggregate",
         "hides create and lifecycle controls from a role without the compliance grant"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -8377,26 +8380,36 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
+        "ISOQualityManagement — fixture refusal (D1)",
         "ISOQualityManagement",
+        "EnvironmentalCompliance — fixture refusal (D1)",
         "EnvironmentalCompliance",
+        "SafetyIncidents — fixture refusal (D1)",
         "SafetyIncidents",
+        "EquipmentCalibration — fixture refusal (D1)",
         "EquipmentCalibration",
+        "ContractManagement — fixture refusal (D1)",
         "ContractManagement"
       ],
       "cases": [
+        "refuses a fixture nonconformity without adding it or advancing its lifecycle",
         "raises a nonconformity through the form and walks it one legal step",
         "fixture build names the aggregate; live build shows the server figures and no score",
         "gives a technician no write controls",
+        "refuses a disposal create and leaves a seeded pending record unchanged",
         "adds a disposal record through the form and offers only collect or cancel",
         "live build: names the unconfigured permit limits (D-071) instead of assuming one",
+        "refuses a fixture incident and does not move a seeded report to investigating",
         "reports an incident through the form and moves it to investigating",
         "live build: says \"none on record\" rather than counting days from nowhere",
+        "refuses fixture equipment creation and an out-of-service transition",
         "adds equipment with its own interval and takes it out of service",
         "live build: derives next due from the server and names the due-soon decision (D-070)",
+        "refuses fixture contract creation and leaves a seeded draft inactive",
         "drafts a contract with an other counterparty and activates it",
         "links to the fleet contracts rather than duplicating them, and gives owner read only"
       ],
-      "caseCount": 11,
+      "caseCount": 16,
       "touches": [
         {
           "method": null,
@@ -8972,6 +8985,57 @@
       ],
       "caseCount": 4,
       "touches": [],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-PROFILE-TEST-TSX",
+      "file": "app/tests/component/customer-app-profile.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerAppProfile"
+      ],
+      "cases": [
+        "opens the wallet from its row",
+        "opens orders, insurance and loans from their rows",
+        "signing out leaves the customer app for the login screen",
+        "renders the rows in Arabic"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-app/profile",
+          "norm": "customer-app/profile"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/wallet",
+          "norm": "customer-app/wallet"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/orders",
+          "norm": "customer-app/orders"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/insurance",
+          "norm": "customer-app/insurance"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/loans",
+          "norm": "customer-app/loans"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        }
+      ],
       "touchesRoles": [
         "customer"
       ]
@@ -10583,6 +10647,33 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-IDENTITY-TEST-TSX",
+      "file": "app/tests/component/platform-admin-identity.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Backup",
+        "Branches",
+        "GlobalSearch",
+        "Integrations",
+        "ProfileCompletion",
+        "WorkspaceSelection"
+      ],
+      "cases": [
+        "names the hosting-platform boundary and the live-only drill list, not invented drill rows",
+        "shows the demo branches with Add Branch disabled, and search empties honestly",
+        "keeps the smoke contract: the heading and the search input it is about",
+        "reports health as unknown on a build that never authenticated, not a count",
+        "refuses an empty name with the field-level message, and says what is saved",
+        "says honestly when the account has no branches yet, instead of inventing workspaces"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-BACKUP-TEST-TSX",
       "file": "app/tests/component/platform-admin/Backup.test.tsx",
       "kind": "UNIT_OR_API",
@@ -10671,6 +10762,45 @@
       "caseCount": 1,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PLATFORM-BRANCHES-LIVE-TEST-TSX",
+      "file": "app/tests/component/platform-branches-live.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Branches — live data boundary"
+      ],
+      "cases": [
+        "renders an empty live response without demo branches or invented revenue",
+        "keeps server failure separate from an empty branch list"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PLATFORM-DASHBOARD-PRIVACY-TEST-TSX",
+      "file": "app/tests/component/platform-dashboard-privacy.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "DashboardHome (F-001)",
+        "DashboardMain (F-003)",
+        "PrivacyRequests (F-239)"
+      ],
+      "cases": [
+        "keeps the smoke contract: the Dashboard heading and its two live sections",
+        "renders the analytics view: revenue trend and the jobs-by-status breakdown",
+        "on a build with no API, shows the privacy console and its honest no-server note"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-POPOVER-TEST-TSX",
@@ -12887,14 +13017,17 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
+        "WarrantyManagement (fixture build) — fixture refusal (D1)",
         "WarrantyManagement (fixture build)"
       ],
       "cases": [
+        "keeps the create form open and shows the fixture refusal",
+        "reports a refused claim without changing the active warranty",
         "creates a warranty through the form, and it appears in the list",
         "marks an active warranty claimed, a real status write rather than an optimistic label",
         "hides New Warranty, Edit and Mark as Claimed from a role with no accounting edit grant"
       ],
-      "caseCount": 3,
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": [
         "accountant",
@@ -13153,6 +13286,29 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-DELIVERY-RECORD-ISOLATION-TEST-TSX",
+      "file": "app/tests/component/workshop-delivery-record-isolation.test.tsx",
+      "kind": "SECURITY",
+      "surface": "app",
+      "describes": [
+        "Delivery record isolation"
+      ],
+      "cases": [
+        "clears unsaved checks, mileage and override when another job is selected"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-delivery",
+          "norm": "workshop-delivery"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-DELIVERY-TEST-TSX",
       "file": "app/tests/component/workshop-delivery.test.tsx",
       "kind": "UNIT_OR_API",
@@ -13387,9 +13543,11 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
+        "JobCards — New Job Card — fixture refusal (D1)",
         "JobCards — New Job Card"
       ],
       "cases": [
+        "reports the fixture refusal instead of closing a valid create as though it saved",
         "opens the create dialog rather than navigating somewhere hopeful",
         "refuses an empty submit and puts the message on the field",
         "submits valid fields to the repository and shows the fixture refusal instead of claiming a save",
@@ -13398,7 +13556,7 @@
         "hides the CTA from a role without the create grant",
         "still offers the CTA on a phone, where the list is cards not a table"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -14962,10 +15120,11 @@
         "live: the channel chips filter the list",
         "live: opening a chat shows its messages and the reply goes to that chat thread",
         "live: a role without the create grant reads the chat but gets no composer",
+        "live: draws none of the board regions this product has no data for",
         "live: a portal conversation names the job card the message is about",
         "live: lists the call log follow-ups due, overdue ones marked"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -16955,6 +17114,24 @@
           "norm": "estimate-approval"
         }
       ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-PUBLIC-FIND-GARAGE-TEST-TSX",
+      "file": "app/tests/public-find-garage.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "FindGarage"
+      ],
+      "cases": [
+        "lists a matching garage",
+        "shows a clear no-match state in English",
+        "shows the no-match state in Arabic, not the English key",
+        "shows an error state when the server fails"
+      ],
+      "caseCount": 4,
+      "touches": [],
       "touchesRoles": []
     },
     {
@@ -29626,6 +29803,11 @@
           "norm": "estimates"
         },
         {
+          "method": "PATCH",
+          "path": "/estimates/${estimate._id}",
+          "norm": "estimates/*"
+        },
+        {
           "method": "POST",
           "path": "/estimates/${estimate._id}/approve",
           "norm": "estimates/*/approve"
@@ -29644,11 +29826,6 @@
           "method": "GET",
           "path": "/appointments/${appointment._id}",
           "norm": "appointments/*"
-        },
-        {
-          "method": null,
-          "path": "/api/v1/estimates/${id}",
-          "norm": "estimates/*"
         },
         {
           "method": null,
@@ -32350,7 +32527,7 @@
         },
         {
           "method": "PATCH",
-          "path": "/api/v1/estimates/${code}",
+          "path": "/estimates/${code}",
           "norm": "estimates/*"
         },
         {
@@ -34129,6 +34306,25 @@
         "qc",
         "manager"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOB-LEASE-TEST-TS",
+      "file": "server/tests/job-lease.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the job lease"
+      ],
+      "cases": [
+        "gives the same job to one holder at a time",
+        "does not block a different job",
+        "releases the lock when the work finishes",
+        "releases the lock when the work throws",
+        "derives a stable key from the job name"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
@@ -39965,11 +40161,12 @@
       ],
       "cases": [
         "carries quantity, unit cost, branch stock and journal posting through every link, with replay safety and a reversing void",
+        "books a partial receipt in two tranches: each tranche stocks, costs and posts only what arrived",
         "refuses a role without procurement access, and hides the whole chain from another tenant",
         "carries the hold, the consumption and the sell price through every link",
         "gates reservations on inventory edit, and hides the part from another tenant"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": "POST",
@@ -40037,14 +40234,14 @@
           "norm": "accounting/supplier-bills/*/void"
         },
         {
-          "method": "GET",
-          "path": "/procurement/purchase-orders/${po.code}",
-          "norm": "procurement/purchase-orders/*"
-        },
-        {
           "method": "POST",
           "path": "/inventory/${part._id}/movement",
           "norm": "inventory/*/movement"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/purchase-orders/${po.code}",
+          "norm": "procurement/purchase-orders/*"
         },
         {
           "method": "POST",
@@ -48658,6 +48855,146 @@
         "technician",
         "owner",
         "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS",
+      "file": "server/tests/workshop-vehicle-journey.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "one booking, one vehicle, one job card"
+      ],
+      "cases": [
+        "opens the card from the booking, carrying the booking\\'s customer, vehicle and service label",
+        "refuses a second conversion of the same booking, and opens no second card",
+        "refuses the conversion to a role without jobcards:c, and opens no card for that booking",
+        "draws the part from the shelf against the job card, and posts it to the books",
+        "refuses the stock issue to a role without inventory:e",
+        "raises one expiry alert for the vehicle document, and only one",
+        "never raises an alert here for another tenant\\'s document",
+        "answers 404 — not 403, not 500 — to the other tenant on every read of this journey",
+        "answers the owning tenant the same reads, so the 404 is about the tenant and not the route",
+        "reads the history of the card: who opened it and who checked it in"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/appointments/:id/job-card",
+          "norm": "appointments/*/job-card"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory/:id/movement",
+          "norm": "inventory/*/movement"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicle-documents",
+          "norm": "vehicle-documents"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/document-expiries",
+          "norm": "document-expiries"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs/:id/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments/:id",
+          "norm": "appointments/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory/:id",
+          "norm": "inventory/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory/:id/movements",
+          "norm": "inventory/*/movements"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/document-expiry/sweep",
+          "norm": "document-expiry/sweep"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id",
+          "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicles/:id",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id/work-lines",
+          "norm": "jobs/*/work-lines"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/inventory/:id/movements",
+          "norm": "inventory/*/movements"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id/history",
+          "norm": "jobs/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/:id",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/vehicles/:id",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/:id/work-lines",
+          "norm": "jobs/*/work-lines"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/:id/history",
+          "norm": "jobs/*/history"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "parts",
+        "technician"
       ]
     },
     {

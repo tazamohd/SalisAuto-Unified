@@ -53,10 +53,10 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 | CAP-CRM | ALL | NOT_FROZEN | FULL | 25 | 25 | 111 |
 | CAP-CRM | FUTURE | FUTURE | FULL | 5 | 0 | 0 |
 | CAP-CUSTOMERAPP | ADJACENT | NOT_FROZEN | FULL | 4 | 4 | 6 |
-| CAP-CUSTOMERAPP | JOURNEY | MVP_REQUIRED | MVP | 7 | 6 | 15 |
+| CAP-CUSTOMERAPP | JOURNEY | MVP_REQUIRED | MVP | 7 | 6 | 16 |
 | CAP-CUSTOMERS | ALL | MVP_REQUIRED | MVP | 5 | 5 | 34 |
 | CAP-DESIGNSYSTEM | REFERENCE | REFERENCE_ONLY | REFERENCE | 28 | 0 | 0 |
-| CAP-GOVERNANCE | ALL | MVP_REQUIRED | MVP | 8 | 8 | 71 |
+| CAP-GOVERNANCE | ALL | MVP_REQUIRED | MVP | 8 | 8 | 72 |
 | CAP-HR | FUTURE | FUTURE | FULL | 2 | 0 | 0 |
 | CAP-HR | HR_ADMIN | NOT_FROZEN | FULL | 5 | 5 | 63 |
 | CAP-HR | MINIMUM_MECHANICS | MVP_REQUIRED | MVP | 12 | 12 | 48 |
@@ -81,7 +81,7 @@ Screens are attributed by surface, then permission module, then domain; endpoint
 
 ## Reconciliation
 
-Screens: 471 of 471 attributed. Endpoints: 1556 of 1556. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
+Screens: 471 of 471 attributed. Endpoints: 1558 of 1558. Both are asserted by `app/tests/mvp-scope-reconciliation.test.ts`; a screen or endpoint that maps nowhere fails this script before it writes.
 
 | Surface | Screens | Capability | Attributed |
 |---|---:|---|---:|

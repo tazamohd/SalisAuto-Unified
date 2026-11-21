@@ -84,7 +84,7 @@ export function SupplierPortalOrders() {
   let body: ReactNode
   if (portalApi === null) body = <LiveOnlyNotice endpoint="portal/supplier/overview" />
   else if (overview.isError) body = <PortalLoadError error={overview.error} onRetry={() => void overview.refetch()} />
-  else if (overview.isLoading || !overview.data) body = <Loading label="Loading orders..." />
+  else if (overview.isLoading || !overview.data) body = <Loading label={t('Loading orders...')} />
   else if (!overview.data.supplier) {
     body = (
       <EmptyState

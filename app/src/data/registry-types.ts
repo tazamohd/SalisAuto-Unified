@@ -60,6 +60,9 @@ export interface RegistryEntry {
   name: string
   title: string
   route: string
+  /** A visitable path for a `:param` route (`/parts/OF-TY-118` for
+   *  `/parts/:id`). The browser sweeps open this and key results by `route`. */
+  sampleRoute?: string
   surface: Surface
   shell: string
   module: string | null

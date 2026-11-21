@@ -66,7 +66,7 @@ export function PurchaseOrdersList() {
       ),
     },
     { header: 'Supplier', cell: (po) => po.supplierName },
-    { header: 'Total', cell: (po) => <Money sar={po.totalHalalas / 100} className="font-medium text-heading" /> },
+    { header: 'Total', cell: (po) => <Money halalas={po.totalHalalas} className="font-medium text-heading" /> },
     { header: 'Ordered', cell: (po) => <span className="text-muted">{po.orderedAt ?? '—'}</span> },
     { header: 'Expected', cell: (po) => <span className="text-muted">{po.expectedAt ?? '—'}</span> },
     { header: 'Status', cell: (po) => <StatusChip tone={STATUS_TONE[po.status]}>{t(STATUS_LABEL[po.status])}</StatusChip> },
@@ -91,7 +91,7 @@ export function PurchaseOrdersList() {
           />
           <MobileCardRow label={t('Supplier')} value={po.supplierName} />
           <MobileCardRow label={t('Total')}>
-            <Money sar={po.totalHalalas / 100} />
+            <Money halalas={po.totalHalalas} />
           </MobileCardRow>
           <MobileCardRow label={t('Expected')} value={po.expectedAt ?? '—'} />
         </>

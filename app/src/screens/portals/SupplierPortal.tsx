@@ -55,7 +55,7 @@ export function SupplierPortal() {
 
   if (portalApi === null) return frame(<LiveOnlyNotice endpoint="portal/supplier/overview" />)
   if (overview.isError) return frame(<PortalLoadError error={overview.error} onRetry={() => void overview.refetch()} />)
-  if (overview.isLoading || !overview.data) return frame(<Loading label="Loading orders..." />)
+  if (overview.isLoading || !overview.data) return frame(<Loading label={t('Loading orders...')} />)
 
   const data = overview.data
   if (!data.supplier) {

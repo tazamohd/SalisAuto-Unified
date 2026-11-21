@@ -118,7 +118,7 @@ export function TechnicianPortal() {
       </section>
 
       {jobs.isLoading ? (
-        <Loading label="Loading your jobs..." />
+        <Loading label={t('Loading your jobs...')} />
       ) : jobs.isError ? (
         <ErrorState description={jobs.error?.message} onRetry={() => void jobs.refetch()} />
       ) : rows.length === 0 ? (

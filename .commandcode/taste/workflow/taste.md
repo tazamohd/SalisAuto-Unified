@@ -9,3 +9,4 @@
 - For legal/compliance document changes, expects a formal counsel handoff package (before/after summary, rationale, review items, and sign-off checklist). Confidence: 0.6
 - After a milestone, builds mobile artifacts against staging and smoke-tests a critical flow (e.g., login) to confirm environment wiring. Confidence: 0.5
 - Expects compliance/verification passes (e.g., ZATCA sandbox signing/clearance) to be backed by recorded evidence. Confidence: 0.6
+- Preserves existing work and does not commit or push changes unless explicitly asked. Confidence: 0.8

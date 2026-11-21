@@ -43,7 +43,7 @@ for (const viewport of VIEWPORTS) {
   test.describe(`Axe inventory — ${viewport.name} ${viewport.width}x${viewport.height}`, () => {
     for (const entry of REGISTRY) {
       test(`${entry.route} has no serious or critical axe violations`, async ({ browser }) => {
-        const { context, page } = await open(browser, viewport, entry.route)
+        const { context, page } = await open(browser, viewport, entry.sampleRoute ?? entry.route)
         const results = await new AxeBuilder({ page }).withTags(TAGS).analyze()
         const blocking = results.violations.filter(
           (v) => v.impact === 'serious' || v.impact === 'critical',

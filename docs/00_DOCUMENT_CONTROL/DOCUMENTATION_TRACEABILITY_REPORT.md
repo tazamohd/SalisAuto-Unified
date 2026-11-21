@@ -28,7 +28,7 @@ Whether the traceability chain actually resolves, measured rather than asserted.
 | Endpoint → permission | 1460 | 1558 | `requirePermission` call in the handler |
 | Entity → relationship | 280 | 286 | Column name resolving to a table name |
 | Rule → enforcing function | 138 | 138 | The exported function itself |
-| Endpoint → test | 1361 | 1558 | Normalised path (+ method where visible) appearing in a spec file |
+| Endpoint → test | 1363 | 1558 | Normalised path (+ method where visible) appearing in a spec file |
 
 ## Where it is intact
 
@@ -40,7 +40,7 @@ Every business rule names the function that enforces it, every entity is catalog
 
 **The top link is asserted, not derived.** Objectives and their mapping to capabilities are declared by a human; everything below is parsed from code. Business-need anchoring now exists separately in `project-control/REQUIREMENTS_BASELINE.json` (Approved PRD/SRS traced to capabilities with disposition marks); the generated chain below it still begins from hand-declared objectives.
 
-**Endpoint-to-test matching is by normalised path and visible method.** 197 of 1558 endpoints have no spec file naming their path (parameters and literal ids are wildcarded on both sides). A test reaching an endpoint through a golden path or a wrapper that hides the path does not match, so this over-reports — and it is still the right number to drive down.
+**Endpoint-to-test matching is by normalised path and visible method.** 195 of 1558 endpoints have no spec file naming their path (parameters and literal ids are wildcarded on both sides). A test reaching an endpoint through a golden path or a wrapper that hides the path does not match, so this over-reports — and it is still the right number to drive down.
 
 **8 rule guard(s) have no test naming them**, and 1 capability has no linked test suite.
 

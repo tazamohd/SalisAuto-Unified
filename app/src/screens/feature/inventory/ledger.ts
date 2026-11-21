@@ -134,8 +134,9 @@ export interface MovementRow {
   /** The entry's code, e.g. `JE-2026-0042`. */
   journalEntryCode?: string | null
   /** What the movement was worth, in halalas. Zero when it was not valued —
-   *  an unknown cost is not a zero cost, so nothing was posted. */
-  valuedHalalas?: number
+   *  an unknown cost is not a zero cost, so nothing was posted. Null when the
+   *  viewer's role may not see part cost: the server redacts it. */
+  valuedHalalas?: number | null
   /** The accounts it posted to, in posting order. */
   postedAccounts?: string[]
 }

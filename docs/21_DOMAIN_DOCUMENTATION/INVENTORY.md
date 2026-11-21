@@ -12,7 +12,7 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-11-21
 
 ## Purpose and scope
 
@@ -56,19 +56,19 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/inventory` | inventory:v | explicit | — | 2 |
 | GET | `/api/v1/inventory` | inventory:? | generated | — | 23 |
-| POST | `/api/v1/inventory` | inventory:? | generated | — | 27 |
+| POST | `/api/v1/inventory` | inventory:? | generated | — | 28 |
 | DELETE | `/api/v1/inventory/:id` | inventory:? | generated | — | 2 |
-| GET | `/api/v1/inventory/:id` | inventory:? | generated | — | 10 |
+| GET | `/api/v1/inventory/:id` | inventory:? | generated | — | 11 |
 | PATCH | `/api/v1/inventory/:id` | inventory:? | generated | — | 3 |
 | GET | `/api/v1/inventory/:id/history` | inventory:v | explicit | — | 1 |
-| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 11 |
-| GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 4 |
+| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 12 |
+| GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 5 |
 | DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 3 |
 | POST | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 5 |
-| GET | `/api/v1/inventory/branch-stock` | inventory:v | explicit | — | 10 |
+| GET | `/api/v1/inventory/branch-stock` | inventory:v | explicit | — | 11 |
 | POST | `/api/v1/inventory/bulk-delete` | inventory:? | generated | — | 2 |
 | POST | `/api/v1/inventory/bulk-update` | inventory:? | generated | — | 2 |
-| GET | `/api/v1/inventory/export` | inventory:? | generated | — | 10 |
+| GET | `/api/v1/inventory/export` | inventory:? | generated | — | 11 |
 | GET | `/api/v1/inventory/reports/availability` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/inventory/reports/low-stock` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/inventory/reports/valuation` | inventory:v | explicit | — | 1 |

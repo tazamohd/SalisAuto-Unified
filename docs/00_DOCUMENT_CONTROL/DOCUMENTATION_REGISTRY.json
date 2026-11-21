@@ -684,7 +684,7 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 12401,
+      "bytes": 12421,
       "lines": 154,
       "type": "GENERATED",
       "archived": false,
@@ -1894,7 +1894,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/VEHICLES.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 18766,
+      "bytes": 18758,
       "lines": 331,
       "type": "GENERATED",
       "archived": false,
@@ -2015,8 +2015,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 85246,
-      "lines": 1036,
+      "bytes": 85915,
+      "lines": 1044,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -18812,8 +18812,8 @@
     {
       "path": "gov-access/pdpl-retention.md",
       "section": "gov-access",
-      "bytes": 13010,
-      "lines": 232,
+      "bytes": 13882,
+      "lines": 246,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

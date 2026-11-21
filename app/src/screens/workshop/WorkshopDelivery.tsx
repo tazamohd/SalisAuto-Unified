@@ -2,7 +2,7 @@
  * stage; the checklist, odometer and signature panels predate that board). */
 import { useEffect, useState } from 'react'
 import { DATE_TIME, formatDate, formatKm } from '@/lib/format'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { BiLabel } from '@/components/ui/BiLabel'
 import { Icon } from '@/components/ui/Icon'
@@ -103,6 +103,13 @@ type GatePass = RowOf<'gatePasses'>
  *  and no gate pass, but this screen has both and they are the real record of
  *  the hand-back, so they stay. */
 export function WorkshopDelivery() {
+  const [params] = useSearchParams()
+  // Query-string navigation does not unmount the route. Reset the handover
+  // draft with its job so another vehicle never inherits checks or mileage.
+  return <DeliveryForJob key={params.get('id') ?? ''} />
+}
+
+function DeliveryForJob() {
   const { t, language, rtl } = usePreferences()
   /* Action-level RBAC (S3-3): the sign-off upload, the checklist PATCH and the
    * stage transition are all `jobcards:e` on the server. The capture and

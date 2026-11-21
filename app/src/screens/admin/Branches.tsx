@@ -77,7 +77,7 @@ export function Branches() {
     return <ErrorState description={liveQuery.error?.message} onRetry={() => void liveQuery.refetch()} />
   }
 
-  const showLive = isLive && liveBranches.length > 0
+  const showLive = isLive
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
