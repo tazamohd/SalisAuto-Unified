@@ -233,14 +233,28 @@ describe('a customer adds their own car', () => {
 })
 
 describe('the public garage directory', () => {
-  it('lists a pinned branch to a caller with no credentials, nearest first, and nothing unpinned', async () => {
+  it('lists the seeded pins to a caller with no credentials, nearest first, and a manager\'s pin shows through', async () => {
+    /* The seed pins every branch it plants, so the directory starts full: the
+     * visitor's own point near the Riyadh main branch is served first. */
+    const listed = await call('GET', '/public/garages?lat=24.7&lng=46.7')
+    expect(listed.statusCode, listed.payload).toBe(200)
+    const { garages } = body<{ garages: Record<string, unknown>[] }>(listed.payload)
+    expect(garages).toHaveLength(3)
+    expect(garages[0]!.garageId).toBe(SEED.orgId)
+    expect(garages[0]!.branchId).toBe(SEED.mainBranchId)
+    /* Nearest first: every later pin is as far or farther than the one before. */
+    const distances = garages.map((garage) => garage.distanceKm as number)
+    expect(distances[0]).toBeGreaterThan(0)
+    expect(distances[0]).toBeLessThan(10)
+    for (let i = 1; i < distances.length; i++) {
+      expect(distances[i]!).toBeGreaterThanOrEqual(distances[i - 1]!)
+    }
+    /* The shop front and nothing more. */
+    expect(Object.keys(garages[0]!).sort()).toEqual(
+      ['address', 'branchId', 'branchName', 'branchNameAr', 'city', 'distanceKm', 'garageId', 'lat', 'lng', 'name', 'nameAr', 'phone'].sort(),
+    )
+
     const manager = await harness.token('manager')
-
-    /* Nothing is pinned yet: the directory is empty, not an error. */
-    const before = await call('GET', '/public/garages?lat=24.7&lng=46.7')
-    expect(before.statusCode, before.payload).toBe(200)
-    expect(body<{ garages: unknown[] }>(before.payload).garages).toEqual([])
-
     const pinned = await call('PATCH', `/branches/${SEED.mainBranchId}`, manager, {
       address: 'King Fahd Road, Al Olaya',
       phone: '+966 11 123 4567',
@@ -250,11 +264,9 @@ describe('the public garage directory', () => {
     expect(pinned.statusCode, pinned.payload).toBe(200)
     expect(body(pinned.payload).latMicro).toBe(24_713_600)
 
-    const after = await call('GET', '/public/garages?lat=24.7&lng=46.7')
+    const after = await call('GET', '/public/garages?lat=24.7&lng=46.7&limit=1')
     expect(after.statusCode).toBe(200)
-    const { garages } = body<{ garages: Record<string, unknown>[] }>(after.payload)
-    expect(garages).toHaveLength(1)
-    const [garage] = garages
+    const [garage] = body<{ garages: Record<string, unknown>[] }>(after.payload).garages
     expect(garage.garageId).toBe(SEED.orgId)
     expect(garage.branchId).toBe(SEED.mainBranchId)
     expect(garage.address).toBe('King Fahd Road, Al Olaya')
@@ -262,12 +274,9 @@ describe('the public garage directory', () => {
     expect(garage.lng).toBeCloseTo(46.6753, 4)
     expect(garage.distanceKm).toBeGreaterThan(0)
     expect(garage.distanceKm).toBeLessThan(10)
-    /* The shop front and nothing more. */
-    expect(Object.keys(garage).sort()).toEqual(
-      ['address', 'branchId', 'branchName', 'branchNameAr', 'city', 'distanceKm', 'garageId', 'lat', 'lng', 'name', 'nameAr', 'phone'].sort(),
-    )
 
     const filtered = await call('GET', '/public/garages?q=nowhere-like-this')
+    expect(filtered.statusCode).toBe(200)
     expect(body<{ garages: unknown[] }>(filtered.payload).garages).toEqual([])
   })
 
@@ -290,6 +299,14 @@ describe('the public garage directory', () => {
 
     const still = await call('GET', `/branches/${SEED.mainBranchId}`, manager)
     expect(body(still.payload).latMicro).toBeNull()
+
+    /* A branch without a pin is invisible to the public directory — not an
+     * error, simply absent: a garage is findable only when it chose to be. */
+    const directory = await call('GET', '/public/garages')
+    expect(directory.statusCode).toBe(200)
+    expect(
+      body<{ garages: { branchId: string }[] }>(directory.payload).garages.map((garage) => garage.branchId),
+    ).toEqual(expect.not.arrayContaining([SEED.mainBranchId]))
   })
 
   it('offers no delete on branches, whatever the role holds on dashboard', async () => {
