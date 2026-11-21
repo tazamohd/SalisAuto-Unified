@@ -28,8 +28,8 @@ Registry status rungs (source of truth, not reclassified silently):
 
 | Registry status | Count | MVP class mapping |
 |---|---:|---|
-| PRODUCTION_READY | 191 | DONE |
-| TESTED | 109 | DONE |
+| PRODUCTION_READY | 192 | DONE |
+| TESTED | 108 | DONE |
 | DATA_BACKED | 50 | NEEDS OWNERSHIP FIX |
 | IMPLEMENTED | 62 | DONE (auth content) or MVP GAP |
 | BLOCKED | 31 | EXTERNAL DEPENDENCY or FUTURE |

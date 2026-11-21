@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-20",
+  "generatedAt": "2026-11-21",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1556,
+    "endpoints": 1558,
     "generated": 758,
-    "explicit": 798,
+    "explicit": 800,
     "unauthenticated": 35,
-    "withPermissionGuard": 1458,
+    "withPermissionGuard": 1460,
     "withOtherNamedGuard": 21,
     "idempotent": 20,
-    "withTests": 1359
+    "withTests": 1361
   },
   "collections": [
     {
@@ -12262,6 +12262,37 @@
       ]
     },
     {
+      "id": "API-GET-AUDIT-LOG-EXPORT",
+      "method": "GET",
+      "path": "/api/v1/audit-log/export",
+      "source": "server/src/routes/audit-log.ts",
+      "kind": "EXPLICIT",
+      "domain": "audit",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "audit",
+      "permissionAction": "x",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "audit",
+          "action": "x"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-GOVERNANCE",
+      "tests": [
+        "TS-SERVER-TESTS-AUDIT-LOG-READ-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-AUTH-2FA",
       "method": "GET",
       "path": "/api/v1/auth/2fa",
@@ -19929,6 +19960,46 @@
       "capability": "CAP-CUSTOMERAPP",
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-CUSTOMER-APP-LOANS",
+      "method": "GET",
+      "path": "/api/v1/customer-app/loans",
+      "source": "server/src/routes/customer-app.ts",
+      "kind": "EXPLICIT",
+      "domain": "portalcustomer",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "portalcustomer",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "portalcustomer",
+          "action": "v",
+          "via": "requireCustomer"
+        },
+        {
+          "kind": "customer"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "loan.CustomerLoanView"
+      ],
+      "capability": "CAP-CUSTOMERAPP",
+      "tests": [
+        "TS-APP-E2E-LOAN-WORKFLOW-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-BOOKING-ENTRY-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-LOANS-TEST-TSX",
+        "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS"
       ]
     },
     {

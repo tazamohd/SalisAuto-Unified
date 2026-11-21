@@ -727,7 +727,7 @@
       "route": "/customer-app/loans",
       "domain": "customerapp",
       "accountAbilityOwner": "16",
-      "repoStatus": "TESTED",
+      "repoStatus": "PRODUCTION_READY",
       "dataBacked": true,
       "deliveryClassification": "DONE",
       "scopeClass": "FULL",
