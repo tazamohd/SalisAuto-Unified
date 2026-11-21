@@ -14,6 +14,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join, relative, resolve, dirname } from 'node:path'
 import { P } from './lib/paths.mjs'
+import { toLf } from './lib/eol.mjs'
 import { REQUIRED } from './lib/structure.mjs'
 import { written } from './lib/write.mjs'
 import { inventory } from './generators/control.mjs'
@@ -143,7 +144,7 @@ const MERMAID_TYPES = [
 let mermaidBlocks = 0
 for (const doc of docs) {
   if (doc.path.startsWith(UNREVIEWED_IMPORT)) continue
-  const content = readFileSync(doc.abs, 'utf8')
+  const content = toLf(readFileSync(doc.abs, 'utf8'))
   const fences = content.split('\n').filter((l) => l.trimStart().startsWith('```')).length
   if (fences % 2 !== 0) {
     fail('unbalanced-code-fence', `docs/${doc.path} has ${fences} code fences — one is unclosed.`)
