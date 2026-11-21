@@ -1,4 +1,4 @@
-// ar-overrides shard 3 of 3 — see ar-overrides.ts for why this is split.
+// ar-overrides shard 3 of 4 — see ar-overrides.ts for why this is split.
 // Roughly: BLK-013 waves, platform administration, call center, fuel, segments.
 export const AR_OVERRIDES_3: Record<string, string> = {
   "Internal Audit": "تدقيق داخلي",
@@ -550,8 +550,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Choose the referred customer": "اختر العميل المُحال",
   "Choose the referring customer": "اختر العميل المُحيل",
   "Close ledger": "إغلاق السجل",
-  "Conversations are stored on the server with their real authors. This build has no API, so no conversation is shown rather than an invented one.":
-    "تُحفظ المحادثات في الخادم بأسماء كاتبيها الحقيقيين. هذا الإصدار بلا واجهة برمجية، لذا لا تُعرض محادثة بدلًا من عرض محادثة مختلقة.",
   "Conversations with customers": "المحادثات مع العملاء",
   "Could not read automation rules": "تعذّرت قراءة قواعد الأتمتة",
   "Could not read conversations": "تعذّرت قراءة المحادثات",
@@ -901,7 +899,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Edit template": "تعديل القالب",
   "Not allowed for this kind:": "غير مسموح لهذا النوع:",
   "Placeholders this kind can use": "العناصر النائبة المتاحة لهذا النوع",
-  "Preview needs the API — set VITE_API_URL.": "تتطلب المعاينة الواجهة البرمجية — اضبط VITE_API_URL.",
   "Preview with sample values": "معاينة بقيم نموذجية",
   "Preview — sample values, not a real record": "معاينة — قيم نموذجية وليست سجلًا حقيقيًا",
   "Rendering preview...": "جارٍ إعداد المعاينة...",
@@ -1010,8 +1007,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   // templates, tyres, storage, loaners and live tracking. Keys that already
   // had Arabic ("Vehicle", "Status", "Save", "Plate"…) are reused, not restated.
   "Totals are computed by the server": "يحتسب الخادم الإجماليات",
-  "These figures count every record, so they need a server aggregate this build has no API for:":
-    "تحتسب هذه الأرقام كل السجلات، لذا تحتاج إلى تجميع من الخادم لا تتوفر له واجهة برمجية في هذا الإصدار:",
   "Choose a job card": "اختر بطاقة عمل",
   "Unknown": "غير معروف",
   "Photo unavailable": "الصورة غير متاحة",
@@ -1325,7 +1320,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Call logged": "تم تسجيل المكالمة",
   "Call updated": "تم تحديث المكالمة",
   "Calls appear here once an agent logs one from the Agent Console.": "تظهر المكالمات هنا بعد أن يسجّلها موظف من وحدة تحكم الموظف.",
-  "Calls are recorded by the live API. This demo build records nothing.": "تُسجَّل المكالمات عبر الواجهة البرمجية الفعلية. هذا الإصدار التجريبي لا يسجّل شيئًا.",
   "Calls logged": "المكالمات المسجّلة",
   "Calls marked as needing a follow-up appear here on the day they are due.": "تظهر هنا المكالمات التي تحتاج إلى متابعة في يوم استحقاقها.",
   "Clear the search or a filter to see more calls.": "امسح البحث أو أحد عوامل التصفية لعرض مزيد من المكالمات.",
@@ -1401,7 +1395,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Select a supplier": "اختر موردًا",
   "Supplier VAT number": "الرقم الضريبي للمورّد",
   "Supplier bill no.": "رقم فاتورة المورّد",
-  "Supplier bills are recorded, posted and paid on the server. This build has no API, so there are none to show and nothing can be recorded.": "تُسجَّل فواتير الموردين وتُرحَّل وتُدفع على الخادم. هذا الإصدار غير متصل بالخادم، لذا لا توجد فواتير لعرضها ولا يمكن تسجيل شيء.",
   "Supplier bills live on the server; this build has none.": "فواتير الموردين محفوظة على الخادم، وهذا الإصدار لا يحتوي على أي منها.",
   "The server refused this action": "رفض الخادم هذا الإجراء",
   "These are bills outstanding, not the accounts-payable ledger balance, which also holds goods received but not yet billed.": "هذه هي الفواتير المستحقة، وليست رصيد حساب الذمم الدائنة الذي يشمل أيضًا بضائع مستلمة لم تصل فواتيرها بعد.",
@@ -1522,8 +1515,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Workshop time zone:": "المنطقة الزمنية للورشة:",
   // ── end pack T ─────────────────────────────────────────────────────────────
   // ── BLK-013 pack U: staff scheduling & reviews ──────────────────────────
-  "No shifts to show": "لا توجد مناوبات لعرضها",
-  "The roster is read from the staffSchedules collection, which needs the API. No shift is shown rather than an invented one.": "يُقرأ جدول المناوبات من مجموعة staffSchedules التي تتطلب واجهة API. لا تُعرض أي مناوبة بدلاً من مناوبة مختلقة.",
   "Loading shifts...": "جارٍ تحميل المناوبات...",
   "Shifts on the selected day": "المناوبات في اليوم المحدد",
   "+1 day": "+1 يوم",
@@ -1661,8 +1652,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   /* ── a6-defects/minors ── */
   "Settings needs the API": "تتطلب الإعدادات واجهة API",
   "Advanced Settings needs the API": "تتطلب الإعدادات المتقدمة واجهة API",
-  "This build has no API configured, so the workshop profile, notification preferences and plan cannot be read or saved. Set VITE_API_URL to manage settings. Nothing is shown here rather than invented settings.":
-    "لا تملك هذه النسخة واجهة API مُهيّأة، لذا لا يمكن قراءة ملف الورشة وتفضيلات الإشعارات والباقة أو حفظها. عيّن VITE_API_URL لإدارة الإعدادات. لا يُعرض شيء هنا بدلاً من إعدادات مختلقة.",
   "This build has no API configured, so business hours, contact details, locale defaults, invoice text and display prefixes cannot be read or saved. Set VITE_API_URL to manage settings. Nothing is shown here rather than invented settings.":
     "لا تملك هذه النسخة واجهة API مُهيّأة، لذا لا يمكن قراءة ساعات العمل وبيانات الاتصال والإعدادات المحلية الافتراضية ونص الفاتورة وبادئات العرض أو حفظها. عيّن VITE_API_URL لإدارة الإعدادات. لا يُعرض شيء هنا بدلاً من إعدادات مختلقة.",
   "Served by the API at:": "تُقدَّم عبر واجهة API على:",
@@ -1881,7 +1870,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   // stay verbatim: they are key names.
   "Use the arrow keys to move the pen, Enter to place a point, and Escape to clear the signature.":
     "استخدم مفاتيح الأسهم لتحريك القلم، ومفتاح Enter لوضع نقطة، ومفتاح Escape لمسح التوقيع.",
-  "Connect VITE_API_URL to enable customer-side approval. The screen renders against the API.": "اربط VITE_API_URL لتفعيل الاعتماد من جهة العميل. تُعرض الشاشة مقابل الـ API.",
   "Couldn't load this approval": "تعذّر تحميل هذا الاعتماد",
   "Customer approval not connected": "اعتماد العميل غير موصَّل",
   "Deferred items stay on your vehicle record. We will remind you about them at the next service.": "تبقى البنود المؤجلة في سجل مركبتك، وسنذكّرك بها في الصيانة القادمة.",
@@ -2152,14 +2140,8 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Organization-wide roles see every branch. This is what ships.": "الأدوار على مستوى المنشأة ترى كل الفروع. وهذا ما تُشحن به النسخة.",
   "Every organization-wide role is held to its own branch, except the owner.": "كل دور على مستوى المنشأة محصور بفرعه، عدا المالك.",
   "The owner is held to their branch too. The platform console is never confined.": "المالك محصور بفرعه أيضًا. ولا تُقيَّد لوحة المنصة أبدًا.",
-  "Check-In, Inspect, QC": "تسجيل الدخول، فحص، ضبط الجودة",
   "Delete draft": "حذف المسودة",
-  "Drafts are saved on this device. Running a workflow needs the API.": "تُحفظ المسودات على هذا الجهاز. تشغيل سير العمل يتطلب الاتصال بواجهة API.",
-  "e.g. Pre-delivery inspection": "مثال: فحص ما قبل التسليم",
-  "Saved drafts": "المسودات المحفوظة",
-  "Steps (comma-separated)": "الخطوات (مفصولة بفواصل)",
   "What this workflow is for": "الغرض من سير العمل هذا",
-  "Workflow saved on this device": "تم حفظ سير العمل على هذا الجهاز",
   // ── MM-11 · Promotions and discount codes ──
   // The running offers: what a code is worth, when it runs, and how much of it
   // is left. "Unlimited" is written out rather than shown as an empty figure —
@@ -2781,9 +2763,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Open repair case": "فتح ملف الإصلاح",
   "Could not open the case": "تعذر فتح الملف",
   "Your role cannot open repair cases": "دورك لا يسمح بفتح ملفات الإصلاح",
-  "No repair cases to show": "لا توجد ملفات إصلاح لعرضها",
-  "Repair authorizations live on the server: identity checks, consent OTPs, insurer decisions and the ZATCA-gated close cannot be faked. Connect a live API to work insurer-funded repairs.":
-    "تعيش ملفات اعتماد الإصلاح على الخادم: فالتحقق من الهوية ورموز الموافقة وقرارات شركة التأمين والإغلاق المشروط بزاتكا لا يمكن تمثيلها. اربط واجهة برمجة حية للعمل على الإصلاحات الممولة من شركات التأمين.",
   "Loading repair cases...": "جارٍ تحميل ملفات الإصلاح...",
   "Loading repair case...": "جارٍ تحميل ملف الإصلاح...",
   "No repair cases here": "لا توجد ملفات إصلاح هنا",
@@ -3400,8 +3379,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
     "القطع المنخفضة في أي فرع فقط",
   "Only this many can be taken from here:":
     "أقصى ما يمكن أخذه من هنا:",
-  "Stock by branch needs the API":
-    "المخزون حسب الفرع يحتاج إلى الخادم",
   "Stock transferred":
     "تم تحويل المخزون",
   "Takes the stock off one branch’s shelf and puts it on another’s in one step. The organization total does not change.":
@@ -3477,6 +3454,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Unit price (SAR, before VAT)": "سعر الوحدة (ريال، قبل الضريبة)",
   "Approval link": "رابط الموافقة",
   "Approved and signed. The job card moves to repair.": "معتمد وموقّع. تنتقل بطاقة العمل إلى الإصلاح.",
+  "Repair starts once the customer signs.": "يبدأ الإصلاح بعد توقيع العميل.",
   "Could not copy the link. Select it and copy it yourself.": "تعذّر نسخ الرابط. حدّده وانسخه يدويًا.",
   "Could not send the approval link": "تعذّر إرسال رابط الموافقة",
   "Link copied": "نُسخ الرابط",
@@ -3678,7 +3656,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Record settlement": "تسجيل التسوية",
   "Record this settlement?": "تسجيل هذه التسوية؟",
   "Record the insurer’s payment against an approved claim": "سجّل دفعة شركة التأمين على مطالبة معتمدة",
-  "Recording a settlement needs the live API": "تسجيل التسوية يتطلب الخدمة المباشرة",
   "Settlement failed": "تعذّر تسجيل التسوية",
   "Settlement recorded": "تم تسجيل التسوية",
   "The insurer paid this claim. The ledger entry is posted now and cannot be undone here.": "سدّدت شركة التأمين هذه المطالبة. يُرحَّل القيد المحاسبي الآن ولا يمكن التراجع عنه من هنا.",
@@ -3695,7 +3672,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "The other side of the match": "الجانب الآخر من المطابقة",
   "Active (this page)": "نشط (هذه الصفحة)",
   "On leave (this page)": "في إجازة (هذه الصفحة)",
-  "Items marked Needs repair go back with the reason you write here.": "تعود البنود المعلّمة «يحتاج إصلاح» مع السبب الذي تكتبه هنا.",
   "Say what failed, so the technician knows what to fix.": "اذكر ما لم يجتز الفحص ليعرف الفني ما يجب إصلاحه.",
   "Signed in as": "تسجيل الدخول باسم",
   "Why does it go back to repair?": "لماذا تعود إلى الإصلاح؟",
@@ -3864,7 +3840,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Could not read the team": "تعذّرت قراءة الفريق",
   "Invite a team member": "دعوة موظف",
   "On-call": "المناوبة",
-  "Today's on-call": "مناوبة اليوم",
   "Incident lead": "قائد الحادثة",
   "On call from {time}": "مناوب من {time}",
   "Invited": "مدعو",
@@ -3931,7 +3906,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Support access · {name}": "دخول دعم · {name}",
   "With consent": "بإذن",
   "Activation sent to {count} owners": "أُرسل التفعيل لـ {count} مالكاً",
-  "Send the activation": "إرسال التفعيل",
   "{count} owners have no two-step verification. Send them the activation in one step.": "{count} مالكاً بلا تحقق ثنائي. أرسل لهم تفعيلاً بخطوة واحدة.",
   "{count} owners have not turned on two-step verification. The activation was sent at {time}.": "{count} مالكاً لم يفعّلوا التحقق الثنائي. أُرسل لهم التفعيل الساعة {time}.",
   "{count} owners have not turned on two-step verification. The suggestion above sends them the activation.": "{count} مالكاً لم يفعّلوا التحقق الثنائي. الاقتراح أعلاه يرسل لهم التفعيل.",
@@ -3983,7 +3957,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "No article yet": "لا يوجد مقال",
   "Write a draft": "كتابة مسودة",
   "{count} drafts created · awaiting review": "أُنشئت {count} مسودات · بانتظار المراجعة",
-  "Create the drafts": "إنشاء المسودات",
   "{count} recurring questions have no article. Create drafts from the team's replies to them, then review them.": "{count} أسئلة تتكرر بلا مقال. أنشئ مسودات من ردود الفريق عليها وراجعها.",
   "Every recurring question has a draft now.": "لكل سؤال متكرر مسودة الآن.",
   "Tickets avoided this month": "تذاكر تجنبناها هذا الشهر",
@@ -4222,7 +4195,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "SLA": "المهلة",
   "Automatic distribution": "التوزيع التلقائي",
   "Handed to {name}": "حُوّلت لـ {name}",
-  "Ready reply added to the conversation": "أُضيف الرد الجاهز إلى المحادثة",
   "Referred to {name} with a copy kept": "أُحيلت إلى {name} مع الاحتفاظ بنسخة",
   "Deployment approved": "اعتُمد النشر",
   "Waiting on the requester": "بانتظار رد صاحب الطلب",
@@ -4288,12 +4260,10 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "proposed for {when}": "مقترح {when}",
   "Scheduled · {when}": "جُدولت · {when}",
   "last update {time}": "آخر تحديث {time}",
-  "{pct}% availability": "التوفر {pct}%",
   "Affected": "متأثر",
   "Publish update": "نشر تحديث",
   "Status page updated · {count} subscribers": "حُدّثت صفحة الحالة · {count} مشتركاً",
   "{count} new": "{count} جديدة",
-  "Mark as read": "تعيين كمقروءة",
   "Shift handover {time}": "تسليم المناوبة {time}",
   "Automatic summary: {incidents} open incident · {tickets} P2 tickets · {deploys} deployment tonight": "ملخص آلي: حوادث مفتوحة {incidents} · تذاكر P2 {tickets} · نشر الليلة {deploys}",
   "Send to {name}": "إرسال لـ {name}",
@@ -4362,7 +4332,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "No button": "بلا زر",
   "Meta usually reviews a template within 24 hours.": "الموافقة عادة خلال 24 ساعة.",
   "Resubmit for review": "إعادة الإرسال للمراجعة",
-  "Submit for review": "إرسال للمراجعة",
   "Utility": "خدمي",
   "Authentication (code)": "تحقق (رمز)",
   "Pay now": "ادفع الآن",
@@ -4647,13 +4616,11 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "The biggest drop is here": "أكبر توقف هنا",
   "Stall": "توقف",
   "Help message": "رسالة مساعدة",
-  "Help message sent to {count} workshops": "أُرسلت رسالة المساعدة لـ {count} ورشة",
   "E-signature": "التوقيع الإلكتروني",
   "The assistant": "المساعد",
   "Connected workshop": "الورشة المتصلة",
   "Pay in instalments": "الدفع بالتقسيط",
   "{pct} of active workshops": "{pct} من الورش النشطة",
-  "Low use": "استخدام منخفض",
   "After {months} months": "بعد {months} أشهر",
   "Top reason for cancelling": "سبب الإلغاء الأول",
   "What we are doing": "ما نفعله",
@@ -4682,7 +4649,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Widened to {pct} of workshops": "وُسّع لـ {pct} من الورش",
   "Widened to {count} workshops": "وُسّع لـ {count} ورشة",
   "Workshops on {plans}": "ورش {plans}",
-  "Add {count} workshops": "إضافة {count} ورش",
   "{count} workshops added": "أُضيفت {count} ورش",
   "Turn on": "تشغيل",
   "Turned on for {count} workshops": "شُغّل لـ {count} ورش",
@@ -5075,8 +5041,95 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Automatic Reordering": "إعادة الطلب التلقائية",
   "Rules that raise a purchase order when stock crosses its reorder point.": "قواعد تُصدر أمر شراء عندما يتجاوز المخزون حد إعادة الطلب.",
   "Low stock alerts": "تنبيهات انخفاض المخزون",
-  "Try again in": "أعد المحاولة خلال",
-  "You can sign in again now.": "يمكنك تسجيل الدخول مجددًا الآن.",
+  "Performance metrics not available": "مقاييس الأداء غير متاحة",
+  "Average delivery time, on-time rate and fill rate are computed by the server once order history exists.": "يحسب الخادم متوسط وقت التسليم ومعدل الالتزام بالمواعيد ومعدل تنفيذ الطلبات عند توفر سجل الطلبات.",
+  // Technicians & bays — the TechBoard port of Service Bay Dashboard.
+  // Workshop flow port — group D (ShiftRoster, TechMyJobs, TechnicianProfile, RepairGuide)
+  "No shift": "لا وردية",
+  "Current job": "المهمة الحالية",
+  "Daily hours": "الساعات اليومية",
+  "Repair guide": "دليل الإصلاح",
+  "Library": "المكتبة",
+  "guides": "دليلاً",
+  "Standard time": "الوقت المعياري",
+  "Bulletin": "نشرة",
+  // Workshop flow port — group B (billing & reporting)
+  "A payment cannot exceed the outstanding balance.": "لا يمكن أن تتجاوز الدفعة الرصيد المستحق.",
+  "A payment must be greater than zero.": "يجب أن تكون الدفعة أكبر من الصفر.",
+  "Back to the invoice": "العودة إلى الفاتورة",
+  //  The cash a cashier hands back, which is what the board calls it. The bare
+  //  word "Change" is the app's verb (sign-in, the new-customer form) and the
+  //  generated dictionary reads it as variance, so this needs its own key.
+  "Collected today": "المُحصّل اليوم",
+  "Enter the amount received.": "أدخل المبلغ المستلم.",
+  "No accounts in this bucket": "لا توجد حسابات في هذه الفئة",
+  "Oldest": "الأقدم",
+  "Open an invoice and choose Record payment.": "افتح فاتورة واختر تسجيل دفعة.",
+  "Payment status": "حالة الدفع",
+  "Tendered": "المدفوع نقداً",
+  // Report export — explicit empty list state (lead integration)
+  "This list has no rows yet": "لا توجد صفوف في هذه القائمة بعد",
+  // Goods receipt — scan field and stock band (design port, group C)
+  // Identity and approvals boards (design port, group A). Board Arabic where drawn.
+  "Create account": "إنشاء حساب",
+  "New workshop?": "ورشة جديدة؟",
+  "Set up in about 10 minutes": "الإعداد في نحو ١٠ دقائق",
+  "Sign in to your workshop": "سجّل الدخول إلى ورشتك",
+  "Fewer": "إنقاص",
+  "Change number": "تغيير الرقم",
   "Resend available in": "إعادة الإرسال متاحة خلال",
   "You can request a new code now.": "يمكنك طلب رمز جديد الآن.",
+  "App": "التطبيق",
+  //  The filtered-empty state, which the queue's all-clear state must not be
+  //  mistaken for.
+  //  The sign-in, OTP and two-factor screens share one navy footer, and it was
+  //  the last English on all three in an Arabic session. The dictionary already
+  //  reads the brand as «ساليس أوتو» elsewhere, so the footer follows it.
+  //  A fleet contract's own state, which the tracking list renders through
+  //  `t()` the way it already renders «active».
+  "renewal": "قابل للتجديد",
+  // Workshop flow port — group A (Approvals, NotificationSettings, SignIn, VerifyCode, WorkshopSetup)
+  "Please enter your email address.": "أدخل بريدك الإلكتروني.",
+  "Please enter your password.": "أدخل كلمة المرور.",
+  "Your whole workshop on one screen": "ورشتك كلها في شاشة واحدة",
+  "Job cards, parts, appointments and ZATCA invoices — Arabic first, built for Saudi workshops.": "بطاقات العمل وقطع الغيار والمواعيد وفواتير زاتكا — العربية أولاً، ومصمم للورش السعودية.",
+  "Enter the trade name": "أدخل الاسم التجاري",
+  "Pick at least one working day": "اختر يوم عمل واحداً على الأقل",
+  // Auth lockout countdown (sign-in screen)
+  "Try again in": "أعد المحاولة خلال",
+  "You can sign in again now.": "يمكنك تسجيل الدخول مجددًا الآن.",
+  /* Walk-in kiosk: the idle reset that clears an untouched terminal. */
+  "Still there? This screen clears in {seconds} seconds. Touch anywhere to continue.": "هل ما زلت هنا؟ ستُمسح هذه الشاشة خلال {seconds} ثانية. المس أي مكان للمتابعة.",
+  "A new workflow is saved as a draft. Activate it from the list once it applies to something.": "يُحفَظ سير العمل الجديد كمسودة. فعّله من القائمة بعد أن تحدّد ما ينطبق عليه.",
+  "A workflow needs at least one step.": "يحتاج سير العمل إلى خطوة واحدة على الأقل.",
+  "A workflow can have at most 10 steps. Remove the extra steps before saving.": "لا يزيد سير العمل على 10 خطوات. احذف الخطوات الزائدة قبل الحفظ.",
+  "Approval steps, in order": "خطوات الاعتماد بالترتيب",
+  "Approver": "المعتمِد",
+  "Choose the approving role": "اختر الدور المعتمِد",
+  "Choose what it applies to before it can run.": "حدّد ما ينطبق عليه قبل أن يمكن تشغيله.",
+  "Create Workflow": "إنشاء سير العمل",
+  "Drafts on this device": "مسودات على هذا الجهاز",
+  "Each step needs a label and an approver who may decide it.": "تحتاج كل خطوة إلى اسم ومعتمِد يحق له البت فيها.",
+  "Give the workflow a name.": "أدخل اسمًا لسير العمل.",
+  "Its steps cannot be run as saved. Open it and save the steps again.": "لا يمكن تشغيل خطواته كما حُفظت. افتحه واحفظ الخطوات مجددًا.",
+  "Move step down": "نقل الخطوة للأسفل",
+  "Move step up": "نقل الخطوة للأعلى",
+  "No steps": "لا توجد خطوات",
+  "Nothing yet": "لا شيء بعد",
+  "Nothing yet (saved, never run)": "لا شيء بعد (يُحفَظ ولا يُشغَّل)",
+  "On this device": "على هذا الجهاز",
+  "Open in editor": "فتح في المحرر",
+  "Purchase requisitions": "طلبات الشراء",
+  "Remove step": "إزالة الخطوة",
+  "Step label": "اسم الخطوة",
+  "Step label in Arabic": "اسم الخطوة بالعربية",
+  "The workflow was not saved": "لم يُحفَظ سير العمل",
+  "These were saved on this device before workflows were stored for your organization. Open one to save it there.": "حُفظت هذه على هذا الجهاز قبل أن تُخزَّن مسارات العمل لمنشأتك. افتح إحداها لحفظها هناك.",
+  "Workflow created": "تم إنشاء سير العمل",
+  "Workflow updated": "تم تحديث سير العمل",
+  "e.g. Parts approval": "مثال: اعتماد القطع",
+  // Welcome (first-run step 1): the three value lines under the brand.
+  "Every job from check-in to delivery": "كل أمر عمل من الاستلام حتى التسليم",
+  "Estimates, invoices and payments in SAR": "عروض الأسعار والفواتير والمدفوعات بالريال السعودي",
+  "Arabic and English on any device": "العربية والإنجليزية على أي جهاز",
 }

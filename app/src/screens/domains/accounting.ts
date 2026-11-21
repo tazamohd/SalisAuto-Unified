@@ -63,6 +63,7 @@ import { SupplierBillDetail } from '../accounting/SupplierBillDetail'
 import { PurchaseOrderDetail } from '../accounting/PurchaseOrderDetail'
 // ── Workshop Flow · finance ──
 import { DailyClose } from '../finance/DailyClose'
+import { RecordPayment } from '../finance/RecordPayment'
 import { QuoteNew } from '../finance/QuoteNew'
 import { Quotes } from '../finance/Quotes'
 import { ReportExport } from '../finance/ReportExport'
@@ -128,6 +129,7 @@ export const SCREENS: DomainScreens = {
   Quotes,
   'Quote-New': QuoteNew,
   'Daily-Close': DailyClose,
+  RecordPayment,
   'Report-Export': ReportExport,
   // Finance flow (project/finance-flow/Dashboard.dc.html), routed at /accounting.
   'Accounting-Dashboard': AccountingDashboard,

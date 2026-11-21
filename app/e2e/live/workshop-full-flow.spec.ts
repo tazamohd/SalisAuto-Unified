@@ -197,15 +197,35 @@ async function openFinding(page: Page, card: RegExp, item: string) {
  *  is saved as a finding, so a check already recorded on an earlier visit is
  *  left as it is; the screen submits only once all 22 are on the record. The
  *  failed check's Severity rungs are a radiogroup of their own, skipped here. */
+/** One check's Pass / Fail / N/A group on the ported inspection board (#260),
+ *  named "<item> — <category>". */
+function checkGroup(page: Page, item: string) {
+  return page.getByRole('radiogroup', { name: new RegExp(`^${item} — `) })
+}
+
+/** The severity the server holds for one check on this card. The board's
+ *  severity ladder is plain buttons with no checked state, so the row the
+ *  server stored is what proves the choice. */
+async function findingSeverity(request: APIRequestContext, token: string, jobUlid: string, item: string): Promise<string | undefined> {
+  // The generic router's filter syntax is `filter[field]=`; a bare `?jobCardId=`
+  // is not a filter, and would page through every card's findings instead.
+  const res = await request.get(`/api/v1/inspection-findings?filter[jobCardId]=${encodeURIComponent(jobUlid)}&pageSize=100`, {
+    headers: { authorization: `Bearer ${token}` },
+  })
+  if (res.status() !== 200) return `status ${res.status()}`
+  const rows = ((await res.json()) as { rows: { jobCardId: string; item: string; severity: string }[] }).rows
+  return rows.find((row) => row.jobCardId === jobUlid && row.item === item)?.severity
+}
+
 async function markRestOk(page: Page, failed: string) {
-  const groups = page.locator('[role="radiogroup"]:not([aria-label="Severity"])')
+  const groups = page.getByRole('radiogroup')
   await expect(groups).toHaveCount(22)
   for (let index = 0; index < 22; index += 1) {
     const group = groups.nth(index)
-    if ((await group.getAttribute('aria-label')) === failed) continue
-    const ok = group.getByRole('radio', { name: 'OK', exact: true })
-    if ((await ok.getAttribute('aria-checked')) !== 'true') await ok.click()
-    await expect(ok).toHaveAttribute('aria-checked', 'true')
+    if ((await group.getAttribute('aria-label'))?.startsWith(`${failed} — `)) continue
+    const pass = group.getByRole('radio', { name: 'Pass', exact: true })
+    if ((await pass.getAttribute('aria-checked')) !== 'true') await pass.click()
+    await expect(pass).toHaveAttribute('aria-checked', 'true')
   }
   await expect(page.getByText('22/22 checks recorded')).toBeVisible()
 }
@@ -284,15 +304,18 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       await expect(advisor).toHaveURL(/\/workshop-inspection\?id=/)
       await expectCardAt(advisor, managerToken, code, 'inspection')
 
-      /* ---- Inspection: the brake discs fail, urgently. */
+      /* ---- Inspection: the brake discs fail, urgently. The ported board
+       *      records Pass / Fail / N/A per check and, under a Fail, the
+       *      severity ladder. */
       await advisor.getByRole('button', { name: 'Continue inspection' }).click()
       await expect(advisor).toHaveURL(/\/workshop-inspection\?id=/)
-      const failedGroup = advisor.getByRole('radiogroup', { name: failedCheck, exact: true })
-      await failedGroup.getByRole('radio', { name: 'Needs repair' }).click()
-      await expect(failedGroup.getByRole('radio', { name: 'Needs repair' })).toHaveAttribute('aria-checked', 'true')
-      const urgent = advisor.getByRole('radiogroup', { name: 'Severity' }).getByRole('radio', { name: 'Urgent', exact: true })
-      await urgent.click()
-      await expect(urgent).toHaveAttribute('aria-checked', 'true')
+      const failed = checkGroup(advisor, failedCheck).getByRole('radio', { name: 'Fail', exact: true })
+      await failed.click()
+      await expect(failed).toHaveAttribute('aria-checked', 'true')
+      await advisor.getByRole('button', { name: 'Urgent', exact: true }).click()
+      await expect
+        .poll(() => findingSeverity(advisor.request, managerToken, jobUlid, failedCheck), { message: 'the stored severity' })
+        .toBe('urgent')
 
       // The photo goes with the request for a supervisor's check.
       let dialog = await openFinding(advisor, card, 'Brake Discs')
@@ -307,7 +330,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       // The estimate waits on the finding under review: the server refuses.
       await advisor.goto(`/workshop-inspection?id=${encodeURIComponent(code)}`)
       await markRestOk(advisor, failedCheck)
-      await advisor.getByRole('button', { name: 'Build estimate' }).click()
+      await advisor.getByRole('button', { name: 'Submit Inspection' }).click()
       await expect(advisor.getByRole('alert').filter({ hasText: 'The server refused this' })).toBeVisible()
       await expect(advisor).toHaveURL(/\/workshop-inspection\?id=/)
       await expectCardAt(advisor, managerToken, code, 'inspection')
@@ -322,7 +345,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       await advisor.goto(`/job-card-detail?id=${encodeURIComponent(code)}`)
       await advisor.getByRole('button', { name: 'Continue inspection' }).click()
       await markRestOk(advisor, failedCheck)
-      await advisor.getByRole('button', { name: 'Build estimate' }).click()
+      await advisor.getByRole('button', { name: 'Submit Inspection' }).click()
       await expect(advisor).toHaveURL(/\/workshop-estimate\?id=/)
       await expectCardAt(advisor, managerToken, code, 'estimate')
 

@@ -288,6 +288,17 @@ describe('taking a payment', () => {
     expect(error).toBeInstanceOf(data.RepositoryError)
   })
 
+  it('keeps the refusal in both languages when the server sends it', async () => {
+    const { api, data } = await loadWithApi()
+    data.setAccessTokenProvider(() => 'token-abc')
+    const messages = { en: 'A cancelled invoice cannot take a payment.', ar: 'لا تقبل فاتورة ملغاة أي دفعة.' }
+    stubFetch(() => json({ error: { code: 'rule_violated', message: messages.en, messages } }, 422))
+    const error = await api
+      .recordPayment('INV-1', { amountHalalas: 100, method: 'Cash' }, 'pay-key-0005')
+      .catch((e: unknown) => e)
+    expect((error as InstanceType<typeof data.RepositoryError>).messages).toEqual(messages)
+  })
+
   it('reports a replayed key with a different body as the caller bug it is', async () => {
     const { api, data } = await loadWithApi()
     data.setAccessTokenProvider(() => 'token-abc')

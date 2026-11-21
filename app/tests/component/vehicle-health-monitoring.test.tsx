@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { VehicleHealthMonitoring } from '@/screens/workshop/VehicleHealthMonitoring'
 
 /** Vehicle Health Monitoring (BLK-013), reading `GET /vehicle-health`.
  *

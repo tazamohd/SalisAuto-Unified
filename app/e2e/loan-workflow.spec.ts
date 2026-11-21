@@ -50,11 +50,12 @@ test.describe('Loan workflow lifecycle', () => {
     await seedRole(ownerCtx, 'owner')
     const ownerPage = await ownerCtx.newPage()
     await gotoReady(ownerPage, '/loan-reports')
-    // Portfolio totals are a server aggregate; the fixture build names the
-    // endpoint it would read rather than estimating figures.
+    // Portfolio totals are a server aggregate; the fixture build says they
+    // are missing rather than estimating figures. It used to name the
+    // endpoint it would read.
     const reports = await bodyText(ownerPage)
     expect(reports).toContain('Loan Reports')
-    expect(reports).toContain('GET /loans/summary')
+    expect(reports).toContain('Portfolio totals are computed by the server.')
     await ownerCtx.close()
   })
 })

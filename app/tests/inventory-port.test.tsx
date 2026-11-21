@@ -148,7 +148,10 @@ describe('at 390px', () => {
     const heading = screen.getByRole('heading', { level: 1 })
     const header = heading.closest('header') as HTMLElement
     expect(within(header).getByText(String(LOW.length))).toBeInTheDocument()
-    expect(within(header).getByRole('link', { name: /back/i })).toHaveAttribute('href', '/dashboard')
+    // The way back is the shell app bar's menu, so the title block is the
+    // page's one h1 and draws no back link or second navy header of its own.
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(within(header).queryByRole('link', { name: /back/i })).toBeNull()
     expect(screen.queryByRole('region', { name: /key figures/i })).not.toBeInTheDocument()
   })
 })

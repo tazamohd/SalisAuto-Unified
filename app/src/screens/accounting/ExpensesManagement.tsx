@@ -1,43 +1,49 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { Money, parseSar } from '@/components/ui/Money'
 import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { Card } from '@/components/ui/Card'
 import { CountBars } from '@/components/ui/Charts'
-import { DataTable, type Column, EmptyState } from '@/components/ui/DataTable'
+import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
+import { DataTable, type Column, EmptyState } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
+import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { usePagedCollection, type RowOf } from '@/data/useCollection'
+import { useSession } from '@/providers/SessionProvider'
+import { usePagedCollection, RepositoryError, type RowOf } from '@/data/useCollection'
+import { financeTotalsApi } from '@/data/repository'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 
 /** Expenses Management (`/expenses-management`) — the expense ledger, read from
  *  `expenses` (`GET /accounting/expenses`) through the repository seam.
  *
- *  ── Why this screen no longer shows a budget ──────────────────────────────
+ *  The board's numbers come from `GET /accounting/expenses/summary` — status
+ *  and category counts summed in SQL over the caller's whole scope, never a
+ *  page of rows. The lifecycle is a named server operation, not a client
+ *  status edit: an accountant approves a pending claim (`approve`, which
+ *  recognises the expense in the ledger) and pays an approved one (`pay`,
+ *  which settles the payable), each through
+ *  `POST /accounting/expenses/:id/approve|pay` with the role's own ceiling
+ *  and segregation-of-duties enforced server-side. The screen renders a
+ *  button only when the caller's role holds the grant, and never shows an
+ *  action for a state the server would refuse.
  *
- *  It used to render eight categories with a budget, a spend, a remaining
- *  balance and a utilisation bar, all from a local array. None of that exists on
- *  the server: there is no budget collection, and no endpoint sums expense spend
- *  by category. Keeping those columns against live rows would have meant either
- *  inventing a budget or adding up a page of rows and calling it the month —
- *  and a fabricated figure on a finance screen reads as real. So the money
- *  columns the server owns are gone, the gap names the read that would supply
- *  them, and every amount shown is one record's own server figure, displayed and
- *  never re-derived (§A10: the server computes, the client displays).
- *
- *  What is left is honest and still useful: the record count the server reports
- *  for the collection, the categories present with a count of claims in each
- *  (counting records is not a financial calculation), and the expense rows
- *  themselves.
+ *  Why no budget tiles: there is no budget collection and no endpoint rolls
+ *  spend up against one, so the gap is named instead of invented. With no
+ *  API configured the summary itself is unavailable and is named the same
+ *  way — a fixture that answered "what does the whole ledger total" would be
+ *  the fabricated figure this screen exists to delete.
  */
 
 type Expense = RowOf<'expenses'>
 
-/** Approved is finished, pending waits on someone, rejected is closed (MASTER §2). */
+/** Approved is finished, pending waits on someone, paid moved money, rejected is closed. */
 const EXPENSE_TONE: Record<string, StatusTone> = {
   approved: 'done',
   pending: 'attention',
+  paid: 'done',
   rejected: 'neutral',
 }
 
@@ -56,54 +62,125 @@ function ExpenseStatus({ value }: { value: string }) {
 function BudgetGap() {
   const { t } = usePreferences()
   return (
-    <p className="flex items-start gap-1.5 text-xs text-muted">
+    <p data-endpoint="GET /accounting/expenses/summary" className="flex items-start gap-1.5 text-xs text-muted">
       <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
       <span>
-        {t('Not recorded in this dataset')}: {t('Budget')}, {t('Remaining')}, {t('Progress')}.{' '}
-        {t('Server aggregate:')}{' '}
-        <span dir="ltr" translate="no" className="font-mono text-body">
-          GET /accounting/expenses/summary
-        </span>
+        {t('Not recorded in this dataset')}: {t('Budget')}, {t('Remaining')}, {t('Progress')}.
       </span>
     </p>
   )
 }
 
-function countByCategory(rows: readonly Expense[]): { label: string; value: number }[] {
-  const counts = new Map<string, number>()
-  for (const row of rows) {
-    const key = row.category || '—'
-    counts.set(key, (counts.get(key) ?? 0) + 1)
-  }
-  return [...counts.entries()]
-    .map(([label, value]) => ({ label, value }))
+function countByCategory(rows: readonly { category: string; count: number }[]): { label: string; value: number }[] {
+  return rows
+    .map(({ category, count }) => ({ label: category || '—', value: count }))
     .sort((a, b) => b.value - a.value)
 }
 
 export function ExpensesManagement() {
   const { t } = usePreferences()
+  const { can } = useSession()
+  const toast = useToast()
+  const queryClient = useQueryClient()
   const { data, isLoading, isError, error, refetch } = usePagedCollection('expenses')
+  const [busyId, setBusyId] = useState<string | null>(null)
+
+  const summary = useQuery({
+    queryKey: ['expenses-summary'],
+    queryFn: () => financeTotalsApi!.expenses(),
+    enabled: financeTotalsApi !== null,
+  })
 
   const rows = useMemo(() => (data?.rows ?? []) as readonly Expense[], [data])
-  const byCategory = useMemo(() => countByCategory(rows), [rows])
+  const mayApprove = can('accounting', 'a')
+  const mayPay = can('accounting', 'e')
+  const live = financeTotalsApi !== null
 
-  /** Counts, not sums. The server's own record total for the collection where
-   *  it reports one; otherwise the rows in hand, which is what is on screen. */
-  const serverTotal = data?.page.total
-  const approved = rows.filter((row) => row.status === 'approved').length
-  const pending = rows.filter((row) => row.status === 'pending').length
+  /** Status and category totals: the server's whole scope when it is live,
+   *  the rows in hand (labeled by the gap line) on a fixture build. */
+  const byCategory = useMemo(
+    () =>
+      live && summary.data
+        ? countByCategory(summary.data.categories)
+        : countByCategory(rows.map((row) => ({ category: row.category || '', count: 1 }))),
+    [live, summary.data, rows],
+  )
 
-  const stats: Stat[] = [
-    {
-      label: 'Expenses',
-      value: serverTotal ?? rows.length,
-      caption: 'records on the server',
-      highlight: true,
-    },
-    { label: 'Expense Categories', value: byCategory.length, caption: 'Expenses by category' },
-    { label: 'Approved', value: approved, caption: 'Processed' },
-    { label: 'Pending', value: pending, caption: 'Count of expense claims', tone: 'warning' },
-  ]
+  const stats: Stat[] = live
+    ? summary.data
+      ? [
+          { label: 'Expenses', value: summary.data.total, caption: 'records on the server', highlight: true },
+          { label: 'Expense Categories', value: summary.data.categoryCount, caption: 'Expenses by category' },
+          { label: 'Approved', value: summary.data.approved, caption: 'Processed' },
+          { label: 'Pending', value: summary.data.pending, caption: 'Count of expense claims', tone: 'warning' },
+        ]
+      : [
+          { label: 'Expenses', value: '…', caption: 'records on the server', highlight: true },
+          { label: 'Expense Categories', value: '…', caption: 'Expenses by category' },
+          { label: 'Approved', value: '…', caption: 'Processed' },
+          { label: 'Pending', value: '…', caption: 'Count of expense claims', tone: 'warning' },
+        ]
+    : [
+        {
+          label: 'Expenses',
+          value: data?.page.total ?? rows.length,
+          caption: 'records on the server',
+          highlight: true,
+        },
+        { label: 'Expense Categories', value: byCategory.length, caption: 'Expenses by category' },
+        { label: 'Approved', value: rows.filter((row) => row.status === 'approved').length, caption: 'Processed' },
+        { label: 'Pending', value: rows.filter((row) => row.status === 'pending').length, caption: 'Count of expense claims', tone: 'warning' },
+      ]
+
+  const runAction = async (id: string, kind: 'approve' | 'pay', row: Expense) => {
+    setBusyId(id)
+    try {
+      if (kind === 'approve') await financeTotalsApi!.approveExpense(id)
+      else await financeTotalsApi!.payExpense(id)
+      toast.show({
+        title: t(kind === 'approve' ? 'Expense approved' : 'Expense paid'),
+        description: t(row.category || row.vendor || row.id),
+      })
+      await queryClient.invalidateQueries({ queryKey: ['expenses-summary'] })
+      void refetch()
+    } catch (cause) {
+      toast.show({
+        title: t('Could not update expense'),
+        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        error: true,
+      })
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const actionFor = (row: Expense) => {
+    if (busyId === row.id) {
+      return (
+        <Button size="sm" variant="subtle" disabled>
+          <Icon name="Loader" size={13} />
+          {t(row.status === 'approved' ? 'Paying...' : 'Approving...')}
+        </Button>
+      )
+    }
+    if (row.status === 'pending' && mayApprove) {
+      return (
+        <Button size="sm" variant="subtle" onClick={() => void runAction(row.id, 'approve', row)}>
+          <Icon name="Check" size={13} />
+          {t('Approve')}
+        </Button>
+      )
+    }
+    if (row.status === 'approved' && mayPay) {
+      return (
+        <Button size="sm" variant="subtle" onClick={() => void runAction(row.id, 'pay', row)}>
+          <Icon name="Send" size={13} />
+          {t('Pay')}
+        </Button>
+      )
+    }
+    return null
+  }
 
   const columns: Column<Expense>[] = [
     { header: 'Expense #', cell: (e) => e.id, code: true },
@@ -123,6 +200,14 @@ export function ExpensesManagement() {
       className: 'text-end',
     },
     { header: 'Status', cell: (e) => <ExpenseStatus value={e.status} /> },
+    ...(live
+      ? [
+          {
+            header: 'Actions',
+            cell: (e: Expense) => actionFor(e),
+          },
+        ]
+      : ([] as Column<Expense>[])),
   ]
 
   if (isError) {
@@ -172,6 +257,7 @@ export function ExpensesManagement() {
             <MobileCardRow label={t('Amount')}>
               <Money sar={parseSar(e.amount)} className="font-semibold text-heading" />
             </MobileCardRow>
+            {live ? <div className="flex gap-2 px-4 pb-3">{actionFor(e)}</div> : null}
           </>
         )}
         empty={<EmptyState icon="CreditCard" title={t('No expenses recorded')} />}

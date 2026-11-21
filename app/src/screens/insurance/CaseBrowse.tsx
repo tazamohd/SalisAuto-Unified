@@ -6,7 +6,8 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -17,7 +18,7 @@ import {
   type InsuranceIncidentRow,
   type InsuranceProviderRow,
 } from '@/data/repository'
-import { ConnectApi, StatusPill } from './bits'
+import { StatusPill } from './bits'
 import { insuranceEn } from './en-labels'
 
 /** NS7 browse surfaces the claim workspace tabs read: the incident log a claim
@@ -71,11 +72,9 @@ export function IncidentsPanel() {
 
   if (!isLive) {
     return (
-      <ConnectApi
-        icon="AlertTriangle"
-        title="No incidents to show"
-        description="Insurance incidents are served by the API. The fixture build has none — connect a live API to record and browse them."
-        collection="insuranceIncidents"
+      <NotAvailable
+        title="Incidents"
+        reason="Insurance records are kept on the workshop's server, which this build is not connected to."
       />
     )
   }
@@ -340,11 +339,10 @@ export function IncidentsPanel() {
         rows={rows}
         rowKey={(r, i) => r._id ?? `${r.incidentNumber}-${i}`}
         empty={
-          <ConnectApi
+          <EmptyState
             icon="AlertTriangle"
-            title="No incidents yet"
-            description="Recorded incidents appear here. A claim can reference one when it is filed."
-            collection="insuranceIncidents"
+            title={t('No incidents yet')}
+            description={t('Recorded incidents appear here. A claim can reference one when it is filed.')}
           />
         }
         mobileCard={(r) => (
@@ -380,11 +378,9 @@ export function ProvidersPanel() {
 
   if (!isLive) {
     return (
-      <ConnectApi
-        icon="Building2"
-        title="No providers to show"
-        description="The insurance provider register is served by the API. The fixture build has none — connect a live API to browse it."
-        collection="insuranceProviders"
+      <NotAvailable
+        title="Providers"
+        reason="Insurance records are kept on the workshop's server, which this build is not connected to."
       />
     )
   }
@@ -448,11 +444,10 @@ export function ProvidersPanel() {
         rows={rows}
         rowKey={(r, i) => r._id ?? `${r.code}-${i}`}
         empty={
-          <ConnectApi
+          <EmptyState
             icon="Building2"
-            title="No providers yet"
-            description="Insurers, Najm, Taqdeer and other handoff partners appear here once the register is loaded."
-            collection="insuranceProviders"
+            title={t('No providers yet')}
+            description={t('Insurers, Najm, Taqdeer and other handoff partners appear here once the register is loaded.')}
           />
         }
         mobileCard={(r) => (

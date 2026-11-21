@@ -5,9 +5,10 @@ TecDoc is the aftermarket parts catalogue the requirements name
 `docs/_WRITING/02_full_topics/10_integrations.md` §9.4): the right part for
 this vehicle, cross-references between brands, then the supplier network. It
 is a commercial subscription from TecAlliance, per workshop. It is **not a
-government authority**, so it has no row in the register's table; it is
-recorded in `REGISTER.md` as a third-party boundary, the same way the
-Integration Center's providers are.
+government authority**, but it has a register row — **G-32** — because a
+screen stops at it and the refusal envelope is the same
+`external_dependency_unavailable`; it is also listed in the Integration
+Center as a third-party boundary.
 
 This file holds what is *not* known yet, so none of it becomes a guess in
 code. Nothing here has been confirmed with TecAlliance.

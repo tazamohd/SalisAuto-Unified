@@ -14,7 +14,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
 const { convertLead, renewFleet, RepositoryError } = await import('@/screens/crm/api')
 
 describe('CRM actions against the fixtures', () => {
-  it('convertLead refuses with the "set VITE_API_URL" state rather than faking it', async () => {
+  it('convertLead refuses with the demo-build refusal rather than faking it', async () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
 
@@ -22,7 +22,7 @@ describe('CRM actions against the fixtures', () => {
 
     expect(failure).toBeInstanceOf(RepositoryError)
     expect((failure as InstanceType<typeof RepositoryError>).code).toBe('unsupported')
-    expect((failure as Error).message).toMatch(/VITE_API_URL/)
+    expect((failure as Error).message).toBe("This build shows demo data. Saving needs the workshop's server, which this build is not connected to.")
     // Nothing was even attempted over the wire.
     expect(fetchMock).not.toHaveBeenCalled()
   })

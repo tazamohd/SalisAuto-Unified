@@ -21,17 +21,14 @@
             "id": "d975d623ae49292e",
             "type": "leaf",
             "state": {
-              "type": "canvas",
+              "type": "markdown",
               "state": {
-                "file": "Untitled 1.canvas",
-                "viewState": {
-                  "x": 0,
-                  "y": 0,
-                  "zoom": 0
-                }
+                "file": "00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md",
+                "mode": "source",
+                "source": false
               },
-              "icon": "lucide-layout-dashboard",
-              "title": "Untitled 1"
+              "icon": "lucide-file",
+              "title": "MIGRATION_LEDGER"
             }
           }
         ],
@@ -97,8 +94,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300,
-    "collapsed": true
+    "width": 300
   },
   "right": {
     "id": "3c7adbdf5f79b886",
@@ -114,7 +110,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "08_PRODUCT/MVP_SCOPE_AND_ACCEPTANCE.md",
+                "file": "00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -189,8 +185,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300,
-    "collapsed": true
+    "width": 300
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -203,10 +198,10 @@
       "bases:Create new base": false
     }
   },
-  "active": "d975d623ae49292e",
+  "active": "8b99cf5168f67f92",
   "lastOpenFiles": [
-    "2026-10-25.md",
     "Untitled 1.canvas",
+    "2026-10-25.md",
     "Untitled 1.base",
     "08_PRODUCT/MVP_SCOPE_AND_ACCEPTANCE.md",
     "Untitled",

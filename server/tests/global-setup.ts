@@ -14,11 +14,20 @@
  *  This is deliberately not a `beforeAll` in a helper — it has to run before
  *  the first suite is collected, or the skips have already happened. */
 import postgres from 'postgres'
+import { runMigrations } from '../scripts/migrate'
 import { loadDotEnvFile, loadEnv } from '../src/env'
 
 /** The database this run created, and therefore owns. `null` when the name
  *  came from the environment and belongs to whoever set it. */
 let ownedDatabase: string | null = null
+
+/** The migrated template this run built (see `buildTemplate`). Always this
+ *  run's own, whoever named the test database, so always dropped at the end. */
+let ownedTemplate: string | null = null
+
+/** PostgreSQL truncates identifiers past 63 bytes, so a longer name would
+ *  silently refer to some other database. */
+const MAX_IDENTIFIER = 63
 
 function swapDatabase(url: string, database: string): string {
   const parsed = new URL(url)
@@ -75,24 +84,95 @@ export async function setup() {
     process.env.TEST_DATABASE = name
     ownedDatabase = name
   }
+
+  await buildTemplate(url, process.env.TEST_DATABASE)
 }
 
-/** Drops the database this run created, so a run leaves nothing behind.
- *  A database named by the environment is left alone — it is not ours. */
+/** Applies the committed migrations once, into a template every test file
+ *  then copies.
+ *
+ *  `resetDatabase()` used to drop the database, create it and apply every
+ *  migration for each of the ~280 files that use the harness: 162 migrations,
+ *  serially, before every file. The tests themselves add up to five to seven
+ *  minutes of a 30-to-47-minute CI job; nearly all the rest was that rebuild,
+ *  repeated, and it scaled with the runner's speed. `CREATE DATABASE …
+ *  TEMPLATE` copies the migrated database at the file level instead, in a
+ *  fraction of the time.
+ *
+ *  What a file gets is unchanged: a fresh database built from the committed
+ *  migrations, by this same run, then seeded. Only the migrations are shared —
+ *  the seed still runs per file, against the copy, so anything it derives from
+ *  the clock is as fresh as it was. Everything the migrations and
+ *  `runMigrations()` create lives inside the database (tables, policies,
+ *  triggers, grants, default privileges) and is copied with it; the one thing
+ *  outside it, the application role, is cluster-wide and is created here.
+ *  Database-level settings are not copied, which is why `resetDatabase()`
+ *  still pins the copy's time zone itself.
+ *
+ *  The template is built here, before any worker starts, so it is never being
+ *  written while a file copies it: PostgreSQL refuses to copy a database that
+ *  has open connections, and this one has none once this returns. Its name is
+ *  handed to the workers the same way the test database's is. */
+async function buildTemplate(adminUrl: string, testDatabase: string): Promise<void> {
+  const template = `${testDatabase}_tpl`
+  if (Buffer.byteLength(template) > MAX_IDENTIFIER) {
+    /* No template, so the harness falls back to migrating each file. Slower,
+     * never wrong. */
+    return
+  }
+
+  const maintenance = postgres(swapDatabase(adminUrl, 'postgres'), { max: 1, onnotice: () => {} })
+  try {
+    await maintenance.unsafe(`drop database if exists ${template} with (force)`)
+    /* UTF8 from template0 for the reasons `resetDatabase()` gives; a copy
+     * inherits its template's encoding, so the files' databases are UTF8 too. */
+    await maintenance.unsafe(`create database ${template} with template template0 encoding 'UTF8'`)
+    await maintenance.unsafe(`alter database ${template} set timezone to 'UTC'`)
+  } finally {
+    await maintenance.end({ timeout: 5 })
+  }
+  ownedTemplate = template
+
+  /* `runMigrations()` reads its target from the environment, so point the
+   * environment at the template for the duration and put it back after: the
+   * workers inherit this process's environment, and the harness derives each
+   * file's URLs from the originals. */
+  const saved = { DATABASE_URL: process.env.DATABASE_URL, DATABASE_ADMIN_URL: process.env.DATABASE_ADMIN_URL }
+  const env = loadEnv()
+  process.env.DATABASE_URL = swapDatabase(env.DATABASE_URL, template)
+  process.env.DATABASE_ADMIN_URL = swapDatabase(adminUrl, template)
+  try {
+    await runMigrations()
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  }
+
+  process.env.TEST_TEMPLATE_DATABASE = template
+}
+
+/** Drops the databases this run created, so a run leaves nothing behind.
+ *  A test database named by the environment is left alone — it is not ours.
+ *  The template always is. */
 export async function teardown() {
-  const name = ownedDatabase
+  const names = [ownedDatabase, ownedTemplate].filter((name): name is string => name !== null)
   ownedDatabase = null
-  if (!name) return
+  ownedTemplate = null
+  if (names.length === 0) return
 
   loadDotEnvFile()
   const env = loadEnv()
   const url = env.DATABASE_ADMIN_URL ?? env.DATABASE_URL
   const maintenance = postgres(swapDatabase(url, 'postgres'), { max: 1, onnotice: () => {} })
   try {
-    await maintenance.unsafe(`drop database if exists ${name} with (force)`)
-  } catch {
-    /* Best-effort: a database left behind costs a name, not a failure. The
-     * run's own result was already decided by the time this runs. */
+    for (const name of names) {
+      await maintenance.unsafe(`drop database if exists ${name} with (force)`).catch(() => {
+        /* Best-effort: a database left behind costs a name, not a failure.
+         * The run's own result was already decided by the time this runs. */
+      })
+    }
   } finally {
     await maintenance.end({ timeout: 5 })
   }

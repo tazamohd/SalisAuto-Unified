@@ -31,6 +31,12 @@ export { SEED }
  *  `TEST_DATABASE` to a name of your own to avoid that. */
 const TEST_DATABASE = process.env.TEST_DATABASE ?? 'salis_auto_test'
 
+/** The migrated template `global-setup.ts` built for this run, or `undefined`
+ *  when it did not run (a single file under a hand-rolled config). With it,
+ *  each file copies the template instead of applying every migration itself;
+ *  without it, each file migrates from scratch as it always did. */
+const TEMPLATE_DATABASE = process.env.TEST_TEMPLATE_DATABASE
+
 function swapDatabase(url: string, database: string): string {
   const parsed = new URL(url)
   parsed.pathname = `/${database}`
@@ -66,8 +72,6 @@ export interface TokenOverrides {
   customerId: string | null
 }
 
-/** Drops and recreates the test database, applies the committed migrations and
- *  seeds it from the app's fixtures. */
 /** The role name out of a connection string, for the one grant the harness needs. */
 function adminRoleOf(url: string): string {
   try {
@@ -77,6 +81,9 @@ function adminRoleOf(url: string): string {
   }
 }
 
+/** Drops and recreates the test database, migrated (copied from this run's
+ *  template when there is one, otherwise by applying the committed
+ *  migrations), and seeds it from the app's fixtures. */
 export async function resetDatabase(): Promise<Env> {
   loadDotEnvFile()
   const source = loadEnv()
@@ -125,8 +132,16 @@ export async function resetDatabase(): Promise<Env> {
      * failed on a correct test, on one machine and not another. Production
      * and CI (the postgres image) are UTF8; the suite now is too, whatever the
      * local initdb said. template0, because template1 may carry the
-     * cluster's encoding and CREATE DATABASE refuses to change it. */
-    await maintenance.unsafe(`create database ${TEST_DATABASE} with template template0 encoding 'UTF8'`)
+     * cluster's encoding and CREATE DATABASE refuses to change it.
+     *
+     * With this run's migrated template, the copy is already migrated and
+     * inherits the template's UTF8 (global-setup.ts builds it from template0
+     * the same way), so the migrations below are skipped. */
+    await maintenance.unsafe(
+      TEMPLATE_DATABASE
+        ? `create database ${TEST_DATABASE} with template ${TEMPLATE_DATABASE}`
+        : `create database ${TEST_DATABASE} with template template0 encoding 'UTF8'`,
+    )
     /* The session time zone, for the same reason as the encoding above. A
      * `timestamp with time zone` is stored as an instant, so what a calendar
      * date means depends on the zone the reader is in — and the cluster's
@@ -138,7 +153,9 @@ export async function resetDatabase(): Promise<Env> {
      * The suite was passing or failing on which clock the laptop was set to.
      * The test database is pinned to UTC so it reads the same everywhere.
      * `CREATE DATABASE` has no TIME ZONE option, so it is set afterwards;
-     * ALTER DATABASE applies to every later connection to this database. */
+     * ALTER DATABASE applies to every later connection to this database.
+     * A per-database setting is not copied from a template, so this runs on
+     * either path. */
     await maintenance.unsafe(`alter database ${TEST_DATABASE} set timezone to 'UTC'`)
   } finally {
     await maintenance.end({ timeout: 5 })
@@ -148,7 +165,7 @@ export async function resetDatabase(): Promise<Env> {
   process.env.DATABASE_ADMIN_URL = swapDatabase(adminUrl, TEST_DATABASE)
   const env = loadEnv()
 
-  await runMigrations()
+  if (!TEMPLATE_DATABASE) await runMigrations()
 
   const admin = createDb(env.DATABASE_ADMIN_URL ?? env.DATABASE_URL, 1)
   try {

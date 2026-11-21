@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
+import { expectNoServerGap, expectServerGap } from '../helpers/server-gap'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { TechnicianPerformance } from '@/screens/hr/TechnicianPerformance'
 
 /** Pack AA BI screens (BLK-013 wave 2): Business Intelligence, its Dashboard,
  *  Business Heatmaps, Profit Analysis, the KPI Dashboard, Customer LTV Analysis
@@ -187,7 +193,6 @@ describe('fixture build: every BI screen names its endpoint and shows no money',
     ['BusinessIntelligence', '@/screens/bi/BusinessIntelligence', 'GET /bi/reports/overview'],
     ['BusinessIntelligenceDashboard', '@/screens/bi/BusinessIntelligenceDashboard', 'GET /bi/reports/overview'],
     ['BusinessHeatmaps', '@/screens/bi/BusinessHeatmaps', 'GET /bi/reports/heatmap'],
-    ['ProfitAnalysis', '@/screens/bi/ProfitAnalysis', 'GET /bi/reports/profit'],
     ['KPIDashboard', '@/screens/bi/KPIDashboard', 'GET /bi/reports/kpis'],
     ['CustomerLtvAnalysis', '@/screens/crm/CustomerLtvAnalysis', 'GET /crm/reports/customer-value'],
     ['TechnicianPerformance', '@/screens/hr/TechnicianPerformance', 'GET /reports/technician-leaderboard'],
@@ -197,11 +202,25 @@ describe('fixture build: every BI screen names its endpoint and shows no money',
       const mod = (await import(path)) as Record<string, () => JSX.Element>
       const Screen = mod[name]!
       const { container } = renderWithProviders(<Screen />, { role: 'owner' })
-      expect(await screen.findByText('Connect the API')).toBeInTheDocument()
-      expect(screen.getByText(endpoint)).toBeInTheDocument()
+      expect(await screen.findByRole('group', { name: / · Not available yet$/ })).toBeInTheDocument()
+      expectServerGap(endpoint)
       expect(container.textContent).not.toMatch(/SAR/)
     })
   }
+})
+
+describe('fixture build: Profit Analysis (the ProfitLoss board)', () => {
+  it('keeps the income-statement region, says it is not available in plain words, and shows no money', async () => {
+    const { ProfitAnalysis } = await import('@/screens/bi/ProfitAnalysis')
+    const { container } = renderWithProviders(<ProfitAnalysis />, { role: 'owner' })
+    const region = await screen.findByRole('group', { name: 'Income statement · Not available yet' })
+    expect(within(region).getByRole('heading', { level: 2, name: 'Income statement' })).toBeInTheDocument()
+    expect(within(region).getByText(/which this build is not connected to\.$/)).toBeInTheDocument()
+    expect(screen.queryByText('Connect the API')).not.toBeInTheDocument()
+    expectNoServerGap()
+    expect(screen.queryByText('GET /bi/reports/profit')).not.toBeInTheDocument()
+    expect(container.textContent).not.toMatch(/SAR/)
+  })
 })
 
 describe('live BI screens', () => {

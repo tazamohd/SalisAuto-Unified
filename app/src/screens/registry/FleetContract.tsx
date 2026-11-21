@@ -7,8 +7,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { useCollection, useRecord } from '@/data/useCollection'
 import { isLive, vehicleCostApi } from '@/data/repository'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -45,9 +44,9 @@ import { fetchFleetMetrics, fetchFleetVersions } from '../crm/api'
  *  Desktop: breadcrumb, the fleet's identity card with its two links —
  *  the monthly statement and bulk maintenance, each a screen of its own now —
  *  the four key figures, the fleet's vehicles beside the balance and the
- *  contract, then the contract's history. Phone: `MobileSubHeader` over one
- *  scroller over `MobileActionBar`, whose primary is the board's «Plan
- *  maintenance»; `/fleet-contract` is in `OWNS_MOBILE_CHROME`.
+ *  contract, then the contract's history. Phone: the shell's app bar titled
+ *  with the fleet's name, `PhoneBoard`'s `h1` over the same panels, and a
+ *  `BottomActionBar` whose primary is the board's «Plan maintenance».
  *
  *  Where each figure comes from:
  *
@@ -131,7 +130,6 @@ function Panel({ title, sub, action, children }: { title: string; sub?: ReactNod
 export function FleetContract() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const { can } = useSession()
   const ref = useFleetRef()
   const [renewing, setRenewing] = useState(false)
@@ -173,32 +171,11 @@ export function FleetContract() {
    * the header and the way back are where they will be once it arrives. */
   const frame = (body: ReactNode, opts?: { heading?: string; subtitle?: string; bar?: ReactNode; crumb?: ReactNode }) =>
     isMobile ? (
-      <>
-        <MobileSubHeader
-          backTo={backTo}
-          title={opts?.heading ?? title}
-          subtitle={opts?.subtitle}
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws no overflow control; the tablet gate
-                   requires a visible menu button on every app-shell route at a
-                   phone width, as on the other ported screens. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null
-          }
-        />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-          {body}
-        </div>
-        {opts?.bar}
-      </>
+      /* `heading` is the fleet's name and `title` and `subtitle` are already
+       * translated, so none of them is a dictionary key. */
+      <PhoneBoard title={opts?.heading ?? title} recordTitle subtitle={opts?.subtitle} actionBar={opts?.bar}>
+        {body}
+      </PhoneBoard>
     ) : (
       <div className="flex w-full max-w-[1240px] flex-col gap-6">
         <nav aria-label={t('Breadcrumb')} className="flex items-center gap-2 text-[13px] text-muted">
@@ -263,7 +240,7 @@ export function FleetContract() {
   const costsReason = !canReadCosts
     ? t('Your role cannot see this fleet’s spending.')
     : vehicleCostApi === null
-      ? t('Spending is computed by the server. This build has no API configured.')
+      ? t('Spending is computed on the workshop’s server, which this build is not connected to.')
       : null
   const fleetCost = wholeRecord.data?.fleets[0]
   const costValue = (query: typeof thisMonth, value: number | null | undefined) =>
@@ -481,13 +458,9 @@ export function FleetContract() {
             heading: fleet.name,
             subtitle: `${t('Fleet account')} · ${fleet.vehicles ?? assigned.length} ${t('vehicles')}`,
             bar: (
-              <MobileActionBar
-                primary={
-                  <Link to={planHref} className={`${LINK_PRIMARY} min-h-[52px] w-full`}>
-                    {t('Plan maintenance')}
-                  </Link>
-                }
-              />
+              <Link to={planHref} className={`${LINK_PRIMARY} min-h-[52px] w-full`}>
+                {t('Plan maintenance')}
+              </Link>
             ),
           },
         )}

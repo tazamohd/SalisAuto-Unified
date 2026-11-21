@@ -2,6 +2,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderScreen } from './helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { ReceptionQueue } from '@/screens/workshop-ops/ReceptionQueue'
 
 /** Reception queue → check-in (Phase 1 of the workshop flow).
  *
@@ -55,7 +60,6 @@ vi.mock('@/data/repository', async (importOriginal) => {
   return { ...actual, isLive: true, workshopFloorApi: floor }
 })
 
-const { ReceptionQueue } = await import('@/screens/workshop-ops/ReceptionQueue')
 
 describe('ReceptionQueue check-in', () => {
   it('opens the job card form for a called visitor with the ticket already filled in', async () => {

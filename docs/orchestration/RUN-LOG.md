@@ -947,3 +947,217 @@ While checking the port I put `grep -c 55432 server/.env` in a command, reasonin
 count discloses no value. The project's `guard-destructive.py` hook refused it. The hook
 was right and I was wrong: the rule is not to read `.env`, not to avoid printing what I
 read from it.
+
+## 2026-11-17 — database up, migrations applied, S-01 regression test verified
+
+The blocker chain is cleared. What actually fixed it was none of the things I
+first proposed.
+
+**Docker Desktop had not been running at all.** PID 39688, which I had called an
+"orphaned `docker-proxy`", was `com.docker.backend.exe services` — Docker's own
+engine, started 09:07 — and its parent was already gone, with no Docker Desktop
+UI process in the list. So the two earlier "restarts" restarted nothing; a wedged
+engine sat holding `127.0.0.1:55432` the whole time, accepting TCP with no
+backend behind it, which is what produced `read ECONNRESET` rather than an auth
+error. Killing 39688 freed the port, and launching Docker Desktop brought
+`salis-postgres` back on its own restart policy.
+
+A side note worth keeping: `docker compose up -d postgres` does **not** manage
+this container. It tried to create `salisauto-unified-postgres-1` on port 5432
+and failed — `ports are not available … 127.0.0.1:5432` — because the native
+`postgres.exe` service holds 5432. The working container is `salis-postgres` on
+55432 and is not from this compose project. I removed the stray container and
+network that attempt created. This also weakens the compose-default inference
+below, which is why it was worth testing rather than asserting.
+
+**The credential was in version control, and it works.**
+`postgres://salis:salis-local-dev@127.0.0.1:55432/salis_auto` connects as
+superuser. Role `salis_app` already existed, so the risk flagged yesterday was
+real: its password came from the destroyed `.env` and `migrate.ts:57` only
+creates the role when missing. Since that password was unrecoverable either way,
+`alter role salis_app with login password …` to match the rebuilt `DATABASE_URL`
+was pure recovery. It remains non-superuser.
+
+**`JWT_SECRET` blank was my error.** I verified it against `loadEnv`'s schema,
+where it is only enforced under `NODE_ENV=production`, and concluded it could
+stay blank. `src/app.ts:541` throws `JWT_SECRET is not set` when building the
+app, so the first run skipped all 15 tests in the two auth suites while reporting
+the files as failed. Validating the config schema is not the same as satisfying
+the runtime. Set to 48 generated random bytes.
+
+### Results
+
+| suite | result |
+|---|---|
+| `logger-redaction.test.ts` | 15 passed |
+| `auth-staff-password-tenant.test.ts` | 8 passed — **S-01 regression test** |
+| `auth-invite-preview-throttle.test.ts` | 7 passed |
+| **total** | **30 passed, 0 failed, 0 skipped** (75.4s) |
+
+The request log is the assertion trail: `404` on each cross-tenant
+`/admin/staff/{id}/reset-password`, `200` on the same-tenant one, `409` on the
+superadmin guard, and the invite preview stepping `404 → 429` on the fourth
+request.
+
+**`job-lease.test.ts` was a phantom.** It does not exist in the working tree and
+never did on this line of history. `git log --diff-filter=A` finds it added in
+`b96a9d360c` ("eight-lane verification pass"), and
+`git merge-base --is-ancestor b96a9d360c HEAD` says **no** — that commit is not
+an ancestor of HEAD, and there is no deletion commit because the file was never
+here to delete. So the "20 unverified tests" figure I carried for days was
+really 15, and the four-suite target was really three. Recoverable with
+`git show b96a9d360c:server/tests/job-lease.test.ts` if the lease work is ever
+merged; whether it compiles against HEAD is untested.
+
+### Live-schema RLS — the tenancy sweep's open question, answered
+- 324 tables in `public`
+- **317** with `relrowsecurity` **and** `relforcerowsecurity`; `rls-enabled-but-not-forced: 0`
+- 1,295 policies
+
+This reconciles the earlier disagreement: the sweep's 309 and my grep's 260 were
+both undercounts, because policies and `FORCE ROW LEVEL SECURITY` are issued
+through `format()` inside the PL/pgSQL loop in `drizzle/0001_rls.sql`, which no
+grep can see.
+
+The 7 tables without row security are `auth_challenges`, `otp_challenges`,
+`webhook_events` (all pre-tenant — no org is resolved yet), `plans`,
+`system_health` (platform-global), `supplier_applications` (precedes
+onboarding), and **`message_deliveries`**, which is the one I would not assume is
+intentional and have not investigated.
+
+### Not done
+- `message_deliveries` RLS exemption unexamined.
+- Nothing committed; `server/.env` is gitignored and this log is the only
+  tracked change.
+
+## 2026-11-17 — `message_deliveries` RLS exemption: deliberate, but its stated reason does not cover campaign rows
+
+Checked at the user's request. The exemption is **not** an oversight: the RLS
+loop in `drizzle/0001_rls.sql` runs over a hardcoded 44-name `tenant_tables`
+array, not a rule keyed on `org_id`, and `0065_integrations_h5.sql:13-18`
+documents the decision explicitly —
+
+> `webhook_events`, `message_deliveries` and `auth_challenges` are not
+> tenant-owned for the same reason `otp_challenges` is not: they are written
+> before any tenant is known (a provider webhook, a sign-in code, a WebAuthn or
+> OIDC ceremony). They carry no org_id column for that reason. None holds
+> business data; message_deliveries stores a hash of the recipient, never the
+> number.
+
+The table confirms the shape: 13 columns, **no `org_id`, no foreign keys at
+all**, recipient held only as `recipient_hash` + `recipient_masked`, and the
+`schema.ts` definition omits the `...tenant` spread that `userMfa` beside it
+carries. The privacy design is sound.
+
+**Where the rationale does not hold.** `integrations/messaging.ts:465` is the
+campaign broadcast path, and it writes `purpose: 'campaign'` with
+`campaignId: message.campaignId`. A tenant is unambiguously known at that
+moment — the caller owns the campaign. So "written before any tenant is known"
+is accurate for the otp / invite / reset / webhook / auth-ceremony rows and
+inaccurate for campaign rows, which also carry a tenant's own business-object
+identifier. "None holds business data" is a stretch for those rows: campaign id,
+masked recipient, purpose, channel and delivery status are marketing-activity
+metadata.
+
+**No live leak.** Only two read paths exist:
+- `routes/messaging.ts:81-101`, `GET /crm/campaigns/:id/deliveries`, resolves the
+  campaign inside `withTenant` against the RLS-protected `campaigns` table, then
+  keys the delivery count on that validated id. Correctly fenced — the campaign
+  lookup is the fence.
+- `integrations/messaging.ts:214-217`, the throttle, selects on `recipient_hash`
+  with no org filter, deliberately.
+
+**Two residual issues.**
+1. *Latent.* There is no database-level fence, and `migrate.ts` grants
+   `salis_app` blanket `SELECT` on every table. Any future query on
+   `campaign_id`, `recipient_masked` or `purpose` that does not first resolve an
+   org-scoped campaign reads every tenant's rows with nothing to stop it, where
+   `p_tenant` would have. The current safety rests entirely on call-site
+   discipline.
+2. *Live, and probably intended.* The per-number hourly budget
+   (`perNumberPerHour`, serialised by `pg_advisory_xact_lock(hashtext(hash))`) is
+   **global across tenants**. Two workshops servicing the same car owner is
+   normal in this domain, so: org B's sends consume org A's budget for a shared
+   customer (a cross-tenant denial of messaging), and a `RecipientRateLimited`
+   error tells org A that *someone* messaged that number within the hour. That
+   is the right scope for protecting the recipient, who is one human regardless
+   of which workshop is writing, but it is a tenancy trade-off recorded nowhere.
+
+**Recommendation.** Not a vulnerability to fix under pressure. The cheap,
+honest step is to correct the 0065 comment so it stops claiming a justification
+that campaign rows do not meet, and to state the throttle's cross-tenant
+coupling where a reader will find it. A real fix — nullable `org_id` plus a
+policy admitting `org_id is null` for genuinely pre-tenant rows, backfilled for
+campaign rows from `campaigns` — would need the throttle to escape tenancy
+deliberately, because it must stay global to do its job. That is a design
+decision, not a cleanup.
+
+### Documented (2026-11-17)
+
+Three comment-only edits, no behaviour change:
+
+| file | change |
+|---|---|
+| `drizzle/0065_integrations_h5.sql` | Marks `message_deliveries` a partial exception to the paragraph above it, states that campaign rows have a known tenant at write time, and names the two consequences (no database fence; global send budget). |
+| `src/integrations/messaging.ts` | On `reserve`, records that the budget count is deliberately un-scoped, why that is right for the recipient, and the two effects that read like bugs — a shared customer's budget consumed across tenants, and `RecipientRateLimited` disclosing that *someone* messaged the number. |
+| `src/db/schema.ts` | The existing comment already stated the correct invariant — "only ever read after the campaign itself was resolved under RLS" — so the edit records that **the table cannot enforce it**, names the three columns a careless query would key on, and points at the route that gets the order right. |
+
+`0065` is an applied migration, so the edit was verified rather than assumed:
+re-running `db:migrate` prints `migrations applied`, re-applies nothing, and
+leaves 324 tables / 1,295 policies unchanged. The three suites still pass 30/30
+(43.5s), which also proves both edited TypeScript files still parse.
+
+No code changed, so the two residual issues stand exactly as found: the fence is
+still call-site discipline, and the send budget is still global. What changed is
+that the next person to query this table is told so at the point of use.
+
+### Correction — the RLS numbers describe HEAD plus unmerged work
+
+The figures reported above as the live-schema answer were taken at face value
+and are **not HEAD's**. `server/drizzle/` holds three **untracked** migrations
+from another writer — `0162_fleet_portal_terms.sql`,
+`0163_fleet_estimate_decisions.sql`, `0164_fleet_portal_scope.sql`, with an
+untracked `meta/0164_snapshot.json` — and running `npm run db:migrate` applied
+them. The database now contains that feature, and `drizzle.__drizzle_migrations`
+records 165 migrations.
+
+Between them they add one table (`fleet_estimate_decisions`, RLS enabled and
+forced) and four policies (`p_tenant`, `r_branch`, `r_self`, `r_external`), so:
+
+| | as reported | HEAD alone |
+|---|---|---|
+| tables in `public` | 324 | **323** |
+| RLS enabled and forced | 317 | **316** |
+| policies | 1,295 | **1,291** |
+
+The conclusion is unaffected — the 7 un-tenanted tables are all on HEAD, and
+`rls-enabled-but-not-forced` is still 0 — but the headline counts were wrong and
+I had stated them without checking what was in the tree.
+
+Two further consequences of that migrate run:
+- `server/drizzle/meta/_journal.json` is now modified (+21 lines, three
+  entries). That is a **tracked** file changed as a side effect of running the
+  migrator, not an edit I made deliberately. Reverting it would desync the
+  journal from a database that genuinely has those migrations.
+- The same writer's work is also uncommitted in `src/db/schema.ts`: fleet
+  portal terms on `fleets` (`monthlyBudgetHalalas`,
+  `autoApprovalLimitHalalas`), `customers.fleetPortalManager`, and the
+  `fleetEstimateDecisions` table. About 43 of that file's 57 changed lines are
+  theirs; roughly 14 are the comment I added. **The file cannot be committed as
+  my change.**
+
+### A line-ending mistake, caught and undone
+
+The first diff of these edits read 836 changed lines in `0065` and 1,122 in
+`messaging.ts` against ~30 lines of actual comment. Cause: `core.autocrlf` is
+`false` with no `text`/`eol` attributes, so git stores blobs verbatim; both
+blobs end lines with LF, and my edits rewrote both files as CRLF throughout.
+Converted back to LF, and the diff is now 20 + 10 lines, with `schema.ts`
+untouched in that respect because its edit stayed LF.
+
+En route I claimed the files had been corrupted to `CR CR LF`, on the strength
+of `grep -c $'\r\r'` returning exactly the line count for every file. The shell
+collapsed that escape, so the pattern was a single `\r` and the count was just
+"every line has a CR". A byte-level pass found nothing to repair, which was the
+real answer. Third grep-shaped error this session; the earlier two were the
+filename search for the technician screens and the `ALTER TABLE` count.

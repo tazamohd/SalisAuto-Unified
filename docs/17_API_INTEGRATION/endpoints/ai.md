@@ -10,7 +10,7 @@
 
 # API — ai
 
-**Status:** GENERATED · **Sources as of:** 2026-11-07 · 26 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-20 · 35 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -40,6 +40,15 @@
 | GET | `/api/v1/next-gen-technologies/:id` | ai:? | token | `nextGenTechnologies` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/next-gen-technologies/:id/history` | ai:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/next-gen-technologies/export` | ai:? | token | `nextGenTechnologies` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workflow-definitions` | ai:? | token | `workflowDefinitions` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/workflow-definitions` | ai:? | token | `workflowDefinitions` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/workflow-definitions/:id` | ai:? | token | `workflowDefinitions` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workflow-definitions/:id` | ai:? | token | `workflowDefinitions` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/workflow-definitions/:id` | ai:? | token | `workflowDefinitions` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workflow-definitions/:id/history` | ai:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/workflow-definitions/bulk-delete` | ai:? | token | `workflowDefinitions` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/workflow-definitions/bulk-update` | ai:? | token | `workflowDefinitions` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workflow-definitions/export` | ai:? | token | `workflowDefinitions` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 
 ## Query contract for generated collection routes
 
@@ -49,5 +58,6 @@
 | conversations | `/ai/conversations` | `title`, `userName` | `title`, `conversationDate`, `messageCount` | — | createdAt asc | read-only |
 | emergingTechnologies | `/emerging-technologies` | `name`, `category` | `name`, `createdAt` | `status`, `integrationStatus` | createdAt desc | read-only |
 | nextGenTechnologies | `/next-gen-technologies` | `name`, `category` | `name`, `createdAt` | `status`, `integrationStatus` | createdAt desc | read-only |
+| workflowDefinitions | `/workflow-definitions` | `name` | `createdAt`, `name`, `status` | `status` | createdAt desc | yes |
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.

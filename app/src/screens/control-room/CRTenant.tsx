@@ -193,17 +193,20 @@ function TenantBody({ data }: { data: CrTenantDetail }) {
           subtitle: fill(t('Add-on request · {amount} a month'), { amount }),
           value: amount,
           chip: { label: t('Request'), tone: 'attention' },
-          ...decide(t('Approve'), t('Approved'), b.status === 'approved'),
+          /* «اعتُمد» — not the app-wide 'Approved' («موافق عليه»). */
+          ...decide(t('Approve'), t('Signed off'), b.status === 'approved'),
         }
       }
       case 'request': {
         const r = item.request
         const done = r.status === 'approved'
         if (r.kind === 'customization') {
+          /* The board titles the line with what is being customized — the
+           * request's own words — rather than a generic «طلب تخصيص». */
           return {
             key: item.id,
-            title: t('Customization request'),
-            subtitle: r.detail ?? '',
+            title: r.detail ?? t('Customization request'),
+            subtitle: r.detail ? t('Customization request') : '',
             chip: { label: t('Waiting'), tone: 'attention' },
             ...decide(t('Approve'), t('Approved · applies to new invoices'), done),
           }
@@ -250,12 +253,14 @@ function TenantBody({ data }: { data: CrTenantDetail }) {
   }
 
   const eventRow = (e: CrTenantEventRow): CrActionRowProps & { key: string } => {
-    const by = e.actorName ? fill(t('by {name}'), { name: e.actorName }) : null
+    /* The actor in the reader's language — «ريم الشهري», not 'Reem Al-Shahri'. */
+    const actor = e.actorName ? text.name({ name: e.actorName, nameAr: e.actorNameAr }) : null
+    const by = actor ? fill(t('by {name}'), { name: actor }) : null
     switch (e.kind) {
       case 'support_access':
         return {
           key: e.id,
-          title: e.actorName ? fill(t('Support session · {name}'), { name: e.actorName }) : t('Support session'),
+          title: actor ? fill(t('Support session · {name}'), { name: actor }) : t('Support session'),
           subtitle: [day(e.at), e.minutes ? fill(t('{minutes} min'), { minutes: e.minutes }) : null, t("With the owner's permission")].filter(Boolean).join(' · '),
         }
       case 'support_access_requested':
@@ -311,7 +316,8 @@ function TenantBody({ data }: { data: CrTenantDetail }) {
             key: 'links',
             title: t('Connections'),
             subtitle: data.links.length ? data.links.map(words.link).join(' · ') : t('No connection switched on'),
-            chip: data.links.length ? { label: t('Connected'), tone: 'progress' } : undefined,
+            /* Not the app-wide 'Connected' («متصل»): the board's chip is «مربوط». */
+            chip: data.links.length ? { label: t('Linked up'), tone: 'progress' } : undefined,
           })
         if (data.incident) {
           rows.push({
@@ -348,9 +354,10 @@ function TenantBody({ data }: { data: CrTenantDetail }) {
             rows.push({
               key: inv.id,
               title: inv.number,
-              subtitle: `${month(inv.period)} · ${inv.status === 'paid' ? t('Paid') : t('Overdue')}`,
+              /* Not the app-wide 'Paid' («مدفوع»): the invoice is «مدفوعة». */
+              subtitle: `${month(inv.period)} · ${inv.status === 'paid' ? t('Paid up') : t('Overdue')}`,
               value: formatHalalas(inv.totalHalalas, { bare: true }),
-              chip: inv.status === 'paid' ? { label: t('Paid'), tone: 'progress' } : { label: t('Overdue'), tone: 'attention' },
+              chip: inv.status === 'paid' ? { label: t('Paid up'), tone: 'progress' } : { label: t('Overdue'), tone: 'attention' },
             })
           }
         return rows

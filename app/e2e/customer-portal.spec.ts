@@ -111,8 +111,11 @@ test.describe('Customer Portal (Golden Path 19)', () => {
     const ctx = await browser.newContext()
     await seedRole(ctx, 'owner')
     const page = await ctx.newPage()
-    await gotoReady(page, '/customer-approval')
+    // A real approval link names its estimate; the bare route is the empty
+    // link (SAL-12), asserted in customer-estimate-approval.spec.ts.
+    await gotoReady(page, '/customer-approval?estimate=EST-0231')
     const text = await bodyText(page)
+    expect(text).toContain('EST-0231')
     expect(text).toContain('What we found')
     expect(text).toContain('Authorise the work')
     await ctx.close()

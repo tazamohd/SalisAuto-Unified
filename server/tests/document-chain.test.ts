@@ -36,6 +36,10 @@ function post(url: string, token: string, body?: unknown) {
   return harness.app.inject({ method: 'POST', url: `${API}${url}`, ...json(token, body ?? {}) })
 }
 
+function patch(url: string, token: string, body?: unknown) {
+  return harness.app.inject({ method: 'PATCH', url: `${API}${url}`, ...json(token, body ?? {}) })
+}
+
 function get(url: string, token: string) {
   return harness.app.inject({ method: 'GET', url: `${API}${url}`, ...json(token) })
 }
@@ -67,11 +71,7 @@ describe('POST /estimates/:id/invoice', () => {
     const estimate = created.json() as { _id: string; id: string; totalHalalas: number }
 
     /* A draft is not a quote yet: it is sent before it can be decided (SAL-11). */
-    const sent = await harness.app.inject({
-      method: 'PATCH',
-      url: `${API}/estimates/${estimate._id}`,
-      ...json(advisor, { status: 'sent' }),
-    })
+    const sent = await patch(`/estimates/${estimate._id}`, advisor, { status: 'sent' })
     expect(sent.statusCode, sent.body).toBe(200)
 
     const owner = await harness.token('owner')

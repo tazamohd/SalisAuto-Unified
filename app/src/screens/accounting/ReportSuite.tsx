@@ -1,5 +1,7 @@
+// Design: project/workshop-flow/ReportsHome.dc.html (and .Mobile)
 import { Link } from 'react-router'
-import { FeatureHeader, Section } from '@/components/shell/FeatureScreen'
+import { Section } from '@/components/shell/FeatureScreen'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -10,6 +12,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { useCollection, usePagedCollection } from '@/data/useCollection'
 import { isLive, type CollectionKey } from '@/data/repository'
 import { ServerScopeNote } from './ReportControls'
+import { ReportsOverview } from './report-suite/overview'
 
 /* SalesReports, ReportsAnalytics and CustomReports live in `./report-suite/`,
  * one file each; this path stays the barrel the routes and tests import from. */
@@ -192,7 +195,8 @@ export function Reports() {
     return (
       <>
         <MobilePageHeader icon="FileText" title={t('Reports')} />
-        <Section title={t('Available reports')}>
+        <ReportsOverview />
+        <Section title={t('Report library')}>
           {visible.length === 0 ? (
             <EmptyState
               icon="Lock"
@@ -215,13 +219,15 @@ export function Reports() {
 
   return (
     <>
-      <FeatureHeader
-        icon="BarChart3"
-        title={t('Reports')}
-        subtitle={t('Standard operational and financial reports')}
+      <PageHeader
+        title="Reports"
+        titleEn="Reports"
+        subtitle="Reports and analytics"
+        breadcrumb={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Reports' }]}
       />
+      <ReportsOverview />
       <Section
-        title={t('Available reports')}
+        title={t('Report library')}
         subtitle={t('Each opens a report over live server data')}
       >
         {visible.length === 0 ? (

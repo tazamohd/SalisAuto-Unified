@@ -284,9 +284,119 @@ const SURFACES: readonly PortalConfig[] = [
     ],
   },
   {
+    /* The client portal's screens are registered flat, like the technician's,
+     *  so its home is the base and the rest are claimed by `routes`. Before
+     *  this entry every one of them fell through to `UNREGISTERED`: chrome
+     *  titled "Portal" with no nav. It carries the customer portal's title
+     *  because it serves the same audience; the two differ in route family,
+     *  not in who they are for. */
+    base: '/client-portal-dashboard',
+    title: 'Customer Portal',
+    icon: 'UserCircle',
+    routes: [
+      '/client-portal-vehicles',
+      '/client-portal-appointments',
+      '/client-portal-invoices',
+      '/client-portal-profile',
+      '/client-portal-service-history',
+      '/client-portal-live-tracking',
+      '/client-portal-reminders',
+      '/client-portal-review-chat',
+      '/client-portal-approvals',
+      '/client-portal-notification-preferences',
+      '/client-portal-privacy-requests',
+    ],
+    nav: [
+      {
+        to: '/client-portal-dashboard',
+        icon: 'Home',
+        label: 'My Dashboard',
+        screen: 'Client-Portal-Dashboard',
+        end: true,
+        primary: true,
+      },
+      {
+        to: '/client-portal-vehicles',
+        icon: 'Car',
+        label: 'My Vehicles',
+        screen: 'Client-Portal-Vehicles',
+        primary: true,
+      },
+      {
+        to: '/client-portal-appointments',
+        icon: 'Calendar',
+        label: 'Appointments',
+        screen: 'Client-Portal-Appointments',
+        primary: true,
+      },
+      {
+        to: '/client-portal-invoices',
+        icon: 'Receipt',
+        label: 'Invoices',
+        screen: 'Client-Portal-Invoices',
+        primary: true,
+      },
+      {
+        to: '/client-portal-approvals',
+        icon: 'CheckCircle',
+        label: 'Estimate approvals',
+        screen: 'Client-Portal-Approvals',
+      },
+      {
+        to: '/client-portal-live-tracking',
+        icon: 'MapPin',
+        label: 'Live Tracking',
+        screen: 'Client-Portal-Live-Tracking',
+      },
+      {
+        to: '/client-portal-service-history',
+        icon: 'History',
+        label: 'Service History',
+        screen: 'Client-Portal-Service-History',
+      },
+      {
+        to: '/client-portal-reminders',
+        icon: 'Bell',
+        label: 'Service Reminders',
+        screen: 'Client-Portal-Reminders',
+      },
+      {
+        to: '/client-portal-review-chat',
+        icon: 'MessageSquare',
+        label: 'Reviews & Chat',
+        screen: 'Client-Portal-Review-Chat',
+      },
+      {
+        to: '/client-portal-notification-preferences',
+        icon: 'Settings',
+        label: 'Notification Preferences',
+        screen: 'Client-Portal-Notification-Preferences',
+      },
+      {
+        to: '/client-portal-privacy-requests',
+        icon: 'Shield',
+        label: 'Privacy Requests',
+        screen: 'Client-Portal-Privacy-Requests',
+      },
+      {
+        to: '/client-portal-profile',
+        icon: 'User',
+        label: 'My Profile',
+        screen: 'Client-Portal-Profile',
+        primary: true,
+      },
+    ],
+  },
+  {
     base: '/supplier-portal',
     title: 'Supplier Portal',
     icon: 'Truck',
+    /* The vendor's entry route is registered flat, not under the base as a
+     * path segment — the same shape the technician screens use — so it is
+     * claimed here rather than by `base` alone. Without it the supplier's
+     * own landing screen rendered under the generic "Portal" chrome with no
+     * navigation at all. */
+    routes: ['/vendor-supplier-portal'],
     nav: [
       { to: '/supplier-portal', icon: 'Home', label: 'Home', screen: 'SupplierPortal', end: true },
       {
@@ -294,6 +404,87 @@ const SURFACES: readonly PortalConfig[] = [
         icon: 'ClipboardList',
         label: 'Orders',
         screen: 'SupplierPortal.Orders',
+      },
+      {
+        to: '/vendor-supplier-portal',
+        icon: 'Store',
+        label: 'Vendor Portal',
+        screen: 'Vendor-Supplier-Portal',
+      },
+    ],
+  },
+  {
+    /* The purchase agent's workspace, registered flat like the technician's
+     *  and, until this entry, unclaimed for the same reason. Eleven
+     *  destinations, so it rails on desktop; the five flagged primary are the
+     *  phone bar. Each label is the title its screen renders. */
+    base: '/purchase-agent-dashboard',
+    title: 'Procurement Agent',
+    icon: 'ShoppingCart',
+    routes: [
+      '/purchase-agent-tasks',
+      '/purchase-agent-orders',
+      '/purchase-agent-quotations',
+      '/purchase-agent-price-compare',
+      '/purchase-agent-suppliers',
+      '/purchase-agent-payments',
+      '/purchase-agent-delivery',
+      '/purchase-agent-tracking',
+      '/purchase-agent-inventory',
+      '/purchase-agent-reports',
+    ],
+    nav: [
+      {
+        to: '/purchase-agent-dashboard',
+        icon: 'LayoutDashboard',
+        label: 'Purchase Dashboard',
+        screen: 'Purchase-Agent-Dashboard',
+        end: true,
+        primary: true,
+      },
+      { to: '/purchase-agent-tasks', icon: 'ListChecks', label: 'Tasks', screen: 'Purchase-Agent-Tasks' },
+      {
+        to: '/purchase-agent-orders',
+        icon: 'ClipboardList',
+        label: 'Orders',
+        screen: 'Purchase-Agent-Orders',
+        primary: true,
+      },
+      {
+        to: '/purchase-agent-quotations',
+        icon: 'FileText',
+        label: 'Quotations',
+        screen: 'Purchase-Agent-Quotations',
+        primary: true,
+      },
+      {
+        to: '/purchase-agent-price-compare',
+        icon: 'Scale',
+        label: 'Price Compare',
+        screen: 'Purchase-Agent-Price-Compare',
+      },
+      {
+        to: '/purchase-agent-suppliers',
+        icon: 'Users',
+        label: 'Supplier Directory',
+        screen: 'Purchase-Agent-Suppliers',
+        primary: true,
+      },
+      { to: '/purchase-agent-payments', icon: 'Wallet', label: 'Payments', screen: 'Purchase-Agent-Payments' },
+      { to: '/purchase-agent-delivery', icon: 'Truck', label: 'Delivery', screen: 'Purchase-Agent-Delivery' },
+      { to: '/purchase-agent-tracking', icon: 'MapPin', label: 'Tracking', screen: 'Purchase-Agent-Tracking' },
+      {
+        to: '/purchase-agent-inventory',
+        icon: 'Package',
+        label: 'Inventory Overview',
+        screen: 'Purchase-Agent-Inventory',
+      },
+      {
+        to: '/purchase-agent-reports',
+        icon: 'BarChart3',
+        label: 'Procurement Reports',
+        screen: 'Purchase-Agent-Reports',
+        primary: true,
       },
     ],
   },
@@ -317,6 +508,15 @@ const SURFACES: readonly PortalConfig[] = [
       },
     ],
   },
+  /* The purchase agent's and the client portal's flat routes were claimed on
+   * this branch while the same two surfaces were landing on main. Both bases
+   * have an entry above now -- each with more destinations and the `primary`
+   * flags the phone bar reads -- and `surfaceFor` takes the first match, so
+   * the pair that stood here was never reached. One entry per base: a second
+   * is unreachable by construction.
+   *
+   * `ar-supplement.ts` still carries وكيل المشتريات and بوابة العميل from the
+   * titles those entries used; the titles above are the ones that render. */
 ]
 
 /** The last-resort identity for a portal route nobody registered: the shell
@@ -336,7 +536,10 @@ function claims(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`)
 }
 
-function surfaceFor(pathname: string): PortalConfig {
+/** The surface a route belongs to: the first whose base or claimed routes
+ *  own the path, else the unregistered fallback. Exported so the routing table
+ *  can be checked without mounting the shell. */
+export function surfaceFor(pathname: string): PortalConfig {
   return (
     SURFACES.find(
       (surface) =>

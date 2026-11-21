@@ -61,8 +61,8 @@ import { metaOf } from '../http/context'
 import {
   ResendTooSoon,
   TransportUnavailable,
-  issueChallenge,
-  verifyBoundChallenge,
+  issueBoundChallengeOnAuthPlane,
+  verifyBoundChallengeOnAuthPlane,
 } from '../auth/otp'
 import {
   LinkExpired,
@@ -365,39 +365,39 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
     if (found.kind !== 'ok') return sendLinkError(reply, request.id, found.kind)
 
     try {
-      const result = await withTenant(deps.db, publicPrincipal(found.orgId, found.link.branchId), async (tx) => {
-        const phone = await customerPhone(tx, found.link.estimateId)
-        if (!phone) {
-          throw badRequest(
-            'This estimate has no customer phone on record to send a code to.',
-            'customerId',
-          )
-        }
-        /* Bound to this estimate on the `approval` row channel (DEF-004), so
-         * it can neither be spent at `/auth/verify-otp` nor be satisfied by a
-         * login code. Still delivered as an SMS. */
-        const challenge = await issueChallenge(
-          tx,
-          {
-            channel: 'approval',
-            destination: phone,
-            binding: { purpose: 'estimate_approval', subjectId: found.link.estimateId },
-          },
-          app.auth.config,
+      /* The challenge is auth-plane material (`otp_challenges` is
+       * platform-confined, 0166), so it is issued and committed on its own —
+       * never through this token-scoped tenant transaction. Checks first, so
+       * a refused link never issues a code; audit last, after the send. */
+      const principal = publicPrincipal(found.orgId, found.link.branchId)
+      const phone = await withTenant(deps.db, principal, (tx) => customerPhone(tx, found.link.estimateId))
+      if (!phone) {
+        throw badRequest(
+          'This estimate has no customer phone on record to send a code to.',
+          'customerId',
         )
-        await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'approval' })
-        await writeAudit(tx, {
-          actor: publicPrincipal(found.orgId, found.link.branchId),
+      }
+      /* Bound to this estimate on the `approval` row channel (DEF-004), so
+       * it can neither be spent at `/auth/verify-otp` nor be satisfied by a
+       * login code. Still delivered as an SMS. */
+      const challenge = await issueBoundChallengeOnAuthPlane(
+        deps.db,
+        { destination: phone, binding: { purpose: 'estimate_approval', subjectId: found.link.estimateId } },
+        app.auth.config,
+      )
+      await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'approval' })
+      await withTenant(deps.db, principal, (tx) =>
+        writeAudit(tx, {
+          actor: principal,
           action: 'command',
           entity: 'approval_link',
           entityId: found.link.id,
           after: { command: 'request_otp', channel: 'sms', destination: lastThree(phone) },
           ...metaOf(request),
-        })
-        return { challengeId: challenge.id, expiresAt: challenge.expiresAt.toISOString(), destination: lastThree(phone) }
-      })
+        }),
+      )
       reply.code(202)
-      return result
+      return { challengeId: challenge.id, expiresAt: challenge.expiresAt.toISOString(), destination: lastThree(phone) }
     } catch (error) {
       if (error instanceof TransportUnavailable) return unavailable(reply, error)
       if (error instanceof ResendTooSoon) return tooSoon(reply, error)
@@ -418,31 +418,36 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
     const found = await loadAndContext(deps.db, parsed.data.token)
     if (found.kind !== 'ok') return sendLinkError(reply, request.id, found.kind)
 
-    return withTenant(deps.db, publicPrincipal(found.orgId, found.link.branchId), async (tx) => {
-      const phone = await customerPhone(tx, found.link.estimateId)
-      if (!phone) throw badRequest('This estimate has no customer phone on record.', 'customerId')
+    /* Checks under the token's scope, the bound challenge on the auth plane
+     * (its own committed transaction, so a code that verified once stays
+     * consumed whatever happens to the link write below), then the link write
+     * back under the token's scope. */
+    const principal = publicPrincipal(found.orgId, found.link.branchId)
+    const phone = await withTenant(deps.db, principal, (tx) => customerPhone(tx, found.link.estimateId))
+    if (!phone) throw badRequest('This estimate has no customer phone on record.', 'customerId')
 
-      const verdict = await verifyBoundChallenge(
-        tx,
-        {
-          challengeId: body.data.challengeId,
-          code: body.data.code,
-          destination: phone,
-          purpose: 'estimate_approval',
-          subjectId: found.link.estimateId,
-        },
-        app.auth.config,
-      )
-      if (verdict.kind !== 'verified') {
-        reply.code(verdict.kind === 'wrong_code' ? 401 : 410)
-        return {
-          verified: false,
-          reason: verdict.kind,
-          ...(verdict.kind === 'wrong_code' ? { attemptsLeft: verdict.attemptsLeft } : {}),
-        }
+    const verdict = await verifyBoundChallengeOnAuthPlane(
+      deps.db,
+      {
+        challengeId: body.data.challengeId,
+        code: body.data.code,
+        destination: phone,
+        purpose: 'estimate_approval',
+        subjectId: found.link.estimateId,
+      },
+      app.auth.config,
+    )
+    if (verdict.kind !== 'verified') {
+      reply.code(verdict.kind === 'wrong_code' ? 401 : 410)
+      return {
+        verified: false,
+        reason: verdict.kind,
+        ...(verdict.kind === 'wrong_code' ? { attemptsLeft: verdict.attemptsLeft } : {}),
       }
-      /* Stash the verified challenge on the link so `/sign` can prove it ran
-       * the OTP step. The challenge row is already marked `verified_at`. */
+    }
+    /* Stash the verified challenge on the link so `/sign` can prove it ran
+     * the OTP step. The challenge row is already marked `verified_at`. */
+    return withTenant(deps.db, principal, async (tx) => {
       await tx
         .update(approvalLinks)
         .set({ signatureChallengeId: verdict.challengeId, updatedBy: null })

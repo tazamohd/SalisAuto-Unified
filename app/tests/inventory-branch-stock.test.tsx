@@ -6,6 +6,7 @@ import { Inventory, type MovementApi, type MovementInput } from '@/screens/featu
 import { shelfIsLow, transferSources } from '@/screens/feature/inventory/branch-stock'
 import type { BranchStockApi, BranchStockFilter } from '@/screens/feature/inventory/transport'
 import { renderWithProviders } from './helpers/render'
+import { expectNoDeveloperText } from './helpers/server-gap'
 
 /** The "By Branch" tab (2030-XBS): parts down the side, every branch's shelf
  *  across, and a transfer that names its source and destination by picking,
@@ -152,7 +153,8 @@ describe('the By Branch tab', () => {
 
   it('explains that it needs the API when there is no transport', async () => {
     await openBranchTab(null)
-    expect(await screen.findByText(/stock by branch needs the api/i)).toBeInTheDocument()
+    expect(await screen.findByText('Stock by branch needs the live server')).toBeInTheDocument()
+    expectNoDeveloperText()
   })
 
   it('offers no transfer to a role that may not move stock', async () => {

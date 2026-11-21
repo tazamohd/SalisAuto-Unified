@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ListPage } from '@/components/shell/ListPage'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { Bilingual } from '@/components/ui/Bilingual'
@@ -10,6 +11,7 @@ import { Icon } from '@/components/ui/Icon'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { ErrorState } from '@/components/ui/States'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
@@ -39,6 +41,7 @@ function filterLabel(option: string): string {
 export function Appointments() {
   const { t } = usePreferences()
   const { can } = useSession()
+  const isMobile = useIsMobile()
   const navigate = useNavigate()
   const { data: appointments = [], isLoading, isError, error, refetch } = useCollection('appointments')
   const [filter, setFilter] = useState<string>('all')
@@ -99,63 +102,85 @@ export function Appointments() {
     </ChipGroup>
   )
 
+  const body = isError ? (
+    <Card>
+      <ErrorState description={error?.message} onRetry={() => void refetch()} />
+    </Card>
+  ) : (
+    <DataTable
+      caption="Appointments"
+      columns={columns}
+      rows={filtered}
+      rowKey={(a, index) => `${a.plate}-${index}`}
+      loading={isLoading}
+      minWidth={880}
+      mobileCard={(a) => (
+        <>
+          <MobileCardHeader title={t(a.time)} code trailing={statusBadge(a.status)} />
+          <MobileCardRow>
+            <span className="font-semibold text-heading">{a.cust}</span>
+          </MobileCardRow>
+          <MobileCardRow>
+            {a.veh} {a.plate ? <PlateTag plate={a.plate} /> : null}
+          </MobileCardRow>
+          <MobileCardRow label={t('Service')}>{t(a.svc)}</MobileCardRow>
+          <MobileCardRow label={t('Bay')}>
+            {t(a.bay)} · {a.tech}
+          </MobileCardRow>
+        </>
+      )}
+      empty={
+        <EmptyState
+          icon="CalendarX"
+          title={t('No appointments in this view')}
+          description={t('Try another status filter, or add a booking.')}
+        />
+      }
+    />
+  )
+
+  const calendarView = (
+    <Button variant="secondary" onClick={() => navigate('/appointment-calendar')}>
+      <Icon name="Calendar" size={16} />
+      <Bilingual inline en="Calendar View" />
+    </Button>
+  )
+  const newAppointment = can('appointments', 'c') ? (
+    <Button onClick={() => setBooking(true)}>
+      <Icon name="Plus" size={16} />
+      <Bilingual inline en="New Appointment" subClassName="text-current opacity-80" />
+    </Button>
+  ) : null
+
+  /* The phone board, drawn as `Appointments.Mobile.dc.html` is: the shell's
+   *  app bar carries the title, the cards carry time / customer / vehicle ·
+   *  service / status, and the one action is the full-width «newAppt» in the
+   *  bottom action bar. The board draws no calendar link on the phone — the
+   *  calendar is the tab beside this one — so none is squeezed in. */
+  if (isMobile) {
+    return (
+      <>
+        <PhoneBoard title="Appointments" actionBar={newAppointment ?? undefined}>
+          {filters}
+          {body}
+        </PhoneBoard>
+        <AppointmentForm open={booking} onClose={() => setBooking(false)} />
+      </>
+    )
+  }
+
   return (
     <>
       <ListPage
         header={{
           title: 'Appointments',
           titleEn: 'Appointments',
-          secondaryActions: (
-            <Button variant="secondary" onClick={() => navigate('/appointment-calendar')}>
-              <Icon name="Calendar" size={16} />
-              <Bilingual inline en="Calendar View" />
-            </Button>
-          ),
-          primaryAction: can('appointments', 'c') ? (
-            <Button onClick={() => setBooking(true)}>
-              <Icon name="Plus" size={16} />
-              <Bilingual inline en="New Appointment" subClassName="text-current opacity-80" />
-            </Button>
-          ) : undefined,
+          secondaryActions: calendarView,
+          primaryAction: newAppointment ?? undefined,
         }}
         filters={filters}
       >
-        {isError ? (
-          <Card>
-            <ErrorState description={error?.message} onRetry={() => void refetch()} />
-          </Card>
-        ) : (
-          <DataTable
-            caption="Appointments"
-            columns={columns}
-            rows={filtered}
-            rowKey={(a, index) => `${a.plate}-${index}`}
-            loading={isLoading}
-            minWidth={880}
-            mobileCard={(a) => (
-              <>
-                <MobileCardHeader title={t(a.time)} code trailing={statusBadge(a.status)} />
-                <MobileCardRow>
-                  <span className="font-semibold text-heading">{a.cust}</span>
-                </MobileCardRow>
-                <MobileCardRow>
-                  {a.veh} {a.plate ? <PlateTag plate={a.plate} /> : null}
-                </MobileCardRow>
-                <MobileCardRow label={t('Service')}>{t(a.svc)}</MobileCardRow>
-                <MobileCardRow label={t('Bay')}>
-                  {t(a.bay)} · {a.tech}
-                </MobileCardRow>
-              </>
-            )}
-            empty={
-              <EmptyState
-                icon="CalendarX"
-                title={t('No appointments in this view')}
-                description={t('Try another status filter, or add a booking.')}
-              />
-            }
-          />
-        )}
+        {body}
       </ListPage>
       <AppointmentForm open={booking} onClose={() => setBooking(false)} />
     </>

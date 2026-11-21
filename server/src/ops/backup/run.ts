@@ -106,11 +106,19 @@ export function mediaRootsFrom(env: NodeJS.ProcessEnv): string[] {
   return roots.map((entry) => absoluteFromServer(entry.trim()))
 }
 
+/** Whether a configured media root is there to archive.
+ *
+ *  Only a path that does not exist is "nothing to archive": a host that never
+ *  stored a document has no `var/documents`. Anything else — permission
+ *  denied, an I/O error — throws, because a directory the backup cannot read
+ *  is media the backup would otherwise silently leave out while reporting
+ *  success. */
 async function isDirectory(path: string): Promise<boolean> {
   try {
     return (await stat(path)).isDirectory()
-  } catch {
-    return false
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false
+    throw error
   }
 }
 
@@ -220,9 +228,17 @@ export async function runBackup(options: RunBackupOptions): Promise<RunBackupRes
     /* 4 — media and documents */
     const roots = mediaRootsFrom(env)
     const existing: string[] = []
+    let unreadableRoot = false
     for (const root of roots) {
-      if (await isDirectory(root)) existing.push(root)
-      else log(`media       ${root} does not exist on this host; nothing to archive there`)
+      try {
+        if (await isDirectory(root)) existing.push(root)
+        else log(`media       ${root} does not exist on this host; nothing to archive there`)
+      } catch (error) {
+        unreadableRoot = true
+        const reason = scrubCredentials((error as Error).message)
+        record.failures.push(`media: cannot read ${basename(root)}: ${reason}`)
+        log(`media       FAILED: cannot read ${root}: ${reason}`)
+      }
     }
     let mediaArtifact: ArtifactRecord | null = null
     let mediaFiles = 0
@@ -265,8 +281,9 @@ export async function runBackup(options: RunBackupOptions): Promise<RunBackupRes
         log(`media       FAILED: ${scrubCredentials((error as Error).message)}`)
       }
     } else {
-      record.checks.mediaArchiveOk = true
+      record.checks.mediaArchiveOk = !unreadableRoot
     }
+    if (unreadableRoot) record.checks.mediaArchiveOk = false
     record.media = { roots: existing.map((root) => basename(root)), files: mediaFiles, sourceBytes: mediaBytes, archive: mediaArtifact }
 
     /* 5 — upload the database, then the manifest that names it */

@@ -24,7 +24,7 @@ import { customers, estimates } from '../db/schema'
 import { withTenant, type Principal } from '../db/tenant'
 import { MessagingUnavailable, type MessagingTransport } from '../integrations/messaging'
 import { mayContact } from '../notify/customer-preferences'
-import { badRequest, notFound } from '../http/errors'
+import { badRequest, conflict, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import { issueLink, revokeLink } from '../services/approval-link-service'
@@ -105,6 +105,28 @@ export function registerApprovalLinkRoutes(
           `An ${estimate.status} estimate cannot have a fresh approval link issued.`,
           'status',
         )
+      }
+
+      /* Issuing the link is what puts the quote to the customer, so a draft
+       * becomes `sent` here (SAL-11: only a sent estimate may be approved).
+       * Moved before the link is minted, in the same transaction, so the link
+       * records the version the customer is actually shown. */
+      if (estimate.status === 'draft') {
+        const [sent] = await tx
+          .update(estimates)
+          .set({ status: 'sent', updatedBy: principal.userId })
+          .where(and(eq(estimates.id, estimate.id), eq(estimates.version, estimate.version)))
+          .returning({ id: estimates.id })
+        if (!sent) throw conflict('This estimate changed since you loaded it.')
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'update',
+          entity: 'estimate',
+          entityId: estimate.id,
+          before: { status: 'draft' },
+          after: { status: 'sent' },
+          ...metaOf(request),
+        })
       }
 
       const issued = await issueLink(tx, principal, estimate.id)

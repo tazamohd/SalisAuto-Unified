@@ -10,7 +10,7 @@
 
 # API — settings
 
-**Status:** GENERATED · **Sources as of:** 2026-11-16 · 34 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-20 · 34 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -26,7 +26,7 @@
 | POST | `/api/v1/integration-center/:key/health-check` | settings:e | token | — | — | 2 | `server/src/routes/integration-center.ts` |
 | POST | `/api/v1/integration-center/:key/sync` | settings:e | token | — | — | 1 | `server/src/routes/integration-center.ts` |
 | PUT | `/api/v1/integration-center/:key/sync` | settings:e | token | — | — | 1 | `server/src/routes/integration-center.ts` |
-| GET | `/api/v1/integrations` | settings:? | token | `integrations` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/integrations` | settings:? | token | `integrations` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/integrations/:id` | settings:? | token | `integrations` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/integrations/:id/history` | settings:v | token | — | — | 2 | `server/src/routes/history.ts` |
 | GET | `/api/v1/integrations/export` | settings:? | token | `integrations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

@@ -12,6 +12,7 @@ import { RouteLoader } from '@/components/shell/RouteLoader'
 import { controlRoomRoutes } from '@/screens/control-room/nav'
 import { FeatureScreenRoute } from './FeatureScreenRoute'
 import { lazyBarrel, lazyNamed } from './lazyScreens'
+import { partnerRouteElements, partnerScreenEntries } from './partnerPortals'
 
 /** Everything below reaches its screen through `React.lazy(() => import(...))`
  *  rather than a static import. The routes, guards, shells and screen-name
@@ -302,6 +303,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'FleetContract',
     'FleetPlan',
     'FleetInvoice',
+    'FleetPortal',
     'NewCustomer',
     'LeadDetail',
     'CRMCalendar',
@@ -382,6 +384,7 @@ export const SCREEN_ENTRIES = composeScreens({
     /* The purchase order's own document (routed below, in FLOOR_ROUTES). */
     'Purchase-Order-Detail',
     // ── Workshop Flow · finance ── (routed below, in FINANCE_ROUTES)
+    'RecordPayment',
     'Quotes',
     'Quote-New',
     'Daily-Close',
@@ -639,6 +642,7 @@ export const SCREEN_ENTRIES = composeScreens({
     CONTROL_ROOM_ROUTES.map((route) => route.name),
     { shell: ControlRoomShell }
   ),
+  ...partnerScreenEntries(),
   reference: lazyBarrel(() => import('@/screens/domains/reference'), [
     'UI.ListView', 'UI.TableView', 'UI.CardView', 'UI.TimelineView',
     'UI.CalendarView', 'UI.KanbanView', 'UI.MapView', 'UI.Charts',
@@ -690,6 +694,9 @@ const FLEET_INSURANCE_ROUTES = [
    * keyed by `?id=` like `/fleet-contract`. */
   { name: 'FleetPlan', path: '/fleet-plan' },
   { name: 'FleetInvoice', path: '/fleet-invoice' },
+  /* The fleet manager's portal (FleetPortal board): a customer-role login whose
+   * customer row is a fleet portal manager. Gated on `portalcustomer`. */
+  { name: 'FleetPortal', path: '/fleet-portal' },
   /* The new customer & vehicle page (NewCustomer board), carved out of the
    * customer and vehicle modals `Customers` opens (PLAN.md §2, class B′). A
    * `crm` screen like the two fleet pages above, routed the same way. */
@@ -705,6 +712,7 @@ const FINANCE_ROUTES = [
   { name: 'Quotes', path: '/quotes' },
   { name: 'Quote-New', path: '/quotes/new' },
   { name: 'Daily-Close', path: '/daily-close' },
+  { name: 'RecordPayment', path: '/invoice-payment' },
   { name: 'Report-Export', path: '/report-export' },
   { name: 'Accounting-Dashboard', path: '/accounting' },
 ] as const
@@ -735,6 +743,11 @@ const PARTS_FLOW_ROUTES = [
   { name: 'Part-Detail', path: '/parts/:id' },
   { name: 'Parts-Quotes', path: '/parts-quotes/:requestId' },
   { name: 'Goods-Receipt', path: '/goods-receipt/:poId' },
+  /* The same two screens on static paths that read `?id=` / `?po=`, like
+   * `/claims/detail`: a `:param` route cannot be registered or swept, and
+   * with no id each shows the real records to choose from. */
+  { name: 'Part-Detail', path: '/part-detail' },
+  { name: 'Goods-Receipt', path: '/goods-receipt' },
 ] as const
 // ── end Workshop Flow · parts ──
 
@@ -873,7 +886,7 @@ function AppRouteTable() {
           const Screen = SCREEN_ENTRIES[name]?.component
           return (
             <Route
-              key={name}
+              key={path}
               path={path}
               element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
             />
@@ -920,6 +933,8 @@ function AppRouteTable() {
             />
           )
         })}
+
+        {partnerRouteElements(SCREEN_ENTRIES)}
 
         {/* ── Workshop Flow · fleet & insurance ── */}
         {FLEET_INSURANCE_ROUTES.map(({ name, path }) => {

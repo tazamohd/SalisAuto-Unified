@@ -37,7 +37,7 @@ const CHUNK_BUDGET_KB = 375
 // Empty since the Arabic overrides were sharded (MVP-04): the dictionary used
 // to be one 715.6 kB chunk, allowed 760 kB, which the next wave pushed to
 // 781.7 kB raw. Rather than raise the ceiling again, ar-overrides.ts became a
-// loader over three shards (ar-overrides-1/2/3.ts), each its own lazy chunk
+// loader over four shards (ar-overrides-1/2/3/4.ts), each its own lazy chunk
 // under this file's default 375 kB budget with no allowance at all. The three
 // load in parallel and merge before `t()` ever reads them, so Arabic-first
 // rendering and every translation are unchanged. Keep this mechanism for the

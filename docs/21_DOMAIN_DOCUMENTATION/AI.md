@@ -12,11 +12,11 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-11-07
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-11-20
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 22 screens, 42 API endpoints and 1 entities, gated by the `ai`, `aiadmin` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 22 screens, 51 API endpoints and 1 entities, gated by the `ai`, `aiadmin` permission modules.
 
 
 ## Actors
@@ -86,13 +86,22 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/next-gen-technologies/:id` | ai:? | generated | — | 1 |
 | GET | `/api/v1/next-gen-technologies/:id/history` | ai:v | explicit | — | **0** |
 | GET | `/api/v1/next-gen-technologies/export` | ai:? | generated | — | 1 |
-| GET | `/api/v1/workflow-builder` | aiadmin:? | generated | — | 3 |
-| POST | `/api/v1/workflow-builder` | aiadmin:? | generated | — | 3 |
-| GET | `/api/v1/workflow-builder/:id` | aiadmin:? | generated | — | 1 |
-| PATCH | `/api/v1/workflow-builder/:id` | aiadmin:? | generated | — | 1 |
+| GET | `/api/v1/workflow-builder` | aiadmin:? | generated | — | 5 |
+| POST | `/api/v1/workflow-builder` | aiadmin:? | generated | — | 5 |
+| GET | `/api/v1/workflow-builder/:id` | aiadmin:? | generated | — | 2 |
+| PATCH | `/api/v1/workflow-builder/:id` | aiadmin:? | generated | — | 2 |
 | GET | `/api/v1/workflow-builder/:id/history` | aiadmin:v | explicit | — | **0** |
 | POST | `/api/v1/workflow-builder/bulk-update` | aiadmin:? | generated | — | **0** |
-| GET | `/api/v1/workflow-builder/export` | aiadmin:? | generated | — | 1 |
+| GET | `/api/v1/workflow-builder/export` | aiadmin:? | generated | — | 2 |
+| GET | `/api/v1/workflow-definitions` | ai:? | generated | — | 2 |
+| POST | `/api/v1/workflow-definitions` | ai:? | generated | — | 2 |
+| DELETE | `/api/v1/workflow-definitions/:id` | ai:? | generated | — | 1 |
+| GET | `/api/v1/workflow-definitions/:id` | ai:? | generated | — | 1 |
+| PATCH | `/api/v1/workflow-definitions/:id` | ai:? | generated | — | 1 |
+| GET | `/api/v1/workflow-definitions/:id/history` | ai:v | explicit | — | **0** |
+| POST | `/api/v1/workflow-definitions/bulk-delete` | ai:? | generated | — | **0** |
+| POST | `/api/v1/workflow-definitions/bulk-update` | ai:? | generated | — | **0** |
+| GET | `/api/v1/workflow-definitions/export` | ai:? | generated | — | 1 |
 
 ## Business rules
 
@@ -128,6 +137,10 @@ stateDiagram-v2
 
 **State set only** — states: `not_connected`, `needs_credentials`, `sandbox`, `live`. No transition table is declared; legal moves are whatever the route handlers check.
 
+### `workflowDefinitionStatus` (workflow-definition)
+
+**State set only** — states: `Draft`, `Active`, `Archived`. No transition table is declared; legal moves are whatever the route handlers check.
+
 ### `workflowRunStatus` (workflow)
 
 **State set only** — states: `running`, `approved`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
@@ -145,9 +158,9 @@ stateDiagram-v2
 | D-AutomationRules | `/automation-rules` | app | yes | yes | yes | yes | verified | yes |
 | D-ConversationHistory | `/conversation-history` | app | yes | yes | yes | yes | verified | yes |
 | D-KnowledgeBase | `/knowledge-base` | app | yes | yes | yes | yes | verified | yes |
-| D-ML-Fraud-Detection | `/ml-fraud-detection` | app | **mock** | — | — | — | verified | yes |
+| D-ML-Fraud-Detection | `/ml-fraud-detection` | app | **mock** | — | — | yes | verified | yes |
 | D-ModelSettings | `/model-settings` | app | yes | yes | yes | yes | verified | yes |
-| D-Neural-Network-Prediction | `/neural-network-prediction` | app | **mock** | — | — | — | verified | yes |
+| D-Neural-Network-Prediction | `/neural-network-prediction` | app | **mock** | — | — | yes | verified | yes |
 | D-PromptLibrary | `/prompt-library` | app | yes | yes | yes | yes | verified | yes |
 | D-Voice-Command-Interface | `/voice-command-interface` | app | **mock** | — | — | yes | verified | yes |
 | D-Voice-Commands | `/voice-commands` | app | **mock** | — | — | yes | verified | yes |
@@ -163,8 +176,8 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **9 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **4 of 42 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **5 lifecycles (`pendingActionStatus`, `emergingTechStatus`, `nextGenStatus`, `integrationStatus`, `workflowRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **7 of 51 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **6 lifecycles (`pendingActionStatus`, `emergingTechStatus`, `nextGenStatus`, `integrationStatus`, `workflowDefinitionStatus`, `workflowRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **9 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

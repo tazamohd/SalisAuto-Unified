@@ -74,6 +74,13 @@ function call(app: FastifyInstance, method: 'GET' | 'POST', url: string, bearer?
   })
 }
 
+/* D-4: a checkout now requires an Idempotency-Key. One fresh key per opened
+ * checkout; the replay semantics themselves are pinned in their own case. */
+let checkoutKeySeq = 0
+function freshKey(): string {
+  return `chk-${process.pid}-${++checkoutKeySeq}-gateway-suite`
+}
+
 async function rows<T>(statement: ReturnType<typeof sql>): Promise<T[]> {
   return withAuthPlane(harness.handle.db, async (tx) => (await tx.execute(statement)) as unknown as T[])
 }
@@ -213,6 +220,48 @@ describe('unconfigured (the default)', () => {
   })
 })
 
+describe('checkout requires an Idempotency-Key, and a replay never double-charges (D-4)', () => {
+  it('refuses a keyless checkout, replays a keyed one, and 409s the same key with a different body', async () => {
+    const accountant = await harness.token('accountant')
+    const invoice = await issuedInvoice(live, accountant)
+
+    /* No key, no charge: the refusal names the header, and nothing was opened
+     * at the gateway or in the book. */
+    const bare = await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' })
+    expect(bare.statusCode, bare.body).toBe(400)
+    expect(bare.json().error.field).toBe('Idempotency-Key')
+
+    const gatewayInvoicesBefore = moyasar.invoices.size
+    const key = freshKey()
+    const first = await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' }, key)
+    expect(first.statusCode, first.body).toBe(201)
+
+    /* The retry that D-4 is about: the same request again — a network replay —
+     * returns the original response and opens nothing new. */
+    const replay = await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' }, key)
+    expect(replay.statusCode, replay.body).toBe(201)
+    expect(replay.json()).toEqual(first.json())
+
+    /* Exactly one charge exists, on both sides of the wire: one
+     * gateway_payments row, and one hosted invoice opened at Moyasar. */
+    const opened = await rows<{ n: number }>(
+      sql`select count(*)::int as n from gateway_payments
+           where invoice_id = ${invoice._id} and deleted_at is null`,
+    )
+    expect(opened[0]?.n, 'a replayed checkout must not open a second charge').toBe(1)
+    expect(moyasar.invoices.size - gatewayInvoicesBefore, 'the gateway saw exactly one checkout').toBe(1)
+
+    /* The same key with a different body is a caller bug, refused — not
+     * replayed, not charged. */
+    const different = await call(
+      live, 'POST', `/invoices/${invoice._id}/checkout`, accountant,
+      { mode: 'hosted', amountHalalas: 1_000 }, key,
+    )
+    expect(different.statusCode, different.body).toBe(409)
+    expect(moyasar.invoices.size - gatewayInvoicesBefore).toBe(1)
+  })
+})
+
 describe('Moyasar hosted checkout → webhook capture', () => {
   it('opens a hosted page through the Moyasar API with halalas and our ids in metadata', async () => {
     const accountant = await harness.token('accountant')
@@ -222,7 +271,7 @@ describe('Moyasar hosted checkout → webhook capture', () => {
     expect(publicConfig).toEqual({ provider: 'moyasar', publishableKey: 'pk_test_contract_suite', currency: 'SAR', mock: false })
     expect(JSON.stringify(publicConfig)).not.toContain(SECRET_KEY)
 
-    const checkout = await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' })
+    const checkout = await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' }, freshKey())
     expect(checkout.statusCode, checkout.body).toBe(201)
     const body = checkout.json()
     expect(body.redirectUrl).toMatch(/^https:\/\/checkout\.moyasar\.test\//)
@@ -242,7 +291,7 @@ describe('Moyasar hosted checkout → webhook capture', () => {
   it('captures once on a signed webhook, posts Dr card clearing / Cr receivables, and ignores redelivery', async () => {
     const accountant = await harness.token('accountant')
     const invoice = await issuedInvoice(live, accountant)
-    const checkout = (await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' })).json()
+    const checkout = (await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' }, freshKey())).json()
     const ref = [...moyasar.invoices.values()].at(-1)?.id as string
 
     /* Before the customer pays, a confirm finds nothing to capture. */
@@ -286,7 +335,7 @@ describe('Moyasar hosted checkout → webhook capture', () => {
   it('re-reads the gateway: a webhook claiming "paid" for an unpaid checkout captures nothing', async () => {
     const accountant = await harness.token('accountant')
     const invoice = await issuedInvoice(live, accountant)
-    const checkout = (await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' })).json()
+    const checkout = (await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' }, freshKey())).json()
     const ref = [...moyasar.invoices.values()].at(-1)?.id as string
 
     const forged = await signedWebhook(
@@ -337,7 +386,7 @@ describe('Moyasar hosted checkout → webhook capture', () => {
   it('captures exactly once when confirms race each other', async () => {
     const accountant = await harness.token('accountant')
     const invoice = await issuedInvoice(live, accountant)
-    const checkout = (await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' })).json()
+    const checkout = (await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' }, freshKey())).json()
     moyasar.pay([...moyasar.invoices.values()].at(-1)?.id as string)
 
     const results = await Promise.all(
@@ -362,7 +411,7 @@ describe('Moyasar tokenised card', () => {
       mode: 'token',
       token: 'token_from_moyasar_js_123',
       amountHalalas: 50_000,
-    })
+    }, freshKey())
     expect(checkout.statusCode, checkout.body).toBe(201)
     expect(checkout.json().redirectUrl).toMatch(/^https:\/\/3ds\.moyasar\.test\//)
     const sent = JSON.parse(lastRequest(moyasar, (r) => r.path === '/v1/payments' && r.method === 'POST')?.body ?? '{}')
@@ -383,7 +432,7 @@ describe('Moyasar tokenised card', () => {
     const cashBefore = await cardMoney()
 
     const declined = (
-      await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'token', token: 'token_declined_1' })
+      await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'token', token: 'token_declined_1' }, freshKey())
     ).json()
     moyasar.pay([...moyasar.payments.values()].at(-1)?.id as string, { fail: true })
     const failed = await call(live, 'POST', `/gateway-payments/${declined.gatewayPayment._id}/confirm`, accountant)
@@ -391,7 +440,7 @@ describe('Moyasar tokenised card', () => {
     expect(failed.json().gatewayPayment.failureReason).toBe('INSUFFICIENT_FUNDS')
 
     const short = (
-      await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'token', token: 'token_short_1' })
+      await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'token', token: 'token_short_1' }, freshKey())
     ).json()
     moyasar.pay([...moyasar.payments.values()].at(-1)?.id as string, { amount: 100 })
     const unapplied = await call(live, 'POST', `/gateway-payments/${short.gatewayPayment._id}/confirm`, accountant)
@@ -405,7 +454,7 @@ describe('Moyasar tokenised card', () => {
 describe('credit-note refunds to the card, through the gateway', () => {
   async function capturedPayment(bearer: string) {
     const invoice = await issuedInvoice(live, bearer)
-    const checkout = (await call(live, 'POST', `/invoices/${invoice._id}/checkout`, bearer, { mode: 'hosted' })).json()
+    const checkout = (await call(live, 'POST', `/invoices/${invoice._id}/checkout`, bearer, { mode: 'hosted' }, freshKey())).json()
     moyasar.pay([...moyasar.invoices.values()].at(-1)?.id as string)
     const confirm = await call(live, 'POST', `/gateway-payments/${checkout.gatewayPayment._id}/confirm`, bearer)
     expect(confirm.json().outcome).toBe('captured')

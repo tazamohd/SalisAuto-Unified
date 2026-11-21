@@ -284,6 +284,9 @@ function ChartOfAccounts({ rows }: { rows: readonly MovementRow[] }) {
   const { t } = usePreferences()
   if (rows.length === 0) return null
   const posted = rows.filter((row) => row.journalEntryCode)
+  /* A role that may not see part cost gets the value redacted to null, which
+   * is not a zero: say so rather than total it as nothing. */
+  const valueHidden = posted.some((row) => row.valuedHalalas === null)
   const value = posted.reduce((sum, row) => sum + (row.valuedHalalas ?? 0), 0)
   const accounts = [...new Set(posted.flatMap((row) => row.postedAccounts ?? []))]
 
@@ -305,9 +308,13 @@ function ChartOfAccounts({ rows }: { rows: readonly MovementRow[] }) {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <span className="flex flex-col">
           <span className="text-[11px] text-muted">{t('Posted Value')}</span>
-          <span className="font-mono text-sm font-semibold text-salis-blue" dir="ltr">
-            {formatSar(value / 100)}
-          </span>
+          {valueHidden ? (
+            <span className="text-sm font-semibold text-muted">{t('Hidden for your role')}</span>
+          ) : (
+            <span className="font-mono text-sm font-semibold text-salis-blue" dir="ltr">
+              {formatSar(value / 100)}
+            </span>
+          )}
         </span>
         <span className="flex flex-col">
           <span className="text-[11px] text-muted">{t('Entries')}</span>

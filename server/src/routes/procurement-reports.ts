@@ -35,12 +35,14 @@
  *     too, and is null (with `lastPurchasePriceIncluded: false`) without it.
  *   - availability: `inventory:v`. On-order quantities need `procurement:v`
  *     and network offers need `network:v`; both are flagged when withheld. */
+import { openPayablesReport, type CaptureBlockedBy } from '@salis/contract'
 import { sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, forbidden } from '../http/errors'
 import { principalOf } from '../http/context'
-import { hasPermission, requirePermission } from '../security/permissions'
+import { ceilingHalalas, hasPermission, requirePermission } from '../security/permissions'
+import { isImpersonating } from '../security/impersonation'
 import type { RouteDeps } from './collections'
 
 async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
@@ -110,6 +112,34 @@ function dateRange(column: SQL, range: { from: string | null; to: string | null 
 const COMMITTED_PO = sql`('approved','sent','receiving','received','closed')`
 /** Purchase-order statuses still waiting on goods. */
 const INBOUND_PO = sql`('approved','sent','receiving')`
+/** Purchase-order statuses that are committed but not settled: the money is
+ *  owed and the order or its bill is still open. A draft is a proposal and a
+ *  closed order is done, so neither is in it. */
+const OPEN_PO = sql`('approved','sent','receiving','received')`
+
+
+/** Why a capture may not go against this order right now.
+ *
+ *  The order of the checks is the order of the facts: the caller's own
+ *  standing comes first (no grant is no capture, whatever the bill says),
+ *  then the document the capture needs, then what that document still owes.
+ */
+function blockedByOf(
+  mayCapture: boolean,
+  billId: string | null,
+  billStatus: string | null,
+  billBalanceHalalas: number | null,
+): CaptureBlockedBy {
+  if (!mayCapture) return 'no_permission'
+  if (!billId) return 'no_bill'
+  /* A settled bill is settled, not merely unpayable: it was on the books and
+   * it has been paid, which is a different fact from "this bill is still a
+   * draft". The check comes before the payable-status one for that reason. */
+  if (billStatus === 'paid') return 'bill_paid'
+  if (billStatus !== 'posted' && billStatus !== 'partially_paid') return 'bill_not_payable'
+  if (billBalanceHalalas === null || billBalanceHalalas <= 0) return 'bill_paid'
+  return 'none'
+}
 
 /* ------------------------------------------------------------------ tasks */
 
@@ -914,6 +944,182 @@ export function registerProcurementReportRoutes(app: FastifyInstance, deps: Rout
           }
         }),
       }
+    })
+  })
+  /* ═════════════════════════════════════════════════════════ open payables
+   * What is owed to suppliers on purchase orders, and what has actually been
+   * captured against them — two sums the screen must not confuse (§A10).
+   *
+   *  - `openOrders` is the **committed** total: the VAT-inclusive total of
+   *    every purchase order that is neither a draft nor closed. It is a
+   *    commitment, not a payment, and no money has left because of it.
+   *  - `capturedPayments` is what has actually been **captured**: payments
+   *    recorded against the supplier bills those orders were invoiced on. A
+   *    capture is money that left.
+   *
+   *  The two are never subtracted from each other. An order's total and a
+   *  bill's gross are different documents' figures — the bill is the
+   *  supplier's own tax invoice, and a goods receipt clears only part of an
+   *  order — so "order total minus paid" would be a number neither document
+   *  states. Each figure is reported against the document that owns it.
+   *
+   *  A capture is possible only through the one boundary that exists for it:
+   *  `POST /accounting/supplier-bills/:id/payments`, which needs a supplier
+   *  bill, the grant that moves cash (`payments:c`), sight of the ledger
+   *  (`accounting:v`) and approval authority — and refuses an impersonated
+   *  session. This report says which of those is missing, in the server's
+   *  own vocabulary; the screen words it in the reader's language. */
+  app.get('/procurement/reports/open-payables', async (request) => {
+    const principal = principalOf(request)
+    requireStaff(principal)
+    requirePermission(principal, 'procurement', 'v')
+
+    const query = (request.query ?? {}) as Record<string, unknown>
+    const page = query.page === undefined ? 1 : Number(query.page)
+    const pageSize = query.pageSize === undefined ? 25 : Number(query.pageSize)
+    if (!Number.isInteger(page) || page < 1) {
+      throw badRequest('"page" must be a positive whole number.', 'page')
+    }
+    if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 200) {
+      throw badRequest('"pageSize" must be between 1 and 200.', 'pageSize')
+    }
+
+    /* The three grants the pay route checks, and the impersonation it
+     * refuses. An impersonated principal may read this report and may not
+     * capture. */
+    const mayCapture =
+      hasPermission(principal, 'payments', 'c') &&
+      hasPermission(principal, 'accounting', 'v') &&
+      hasPermission(principal, 'approvals', 'a') &&
+      !isImpersonating(principal)
+
+    return withTenant(deps.db, principal, async (tx) => {
+      /* The committed totals — over every open order, never over the page. */
+      const [totals] = await rows<Record<string, number | string>>(
+        tx,
+        sql`select count(*)::int                                    as orders,
+                   coalesce(sum(po.subtotal_halalas), 0)::bigint      as subtotal,
+                   coalesce(sum(po.tax_halalas), 0)::bigint           as tax,
+                   coalesce(sum(po.total_halalas), 0)::bigint         as total
+              from purchase_orders po
+             where po.deleted_at is null and po.status in ${OPEN_PO}`,
+      )
+      /* What has actually been captured: payments recorded against the
+       * supplier bills those open orders were invoiced on. */
+      const [captured] = await rows<Record<string, number | string>>(
+        tx,
+        sql`select count(*)::int                                     as payments,
+                   coalesce(sum(sp.amount_halalas), 0)::bigint        as total
+              from supplier_bill_payments sp
+              join supplier_bills sb
+                on sb.id = sp.supplier_bill_id and sb.deleted_at is null
+             where sp.deleted_at is null
+               and sb.purchase_order_id is not null
+               and sb.purchase_order_id in (
+                     select po.id from purchase_orders po
+                      where po.deleted_at is null and po.status in ${OPEN_PO})`,
+      )
+
+      interface OrderRow {
+        id: string
+        code: string
+        supplier_id: string | null
+        supplier_name: string
+        status: string
+        total_halalas: string | number
+        subtotal_halalas: string | number
+        tax_halalas: string | number
+        ordered_at: Date | string | null
+        expected_at: Date | string | null
+        bill_id: string | null
+        bill_code: string | null
+        bill_status: string | null
+        bill_paid: string | number | null
+        bill_balance: string | number | null
+        total: number
+      }
+      /* One row per order, with the bill a capture would go against: the
+       * payable one first (the oldest that still owes something), so the
+       * screen points at the bill that can actually be paid. */
+      const orderRows = await rows<OrderRow>(
+        tx,
+        sql`select po.id, po.code, po.supplier_id, po.supplier_name, po.status,
+                   po.total_halalas, po.subtotal_halalas, po.tax_halalas,
+                   po.ordered_at, po.expected_at,
+                   b.id as bill_id, b.code as bill_code, b.status as bill_status,
+                   b.paid_halalas as bill_paid,
+                   (b.gross_halalas - b.paid_halalas) as bill_balance,
+                   count(*) over ()::int as total
+              from purchase_orders po
+              left join lateral (
+                select sb.id, sb.code, sb.status, sb.paid_halalas, sb.gross_halalas
+                  from supplier_bills sb
+                 where sb.purchase_order_id = po.id and sb.deleted_at is null
+                 order by (case when sb.status in ('posted', 'partially_paid')
+                                   and sb.paid_halalas < sb.gross_halalas
+                              then 0 else 1 end),
+                          sb.bill_date asc, sb.id asc
+                 limit 1
+              ) b on true
+             where po.deleted_at is null and po.status in ${OPEN_PO}
+             order by po.created_at desc, po.id desc
+             limit ${pageSize} offset ${(page - 1) * pageSize}`,
+      )
+
+      const total = num(orderRows[0]?.total)
+      const orders = orderRows.map((row) => {
+        const billBalance = row.bill_id === null ? null : num(row.bill_balance)
+        const blockedBy = blockedByOf(mayCapture, row.bill_id, row.bill_status, billBalance)
+        return {
+          _id: row.id,
+          code: row.code,
+          supplierId: row.supplier_id,
+          supplierName: row.supplier_name,
+          status: row.status,
+          totalHalalas: num(row.total_halalas),
+          subtotalHalalas: num(row.subtotal_halalas),
+          taxHalalas: num(row.tax_halalas),
+          orderedAt: iso(row.ordered_at),
+          expectedAt: iso(row.expected_at),
+          billId: row.bill_id,
+          billCode: row.bill_code,
+          billStatus: row.bill_status,
+          billPaidHalalas: row.bill_id === null ? null : num(row.bill_paid),
+          billBalanceHalalas: billBalance,
+          canCapture: blockedBy === 'none',
+          blockedBy,
+        }
+      })
+
+      return openPayablesReport.parse({
+        asOf: new Date().toISOString(),
+        openOrders: {
+          count: num(totals?.orders),
+          subtotalHalalas: num(totals?.subtotal),
+          taxHalalas: num(totals?.tax),
+          totalHalalas: num(totals?.total),
+          truncated: total > orders.length,
+        },
+        capturedPayments: {
+          count: num(captured?.payments),
+          totalHalalas: num(captured?.total),
+        },
+        capture: {
+          available: mayCapture,
+          blockedBy: mayCapture ? 'none' : 'no_permission',
+          ceilingHalalas: ceilingHalalas(principal.role),
+        },
+        orders: {
+          page: {
+            page,
+            pageSize,
+            total,
+            totalPages: Math.max(1, Math.ceil(total / pageSize)),
+            totalIsLowerBound: false,
+          },
+          rows: orders,
+        },
+      })
     })
   })
 }

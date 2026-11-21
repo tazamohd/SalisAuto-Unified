@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-21
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 56 screens, 248 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 56 screens, 250 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -117,12 +117,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/auth/biometric/punch-challenge` | — | explicit | — | **0** |
 | POST | `/api/v1/auth/biometric/verify` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/impersonation/end` | — | explicit | — | 1 |
-| POST | `/api/v1/auth/sso/callback` | — | explicit | — | 2 |
-| POST | `/api/v1/auth/sso/start` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/sso/callback` | — | explicit | — | 3 |
+| POST | `/api/v1/auth/sso/start` | — | explicit | — | 4 |
 | GET | `/api/v1/backup/drills` | superadmin:v | explicit | — | 1 |
 | POST | `/api/v1/backup/drills` | superadmin:c | explicit | — | 1 |
-| GET | `/api/v1/branches` | dashboard:? | generated | — | 5 |
-| POST | `/api/v1/branches` | dashboard:? | generated | — | 4 |
+| GET | `/api/v1/branches` | dashboard:? | generated | — | 6 |
+| POST | `/api/v1/branches` | dashboard:? | generated | — | 5 |
 | GET | `/api/v1/branches/:id` | dashboard:? | generated | — | 3 |
 | PATCH | `/api/v1/branches/:id` | dashboard:? | generated | — | 3 |
 | GET | `/api/v1/branches/:id/history` | dashboard:v | explicit | — | 1 |
@@ -178,7 +178,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/erasure-requests/:id/refuse` | admin:e | explicit | — | 1 |
 | POST | `/api/v1/erasure-requests/:id/verify-identity` | admin:e | explicit | — | 1 |
 | POST | `/api/v1/erasure-requests/:id/verify-identity-official` | admin:e | explicit | — | 1 |
-| GET | `/api/v1/feature-flags` | — | explicit | — | 3 |
+| GET | `/api/v1/feature-flags` | — | explicit | — | 4 |
 | GET | `/api/v1/franchise/royalty-summary` | admin:v | explicit | — | 1 |
 | GET | `/api/v1/franchise/units` | admin:? | generated | — | 2 |
 | POST | `/api/v1/franchise/units` | admin:? | generated | — | 2 |
@@ -197,7 +197,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/integration-center/:key/health-check` | settings:e | explicit | — | 2 |
 | POST | `/api/v1/integration-center/:key/sync` | settings:e | explicit | — | 1 |
 | PUT | `/api/v1/integration-center/:key/sync` | settings:e | explicit | — | 1 |
-| GET | `/api/v1/integrations` | settings:? | generated | — | 4 |
+| GET | `/api/v1/integrations` | settings:? | generated | — | 5 |
 | GET | `/api/v1/integrations/:id` | settings:? | generated | — | 4 |
 | GET | `/api/v1/integrations/:id/history` | settings:v | explicit | — | 2 |
 | GET | `/api/v1/integrations/export` | settings:? | generated | — | 2 |
@@ -283,7 +283,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/platform/registrations/:id/registry-check` | — | explicit | — | 1 |
 | POST | `/api/v1/platform/registrations/:id/verification/:state` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/job-cards/:id/gate-pass` | (persona: CUSTOMER):v | explicit | — | 2 |
-| GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 1 |
+| POST | `/api/v1/portal/fleet/estimates/:id/decision` | (persona: CUSTOMER):e | explicit | — | 1 |
+| GET | `/api/v1/portal/fleet/overview` | (persona: CUSTOMER):v | explicit | — | 1 |
+| GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 2 |
 | GET | `/api/v1/public/estimates/:token` | — | explicit | — | 7 |
 | POST | `/api/v1/public/estimates/:token/quote` | — | explicit | — | 1 |
 | POST | `/api/v1/public/estimates/:token/request-otp` | — | explicit | — | 4 |
@@ -472,15 +474,15 @@ stateDiagram-v2
 | D-PartsNetwork.SendRequest | `/parts-network/send-request` | app | yes | yes | yes | yes | verified | yes |
 | D-PartsSupplyNetwork | `/parts-supply-network` | app | yes | yes | yes | yes | verified | yes |
 | D-Profile | `/profile` | app | yes | yes | yes | yes | verified | yes |
-| D-RolesPermissions | `/roles-permissions` | app | **mock** | — | — | — | verified | yes |
+| D-RolesPermissions | `/roles-permissions` | app | yes | yes | yes | yes | verified | yes |
 | D-Settings | `/settings` | app | yes | yes | yes | yes | verified | yes |
 | D-Subscription | `/subscription` | app | yes | yes | yes | yes | verified | yes |
 | D-SuperAdmin | `/super-admin` | app | yes | yes | yes | yes | verified | yes |
 | D-SystemIntegrations | `/system-integrations` | app | yes | yes | yes | yes | verified | yes |
 | D-Templates | `/templates` | app | yes | yes | yes | yes | verified | yes |
 | D-UsersTeams | `/users-teams` | app | yes | yes | yes | yes | verified | yes |
-| D-Notification-Settings | `/notification-settings` | app | **mock** | yes | yes | yes | verified | yes |
-| D-System-Status | `/system-status` | app | **mock** | yes | yes | yes | verified | yes |
+| D-Notification-Settings | `/notification-settings` | app | yes | yes | yes | yes | verified | yes |
+| D-System-Status | `/system-status` | app | yes | yes | yes | yes | verified | yes |
 | F-001 | `/dashboard-home` | app | yes | yes | yes | yes | verified | yes |
 | F-002 | `/welcome-page` | app | yes | yes | yes | yes | verified | yes |
 | F-003 | `/dashboard-main` | app | yes | yes | yes | yes | verified | yes |
@@ -512,12 +514,12 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **9 of 56 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **9 of 248 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **6 of 56 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **9 of 250 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **7 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **6 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

@@ -103,6 +103,7 @@ const BLOCK_TONE: Record<StatusTone, string> = {
   progress: 'border border-solid border-salis-blue bg-blue-tint text-blue-ink',
   done: 'border border-solid border-salis-blue bg-salis-blue text-white',
   attention: 'border border-dashed border-salis-orange bg-orange-tint text-orange-ink',
+  hot: 'border border-solid border-salis-orange bg-salis-orange text-on-orange',
   neutral: 'border border-solid border-border bg-chip text-muted',
 }
 
@@ -113,6 +114,7 @@ const TONE_RULE: Record<StatusTone, string> = {
   progress: 'border-salis-blue',
   done: 'border-salis-navy dark:border-heading',
   attention: 'border-orange-ink',
+  hot: 'border-salis-orange',
 }
 
 /** Status in words, for a block's second line and accessible name. An unknown

@@ -19,6 +19,7 @@ import type {
   CrComms,
   CrCommsAction,
   CrCommsChannel,
+  CrComponentKey,
 } from '@/data/repository/rows-control-room'
 import { formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -150,19 +151,35 @@ function CommsBody({ data }: { data: CrComms }) {
     }
   }
 
+  /** The status page writes the public, long form of each component's name. */
+  const statusPageName = (key: CrComponentKey): string => {
+    switch (key) {
+      case 'apps':
+        return t('Apps and websites')
+      case 'zatca':
+        return t('ZATCA link (Fatoora)')
+      case 'whatsapp':
+        return t('WhatsApp and messages')
+      case 'payments':
+        return t('Payments')
+    }
+  }
+
   const statusLines: CommsLine[] = data.components.map((c) => {
     const affected = c.status !== 'operational'
     return {
       key: `status:${c.key}`,
-      title: text.component(c.key),
+      title: statusPageName(c.key),
       subtitle: affected
         ? [text.componentState(c), data.statusPage.lastPublishedAt ? fill(t('last update {time}'), { time: text.clock(data.statusPage.lastPublishedAt) }) : null]
             .filter(Boolean)
             .join(' · ')
-        : c.uptimePct !== null
-          ? fill(t('{pct}% availability'), { pct: c.uptimePct })
-          : t('Operational'),
-      chip: affected ? { label: t('Affected'), tone: 'attention' } : { label: t('Operational'), tone: 'progress' },
+        : c.key === 'payments'
+          ? t('mada · Apple Pay · transfer')
+          : c.uptimePct !== null
+            ? fill(t('Last 90 days {pct}%'), { pct: c.uptimePct })
+            : t('Operational'),
+      chip: affected ? { label: t('Affected'), tone: 'hot' } : { label: t('Operational'), tone: 'progress' },
       action: affected
         ? {
             label: t('Publish update'),
@@ -181,7 +198,7 @@ function CommsBody({ data }: { data: CrComms }) {
         title: words.teamChannel(c.key),
         subtitle: [`${staffFirst(c.lastAuthorId)}: ${c.lastMessage}`, c.unread ? fill(t('{count} new'), { count: c.unread }) : null].filter(Boolean).join(' · '),
         value: c.unread ? String(c.unread) : undefined,
-        action: c.unread ? { label: t('Mark as read'), run: { kind: 'mark_read', channel: c.key }, result: t('Read') } : undefined,
+        action: c.unread ? { label: t('Open the channel'), run: { kind: 'mark_read', channel: c.key }, result: t('Channel opened') } : undefined,
       }),
     ),
     {
@@ -268,7 +285,7 @@ function CommsBody({ data }: { data: CrComms }) {
           <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-3 desktop:gap-4">
             {TABS.map((key) => (
               <TabPanel key={key} id={key}>
-                <CrPanel title={tabLabel(key)}>
+                <CrPanel title={t('Communication centre')}>
                   {lines[key].length ? (
                     lines[key].map(({ key: lineKey, action, ...row }) => (
                       <CrActionRow
@@ -326,7 +343,11 @@ function AnnouncementDrawer({ open, onClose, data }: { open: boolean; onClose: (
   const { announce } = useTicketsGroupActions()
   const [audience, setAudience] = useState<CrAudienceKey>(data.activeIncident ? 'incident_affected' : 'all')
   const [channelSet, setChannelSet] = useState(0)
-  const [message, setMessage] = useState('')
+  /* During an incident the drawer opens with the recovery update drafted, as
+   * the design prepares it; otherwise it starts empty. */
+  const [message, setMessage] = useState(() =>
+    data.activeIncident ? t('Update: invoice submission to ZATCA is back to normal. All held invoices have been sent.') : '',
+  )
   const [later, setLater] = useState(false)
   const [sendAt, setSendAt] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -394,7 +415,7 @@ function AnnouncementDrawer({ open, onClose, data }: { open: boolean; onClose: (
         </ChipGroup>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-semibold text-heading">{t('Message')}</span>
+          <span className="text-[13px] font-semibold text-heading">{t('The message')}</span>
           <Textarea rows={4} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={1000} invalid={error !== null && !message.trim()} />
         </label>
 

@@ -9,11 +9,16 @@ import { renderWithProviders } from './helpers/render'
  *  panel shows both, sends the customer their link and reports what the
  *  messaging boundary answered — an acceptance at best, never a delivery.
  */
-const { issue } = vi.hoisted(() => ({ issue: vi.fn() }))
+const { issue, updateEstimate } = vi.hoisted(() => ({ issue: vi.fn(), updateEstimate: vi.fn() }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/repository')>()
-  return { ...actual, isLive: true, approvalLinks: { issue, revoke: vi.fn() } }
+  return {
+    ...actual,
+    isLive: true,
+    approvalLinks: { issue, revoke: vi.fn() },
+    repository: { ...actual.repository, estimates: { ...actual.repository.estimates, update: updateEstimate } },
+  }
 })
 
 const { EstimateCustomerPanel } = await import('@/screens/workshop/EstimateCustomerPanel')
@@ -42,15 +47,21 @@ describe('EstimateCustomerPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: /Send approval link/ }))
 
     expect(issue).toHaveBeenCalledWith('01EST', { channel: 'sms' })
+    // Already sent: nothing to put forward.
+    expect(updateEstimate).not.toHaveBeenCalled()
     expect(await screen.findByText('Sent. The provider accepted the message.')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Approval link' })).toHaveValue('https://example.test/estimate-approval?token=tok')
   })
 
   it('tells the advisor to copy the link when messaging is not set up', async () => {
     issue.mockResolvedValueOnce(link('unavailable'))
+    updateEstimate.mockResolvedValueOnce({ id: 'EST-1', status: 'sent' })
     renderWithProviders(<EstimateCustomerPanel estimate={{ id: 'EST-1', status: 'draft', customerSignedAt: null }} />, { role: 'advisor' })
 
     await userEvent.click(screen.getByRole('button', { name: /Send approval link/ }))
+    // SAL-11: sending a draft puts it forward first; the link follows.
+    expect(updateEstimate).toHaveBeenCalledWith('EST-1', { status: 'sent' }, expect.anything())
+    expect(updateEstimate.mock.invocationCallOrder[0]).toBeLessThan(issue.mock.invocationCallOrder.at(-1)!)
     expect(await screen.findByText(/Messaging is not set up for this garage/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Copy link/ })).toBeInTheDocument()
   })

@@ -99,7 +99,10 @@ export const zatcaStatusView = z.object({
   configured: z.boolean(),
   missing: z.array(z.string()),
   unit: zatcaUnitView.nullable(),
-  queue: z.record(zatcaSubmissionStatus, z.number().int().nonnegative()),
+  /* `partialRecord`, not `record`: zod 4 reads an enum-keyed record as
+   * exhaustive, and the whole point here is that a status with no rows is
+   * absent rather than zero. */
+  queue: z.partialRecord(zatcaSubmissionStatus, z.number().int().nonnegative()),
 })
 export type ZatcaStatusView = z.infer<typeof zatcaStatusView>
 

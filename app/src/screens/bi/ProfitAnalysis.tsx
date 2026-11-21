@@ -3,10 +3,9 @@ import { Link } from 'react-router'
 import { Section } from '@/components/shell/FeatureScreen'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Card } from '@/components/ui/Card'
-import { Icon } from '@/components/ui/Icon'
 import { EmptyState } from '@/components/ui/States'
-import { MobileActionBar, MobileCardHeader, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
+import { MobileCardHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -19,7 +18,8 @@ import {
   ReportState,
   usePeriodChoice,
 } from '@/screens/accounting/PeriodControls'
-import { ExportPrintActions, ReportGap, ServerTotalsNote } from '@/screens/accounting/ReportControls'
+import { ExportPrintActions, ServerTotalsNote } from '@/screens/accounting/ReportControls'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { downloadCsv, toCsv } from '@/screens/accounting/reporting'
 import { HalalasCell } from '@/screens/accounting/StatementViews'
 import { BarList } from './BiViews'
@@ -34,9 +34,9 @@ import { useProfitReport } from './useBiReports'
  *  Desktop: breadcrumb, title, the board's link to Expenses and its export,
  *  then the key-figures row and the income statement, with the screen's own
  *  by-month, by-branch and by-service views below — the boards do not draw
- *  them, and they are what this screen was for. Phone: `MobileSubHeader` over
- *  one scroller over `MobileActionBar`; `/profit-analysis` is in
- *  `OWNS_MOBILE_CHROME`.
+ *  them, and they are what this screen was for. Phone: the shell's app bar
+ *  titled «Profit & Loss», `PhoneBoard`'s `h1` over the content, and the
+ *  export and print in a `BottomActionBar`.
  *
  *  Every figure is the server's. The boards' gross margin, COGS and gross
  *  profit lines, the labour/parts revenue split, the month-on-month change
@@ -176,7 +176,6 @@ function KeyFigures({ data }: { data: ProfitReport }) {
 export function ProfitAnalysis() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const { choice, setChoice, query } = usePeriodChoice()
   const report = useProfitReport(query)
   const data = report.data
@@ -204,11 +203,9 @@ export function ProfitAnalysis() {
 
   const content =
     biReports === null ? (
-      <ReportGap
-        icon="TrendingUp"
-        title="Profit Analysis"
-        collection="GET /bi/reports/profit"
-        detail="Profit is derived by the server from the posted ledger. This build has no API configured, so no figure is shown."
+      <NotAvailable
+        title="Income statement"
+        reason="Profit is worked out on the workshop's server from the posted ledger, which this build is not connected to."
       />
     ) : (
       <>
@@ -273,36 +270,17 @@ export function ProfitAnalysis() {
 
   if (isMobile) {
     return (
-      <>
-        <MobileSubHeader
-          backTo="/expenses"
-          title={t('Profit & Loss')}
-          subtitle={t('From the posted ledger')}
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws no overflow control; the tablet gate
-                   requires a visible menu button on every app-shell route at a
-                   phone width, so it is added as on the other ported screens. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null
-          }
-        />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-          <div className="flex flex-wrap items-center gap-2">
-            {badge}
-            {picker}
-          </div>
-          {content}
+      <PhoneBoard
+        title="Profit & Loss"
+        subtitle="From the posted ledger"
+        actionBar={<div className="flex flex-wrap gap-2">{actions}</div>}
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          {badge}
+          {picker}
         </div>
-        <MobileActionBar primary={<div className="flex flex-wrap gap-2">{actions}</div>} />
-      </>
+        {content}
+      </PhoneBoard>
     )
   }
 

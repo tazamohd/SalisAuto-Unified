@@ -23,6 +23,7 @@
     "paths": {
       "@/*": ["./src/*"],
       "@contract": ["../packages/contract/src/index"],
+      "@contract/auth": ["../packages/contract/src/entities/auth"],
       "zod": ["./node_modules/zod"]
     }
   },

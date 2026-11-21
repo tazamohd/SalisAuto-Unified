@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { ClientPortalLiveTracking } from '@/screens/portals/client/ClientPortalLiveTracking'
 
 /** Client portal · Live Tracking. Besides the progress rail, the page carries
  *  the customer's three work cards — Approval needed, Ready for pickup (the

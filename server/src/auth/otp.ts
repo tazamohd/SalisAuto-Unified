@@ -22,7 +22,9 @@ import { createHash, randomInt, timingSafeEqual } from 'node:crypto'
 import { and, desc, eq, gt, inArray, isNull } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { otpChallenges } from '../db/schema'
+import type { Database } from '../db/client'
 import type { Tx } from '../db/tenant'
+import { withAuthPlane } from './context'
 import type { AuthConfig } from './config'
 
 export const OTP_LENGTH = 6
@@ -78,6 +80,10 @@ export interface OtpTransport {
    *  `send`, so a worker never claims "reminder sent" for a message that was
    *  never delivered. */
   notify?(message: { channel: OtpChannel; destination: string; body: string }): Promise<void>
+  /** Whether `send` on this channel has a provider to try. `false` means `send`
+   *  would throw `TransportUnavailable` without attempting anything; omitted
+   *  means the transport carries every channel it is configured for. */
+  canSend?(channel: OtpChannel): boolean
 }
 
 export class TransportUnavailable extends Error {
@@ -87,6 +93,20 @@ export class TransportUnavailable extends Error {
     this.name = 'TransportUnavailable'
     this.detail = detail
   }
+}
+
+/** Refuses up front, before anything is written, when no provider could carry a
+ *  code on `channel`. Callers that write a challenge and then send — the send
+ *  must stay outside the transaction, since a live send opens its own ledger
+ *  transaction on the pool — use this so a deployment with no provider does not
+ *  leave behind a challenge whose `created_at` starts the resend cooldown for a
+ *  code that was never sent. */
+export function assertCanDeliver(transport: OtpTransport, channel: OtpChannel): void {
+  if (transport.configured && transport.canSend?.(channel) !== false) return
+  throw new TransportUnavailable(
+    `No messaging provider on this deployment can deliver ${channel} codes. ` +
+      'Set OTP_TRANSPORT and the provider credentials for that channel.',
+  )
 }
 
 /** The default. Refuses rather than pretending. */
@@ -459,6 +479,48 @@ export async function peekRecoveryToken(
   if (!codesMatch(challenge.codeHash, hashCode(parts.code))) return null
 
   return { destination: challenge.destination }
+}
+
+/* ------------------------------------------------------- route-plane entry
+ *
+ * `otp_challenges` is authentication material with no tenant column, so the
+ * database confines it to the platform scope (0166). Everything inside
+ * `src/auth` already reaches it through `withAuthPlane`. Three route files
+ * also issue or verify bound challenges — estimate approval, the public
+ * approval link, and repair-case consent/sign-off — and they used to pass
+ * their `withTenant` transaction straight in, which worked only because the
+ * table had no policy. These wrappers are the door they use instead: they
+ * open the auth plane themselves, so a route can never reach the table under
+ * a tenant scope, and `src/auth` stays the only module that names
+ * `withAuthPlane` (isolation.test.ts fences exactly that).
+ *
+ * The challenge runs in its own committed transaction, not the caller's:
+ * a code that was issued and SMS-delivered must survive the tenant write
+ * that follows failing, or the cooldown would not apply to the retry — the
+ * same ordering `registerCustomer` already documents ("After the commit,
+ * never inside it"). */
+
+/** Issues a bound approval challenge on the auth plane, for routes. */
+export async function issueBoundChallengeOnAuthPlane(
+  db: Database,
+  input: {
+    destination: string
+    binding: { purpose: OtpPurpose; subjectId: string }
+  },
+  config: AuthConfig,
+): Promise<IssuedChallenge> {
+  return withAuthPlane(db, (tx) =>
+    issueChallenge(tx, { channel: 'approval', destination: input.destination, binding: input.binding }, config),
+  )
+}
+
+/** Verifies a bound approval challenge on the auth plane, for routes. */
+export async function verifyBoundChallengeOnAuthPlane(
+  db: Database,
+  input: { challengeId: string; code: string; destination: string; purpose: OtpPurpose; subjectId: string },
+  config: AuthConfig,
+): Promise<OtpVerdict> {
+  return withAuthPlane(db, (tx) => verifyBoundChallenge(tx, input, config))
 }
 
 /** Live challenges for a destination, used by the tests and by the throttle. */

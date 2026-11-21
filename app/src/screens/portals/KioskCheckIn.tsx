@@ -1,13 +1,14 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
-import { ErrorState, Loading, SuccessState } from '@/components/ui/States'
+import { ErrorState, Loading, ReadOnlyNotice, SuccessState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { isLive, repository } from '@/data/repository'
 import { useCollection, useCreate, type RowOf } from '@/data/useCollection'
 import { todayIso, type CustomerRow, type VehicleRow } from './portal-data'
+import { KIOSK_COUNTDOWN_SECONDS, useKioskIdleReset } from './useKioskIdleReset'
 
 type Step = 'identify' | 'vehicle' | 'service' | 'done'
 const STEPS: Step[] = ['identify', 'vehicle', 'service', 'done']
@@ -119,6 +120,26 @@ async function identify(phone: string, plate: string): Promise<Identity> {
   }
 }
 
+/* The kiosk is a public terminal: whoever types a plate or a phone number is
+ * not necessarily its owner. What it shows back is just enough for the owner
+ * to recognise themselves — each name part's first letter, and a plate's last
+ * three characters — never the full name or plate of somebody else's record.
+ * The booking itself still carries the real record. */
+export function maskName(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => `${Array.from(part)[0] ?? ''}•••`)
+    .join(' ')
+}
+
+export function maskPlate(plate: string): string {
+  const chars = Array.from(plate.replace(/\s+/g, ''))
+  if (chars.length <= 3) return '•••'
+  return `•••${chars.slice(-3).join('')}`
+}
+
 function toFound(row: VehicleRow): FoundVehicle {
   return {
     id: row._id ?? String(row.plate ?? ''),
@@ -154,22 +175,31 @@ export function KioskCheckIn() {
   const [looking, setLooking] = useState(false)
   const [lookupError, setLookupError] = useState<string | null>(null)
 
+  /* Bumped by every restart. A lookup or booking still in flight when the
+   * terminal resets belongs to the walk-in who left: its late answer must not
+   * put their name, vehicles or ticket back on a screen the next person uses. */
+  const flowRef = useRef(0)
+
   const stepIndex = STEPS.indexOf(step)
 
   async function handleIdentify() {
     if (!phone.trim() && !plate.trim()) return
+    const flow = flowRef.current
     setLooking(true)
     setLookupError(null)
     try {
-      setIdentity(await identify(phone, plate))
+      const found = await identify(phone, plate)
+      if (flow !== flowRef.current) return
+      setIdentity(found)
       setStep('vehicle')
     } catch (cause) {
+      if (flow !== flowRef.current) return
       /* A failed lookup stays on this step. Advancing with an empty result
        * would be indistinguishable from "we have no record of you", and the two
        * want different answers from the person at the terminal. */
       setLookupError((cause as Error).message)
     } finally {
-      setLooking(false)
+      if (flow === flowRef.current) setLooking(false)
     }
   }
 
@@ -199,6 +229,7 @@ export function KioskCheckIn() {
     const vehicle = identity.vehicles.find((v) => v.id === selectedVehicle)
     const now = new Date()
     const timeLabel = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+    const flow = flowRef.current
     setConfirmError(null)
     try {
       await create.mutateAsync({
@@ -220,8 +251,10 @@ export function KioskCheckIn() {
           status: 'awaiting',
         } as unknown as Partial<RowOf<'appointments'>>,
       })
+      if (flow !== flowRef.current) return
       setStep('done')
     } catch (cause) {
+      if (flow !== flowRef.current) return
       setConfirmError((cause as Error).message)
     }
   }
@@ -230,6 +263,8 @@ export function KioskCheckIn() {
    *  included: the next person to walk up must not find the last one's name or
    *  their vehicles on the screen. */
   function handleRestart() {
+    flowRef.current += 1
+    setLooking(false)
     setStep('identify')
     setPhone('')
     setPlate('')
@@ -239,6 +274,11 @@ export function KioskCheckIn() {
     setIdentity(EMPTY_IDENTITY)
     setLookupError(null)
   }
+
+  /* Past step one the screen shows who the walk-in is. Left untouched, it
+   * clears itself rather than waiting for the next stranger to press
+   * "New Check-In". */
+  const idleSecondsLeft = useKioskIdleReset(step !== 'identify', handleRestart)
 
   return (
     <main id="main-content" className="flex min-h-viewport flex-col bg-page">
@@ -257,6 +297,12 @@ export function KioskCheckIn() {
         </div>
         <LanguageToggle />
       </header>
+
+      {isLive ? null : (
+        <div className="px-6 pt-4">
+          <ReadOnlyNotice message={t('This build reads demo data. Saving needs the API — set VITE_API_URL.')} />
+        </div>
+      )}
 
       {/* Progress indicator */}
       <div role="group" aria-label={t('Check-in progress')} className="flex items-center justify-center gap-2 px-6 py-4">
@@ -306,6 +352,7 @@ export function KioskCheckIn() {
       {/* Step content */}
       <div className="flex flex-1 items-start justify-center px-4 py-6">
         <div className="w-full max-w-lg animate-fade-up motion-reduce:animate-none">
+          <IdleNotice secondsLeft={idleSecondsLeft} />
           {step === 'identify' ? (
             <IdentifyStep
               phone={phone}
@@ -344,6 +391,35 @@ export function KioskCheckIn() {
         </div>
       </div>
     </main>
+  )
+}
+
+/** The warning before an untouched terminal clears itself.
+ *
+ *  The live region is always mounted so assistive technology is listening
+ *  before the warning arrives, and it carries one sentence announced once per
+ *  countdown; the ticking number beside it is visual only, so a screen reader
+ *  is not read a new number every second. */
+function IdleNotice({ secondsLeft }: { secondsLeft: number | null }) {
+  const { t } = usePreferences()
+  const counting = secondsLeft !== null
+  return (
+    <div role="status" aria-live="polite" aria-atomic="true">
+      {counting ? (
+        <div className="mb-4 flex items-center gap-3 rounded-xl border border-salis-orange bg-tint-orange p-4 text-salis-orange-ink">
+          <Icon name="Timer" size={24} aria-hidden />
+          <p className="flex-1 text-start font-action text-sm font-medium">
+            {t('Still there? This screen clears in {seconds} seconds. Touch anywhere to continue.').replace(
+              '{seconds}',
+              String(KIOSK_COUNTDOWN_SECONDS),
+            )}
+          </p>
+          <span aria-hidden className="font-display text-2xl font-black tabular-nums" dir="ltr">
+            {secondsLeft}
+          </span>
+        </div>
+      ) : null}
+    </div>
   )
 }
 
@@ -433,8 +509,15 @@ function IdentifyStep({
       </div>
 
       {error ? (
-        <p role="alert" className="text-sm text-salis-red">
+        <p role="alert" className="text-sm text-orange-ink">
           {t('We could not reach the workshop’s records. Please try again.')}
+        </p>
+      ) : null}
+
+      {!isLive ? (
+        <p role="status" className="flex items-center gap-1.5 text-sm text-muted">
+          <Icon name="Info" size={16} />
+          {t('Self check-in needs the workshop’s live server, and this build has none. Please check in at the front desk.')}
         </p>
       ) : null}
 
@@ -512,7 +595,7 @@ function VehicleStep({
         <h2 className="font-display text-xl font-bold text-heading">{t('Select Your Vehicle')}</h2>
         <p className="mt-1 text-sm text-muted">
           {customerName
-            ? `${t('Welcome back')}${rtl ? '، ' : ', '}${customerName}`
+            ? `${t('Welcome back')}${rtl ? '، ' : ', '}${maskName(customerName)}`
             : t('Choose the vehicle for this visit')}
         </p>
       </div>
@@ -530,7 +613,7 @@ function VehicleStep({
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-base font-semibold text-heading">{v.make}</p>
-              <p className="mt-0.5 font-mono text-sm text-muted" dir="ltr">{v.plate}</p>
+              <p className="mt-0.5 font-mono text-sm text-muted" dir="ltr">{maskPlate(v.plate)}</p>
             </div>
             <Icon name="ChevronRight" size={20} className="text-muted" aria-hidden />
           </button>
@@ -592,6 +675,9 @@ function ServiceStep({
               key={label}
               type="button"
               onClick={() => onSelect(label)}
+              /* The selection was drawn only in colour; a screen reader
+                 heard eight identical buttons and no choice. */
+              aria-pressed={selected === label}
               className={
                 'flex min-h-[80px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border p-4 text-center transition-all ' +
                 (selected === label
@@ -647,12 +733,9 @@ function DoneStep({ onRestart }: { onRestart: () => void }) {
         <p className="max-w-sm text-sm text-muted">
           {t('Your service advisor will be with you shortly. Please have a seat in the waiting area.')}
         </p>
-        <div className="rounded-xl border border-border bg-inset p-4">
-          <p className="text-xs text-muted">{t('Estimated Wait Time')}</p>
-          <p className="mt-1 font-display text-3xl font-black text-heading" dir="ltr">
-            15 <span className="text-base font-normal text-muted">{t('min')}</span>
-          </p>
-        </div>
+        {/* No wait time. This printed a fixed "15 min" to every walk-in, and
+            nothing (no queue length, no bay load) computes one: a figure the
+            customer plans around has to come from somewhere. */}
         <Button size="lg" variant="outline" className="h-14 w-full text-base" onClick={onRestart}>
           <Icon name="RotateCcw" size={20} />
           {t('New Check-In')}

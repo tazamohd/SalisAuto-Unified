@@ -38,7 +38,7 @@ const requisitionHeaderSchema = z.object({
   requesterName: z.string().trim().min(1, 'Name the branch and department raising this.').max(200),
   department: z.string().trim().max(160),
   priority: z.enum(['low', 'normal', 'high', 'urgent'], {
-    errorMap: () => ({ message: 'Pick a priority.' }),
+    message: 'Pick a priority.',
   }),
   neededBy: z.string().trim(),
   notes: z.string().trim().max(2000, 'Keep notes under 2000 characters.'),

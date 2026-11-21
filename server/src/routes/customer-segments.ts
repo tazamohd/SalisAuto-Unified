@@ -54,7 +54,7 @@ const SAMPLE_SIZE = 10
 type Row = typeof segments.$inferSelect
 
 function parse<T>(
-  schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: Array<{ message: string; path: Array<string | number> }> } } },
+  schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: Array<{ message: string; path: PropertyKey[] }> } } },
   body: unknown,
 ): T {
   const parsed = schema.safeParse(body ?? {})
