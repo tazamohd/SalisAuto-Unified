@@ -9,16 +9,21 @@ test.describe('Supplier Portal (Golden Path 21)', () => {
 
     test('supplier portal loads for the supplier account', async ({ page }) => {
       await gotoReady(page, '/supplier-portal')
+      /* The supplier's home reads its own overview from the server, so the
+       * mock lane (no API) names that endpoint instead of inventing a
+       * supplier, orders or performance figures. */
       const text = await bodyText(page)
-      expect(text).toContain('Al-Jazira Parts Co.')
-      expect(text).toContain('Active Orders')
-      expect(text).toContain('Performance Metrics')
+      expect(text).toContain('Supplier Portal')
+      expect(text).toContain('This portal reads live records only')
+      expect(text).toContain('portal/supplier/overview')
+      expect(text).not.toContain('Performance Metrics')
     })
 
     test('supplier orders page loads', async ({ page }) => {
       await gotoReady(page, '/supplier-portal/orders')
       const text = await bodyText(page)
-      expect(text.length).toBeGreaterThan(0)
+      expect(text).toContain('Orders')
+      expect(text).toContain('portal/supplier/overview')
     })
   })
 
@@ -88,7 +93,7 @@ test.describe('Supplier portal lifecycle', () => {
     const supplierPage = await supplierCtx.newPage()
 
     await gotoReady(supplierPage, '/supplier-portal')
-    expect(await bodyText(supplierPage)).toContain('Al-Jazira Parts Co.')
+    expect(await bodyText(supplierPage)).toContain('portal/supplier/overview')
 
     await gotoReady(supplierPage, '/supplier-portal/orders')
     expect((await bodyText(supplierPage)).length).toBeGreaterThan(0)

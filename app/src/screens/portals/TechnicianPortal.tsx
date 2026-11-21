@@ -24,10 +24,14 @@ import { detailRoute, isDone, isInProgress, todayIso, type AppointmentRow } from
  *  the branch's board through the same screen. */
 export function TechnicianPortal() {
   const { t } = usePreferences()
-  const { userName, roleLabel } = useSession()
+  const { userName, roleLabel, can } = useSession()
 
   const jobs = useCollection('jobs')
-  const appointments = useCollection('appointments')
+  /* The QC inspector holds `portaltech` but not `appointments`, so for them the
+   * read would only ever 403 and paint an error over a working portal. Asked
+   * only of a role that may read it; otherwise the schedule is left out. */
+  const mayReadSchedule = can('appointments', 'v')
+  const appointments = useCollection('appointments', undefined, { enabled: mayReadSchedule })
   /* The shift chip's truth: this technician's own punches, newest first. The
    *  live build reads them through the same collection the attendance screen
    *  does; a build with no API holds no punches (the fixture stays empty by
@@ -52,7 +56,7 @@ export function TechnicianPortal() {
     { label: 'Assigned', value: active.length },
     { label: 'In Progress', value: rows.filter(isInProgress).length },
     { label: 'Completed', value: rows.filter(isDone).length },
-    { label: 'Today', value: schedule.length },
+    ...(mayReadSchedule ? [{ label: 'Today', value: schedule.length }] : []),
   ] as const
 
   return (
@@ -92,7 +96,7 @@ export function TechnicianPortal() {
             </Link>
           )}
         </div>
-        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <dl className={mayReadSchedule ? 'grid grid-cols-2 gap-2 sm:grid-cols-4' : 'grid grid-cols-3 gap-2'}>
           {stats.map((stat) => (
             <div key={stat.label} className="rounded-[10px] bg-white/10 p-2.5 text-center">
               <dd className="font-display text-xl font-black leading-none" dir="ltr">
@@ -189,52 +193,56 @@ export function TechnicianPortal() {
         </>
       )}
 
-      <h2 className="font-display text-[13px] font-bold text-heading">{t("Today's Schedule")}</h2>
-      {appointments.isLoading ? (
-        <Loading inline label="Loading schedule..." />
-      ) : appointments.isError ? (
-        <ErrorState
-          description={appointments.error?.message}
-          onRetry={() => void appointments.refetch()}
-        />
-      ) : schedule.length === 0 ? (
-        <Card className="p-5">
-          <EmptyState
-            icon="Calendar"
-            title={t('Nothing scheduled today')}
-            description={t('Appointments for your bay appear here.')}
+      {mayReadSchedule ? (
+        <>
+        <h2 className="font-display text-[13px] font-bold text-heading">{t("Today's Schedule")}</h2>
+        {appointments.isLoading ? (
+          <Loading inline label="Loading schedule..." />
+        ) : appointments.isError ? (
+          <ErrorState
+            description={appointments.error?.message}
+            onRetry={() => void appointments.refetch()}
           />
-        </Card>
-      ) : (
-        <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {schedule.map((slot, index) => (
-            <li
-              key={slot._id ?? `${t(slot.time)}-${index}`}
-              className="flex items-center gap-2.5 rounded-xl border border-border bg-card p-3"
-            >
-              <span className="flex flex-shrink-0 rounded-lg bg-tint-bright p-1.5 text-salis-bright-ink">
-                <Icon name="Clock" size={14} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-semibold text-heading">
-                  {t(slot.svc)}
+        ) : schedule.length === 0 ? (
+          <Card className="p-5">
+            <EmptyState
+              icon="Calendar"
+              title={t('Nothing scheduled today')}
+              description={t('Appointments for your bay appear here.')}
+            />
+          </Card>
+        ) : (
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {schedule.map((slot, index) => (
+              <li
+                key={slot._id ?? `${t(slot.time)}-${index}`}
+                className="flex items-center gap-2.5 rounded-xl border border-border bg-card p-3"
+              >
+                <span className="flex flex-shrink-0 rounded-lg bg-tint-bright p-1.5 text-salis-bright-ink">
+                  <Icon name="Clock" size={14} />
                 </span>
-                <span className="mt-0.5 block truncate text-[11px] text-muted">
-                  {slot.veh} · {t(slot.bay)}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-semibold text-heading">
+                    {t(slot.svc)}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[11px] text-muted">
+                    {slot.veh} · {t(slot.bay)}
+                  </span>
                 </span>
-              </span>
-              <span className="text-end">
-                <span className="font-mono text-[11px] font-semibold text-heading" dir="ltr">
-                  {t(slot.time)}
+                <span className="text-end">
+                  <span className="font-mono text-[11px] font-semibold text-heading" dir="ltr">
+                    {t(slot.time)}
+                  </span>
+                  <span className="block text-[10px] text-muted" dir="ltr">
+                    {slot.mins} {t('min')}
+                  </span>
                 </span>
-                <span className="block text-[10px] text-muted" dir="ltr">
-                  {slot.mins} {t('min')}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+              </li>
+            ))}
+          </ul>
+        )}
+        </>
+      ) : null}
     </div>
   )
 }

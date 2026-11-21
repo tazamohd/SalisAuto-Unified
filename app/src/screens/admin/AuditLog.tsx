@@ -9,8 +9,11 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { useSession } from '@/providers/SessionProvider'
+import { saveBlob } from './admin-shared'
 import { auditLogApi, isLive, type AuditLogEntry } from '@/data/repository'
 
 type FilterKey = 'all' | 'auth' | 'data' | 'system'
@@ -142,6 +145,32 @@ export function AuditLog() {
   const isMobile = useIsMobile()
   const [filter, setFilter] = useState<FilterKey>('all')
   const [search, setSearch] = useState('')
+  const [exporting, setExporting] = useState(false)
+  const toast = useToast()
+  const { can } = useSession()
+  /* The server refuses without `audit:x`; a role that would only be refused
+   * is not offered the button. */
+  const mayExport = auditLogApi !== null && can('audit', 'x')
+
+  /* The chip's category goes with the file. The search box is not sent: it
+   * also matches the translated sentence each row reads as, which the server
+   * cannot see, so it would narrow the file differently from the screen. */
+  const exportCsv = async () => {
+    if (!auditLogApi) return
+    setExporting(true)
+    try {
+      const csv = await auditLogApi.exportCsv({ category: filter === 'all' ? undefined : filter })
+      saveBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `audit-log-${new Date().toISOString().slice(0, 10)}.csv`)
+    } catch (error) {
+      toast.show({
+        title: t('Could not export the audit log'),
+        description: error instanceof Error ? error.message : String(error),
+        error: true,
+      })
+    } finally {
+      setExporting(false)
+    }
+  }
 
   const query = useQuery<AuditLogEntry[]>({
     queryKey: ['audit-log', filter],
@@ -202,10 +231,12 @@ export function AuditLog() {
             <p className="mt-0.5 text-sm text-muted">{t('Track all system actions')}</p>
           </div>
         </div>
-        <Button variant="subtle" disabled={!isLive}>
-          <Icon name="Download" size={14} />
-          {t('Export')}
-        </Button>
+        {mayExport ? (
+          <Button variant="subtle" disabled={exporting} onClick={() => void exportCsv()}>
+            <Icon name="Download" size={14} />
+            {exporting ? t('Exporting...') : t('Export')}
+          </Button>
+        ) : null}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">

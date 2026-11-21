@@ -30,12 +30,12 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 74,
-    "crudRead": 239,
+    "crudRead": 236,
     "crudUpdate": 73,
     "crudDelete": 47,
     "unregisteredDesigns": 1,
     "orphanScreenFiles": 49,
-    "productionReady": 191
+    "productionReady": 192
   },
   "statusLadder": {
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
@@ -43,9 +43,9 @@
       "DISCOVERED": 0,
       "IMPLEMENTED": 62,
       "DATA_BACKED": 50,
-      "TESTED": 109,
+      "TESTED": 108,
       "VISUAL_VERIFIED": 0,
-      "PRODUCTION_READY": 191,
+      "PRODUCTION_READY": 192,
       "BLOCKED": 31,
       "REFERENCE_ONLY": 28
     },

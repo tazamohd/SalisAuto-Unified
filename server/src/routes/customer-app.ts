@@ -9,8 +9,8 @@
  *
  *  **Who may call what.**
  *
- *   - Wallet, inbox and insurance are the customer's own and nobody else's. All
- *     three require `portalcustomer:v` *and* the `self` scope — a member of
+ *   - Wallet, inbox, insurance and loans are the customer's own and nobody
+ *     else's. All four require `portalcustomer:v` *and* the `self` scope — a member of
  *     staff holding `portalcustomer:v` (owner, manager, advisor, front desk,
  *     call centre, super admin) is refused with 403, not served an empty list:
  *     their scope is not narrowed by a customer, so RLS alone would hand them
@@ -54,6 +54,7 @@ import {
   customerInsuranceIncidentCreate,
   customerNotificationCreate,
   paymentTokenAttach,
+  type CustomerLoanView,
   type CustomerNotificationView,
   type MarketplaceItem,
   type PaymentMethodView,
@@ -69,6 +70,7 @@ import {
   insuranceClaims,
   insuranceIncidents,
   insurancePolicies,
+  loanContracts,
   parts,
   paymentTokens,
   services,
@@ -706,6 +708,46 @@ export function registerCustomerAppRoutes(app: FastifyInstance, deps: CustomerAp
          * Recording an incident is separate and is served by POST below. */
         canFileClaim: false,
       }
+    })
+  })
+
+  /* ────────────────────────────────────────────────────── loans (NS7 portal) */
+
+  /* The borrower's own auto-loan contracts. The `loanContracts` collection is
+   * gated on `insurance`, which the customer role does not hold (F-034), so
+   * the customer app's Loans screen had no read it was allowed to make.
+   * `loan_contracts` narrows under `r_self` (`customer_id = app_customer()`,
+   * 0014); the filter below restates it, as the insurance read does. */
+  app.get('/customer-app/loans', async (request) => {
+    const principal = principalOf(request)
+    requireCustomer(principal, 'Loan contracts')
+    const customerId = requireLinkedCustomer(principal)
+    return withTenant(deps.db, principal, async (tx) => {
+      const rows = await tx
+        .select({
+          id: loanContracts.id,
+          contractNumber: loanContracts.contractNumber,
+          status: loanContracts.status,
+          principalHalalas: loanContracts.principalHalalas,
+          rateBps: loanContracts.rateBps,
+          termMonths: loanContracts.termMonths,
+          startDate: loanContracts.startDate,
+          monthlyInstalmentHalalas: loanContracts.monthlyInstalmentHalalas,
+        })
+        .from(loanContracts)
+        .where(and(eq(loanContracts.customerId, customerId), isNull(loanContracts.deletedAt)))
+        .orderBy(desc(loanContracts.startDate), asc(loanContracts.contractNumber))
+      const contracts: CustomerLoanView[] = rows.map((row) => ({
+        id: row.id,
+        contractNumber: row.contractNumber,
+        status: row.status as CustomerLoanView['status'],
+        principalHalalas: Number(row.principalHalalas),
+        rateBps: row.rateBps,
+        termMonths: row.termMonths,
+        startDate: String(row.startDate),
+        monthlyInstalmentHalalas: Number(row.monthlyInstalmentHalalas),
+      }))
+      return { contracts }
     })
   })
 

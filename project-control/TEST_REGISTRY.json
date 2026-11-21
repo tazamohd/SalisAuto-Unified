@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 996,
-    "cases": 9914,
+    "suites": 998,
+    "cases": 9941,
     "byKind": {
       "INVENTORY_INTEGRITY": 437,
       "ACCESSIBILITY": 22,
       "E2E": 922,
       "FINANCIAL_INTEGRITY": 613,
       "SECURITY": 343,
-      "UNIT_OR_API": 7162,
+      "UNIT_OR_API": 7189,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -6515,13 +6515,16 @@
       ],
       "cases": [
         "lists staff from the API rather than the fixture rows",
+        "names each role as the reader says it, never the role's id read as a word",
         "creates a staff account directly and shows the one-time password"
       ],
-      "caseCount": 2,
+      "caseCount": 3,
       "touches": [],
       "touchesRoles": [
         "owner",
         "parts",
+        "hr",
+        "qc",
         "technician"
       ]
     },
@@ -7485,9 +7488,12 @@
         "renders the header, the Change Password form with the right autocomplete hints",
         "validates the confirmation on blur, before any submit, and clears it once it matches",
         "lists what the server recorded, groups entries by day, and pins IPs LTR",
-        "filters by category chip and reports an honest empty state"
+        "filters by category chip and reports an honest empty state",
+        "exports the chosen category as a CSV file the browser saves",
+        "says so when the export is refused, rather than doing nothing",
+        "offers no Export to a role without the audit export grant"
       ],
-      "caseCount": 7,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -7541,7 +7547,8 @@
         }
       ],
       "touchesRoles": [
-        "owner"
+        "owner",
+        "advisor"
       ]
     },
     {
@@ -8896,6 +8903,31 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-LOANS-TEST-TSX",
+      "file": "app/tests/component/customer-app-loans.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerAppLoans"
+      ],
+      "cases": [
+        "shows the borrower\\'s contract with its monthly instalment from the server",
+        "says there is no finance when the borrower has none",
+        "shows the server\\'s refusal instead of an invented contract"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-app/loans",
+          "norm": "customer-app/loans"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-MARKETPLACE-TEST-TSX",
       "file": "app/tests/component/customer-app-marketplace.test.tsx",
       "kind": "UNIT_OR_API",
@@ -9045,9 +9077,10 @@
         "shows the approval card only when the server says an estimate is waiting, and opens the minted link",
         "fixture build (no API): no approval card is drawn",
         "pins \"Review and approve\" when this job has an estimate waiting",
+        "counts the stages before the current one as complete, matching the timeline\\'s \"Done\" labels",
         "does not offer another job’s approval on this job"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
@@ -10800,6 +10833,7 @@
         "a refusal",
         "customer screens",
         "supplier screen",
+        "supplier home and orders",
         "technician screens"
       ],
       "cases": [
@@ -10814,11 +10848,15 @@
         "Communications: sends a message about one of the customer’s own jobs",
         "Vendor Portal: an unlinked login is told so",
         "Vendor Portal: lists the supplier’s own orders and quotations",
+        "home: figures and rows come from the supplier\\'s own overview, with no invented performance metrics",
+        "home: a member of staff is told the portal holds its owner\\'s records",
+        "orders: lists every order without crashing, and filters by a real purchase-order status and by code",
+        "orders: Export downloads the rows on screen as CSV",
         "Parts: lists part lines on the technician’s own jobs, and no prices",
         "Documentation: lists the procedures matched to each of the technician’s jobs",
         "Software: marks the tools that cover the technician’s own jobs"
       ],
-      "caseCount": 14,
+      "caseCount": 18,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -10888,7 +10926,7 @@
         "SupplierPortal"
       ],
       "cases": [
-        "renders the orders section and its empty regions, in English and Arabic"
+        "renders its heading and the live-only notice, in English and Arabic"
       ],
       "caseCount": 1,
       "touches": [],
@@ -10905,7 +10943,7 @@
         "SupplierPortalOrders"
       ],
       "cases": [
-        "renders the heading, the empty order table and the filter, in English and Arabic"
+        "renders its heading and the live-only notice, in English and Arabic"
       ],
       "caseCount": 1,
       "touches": [],
@@ -11883,11 +11921,12 @@
       "cases": [
         "fixture: shows the honest gap rather than an invented plan or billing figure",
         "live: shows the real current plan and request history, not fabricated ones",
+        "live: names the plan from the catalogue in the reader's language, not by its code",
         "live: filing a request calls the real create endpoint, not a fake success",
         "live: a manager may view but not file a request, per the settings module grant",
         "live: a failed read is an error state, never a substituted plan"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -12380,6 +12419,24 @@
         "data table exposes root, rows, sort buttons and the pagination summary",
         "states expose loading, empty and error with its retry",
         "modal exposes its dialog"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TIMELINE-TEST-TSX",
+      "file": "app/tests/component/timeline.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Timeline"
+      ],
+      "cases": [
+        "marks earlier steps Done, the last reached step In progress and the rest Pending",
+        "has no step in progress once the work is finished",
+        "shows a step\\'s own time instead of a status word",
+        "translates the status words in Arabic"
       ],
       "caseCount": 4,
       "touches": [],
@@ -16680,6 +16737,7 @@
         "PortalShell surfaces",
         "the surfaces this shell claims",
         "TechnicianPortal affordances",
+        "TechnicianPortal for a QC inspector",
         "TechnicianPortalMyJobs",
         "PurchaseAgentDashboard",
         "ClientPortalDashboard"
@@ -16691,11 +16749,12 @@
         "gives the purchase agent a surface whose brand link lands on a real route",
         "gives the client portal its five tabs, home first",
         "shows skeleton numerals while loading, then the current job with Open Job as its action",
+        "does not read the schedule a QC login has no grant for, and shows no schedule",
         "reads the jobs collection through the screen frame",
         "reads purchase orders and shows the honest empty state on a fixture build",
         "counts the customer collections instead of constants"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -16797,7 +16856,8 @@
         "technician",
         "procurement",
         "owner",
-        "customer"
+        "customer",
+        "qc"
       ]
     },
     {
@@ -22878,7 +22938,8 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "GET /audit-log"
+        "GET /audit-log",
+        "GET /audit-log/export"
       ],
       "cases": [
         "refuses a role with no view grant on audit (403)",
@@ -22887,14 +22948,22 @@
         "classifies session and password_reset rows as auth, unattended/non-api rows as system, everything else as data",
         "?category=auth narrows to session and password_reset rows only",
         "?q= searches action, entity and reason",
-        "caps the result at ?limit="
+        "caps the result at ?limit=",
+        "refuses a role without the export grant on audit (403), even one that may not view it",
+        "returns the caller organization's own trail as CSV, narrowed like the feed, never another tenant's",
+        "records itself: an export row with the count and the narrowing, written as the export happens"
       ],
-      "caseCount": 7,
+      "caseCount": 10,
       "touches": [
         {
           "method": "GET",
           "path": "/audit-log",
           "norm": "audit-log"
+        },
+        {
+          "method": "GET",
+          "path": "/audit-log/export",
+          "norm": "audit-log/export"
         }
       ],
       "touchesRoles": [
@@ -28534,6 +28603,7 @@
         "customer inbox",
         "marketplace",
         "insurance: the customer sees only their own cover, claims and incidents",
+        "loans: the borrower sees only their own contracts",
         "insurance incidents: the customer records what happened on their own account"
       ],
       "cases": [
@@ -28568,6 +28638,10 @@
         "is refused to staff holding portalcustomer:v without a self scope",
         "is refused to a customer account with no customer-record link",
         "is refused to a role without the customer-portal grant at all",
+        "Ahmed reads his seeded contract with the server's own amortised instalment, and not Omar's",
+        "a customer with no contract reads an empty list, not an error",
+        "is refused to staff holding portalcustomer:v without a self scope",
+        "is refused to a customer account with no customer-record link, and to a role without the portal grant",
         "Ahmed records an incident: 201, an INS-INC number, his customer id stamped, and a customer case event",
         "ignores a customerId in the body — the schema is strict and the session stamps the owner",
         "refuses staff holding portalcustomer:v without a self scope",
@@ -28575,7 +28649,7 @@
         "refuses a role without the customer-portal grant",
         "refuses an empty description and a missing occurredAt"
       ],
-      "caseCount": 37,
+      "caseCount": 41,
       "touches": [
         {
           "method": "POST",
@@ -28636,6 +28710,11 @@
           "method": "GET",
           "path": "/customer-app/insurance",
           "norm": "customer-app/insurance"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-app/loans",
+          "norm": "customer-app/loans"
         },
         {
           "method": "POST",
@@ -46028,14 +46107,16 @@
       ],
       "cases": [
         "returns the seeded organization's real plan, not a fabricated one",
+        "names the plan in both languages from the catalogue, so a screen never shows the bare code",
         "never returns another organization's plan or requests",
+        "leaves the names null for a plan code the catalogue does not list, rather than inventing one",
         "401s with no token",
         "files a real request with fromPlan read from the organization, not trusted from the client",
         "a manager may view the subscription but not file a request",
         "rejects an empty target plan rather than filing a request with nothing to review",
         "a technician may not view or file a subscription request"
       ],
-      "caseCount": 7,
+      "caseCount": 9,
       "touches": [
         {
           "method": "GET",

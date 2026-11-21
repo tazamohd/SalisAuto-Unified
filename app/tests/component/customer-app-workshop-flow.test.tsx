@@ -112,6 +112,18 @@ describe('CustomerJob (service tracking)', () => {
     expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/customer-app/home')
   })
 
+  it('counts the stages before the current one as complete, matching the timeline\'s "Done" labels', async () => {
+    /* It used to count the stage the car is in as complete too, so the
+     * summary read one stage ahead of the timeline beneath it. */
+    live.api!.list.mockResolvedValue({ cards: [] })
+    await tracking()
+    const timeline = await screen.findByRole('list', { name: 'Progress' })
+    const steps = within(timeline).getAllByRole('listitem')
+    const done = within(timeline).queryAllByText('Done').length
+    expect(within(timeline).getAllByText('In progress')).toHaveLength(1)
+    expect(screen.getByText(`${done} / ${steps.length}`)).toBeInTheDocument()
+  })
+
   it('does not offer another job’s approval on this job', async () => {
     live.api!.list.mockResolvedValue({ cards: [card({ code: 'SOMEOTHER', approval: APPROVAL })] })
     await tracking()

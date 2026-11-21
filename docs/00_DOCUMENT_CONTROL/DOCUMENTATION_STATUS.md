@@ -29,12 +29,12 @@
 | --- | --- | --- |
 | Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 286 tables |
 | Relationship catalogue | `server/src/db/schema.ts` | 857 relationships |
-| API reference | the route files | 1556 endpoints |
+| API reference | the route files | 1558 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 570 cells |
 | Business rules | `packages/contract/src/rules/*.ts` | 138 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 106 lifecycles |
 | Isolation and policies | `server/drizzle/*.sql` | 1016 policies |
-| Test catalogue | the spec files | 996 suites |
+| Test catalogue | the spec files | 998 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 471 screens |
 | Capability map, requirements, traceability | all of the above | 391 requirements |
 
