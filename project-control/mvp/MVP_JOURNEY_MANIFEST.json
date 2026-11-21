@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-19",
   "source": "project-control/mvp/lib/journeys.mjs, validated against MASTER_REGISTRY.json, API_REGISTRY.json, PERMISSION_REGISTRY.json, ENTITY_REGISTRY.json, GOLDEN_PATHS.json and MVP_SCREEN_CLASSIFICATION.json",
   "note": "A scope manifest, not a certification. It says which screens, calls, roles and data a journey needs and which tests assert parts of it. It does not say any journey passed, that a provider is configured, or that a test is green.",
   "totals": {
@@ -7,12 +7,12 @@
     "steps": 33,
     "screensOnJourneys": 51,
     "screenCalls": 105,
-    "screensInScopeLedger": 467,
-    "endpointsInRegistry": 1536,
+    "screensInScopeLedger": 471,
+    "endpointsInRegistry": 1547,
     "excludedScreens": 78,
-    "supportingMvpScreens": 248,
+    "supportingMvpScreens": 252,
     "notOnJourneys": {
-      "mvpScreensNotOnAJourney": 248,
+      "mvpScreensNotOnAJourney": 252,
       "full": 140,
       "reference": 28
     }
@@ -158,6 +158,7 @@
       "screens": [
         "D-CustomerPortal",
         "D-ProcurementPortal",
+        "D-FleetPortal",
         "F-070",
         "F-093",
         "F-094",
@@ -226,6 +227,7 @@
       "capability": "CAP-PROCUREMENT",
       "screens": [
         "D-Purchase-Order-Detail",
+        "D-Goods-Receipt",
         "F-056",
         "F-060",
         "F-068",
@@ -243,6 +245,23 @@
       ]
     },
     {
+      "capability": "CAP-INVENTORY",
+      "screens": [
+        "D-Parts-Catalogue",
+        "D-Part-Detail",
+        "F-054",
+        "F-055",
+        "F-059",
+        "F-061",
+        "F-062",
+        "F-063",
+        "F-064",
+        "F-066",
+        "F-067",
+        "F-232"
+      ]
+    },
+    {
       "capability": "CAP-VEHICLES",
       "screens": [
         "D-FleetContract",
@@ -257,22 +276,6 @@
         "F-031",
         "F-039",
         "F-237"
-      ]
-    },
-    {
-      "capability": "CAP-INVENTORY",
-      "screens": [
-        "D-Parts-Catalogue",
-        "F-054",
-        "F-055",
-        "F-059",
-        "F-061",
-        "F-062",
-        "F-063",
-        "F-064",
-        "F-066",
-        "F-067",
-        "F-232"
       ]
     },
     {
@@ -308,6 +311,7 @@
         "D-InvoicePreview",
         "D-FleetInvoice",
         "D-Daily-Close",
+        "D-RecordPayment",
         "F-053",
         "F-152",
         "F-166"

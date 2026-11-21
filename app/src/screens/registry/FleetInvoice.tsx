@@ -2,12 +2,10 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Card } from '@/components/ui/Card'
-import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { EmptyState, ErrorState, Loading, PermissionDenied } from '@/components/ui/States'
-import { MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { vehicleCostApi, type VehicleCostReport } from '@/data/repository'
 import { useRecord } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -38,9 +36,9 @@ import { rowId } from './writes'
  *
  *  Desktop: breadcrumb back to the fleet, title and the month, then the
  *  vehicles billed that month beside the statement's totals. Phone:
- *  `MobileSubHeader` over one scroller; the board draws no action bar and
- *  this screen has no action to put in one. `/fleet-invoice` is in
- *  `OWNS_MOBILE_CHROME`.
+ *  the shell's app bar titled «Monthly statement» with the fleet and month as
+ *  its caption, then `PhoneBoard`'s `h1` over the content; the board draws no
+ *  action bar and this screen has no action to put in one.
  *
  *  What the board draws and nothing holds, so it is absent (design gaps, see
  *  the port report): the per-job-card lines (the report is per vehicle, and an
@@ -155,7 +153,6 @@ function Totals({ report, month }: { report: VehicleCostReport; month: string })
 export function FleetInvoice() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const ref = useFleetRef()
   const [month, setMonth] = useState(() => monthOf(new Date()))
   const latestMonth = monthOf(new Date())
@@ -187,31 +184,9 @@ export function FleetInvoice() {
 
   const frame = (content: ReactNode) =>
     isMobile ? (
-      <>
-        <MobileSubHeader
-          backTo={accountHref}
-          title={title}
-          subtitle={fleet ? `${fleet.name} · ${month}` : undefined}
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws no overflow control; the tablet gate
-                   requires a visible menu button on every app-shell route at a
-                   phone width, as on the other ported screens. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null
-          }
-        />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-          {content}
-        </div>
-      </>
+      <PhoneBoard title="Monthly statement" subtitle={fleet ? `${fleet.name} · ${month}` : undefined}>
+        {content}
+      </PhoneBoard>
     ) : (
       <div className="flex w-full max-w-[1240px] flex-col gap-6">
         <nav aria-label={t('Breadcrumb')} className="flex items-center gap-2 text-[13px] text-muted">
@@ -274,7 +249,7 @@ export function FleetInvoice() {
       icon="FileText"
       title="Monthly statement"
       collection="GET /vehicle-costs"
-      detail="The statement is summed by the server from the fleet's issued invoices. This build has no API configured, so no figure is shown."
+      detail="The statement is summed on the workshop's server from the fleet's issued invoices, which this build is not connected to."
     />
   ) : costs.isLoading ? (
     <Card className="p-6">

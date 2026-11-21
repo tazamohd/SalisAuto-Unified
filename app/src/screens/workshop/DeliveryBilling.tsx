@@ -579,7 +579,7 @@ export function InvoicePreview({
       </dl>
       {money.fromServer ? null : (
         <p className="m-0 text-xs text-muted">
-          {t('The subtotal and VAT split is computed by the API. Set VITE_API_URL to see it.')}
+          {t("The subtotal and VAT split is computed on the workshop's server, which this build is not connected to.")}
         </p>
       )}
 

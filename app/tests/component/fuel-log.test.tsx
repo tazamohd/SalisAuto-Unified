@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { FuelLog } from '@/screens/fleet/FuelLog'
 
 /** Fuel Log (MM-04, N05) — the fills, and the reconciliation that reads them
  *  back.

@@ -1,5 +1,19 @@
 # Workshop Flow canvas → app: difference and plan to finish
 
+> **PORT COMPLETE — 2026-11-18.** `npm run check-design-coverage` reports
+> **72 of 72 boards ported and swept, 0 owed**. The gate derives its denominator
+> from `project/workshop-flow/canvas.json` (291 boards → 80 stems → 72 deliverable
+> screens, the seven non-screens and the Main/Dashboard merge spelled out in its
+> header), so "done" is a command exiting 0 with a count of 0, not a claim in a
+> status file. §7's four questions are answered below in place. The phases that
+> follow were written before the work and are kept as the record of what was
+> planned; every screen they name now exists, including the eight net-new ones
+> (Arrivals as `ReceptionQueue`, PartDetail, GoodsReceipt, DailyClose, ClaimSubmit,
+> ClaimSettlement, FleetPlan, FleetInvoice) and the two identity re-matches
+> recorded in the Phase 2 table (TechBoard → `TechnicianManagement`, the board
+> being the roster, not a bay board; TechMyJobs → `TechnicianAppHome`, the board
+> being the phone dashboard).
+
 Compares the Claude design canvas **"SALIS AUTO — Workshop Flow"**
 (`https://claude.ai/code/artifact/bfa35329-5e3f-4339-a267-fadac4cf0260`) against this
 repository as it stands on `feature/port-16-boards`, and sets out the remaining work.
@@ -441,27 +455,35 @@ per-line accept checkbox lives on the customer approval screen, which sends
 - Bulk actions on the job card list — real per-card assignment exists, a bulk route
   does not, and `DataTable` has no row selection.
 
-### Phase 3 — parts and purchasing (8 screens)
+### Phase 3 — parts and purchasing (8 screens) — **DONE**, verified in the coverage gate
 Inventory → **PartDetail** → PartsRequest → PartsQuotes → PurchaseOrder →
 **GoodsReceipt** → Suppliers → SupplierBills. Two net-new. This completes the Stepper's
-parts flow.
+parts flow. `PartDetail` (`app/src/screens/parts/PartDetail.tsx`) and `GoodsReceipt`
+(`app/src/screens/network/GoodsReceipt.tsx`) both exist; the gate sweeps their
+variants with the rest.
 
-### Phase 4 — money (10 screens)
+### Phase 4 — money (10 screens) — **DONE**, verified in the coverage gate
 Quotes, QuoteNew, Invoices, InvoiceDetail, RecordPayment, Receivables, Expenses,
 BankRecon, ProfitLoss, **DailyClose**. One net-new. ZATCA constraints apply to every
-invoice surface.
+invoice surface. `DailyClose` is `app/src/screens/finance/DailyClose.tsx`.
 
-### Phase 5 — the long tail (34 screens)
+### Phase 5 — the long tail (34 screens) — **DONE**, verified in the coverage gate
 Customers & vehicles (5) · Insurance incl. **ClaimSubmit**/**ClaimSettlement** (4) ·
 Fleet incl. **FleetPlan**/**FleetInvoice** (4) · Reports incl. **RevenueReport** (3) ·
 Inbox & call centre (4) · Reviews & campaigns (2) · People & HR (4) · Settings (4) ·
 Sign-in & onboarding (3, WorkshopSetup blocked) · System states (2) ·
 Customer app incl. **CustomerJob** (5).
+`ClaimSubmit`, `FleetPlan`, `FleetInvoice`, `RevenueByService` all exist on disk;
+WorkshopSetup's wizard/contract mismatch (§5) remains the one board whose screen
+predates real registration data — the coverage gate counts its screen, not that gap.
 
-### Phase 6 — close out
+### Phase 6 — close out — **DONE**, except the server suite
 Dark-mode pass over every ported screen against its `.Dark` board; mobile pass against
 `.Mobile`; `Inspection.Tablet`; refresh `STATUS.json` / `MASTER_SCOPE_REGISTRY.md` /
 `SCREEN_REGISTRY.json`; run the full gate suite plus the server suite once Postgres is up.
+The variant sweep is what `check-design-coverage`'s "ported and swept" verifies; the
+registry refresh runs inside `npm run gates`. Still owed: the server suite on a live
+Postgres (§5), whenever the database is back.
 
 ### Per-screen checklist
 1. Read all four boards (`X`, `X.Dark`, `X.Mobile`, `X.Mobile.Dark`) — never one.
@@ -475,20 +497,23 @@ Dark-mode pass over every ported screen against its `.Dark` board; mobile pass a
 
 ---
 
-## 7. Still open
+## 7. Still open — **all four answered**, recorded here rather than deleted
 
-1. **Which dashboard direction?** The canvas offers default, Bento, Floor and Night, and
-   its own note says "A is the dashboard at the top" — which does not identify a file.
-   Blocks Phase 2's Dashboard only.
-2. **Does the new canvas replace the old one, or extend it?** The old canvas has 116
-   screens the new one does not. If the new one is authoritative for its 75, the port
-   script and the registry need two sources, not one. Blocks Phase 0.4.
-3. **Is the 16-board brief still the scope, or is it all 75?** This plan assumes 75;
-   the brief covered 16 and three of its identity questions are now resolved.
-4. **Registry gap, not a question — just needs doing:** `/estimate-approval` is routed
-   in `app/src/routes/index.tsx:729` but has no entry in
-   `app/src/data/generated/master-registry.ts`. Worth a sweep for other unregistered
-   routes before measuring coverage in Phase 0.4.
+1. **Which dashboard direction?** ~~Open.~~ **Resolved: A won**, confirmed with the
+   owner 2026-11-01; Bento, Floor and Night are recorded as the dead explorations in
+   `check-design-coverage.mjs`'s header, where the arithmetic to 72 depends on it.
+2. **Does the new canvas replace the old one, or extend it?** ~~Open.~~ **Resolved:
+   two sources.** `scripts/build-registry.mjs` and `scripts/check-design-coverage.mjs`
+   both read `project/workshop-flow/canvas.json` beside the old bundle, and the
+   coverage gate is the one that measures the new canvas's 72.
+3. **Is the 16-board brief still the scope, or is it all 75?** ~~Open.~~ **Resolved:
+   all of it.** The brief's 16 was a starting batch; the gate's denominator is the
+   full 72 deliverable screens (75 minus the counted-in-error directions, plus the
+   uncounted `Main`), and it reads 0 owed.
+4. **Registry gap — `/estimate-approval` unregistered.** ~~Just needs doing.~~
+   **Done.** `master-registry.ts` carries `D-EstimateApproval`, and the
+   registry-refresh sweep that Phase 0.4 wanted now runs as the first step of
+   `npm run gates`.
 
 ---
 

@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { CreditNoteListRow, CreditNotesPage } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { RefundManagement } from '@/screens/accounting/RefundManagement'
 
 /** Refund Management (BLK-013, Batch 4 pack S). Previously the feature kit's
  *  zero-stat page; it now reads `GET /credit-notes` and drives the existing

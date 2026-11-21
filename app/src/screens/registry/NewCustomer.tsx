@@ -6,8 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { ErrorState, Loading, SuccessState } from '@/components/ui/States'
-import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { MAX_PAGE_SIZE, useCollection, useCreate, type RowOf } from '@/data/useCollection'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -63,8 +62,8 @@ import {
  *  stage opens an existing job card and accepts no customer or vehicle), and
  *  the visit count on the duplicate card (not on the customer row).
  *
- *  Phone: `MobileSubHeader` back to the list, one scroller, the save in
- *  `MobileActionBar`. `/customers/new` is in `OWNS_MOBILE_CHROME`. */
+ *  Phone: the shell's app bar titled «New customer», `PhoneBoard`'s `h1` over
+ *  the form, and the save in a `BottomActionBar`. */
 type Customer = RowOf<'customers'>
 type Vehicle = RowOf<'vehicles'>
 
@@ -87,7 +86,6 @@ export function NewCustomer() {
   const { t } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const createCustomer = useCreate('customers')
   const createVehicle = useCreate('vehicles')
 
@@ -453,39 +451,20 @@ export function NewCustomer() {
   if (isMobile) {
     return (
       <>
-        <MobileSubHeader
-          backTo={BACK_TO}
-          title={t('New customer')}
-          subtitle={t('New customer & vehicle')}
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws no overflow control; the tablet gate
-                   requires a visible menu button on every app-shell route at
-                   a phone width, as on the other ported screens. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null
-          }
-        />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-          {body}
-        </div>
-        {locked || done ? null : (
-          <MobileActionBar
-            primary={
+        <PhoneBoard
+          title="New customer"
+          subtitle="New customer & vehicle"
+          actionBar={
+            locked || done ? undefined : (
               <div className="flex flex-col gap-1.5">
                 {whyLine}
                 {saveButton}
               </div>
-            }
-          />
-        )}
+            )
+          }
+        >
+          {body}
+        </PhoneBoard>
       </>
     )
   }

@@ -69,18 +69,19 @@ describe('AppShell — desktop', () => {
     renderWithProviders(<AppShell><Where /></AppShell>, { route: '/dashboard', role: 'owner', language: 'ar' })
     const nav = screen.getByRole('navigation', { name: /التنقل الرئيسي/ })
     expect(within(nav).getByRole('link', { name: 'بطاقات العمل' })).toHaveAttribute('href', '/job-cards')
-    expect(within(screen.getByRole('banner')).getByRole('button', { name: /استلام مركبة/ })).toBeInTheDocument()
+    // The language switch shows the OTHER language's name, so in Arabic it reads "English".
+    expect(within(screen.getByRole('banner')).getByRole('button', { name: 'English' })).toBeInTheDocument()
   })
 
-  it('starts Settings collapsed and toggles a group from its heading', async () => {
+  it('starts every group open and toggles a group from its heading', async () => {
     mount('/dashboard')
     const nav = screen.getByRole('navigation', { name: /Main navigation/ })
     const settings = within(nav).getByRole('button', { name: /Settings/ })
-    expect(settings).toHaveAttribute('aria-expanded', 'false')
-    expect(within(nav).queryByRole('link', { name: 'Users & roles' })).toBeNull()
-    await userEvent.click(settings)
     expect(settings).toHaveAttribute('aria-expanded', 'true')
     expect(within(nav).getByRole('link', { name: 'Users & roles' })).toHaveAttribute('href', '/users-teams')
+    await userEvent.click(settings)
+    expect(settings).toHaveAttribute('aria-expanded', 'false')
+    expect(within(nav).queryByRole('link', { name: 'Users & roles' })).toBeNull()
     const finance = within(nav).getByRole('button', { name: /Finance/ })
     await userEvent.click(finance)
     expect(within(nav).queryByRole('link', { name: 'Expenses' })).toBeNull()
@@ -153,12 +154,14 @@ describe('AppShell — desktop', () => {
     expect(within(nav).getByRole('link', { name: /Job cards/ })).toBeInTheDocument()
   })
 
-  it('has one orange primary in the header, and it opens check-in', async () => {
+  it('carries the signed-in user and the language switch at the start of the header', async () => {
     mount('/dashboard')
     const header = screen.getByRole('banner')
-    const checkIn = within(header).getByRole('button', { name: /New check-in/ })
-    await userEvent.click(checkIn)
-    expect(screen.getByTestId('where')).toHaveTextContent('/workshop-check-in')
+    // The check-in button left the header; its place holds identity + language.
+    expect(within(header).queryByRole('button', { name: /New check-in/ })).toBeNull()
+    expect(within(header).getByRole('button', { name: 'عربي' })).toBeInTheDocument()
+    await userEvent.click(within(header).getByRole('button', { name: 'عربي' }))
+    expect(within(header).getByRole('button', { name: 'English' })).toBeInTheDocument()
   })
 
   it('opens the global search palette from the header search field', async () => {

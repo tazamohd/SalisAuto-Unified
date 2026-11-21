@@ -19,8 +19,10 @@ import { isLive, type InsuranceCaseSummary, type InsuranceClaimRow } from '@/dat
 import { lifecycle, claimActionFailureMessage, isSodRefusal } from './api'
 import { insuranceEn } from './en-labels'
 import { AuthorizeRepairForm, RepairAuthorizationsList, RequestSupplementForm, SupplementsList } from './CaseActions'
-import { ConnectApi, StatusPill } from './bits'
-import { ClaimsCrumbs, ClaimsSubHeader, LINK_BUTTON, MobileScroller, claimKey } from './claims-shared'
+import { StatusPill } from './bits'
+import { NotAvailable } from '@/components/shell/NotAvailable'
+import { PhoneBoard } from '@/components/shell/BoardPage'
+import { ClaimsCrumbs, LINK_BUTTON, claimKey } from './claims-shared'
 
 /** One insurance claim (`ClaimDetail`, `/claims/detail?id=`), ported from the
  *  workshop-flow board `ClaimDetail{,.Mobile}.dc.html`.
@@ -67,11 +69,9 @@ export function ClaimDetail() {
   let content: ReactNode
   if (!isLive) {
     content = (
-      <ConnectApi
-        icon="ShieldAlert"
-        title="No claims to show"
-        description="Insurance claims and their lifecycle live on the server. The fixture build has none, and a claim decision cannot be faked — connect a live API to file and settle claims."
-        collection="insuranceClaims"
+      <NotAvailable
+        title="Claim"
+        reason="Insurance claims are kept on the workshop's server, which this build is not connected to."
       />
     )
   } else if (ref && claim.isLoading) {
@@ -101,15 +101,16 @@ export function ClaimDetail() {
 
   if (isMobile) {
     return (
-      <>
-        <ClaimsSubHeader
-          backTo="/insurance-claims"
-          title={title}
-          code={Boolean(row)}
-          subtitle={row ? t(insuranceEn(row.status)) : undefined}
-        />
-        <MobileScroller>{content}</MobileScroller>
-      </>
+      /* The claim number is record data in the mono face; without a claim
+       * the title is already translated. */
+      <PhoneBoard
+        title={title}
+        recordTitle
+        code={Boolean(row)}
+        subtitle={row ? t(insuranceEn(row.status)) : undefined}
+      >
+        {content}
+      </PhoneBoard>
     )
   }
 
@@ -119,6 +120,14 @@ export function ClaimDetail() {
         trail={[['/insurance-claims', 'Insurance claims']]}
         current={row ? <span dir="ltr">{row.claimNumber}</span> : title}
       />
+      {/* With a claim, its number is the h1 in the hero. Without one the page
+        * still has its title, so the region below is named rather than
+        * headless. */}
+      {row ? null : (
+        <h1 className="m-0 font-display text-2xl font-bold leading-8 text-heading desktop:text-[34px] desktop:leading-[40px]">
+          {title}
+        </h1>
+      )}
       {content}
     </div>
   )

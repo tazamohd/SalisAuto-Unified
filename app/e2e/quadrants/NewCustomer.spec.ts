@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar, say } from '../shell-app-bar'
+import { expectNoEndpointText } from '../not-available'
 
 /** NewCustomer, in all four theme × direction quadrants.
  *
@@ -57,6 +59,7 @@ test.describe('NewCustomer — desktop', () => {
       await expect(types).toHaveCount(1)
       await expect(types.getByRole('radio')).toHaveCount(2)
       await expect(types.getByRole('radio').first()).toHaveAttribute('aria-checked', 'true')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -71,6 +74,7 @@ test.describe('NewCustomer — desktop', () => {
       await expect(duplicate).toBeVisible()
       // The match links to that customer's profile.
       await expect(duplicate.locator('a[href^="/customer-detail"]')).toHaveCount(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -87,6 +91,7 @@ test.describe('NewCustomer — desktop', () => {
       const panel = main.locator('div[role="status"]')
       await expect(panel).toBeVisible()
       await expect(panel.locator(':scope > span')).toHaveCount(4)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -99,6 +104,7 @@ test.describe('NewCustomer — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -106,25 +112,19 @@ test.describe('NewCustomer — desktop', () => {
 })
 
 test.describe('NewCustomer — mobile', () => {
-  test('owns its chrome: sub-header, one scroller, action bar', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      // In OWNS_MOBILE_CHROME: this screen's own header is the top of the
-      // viewport, holding the back link and the navigation opener. Counted, not
-      // named.
-      const header = page.locator('header').first()
-      await expect(header).toBeVisible()
-      await expect(header.getByRole('button')).toHaveCount(1)
-      await expect(header.getByRole('link')).toHaveCount(1)
-      await expect(header.getByRole('heading', { level: 1 })).toHaveCount(1)
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; no navy header of the
+      // screen's own, and one `h1` on the page.
+      await expectShellAppBar(page, say(lang, 'New customer'))
 
-      const mainScrollsY = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        if (!main) return 'no main'
-        const overflowY = getComputedStyle(main).overflowY
-        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
-      })
-      expect(mainScrollsY).toBe(false)
+      const sideways = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(sideways).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -138,6 +138,7 @@ test.describe('NewCustomer — mobile', () => {
       const save = page.locator('main button:not([role])').last()
       await expect(save).toBeInViewport()
       await expect(save).toBeDisabled()
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -150,6 +151,7 @@ test.describe('NewCustomer — mobile', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -164,6 +166,7 @@ test.describe('NewCustomer — mobile', () => {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.dir))
         .toBe(lang === 'ar' ? 'rtl' : 'ltr')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { NavLink, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { Icon } from '@/components/ui/Icon'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -202,125 +202,12 @@ export function MobilePageHeader({
   )
 }
 
-/* ── Screen-owned phone chrome ─────────────────────────────────────────────
- * The root and detail compositions the artboards draw (`JobCards.Mobile`,
- * `JobCardDetail.Mobile`): a navy header with a two-line title, a filter rail
- * as a `tablist`, a four-item tab bar and a 52 px action bar. The screens
- * that came in with main's design port compose these themselves; they sit on
- * the same navy and ink as `MobileAppBar` and `BottomTabBar`, so a screen that
- * owns its chrome and one that lets `AppShell` draw it look the same. */
-
-const NAVY_ICON_BUTTON =
-  'flex h-11 w-11 flex-shrink-0 items-center justify-center text-white no-underline hover:no-underline ' +
-  'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright'
-
-/** Two-line label, the way every artboard sets a title: the reading for the
- *  current language over the other one, smaller and dimmed. `tPair` decides
- *  whether there is a second line. `code` sets the primary line in the mono
- *  face and pins it LTR — job ids, invoice numbers and plates are Latin in
- *  both languages. */
-function TwoLineTitle({
-  title,
-  subtitle,
-  code,
-  size,
-}: {
-  title: string
-  subtitle?: ReactNode
-  code?: boolean
-  size: 'root' | 'detail'
-}) {
-  const { tPair, rtl } = usePreferences()
-  const pair = tPair(title)
-  const second = subtitle ?? pair.secondary
-  /* The pair's second reading is the other language; a caller's subtitle is in
-     the reading language and declares nothing. */
-  const secondLang = subtitle == null && pair.secondary ? (rtl ? 'en' : 'ar') : undefined
-  return (
-    <span className="flex min-w-0 flex-1 flex-col">
-      <h1
-        dir={code ? 'ltr' : undefined}
-        className={cn(
-          'm-0 truncate text-white',
-          code ? 'font-mono font-semibold' : 'font-display font-bold',
-          size === 'root' ? 'text-xl leading-[26px]' : 'text-[17px] leading-[22px]'
-        )}
-      >
-        {code ? title : pair.primary}
-      </h1>
-      {second ? <span lang={secondLang} className="truncate text-xs font-normal text-white/70">{second}</span> : null}
-    </span>
-  )
-}
-
-/** Root-screen header: the navy block at the top of a mobile list screen, with
- *  the screen's identity, its one primary action and — when the screen is
- *  searchable — the 44 px field the artboards put under the title row. */
-export function MobileTopHeader({
-  title,
-  subtitle,
-  action,
-  search,
-}: {
-  title: string
-  /** Overrides the English reading under the title — often a count. */
-  subtitle?: ReactNode
-  action?: ReactNode
-  search?: { value: string; onChange: (value: string) => void; placeholder: string }
-}) {
-  const { t } = usePreferences()
-  return (
-    <header className="flex flex-shrink-0 flex-col gap-3 bg-salis-navy p-4 pt-[calc(1rem+var(--safe-top))] ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-      <div className="flex items-center gap-3">
-        <TwoLineTitle title={title} subtitle={subtitle} size="root" />
-        {action}
-      </div>
-      {search ? (
-        <label className="flex h-11 items-center gap-2 rounded-lg bg-card px-3 text-muted">
-          <Icon name="Search" size={18} />
-          <input
-            type="search"
-            value={search.value}
-            onChange={(event) => search.onChange(event.target.value)}
-            placeholder={t(search.placeholder)}
-            aria-label={t('Search')}
-            className="min-w-0 flex-1 border-0 bg-transparent font-ui text-sm text-body outline-none"
-          />
-        </label>
-      ) : null}
-    </header>
-  )
-}
-
-/** Detail-screen header: back, then what you came to look at. The back target
- *  is a route rather than `history.back()`, so the header is the same control
- *  whether the screen was reached by tap, deep link or reload. */
-export function MobileSubHeader({
-  backTo,
-  title,
-  subtitle,
-  code,
-  action,
-}: {
-  backTo: string
-  title: string
-  subtitle?: ReactNode
-  /** Set the title in the mono face, LTR — a job id or invoice number. */
-  code?: boolean
-  action?: ReactNode
-}) {
-  const { t, rtl } = usePreferences()
-  return (
-    <header className="flex flex-shrink-0 items-center gap-2 bg-salis-navy py-3 pt-[calc(0.75rem+var(--safe-top))] ps-[calc(0.5rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-      <NavLink to={backTo} aria-label={t('Back')} className={NAVY_ICON_BUTTON}>
-        {/* "Back" points the other way in Arabic; swapped by name, as CalendarView does. */}
-        <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={22} />
-      </NavLink>
-      <TwoLineTitle title={title} subtitle={subtitle} code={code} size="detail" />
-      {action}
-    </header>
-  )
-}
+/* ── Phone pieces a screen draws in its own content ───────────────────────
+ * The navy app bar, the tab bar and the drawer are the shell's (`AppShell`,
+ * `MobileAppBar`, `BottomTabBar`); a screen never draws a second navy header
+ * under them. What is left here are pieces that sit inside a screen's content:
+ * the filter rail as a `tablist`, and the 52 px action bar some screens still
+ * place at the end of their content. */
 
 export interface MobileFilterPill {
   id: string
@@ -376,53 +263,6 @@ export function MobileFilterPills({
         )
       })}
     </div>
-  )
-}
-
-export interface MobileTab {
-  to: string
-  icon: string
-  label: string
-  end?: boolean
-}
-
-/** The four-item bottom bar a root screen owns: card surface with a top
- *  hairline, 52 px targets. `onOpenNav` renders the fourth item as the
- *  design's "More", a button labelled "Open menu". */
-export function MobileTabBar({ items, onOpenNav }: { items: readonly MobileTab[]; onOpenNav?: () => void }) {
-  const { t } = usePreferences()
-  const slot =
-    'flex min-h-[52px] flex-col items-center justify-center gap-0.5 font-action text-[11px] font-semibold no-underline hover:no-underline'
-  return (
-    <nav
-      aria-label={t('Primary')}
-      data-shell-nav="tabs"
-      data-hide-on-keyboard
-      className="grid flex-shrink-0 grid-cols-4 border-t border-border bg-card pb-safe-bottom ps-safe-start pe-safe-end"
-    >
-      {items.map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end={item.end ?? false}
-          className={({ isActive }) => cn(slot, isActive ? 'text-link' : 'text-muted')}
-        >
-          <Icon name={item.icon} size={22} />
-          <span>{t(item.label)}</span>
-        </NavLink>
-      ))}
-      {onOpenNav ? (
-        <button
-          type="button"
-          onClick={onOpenNav}
-          aria-label={t('Open menu')}
-          className={cn(slot, 'cursor-pointer border-none bg-transparent text-muted')}
-        >
-          <Icon name="Menu" size={22} />
-          <span>{t('More')}</span>
-        </button>
-      ) : null}
-    </nav>
   )
 }
 

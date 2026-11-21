@@ -427,7 +427,7 @@ describe('PurchaseOrder — the order builder over live inventory reads', () => 
     await waitFor(() => expect(screen.getByLabelText(/^Supplier/)).toBeInTheDocument())
     expect(screen.getByRole('button', { name: /Raise Order/ })).toBeDisabled()
     expect(screen.getByRole('button', { name: /Save Draft/ })).toBeDisabled()
-    expect(screen.getByText(/no API to carry the order/)).toBeInTheDocument()
+    expect(screen.getByText("Saving is disabled: this build is not connected to the workshop's server, which carries the order.")).toBeInTheDocument()
     expect(screen.getByText(/nothing to approve or receive against/)).toBeInTheDocument()
   })
 

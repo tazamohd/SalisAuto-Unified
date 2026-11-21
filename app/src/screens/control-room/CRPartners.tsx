@@ -95,7 +95,7 @@ function PartnersHeader({ action }: { action?: ReactNode }) {
 }
 
 function PartnersBody({ data }: { data: CrPartnersData }) {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const text = useCrText()
   const words = useCrTenantsText()
   const say = useUndoToast()
@@ -138,10 +138,12 @@ function PartnersBody({ data }: { data: CrPartnersData }) {
     const base: CrActionRowProps = {
       title: text.name(p),
       subtitle: [
-        words.partnerKind(p.kind),
+        /* The line's short kind — «وكيل», «امتياز»; the drawer keeps the full names. */
+        words.partnerKindShort(p.kind),
         p.region ? text.name({ name: p.region, nameAr: p.regionAr }) : null,
         p.workshops !== null && p.kind === 'agent' ? fill(t('{count} workshops'), { count: p.workshops }) : null,
         p.branches !== null && p.kind === 'franchise' ? fill(t('{count} branches'), { count: p.branches }) : null,
+        p.note ? (rtl ? p.note.textAr || p.note.text : p.note.text) : null,
         p.commissionPct !== null ? fill(t('{pct}% commission'), { pct: p.commissionPct }) : null,
         p.status === 'applied' || p.status === 'under_review'
           ? p.autoChecksPassed
@@ -152,7 +154,12 @@ function PartnersBody({ data }: { data: CrPartnersData }) {
       ]
         .filter(Boolean)
         .join(' · '),
-      chip: { label: words.partnerStatus(p.status), tone: STATUS_TONE[p.status] },
+      /* An enterprise-plan partner carries the plan chip «مؤسسات», not a
+       * status chip, the way the board writes it. */
+      chip:
+        p.tenantPlan === 'enterprise'
+          ? { label: t('Enterprises'), tone: 'progress' }
+          : { label: words.partnerStatus(p.status), tone: STATUS_TONE[p.status] },
       value: hasDue(p)
         ? formatHalalas(p.commissionDueHalalas as number, { bare: true })
         : p.contractHalalas !== null

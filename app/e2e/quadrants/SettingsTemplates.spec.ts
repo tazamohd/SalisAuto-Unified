@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar, say } from '../shell-app-bar'
+import { expectNoEndpointText } from '../not-available'
 
 /**
  * SettingsTemplates → `Templates` (`/templates`), both compositions, in all
@@ -25,7 +27,7 @@ async function open(
   await seedLanguage(context, lang)
   const page = await context.newPage()
   await gotoReady(page, '/templates')
-  return { context, page }
+  return { context, page, lang }
 }
 
 test.describe('SettingsTemplates — desktop', () => {
@@ -37,6 +39,7 @@ test.describe('SettingsTemplates — desktop', () => {
       await expect(crumbs.getByRole('link')).toHaveCount(1)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await expect(page.locator('main aside')).toBeVisible()
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -53,6 +56,7 @@ test.describe('SettingsTemplates — desktop', () => {
         await expect(rows.nth(1)).toHaveAttribute('aria-pressed', 'true')
         await expect(page.locator('main aside button[aria-pressed="true"]')).toHaveCount(1)
       }
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -64,6 +68,7 @@ test.describe('SettingsTemplates — desktop', () => {
       const body = await page.locator('main').innerText()
       expect(body).not.toMatch(/Submit for approval|إرسال للاعتماد/)
       expect(body).not.toMatch(/\/\s?1024/)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -76,6 +81,7 @@ test.describe('SettingsTemplates — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -83,15 +89,19 @@ test.describe('SettingsTemplates — desktop', () => {
 })
 
 test.describe('SettingsTemplates — phone', () => {
-  test('owns its chrome: sub-header with a menu opener, one scroller', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      await expect(page.locator('button[aria-label]').filter({ has: page.locator('svg') }).first()).toBeVisible()
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      const overflow = await page.evaluate(
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; no navy header of the
+      // screen's own, and one `h1` on the page.
+      await expectShellAppBar(page, say(lang, 'Message templates'))
+
+      const sideways = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
-      expect(overflow).toBeLessThanOrEqual(1)
+      expect(sideways).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

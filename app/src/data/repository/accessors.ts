@@ -461,12 +461,125 @@ export interface ReorderEvaluation {
   leadTimeDays: number | null
 }
 
+
+/* ── inventory valuation and the open-payables report (§A10) ───────────── */
+
+/** The server's own stock valuation — `GET /inventory/reports/valuation`.
+ *
+ *  Aggregated over every part the caller can see, never over the page the
+ *  caller holds. The two money figures are the same stock priced two ways,
+ *  and either may be `null`: a null means "this role may not see it", never
+ *  "it is zero". `basis` is the server's own decision about which figure the
+ *  screen prints.
+ */
+export interface InventoryValuation {
+  asOf: string
+  trackedSkus: number
+  unitsOnHand: number
+  unitsReserved: number
+  unitsAvailable: number
+  lowCount: number
+  outCount: number
+  inStockCount: number
+  costValueHalalas: number | null
+  retailValueHalalas: number | null
+  basis: 'cost' | 'retail' | 'units'
+  partsWithoutCost: number
+}
+
+/** One part in the server's low-stock list — `GET /inventory/reports/low-stock`. */
+export interface LowStockRow {
+  _id: string
+  sku: string
+  name: string
+  onHand: number
+  reserved: number
+  available: number
+  reorderLevel: number
+  shortfall: number
+  priceHalalas: number | null
+  costHalalas: number | null
+}
+
+export interface LowStockReport {
+  rows: LowStockRow[]
+  page: { page: number; pageSize: number; total: number; totalPages: number }
+}
+
+/** Why a capture may not go ahead, in the server's own vocabulary. The screen
+ *  words it; the server never sends a sentence a screen cannot translate. */
+export type CaptureBlockedBy =
+  | 'none'
+  | 'no_permission'
+  | 'no_bill'
+  | 'bill_not_payable'
+  | 'bill_paid'
+
+/** One open purchase order, as the open-payables report presents it. */
+export interface OpenPayablesOrder {
+  _id: string
+  code: string
+  supplierId: string | null
+  supplierName: string
+  status: string
+  /** The order's own VAT-inclusive total, in halalas. */
+  totalHalalas: number
+  subtotalHalalas: number
+  taxHalalas: number
+  orderedAt: string | null
+  expectedAt: string | null
+  /** The supplier bill this order's goods were invoiced on, when there is one. */
+  billId: string | null
+  billCode: string | null
+  billStatus: string | null
+  /** What has been captured against that bill, in halalas. */
+  billPaidHalalas: number | null
+  /** What that bill still owes, in halalas — the bill's own balance. */
+  billBalanceHalalas: number | null
+  canCapture: boolean
+  blockedBy: CaptureBlockedBy
+}
+
+/** `GET /procurement/reports/open-payables` — the Purchase Agent Payments
+ *  screen's figures.
+ *
+ *  `openOrders` is what the organization has **committed**; `capturedPayments`
+ *  is what has actually been **captured**. They are different documents'
+ *  figures and are never subtracted from one another.
+ */
+export interface OpenPayablesReport {
+  asOf: string
+  openOrders: {
+    count: number
+    subtotalHalalas: number
+    taxHalalas: number
+    totalHalalas: number
+    truncated: boolean
+  }
+  capturedPayments: { count: number; totalHalalas: number }
+  capture: {
+    available: boolean
+    blockedBy: CaptureBlockedBy
+    ceilingHalalas: number | null
+  }
+  orders: {
+    page: { page: number; pageSize: number; total: number; totalPages: number }
+    rows: OpenPayablesOrder[]
+  }
+}
+
 export interface ProcurementInsightsApi {
   tasks(): Promise<ProcurementTasks>
   deliveries(view?: 'open' | 'all'): Promise<ProcurementDeliveries>
   summary(range?: { from?: string; to?: string }): Promise<ProcurementSummary>
   priceCompare(): Promise<PriceCompare>
   availability(query?: { q?: string; page?: number; pageSize?: number }): Promise<PartsAvailability>
+  /** The server's own stock valuation — the figures the inventory screens print. */
+  valuation(): Promise<InventoryValuation>
+  /** The server's low-stock list, paginated. */
+  lowStock(query?: { q?: string; page?: number; pageSize?: number }): Promise<LowStockReport>
+  /** The committed open-order total and the captured-payment total, apart. */
+  openPayables(query?: { page?: number; pageSize?: number }): Promise<OpenPayablesReport>
   reorderStatus(): Promise<ReorderStatus>
   evaluateReorder(): Promise<ReorderEvaluation>
 }
@@ -492,6 +605,26 @@ export function createProcurementInsightsApi(baseUrl: string): ProcurementInsigh
       return request<PartsAvailability>(
         reportUrl(baseUrl, 'inventory/reports/availability', {
           q: query.q,
+          page: query.page === undefined ? undefined : String(query.page),
+          pageSize: query.pageSize === undefined ? undefined : String(query.pageSize),
+        }),
+      )
+    },
+    async valuation() {
+      return request<InventoryValuation>(`${root}/inventory/reports/valuation`)
+    },
+    async lowStock(query = {}) {
+      return request<LowStockReport>(
+        reportUrl(baseUrl, 'inventory/reports/low-stock', {
+          q: query.q,
+          page: query.page === undefined ? undefined : String(query.page),
+          pageSize: query.pageSize === undefined ? undefined : String(query.pageSize),
+        }),
+      )
+    },
+    async openPayables(query = {}) {
+      return request<OpenPayablesReport>(
+        reportUrl(baseUrl, 'procurement/reports/open-payables', {
           page: query.page === undefined ? undefined : String(query.page),
           pageSize: query.pageSize === undefined ? undefined : String(query.pageSize),
         }),

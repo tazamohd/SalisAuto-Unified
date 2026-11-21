@@ -184,9 +184,9 @@ export function seedTenantsGroup(now: Date, tenants: CrTenantRow[]): CrTenantsGr
         { key: 'beta_features', value: 'المساعد · الورشة المتصلة', enabled: true },
       ],
       history: [
-        { id: 'ev-wisam-3', kind: 'support_access', actorName: 'Reem Al-Shahri', at: days(-23), minutes: 30, fromValue: null, toValue: null, reason: null },
-        { id: 'ev-wisam-2', kind: 'plan_change', actorName: 'Khalid Al-Omari', at: days(-128), minutes: null, fromValue: 'starter', toValue: 'growth', reason: null },
-        { id: 'ev-wisam-1', kind: 'zatca_onboarding', actorName: 'Lama Al-Dosari', at: days(-290), minutes: null, fromValue: null, toValue: null, reason: null },
+        { id: 'ev-wisam-3', kind: 'support_access', actorName: 'Reem Al-Shahri', actorNameAr: 'ريم الشهري', at: days(-23), minutes: 30, fromValue: null, toValue: null, reason: null },
+        { id: 'ev-wisam-2', kind: 'plan_change', actorName: 'Khalid Al-Omari', actorNameAr: 'خالد العمري', at: days(-128), minutes: null, fromValue: 'starter', toValue: 'growth', reason: null },
+        { id: 'ev-wisam-1', kind: 'zatca_onboarding', actorName: 'Lama Al-Dosari', actorNameAr: 'لمى الدوسري', at: days(-290), minutes: null, fromValue: null, toValue: null, reason: null },
       ],
       supportAccess: true,
       betaFeatures: true,
@@ -218,7 +218,7 @@ export function seedTenantsGroup(now: Date, tenants: CrTenantRow[]): CrTenantsGr
       links: ['zatca'],
       settings: [],
       history: [
-        { id: 'ev-najm-1', kind: 'plan_change', actorName: 'Majed Al-Harthi', at: days(-34), minutes: null, fromValue: 'growth', toValue: 'starter', reason: null },
+        { id: 'ev-najm-1', kind: 'plan_change', actorName: 'Majed Al-Harthi', actorNameAr: 'ماجد الحارثي', at: days(-34), minutes: null, fromValue: 'growth', toValue: 'starter', reason: null },
       ],
       supportAccess: false,
       betaFeatures: false,
@@ -259,7 +259,7 @@ export function seedTenantsGroup(now: Date, tenants: CrTenantRow[]): CrTenantsGr
     { id: 'ap-trial-alrayyan', kind: 'trial_extension', requestId: null, tenantId: 't-alrayyan', tenantName: 'Al-Rayyan Workshop', tenantNameAr: 'ورشة الريان', amountHalalas: null, discountPct: null, days: 7, reason: 'trial_extension', branches: null, requestedById: 'st-omar', needsSecondApproval: false, status: 'pending' },
   ]
 
-  const partner = (row: Omit<CrPartnerRow, 'workshops' | 'branches' | 'commissionPct' | 'commissionDueHalalas' | 'commissionApprovedAt' | 'contractHalalas' | 'tenantId' | 'offerSentAt' | 'autoChecksPassed' | 'referralCode' | 'region' | 'regionAr'> & Partial<CrPartnerRow>): CrPartnerRow => ({
+  const partner = (row: Omit<CrPartnerRow, 'workshops' | 'branches' | 'commissionPct' | 'commissionDueHalalas' | 'commissionApprovedAt' | 'contractHalalas' | 'tenantId' | 'tenantPlan' | 'note' | 'offerSentAt' | 'autoChecksPassed' | 'referralCode' | 'region' | 'regionAr'> & Partial<CrPartnerRow>): CrPartnerRow => ({
     region: null,
     regionAr: null,
     workshops: null,
@@ -269,6 +269,8 @@ export function seedTenantsGroup(now: Date, tenants: CrTenantRow[]): CrTenantsGr
     commissionApprovedAt: null,
     contractHalalas: null,
     tenantId: null,
+    tenantPlan: null,
+    note: null,
     offerSentAt: null,
     autoChecksPassed: true,
     referralCode: null,
@@ -279,7 +281,7 @@ export function seedTenantsGroup(now: Date, tenants: CrTenantRow[]): CrTenantsGr
     partner({ id: 'pt-almasar', name: 'Al-Masar Solutions Est.', nameAr: 'مؤسسة المسار للحلول', kind: 'agent', status: 'active', region: 'Eastern Province', regionAr: 'الشرقية', workshops: 23, commissionPct: 15, commissionDueHalalas: 418_000, referralCode: 'almasar', createdAt: days(-410) }),
     partner({ id: 'pt-fahdtech', name: 'Fahd Tech', nameAr: 'فهد التقنية', kind: 'agent', status: 'active', region: 'Jeddah', regionAr: 'جدة', workshops: 11, commissionPct: 15, commissionDueHalalas: 196_000, referralCode: 'fahdtech', createdAt: days(-260) }),
     partner({ id: 'pt-alwaha', name: 'Al-Waha Marketing', nameAr: 'الواحة للتسويق', kind: 'agent', status: 'active', region: 'Riyadh', regionAr: 'الرياض', workshops: 6, commissionPct: 15, referralCode: 'alwaha', createdAt: days(-150) }),
-    partner({ id: 'pt-alitqan', name: 'Al-Itqan Group', nameAr: 'مجموعة الإتقان', kind: 'franchise', status: 'active', branches: 6, contractHalalas: 594_000, tenantId: 't-alitqan', createdAt: days(-530) }),
+    partner({ id: 'pt-alitqan', name: 'Al-Itqan Group', nameAr: 'مجموعة الإتقان', kind: 'franchise', status: 'active', branches: 6, contractHalalas: 594_000, tenantId: 't-alitqan', tenantPlan: 'enterprise', note: { text: 'One dashboard · annual contract', textAr: 'لوحة موحدة · عقد سنوي' }, createdAt: days(-530) }),
     partner({ id: 'pt-gulfnet', name: 'Gulf Maintenance Network', nameAr: 'شبكة صيانة الخليج', kind: 'franchise', status: 'negotiating', region: 'Eastern Province', regionAr: 'الشرقية', branches: 4, createdAt: days(-12) }),
     partner({ id: 'pt-daralteqnia', name: 'Dar Al-Teqnia', nameAr: 'دار التقنية', kind: 'technology', status: 'active', region: 'Riyadh', regionAr: 'الرياض', commissionPct: 5, referralCode: 'daralteqnia', createdAt: days(-90) }),
     partner({ id: 'pt-albunyan', name: 'Al-Bunyan Est.', nameAr: 'مؤسسة البنيان', kind: 'agent', status: 'applied', region: 'Qassim', regionAr: 'القصيم', createdAt: days(-2) }),

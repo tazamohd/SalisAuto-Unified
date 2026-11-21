@@ -667,7 +667,7 @@ export const retentionErasureRow = appRow({
   action: retentionAction,
   erasedAt: isoDateTime,
   /** Present only for `archive`. See above. */
-  snapshot: z.record(z.unknown()).nullable(),
+  snapshot: z.record(z.string(), z.unknown()).nullable(),
 })
 
 export type RetentionErasureRow = z.infer<typeof retentionErasureRow>

@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectInBottomActionBar, expectShellAppBarForRecord } from '../shell-app-bar'
+import { expectNoEndpointText } from '../not-available'
 
 /** CustomerProfile, in all four theme × direction quadrants.
  *
@@ -56,6 +58,7 @@ test.describe('CustomerProfile — desktop', () => {
       await expect(main.getByRole('tab', { selected: true })).toHaveCount(1)
       // The one orange action goes to check-in.
       await expect(main.locator('a[href="/workshop-check-in"]')).toHaveCount(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -68,6 +71,7 @@ test.describe('CustomerProfile — desktop', () => {
       expect(body).not.toMatch(/14,820\.50|1,347\.32|1,546\.75|RUH 7782|JC-26-04181/)
       await expect(page.locator('main textarea')).toHaveCount(0)
       await expect(page.locator('main [role="switch"]')).toHaveCount(0)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -80,6 +84,7 @@ test.describe('CustomerProfile — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -87,29 +92,23 @@ test.describe('CustomerProfile — desktop', () => {
 })
 
 test.describe('CustomerProfile — mobile', () => {
-  test('owns its chrome: sub-header, one scroller, action bar', async ({ browser }, info) => {
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, the call link and the new job card, no sideways overflow', async ({ browser }, info) => {
     const { context, page } = await open(browser, info, PHONE)
     try {
-      // In OWNS_MOBILE_CHROME: this screen's sub-header is the top of the
-      // viewport, holding the back link, the call link and the navigation
-      // opener. Counted, not named.
-      const header = page.locator('header').first()
-      await expect(header).toBeVisible()
-      await expect(header.getByRole('button')).toHaveCount(1)
-      await expect(header.getByRole('link')).toHaveCount(2)
-      await expect(header.locator('a[href^="tel:"]')).toHaveCount(1)
-      await expect(header.getByRole('heading', { level: 1 })).toHaveCount(1)
+      // The shell's one navy app bar, titled with the record the page's
+      // `h1` names, and its menu opener; no navy header of the screen's own.
+      await expectShellAppBarForRecord(page)
 
-      // The action bar's primary is the new job card.
-      await expect(page.locator('a[href="/workshop-check-in"]')).toHaveCount(1)
+      // The call link sits beside the page title now, and the new job card is
+      // the action bar's primary.
+      await expect(page.locator('main a[href^="tel:"][aria-label]')).toHaveCount(1)
+      await expectInBottomActionBar(page, page.locator('main a[href="/workshop-check-in"]'))
 
-      const mainScrollsY = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        if (!main) return 'no main'
-        const overflowY = getComputedStyle(main).overflowY
-        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
-      })
-      expect(mainScrollsY).toBe(false)
+      const sideways = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(sideways).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -122,6 +121,7 @@ test.describe('CustomerProfile — mobile', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -136,6 +136,7 @@ test.describe('CustomerProfile — mobile', () => {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.classList.contains('dark')))
         .toBe(theme === 'dark')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

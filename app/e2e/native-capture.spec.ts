@@ -36,10 +36,13 @@ test.describe('Web fallbacks for camera and scanning', () => {
     await expect(input).not.toHaveAttribute('accept', /video/)
 
     /* No API in this build, so the control says why it is off rather than
-     * accepting a photo it would drop. */
+     * accepting a photo it would drop. The refusal names the server the
+     * photo would go to; it used to name the variable that configures it. */
     const button = walkaround.getByRole('button', { name: 'Photograph the vehicle' })
     await expect(button).toBeDisabled()
-    await expect(walkaround).toContainText('Set VITE_API_URL')
+    await expect(walkaround).toContainText(
+      "Photos are saved to the job card on the workshop's server, which this build is not connected to.",
+    )
 
     /* The old placeholder is gone for good. */
     await expect(page.getByText('Photo capture needs file storage')).toHaveCount(0)

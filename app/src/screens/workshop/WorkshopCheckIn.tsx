@@ -196,7 +196,16 @@ export function WorkshopCheckIn() {
 
   return (
     <div className="flex flex-col gap-6">
-      <StageHeader stage="Check-In" title="Vehicle Check-In" titleEn="Vehicle Check-In" job={job} showPlate={false} />
+      <StageHeader
+        stage="Check-In"
+        title="Vehicle Check-In"
+        titleEn="Vehicle Check-In"
+        job={job}
+        showPlate={false}
+        /* The check-in board's two crumbs: Job cards, then this page — the
+         * card's code sits beside the title, not in the trail. */
+        breadcrumb={[{ label: 'Job Cards', to: '/job-cards' }, { label: 'Vehicle Check-In' }]}
+      />
 
       <StageNotice stage={stage} />
       {saved ? <p role="status" className="m-0 text-xs text-muted">{t('Draft saved')}</p> : null}

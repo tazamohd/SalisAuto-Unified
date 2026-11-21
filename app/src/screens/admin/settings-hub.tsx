@@ -177,7 +177,7 @@ export function SettingsHubAside() {
     enabled: auditLogApi !== null,
   })
 
-  const fromApi = t('Read from the API. This build has none, so nothing is shown.')
+  const fromApi = t("Read from the workshop's server, which this build is not connected to, so nothing is shown.")
   const unreadable = t('Your role cannot read this here.')
 
   const wired = integrations.data?.integrations.filter((i) => i.hasAdapter) ?? []

@@ -58,6 +58,10 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  ships the same eight courses the seed inserts. Comparing against that
    *  fixture here is what keeps the two copies from drifting. */
   trainingCourses: TRAINING_COURSE_FIXTURE,
+  /** No design fixture — the Workflow Builder's canvas documents (D-26) are
+   *  new, and no screen reads the collection in a fixture build. The seed's
+   *  two demo definitions are declared coherence extras, like `branches`. */
+  workflowDefinitions: [],
   /** No enrolment fixture: an enrolment names an employee, and the app's
    *  `employees` fixture is empty by design, so every seeded enrolment is a
    *  declared coherence extra. */

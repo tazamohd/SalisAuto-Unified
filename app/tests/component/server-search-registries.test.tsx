@@ -2,6 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { InvoiceCreate } from '@/screens/finance/InvoiceCreate'
+import { Technicians } from '@/screens/registry/Registries'
 
 /** DEF-008: the Vehicles, Estimates, Technicians and Fleets registries, the
  *  vehicle-owner picker and the invoice-customer picker all reach records

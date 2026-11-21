@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { FleetContract } from '@/screens/registry/FleetContract'
 
 /** `LeadDetail` and `FleetContract` on the shared `DetailPage` frame, wired to
  *  the F-027 writes.
@@ -69,7 +74,6 @@ vi.mock('@/data/repository', async (importOriginal) => {
 })
 
 const { LeadDetail } = await import('@/screens/crm/LeadDetail')
-const { FleetContract } = await import('@/screens/registry/FleetContract')
 
 beforeEach(() => {
   h.state.failList = false

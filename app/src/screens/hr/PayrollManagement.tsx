@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
@@ -20,7 +20,10 @@ import { can } from '@/data/rbac'
 import { isLive, type EmployeeRow, type PayrollLineRow, type PayrollRunRow } from '@/data/repository'
 import { actionFailureMessage, isRefusal, postPayrollRun } from './api'
 import { CommissionRulesCard, CommissionStatementCard } from './Commissions'
-import { ConnectApi, Pay, StatusPill } from './bits'
+import { Pay, StatusPill } from './bits'
+import { NotAvailable } from '@/components/shell/NotAvailable'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
+import { useIsMobile } from '@/lib/useMediaQuery'
 
 /** Payroll Management (`Payroll-Management`, `/payroll-management`).
  *
@@ -48,6 +51,11 @@ import { ConnectApi, Pay, StatusPill } from './bits'
 
 export function PayrollManagement() {
   const { t } = usePreferences()
+  const sectionId = useId()
+  /* The shell's phone app bar names the page; this screen draws no header of
+   * its own above the page's `h1`. */
+  useMobileAppBar({ title: t('Payroll Management') })
+  const isMobile = useIsMobile()
   const { role } = useSession()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
@@ -64,6 +72,8 @@ export function PayrollManagement() {
         secondaryActions={<><Link to="/timesheet-management" className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-body no-underline hover:border-salis-blue hover:no-underline">{t('Timesheets')}</Link><Link to="/staff-directory" className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-body no-underline hover:border-salis-blue hover:no-underline">{t('Staff Directory')}</Link></>}
         title="Payroll Management"
         titleEn="Payroll Management"
+        /* The board's trail on a desk — payroll sits under the staff list. */
+        breadcrumb={isMobile ? undefined : [{ label: 'Staff', to: '/staff-directory' }, { label: 'Payroll Management' }]}
         subtitle="Monthly payroll runs and their lines"
         primaryAction={
           <Button
@@ -71,7 +81,7 @@ export function PayrollManagement() {
             disabled={!canCreate || !isLive}
             title={
               !isLive
-                ? t('Connect a live API to create a run')
+                ? t("Creating a run needs the workshop's server, which this build is not connected to.")
                 : canCreate
                   ? undefined
                   : t('Your role cannot create a payroll run')
@@ -83,66 +93,70 @@ export function PayrollManagement() {
         }
       />
 
-      {!isLive ? (
-        <ConnectApi
-          icon="CreditCard"
-          title="No payroll runs to show"
-          description="Payroll runs and their frozen totals live on the server — a total is summed in SQL over the tenant and cannot be faked here. Connect a live API to create, line up and post a run."
-          collection="payrollRuns"
-        />
-      ) : runs.isLoading ? (
-        <Loading label="Loading payroll runs..." />
-      ) : runs.isError ? (
-        <ErrorState description={runs.error?.message} onRetry={() => void runs.refetch()} />
-      ) : rows.length === 0 ? (
-        <Card className="p-4">
-          <EmptyState
-            icon="CreditCard"
-            title={t('No payroll runs yet')}
-            description={t('Create a draft run for a month, add its lines, then post it.')}
+      {/* The runs section, headed even when all it can say is that the runs are
+       * not available in this build; the commission rules below are the second. */}
+      <section aria-labelledby={sectionId} className="flex min-w-0 flex-col gap-3">
+        <h2 id={sectionId} className="m-0 font-display text-lg font-black text-heading">{t('Payroll runs')}</h2>
+        {!isLive ? (
+          <NotAvailable
+            level={3}
+            title="Runs"
+            reason="Payroll runs and their totals are kept on the workshop's server, which this build is not connected to."
           />
-        </Card>
-      ) : (
-        <Card className="overflow-hidden p-0">
-          <ul className="m-0 flex list-none flex-col p-0">
-            {rows.map((run, index) => (
-              <li
-                key={run._id ?? run.period}
-                className={
-                  'flex flex-wrap items-center gap-3 p-3.5 sm:flex-nowrap ' +
-                  (index ? 'border-0 border-t border-solid border-border' : '')
-                }
-              >
-                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-tint-blue text-salis-blue">
-                  <Icon name="Calendar" size={16} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-heading" dir="ltr">
-                      {run.period}
-                    </span>
-                    <StatusPill value={run.status} />
+        ) : runs.isLoading ? (
+          <Loading label="Loading payroll runs..." />
+        ) : runs.isError ? (
+          <ErrorState description={runs.error?.message} onRetry={() => void runs.refetch()} />
+        ) : rows.length === 0 ? (
+          <Card className="p-4">
+            <EmptyState
+              icon="CreditCard"
+              title={t('No payroll runs yet')}
+              description={t('Create a draft run for a month, add its lines, then post it.')}
+            />
+          </Card>
+        ) : (
+          <Card className="overflow-hidden p-0">
+            <ul className="m-0 flex list-none flex-col p-0">
+              {rows.map((run, index) => (
+                <li
+                  key={run._id ?? run.period}
+                  className={
+                    'flex flex-wrap items-center gap-3 p-3.5 sm:flex-nowrap ' +
+                    (index ? 'border-0 border-t border-solid border-border' : '')
+                  }
+                >
+                  <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-tint-blue text-salis-blue">
+                    <Icon name="Calendar" size={16} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-sm font-bold text-heading" dir="ltr">
+                        {run.period}
+                      </span>
+                      <StatusPill value={run.status} />
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-muted">
+                      {run.status === 'posted' && run.postedAt
+                        ? `${t('Posted')} ${run.postedAt.slice(0, 10)}`
+                        : t('Draft — not yet posted')}
+                    </p>
                   </div>
-                  <p className="mt-0.5 text-[11px] text-muted">
-                    {run.status === 'posted' && run.postedAt
-                      ? `${t('Posted')} ${run.postedAt.slice(0, 10)}`
-                      : t('Draft — not yet posted')}
-                  </p>
-                </div>
-                <div className="min-w-[120px] flex-shrink-0 text-end">
-                  <Pay halalas={run.netPayHalalas} className="text-sm font-extrabold text-heading" />
-                  <p className="mt-0.5 text-[11px] text-muted">{t('Net pay')}</p>
-                </div>
-                <div className="flex flex-shrink-0 items-center">
-                  <Button variant="outline" size="sm" onClick={() => setSelectedId(run._id ?? run.period)}>
-                    {t('Open')}
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
+                  <div className="min-w-[120px] flex-shrink-0 text-end">
+                    <Pay halalas={run.netPayHalalas} className="text-sm font-extrabold text-heading" />
+                    <p className="mt-0.5 text-[11px] text-muted">{t('Net pay')}</p>
+                  </div>
+                  <div className="flex flex-shrink-0 items-center">
+                    <Button variant="outline" size="sm" onClick={() => setSelectedId(run._id ?? run.period)}>
+                      {t('Open')}
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
+      </section>
 
       <CommissionRulesCard />
 

@@ -107,6 +107,8 @@ test.describe('Inventory receiving — the part ledger', () => {
     // No movement can be booked from this build, and the dialog says why
     // rather than offering a form that could not save.
     await expect(ledger.getByRole('button', { name: 'Receive Stock' })).toHaveCount(0)
-    await expect(ledger).toContainText('Stock movements need the API')
+    await expect(ledger).toContainText(
+      "Stock movements are kept on the workshop's server, which this build is not connected to.",
+    )
   })
 })

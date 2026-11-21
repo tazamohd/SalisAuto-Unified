@@ -43,7 +43,6 @@ describe('design nav', () => {
       ['settings', 2],
     ])
     expect(ITEMS).toHaveLength(28)
-    expect(DESIGN_NAV.filter((g) => g.collapsed).map((g) => g.key)).toEqual(['settings'])
   })
 
   it('leads the Workshop group with the job journey, one tab per stage in order', () => {

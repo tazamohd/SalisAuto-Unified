@@ -84,9 +84,11 @@ function Result<T extends object>({
   children: (data: T) => ReactNode
 }) {
   const { t } = usePreferences()
+  /* A failed read is also idle with no data, so the failure is checked first:
+   * otherwise it would render nothing at all. */
+  if (query.isError) return <Alert variant="warning">{aiErrorMessage(query.error, t)}</Alert>
   if (query.fetchStatus === 'idle' && !query.data) return null
   if (query.isLoading) return <Loading />
-  if (query.isError) return <Alert variant="warning">{aiErrorMessage(query.error, t)}</Alert>
   if (!query.data) return null
   /* Most results carry one overall confidence; the inventory forecast grades
    * each row instead. */

@@ -99,7 +99,10 @@ const appointmentSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
       repeatUntil: z.string(),
       onConflict: z.enum(['skip', 'fail']),
     })
-    .superRefine((values, ctx) => {
+    // zod 4 cannot name the output of an object spread over a generic shape,
+    // so the three fields this check reads are typed here.
+    .superRefine((raw, ctx) => {
+      const values = raw as { repeat: string; repeatUntil?: string; scheduledDate?: string }
       if (values.repeat === 'none') return
       const lastDate = values.repeatUntil ?? ''
       const firstDate = values.scheduledDate ?? ''

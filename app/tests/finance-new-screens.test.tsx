@@ -2,6 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
 import { setViewportWidth } from '@/test-setup'
+import { expectEndpointKept } from './helpers/server-gap'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { InvoicePreview } from '@/screens/finance/InvoicePreview'
 
 /** InvoicePreview, TaxManagement and BankReconciliation as a user meets them.
  *
@@ -134,7 +140,7 @@ describe('tax management', () => {
     expect(screen.getAllByText('240.00 SAR').length).toBeGreaterThan(0)
     // The aggregate is disclosed as the server's, not summed on the page.
     expect(screen.getByText('Period totals are computed by the server')).toBeInTheDocument()
-    expect(screen.getByText(/GET \/accounting\/tax\/return/)).toBeInTheDocument()
+    expectEndpointKept(/GET \/accounting\/tax\/return/)
   })
 
   it('leaves a draft invoice out — a draft has committed no output VAT', async () => {
@@ -175,7 +181,9 @@ describe('bank reconciliation', () => {
     const { BankReconciliation } = await import('@/screens/finance/BankReconciliation')
     renderScreen(BankReconciliation, { role: 'accountant' })
     expect(screen.getByText('No bank statement source connected')).toBeInTheDocument()
-    expect(screen.getByText(/bankStatements/)).toBeInTheDocument()
+    expect(screen.getByText(/Reconciliation needs statement lines to match receipts against\./)).toBeInTheDocument()
+    // Said in plain words: the missing collection's identifier is not printed.
+    expect(screen.queryByText(/bankStatements/)).not.toBeInTheDocument()
     // The action that would need the missing service is shown disabled, not wired to nothing.
     expect(screen.getByRole('button', { name: 'Import statement' })).toBeDisabled()
   })

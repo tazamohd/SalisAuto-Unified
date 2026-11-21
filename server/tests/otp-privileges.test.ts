@@ -13,7 +13,11 @@
  *  tests below fail loudly if someone applies that recommendation later.
  *
  *  Every test here connects as the *application* role, not the migration owner,
- *  because a grant that only holds for `postgres` proves nothing.
+ *  because a grant that only holds for `postgres` proves nothing. Since 0166
+ *  the table is also platform-only under RLS, so each statement runs with
+ *  `app.scope = 'platform'` — the one scope the policy admits and the shape
+ *  every real statement has inside `withAuthPlane`. That keeps what this file
+ *  proves where it always was: the *grant* narrowing, not the policy.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
@@ -55,7 +59,27 @@ function pgError(error: unknown): { code?: string; constraint_name?: string; mes
 
 async function asAppRole(statement: ReturnType<typeof sql>): Promise<string | null> {
   try {
-    await app.db.execute(statement)
+    await app.db.transaction(async (tx) => {
+      /* The one scope the 0166 policy admits — see the header. Transaction
+       * local, so the pooled session is never left carrying it. */
+      await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+      await tx.execute(statement)
+    })
+    return null
+  } catch (error) {
+    return pgError(error).code ?? 'unknown'
+  }
+}
+
+/** The same statement with no scope at all — a connection that never entered
+ *  `withAuthPlane` or `withTenant`. 0166 refuses it before any grant is even
+ *  consulted, which is the row-level half of this table's protection. */
+async function asBareRole(statement: ReturnType<typeof sql>): Promise<string | null> {
+  try {
+    await app.db.transaction(async (tx) => {
+      await tx.execute(sql`select set_config('app.scope', '', true)`)
+      await tx.execute(statement)
+    })
     return null
   } catch (error) {
     return pgError(error).code ?? 'unknown'
@@ -132,5 +156,23 @@ describe('the application role cannot do anything else to a challenge', () => {
   it('cannot delete a challenge', async () => {
     const id = await seedChallenge()
     expect(await asAppRole(sql`delete from otp_challenges where id = ${id}`)).toBe('42501')
+  })
+
+  it('can do none of it outside the auth plane — RLS refuses before grants are consulted', async () => {
+    const id = await seedChallenge()
+    /* A write that no policy admits: the UPDATE matches no row (fail closed,
+     * silently — zero rows, no error), and an INSERT is refused outright. */
+    expect(await asBareRole(sql`update otp_challenges set attempts = attempts + 1 where id = ${id}`)).toBeNull()
+    expect(
+      await asBareRole(sql`insert into otp_challenges (id, channel, destination, code_hash, expires_at)
+        values (${ulid()}, 'email', 'bare@example.test', 'x', now() + interval '1 minute')`),
+    ).toBe('42501')
+    /* The silent update really was silent: the challenge never gained an
+     * attempt. Read back under the platform scope, the only one that sees. */
+    const rows = (await app.db.transaction(async (tx) => {
+      await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+      return tx.execute(sql`select attempts from otp_challenges where id = ${id}`)
+    })) as unknown as Array<{ attempts: number }>
+    expect(rows[0]?.attempts ?? 0).toBe(0)
   })
 })

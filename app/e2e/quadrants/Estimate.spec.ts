@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar, say } from '../shell-app-bar'
+import { expectNoEndpointText } from '../not-available'
 
 /** Estimate, in all four theme × direction quadrants.
  *
@@ -68,6 +70,7 @@ test.describe('Estimate — desktop', () => {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       // The six-step rail, with this card's stage marked.
       await expect(page.locator('[aria-current="step"]')).toHaveCount(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -91,6 +94,7 @@ test.describe('Estimate — desktop', () => {
       // lose its price, which is not what a box you can tick again promises.
       // Pinned here so the descope is enforced rather than remembered.
       await expect(main.locator('input[type="checkbox"]')).toHaveCount(0)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -130,6 +134,7 @@ test.describe('Estimate — desktop', () => {
       // on the row, so the board's "Valid until 31 Oct 2026" cannot be read
       // back and must not be guessed on a priced document.
       expect(body).not.toMatch(/2026|1448/)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -142,6 +147,7 @@ test.describe('Estimate — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -149,36 +155,27 @@ test.describe('Estimate — desktop', () => {
 })
 
 test.describe('Estimate — mobile', () => {
-  test('owns its chrome: sub-header, stage strip, one scroller', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, the stage strip, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      // `/workshop-estimate` is in OWNS_MOBILE_CHROME, so the shell renders no
-      // MobileHeader and this screen's navy sub-header is the top of the
-      // viewport. The header holds the back link and exactly one button — the
-      // navigation opener, which the board draws nowhere and the tablet gate
-      // requires. Counted, not named.
-      const header = page.locator('header').first()
-      await expect(header).toBeVisible()
-      await expect(header.getByRole('button')).toHaveCount(1)
-      await expect(header.getByRole('link')).toHaveCount(1)
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; no navy header of the
+      // screen's own, and one `h1` on the page.
+      await expectShellAppBar(page, say(lang, 'Cost Estimate'))
 
-      // The board's own strip for the six-segment bar, decorative, with the
-      // stage position stated in the header's subtitle instead.
-      const bar = page.locator('[aria-hidden="true"].grid-cols-6')
+      // The board's six-segment stage bar (`StageProgressBar`): one
+      // progressbar named for the job stage that says "n of 6" in words, its
+      // six segments aria-hidden so they carry no meaning of their own.
+      const bar = page.getByRole('progressbar', { name: say(lang, 'Job stage') })
       await expect(bar).toHaveCount(1)
-      await expect(bar.locator('> span')).toHaveCount(6)
+      await expect(bar).toHaveAttribute('aria-valuemax', '6')
+      await expect(bar.locator('> span[aria-hidden="true"]')).toHaveCount(6)
 
-      // `main` must not scroll vertically — the screen's own body is the
-      // scroller, and a second one above it carries the action bar off the
-      // bottom. Asserted on `main`, not by counting scrollers: CSS computes
-      // the other axis of a non-visible overflow to `auto`.
-      const mainScrollsY = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        if (!main) return 'no main'
-        const overflowY = getComputedStyle(main).overflowY
-        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
-      })
-      expect(mainScrollsY).toBe(false)
+      const sideways = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(sideways).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -191,6 +188,7 @@ test.describe('Estimate — mobile', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -205,6 +203,7 @@ test.describe('Estimate — mobile', () => {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.dir))
         .toBe(lang === 'ar' ? 'rtl' : 'ltr')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

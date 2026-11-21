@@ -2,8 +2,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -49,14 +48,13 @@ import { AppointmentForm, type BookedSummary } from './AppointmentForm'
  *  that both can be typed. The confirmation is the `SuccessState` the server's
  *  answer earns, never shown before it.
  *
- *  Phone: `MobileSubHeader` back to the schedule, one scroller, and the
- *  summary line with the confirm in the action bar. `/book-appointment` is in
- *  `OWNS_MOBILE_CHROME`. */
+ *  Phone: the shell's app bar titled «Book appointment», `PhoneBoard`'s `h1`
+ *  over the form, and the summary line with the confirm in a
+ *  `BottomActionBar` the form draws. */
 export function BookAppointment() {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const [params] = useSearchParams()
   const [booked, setBooked] = useState<BookedSummary | null>(null)
   /* A fresh form after "Book another": the key remounts it empty. */
@@ -151,34 +149,7 @@ export function BookAppointment() {
 
   if (isMobile) {
     return (
-      <>
-        <MobileSubHeader
-          backTo="/appointment-calendar"
-          title="Book appointment"
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws no overflow control; the tablet gate
-                   requires a visible menu button on every app-shell route at
-                   a phone width, so it is added here. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null
-          }
-        />
-        {booked || !canCreate || listsLoading || listsFailed ? (
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-            {content}
-          </div>
-        ) : (
-          content
-        )}
-      </>
+      <PhoneBoard title="Book appointment">{content}</PhoneBoard>
     )
   }
 

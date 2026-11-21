@@ -210,6 +210,16 @@ export function createMessageLedger(db: Database, perNumberPerHour: number): Mes
          * to one number cannot both squeeze under the budget. */
         await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${hash}))`)
         const since = new Date(Date.now() - 3600_000)
+        /* **This count is deliberately not scoped to a tenant.** The budget
+         * protects the recipient, who is one person however many workshops hold
+         * their number, and `message_deliveries` carries no org_id to scope by
+         * (drizzle/0065). Two consequences that read like bugs and are not:
+         * a send from another organization consumes this organization's budget
+         * for a customer both of them serve, and a `RecipientRateLimited`
+         * therefore reveals that *someone* messaged that number within the hour
+         * — not who. Scoping it per organization would restore isolation and
+         * defeat the throttle, since n tenants would then get n budgets against
+         * one phone. */
         const recent = await tx
           .select({ createdAt: messageDeliveries.createdAt })
           .from(messageDeliveries)

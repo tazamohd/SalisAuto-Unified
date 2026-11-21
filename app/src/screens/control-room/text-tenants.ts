@@ -32,7 +32,9 @@ export function tenantFlagTone(flag: CrTenantFlag): StatusTone {
       return 'progress'
     case 'pending':
       return 'neutral'
+    /* The board's «خطر» chip is the solid-orange hot chip. */
     case 'at_risk':
+      return 'hot'
     case 'overdue':
     case 'trial':
     case 'affected':
@@ -45,9 +47,12 @@ export function useCrTenantsText() {
 
   const flag = useCallback(
     (code: CrTenantFlag): string => {
+      /* A tenant is a منشأة, so the board's chips are feminine: «معلقة»,
+       * «متأثرة», «جديدة». The app-wide 'Pending', 'Affected' and 'New'
+       * belong to other screens, so each gets its own literal here. */
       switch (code) {
         case 'pending':
-          return t('Pending')
+          return t('On hold')
         case 'at_risk':
           return t('At risk')
         case 'overdue':
@@ -55,13 +60,13 @@ export function useCrTenantsText() {
         case 'trial':
           return t('Trial')
         case 'affected':
-          return t('Affected')
+          return t('Impacted')
         case 'enterprise':
-          return t('Enterprise')
+          return t('Enterprises')
         case 'excellent':
           return t('Excellent')
         case 'new':
-          return t('New')
+          return t('New tenant')
       }
     },
     [t],
@@ -132,6 +137,24 @@ export function useCrTenantsText() {
           return t('Sales agent')
         case 'franchise':
           return t('Franchise group')
+        case 'technology':
+          return t('Technology partner')
+      }
+    },
+    [t],
+  )
+
+  /** The short kind the board writes in a partner line: «وكيل», «امتياز».
+   *  The drawer's chips keep the full `partnerKind` names. */
+  const partnerKindShort = useCallback(
+    (code: CrPartnerKind): string => {
+      switch (code) {
+        case 'agent':
+          /* Not the call-centre's 'Agent' («الوكيل»): the line reads «وكيل». */
+          return t('Reseller')
+        case 'franchise':
+          /* Not the app-wide 'Franchise' / 'Franchisee': the line reads «امتياز». */
+          return t('Franchise chain')
         case 'technology':
           return t('Technology partner')
       }
@@ -224,8 +247,8 @@ export function useCrTenantsText() {
   )
 
   return useMemo(
-    () => ({ flag, link, method, personRole, setting, partnerKind, partnerStatus, approvalKind, approvalReason, planScope, requestStatus }),
-    [flag, link, method, personRole, setting, partnerKind, partnerStatus, approvalKind, approvalReason, planScope, requestStatus],
+    () => ({ flag, link, method, personRole, setting, partnerKind, partnerKindShort, partnerStatus, approvalKind, approvalReason, planScope, requestStatus }),
+    [flag, link, method, personRole, setting, partnerKind, partnerKindShort, partnerStatus, approvalKind, approvalReason, planScope, requestStatus],
   )
 }
 /* ═════════════════════ end Control Room · tenants group ═════════════════════ */

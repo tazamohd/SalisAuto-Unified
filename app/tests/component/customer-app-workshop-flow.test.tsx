@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { CustomerAppServiceTracking } from '@/screens/customer-app/CustomerApp'
 
 /** The customer app ported onto the workshop-flow boards: `CustomerHome` and
  *  `CustomerJob`. What is pinned is what the port added on real data — the

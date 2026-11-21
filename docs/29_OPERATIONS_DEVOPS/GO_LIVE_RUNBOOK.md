@@ -97,7 +97,7 @@ Names only. Values live in the deployment's secret store, never in a file in thi
 | `BACKUP_DATABASE_URL` | A dedicated `LOGIN BYPASSRLS` role with `pg_read_all_data` (SQL in `BACKUP_RESTORE_DRILL.md` §2) | **Yes.** The dump refuses a role that cannot bypass RLS |
 | `DATABASE_POOL_MAX` | Default 10, range 1–100. Instances × pool must fit under the server's `max_connections` minus a reserve for the admin, backup and drain connections | Range only |
 | `JWT_SECRET` | At least 32 bytes. Generate with `openssl rand -base64 48` | **Yes.** Boot refuses |
-| `PUBLIC_LEAD_ORG_ID` | A real 26-character organization id. Not the demo id `01JAAAAAAAAAAAAAAAAAAAAAA1` | **Yes.** Boot refuses when it is missing or is the demo id |
+| `PUBLIC_LEAD_ORG_ID` | A real 26-character organization id. Not the demo id `01JAAAAAAAAAAAAAAAAAAAAAA1`, and not an id of one repeated character such as `00000000000000000000000000` | **Yes.** Boot refuses when it is missing or is a placeholder, unless `PUBLIC_LEAD_BOOTSTRAP=true` is set for the first deploy |
 | `METRICS_TOKEN` | At least 32 bytes (`openssl rand -base64 48`). Without it, `/metrics` does not exist | **Yes.** Boot refuses a short token in production |
 | `CORS_ORIGINS` | `https://salisauto.app` (plus `https://www.salisauto.app` if it serves) | No. Empty means CORS is refused, which shows up as a browser failure in smoke check S-08 |
 | `TRUST_PROXY` | The reverse proxy's addresses or CIDRs. A hop count is refused | **Yes**, on format |

@@ -24,6 +24,33 @@ title = "SALIS AUTO gitleaks config"
 [extend]
 useDefault = true
 
+# A repository-wide allowlist, matched against the whole LINE a finding sits on.
+#
+# motaz/conductor-state/snapshot.json carries an `artifactHashes` map: keys are
+# repo-relative paths, values are the uppercase 64-character SHA-256 of that
+# file's bytes (PowerShell `Get-FileHash` output, which is why they are upper
+# case). `generic-api-key` fires on one entry of it and not on its four
+# identically-shaped siblings, because that rule keys on a nearby word and this
+# key's path contains SECRET — project-control/SECRET_ROTATION_LOG.json. The
+# value is a content digest of a tracked JSON ledger, not a credential; there
+# is nothing to rotate and nothing to purge.
+#
+# Why a rule here rather than a fingerprint in .gitleaksignore: a fingerprint is
+# commit-and-line scoped, and this file is regenerated state whose hash manifest
+# changes on every run, so each new commit of it would mint a new fingerprint
+# and the gate would go red again. This matches the shape instead.
+#
+# `regexTarget = "line"` — not the default "secret", which here is the digest
+# alone; a bare `^[0-9A-F]{64}$` would allowlist that shape everywhere. Matching
+# the whole line keeps it to a path-keyed digest manifest entry: a real
+# credential on a line of its own, or under any other key, is still caught.
+[allowlist]
+description = "Uppercase SHA-256 content digests in a path-keyed artifact manifest"
+regexTarget = "line"
+regexes = [
+  '''"[A-Za-z0-9_./-]+\.json":\s*"[0-9A-F]{64}"''',
+]
+
 [[rules]]
 id = "sql-database-dump"
 description = "Database dump committed to the repository (pg_dump/mysqldump output)"

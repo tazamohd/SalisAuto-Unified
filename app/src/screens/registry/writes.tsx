@@ -66,7 +66,7 @@ export function derived(value: string | number | undefined | null): string {
  *  fall through to the id guard and the server behind it. */
 export function refuseDemoWrite(t: (source: string) => string): void {
   if (isLive) return
-  throw new Error(t('This build reads demo data. Saving needs the API — set VITE_API_URL.'))
+  throw new Error(t("This build shows demo data. Saving needs the workshop's server, which this build is not connected to."))
 }
 
 /** A `RepositoryError`'s message in the session's language: the bilingual
@@ -96,7 +96,7 @@ export function NoWritesNotice() {
   return (
     <p className="flex items-start gap-2 rounded border border-border bg-inset px-3 py-2 text-[13px] text-body">
       <Icon name="Info" size={15} className="mt-0.5 flex-shrink-0 text-muted" />
-      {t('This build reads demo data. Saving needs the API — set VITE_API_URL.')}
+      {t("This build shows demo data. Saving needs the workshop's server, which this build is not connected to.")}
     </p>
   )
 }

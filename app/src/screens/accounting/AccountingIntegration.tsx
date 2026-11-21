@@ -1,143 +1,69 @@
+import { useQuery } from '@tanstack/react-query'
 import { FeatureHeader } from '@/components/shell/FeatureScreen'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { IntegrationStatusBadge } from '@/components/ui/IntegrationStatusBadge'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { integrationCenterApi } from '@/data/repository'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import {
-  MobileCard,
-  MobileCardHeader,
-  MobileCardRow,
-  MobilePageHeader,
-} from '@/components/shell/MobileShell'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { ApiRequiredNotice } from '@/screens/marketing/crm-loyalty-ui'
 
-/** Accounting Integrations (`/accounting-integration`) — the accounting/ERP
- *  connectors this deployment is wired to, read from `integrations`
- *  (`GET /integrations`, `cat === 'ERP'`) through the repository seam, the
- *  same collection `SystemIntegrations.tsx` reads unfiltered.
- *
- *  This used to show a fixed `MOCK_INTEGRATIONS` array with every connector
- *  hardcoded `Connected`, including systems no adapter in this codebase has
- *  ever talked to. There is no live accounting adapter here, so the honest
- *  state for QuickBooks, Xero, SAP Business One, Oracle Financials and Sage
- *  is **Not connected** — never a fabricated `Connected`.
- *
- *  The status vocabulary is the Integration Center's four words (V5-03), read
- *  through the shared `IntegrationStatusBadge`: this screen's own mapping
- *  compared against `connected` and otherwise rendered the raw column value,
- *  so after migration 0104 it would have printed `Not_connected` with an
- *  underscore and no translation. The dataset carries no sync clock or record count, so those
- *  two rows are gone rather than filled in: that runtime state, if a real
- *  adapter existed, would come from `GET /diagnostics/integrations`, a
- *  different read not wired to this screen. The gap line names it instead of
- *  showing a number nothing produced. */
-
-type Integration = RowOf<'integrations'>
-
-/** What `GET /integrations` does not return, named rather than invented. */
-function FieldGap() {
-  const { t } = usePreferences()
-  return (
-    <p className="flex items-start gap-1.5 text-[11px] text-muted">
-      <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
-      <span>
-        {t('Not recorded in this dataset')}: {t('Last Sync')}, {t('Records Synced')}. {t('Endpoint')}:{' '}
-        <span dir="ltr" translate="no" className="font-mono">
-          GET /diagnostics/integrations
-        </span>
-      </span>
-    </p>
-  )
-}
+/** Read-only ERP boundary. The Integration Center returns the whole catalog
+ * with tenant-scoped capability evidence; the legacy integrations collection
+ * is a paginated display list, not proof that an accounting adapter exists. */
 
 export function AccountingIntegration() {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
-  const { data: integrations = [], isLoading, isError, error, refetch } = useCollection('integrations')
-
-  const label = (row: Integration) => (rtl ? row.ar : row.name)
-  const detail = (row: Integration) => (rtl ? row.ar_detail : row.detail)
-  const connectors = integrations.filter((row) => row.cat === 'ERP')
-
-  if (isLoading) return <Loading label="Loading integrations..." />
-  if (isError) {
-    return (
-      <Card className="p-6">
-        <ErrorState description={error?.message} onRetry={() => void refetch()} />
-      </Card>
-    )
-  }
-
-  if (isMobile) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader
-          icon="Link"
-          title={t('Integrations')}
-          subtitle={t('Accounting')}
-        />
-        {connectors.length === 0 ? (
-          <Card className="p-6">
-            <EmptyState icon="Link" title={t('No integrations found')} />
-          </Card>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {connectors.map((intg) => (
-              <MobileCard key={intg.name}>
-                <MobileCardHeader
-                  leading={
-                    <div className="flex items-center gap-2">
-                      <span className="flex rounded-lg p-1.5 bg-tint-blue text-salis-blue" aria-hidden>
-                        <Icon name={intg.icon} size={14} />
-                      </span>
-                      <p className="text-[13px] font-semibold text-heading">{label(intg)}</p>
-                    </div>
-                  }
-                  trailing={<IntegrationStatusBadge status={intg.status} />}
-                />
-                <MobileCardRow value={detail(intg)} />
-              </MobileCard>
-            ))}
-          </div>
-        )}
-        <FieldGap />
-      </div>
-    )
-  }
+  const center = useQuery({
+    queryKey: ['integration-center'],
+    queryFn: () => integrationCenterApi!.list(),
+    enabled: integrationCenterApi !== null,
+  })
+  const header = isMobile
+    ? <MobilePageHeader icon="Link" title={t('Accounting Integrations')} subtitle={t('Accounting')} />
+    : <FeatureHeader icon="Link" title={t('Accounting Integrations')} subtitle={t('External system connections and sync status')} />
+  const connectors = center.data?.integrations.filter((row) => row.category === 'accounting') ?? []
+  const explanation = rtl
+    ? 'اختر مزوّدًا واحصل على صلاحية وصول معتمدة قبل ربط النظام المحاسبي. لا يتم إرسال قيود أو تنفيذ مزامنة من هذه الشاشة.'
+    : 'Select a provider and obtain authorized access before connecting accounting. No journals are sent or synchronized from this screen.'
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <FeatureHeader
-        icon="Link"
-        title={t('Accounting Integrations')}
-        subtitle={t('External system connections and sync status')}
-      />
-
-      {connectors.length === 0 ? (
-        <Card className="p-6">
-          <EmptyState icon="Link" title={t('No integrations found')} />
-        </Card>
+    <div className="flex min-w-0 animate-fade-up flex-col gap-4 motion-reduce:animate-none desktop:gap-6">
+      {header}
+      <Card className="flex items-start gap-3 p-4">
+        <Icon name="Info" size={18} className="shrink-0 text-salis-blue" />
+        <p className="m-0 text-sm text-muted">{explanation}</p>
+      </Card>
+      {!integrationCenterApi ? (
+        <ApiRequiredNotice
+          icon="Link"
+          title={rtl ? 'حالة الربط المحاسبي غير متاحة دون الخادم' : 'Accounting connection status requires the live API'}
+          description={rtl ? 'الربط غير مُهيّأ. لا تُعد أسماء المزوّدين دليلاً على اتصال معتمد.' : 'Integration is unconfigured. Provider names are not evidence of an authorized connection.'}
+          endpoint="GET /integration-center"
+        />
+      ) : center.isLoading ? (
+        <Loading label="Loading integrations..." />
+      ) : center.isError ? (
+        <ErrorState description={rtl ? 'تعذّر تحميل حالة الربط المحاسبي.' : 'Could not load accounting connection status.'} onRetry={() => void center.refetch()} />
+      ) : connectors.length === 0 ? (
+        <Card className="p-6"><EmptyState icon="Link" title={t('No integrations found')} /></Card>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {connectors.map((intg) => (
-            <Card key={intg.name} className="flex flex-col gap-4 rounded-xl p-5 shadow-sm">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="flex rounded-lg p-2 bg-tint-blue text-salis-blue" aria-hidden>
-                    <Icon name={intg.icon} size={18} />
-                  </span>
-                  <span className="text-base font-bold text-heading">{label(intg)}</span>
-                </div>
-                <IntegrationStatusBadge status={intg.status} />
+        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+          {connectors.map((row) => (
+            <Card key={row.providerKey} className="flex min-w-0 flex-col gap-3 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="m-0 min-w-0 break-words text-base font-semibold text-heading">{rtl ? row.nameAr : row.nameEn}</h2>
+                <IntegrationStatusBadge status={row.status} />
               </div>
-              <p className="text-[13px] text-muted">{detail(intg)}</p>
+              {row.unavailableReason ? <p className="m-0 text-sm text-muted">{rtl ? row.unavailableReason.ar : row.unavailableReason.en}</p> : null}
+              {row.health ? <p className="m-0 text-sm text-muted">{rtl ? row.health.detail.ar : row.health.detail.en}</p> : null}
             </Card>
           ))}
         </div>
       )}
-      <FieldGap />
     </div>
   )
 }

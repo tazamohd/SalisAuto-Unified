@@ -79,7 +79,7 @@ function BillingHeader() {
     <PageHeader
       title={t('Subscriptions & billing')}
       titleEn="Subscriptions & billing"
-      subtitle={t('Recurring revenue, collection, refunds and plans')}
+      subtitle={t('Recurring revenue, collection, refunds and plans · every invoice filed with ZATCA')}
     />
   )
 }
@@ -152,7 +152,8 @@ function BillingBody({ data }: { data: CrBillingData }) {
               .filter(Boolean)
               .join(' · '),
             value: money(inv.totalHalalas),
-            chip: overdue ? { label: t('Overdue'), tone: 'attention' } : { label: t('Paid'), tone: 'progress' },
+            /* «مدفوعة» — the invoice is feminine, not the app-wide 'Paid'. */
+            chip: overdue ? { label: t('Overdue'), tone: 'attention' } : { label: t('Paid up'), tone: 'progress' },
             outcome: inv.paymentLinkSentAt ? sent : undefined,
             action: overdue ? act(key, t('Payment link'), `${inv.number} · ${sent}`) : undefined,
           }
@@ -199,7 +200,8 @@ function BillingBody({ data }: { data: CrBillingData }) {
           const who = text.name({ name: a.tenantName, nameAr: a.tenantNameAr })
           const kind = a.kind === 'discount' && a.discountPct ? fill(t('{pct}% discount'), { pct: a.discountPct }) : words.approvalKind(a.kind)
           const requester = staff(a.requestedById)
-          const result = a.kind === 'trial_extension' ? t('Extended') : t('Approved')
+          /* «اعتُمد» — not the app-wide 'Approved' («موافق عليه»). */
+          const result = a.kind === 'trial_extension' ? t('Extended') : t('Signed off')
           return {
             key,
             tags: a.kind === 'trial_extension' ? ['approvals', 'trials'] : ['approvals'],
@@ -216,7 +218,8 @@ function BillingBody({ data }: { data: CrBillingData }) {
             value: a.amountHalalas !== null ? money(a.amountHalalas) : undefined,
             chip: a.needsSecondApproval ? { label: t('Second approval'), tone: 'attention' } : { label: t('Approval'), tone: 'attention' },
             outcome: a.status === 'approved' ? result : undefined,
-            action: act(key, t('Approve'), `${kind} · ${who} · ${result}`),
+            /* The board's button reads «موافقة», like the chip. */
+            action: act(key, t('Approval'), `${kind} · ${who} · ${result}`),
           }
         })
       case 'plans':

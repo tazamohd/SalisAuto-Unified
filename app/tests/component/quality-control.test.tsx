@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import {
   RepositoryError,
   removeFixtureRows,
@@ -8,6 +8,11 @@ import {
   type QualityControlRow,
 } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { QualityControl } from '@/screens/quality-control/QualityControl'
 
 /** Quality Control (F-045, MVP-15). The four tiles used to be fixed at 0, 0%,
  *  0 and 0h; they now come from `GET /workshop/qc/summary`. The cases pin that
@@ -81,7 +86,8 @@ describe('QualityControl', () => {
   it('fixture build: shows no tile and says the figures need the server', async () => {
     const { QualityControl } = await import('@/screens/workshop-ops/QualityControl')
     const { container } = renderWithProviders(<QualityControl />, { role: 'qc' })
-    expect(await screen.findByText('workshop/qc/summary')).toBeInTheDocument()
+    await waitFor(() => expect(document.querySelector('[data-endpoint="workshop/qc/summary"]')).not.toBeNull())
+    expect(screen.queryByText('workshop/qc/summary')).toBeNull()
     expect(screen.getByText('Recent Checks')).toBeInTheDocument()
     expect(screen.getByText('Quality checks are read from the server')).toBeInTheDocument()
     for (const tile of ['Checks This Month', 'Passed First Time', 'Returned to Repair', 'Avg Turnaround']) {

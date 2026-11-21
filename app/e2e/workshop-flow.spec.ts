@@ -94,14 +94,10 @@ test.describe('Workshop golden path', () => {
       await firstRow.click()
       // Should navigate to job detail
       await page.waitForURL('**/job-detail**')
-      // Wait for the detail page content to render
-      await page.waitForFunction(
-        () => document.body.innerText.trim().length > 100,
-        null,
-        { timeout: 10_000 },
-      )
-      const detailText = await bodyText(page)
-      expect(detailText).toContain('Timeline')
+      // The shell alone is more than 100 characters, so waiting on body length
+      // read the page while it still said «Loading job card...». Wait for the
+      // detail's own Timeline section instead.
+      await expect(page.getByRole('heading', { name: 'Timeline', exact: true })).toBeVisible()
     }
   })
 
@@ -146,12 +142,18 @@ test.describe('Workshop golden path', () => {
     await ctx.close()
   })
 
-  test('estimate totals are computed from line items', async ({ page }) => {
+  test('estimate totals come from the linked estimate, never from design fixtures', async ({ page }) => {
     await gotoReady(page, '/workshop-estimate')
+    // The subtotal, VAT and grand total are the server's figures for the
+    // estimate linked to the job card (§5b); the browser does not re-sum
+    // money. The fixture build links no estimate to a job card, so both line
+    // tables say so and every total is zero — not the design board's sample
+    // figures.
+    await expect(page.getByText('No estimate is linked to this job card yet.').first()).toBeVisible()
     const text = await bodyText(page)
-    // The design fixtures compute these totals from line items
-    expect(text).toContain('1,345.00 SAR')
-    expect(text).toContain('201.75 SAR')
-    expect(text).toContain('1,546.75 SAR')
+    expect(text).toMatch(/Subtotal\s+0\.00 SAR/)
+    expect(text).toMatch(/VAT \(15%\)\s+0\.00 SAR/)
+    expect(text).toMatch(/Grand Total\s+0\.00 SAR/)
+    expect(text).not.toContain('1,345.00 SAR')
   })
 })

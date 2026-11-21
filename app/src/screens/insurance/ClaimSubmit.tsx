@@ -11,7 +11,8 @@ import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, Loading, SuccessState } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
-import { MobileActionBar } from '@/components/shell/MobileShell'
+import { NotAvailable } from '@/components/shell/NotAvailable'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -20,8 +21,7 @@ import { can } from '@/data/rbac'
 import { isLive, type InsuranceClaimRow, type InsuranceIncidentRow, type InsurancePolicyRow } from '@/data/repository'
 import { lifecycle, claimActionFailureMessage } from './api'
 import { insuranceEn } from './en-labels'
-import { ConnectApi } from './bits'
-import { ClaimsCrumbs, ClaimsSubHeader, LINK_BUTTON, MobileScroller, claimHref } from './claims-shared'
+import { ClaimsCrumbs, LINK_BUTTON, claimHref } from './claims-shared'
 
 /** A new insurance claim (`ClaimSubmit`, `/claims/new`), ported from the
  *  workshop-flow board `ClaimSubmit{,.Mobile}.dc.html`.
@@ -167,11 +167,9 @@ export function ClaimSubmit() {
   let content: ReactNode
   if (!isLive) {
     content = (
-      <ConnectApi
-        icon="ShieldAlert"
-        title="No claims to show"
-        description="Insurance claims and their lifecycle live on the server. The fixture build has none, and a claim decision cannot be faked — connect a live API to file and settle claims."
-        collection="insuranceClaims"
+      <NotAvailable
+        title="Claim details"
+        reason="Claims are filed on the workshop's server, which this build is not connected to."
       />
     )
   } else if (policies.isLoading) {
@@ -362,23 +360,17 @@ export function ClaimSubmit() {
 
   const actionBar =
     isMobile && isLive && !filed && !policies.isLoading && !policies.isError && policyRows.length > 0 ? (
-      <MobileActionBar
-        primary={
-          <div className="flex flex-col gap-1.5">
-            {whyLine}
-            {primary}
-          </div>
-        }
-      />
-    ) : null
+      <div className="flex flex-col gap-1.5">
+        {whyLine}
+        {primary}
+      </div>
+    ) : undefined
 
   if (isMobile) {
     return (
-      <>
-        <ClaimsSubHeader backTo="/insurance-claims" title={t('New claim')} subtitle={chosen?.holder} />
-        <MobileScroller>{content}</MobileScroller>
-        {actionBar}
-      </>
+      <PhoneBoard title="New claim" subtitle={chosen?.holder} actionBar={actionBar}>
+        {content}
+      </PhoneBoard>
     )
   }
 

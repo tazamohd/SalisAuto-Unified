@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar, say } from '../shell-app-bar'
+import { expectNoEndpointText, expectNotAvailable } from '../not-available'
 
 /** PayrollPrep, in all four theme × direction quadrants.
  *
@@ -13,8 +15,8 @@ import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpe
  *  employee and there are no fixture employees to name. So the run rows
  *  and the open / post controls are not rendered here, and are not
  *  asserted here. What this measures is the chrome the board draws around them:
- *  the breadcrumb, the title, the section, the honest "no data source" state,
- *  and the phone's own sub-header and single scroller. The row rendering is
+ *  the breadcrumb, the title, the section, the honest "not available" state,
+ *  and the phone frame under the shell's app bar. The row rendering is
  *  covered by `tests/hr-payroll-management.test.tsx`, which supplies rows.
  *
  *  NOTHING IS LOCATED BY A LABEL — every string on screen is translated.
@@ -54,18 +56,22 @@ test.describe('PayrollPrep — desktop', () => {
       // Two sections with no run open: the runs, then the commission rules that
       // feed a line's allowances (kept reachable on this screen).
       await expect(page.getByRole('heading', { level: 2 })).toHaveCount(2)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
   })
 
-  test('says plainly that there is no data source, rather than drawing rows', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info)
+  test('says plainly that the list is not available, rather than drawing rows', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info)
     try {
-      // The empty card names the endpoint in an LTR, no-translate span; no run row
-      // and no open button exists to be found.
+      // The board's region keeps its heading and becomes a `NotAvailable`
+      // panel in the reader's words; no run row exists to be found, and no
+      // endpoint or collection name is printed to the user.
       await expect(page.locator('main ul > li')).toHaveCount(0)
-      await expect(page.locator('main span[translate="no"]').first()).toBeVisible()
+      await expectNotAvailable(page, lang, 'Runs', { level: 3 })
+      await expect(page.locator('main span[translate="no"]')).toHaveCount(0)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -78,6 +84,7 @@ test.describe('PayrollPrep — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -85,24 +92,19 @@ test.describe('PayrollPrep — desktop', () => {
 })
 
 test.describe('PayrollPrep — mobile', () => {
-  test('owns its chrome: sub-header over one scroller', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      // `/payroll-management` is in OWNS_MOBILE_CHROME, so the navy sub-header is
-      // the top of the viewport: the back link and exactly one button, the
-      // navigation opener. Counted, not named.
-      const header = page.locator('header').first()
-      await expect(header).toBeVisible()
-      await expect(header.getByRole('button')).toHaveCount(1)
-      await expect(header.getByRole('link')).toHaveCount(1)
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; no navy header of the
+      // screen's own, and one `h1` on the page.
+      await expectShellAppBar(page, say(lang, 'Payroll Management'))
 
-      const mainScrollsY = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        if (!main) return 'no main'
-        const overflowY = getComputedStyle(main).overflowY
-        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
-      })
-      expect(mainScrollsY).toBe(false)
+      const sideways = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(sideways).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -115,6 +117,7 @@ test.describe('PayrollPrep — mobile', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -129,6 +132,7 @@ test.describe('PayrollPrep — mobile', () => {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.dir))
         .toBe(lang === 'ar' ? 'rtl' : 'ltr')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

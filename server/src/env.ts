@@ -37,6 +37,23 @@ export function loadDotEnvFile(file = resolve(ROOT, '.env')): void {
  *  refused if it is still set to it. */
 const DEV_PUBLIC_LEAD_ORG_ID = '01JAAAAAAAAAAAAAAAAAAAAAA1'
 
+/** Is this `PUBLIC_LEAD_ORG_ID` a placeholder rather than a real organization?
+ *
+ *  The demo org id above is one, but it is not the likely one: the first-deploy
+ *  instructions (`deploy/staging/README.md`, `PRODUCTION_SETUP_CHECKLIST.md`)
+ *  tell an operator to write `00000000000000000000000000` into `.env`, boot
+ *  once, then replace it with a real id. Checking only the demo id let that
+ *  placeholder through — 26 characters, so the schema accepted it — and the API
+ *  booted clean while every public lead failed its foreign key at insert time.
+ *  Nothing surfaced until a real visitor used the marketing form.
+ *
+ *  A single repeated character covers the zeros and anything else typed to fill
+ *  the field (`AAA…`, `XXX…`). No real ULID looks like that: it ends in 80 bits
+ *  of randomness, so the odds of one are not worth a narrower rule. */
+function isPlaceholderOrgId(value: string): boolean {
+  return value === DEV_PUBLIC_LEAD_ORG_ID || /^(.)\1*$/.test(value)
+}
+
 /** The `proxy-addr` presets Fastify's `trustProxy` accepts by name. */
 const PROXY_PRESETS = new Set(['loopback', 'linklocal', 'uniquelocal'])
 
@@ -151,6 +168,20 @@ const schema = z.object({
     (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
     z.string().trim().length(26, 'must be a 26-character organization id').optional(),
   ),
+  /** Lets production boot with a placeholder `PUBLIC_LEAD_ORG_ID`, for the one
+   *  deploy that has to happen before a real organization exists.
+   *
+   *  The first organization is made through public sign-up against the running
+   *  API (`PRODUCTION_SETUP_CHECKLIST.md` step 6, `deploy/staging/README.md`
+   *  §4), so the very first boot cannot name an org that does not exist yet.
+   *  Without this escape hatch, refusing the placeholder would make the
+   *  documented first deploy impossible. With it, the refusal is the default
+   *  and skipping it is a deliberate, visible line in `.env` that the same
+   *  runbook tells the operator to delete on the next deploy. */
+  PUBLIC_LEAD_BOOTSTRAP: z
+    .string()
+    .optional()
+    .transform((raw) => (raw ?? '').trim().toLowerCase() === 'true'),
   /** Tight per-IP ceiling for the public lead form, independent of the
    *  authenticated API's budget. A contact form does not get 300 requests a
    *  minute from one address without being abuse. */
@@ -272,9 +303,20 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
           'marketing leads are written to. Outside production it defaults to the demo org.',
       )
     }
-    if (value.PUBLIC_LEAD_ORG_ID === DEV_PUBLIC_LEAD_ORG_ID) {
+    /* The bootstrap flag excuses the fill-in placeholder, which is what the
+     * first deploy actually needs, and never the demo org: that one is
+     * left-over development config, not a step in standing production up. */
+    const isDemo = value.PUBLIC_LEAD_ORG_ID === DEV_PUBLIC_LEAD_ORG_ID
+    const excused = value.PUBLIC_LEAD_BOOTSTRAP && !isDemo
+    if (isPlaceholderOrgId(value.PUBLIC_LEAD_ORG_ID) && !excused) {
+      const which = isDemo ? 'the demo organization' : 'a placeholder, not an organization id'
       throw new Error(
-        'PUBLIC_LEAD_ORG_ID is still the demo organization; production must name its own.',
+        `PUBLIC_LEAD_ORG_ID is still ${which}; production must name its own. ` +
+          'Register the organization, then put its 26-character id here: a public lead ' +
+          'written to an org that does not exist fails its foreign key at insert time, ' +
+          'and nothing would surface until a visitor used the marketing form. ' +
+          'On the first deploy, before any organization exists, set ' +
+          'PUBLIC_LEAD_BOOTSTRAP=true and remove it once the real id is in place.',
       )
     }
     /* Production will not run without the field keys. The alternative — boot,

@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { repository, RepositoryError, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { ServiceTemplates } from '@/screens/workshop-ops/ServiceTemplates'
 
 /** Service Templates (BLK-013 wave 2 · pack AC). Reads the canned-job catalogue
  *  — a canned job IS a reusable service template — rather than a second table,

@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar, say } from '../shell-app-bar'
+import { expectNoEndpointText } from '../not-available'
 
 /** ClaimSubmit, in all four theme × direction quadrants.
  *
@@ -49,6 +51,7 @@ test.describe('ClaimSubmit — desktop', () => {
       await expect(page.locator('main nav a[href="/insurance-claims"]')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.dir)).toBe(lang === 'ar' ? 'rtl' : 'ltr')
       expect(await overflow(page)).toBeLessThanOrEqual(0)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -56,12 +59,16 @@ test.describe('ClaimSubmit — desktop', () => {
 })
 
 test.describe('ClaimSubmit — phone', () => {
-  test('owns its chrome: sub-header with back, a menu opener, one scroller', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      await expect(page.locator('header a[href="/insurance-claims"]')).toBeVisible()
-      await expect(page.locator('header button[aria-label]')).toHaveCount(1)
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; no navy header of the
+      // screen's own, and one `h1` on the page.
+      await expectShellAppBar(page, say(lang, 'New claim'))
+
       expect(await overflow(page)).toBeLessThanOrEqual(0)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

@@ -235,23 +235,27 @@ describe('CustomerAppPayments reads invoices', () => {
   })
 })
 
-describe('PurchaseAgentPayments reads purchase orders', () => {
-  it('names the missing accounts-payable capability rather than inventing one', async () => {
+describe('PurchaseAgentPayments reads the open-payables report', () => {
+  /* The screen used to read one page of purchase orders and add it up in the
+   * browser, and to say that supplier payment tracking did not exist at all.
+   * It does exist — `supplier_bills` and the payments against them — and the
+   * figures are the server's. A build with no server says which read it
+   * cannot make rather than inventing a total; the report's own behaviour,
+   * with a reader injected, is proved in `purchase-agent-payments.test.tsx`. */
+  it('names the endpoint it cannot read rather than inventing a total', async () => {
     renderScreen(PurchaseAgentPayments, { role: 'procurement' })
 
-    expect(await screen.findByText('Supplier payment tracking is not connected')).toBeInTheDocument()
+    expect(
+      await screen.findByText(/GET \/procurement\/reports\/open-payables/),
+    ).toBeInTheDocument()
     // The hardcoded PAYMENTS array this screen used to render.
     expect(screen.queryByText('PAY-3021')).toBeNull()
     expect(screen.queryByText('Al-Futtaim Parts')).toBeNull()
     expect(screen.queryByText('Overdue')).toBeNull()
     expect(screen.queryByText('Scheduled')).toBeNull()
-  })
-
-  it('shows the honest empty state rather than a fabricated row when there are no orders', async () => {
-    renderScreen(PurchaseAgentPayments, { role: 'procurement' })
-    // The mock `purchaseOrders` collection is seeded empty — see
-    // `workshop-live-wiring.test.tsx` for this screen with live rows mocked.
-    expect(await screen.findByText('No purchase orders yet')).toBeInTheDocument()
+    // And no money figure invented out of nothing.
+    expect(screen.queryByText('Total on Open Orders')).toBeNull()
+    expect(screen.queryByText('Captured Payments')).toBeNull()
   })
 })
 

@@ -206,6 +206,7 @@ FIELD_ENCRYPTION_KEY_VERSION=1
 AUTH_ENCRYPTION_KEY=<openssl rand -hex 32>
 
 PUBLIC_LEAD_ORG_ID=00000000000000000000000000
+PUBLIC_LEAD_BOOTSTRAP=true
 APPROVAL_LINK_URL_BASE=https://salisauto.app/estimate-approval
 APP_PUBLIC_URL=https://salisauto.app
 CORS_ORIGINS=
@@ -239,9 +240,11 @@ sudo -u deploy chmod 600 /opt/salis/staging/.env
 ```
 
 Five of those **block boot** in production (`server/src/env.ts`): `JWT_SECRET` (≥ 32 bytes),
-`PUBLIC_LEAD_ORG_ID` (must not be the demo org), `FIELD_ENCRYPTION_KEYS`,
-`APPROVAL_LINK_URL_BASE` (must not be localhost), and both database URLs. The placeholder
-`PUBLIC_LEAD_ORG_ID` above is for the first deploy only — Step 6 replaces it.
+`PUBLIC_LEAD_ORG_ID` (must not be a placeholder: not the demo org, and not an id of one
+repeated character), `FIELD_ENCRYPTION_KEYS`, `APPROVAL_LINK_URL_BASE` (must not be
+localhost), and both database URLs. The placeholder `PUBLIC_LEAD_ORG_ID` above is for the
+first deploy only, and only boots because `PUBLIC_LEAD_BOOTSTRAP=true` sits next to it —
+Step 6 replaces the id and deletes that line.
 
 `PORT`, `TRUST_PROXY`, the storage paths and `SALIS_SEED_DEMO` are pinned in
 `deploy/staging/docker-compose.yml` and cannot be set here. Single-quote any value
@@ -303,7 +306,9 @@ curl -sS -X POST https://api.salisauto.app/api/v1/auth/register -H 'content-type
 ```
 
 Take `user.orgId` (26 characters) from the response, put it in `PUBLIC_LEAD_ORG_ID` in the
-VPS `.env`, and deploy again so the API restarts with it. Then confirm login:
+VPS `.env`, **delete the `PUBLIC_LEAD_BOOTSTRAP=true` line**, and deploy again so the API
+restarts with it. If the bootstrap line stays, boot stops refusing the placeholder and the
+marketing form goes on accepting leads that fail their foreign key. Then confirm login:
 
 ```bash
 curl -sS -X POST https://api.salisauto.app/api/v1/auth/login -H 'content-type: application/json' -d '{"email":"you@salisauto.app","password":"<strong password>"}'

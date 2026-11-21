@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar, say } from '../shell-app-bar'
+import { expectNoEndpointText } from '../not-available'
 
 /** PartsRequest, in all four theme × direction quadrants.
  *
@@ -57,6 +59,7 @@ test.describe('PartsRequest — desktop', () => {
       await expect(main.locator('h2')).toHaveCount(2)
       // One confirm, and it submits the form.
       await expect(main.locator('form button[type="submit"]')).toHaveCount(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -71,6 +74,7 @@ test.describe('PartsRequest — desktop', () => {
       await page.locator('main form input[id$="-partSku"]').first().fill(FIXTURE_SKU)
       // The chip carries the count in the mono face.
       await expect(stock.locator('span.font-mono').first()).toHaveText('18')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -91,6 +95,7 @@ test.describe('PartsRequest — desktop', () => {
       // Each line beside another carries its own remove control.
       await second.locator('button').click()
       await expect(lines).toHaveCount(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -103,6 +108,7 @@ test.describe('PartsRequest — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -110,29 +116,24 @@ test.describe('PartsRequest — desktop', () => {
 })
 
 test.describe('PartsRequest — mobile', () => {
-  test('owns its chrome: sub-header, stage bar, one scroller, action bar', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, the stage bar, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      // In OWNS_MOBILE_CHROME: this screen's own header is the top of the
-      // viewport, holding the back link and the navigation opener. Counted, not
-      // named.
-      const header = page.locator('header').first()
-      await expect(header).toBeVisible()
-      await expect(header.getByRole('button')).toHaveCount(1)
-      await expect(header.getByRole('link')).toHaveCount(1)
-      await expect(header.getByRole('heading', { level: 1 })).toHaveCount(1)
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; no navy header of the
+      // screen's own, and one `h1` on the page.
+      await expectShellAppBar(page, say(lang, 'Parts request'))
+
       // The four-segment stage bar stands in for the stepper, at step one.
       const bar = page.getByRole('progressbar')
       await expect(bar).toHaveAttribute('aria-valuenow', '1')
       await expect(bar).toHaveAttribute('aria-valuemax', '4')
 
-      const mainScrollsY = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        if (!main) return 'no main'
-        const overflowY = getComputedStyle(main).overflowY
-        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
-      })
-      expect(mainScrollsY).toBe(false)
+      const sideways = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(sideways).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -144,6 +145,7 @@ test.describe('PartsRequest — mobile', () => {
       const confirm = page.locator('main form button[type="submit"]')
       await expect(confirm).toHaveCount(1)
       await expect(confirm).toBeInViewport()
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -156,6 +158,7 @@ test.describe('PartsRequest — mobile', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -170,6 +173,7 @@ test.describe('PartsRequest — mobile', () => {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.classList.contains('dark')))
         .toBe(theme === 'dark')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

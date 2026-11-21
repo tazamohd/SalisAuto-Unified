@@ -1,14 +1,87 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Route, Routes } from 'react-router'
-import { screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { RepositoryError } from '@/data/repository'
 import { Onboarding } from '@/screens/auth/Onboarding'
 import { renderWithProviders } from './helpers/render'
 
-/** Workshop setup is the four-step design (`WorkshopSetup.dc.html`). This
- *  deployment has no endpoint that creates an organization or a branch, so
- *  the wizard keeps what was typed while it is open, shows it back on the
- *  review step, and says plainly that nothing was stored. */
+/** The wizard is the board's four steps (`WorkshopSetup.dc.html`): business
+ *  details, branch and bays with the working week, team, ready. With a
+ *  signed-in session each step writes through a route that already exists —
+ *  `PATCH /organization`, `PATCH /org-settings/org`, `POST /admin/staff` in
+ *  invite mode, and the logo through `POST /documents/upload` then
+ *  `PUT /brand-profile` — refusing a malformed CR or VAT without spending the
+ *  request. Without one, nothing is stored, the regions that need a session
+ *  say they are not available, and the review says nothing was stored. Fields
+ *  are controlled, so Back never loses input. */
+
+const live = vi.hoisted(() => ({
+  /** `organizationApi` as the screen sees it; null is a build with no API. */
+  api: null as null | { taxProfile: ReturnType<typeof vi.fn>; updateProfile: ReturnType<typeof vi.fn> },
+  settings: null as null | { admin: ReturnType<typeof vi.fn>; saveOrg: ReturnType<typeof vi.fn> },
+  branding: null as null | { state: ReturnType<typeof vi.fn>; saveProfile: ReturnType<typeof vi.fn> },
+  documents: null as null | { uploadDocument: ReturnType<typeof vi.fn> },
+  createStaff: vi.fn(),
+  authenticated: false,
+}))
+
+vi.mock('@/data/repository', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/data/repository')>()
+  return {
+    ...actual,
+    get organizationApi() {
+      return live.api
+    },
+    get orgSettingsApi() {
+      return live.settings
+    },
+    get brandingApi() {
+      return live.branding
+    },
+    get adminRemainderApi() {
+      return live.documents
+    },
+  }
+})
+
+vi.mock('@/screens/admin/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/screens/admin/api')>()
+  return { ...actual, createStaff: (...args: unknown[]) => live.createStaff(...args) }
+})
+
+vi.mock('@/providers/SessionProvider', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/providers/SessionProvider')>()
+  return {
+    ...actual,
+    useSession: () => {
+      const session = actual.useSession()
+      return live.authenticated ? { ...session, status: 'authenticated' as const } : session
+    },
+  }
+})
+
+afterEach(() => {
+  live.api = null
+  live.settings = null
+  live.branding = null
+  live.documents = null
+  live.createStaff.mockReset()
+  live.authenticated = false
+})
+
+function signIn(profile: Record<string, unknown> = {}) {
+  live.authenticated = true
+  live.api = {
+    taxProfile: vi.fn().mockResolvedValue({ name: '', nameAr: null, crNumber: null, vatNumber: null, ...profile }),
+    updateProfile: vi.fn().mockResolvedValue({}),
+  }
+  live.settings = {
+    admin: vi.fn().mockResolvedValue({ org: { _version: 3 }, branches: [] }),
+    saveOrg: vi.fn().mockResolvedValue({}),
+  }
+  return live.api
+}
 
 function mount() {
   return renderWithProviders(
@@ -20,66 +93,191 @@ function mount() {
   )
 }
 
-const currentStep = () => document.querySelector('li[aria-current="step"]')
-
-async function continueTimes(user: ReturnType<typeof userEvent.setup>, n: number) {
-  for (let i = 0; i < n; i += 1) await user.click(screen.getByRole('button', { name: 'Continue' }))
-}
+type User = ReturnType<typeof userEvent.setup>
+const cont = (user: User) => user.click(screen.getByRole('button', { name: 'Continue' }))
+const heading = () => screen.getByRole('heading', { level: 1 })
+const stepIs = (n: number) => expect(document.body.textContent).toContain(`Step ${n} of 4`)
 
 describe('Onboarding', () => {
-  it('says which step this is and keeps the smoke heading', () => {
+  it('says which step this is, with the board’s four steps and one title', () => {
     mount()
-    expect(screen.getByRole('heading', { name: 'Welcome to SALIS AUTO' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Workshop')
-    expect(currentStep()).toHaveTextContent('Step 1 of 4')
-    expect(screen.getByRole('list', { name: 'Workshop setup steps' }).querySelectorAll('li')).toHaveLength(4)
+    expect(heading()).toHaveTextContent('Business details')
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(document.body.textContent).toContain('Welcome to SALIS AUTO')
+    stepIs(1)
     expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled()
+    const stepper = screen.getByRole('list', { name: 'Workshop setup steps' })
+    const items = within(stepper).getAllByRole('listitem')
+    expect(items).toHaveLength(4)
+    expect(items.map((li) => li.textContent)).toEqual([
+      expect.stringContaining('Business details'),
+      expect.stringContaining('Branch and bays'),
+      expect.stringContaining('Team'),
+      expect.stringContaining('Ready'),
+    ])
+    expect(items[0]).toHaveAttribute('aria-current', 'step')
   })
 
-  it('checks the shape of the commercial registration and VAT numbers', async () => {
+  it('refuses to continue past a malformed registration, and spends no request on it', async () => {
+    const api = signIn()
     const user = userEvent.setup()
     mount()
-    const cr = screen.getByLabelText(/Commercial Registration/)
-    const vat = screen.getByLabelText(/VAT Number/)
-    expect(cr).toHaveAttribute('dir', 'ltr')
-    expect(vat).toHaveAttribute('dir', 'ltr')
+    const cr = await screen.findByLabelText('Commercial Registration')
 
     await user.type(cr, '123')
-    expect(screen.getByText('The commercial registration is 10 digits.')).toBeInTheDocument()
-    expect(cr).toHaveAttribute('aria-invalid', 'true')
-    await user.type(cr, '4567890')
-    expect(screen.queryByText('The commercial registration is 10 digits.')).not.toBeInTheDocument()
+    await cont(user)
 
-    await user.type(vat, '123')
-    expect(screen.getByText('The VAT number is 15 digits, starting and ending with 3.')).toBeInTheDocument()
-    await user.clear(vat)
-    await user.type(vat, '300000000000003')
-    expect(screen.queryByText('The VAT number is 15 digits, starting and ending with 3.')).not.toBeInTheDocument()
+    expect(screen.getByText('Check the highlighted fields.')).toBeInTheDocument()
+    stepIs(1)
+    expect(api.updateProfile).not.toHaveBeenCalled()
+  })
+
+  it('states the format of the registration and VAT numbers as they are typed', async () => {
+    const user = userEvent.setup()
+    mount()
+    expect(screen.queryByRole('alert')).toBeNull()
+
+    await user.type(screen.getByLabelText('Commercial Registration'), '123')
+    expect(screen.getByRole('alert')).toHaveTextContent('The commercial registration is 10 digits.')
+    await user.clear(screen.getByLabelText('Commercial Registration'))
+    await user.type(screen.getByLabelText('Commercial Registration'), '1010123456')
+    expect(screen.queryByText('The commercial registration is 10 digits.')).toBeNull()
+
+    await user.type(screen.getByLabelText('VAT Number'), '123')
+    expect(screen.getByRole('alert')).toHaveTextContent('The VAT number is 15 digits, starting and ending with 3.')
+    await user.clear(screen.getByLabelText('VAT Number'))
+    await user.type(screen.getByLabelText('VAT Number'), '300000000000003')
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('fills the first step from what registration recorded, and writes back what is typed', async () => {
+    const api = signIn({ name: 'Salis Riyadh', crNumber: '1010123456' })
+    const user = userEvent.setup()
+    mount()
+
+    expect(await screen.findByLabelText('Trade name — English')).toHaveValue('Salis Riyadh')
+    expect(screen.getByLabelText('Commercial Registration')).toHaveValue('1010123456')
+
+    await user.type(screen.getByLabelText('VAT Number'), '300000000000003')
+    await cont(user)
+
+    await waitFor(() => stepIs(2))
+    expect(api.updateProfile).toHaveBeenCalledTimes(1)
+    expect(api.updateProfile).toHaveBeenCalledWith({
+      name: 'Salis Riyadh',
+      nameAr: null,
+      crNumber: '1010123456',
+      vatNumber: '300000000000003',
+    })
+  })
+
+  it('says a refused save in the catalogue wording, never the server’s sentence', async () => {
+    const api = signIn({ name: 'Salis Riyadh' })
+    api.updateProfile.mockRejectedValue(new RepositoryError('forbidden', 'Organization-wide settings are changed by an owner.', { status: 403 }))
+    const user = userEvent.setup()
+    mount()
+    await screen.findByLabelText('Trade name — English')
+    await cont(user)
+
+    expect(await screen.findByText('Your role cannot change this. Ask the workshop owner.')).toBeInTheDocument()
+    expect(screen.queryByText('Organization-wide settings are changed by an owner.')).toBeNull()
+    stepIs(1)
+  })
+
+  it('shows the logo picker as not available without a session, never a picker that stores nothing', () => {
+    mount()
+    expect(screen.getByRole('group', { name: 'Workshop logo · Not available yet' })).toBeInTheDocument()
+    expect(document.querySelector('input[type="file"]')).toBeNull()
+  })
+
+  it('uploads the logo and writes it onto the brand profile', async () => {
+    signIn({ name: 'Salis Riyadh', nameAr: 'سلس الرياض' })
+    live.documents = { uploadDocument: vi.fn().mockResolvedValue({ _id: 'DOC1' }) }
+    live.branding = {
+      state: vi.fn().mockResolvedValue({
+        profile: null,
+        branches: [],
+        defaults: { colours: { primary: 'primary', accent: 'accent', text: 'text' }, layout: {}, optionalBlocks: [], lockedBlocks: {} },
+      }),
+      saveProfile: vi.fn().mockResolvedValue({}),
+    }
+    mount()
+    await screen.findByLabelText('Trade name — English')
+    const file = new File(['png'], 'logo.png', { type: 'image/png' })
+    fireEvent.change(document.getElementById('ob-logo') as HTMLInputElement, { target: { files: [file] } })
+
+    expect(await screen.findByText(/Logo saved/)).toBeInTheDocument()
+    expect(live.documents.uploadDocument).toHaveBeenCalledWith(file, { title: 'Workshop logo', category: 'other' })
+    expect(live.branding.saveProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ logoDocumentId: 'DOC1', nameAr: 'سلس الرياض', nameEn: 'Salis Riyadh' })
+    )
+  })
+
+  it('refuses a logo the server would refuse, before uploading it', async () => {
+    signIn({ name: 'Salis Riyadh' })
+    live.documents = { uploadDocument: vi.fn() }
+    live.branding = { state: vi.fn(), saveProfile: vi.fn() }
+    mount()
+    await screen.findByLabelText('Trade name — English')
+    const svg = new File(['<svg/>'], 'logo.svg', { type: 'image/svg+xml' })
+    fireEvent.change(document.getElementById('ob-logo') as HTMLInputElement, { target: { files: [svg] } })
+
+    expect(await screen.findByText('Use a PNG, JPEG or WebP image.')).toBeInTheDocument()
+    expect(live.documents.uploadDocument).not.toHaveBeenCalled()
   })
 
   it('advances with the values and comes back to them', async () => {
     const user = userEvent.setup()
     mount()
-    await user.type(screen.getByLabelText(/Trade name — English/), 'Salis Riyadh')
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(currentStep()).toHaveTextContent('Step 2 of 4')
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Branch and bays')
-    expect(screen.getByLabelText(/Service Bays/)).toHaveAttribute('dir', 'ltr')
+    await user.type(screen.getByLabelText('Trade name — English'), 'Salis Riyadh')
+    await cont(user)
+    stepIs(2)
+    expect(heading()).toHaveTextContent('Branch and bays')
 
     await user.click(screen.getByRole('button', { name: 'Back' }))
-    expect(currentStep()).toHaveTextContent('Step 1 of 4')
-    expect(screen.getByLabelText(/Trade name — English/)).toHaveValue('Salis Riyadh')
+    stepIs(1)
+    expect(screen.getByLabelText('Trade name — English')).toHaveValue('Salis Riyadh')
   })
 
-  it('has real toggles for the working days', async () => {
+  it('counts bays with the board’s stepper, left to right and bounded', async () => {
     const user = userEvent.setup()
     mount()
-    await continueTimes(user, 2)
-    expect(currentStep()).toHaveTextContent('Step 3 of 4')
+    await cont(user)
+    const bays = document.getElementById('ob-bays') as HTMLOutputElement
+    expect(bays).toHaveTextContent('4')
+    expect(bays).toHaveAttribute('dir', 'ltr')
 
-    const days = screen.getByRole('group', { name: 'Working days' })
-    expect(days.querySelectorAll('button')).toHaveLength(7)
-    const friday = screen.getByRole('button', { name: 'Friday' })
+    await user.click(screen.getByRole('button', { name: 'More bays' }))
+    expect(bays).toHaveTextContent('5')
+    for (let i = 0; i < 5; i += 1) await user.click(screen.getByRole('button', { name: 'Fewer bays' }))
+    expect(bays).toHaveTextContent('1')
+    expect(screen.getByRole('button', { name: 'Fewer bays' })).toBeDisabled()
+  })
+
+  it('keeps the branch step as it was left', async () => {
+    const user = userEvent.setup()
+    mount()
+    await cont(user)
+    await user.type(screen.getByLabelText('Branch Name'), 'Main Workshop')
+    await user.click(screen.getByRole('button', { name: 'More bays' }))
+    await cont(user)
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+
+    stepIs(2)
+    expect(screen.getByLabelText('Branch Name')).toHaveValue('Main Workshop')
+    expect(document.getElementById('ob-bays')).toHaveTextContent('5')
+  })
+
+  it('has real toggles for the working days on the branch step', async () => {
+    const user = userEvent.setup()
+    mount()
+    await cont(user)
+    const group = screen.getByRole('group', { name: 'Working days' })
+    const buttons = within(group).getAllByRole('button')
+    expect(buttons).toHaveLength(7)
+    expect(buttons.filter((b) => b.getAttribute('aria-pressed') === 'true')).toHaveLength(6)
+
+    const friday = within(group).getByRole('button', { name: 'Friday' })
     expect(friday).toHaveAttribute('aria-pressed', 'false')
     await user.click(friday)
     expect(friday).toHaveAttribute('aria-pressed', 'true')
@@ -87,26 +285,172 @@ describe('Onboarding', () => {
     expect(screen.getByLabelText('Closes')).toHaveValue('18:00')
   })
 
-  it('reviews what was entered and says it was not stored', async () => {
+  it('will not continue with no working day', async () => {
     const user = userEvent.setup()
     mount()
-    await user.type(screen.getByLabelText(/Trade name — English/), 'Salis Riyadh')
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-    await user.type(screen.getByLabelText(/Branch Name/), 'Main Workshop')
-    await continueTimes(user, 2)
-
-    expect(currentStep()).toHaveTextContent('Step 4 of 4')
-    expect(screen.getByText('Salis Riyadh')).toBeInTheDocument()
-    expect(screen.getByText('Main Workshop')).toBeInTheDocument()
-    expect(document.body.textContent).toContain('nothing you entered was stored')
-    expect(document.body.textContent).not.toContain('Workspace ready')
+    await cont(user)
+    const group = screen.getByRole('group', { name: 'Working days' })
+    for (const day of within(group).getAllByRole('button')) {
+      if (day.getAttribute('aria-pressed') === 'true') await user.click(day)
+    }
+    await cont(user)
+    expect(screen.getByText('Pick at least one working day.')).toBeInTheDocument()
+    stepIs(2)
   })
 
-  it('finishes on the dashboard', async () => {
+  it('writes the working week to the organization settings, Saturday to Thursday open', async () => {
+    signIn({ name: 'Salis Riyadh' })
     const user = userEvent.setup()
     mount()
-    await continueTimes(user, 3)
-    await user.click(screen.getByRole('button', { name: 'Get Started' }))
+    await screen.findByLabelText('Trade name — English')
+    await cont(user)
+    await waitFor(() => stepIs(2))
+    await cont(user)
+    await waitFor(() => stepIs(3))
+
+    expect(live.settings!.saveOrg).toHaveBeenCalledTimes(1)
+    const [patch, version] = live.settings!.saveOrg.mock.calls[0] as [{ businessHours: { day: number; closed: boolean; opensAt: string | null }[] }, number]
+    expect(version).toBe(3)
+    expect(patch.businessHours).toHaveLength(7)
+    expect(patch.businessHours.find((d) => d.day === 5)).toEqual({ day: 5, closed: true, opensAt: null, closesAt: null })
+    expect(patch.businessHours.find((d) => d.day === 6)).toEqual({ day: 6, closed: false, opensAt: '08:00', closesAt: '18:00' })
+  })
+
+  it('without a session, the team step says invitations are not available and offers no send', async () => {
+    const user = userEvent.setup()
+    mount()
+    await cont(user)
+    await cont(user)
+    stepIs(3)
+    expect(heading()).toHaveTextContent('Invite your team')
+    expect(screen.getByRole('group', { name: 'Invite your team · Not available yet' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'WhatsApp invite · Not available yet' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Send invites' })).toBeNull()
+  })
+
+  it('invites the team by email through the staff route, one call per person', async () => {
+    signIn({ name: 'Salis Riyadh' })
+    live.createStaff.mockResolvedValue({ mode: 'invite', user: {}, expiresAt: '2026-12-01T00:00:00Z' })
+    const user = userEvent.setup()
+    mount()
+    await screen.findByLabelText('Trade name — English')
+    await cont(user)
+    await waitFor(() => stepIs(2))
+    await cont(user)
+    await waitFor(() => stepIs(3))
+
+    const list = screen.getByRole('list', { name: 'Team members' })
+    await user.type(within(list).getByLabelText('Name'), 'Saeed')
+    await user.type(within(list).getByLabelText('Email'), 'saeed@workshop.sa')
+    await user.click(screen.getByRole('button', { name: 'Add member' }))
+    const names = within(list).getAllByLabelText('Name')
+    await user.type(names[1] as HTMLElement, 'Mona')
+    await user.type(within(list).getAllByLabelText('Email')[1] as HTMLElement, 'mona@workshop.sa')
+    await user.selectOptions(within(list).getAllByLabelText('Role')[1] as HTMLElement, 'frontdesk')
+    await user.click(screen.getByRole('button', { name: 'Send invites' }))
+
+    await waitFor(() => stepIs(4))
+    expect(live.createStaff).toHaveBeenCalledTimes(2)
+    expect(live.createStaff).toHaveBeenCalledWith({ name: 'Saeed', email: 'saeed@workshop.sa', role: 'technician', mode: 'invite' })
+    expect(live.createStaff).toHaveBeenCalledWith({ name: 'Mona', email: 'mona@workshop.sa', role: 'frontdesk', mode: 'invite' })
+    expect(document.body.textContent).toContain('2 invitations sent')
+  })
+
+  it('keeps a refused invitation on the step, says why, and does not resend the ones that went', async () => {
+    signIn({ name: 'Salis Riyadh' })
+    live.createStaff
+      .mockResolvedValueOnce({ mode: 'invite', user: {}, expiresAt: '2026-12-01T00:00:00Z' })
+      .mockRejectedValueOnce(new RepositoryError('conflict', 'That email address already has an account in this organization.', { status: 409 }))
+    const user = userEvent.setup()
+    mount()
+    await screen.findByLabelText('Trade name — English')
+    await cont(user)
+    await waitFor(() => stepIs(2))
+    await cont(user)
+    await waitFor(() => stepIs(3))
+
+    const list = screen.getByRole('list', { name: 'Team members' })
+    await user.type(within(list).getByLabelText('Name'), 'Saeed')
+    await user.type(within(list).getByLabelText('Email'), 'saeed@workshop.sa')
+    await user.click(screen.getByRole('button', { name: 'Add member' }))
+    await user.type(within(list).getAllByLabelText('Name')[1] as HTMLElement, 'Mona')
+    await user.type(within(list).getAllByLabelText('Email')[1] as HTMLElement, 'taken@workshop.sa')
+    await user.click(screen.getByRole('button', { name: 'Send invites' }))
+
+    expect(await screen.findByText('That email address already has an account in this workshop.')).toBeInTheDocument()
+    expect(screen.getByText('Invitation sent by email')).toBeInTheDocument()
+    stepIs(3)
+
+    live.createStaff.mockResolvedValueOnce({ mode: 'invite', user: {}, expiresAt: '2026-12-01T00:00:00Z' })
+    const email = within(list).getAllByLabelText('Email')[1] as HTMLElement
+    await user.clear(email)
+    await user.type(email, 'mona@workshop.sa')
+    await user.click(screen.getByRole('button', { name: 'Send invites' }))
+    await waitFor(() => stepIs(4))
+    expect(live.createStaff).toHaveBeenCalledTimes(3)
+  })
+
+  it('lets the team step be skipped without sending anything', async () => {
+    signIn({ name: 'Salis Riyadh' })
+    const user = userEvent.setup()
+    mount()
+    await screen.findByLabelText('Trade name — English')
+    await cont(user)
+    await waitFor(() => stepIs(2))
+    await cont(user)
+    await waitFor(() => stepIs(3))
+    await user.click(screen.getByRole('button', { name: 'Skip' }))
+    stepIs(4)
+    expect(live.createStaff).not.toHaveBeenCalled()
+  })
+
+  it('reviews what was entered, admits nothing was stored, and finishes on the dashboard', async () => {
+    const user = userEvent.setup()
+    mount()
+    await user.type(screen.getByLabelText('Trade name — English'), 'Salis Riyadh')
+    await cont(user)
+    await user.type(screen.getByLabelText('Branch Name'), 'Main Workshop')
+    await cont(user)
+    await cont(user)
+    stepIs(4)
+    expect(heading()).toHaveTextContent('Review and start')
+    expect(screen.getByText('Salis Riyadh')).toBeInTheDocument()
+    expect(document.body.textContent).toContain('Main Workshop')
+    expect(screen.getByText(/nothing you entered was stored/)).toBeInTheDocument()
+    expect(screen.queryByText('Workspace ready')).toBeNull()
+    expect(screen.getByRole('group', { name: 'Suggestion only · Not available yet' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Open dashboard' }))
     expect(await screen.findByText('Dashboard landed')).toBeInTheDocument()
+  })
+
+  it('lists the city as not stored, since no write on this flow carries one', async () => {
+    const api = signIn({ name: 'Salis Riyadh' })
+    const user = userEvent.setup()
+    mount()
+    await screen.findByLabelText('Trade name — English')
+    await user.selectOptions(screen.getByLabelText('City'), 'Jeddah')
+    await cont(user)
+    await waitFor(() => stepIs(2))
+    expect(api.updateProfile.mock.calls[0]![0]).not.toHaveProperty('city')
+    await cont(user)
+    await waitFor(() => stepIs(3))
+    await user.click(screen.getByRole('button', { name: 'Skip' }))
+    stepIs(4)
+
+    const city = screen.getByText('City').closest('li') as HTMLElement
+    expect(city).toHaveTextContent('Jeddah')
+    expect(city).toHaveTextContent('Not stored')
+    expect(screen.getByText(/The city, the branch name and the bay count were not stored/)).toBeInTheDocument()
+  })
+
+  it('saves the current step and leaves on Save and exit', async () => {
+    const api = signIn({ name: 'Salis Riyadh' })
+    const user = userEvent.setup()
+    mount()
+    await screen.findByLabelText('Trade name — English')
+    await user.click(screen.getByRole('button', { name: 'Save and exit' }))
+    expect(await screen.findByText('Dashboard landed')).toBeInTheDocument()
+    expect(api.updateProfile).toHaveBeenCalledTimes(1)
   })
 })

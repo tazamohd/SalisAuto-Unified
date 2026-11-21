@@ -4,9 +4,10 @@ import { EmptyState, ErrorState } from '@/components/ui/States'
 import { Icon } from '@/components/ui/Icon'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { Money } from '@/components/ui/Money'
+import { formatSar, Money } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { usePagedCollection, type RowOf } from '@/data/useCollection'
+import { useCustomerOutstanding } from '../useCustomerOutstanding'
 import { InvoiceStatusBadge } from '@/screens/registry/badges'
 import { derived, UNKNOWN } from '@/screens/registry/writes'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
@@ -73,10 +74,12 @@ export function ClientPortalInvoices() {
   const total = data?.page.total
 
   const overdue = rows.filter((inv) => inv.status === 'overdue').length
+  /* The server's own sum over this customer's invoices, not a page total. */
+  const outstanding = useCustomerOutstanding()
 
   const kpis = [
     { label: t('Total Invoices'), labelEn: 'Total Invoices', value: total === undefined ? UNKNOWN : String(total), icon: 'FileText', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Amount Due'), labelEn: 'Amount Due', value: UNKNOWN, icon: 'AlertCircle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+    { label: t('Amount Due'), labelEn: 'Amount Due', value: outstanding === undefined ? UNKNOWN : formatSar(fromHalalas(outstanding)), icon: 'AlertCircle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
     { label: t('Total Paid'), labelEn: 'Total Paid', value: UNKNOWN, icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('Overdue'), labelEn: 'Overdue', value: String(overdue), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   ]

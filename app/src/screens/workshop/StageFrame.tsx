@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { BackLink } from '@/components/ui/BackLink'
 import { biLabelBoth } from '@/components/ui/BiLabel'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { MonoId } from '@/components/ui/MonoId'
 import { PageHeader, type PageHeaderMeta } from '@/components/ui/PageHeader'
-import type { Crumb } from '@/components/ui/BreadcrumbNav'
+import { BreadcrumbNav, type Crumb } from '@/components/ui/BreadcrumbNav'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { StageProgressBar } from '@/components/ui/StageProgressBar'
 import { StatusChip, statusTone } from '@/components/ui/StatusChip'
@@ -261,6 +260,29 @@ export function StageActionBar({ children, className }: { children: ReactNode; c
   )
 }
 
+/** The stage boards' desktop trail: Job cards, the card's own code linking to
+ *  the card, then this page (`Inspection.dc.html`, `Estimate.dc.html`,
+ *  `QualityCheck.dc.html`, `Delivery.dc.html`). The code crumb is drawn only
+ *  once the card has resolved — never a placeholder code. */
+export function stageCrumbs(title: string, job: JobRow | undefined): Crumb[] {
+  return [
+    { label: 'Job Cards', to: '/job-cards' },
+    ...(job ? [{ label: job.id, to: `/job-card-detail?id=${encodeURIComponent(job.id)}`, code: true }] : []),
+    { label: title },
+  ]
+}
+
+/** The top strip of a stage screen that composes its own title: the boards'
+ *  trail on a desk, the six-segment `StageProgressBar` on a phone, where the
+ *  shell's app bar is the header. */
+export function StageTrail({ stage, title, job }: { stage: WorkshopStage; title: string; job: JobRow | undefined }) {
+  const isMobile = useIsMobile()
+  if (isMobile) {
+    return <StageProgressBar current={WORKSHOP_STAGES.indexOf(stage) + 1} total={WORKSHOP_STAGES.length} className="px-0 py-0" />
+  }
+  return <BreadcrumbNav items={stageCrumbs(title, job)} />
+}
+
 /** The top of every workshop stage screen (stages 1, 2, 3, 5 and 6; repair
  *  lives on the job card).
  *
@@ -295,8 +317,9 @@ export function StageHeader({
   meta?: ReactNode
   /** False where the screen's own vehicle panel already shows the plate. */
   showPlate?: boolean
-  /** Desktop trail above the title, in place of the back link — the delivery
-   *  desk's «الورشة › أوامر العمل › JC-…» (`JobBilling.dc.html`). */
+  /** Desktop trail above the title. Defaults to the boards' own «بطاقات العمل
+   *  / JC-… / <page>» (`stageCrumbs`); check-in, which opens before the card
+   *  is anyone's destination, passes its two-crumb trail. */
   breadcrumb?: readonly Crumb[]
   /** Desktop rail in place of the six-stage stepper, for a stage whose board
    *  continues the rail past the workshop (delivery into billing). */
@@ -317,16 +340,12 @@ export function StageHeader({
 
   return (
     <div className={cn('flex flex-col gap-4', className)}>
-      {isMobile ? (
-        <StageProgressBar current={n} total={total} className="px-0 py-0" />
-      ) : breadcrumb ? null : (
-        <BackLink to="/job-cards" label="Back to Job Cards" />
-      )}
+      {isMobile ? <StageProgressBar current={n} total={total} className="px-0 py-0" /> : null}
       <PageHeader
         title={dual ? biLabelBoth(title, rtl, ar) : title}
         titleEn={dual ? undefined : titleEn}
         compact={isMobile}
-        breadcrumb={isMobile ? undefined : breadcrumb}
+        breadcrumb={isMobile ? undefined : (breadcrumb ?? stageCrumbs(title, job))}
       >
         {meta}
       </PageHeader>

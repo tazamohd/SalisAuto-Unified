@@ -3,8 +3,7 @@ import { Link } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -80,7 +79,10 @@ function Stars({ rating }: { rating: number }) {
 function TotalsNote() {
   const { t } = usePreferences()
   return (
-    <div className="flex items-start gap-3 rounded-lg border border-border bg-salis-blue/[.05] px-4 py-3">
+    <div
+      data-endpoint="crm/reports/feedback-summary"
+      className="flex items-start gap-3 rounded-lg border border-border bg-salis-blue/[.05] px-4 py-3"
+    >
       <span className="flex flex-shrink-0 rounded-lg bg-tint-blue p-2 text-salis-blue">
         <Icon name="Info" size={16} />
       </span>
@@ -88,10 +90,8 @@ function TotalsNote() {
         <p className="font-semibold text-heading">{t('Review totals are computed by the server')}</p>
         <p className="mt-0.5 text-muted">
           {t(
-            'The review count and the average rating cover every review, so they need a server aggregate this build has no API for:',
+            "The review count and the average rating cover every review, so they are computed on the workshop's server, which this build is not connected to.",
           )}{' '}
-          <span dir="ltr" translate="no" className="font-mono text-[11px] text-body">crm/reports/feedback-summary</span>
-          {'. '}
           {t('The reviews below are real; they are one page of them, not every one.')}
         </p>
       </div>
@@ -216,7 +216,6 @@ function LowRatingCard({ review }: { review: Review }) {
 export function CustomerReviews() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const { data: rows = [], isLoading, isError, error, refetch } = useCollection('feedback')
   const summary = useFeedbackSummary()
   const [filter, setFilter] = useState<Filter>('all')
@@ -268,37 +267,19 @@ export function CustomerReviews() {
 
   if (isMobile) {
     return (
-      <>
-        <MobileSubHeader
-          backTo="/dashboard"
-          title={t('Reviews')}
-          subtitle={
-            summary.data?.avgRatingTenths != null ? (
-              <>
-                <span dir="ltr">{fromTenths(summary.data.avgRatingTenths)} ★ · {summary.data.reviews}</span>
-              </>
-            ) : undefined
-          }
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws no overflow control; the tablet gate
-                   requires a visible menu button on every app-shell route. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : undefined
-          }
-        />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
-          {reviewsPanel}
-          {side}
-        </div>
-      </>
+      <PhoneBoard
+        title="Reviews"
+        subtitle={
+          summary.data?.avgRatingTenths != null ? (
+            <span dir="ltr">
+              {fromTenths(summary.data.avgRatingTenths)} ★ · {summary.data.reviews}
+            </span>
+          ) : undefined
+        }
+      >
+        {reviewsPanel}
+        {side}
+      </PhoneBoard>
     )
   }
 

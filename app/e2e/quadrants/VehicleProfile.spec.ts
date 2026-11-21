@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectInBottomActionBar, expectShellAppBarForRecord } from '../shell-app-bar'
+import { expectNoEndpointText } from '../not-available'
 
 /** VehicleProfile, in all four theme × direction quadrants.
  *
@@ -55,6 +57,7 @@ test.describe('VehicleProfile — desktop', () => {
       await expect(main.locator('a[href="/workshop-check-in"]')).toHaveCount(1)
       // The history rows are disclosures; the fixture's one job card is one.
       await expect(main.locator('button[aria-expanded]').first()).toBeVisible()
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -67,6 +70,7 @@ test.describe('VehicleProfile — desktop', () => {
       await row.click()
       await expect(page.locator('main button[aria-expanded="true"]')).toHaveCount(1)
       await expect(page.locator('main a[href^="/job-card-detail?id="]')).toHaveCount(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -77,6 +81,7 @@ test.describe('VehicleProfile — desktop', () => {
     try {
       const body = await page.locator('main').innerText()
       expect(body).not.toMatch(/4T1B11HK5NU612047|JC-26-04181|1,546\.75|460\.00|0W-20|235\/45R18|49,200/)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -89,6 +94,7 @@ test.describe('VehicleProfile — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -96,28 +102,21 @@ test.describe('VehicleProfile — desktop', () => {
 })
 
 test.describe('VehicleProfile — mobile', () => {
-  test('owns its chrome: sub-header, one scroller, action bar', async ({ browser }, info) => {
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, the new job card, no sideways overflow', async ({ browser }, info) => {
     const { context, page } = await open(browser, info, PHONE)
     try {
-      // In OWNS_MOBILE_CHROME: this screen's sub-header is the top of the
-      // viewport, holding the back link and the navigation opener. Counted,
-      // not named.
-      const header = page.locator('header').first()
-      await expect(header).toBeVisible()
-      await expect(header.getByRole('button')).toHaveCount(1)
-      await expect(header.getByRole('link')).toHaveCount(1)
-      await expect(header.getByRole('heading', { level: 1 })).toHaveCount(1)
+      // The shell's one navy app bar, titled with the record the page's
+      // `h1` names, and its menu opener; no navy header of the screen's own.
+      await expectShellAppBarForRecord(page)
 
-      // The action bar's primary is the new job card.
-      await expect(page.locator('a[href="/workshop-check-in"]')).toHaveCount(1)
+      // The new job card is the action bar's primary.
+      await expectInBottomActionBar(page, page.locator('main a[href="/workshop-check-in"]'))
 
-      const mainScrollsY = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        if (!main) return 'no main'
-        const overflowY = getComputedStyle(main).overflowY
-        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
-      })
-      expect(mainScrollsY).toBe(false)
+      const sideways = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(sideways).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -130,6 +129,7 @@ test.describe('VehicleProfile — mobile', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -144,6 +144,7 @@ test.describe('VehicleProfile — mobile', () => {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.classList.contains('dark')))
         .toBe(theme === 'dark')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

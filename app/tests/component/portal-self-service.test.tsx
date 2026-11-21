@@ -2,6 +2,19 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
 import { RepositoryError } from '@/data/repository'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { ClientPortalProfile } from '@/screens/portals/client/ClientPortalProfile'
+import { ClientPortalReminders } from '@/screens/portals/client/ClientPortalReminders'
+import { ClientPortalReviewChat } from '@/screens/portals/client/ClientPortalReviewChat'
+import { PortalCommunications } from '@/screens/portals/misc/PortalCommunications'
+import { PortalDashboard } from '@/screens/portals/misc/PortalDashboard'
+import { TechnicianPortalDocumentation } from '@/screens/portals/technician/TechnicianPortalDocumentation'
+import { TechnicianPortalParts } from '@/screens/portals/technician/TechnicianPortalParts'
+import { TechnicianPortalSoftware } from '@/screens/portals/technician/TechnicianPortalSoftware'
+import { VendorSupplierPortal } from '@/screens/portals/vendor/VendorSupplierPortal'
 
 /** The self-service portal screens wired in BLK-013 wave 2, pack AE: the
  *  customer's Profile, Reminders, Reviews & Chat, Portal Dashboard and

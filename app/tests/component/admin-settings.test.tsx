@@ -63,6 +63,10 @@ describe('Settings (workshop)', () => {
   it('keeps the smoke contract: the Settings H1 and the category hub over the form', () => {
     renderWithProviders(<Settings />, { role: 'owner', route: '/settings' })
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
+
+    const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(within(crumbs).getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/dashboard')
+
     const hub = screen.getByRole('region', { name: 'Settings categories' })
     for (const [name, href] of [
       [/Branches & bays/, '/branches'],
@@ -74,9 +78,27 @@ describe('Settings (workshop)', () => {
     }
   })
 
+  it('with no API says so instead of rendering an invented settings form', () => {
+    renderWithProviders(<Settings />, { role: 'owner', route: '/settings' })
+    /* The hub's own words for the gap — the `NotAvailable` panel the whole
+     *  repo uses, not a bespoke sentence. */
+    expect(
+      screen.getByText(/kept on the workshop's server, which this build is not connected to/),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save Changes' })).toBeNull()
+    expect(screen.queryByRole('textbox')).toBeNull()
+  })
+
   it('Manage subscription links to the subscription page', () => {
     renderWithProviders(<Settings />, { role: 'owner', route: '/settings' })
     expect(screen.getByRole('link', { name: 'Manage subscription' })).toHaveAttribute('href', '/subscription')
+    expect(screen.getByRole('link', { name: 'All integrations' })).toHaveAttribute('href', '/integrations')
+    expect(screen.getByRole('link', { name: 'Open audit log' })).toHaveAttribute('href', '/audit-log')
+    // Nothing is read on a build with no API, and each card says so — in the
+    // words the aside renders.
+    expect(
+      screen.getAllByText("Read from the workshop's server, which this build is not connected to, so nothing is shown."),
+    ).toHaveLength(2)
   })
 })
 

@@ -21,6 +21,10 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // Mirrors vite.config.ts, which has the reason: tests must resolve the
+      // deep auth entry exactly as the build does, or they test a different
+      // program from the one the bundle gate measures.
+      '@contract/auth': fileURLToPath(new URL('../packages/contract/src/entities/auth', import.meta.url)),
       '@contract': fileURLToPath(new URL('../packages/contract/src/index', import.meta.url)),
       zod: fileURLToPath(new URL('./node_modules/zod', import.meta.url)),
     },
