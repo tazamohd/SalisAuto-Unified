@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { CustomerAppNotifications } from '@/screens/customer-app/CustomerAppNotifications'
 
 /** Customer app · Notifications (BLK-013, pack AH1). The customer's own inbox
  *  (`customer_notifications`), not the staff feed. Counts are the server's; no

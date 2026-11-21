@@ -22,13 +22,6 @@ export type OrgDecisionInput =
   | { kind: 'text'; format: 'timeZone' | 'plain'; maxLength: number | null }
   | { kind: 'json' }
 
-interface ZodDefLike {
-  typeName?: string
-  checks?: { kind: string; value?: number }[]
-  schema?: { _def: ZodDefLike }
-  innerType?: { _def: ZodDefLike }
-}
-
 function unitOf(key: string): Extract<OrgDecisionInput, { kind: 'integer' }>['unit'] {
   if (/Halalas$/.test(key)) return 'halalas'
   if (/Bps$/.test(key)) return 'bps'
@@ -41,26 +34,28 @@ function unitOf(key: string): Extract<OrgDecisionInput, { kind: 'integer' }>['un
 
 /** The editor input for `key`, read off its schema. Anything that is not a
  *  plain integer or string — an array of limits, an object — is edited as JSON
- *  and still validated against the full schema by `PUT /org-decisions/:key`. */
+ *  and still validated against the full schema by `PUT /org-decisions/:key`.
+ *
+ *  Read through zod 4's public getters (`isInt`, `minValue`/`maxValue`,
+ *  `maxLength`), not `_def`: the internals moved in the 4 major, and a
+ *  `.refine()` no longer wraps the class, so `instanceof` stays true. `int()`
+ *  alone pins the safe-integer range; that implementation detail is not a
+ *  bound anyone chose, so it reads back as "no bound". */
 export function describeOrgDecisionInput(key: string, schema: z.ZodTypeAny): OrgDecisionInput {
-  let def = schema._def as ZodDefLike
-  /* `.refine()` wraps the base type in ZodEffects; unwrap to read its checks. */
-  while ((def.typeName === 'ZodEffects' && def.schema) || (def.typeName === 'ZodOptional' && def.innerType)) {
-    def = (def.schema ?? def.innerType)!._def
+  let s: z.ZodTypeAny = schema
+  while (s instanceof z.ZodOptional) s = s.unwrap() as z.ZodTypeAny
+  const chosen = (value: number | null) =>
+    value === null || Math.abs(value) >= Number.MAX_SAFE_INTEGER ? null : value
+  if (s instanceof z.ZodNumber) {
+    if (!s.isInt) return { kind: 'json' }
+    return { kind: 'integer', min: chosen(s.minValue), max: chosen(s.maxValue), unit: unitOf(key) }
   }
-  if (def.typeName === 'ZodNumber') {
-    const checks = def.checks ?? []
-    const isInt = checks.some((c) => c.kind === 'int')
-    if (isInt) {
-      const min = checks.find((c) => c.kind === 'min')?.value ?? null
-      const max = checks.find((c) => c.kind === 'max')?.value ?? null
-      return { kind: 'integer', min, max, unit: unitOf(key) }
+  if (s instanceof z.ZodString) {
+    return {
+      kind: 'text',
+      format: /timeZone$/i.test(key) ? 'timeZone' : 'plain',
+      maxLength: s.maxLength,
     }
-    return { kind: 'json' }
-  }
-  if (def.typeName === 'ZodString') {
-    const max = (def.checks ?? []).find((c) => c.kind === 'max')?.value ?? null
-    return { kind: 'text', format: /timeZone$/i.test(key) ? 'timeZone' : 'plain', maxLength: max }
   }
   return { kind: 'json' }
 }

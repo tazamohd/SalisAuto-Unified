@@ -80,6 +80,8 @@ export type IntegrationHealth = z.infer<typeof integrationHealth>
 /** The inputs a status is computed from. Deliberately small: anything that is
  *  not one of these three cannot influence the answer. */
 export interface IntegrationStatusInput {
+  /** Missing implementations cannot become connected from restored evidence. */
+  hasAdapter?: boolean
   /** Is there a credential set on record at all? */
   credentialsPresent: boolean
   /** Credential fields the entry declares and the record does not hold.
@@ -102,6 +104,7 @@ export interface IntegrationStatusInput {
  *      check itself was live.
  */
 export function integrationStatusFor(input: IntegrationStatusInput): IntegrationStatusValue {
+  if (input.hasAdapter === false) return 'not_connected'
   if (!input.credentialsPresent) return 'not_connected'
   if (input.missingCredentialKeys.length > 0) return 'needs_credentials'
   if (!input.health || !input.health.ok) return 'needs_credentials'

@@ -595,42 +595,9 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
   })
 })
 
-/* ------------------------------------------------------- PurchaseAgentPayments */
-
-describe('PurchaseAgentPayments — live purchase orders (purchaseOrders.list)', () => {
-  it('renders the real supplier, amount and status for an open order', async () => {
-    wire.purchaseOrderRows = [
-      {
-        _id: 'id-PO-9001',
-        id: 'PO-9001',
-        code: 'PO-9001',
-        supplierName: 'Al-Futtaim Auto Parts',
-        status: 'approved',
-        totalHalalas: 480_000,
-      },
-    ]
-    renderWithProviders(<PurchaseAgentPayments />, { role: 'procurement' })
-    expect(await screen.findByText('PO-9001')).toBeInTheDocument()
-    expect(screen.getByText('Al-Futtaim Auto Parts')).toBeInTheDocument()
-    // Appears twice: the "Total on Open Orders" KPI and PO-9001's own row.
-    expect(screen.getAllByText(/4,800\.00\s*SAR/).length).toBe(2)
-    // The honest gap note still names what this order-level total is not.
-    expect(screen.getByText('Supplier payment tracking is not connected')).toBeInTheDocument()
-  })
-
-  it('excludes draft and closed orders from the owed total', async () => {
-    wire.purchaseOrderRows = [
-      { _id: 'id-1', id: 'PO-1', code: 'PO-1', supplierName: 'A', status: 'draft', totalHalalas: 100_000 },
-      { _id: 'id-2', id: 'PO-2', code: 'PO-2', supplierName: 'B', status: 'closed', totalHalalas: 200_000 },
-      { _id: 'id-3', id: 'PO-3', code: 'PO-3', supplierName: 'C', status: 'approved', totalHalalas: 50_000 },
-    ]
-    renderWithProviders(<PurchaseAgentPayments />, { role: 'procurement' })
-    await screen.findByText('PO-3')
-    // PO-1 (draft) and PO-2 (closed) are excluded, so only PO-3's 500 SAR
-    // counts toward "Total on Open Orders" — the KPI and PO-3's own row both
-    // read 500.00 SAR, and nothing else in the table does.
-    expect(screen.getAllByText('500.00 SAR').length).toBe(2)
-    expect(screen.queryByText('1,000.00 SAR')).toBeNull()
-    expect(screen.queryByText('2,000.00 SAR')).toBeNull()
-  })
-})
+/* ---------------------------------------------- PurchaseAgentPayments
+ * Retired here: the screen left purchaseOrders.list for the server-side
+ * open-payables report (GET /procurement/reports/open-payables), and its
+ * coverage moved with it — tests/purchase-agent-payments.test.tsx pins the
+ * two money figures, the supplier-bill boundary and the capture's
+ * idempotency key against the shipped reader. */

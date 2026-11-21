@@ -192,3 +192,81 @@ export const partRow = appRow({
 })
 
 export type PartRow = z.infer<typeof partRow>
+
+
+/* ─────────────────────────────────────────────────────── valuation (A10) */
+
+/** The authoritative stock valuation and the low-stock KPIs.
+ *
+ *  Aggregated by the server over **every** part the caller can see, never
+ *  over the page the caller happens to hold: the list endpoints cap
+ *  `pageSize` at 200, so a screen summing its own rows would report a
+ *  page's worth of stock as the whole (F-054, D-Inventory).
+ *
+ *  Money is integer halalas throughout — the sums are computed in SQL over
+ *  `cost_halalas * on_hand`, so no figure is ever rounded through a float.
+ *
+ *  The two values are the same stock priced two ways: at the cost the books
+ *  carry, and at the price the workshop sells it for. Either may be `null`:
+ *  `FIELD_RULES` hides cost from a role that may not see margin and the
+ *  sell price from a role that may not see purchase prices, and **a null here
+ *  means "this role may not see it", never "it is zero"**.
+ *
+ *  `basis` is the server's own decision, so the screen and the API cannot
+ *  disagree about which figure is on screen: cost when the role may see it
+ *  and every part carries one; the sell price when the role may see that and
+ *  the cost is not usable; the units on hand when the role may see neither.
+ */
+export const stockValuation = z.object({
+  /** When the figures were read. */
+  asOf: z.string(),
+  /** Parts in scope — the server's own count, not the length of a page. */
+  trackedSkus: z.number().int().min(0),
+  /** Units on hand across every part in scope. */
+  unitsOnHand: z.number().int().min(0),
+  /** Units held for jobs. Reserved stock is on hand but not free to issue. */
+  unitsReserved: z.number().int().min(0),
+  /** On hand minus reserved. */
+  unitsAvailable: z.number().int().min(0),
+  /** Parts at or below their reorder point (`on_hand <= reorder_level`). */
+  lowCount: z.number().int().min(0),
+  /** Parts with nothing on hand. */
+  outCount: z.number().int().min(0),
+  /** Parts above their reorder point. */
+  inStockCount: z.number().int().min(0),
+  /** Stock at cost, in halalas. Null when the role may not see cost. */
+  costValueHalalas: z.number().int().min(0).nullable(),
+  /** Stock at the sell price, in halalas. Null when the role may not see it. */
+  retailValueHalalas: z.number().int().min(0).nullable(),
+  /** Which of the three figures the screen prints. */
+  basis: z.enum(['cost', 'retail', 'units']),
+  /**
+   * Parts with no cost on record. When this is above zero the cost figure is
+   * a lower bound, which is why `basis` falls back to the sell price.
+   */
+  partsWithoutCost: z.number().int().min(0),
+})
+export type StockValuation = z.infer<typeof stockValuation>
+
+/** One part in the low-stock list.
+ *
+ *  The same rule the KPI counts use — `on_hand <= reorder_level` — so the
+ *  number on the tile and the length of the list below it are the same
+ *  measurement, not two.
+ */
+export const lowStockRow = z.object({
+  _id: z.string(),
+  sku: z.string(),
+  name: z.string(),
+  onHand: z.number().int(),
+  reserved: z.number().int(),
+  available: z.number().int(),
+  reorderLevel: z.number().int(),
+  /** Units short of the reorder point; zero when the part is at or above it. */
+  shortfall: z.number().int().min(0),
+  /** Null when the role may not see the sell price. */
+  priceHalalas: z.number().int().min(0).nullable(),
+  /** Null when the role may not see cost. */
+  costHalalas: z.number().int().min(0).nullable(),
+})
+export type LowStockRow = z.infer<typeof lowStockRow>

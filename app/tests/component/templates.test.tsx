@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { Templates } from '@/screens/admin/Templates'
 
 /** Templates (BLK-013). Was a gap naming a collection that did not exist; it
  *  now reads `documentTemplates`. These pin the four states, that the screen
@@ -71,13 +77,19 @@ describe('Templates', () => {
       body: 'Your car is ready for pickup',
       status: 'active',
     })
+    const user = userEvent.setup()
     const { Templates } = await import('@/screens/admin/Templates')
     renderWithProviders(<Templates />, { role: 'owner' })
-    /* The screen lists templates beside the selected one's detail, so the
-     * name shows in the list and as the detail heading. */
-    expect(await screen.findByRole('heading', { level: 2, name: 'Plain reminder' })).toBeInTheDocument()
-    /* No `placeholders` key at all: the detail says so instead of crashing. */
-    expect(screen.getByText('This template uses no placeholders.')).toBeInTheDocument()
+    /* The board draws the name twice — the list row and, once it is open, the
+     * editor's heading — so each is asked for in its own place. */
+    const row = await screen.findByRole('button', { name: /^Plain reminder/ })
+    expect(row.closest('ul')).not.toBeNull()
+    await user.click(row)
+    expect(row).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('heading', { level: 2, name: 'Plain reminder' })).toBeInTheDocument()
+    /* No `placeholders` key at all: the editor says so instead of crashing. */
+    const placeholders = screen.getByRole('heading', { level: 3, name: 'Placeholders' }).parentElement as HTMLElement
+    expect(within(placeholders).getByText('This template uses no placeholders.')).toBeInTheDocument()
   })
 
   it('offers no create button to a role that may only view', async () => {

@@ -10,7 +10,8 @@ import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { Money } from '@/components/ui/Money'
 import { MonoId } from '@/components/ui/MonoId'
 import { ErrorState, Loading } from '@/components/ui/States'
-import { MobileActionBar } from '@/components/shell/MobileShell'
+import { NotAvailable } from '@/components/shell/NotAvailable'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -19,15 +20,13 @@ import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { can } from '@/data/rbac'
 import { isLive, productReports, type InsuranceClaimRow, type InsurancePolicyRow } from '@/data/repository'
 import { insuranceEn } from './en-labels'
-import { ConnectApi, StatusPill } from './bits'
+import { StatusPill } from './bits'
 import { IncidentsPanel, ProvidersPanel } from './CaseBrowse'
 import { RepairAuthorizationPanel } from './RepairAuthorization'
 import { LoansPanel, PoliciesPanel } from './ProductBrowsing'
 import {
   ClaimsCrumbs,
-  ClaimsSubHeader,
   LINK_BUTTON,
-  MobileScroller,
   OPEN_STATUSES,
   claimHref,
   claimKey,
@@ -131,14 +130,10 @@ export function InsuranceClaims() {
 
   if (isMobile) {
     return (
-      <>
-        <ClaimsSubHeader backTo="/dashboard" title={t('Insurance claims')} subtitle={t('Insurance & Finance')} />
-        <MobileScroller>
-          {sections}
-          {body}
-        </MobileScroller>
-        {showNew ? <MobileActionBar primary={newClaim} /> : null}
-      </>
+      <PhoneBoard title="Insurance claims" subtitle="Insurance & Finance" actionBar={showNew ? newClaim : undefined}>
+        {sections}
+        {body}
+      </PhoneBoard>
     )
   }
 
@@ -190,11 +185,9 @@ function ClaimsPanel() {
 
   if (!isLive) {
     return (
-      <ConnectApi
-        icon="ShieldAlert"
-        title="No claims to show"
-        description="Insurance claims and their lifecycle live on the server. The fixture build has none, and a claim decision cannot be faked — connect a live API to file and settle claims."
-        collection="insuranceClaims"
+      <NotAvailable
+        title="Claims"
+        reason="Insurance claims are kept on the workshop's server, which this build is not connected to."
       />
     )
   }

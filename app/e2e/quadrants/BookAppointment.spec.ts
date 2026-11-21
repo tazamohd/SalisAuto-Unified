@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar, say } from '../shell-app-bar'
+import { expectNoEndpointText } from '../not-available'
 
 /** BookAppointment, in all four theme × direction quadrants.
  *
@@ -52,6 +54,7 @@ test.describe('BookAppointment — desktop', () => {
       await expect(main.getByRole('radiogroup').first().getByRole('radio')).toHaveCount(7)
       // One submit: the confirm.
       await expect(main.locator('button[type="submit"]')).toHaveCount(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -63,6 +66,38 @@ test.describe('BookAppointment — desktop', () => {
       const slot = page.locator('main [role="radiogroup"]').nth(1).getByRole('radio').nth(4)
       await slot.click()
       await expect(slot).toHaveAttribute('aria-checked', 'true')
+      await expectNoEndpointText(page)
+    } finally {
+      await context.close()
+    }
+  })
+
+  test('confirms a filled booking — on the demo build, the refusal in the reader’s language and no confirmation', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info)
+    try {
+      const form = page.locator('main form')
+      await form.locator('input[name="customerName"]').fill('Test Customer')
+      await form.locator('input[name="plate"]').fill('RUH 1234')
+      await form.locator('select[name="vehicleBrand"]').selectOption('toyota')
+      await form.locator('select[name="vehicleYear"]').selectOption('2020')
+      await form.locator('select[name="serviceLabel"]').selectOption({ index: 1 })
+      await form.locator('input[name="bay"]').fill('Bay 1')
+      const day = form.getByRole('radiogroup').first().getByRole('radio').nth(1)
+      await day.click()
+      await expect(day).toHaveAttribute('aria-checked', 'true')
+      const slot = form.getByRole('radiogroup').nth(1).getByRole('radio').nth(4)
+      await slot.click()
+      await expect(slot).toHaveAttribute('aria-checked', 'true')
+      await form.locator('button[type="submit"]').click()
+      /* The demo build's repository refuses every write (D1); the form says
+       * so with the refusal's own bilingual text, and no "Booking made"
+       * confirmation follows. `workshop-schedule.test.tsx` pins the success
+       * path against a stubbed server answer. */
+      const refusal = say(lang, "This build shows demo data. Saving needs the workshop's server, which this build is not connected to.")
+      await expect(page.getByText(refusal, { exact: true }).first()).toBeVisible()
+      await expect(page.getByText(say(lang, 'Booking made'), { exact: true })).toHaveCount(0)
+      await expect(form.locator('button[type="submit"]')).toBeVisible()
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -75,6 +110,7 @@ test.describe('BookAppointment — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -82,25 +118,19 @@ test.describe('BookAppointment — desktop', () => {
 })
 
 test.describe('BookAppointment — mobile', () => {
-  test('owns its chrome: sub-header, one scroller, action bar', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      // In OWNS_MOBILE_CHROME: this screen's own header is the top of the
-      // viewport, holding the back link and the navigation opener. Counted, not
-      // named.
-      const header = page.locator('header').first()
-      await expect(header).toBeVisible()
-      await expect(header.getByRole('button')).toHaveCount(1)
-      await expect(header.getByRole('link')).toHaveCount(1)
-      await expect(header.getByRole('heading', { level: 1 })).toHaveCount(1)
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; no navy header of the
+      // screen's own, and one `h1` on the page.
+      await expectShellAppBar(page, say(lang, 'Book appointment'))
 
-      const mainScrollsY = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        if (!main) return 'no main'
-        const overflowY = getComputedStyle(main).overflowY
-        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
-      })
-      expect(mainScrollsY).toBe(false)
+      const sideways = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(sideways).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -111,6 +141,7 @@ test.describe('BookAppointment — mobile', () => {
     try {
       await expect(page.locator('form button[type="submit"]')).toHaveCount(1)
       await expect(page.locator('form button[type="submit"]')).toBeInViewport()
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -123,6 +154,7 @@ test.describe('BookAppointment — mobile', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -137,6 +169,7 @@ test.describe('BookAppointment — mobile', () => {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.dir))
         .toBe(lang === 'ar' ? 'rtl' : 'ltr')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

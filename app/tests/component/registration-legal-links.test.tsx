@@ -3,6 +3,11 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { STORAGE_KEYS } from '@/lib/storage'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { CustomerRegister } from '@/screens/auth/CustomerRegister'
 
 /** The consent control and the legal documents (SAL-17).
  *

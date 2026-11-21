@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderScreen } from './helpers/render'
 import { setViewportWidth } from '@/test-setup'
+import { expectEndpointKept } from './helpers/server-gap'
 
 /** The reporting suite as a user meets it. The invariant under test across all
  *  four screens: figures shown are the server's per-record values, counts are
@@ -100,8 +101,13 @@ describe('sales reports', () => {
     expect(screen.getAllByText('1,840.00 SAR').length).toBeGreaterThan(0)
     // The balance is a table-only figure — the server's, not one it subtracted.
     expect(screen.getByText('1,340.00 SAR')).toBeInTheDocument()
-    expect(screen.getByText('Period totals are computed by the server')).toBeInTheDocument()
-    expect(screen.getByText(/GET \/invoices\/summary/)).toBeInTheDocument()
+    // The period totals the server would sum are a headed `NotAvailable`
+    // region (RevenueReport.dc.html's totals card), in plain words: no
+    // endpoint path is printed to the user, and no total is summed here.
+    const totals = screen.getByRole('group', { name: 'Period totals · Not available yet' })
+    expect(within(totals).getByRole('heading', { level: 2, name: 'Period totals' })).toBeInTheDocument()
+    expect(within(totals).getByText(/which this build is not connected to\.$/)).toBeInTheDocument()
+    expect(screen.queryByText(/GET \/invoices\/summary/)).not.toBeInTheDocument()
   })
 
   it('filters by status without spending a request', async () => {
@@ -138,7 +144,7 @@ describe('analytics overview', () => {
     // The one money chart still shows a real server total per invoice.
     expect(screen.getByText('1,840.00 SAR')).toBeInTheDocument()
     // The money roll-up is disclosed as the server's, not summed here.
-    expect(screen.getByText(/GET \/accounting\/reports\/trial-balance/)).toBeInTheDocument()
+    expectEndpointKept(/GET \/accounting\/reports\/trial-balance/)
   })
 })
 

@@ -5,7 +5,8 @@ import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection } from '@/data/useCollection'
 import {
@@ -15,7 +16,7 @@ import {
   type LoanContractRow,
   type LoanRepaymentRow,
 } from '@/data/repository'
-import { ConnectApi, StatCard, StatusPill } from './bits'
+import { StatCard, StatusPill } from './bits'
 
 /** The read-only context either side of the claim workspace: the policies a
  *  claim is filed against, and the loan book with its repayment schedule. Both
@@ -38,11 +39,9 @@ export function PoliciesPanel() {
 
   if (!isLive) {
     return (
-      <ConnectApi
-        icon="ShieldCheck"
-        title="No policies to show"
-        description="Insurance policies are served by the API. The fixture build has none — connect a live API to browse them."
-        collection="insurancePolicies"
+      <NotAvailable
+        title="Policies"
+        reason="Insurance records are kept on the workshop's server, which this build is not connected to."
       />
     )
   }
@@ -71,11 +70,10 @@ export function PoliciesPanel() {
       rows={rows}
       rowKey={(r, i) => r._id ?? `${r.policyNumber}-${i}`}
       empty={
-        <ConnectApi
+        <EmptyState
           icon="ShieldCheck"
-          title="No policies yet"
-          description="Policies filed against a vehicle appear here once the insurer records are loaded."
-          collection="insurancePolicies"
+          title={t('No policies yet')}
+          description={t('Policies filed against a vehicle appear here once the insurer records are loaded.')}
         />
       }
       mobileCard={(r) => (
@@ -130,11 +128,9 @@ export function LoansPanel() {
 
   if (!isLive) {
     return (
-      <ConnectApi
-        icon="Banknote"
-        title="No finance to show"
-        description="Auto-loan contracts and their repayment schedule are served by the API. The fixture build has none — connect a live API to browse them."
-        collection="loanContracts"
+      <NotAvailable
+        title="Loans"
+        reason="Insurance records are kept on the workshop's server, which this build is not connected to."
       />
     )
   }
@@ -188,11 +184,10 @@ export function LoansPanel() {
         rowKey={(r, i) => r._id ?? `${r.contractNumber}-${i}`}
         onRowClick={(r) => setSelected(r)}
         empty={
-          <ConnectApi
+          <EmptyState
             icon="Banknote"
-            title="No contracts yet"
-            description="Auto-loan contracts appear here once the finance records are loaded."
-            collection="loanContracts"
+            title={t('No contracts yet')}
+            description={t('Auto-loan contracts appear here once the finance records are loaded.')}
           />
         }
         mobileCard={(r) => (
@@ -267,11 +262,10 @@ export function LoansPanel() {
               loading={repayments.isLoading}
               rowKey={(r, i) => r._id ?? `${r.contractNumber}-${r.sequence}-${i}`}
               empty={
-                <ConnectApi
+                <EmptyState
                   icon="CalendarClock"
-                  title="No schedule rows"
-                  description="This contract has no repayment rows on the server yet."
-                  collection="loanRepayments"
+                  title={t('No schedule rows')}
+                  description={t('This contract has no repayment rows on the server yet.')}
                 />
               }
               mobileCard={(r) => (

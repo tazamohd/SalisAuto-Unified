@@ -12,6 +12,7 @@ import { loadArOverrides } from '@/data/ar-overrides'
 import { PARTS } from '@/data/generated/tables'
 import { setViewportWidth } from '@/test-setup'
 import { arabic, renderWithProviders } from './helpers/render'
+import { expectNoDeveloperText } from './helpers/server-gap'
 
 const AR_OVERRIDES = await loadArOverrides()
 
@@ -320,7 +321,10 @@ describe('the stock ledger for one part', () => {
 
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText(/the stock ledger is unavailable/i)).toBeInTheDocument()
-    expect(within(dialog).getAllByText(/design fixtures/i).length).toBeGreaterThan(0)
+    expect(
+      within(dialog).getAllByText("Stock movements are kept on the workshop's server, which this build is not connected to.").length,
+    ).toBeGreaterThan(0)
+    expectNoDeveloperText(dialog)
     // No movement button is offered, because none of them could work.
     expect(within(dialog).queryByRole('button', { name: /receive stock/i })).not.toBeInTheDocument()
   })

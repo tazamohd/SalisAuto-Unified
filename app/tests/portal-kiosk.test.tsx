@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { KioskCheckIn } from '@/screens/portals/KioskCheckIn'
+import { KioskCheckIn, maskName } from '@/screens/portals/KioskCheckIn'
 import { renderWithProviders } from './helpers/render'
 
 /** The kiosk's flow end to end, and its honesty on either side of the API.
@@ -98,7 +98,9 @@ describe('KioskCheckIn', () => {
     await user.click(find)
 
     expect(await screen.findByRole('heading', { name: 'Select Your Vehicle' })).toBeInTheDocument()
-    expect(screen.getByText('Welcome back, Ahmed Al-Rashid')).toBeInTheDocument()
+    /* Masked, by the screen's own exported mask: a public terminal cannot
+     * hand a full identity to whoever typed the phone number. */
+    expect(screen.getByText(`Welcome back, ${maskName('Ahmed Al-Rashid')}`)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Toyota Camry 2023/ }))
 
     const service = await screen.findByRole('button', { name: /Maintenance/ })
@@ -112,6 +114,20 @@ describe('KioskCheckIn', () => {
     // No server computed a wait, so none is shown.
     expect(screen.queryByText('Estimated Wait Time')).toBeNull()
     expect(screen.queryByText(/\b15\b/)).toBeNull()
+  })
+
+  it('says so when nothing is on file, and offers to go on as a walk-in', async () => {
+    live.value = true
+    const user = userEvent.setup()
+    renderWithProviders(<KioskCheckIn />, { route: '/kiosk-check-in', role: 'frontdesk' })
+
+    await user.type(screen.getByLabelText('Phone Number'), '0599999999')
+    await user.click(screen.getByRole('button', { name: /Find My Vehicle/ }))
+
+    expect(await screen.findByRole('heading', { name: 'No vehicle on file' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Toyota/ })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Continue as a walk-in' }))
+    expect(await screen.findByRole('heading', { name: 'Select Service' })).toBeInTheDocument()
   })
 
   /** The identify step puts a customer's name and vehicles on a public
@@ -142,7 +158,10 @@ describe('KioskCheckIn', () => {
       await user.type(screen.getByLabelText('Phone Number'), '0552104471')
       await user.click(screen.getByRole('button', { name: /Find My Vehicle/ }))
       expect(await screen.findByRole('heading', { name: 'Select Your Vehicle' })).toBeInTheDocument()
-      expect(screen.getByText(/Ahmed Al-Rashid/)).toBeInTheDocument()
+      /* By the screen's own mask: what the idle reset has to clear is his
+       * record being on a public screen at all, and a public terminal shows
+       * that record masked. */
+      expect(screen.getByText(maskName('Ahmed Al-Rashid'), { exact: false })).toBeInTheDocument()
       return user
     }
 
@@ -158,7 +177,7 @@ describe('KioskCheckIn', () => {
       await advance(1_000)
       expect(status).toHaveTextContent(WARNING)
       // Nothing is cleared while the warning is up.
-      expect(screen.getByText(/Ahmed Al-Rashid/)).toBeInTheDocument()
+      expect(screen.getByText(maskName('Ahmed Al-Rashid'), { exact: false })).toBeInTheDocument()
     })
 
     it('clears the customer and returns to step one when the countdown runs out', async () => {
@@ -168,7 +187,7 @@ describe('KioskCheckIn', () => {
 
       expect(screen.getByRole('heading', { name: 'Identify Yourself' })).toBeInTheDocument()
       expect(screen.getByLabelText('Phone Number')).toHaveValue('')
-      expect(screen.queryByText(/Ahmed Al-Rashid/)).toBeNull()
+      expect(screen.queryByText(maskName('Ahmed Al-Rashid'), { exact: false })).toBeNull()
       expect(screen.queryByText(/Toyota Camry/)).toBeNull()
       expect(screen.queryByText(WARNING)).toBeNull()
     })
@@ -200,7 +219,7 @@ describe('KioskCheckIn', () => {
 
       await advance(COUNTDOWN)
       expect(screen.getByRole('heading', { name: 'Select Your Vehicle' })).toBeInTheDocument()
-      expect(screen.getByText(/Ahmed Al-Rashid/)).toBeInTheDocument()
+      expect(screen.getByText(maskName('Ahmed Al-Rashid'), { exact: false })).toBeInTheDocument()
     })
 
     it('drops a booking that answers after the terminal has reset', async () => {

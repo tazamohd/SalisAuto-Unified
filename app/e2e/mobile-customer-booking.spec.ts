@@ -24,7 +24,11 @@ test.describe('Mobile Customer Booking (Golden Path 3)', () => {
 
   test('this build has no API configured, so booking is disabled', async ({ page }) => {
     await gotoReady(page, '/customer-portal/booking')
-    await expect(page.getByText(/no API configured/i)).toBeVisible()
+    await expect(
+      page.getByText(
+        "This build is not connected to the workshop's server, so a booking cannot be saved here.",
+      ),
+    ).toBeVisible()
     await expect(page.getByRole('button', { name: /Confirm Booking/ })).toBeDisabled()
   })
 })
@@ -69,6 +73,10 @@ test.describe('Mobile booking lifecycle', () => {
     // build: no live API, so the booking cannot actually be persisted, and the
     // screen says so rather than pretending to confirm it.
     await expect(page.getByRole('button', { name: /Confirm Booking/ })).toBeDisabled()
-    await expect(page.getByText(/no API configured/i)).toBeVisible()
+    await expect(
+      page.getByText(
+        "This build is not connected to the workshop's server, so a booking cannot be saved here.",
+      ),
+    ).toBeVisible()
   })
 })

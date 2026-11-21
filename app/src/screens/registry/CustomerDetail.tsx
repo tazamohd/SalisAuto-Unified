@@ -11,8 +11,7 @@ import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { Tab, TabList, TabPanel, Tabs } from '@/components/ui/Tabs'
 import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
-import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PHONE_ICON_BUTTON, PhoneBoard } from '@/components/shell/BoardPage'
 import { CHECK_IN_ROUTE } from '@/data/design-nav'
 import { downloadDocument, useLinkedDocuments } from '@/data/linked-documents'
 import { MAX_PAGE_SIZE, useCollection, useDelete, useRecord, type RowOf } from '@/data/useCollection'
@@ -38,9 +37,10 @@ import { PartnerAccountingCard } from './PartnerAccountingCard'
  *
  *  Desktop: breadcrumb with Edit, the identity card with Call and the one
  *  orange action «بطاقة عمل · New job card», four figures, then the profile
- *  tabs beside the vehicles panel. Phone: `MobileSubHeader` (back, name, call)
- *  over one scroller — figures, vehicles, tabs — over `MobileActionBar`, whose
- *  primary is the new job card. `/customer-detail` is in `OWNS_MOBILE_CHROME`.
+ *  tabs beside the vehicles panel. Phone: the shell's app bar titled with the
+ *  customer's name, then `PhoneBoard`'s `h1` with the call link beside it, the
+ *  figures, vehicles and tabs, over a `BottomActionBar` whose primary is the
+ *  new job card.
  *
  *  Where each figure comes from, all in integer halalas:
  *
@@ -150,7 +150,6 @@ export function CustomerDetail() {
   const { t, language } = usePreferences()
   const { can, fieldHidden } = useSession()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const toast = useToast()
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -187,20 +186,6 @@ export function CustomerDetail() {
   const backTo = '/customers'
   const title = t('Customer profile')
 
-  const menuButton = openNav ? (
-    <button
-      type="button"
-      onClick={openNav}
-      /* The phone board draws no overflow control; the tablet gate requires a
-         visible menu button on every app-shell route at a phone width, as on
-         the other ported screens. */
-      aria-label={t('Open menu')}
-      className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-    >
-      <Icon name="MoreHorizontal" size={20} />
-    </button>
-  ) : null
-
   /* Loading, error and not-found share the frame the loaded profile uses, so
    * the header and the way back are where they will be once it arrives. */
   const frame = (
@@ -208,23 +193,17 @@ export function CustomerDetail() {
     opts?: { heading?: string; subtitle?: ReactNode; headerAction?: ReactNode; bar?: ReactNode; crumb?: string; actions?: ReactNode },
   ) =>
     isMobile ? (
-      <>
-        <MobileSubHeader
-          backTo={backTo}
-          title={opts?.heading ?? title}
-          subtitle={opts?.subtitle}
-          action={
-            <>
-              {opts?.headerAction}
-              {menuButton}
-            </>
-          }
-        />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-          {body}
-        </div>
-        {opts?.bar}
-      </>
+      /* `heading` is the customer's name and `title` is already translated,
+       * so neither is a dictionary key. */
+      <PhoneBoard
+        title={opts?.heading ?? title}
+        recordTitle
+        subtitle={opts?.subtitle}
+        titleAction={opts?.headerAction}
+        actionBar={opts?.bar}
+      >
+        {body}
+      </PhoneBoard>
     ) : (
       <div className="flex w-full max-w-[1240px] flex-col gap-6">
         <div className="flex flex-wrap items-center gap-4">
@@ -597,19 +576,15 @@ export function CustomerDetail() {
               <a
                 href={dialHref}
                 aria-label={t('Call')}
-                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-white no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
+                className={PHONE_ICON_BUTTON}
               >
                 <Icon name="Phone" size={18} />
               </a>
             ) : null,
             bar: canJobCard ? (
-              <MobileActionBar
-                primary={
-                  <Link to={CHECK_IN_ROUTE} className={`${LINK_PRIMARY} min-h-[52px] w-full`}>
-                    {`+ ${t('New job card')}`}
-                  </Link>
-                }
-              />
+              <Link to={CHECK_IN_ROUTE} className={`${LINK_PRIMARY} min-h-[52px] w-full`}>
+                {`+ ${t('New job card')}`}
+              </Link>
             ) : undefined,
           },
         )}

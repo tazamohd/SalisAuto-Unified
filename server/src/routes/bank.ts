@@ -111,6 +111,7 @@
 import { and, asc, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import {
+  bankAccountSummary,
   BANK_STATEMENT_IMPORT_SPEC,
   CsvParseError,
   IMPORT_MAX_CHARS,
@@ -857,6 +858,80 @@ function asMatchConflict(error: unknown): unknown {
 }
 
 export function registerBankRoutes(app: FastifyInstance, deps: RouteDeps): void {
+  /* ---------------------------------------------------------- the summary */
+
+  /** `GET /accounting/bank-accounts/summary`
+   *
+   *  The per-account directory for `Bank Account Management` (F-154), summed
+   *  in SQL over every statement line the caller's tenant holds — never a
+   *  browser sum over a page of rows. Movement is signed in integer halalas
+   *  (credits add, debits subtract); the reconciled and unreconciled halves
+   *  are reported separately so a page can show both without deriving one
+   *  from the other. No **available balance** is claimed: an imported
+   *  statement has no verified opening balance, so the aggregate stops at
+   *  net movement and names that boundary in the screen copy. */
+  app.get('/accounting/bank-accounts/summary', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, MODULE, 'v')
+    const grouped = await withTenant(deps.db, principal, (tx) =>
+      tx.execute<{
+        account: string | null
+        lineCount: number
+        matchedCount: number
+        unmatchedCount: number
+        creditHalalas: number
+        debitHalalas: number
+        netMovementHalalas: number
+        matchedNetMovementHalalas: number
+        unmatchedNetMovementHalalas: number
+        lastStatementDate: string
+      }>(sql`
+        select
+          bank_account as account,
+          count(*)::int as "lineCount",
+          count(*) filter (where matched)::int as "matchedCount",
+          count(*) filter (where not matched)::int as "unmatchedCount",
+          coalesce(sum(amount_halalas) filter (where direction = 'credit'), 0)::int as "creditHalalas",
+          coalesce(sum(amount_halalas) filter (where direction = 'debit'), 0)::int as "debitHalalas",
+          coalesce(sum(
+            case when direction = 'credit' then amount_halalas else -amount_halalas end
+          ), 0)::int as "netMovementHalalas",
+          coalesce(sum(
+            case when direction = 'credit' and matched then amount_halalas
+                 when direction = 'debit' and matched then -amount_halalas
+                 else 0 end
+          ), 0)::int as "matchedNetMovementHalalas",
+          coalesce(sum(
+            case when direction = 'credit' and not matched then amount_halalas
+                 when direction = 'debit' and not matched then -amount_halalas
+                 else 0 end
+          ), 0)::int as "unmatchedNetMovementHalalas",
+          max(statement_date)::text as "lastStatementDate"
+        from bank_statements
+        where org_id = ${principal.orgId} and deleted_at is null
+        group by bank_account
+        order by bank_account nulls first
+      `),
+    )
+    const accounts = [...grouped]
+    const total = (pick: (row: (typeof accounts)[number]) => number) =>
+      accounts.reduce((sum, row) => sum + pick(row), 0)
+    return bankAccountSummary.parse({
+      accounts,
+      totals: {
+        accountCount: accounts.length,
+        lineCount: total((r) => r.lineCount),
+        matchedCount: total((r) => r.matchedCount),
+        unmatchedCount: total((r) => r.unmatchedCount),
+        creditHalalas: total((r) => r.creditHalalas),
+        debitHalalas: total((r) => r.debitHalalas),
+        netMovementHalalas: total((r) => r.netMovementHalalas),
+        matchedNetMovementHalalas: total((r) => r.matchedNetMovementHalalas),
+        unmatchedNetMovementHalalas: total((r) => r.unmatchedNetMovementHalalas),
+      },
+    })
+  })
+
   /* ------------------------------------------------------------- import */
 
   /** `POST /bank-statements/import?dryRun=true`

@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar, say } from '../shell-app-bar'
+import { expectDialogClean, expectNoEndpointText } from '../not-available'
 
 /** JobCards, in all four theme × direction quadrants.
  *
@@ -41,12 +43,12 @@ async function open(
 }
 
 test.describe('JobCards — mobile', () => {
-  test('renders the board\'s four regions, and only one of them scrolls', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info)
+  test('renders the board\'s regions under the shell\'s app bar and over its tab bar', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info)
     try {
-      // The navy header with the screen's own title, not the shell's
-      // MobileHeader: `/job-cards` is in OWNS_MOBILE_CHROME, so the shell
-      // renders none and this heading is the top of the viewport.
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; one h1 on the page.
+      await expectShellAppBar(page, say(lang, 'Job Cards'))
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       // The filter rail, as a tablist — picking one narrows the list below
       // rather than navigating, which is what the role tells a screen reader.
@@ -67,23 +69,7 @@ test.describe('JobCards — mobile', () => {
       await expect(tabs).toBeVisible()
       await expect(tabs.getByRole('button')).toHaveCount(1)
       await expect(tabs.getByRole('link')).toHaveCount(3)
-
-      // `main` must not scroll vertically. The screen's own body is the
-      // scroller, and a second one above it scrolls the page behind the navy
-      // header and carries the tab bar off the bottom.
-      //
-      // Asserted on `main` rather than by counting scrollers on the page: the
-      // filter rail is deliberately `overflow-x-auto`, and CSS computes the
-      // other axis of a non-visible overflow to `auto`, so a naive count finds
-      // the rail and reads as a second vertical scroller. It did, on the first
-      // run of this file.
-      const mainScrollsY = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        if (!main) return 'no main'
-        const overflowY = getComputedStyle(main).overflowY
-        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
-      })
-      expect(mainScrollsY).toBe(false)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -98,6 +84,7 @@ test.describe('JobCards — mobile', () => {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.dir))
         .toBe(lang === 'ar' ? 'rtl' : 'ltr')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -113,6 +100,7 @@ test.describe('JobCards — mobile', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -137,6 +125,7 @@ test.describe('JobCards — mobile', () => {
       await clear.click()
       // Cleared, so the rows are back and the empty state is gone.
       await expect(page.getByRole('status')).toHaveCount(0)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -144,6 +133,17 @@ test.describe('JobCards — mobile', () => {
 })
 
 test.describe('JobCards — desktop', () => {
+  test('opens the New Job Card form with no developer wording', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, DESKTOP)
+    try {
+      const main = page.locator('main')
+      await expectDialogClean(page, main.getByRole('button', { name: say(lang, 'New Job Card') }).first())
+      await expectNoEndpointText(page)
+    } finally {
+      await context.close()
+    }
+  })
+
   test('renders the board\'s blocks, and the shell\'s rather than the phone\'s chrome', async ({
     browser,
   }, info) => {
@@ -162,11 +162,12 @@ test.describe('JobCards — desktop', () => {
       // The shell's own top bar — it carries the 44px notifications button the
       // board draws, which is why the screen does not draw one.
       await expect(page.locator('header').first()).toBeVisible()
-      // And NOT the mobile column. `AppShell` gates OWNS_MOBILE_CHROME on
-      // `isMobile`, so a regression that dropped that guard would hand the
-      // desktop a tab bar and an unscrollable `main`; this is what notices.
+      // And NOT the phone chrome. `AppShell` draws the tab bar only below the
+      // mobile breakpoint, so a regression that dropped that guard would hand
+      // the desktop a tab bar; this is what notices.
       await expect(page.locator('[data-shell-nav="tabs"]')).toHaveCount(0)
       await expect(page.getByRole('table')).toBeVisible()
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -193,6 +194,7 @@ test.describe('JobCards — desktop', () => {
       const body = await table.innerText()
       expect(body).not.toMatch(/SAR|ر\.س/)
       expect(body).not.toMatch(/\b[A-Z]{3}[  ]\d{4}\b/)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -223,6 +225,7 @@ test.describe('JobCards — desktop', () => {
       const narrowed = await rows.count()
       expect(narrowed).toBeGreaterThan(0)
       expect(narrowed).toBeLessThan(all)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -255,6 +258,7 @@ test.describe('JobCards — desktop', () => {
         return true
       })
       expect(tableScrollsPage).toBe(false)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

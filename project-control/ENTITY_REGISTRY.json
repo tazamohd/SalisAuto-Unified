@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 284,
-    "tenantScoped": 273,
-    "branchScoped": 266,
-    "softDelete": 264,
-    "versioned": 266,
-    "audited": 262,
-    "withMoneyColumns": 82,
-    "rlsEnabled": 277,
-    "columns": 5214
+    "entities": 286,
+    "tenantScoped": 275,
+    "branchScoped": 268,
+    "softDelete": 266,
+    "versioned": 268,
+    "audited": 264,
+    "withMoneyColumns": 83,
+    "rlsEnabled": 283,
+    "columns": 5247
   },
   "entities": [
     {
@@ -509,6 +509,7 @@
         "REL-WORKFLOW-BUILDER-ORG-ID",
         "REL-WORKFLOW-RUNS-ORG-ID",
         "REL-WORKFLOW-RUN-STEPS-ORG-ID",
+        "REL-WORKFLOW-DEFINITIONS-ORG-ID",
         "REL-COMMISSION-RULES-ORG-ID",
         "REL-COMMISSION-LINES-ORG-ID",
         "REL-JOB-TIME-ENTRIES-ORG-ID",
@@ -675,7 +676,7 @@
       "collection": null,
       "relationshipsOut": [],
       "relationshipsIn": [],
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "tests": [
         "TS-APP-TESTS-CONTROL-ROOM-TENANTS-SCREENS-TEST-TSX",
         "TS-APP-TESTS-PUBLIC-PAGES-TEST-TSX",
@@ -1499,6 +1500,7 @@
         "REL-PAYMENT-TERMS-BRANCH-ID",
         "REL-PARTNERS-BRANCH-ID",
         "REL-YEAR-END-CLOSES-BRANCH-ID",
+        "REL-FLEET-ESTIMATE-DECISIONS-BRANCH-ID",
         "REL-BUDGETS-BRANCH-ID",
         "REL-SALES-TARGETS-BRANCH-ID",
         "REL-EXPENSES-BRANCH-ID",
@@ -1656,6 +1658,7 @@
         "REL-WORKFLOW-BUILDER-BRANCH-ID",
         "REL-WORKFLOW-RUNS-BRANCH-ID",
         "REL-WORKFLOW-RUN-STEPS-BRANCH-ID",
+        "REL-WORKFLOW-DEFINITIONS-BRANCH-ID",
         "REL-COMMISSION-RULES-BRANCH-ID",
         "REL-COMMISSION-LINES-BRANCH-ID",
         "REL-JOB-TIME-ENTRIES-BRANCH-ID",
@@ -1687,8 +1690,10 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
+        "TS-APP-TESTS-AUTH-VERIFICATION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-ADVANCED-SETTINGS-BRANCH-PIN-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-MULTI-LOCATION-DASHBOARD-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-BRANCHES-TEST-TSX",
         "TS-APP-TESTS-INVENTORY-BRANCH-STOCK-TEST-TSX",
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
@@ -1851,6 +1856,21 @@
           "via": null,
           "length": "254",
           "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "phone",
+          "column": "phone",
+          "type": "varchar",
+          "via": null,
+          "length": "32",
+          "notNull": false,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -2032,6 +2052,14 @@
           "columns": [
             "orgId",
             "email"
+          ]
+        },
+        {
+          "name": "users_org_phone_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "phone"
           ]
         },
         {
@@ -3518,6 +3546,36 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "monthlyBudgetHalalas",
+          "column": "monthly_budget_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "autoApprovalLimitHalalas",
+          "column": "auto_approval_limit_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -3555,7 +3613,9 @@
       "versioned": true,
       "audited": true,
       "moneyColumns": [
-        "contract_value_halalas"
+        "contract_value_halalas",
+        "monthly_budget_halalas",
+        "auto_approval_limit_halalas"
       ],
       "presentationalColumns": [],
       "missingUniversal": [],
@@ -3578,7 +3638,9 @@
         "REL-FLEET-CONTRACT-VERSIONS-FLEET-ID",
         "REL-FLEET-CONTRACT-VERSION-DECISIONS-FLEET-ID",
         "REL-CUSTOMERS-ORG-ID",
-        "REL-CUSTOMERS-FLEET-ID"
+        "REL-CUSTOMERS-FLEET-ID",
+        "REL-FLEET-ESTIMATE-DECISIONS-ORG-ID",
+        "REL-FLEET-ESTIMATE-DECISIONS-FLEET-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -5065,6 +5127,21 @@
           "presentational": false
         },
         {
+          "property": "fleetPortalManager",
+          "column": "fleet_portal_manager",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "vehicleCount",
           "column": "vehicle_count",
           "type": "integer",
@@ -5811,14 +5888,18 @@
         "TS-APP-TESTS-COMPONENT-CRM-LEAD-FLEET-DETAIL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-HOME-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DOCUMENT-EXPIRY-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-FLEET-PORTAL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-GATE-PASS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLE-COST-REPORT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLE-EXPIRY-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLE-HEALTH-MONITORING-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VIN-DECODER-TEST-TSX",
         "TS-APP-TESTS-CRM-GAPS-TEST-TS",
+        "TS-APP-TESTS-FINANCE-QUOTES-BOARD-TEST-TSX",
         "TS-APP-TESTS-FLEET-BULK-MAINTENANCE-TEST-TSX",
         "TS-APP-TESTS-KIOSK-IDENTIFY-TEST-TSX",
+        "TS-APP-TESTS-PARTNER-FLEET-SCREENS-TEST-TSX",
         "TS-APP-TESTS-PORTAL-CUSTOMER-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS",
@@ -9709,6 +9790,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-NEW-CUSTOMER-TO-PAID-INVOICE-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-TECHNICIANPROFILE-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-E2E-WORKSHOP-FLOW-SPEC-TS",
         "TS-APP-E2E-WORKSHOP-SPEC-TS",
@@ -9716,7 +9798,9 @@
         "TS-APP-TESTS-COMPONENT-CRM-VEHICLES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-ORDERS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-GATE-PASS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-TECHNICIAN-MANAGEMENT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-MY-JOBS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-TECHNICIAN-PORTAL-DASHBOARD-TEST-TSX",
         "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
         "TS-APP-TESTS-TECHNICIAN-JOBS-REDIRECT-TEST-TSX",
         "TS-APP-TESTS-WORKSHOP-ASSIGN-TECHNICIAN-TEST-TSX",
@@ -10257,6 +10341,7 @@
         "TS-APP-E2E-CUSTOMER-PORTAL-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-APPOINTMENTSCALENDAR-SPEC-TS",
         "TS-APP-E2E-RBAC-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-APPOINTMENTS-BOARD-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-BOOKING-ENTRY-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-CALENDAR-HONESTY-TEST-TSX",
@@ -11606,6 +11691,7 @@
         "REL-DECLINED-JOBS-ESTIMATE-ID",
         "REL-INVOICES-ORG-ID",
         "REL-INVOICES-ESTIMATE-ID",
+        "REL-FLEET-ESTIMATE-DECISIONS-ESTIMATE-ID",
         "REL-APPROVAL-LINKS-ESTIMATE-ID",
         "REL-APPROVAL-EVIDENCE-ESTIMATE-ID",
         "REL-ESTIMATE-VIDEOS-ESTIMATE-ID",
@@ -11617,10 +11703,13 @@
         "TS-APP-TESTS-CLIENT-PORTAL-APPROVALS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-ORDERS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VIDEO-ESTIMATES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-APPROVAL-INBOX-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-ESTIMATE-DETAIL-TEST-TSX",
         "TS-APP-TESTS-FINANCE-QUOTES-TEST-TSX",
+        "TS-APP-TESTS-PARTNER-FLEET-SCREENS-TEST-TSX",
+        "TS-APP-TESTS-PARTNER-INSURANCE-SCREENS-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -16854,13 +16943,20 @@
         "TS-APP-E2E-INVOICES-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-CUSTOMERPAY-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-INVOICES-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-RECEIVABLES-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-RECORDPAYMENT-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-REVENUEREPORT-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-CLIENT-PORTAL-STATEMENT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-DETAIL-SCREENS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-ORDERS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PACK-AA-BI-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SHARED-VEHICLE-HISTORY-TEST-TSX",
+        "TS-APP-TESTS-FINANCE-REPORT-EXPORT-TEST-TSX",
         "TS-APP-TESTS-FINANCE-SCREENS-TEST-TSX",
+        "TS-APP-TESTS-INVOICE-BOARDS-TEST-TSX",
+        "TS-APP-TESTS-PARTNER-INSURANCE-SCREENS-TEST-TSX",
         "TS-APP-TESTS-PORTAL-CUSTOMER-TEST-TSX",
         "TS-APP-TESTS-PORTAL-SEAM-WIRING-TEST-TSX",
         "TS-APP-TESTS-REGISTER-PAYMENT-TEST-TSX",
@@ -19452,6 +19548,7 @@
       ],
       "rlsEnabled": true,
       "tests": [
+        "TS-APP-TESTS-COMPONENT-ACCOUNTS-PAYABLE-TEST-TSX",
         "TS-APP-TESTS-UNIT-CONTRACT-PRIMITIVES-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
@@ -22117,11 +22214,13 @@
         "TS-APP-E2E-INVENTORY-SPEC-TS",
         "TS-APP-E2E-NATIVE-CAPTURE-SPEC-TS",
         "TS-APP-E2E-PARTS-PROCUREMENT-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-PARTDETAIL-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-PARTSQUOTES-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-PARTSREQUEST-SPEC-TS",
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-INVENTORY-MANAGEMENT-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-INVENTORY-PROCUREMENT-SCREENS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PARTS-CATALOG-SEAM-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PARTS-NETWORK-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PORTAL-SELF-SERVICE-TEST-TSX",
@@ -22131,11 +22230,14 @@
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKFLOWSTEPPER-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-ESTIMATE-HEADER-TEST-TSX",
+        "TS-APP-TESTS-FINANCE-QUOTES-BOARD-TEST-TSX",
         "TS-APP-TESTS-INVENTORY-BRANCH-STOCK-TEST-TSX",
         "TS-APP-TESTS-INVENTORY-PORT-TEST-TSX",
         "TS-APP-TESTS-INVENTORY-REPORTS-TEST-TSX",
         "TS-APP-TESTS-INVENTORY-SCREEN-TEST-TSX",
         "TS-APP-TESTS-INVENTORY-SEARCH-TEST-TSX",
+        "TS-APP-TESTS-INVENTORY-VALUATION-TEST-TSX",
+        "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
         "TS-APP-TESTS-PROCUREMENT-RULES-TEST-TS",
         "TS-APP-TESTS-PROCUREMENT-SCREENS-TEST-TSX",
         "TS-APP-TESTS-PURCHASE-ORDER-PORT-TEST-TSX",
@@ -22153,6 +22255,7 @@
         "TS-SERVER-TESTS-DATA-IMPORT-TEST-TS",
         "TS-SERVER-TESTS-FEATURE-GATE-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-INVENTORY-VALUATION-TEST-TS",
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
         "TS-SERVER-TESTS-PART-REQUESTS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
@@ -24172,8 +24275,10 @@
       ],
       "rlsEnabled": true,
       "tests": [
+        "TS-APP-E2E-QUADRANTS-GOODSRECEIPT-SPEC-TS",
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
+        "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
         "TS-APP-TESTS-PORTAL-SURFACES-TEST-TSX"
       ]
     },
@@ -25171,6 +25276,7 @@
       ],
       "rlsEnabled": true,
       "tests": [
+        "TS-APP-E2E-QUADRANTS-TECHBOARD-SPEC-TS",
         "TS-APP-E2E-TECHNICIAN-PORTAL-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-LEADERBOARDS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
@@ -25790,6 +25896,7 @@
         "TS-APP-TESTS-COMPONENT-CRM-DETAIL-SCREENS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SIDEBAR-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-TECHNICIAN-MANAGEMENT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKFLOWSTEPPER-TEST-TSX",
         "TS-APP-TESTS-CRM-GAPS-TEST-TS",
         "TS-APP-TESTS-PUBLIC-CONTACT-LIVE-TEST-TSX",
@@ -28077,6 +28184,7 @@
       "tests": [
         "TS-APP-E2E-ACCOUNTING-RECONCILIATION-SPEC-TS",
         "TS-APP-E2E-ACCOUNTING-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-ACCOUNTING-FINANCIALSTATEMENTS-TEST-TSX",
         "TS-APP-TESTS-FINANCE-INTEGRITY-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
@@ -33538,6 +33646,358 @@
       "tests": []
     },
     {
+      "id": "ENT-FLEET-ESTIMATE-DECISIONS",
+      "property": "fleetEstimateDecisions",
+      "table": "fleet_estimate_decisions",
+      "description": "A fleet manager's decision on an estimate over the fleet's auto-approval limit (`drizzle/0163`). Append-only in spirit: one FINAL decision (`approved` | `declined`) per estimate, enforced by a partial unique index, and any number of `question` rows. It never moves `estimates.status`.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "fleetId",
+          "column": "fleet_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "estimateId",
+          "column": "estimate_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "decision",
+          "column": "decision",
+          "type": "varchar",
+          "via": null,
+          "length": "12",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "note",
+          "column": "note",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "totalHalalas",
+          "column": "total_halalas",
+          "type": "bigint",
+          "via": "money",
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": true,
+          "presentational": false
+        },
+        {
+          "property": "decidedBy",
+          "column": "decided_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "decidedAt",
+          "column": "decided_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "fleet_estimate_decisions_final_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "estimateId"
+          ]
+        },
+        {
+          "name": "fleet_estimate_decisions_fleet_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "fleetId",
+            "decidedAt"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "fleet_estimate_decisions_fleet_fk",
+          "columns": [
+            "orgId",
+            "fleetId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "fleets",
+              "column": "orgId"
+            },
+            {
+              "table": "fleets",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "fleet_id"
+          ],
+          "referencesTable": "fleets",
+          "referencesColumn": "id"
+        },
+        {
+          "name": "fleet_estimate_decisions_estimate_fk",
+          "columns": [
+            "orgId",
+            "estimateId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "estimates",
+              "column": "orgId"
+            },
+            {
+              "table": "estimates",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "estimate_id"
+          ],
+          "referencesTable": "estimates",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [
+        "total_halalas"
+      ],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-FLEET-ESTIMATE-DECISIONS-ORG-ID",
+        "REL-FLEET-ESTIMATE-DECISIONS-BRANCH-ID",
+        "REL-FLEET-ESTIMATE-DECISIONS-FLEET-ID",
+        "REL-FLEET-ESTIMATE-DECISIONS-ESTIMATE-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
       "id": "ENT-BUDGETS",
       "property": "budgets",
       "table": "budgets",
@@ -34218,7 +34678,9 @@
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
-      "tests": []
+      "tests": [
+        "TS-APP-TESTS-COMPONENT-BILLING-SALESMANAGEMENT-TEST-TSX"
+      ]
     },
     {
       "id": "ENT-EXPENSES",
@@ -38112,6 +38574,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-CUSTOMER-PORTAL-SPEC-TS",
+        "TS-APP-E2E-QUADRANTS-NOTIFICATIONSETTINGS-SPEC-TS",
         "TS-APP-TESTS-SETTINGS-SYSTEM-SETTINGS-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
@@ -42104,6 +42567,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-TESTS-HR-FIXTURE-TEST-TSX",
+        "TS-APP-TESTS-HR-ROSTER-WEEK-TEST-TS",
         "TS-APP-TESTS-READ-EMPTY-STATES-TEST-TSX",
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
@@ -47338,7 +47802,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-TESTS-COMPONENT-COMPLIANCE-REGISTERS-TEST-TSX",
-        "TS-APP-TESTS-INSURANCE-WORKSPACE-FIXTURE-TEST-TSX",
+        "TS-APP-TESTS-PARTNER-FLEET-SCREENS-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
@@ -49129,7 +49593,9 @@
       "relationshipsIn": [],
       "rlsEnabled": true,
       "tests": [
+        "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-INTEGRATIONS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-LIVE-WIRING-TEST-TSX",
+        "TS-APP-TESTS-PARTNER-INSURANCE-SCREENS-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-OBD-OTP-TEST-TS",
         "TS-SERVER-TESTS-OEM-SUBSCRIPTIONS-TEST-TS",
@@ -52834,6 +53300,8 @@
       "relationshipsIn": [],
       "rlsEnabled": true,
       "tests": [
+        "TS-APP-E2E-QUADRANTS-INBOX-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-CHAT-TEST-TSX",
         "TS-APP-TESTS-INBOX-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
@@ -57692,7 +58160,7 @@
       "collection": null,
       "relationshipsOut": [],
       "relationshipsIn": [],
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "tests": []
     },
     {
@@ -58867,7 +59335,7 @@
       "collection": null,
       "relationshipsOut": [],
       "relationshipsIn": [],
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "tests": []
     },
     {
@@ -59064,7 +59532,7 @@
       "relationshipsIn": [
         "REL-REPAIR-CASES-OTP-CHALLENGE-ID"
       ],
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "tests": []
     },
     {
@@ -59958,7 +60426,7 @@
       "id": "ENT-MESSAGE-DELIVERIES",
       "property": "messageDeliveries",
       "table": "message_deliveries",
-      "description": "One outbound SMS / WhatsApp / email, from reservation to delivery report. Doubles as the per-number rate limiter: the count of rows for a recipient in the last hour is the budget check. The number itself is not stored — `recipient_hash` is a SHA-256 of the normalised address, enough to count and to match a delivery report, and `recipient_masked` is what a human reading the table sees. Not tenant-owned, like `otp_challenges`: a sign-in code goes out before there is a tenant, so the table carries no tenant column at all. A campaign's messages are attributed through `campaign_id`, which is only ever read after the campaign itself was resolved under RLS.",
+      "description": "One outbound SMS / WhatsApp / email, from reservation to delivery report. Doubles as the per-number rate limiter: the count of rows for a recipient in the last hour is the budget check. The number itself is not stored — `recipient_hash` is a SHA-256 of the normalised address, enough to count and to match a delivery report, and `recipient_masked` is what a human reading the table sees. Not tenant-owned, like `otp_challenges`: a sign-in code goes out before there is a tenant, so the table carries no tenant column at all. A campaign's messages are attributed through `campaign_id`, which is only ever read after the campaign itself was resolved under RLS. **That last sentence is an invariant this table cannot enforce.** With no org_id there is no policy to fall back on, and `scripts/migrate.ts` grants the application role blanket SELECT, so a query keyed on `campaign_id`, `recipient_masked` or `purpose` that has *not* already resolved the campaign under RLS reads every tenant's rows and the database will not object. The campaign lookup is the fence — see `GET /crm/campaigns/:id/deliveries` in `routes/messaging.ts`, which does it in that order on purpose. Note also that a campaign row's tenant *is* known when the row is written (`integrations/messaging.ts` passes the caller's `campaignId`), so the \"before there is a tenant\" reasoning above covers the sign-in and receipt rows, not these.",
       "columns": [
         {
           "property": "id",
@@ -70243,6 +70711,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-TESTS-COMPONENT-REGISTRATION-LEGAL-LINKS-TEST-TSX",
+        "TS-APP-TESTS-PARTNER-ONBOARDING-SCREENS-TEST-TSX",
         "TS-APP-TESTS-RBAC-MATRIX-TEST-TS",
         "TS-APP-TESTS-VEHICLE-DRIVER-DOCUMENTS-FIXTURE-TEST-TSX",
         "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
@@ -86450,7 +86919,9 @@
         "REL-REPAIR-CASE-DECISIONS-CASE-ID"
       ],
       "rlsEnabled": true,
-      "tests": []
+      "tests": [
+        "TS-APP-TESTS-INSURANCE-WORKSPACE-FIXTURE-TEST-TSX"
+      ]
     },
     {
       "id": "ENT-REPAIR-CASE-LINES",
@@ -90141,6 +90612,253 @@
       "relationshipsIn": [],
       "rlsEnabled": true,
       "tests": []
+    },
+    {
+      "id": "ENT-WORKFLOW-DEFINITIONS",
+      "property": "workflowDefinitions",
+      "table": "workflow_definitions",
+      "description": "Workflow Builder canvas documents (D-26, MVP-14/BLK-013). Distinct from `workflow_builder` on purpose. That table holds the runnable approval chains the runner walks (`steps` pinned by `workflowSteps`, one `active` per subject kind, not deletable because runs reference them). This one is the screen's save-anything store: `definition` is whatever the canvas drew, stored and returned exactly as sent — the survives-reload contract `tests/workflow-definitions.test.ts` pins. Nothing executes a row of this table, so it is freely deletable and its `status` is a label (`Draft`/`Active`/`Archived`), not a lifecycle the runner reads.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "name",
+          "column": "name",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "description",
+          "column": "description",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "status",
+          "column": "status",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'Draft'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "definition",
+          "column": "definition",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "{}",
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "workflow_definitions_org_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "branchId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": "workflowDefinitions",
+      "relationshipsOut": [
+        "REL-WORKFLOW-DEFINITIONS-ORG-ID",
+        "REL-WORKFLOW-DEFINITIONS-BRANCH-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": [
+        "TS-SERVER-TESTS-WORKFLOW-DEFINITIONS-TEST-TS"
+      ]
     },
     {
       "id": "ENT-COMMISSION-RULES",

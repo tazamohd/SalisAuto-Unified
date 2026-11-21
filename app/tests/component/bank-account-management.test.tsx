@@ -1,68 +1,130 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { BankAccountManagement } from '@/screens/accounting/BankAccountManagement'
-import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
+import type { BankAccountSummaryView, FinanceTotalsApi } from '@/data/repository/apis-finance'
+import { expectEndpointKept } from '../helpers/server-gap'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { BankAccountManagement } from '@/screens/accounting/BankAccountManagement'
 
-/** Bank Accounts (BLK-013). Previously an honest GAP state (BLK-004 bucket C)
- *  because nothing was believed to serve it. `bankStatements` is real and
- *  already used by `BankReconciliation.tsx` — this screen groups the same
- *  real lines by their real `account` label into a directory, rather than
- *  inventing an account roster or an opening balance nothing backs. */
-/* The fixture collections refuse writes, so tests arrange rows through the
- * test-only `seedFixtureRows` side door instead. */
-function seedStatement(patch: Partial<Record<string, unknown>>): void {
-  seedFixtureRows((repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).bankStatements, [patch])
+/** Bank Accounts (F-154 · BLK-013). The directory is the server aggregate
+ *  `GET /accounting/bank-accounts/summary`: every count and the signed
+ *  movement are summed in SQL over the caller's whole scope. The screen is
+ *  live only — with no API it names the read and shows no figure, because a
+ *  fixture that answered "what does the whole ledger total" would be the
+ *  fabricated number the screen exists to delete. */
+const state = vi.hoisted(() => ({ api: null as FinanceTotalsApi | null }))
+
+vi.mock('@/data/repository', async (original) => {
+  const actual = await original<typeof import('@/data/repository')>()
+  return {
+    ...actual,
+    get financeTotalsApi() {
+      return state.api
+    },
+  }
+})
+
+const { BankAccountManagement } = await import('@/screens/accounting/BankAccountManagement')
+
+function summary(): BankAccountSummaryView {
+  return {
+    accounts: [
+      {
+        account: 'ANB Operating',
+        lineCount: 2,
+        matchedCount: 1,
+        unmatchedCount: 1,
+        creditHalalas: 100000,
+        debitHalalas: 5000,
+        netMovementHalalas: 95000,
+        matchedNetMovementHalalas: 100000,
+        unmatchedNetMovementHalalas: -5000,
+        lastStatementDate: '2026-09-05',
+      },
+      {
+        account: 'Al Rajhi Reserve',
+        lineCount: 1,
+        matchedCount: 0,
+        unmatchedCount: 1,
+        creditHalalas: 500000,
+        debitHalalas: 0,
+        netMovementHalalas: 500000,
+        matchedNetMovementHalalas: 0,
+        unmatchedNetMovementHalalas: 500000,
+        lastStatementDate: '2026-09-10',
+      },
+    ],
+    totals: {
+      accountCount: 2,
+      lineCount: 3,
+      matchedCount: 1,
+      unmatchedCount: 2,
+      creditHalalas: 600000,
+      debitHalalas: 5000,
+      netMovementHalalas: 595000,
+      matchedNetMovementHalalas: 100000,
+      unmatchedNetMovementHalalas: 495000,
+    },
+  }
 }
 
-describe('BankAccountManagement (fixture build)', () => {
-  it('groups real statement lines into a directory by their real account label', async () => {
-    seedStatement({
-      date: '2026-09-01',
-      description: 'POS settlement',
-      reference: 'REF-100',
-      account: 'ANB Operating',
-      amount: '1,000.00 SAR',
-      amountHalalas: 100000,
-      direction: 'credit',
-      matched: true,
-      matchedReceiptId: null,
-    })
-    seedStatement({
-      date: '2026-09-05',
-      description: 'Bank fee',
-      reference: 'REF-101',
-      account: 'ANB Operating',
-      amount: '50.00 SAR',
-      amountHalalas: 5000,
-      direction: 'debit',
-      matched: false,
-      matchedReceiptId: null,
-    })
+function liveApi(bankAccounts: FinanceTotalsApi['bankAccounts']): FinanceTotalsApi {
+  return {
+    bankAccounts,
+    expenses: vi.fn(),
+    warranties: vi.fn(),
+    approveExpense: vi.fn(),
+    payExpense: vi.fn(),
+  }
+}
 
+beforeEach(() => {
+  state.api = null
+})
+
+describe('BankAccountManagement (fixture build)', () => {
+  it('names the server read and shows no account or figure without the API', async () => {
+    renderWithProviders(<BankAccountManagement />, { role: 'owner' })
+
+    expect(await screen.findByText('Bank balances require the live API')).toBeInTheDocument()
+    expect(expectEndpointKept('GET /accounting/bank-accounts/summary')).toBeInTheDocument()
+    expect(screen.queryByText('Net Movement')).not.toBeInTheDocument()
+    expect(screen.queryByText('Statement Lines')).not.toBeInTheDocument()
+  })
+})
+
+describe('BankAccountManagement (live)', () => {
+  it('lists each account the server grouped, by its real account label', async () => {
+    state.api = liveApi(vi.fn().mockResolvedValue(summary()))
     renderWithProviders(<BankAccountManagement />, { role: 'owner' })
 
     expect(await screen.findByText('ANB Operating')).toBeInTheDocument()
+    expect(screen.getByText('Al Rajhi Reserve')).toBeInTheDocument()
     expect(screen.getAllByText('Bank Accounts').length).toBeGreaterThan(0)
   })
 
-  it('counts unreconciled lines in the KPIs', async () => {
-    seedStatement({
-      date: '2026-09-10',
-      description: 'Wire transfer',
-      reference: 'REF-200',
-      account: 'Al Rajhi Reserve',
-      amount: '5,000.00 SAR',
-      amountHalalas: 500000,
-      direction: 'credit',
-      matched: false,
-      matchedReceiptId: null,
-    })
-
+  it('shows the server totals in the KPIs and claims movement, not a balance', async () => {
+    state.api = liveApi(vi.fn().mockResolvedValue(summary()))
     renderWithProviders(<BankAccountManagement />, { role: 'owner' })
     await screen.findByText('Al Rajhi Reserve')
 
     expect(screen.getAllByText('Unreconciled').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Statement Lines').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Net Movement').length).toBeGreaterThan(0)
+    expect(
+      screen.getByText('Imported statement movement — not a verified bank available balance.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Net Balance')).not.toBeInTheDocument()
+  })
+
+  it('shows the read failure with a retry', async () => {
+    state.api = liveApi(vi.fn().mockRejectedValue(new Error('Network error')))
+    renderWithProviders(<BankAccountManagement />, { role: 'owner' })
+
+    expect(await screen.findByText(/Network error/)).toBeInTheDocument()
+    expect(screen.queryByText('ANB Operating')).not.toBeInTheDocument()
   })
 })

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-21",
   "domains": [
     {
       "id": "workshop",
@@ -21,7 +21,7 @@
           "route": "/appointments",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -210,7 +210,7 @@
           "route": "/blocked-work",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -332,6 +332,15 @@
           "category": "PRODUCT"
         },
         {
+          "name": "FleetPortal",
+          "route": "/fleet-portal",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "NewCustomer",
           "route": "/customers/new",
           "status": "built",
@@ -368,6 +377,15 @@
           "category": "PRODUCT"
         },
         {
+          "name": "RecordPayment",
+          "route": "/invoice-payment",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "Report-Export",
           "route": "/report-export",
           "status": "built",
@@ -400,6 +418,24 @@
           "status": "built",
           "mobile": "responsive",
           "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Part-Detail",
+          "route": "/part-detail",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Goods-Receipt",
+          "route": "/goods-receipt",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         }
@@ -1372,7 +1408,7 @@
           "route": "/login",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -2474,7 +2510,7 @@
           "route": "/welcome-page",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2501,7 +2537,7 @@
           "route": "/customer-loyalty",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2510,7 +2546,7 @@
           "route": "/customer-reviews-ratings",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2519,7 +2555,7 @@
           "route": "/referral-program",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2528,7 +2564,7 @@
           "route": "/loyalty-program",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2546,7 +2582,7 @@
           "route": "/appointment-reminders",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2555,7 +2591,7 @@
           "route": "/calendar",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2564,7 +2600,7 @@
           "route": "/workshop-calendar",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2573,7 +2609,7 @@
           "route": "/ai-scheduling",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2582,7 +2618,7 @@
           "route": "/smart-assignment",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2591,7 +2627,7 @@
           "route": "/routing-optimizer",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2609,7 +2645,7 @@
           "route": "/vehicle-inspections",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2618,7 +2654,7 @@
           "route": "/vehicle-checklist",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2627,7 +2663,7 @@
           "route": "/vehicle-history",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2636,7 +2672,7 @@
           "route": "/vehicle-health-monitoring",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2654,7 +2690,7 @@
           "route": "/vehicle-storage",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2663,7 +2699,7 @@
           "route": "/vin-decoder",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2672,7 +2708,7 @@
           "route": "/fleet-tracking",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "EXTERNAL_DEPENDENCY"
         },
@@ -2681,7 +2717,7 @@
           "route": "/tire-management",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2690,7 +2726,7 @@
           "route": "/loaner-vehicles",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2699,7 +2735,7 @@
           "route": "/towing-assistance",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2708,7 +2744,7 @@
           "route": "/towing-services",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2726,7 +2762,7 @@
           "route": "/digital-vehicle-walkaround",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2744,7 +2780,7 @@
           "route": "/diagnostics-obd-hub",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2753,7 +2789,7 @@
           "route": "/predictive-diagnostics",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2762,7 +2798,7 @@
           "route": "/predictive-maintenance",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2771,7 +2807,7 @@
           "route": "/oem-software-subscriptions",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2780,7 +2816,7 @@
           "route": "/service-templates",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2789,7 +2825,7 @@
           "route": "/service-bay-dashboard",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2798,7 +2834,7 @@
           "route": "/live-service-tracking",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2807,7 +2843,7 @@
           "route": "/quality-control",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2816,7 +2852,7 @@
           "route": "/computer-vision-qc",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "EXTERNAL_DEPENDENCY"
         },
@@ -2825,7 +2861,7 @@
           "route": "/video-estimates",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2852,7 +2888,7 @@
           "route": "/refund-management",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2861,7 +2897,7 @@
           "route": "/inventory-management",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2870,7 +2906,7 @@
           "route": "/parts-availability",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2879,7 +2915,7 @@
           "route": "/parts-auto-reorder",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2888,7 +2924,7 @@
           "route": "/smart-parts-recommender",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2897,7 +2933,7 @@
           "route": "/smart-parts-recommendations",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2906,7 +2942,7 @@
           "route": "/smart-inventory-forecasting",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2915,7 +2951,7 @@
           "route": "/automated-reordering",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2924,7 +2960,7 @@
           "route": "/spare-parts",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2933,7 +2969,7 @@
           "route": "/barcode-scanner",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2942,7 +2978,7 @@
           "route": "/internal-warehouse",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2951,7 +2987,7 @@
           "route": "/interactive-3-d-parts",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2960,7 +2996,7 @@
           "route": "/parts-marketplace",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2987,7 +3023,7 @@
           "route": "/suppliers",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2996,7 +3032,7 @@
           "route": "/purchase-orders",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3140,7 +3176,7 @@
           "route": "/technician-portal-dashboard",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3185,7 +3221,7 @@
           "route": "/technician-portal-profile",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3221,7 +3257,7 @@
           "route": "/technician-management",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3248,7 +3284,7 @@
           "route": "/technician-app-home",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3257,7 +3293,7 @@
           "route": "/technician-app-clock",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3275,7 +3311,7 @@
           "route": "/technician-app-profile",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3338,7 +3374,7 @@
           "route": "/client-portal-live-tracking",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3365,7 +3401,7 @@
           "route": "/customer-app-booking",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3374,7 +3410,7 @@
           "route": "/customer-app-vehicles",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3410,7 +3446,7 @@
           "route": "/portal-invoices",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3464,7 +3500,7 @@
           "route": "/profit-analysis",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3482,7 +3518,7 @@
           "route": "/productivity-tracker",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3491,7 +3527,7 @@
           "route": "/hr-management",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3500,7 +3536,7 @@
           "route": "/staff-directory",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3509,7 +3545,7 @@
           "route": "/staff-scheduling",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3545,7 +3581,7 @@
           "route": "/payroll-management",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3554,7 +3590,7 @@
           "route": "/leave-requests",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3599,7 +3635,7 @@
           "route": "/balance-sheet",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3608,7 +3644,7 @@
           "route": "/income-statement",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3617,7 +3653,7 @@
           "route": "/cash-flow-statement",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3635,7 +3671,7 @@
           "route": "/accounts-payable",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3644,7 +3680,7 @@
           "route": "/bank-account-management",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3707,7 +3743,7 @@
           "route": "/cost-centers",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3761,7 +3797,7 @@
           "route": "/accounting-integration",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3770,7 +3806,7 @@
           "route": "/financial-settings",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3779,7 +3815,7 @@
           "route": "/warranty-management",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3788,7 +3824,7 @@
           "route": "/contract-management",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3797,7 +3833,7 @@
           "route": "/insurance-claims",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3806,7 +3842,7 @@
           "route": "/marketing-hub",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3815,7 +3851,7 @@
           "route": "/marketing-automation",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3824,7 +3860,7 @@
           "route": "/email-marketing-campaigns",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3833,7 +3869,7 @@
           "route": "/social-media-integration",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "EXTERNAL_DEPENDENCY"
         },
@@ -3842,7 +3878,7 @@
           "route": "/social-media-monitoring",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "EXTERNAL_DEPENDENCY"
         },
@@ -3851,7 +3887,7 @@
           "route": "/google-my-business",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "EXTERNAL_DEPENDENCY"
         },
@@ -3860,7 +3896,7 @@
           "route": "/chat",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3869,7 +3905,7 @@
           "route": "/support-chat-dashboard",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3878,7 +3914,7 @@
           "route": "/notifications",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3887,7 +3923,7 @@
           "route": "/compliance-management",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3896,7 +3932,7 @@
           "route": "/zatca-settings",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3905,7 +3941,7 @@
           "route": "/vat-settings",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3914,7 +3950,7 @@
           "route": "/zakat-settings",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3923,7 +3959,7 @@
           "route": "/safety-incidents",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3932,7 +3968,7 @@
           "route": "/environmental-compliance",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3941,7 +3977,7 @@
           "route": "/iso-quality-management",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3950,7 +3986,7 @@
           "route": "/equipment-calibration",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3959,7 +3995,7 @@
           "route": "/franchise-management",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3968,7 +4004,7 @@
           "route": "/globalization-layer",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3977,7 +4013,7 @@
           "route": "/multi-location-dashboard",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3986,7 +4022,7 @@
           "route": "/emerging-technologies",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3995,7 +4031,7 @@
           "route": "/next-gen-technologies",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4121,7 +4157,7 @@
           "route": "/mobile-device-management",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "EXTERNAL_DEPENDENCY"
         },
@@ -4130,7 +4166,7 @@
           "route": "/document-management",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4139,7 +4175,7 @@
           "route": "/document-ocr",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "EXTERNAL_DEPENDENCY"
         },
@@ -4148,7 +4184,7 @@
           "route": "/data-import-export",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4157,7 +4193,7 @@
           "route": "/data-backup",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4166,7 +4202,7 @@
           "route": "/user-profile",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4175,7 +4211,7 @@
           "route": "/system-settings",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4184,7 +4220,7 @@
           "route": "/user-settings",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4193,7 +4229,7 @@
           "route": "/security-settings",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4211,7 +4247,7 @@
           "route": "/tasks",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4220,7 +4256,7 @@
           "route": "/task-management",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4229,7 +4265,7 @@
           "route": "/tools",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4238,7 +4274,7 @@
           "route": "/dashboard-widgets",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4256,7 +4292,7 @@
           "route": "/sales-guide",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4274,7 +4310,7 @@
           "route": "/fuel-log",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4283,7 +4319,7 @@
           "route": "/vehicle-cost-report",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4292,7 +4328,7 @@
           "route": "/privacy-requests",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4318,8 +4354,8 @@
     }
   ],
   "totals": {
-    "total": 467,
-    "built": 467,
+    "total": 471,
+    "built": 471,
     "designedMobile": 114
   }
 }

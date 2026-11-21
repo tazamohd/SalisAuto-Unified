@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { arabic, renderWithProviders } from '../helpers/render'
 import { RepositoryError, type OrgSettingsRow } from '@/data/repository'
@@ -100,9 +100,14 @@ describe('Settings', () => {
     live.org = null
     await mount()
     /* The collection exists now (org_settings, BLK-013 pack P); what a fixture
-     * build lacks is the API, and the copy says exactly that (A6 minor). */
-    expect(await screen.findByText('Settings needs the API')).toBeInTheDocument()
-    expect(screen.getByText(/Set VITE_API_URL to manage settings/)).toBeInTheDocument()
+     * build lacks is the server, and the copy says exactly that — as a headed
+     * `NotAvailable` region in the user's words, with no environment variable,
+     * endpoint or collection identifier printed (SettingsHome.dc.html). */
+    const region = await screen.findByRole('group', { name: 'Workshop settings · Not available yet' })
+    expect(within(region).getByRole('heading', { level: 2, name: 'Workshop settings' })).toBeInTheDocument()
+    expect(within(region).getByText(/which this build is not connected to\.$/)).toBeInTheDocument()
+    expect(screen.queryByText(/VITE_API_URL/)).not.toBeInTheDocument()
+    expect(screen.queryByText('org-settings')).not.toBeInTheDocument()
     expect(screen.queryByText(/no data source yet/)).not.toBeInTheDocument()
     expect(screen.queryByText(/no collection this API serves/)).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Workshop phone number')).not.toBeInTheDocument()

@@ -34,7 +34,13 @@ interface ChosenGarage {
   branch?: string
 }
 
-const RESEND_SECONDS = 30
+/** The countdown when the server does not say. Matches the API's default
+ *  `OTP_RESEND_SECONDS`; the replies carry the deployment's real value, which
+ *  wins — a shorter guess let the visitor press Resend into a 429. */
+const RESEND_SECONDS = 60
+
+const cooldownFrom = (reply: { cooldownSeconds?: number } | null | undefined) =>
+  typeof reply?.cooldownSeconds === 'number' && reply.cooldownSeconds > 0 ? reply.cooldownSeconds : RESEND_SECONDS
 
 /** The registration waiting on its code, kept for the tab so a reload lands
  *  back on the code step. The server restarts a pending registration when the
@@ -118,10 +124,10 @@ export function CustomerRegister() {
     if (Object.keys(found).length > 0 || !garage || !publicApi) return
     setBusy(true)
     try {
-      await publicApi.registerCustomer({ garageId: garage.id, name, phone: phone.trim(), email: email.trim(), password })
+      const reply = await publicApi.registerCustomer({ garageId: garage.id, name, phone: phone.trim(), email: email.trim(), password })
       writeSession(STORAGE_KEYS.pendingRegistration, JSON.stringify({ garageId: garage.id, phone: phone.trim() }))
       setStep('code')
-      setCooldown(RESEND_SECONDS)
+      setCooldown(cooldownFrom(reply))
       toast.show({ title: t('Code sent'), description: t('Enter the code we sent to your phone.') })
     } catch (cause) {
       if (cause instanceof RepositoryError) {
@@ -167,7 +173,7 @@ export function CustomerRegister() {
     if (!publicApi || cooldown > 0) return
     setCooldown(RESEND_SECONDS)
     try {
-      await publicApi.resendCustomerCode({ phone: phone.trim() })
+      setCooldown(cooldownFrom(await publicApi.resendCustomerCode({ phone: phone.trim() })))
       toast.show({ title: t('Code sent'), description: t('Enter the code we sent to your phone.') })
     } catch (cause) {
       toast.show({

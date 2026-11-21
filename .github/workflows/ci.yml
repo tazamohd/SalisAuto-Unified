@@ -2,6 +2,15 @@
 # "startup_failure" since 2026-10-20, including files whose content had not changed since they
 # were added and which had run successfully beforehand. The YAML here is valid; GitHub's
 # workflow registry was not. This comment forces each file to be parsed and registered again.
+#
+# Again (2026-11-21): the same failure returned after 2026-11-20 19:00 UTC. Every run since —
+# on main and on every branch — registered with zero jobs and conclusion "startup_failure",
+# and a manual `workflow_dispatch` of this file did the same, so it is neither a trigger nor a
+# pull request that causes it. The YAML parses and every `needs:` names a job that exists.
+# A deleted workflow (id 390288753, path "BuildFailed") was still firing on push and
+# pull_request at the time. Touching this file is the only remedy that worked in October; if a
+# run still fails to start after this commit, the cause is account-level — Actions minutes or a
+# spending limit — and no change in this repository will fix it.
 # SALIS AUTO — continuous integration.
 #
 # The pipeline only runs checks that exist. Suites still being built (unit,
@@ -40,9 +49,9 @@ jobs:
         working-directory: app
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -196,7 +205,7 @@ jobs:
 
       - name: Upload the gap report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: gap-report
           path: |
@@ -224,9 +233,9 @@ jobs:
     #
     # No `needs:`, because it must report whatever else is broken.
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -250,9 +259,9 @@ jobs:
         working-directory: app
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -302,9 +311,9 @@ jobs:
         working-directory: app
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -336,7 +345,7 @@ jobs:
 
       - name: Upload the golden-path record
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: golden-paths
           path: project-control/GOLDEN_PATHS.json
@@ -351,8 +360,8 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -438,9 +447,9 @@ jobs:
       - name: Point API_LOG_PATH at the API log
         run: echo "API_LOG_PATH=$RUNNER_TEMP/api.log" >> "$GITHUB_ENV"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -540,7 +549,7 @@ jobs:
 
       - name: Upload the journey evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: live-e2e-evidence
           path: app/test-results/live-e2e-evidence.json
@@ -549,7 +558,7 @@ jobs:
 
       - name: Upload the Playwright report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: live-e2e-report
           path: |
@@ -567,8 +576,8 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -610,8 +619,8 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -672,8 +681,8 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -714,8 +723,8 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -743,9 +752,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -764,9 +773,9 @@ jobs:
     name: Server / Typecheck
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -849,9 +858,9 @@ jobs:
       # the suite tests the refusal instead of the drill.
       PG_BIN: /usr/lib/postgresql/16/bin
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -957,7 +966,7 @@ jobs:
 
       - name: Upload the release gates
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: release-gates
           path: project-control/RELEASE_GATES.json
@@ -966,7 +975,7 @@ jobs:
 
       - name: Upload the server test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: server-test-results
           path: ${{ runner.temp }}/release-gates-*/vitest.json
@@ -1024,9 +1033,9 @@ jobs:
       # PG_BIN pins the client it uses.
       PG_BIN: /usr/lib/postgresql/16/bin
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -1078,7 +1087,7 @@ jobs:
 
       - name: Upload the drill record
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: backup-restore-drill
           path: project-control/BACKUP_RESTORE_DRILL.json
@@ -1112,9 +1121,9 @@ jobs:
       DATABASE_URL: postgresql://salis_app:salis_app@localhost:5432/salis_test
       JWT_SECRET: ci-test-secret
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -1150,7 +1159,7 @@ jobs:
 
       - name: Upload the journey evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: e2e-live-evidence
           path: app/test-results/e2e-live-evidence.json
@@ -1224,8 +1233,8 @@ jobs:
       NODE_OPTIONS: --max-old-space-size=8192
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -1253,7 +1262,7 @@ jobs:
       pull-requests: read
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -1266,7 +1275,7 @@ jobs:
           # here so nobody deletes it thinking it is unused.
           GITLEAKS_CONFIG: .gitleaks.toml
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -1402,11 +1411,11 @@ jobs:
       # changed. Resolving that stamp needs more than the default single
       # commit. There is a fallback for a shallow checkout, but it recovers the
       # committed stamp rather than computing it, which is a weaker answer.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
 
@@ -1432,7 +1441,7 @@ jobs:
 
       - name: Upload the documentation gap report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: documentation-gap-report
           path: |
@@ -1453,9 +1462,9 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
 
@@ -1523,9 +1532,9 @@ jobs:
       E2E_API_PORT: '4100'
       E2E_APP_ORIGIN: http://localhost:4174
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -1612,7 +1621,7 @@ jobs:
 
       - name: Upload the ZAP reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: zap-reports
           path: |
@@ -1686,7 +1695,7 @@ jobs:
     steps:
       # No checkout and no install: this job runs nothing from the repository.
       - name: Wait for the remaining checks, then post the result
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         env:
           SELF_CHECK_RUN_ID: ${{ job.check_run_id }}
         with:

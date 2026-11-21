@@ -96,7 +96,7 @@ describe('Profile — live', () => {
     fireEvent.change(screen.getByLabelText('Current Password'), { target: { value: 'the-old-password' } })
     fireEvent.change(screen.getByLabelText('New Password'), { target: { value: 'a-brand-new-long-password' } })
     fireEvent.change(screen.getByLabelText('Confirm Password'), { target: { value: 'a-brand-new-long-password' } })
-    fireEvent.click(screen.getByText('Save Changes'))
+    fireEvent.click(screen.getByRole('button', { name: 'Change Password' }))
 
     await waitFor(() => expect(apiCalls(fetchMock)).toHaveLength(2))
     const [, init] = apiCalls(fetchMock)[1]
@@ -119,7 +119,7 @@ describe('Profile — live', () => {
     fireEvent.change(screen.getByLabelText('Current Password'), { target: { value: 'wrong-password' } })
     fireEvent.change(screen.getByLabelText('New Password'), { target: { value: 'a-brand-new-long-password' } })
     fireEvent.change(screen.getByLabelText('Confirm Password'), { target: { value: 'a-brand-new-long-password' } })
-    fireEvent.click(screen.getByText('Save Changes'))
+    fireEvent.click(screen.getByRole('button', { name: 'Change Password' }))
 
     expect((await screen.findAllByText('That current password is incorrect.')).length).toBeGreaterThan(0)
     // Still signed in — a refused change is not treated as one that happened.
@@ -132,7 +132,7 @@ describe('Profile — live', () => {
     fireEvent.change(screen.getByLabelText('Current Password'), { target: { value: 'the-old-password' } })
     fireEvent.change(screen.getByLabelText('New Password'), { target: { value: 'short' } })
     fireEvent.change(screen.getByLabelText('Confirm Password'), { target: { value: 'short' } })
-    fireEvent.click(screen.getByText('Save Changes'))
+    fireEvent.click(screen.getByRole('button', { name: 'Change Password' }))
 
     expect(await screen.findByText('At least 12 characters')).toBeInTheDocument()
     // No second call: the request was never sent.

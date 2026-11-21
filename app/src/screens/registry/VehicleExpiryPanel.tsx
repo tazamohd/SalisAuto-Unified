@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Skeleton } from '@/components/ui/States'
-import { EndpointRef } from '@/components/ui/EndpointRef'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
@@ -89,10 +89,11 @@ export function VehicleExpiryPanel({ vehicleId }: { vehicleId: string | null | u
 
   if (documentExpiryApi === null) {
     return (
-      <OpsNote title="Expiry dates are recorded by the server">
-        {t('The day a document runs out is a fact the server holds:')}
-        <EndpointRef value="/vehicle-documents" className="ms-1" />
-      </OpsNote>
+      <NotAvailable
+        level={3}
+        title="Expiry dates"
+        reason="Document expiry dates are kept on the workshop's server, which this build is not connected to."
+      />
     )
   }
 

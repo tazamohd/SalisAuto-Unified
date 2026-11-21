@@ -1,5 +1,6 @@
+// Design: project/workshop-flow/PartDetail.dc.html (and .Mobile)
 import { useMemo, useState, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { BackLink } from '@/components/ui/BackLink'
 import { Bilingual } from '@/components/ui/Bilingual'
@@ -15,6 +16,7 @@ import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui
 import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import {
   partRequestsApi,
@@ -42,6 +44,7 @@ import { TYPE_LABEL } from '../feature/inventory/ledger-views'
 import { PartLedgerModal } from '../feature/inventory/part-modals'
 import { StockBadge } from '../feature/inventory/bits'
 import { procurementApi, type ProcurementApi } from '../network/Procurement'
+import { PartPicker } from '../network/parts-flow-pickers'
 
 /** How many recent purchase orders are read for the supplier list. Each order
  *  costs one `/lines` request, so the window is bounded and the card says how
@@ -109,14 +112,29 @@ const dateOnly = (iso: string | null | undefined) => (iso ? iso.slice(0, 10) : '
  *
  *  One part, addressed by SKU or ULID (`GET /inventory/:id`): on hand,
  *  reserved and available; the quantity on each branch's shelf
- *  (`GET /inventory/branch-stock`); every movement with the balance it left
+ *  (`GET /inventory/branch-stock`), beside the part's bin (its `zoneCode`)
+ *  and its organization-wide reserved quantity; every movement with the
+ *  balance it left
  *  (`GET /inventory/:id/movements`); the reorder rule and its standing
  *  (`GET /procurement/reorder/status`); the customer warranties recorded
  *  against it; and the suppliers it has been bought from, read off recent
  *  purchase-order lines.
  *
- *  Every figure is the server's. A source this build cannot reach says so in
- *  its own card rather than showing a zero. Stock changes only through
+ *  Every figure is the server's. A source this build cannot reach keeps its
+ *  region as `NotAvailable` rather than showing a zero. So do the parts of
+ *  the board nothing records:
+ *   - the identity block's photo, category line, OEM number and barcode —
+ *     `partRow` (`contract/entities/part.ts`) holds name, SKU, prices, stock
+ *     and `zoneCode` only;
+ *   - Reserved per location — reservations are held organization-wide
+ *     (`contract/entities/branch-stock.ts`), so the total is shown, never a
+ *     split;
+ *   - «Fits» — vehicle fitment needs a parts catalogue, and none is
+ *     connected (`contract/entities/parts-catalog.ts`);
+ *   - the «Suggestion only» transfer card at the head of the main column —
+ *     nothing computes one.
+ *
+ *  Stock changes only through
  *  `POST /inventory/:id/movement` — the one orange action opens that form.
  *
  *  The transports are injected only by tests. */
@@ -136,7 +154,12 @@ export function PartDetail({
   const { t } = usePreferences()
   const { can, fieldHidden } = useSession()
   const isMobile = useIsMobile()
-  const { id = '' } = useParams()
+  /* The part is addressed by path (`/parts/:id`) or, on the static route, by
+   * `?id=` — the way `/claims/detail` takes `?id=`. With neither there is no
+   * part to read and the screen offers the real ones to choose. */
+  const { id: pathId } = useParams()
+  const [query] = useSearchParams()
+  const id = pathId ?? query.get('id') ?? ''
   const client = useQueryClient()
   const movements = useMemo(
     () => (injectedMovements === undefined ? httpMovementApi() : injectedMovements),
@@ -154,7 +177,9 @@ export function PartDetail({
   const part = record.data
   const [adjusting, setAdjusting] = useState(false)
   const mayEdit = can('inventory', 'e')
-  useMobileAppBar({ title: part?.name ?? t('Part detail') })
+  /* With no id the picker is shown under «Part detail»; `useRecord` may
+   * still hand back a row for an empty key, which must not title the bar. */
+  useMobileAppBar({ title: id && part?.name ? t(part.name) : t('Part detail') })
   const sku = part?.sku ?? ''
   const waitingQuery = useQuery({
     queryKey: ['part-requests', 'open'],
@@ -176,6 +201,15 @@ export function PartDetail({
 
   const back = isMobile ? null : <BackLink to="/inventory" label="Back to Inventory" />
 
+  if (!id) {
+    return (
+      <>
+        {back}
+        <PageHeader title="Part detail" titleEn="Part detail" />
+        <PartPicker />
+      </>
+    )
+  }
   if (record.isLoading) {
     return (
       <>
@@ -214,8 +248,10 @@ export function PartDetail({
   const low = part.stock <= part.reorder
   const cost = fieldHidden('Part cost / margin') ? null : costHalalasOf(part)
   const price = priceHalalasOf(part)
+  /* The storekeeper's sentence, the same one `movementUnavailableReason()`
+   * returns. */
   const blockedReason = !movements
-    ? movementUnavailableReason()
+    ? t("Stock movements are kept on the workshop's server, which this build is not connected to.")
     : !mayEdit
       ? t('Read-only — your role can view stock but not record movements.')
       : null
@@ -246,7 +282,7 @@ export function PartDetail({
       {back}
       <PageHeader
         title={part.name}
-        titleEn="Part detail"
+        titleEn={t(part.name) === part.name ? undefined : part.name}
         subtitle={
           <span className="inline-flex flex-wrap items-center gap-2">
             <MonoId id={part.sku} />
@@ -258,6 +294,17 @@ export function PartDetail({
         secondaryActions={adjust}
       />
       {blockedReason ? <ReadOnlyNotice message={blockedReason} /> : null}
+
+      {/* The board's identity block: the name, SKU and stock chip are the
+          header above; the rest is not on the part row. */}
+      <div className="flex flex-wrap gap-3">
+        <NotAvailable className="min-w-0 flex-[1_1_240px]" title="Part image" reason="Parts carry no photo in this system." />
+        <NotAvailable
+          className="min-w-0 flex-[2_1_320px]"
+          title="Category, OEM number and barcode"
+          reason="Parts carry no category, OEM number or barcode in this system. The SKU is the part's only number."
+        />
+      </div>
 
       <div className="grid grid-cols-2 gap-3 desktop:grid-cols-6">
         <KpiCard
@@ -271,13 +318,13 @@ export function PartDetail({
           labelEn="Needed by jobs"
           value={requestsApi && !waitingQuery.isError ? waiting.reduce((sum, row) => sum + row.qty, 0) : '—'}
           tone={waiting.length ? 'attention' : 'default'}
-          context={requestsApi ? t('Open technician part requests') : t('Read from the live API; not available in this build')}
+          context={requestsApi ? t('Open technician part requests') : t("Kept on the workshop's server, which this build is not connected to")}
         />
         <KpiCard
           label={t('On order')}
           labelEn="On order"
           value={onOrder === null ? '—' : onOrder}
-          context={insights ? t('On open purchase orders') : t('Read from the live API; not available in this build')}
+          context={insights ? t('On open purchase orders') : t("Kept on the workshop's server, which this build is not connected to")}
         />
         <KpiCard
           label={t('Reorder at')}
@@ -290,25 +337,33 @@ export function PartDetail({
           label={t('Last cost')}
           labelEn="Last cost"
           value={cost === null ? '—' : <Money halalas={cost} bare />}
-          context={cost === null ? t('Not shown for your role or not recorded') : 'SAR'}
+          context={cost === null ? t('Not shown for your role or not recorded') : t('SAR')}
         />
         <KpiCard
           label={t('Sell price')}
           labelEn="Sell price"
           value={<Money halalas={price} bare />}
           context={
-            cost !== null && price > 0 ? `${t('margin')} ${Math.round(((price - cost) * 100) / price)}%` : 'SAR'
+            cost !== null && price > 0 ? `${t('margin')} ${Math.round(((price - cost) * 100) / price)}%` : t('SAR')
           }
         />
       </div>
 
       <div className="flex flex-wrap gap-6">
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-6">
+          <NotAvailable
+            title="Suggestion only"
+            reason="Nothing suggests a branch transfer for this part yet. The stock on each branch shelf is shown under Stock by location."
+          />
           <BranchStockCard part={part} api={branchStock} />
           <MovementsCard part={part} api={movements} />
         </div>
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
           <JobsWaitingCard rows={waiting} live={Boolean(requestsApi)} failed={waitingQuery.isError} onRetry={() => void waitingQuery.refetch()} />
+          <NotAvailable
+            title="Fits"
+            reason="Vehicle fitment comes from a parts catalogue, and none is connected. Nothing here claims this part fits a vehicle."
+          />
           <ReorderCard part={part} insights={insights} />
           <WarrantyCard part={part} />
           <SuppliersCard part={part} api={procurement} />
@@ -351,10 +406,6 @@ function Section({ icon, title, children }: { icon: string; title: string; child
   )
 }
 
-function Unavailable({ message }: { message: string }) {
-  const { t } = usePreferences()
-  return <p className="m-0 text-sm text-muted">{t(message)}</p>
-}
 
 /* ═════════════════════════════════════════════════════════ stock per branch */
 
@@ -381,10 +432,37 @@ function BranchStockCard({ part, api }: { part: Part; api: BranchStockApi | null
       ]
     : []
 
+  /* The board's Bin and Reserved columns. A part is racked in one zone and
+   * its reservations are held organization-wide (`branch-stock.ts`), so
+   * neither is a per-location figure: both are shown once, above the split,
+   * and no location claims a reserved quantity of its own. */
+  const reservedTotal = row?.reserved ?? reservedOf(part)
+  const facts = (
+    <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+      <Fact label="Bin">
+        {part.zoneCode ? (
+          <span dir="ltr" className="font-mono">{part.zoneCode}</span>
+        ) : (
+          <span className="font-normal text-muted">{t('Not put away yet')}</span>
+        )}
+      </Fact>
+      <Fact label="Reserved">
+        <span dir="ltr" className="font-mono">{reservedTotal ?? '—'}</span>
+      </Fact>
+    </dl>
+  )
+  const reservedSplit = (
+    <NotAvailable
+      level={3}
+      title="Reserved by location"
+      reason="Reservations are held for the whole organization, not per location, so the total is shown above instead."
+    />
+  )
+
   type BranchLine = (typeof rows)[number]
   const columns: Column<BranchLine>[] = [
     {
-      header: 'Branch',
+      header: 'Location',
       cell: (line) => (
         <span className="inline-flex items-center gap-2">
           <span className="font-semibold text-heading">{line.name}</span>
@@ -395,11 +473,23 @@ function BranchStockCard({ part, api }: { part: Part; api: BranchStockApi | null
     { header: 'On hand', align: 'end', cell: (line) => <span dir="ltr" className="font-mono">{line.qty}</span> },
   ]
 
+  if (!api) {
+    return (
+      <Section icon="Warehouse" title="Stock by location">
+        {facts}
+        <NotAvailable
+          level={3}
+          title="Stock on each branch shelf"
+          reason="Branch stock is kept on the workshop's server, which this build is not connected to."
+        />
+        {reservedSplit}
+      </Section>
+    )
+  }
   return (
-    <Section icon="Warehouse" title="Stock by branch">
-      {!api ? (
-        <Unavailable message="Branch stock is read from the live API; this build is reading design fixtures." />
-      ) : query.isError ? (
+    <Section icon="Warehouse" title="Stock by location">
+      {facts}
+      {query.isError ? (
         <ErrorState title={t("Couldn't load branch stock")} onRetry={() => void query.refetch()} />
       ) : (
         <DataTable
@@ -412,6 +502,7 @@ function BranchStockCard({ part, api }: { part: Part; api: BranchStockApi | null
           mobileCard={(line) => <MobileCardRow label={line.name}>{<span dir="ltr" className="font-mono">{line.qty}</span>}</MobileCardRow>}
         />
       )}
+      {reservedSplit}
     </Section>
   )
 }
@@ -431,12 +522,14 @@ function MovementsCard({ part, api }: { part: Part; api: MovementApi | null }) {
   const shown = rows.map((row, index) => ({ row, balance: balances[index] ?? 0 })).reverse()
   type Line = (typeof shown)[number]
 
+  /* The board's column order: Date, Movement, Reference, Qty, Balance. */
   const columns: Column<Line>[] = [
     { header: 'Date', cell: ({ row }) => <span dir="ltr" className="font-mono text-[13px]">{dateOnly(row.createdAt)}</span> },
     {
       header: 'Movement',
       cell: ({ row }) => <StatusChip tone={row.delta < 0 ? 'neutral' : 'progress'}>{t(TYPE_LABEL[row.type] ?? row.type)}</StatusChip>,
     },
+    { header: 'Reference', cell: ({ row }) => (row.ref ? <MonoId id={row.ref} /> : '—') },
     {
       header: 'Qty',
       align: 'end',
@@ -446,15 +539,20 @@ function MovementsCard({ part, api }: { part: Part; api: MovementApi | null }) {
         </span>
       ),
     },
-    { header: 'Reference', cell: ({ row }) => (row.ref ? <MonoId id={row.ref} /> : '—') },
     { header: 'Balance', align: 'end', cell: ({ balance }) => <span dir="ltr" className="font-mono">{balance}</span> },
   ]
 
+  if (!api) {
+    return (
+      <NotAvailable
+        title="Stock movements"
+        reason="Stock movements are kept on the workshop's server, which this build is not connected to."
+      />
+    )
+  }
   return (
     <Section icon="History" title="Stock movements">
-      {!api ? (
-        <Unavailable message="Stock movements need the API. This build is reading design fixtures, which hold no ledger and refuse writes." />
-      ) : query.isError ? (
+      {query.isError ? (
         <ErrorState title={t("Couldn't load the movements")} onRetry={() => void query.refetch()} />
       ) : (
         <DataTable
@@ -496,11 +594,10 @@ function JobsWaitingCard({
   onRetry: () => void
 }) {
   const { t } = usePreferences()
+  if (!live) return <NotAvailable title="Jobs waiting" reason="Part requests need a live server" />
   return (
     <Section icon="Wrench" title="Jobs waiting">
-      {!live ? (
-        <Unavailable message="Part requests need a live server" />
-      ) : failed ? (
+      {failed ? (
         <ErrorState title={t("Couldn't load the part requests")} onRetry={onRetry} />
       ) : rows.length === 0 ? (
         <p className="m-0 text-sm text-muted">{t('No job card is waiting on this part.')}</p>
@@ -534,11 +631,17 @@ function ReorderCard({ part, insights }: { part: Part; insights: ProcurementInsi
   })
   const rule = query.data?.rows.find((row) => row.partId === part._id || row.partSku === part.sku)
 
+  if (!insights) {
+    return (
+      <NotAvailable
+        title="Reorder rule"
+        reason="Reorder rules are kept on the workshop's server, which this build is not connected to."
+      />
+    )
+  }
   return (
     <Section icon="RefreshCw" title="Reorder rule">
-      {!insights ? (
-        <Unavailable message="Reorder rules are read from the live API; this build is reading design fixtures." />
-      ) : query.isError ? (
+      {query.isError ? (
         <ErrorState title={t("Couldn't load the reorder rule")} onRetry={() => void query.refetch()} />
       ) : query.isLoading ? (
         <Loading inline />
@@ -650,11 +753,17 @@ function SuppliersCard({ part, api }: { part: Part; api: ProcurementApi | null }
     },
   })
 
+  if (!api) {
+    return (
+      <NotAvailable
+        title="Suppliers"
+        reason="Suppliers are read from purchase orders on the workshop's server, which this build is not connected to."
+      />
+    )
+  }
   return (
     <Section icon="Truck" title="Suppliers">
-      {!api ? (
-        <Unavailable message="Suppliers are read from purchase orders on the live API; this build is reading design fixtures." />
-      ) : query.isError ? (
+      {query.isError ? (
         <ErrorState title={t("Couldn't load the suppliers")} onRetry={() => void query.refetch()} />
       ) : query.isLoading ? (
         <Loading inline />

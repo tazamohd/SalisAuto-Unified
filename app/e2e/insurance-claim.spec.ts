@@ -13,9 +13,11 @@ test.describe('Insurance Claim (Golden Path 11)', () => {
       expect(text).toContain('Insurance claims')
       expect(text).toContain('Claims')
       // Claims live on the server and a decision cannot be faked: the fixture
-      // build shows the empty state and names the missing collection.
-      expect(text).toContain('No claims to show')
-      expect(text).toContain('insuranceClaims')
+      // build says so in the empty state. The wording names the server now,
+      // where it used to name the collection the screen would read.
+      expect(text).toContain(
+        "Insurance claims are kept on the workshop's server, which this build is not connected to.",
+      )
     })
 
     test('insurance reports page loads', async ({ page }) => {
@@ -49,7 +51,9 @@ test.describe('Insurance claim lifecycle', () => {
 
     await gotoReady(page, '/insurance-claims')
     expect(await bodyText(page)).toContain('Insurance claims')
-    expect(await bodyText(page)).toContain('No claims to show')
+    expect(await bodyText(page)).toContain(
+      "Insurance claims are kept on the workshop's server, which this build is not connected to.",
+    )
 
     await gotoReady(page, '/insurance-reports')
     expect(await bodyText(page)).toContain('Insurance Reports')

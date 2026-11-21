@@ -69,11 +69,11 @@ async function post<TResult>(path: string, body: unknown): Promise<TResult> {
      * use, so an Arabic session is refused in Arabic. */
     throw new RepositoryError(
       'unsupported',
-      'This build reads demo data. Saving needs the API — set VITE_API_URL.',
+      "This build shows demo data. Saving needs the workshop's server, which this build is not connected to.",
       {
         messages: {
-          en: 'This build reads demo data. Saving needs the API — set VITE_API_URL.',
-          ar: 'تقرأ هذه النسخة بيانات تجريبية. يتطلب الحفظ واجهة API — عيّن VITE_API_URL.',
+          en: "This build shows demo data. Saving needs the workshop's server, which this build is not connected to.",
+          ar: 'تعرض هذه النسخة بيانات تجريبية. يتطلب الحفظ خادم الورشة، وهذه النسخة غير متصلة به.',
         },
       },
     )
@@ -106,11 +106,11 @@ async function get<TResult>(path: string): Promise<TResult> {
     /* Same refusal as `post`, for the reads that bypass the repository. */
     throw new RepositoryError(
       'unsupported',
-      'This build reads demo data. Saving needs the API — set VITE_API_URL.',
+      "This build shows demo data. Saving needs the workshop's server, which this build is not connected to.",
       {
         messages: {
-          en: 'This build reads demo data. Saving needs the API — set VITE_API_URL.',
-          ar: 'تقرأ هذه النسخة بيانات تجريبية. يتطلب الحفظ واجهة API — عيّن VITE_API_URL.',
+          en: "This build shows demo data. Saving needs the workshop's server, which this build is not connected to.",
+          ar: 'تعرض هذه النسخة بيانات تجريبية. يتطلب الحفظ خادم الورشة، وهذه النسخة غير متصلة به.',
         },
       },
     )

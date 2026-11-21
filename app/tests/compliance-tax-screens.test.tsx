@@ -2,6 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
 import { setViewportWidth } from '@/test-setup'
+import { expectEndpointKept, expectNoDeveloperText } from './helpers/server-gap'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { VATSettings } from '@/screens/compliance/VATSettings'
+import { ZATCASettings } from '@/screens/compliance/ZATCASettings'
+import { ZakatSettings } from '@/screens/compliance/ZakatSettings'
 
 /** BLK-004 — the three tax-compliance screens.
  *
@@ -225,7 +233,7 @@ describe('VATSettings', () => {
   it('fixture: discloses the VAT-return gap instead of a period total', async () => {
     const { VATSettings } = await import('@/screens/compliance/VATSettings')
     renderScreen(VATSettings, { role: 'accountant' })
-    expect(screen.getByText(/GET \/accounting\/tax\/return/)).toBeInTheDocument()
+    expectEndpointKept(/GET \/accounting\/tax\/return/)
   })
 
   it('no fabricated registration number or invented tax total survives', async () => {
@@ -291,7 +299,8 @@ describe('the mobile branch renders the same sourced values', () => {
     const { ZATCASettings } = await import('@/screens/compliance/ZATCASettings')
     renderScreen(ZATCASettings, { role: 'accountant' })
     expect(await screen.findByText(RECORDED_VAT)).toBeInTheDocument()
-    expect(screen.getByText(/e-invoicing status is read from the API/)).toBeInTheDocument()
+    expect(screen.getByText(/e-invoicing status is read from the workshop's server, which this build is not connected to/)).toBeInTheDocument()
+    expectNoDeveloperText()
   })
 
   it('ZakatSettings: the filing registration and the zakat gap, on a phone', async () => {
@@ -431,7 +440,8 @@ describe('ZATCASettings', () => {
   it('fixture: shows no registration number at all rather than a stand-in', async () => {
     const { ZATCASettings } = await import('@/screens/compliance/ZATCASettings')
     renderScreen(ZATCASettings, { role: 'accountant' })
-    expect(screen.getByText(/can only be read from the API/)).toBeInTheDocument()
+    expect(screen.getByText(/can only be read from the workshop’s server, which this build is not connected to/)).toBeInTheDocument()
+    expectNoDeveloperText()
     for (const fake of FABRICATED) expect(screen.queryByText(fake)).not.toBeInTheDocument()
   })
 })

@@ -1,10 +1,14 @@
-import { useState } from 'react'
+// Design: project/workshop-flow/Inbox.dc.html
+import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { BoardPage } from '@/components/shell/BoardPage'
 import { Button } from '@/components/ui/Button'
+import { Chip, ChipGroup } from '@/components/ui/Chip'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
@@ -14,9 +18,8 @@ import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { chatApi, RepositoryError, type ChatThreadDetail, type ChatThreadList } from '@/data/repository'
-import { ApiRequiredNotice, CustomerPicker, Note } from '@/screens/marketing/crm-loyalty-ui'
+import { CustomerPicker, Note } from '@/screens/marketing/crm-loyalty-ui'
 import { StatusChip } from '@/components/ui/StatusChip'
-import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 
 /** Thread status in the design's tones: an open conversation is in progress. */
 function ThreadStatus({ status }: { status: 'open' | 'closed' }) {
@@ -53,6 +56,7 @@ export function Chat() {
   const canPost = can('callcenter', 'c')
   const [selected, setSelected] = useState('')
   const [composing, setComposing] = useState(false)
+  const [filter, setFilter] = useState<'all' | 'open' | 'closed'>('all')
 
   const threads = useQuery<ChatThreadList>({
     queryKey: THREADS_KEY,
@@ -61,68 +65,144 @@ export function Chat() {
     refetchInterval: POLL_MS,
   })
 
-  const header = (
-    <PageHeader
-      title="Live Chat"
-      titleEn="Live Chat"
-      subtitle="Conversations with customers"
-      secondaryActions={
-        canPost && chatApi !== null ? (
-          <Button variant="secondary" onClick={() => setComposing((value) => !value)} aria-expanded={composing}>
-            <Icon name="Plus" size={16} /> {t('New Conversation')}
-          </Button>
-        ) : null
-      }
-    />
-  )
-  const shell = isMobile ? 'flex flex-col gap-4' : 'flex flex-col gap-6'
+  const newConversation =
+    canPost && chatApi !== null ? (
+      <Button
+        variant="secondary"
+        size={isMobile ? 'lg' : 'md'}
+        onClick={() => setComposing((value) => !value)}
+        aria-expanded={composing}
+      >
+        <Icon name="Plus" size={16} /> {t('New Conversation')}
+      </Button>
+    ) : null
 
+  const frame = (children: ReactNode, mobileSubtitle?: ReactNode) => (
+    <BoardPage
+      crumbs={[{ label: 'Dashboard', to: '/dashboard' }]}
+      title="Inbox"
+      subtitle="Conversations with customers"
+      mobileSubtitle={mobileSubtitle}
+      backTo="/dashboard"
+      actions={newConversation}
+      phoneActions={newConversation}
+    >
+      {children}
+    </BoardPage>
+  )
+
+  /* Without the server there is no conversation to show, and none is
+   * invented. The board's list region («المحادثات · Conversations») says so
+   * in plain words; the endpoint is not printed for a user to read. */
   if (chatApi === null) {
-    return (
-      <div className={shell}>
-        {header}
-        <ApiRequiredNotice
-          icon="MessageSquare"
-          title="Chat needs the live API"
-          description="Conversations are stored on the server with their real authors. This build has no API, so no conversation is shown rather than an invented one."
-          endpoint="support/chat/threads"
-        />
-      </div>
+    return frame(
+      <NotAvailable
+        title="Conversations"
+        reason="Conversations are kept on the workshop's server with their real authors, and this build is not connected to it."
+      />
     )
   }
 
   if (threads.isLoading) {
-    return (
-      <div className={shell}>
-        {header}
-        <Card className="p-6"><Loading label={t('Reading conversations…')} /></Card>
-      </div>
+    return frame(
+      <Card className="p-6">
+        <Loading label="Reading conversations…" />
+      </Card>
     )
   }
   if (threads.error || !threads.data) {
-    return (
-      <div className={shell}>
-        {header}
-        <Card className="p-6">
-          <ErrorState title={t('Could not read conversations')} description={threads.error?.message} onRetry={() => void threads.refetch()} />
-        </Card>
-      </div>
+    return frame(
+      <Card className="p-6">
+        <ErrorState title={t('Could not read conversations')} description={threads.error?.message} onRetry={() => void threads.refetch()} />
+      </Card>
     )
   }
 
   const { rows, summary } = threads.data
+  const shownRows = filter === 'all' ? rows : rows.filter((row) => row.status === filter)
+  const selectedRow = rows.find((row) => row.id === selected)
   const showList = !isMobile || !selected
 
-  return (
-    <div className={shell}>
-      {header}
+  const conversations = (
+    <section className="flex min-w-0 flex-col gap-2.5 rounded-xl border border-border bg-card px-5 py-4">
+      <h2 className="m-0 flex items-baseline gap-2 text-base font-bold text-heading">
+        {t('Conversations')}
+        <span dir="ltr" className="font-mono text-xs font-normal text-muted">
+          {summary.open + summary.closed}
+        </span>
+      </h2>
+      <ChipGroup label={t('Filter')} className="overflow-x-auto">
+        <Chip label={t('All')} selected={filter === 'all'} onToggle={() => setFilter('all')} />
+        <Chip label={`${t('Open')} ${summary.open}`} selected={filter === 'open'} onToggle={() => setFilter('open')} />
+        <Chip label={`${t('Closed')} ${summary.closed}`} selected={filter === 'closed'} onToggle={() => setFilter('closed')} />
+      </ChipGroup>
+      {shownRows.length === 0 ? (
+        <EmptyState icon="MessageSquare" title={t('No conversations yet')} description={t('Start one with a customer to see it here.')} />
+      ) : (
+        <ul className="m-0 grid list-none gap-1 p-0">
+          {shownRows.map((row) => (
+            <li key={row.id}>
+              <button
+                type="button"
+                onClick={() => setSelected(row.id)}
+                aria-current={selected === row.id ? 'true' : undefined}
+                className={cn(
+                  'min-h-14 w-full cursor-pointer rounded-md border border-border bg-card px-3 py-2 text-start text-sm transition-colors duration-200 hover:bg-row-hover',
+                  'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue',
+                  selected === row.id && 'border-salis-blue bg-blue-tint hover:bg-blue-tint',
+                )}
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <span className="min-w-0 truncate font-semibold text-heading">{row.customerName ?? '—'}</span>
+                  <ThreadStatus status={row.status} />
+                </span>
+                <span className="block truncate text-[13px] text-muted">{row.subject}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <NotAvailable level={3} title="WhatsApp, email and calls" reason="Only conversations started on this platform appear here. Messages from WhatsApp, email and calls are not available yet." />
+    </section>
+  )
+
+  const context = (
+    <section className="flex min-w-0 flex-col gap-2.5 rounded-xl border border-border bg-card px-5 py-4">
+      <h2 className="m-0 text-base font-bold text-heading">{t('Context')}</h2>
+      {selectedRow ? (
+        <Link
+          to={`/customer-detail?id=${encodeURIComponent(selectedRow.customerId)}`}
+          className="flex flex-col gap-0.5 text-heading no-underline"
+        >
+          <span className="text-sm font-semibold">{selectedRow.customerName ?? '—'}</span>
+          <span className="text-xs text-muted">{t('Open the customer profile')}</span>
+        </Link>
+      ) : (
+        <p className="m-0 text-[13px] text-muted">{t('Choose a conversation')}</p>
+      )}
+      <NotAvailable level={3} title="Pay link and inspection photos" reason="Sending a payment link or inspection photos from a conversation is not available yet." />
+    </section>
+  )
+
+  const thread = selected ? (
+    <ThreadView
+      threadId={selected}
+      canPost={canPost}
+      canEdit={can('callcenter', 'e')}
+      primary={!composing}
+      onBack={() => setSelected('')}
+    />
+  ) : !isMobile ? (
+    <Card className="p-6">
+      <EmptyState icon="MessageSquare" title={t('Choose a conversation')} description={t('Its messages appear here.')} />
+    </Card>
+  ) : null
+
+  return frame(
+    <>
       <Note icon="Clock" title="Not real-time">
         {t('This deployment has no live push channel, so conversations refresh every 15 seconds. Customers can read their own conversations but cannot reply here yet — every message is written by staff.')}
       </Note>
-      <p className="m-0 text-[13px] text-muted">
-        {t('Open')}: <span dir="ltr" className="font-mono">{summary.open}</span> · {t('Closed')}:{' '}
-        <span dir="ltr" className="font-mono">{summary.closed}</span>
-      </p>
       {composing && canPost ? (
         <NewThread
           onCreated={(id) => {
@@ -131,53 +211,17 @@ export function Chat() {
           }}
         />
       ) : null}
-
-      <div className={isMobile ? 'grid gap-4' : 'grid grid-cols-[minmax(240px,320px)_minmax(0,1fr)] items-start gap-4'}>
-        {showList ? (
-          <Card className="p-2">
-            {rows.length === 0 ? (
-              <EmptyState icon="MessageSquare" title={t('No conversations yet')} description={t('Start one with a customer to see it here.')} />
-            ) : (
-              <ul className="grid gap-1">
-                {rows.map((row) => (
-                  <li key={row.id}>
-                    <button
-                      type="button"
-                      onClick={() => setSelected(row.id)}
-                      aria-current={selected === row.id ? 'true' : undefined}
-                      className={cn(
-                        'min-h-14 w-full rounded-md px-3 py-2 text-start text-sm transition-colors duration-200 hover:bg-row-hover',
-                        'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue',
-                        selected === row.id && 'bg-blue-tint hover:bg-blue-tint',
-                      )}
-                    >
-                      <span className="flex items-center justify-between gap-2">
-                        <span className="min-w-0 truncate font-semibold text-heading">{row.customerName ?? '—'}</span>
-                        <ThreadStatus status={row.status} />
-                      </span>
-                      <span className="block truncate text-[13px] text-muted">{row.subject}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-        ) : null}
-        {selected ? (
-          <ThreadView
-            threadId={selected}
-            canPost={canPost}
-            canEdit={can('callcenter', 'e')}
-            primary={!composing}
-            onBack={() => setSelected('')}
-          />
-        ) : !isMobile ? (
-          <Card className="p-6">
-            <EmptyState icon="MessageSquare" title={t('Choose a conversation')} description={t('Its messages appear here.')} />
-          </Card>
-        ) : null}
+      <div className="flex flex-wrap items-start gap-6">
+        {thread ? <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-4">{thread}</div> : null}
+        {/* Inbox.Mobile draws the Context panel under the open thread, so it
+            shows on every width; on a phone the list gives way to the thread. */}
+        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
+          {context}
+          {showList ? conversations : null}
+        </div>
       </div>
-    </div>
+    </>,
+    <>{`${summary.open} ${t('Open')}`}</>
   )
 }
 
@@ -210,7 +254,7 @@ function NewThread({ onCreated }: { onCreated: (id: string) => void }) {
   return (
     <Card padded className="grid gap-3">
       <CustomerPicker value={customerId} onChange={setCustomerId} label="Choose a customer" />
-      <Input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={t('Subject')} aria-label={t('Subject')} inputSize="sm" maxLength={200} />
+      <Input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={t('Subject')} aria-label={t('Subject')} maxLength={200} />
       <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={4000} placeholder={t('First message')} aria-label={t('First message')} />
       <Button
         variant="primary"
@@ -253,7 +297,6 @@ function ThreadView({
     enabled: chatApi !== null,
     refetchInterval: POLL_MS,
   })
-  useMobileAppBar({ title: isMobile ? thread.data?.customerName ?? undefined : undefined, caption: isMobile ? thread.data?.subject : undefined })
 
   const act = async (work: () => Promise<unknown>) => {
     setBusy(true)
@@ -275,7 +318,7 @@ function ThreadView({
 
   if (thread.isLoading) {
     return (
-      <Card className="p-6"><Loading label={t('Reading the conversation…')} /></Card>
+      <Card className="p-6"><Loading label="Reading the conversation…" /></Card>
     )
   }
   if (thread.error || !thread.data) {
@@ -292,7 +335,7 @@ function ThreadView({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           {isMobile ? (
-            <Button variant="ghost" size="sm" onClick={onBack} aria-label={t('Back to conversations')}>
+            <Button variant="ghost" onClick={onBack} aria-label={t('Back to conversations')}>
               <Icon name="ArrowLeft" size={14} className="rtl:rotate-180" /> {t('Conversations')}
             </Button>
           ) : null}
@@ -303,7 +346,6 @@ function ThreadView({
           <ThreadStatus status={view.status} />
           {canEdit ? (
             <Button
-              size="sm"
               variant="secondary"
               disabled={busy}
               onClick={() => void act(() => chatApi!.setStatus(view.id, view.status === 'open' ? 'closed' : 'open'))}

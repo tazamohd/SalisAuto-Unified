@@ -13,7 +13,7 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
 import { MonoId } from '@/components/ui/MonoId'
 import { StatusChip, statusTone } from '@/components/ui/StatusChip'
-import { MobileActionBar } from '@/components/shell/MobileShell'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { MAX_PAGE_SIZE, queryKeys, useCollection } from '@/data/useCollection'
 import { can } from '@/data/rbac'
 import { isLive, productReports, type InsuranceClaimRow } from '@/data/repository'
@@ -22,7 +22,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { lifecycle, claimActionFailureMessage } from './api'
 import { insuranceEn } from './en-labels'
-import { ClaimsCrumbs, ClaimsSubHeader, MobileScroller, claimHref, usePolicyIndex } from './claims-shared'
+import { ClaimsCrumbs, claimHref, usePolicyIndex } from './claims-shared'
 
 /** Claim settlements (`Claim-Settlement`, `/claims/settlements`), ported
  *  from the workshop-flow board `ClaimSettlement{,.Mobile}.dc.html`.
@@ -122,7 +122,7 @@ export function ClaimSettlement() {
   const reason = !maySettle
     ? t('Your role cannot record settlements')
     : !isLive
-      ? t('Recording a settlement needs the live API')
+      ? t('Recording a settlement needs the live server')
       : !chosenClaim
         ? t('Choose an approved claim first')
         : null
@@ -173,7 +173,7 @@ export function ClaimSettlement() {
   const totals = summary.data
   const dash = '—'
   const awaitingHalalas = totals ? totals.approvedHalalas - totals.paidHalalas : null
-  const why = isLive ? t('Totals could not be loaded') : t('Read from the live API')
+  const why = isLive ? t('Totals could not be loaded') : t('Read from the live server')
 
   const columns: Column<InsuranceClaimRow>[] = [
     {
@@ -358,19 +358,15 @@ export function ClaimSettlement() {
 
   if (isMobile) {
     return (
-      <>
-        <ClaimsSubHeader
-          backTo="/insurance-claims"
-          title={t('Insurer settlements')}
-          subtitle={awaitingHalalas != null ? <Money halalas={awaitingHalalas} /> : undefined}
-        />
-        <MobileScroller>
-          {kpis}
-          {list}
-          {byInsurer}
-        </MobileScroller>
-        <MobileActionBar primary={action} />
-      </>
+      <PhoneBoard
+        title="Insurer settlements"
+        subtitle={awaitingHalalas != null ? <Money halalas={awaitingHalalas} /> : undefined}
+        actionBar={action}
+      >
+        {kpis}
+        {list}
+        {byInsurer}
+      </PhoneBoard>
     )
   }
 

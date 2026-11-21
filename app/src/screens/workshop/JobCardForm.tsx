@@ -318,9 +318,7 @@ export function JobCardForm({
     >
       {isLive ? null : (
         <ReadOnlyNotice
-          message={t(
-            'This build reads the design fixtures, which cannot be written to. Point VITE_API_URL at the API to save a job card.'
-          )}
+          message={t("This build shows demo data. Saving needs the workshop's server, which this build is not connected to.")}
         />
       )}
       <Form form={form}>

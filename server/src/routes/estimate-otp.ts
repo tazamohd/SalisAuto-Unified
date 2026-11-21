@@ -65,7 +65,12 @@ import { metaOf, principalOf } from '../http/context'
 import { autoAdvanceJob } from './stage-gates'
 import { hasPermission, requirePermission } from '../security/permissions'
 import { ulid as ulidSchema } from '@salis/contract'
-import { issueChallenge, verifyBoundChallenge, ResendTooSoon, TransportUnavailable } from '../auth/otp'
+import {
+  issueBoundChallengeOnAuthPlane,
+  verifyBoundChallengeOnAuthPlane,
+  ResendTooSoon,
+  TransportUnavailable,
+} from '../auth/otp'
 import type { RouteDeps } from './collections'
 import { events } from '../notify/events'
 
@@ -159,34 +164,39 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
     const { id } = request.params as { id: string }
 
     try {
-      const result = await withTenant(deps.db, principal, async (tx) => {
+      /* Checks first, under the caller's own scope, so a refusal comes before
+       * any code is issued. The challenge itself is auth-plane material
+       * (`otp_challenges` is platform-confined, 0166), so it is issued and
+       * committed on its own, then delivered, then audited — the order
+       * `registerCustomer` already uses, where a delivered code always leaves
+       * its cooldown behind even if a later write refuses. */
+      const { estimateId, phone } = await withTenant(deps.db, principal, async (tx) => {
         const estimate = await loadEstimate(tx, id)
         if (asCustomer) requireOwnEstimate(principal, estimate)
         const phone = await customerPhone(tx, estimate.customerId)
         if (!phone) {
           throw badRequest('This estimate has no customer phone on record to send a code to.', 'customerId')
         }
-        /* Bound to this estimate on its own row channel (DEF-004); still
-         * delivered as an SMS below. */
-        const challenge = await issueChallenge(
-          tx,
-          {
-            channel: 'approval',
-            destination: phone,
-            binding: { purpose: 'estimate_approval', subjectId: estimate.id },
-          },
-          app.auth.config,
-        )
-        /* Deliver via the auth module's transport — unconfigured by default, and
-         * it throws rather than returning quietly. The code is never in the
-         * response or the audit row. */
-        await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'approval' })
+        return { estimateId: estimate.id, phone }
+      })
+      /* Bound to this estimate on its own row channel (DEF-004); still
+       * delivered as an SMS below. */
+      const challenge = await issueBoundChallengeOnAuthPlane(
+        deps.db,
+        { destination: phone, binding: { purpose: 'estimate_approval', subjectId: estimateId } },
+        app.auth.config,
+      )
+      /* Deliver via the auth module's transport — unconfigured by default, and
+       * it throws rather than returning quietly. The code is never in the
+       * response or the audit row. */
+      await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code, purpose: 'approval' })
 
-        await writeAudit(tx, {
+      await withTenant(deps.db, principal, (tx) =>
+        writeAudit(tx, {
           actor: principal,
           action: 'command',
           entity: 'estimate',
-          entityId: estimate.id,
+          entityId: estimateId,
           /* `via` only on the customer path, so staff rows stay exactly as
            * they were and a self-served signature is distinguishable. */
           after: {
@@ -197,11 +207,10 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
             ...(asCustomer ? { via: 'customer_portal' } : {}),
           },
           ...metaOf(request),
-        })
-        return { challengeId: challenge.id, expiresAt: challenge.expiresAt.toISOString(), destination: maskPhone(phone) }
-      })
+        }),
+      )
       reply.code(202)
-      return result
+      return { challengeId: challenge.id, expiresAt: challenge.expiresAt.toISOString(), destination: maskPhone(phone) }
     } catch (error) {
       if (error instanceof TransportUnavailable) return unavailable(reply, request, error)
       if (error instanceof ResendTooSoon) return tooSoon(reply, request, error)
@@ -221,33 +230,41 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
     /* Set once the signature is written; read only after the commit. */
     let signed = null as { code: string; branchId: string | null } | null
 
-    const outcome = await withTenant(deps.db, principal, async (tx) => {
-      const estimate = await loadEstimate(tx, id)
-      if (asCustomer) requireOwnEstimate(principal, estimate)
-      const phone = await customerPhone(tx, estimate.customerId)
-      if (!phone) throw badRequest('This estimate has no customer phone on record.', 'customerId')
+    /* Load and check under the caller's own scope, verify the bound challenge
+     * on the auth plane (its own committed transaction — a code that verified
+     * once stays consumed even if the signature write below refuses, so a
+     * watched code cannot be replayed after a failed write), then write the
+     * signature back under the tenant scope. */
+    const { estimate, phone } = await withTenant(deps.db, principal, async (tx) => {
+      const row = await loadEstimate(tx, id)
+      if (asCustomer) requireOwnEstimate(principal, row)
+      const tel = await customerPhone(tx, row.customerId)
+      if (!tel) throw badRequest('This estimate has no customer phone on record.', 'customerId')
+      return { estimate: row, phone: tel }
+    })
 
-      const verdict = await verifyBoundChallenge(
-        tx,
-        {
-          challengeId: parsed.data.challengeId,
-          code: parsed.data.code,
-          destination: phone,
-          purpose: 'estimate_approval',
-          subjectId: estimate.id,
-        },
-        app.auth.config,
-      )
-      if (verdict.kind !== 'verified') {
-        /* Honest failure states — the same taxonomy the auth OTP uses. */
-        reply.code(verdict.kind === 'wrong_code' ? 401 : 410)
-        return {
-          verified: false,
-          reason: verdict.kind,
-          ...(verdict.kind === 'wrong_code' ? { attemptsLeft: verdict.attemptsLeft } : {}),
-        }
+    const verdict = await verifyBoundChallengeOnAuthPlane(
+      deps.db,
+      {
+        challengeId: parsed.data.challengeId,
+        code: parsed.data.code,
+        destination: phone,
+        purpose: 'estimate_approval',
+        subjectId: estimate.id,
+      },
+      app.auth.config,
+    )
+    if (verdict.kind !== 'verified') {
+      /* Honest failure states — the same taxonomy the auth OTP uses. */
+      reply.code(verdict.kind === 'wrong_code' ? 401 : 410)
+      return {
+        verified: false,
+        reason: verdict.kind,
+        ...(verdict.kind === 'wrong_code' ? { attemptsLeft: verdict.attemptsLeft } : {}),
       }
+    }
 
+    const outcome = await withTenant(deps.db, principal, async (tx) => {
       /* The e-signature, written back to the estimate itself (DF-007). Only
        * the signature fields move; `status`, `approvedBy` and `approvedAt` are
        * untouched, because the internal ceiling/SOD approval remains the

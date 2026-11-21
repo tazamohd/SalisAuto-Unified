@@ -120,6 +120,26 @@ async function identify(phone: string, plate: string): Promise<Identity> {
   }
 }
 
+/* The kiosk is a public terminal: whoever types a plate or a phone number is
+ * not necessarily its owner. What it shows back is just enough for the owner
+ * to recognise themselves — each name part's first letter, and a plate's last
+ * three characters — never the full name or plate of somebody else's record.
+ * The booking itself still carries the real record. */
+export function maskName(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => `${Array.from(part)[0] ?? ''}•••`)
+    .join(' ')
+}
+
+export function maskPlate(plate: string): string {
+  const chars = Array.from(plate.replace(/\s+/g, ''))
+  if (chars.length <= 3) return '•••'
+  return `•••${chars.slice(-3).join('')}`
+}
+
 function toFound(row: VehicleRow): FoundVehicle {
   return {
     id: row._id ?? String(row.plate ?? ''),
@@ -488,6 +508,13 @@ function IdentifyStep({
         </p>
       ) : null}
 
+      {!isLive ? (
+        <p role="status" className="flex items-center gap-1.5 text-sm text-muted">
+          <Icon name="Info" size={16} />
+          {t('Self check-in needs the workshop’s live server, and this build has none. Please check in at the front desk.')}
+        </p>
+      ) : null}
+
       <Button
         size="lg"
         className="h-14 w-full text-base"
@@ -562,7 +589,7 @@ function VehicleStep({
         <h2 className="font-display text-xl font-bold text-heading">{t('Select Your Vehicle')}</h2>
         <p className="mt-1 text-sm text-muted">
           {customerName
-            ? `${t('Welcome back')}${rtl ? '، ' : ', '}${customerName}`
+            ? `${t('Welcome back')}${rtl ? '، ' : ', '}${maskName(customerName)}`
             : t('Choose the vehicle for this visit')}
         </p>
       </div>
@@ -580,7 +607,7 @@ function VehicleStep({
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-base font-semibold text-heading">{v.make}</p>
-              <p className="mt-0.5 font-mono text-sm text-muted" dir="ltr">{v.plate}</p>
+              <p className="mt-0.5 font-mono text-sm text-muted" dir="ltr">{maskPlate(v.plate)}</p>
             </div>
             <Icon name="ChevronRight" size={20} className="text-muted" aria-hidden />
           </button>

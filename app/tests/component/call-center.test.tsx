@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { repository, type CallLogFollowUps, type CallLogRow } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+import { expectNoDeveloperText } from '../helpers/server-gap'
 
 /** The Agent Console (BLK-013 pack R).
  *
@@ -90,12 +91,13 @@ describe('CallCenter — demo build', () => {
     expect(screen.getByRole('heading', { name: 'Call Center' })).toBeInTheDocument()
     expect(screen.getByText('Log a call')).toBeInTheDocument()
     expect(
-      screen.getByText('Calls are recorded by the live API. This demo build records nothing.'),
+      screen.getByText("Calls are recorded on the workshop's server, which this build is not connected to. This demo build records nothing."),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Log call' })).toBeDisabled()
     expect(
-      screen.getByText('The follow-up queue is read from the live API. This demo build has none to show.'),
+      screen.getByText("The follow-up queue is read from the workshop's server, which this build is not connected to. This demo build has none to show."),
     ).toBeInTheDocument()
+    expectNoDeveloperText()
 
     /* The old gap marker is gone, and so is every invented caller. */
     expect(container.textContent).not.toMatch(/no data source yet/i)

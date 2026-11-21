@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar } from '../shell-app-bar'
+import { expectNoEndpointText } from '../not-available'
 
 /** Main — the dashboard — in all four theme × direction quadrants.
  *
@@ -36,12 +38,12 @@ async function open(
 }
 
 test.describe('Main — mobile', () => {
-  test('renders the board\'s three regions, and only one of them scrolls', async ({ browser }, info) => {
+  test('renders the board\'s three regions under the shell\'s app bar and over its tab bar', async ({ browser }, info) => {
     const { context, page } = await open(browser, info)
     try {
-      // The navy header carries the page's only h1; `/dashboard` is in
-      // OWNS_MOBILE_CHROME, so the shell draws none above it.
-      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+      // The shell's one navy app bar — the wordmark on this route — and its
+      // menu opener; the page's only h1 is the compact title under it.
+      await expectShellAppBar(page, null)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       // The key figures, as one labelled region of four tiles.
       const figures = page.locator('section[aria-label]').first()
@@ -54,14 +56,7 @@ test.describe('Main — mobile', () => {
       await expect(tabs).toBeVisible()
       await expect(tabs.getByRole('button')).toHaveCount(1)
       await expect(tabs.getByRole('link')).toHaveCount(3)
-
-      const mainScrollsY = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        if (!main) return 'no main'
-        const overflowY = getComputedStyle(main).overflowY
-        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
-      })
-      expect(mainScrollsY).toBe(false)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -76,6 +71,7 @@ test.describe('Main — mobile', () => {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.dir))
         .toBe(lang === 'ar' ? 'rtl' : 'ltr')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -88,6 +84,7 @@ test.describe('Main — mobile', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -111,6 +108,7 @@ test.describe('Main — desktop', () => {
       expect(await table.locator('tbody tr').count()).toBeGreaterThan(0)
       const body = await table.innerText()
       expect(body).not.toMatch(/\b[A-Z]{3}[  ]\d{4}\b/)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -133,6 +131,7 @@ test.describe('Main — desktop', () => {
       for (const tile of await page.locator('ol > li > a .font-display').all()) {
         await expect(tile).toHaveText('—')
       }
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -145,6 +144,7 @@ test.describe('Main — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

@@ -11,11 +11,12 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Search } from '@/components/ui/Search'
 import { Select } from '@/components/ui/Select'
-import { Tabs, TabList, Tab, FilterChips } from '@/components/ui/Tabs'
+import { Tabs, TabList, Tab } from '@/components/ui/Tabs'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { PriorityBadge, ServiceBadge } from '@/components/ui/Badge'
 import { PipelineStrip } from '@/components/ui/PipelineStrip'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
+import { MonoId } from '@/components/ui/MonoId'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -90,7 +91,6 @@ export function JobCards() {
   const [techFilter, setTechFilter] = useState('')
   const [period, setPeriod] = useState<Period>('any')
   const [page, setPage] = useState(1)
-  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set())
 
   useMobileAppBar({ title: t('Job Cards') })
 
@@ -241,20 +241,22 @@ export function JobCards() {
 
   const opened = (job: Job) => (job._createdAt ? formatDate(job._createdAt, language) : '—')
 
+  /* The board's columns that the record can fill: the card (with the day it
+   * was opened under its code, as the board stacks them), customer, vehicle,
+   * service, status and technician. The board's Total has no field on a job
+   * row and is not drawn; priority, which the board does not give a column,
+   * rides in the service cell so the list still shows it. */
   const columns: Column<Job>[] = [
     {
       header: 'Job Card',
-      kind: 'id',
-      cell: (job) => job.id,
-      to: (job) => `/job-detail?id=${job.id}`,
+      cell: (job) => (
+        <span className="flex flex-col items-start">
+          <MonoId id={job.id} to={`/job-detail?id=${job.id}`} />
+          <span className="whitespace-nowrap text-xs text-muted">{opened(job)}</span>
+        </span>
+      ),
       sortKey: 'id',
       sortValue: (job) => job.id,
-    },
-    {
-      header: 'Opened on',
-      cell: (job) => <span className="whitespace-nowrap text-muted">{opened(job)}</span>,
-      sortKey: 'opened',
-      sortValue: (job) => job._createdAt ?? '',
     },
     {
       header: 'Customer',
@@ -268,7 +270,14 @@ export function JobCards() {
       cell: (job) => <ServiceBadge value={job.svc} label={t((job.svc ?? '').replace(/_/g, ' '))} />,
       sortValue: (job) => job.svc,
     },
-    { header: 'Priority', cell: (job) => <PriorityBadge value={job.pr} label={t(job.pr)} />, sortValue: (job) => job.pr },
+    {
+      /* Priority stands in its own column, as the board's header row draws
+       *  it — folded into Service it could not be sorted, and a queue's
+       *  urgency is exactly what a counter wants to order by. */
+      header: 'Priority',
+      cell: (job) => <PriorityBadge value={job.pr} label={t(job.pr)} />,
+      sortValue: (job) => job.pr,
+    },
     {
       header: 'Status',
       cell: (job) => <StatusChip tone={toneOf(jobStatusFor(job).key)}>{t(jobStatusFor(job).label)}</StatusChip>,
@@ -286,15 +295,11 @@ export function JobCards() {
     count: tab.id === 'all' ? narrowed.length : (counts.get(tab.id) ?? 0),
   }))
 
-  const statusFilter = isMobile ? (
-    <FilterChips
-      label="Filter by status"
-      options={tabs}
-      value={status}
-      onChange={pickStatus}
-    />
-  ) : (
-    <Tabs value={status} onChange={pickStatus}>
+  /* A tablist at every width, as both boards draw it: picking a status
+   * narrows the list in place rather than navigating. The phone's is the
+   * scrolling pill row. */
+  const statusFilter = (
+    <Tabs value={status} onChange={pickStatus} variant={isMobile ? 'pill' : 'underline'}>
       <TabList label="Filter by status">
         {tabs.map((tab) => (
           <Tab key={tab.id} id={tab.id}>
@@ -421,21 +426,9 @@ export function JobCards() {
             toolbar={toolbar}
             minWidth={960}
             onRowClick={(job) => navigate(`/job-detail?id=${job.id}`)}
-            selection={{
-              selected,
-              onChange: setSelected,
-              actions: [
-                {
-                  label: 'Export selected',
-                  onClick: () => exportRows(filtered.filter((job) => selected.has(job.id))),
-                },
-              ],
-            }}
-            pagination={
-              filtered.length > PAGE_SIZE
-                ? { page: current, pageSize: PAGE_SIZE, total: filtered.length, onPageChange: setPage }
-                : undefined
-            }
+            /* The pager is always drawn, as the board's footer is, so its
+             * "of n" is the list's own count even on one page. */
+            pagination={{ page: current, pageSize: PAGE_SIZE, total: filtered.length, onPageChange: setPage }}
             mobileCard={(job) => (
               <>
                 <MobileCardHeader

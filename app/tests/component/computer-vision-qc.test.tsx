@@ -57,7 +57,8 @@ describe('ComputerVisionQC', () => {
     const { ComputerVisionQC } = await import('@/screens/workshop-ops/ComputerVisionQC')
     const { container } = renderWithProviders(<ComputerVisionQC />, { role: 'qc' })
     expect(await screen.findByText('Automated vision scoring is not configured')).toBeInTheDocument()
-    expect(screen.getByText('workshop/qc/results')).toBeInTheDocument()
+    expect(document.querySelector('[data-endpoint="workshop/qc/results"]')).not.toBeNull()
+    expect(screen.queryByText('workshop/qc/results')).toBeNull()
     expect(screen.getByText('No QC photos yet')).toBeInTheDocument()
     /* The KPI tile, exactly — the section title "Recent QC Decisions" is not a figure. */
     expect(screen.queryByText('QC Decisions')).not.toBeInTheDocument()

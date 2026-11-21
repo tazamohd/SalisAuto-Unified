@@ -2,6 +2,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { arabic, renderWithProviders } from './helpers/render'
 import { APPOINTMENTS, JOBS } from '@/data/generated/tables'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { Calendar } from '@/screens/dashboard/Calendar'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { WorkshopCalendar } from '@/screens/workshop/WorkshopCalendar'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { ClientPortalServiceHistory } from '@/screens/portals/client/ClientPortalServiceHistory'
+import { UserProfile } from '@/screens/settings/UserProfile'
 
 /** What a data-backed screen shows when its read answers with nothing.
  *

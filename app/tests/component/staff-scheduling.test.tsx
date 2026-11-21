@@ -116,7 +116,7 @@ afterEach(() => vi.clearAllMocks())
 describe('the roster', () => {
   it('renders each shift with the server times, the overnight marker and its status', () => {
     renderScreen(StaffScheduling, { role: 'manager' })
-    expect(screen.getByText('Staff Scheduling')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Shift rota' })).toBeInTheDocument()
     expect(screen.getAllByText('Fatima Al-Zahrani').length).toBeGreaterThan(0)
     expect(screen.getAllByText(/08:00–16:00/).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/22:00–06:00/).length).toBeGreaterThan(0)
@@ -181,7 +181,7 @@ describe('in Arabic', () => {
   it('renders the Arabic title and states', () => {
     state.shifts = { rows: [], isLoading: false, isError: false, error: null }
     renderScreen(StaffScheduling, { role: 'manager', language: 'ar' })
-    expect(screen.getByText(arabic('Staff Scheduling'))).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: arabic('Shift rota') })).toBeInTheDocument()
     expect(screen.getByText(arabic('No shifts on this day'))).toBeInTheDocument()
     expect(arabic('No shifts on this day')).not.toBe('No shifts on this day')
   })
