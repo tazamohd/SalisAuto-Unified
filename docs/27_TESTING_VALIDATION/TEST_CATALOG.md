@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-21
 
-944 spec files containing 9440 test cases.
+944 spec files containing 9443 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 694 | 6919 | Handler behaviour, repository seam, presentation |
-| E2E | 122 | 846 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 694 | 6920 | Handler behaviour, repository seam, presentation |
+| E2E | 122 | 848 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 51 | 546 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 28 | 358 | Stock movement, reservation, procurement receipt arithmetic |
 | CONTRACT | 22 | 397 | The shared rule functions both sides depend on |
@@ -36,8 +36,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 355 | 4666 |
-| app | 449 | 3814 |
-| browser | 140 | 960 |
+| app | 449 | 3815 |
+| browser | 140 | 962 |
 
 ## Suites
 
@@ -115,7 +115,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/quadrants/FleetInvoice.spec.ts` | FINANCIAL_INTEGRITY | 8 | owner |
 | `app/e2e/quadrants/FleetPlan.spec.ts` | E2E | 8 | owner |
 | `app/e2e/quadrants/GoodsReceipt.spec.ts` | E2E | 4 | owner |
-| `app/e2e/quadrants/Inbox.spec.ts` | E2E | 2 | owner |
+| `app/e2e/quadrants/Inbox.spec.ts` | E2E | 4 | owner |
 | `app/e2e/quadrants/Inspection.spec.ts` | E2E | 13 | owner |
 | `app/e2e/quadrants/InspectionTemplates.spec.ts` | E2E | 10 | advisor |
 | `app/e2e/quadrants/Inventory.spec.ts` | INVENTORY_INTEGRITY | 9 | owner |
@@ -482,7 +482,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/i18n-dictionary-load.test.tsx` | UNIT_OR_API | 3 | — |
 | `app/tests/i18n-supplement.test.ts` | UNIT_OR_API | 5 | — |
 | `app/tests/i18n-t-fallbacks.test.tsx` | UNIT_OR_API | 7 | — |
-| `app/tests/inbox.test.tsx` | UNIT_OR_API | 7 | callcenter, customer, owner, advisor |
+| `app/tests/inbox.test.tsx` | UNIT_OR_API | 8 | callcenter, customer, owner, advisor |
 | `app/tests/insurance-api.test.ts` | UNIT_OR_API | 15 | — |
 | `app/tests/insurance-workspace-fixture.test.tsx` | UNIT_OR_API | 4 | accountant |
 | `app/tests/insurance-workspace-live.test.tsx` | UNIT_OR_API | 11 | accountant, advisor |

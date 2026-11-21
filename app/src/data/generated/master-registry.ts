@@ -5099,8 +5099,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
-    "designSource": null,
-    "designMobileSource": null,
+    "designSource": "project/workshop-flow/Inbox.dc.html",
+    "designMobileSource": "project/workshop-flow/Inbox.Mobile.dc.html",
     "featureMapSource": null
   },
   {

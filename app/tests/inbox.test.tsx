@@ -162,6 +162,33 @@ describe('Inbox', () => {
     expect(screen.getByText('Replying needs the call-centre create permission.')).toBeInTheDocument()
   })
 
+  it('live: draws none of the board regions this product has no data for', async () => {
+    live.chat = { threads: vi.fn().mockResolvedValue(CHAT_LIST), thread: vi.fn().mockResolvedValue(THREAD) }
+    live.portal = { messages: vi.fn().mockResolvedValue({ messages: [], truncated: false }) }
+    live.calls = { followUps: vi.fn().mockResolvedValue(EMPTY_FOLLOW_UPS) }
+    const user = userEvent.setup()
+    renderWithProviders(<Inbox />, { role: 'callcenter', route: '/inbox' })
+
+    // Inbox.dc.html badges each row with an unread count. Nothing stores a
+    // per-staff read state, so the row carries the status instead — a count
+    // here would read as "unread" and mean "exists".
+    const row = (await screen.findByText('Reem Otaibi')).closest('button')!
+    expect(within(row).queryByText(/^\d+$/)).toBeNull()
+    expect(within(row).getByText('Open')).toBeInTheDocument()
+
+    await user.click(screen.getByText('Reem Otaibi'))
+    expect(await screen.findByText('Your car is ready after 4pm.')).toBeInTheDocument()
+
+    // No payment-link path and no photo send exist anywhere in the contract or
+    // the server, and there is no tier on a customer to badge.
+    expect(screen.queryByRole('button', { name: /pay link|photos/i })).toBeNull()
+    expect(screen.queryByText(/\bVIP\b|Premium/i)).toBeNull()
+    // The board's three quick replies are literals with no store behind them;
+    // the composer's only control is the send itself.
+    const composer = screen.getByLabelText('Message').closest('form, div')!
+    expect(within(composer).getAllByRole('button')).toHaveLength(1)
+  })
+
   it('live: a portal conversation names the job card the message is about', async () => {
     live.portal = {
       messages: vi.fn().mockResolvedValue({ messages: [PORTAL_MESSAGE], truncated: false }),

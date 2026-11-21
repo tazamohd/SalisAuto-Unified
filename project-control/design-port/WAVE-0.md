@@ -2967,3 +2967,97 @@ already in the catalog, and `check-i18n` covers 8,887 of 8,887 literals. The rol
 come from the compiled table's own `ar` field, which is what the board draws.
 
 The design-port ledger falls 25 → 24: 48 of 72 screens ported and swept.
+
+## Screens — Inbox, 2026-11-21
+
+`Inbox{,.Mobile}.dc.html` → the existing screen `Inbox` at `/inbox`, both compositions. This is the
+review the owner's note asked for rather than a build (`NET-NEW-SCREENS-DECISION.md` §S: the screen
+is already built and belongs in the review queue). It carried both `// Design:` headers already,
+but was never named in `PORTED.json`, so its registry row still had `designSource: null` and the
+coverage gate counted it owed. The read-back below was done against all four boards; what it found
+is in this commit, and the row now points at the two workshop boards.
+
+#### What the boards draw and the screen already had
+
+The trail «لوحة التحكم / المحادثات»; the title over its one-line summary; the thread with inbound
+and outbound bubbles and their times; a composer whose send is dead while the draft is empty, as
+the board draws it; the context card — the customer with their phone, «اتصال» as a real `tel:`
+link, the job-card chip through to `JobCardDetail`, the vehicles with their plate tags; and the
+conversation column with a filter above rows of name · time · channel · preview. Three stores back
+it, each gated: `chat_threads` / `chat_messages` on `callcenter`, the portal thread
+(`GET/POST /crm/portal-messages`) on `crm`, and `callLogs` with the follow-up queue. A call is a
+record, not a thread, so it has no composer; a channel the role cannot read is left out rather than
+shown failing, and one the server refuses says so.
+
+#### What the read-back changed
+
+- **Email is named among the channels that cannot be received.** The boards draw five
+  conversations and one of them is email — «بريد · أمر الشراء لعرض الفحمات مرفق». The screen's
+  notice named WhatsApp and SMS only, and email is in exactly the same position:
+  `integrations/email.ts` is transactional SMTP going out, with no mailbox read back, so an emailed
+  purchase order would never appear here. Saying two of the three was an omission that read as a
+  complete answer. The notice and its Arabic now name all three.
+- **The context card answers the board's one-line «who is this» question with facts it already
+  has.** The board writes «11 زيارة · رصيد 1,546.75 · يفضّل واتساب»; the card now carries the last
+  visit and the lifetime spend, both already on the customer row it fetches, so the line costs
+  nothing. The other three facts are below.
+
+#### What the boards draw that the data cannot hold — omitted, not stubbed
+
+- **The unread count on each row** («{{ c.un }}»). Nothing stores a per-staff read state: a chat
+  thread carries `status` and `lastMessageAt`, a portal message carries `authorKind`, and neither
+  says whether this user has seen it. A badge counting messages would read as "unread" and mean
+  "exists". The row carries the status chip instead — «Awaiting reply» when the customer spoke
+  last — which answers the same question from data that exists, and a test asserts no bare number
+  on the row.
+- **The «مميز» tag** beside the customer's name. There is no tier, grade or VIP flag on a customer;
+  `type` is individual / company / fleet, a different fact, and promoting it to a badge would
+  invent a loyalty scheme.
+- **The balance and the preferred channel** in the context line. A customer balance exists only as
+  the aging report (`GET /accounting/reports/aging`), gated on `accounting:v` — which owner,
+  manager, accountant and superadmin hold and the call-centre agent, advisor and receptionist do
+  not, so on this screen it would be a 403 for most of its audience. The preferred channel lives in
+  the customer's own notification preferences, whose routes refuse staff outright (403 by design,
+  documented in `routes/customer-notification-preferences.ts`, because RLS alone would hand one
+  person the whole tenant's switches). The visit count is not a field anywhere.
+- **«إرسال رابط الدفع · Pay link» and «إرسال صور الفحص · Photos».** No payment-link path exists
+  anywhere in the contract, the server or the integrations, and nothing sends inspection photos to a
+  customer. Both would be buttons that do nothing at the moment an advisor has just promised a
+  customer something.
+- **The three quick replies** that fill the draft. They are literals on the board, and there is no
+  message-template store to read them from — `/templates` is document templates (invoice and quote
+  layouts), gated on `admin`, which this screen's roles do not hold. Hard-coding them would ship
+  three unverifiable promises as one-tap buttons, one of which («سأرسل رابط الدفع الآن») names the
+  pay link that does not exist. *Owner question: add a tenant-editable, bilingual reply-template
+  store for the inbox?*
+
+#### Deviations from the boards, recorded rather than silently taken
+
+- **The filter is by channel, not by state.** The boards draw «مفتوحة (5) / لي (3) / مغلقة» —
+  open, mine, closed. "Mine" has no source: no conversation of any kind carries an assignee. "Open"
+  and "closed" mean different things per channel — a chat thread has a status, a portal message has
+  none, a call has its own — so one open/closed filter across the three would group rows by a field
+  two of them do not have. The port filters by channel, with each channel's own count, and shows
+  the state per row instead. *Owner question: give chat threads an assignee, so an agent can filter
+  to their own?*
+- **The subtitle names what this inbox really holds.** The board writes «واتساب والتطبيق والمكالمات
+  والبريد في مكان واحد» — WhatsApp, the app, calls and email. Two of those four cannot be received,
+  so the line would promise what the notice beneath it withdraws; the port names chat, the customer
+  portal and calls, with the conversation count and how many are waiting on us.
+
+#### Tests
+
+- `tests/inbox.test.tsx` gains an eighth case: no bare unread number on a row (and the status chip
+  in its place), no pay-link or photo control, no tier badge, and a composer whose only control is
+  the send — the four omitted regions, asserted where a later contributor would add them.
+- `app/e2e/quadrants/Inbox.spec.ts` grows from one case to three per composition: the heading,
+  direction and overflow it already checked, plus the board's trail, channel radio group and
+  conversation heading, plus the omitted regions absent in both languages. Six cases over the two
+  compositions, each in all four theme × direction quadrants.
+
+#### Arabic
+
+No new keys. The inbound notice's existing key was reworded in place, in both languages, to name
+email alongside WhatsApp and SMS; `Last visit` and `Lifetime` were already in the catalog.
+
+The design-port ledger falls 24 → 23: 49 of 72 screens ported and swept.

@@ -18290,8 +18290,8 @@
       "source": [
         "design"
       ],
-      "designSource": null,
-      "designMobileSource": null,
+      "designSource": "project/workshop-flow/Inbox.dc.html",
+      "designMobileSource": "project/workshop-flow/Inbox.Mobile.dc.html",
       "featureMapSource": null,
       "mobileType": "B-responsive",
       "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",

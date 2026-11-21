@@ -47,15 +47,48 @@ import { FollowUps } from './inbox/FollowUps'
  *                (`GET /call-center/follow-ups`). A call is a record, not a
  *                thread: it has no composer.
  *
- * WhatsApp and SMS have no inbound store — the messaging transport only sends
- * (`server/src/integrations/messaging.ts`) and the Unifonic webhook only moves
- * delivery states — so those channels get no chip and no row. The screen says
- * so; docs/messaging/inbox-open-questions.md holds what is still undecided.
+ * WhatsApp, SMS and email have no inbound store — the messaging transport
+ * only sends (`server/src/integrations/messaging.ts`), the Unifonic webhook
+ * only moves delivery states, and `integrations/email.ts` is transactional
+ * SMTP out with no mailbox read back — so those channels get no chip and no
+ * row. The boards draw all three, an email conversation among their five
+ * («بريد · أمر الشراء لعرض الفحمات مرفق»); the screen names what it cannot
+ * receive instead, and docs/messaging/inbox-open-questions.md holds what is
+ * still undecided.
  *
  * A channel the role cannot read is left out rather than shown failing, and
  * one the server refuses (403) says the role cannot read it. The mobile
  * layout is two screens: `/inbox` is the list, `/inbox/<conversation>` the
  * thread, so the app bar's back arrow returns to the list.
+ *
+ * **Four regions of the boards are not drawn, and none is faked** (read back
+ * against both boards 2026-11-21; the omitted customer facts are reasoned at
+ * their place in `inbox/CustomerAside.tsx`):
+ *
+ *   1. **The unread count on each conversation row** («{{ c.un }}»). Nothing
+ *      stores a per-staff read state: a chat thread carries `status` and
+ *      `lastMessageAt`, a portal message carries `authorKind`, and neither
+ *      says whether this user has seen it. A badge counting messages would
+ *      read as "unread" and mean "exists". The row carries the status chip
+ *      instead — «Awaiting reply» when the customer spoke last — which is the
+ *      same question answered from data that exists.
+ *   2. **The «مميز» tag** beside the customer's name. There is no tier, grade
+ *      or VIP flag on a customer; `type` is individual / company / fleet, a
+ *      different fact, and promoting it to a badge would invent a loyalty
+ *      scheme.
+ *   3. **«إرسال رابط الدفع · Pay link» and «إرسال صور الفحص · Photos».** No
+ *      payment-link path exists anywhere in the contract, the server or the
+ *      integrations, and nothing sends inspection photos to a customer. Both
+ *      would be buttons that do nothing, at the moment an advisor has promised
+ *      a customer something.
+ *   4. **The three quick replies** that fill the draft. They are literals on
+ *      the board, and this product has no message-template store to read them
+ *      from — `/templates` is document templates (invoice and quote layouts),
+ *      gated on `admin`, which this screen's roles do not hold. Hard-coding
+ *      them would ship three unverifiable promises as one-tap buttons, one of
+ *      which («سأرسل رابط الدفع الآن») names the pay link that does not exist.
+ *      *Owner question in WAVE-0: add a tenant-editable, bilingual reply
+ *      template store for the inbox?*
  */
 
 /** Portal messages arrive flat, newest first; the portal shows one thread per
@@ -276,7 +309,7 @@ function InboundNote() {
       <Icon name="Info" size={16} className="mt-0.5 flex-shrink-0 text-blue-ink" />
       <span>
         {t(
-          'Customer replies by WhatsApp or SMS are not received by this system yet, so those channels do not appear here. Conversations refresh every 15 seconds.',
+          'Customer replies by WhatsApp, SMS or email are not received by this system yet, so those channels do not appear here. Conversations refresh every 15 seconds.',
         )}
       </span>
     </p>

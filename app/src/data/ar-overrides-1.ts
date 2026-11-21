@@ -3237,7 +3237,7 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Could not read chat conversations": "تعذّرت قراءة المحادثات",
   "Could not read logged calls": "تعذّرت قراءة المكالمات المسجّلة",
   "Could not read portal messages": "تعذّرت قراءة رسائل البوابة",
-  "Customer replies by WhatsApp or SMS are not received by this system yet, so those channels do not appear here. Conversations refresh every 15 seconds.": "لا يستقبل النظام بعدُ ردود العملاء عبر واتساب أو الرسائل النصية، لذا لا تظهر هاتان القناتان هنا. تُحدَّث المحادثات كل 15 ثانية.",
+  "Customer replies by WhatsApp, SMS or email are not received by this system yet, so those channels do not appear here. Conversations refresh every 15 seconds.": "لا يستقبل النظام بعدُ ردود العملاء عبر واتساب أو الرسائل النصية أو البريد، لذا لا تظهر هذه القنوات هنا. تُحدَّث المحادثات كل 15 ثانية.",
   "Due today": "مستحق اليوم",
   "Follow-ups due": "المتابعات المستحقة",
   "Its messages and the customer's car appear here.": "تظهر هنا رسائلها وسيارة العميل.",

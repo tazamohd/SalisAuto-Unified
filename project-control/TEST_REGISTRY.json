@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 944,
-    "cases": 9440,
+    "cases": 9443,
     "byKind": {
       "INVENTORY_INTEGRITY": 358,
       "ACCESSIBILITY": 22,
-      "E2E": 846,
+      "E2E": 848,
       "FINANCIAL_INTEGRITY": 546,
       "SECURITY": 334,
-      "UNIT_OR_API": 6919,
+      "UNIT_OR_API": 6920,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -3170,9 +3170,11 @@
       ],
       "cases": [
         "Inbox — ${label}",
-        "renders its heading, follows the language direction and does not overflow"
+        "renders its heading, follows the language direction and does not overflow",
+        "draws the board’s trail, channel filter and conversation column",
+        "draws no region the data cannot serve"
       ],
-      "caseCount": 2,
+      "caseCount": 4,
       "touches": [
         {
           "method": null,
@@ -14271,10 +14273,11 @@
         "live: the channel chips filter the list",
         "live: opening a chat shows its messages and the reply goes to that chat thread",
         "live: a role without the create grant reads the chat but gets no composer",
+        "live: draws none of the board regions this product has no data for",
         "live: a portal conversation names the job card the message is about",
         "live: lists the call log follow-ups due, overdue ones marked"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
