@@ -33,19 +33,19 @@
     "crudRead": 239,
     "crudUpdate": 73,
     "crudDelete": 47,
-    "unregisteredDesigns": 1,
-    "orphanScreenFiles": 49,
-    "productionReady": 107
+    "unregisteredDesigns": 0,
+    "orphanScreenFiles": 0,
+    "productionReady": 141
   },
   "statusLadder": {
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
       "IMPLEMENTED": 62,
-      "DATA_BACKED": 195,
-      "TESTED": 48,
+      "DATA_BACKED": 179,
+      "TESTED": 30,
       "VISUAL_VERIFIED": 0,
-      "PRODUCTION_READY": 107,
+      "PRODUCTION_READY": 141,
       "BLOCKED": 31,
       "REFERENCE_ONLY": 28
     },

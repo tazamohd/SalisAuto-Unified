@@ -16,6 +16,8 @@ import { Textarea } from '@/components/ui/Textarea'
 import { cn } from '@/lib/cn'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { ACTION_BAR_CLEARANCE, BottomActionBar } from '@/components/shell/BottomActionBar'
+import { MobileCard, MobileCardHeader, MobileList, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { minuteOf, todayIso, type AppointmentRow, type VehicleRow } from './portal-data'
 
 /** Book an appointment — ported onto the workshop-flow `CustomerBooking{,.Dark}`
@@ -41,7 +43,11 @@ import { minuteOf, todayIso, type AppointmentRow, type VehicleRow } from './port
  *  that was free while the form was open and taken by the time it is submitted
  *  comes back as a rule violation, and lands on the time field as "pick
  *  another slot" — the double-booking rule doing its job, not an error case to
- *  hide. */
+ *  hide.
+ *
+ *  Phone: the same four steps as a stack of cards — the title in each card's
+ *  header, one vehicle per row, the slots two-up — under the compact title
+ *  block, with the confirm still in the fixed action bar. */
 
 const WALK_IN_BAY = 'Bay 1'
 const DEFAULT_DURATION_MINS = 60
@@ -72,6 +78,7 @@ type BookingValues = z.infer<typeof bookingSchema>
 export function CustomerPortalBooking() {
   const { t, rtl, language } = usePreferences()
   const { user, userName } = useSession()
+  const isMobile = useIsMobile()
 
   const vehicles = useCollection('vehicles')
   const services = useCollection('services')
@@ -149,6 +156,23 @@ export function CustomerPortalBooking() {
   const chosenDay = days.find((day) => day.iso === form.values.date)
   const complete = form.values.vehicle !== '' && form.values.service !== '' && form.values.time !== ''
 
+  /* The note field, shared by the wide panel and the phone card so the two
+   * compositions cannot drift apart. */
+  const notesField = (
+    <>
+      <Textarea
+        id={`${form.id}-notes`}
+        rows={2}
+        value={form.values.notes}
+        placeholder={t('Any additional notes...')}
+        onChange={(event) => form.setValue('notes', event.target.value)}
+        onBlur={() => form.markTouched('notes')}
+        className="resize-none text-[13px]"
+      />
+      <FieldMessage form={form} name="notes" />
+    </>
+  )
+
   return (
     <div className="flex max-w-[720px] animate-fade-up motion-reduce:animate-none flex-col gap-4">
       <div className="flex items-center gap-2.5">
@@ -159,7 +183,13 @@ export function CustomerPortalBooking() {
         >
           <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={20} />
         </Link>
-        <Bilingual en="Book Appointment" as="h1" className="flex-1 font-display text-[17px] font-bold" />
+        {isMobile ? (
+          <div className="min-w-0 flex-1">
+            <MobilePageHeader icon="CalendarCheck" title="Book Appointment" />
+          </div>
+        ) : (
+          <Bilingual en="Book Appointment" as="h1" className="flex-1 font-display text-[17px] font-bold" />
+        )}
       </div>
 
       {!isLive ? (
@@ -171,9 +201,10 @@ export function CustomerPortalBooking() {
       <Form form={form}>
         <FormErrorSummary />
 
+        <Steps isMobile={isMobile}>
+
         {/* Vehicle. */}
-        <Card className="flex flex-col gap-2.5 p-4">
-          <PanelTitle icon="Car" title={t('Select Vehicle')} />
+        <Panel icon="Car" title={t('Select Vehicle')} isMobile={isMobile}>
           {vehicles.isLoading ? (
             <Loading inline label="Loading vehicles..." />
           ) : vehicles.isError ? (
@@ -193,7 +224,11 @@ export function CustomerPortalBooking() {
               }
             />
           ) : (
-            <div role="radiogroup" aria-label={t('Select Vehicle')} className="grid grid-cols-2 gap-2">
+            <div
+              role="radiogroup"
+              aria-label={t('Select Vehicle')}
+              className={isMobile ? 'flex flex-col gap-2' : 'grid grid-cols-2 gap-2'}
+            >
               {vehicleRows.map((vehicle, index) => {
                 const picked = form.values.vehicle === vehicle.plate
                 return (
@@ -231,11 +266,10 @@ export function CustomerPortalBooking() {
             </div>
           )}
           <FieldMessage form={form} name="vehicle" />
-        </Card>
+        </Panel>
 
         {/* Service. */}
-        <Card className="flex flex-col gap-2.5 p-4">
-          <PanelTitle icon="Wrench" title={t('Select Service')} />
+        <Panel icon="Wrench" title={t('Select Service')} isMobile={isMobile}>
           {services.isLoading ? (
             <Loading inline label="Loading services..." />
           ) : services.isError ? (
@@ -289,11 +323,10 @@ export function CustomerPortalBooking() {
             </div>
           )}
           <FieldMessage form={form} name="service" />
-        </Card>
+        </Panel>
 
         {/* Day and time. */}
-        <Card className="flex flex-col gap-3 p-4">
-          <PanelTitle icon="Calendar" title={t('Date & Time')} />
+        <Panel icon="Calendar" title={t('Date & Time')} isMobile={isMobile} className="gap-3">
           <div
             role="radiogroup"
             aria-label={t('Date & Time')}
@@ -328,7 +361,11 @@ export function CustomerPortalBooking() {
               )
             })}
           </div>
-          <div role="radiogroup" aria-label={t('Select Time')} className="grid grid-cols-3 gap-1.5">
+          <div
+            role="radiogroup"
+            aria-label={t('Select Time')}
+            className={isMobile ? 'grid grid-cols-2 gap-1.5' : 'grid grid-cols-3 gap-1.5'}
+          >
             {SLOT_TIMES.map((slot) => {
               const busy = taken.has(slot)
               const picked = form.values.time === slot
@@ -359,31 +396,41 @@ export function CustomerPortalBooking() {
             })}
           </div>
           <FieldMessage form={form} name="time" />
-        </Card>
+        </Panel>
 
         {/* Notes. */}
-        <Card className="flex flex-col gap-1.5 p-4">
-          <label
-            htmlFor={`${form.id}-notes`}
-            className="font-action text-xs font-medium text-heading"
-          >
-            {t('Note for the workshop (optional)')}
-          </label>
-          <Textarea
-            id={`${form.id}-notes`}
-            rows={2}
-            value={form.values.notes}
-            placeholder={t('Any additional notes...')}
-            onChange={(event) => form.setValue('notes', event.target.value)}
-            onBlur={() => form.markTouched('notes')}
-            className="resize-none text-[13px]"
-          />
-          <FieldMessage form={form} name="notes" />
-        </Card>
+        {isMobile ? (
+          <MobileCard>
+            <MobileCardHeader
+              leading={
+                <label
+                  htmlFor={`${form.id}-notes`}
+                  className="font-action text-xs font-medium text-heading"
+                >
+                  {t('Note for the workshop (optional)')}
+                </label>
+              }
+            />
+            {notesField}
+          </MobileCard>
+        ) : (
+          <Card className="flex flex-col gap-1.5 p-4">
+            <label
+              htmlFor={`${form.id}-notes`}
+              className="font-action text-xs font-medium text-heading"
+            >
+              {t('Note for the workshop (optional)')}
+            </label>
+            {notesField}
+          </Card>
+        )}
+
+        </Steps>
 
         {/* The screen's one orange primary, 52px in the fixed bottom bar
-          * (MASTER §10). The spacer keeps the last card clear of it. */}
-        <div aria-hidden style={{ height: ACTION_BAR_CLEARANCE }} className="md:hidden" />
+          * (MASTER §10). The spacer keeps the last card clear of it — on the
+          * phone, where the bar is fixed to the viewport. */}
+        {isMobile ? <div aria-hidden style={{ height: ACTION_BAR_CLEARANCE }} /> : null}
         <BottomActionBar>
           <div className="flex flex-1 flex-col gap-1.5">
           <p className="m-0 flex items-center justify-between gap-2 text-[13px]" aria-live="polite">
@@ -469,13 +516,55 @@ function ConfirmRow({ label, value }: { label: string; value: ReactNode }) {
   )
 }
 
-function PanelTitle({ icon, title }: { icon: string; title: string }) {
+/** One step of the booking form.
+ *
+ *  On a phone the step is a card in the stack and its title sits in the card
+ *  header; on a wide screen it is the panel card the page has always drawn.
+ *  The title is the same string in both, so the two cannot drift apart. */
+function Panel({
+  icon,
+  title,
+  isMobile,
+  className,
+  children,
+}: {
+  icon: string
+  title: string
+  isMobile: boolean
+  className?: string
+  children: ReactNode
+}) {
+  if (isMobile) {
+    return (
+      <MobileCard>
+        <MobileCardHeader
+          leading={
+            <div className="flex items-center gap-1.5">
+              <Icon name={icon} size={14} className="text-salis-blue" />
+              <span className="text-[13px] font-bold text-heading">{title}</span>
+            </div>
+          }
+        />
+        {children}
+      </MobileCard>
+    )
+  }
   return (
-    <div className="flex items-center gap-1.5">
-      <Icon name={icon} size={14} className="text-salis-blue" />
-      <h2 className="text-[13px] font-bold text-heading">{title}</h2>
-    </div>
+    <Card className={cn('flex flex-col gap-2.5 p-4', className)}>
+      <div className="flex items-center gap-1.5">
+        <Icon name={icon} size={14} className="text-salis-blue" />
+        <h2 className="text-[13px] font-bold text-heading">{title}</h2>
+      </div>
+      {children}
+    </Card>
   )
+}
+
+/** The steps of the booking: a stack of cards on a phone, and the wide page's
+ *  own panels on a desktop — `contents` there, so the gap between them stays
+ *  the form's own. */
+function Steps({ isMobile, children }: { isMobile: boolean; children: ReactNode }) {
+  return isMobile ? <MobileList>{children}</MobileList> : <div className="contents">{children}</div>
 }
 
 /** Inline validation message for the picker groups, which have no `Field`. */

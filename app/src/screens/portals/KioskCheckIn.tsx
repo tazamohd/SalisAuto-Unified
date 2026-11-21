@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { ErrorState, Loading, SuccessState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { isLive, repository } from '@/data/repository'
 import { useCollection, useCreate, type RowOf } from '@/data/useCollection'
 import { todayIso, type CustomerRow, type VehicleRow } from './portal-data'
@@ -155,9 +156,14 @@ function toFound(row: VehicleRow): FoundVehicle {
  *  `shell: null` in the barrel -- renders fullscreen with no sidebar or topbar.
  *  All touch targets are at least 48px for kiosk accessibility.
  *
+ *  Phone: the same four steps in the same order, in one column — a compact
+ *  header, one service per row rather than two, and the same plate or
+ *  phone-number lookup and the same confirmation.
+ *
  *  `KioskCheckIn.dc.html` is the design source. */
 export function KioskCheckIn() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
 
   const create = useCreate('appointments')
   const services = useCollection('services')
@@ -283,23 +289,45 @@ export function KioskCheckIn() {
   return (
     <main id="main-content" className="flex min-h-viewport flex-col bg-page">
       {/* Header bar */}
-      <header className="flex items-center justify-between border-b border-border bg-card px-6 py-4">
-        <div className="flex items-center gap-3">
-          <span className="flex rounded-xl bg-salis-gradient p-2.5 text-white shadow-[0_8px_20px_rgba(10,94,215,.25)]">
-            <Icon name="MonitorSmartphone" size={24} aria-hidden />
+      <header
+        className={
+          isMobile
+            ? 'flex items-center justify-between gap-2 border-b border-border bg-card px-4 py-3'
+            : 'flex items-center justify-between border-b border-border bg-card px-6 py-4'
+        }
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex flex-shrink-0 rounded-xl bg-salis-gradient p-2 text-white shadow-[0_8px_20px_rgba(10,94,215,.25)]">
+            <Icon name="MonitorSmartphone" size={isMobile ? 20 : 24} aria-hidden />
           </span>
-          <div>
-            <h1 className="font-display text-xl font-black text-heading">
+          <div className="min-w-0">
+            <h1
+              className={
+                isMobile
+                  ? 'truncate font-display text-base font-black text-heading'
+                  : 'font-display text-xl font-black text-heading'
+              }
+            >
               {t('Self Check-In')}
             </h1>
-            <p className="text-xs text-muted">{t('SALIS AUTO Workshop')}</p>
+            {/* The workshop's name is the wider screen's luxury: on a phone the
+                title and the language switch are what the width is for. */}
+            {isMobile ? null : <p className="text-xs text-muted">{t('SALIS AUTO Workshop')}</p>}
           </div>
         </div>
         <LanguageToggle />
       </header>
 
       {/* Progress indicator */}
-      <div role="group" aria-label={t('Check-in progress')} className="flex items-center justify-center gap-2 px-6 py-4">
+      <div
+        role="group"
+        aria-label={t('Check-in progress')}
+        className={
+          isMobile
+            ? 'flex items-center justify-center gap-2 px-4 py-3'
+            : 'flex items-center justify-center gap-2 px-6 py-4'
+        }
+      >
         {STEPS.filter((s) => s !== 'done').map((s, i) => {
           const done = stepIndex > i
           const current = stepIndex === i
@@ -344,7 +372,7 @@ export function KioskCheckIn() {
       </div>
 
       {/* Step content */}
-      <div className="flex flex-1 items-start justify-center px-4 py-6">
+      <div className={isMobile ? 'flex flex-1 items-start justify-center px-4 py-4' : 'flex flex-1 items-start justify-center px-4 py-6'}>
         <div className="w-full max-w-lg animate-fade-up motion-reduce:animate-none">
           <IdleNotice secondsLeft={idleSecondsLeft} />
           {step === 'identify' ? (
@@ -356,6 +384,7 @@ export function KioskCheckIn() {
               onNext={() => void handleIdentify()}
               pending={looking}
               error={lookupError}
+              isMobile={isMobile}
             />
           ) : step === 'vehicle' ? (
             <VehicleStep
@@ -365,6 +394,7 @@ export function KioskCheckIn() {
               onSelect={handleSelectVehicle}
               onContinueUnknown={handleContinueUnknown}
               onBack={() => setStep('identify')}
+              isMobile={isMobile}
             />
           ) : step === 'service' ? (
             <ServiceStep
@@ -378,9 +408,10 @@ export function KioskCheckIn() {
               onBack={() => setStep('vehicle')}
               pending={create.isPending}
               error={confirmError}
+              isMobile={isMobile}
             />
           ) : (
-            <DoneStep onRestart={handleRestart} />
+            <DoneStep onRestart={handleRestart} isMobile={isMobile} />
           )}
         </div>
       </div>
@@ -440,6 +471,7 @@ function IdentifyStep({
   onNext,
   pending,
   error,
+  isMobile,
 }: {
   phone: string
   plate: string
@@ -448,17 +480,32 @@ function IdentifyStep({
   onNext: () => void
   pending: boolean
   error: string | null
+  isMobile: boolean
 }) {
   const { t } = usePreferences()
   const canProceed = phone.trim().length > 0 || plate.trim().length > 0
 
   return (
-    <Card className="flex flex-col gap-6 p-6">
+    <Card className={isMobile ? 'flex flex-col gap-4 p-4' : 'flex flex-col gap-6 p-6'}>
       <div className="text-center">
-        <span className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-salis-gradient text-white shadow-[0_12px_24px_rgba(10,94,215,.3)]">
-          <Icon name="UserSearch" size={28} aria-hidden />
+        <span
+          className={
+            isMobile
+              ? 'mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-salis-gradient text-white shadow-[0_12px_24px_rgba(10,94,215,.3)]'
+              : 'mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-salis-gradient text-white shadow-[0_12px_24px_rgba(10,94,215,.3)]'
+          }
+        >
+          <Icon name="UserSearch" size={isMobile ? 22 : 28} aria-hidden />
         </span>
-        <h2 className="font-display text-xl font-bold text-heading">{t('Identify Yourself')}</h2>
+        <h2
+          className={
+            isMobile
+              ? 'font-display text-lg font-bold text-heading'
+              : 'font-display text-xl font-bold text-heading'
+          }
+        >
+          {t('Identify Yourself')}
+        </h2>
         <p className="mt-1 text-sm text-muted">{t('Enter your phone number or license plate')}</p>
       </div>
 
@@ -541,6 +588,7 @@ function VehicleStep({
   onSelect,
   onContinueUnknown,
   onBack,
+  isMobile,
 }: {
   vehicles: readonly FoundVehicle[]
   customerName: string | null
@@ -548,12 +596,13 @@ function VehicleStep({
   onSelect: (id: string) => void
   onContinueUnknown: () => void
   onBack: () => void
+  isMobile: boolean
 }) {
   const { t, rtl } = usePreferences()
 
   if (vehicles.length === 0) {
     return (
-      <Card className="flex flex-col gap-5 p-6">
+      <Card className={isMobile ? 'flex flex-col gap-4 p-4' : 'flex flex-col gap-5 p-6'}>
         <div className="text-center">
           <span className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-tint-orange text-salis-orange-ink">
             <Icon name="SearchX" size={28} aria-hidden />
@@ -584,9 +633,17 @@ function VehicleStep({
   }
 
   return (
-    <Card className="flex flex-col gap-5 p-6">
+    <Card className={isMobile ? 'flex flex-col gap-4 p-4' : 'flex flex-col gap-5 p-6'}>
       <div className="text-center">
-        <h2 className="font-display text-xl font-bold text-heading">{t('Select Your Vehicle')}</h2>
+        <h2
+          className={
+            isMobile
+              ? 'font-display text-lg font-bold text-heading'
+              : 'font-display text-xl font-bold text-heading'
+          }
+        >
+          {t('Select Your Vehicle')}
+        </h2>
         <p className="mt-1 text-sm text-muted">
           {customerName
             ? `${t('Welcome back')}${rtl ? '، ' : ', '}${maskName(customerName)}`
@@ -637,6 +694,7 @@ function ServiceStep({
   onBack,
   pending,
   error,
+  isMobile,
 }: {
   rows: readonly RowOf<'services'>[]
   loading: boolean
@@ -648,13 +706,22 @@ function ServiceStep({
   onBack: () => void
   pending: boolean
   error: string | null
+  isMobile: boolean
 }) {
   const { t } = usePreferences()
 
   return (
-    <Card className="flex flex-col gap-5 p-6">
+    <Card className={isMobile ? 'flex flex-col gap-4 p-4' : 'flex flex-col gap-5 p-6'}>
       <div className="text-center">
-        <h2 className="font-display text-xl font-bold text-heading">{t('Select Service')}</h2>
+        <h2
+          className={
+            isMobile
+              ? 'font-display text-lg font-bold text-heading'
+              : 'font-display text-xl font-bold text-heading'
+          }
+        >
+          {t('Select Service')}
+        </h2>
         <p className="mt-1 text-sm text-muted">{t('What brings you in today?')}</p>
       </div>
 
@@ -663,7 +730,10 @@ function ServiceStep({
       ) : loadError ? (
         <ErrorState description={loadError} onRetry={onRetry} />
       ) : (
-        <div className="grid grid-cols-2 gap-3">
+        /* One column on a phone: two tiles side by side left the service
+           name two words wide, and the choice is the whole point of the
+           step. */
+        <div className={isMobile ? 'flex flex-col gap-2' : 'grid grid-cols-2 gap-3'}>
           {rows.map(([icon, label]) => (
             <button
               key={label}
@@ -673,7 +743,8 @@ function ServiceStep({
                  heard eight identical buttons and no choice. */
               aria-pressed={selected === label}
               className={
-                'flex min-h-[80px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border p-4 text-center transition-all ' +
+                'flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border p-4 text-center transition-all ' +
+                (isMobile ? 'min-h-[64px] flex-row justify-start text-start ' : 'min-h-[80px] ') +
                 (selected === label
                   ? 'border-salis-blue bg-salis-blue/[.08] text-salis-blue shadow-[0_0_0_3px_rgba(10,94,215,.15)]'
                   : 'border-border bg-card text-heading hover:border-salis-blue hover:shadow-md')
@@ -714,12 +785,18 @@ function ServiceStep({
   )
 }
 
-function DoneStep({ onRestart }: { onRestart: () => void }) {
+function DoneStep({ onRestart, isMobile }: { onRestart: () => void; isMobile: boolean }) {
   const { t } = usePreferences()
 
   return (
     <Card>
-      <SuccessState className="flex flex-col items-center gap-5 p-8 text-center">
+      <SuccessState
+        className={
+          isMobile
+            ? 'flex flex-col items-center gap-4 p-6 text-center'
+            : 'flex flex-col items-center gap-5 p-8 text-center'
+        }
+      >
         <span className="flex h-20 w-20 items-center justify-center rounded-full bg-salis-gradient text-white shadow-[0_12px_24px_rgba(10,94,215,.3)]">
           <Icon name="CheckCircle" size={40} aria-hidden />
         </span>

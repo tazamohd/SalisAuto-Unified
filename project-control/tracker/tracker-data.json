@@ -39,7 +39,7 @@
           "route": "/customer-approval",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -57,7 +57,7 @@
           "route": "/diagnostic-report",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -111,7 +111,7 @@
           "route": "/obddiagnostics",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -640,7 +640,7 @@
           "route": "/parts-network",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -649,7 +649,7 @@
           "route": "/parts-network/incoming",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -685,7 +685,7 @@
           "route": "/parts-network/requests",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1632,7 +1632,7 @@
           "route": "/customer-portal/booking",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1641,7 +1641,7 @@
           "route": "/customer-portal/vehicles",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1650,7 +1650,7 @@
           "route": "/kiosk-check-in",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1686,7 +1686,7 @@
           "route": "/procurement-portal/requisitions",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1704,7 +1704,7 @@
           "route": "/supplier-portal/orders",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1713,7 +1713,7 @@
           "route": "/technician-portal",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1722,7 +1722,7 @@
           "route": "/technician-portal/job-detail",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1766,7 +1766,7 @@
           "route": "/customer-app/appointments",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1775,7 +1775,7 @@
           "route": "/customer-app/garage",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1784,7 +1784,7 @@
           "route": "/customer-app/home",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1802,7 +1802,7 @@
           "route": "/customer-app/loans",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1820,7 +1820,7 @@
           "route": "/customer-app/notifications",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1829,7 +1829,7 @@
           "route": "/customer-app/orders",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1838,7 +1838,7 @@
           "route": "/customer-app/profile",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1847,7 +1847,7 @@
           "route": "/customer-app/service-tracking",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1963,7 +1963,7 @@
           "route": "/find-a-garage",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -3050,7 +3050,7 @@
           "route": "/parts-network-dashboard",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3059,7 +3059,7 @@
           "route": "/parts-network-my-requests",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3068,7 +3068,7 @@
           "route": "/parts-network-incoming-requests",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },

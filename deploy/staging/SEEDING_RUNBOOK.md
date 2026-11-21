@@ -45,7 +45,7 @@ by the scripts, never printed, never committed.
 
 | Secret | Who consumes it | Effect |
 |--------|-----------------|--------|
-| `STAGING_DEMO_PASSWORD` | *Staging DB setup* → `scripts/set-demo-passwords.ts` | Gives the seeded demo accounts (owner@salisauto.sa and 13 others) a usable password. Without it they keep no hash and login returns 401 by design. |
+| `STAGING_DEMO_PASSWORD` | *Staging DB setup* → `scripts/set-demo-passwords.ts` | Gives all 15 seeded demo accounts (owner@salisauto.sa, admin@salisauto.com, …) a usable password. Without it they keep no hash and login returns 401 by design. |
 | `STAGING_UAT_PASSWORD` | *Staging UAT tenant* → `scripts/uat-tenant.ts` | The pilot tenant's shared login password. The generator refuses a weak one. |
 
 Generate the values yourself (e.g. `openssl rand -base64 24`); hand them to the

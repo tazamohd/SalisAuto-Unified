@@ -1,8 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AppListRow, AppSection } from '@/components/shell/CustomerAppShell'
+import { MobileCard, MobileCardHeader, MobileList, MobilePageHeader } from '@/components/shell/MobileShell'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { Button } from '@/components/ui/Button'
+import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { customerInboxApi, type CustomerInbox, type CustomerNotificationView } from '@/data/repository'
 import { AppNotice, LiveOnlyNotice, failureText } from './bits'
@@ -36,6 +39,7 @@ const CATEGORY_ICON: Record<CustomerNotificationView['category'], string> = {
 export function CustomerAppNotifications() {
   const { t } = usePreferences()
   const queryClient = useQueryClient()
+  const isMobile = useIsMobile()
   const inbox = useQuery<CustomerInbox>({
     queryKey: ['customer-app', 'inbox'],
     queryFn: () => customerInboxApi!.list(),
@@ -58,6 +62,15 @@ export function CustomerAppNotifications() {
   )
 
   if (customerInboxApi === null) {
+    if (isMobile) {
+      return (
+        <div className="flex flex-col gap-3.5">
+          <MobilePageHeader icon="Bell" title="Notifications" />
+          <LiveOnlyNotice endpoint="customer-app/notifications" />
+          {noPush}
+        </div>
+      )
+    }
     return (
       <>
         <AppSection title={t('Notifications')} />
@@ -73,6 +86,70 @@ export function CustomerAppNotifications() {
 
   const { notifications, unread, total } = inbox.data
   const failure = markRead.error ?? markAll.error
+
+  /* The phone composition: the page's own title, the server's counts with the
+   * mark-all action beside them, and one card per notification — the wide row
+   * of the desktop list, laid out as a stack the finger can read. */
+  if (isMobile) {
+    return (
+      <div className="flex flex-col gap-3.5">
+        <MobilePageHeader icon="Bell" title="Notifications" />
+
+        {total > 0 ? (
+          <div className="flex items-center justify-between gap-2">
+            <p className="m-0 text-xs text-muted">
+              <span dir="ltr" className="font-mono">
+                {unread}
+              </span>{' '}
+              {t('unread of')}{' '}
+              <span dir="ltr" className="font-mono">
+                {total}
+              </span>
+            </p>
+            {unread > 0 ? (
+              <Button size="sm" variant="ghost" onClick={() => markAll.mutate()} disabled={markAll.isPending}>
+                {t('Mark all read')}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {notifications.length === 0 ? (
+          <EmptyState
+            icon="Bell"
+            title="No notifications yet"
+            description="Messages from the workshop about your service, estimates and invoices appear here."
+          />
+        ) : (
+          <MobileList>
+            {notifications.map((note) => (
+              <MobileCard key={note.id} onClick={note.read ? undefined : () => markRead.mutate(note.id)}>
+                <MobileCardHeader
+                  leading={
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-blue-tint text-blue-ink">
+                        <Icon name={CATEGORY_ICON[note.category]} size={16} />
+                      </span>
+                      <span className="truncate text-[13px] font-semibold text-heading">{note.title}</span>
+                    </div>
+                  }
+                  trailing={note.read ? null : <StatusChip tone="attention">{t('New')}</StatusChip>}
+                />
+                <p className="m-0 text-[13px] text-body">{note.body}</p>
+              </MobileCard>
+            ))}
+          </MobileList>
+        )}
+
+        {failure ? (
+          <p role="alert" className="m-0 text-xs text-orange-ink">
+            {failure.message}
+          </p>
+        ) : null}
+        {noPush}
+      </div>
+    )
+  }
 
   return (
     <>

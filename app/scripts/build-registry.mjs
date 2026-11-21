@@ -2439,19 +2439,36 @@ const { all: screenFiles, reached } = reachableScreenFiles()
  *  same kind of disclosure written at the file itself, or this list becomes
  *  where dead code hides silently. Every other unreachable file is a bug.
  *
- *  - `landing/{CommandDeck,PageNav,useLandingMotion}` and `landing/pages/*`
- *    (9 files) — the six-page "SALIS AUTO 2030" HUD tour the homepage
- *    redesign replaced. `public/Landing.tsx`'s own doc comment: left in the
- *    codebase, unlinked, "by the product owner's explicit decision" —
- *    remapping that content onto the redesigned pages is a later
- *    cascade-phase task, not an abandoned rewrite's leftovers.
  *  - `landing/homepage/SocialProofBand.tsx` — a reserved social-proof
  *    section with no real testimonials or logos to fill it yet. Its own doc
  *    comment: "Phase 1 omits this section... not composed into Landing.tsx
  *    yet for that reason."
+ *  - `public/sections/*` (10 files) — the approved public-site section
+ *    library. Nine of its nineteen members are composed into the public
+ *    pages; these ten are not composed into any page yet, so no route
+ *    reaches them. They are the same library the site is built from, not a
+ *    superseded copy of something else, so they are kept rather than
+ *    deleted — each carries the disclosure at the file itself.
+ *  - `feature/layouts.ts` and `feature/FeatureLayouts.tsx` — the
+ *    feature-screen layout system. The behaviour half is live and asserted
+ *    by `tests/unit/feature-definitions.test.ts`; the renderer half is not
+ *    composed into the generic feature-screen kit yet. Deleting the
+ *    renderer half would strand the tested half, so both are kept, each
+ *    with the disclosure at the file itself.
  */
 const RETAINED_REFERENCE = [
+  'src/screens/feature/FeatureLayouts.tsx',
+  'src/screens/feature/layouts.ts',
   'src/screens/public/landing/homepage/SocialProofBand.tsx',
+  'src/screens/public/sections/CtaBanner.tsx',
+  'src/screens/public/sections/Hero.tsx',
+  'src/screens/public/sections/HowItWorks.tsx',
+  'src/screens/public/sections/LeadField.tsx',
+  'src/screens/public/sections/LeadOutcome.tsx',
+  'src/screens/public/sections/PartnerLogos.tsx',
+  'src/screens/public/sections/Testimonials.tsx',
+  'src/screens/public/sections/TrustBand.tsx',
+  'src/screens/public/sections/ValueProposition.tsx',
 ]
 
 /* Repository-relative, '/'-separated and sorted by code unit, so this list is

@@ -1,5 +1,8 @@
 import { Link } from 'react-router'
 import { Card } from '@/components/ui/Card'
+import { BottomActionBar } from '@/components/shell/BottomActionBar'
+import { MobileCard, MobileCardHeader, MobileCardRow, MobileList } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { Icon } from '@/components/ui/Icon'
 import { StatusBadge, ServiceBadge } from '@/components/ui/Badge'
 import { EmptyState, ErrorState, Loading, Skeleton } from '@/components/ui/States'
@@ -21,10 +24,15 @@ import { detailRoute, isDone, isInProgress, todayIso, type AppointmentRow } from
  *  server returns the jobs assigned to *their* technician row and nothing else
  *  (F-015's corrected semantics). This screen never re-filters by identity —
  *  the API's answer is the answer, and staff roles holding `portaltech: v` see
- *  the branch's board through the same screen. */
+ *  the branch's board through the same screen.
+ *
+ *  Phone: the same board in one column — the queue and today's schedule as
+ *  cards, and the current job's «Open Job» in the action bar at the foot of
+ *  the screen rather than inside its card. */
 export function TechnicianPortal() {
   const { t } = usePreferences()
   const { userName, roleLabel } = useSession()
+  const isMobile = useIsMobile()
 
   const jobs = useCollection('jobs')
   const appointments = useCollection('appointments')
@@ -127,11 +135,60 @@ export function TechnicianPortal() {
         </Card>
       ) : (
         <>
-          {current ? <CurrentJobCard job={current} /> : null}
+          {current ? <CurrentJobCard job={current} isMobile={isMobile} /> : null}
 
           {queue.length > 0 ? (
             <>
               <h2 className="font-display text-[13px] font-bold text-heading">{t('Up Next')}</h2>
+              {/* The queue is a wide row on a desktop and a card on a phone:
+                  the same jobs, the same stage, the same destination. */}
+              {isMobile ? (
+                <MobileList>
+                  {queue.map((job) => (
+                    <MobileCard key={job.id}>
+                      <Link
+                        to={detailRoute(job.id)}
+                        className="flex flex-col gap-2 no-underline hover:no-underline"
+                      >
+                        <MobileCardHeader
+                          leading={
+                            <div className="flex min-w-0 flex-col">
+                              <span className="truncate text-[13px] font-semibold text-heading">
+                                {job.cust}
+                              </span>
+                              <span className="truncate font-mono text-[11px] text-muted" dir="ltr">
+                                {job.id}
+                              </span>
+                            </div>
+                          }
+                          trailing={<ServiceBadge value={job.svc} label={t(serviceLabel(job.svc))} />}
+                        />
+                        <MobileCardRow label="Vehicle">{job.veh}</MobileCardRow>
+                        <span
+                          role="img"
+                          aria-label={`${t('Stage')}: ${t(railLabelFor(job.stage))}`}
+                          className="flex items-center gap-1"
+                        >
+                          {WORKSHOP_STAGES.map((_, index) => (
+                            <span
+                              key={index}
+                              aria-hidden
+                              className={
+                                'h-1.5 w-1.5 rounded-full ' +
+                                (index < railIndexFor(job.stage)
+                                  ? 'bg-salis-blue/50'
+                                  : index === railIndexFor(job.stage)
+                                    ? 'bg-salis-blue'
+                                    : 'bg-border-strong')
+                              }
+                            />
+                          ))}
+                        </span>
+                      </Link>
+                    </MobileCard>
+                  ))}
+                </MobileList>
+              ) : (
               <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
                 {queue.map((job) => (
                   <li key={job.id}>
@@ -184,11 +241,13 @@ export function TechnicianPortal() {
                   </li>
                 ))}
               </ul>
+              )}
             </>
           ) : null}
         </>
       )}
 
+      {/* Today's board: a wide row on a desktop, a card on a phone. */}
       <h2 className="font-display text-[13px] font-bold text-heading">{t("Today's Schedule")}</h2>
       {appointments.isLoading ? (
         <Loading inline label="Loading schedule..." />
@@ -205,7 +264,29 @@ export function TechnicianPortal() {
             description={t('Appointments for your bay appear here.')}
           />
         </Card>
-      ) : (
+      ) : isMobile ? (
+          <MobileList>
+            {schedule.map((slot, index) => (
+              <MobileCard key={slot._id ?? `${t(slot.time)}-${index}`}>
+                <MobileCardHeader
+                  title={slot.svc}
+                  trailing={
+                    <span className="flex flex-col items-end">
+                      <span className="font-mono text-[11px] font-semibold text-heading" dir="ltr">
+                        {t(slot.time)}
+                      </span>
+                      <span className="block text-[10px] text-muted" dir="ltr">
+                        {slot.mins} {t('min')}
+                      </span>
+                    </span>
+                  }
+                />
+                <MobileCardRow label="Vehicle">{slot.veh}</MobileCardRow>
+                <MobileCardRow label="Bay">{t(slot.bay)}</MobileCardRow>
+              </MobileCard>
+            ))}
+          </MobileList>
+        ) : (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {schedule.map((slot, index) => (
             <li
@@ -234,14 +315,30 @@ export function TechnicianPortal() {
             </li>
           ))}
         </ul>
-      )}
+        )
+      }
+
+      {/* The screen's one primary action, on a phone in the action bar at the
+          foot of the screen rather than inside the card — a thumb reaches the
+          bottom of a phone, not the middle of a card. */}
+      {isMobile && current ? (
+        <BottomActionBar>
+          <Link
+            to={detailRoute(current.id)}
+            className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-md bg-salis-orange px-6 font-ui text-[15px] font-semibold text-on-orange no-underline hover:no-underline"
+          >
+            <Icon name="ClipboardCheck" size={15} />
+            {t('Open Job')}
+          </Link>
+        </BottomActionBar>
+      ) : null}
     </div>
   )
 }
 
 /** The job in the technician's hands right now — bordered blue as the design
  *  draws it, with the stage rail position as its progress. */
-function CurrentJobCard({ job }: { job: JobRow }) {
+function CurrentJobCard({ job, isMobile }: { job: JobRow; isMobile: boolean }) {
   const { t } = usePreferences()
   const reached = railIndexFor(job.stage)
   const total = WORKSHOP_STAGES.length
@@ -298,7 +395,7 @@ function CurrentJobCard({ job }: { job: JobRow }) {
        *  ask parts for it, and attach a photo to it. Secondary to Open Job,
        *  which stays the primary action — the parts request is a detour and
        *  the photo belongs to the job's own evidence. */}
-      <div className="grid grid-cols-2 gap-2">
+      <div className={isMobile ? 'flex flex-col gap-2' : 'grid grid-cols-2 gap-2'}>
         <Link
           to="/technician-portal-parts"
           className="flex h-10 items-center justify-center gap-1.5 rounded-lg border border-border bg-card font-action text-[12px] font-semibold text-heading no-underline transition-colors hover:border-salis-blue hover:no-underline"
@@ -315,13 +412,17 @@ function CurrentJobCard({ job }: { job: JobRow }) {
         </Link>
       </div>
 
-      <Link
-        to={detailRoute(job.id)}
-        className="flex h-11 items-center justify-center gap-2 rounded-lg bg-salis-gradient font-action text-[13px] font-semibold text-white no-underline shadow-[0_4px_12px_rgba(10,94,215,.25)] transition-transform hover:-translate-y-px hover:no-underline"
-      >
-        <Icon name="ClipboardCheck" size={15} />
-        {t('Open Job')}
-      </Link>
+      {/* On a phone the primary sits in the action bar at the foot of the
+          screen instead — see the bar the screen renders below the board. */}
+      {isMobile ? null : (
+        <Link
+          to={detailRoute(job.id)}
+          className="flex h-11 items-center justify-center gap-2 rounded-lg bg-salis-gradient font-action text-[13px] font-semibold text-white no-underline shadow-[0_4px_12px_rgba(10,94,215,.25)] transition-transform hover:-translate-y-px hover:no-underline"
+        >
+          <Icon name="ClipboardCheck" size={15} />
+          {t('Open Job')}
+        </Link>
+      )}
     </Card>
   )
 }
