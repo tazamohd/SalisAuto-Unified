@@ -2791,9 +2791,11 @@ carried `checklistTemplateCreate` / `checklistTemplateUpdate`, key uniqueness an
 - **Field-level validation messages on the create form.** There is no rule beyond non-empty — the
   contract's own constraint — and the disabled button already expresses it. The failure message that
   does exist is the server's refusal, in `role="alert"` and orange ink.
-- **The `Toggle` knob's white fill in dark mode.** Real, but it is the shared component's, on every
-  screen with a switch; fixing it here would be a one-screen override of a system component. Raised
-  with the owner instead.
+- **The `Toggle` knob's white fill in dark mode.** Real, but not this screen's: it is the shared
+  component's, on all 27 screens that import it, so a fix here would have been a one-screen override
+  of a system control. Raised with the owner, who took it — `components/ui/Toggle.tsx` now draws the
+  knob in `--text-heading` under `.dark` (`dark:bg-heading`) and keeps white on light, which is a
+  separate commit against the component and every switch in the app, not against this board.
 
 #### Tests
 

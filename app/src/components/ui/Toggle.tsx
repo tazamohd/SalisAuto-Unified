@@ -37,8 +37,23 @@ export function Toggle({
         (on ? 'bg-salis-blue' : 'bg-border')
       }
     >
+      {/* The knob is white on light, where the track is pale
+          (--border-default on a white card) and the small shadow is what gives
+          its edge away - the same thing every platform switch does.
+
+          On dark it is --text-heading, not white. That is the brightest ink the
+          dark palette has; pure white is reserved there for the navy sidebar
+          and for an orange fill. A pure-white 24px disc over --border-default
+          was instead the brightest thing on a dark page - about 20:1 against
+          the page, brighter than any heading on it - and in a column of them
+          (an inspection template's points, Approvals, the settings screens) it
+          read as a row of lights rather than a row of controls. The heading ink
+          keeps roughly 12:1 over the off track and 5:1 over the blue on track,
+          both well past the 3:1 a control's state needs, so nothing is lost but
+          the glare. The shadow stays: on a dark surface it draws nothing
+          either way. */}
       <span
-        className="block h-6 w-6 rounded-full bg-white shadow-sm transition-transform"
+        className="block h-6 w-6 rounded-full bg-white shadow-sm transition-transform dark:bg-heading"
         style={{
           transform: on
             ? `translateX(${rtl ? '-20px' : '20px'})`
