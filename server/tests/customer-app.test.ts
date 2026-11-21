@@ -653,6 +653,68 @@ describe('insurance: the customer sees only their own cover, claims and incident
   })
 })
 
+/* ═══════════════════════════════════════════════════════════════ loans */
+
+describe('loans: the borrower sees only their own contracts', () => {
+  interface Loans {
+    contracts: {
+      id: string
+      contractNumber: string
+      status: string
+      principalHalalas: number
+      rateBps: number
+      termMonths: number
+      startDate: string
+      monthlyInstalmentHalalas: number
+    }[]
+  }
+
+  it("Ahmed reads his seeded contract with the server's own amortised instalment, and not Omar's", async () => {
+    const res = await call(app, 'GET', '/customer-app/loans', await ahmedToken())
+    expect(res.statusCode, res.body).toBe(200)
+    const body = res.json() as Loans
+    expect(body.contracts.map((c) => c.contractNumber)).toEqual(['LN-2026-0001'])
+    const [contract] = body.contracts
+    expect(contract).toMatchObject({
+      status: 'active',
+      principalHalalas: 6_000_000,
+      rateBps: 600,
+      termMonths: 12,
+      startDate: '2026-01-01',
+    })
+    /* The instalment is the stored figure the server amortised at origination,
+     * read back here rather than recomputed by the test. */
+    const stored = await withAuthPlane(admin.db, (tx) =>
+      tx.execute(sql`select monthly_instalment_halalas from loan_contracts where contract_number = 'LN-2026-0001'`),
+    )
+    const instalment = Number((stored as unknown as { monthly_instalment_halalas: string }[])[0]?.monthly_instalment_halalas)
+    expect(instalment).toBeGreaterThan(0)
+    expect(contract?.monthlyInstalmentHalalas).toBe(instalment)
+    expect(res.body).not.toContain('LN-2026-0002')
+    expect(res.body).not.toContain('Omar')
+  })
+
+  it('a customer with no contract reads an empty list, not an error', async () => {
+    const res = await call(app, 'GET', '/customer-app/loans', await fatimaToken())
+    expect(res.statusCode, res.body).toBe(200)
+    expect((res.json() as Loans).contracts).toEqual([])
+  })
+
+  it('is refused to staff holding portalcustomer:v without a self scope', async () => {
+    for (const role of ['owner', 'manager', 'test'] as const) {
+      const res = await call(app, 'GET', '/customer-app/loans', await token(role))
+      expect(res.statusCode, `${role}: ${res.body}`).toBe(403)
+    }
+  })
+
+  it('is refused to a customer account with no customer-record link, and to a role without the portal grant', async () => {
+    const unlinked = await call(app, 'GET', '/customer-app/loans', await token('customer'))
+    expect(unlinked.statusCode, unlinked.body).toBe(403)
+    expect((unlinked.json() as { error: { message: string } }).error.message).toMatch(/not linked to a customer record/i)
+    expect((await call(app, 'GET', '/customer-app/loans', await token('technician'))).statusCode).toBe(403)
+  })
+})
+
 /* ══════════════════════════════════════════════ insurance incident filing */
 
 describe('insurance incidents: the customer records what happened on their own account', () => {

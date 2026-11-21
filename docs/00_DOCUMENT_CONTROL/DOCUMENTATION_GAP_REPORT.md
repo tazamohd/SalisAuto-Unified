@@ -22,14 +22,14 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 286 of 286 |
 | Relationships documented | 857 (414 FK-backed, 443 convention only) |
-| Endpoints documented | 1556 of 1556 |
-| Endpoints with a linked test | 1361 of 1556 |
+| Endpoints documented | 1558 of 1558 |
+| Endpoints with a linked test | 1363 of 1558 |
 | Business rules documented | 138, each naming its enforcing function |
 | Lifecycles with a declared transition table | 60 of 106 |
 | Screens registered and mapped to a capability | 471 of 471 |
 | Screens wired to the live API | 352 of 471 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 996 containing 9914 cases |
+| Test suites catalogued | 998 containing 9941 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 4 of 9 |
 | Direct contradictions between registers | 0 |
@@ -174,7 +174,7 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | --- | --- |
 | `docs/15_C4_ARCHITECTURE_DIAGRAMS/README.md` | 1093 |
 | `docs/17_API_INTEGRATION/endpoints/-dynamic-MODULE-FOR-KIND-input-kind-.md` | 1032 |
-| `docs/17_API_INTEGRATION/endpoints/audit.md` | 896 |
+| `docs/17_API_INTEGRATION/endpoints/audit.md` | 998 |
 | `docs/17_API_INTEGRATION/endpoints/def-module.md` | 820 |
 | `docs/17_API_INTEGRATION/endpoints/module.md` | 956 |
 | `docs/17_API_INTEGRATION/endpoints/portalsupplier.md` | 826 |

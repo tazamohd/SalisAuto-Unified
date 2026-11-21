@@ -5132,4 +5132,12 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Every job from check-in to delivery": "كل أمر عمل من الاستلام حتى التسليم",
   "Estimates, invoices and payments in SAR": "عروض الأسعار والفواتير والمدفوعات بالريال السعودي",
   "Arabic and English on any device": "العربية والإنجليزية على أي جهاز",
+  // Message templates: the editor panel while no template is open.
+  "A template you create opens here for editing.": "يُفتح هنا القالب الذي تنشئه لتحريره.",
+  "Pick a template from the list to edit it here.": "اختر قالبًا من القائمة لتحريره هنا.",
+  // Audit log: the Export button.
+  "Could not export the audit log": "تعذّر تصدير سجل التدقيق",
+  // Supplier portal: the purchase-order status and the orders export.
+  "receiving": "قيد الاستلام",
+  "Could not export the orders": "تعذّر تصدير الطلبات",
 }

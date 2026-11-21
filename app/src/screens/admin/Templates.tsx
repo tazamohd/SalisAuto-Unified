@@ -254,7 +254,17 @@ export function Templates() {
           <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
             {editor ?? (
               <Card className="p-6">
-                <EmptyState icon="FileCode" title={t('No template selected')} />
+                {/* Its own wording: the table's default, «Nothing matches the
+                 * current filters», read as a filter problem with no filter set. */}
+                <EmptyState
+                  icon="FileCode"
+                  title={t('No template selected')}
+                  description={
+                    rows.length === 0
+                      ? t('A template you create opens here for editing.')
+                      : t('Pick a template from the list to edit it here.')
+                  }
+                />
               </Card>
             )}
           </div>

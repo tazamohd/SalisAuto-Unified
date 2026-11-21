@@ -9,8 +9,15 @@
  *  just an id.
  *
  *  Gated on `audit:v` — the same module the screen registry files
- *  D-AuditLog under. Read-only: nothing here writes, so it never itself
- *  produces a row in the feed it serves.
+ *  D-AuditLog under. The feed is read-only: it never itself produces a row
+ *  in the feed it serves.
+ *
+ *  `GET /audit-log/export` is the screen's Export button: the same filters
+ *  as the feed, as a CSV file, gated on `audit:x` (owner, manager and
+ *  accountant hold it). Taking the trail out of the system is a disclosure
+ *  like any other bulk export, so it records itself the way
+ *  `GET /{collection}/export` does — an `export` row written in the same
+ *  transaction that read the rows, carrying the narrowing and the count.
  *
  *  `category` is derived, not stored — the table has no such column. A
  *  `session` or `password_reset` entity is how a login, logout, token
@@ -23,11 +30,12 @@
  */
 import { and, desc, eq, ilike, isNotNull, isNull, ne, or, type SQL } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
+import { writeAudit } from '../audit/audit'
 import { auditLog, users } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
-import { principalOf } from '../http/context'
+import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
-import type { RouteDeps } from './collections'
+import { toCsv, type RouteDeps } from './collections'
 
 export type AuditLogCategory = 'auth' | 'data' | 'system'
 
@@ -56,6 +64,9 @@ function categoryOf(entity: string, source: string, actorId: string | null): Aud
 
 const DEFAULT_LIMIT = 50
 const MAX_LIMIT = 200
+/** The export's row cap: a file may go further than the screen's page, but
+ *  not forever. A cut is reported on the wire, never silent. */
+export const AUDIT_EXPORT_LIMIT = 50_000
 
 function parseLimit(raw: unknown): number {
   const parsed = Number(raw)
@@ -153,5 +164,56 @@ export function registerAuditLogRoutes(app: FastifyInstance, deps: RouteDeps): v
       const entries = await readAuditLog(tx, { category, q, limit: parseLimit(limit) })
       return { entries }
     })
+  })
+
+  app.get('/audit-log/export', async (request, reply) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'audit', 'x')
+    const { category, q } = request.query as { category?: string; q?: string }
+
+    const { entries, truncated } = await withTenant(deps.db, principal, async (tx) => {
+      /* One past the cap, so a cut can be told from a set that fits exactly. */
+      const read = await readAuditLog(tx, { category, q, limit: AUDIT_EXPORT_LIMIT + 1 })
+      const cut = read.length > AUDIT_EXPORT_LIMIT
+      const kept = cut ? read.slice(0, AUDIT_EXPORT_LIMIT) : read
+      await writeAudit(tx, {
+        actor: principal,
+        action: 'export',
+        entity: 'audit_log',
+        /* An export is an act on a set, not on one record. */
+        entityId: null,
+        after: {
+          format: 'csv',
+          rowCount: kept.length,
+          truncated: cut,
+          query: { category: category ?? null, q: q ?? null },
+        },
+        ...metaOf(request),
+      })
+      return { entries: kept, truncated: cut }
+    })
+
+    const date = new Date().toISOString().slice(0, 10)
+    reply
+      .header('content-type', 'text/csv; charset=utf-8')
+      .header('content-disposition', `attachment; filename="audit-log-${date}.csv"`)
+    if (truncated) {
+      reply.header('x-export-truncated', 'true')
+      request.log.warn({ cap: AUDIT_EXPORT_LIMIT }, 'audit export truncated at the row cap')
+    }
+    return toCsv(
+      entries.map((entry) => ({
+        at: entry.at,
+        actorName: entry.actorName,
+        actorRole: entry.actorRole,
+        action: entry.action,
+        entity: entry.entity,
+        entityId: entry.entityId,
+        category: entry.category,
+        reason: entry.reason,
+        source: entry.source,
+        ip: entry.ip,
+      })),
+    )
   })
 }

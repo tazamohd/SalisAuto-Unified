@@ -3,34 +3,29 @@ import { screen } from '@testing-library/react'
 import { SupplierPortal } from '@/screens/portals/SupplierPortal'
 import { forEachLanguage, headingText } from '../_helpers/renderScreen'
 
-/** The supplier's own portal: active orders, recent deliveries and the
- *  performance strip, all over `useCollection('purchaseOrders')` and
- *  `useCollection('suppliers')`.
+/** Supplier Portal — the supplier's own portal, read from `GET /portal/supplier/overview`.
  *
- *  Both collections are empty fixtures by design — a purchase order belongs to
- *  a tenant's real procurement history, so the registry ships none — and the
- *  screen renders its two empty regions rather than inventing an order. Those
- *  are the content assertions here, as the instructions allow for a collection
- *  that is empty by design. The page has no `h1`, so the heading read back is
- *  its first section heading, "Active Orders". */
+ *  That endpoint is narrowed to the signed-in supplier on the server and has
+ *  no fixture, so a build with no API says it reads live data only and names
+ *  the endpoint, rather than drawing an order from a fixture. The live path
+ *  (orders, empty lists, an unlinked login) is covered by
+ *  `tests/component/portal-self-service.test.tsx`. */
 
 describe('SupplierPortal', () => {
-  it('renders the orders section and its empty regions, in English and Arabic', async () => {
+  it('renders its heading and the live-only notice, in English and Arabic', async () => {
     await forEachLanguage(
       SupplierPortal,
       async ({ dir, t, label }) => {
         expect(document.documentElement.dir, label).toBe(dir)
 
-        expect(headingText(), label).toContain(t('Active Orders'))
+        expect(headingText(), label).toContain(t('Supplier Portal'))
 
-        /* The purchaseOrders read answered with no row, so both lists say so. */
-        expect(await screen.findByText(t('No active orders')), label).toBeInTheDocument()
-        expect(screen.getByText(t('No recent deliveries')), label).toBeInTheDocument()
+        /* No API: the screen says so and names what it would read. */
+        expect(await screen.findByText(t('This portal reads live records only')), label).toBeInTheDocument()
+        expect(screen.getByText('portal/supplier/overview'), label).toBeInTheDocument()
 
-        /* The supplier's greeting still names the signed-in supplier. */
-        expect(screen.getByText(new RegExp(t('Welcome'))), label).toBeInTheDocument()
-
-        /* Empty is not failed: no error state, no retry. */
+        /* Nothing invented in the meantime, and no error state. */
+        expect(screen.queryByRole('table'), label).toBeNull()
         expect(screen.queryByTestId('state-error-retry'), label).toBeNull()
       },
       { role: 'supplier' },
