@@ -2367,6 +2367,11 @@ export async function seedAll(tx: Tx): Promise<void> {
       name: 'Riyadh Main',
       city: 'Riyadh',
       isMain: true,
+      /* The public garage directory (`/api/v1/public/garages`) lists only
+       * branches carrying a pin — without one, a seeded garage is invisible
+       * to exactly the journey ("find a garage") that needs to find it. */
+      latMicro: 24_713_600,
+      lngMicro: 46_675_300,
     },
     {
       id: SEED.secondBranchId,
@@ -2374,6 +2379,8 @@ export async function seedAll(tx: Tx): Promise<void> {
       branchId: SEED.secondBranchId,
       name: 'Jeddah Branch',
       city: 'Jeddah',
+      latMicro: 21_485_800,
+      lngMicro: 39_192_500,
     },
     {
       id: SEED.otherBranchId,
@@ -2382,6 +2389,8 @@ export async function seedAll(tx: Tx): Promise<void> {
       name: 'Neighbour Main',
       city: 'Dammam',
       isMain: true,
+      latMicro: 26_420_700,
+      lngMicro: 50_088_800,
     },
   ])
 
