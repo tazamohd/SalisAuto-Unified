@@ -12,7 +12,7 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-11-19
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-11-20
 
 ## Purpose and scope
 
@@ -96,8 +96,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/fleets/export` | customers:? | generated | — | 3 |
 | GET | `/api/v1/partners` | customers:? | generated | — | 1 |
 | POST | `/api/v1/partners` | customers:? | generated | — | 1 |
-| GET | `/api/v1/partners/:id` | customers:? | generated | — | 1 |
-| PATCH | `/api/v1/partners/:id` | customers:? | generated | — | 5 |
+| GET | `/api/v1/partners/:id` | customers:? | generated | — | 2 |
+| PATCH | `/api/v1/partners/:id` | customers:? | generated | — | 6 |
 | GET | `/api/v1/partners/:id/history` | customers:v | explicit | — | **0** |
 | POST | `/api/v1/partners/bulk-update` | customers:? | generated | — | **0** |
 | GET | `/api/v1/partners/export` | customers:? | generated | — | 1 |

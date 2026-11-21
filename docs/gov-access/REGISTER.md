@@ -950,3 +950,5 @@ authority call reachable from this work: none found.
 
 Neighbours kept apart on purpose: G-23 and G-24 are separate from G-06 because filing a periodic return is a different ZATCA service from clearing an invoice; MVP-X1 is kept apart from the G-16 rows because a counter terminal is a different acquirer integration from an online checkout; MVP-X7 (tiles, no key, browser-loaded) is kept apart from G-31 (a metered geocoding/routing API) so a decision about one cannot be read as a decision about the other; and the email half of MVP-X9 also carries its own row G-27.
 
+
+**Fixture-lane e2e repair (`app/e2e/inventory.spec.ts`, `app/e2e/workshop-flow.spec.ts`) checked, 2026-11-20** — none found or touched; no row in the table above changed. Only two Playwright specs were brought in line with the current Inventory, Supplier quotes, Purchase order, Job detail and Workshop estimate screens on the fixture build; no screen, route, port, adapter, credential, endpoint, migration or `gov_integrations` row was added, read or changed, and no government, payment or other regulated-provider endpoint was called.
