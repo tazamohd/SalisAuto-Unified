@@ -24,31 +24,29 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | --- | --- | --- |
 | Registered capabilities | 471 | `STATUS.json` |
 | Rendering | 471 of 471 | `STATUS.json` |
-| Wired to the API | 351 of 471 | `STATUS.json` |
-| Reading design fixtures | 1 of 471 | `STATUS.json` |
-| Product screens still to connect | 1 of 471 | `MASTER_REGISTRY.json` |
+| Wired to the API | 352 of 471 | `STATUS.json` |
+| Reading design fixtures | 0 of 471 | `STATUS.json` |
+| Product screens still to connect | 0 of 471 | `MASTER_REGISTRY.json` |
 | Screens with no backend collection (BLK-013) | 0 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
 | End-to-end covered | 471 of 471 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
 | Arabic verified | 471 of 471 | `STATUS.json` |
 | Tablet verified | 471 of 471 | `STATUS.json` |
 | API endpoints | 1556 | the route files |
-| Test cases | 9729 | the spec files |
+| Test cases | 9863 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
-| Open blockers | 4 | `BLOCKERS.json` |
+| Open blockers | 2 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
-| Release gates passing | 3 of 14 (measured 2026-11-18) | `RELEASE_GATES.json` |
+| Release gates passing | 5 of 14 (measured 2026-11-21) | `RELEASE_GATES.json` |
 
 ## The one number that matters most
 
-**1 of 471 product screens are still not connected to the API** (0 with no backend collection, 1 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
+**0 of 471 product screens are still not connected to the API** (0 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
 
 ## Open blockers
 
 | ID | Severity | Title | What to do | Owner |
 | --- | --- | --- | --- | --- |
-| BLK-004 | CRITICAL | 1 rendered capabilities are mock-only | They render, but read fixtures rather than an API. Auth and public pages read no collection by design, and honest gap states (NO_BACKEND) are counted under BLK-013, not here. Cleared per capability as G4+ lands. | 05 |
-| BLK-006 | HIGH | 1 built screens owe their designed mobile layout | A .Mobile.dc.html exists and is not yet implemented. Card lists, not narrowed tables. | 18 |
 | BLK-009 | MEDIUM | 1 designs are not in the registry | Design files with no SCREEN_MAP entry: PublicPortal.Marketplace | 02 |
 | BLK-010 | MEDIUM | 49 screen files are unreachable from any route | src/screens/admin/SettingsShell.tsx, src/screens/admin/useSystemIntegrations.ts, src/screens/ai/AIAutomation.tsx, src/screens/ai/AIChatbot.tsx, src/screens/ai/AIChatbotAssistant.tsx, src/screens/ai/AIServiceAdvisor.tsx, src/screens/ai/SmartPartsRecommendations.tsx, src/screens/auth/AuthFormField.tsx, src/screens/dashboard/OperationalDashboard.tsx, src/screens/feature/FeatureLayouts.tsx, src/screens/feature/layouts.ts, src/screens/hr/StaffGap.tsx, src/screens/hr/payroll-modals.tsx, src/screens/hr/staff-modals.tsx, src/screens/inventory/AddPartModal.tsx, src/screens/inventory/InventoryBits.tsx, src/screens/inventory/InventoryReportPanels.tsx, src/screens/inventory/InventoryReportTable.tsx, src/screens/inventory/InventoryScreen.tsx, src/screens/inventory/MovementDrawer.tsx, src/screens/inventory/MovementHistory.tsx, src/screens/inventory/MovementModal.tsx, src/screens/inventory/PartsTable.tsx, src/screens/inventory/PricingTab.tsx, src/screens/inventory/RecordMovementModal.tsx, src/screens/inventory/ReservationModal.tsx, src/screens/inventory/ledger.ts, src/screens/inventory/movementApi.ts, src/screens/inventory/movementKinds.ts, src/screens/inventory/partFields.ts, src/screens/parts/PartsNetworkDashboardSpec.tsx, src/screens/parts/PartsNetworkIncomingRequests.tsx, src/screens/parts/PartsNetworkMyRequests.tsx, src/screens/public/Marketplace.tsx, src/screens/public/sections/CtaBanner.tsx, src/screens/public/sections/Hero.tsx, src/screens/public/sections/HowItWorks.tsx, src/screens/public/sections/LeadField.tsx, src/screens/public/sections/LeadOutcome.tsx, src/screens/public/sections/PartnerLogos.tsx, src/screens/public/sections/Testimonials.tsx, src/screens/public/sections/TrustBand.tsx, src/screens/public/sections/ValueProposition.tsx, src/screens/registry/registryShared.tsx, src/screens/workshop/ScheduleTimeline.tsx, src/screens/workshop/delivery-parts.tsx, src/screens/workshop/estimate-parts.tsx, src/screens/workshop/inspection-parts.tsx, src/screens/workshop/workshop-qc-parts.tsx | 02 |
 
@@ -72,18 +70,18 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | --- | --- | --- |
 | RB-01 — No P0 defect open | pass | No open item is graded P0. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades BLOCKER→P0, read across pro |
 | RB-02 — No P1 defect open | pass | No open item is graded P1. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades CRITICAL→P1, read across pr |
-| RB-03 — No critical golden-path failure | _uncheckable_ | project-control\GOLDEN_PATHS.json is not a record of this checkout: the golden-path record carries no releaseSha, so it cannot be attributed to a commit; the golden-path record is lane (none) / mode (none), expected fixt |
-| RB-04 — No cross-tenant access in the RBAC lab | _uncheckable_ | The server suite did not run, so this gate was not decided. the operator passed --skip-server-suite Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`. |
-| RB-05 — No unauthorized financial operation | _uncheckable_ | The server suite did not run, so this gate was not decided. the operator passed --skip-server-suite Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`. |
-| RB-06 — No financial calculation corruption | _uncheckable_ | The server suite did not run, so this gate was not decided. the operator passed --skip-server-suite Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`. |
-| RB-07 — No inventory corruption | _uncheckable_ | The server suite did not run, so this gate was not decided. the operator passed --skip-server-suite Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`. |
-| RB-08 — No authentication bypass | _uncheckable_ | The server suite did not run, so this gate was not decided. the operator passed --skip-server-suite Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`. |
-| RB-09 — No critical security vulnerability | **FAIL** | `npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 8 high, 6 moderate, 3 low; server: 0 critical, 7 high, 13 moderate, 0 low; packages/contract: 0 critical, 7 high, 0 moderate, 0 low. 3 blockin |
-| RB-10 — No exposed secret (three chat-exposed PATs rotated) | **FAIL** | built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (12066 files, 323.7 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, go |
-| RB-11 — No major data loss path | **FAIL** | The server suite did not run, so this gate was not decided. the operator passed --skip-server-suite Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`. Schema scan of serve |
-| RB-12 — Backup restore drill passed | **FAIL** | drill overdue: last passed 44 days ago (2026-10-05T14:25:47.447Z, against salis@localhost:5445/salis_drill_scale); the cadence is at most 30 days. Re-run `cd server && PG_BIN=/usr/lib/postgresql/16/bin DATABASE_ADMIN_URL |
+| RB-03 — No critical golden-path failure | _uncheckable_ | project-control\GOLDEN_PATHS.json is not a record of this checkout: the golden-path record was written for release ff238dacfcfcfacdcdfcd84848645a8dc75e39d4, this checkout is 9b3665fd2fb4ef46c2422466c38d7afebdfe300f. A gr |
+| RB-04 — No cross-tenant access in the RBAC lab | _uncheckable_ | The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser ro |
+| RB-05 — No unauthorized financial operation | _uncheckable_ | The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser ro |
+| RB-06 — No financial calculation corruption | _uncheckable_ | The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser ro |
+| RB-07 — No inventory corruption | _uncheckable_ | The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser ro |
+| RB-08 — No authentication bypass | _uncheckable_ | The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser ro |
+| RB-09 — No critical security vulnerability | pass | `npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 1 high, 6 moderate, 0 low; server: 0 critical, 1 high, 8 moderate, 1 low. No critical advisory anywhere and no high advisory reaching a produc |
+| RB-10 — No exposed secret (three chat-exposed PATs rotated) | pass | gitleaks 8.30.1 over the working tree and git history — 0 finding(s). CI secret scanning is configured in .github/workflows/ci.yml (job: security). Rotation is recorded: BLK-003 is closed and RISK_REGISTER.json R-03 is m |
+| RB-11 — No major data loss path | **FAIL** | The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser ro |
+| RB-12 — Backup restore drill passed | **FAIL** | drill overdue: last passed 46 days ago (2026-10-05T14:25:47.447Z, against salis@localhost:5445/salis_drill_scale); the cadence is at most 30 days. Re-run `cd server && PG_BIN=/usr/lib/postgresql/16/bin DATABASE_ADMIN_URL |
 | RB-13 — No broken critical mobile workflow | pass | All 6 phone- and kiosk-facing golden path(s) pass in the mobile project (390x840) of the Playwright suite, per project-control\GOLDEN_PATHS.json (projects: desktop, mobile). Note this covers workflow completion at a phon |
-| RB-14 — Invoice and payment workflows intact | _uncheckable_ | The server suite did not run, so this gate was not decided. the operator passed --skip-server-suite Command: `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)`. |
+| RB-14 — Invoice and payment workflows intact | _uncheckable_ | The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser ro |
 
 **7 gates are uncheckable**, which is not the same as passing. A gate with no artefact to check against cannot be evidence for a release decision, and treating it as a pass is how a gate becomes ceremony.
 

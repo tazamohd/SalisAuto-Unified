@@ -8,8 +8,13 @@ test.describe('Inventory and parts', () => {
 
   test('inventory page loads', async ({ page }) => {
     await gotoReady(page, '/inventory')
-    const text = await bodyText(page)
-    expect(text).toContain('Inventory & Parts')
+    // The desktop board titles the page «Inventory & Parts»; the phone board's
+    // sub-header says «Inventory» (Inventory.tsx, MobileSubHeader). Both are
+    // the page's one h1. The phone layout is `useIsMobile()`, max-width 860px.
+    const phone = (page.viewportSize()?.width ?? 1280) <= 860
+    await expect(
+      page.getByRole('heading', { level: 1, name: phone ? 'Inventory' : 'Inventory & Parts', exact: true }),
+    ).toBeVisible()
   })
 
   test('parts network dashboard loads', async ({ page }) => {
@@ -24,19 +29,18 @@ test.describe('Inventory and parts', () => {
     expect(text).toContain('My Requests')
   })
 
-  test('parts network quotations loads and sorting works', async ({ page }) => {
+  test('parts network quotations loads and shows its empty state', async ({ page }) => {
     await gotoReady(page, '/parts-network/quotations')
-    const text = await bodyText(page)
-    expect(text).toContain('Quotations')
+    await expect(page.getByRole('heading', { level: 1, name: 'Supplier quotes', exact: true })).toBeVisible()
 
-    // Best price leads by default; the sort chips are a radio group and
-    // picking Rating puts the 4.8-rated supplier first — a table on desktop,
-    // cards on the phone, the same rows either way.
-    const before = await bodyText(page)
-    expect(before.indexOf('Saudi Parts Company')).toBeLessThan(before.indexOf('Al-Faisal Auto Parts'))
-    await page.getByRole('radio', { name: 'Rating' }).click()
-    const after = await bodyText(page)
-    expect(after.indexOf('Al-Faisal Auto Parts')).toBeLessThan(after.indexOf('Saudi Parts Company'))
+    // The fixture build holds no network quotations on purpose (mock.ts: a
+    // literal seed would break the seed-coherence check), so the screen says
+    // there are none rather than drawing supplier rows. Ranking the quotes by
+    // price, deadline and rating is covered against seeded rows in
+    // tests/component/parts-network.test.tsx.
+    const text = await bodyText(page)
+    expect(text).toContain('No quotations yet')
+    expect(text).toContain('Quotes appear here once a member answers one of your requests.')
   })
 
   test('parts network orders loads', async ({ page }) => {
@@ -48,8 +52,13 @@ test.describe('Inventory and parts', () => {
   test('purchase order detail loads', async ({ page }) => {
     await gotoReady(page, '/purchase-order')
     const text = await bodyText(page)
-    expect(text).toContain('Create Purchase Order')
+    // Stage three of the parts flow; the phone sub-header reads the same
+    // title, with «3 of 4» beneath it.
+    await expect(page.getByRole('heading', { level: 1, name: 'Purchase order', exact: true })).toBeVisible()
     expect(text).toContain('The order number is assigned by the server when the order is saved.')
+    // The fixture build has no procurement records, and the screen says so
+    // where approving and receiving would be instead of pretending.
+    expect(text).toContain('This build is reading design fixtures, which hold none')
   })
 
   test('inventory reports loads', async ({ page }) => {
