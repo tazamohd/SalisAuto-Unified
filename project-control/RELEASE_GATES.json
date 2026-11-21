@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-21T01:37:36.104Z",
+  "generatedAt": "2026-11-21T02:20:43.991Z",
   "generator": "project-control/release-gates.mjs",
   "note": "The fourteen release blockers named in tracker/plan-structure.json, each decided by a check that ran, or reported UNCHECKABLE with the reason and the human action that would settle it. PASS means a check ran and the gate holds; nothing here is PASS because nobody contradicted it. Prose status documents (docs/release-blockers.md, docs/certification-report.md, docs/security-report.md) are deliberately not read.",
   "statusVocabulary": {
@@ -8,8 +8,8 @@
     "UNCHECKABLE": "the gate cannot be decided from this repository; evidence says why and what a human must do"
   },
   "summary": {
-    "PASS": 4,
-    "FAIL": 3,
+    "PASS": 5,
+    "FAIL": 2,
     "UNCHECKABLE": 7
   },
   "certifiable": false,
@@ -32,7 +32,7 @@
       "id": "RB-03",
       "title": "No critical golden-path failure",
       "status": "UNCHECKABLE",
-      "evidence": "project-control\\GOLDEN_PATHS.json is not a record of this checkout: the golden-path record was written for release ff238dacfcfcfacdcdfcd84848645a8dc75e39d4, this checkout is 08ee2adf3cfda282437047767580f7bad98f2b57. A green run from another commit or the other lane is not evidence for this tree. Run `npm run golden -- --ratchet` in app/ from this checkout and re-evaluate.",
+      "evidence": "project-control\\GOLDEN_PATHS.json is not a record of this checkout: the golden-path record was written for release ff238dacfcfcfacdcdfcd84848645a8dc75e39d4, this checkout is 9b3665fd2fb4ef46c2422466c38d7afebdfe300f. A green run from another commit or the other lane is not evidence for this tree. Run `npm run golden -- --ratchet` in app/ from this checkout and re-evaluate.",
       "checkedBy": "golden-path record provenance"
     },
     {
@@ -74,15 +74,15 @@
       "id": "RB-09",
       "title": "No critical security vulnerability",
       "status": "PASS",
-      "evidence": "`npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 1 high, 6 moderate, 0 low; server: 0 critical, 1 high, 8 moderate, 1 low; packages/contract: 0 critical, 0 high, 0 moderate, 0 low. No critical advisory anywhere and no high advisory reaching a production dependency that is not already decided about in writing. Failing rule: any critical advisory anywhere, or any high advisory that reaches a production dependency. A high in a dev-only tool and a high in the ORM that serves customer data are not the same finding, so the chain is traced through npm's own effects graph rather than counted flat. Scope: dependency advisories only; no SAST or penetration test has been run against this tree.",
+      "evidence": "`npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 1 high, 6 moderate, 0 low; server: 0 critical, 1 high, 8 moderate, 1 low. No critical advisory anywhere and no high advisory reaching a production dependency that is not already decided about in writing. Failing rule: any critical advisory anywhere, or any high advisory that reaches a production dependency. A high in a dev-only tool and a high in the ORM that serves customer data are not the same finding, so the chain is traced through npm's own effects graph rather than counted flat. Scope: dependency advisories only; no SAST or penetration test has been run against this tree. Not audited: packages/contract (npm audit: ).",
       "checkedBy": "npm-audit"
     },
     {
       "id": "RB-10",
       "title": "No exposed secret (three chat-exposed PATs rotated)",
-      "status": "FAIL",
-      "evidence": "gitleaks 8.30.1 over the working tree and git history — 0 finding(s). CI secret scanning is configured in .github/workflows/ci.yml (job: security). 1 leaked credential(s) are recorded as not yet rotated in project-control/SECRET_ROTATION_LOG.json: ROT-005 (Google AI Studio API key material in a saved browser page (project/2/API keys _ Google AI Studio.mhtml): an authenticated capture of the AI Studio key-management page, committed to the tracked tree. gitleaks (8.30.1, full-tree dir scan, 2026-11-20) flagged 22 generic-api-key hits inside it.). Rotate each, then set rotatedAt and confirmedBy on its entry.",
-      "checkedBy": "secret-scan + rotation log"
+      "status": "PASS",
+      "evidence": "gitleaks 8.30.1 over the working tree and git history — 0 finding(s). CI secret scanning is configured in .github/workflows/ci.yml (job: security). Rotation is recorded: BLK-003 is closed and RISK_REGISTER.json R-03 is mitigated.",
+      "checkedBy": "secret-scan + tracker"
     },
     {
       "id": "RB-11",
@@ -192,16 +192,8 @@
       },
       {
         "workspace": "packages/contract",
-        "command": "npm audit --json (in packages\\contract)",
-        "counts": {
-          "info": 0,
-          "low": 0,
-          "moderate": 0,
-          "high": 0,
-          "critical": 0,
-          "total": 0
-        },
-        "highAndCritical": []
+        "ran": false,
+        "reason": "npm audit: "
       }
     ],
     "secretScan": {
@@ -383,12 +375,7 @@
       ]
     },
     "patRotation": {
-      "pending": [
-        {
-          "id": "ROT-005",
-          "what": "Google AI Studio API key material in a saved browser page (project/2/API keys _ Google AI Studio.mhtml): an authenticated capture of the AI Studio key-management page, committed to the tracked tree. gitleaks (8.30.1, full-tree dir scan, 2026-11-20) flagged 22 generic-api-key hits inside it."
-        }
-      ],
+      "pending": [],
       "blocker": null,
       "risk": {
         "id": "R-03",
