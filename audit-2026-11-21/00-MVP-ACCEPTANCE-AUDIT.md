@@ -261,21 +261,49 @@ correct reason — the gate refuses it as evidence for a different commit, in it
 own words, "A green run from another commit or the other lane is not evidence
 for this tree."
 
-**RB-10 is FAIL again, on a finding that is not the one this work fixed.** The
+**RB-10 is FAIL again, and the finding behind it does not hold up.** The
 documentation placeholders are still clean and gitleaks reports 0 findings over
-the working tree and history. What fails the gate now is `ROT-005` in
-`project-control/SECRET_ROTATION_LOG.json`: **Google AI Studio API key material
-committed to the tracked tree inside a saved browser page**,
-`project/2/API keys _ Google AI Studio.mhtml`, where gitleaks flagged 22
-generic-api-key hits. That is a real credential in git history, not a
-placeholder. It is an owner action and it is the most urgent item in this
-document: rotate the key in Google AI Studio, then set `rotatedAt` and
-`confirmedBy` on the entry. Removing the file does not undo the exposure.
+the working tree and history. The gate now fails on `ROT-005`, which records
+"Google AI Studio API key material" in a saved browser page at
+`project/2/API keys _ Google AI Studio.mhtml`. **That entry is a false
+positive**, investigated the same day and written up in
+`project-control/completion/evidence/ROT-005_FALSE_POSITIVE_INVESTIGATION.json`:
+
+- The literal string `AIza` does not appear anywhere in the file — not in the
+  raw bytes, not with quoted-printable soft line-breaks stripped (in case a key
+  had been split across lines), and not inside its one base64 part after
+  decoding. There is no Google API key in it, masked or whole.
+- Re-running gitleaks 8.30.1 over the blob gives 21 `generic-api-key` hits whose
+  captured values are 16–23 characters at entropy 3.57–4.01. A real Google key
+  is 39 characters at entropy about 5. The matches sit on Angular markup —
+  `ms-api-key-key-string _ngcontent=`, `MakerSuiteVeMetadataKey:` — so the rule
+  matched the words *api-key* in CSS class names and captured the adjacent
+  component scoping hash. Most captured values end in `3D` or `D=`: a
+  URL-encoded equals sign.
+- Eleven other credential shapes (ya29 tokens, refresh tokens, OAuth client ids,
+  session cookies, `Set-Cookie`, bearer headers, JWTs, PEM keys, AWS keys, Slack
+  tokens, Stripe live keys) return zero. The 541 high-entropy tokens are inline
+  base64 font and image data; one is a `fonts.gstatic.com` `font?kit=` parameter.
+
+The page was saved with the key values hidden behind AI Studio's show action, so
+the capture recorded the table and not the secrets. The file is already off
+every tip, removed on 2026-11-20 by `1d2a7f0e31`, so no history rewrite is
+needed on security grounds. **Closing ROT-005 is an owner decision and it has
+not been made here**: the gate fails on any pending entry without `rotatedAt`
+and has no false-positive path, so RB-10 stays FAIL until the owner either
+closes the entry or rotates the keys as a precaution and records it. Nothing was
+marked rotated.
+
+While checking whether anything like it was missed: that `.mhtml` is the only
+saved page ever committed on any branch, and the one real `.env` in history
+(`a756981ef7`, 2026-07-25, a local `postgres@localhost/slis_gms` password and a
+41-character SESSION_SECRET) is already `ROT-001`/`ROT-002`, both rotated and
+confirmed by the owner on 2026-10-01.
 
 **Gate count after the merge: 4 PASS / 3 FAIL / 7 UNCHECKABLE.** RB-09 held,
 RB-01, RB-02 and RB-13 held, RB-10 moved to FAIL on ROT-005, and RB-11/RB-12
 still wait on the database credential. The owner list below grows by one
-rotation and is otherwise unchanged.
+decision — close ROT-005 or rotate anyway — and is otherwise unchanged.
 
 One more correction, to the migrations rather than the gates: the merge revealed
 that `0166_rls_gap_tables` committed here is the same migration the branch had

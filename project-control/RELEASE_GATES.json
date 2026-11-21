@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-21T01:37:36.104Z",
+  "generatedAt": "2026-11-21T01:57:42.002Z",
   "generator": "project-control/release-gates.mjs",
   "note": "The fourteen release blockers named in tracker/plan-structure.json, each decided by a check that ran, or reported UNCHECKABLE with the reason and the human action that would settle it. PASS means a check ran and the gate holds; nothing here is PASS because nobody contradicted it. Prose status documents (docs/release-blockers.md, docs/certification-report.md, docs/security-report.md) are deliberately not read.",
   "statusVocabulary": {
@@ -32,7 +32,7 @@
       "id": "RB-03",
       "title": "No critical golden-path failure",
       "status": "UNCHECKABLE",
-      "evidence": "project-control\\GOLDEN_PATHS.json is not a record of this checkout: the golden-path record was written for release ff238dacfcfcfacdcdfcd84848645a8dc75e39d4, this checkout is 08ee2adf3cfda282437047767580f7bad98f2b57. A green run from another commit or the other lane is not evidence for this tree. Run `npm run golden -- --ratchet` in app/ from this checkout and re-evaluate.",
+      "evidence": "project-control\\GOLDEN_PATHS.json is not a record of this checkout: the golden-path record was written for release ff238dacfcfcfacdcdfcd84848645a8dc75e39d4, this checkout is 26b2ab5026fcaa5cf0f6e84d0cf80ad42b3e0d74. A green run from another commit or the other lane is not evidence for this tree. Run `npm run golden -- --ratchet` in app/ from this checkout and re-evaluate.",
       "checkedBy": "golden-path record provenance"
     },
     {
