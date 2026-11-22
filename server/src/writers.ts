@@ -558,6 +558,16 @@ const RAW_WRITERS: Record<string, Writer> = {
           isNull(appointments.deletedAt),
         ]
         if (existing?.id) conditions.push(ne(appointments.id, existing.id as string))
+        /* A customer sees only their own bookings, so the rows below would
+         * miss a slot another customer holds. They are asked a yes/no question
+         * the database answers across the workshop's diary instead (0169),
+         * and learn nothing about the booking in the way. */
+        if (ctx.principal.scope === 'self') {
+          const [probe] = (await ctx.tx.execute(
+            sql`select appointment_bay_taken(${bay}, ${scheduledDate}::date, ${startMinute}, ${durationMins}, ${(existing?.id as string | undefined) ?? null}) as taken`,
+          )) as unknown as { taken: boolean }[]
+          if (probe?.taken) throw ruleViolated(`${bay} is already booked for that time.`, 'bay')
+        }
         const booked = await ctx.tx
           .select({
             bay: appointments.bay,
