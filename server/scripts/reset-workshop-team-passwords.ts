@@ -11,11 +11,16 @@
  *  changed. The new passwords are printed once to stdout and stored only as
  *  hashes.
  *
+ *  With `TEAM_TEMP_PASSWORD` set, every account gets that one password
+ *  instead of its own random one. It must pass the app's password policy, is
+ *  never printed, and still has to be changed at first sign-in.
+ *
  *      tsx scripts/reset-workshop-team-passwords.ts --org monzermohd
+ *      $env:TEAM_TEMP_PASSWORD='…'; tsx scripts/reset-workshop-team-passwords.ts --org monzermohd
  */
 import { and, eq, ilike, inArray, isNull, or, sql } from 'drizzle-orm'
 import { loadAuthConfig } from '../src/auth/config'
-import { generateTemporaryPassword, hashPassword } from '../src/auth/password'
+import { checkPasswordPolicy, generateTemporaryPassword, hashPassword } from '../src/auth/password'
 import { revokeUserSessions } from '../src/auth/sessions'
 import { writeAudit } from '../src/audit/audit'
 import { createDb } from '../src/db/client'
@@ -49,11 +54,16 @@ async function main(): Promise<void> {
   const needle = orgArg(process.argv.slice(2))
   const config = loadEnv()
   const authConfig = loadAuthConfig()
+  const shared = process.env.TEAM_TEMP_PASSWORD
+  if (shared !== undefined) {
+    const refused = checkPasswordPolicy(shared)
+    if (refused) throw new Error(`TEAM_TEMP_PASSWORD refused, nothing changed: ${refused.message}`)
+  }
   const handle = createDb(config.DATABASE_ADMIN_URL ?? config.DATABASE_URL, 1)
 
   const fresh = new Map<string, { temporaryPassword: string; passwordHash: string }>()
   for (const email of TEAM_EMAILS) {
-    const temporaryPassword = generateTemporaryPassword()
+    const temporaryPassword = shared ?? generateTemporaryPassword()
     fresh.set(email, { temporaryPassword, passwordHash: await hashPassword(temporaryPassword, authConfig) })
   }
 
@@ -111,10 +121,15 @@ async function main(): Promise<void> {
     })
 
     console.log(`Reset ${result.accounts.length} passwords in "${result.org.name}" (${result.org.slug}).`)
-    console.log('New temporary passwords (shown once; each login must change it on first sign-in):')
+    console.log(
+      shared !== undefined
+        ? 'Every account now has the TEAM_TEMP_PASSWORD you set (not printed); each must change it on first sign-in:'
+        : 'New temporary passwords (shown once; each login must change it on first sign-in):',
+    )
     for (const email of TEAM_EMAILS) {
       const role = result.accounts.find((a) => a.email === email)!.role
-      console.log(`  ${role.padEnd(12)} ${email.padEnd(32)} ${fresh.get(email)!.temporaryPassword}`)
+      const shown = shared !== undefined ? '' : ` ${fresh.get(email)!.temporaryPassword}`
+      console.log(`  ${role.padEnd(12)} ${email.padEnd(32)}${shown}`)
     }
   } finally {
     await handle.close()
