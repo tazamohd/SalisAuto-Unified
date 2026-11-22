@@ -2068,6 +2068,17 @@ const EXTERNAL = {
   // AIAssistant, which answers 503 without it). 'Smart Damage Assessment'
   // left it when the advisory, observation-driven draft was built — it no
   // longer waits on a computer-vision model.
+  // The two native shell surfaces (D-Native.Android, D-Native.iOS). Same test
+  // as the entries above — a named external system, not "this is unbuilt":
+  // both screens are built and their build facts are gate-verified
+  // (check-native-claims.mjs), and CI builds an unsigned debug APK / simulator
+  // app off main (.github/workflows/mobile.yml). What they wait on is the
+  // stores: the Google Play and Apple developer accounts, the signing key and
+  // certificates' custody, and the store review — none of which the
+  // repository can hold. docs/gov-access/native-store-release.md carries the
+  // open questions; the register row is G-34.
+  'Native.Android': 'Google Play developer account + Android signing key',
+  'Native.iOS': 'Apple Developer Program account + signing certificate and provisioning profile',
 }
 
 /** `EXTERNAL`'s keys are spec titles ("ML Fraud Detection"); a design screen's
@@ -2331,19 +2342,20 @@ for (const e of entries) {
    * of that import's other readers are action screens using it alongside a
    * real collection, where the rule must not fire. */
   const staticMatrixContent = e.name === 'RolesPermissions'
-  /* `UserSettings` reads the signed-in identity (`useSession`) and the two
-   * real preferences (`usePreferences`'s language/theme) — live-vs-demo data
-   * exactly like `dataBackedScreens` credits, just not through
-   * `useCollection`, and not a business collection either: there is nothing
-   * here for a `useCollection` call to read even in principle. Named rather
-   * than widening `SEAM_ANY` to `useSession`/`usePreferences` generally,
-   * which would over-credit any screen that merely renders the current
-   * language toggle alongside real fabricated business rows. */
-  /* `CustomerApp.Profile` is the same shape as `User-Settings`: real signed-in
-   * identity (`useSession`'s `userName`/`roleLabel`) and a navigation menu,
-   * no business rows and nothing a `useCollection` call could read even in
-   * principle. */
-  const identityContent = e.name === 'User-Settings' || e.name === 'CustomerApp.Profile'
+  /* `UserSettings` and `CustomerApp.Profile` used to sit here as the two
+   * identity-only screens: `useSession()` and `usePreferences()` and nothing a
+   * `useCollection` could read even in principle, which is why they were named
+   * rather than caught by a rule. Both have since grown the real persisted
+   * behaviour their designs show — `CustomerApp.Profile` reads and edits the
+   * signed-in customer's own record (`GET/PATCH /portal/customer/profile`) and
+   * files its "Delete account" through `POST /customer-app/erasure-requests`;
+   * `UserSettings` reads the signed-in user's own account record and persists
+   * language/theme per user (`GET/PATCH /user-preferences`, `user_prefs`,
+   * 0168) while still applying the choice through `PreferencesProvider`
+   * first. Each is credited `dataBacked` by its accessor calls under the
+   * normal rules, so the named exemption is removed rather than widened: a
+   * screen that falls back to identity-only rendering would need its own
+   * named line again, on its own facts. */
   /* `Native.Android`/`Native.iOS` render `native-build.ts`, a build-time
    * constant `scripts/check-native-claims.mjs` verifies against the actual
    * native projects (version against the manifest/plist, each capability
@@ -2366,7 +2378,7 @@ for (const e of entries) {
    * itself claims no statistic (see its docblock). */
   const guideContent = e.name === 'Sales-Guide'
   const contentSurface =
-    e.surface === 'auth' || e.surface === 'public' || staticMatrixContent || identityContent || verifiedBuildContent || guideContent
+    e.surface === 'auth' || e.surface === 'public' || staticMatrixContent || verifiedBuildContent || guideContent
   const noBackend = isHonestGap(e.name, e.route)
   if (product && rendered && !e.dataBacked && !contentSurface && !noBackend) f.push('MOCK_ONLY')
   if (product && rendered && !e.dataBacked && contentSurface) f.push('CONTENT_ONLY')

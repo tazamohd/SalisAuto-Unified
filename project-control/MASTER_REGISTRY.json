@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-11-21",
+  "generatedAt": "2026-11-22",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
     "capabilities": 471,
-    "product": 412,
+    "product": 410,
     "referenceOnly": 28,
-    "externalDependency": 31,
+    "externalDependency": 33,
     "rendered": 471,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 352,
+    "dataBacked": 354,
     "e2eCovered": 471,
     "contentAsserted": 471,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 345,
-    "hasErrorState": 339,
-    "hasEmptyState": 349,
+    "hasLoadingState": 346,
+    "hasErrorState": 340,
+    "hasEmptyState": 350,
     "hasSuccessState": 93,
     "axeSwept": 471,
     "successStateOwed": 0,
@@ -28,8 +28,8 @@
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
-    "goldenPathsPassing": 23,
-    "goldenPathsFailing": 0,
+    "goldenPathsPassing": 20,
+    "goldenPathsFailing": 3,
     "goldenPathsUnwritten": 0,
     "crudCreate": 74,
     "crudRead": 239,
@@ -37,7 +37,7 @@
     "crudDelete": 47,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 141
+    "productionReady": 143
   },
   "unregisteredDesigns": [],
   "orphanScreenFiles": [],
@@ -2888,8 +2888,11 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "customer-app/erasure-requests",
+        "portal/customer/profile"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -2903,7 +2906,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -2913,13 +2916,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-CustomerApp.ServiceTracking",
@@ -6933,7 +6934,7 @@
         "superadmin:v",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "EXTERNAL_DEPENDENCY",
       "domain": "portals",
       "owner": "16",
       "source": [
@@ -6980,13 +6981,13 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
-      "blockers": [],
+      "status": "BLOCKED",
+      "blockers": [
+        "EXTERNAL_DEPENDENCY: Google Play developer account + Android signing key"
+      ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Native.iOS",
@@ -7006,7 +7007,7 @@
         "superadmin:v",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "EXTERNAL_DEPENDENCY",
       "domain": "portals",
       "owner": "16",
       "source": [
@@ -7053,13 +7054,13 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
-      "blockers": [],
+      "status": "BLOCKED",
+      "blockers": [
+        "EXTERNAL_DEPENDENCY: Apple Developer Program account + signing certificate and provisioning profile"
+      ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Neural-Network-Prediction",
@@ -32586,13 +32587,15 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "user-preferences"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -32606,7 +32609,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -32616,13 +32619,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-228",

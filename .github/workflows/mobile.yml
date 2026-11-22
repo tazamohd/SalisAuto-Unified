@@ -74,8 +74,19 @@ jobs:
         # The packaged app ships the fixture demo — there is no API origin in
         # the bundle — so the build declares that rather than leaving it to
         # be inferred (scripts/check-api-config.mjs).
+        #
+        # VITE_MOBILE_BUILD_* stamps the run's own facts into the bundle the
+        # native shells package, so /native/android and /native/i-os can show
+        # what CI actually produced — run, stamped version, signed or not —
+        # and only inside an artifact CI built (native-build.ts CI_BUILD).
+        # They are the same step outputs the gradle build below receives, so
+        # the page and the manifest cannot disagree.
         env:
           SALIS_BUILD_KIND: demo
+          VITE_MOBILE_BUILD_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          VITE_MOBILE_BUILD_VERSION: ${{ steps.version.outputs.name }}
+          VITE_MOBILE_BUILD_CODE: ${{ steps.version.outputs.code }}
+          VITE_MOBILE_BUILD_SIGNED: ${{ steps.signing.outputs.signed }}
         run: npm run build
 
       - name: Sync into the Android project
@@ -104,6 +115,11 @@ jobs:
           SALIS_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           SALIS_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          # The exec bit is committed (100755), but a checkout that lost it —
+          # the way this workflow's failed for weeks with exit 126,
+          # "./gradlew: Permission denied", before the bit was repaired —
+          # would still fail here on Linux, where the filesystem enforces it.
+          chmod +x gradlew
           if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
             ./gradlew --no-daemon bundleRelease assembleRelease
             # A release built without a signing config is named -unsigned; one
@@ -166,9 +182,14 @@ jobs:
 
       - name: Build the web app
         # Same declaration as the Android build: the packaged app ships the
-        # fixture demo, and says so.
+        # fixture demo, and says so. VITE_MOBILE_BUILD_* is the same run stamp
+        # the Android job passes — see that job's comment.
         env:
           SALIS_BUILD_KIND: demo
+          VITE_MOBILE_BUILD_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          VITE_MOBILE_BUILD_VERSION: ${{ steps.version.outputs.name }}
+          VITE_MOBILE_BUILD_CODE: ${{ steps.version.outputs.code }}
+          VITE_MOBILE_BUILD_SIGNED: ${{ steps.signing.outputs.signed }}
         run: npm run build
 
       - name: Sync into the iOS project

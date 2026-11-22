@@ -17,14 +17,19 @@
  *    - every **gap** must name a plugin that is *not* installed, so the page
  *      cannot keep apologising for something that has since been built.
  *
- *  It also holds the native projects to what the installed plugins need: the
- *  camera permission and its purpose strings in Arabic and English, each
- *  claimed plugin actually imported by the app, and no signing material or
- *  signing password committed anywhere under android/ or ios/ (MB1, MB3).
+ *  It also holds the native projects to what the installed plugins need: each
+ *  iOS purpose string Info.plist declares is localized in Arabic and English
+ *  and bundled, each claimed plugin actually imported by the app, both store
+ *  bundle identifiers the pages print, and no signing material or signing
+ *  password committed anywhere under android/ or ios/ (MB1, MB3). Two more
+ *  pairs tie the pages' remaining lines to their sources: the store-listing
+ *  lines to the `fastlane/metadata` directory both languages' text lives in,
+ *  and the CI-build block to the workflow that stamps it — the gate cannot
+ *  verify an env-injected value, so it verifies the mechanism that injects it.
  *
  *  Run: node scripts/check-native-claims.mjs   (npm run check-native)
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -72,6 +77,14 @@ function claims() {
     scheme: source.match(/export const URL_SCHEME = '([^']*)'/)?.[1] ?? null,
     capabilityPlugins: listed('CAPABILITIES', 'plugin'),
     gapPlugins: listed('GAPS', 'plugin'),
+    /* The store-boundary lines. Each one is a claim the checks below tie to a
+     * directory or a workflow, so a field removed here silently would be the
+     * gate's failure, not the page's. */
+    distribution: {
+      status: source.match(/export const DISTRIBUTION = \{[\s\S]*?status:\s*'([^']*)'/)?.[1] ?? null,
+      submission: source.match(/export const DISTRIBUTION = \{[\s\S]*?submission:\s*'([^']*)'/)?.[1] ?? null,
+      listing: source.match(/export const DISTRIBUTION = \{[\s\S]*?listing:\s*'([^']*)'/)?.[1] ?? null,
+    },
   }
 }
 
@@ -81,6 +94,9 @@ for (const [key, value] of Object.entries({ ...said.android, scheme: said.scheme
 }
 if (!said.capabilityPlugins?.length) note('could not read the CAPABILITIES plugin list')
 if (!said.gapPlugins?.length) note('could not read the GAPS plugin list')
+for (const [key, value] of Object.entries(said.distribution)) {
+  if (!value) note(`could not read DISTRIBUTION.${key} out of native-build.ts`)
+}
 
 // ── Android ─────────────────────────────────────────────────────────────────
 
@@ -107,6 +123,12 @@ if (versionCode !== said.android.build) {
 const packageName = strings.match(/name="package_name">([^<]+)</)?.[1]
 if (packageName !== said.android.appId) {
   note(`Android identifier: the page says ${said.android.appId}, strings.xml says ${packageName}`)
+}
+/* strings.xml names the scheme and the resources; `applicationId` is what the
+ * built APK actually carries and what a store listing would be keyed on. */
+const applicationId = appGradle.match(/applicationId\s+"([^"]+)"/)?.[1]
+if (applicationId !== said.android.appId) {
+  note(`Android identifier: the page says ${said.android.appId}, build.gradle applicationId says ${applicationId}`)
 }
 
 /* The deep-link claim. Without a VIEW/BROWSABLE intent filter carrying the
@@ -148,6 +170,14 @@ if (!projectVersion.every((v) => v === said.ios.build)) {
 }
 if (!plist.includes('CFBundleURLTypes') || !plist.includes(`<string>${said.scheme}</string>`)) {
   note(`iOS: ${said.scheme}:// is not registered in Info.plist — a deep link cannot reach the app`)
+}
+/* The identifier both pages print. The bundle id is what a store listing is
+ * keyed on, and what the provisioning profile must name; every build
+ * configuration has to agree. */
+const bundleIds = [...pbxproj.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map((m) => m[1].trim())
+if (!bundleIds.length) note('iOS: no PRODUCT_BUNDLE_IDENTIFIER in the Xcode project')
+else if (!bundleIds.every((id) => id === said.ios.appId)) {
+  note(`iOS identifier: the page says ${said.ios.appId}, the Xcode project says ${[...new Set(bundleIds)].join(', ')}`)
 }
 
 /* The identifier both pages print. `capacitor.config.ts` is what actually sets
@@ -205,73 +235,78 @@ for (const plugin of said.gapPlugins ?? []) {
   }
 }
 
-// ── Camera permissions, in both languages ───────────────────────────────────
+// ── Permissions, in both languages ──────────────────────────────────────────
 
-/* The camera and barcode plugins cannot work without the OS permission, and on
- * iOS a missing purpose string is an App Store rejection and a crash on first
- * use. The purpose string is also what the user reads when deciding, so it has
- * to exist in Arabic as well as English. */
+/* What the app needs the OS to grant, and what the user reads when it asks.
+ *
+ * Two directions, both load-bearing:
+ *   1. every permission the installed code needs is *declared* — on iOS a
+ *      missing purpose string is an App Store rejection and a crash on first
+ *      use; on Android an undeclared permission makes the call refuse;
+ *   2. every purpose string Info.plist *declares* is localized in Arabic and
+ *      English. Keyed on the plist rather than a fixed list, so a new
+ *      NS*UsageDescription cannot ship with an Arabic user staring at an
+ *      English prompt: the purpose string is what the user reads when
+ *      deciding, so it is copy like any other. */
 const usesCamera = installed.has('@capacitor/camera') || installed.has('@capacitor/barcode-scanner')
-if (usesCamera) {
-  const keys = ['NSCameraUsageDescription']
-  if (installed.has('@capacitor/camera')) keys.push('NSPhotoLibraryUsageDescription', 'NSPhotoLibraryAddUsageDescription')
-  for (const key of keys) {
-    if (!plist.includes(`<key>${key}</key>`)) note(`iOS: ${key} is missing from Info.plist — the camera cannot be used`)
-  }
-  for (const [locale, script] of [['en', /[A-Za-z]/], ['ar', /[\u0600-\u06FF]/]]) {
-    let strings = ''
-    try {
-      strings = read(`ios/App/App/${locale}.lproj/InfoPlist.strings`)
-    } catch {
-      note(`iOS: ${locale}.lproj/InfoPlist.strings is missing — the camera prompt has no ${locale} copy`)
-      continue
-    }
-    for (const key of keys) {
-      const value = strings.match(new RegExp(`"${key}"\\s*=\\s*"([^"]+)"`))?.[1]
-      if (!value || !script.test(value)) note(`iOS: ${locale}.lproj/InfoPlist.strings has no ${locale} ${key}`)
-    }
-    if (!pbxproj.includes(`path = ${locale}.lproj/InfoPlist.strings;`)) {
-      note(`iOS: ${locale}.lproj/InfoPlist.strings is not in the Xcode project, so it is never bundled`)
-    }
-  }
-  if (!/knownRegions = \([^)]*\bar,/.test(pbxproj)) note('iOS: Arabic (ar) is not a known region of the Xcode project')
-  if (!/<uses-permission android:name="android\.permission\.CAMERA"/.test(manifest)) {
-    note('Android: the CAMERA permission is not declared — the camera and scanner cannot be used')
-  }
-}
-
-// ── Location permissions, in both languages ────────────────────────────────
 
 /* Find a Garage's "Near me" calls the browser geolocation API. Inside the
- * native shells that call is refused unless the OS permission is declared,
- * and on iOS the purpose string must exist (in Arabic too, for the same
- * reason as the camera's). Android needs COARSE and FINE together: Capacitor's
- * WebView asks for both, and before Android 12 it refuses unless both are
- * granted. Keyed on the source rather than a plugin, because no plugin is
- * involved. */
+ * native shells that call is refused unless the OS permission is declared.
+ * Keyed on the source rather than a plugin, because no plugin is involved. */
 const srcFiles = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? srcFiles(join(dir, e.name)) : /\.tsx?$/.test(e.name) && !/\.test\.tsx?$/.test(e.name) ? [join(dir, e.name)] : []
   )
 const usesLocation = srcFiles(join(APP, 'src')).some((f) => readFileSync(f, 'utf8').includes('navigator.geolocation.'))
+
+const requiredIosKeys = []
+const requiredAndroidPermissions = []
+if (usesCamera) {
+  requiredIosKeys.push('NSCameraUsageDescription')
+  if (installed.has('@capacitor/camera')) {
+    requiredIosKeys.push('NSPhotoLibraryUsageDescription', 'NSPhotoLibraryAddUsageDescription')
+  }
+  requiredAndroidPermissions.push('CAMERA')
+}
 if (usesLocation) {
-  const key = 'NSLocationWhenInUseUsageDescription'
-  if (!plist.includes(`<key>${key}</key>`)) note(`iOS: ${key} is missing from Info.plist — "Near me" is refused`)
+  /* Capacitor's WebView asks for COARSE and FINE together, and before Android
+   * 12 it refuses unless both are granted. */
+  requiredIosKeys.push('NSLocationWhenInUseUsageDescription')
+  requiredAndroidPermissions.push('ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION')
+}
+for (const key of requiredIosKeys) {
+  if (!plist.includes(`<key>${key}</key>`)) {
+    note(`iOS: ${key} is missing from Info.plist — the feature it serves cannot be used`)
+  }
+}
+for (const perm of requiredAndroidPermissions) {
+  if (!new RegExp(`<uses-permission android:name="android\\.permission\\.${perm}"`).test(manifest)) {
+    note(`Android: ${perm} is not declared — the feature it serves is refused in the app`)
+  }
+}
+
+const declaredPurposeKeys = [...plist.matchAll(/<key>(NS\w*UsageDescription)<\/key>/g)].map((m) => m[1])
+if (declaredPurposeKeys.length) {
   for (const [locale, script] of [['en', /[A-Za-z]/], ['ar', /[\u0600-\u06FF]/]]) {
-    let strings = ''
+    let strings = null
     try {
       strings = read(`ios/App/App/${locale}.lproj/InfoPlist.strings`)
     } catch {
+      /* Reported below, together with the keys it would have carried. */
+    }
+    if (!pbxproj.includes(`path = ${locale}.lproj/InfoPlist.strings;`)) {
+      note(`iOS: ${locale}.lproj/InfoPlist.strings is not in the Xcode project, so it is never bundled`)
+    }
+    if (strings === null) {
+      note(`iOS: ${locale}.lproj/InfoPlist.strings is missing — the permission prompts have no ${locale} copy`)
       continue
     }
-    const value = strings.match(new RegExp(`"${key}"\\s*=\\s*"([^"]+)"`))?.[1]
-    if (!value || !script.test(value)) note(`iOS: ${locale}.lproj/InfoPlist.strings has no ${locale} ${key}`)
-  }
-  for (const perm of ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION']) {
-    if (!new RegExp(`<uses-permission android:name="android\\.permission\\.${perm}"`).test(manifest)) {
-      note(`Android: ${perm} is not declared — "Near me" is refused in the app`)
+    for (const key of declaredPurposeKeys) {
+      const value = strings.match(new RegExp(`"${key}"\\s*=\\s*"([^"]+)"`))?.[1]
+      if (!value || !script.test(value)) note(`iOS: ${locale}.lproj/InfoPlist.strings has no ${locale} ${key}`)
     }
   }
+  if (!/knownRegions = \([^)]*\bar,/.test(pbxproj)) note('iOS: Arabic (ar) is not a known region of the Xcode project')
 }
 
 // ── Signing material stays out of the repository ────────────────────────────
@@ -294,6 +329,61 @@ walkNative('ios')
 for (const file of signingFiles) note(`signing material is committed: ${file} — it belongs in a CI secret`)
 if (/(storePassword|keyPassword)\s*[=(]?\s*['"]/.test(appGradle)) {
   note('android/app/build.gradle carries a signing password literal — read it from the environment')
+}
+
+// ── The store-listing lines the pages make ──────────────────────────────────
+
+/* `DISTRIBUTION.listing` claims listing text prepared in the repository, in
+ * both languages, for both stores. `check-store-metadata.mjs` holds that
+ * directory to the stores' field limits; this only holds the *pages' claim*
+ * to the directory: if the metadata moves, or a language is dropped, the page
+ * may not keep describing it. The submission line makes no claim to verify —
+ * it states the boundary, and its continued presence is asserted above. */
+const LISTING_LOCALES = [
+  'fastlane/metadata/android/ar',
+  'fastlane/metadata/android/en-US',
+  'fastlane/metadata/ios/ar-SA',
+  'fastlane/metadata/ios/en-US',
+]
+for (const dir of LISTING_LOCALES) {
+  if (!existsSync(join(APP, dir))) {
+    note(`store listing: ${dir} is missing, but the pages say listing text is prepared for both languages`)
+  }
+}
+
+// ── The CI stamp the pages render ───────────────────────────────────────────
+
+/* `CI_BUILD` is `null` in every bundle the mobile workflow did not build, and
+ * the pages show a CI result only through it. Nothing in this checkout can
+ * verify an env-injected value — it is not in the source — so the gate
+ * verifies the mechanism instead:
+ *   - native-build.ts reads exactly the four `VITE_MOBILE_BUILD_*` names, and
+ *     nothing else can turn `CI_BUILD` non-null;
+ *   - mobile.yml passes those four into the web build of *both* jobs, fed
+ *     from the same step outputs that stamp the native projects
+ *     (`steps.version` for gradle's SALIS_VERSION_* and xcodebuild's
+ *     MARKETING_VERSION/CURRENT_PROJECT_VERSION, `steps.signing` for the
+ *     signed/unsigned verdict) — so the page and the artifact's own manifest
+ *     cannot disagree. */
+const buildSource = read('src/screens/native/native-build.ts')
+for (const name of ['VITE_MOBILE_BUILD_URL', 'VITE_MOBILE_BUILD_VERSION', 'VITE_MOBILE_BUILD_CODE', 'VITE_MOBILE_BUILD_SIGNED']) {
+  if (!buildSource.includes(name)) note(`CI stamp: native-build.ts does not read ${name}`)
+}
+if (!/export const CI_BUILD: CiBuild \| null = viteEnv\?\.VITE_MOBILE_BUILD_URL/.test(buildSource)) {
+  note('CI stamp: CI_BUILD must default to null unless the workflow passed VITE_MOBILE_BUILD_URL')
+}
+const workflow = read('../.github/workflows/mobile.yml')
+const stampEnv = {
+  VITE_MOBILE_BUILD_URL: 2, // once per job: android, ios
+  'VITE_MOBILE_BUILD_VERSION: ${{ steps.version.outputs.name }}': 2,
+  'VITE_MOBILE_BUILD_CODE: ${{ steps.version.outputs.code }}': 2,
+  'VITE_MOBILE_BUILD_SIGNED: ${{ steps.signing.outputs.signed }}': 2,
+}
+for (const [needle, times] of Object.entries(stampEnv)) {
+  const found = workflow.split(needle).length - 1
+  if (found !== times) {
+    note(`CI stamp: mobile.yml passes ${needle.split(':')[0]} ${found}×, expected ${times} (once per job)`)
+  }
 }
 
 /** The fabrications that were there before, so they cannot come back by hand.
@@ -326,5 +416,6 @@ console.log(
   `check-native: OK — Android ${said.android.version} (API ${said.android.minimumRaw}+), ` +
     `iOS ${said.ios.version} (${said.ios.minimumRaw}+), ${said.scheme}:// registered on both, ` +
     `${said.capabilityPlugins.filter(Boolean).length} plugin-backed claims, ` +
-    `${said.gapPlugins.length} gaps still uninstalled`
+    `${said.gapPlugins.length} gaps still uninstalled, ` +
+    `listing text for both stores in both languages, CI stamp wired to both mobile jobs`
 )

@@ -1,23 +1,23 @@
 {
-  "generatedAt": "2026-11-21",
+  "generatedAt": "2026-11-22",
   "totals": {
     "capabilities": 471,
-    "product": 412,
+    "product": 410,
     "referenceOnly": 28,
-    "externalDependency": 31,
+    "externalDependency": 33,
     "rendered": 471,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 352,
+    "dataBacked": 354,
     "e2eCovered": 471,
     "contentAsserted": 471,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 345,
-    "hasErrorState": 339,
-    "hasEmptyState": 349,
+    "hasLoadingState": 346,
+    "hasErrorState": 340,
+    "hasEmptyState": 350,
     "hasSuccessState": 93,
     "axeSwept": 471,
     "successStateOwed": 0,
@@ -26,8 +26,8 @@
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
-    "goldenPathsPassing": 23,
-    "goldenPathsFailing": 0,
+    "goldenPathsPassing": 20,
+    "goldenPathsFailing": 3,
     "goldenPathsUnwritten": 0,
     "crudCreate": 74,
     "crudRead": 239,
@@ -35,18 +35,18 @@
     "crudDelete": 47,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 141
+    "productionReady": 143
   },
   "statusLadder": {
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
-      "IMPLEMENTED": 62,
+      "IMPLEMENTED": 58,
       "DATA_BACKED": 179,
       "TESTED": 30,
       "VISUAL_VERIFIED": 0,
-      "PRODUCTION_READY": 141,
-      "BLOCKED": 31,
+      "PRODUCTION_READY": 143,
+      "BLOCKED": 33,
       "REFERENCE_ONLY": 28
     },
     "topRung": {
@@ -77,7 +77,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 345,
-      "dataBacked": 315
+      "dataBacked": 316
     },
     "call-center": {
       "total": 2,
@@ -93,7 +93,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 11,
-      "dataBacked": 10
+      "dataBacked": 11
     },
     "portal": {
       "total": 9,
@@ -207,7 +207,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 11,
-      "dataBacked": 10
+      "dataBacked": 11
     },
     "ui": {
       "total": 28,
@@ -247,7 +247,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 206,
-      "dataBacked": 180
+      "dataBacked": 181
     }
   },
   "byModule": {
@@ -385,7 +385,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 37,
-      "dataBacked": 34
+      "dataBacked": 35
     },
     "customers": {
       "total": 5,
@@ -409,7 +409,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 12,
-      "dataBacked": 11
+      "dataBacked": 12
     },
     "hr": {
       "total": 13,

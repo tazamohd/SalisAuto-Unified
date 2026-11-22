@@ -4812,4 +4812,58 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The fleet register itself is on the Fleet Management screen; vehicles and their service history are real there.":
     "سجلّ الأسطول نفسه في شاشة إدارة الأسطول؛ المركبات وسجلّ صيانتها حقيقي هناك.",
   "Single sign-on did not complete. Start again.": "لم يكتمل تسجيل الدخول الموحّد. ابدأ من جديد.",
+
+  // ── Native app pages (D-Native.Android / D-Native.iOS) ──────────────────────
+  // The store-boundary lines and the CI-build block. The submission line is
+  // the unconfigured state the pages state rather than imply — publishing
+  // waits on the developer accounts and signing keys; the listing line is the
+  // one store thing that exists, checked in fastlane/metadata. "CI" stays
+  // Latin in the Arabic copy, as Google Play and App Store do above.
+  "Publishing needs the store developer accounts and the signing keys, which are not configured yet.":
+    "النشر يحتاج حسابات المطوّر لدى المتجرين ومفاتيح التوقيع، وهي غير مُعدّة بعد.",
+  "The listing text for both stores, in Arabic and English, is prepared and checked in the repository.":
+    "نصّ قائمة المتجرين، بالعربية والإنجليزية، مُعدّ ومُتحقَّق منه داخل المستودع.",
+  "Signed release built by CI": "إصدار موقّع بُني عبر CI",
+  "Unsigned CI build — not a store build": "نسخة غير موقّعة من CI — ليست نسخة متجر",
+  "View the CI run": "عرض تشغيل CI",
+
+  // ── D-CustomerApp.Profile · account section and erasure request (2026-11) ──
+  // The customer's own record (portal/customer/profile), the edit form, and
+  // the "Delete account" section that files an erasure request and stops at
+  // "request submitted" — the flow's own words, not a promise about its outcome.
+  "My account": "حسابي",
+  "Customer number": "رقم العميل",
+  "Edit account": "تعديل الحساب",
+  "Leave empty to remove the email from your record.": "اتركه فارغًا لإزالة البريد الإلكتروني من سجلّك.",
+  "Changes saved.": "تم حفظ التغييرات.",
+  "The workshop sees these on your record.": "ترى الورشة هذه البيانات في سجلّك.",
+  "Your session has expired. Sign in again to see your account.": "انتهت جلستك. سجّل الدخول مجددًا لرؤية حسابك.",
+  "You are offline. Your account shows here when the connection returns.": "أنت غير متصل بالإنترنت. سيظهر حسابك هنا عند عودة الاتصال.",
+  "The workshop links portal logins to customer records. Ask them to link yours, and your account appears here.": "تربط الورشة حسابات البوابة بسجلات العملاء. اطلب منهم ربط حسابك، وسيظهر حسابك هنا.",
+  "Request account deletion": "طلب حذف الحساب",
+  "Anything you want the workshop to know (optional)": "ما تريد إخبار الورشة به (اختياري)",
+  "Submit request": "إرسال الطلب",
+  "Request submitted": "تم إرسال الطلب",
+  "The request could not be submitted.": "تعذّر إرسال الطلب.",
+  "This asks the workshop to erase your account and the personal data it holds. Nothing is deleted from here: the workshop confirms your identity first, and keeps the records the law requires — invoices, your service history.":
+    "يطلب هذا من الورشة محو حسابك والبيانات الشخصية التي تحتفظ بها. لا يُحذف شيء من هذا التطبيق: تتحقق الورشة من هويتك أولًا، وتحتفظ بالسجلات التي يوجبها القانون — الفواتير وسجل خدمتك.",
+  "The workshop has your request to erase your account and personal data. They will confirm your identity before erasing anything, and the records the law requires them to keep stay kept.":
+    "وصلت الورشة طلبك لمحو حسابك وبياناتك الشخصية. سيتحققون من هويتك قبل محو أي شيء، وتبقى السجلات التي يوجب القانون الاحتفاظ بها محفوظة.",
+  "You have been signed out of nothing yet — you may keep using the app while the workshop works on the request.":
+    "لم يتم تسجيل خروجك من أي شيء بعد — يمكنك مواصلة استخدام التطبيق أثناء عمل الورشة على الطلب.",
+  // ── F-226 User Settings · server-side language/theme (2026-11) ─────────────
+  // The account section reads the user's own record; language and theme are
+  // applied locally and persisted per user. Offline and demo states say what
+  // the device keeps rather than implying a server agreed.
+  "Edit name and password": "تعديل الاسم وكلمة المرور",
+  "Related settings": "إعدادات ذات صلة",
+  "Nothing saved yet — your choice here follows your account.": "لم يُحفظ شيء بعد — اختيارك هنا يتبع حسابك.",
+  "Saved to your account.": "محفوظ في حسابك.",
+  "The account holds a different choice; what you pick here replaces it.": "حسابك يحمل اختيارًا مختلفًا؛ ما تختاره هنا يستبدله.",
+  "Your account could not be read": "تعذّرت قراءة حسابك",
+  "Your language and theme stay as they are on this device.": "تبقى لغتك وسمتك كما هما على هذا الجهاز.",
+  "You are offline. Your language and theme stay as they are on this device.": "أنت غير متصل بالإنترنت. تبقى لغتك وسمتك كما هما على هذا الجهاز.",
+  "Not signed in to a server: your language and theme stay as they are on this device.": "غير مسجّل الدخول إلى خادم: تبقى لغتك وسمتك كما هما على هذا الجهاز.",
+  "Your role does not include user settings on the server.": "لا يشمل دورك إعدادات المستخدم على الخادم.",
+  "Your session has expired. Sign in again to save these settings.": "انتهت جلستك. سجّل الدخول مجددًا لحفظ هذه الإعدادات.",
 }

@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-11-21'
+export const REGISTRY_GENERATED_AT = '2026-11-22'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -765,10 +765,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "customerapp",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "CONTENT_ONLY"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/CustomerApp.Profile.dc.html",
     "designMobileSource": null,
@@ -1839,14 +1837,12 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "native",
     "shell": "AppShell",
     "module": "portalcustomer",
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "portals",
     "owner": "16",
     "mobileType": "native-frame",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "CONTENT_ONLY"
-    ],
+    "status": "BLOCKED",
+    "flags": [],
     "inNav": false,
     "designSource": "project/Native.Android.dc.html",
     "designMobileSource": null,
@@ -1860,14 +1856,12 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "native",
     "shell": "AppShell",
     "module": "portalcustomer",
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "portals",
     "owner": "16",
     "mobileType": "native-frame",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "CONTENT_ONLY"
-    ],
+    "status": "BLOCKED",
+    "flags": [],
     "inNav": false,
     "designSource": "project/Native.iOS.dc.html",
     "designMobileSource": null,
@@ -8804,10 +8798,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "CONTENT_ONLY"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,

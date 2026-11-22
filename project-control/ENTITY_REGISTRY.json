@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-20",
+  "generatedAt": "2026-11-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 286,
-    "tenantScoped": 275,
-    "branchScoped": 268,
-    "softDelete": 266,
-    "versioned": 268,
-    "audited": 264,
+    "entities": 287,
+    "tenantScoped": 276,
+    "branchScoped": 269,
+    "softDelete": 267,
+    "versioned": 269,
+    "audited": 265,
     "withMoneyColumns": 83,
-    "rlsEnabled": 283,
-    "columns": 5247
+    "rlsEnabled": 284,
+    "columns": 5259
   },
   "entities": [
     {
@@ -1420,6 +1420,7 @@
         "REL-TENANT-FEATURE-FLAGS-BRANCH-ID",
         "REL-BRANCHES-BRANCH-ID",
         "REL-USERS-BRANCH-ID",
+        "REL-USER-PREFS-BRANCH-ID",
         "REL-USER-SESSIONS-BRANCH-ID",
         "REL-IMPERSONATION-SESSIONS-BRANCH-ID",
         "REL-USER-LOGIN-DEVICES-BRANCH-ID",
@@ -2148,6 +2149,8 @@
         "REL-USERS-SUPPLIER-ID"
       ],
       "relationshipsIn": [
+        "REL-USER-PREFS-ORG-ID",
+        "REL-USER-PREFS-USER-ID",
         "REL-USER-SESSIONS-ORG-ID",
         "REL-USER-SESSIONS-USER-ID",
         "REL-USER-LOGIN-DEVICES-USER-ID",
@@ -2180,6 +2183,262 @@
         "TS-APP-TESTS-UNIT-JSX-PROPS-TEST-TS",
         "TS-SERVER-TESTS-AUDIT-LOG-READ-TEST-TS"
       ]
+    },
+    {
+      "id": "ENT-USER-PREFS",
+      "property": "userPrefs",
+      "table": "user_prefs",
+      "description": "Each login's interface preferences (0168, F-226): the language and theme the account chose, stored server-side so they follow it across devices. Null is \"not stated on the server\" — the client keeps its local resolution, which is also what an anonymous or offline session sees. The row is its user's own under every scope: `r_owner` in 0168 narrows to `user_id = app_user()` unconditionally, so even a manager reaches only their own row here. Name and email stay on `users` — this table repeats neither, so there is one owner of each fact.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "userId",
+          "column": "user_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "language",
+          "column": "language",
+          "type": "varchar",
+          "via": null,
+          "length": "2",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "theme",
+          "column": "theme",
+          "type": "varchar",
+          "via": null,
+          "length": "8",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "user_prefs_org_user_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "userId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [
+        {
+          "name": "user_prefs_user_id_users_id_fk",
+          "columns": [
+            "orgId",
+            "userId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "users",
+              "column": "orgId"
+            },
+            {
+              "table": "users",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "user_id"
+          ],
+          "referencesTable": "users",
+          "referencesColumn": "id"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-USER-PREFS-ORG-ID",
+        "REL-USER-PREFS-BRANCH-ID",
+        "REL-USER-PREFS-USER-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
     },
     {
       "id": "ENT-USER-SESSIONS",
@@ -5358,6 +5617,7 @@
         "TS-APP-E2E-QUADRANTS-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-ACTION-GATING-RBAC-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CRM-CUSTOMERS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-LEAD-FLEET-DETAIL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
@@ -5889,6 +6149,7 @@
         "TS-APP-TESTS-COMPONENT-DOCUMENT-EXPIRY-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-FLEET-PORTAL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-GATE-PASS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-PORTAL-CUSTOMER-BOOKING-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLE-COST-REPORT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLE-EXPIRY-TEST-TSX",
@@ -5898,6 +6159,7 @@
         "TS-APP-TESTS-FINANCE-QUOTES-BOARD-TEST-TSX",
         "TS-APP-TESTS-FLEET-BULK-MAINTENANCE-TEST-TSX",
         "TS-APP-TESTS-KIOSK-IDENTIFY-TEST-TSX",
+        "TS-APP-TESTS-PARTNER-FLEET-SCREENS-TEST-TSX",
         "TS-APP-TESTS-PORTAL-CUSTOMER-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS",
@@ -9073,6 +9335,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-BOOKING-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-PORTAL-KIOSK-PHONE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
         "TS-APP-TESTS-CONTROL-ROOM-HEALTH-GROUP-SCREENS-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
@@ -11706,6 +11969,8 @@
         "TS-APP-TESTS-COMPONENT-WORKSHOP-APPROVAL-INBOX-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-ESTIMATE-DETAIL-TEST-TSX",
         "TS-APP-TESTS-FINANCE-QUOTES-TEST-TSX",
+        "TS-APP-TESTS-PARTNER-FLEET-SCREENS-TEST-TSX",
+        "TS-APP-TESTS-PARTNER-INSURANCE-SCREENS-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -16947,11 +17212,15 @@
         "TS-APP-TESTS-CLIENT-PORTAL-STATEMENT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-DETAIL-SCREENS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-ORDERS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-FINANCE-INVOICE-CREATE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-FINANCE-INVOICES-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-FINANCE-PAYMENTS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PACK-AA-BI-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SHARED-VEHICLE-HISTORY-TEST-TSX",
         "TS-APP-TESTS-FINANCE-REPORT-EXPORT-TEST-TSX",
         "TS-APP-TESTS-FINANCE-SCREENS-TEST-TSX",
         "TS-APP-TESTS-INVOICE-BOARDS-TEST-TSX",
+        "TS-APP-TESTS-PARTNER-INSURANCE-SCREENS-TEST-TSX",
         "TS-APP-TESTS-PORTAL-CUSTOMER-TEST-TSX",
         "TS-APP-TESTS-PORTAL-SEAM-WIRING-TEST-TSX",
         "TS-APP-TESTS-REGISTER-PAYMENT-TEST-TSX",
@@ -17998,6 +18267,7 @@
       "tests": [
         "TS-APP-E2E-INVOICES-SPEC-TS",
         "TS-APP-E2E-NEW-CUSTOMER-TO-PAID-INVOICE-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-FINANCE-PAYMENTS-TEST-TSX",
         "TS-APP-TESTS-FINANCE-DAILY-CLOSE-TEST-TSX",
         "TS-APP-TESTS-FINANCE-INTEGRITY-TEST-TS",
         "TS-APP-TESTS-FINANCE-SCREENS-TEST-TSX",
@@ -18710,6 +18980,7 @@
         "TS-APP-E2E-ACCOUNTING-RECONCILIATION-SPEC-TS",
         "TS-APP-E2E-ACCOUNTING-SPEC-TS",
         "TS-APP-TESTS-BANK-RECON-MATCH-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-ACCOUNTING-RECEIPTS-TEST-TSX",
         "TS-APP-TESTS-FINANCE-INTEGRITY-TEST-TS",
         "TS-APP-TESTS-FINANCE-NEW-SCREENS-TEST-TSX",
         "TS-APP-TESTS-FINANCE-TRANSPORT-TEST-TS",
@@ -22219,11 +22490,13 @@
         "TS-APP-TESTS-COMPONENT-PARTS-CATALOG-SEAM-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PARTS-NETWORK-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PORTAL-SELF-SERVICE-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-PORTAL-TECHNICIAN-PHONE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-PURCHASE-AGENT-QUOTATIONS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-STAGEPROGRESSBAR-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-PART-REQUESTS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKFLOWSTEPPER-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-WORKSHOP-APPROVAL-GAPS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-ESTIMATE-HEADER-TEST-TSX",
         "TS-APP-TESTS-FINANCE-QUOTES-BOARD-TEST-TSX",
         "TS-APP-TESTS-INVENTORY-BRANCH-STOCK-TEST-TSX",
@@ -25273,6 +25546,7 @@
       "tests": [
         "TS-APP-E2E-QUADRANTS-TECHBOARD-SPEC-TS",
         "TS-APP-E2E-TECHNICIAN-PORTAL-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-REGISTRY-TECHNICIANS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-LEADERBOARDS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-SCHEDULE-TEST-TSX",
@@ -47794,6 +48068,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-TESTS-COMPONENT-COMPLIANCE-REGISTERS-TEST-TSX",
+        "TS-APP-TESTS-PARTNER-FLEET-SCREENS-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-ACCOUNTING-TEST-TS",
         "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
@@ -49585,6 +49860,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-TESTS-COMPONENT-WORKSHOP-LIVE-WIRING-TEST-TSX",
+        "TS-APP-TESTS-PARTNER-INSURANCE-SCREENS-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-OBD-OTP-TEST-TS",
         "TS-SERVER-TESTS-OEM-SUBSCRIPTIONS-TEST-TS",
@@ -70700,6 +70976,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-TESTS-COMPONENT-REGISTRATION-LEGAL-LINKS-TEST-TSX",
+        "TS-APP-TESTS-PARTNER-ONBOARDING-SCREENS-TEST-TSX",
         "TS-APP-TESTS-RBAC-MATRIX-TEST-TS",
         "TS-APP-TESTS-VEHICLE-DRIVER-DOCUMENTS-FIXTURE-TEST-TSX",
         "TS-SERVER-TESTS-ACCOUNT-PAYMENTS-TEST-TS",
@@ -81050,6 +81327,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-TESTS-COMPLIANCE-TAX-SCREENS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-ACCOUNTING-ACCOUNTS-PAYABLE-TEST-TSX",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
       ]
     },

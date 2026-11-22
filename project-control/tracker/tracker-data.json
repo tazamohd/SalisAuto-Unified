@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-21",
+  "generatedAt": "2026-11-22",
   "domains": [
     {
       "id": "workshop",
@@ -1661,7 +1661,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "design",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Native · iOS",
@@ -1670,7 +1670,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "design",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "ProcurementPortal",
