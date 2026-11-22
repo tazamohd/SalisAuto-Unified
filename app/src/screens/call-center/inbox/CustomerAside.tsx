@@ -93,6 +93,26 @@ export function CustomerAside({
         <p className="m-0 text-[13px] text-muted">{t('This record is not linked to a customer.')}</p>
       )}
 
+      {/*  Inbox.dc.html writes one line here — «11 زيارة · رصيد 1,546.75 ·
+           يفضّل واتساب» — so the advisor answers knowing who this is to the
+           workshop. Two of its three facts have no source this screen's roles
+           may read: a customer balance exists only as the aging report
+           (`GET /accounting/reports/aging`), gated on `accounting:v`, which the
+           call-centre agent, advisor and receptionist do not hold; and the
+           preferred channel lives in the customer's own notification
+           preferences, whose routes refuse staff outright (403) rather than
+           hand one person the whole tenant's switches. The visit count is not
+           a field anywhere. These two are on the customer row this card has
+           already fetched, so they answer the same question at no cost. */}
+      {customer.data ? (
+        <p className="m-0 text-xs text-muted">
+          {t('Last visit')}: {customer.data.last} &middot; {t('Lifetime')}{' '}
+          <span dir="ltr" className="font-mono">
+            {customer.data.spent}
+          </span>
+        </p>
+      ) : null}
+
       {jobLinks.length > 0 ? (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {jobLinks.map((job) => (

@@ -31,11 +31,15 @@ import { detailRoute, isDone, isInProgress, todayIso, type AppointmentRow } from
  *  the screen rather than inside its card. */
 export function TechnicianPortal() {
   const { t } = usePreferences()
-  const { userName, roleLabel } = useSession()
+  const { userName, roleLabel, can } = useSession()
   const isMobile = useIsMobile()
 
   const jobs = useCollection('jobs')
-  const appointments = useCollection('appointments')
+  /* The QC inspector holds `portaltech` but not `appointments`, so for them the
+   * read would only ever 403 and paint an error over a working portal. Asked
+   * only of a role that may read it; otherwise the schedule is left out. */
+  const mayReadSchedule = can('appointments', 'v')
+  const appointments = useCollection('appointments', undefined, { enabled: mayReadSchedule })
   /* The shift chip's truth: this technician's own punches, newest first. The
    *  live build reads them through the same collection the attendance screen
    *  does; a build with no API holds no punches (the fixture stays empty by
@@ -60,7 +64,7 @@ export function TechnicianPortal() {
     { label: 'Assigned', value: active.length },
     { label: 'In Progress', value: rows.filter(isInProgress).length },
     { label: 'Completed', value: rows.filter(isDone).length },
-    { label: 'Today', value: schedule.length },
+    ...(mayReadSchedule ? [{ label: 'Today', value: schedule.length }] : []),
   ] as const
 
   return (
@@ -100,7 +104,7 @@ export function TechnicianPortal() {
             </Link>
           )}
         </div>
-        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <dl className={mayReadSchedule ? 'grid grid-cols-2 gap-2 sm:grid-cols-4' : 'grid grid-cols-3 gap-2'}>
           {stats.map((stat) => (
             <div key={stat.label} className="rounded-[10px] bg-white/10 p-2.5 text-center">
               <dd className="font-display text-xl font-black leading-none" dir="ltr">
@@ -122,7 +126,7 @@ export function TechnicianPortal() {
       </section>
 
       {jobs.isLoading ? (
-        <Loading label="Loading your jobs..." />
+        <Loading label={t('Loading your jobs...')} />
       ) : jobs.isError ? (
         <ErrorState description={jobs.error?.message} onRetry={() => void jobs.refetch()} />
       ) : rows.length === 0 ? (
@@ -248,6 +252,8 @@ export function TechnicianPortal() {
       )}
 
       {/* Today's board: a wide row on a desktop, a card on a phone. */}
+      {mayReadSchedule ? (
+        <>
       <h2 className="font-display text-[13px] font-bold text-heading">{t("Today's Schedule")}</h2>
       {appointments.isLoading ? (
         <Loading inline label="Loading schedule..." />
@@ -317,6 +323,8 @@ export function TechnicianPortal() {
         </ul>
         )
       }
+        </>
+      ) : null}
 
       {/* The screen's one primary action, on a phone in the action bar at the
           foot of the screen rather than inside the card — a thumb reaches the

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { setViewportWidth } from '@/test-setup'
-import { Customers } from '@/screens/registry/Registries'
+import { Customers } from '@/screens/registry/Customers'
 import { RepositoryError } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 

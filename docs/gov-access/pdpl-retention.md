@@ -154,14 +154,28 @@ What OC-03 needed and this task did not build:
 
 ### 6. The scheduler, for a multi-replica deployment
 
-The job is an in-process `setInterval`, like the approval-reminder worker, and a
-multi-replica deployment would run it in every replica. That is **safe** rather
-than merely tolerable — the unique index on `retention_erasures` means the
-second replica claims nothing and anonymises nothing, which
-`tests/retention.test.ts` proves by running the engine twice — but it would
-write one `retention_runs` row per replica per night, which is noise on the
-admin screen. Moving this to a job-runner with a lease is an operational item,
-not a correctness one, and the engine would not change.
+**Closed on the duplicate-run question (2026-11-14).** The job is an in-process
+`setInterval`, like the approval-reminder worker, but the tick now takes a
+**lease** before it does anything: `server/src/jobs/lease.ts` takes a
+PostgreSQL advisory lock inside a transaction that stays open for the length of
+the work, so a second API replica asks for the same lock and is refused, and a
+tick that outlives its interval is not joined by the next one. PostgreSQL
+releases the lock when the transaction ends — including when the process is
+killed, because the connection dies with it — so there is no lease row to
+expire and no stale holder to reap. The same lease covers the approval-reminder
+worker (`server/src/jobs/approval-link-reminders.ts`) and the expiry sweep
+(`server/src/jobs/document-expiry.ts`).
+
+The unique index on `retention_erasures` remains the second line of defence:
+`tests/retention.test.ts` proves by running the engine twice that a second
+pass claims nothing and anonymises nothing. The lease means the second pass
+does not happen in the first place, and the admin screen shows one
+`retention_runs` row per night rather than one per replica.
+
+**Still open — operational, not correctness.** Moving the worker out of the API
+process into a separate job-runner is still an operational item; the engine
+would not change. The lease makes a multi-replica deployment correct today; it
+does not make the API the right place to run a nightly job.
 
 ### 7. The classes added to close the coverage gap, and the two limits they hit
 

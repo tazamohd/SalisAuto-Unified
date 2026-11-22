@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-11-21",
+  "source": {
+    "registry": "project-control/MASTER_REGISTRY.json",
+    "matrix": "project-control/mvp/MVP_CAPABILITY_MATRIX.csv",
+    "detector": "app/scripts/build-registry.mjs (VITEST_SCREEN_TESTS)"
+  },
+  "rule": "scopeClass=MVP AND deliveryClassification=\"NEEDS OWNERSHIP FIX\" AND registry status=DATA_BACKED",
+  "total": 0,
+  "byAction": {},
+  "byModuleGroup": {},
+  "rows": []
+}

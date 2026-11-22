@@ -175,7 +175,7 @@ stateDiagram-v2
 | F-079 | `/purchase-agent-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-080 | `/purchase-agent-tasks` | app | yes | yes | yes | yes | verified | yes |
 | F-081 | `/purchase-agent-quotations` | app | yes | yes | yes | yes | verified | yes |
-| F-082 | `/purchase-agent-payments` | app | **mock** | yes | yes | yes | verified | yes |
+| F-082 | `/purchase-agent-payments` | app | yes | yes | yes | yes | verified | yes |
 | F-083 | `/purchase-agent-delivery` | app | yes | yes | yes | yes | verified | yes |
 | F-084 | `/purchase-agent-orders` | app | yes | yes | yes | yes | verified | yes |
 | F-085 | `/purchase-agent-suppliers` | app | yes | yes | yes | yes | verified | yes |
@@ -185,7 +185,6 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **1 of 17 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **4 of 39 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 of 4 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 

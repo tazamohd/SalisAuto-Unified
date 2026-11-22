@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
-import { ErrorState, Loading, SuccessState } from '@/components/ui/States'
+import { ErrorState, Loading, ReadOnlyNotice, SuccessState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { isLive, repository } from '@/data/repository'
@@ -318,6 +318,12 @@ export function KioskCheckIn() {
         <LanguageToggle />
       </header>
 
+      {isLive ? null : (
+        <div className="px-6 pt-4">
+          <ReadOnlyNotice message={t('This build reads demo data. Saving needs the API — set VITE_API_URL.')} />
+        </div>
+      )}
+
       {/* Progress indicator */}
       <div
         role="group"
@@ -550,7 +556,7 @@ function IdentifyStep({
       </div>
 
       {error ? (
-        <p role="alert" className="text-sm text-salis-red">
+        <p role="alert" className="text-sm text-orange-ink">
           {t('We could not reach the workshop’s records. Please try again.')}
         </p>
       ) : null}

@@ -55,8 +55,14 @@ describe('retired technician job lists', () => {
 
   it.each(RETIRED)('%s redirects to the one job list', async (route) => {
     mount(route)
-    await waitFor(() => expect(screen.getByTestId('path').textContent).toBe(KEPT))
-  })
+    /* The redirect only lands once the kept screen's lazy chunk has been
+     * transformed and loaded. On a loaded machine (the full suite runs 384
+     * files in parallel) that transform takes seconds, so the default one-
+     * second waitFor window failed the test here while the same test passed
+     * in isolation — a flake in the test's window, not a behaviour change.
+     * The assertion is unchanged; only the window is generous. */
+    await waitFor(() => expect(screen.getByTestId('path').textContent).toBe(KEPT), { timeout: 15_000 })
+  }, 20_000)
 
   it('the kept list renders real job cards with counts and stage progress', async () => {
     mount(KEPT)

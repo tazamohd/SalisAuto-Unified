@@ -5041,12 +5041,65 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Automatic Reordering": "إعادة الطلب التلقائية",
   "Rules that raise a purchase order when stock crosses its reorder point.": "قواعد تُصدر أمر شراء عندما يتجاوز المخزون حد إعادة الطلب.",
   "Low stock alerts": "تنبيهات انخفاض المخزون",
-  /* Walk-in kiosk: the idle reset that clears an untouched terminal. */
-  "Still there? This screen clears in {seconds} seconds. Touch anywhere to continue.": "هل ما زلت هنا؟ ستُمسح هذه الشاشة خلال {seconds} ثانية. المس أي مكان للمتابعة.",
-  "Try again in": "أعد المحاولة خلال",
-  "You can sign in again now.": "يمكنك تسجيل الدخول مجددًا الآن.",
+  "Performance metrics not available": "مقاييس الأداء غير متاحة",
+  "Average delivery time, on-time rate and fill rate are computed by the server once order history exists.": "يحسب الخادم متوسط وقت التسليم ومعدل الالتزام بالمواعيد ومعدل تنفيذ الطلبات عند توفر سجل الطلبات.",
+  // Technicians & bays — the TechBoard port of Service Bay Dashboard.
+  // Workshop flow port — group D (ShiftRoster, TechMyJobs, TechnicianProfile, RepairGuide)
+  "No shift": "لا وردية",
+  "Current job": "المهمة الحالية",
+  "Daily hours": "الساعات اليومية",
+  "Repair guide": "دليل الإصلاح",
+  "Library": "المكتبة",
+  "guides": "دليلاً",
+  "Standard time": "الوقت المعياري",
+  "Bulletin": "نشرة",
+  // Workshop flow port — group B (billing & reporting)
+  "A payment cannot exceed the outstanding balance.": "لا يمكن أن تتجاوز الدفعة الرصيد المستحق.",
+  "A payment must be greater than zero.": "يجب أن تكون الدفعة أكبر من الصفر.",
+  "Back to the invoice": "العودة إلى الفاتورة",
+  //  The cash a cashier hands back, which is what the board calls it. The bare
+  //  word "Change" is the app's verb (sign-in, the new-customer form) and the
+  //  generated dictionary reads it as variance, so this needs its own key.
+  "Collected today": "المُحصّل اليوم",
+  "Enter the amount received.": "أدخل المبلغ المستلم.",
+  "No accounts in this bucket": "لا توجد حسابات في هذه الفئة",
+  "Oldest": "الأقدم",
+  "Open an invoice and choose Record payment.": "افتح فاتورة واختر تسجيل دفعة.",
+  "Payment status": "حالة الدفع",
+  "Tendered": "المدفوع نقداً",
+  // Report export — explicit empty list state (lead integration)
+  "This list has no rows yet": "لا توجد صفوف في هذه القائمة بعد",
+  // Goods receipt — scan field and stock band (design port, group C)
+  // Identity and approvals boards (design port, group A). Board Arabic where drawn.
+  "Create account": "إنشاء حساب",
+  "New workshop?": "ورشة جديدة؟",
+  "Set up in about 10 minutes": "الإعداد في نحو ١٠ دقائق",
+  "Sign in to your workshop": "سجّل الدخول إلى ورشتك",
+  "Fewer": "إنقاص",
+  "Change number": "تغيير الرقم",
   "Resend available in": "إعادة الإرسال متاحة خلال",
   "You can request a new code now.": "يمكنك طلب رمز جديد الآن.",
+  "App": "التطبيق",
+  //  The filtered-empty state, which the queue's all-clear state must not be
+  //  mistaken for.
+  //  The sign-in, OTP and two-factor screens share one navy footer, and it was
+  //  the last English on all three in an Arabic session. The dictionary already
+  //  reads the brand as «ساليس أوتو» elsewhere, so the footer follows it.
+  //  A fleet contract's own state, which the tracking list renders through
+  //  `t()` the way it already renders «active».
+  "renewal": "قابل للتجديد",
+  // Workshop flow port — group A (Approvals, NotificationSettings, SignIn, VerifyCode, WorkshopSetup)
+  "Please enter your email address.": "أدخل بريدك الإلكتروني.",
+  "Please enter your password.": "أدخل كلمة المرور.",
+  "Your whole workshop on one screen": "ورشتك كلها في شاشة واحدة",
+  "Job cards, parts, appointments and ZATCA invoices — Arabic first, built for Saudi workshops.": "بطاقات العمل وقطع الغيار والمواعيد وفواتير زاتكا — العربية أولاً، ومصمم للورش السعودية.",
+  "Enter the trade name": "أدخل الاسم التجاري",
+  "Pick at least one working day": "اختر يوم عمل واحداً على الأقل",
+  // Auth lockout countdown (sign-in screen)
+  "Try again in": "أعد المحاولة خلال",
+  "You can sign in again now.": "يمكنك تسجيل الدخول مجددًا الآن.",
+  /* Walk-in kiosk: the idle reset that clears an untouched terminal. */
+  "Still there? This screen clears in {seconds} seconds. Touch anywhere to continue.": "هل ما زلت هنا؟ ستُمسح هذه الشاشة خلال {seconds} ثانية. المس أي مكان للمتابعة.",
   "A new workflow is saved as a draft. Activate it from the list once it applies to something.": "يُحفَظ سير العمل الجديد كمسودة. فعّله من القائمة بعد أن تحدّد ما ينطبق عليه.",
   "A workflow needs at least one step.": "يحتاج سير العمل إلى خطوة واحدة على الأقل.",
   "A workflow can have at most 10 steps. Remove the extra steps before saving.": "لا يزيد سير العمل على 10 خطوات. احذف الخطوات الزائدة قبل الحفظ.",
@@ -5079,4 +5132,12 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Every job from check-in to delivery": "كل أمر عمل من الاستلام حتى التسليم",
   "Estimates, invoices and payments in SAR": "عروض الأسعار والفواتير والمدفوعات بالريال السعودي",
   "Arabic and English on any device": "العربية والإنجليزية على أي جهاز",
+  // Message templates: the editor panel while no template is open.
+  "A template you create opens here for editing.": "يُفتح هنا القالب الذي تنشئه لتحريره.",
+  "Pick a template from the list to edit it here.": "اختر قالبًا من القائمة لتحريره هنا.",
+  // Audit log: the Export button.
+  "Could not export the audit log": "تعذّر تصدير سجل التدقيق",
+  // Supplier portal: the purchase-order status and the orders export.
+  "receiving": "قيد الاستلام",
+  "Could not export the orders": "تعذّر تصدير الطلبات",
 }

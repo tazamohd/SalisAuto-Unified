@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { CustomerAppServiceTracking } from '@/screens/customer-app/CustomerApp'
 
 /** The customer app ported onto the workshop-flow boards: `CustomerHome` and
  *  `CustomerJob`. What is pinned is what the port added on real data — the
@@ -105,6 +110,18 @@ describe('CustomerJob (service tracking)', () => {
     await tracking()
     expect(await screen.findByRole('button', { name: 'Review and approve' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/customer-app/home')
+  })
+
+  it('counts the stages before the current one as complete, matching the timeline\'s "Done" labels', async () => {
+    /* It used to count the stage the car is in as complete too, so the
+     * summary read one stage ahead of the timeline beneath it. */
+    live.api!.list.mockResolvedValue({ cards: [] })
+    await tracking()
+    const timeline = await screen.findByRole('list', { name: 'Progress' })
+    const steps = within(timeline).getAllByRole('listitem')
+    const done = within(timeline).queryAllByText('Done').length
+    expect(within(timeline).getAllByText('In progress')).toHaveLength(1)
+    expect(screen.getByText(`${done} / ${steps.length}`)).toBeInTheDocument()
   })
 
   it('does not offer another job’s approval on this job', async () => {

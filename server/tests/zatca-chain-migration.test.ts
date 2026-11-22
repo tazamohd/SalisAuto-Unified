@@ -20,7 +20,31 @@ import { loadDotEnvFile, loadEnv } from '../src/env'
 import { v1Hash, verifyChain } from '../src/zatca/chain'
 import type { Tx } from '../src/db/tenant'
 
-const DB = 'salis_zatca_migration_test'
+/** The scratch database this file builds and migrates.
+ *
+ *  Named from `TEST_DATABASE`, the same variable `tests/harness.ts` honours,
+ *  so two suite runs against one PostgreSQL instance do not collide on it.
+ *  A fixed name did collide: this file creates its own database rather than
+ *  using the harness's, because it needs the schema at 0046 before 0047 is
+ *  applied — so it never went through the harness's per-run database, and it
+ *  kept a hardcoded name. The second concurrent run reached
+ *  `create database salis_zatca_migration_test` while the first still held
+ *  it and failed with `duplicate key value violates unique constraint
+ *  "pg_database_datname_index"` — a whole file of five tests, skipped.
+ *
+ *  The suffix keeps it distinct from the harness's own database, which the
+ *  harness drops and rebuilds per file; the two must not be the same name.
+ *  The base is folded to a bare identifier and clipped to PostgreSQL's
+ *  63-byte limit, the same way `scratchDatabaseName` folds the drill's
+ *  scratch name.
+ */
+function scratchDatabaseName(testDatabase: string): string {
+  const suffix = '_zatca_migration'
+  const base = testDatabase.toLowerCase().replace(/[^a-z0-9_]/g, '_')
+  return `${base.slice(0, 63 - suffix.length)}${suffix}`
+}
+
+const DB = scratchDatabaseName(process.env.TEST_DATABASE ?? 'salis_auto_test')
 const ORG = '01JMIGRATIONORG00000000001'
 const here = fileURLToPath(new URL('.', import.meta.url))
 const migrations = resolve(here, '..', 'drizzle')
@@ -147,5 +171,33 @@ describe('0047 migrates the v1 chain forward', () => {
     await expect(
       platform((tx) => tx.execute(sql`update invoices set icv = 2 where code = 'INV-2026-0001' and org_id = ${ORG}`)),
     ).rejects.toThrow()
+  })
+})
+
+/** The scratch database's name is a contract, not an implementation detail.
+ *
+ *  Two suite runs against one PostgreSQL instance must not land on the same
+ *  database, or the second one fails to create it and loses the whole file.
+ *  The name therefore comes from `TEST_DATABASE`, which the harness already
+ *  uses to keep concurrent runs apart. */
+describe('the scratch database name', () => {
+  it('differs between two test databases, so concurrent runs do not collide', () => {
+    expect(scratchDatabaseName('salis_auto_test')).not.toBe(scratchDatabaseName('salis_after1'))
+  })
+
+  it('is not the harness database, which the harness drops and rebuilds per file', () => {
+    expect(scratchDatabaseName('salis_auto_test')).not.toBe('salis_auto_test')
+  })
+
+  it('is a bare identifier within PostgreSQL\'s 63-byte limit', () => {
+    const name = scratchDatabaseName('salis_auto_test')
+    expect(name).toMatch(/^[a-z0-9_]+$/)
+    expect(name.length).toBeLessThanOrEqual(63)
+    // A long TEST_DATABASE is clipped, not rejected: the suite must still run.
+    expect(scratchDatabaseName('x'.repeat(200)).length).toBeLessThanOrEqual(63)
+  })
+
+  it('folds characters PostgreSQL would reject in an unquoted identifier', () => {
+    expect(scratchDatabaseName('My Test-DB!')).toBe('my_test_db__zatca_migration')
   })
 })

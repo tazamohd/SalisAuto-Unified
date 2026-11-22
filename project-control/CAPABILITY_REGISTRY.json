@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-20",
+  "generatedAt": "2026-11-21",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1556,
-    "endpointsTotal": 1556
+    "endpointsMapped": 1558,
+    "endpointsTotal": 1558
   },
   "capabilities": [
     {
@@ -940,7 +940,7 @@
         "F-088",
         "F-089"
       ],
-      "dataBackedScreens": 16,
+      "dataBackedScreens": 17,
       "entities": [
         "partWarrantyClaims",
         "purchaseOrders",
@@ -1895,7 +1895,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 71,
+      "endpointCount": 72,
       "endpoints": [
         "API-GET-APPROVALS",
         "API-APPROVALLINES-GET-LIST",
@@ -1903,6 +1903,7 @@
         "API-GET-APPROVALS-LINES-ID-HISTORY",
         "API-APPROVALLINES-GETEXPORT",
         "API-GET-AUDIT-LOG",
+        "API-GET-AUDIT-LOG-EXPORT",
         "API-COMPLIANCEOBLIGATIONS-GET-LIST",
         "API-COMPLIANCEOBLIGATIONS-POST-LIST",
         "API-COMPLIANCEOBLIGATIONS-DELETEID",
@@ -2749,13 +2750,14 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 21,
+      "endpointCount": 22,
       "endpoints": [
         "API-PATCH-CUSTOMER-APP-CATALOGUE-CANNED-JOBS-ID",
         "API-PATCH-CUSTOMER-APP-CATALOGUE-PARTS-ID",
         "API-GET-CUSTOMER-APP-INSURANCE",
         "API-POST-CUSTOMER-APP-INSURANCE-INCIDENTS",
         "API-POST-CUSTOMER-APP-INVOICES-ID-PAY-ONLINE",
+        "API-GET-CUSTOMER-APP-LOANS",
         "API-GET-CUSTOMER-APP-MARKETPLACE",
         "API-GET-CUSTOMER-APP-NOTIFICATION-PREFERENCES",
         "API-PUT-CUSTOMER-APP-NOTIFICATION-PREFERENCES-CHANNEL-EVENT",

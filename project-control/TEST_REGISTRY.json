@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-20",
+  "generatedAt": "2026-11-21",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 948,
-    "cases": 9729,
+    "suites": 1014,
+    "cases": 10045,
     "byKind": {
-      "INVENTORY_INTEGRITY": 435,
+      "INVENTORY_INTEGRITY": 437,
       "ACCESSIBILITY": 22,
       "E2E": 922,
-      "FINANCIAL_INTEGRITY": 604,
-      "SECURITY": 342,
-      "UNIT_OR_API": 6989,
+      "FINANCIAL_INTEGRITY": 632,
+      "SECURITY": 343,
+      "UNIT_OR_API": 7274,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -1192,7 +1192,7 @@
         "inventory page loads",
         "parts network dashboard loads",
         "parts network requests page loads",
-        "parts network quotations loads and sorting works",
+        "parts network quotations loads and shows its empty state",
         "parts network orders loads",
         "purchase order detail loads",
         "inventory reports loads"
@@ -5802,7 +5802,7 @@
         "navigate from job cards list to job detail",
         "workshop full lifecycle renders each stage",
         "technician cannot approve QC (segregation of duties)",
-        "estimate totals are computed from line items"
+        "estimate totals come from the linked estimate, never from design fixtures"
       ],
       "caseCount": 8,
       "touches": [
@@ -6515,13 +6515,16 @@
       ],
       "cases": [
         "lists staff from the API rather than the fixture rows",
+        "names each role as the reader says it, never the role's id read as a word",
         "creates a staff account directly and shows the one-time password"
       ],
-      "caseCount": 2,
+      "caseCount": 3,
       "touches": [],
       "touchesRoles": [
         "owner",
         "parts",
+        "hr",
+        "qc",
         "technician"
       ]
     },
@@ -6775,6 +6778,43 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-AUTH-TWOFACTOR-LIVE-TEST-TSX",
+      "file": "app/tests/auth-twofactor-live.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TwoFactorVerification (live, with a sign-in ticket)",
+        "TwoFactorVerification (live, no ticket)"
+      ],
+      "cases": [
+        "redeems the ticket through /auth/2fa/verify and lands the session",
+        "routes a must-change-password redemption to the change-password screen",
+        "shows the refusal beside the field and keeps the ticket for a retry",
+        "says the factor is unavailable rather than accepting an unverifiable code"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/two-factor-verification",
+          "norm": "two-factor-verification"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/force-password-change",
+          "norm": "force-password-change"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-AUTH-VERIFICATION-LIVE-TEST-TSX",
@@ -7222,6 +7262,195 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-ACCOUNTS-PAYABLE-TEST-TSX",
+      "file": "app/tests/component/accounting-accounts-payable.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Accounts payable"
+      ],
+      "cases": [
+        "prints the bills the server holds",
+        "takes the KPIs and the aging from the server summary",
+        "says there are no supplier bills yet when the register is empty",
+        "shows the load error when the bills cannot be read"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-RECEIPTS-TEST-TSX",
+      "file": "app/tests/component/accounting-receipts.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Receipts register"
+      ],
+      "cases": [
+        "prints the receipts the server holds",
+        "offers a role that may take money the button that raises a receipt",
+        "says there are no receipts yet when the register is empty",
+        "shows the load error when the receipts cannot be read",
+        "hides the raise-a-receipt button from a role that may not take money"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-ASSETSMANAGEMENT-TEST-TSX",
+      "file": "app/tests/component/accounting/AssetsManagement.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AssetsManagement"
+      ],
+      "cases": [
+        "renders the heading and the named trial-balance gap, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/assets-management",
+          "norm": "assets-management"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-CHARTOFACCOUNTS-TEST-TSX",
+      "file": "app/tests/component/accounting/ChartOfAccounts.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ChartOfAccounts"
+      ],
+      "cases": [
+        "renders the heading, a real account row and its balance, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/chart-of-accounts",
+          "norm": "chart-of-accounts"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-EQUITYMANAGEMENT-TEST-TSX",
+      "file": "app/tests/component/accounting/EquityManagement.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "EquityManagement"
+      ],
+      "cases": [
+        "renders the heading and the named trial-balance gap, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/equity-management",
+          "norm": "equity-management"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-EXPENSES-TEST-TSX",
+      "file": "app/tests/component/accounting/Expenses.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Expenses"
+      ],
+      "cases": [
+        "renders the heading, a real expense row and its amount, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/expenses",
+          "norm": "expenses"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-EXPENSETRACKING-TEST-TSX",
+      "file": "app/tests/component/accounting/ExpenseTracking.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ExpenseTracking"
+      ],
+      "cases": [
+        "renders the heading, a real expense claim and the record count, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/expense-tracking",
+          "norm": "expense-tracking"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-FINANCIALSTATEMENTS-TEST-TSX",
+      "file": "app/tests/component/accounting/FinancialStatements.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "FinancialStatements"
+      ],
+      "cases": [
+        "renders the heading and the assets total the chart of accounts carries, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/financial-statements",
+          "norm": "financial-statements"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-LIABILITIESMANAGEMENT-TEST-TSX",
+      "file": "app/tests/component/accounting/LiabilitiesManagement.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "LiabilitiesManagement"
+      ],
+      "cases": [
+        "renders the heading and the named trial-balance gap, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/liabilities-management",
+          "norm": "liabilities-management"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-ACCOUNTS-PAYABLE-TEST-TSX",
       "file": "app/tests/component/accounts-payable.test.tsx",
       "kind": "UNIT_OR_API",
@@ -7301,9 +7530,12 @@
         "renders the header, the Change Password form with the right autocomplete hints",
         "validates the confirmation on blur, before any submit, and clears it once it matches",
         "lists what the server recorded, groups entries by day, and pins IPs LTR",
-        "filters by category chip and reports an honest empty state"
+        "filters by category chip and reports an honest empty state",
+        "exports the chosen category as a CSV file the browser saves",
+        "says so when the export is refused, rather than doing nothing",
+        "offers no Export to a role without the audit export grant"
       ],
-      "caseCount": 7,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -7357,7 +7589,8 @@
         }
       ],
       "touchesRoles": [
-        "owner"
+        "owner",
+        "advisor"
       ]
     },
     {
@@ -7637,6 +7870,53 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-APPOINTMENTS-REGISTRY-TEST-TSX",
+      "file": "app/tests/component/appointments-registry.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Appointments"
+      ],
+      "cases": [
+        "renders the bookings the collection holds, with their vehicle, plate, bay and technician",
+        "counts the bookings by status rather than making the reader count them",
+        "narrows the list to the status that was chosen",
+        "gives the create action to a role that may create, and to nobody else",
+        "offers the calendar view beside the list"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "advisor",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-AUTH-CUSTOMER-REGISTER-TEST-TSX",
+      "file": "app/tests/component/auth-customer-register.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Customer registration"
+      ],
+      "cases": [
+        "asks for a garage before it offers a registration form",
+        "shows the details form for the garage the visitor picked",
+        "refuses an empty registration and names the fields that caused it",
+        "puts the server refusal on the field the server blamed",
+        "sends the registration and moves to the code step"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-register",
+          "norm": "customer-register"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-BACKUP-TEST-TSX",
       "file": "app/tests/component/backup.test.tsx",
       "kind": "UNIT_OR_API",
@@ -7737,6 +8017,22 @@
         "collapses to one string when a key has no Arabic yet"
       ],
       "caseCount": 6,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-BILLING-SALESMANAGEMENT-TEST-TSX",
+      "file": "app/tests/component/billing/SalesManagement.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SalesManagement"
+      ],
+      "cases": [
+        "renders the heading, an invoice row and that invoice’s total, in English and Arabic",
+        "says the sales targets are the server’s, and invents no period total"
+      ],
+      "caseCount": 2,
       "touches": [],
       "touchesRoles": []
     },
@@ -8126,16 +8422,19 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
+        "ComplianceManagement — fixture refusal (D1)",
         "ComplianceManagement"
       ],
       "cases": [
+        "keeps an obligation create open and reports the fixture refusal",
+        "offers only legal moves and leaves an open obligation open when the fixture refuses",
         "records an obligation through the form, and it appears in the register",
         "offers only the moves the transition table allows, and a move is a real write",
         "fixture build: explains the missing aggregates instead of counting the rows it holds",
         "live build: shows each register the role may view from its own server aggregate",
         "hides create and lifecycle controls from a role without the compliance grant"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -8148,26 +8447,36 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
+        "ISOQualityManagement — fixture refusal (D1)",
         "ISOQualityManagement",
+        "EnvironmentalCompliance — fixture refusal (D1)",
         "EnvironmentalCompliance",
+        "SafetyIncidents — fixture refusal (D1)",
         "SafetyIncidents",
+        "EquipmentCalibration — fixture refusal (D1)",
         "EquipmentCalibration",
+        "ContractManagement — fixture refusal (D1)",
         "ContractManagement"
       ],
       "cases": [
+        "refuses a fixture nonconformity without adding it or advancing its lifecycle",
         "raises a nonconformity through the form and walks it one legal step",
         "fixture build names the aggregate; live build shows the server figures and no score",
         "gives a technician no write controls",
+        "refuses a disposal create and leaves a seeded pending record unchanged",
         "adds a disposal record through the form and offers only collect or cancel",
         "live build: names the unconfigured permit limits (D-071) instead of assuming one",
+        "refuses a fixture incident and does not move a seeded report to investigating",
         "reports an incident through the form and moves it to investigating",
         "live build: says \"none on record\" rather than counting days from nowhere",
+        "refuses fixture equipment creation and an out-of-service transition",
         "adds equipment with its own interval and takes it out of service",
         "live build: derives next due from the server and names the due-soon decision (D-070)",
+        "refuses fixture contract creation and leaves a seeded draft inactive",
         "drafts a contract with an other counterparty and activates it",
         "links to the fleet contracts rather than duplicating them, and gives owner read only"
       ],
-      "caseCount": 11,
+      "caseCount": 16,
       "touches": [
         {
           "method": null,
@@ -8310,7 +8619,8 @@
         "Edit Customer",
         "Delete Customer",
         "RBAC",
-        "mobile"
+        "mobile",
+        "Customer registry"
       ],
       "cases": [
         "opens the CRUD modal — the CTA is no longer inert",
@@ -8324,9 +8634,11 @@
         "leaves the record alone when the confirmation is cancelled",
         "gives a technician no write controls and no contact details",
         "lets an advisor create and edit but not delete",
-        "keeps the row actions reachable in the designed card layout at 390"
+        "keeps the row actions reachable in the designed card layout at 390",
+        "says there are no customers yet when the registry is empty",
+        "shows the load error when the registry read fails"
       ],
-      "caseCount": 12,
+      "caseCount": 14,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -8639,6 +8951,49 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-INBOX-MOBILE-TEST-TSX",
+      "file": "app/tests/component/customer-app-inbox-mobile.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerAppNotifications — phone layout",
+        "CustomerAppOrders — phone layout"
+      ],
+      "cases": [
+        "gives every notification its own card at 390px, with the server\\u2019s counts",
+        "marks one read and then all read from the phone",
+        "says so when the inbox is empty",
+        "reports a failed inbox with a way back",
+        "leaves the wide composition to the desktop",
+        "gives every job, estimate and invoice its own card at 390px",
+        "opens the service tracking of the job it taps",
+        "says so when there is nothing ordered yet",
+        "reports a failed collection with a way back",
+        "leaves the wide composition to the desktop"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-app/notifications",
+          "norm": "customer-app/notifications"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/orders",
+          "norm": "customer-app/orders"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/service-tracking",
+          "norm": "customer-app/service-tracking"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-INSURANCE-TEST-TSX",
       "file": "app/tests/component/customer-app-insurance.test.tsx",
       "kind": "UNIT_OR_API",
@@ -8661,6 +9016,31 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-LOANS-TEST-TSX",
+      "file": "app/tests/component/customer-app-loans.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerAppLoans"
+      ],
+      "cases": [
+        "shows the borrower\\'s contract with its monthly instalment from the server",
+        "says there is no finance when the borrower has none",
+        "shows the server\\'s refusal instead of an invented contract"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-app/loans",
+          "norm": "customer-app/loans"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-MARKETPLACE-TEST-TSX",
       "file": "app/tests/component/customer-app-marketplace.test.tsx",
       "kind": "UNIT_OR_API",
@@ -8677,6 +9057,76 @@
       ],
       "caseCount": 5,
       "touches": [],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-MOBILE-TEST-TSX",
+      "file": "app/tests/component/customer-app-mobile.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerAppHome — phone layout",
+        "CustomerAppGarage — phone layout",
+        "CustomerAppAppointments — phone layout",
+        "CustomerAppServiceTracking — phone layout",
+        "the customer app’s phone layouts keep their states"
+      ],
+      "cases": [
+        "recomposes the screen as cards of labelled lines at 390px",
+        "keeps the track-service action on the phone",
+        "leaves the wide composition to the desktop",
+        "gives every car its own card at 390px",
+        "says so when the customer has no car yet",
+        "leaves the wide composition to the desktop",
+        "gives every booking its own card at 390px, and keeps the booking action",
+        "sends the customer to the form that books",
+        "leaves the wide composition to the desktop",
+        "splits the car and the rail into two cards at 390px, and keeps the back link",
+        "pins the approval action on the phone when the server says an estimate waits",
+        "leaves the wide composition to the desktop",
+        "shows the loading state under the phone header",
+        "shows the error state under the phone header, with a way back"
+      ],
+      "caseCount": 14,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-approval",
+          "norm": "estimate-approval"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/home",
+          "norm": "customer-app/home"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal/booking",
+          "norm": "customer-portal/booking"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/orders",
+          "norm": "customer-app/orders"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/garage",
+          "norm": "customer-app/garage"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/service-tracking",
+          "norm": "customer-app/service-tracking"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/appointments",
+          "norm": "customer-app/appointments"
+        }
+      ],
       "touchesRoles": [
         "customer"
       ]
@@ -8723,6 +9173,57 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-PROFILE-TEST-TSX",
+      "file": "app/tests/component/customer-app-profile.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerAppProfile"
+      ],
+      "cases": [
+        "opens the wallet from its row",
+        "opens orders, insurance and loans from their rows",
+        "signing out leaves the customer app for the login screen",
+        "renders the rows in Arabic"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-app/profile",
+          "norm": "customer-app/profile"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/wallet",
+          "norm": "customer-app/wallet"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/orders",
+          "norm": "customer-app/orders"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/insurance",
+          "norm": "customer-app/insurance"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/loans",
+          "norm": "customer-app/loans"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-WALLET-TEST-TSX",
       "file": "app/tests/component/customer-app-wallet.test.tsx",
       "kind": "UNIT_OR_API",
@@ -8759,9 +9260,10 @@
         "shows the approval card only when the server says an estimate is waiting, and opens the minted link",
         "fixture build (no API): no approval card is drawn",
         "pins \"Review and approve\" when this job has an estimate waiting",
+        "counts the stages before the current one as complete, matching the timeline\\'s \"Done\" labels",
         "does not offer another job’s approval on this job"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
@@ -8804,12 +9306,15 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "CustomerApproval — demo build refuses to sign"
+        "CustomerApproval — demo build refuses to sign",
+        "CustomerApproval — phone layout"
       ],
       "cases": [
-        "shows a disabled send button and the no-API note, and never calls the OTP endpoints"
+        "shows a disabled send button and the no-API note, and never calls the OTP endpoints",
+        "shows the visible heading, the summary and the refusal at 390px",
+        "keeps the wide composition on a wide viewport"
       ],
-      "caseCount": 1,
+      "caseCount": 3,
       "touches": [
         {
           "method": null,
@@ -9006,6 +9511,21 @@
         "technician",
         "manager"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMERS-CUSTOMERSLIST-TEST-TSX",
+      "file": "app/tests/component/customers/CustomersList.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomersList"
+      ],
+      "cases": [
+        "renders the registry heading, a customer row and the total, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
@@ -9378,6 +9898,151 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-FINANCE-AGGREGATES-TEST-TSX",
+      "file": "app/tests/component/finance-aggregates.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "ExpensesManagement (live aggregate)",
+        "WarrantyManagement (live aggregate)"
+      ],
+      "cases": [
+        "takes its board counts from the server summary, not the page of rows",
+        "offers approve on a pending claim and pay on an approved one, calling the named routes",
+        "shows no lifecycle action for a role that holds no grant",
+        "reports a refused transition through the error toast, not a silent drop",
+        "derives its board from the server summary: statuses by coverage end, not by page",
+        "carries Claim and Edit onto the phone card, labelled bilingually"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": [
+        "accountant",
+        "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-FINANCE-INVOICE-CREATE-TEST-TSX",
+      "file": "app/tests/component/finance-invoice-create.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "Create invoice"
+      ],
+      "cases": [
+        "refuses the screen to a role that may not raise invoices",
+        "refuses a draft that names no customer",
+        "sends the lines to the server and prints the figures the server priced",
+        "shows the server refusal on the form when the draft is refused"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "technician",
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-FINANCE-INVOICE-DETAIL-TEST-TSX",
+      "file": "app/tests/component/finance-invoice-detail.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "Invoice detail"
+      ],
+      "cases": [
+        "prints the invoice and the totals the server computed",
+        "prints the invoice’s own lines",
+        "says the invoice was not found when the register holds no such row",
+        "shows the load error when the invoice cannot be read"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/invoice-detail",
+          "norm": "invoice-detail"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-FINANCE-INVOICES-TEST-TSX",
+      "file": "app/tests/component/finance-invoices.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "Invoice register"
+      ],
+      "cases": [
+        "prints the invoices the server holds",
+        "takes the outstanding balance from the server summary, not from the rows on screen",
+        "says there are no invoices yet when the register is empty",
+        "shows the load error when the register cannot be read",
+        "offers an advisor no issue or cancel action on a row"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-FINANCE-PAYMENTS-TEST-TSX",
+      "file": "app/tests/component/finance-payments.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "Payments register"
+      ],
+      "cases": [
+        "prints the invoices the server holds",
+        "adds the outstanding and the collected money from the server figures",
+        "offers to take money only on an invoice that can still take it",
+        "says there are no payments yet when no invoice has been raised",
+        "shows the load error when the invoices cannot be read",
+        "offers the register-payment action only to a role that may record one"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-FIND-GARAGE-MOBILE-TEST-TSX",
+      "file": "app/tests/component/find-garage-mobile.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "FindGarage — phone layout"
+      ],
+      "cases": [
+        "stacks the garages as cards of labelled lines at 390px",
+        "keeps the search and the city filters on the phone",
+        "registers the customer with the garage they picked",
+        "says so when no workshop has pinned a branch there yet",
+        "reports a failed directory with a way back",
+        "leaves the wide composition to the desktop"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/find-a-garage",
+          "norm": "find-a-garage"
+        },
+        {
+          "method": null,
+          "path": "/customer-register",
+          "norm": "customer-register"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-FINDING-REVIEW-MODAL-TEST-TSX",
       "file": "app/tests/component/finding-review-modal.test.tsx",
       "kind": "UNIT_OR_API",
@@ -9604,6 +10269,24 @@
       "touchesRoles": [
         "owner",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-GOVERNANCE-PRIVACYREQUESTS-TEST-TSX",
+      "file": "app/tests/component/governance/PrivacyRequests.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PrivacyRequests"
+      ],
+      "cases": [
+        "renders the heading, the queued request and its due date, in English and Arabic",
+        "says the totals need the server when no API is configured, and shows no queue"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "customer"
       ]
     },
     {
@@ -10178,7 +10861,8 @@
         "PartsNetworkQuotations (fixture build)",
         "PartsNetworkOrders (fixture build)",
         "PartsNetworkDashboard and PartsSupplyNetwork (fixture build)",
-        "Parts network part lines (fixture build)"
+        "Parts network part lines (fixture build)",
+        "PartsNetwork — phone layout"
       ],
       "cases": [
         "lists the member directory and refuses to add a member in the demo build",
@@ -10215,9 +10899,12 @@
         "offers a price and an availability input for every request line on the quotation form",
         "lists every part of a multi-line order with its own quantity on Orders",
         "lists every part of a multi-line order in the supply network fulfilment tab",
-        "keeps a one-line order as its part and quantity"
+        "keeps a one-line order as its part and quantity",
+        "stacks the dashboard figures, the actions and the latest requests at 390px",
+        "keeps the row actions reachable in the request cards at 390px",
+        "hides the send action from a role without network create, on the phone too"
       ],
-      "caseCount": 35,
+      "caseCount": 38,
       "touches": [
         {
           "method": null,
@@ -10271,6 +10958,162 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-IDENTITY-TEST-TSX",
+      "file": "app/tests/component/platform-admin-identity.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Backup",
+        "Branches",
+        "GlobalSearch",
+        "Integrations",
+        "ProfileCompletion",
+        "WorkspaceSelection"
+      ],
+      "cases": [
+        "names the hosting-platform boundary and the live-only drill list, not invented drill rows",
+        "shows the demo branches with Add Branch disabled, and search empties honestly",
+        "keeps the smoke contract: the heading and the search input it is about",
+        "reports health as unknown on a build that never authenticated, not a count",
+        "refuses an empty name with the field-level message, and says what is saved",
+        "says honestly when the account has no branches yet, instead of inventing workspaces"
+      ],
+      "caseCount": 6,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-BACKUP-TEST-TSX",
+      "file": "app/tests/component/platform-admin/Backup.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Backup"
+      ],
+      "cases": [
+        "renders the backup heading and the honest no-API drill region, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-BRANCHES-TEST-TSX",
+      "file": "app/tests/component/platform-admin/Branches.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Branches"
+      ],
+      "cases": [
+        "renders the branches heading, a branch and its revenue, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-DASHBOARDHOME-TEST-TSX",
+      "file": "app/tests/component/platform-admin/DashboardHome.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "DashboardHome"
+      ],
+      "cases": [
+        "renders the dashboard heading, a job row and the jobs KPI, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-DASHBOARDMAIN-TEST-TSX",
+      "file": "app/tests/component/platform-admin/DashboardMain.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "DashboardMain"
+      ],
+      "cases": [
+        "renders the dashboard heading, the top technician and the status breakdown, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-GLOBALSEARCH-TEST-TSX",
+      "file": "app/tests/component/platform-admin/GlobalSearch.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "GlobalSearch"
+      ],
+      "cases": [
+        "renders the search heading, then a real match for a typed term, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-INTEGRATIONS-TEST-TSX",
+      "file": "app/tests/component/platform-admin/Integrations.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Integrations"
+      ],
+      "cases": [
+        "renders the integrations heading, a connector and the health state, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PLATFORM-BRANCHES-LIVE-TEST-TSX",
+      "file": "app/tests/component/platform-branches-live.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Branches — live data boundary"
+      ],
+      "cases": [
+        "renders an empty live response without demo branches or invented revenue",
+        "keeps server failure separate from an empty branch list"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PLATFORM-DASHBOARD-PRIVACY-TEST-TSX",
+      "file": "app/tests/component/platform-dashboard-privacy.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "DashboardHome (F-001)",
+        "DashboardMain (F-003)",
+        "PrivacyRequests (F-239)"
+      ],
+      "cases": [
+        "keeps the smoke contract: the Dashboard heading and its two live sections",
+        "renders the analytics view: revenue trend and the jobs-by-status breakdown",
+        "on a build with no API, shows the privacy console and its honest no-server note"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-POPOVER-TEST-TSX",
       "file": "app/tests/component/Popover.test.tsx",
       "kind": "UNIT_OR_API",
@@ -10292,6 +11135,92 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-PORTAL-CUSTOMER-BOOKING-TEST-TSX",
+      "file": "app/tests/component/portal-customer-booking.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerPortalBooking — the phone composition"
+      ],
+      "cases": [
+        "draws the four steps as cards, one vehicle per row, with the confirm in the fixed bar",
+        "books the appointment the customer chose, from a phone",
+        "keeps the empty and the error states on a phone",
+        "says so when the vehicles cannot be read",
+        "keeps the wide page on a desktop: heading titles, two vehicles up, no fixed bar"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-portal/booking",
+          "norm": "customer-portal/booking"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PORTAL-CUSTOMER-VEHICLES-TEST-TSX",
+      "file": "app/tests/component/portal-customer-vehicles.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerPortalVehicles — the phone composition"
+      ],
+      "cases": [
+        "stacks the garage as cards with labelled rows, and puts «Add Vehicle» in the action bar",
+        "keeps the empty state, and refuses the add action to a role that may not create",
+        "says so when the garage cannot be read",
+        "keeps the wide page on a desktop: no action bar, no label/value rows"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-portal/vehicles",
+          "norm": "customer-portal/vehicles"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal/booking",
+          "norm": "customer-portal/booking"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "customer",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PORTAL-KIOSK-PHONE-TEST-TSX",
+      "file": "app/tests/component/portal-kiosk-phone.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "KioskCheckIn — the phone composition"
+      ],
+      "cases": [
+        "drops the workshop name from the header, and gives the services a row each",
+        "runs the whole flow on a phone: identify, vehicle, service, confirmation",
+        "keeps the wide terminal on a desktop: the workshop name and two services up",
+        "stays closed at step one when there is no workshop server to check against"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/kiosk-check-in",
+          "norm": "kiosk-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-PORTAL-SELF-SERVICE-TEST-TSX",
       "file": "app/tests/component/portal-self-service.test.tsx",
       "kind": "UNIT_OR_API",
@@ -10301,6 +11230,7 @@
         "a refusal",
         "customer screens",
         "supplier screen",
+        "supplier home and orders",
         "technician screens"
       ],
       "cases": [
@@ -10315,17 +11245,227 @@
         "Communications: sends a message about one of the customer’s own jobs",
         "Vendor Portal: an unlinked login is told so",
         "Vendor Portal: lists the supplier’s own orders and quotations",
+        "home: figures and rows come from the supplier\\'s own overview, with no invented performance metrics",
+        "home: a member of staff is told the portal holds its owner\\'s records",
+        "orders: lists every order without crashing, and filters by a real purchase-order status and by code",
+        "orders: Export downloads the rows on screen as CSV",
         "Parts: lists part lines on the technician’s own jobs, and no prices",
         "Documentation: lists the procedures matched to each of the technician’s jobs",
         "Software: marks the tools that cover the technician’s own jobs"
       ],
-      "caseCount": 14,
+      "caseCount": 18,
       "touches": [],
       "touchesRoles": [
         "owner",
         "manager",
         "customer",
         "supplier",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PORTAL-SUPPLIER-PHONE-TEST-TSX",
+      "file": "app/tests/component/portal-supplier-phone.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SupplierPortalOrders — the phone composition",
+        "SupplierPortal — the phone layout it already had"
+      ],
+      "cases": [
+        "replaces the table with cards, the filter row with a rail, and moves «Export» to the action bar",
+        "filters the orders on a phone, by state and by the search box",
+        "keeps the wide table on a desktop",
+        "keeps the empty state",
+        "holds the same figures in two columns on a phone, four on a desktop"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/supplier-portal/orders",
+          "norm": "supplier-portal/orders"
+        },
+        {
+          "method": null,
+          "path": "/supplier-portal",
+          "norm": "supplier-portal"
+        }
+      ],
+      "touchesRoles": [
+        "supplier"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PORTAL-TECHNICIAN-PHONE-TEST-TSX",
+      "file": "app/tests/component/portal-technician-phone.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TechnicianPortal — the phone composition",
+        "TechnicianPortalJobDetail — the phone composition"
+      ],
+      "cases": [
+        "stacks the queue and the schedule as cards, and moves «Open Job» to the action bar",
+        "keeps the wide board on a desktop: no label/value rows, no action bar",
+        "keeps the empty state and the error state",
+        "says so when the jobs cannot be read",
+        "draws the rail and the parts as cards, and puts the quality move in the action bar",
+        "keeps the wide card on a desktop: heading titles, the move in the flow",
+        "says so when the link points at a job that does not exist"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/technician-portal",
+          "norm": "technician-portal"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal/job-detail",
+          "norm": "technician-portal/job-detail"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "qc"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PORTALS-CLIENTPORTALPRIVACYREQUESTS-TEST-TSX",
+      "file": "app/tests/component/portals/ClientPortalPrivacyRequests.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ClientPortalPrivacyRequests"
+      ],
+      "cases": [
+        "renders the heading and names the endpoint its records come from, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PORTALS-CUSTOMERPORTALVEHICLES-TEST-TSX",
+      "file": "app/tests/component/portals/CustomerPortalVehicles.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerPortalVehicles"
+      ],
+      "cases": [
+        "renders the heading and the customer’s own car, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PORTALS-PROCUREMENTPORTAL-TEST-TSX",
+      "file": "app/tests/component/portals/ProcurementPortal.test.tsx",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "ProcurementPortal"
+      ],
+      "cases": [
+        "renders the heading, the empty approval queue and its stat, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "procurement"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PORTALS-SUPPLIERPORTAL-TEST-TSX",
+      "file": "app/tests/component/portals/SupplierPortal.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SupplierPortal"
+      ],
+      "cases": [
+        "renders its heading and the live-only notice, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "supplier"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PORTALS-SUPPLIERPORTALORDERS-TEST-TSX",
+      "file": "app/tests/component/portals/SupplierPortalOrders.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SupplierPortalOrders"
+      ],
+      "cases": [
+        "renders its heading and the live-only notice, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "supplier"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PORTALS-TECHNICIANAPPLOOKUP-TEST-TSX",
+      "file": "app/tests/component/portals/TechnicianAppLookup.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TechnicianAppLookup"
+      ],
+      "cases": [
+        "renders the heading and a part from the catalogue, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "parts",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PORTALS-TECHNICIANAPPPROFILE-TEST-TSX",
+      "file": "app/tests/component/portals/TechnicianAppProfile.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TechnicianAppProfile"
+      ],
+      "cases": [
+        "renders the heading, the technician’s name and the empty attendance strip, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PORTALS-TECHNICIANPORTALPROFILE-TEST-TSX",
+      "file": "app/tests/component/portals/TechnicianPortalProfile.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TechnicianPortalProfile"
+      ],
+      "cases": [
+        "renders the heading, the technician’s name and the empty attendance strip, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
         "technician"
       ]
     },
@@ -10428,6 +11568,66 @@
           "norm": "estimate-approval"
         }
       ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PUBLIC-FINDGARAGE-TEST-TSX",
+      "file": "app/tests/component/public/FindGarage.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "FindGarage"
+      ],
+      "cases": [
+        "renders the heading, the no-API notice and the city picker, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PUBLIC-PROFILECOMPLETION-TEST-TSX",
+      "file": "app/tests/component/public/ProfileCompletion.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ProfileCompletion"
+      ],
+      "cases": [
+        "renders the heading, the session-prefilled name and the no-API notice, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PUBLIC-PUBLICBOOKDEMO-TEST-TSX",
+      "file": "app/tests/component/public/PublicBookDemo.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PublicBookDemo"
+      ],
+      "cases": [
+        "renders the heading, the demo form and its time slots, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PUBLIC-WORKSPACESELECTION-TEST-TSX",
+      "file": "app/tests/component/public/WorkspaceSelection.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "WorkspaceSelection"
+      ],
+      "cases": [
+        "renders the heading and the answered-but-empty branch list, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
       "touchesRoles": []
     },
     {
@@ -10643,6 +11843,28 @@
           "norm": "fleet-management"
         }
       ],
+      "touchesRoles": [
+        "owner",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-REGISTRY-TECHNICIANS-TEST-TSX",
+      "file": "app/tests/component/registry-technicians.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Technician registry"
+      ],
+      "cases": [
+        "prints the technicians the server holds, with their specialty and rating",
+        "offers a role that may add technicians the button that does it",
+        "says there are no technicians yet when the registry is empty",
+        "shows the load error when the registry cannot be read",
+        "hides the add-technician button from a role that may not add one"
+      ],
+      "caseCount": 5,
+      "touches": [],
       "touchesRoles": [
         "owner",
         "technician"
@@ -11020,6 +12242,25 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-SMART-DAMAGE-ASSESSMENT-TEST-TSX",
+      "file": "app/tests/component/smart-damage-assessment.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SmartDamageAssessment on a build with no live API",
+        "SmartDamageAssessment on a live build"
+      ],
+      "cases": [
+        "says it needs the live API and drafts nothing",
+        "records the observations the human typed, and saves them as a draft"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-STAFF-PERFORMANCE-REVIEW-TEST-TSX",
       "file": "app/tests/component/staff-performance-review.test.tsx",
       "kind": "UNIT_OR_API",
@@ -11168,11 +12409,12 @@
       "cases": [
         "fixture: shows the honest gap rather than an invented plan or billing figure",
         "live: shows the real current plan and request history, not fabricated ones",
+        "live: names the plan from the catalogue in the reader's language, not by its code",
         "live: filing a request calls the real create endpoint, not a fake success",
         "live: a manager may view but not file a request, per the settings module grant",
         "live: a failed read is an error state, never a substituted plan"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -11665,6 +12907,24 @@
         "data table exposes root, rows, sort buttons and the pagination summary",
         "states expose loading, empty and error with its retry",
         "modal exposes its dialog"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TIMELINE-TEST-TSX",
+      "file": "app/tests/component/timeline.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Timeline"
+      ],
+      "cases": [
+        "marks earlier steps Done, the last reached step In progress and the rest Pending",
+        "has no step in progress once the work is finished",
+        "shows a step\\'s own time instead of a status word",
+        "translates the status words in Arabic"
       ],
       "caseCount": 4,
       "touches": [],
@@ -12245,14 +13505,17 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
+        "WarrantyManagement (fixture build) — fixture refusal (D1)",
         "WarrantyManagement (fixture build)"
       ],
       "cases": [
+        "keeps the create form open and shows the fixture refusal",
+        "reports a refused claim without changing the active warranty",
         "creates a warranty through the form, and it appears in the list",
         "marks an active warranty claimed, a real status write rather than an optimistic label",
         "hides New Warranty, Edit and Mark as Claimed from a role with no accounting edit grant"
       ],
-      "caseCount": 3,
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": [
         "accountant",
@@ -12371,7 +13634,8 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "GAP: workshop server capabilities rendered honestly"
+        "GAP: workshop server capabilities rendered honestly",
+        "DiagnosticReport — phone layout"
       ],
       "cases": [
         "GAP GET /reports/workshop — WorkshopReports names the missing analytics endpoint",
@@ -12379,9 +13643,11 @@
         "GAP approval OTP / e-signature / estimate link — CustomerApproval says when the link carries no estimate",
         "GAP approval OTP / e-signature — CustomerApproval marks the code not connected",
         "GAP OBD device commands — OBDDiagnostics states re-scan/clear/add-to-job are absent",
-        "GAP SoD preflight — ApprovalInbox states the control is server-side"
+        "GAP SoD preflight — ApprovalInbox states the control is server-side",
+        "stacks the routing chain, the findings, the parts, the labour and the copies as cards at 390px",
+        "keeps the wide composition on a wide viewport"
       ],
-      "caseCount": 6,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -12508,6 +13774,29 @@
       "touches": [],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-DELIVERY-RECORD-ISOLATION-TEST-TSX",
+      "file": "app/tests/component/workshop-delivery-record-isolation.test.tsx",
+      "kind": "SECURITY",
+      "surface": "app",
+      "describes": [
+        "Delivery record isolation"
+      ],
+      "cases": [
+        "clears unsaved checks, mileage and override when another job is selected"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-delivery",
+          "norm": "workshop-delivery"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
       ]
     },
     {
@@ -12745,9 +14034,11 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
+        "JobCards — New Job Card — fixture refusal (D1)",
         "JobCards — New Job Card"
       ],
       "cases": [
+        "reports the fixture refusal instead of closing a valid create as though it saved",
         "opens the create dialog rather than navigating somewhere hopeful",
         "refuses an empty submit and puts the message on the field",
         "submits valid fields to the repository and shows the fixture refusal instead of claiming a save",
@@ -12756,7 +14047,7 @@
         "hides the CTA from a role without the create grant",
         "still offers the CTA on a phone, where the list is cards not a table"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -12891,14 +14182,17 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "OBDDiagnostics"
+        "OBDDiagnostics",
+        "OBDDiagnostics — phone layout"
       ],
       "cases": [
         "lists the scan tools and shows the selected telemetry",
         "is honest that the telemetry is the last reading, not a live stream",
-        "switches device on selection"
+        "switches device on selection",
+        "stacks the tools, the readings and the codes as cards at 390px",
+        "keeps the wide composition on a wide viewport"
       ],
-      "caseCount": 3,
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": [
         "technician"
@@ -13106,6 +14400,40 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-TECHNICIANAPPCLOCK-TEST-TSX",
+      "file": "app/tests/component/workshop/TechnicianAppClock.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TechnicianAppClock"
+      ],
+      "cases": [
+        "renders the heading, the live-server notice and the empty punch history, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-TECHNICIANPORTALTIMECLOCK-TEST-TSX",
+      "file": "app/tests/component/workshop/TechnicianPortalTimeClock.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TechnicianPortalTimeClock"
+      ],
+      "cases": [
+        "renders the heading, the live-server notice and the empty punch ledger, in English and Arabic"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-CONTROL-ROOM-HEALTH-GROUP-SCREENS-TEST-TSX",
       "file": "app/tests/control-room-health-group-screens.test.tsx",
       "kind": "UNIT_OR_API",
@@ -13306,6 +14634,25 @@
       "caseCount": 11,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-CUSTOMER-APP-PAYMENTS-LIVE-TEST-TSX",
+      "file": "app/tests/customer-app-payments-live.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "CustomerAppPayments (server aggregate)"
+      ],
+      "cases": [
+        "takes Total Paid and the invoice counts from the server summary",
+        "keeps an Arabic session readable: the paid tile and its label translate, figures stay LTR",
+        "shows the honest unknown tiles rather than a page-of-rows sum when the summary fails"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "customer"
+      ]
     },
     {
       "id": "TS-APP-TESTS-DASHBOARD-WELCOME-PAGE-TEST-TSX",
@@ -14267,10 +15614,11 @@
         "live: the channel chips filter the list",
         "live: opening a chat shows its messages and the reply goes to that chat thread",
         "live: a role without the create grant reads the chat but gets no composer",
+        "live: draws none of the board regions this product has no data for",
         "live: a portal conversation names the job card the message is about",
         "live: lists the call log follow-ups due, overdue ones marked"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -15244,6 +16592,252 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-PARTNER-FLEET-SCREENS-TEST-TSX",
+      "file": "app/tests/partner-fleet-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Fleet Partner portal screens",
+        "home",
+        "vehicles",
+        "request",
+        "approvals",
+        "billing",
+        "team and limits"
+      ],
+      "cases": [
+        "runs on the demo client in the test build",
+        "registers exactly the six screens, each in the portal shell",
+        "draws the portal chrome with all six destinations on the routes it owns",
+        "greets the manager and counts what needs him",
+        "filters the queue by the cards",
+        "opens a review in place and Undo brings the action back",
+        "books the due maintenance together from the suggestion",
+        "lists the fleet and filters to the vehicles in workshops",
+        "renews an expiring document in place with Undo",
+        "adds a vehicle from the drawer and Undo removes it",
+        "refuses a vehicle with no plate and changes nothing",
+        "counts the selected vehicles on the send button",
+        "sends to the chosen workshop and says when it was booked",
+        "shows the contract price of each workshop",
+        "lists the three estimates over the limit and the limits beside them",
+        "approves in place, moves the counts, and Undo puts it back",
+        "shows the automatic approvals under this month",
+        "sends a statement for payment in place with Undo",
+        "moves between statements, contracts and cost centres",
+        "shows the month, with the budget overrun as a negative",
+        "lists the team with who approves how much",
+        "assigns a vehicle to the driver without one, with Undo",
+        "reminds a workshop that has not accepted the invitation",
+        "sends an invitation on WhatsApp from the drawer",
+        "asks for a mobile number before inviting"
+      ],
+      "caseCount": 25,
+      "touches": [
+        {
+          "method": null,
+          "path": "/fleet-partner/vehicles",
+          "norm": "fleet-partner/vehicles"
+        },
+        {
+          "method": null,
+          "path": "/fleet-partner",
+          "norm": "fleet-partner"
+        },
+        {
+          "method": null,
+          "path": "/fleet-partner/request",
+          "norm": "fleet-partner/request"
+        },
+        {
+          "method": null,
+          "path": "/fleet-partner/approvals",
+          "norm": "fleet-partner/approvals"
+        },
+        {
+          "method": null,
+          "path": "/fleet-partner/billing",
+          "norm": "fleet-partner/billing"
+        },
+        {
+          "method": null,
+          "path": "/fleet-partner/settings",
+          "norm": "fleet-partner/settings"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-PARTNER-INSURANCE-SCREENS-TEST-TSX",
+      "file": "app/tests/partner-insurance-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Insurer portal screens",
+        "home",
+        "claims",
+        "claim detail",
+        "network",
+        "payments",
+        "settings",
+        "survey",
+        "shell and barrel"
+      ],
+      "cases": [
+        "runs on the demo client in the test build",
+        "shows the dashboard, the month and the shortcuts",
+        "filters to the claims waiting for a surveyor",
+        "opens a review in place and Undo brings the action back",
+        "approves the suggested estimates in one go",
+        "names a record in the reader’s language",
+        "lists the views and moves between them",
+        "narrows to the claims whose deadline ends today",
+        "shows the deadlines and flips an automatic-approval switch",
+        "reminds the workshop in place",
+        "shows the estimate, the settlement and the policy",
+        "asks the workshop for a photo of the radiator and Undo takes it back",
+        "sends the decision from the drawer, tells the customer, and Undo reopens it",
+        "lists the workshops with their rating and the agreed prices",
+        "filters to the pending invitations and reminds the workshop",
+        "checks the invitation, sends it, and Undo withdraws it",
+        "moves between ready invoices, payouts and recoveries",
+        "creates one payout for the ready invoices, and Undo reopens the suggestion",
+        "asks a workshop to correct a differing invoice",
+        "shows the team, the approval limits and the integrations",
+        "checks the invitation, adds the colleague, and Undo removes them",
+        "holds the report until every photo is taken, then sends it and Undo recalls it",
+        "binds the portal chrome to the insurer routes",
+        "registers exactly the seven screens under the bound shell"
+      ],
+      "caseCount": 24,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-PARTNER-ONBOARDING-SCREENS-TEST-TSX",
+      "file": "app/tests/partner-onboarding-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PartnerSignIn — دخول الشركاء",
+        "PartnerJoin — سجّل منشأتك في سلس",
+        "PartnerInvite — انضم لفريق النخبة",
+        "PartnerPortalStates — حالات بوابات الشركاء"
+      ],
+      "cases": [
+        "walks sign-in → two-step code → account picker, each account linking to its portal home",
+        "offers the forgot-password branch and its sent confirmation",
+        "can return from the code step and resend the code",
+        "walks kind → establishment data → documents → received confirmation",
+        "asks kind-specific extra fields and documents of a supplier",
+        "shows the invite summary and links accept to the fleet portal home",
+        "draws the four sections of the states reference board",
+        "acknowledges a card action with a toast"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": null,
+          "path": "/partners/sign-in",
+          "norm": "partners/sign-in"
+        },
+        {
+          "method": null,
+          "path": "/partners/join",
+          "norm": "partners/join"
+        },
+        {
+          "method": null,
+          "path": "/fleet-partner",
+          "norm": "fleet-partner"
+        },
+        {
+          "method": null,
+          "path": "/insurer-portal",
+          "norm": "insurer-portal"
+        },
+        {
+          "method": null,
+          "path": "/supplier-partner",
+          "norm": "supplier-partner"
+        },
+        {
+          "method": null,
+          "path": "/partners/invite",
+          "norm": "partners/invite"
+        },
+        {
+          "method": null,
+          "path": "/partners/states",
+          "norm": "partners/states"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-PARTNER-SUPPLIER-SCREENS-TEST-TSX",
+      "file": "app/tests/partner-supplier-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Supplier partner portal screens",
+        "home",
+        "requests",
+        "orders",
+        "catalog",
+        "finance",
+        "delivery"
+      ],
+      "cases": [
+        "runs on the demo client in the test build",
+        "registers exactly the six screens, each in the supplier shell",
+        "links the shell navigation to the six routes",
+        "shows the day, prices a request in place with Undo, and filters by card",
+        "offers the distributor order from the suggestion, and Undo brings it back",
+        "lists the requests, filters to the urgent ones and switches an auto-reply rule",
+        "checks the manual quote before sending it, then answers the request",
+        "confirms an order on the first view and shows the others on their tabs",
+        "filters to what is out, offers the alert, and reads the Excel file",
+        "reminds a late workshop and accepts a return with a credit note",
+        "refuses to deliver without the photo, then delivers the stop and moves on",
+        "rejects a receiving code that is not four digits"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": null,
+          "path": "/supplier-partner",
+          "norm": "supplier-partner"
+        },
+        {
+          "method": null,
+          "path": "/supplier-partner/requests",
+          "norm": "supplier-partner/requests"
+        },
+        {
+          "method": null,
+          "path": "/supplier-partner/orders",
+          "norm": "supplier-partner/orders"
+        },
+        {
+          "method": null,
+          "path": "/supplier-partner/delivery",
+          "norm": "supplier-partner/delivery"
+        },
+        {
+          "method": null,
+          "path": "/supplier-partner/catalog",
+          "norm": "supplier-partner/catalog"
+        },
+        {
+          "method": null,
+          "path": "/supplier-partner/finance",
+          "norm": "supplier-partner/finance"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-PARTS-CATALOGUE-TEST-TSX",
       "file": "app/tests/parts-catalogue.test.tsx",
       "kind": "UNIT_OR_API",
@@ -15637,6 +17231,7 @@
         "PortalShell surfaces",
         "the surfaces this shell claims",
         "TechnicianPortal affordances",
+        "TechnicianPortal for a QC inspector",
         "TechnicianPortalMyJobs",
         "PurchaseAgentDashboard",
         "ClientPortalDashboard"
@@ -15648,11 +17243,12 @@
         "gives the purchase agent a surface whose brand link lands on a real route",
         "gives the client portal its five tabs, home first",
         "shows skeleton numerals while loading, then the current job with Open Job as its action",
+        "does not read the schedule a QC login has no grant for, and shows no schedule",
         "reads the jobs collection through the screen frame",
         "reads purchase orders and shows the honest empty state on a fixture build",
         "counts the customer collections instead of constants"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -15754,7 +17350,8 @@
         "technician",
         "procurement",
         "owner",
-        "customer"
+        "customer",
+        "qc"
       ]
     },
     {
@@ -16011,6 +17608,24 @@
           "norm": "estimate-approval"
         }
       ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-PUBLIC-FIND-GARAGE-TEST-TSX",
+      "file": "app/tests/public-find-garage.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "FindGarage"
+      ],
+      "cases": [
+        "lists a matching garage",
+        "shows a clear no-match state in English",
+        "shows the no-match state in Arabic, not the English key",
+        "shows an error state when the server fails"
+      ],
+      "caseCount": 4,
+      "touches": [],
       "touchesRoles": []
     },
     {
@@ -21817,7 +23432,8 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "GET /audit-log"
+        "GET /audit-log",
+        "GET /audit-log/export"
       ],
       "cases": [
         "refuses a role with no view grant on audit (403)",
@@ -21826,14 +23442,22 @@
         "classifies session and password_reset rows as auth, unattended/non-api rows as system, everything else as data",
         "?category=auth narrows to session and password_reset rows only",
         "?q= searches action, entity and reason",
-        "caps the result at ?limit="
+        "caps the result at ?limit=",
+        "refuses a role without the export grant on audit (403), even one that may not view it",
+        "returns the caller organization's own trail as CSV, narrowed like the feed, never another tenant's",
+        "records itself: an export row with the count and the narrowing, written as the export happens"
       ],
-      "caseCount": 7,
+      "caseCount": 10,
       "touches": [
         {
           "method": "GET",
           "path": "/audit-log",
           "norm": "audit-log"
+        },
+        {
+          "method": "GET",
+          "path": "/audit-log/export",
+          "norm": "audit-log/export"
         }
       ],
       "touchesRoles": [
@@ -27473,6 +29097,7 @@
         "customer inbox",
         "marketplace",
         "insurance: the customer sees only their own cover, claims and incidents",
+        "loans: the borrower sees only their own contracts",
         "insurance incidents: the customer records what happened on their own account"
       ],
       "cases": [
@@ -27507,6 +29132,10 @@
         "is refused to staff holding portalcustomer:v without a self scope",
         "is refused to a customer account with no customer-record link",
         "is refused to a role without the customer-portal grant at all",
+        "Ahmed reads his seeded contract with the server's own amortised instalment, and not Omar's",
+        "a customer with no contract reads an empty list, not an error",
+        "is refused to staff holding portalcustomer:v without a self scope",
+        "is refused to a customer account with no customer-record link, and to a role without the portal grant",
         "Ahmed records an incident: 201, an INS-INC number, his customer id stamped, and a customer case event",
         "ignores a customerId in the body — the schema is strict and the session stamps the owner",
         "refuses staff holding portalcustomer:v without a self scope",
@@ -27514,7 +29143,7 @@
         "refuses a role without the customer-portal grant",
         "refuses an empty description and a missing occurredAt"
       ],
-      "caseCount": 37,
+      "caseCount": 41,
       "touches": [
         {
           "method": "POST",
@@ -27575,6 +29204,11 @@
           "method": "GET",
           "path": "/customer-app/insurance",
           "norm": "customer-app/insurance"
+        },
+        {
+          "method": "GET",
+          "path": "/customer-app/loans",
+          "norm": "customer-app/loans"
         },
         {
           "method": "POST",
@@ -28663,6 +30297,11 @@
           "norm": "estimates"
         },
         {
+          "method": "PATCH",
+          "path": "/estimates/${estimate._id}",
+          "norm": "estimates/*"
+        },
+        {
           "method": "POST",
           "path": "/estimates/${estimate._id}/approve",
           "norm": "estimates/*/approve"
@@ -28681,11 +30320,6 @@
           "method": "GET",
           "path": "/appointments/${appointment._id}",
           "norm": "appointments/*"
-        },
-        {
-          "method": null,
-          "path": "/api/v1/estimates/${id}",
-          "norm": "estimates/*"
         },
         {
           "method": null,
@@ -29102,6 +30736,11 @@
         "defaults the primary version to 1",
         "is required: production refuses to boot without it",
         "refuses the demo organization",
+        "refuses the placeholder the runbooks hand out",
+        "refuses any id of one repeated character",
+        "allows a placeholder for the first deploy when PUBLIC_LEAD_BOOTSTRAP is set",
+        "does not let the bootstrap flag excuse the demo organization",
+        "ignores a bootstrap flag that is not \"true\"",
         "accepts a real organization id",
         "defaults to the demo organization outside production, unset or empty",
         "refuses a value that is not an organization id, in any environment",
@@ -29114,7 +30753,7 @@
         "honours it from a configured proxy address",
         "ignores it from a peer that is not the configured proxy"
       ],
-      "caseCount": 22,
+      "caseCount": 27,
       "touches": [
         {
           "method": "GET",
@@ -31382,7 +33021,7 @@
         },
         {
           "method": "PATCH",
-          "path": "/api/v1/estimates/${code}",
+          "path": "/estimates/${code}",
           "norm": "estimates/*"
         },
         {
@@ -33161,6 +34800,25 @@
         "qc",
         "manager"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOB-LEASE-TEST-TS",
+      "file": "server/tests/job-lease.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the job lease"
+      ],
+      "cases": [
+        "gives the same job to one holder at a time",
+        "does not block a different job",
+        "releases the lock when the work finishes",
+        "releases the lock when the work throws",
+        "derives a stable key from the job name"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
@@ -36589,9 +38247,10 @@
         "cannot rewrite the code hash",
         "cannot extend an expiry",
         "cannot redirect a challenge to another destination",
-        "cannot delete a challenge"
+        "cannot delete a challenge",
+        "can do none of it outside the auth plane — RLS refuses before grants are consulted"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": []
     },
@@ -38996,11 +40655,12 @@
       ],
       "cases": [
         "carries quantity, unit cost, branch stock and journal posting through every link, with replay safety and a reversing void",
+        "books a partial receipt in two tranches: each tranche stocks, costs and posts only what arrived",
         "refuses a role without procurement access, and hides the whole chain from another tenant",
         "carries the hold, the consumption and the sell price through every link",
         "gates reservations on inventory edit, and hides the part from another tenant"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": "POST",
@@ -39068,14 +40728,14 @@
           "norm": "accounting/supplier-bills/*/void"
         },
         {
-          "method": "GET",
-          "path": "/procurement/purchase-orders/${po.code}",
-          "norm": "procurement/purchase-orders/*"
-        },
-        {
           "method": "POST",
           "path": "/inventory/${part._id}/movement",
           "norm": "inventory/*/movement"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/purchase-orders/${po.code}",
+          "norm": "procurement/purchase-orders/*"
         },
         {
           "method": "POST",
@@ -43963,6 +45623,27 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-RLS-GAP-TABLES-TEST-TS",
+      "file": "server/tests/rls-gap-tables.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "0166: the RLS gap tables"
+      ],
+      "cases": [
+        "enable and force row-level security on all five tables",
+        "carries the deny-by-default r_self policy on each of them",
+        "lets a tenant transaction read the plan catalogue and refuse to write it",
+        "keeps a tenant transaction off ${table} entirely",
+        "keeps a self-scoped customer transaction off every one of the five",
+        "revoked the application-role writes 0166 named",
+        "still lets the auth plane read system_health, which is how /system/status shows it"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-RLS-INITPLAN-TEST-TS",
       "file": "server/tests/rls-initplan.test.ts",
       "kind": "UNIT_OR_API",
@@ -44920,14 +46601,16 @@
       ],
       "cases": [
         "returns the seeded organization's real plan, not a fabricated one",
+        "names the plan in both languages from the catalogue, so a screen never shows the bare code",
         "never returns another organization's plan or requests",
+        "leaves the names null for a plan code the catalogue does not list, rather than inventing one",
         "401s with no token",
         "files a real request with fromPlan read from the organization, not trusted from the client",
         "a manager may view the subscription but not file a request",
         "rejects an empty target plan rather than filing a request with nothing to review",
         "a technician may not view or file a subscription request"
       ],
-      "caseCount": 7,
+      "caseCount": 9,
       "touches": [
         {
           "method": "GET",
@@ -46323,7 +48006,7 @@
         "creates a vehicle linked to the principal, named after them, with the parts",
         "names the owner after the principal even when the body names somebody else",
         "still cannot edit or delete a vehicle",
-        "lists a pinned branch to a caller with no credentials, nearest first, and nothing unpinned",
+        "lists the seeded pins to a caller with no credentials, nearest first, and a manager\\'s pin shows through",
         "refuses half a pin",
         "refuses half a pin that only the stored row reveals, with a field rather than a 500",
         "offers no delete on branches, whatever the role holds on dashboard",
@@ -47669,6 +49352,146 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS",
+      "file": "server/tests/workshop-vehicle-journey.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "one booking, one vehicle, one job card"
+      ],
+      "cases": [
+        "opens the card from the booking, carrying the booking\\'s customer, vehicle and service label",
+        "refuses a second conversion of the same booking, and opens no second card",
+        "refuses the conversion to a role without jobcards:c, and opens no card for that booking",
+        "draws the part from the shelf against the job card, and posts it to the books",
+        "refuses the stock issue to a role without inventory:e",
+        "raises one expiry alert for the vehicle document, and only one",
+        "never raises an alert here for another tenant\\'s document",
+        "answers 404 — not 403, not 500 — to the other tenant on every read of this journey",
+        "answers the owning tenant the same reads, so the 404 is about the tenant and not the route",
+        "reads the history of the card: who opened it and who checked it in"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/appointments/:id/job-card",
+          "norm": "appointments/*/job-card"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory/:id/movement",
+          "norm": "inventory/*/movement"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicle-documents",
+          "norm": "vehicle-documents"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/document-expiries",
+          "norm": "document-expiries"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs/:id/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/appointments/:id",
+          "norm": "appointments/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory/:id",
+          "norm": "inventory/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/inventory/:id/movements",
+          "norm": "inventory/*/movements"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/document-expiry/sweep",
+          "norm": "document-expiry/sweep"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id",
+          "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/vehicles/:id",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id/work-lines",
+          "norm": "jobs/*/work-lines"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/inventory/:id/movements",
+          "norm": "inventory/*/movements"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/jobs/:id/history",
+          "norm": "jobs/*/history"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/:id",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/vehicles/:id",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/:id/work-lines",
+          "norm": "jobs/*/work-lines"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/:id/history",
+          "norm": "jobs/*/history"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "parts",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-WRITERS-COVERAGE-TEST-TS",
       "file": "server/tests/writers-coverage.test.ts",
       "kind": "UNIT_OR_API",
@@ -47910,16 +49733,21 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "0047 migrates the v1 chain forward"
+        "0047 migrates the v1 chain forward",
+        "the scratch database name"
       ],
       "cases": [
         "assigns ICVs in chain (linkage) order — not clock order — and marks the recipe, keeping every hash and version",
         "the head hands out an ICV above every assigned one",
         "a chained row can no longer be re-pointed or re-hashed",
         "the migrated chain verifies, and its head counts three",
-        "the new constraints hold the migrated rows to their recipe"
+        "the new constraints hold the migrated rows to their recipe",
+        "differs between two test databases, so concurrent runs do not collide",
+        "is not the harness database, which the harness drops and rebuilds per file",
+        "is a bare identifier within PostgreSQL\\'s 63-byte limit",
+        "folds characters PostgreSQL would reject in an unquoted identifier"
       ],
-      "caseCount": 5,
+      "caseCount": 9,
       "touches": [],
       "touchesRoles": []
     },

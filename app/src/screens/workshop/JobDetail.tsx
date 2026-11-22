@@ -26,6 +26,7 @@ import { history, RepositoryError, type EntityHistory, type InspectionMediaRow }
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { JobCardForm } from './JobCardForm'
 import { railIndexFor, railLabelFor, type JobRow } from './stages'
+import { isDone } from '@/screens/portals/portal-data'
 
 /** A single job card: stage timeline, assigned technician, parts and costs.
  *
@@ -246,7 +247,7 @@ export function JobDetail() {
       <div className="flex flex-wrap items-start gap-6">
         <Card padded className="min-w-0 flex-[999_1_560px]">
           <h2 className="m-0 mb-5 font-display text-xl font-bold leading-7 text-heading">{t('Timeline')}</h2>
-          <Timeline steps={timelineFor(job.stage)} />
+          <Timeline steps={timelineFor(job.stage)} finished={isDone(job)} />
         </Card>
 
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4" aria-label={t('Job Card')}>

@@ -11,6 +11,7 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { isLive } from '@/data/repository'
+import { isRoleId, roleMeta } from '@/data/rbac'
 import { DATE, formatDate } from '@/lib/format'
 import { AddStaffModal } from './AddStaffModal'
 import { AccountExpiryModal } from './AccountExpiryModal'
@@ -62,6 +63,17 @@ const LIVE_ROLE_TONE: Record<string, keyof typeof ROLE_TONES> = {
   frontdesk: 'slate',
   callcenter: 'slate',
   procurement: 'sky',
+}
+
+/** A live account's role as the person reading it calls it. The API sends the
+ *  role's id (`hr`, `qc`, `callcenter`); passing that through `t()` read it
+ *  as an English word, so `hr` came out as «ساعة» ("hour") in Arabic and the
+ *  others stayed in English. The role catalogue carries both names; an id it
+ *  does not know is shown as sent rather than as "Unknown role". */
+function liveRoleLabel(role: string, language: string): string {
+  if (!isRoleId(role)) return role
+  const meta = roleMeta(role)
+  return language === 'ar' ? meta.ar : meta.label
 }
 
 const LIVE_STATUS_STYLES: Record<string, [string, string]> = {
@@ -127,9 +139,10 @@ export function UsersTeams() {
       (u) =>
         u.name.toLowerCase().includes(lower) ||
         u.email.toLowerCase().includes(lower) ||
-        u.role.toLowerCase().includes(lower),
+        u.role.toLowerCase().includes(lower) ||
+        liveRoleLabel(u.role, language).toLowerCase().includes(lower),
     )
-  }, [liveUsers, q])
+  }, [liveUsers, q, language])
 
   const fixtureRows = useMemo(() => {
     if (!q.trim()) return FIXTURE_USERS
@@ -161,7 +174,7 @@ export function UsersTeams() {
         const tone = ROLE_TONES[LIVE_ROLE_TONE[u.role] ?? 'slate']
         return (
           <Badge background={tone[0]} color={tone[1]}>
-            {t(u.role)}
+            {liveRoleLabel(u.role, language)}
           </Badge>
         )
       },
@@ -346,7 +359,7 @@ export function UsersTeams() {
                       const tone = ROLE_TONES[LIVE_ROLE_TONE[u.role] ?? 'slate']
                       return (
                         <Badge background={tone[0]} color={tone[1]}>
-                          {t(u.role)}
+                          {liveRoleLabel(u.role, language)}
                         </Badge>
                       )
                     })()}

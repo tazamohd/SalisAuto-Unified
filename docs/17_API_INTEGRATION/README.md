@@ -9,7 +9,7 @@
 
 # API and integration
 
-**Status:** GENERATED · **Sources as of:** 2026-11-19
+**Status:** GENERATED · **Sources as of:** 2026-11-20
 
 The API surface, per domain, generated from the routers.
 
@@ -65,6 +65,7 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/timeclock.md`](endpoints/timeclock.md) | API — timeclock | generated |
 | [`endpoints/vehicles.md`](endpoints/vehicles.md) | API — vehicles | generated |
 | [`endpoints/workshop.md`](endpoints/workshop.md) | API — workshop | generated |
+| [`EXTERNAL_DEPENDENCY_AUDIT.md`](EXTERNAL_DEPENDENCY_AUDIT.md) | SALIS AUTO — external dependency audit | authored |
 | [`PROVIDERS.md`](PROVIDERS.md) | External providers | authored |
 | [`SALIS_EXTERNAL_API_CATALOGUE.md`](SALIS_EXTERNAL_API_CATALOGUE.md) | SALIS AUTO — External API Catalogue | authored |
 

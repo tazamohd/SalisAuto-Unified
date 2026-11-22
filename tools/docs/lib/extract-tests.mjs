@@ -10,11 +10,12 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { P } from './paths.mjs'
+import { sortedNames } from './order.mjs'
 
 function walk(dir, out = []) {
   let entries
   try {
-    entries = readdirSync(dir)
+    entries = sortedNames(dir)
   } catch {
     return out
   }

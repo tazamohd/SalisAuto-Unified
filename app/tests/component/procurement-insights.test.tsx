@@ -1,6 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { AutomatedReordering } from '@/screens/parts/AutomatedReordering'
+import { PartsAvailability } from '@/screens/parts/PartsAvailability'
+import { PurchaseAgentDelivery } from '@/screens/portals/purchase/PurchaseAgentDelivery'
+import { PurchaseAgentPriceCompare } from '@/screens/portals/purchase/PurchaseAgentPriceCompare'
+import { PurchaseAgentReports } from '@/screens/portals/purchase/PurchaseAgentReports'
+import { PurchaseAgentTasks } from '@/screens/portals/purchase/PurchaseAgentTasks'
+import { PurchaseAgentTracking } from '@/screens/portals/purchase/PurchaseAgentTracking'
 
 /** Pack AB (BLK-013 wave 2): the nine procurement/parts screens that were gap
  *  states. Each reads a server aggregate through `procurementInsights`, which

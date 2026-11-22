@@ -14,78 +14,34 @@ import { SupplierPortalOrders } from '@/screens/portals/SupplierPortalOrders'
  *  the foot of the screen. The home page already had a phone layout; this
  *  proves it holds the same data. */
 
-const h = vi.hoisted(() => ({
-  state: {
-    purchaseOrders: [] as Record<string, unknown>[],
-    suppliers: [] as Record<string, unknown>[],
-    error: null as unknown,
-  },
+/* Both screens read the supplier's own overview (`GET /portal/supplier/overview`),
+ * so the mock is the portal client, not the staff collections. */
+const live = vi.hoisted(() => ({
+  overview: null as unknown,
 }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/repository')>()
-  const { state } = h
-  const rowsOf = (key: string) =>
-    (state as unknown as Record<string, Record<string, unknown>[]>)[key] ?? []
-
-  const collection = (key: string) => ({
-    async list() {
-      if (state.error) throw state.error
-      const rows = rowsOf(key)
-      return { rows, page: { page: 1, pageSize: rows.length || 1, total: rows.length, totalPages: 1 } }
-    },
-    async get(id: string) {
-      const row = rowsOf(key).find((r) => r._id === id)
-      if (!row) throw new actual.RepositoryError('not_found', 'No record.')
-      return row
-    },
-    async create(input: Record<string, unknown>) {
-      return { ...input, _id: 'NEW', _version: 1 }
-    },
-    async update() {
-      return {}
-    },
-    async delete() {},
-    async bulkCreate() {
-      return []
-    },
-    async bulkUpdate() {
-      return []
-    },
-    async bulkDelete() {},
-  })
-
   return {
     ...actual,
-    isLive: true,
-    repository: new Proxy({}, { get: (_target, key: string) => collection(key) }),
+    portalApi: { supplierOverview: async () => live.overview },
   }
 })
 
-const ORDER = {
-  _id: 'po-1',
-  id: 'PO-2026-0041',
-  workshop: 'Al-Salam Workshop',
-  items: 'Brake pads, oil filter',
-  total: 1840,
-  status: 'pending',
-  date: '12 Nov 2026',
-}
-const DELIVERED = {
-  _id: 'po-2',
-  id: 'PO-2026-0039',
-  workshop: 'Al-Salam Workshop',
-  items: 'Spark plugs',
-  total: 320,
-  status: 'delivered',
-  date: '04 Nov 2026',
-}
-const SUPPLIER = { _id: 'sup-1', name: 'Al-Watania Parts', rating: 4.6, totalRevenue: 240000 }
+const SUPPLIER = { id: 's1', code: 'SUP-0001', name: 'Al Jazira Auto Parts', nameAr: null, status: 'active' }
+const OPEN = { id: 'p1', code: 'PO-0001', status: 'receiving', totalHalalas: 681950, orderedAt: '2026-08-12T10:00:00.000Z', expectedAt: '2026-08-20T00:00:00.000Z', lines: 2, qty: 100, receivedQty: 40 }
+const RECEIVED = { id: 'p2', code: 'PO-0002', status: 'received', totalHalalas: 115000, orderedAt: '2026-07-01T10:00:00.000Z', expectedAt: null, lines: 1, qty: 10, receivedQty: 10 }
+
+const overview = (purchaseOrders: unknown[]) => ({
+  supplier: SUPPLIER,
+  purchaseOrders,
+  ordersByStatus: [],
+  openRequests: [],
+  quotations: [],
+})
 
 beforeEach(() => {
-  h.state.purchaseOrders = [{ ...ORDER }, { ...DELIVERED }]
-  h.state.suppliers = [{ ...SUPPLIER }]
-  h.state.error = null
+  live.overview = overview([{ ...OPEN }, { ...RECEIVED }])
 })
 
 describe('SupplierPortalOrders — the phone composition', () => {
@@ -94,14 +50,14 @@ describe('SupplierPortalOrders — the phone composition', () => {
       role: 'supplier',
       route: '/supplier-portal/orders',
     })
-    await screen.findByText('PO-2026-0041')
+    await screen.findByText('PO-0001')
 
     act(() => setViewportWidth(390))
 
     // The table is gone; the orders are cards.
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
-    expect(screen.getByText('PO-2026-0041')).toBeInTheDocument()
-    expect(screen.getAllByText('Al-Salam Workshop').length).toBeGreaterThan(0)
+    expect(screen.getByText('PO-0001')).toBeInTheDocument()
+    expect(screen.getAllByText('40 / 100').length).toBeGreaterThan(0)
     // The states are the shell's filter rail.
     expect(screen.getByRole('tablist')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true')
@@ -116,18 +72,18 @@ describe('SupplierPortalOrders — the phone composition', () => {
       role: 'supplier',
       route: '/supplier-portal/orders',
     })
-    await screen.findByText('PO-2026-0041')
+    await screen.findByText('PO-0001')
 
     act(() => setViewportWidth(390))
 
-    await user.click(screen.getByRole('tab', { name: 'delivered' }))
-    expect(screen.queryByText('PO-2026-0041')).not.toBeInTheDocument()
-    expect(screen.getByText('PO-2026-0039')).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'received' }))
+    expect(screen.queryByText('PO-0001')).not.toBeInTheDocument()
+    expect(screen.getByText('PO-0002')).toBeInTheDocument()
 
     await user.click(screen.getByRole('tab', { name: 'All' }))
-    await user.type(screen.getByLabelText('Search orders'), 'brake')
-    expect(screen.queryByText('PO-2026-0039')).not.toBeInTheDocument()
-    expect(screen.getByText('PO-2026-0041')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Search orders'), '0001')
+    expect(screen.queryByText('PO-0002')).not.toBeInTheDocument()
+    expect(screen.getByText('PO-0001')).toBeInTheDocument()
   })
 
   it('keeps the wide table on a desktop', async () => {
@@ -135,7 +91,7 @@ describe('SupplierPortalOrders — the phone composition', () => {
       role: 'supplier',
       route: '/supplier-portal/orders',
     })
-    await screen.findByText('PO-2026-0041')
+    await screen.findByText('PO-0001')
 
     expect(screen.getByRole('table')).toBeInTheDocument()
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
@@ -144,7 +100,7 @@ describe('SupplierPortalOrders — the phone composition', () => {
   })
 
   it('keeps the empty state', async () => {
-    h.state.purchaseOrders = []
+    live.overview = overview([])
     renderWithProviders(<SupplierPortalOrders />, {
       role: 'supplier',
       route: '/supplier-portal/orders',
@@ -160,7 +116,7 @@ describe('SupplierPortal — the phone layout it already had', () => {
       role: 'supplier',
       route: '/supplier-portal',
     })
-    await screen.findByText('PO-2026-0041')
+    await screen.findByText('Welcome, Al Jazira Auto Parts')
 
     const stats = container.querySelector('dl')
     expect(stats?.className).toContain('grid-cols-4')
@@ -168,7 +124,7 @@ describe('SupplierPortal — the phone layout it already had', () => {
     act(() => setViewportWidth(390))
     expect(container.querySelector('dl')?.className).toContain('grid-cols-2')
     // The same figures either way.
-    expect(screen.getByText('4.6')).toBeInTheDocument()
-    expect(screen.getAllByText('Active Orders').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('6,819.50 SAR').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Open orders').length).toBeGreaterThan(0)
   })
 })

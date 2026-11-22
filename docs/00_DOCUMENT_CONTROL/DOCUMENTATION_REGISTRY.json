@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-20",
+  "generatedAt": "2026-11-21",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -11,13 +11,13 @@
   ],
   "note": "A document is GENERATED only if it carries the generator banner; nothing may claim the status without it. VERIFIED is never set by this generator — it requires a human or a test run as evidence, and self-certification is exactly what this registry exists to prevent.",
   "totals": {
-    "documents": 2148,
-    "inNumberedArchitecture": 284,
+    "documents": 2149,
+    "inNumberedArchitecture": 285,
     "legacy": 1864,
     "generated": 148,
-    "authored": 721,
+    "authored": 722,
     "archived": 1280,
-    "substantive": 2009,
+    "substantive": 2010,
     "thin": 139,
     "requiredTotal": 37,
     "requiredPresent": 37,
@@ -299,7 +299,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCS_INDEX.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 7759,
+      "bytes": 7761,
       "lines": 120,
       "type": "GENERATED",
       "archived": false,
@@ -310,8 +310,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 25902,
-      "lines": 249,
+      "bytes": 25736,
+      "lines": 248,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -332,8 +332,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_REGISTRY.json",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 687053,
-      "lines": 23918,
+      "bytes": 687367,
+      "lines": 23929,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -354,7 +354,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_STATUS.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 4406,
+      "bytes": 4407,
       "lines": 84,
       "type": "GENERATED",
       "archived": false,
@@ -530,8 +530,8 @@
     {
       "path": "04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md",
       "section": "04_PROJECT_MANAGEMENT",
-      "bytes": 14535,
-      "lines": 119,
+      "bytes": 11924,
+      "lines": 114,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -684,7 +684,7 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 12401,
+      "bytes": 12421,
       "lines": 154,
       "type": "GENERATED",
       "archived": false,
@@ -979,6 +979,17 @@
       "status": "IMPLEMENTED_NOT_VERIFIED"
     },
     {
+      "path": "17_API_INTEGRATION/EXTERNAL_DEPENDENCY_AUDIT.md",
+      "section": "17_API_INTEGRATION",
+      "bytes": 92187,
+      "lines": 839,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "17_API_INTEGRATION/PROVIDERS.md",
       "section": "17_API_INTEGRATION",
       "bytes": 29653,
@@ -992,8 +1003,8 @@
     {
       "path": "17_API_INTEGRATION/README.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 13683,
-      "lines": 144,
+      "bytes": 13802,
+      "lines": 145,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1102,8 +1113,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/audit.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 896,
-      "lines": 25,
+      "bytes": 998,
+      "lines": 26,
       "type": "GENERATED",
       "archived": false,
       "substantive": false,
@@ -1377,8 +1388,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/portalcustomer.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 4368,
-      "lines": 52,
+      "bytes": 4484,
+      "lines": 53,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1740,8 +1751,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/CUSTOMERAPP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 6466,
-      "lines": 120,
+      "bytes": 6543,
+      "lines": 121,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1784,8 +1795,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/GOVERNANCE.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 11563,
-      "lines": 224,
+      "bytes": 11629,
+      "lines": 225,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1850,8 +1861,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PROCUREMENT.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 10295,
-      "lines": 201,
+      "bytes": 10150,
+      "lines": 200,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1883,7 +1894,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/VEHICLES.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 18766,
+      "bytes": 18758,
       "lines": 331,
       "type": "GENERATED",
       "archived": false,
@@ -2004,8 +2015,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 81638,
-      "lines": 994,
+      "bytes": 87375,
+      "lines": 1060,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2400,7 +2411,7 @@
     {
       "path": "29_OPERATIONS_DEVOPS/GO_LIVE_RUNBOOK.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 54032,
+      "bytes": 54177,
       "lines": 545,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2444,8 +2455,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/PRODUCTION_SETUP_CHECKLIST.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 22548,
-      "lines": 414,
+      "bytes": 22921,
+      "lines": 419,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2565,7 +2576,7 @@
     {
       "path": "30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md",
       "section": "30_RELEASE_CERTIFICATION",
-      "bytes": 3016,
+      "bytes": 3010,
       "lines": 39,
       "type": "GENERATED",
       "archived": false,
@@ -2598,7 +2609,7 @@
     {
       "path": "30_RELEASE_CERTIFICATION/RELEASE_GATES.md",
       "section": "30_RELEASE_CERTIFICATION",
-      "bytes": 5182,
+      "bytes": 5717,
       "lines": 36,
       "type": "GENERATED",
       "archived": false,
@@ -3918,8 +3929,8 @@
     {
       "path": "MASTER_GAP_REPORT.md",
       "section": "(root)",
-      "bytes": 6775,
-      "lines": 137,
+      "bytes": 4676,
+      "lines": 97,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -3951,7 +3962,7 @@
     {
       "path": "MASTER_SCOPE_REGISTRY.md",
       "section": "(root)",
-      "bytes": 3548,
+      "bytes": 3547,
       "lines": 120,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4061,7 +4072,7 @@
     {
       "path": "SALIS_AUTO_MASTER_MATRIX.md",
       "section": "(root)",
-      "bytes": 70084,
+      "bytes": 70363,
       "lines": 480,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5117,7 +5128,7 @@
     {
       "path": "_WRITING/03_wave1_expansion/New folder/01_cicd_pipeline.md",
       "section": "_WRITING",
-      "bytes": 42878,
+      "bytes": 42899,
       "lines": 956,
       "type": "HISTORICAL",
       "archived": true,
@@ -18438,8 +18449,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 395525,
-      "lines": 923,
+      "bytes": 415364,
+      "lines": 956,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -18746,8 +18757,8 @@
     {
       "path": "gov-access/online-payment.md",
       "section": "gov-access",
-      "bytes": 3007,
-      "lines": 35,
+      "bytes": 4036,
+      "lines": 52,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -18801,8 +18812,8 @@
     {
       "path": "gov-access/pdpl-retention.md",
       "section": "gov-access",
-      "bytes": 13010,
-      "lines": 232,
+      "bytes": 13882,
+      "lines": 246,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -18867,8 +18878,8 @@
     {
       "path": "gov-access/tecdoc.md",
       "section": "gov-access",
-      "bytes": 7728,
-      "lines": 127,
+      "bytes": 7785,
+      "lines": 128,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

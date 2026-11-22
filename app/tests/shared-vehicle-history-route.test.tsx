@@ -60,6 +60,11 @@ describe('/shared-vehicle-history routing', () => {
 
   it('leaves the staff timeline at /vehicle-history behind sign-in', async () => {
     mount('/vehicle-history?token=tok-0123456789abcdef0123456789abcdef')
-    await waitFor(() => expect(screen.getByTestId('path').textContent).toBe('/login'))
-  })
+    /* The redirect to /login happens once the login screen's lazy chunk has
+     * been transformed and loaded. Under the full parallel suite that
+     * transform takes seconds, so the default one-second waitFor window
+     * failed here while passing in isolation — a flake in the window, not a
+     * behaviour change. Same assertion, generous window. */
+    await waitFor(() => expect(screen.getByTestId('path').textContent).toBe('/login'), { timeout: 15_000 })
+  }, 20_000)
 })

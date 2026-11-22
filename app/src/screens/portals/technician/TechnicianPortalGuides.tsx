@@ -48,7 +48,7 @@ export function TechnicianPortalGuides() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader title="Repair Guides" titleEn="Repair Guides" subtitle="Step-by-step repair procedures" />
+      <PageHeader title={t('Repair Guides')} titleEn="Repair Guides" subtitle={t('Step-by-step repair procedures')} />
 
       <label className="block">
         <span className="sr-only">{t('Search by procedure, code, or vehicle...')}</span>
@@ -90,7 +90,7 @@ export function TechnicianPortalGuides() {
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[13px] font-bold text-heading">{rtl ? p.ar || p.title : p.title}</p>
                 {p.tsb ? (
-                  <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">TSB</Badge>
+                  <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">TSB</Badge>
                 ) : null}
               </div>
               <p className="text-[11px] text-muted">{t(p.make)}</p>

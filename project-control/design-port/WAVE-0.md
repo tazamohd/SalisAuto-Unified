@@ -2705,3 +2705,359 @@ Received this year, open bills, bills past due, the lead-time context line, the 
 lines, and the two empty-state descriptions. Suppliers, Active Suppliers, Avg Lead Time, Payables,
 Supplier bills, No suppliers found and No suppliers added yet were already in the dictionary, which
 wins (P6).
+
+## Screens — InspectionTemplates, 2026-11-21
+
+`InspectionTemplates{,.Mobile}.dc.html` → the new screen `InspectionTemplates` at
+`/inspection-templates`, both compositions. Class B, a screen that did not exist: nothing rendered
+these boards and no `SCREEN_MAP.md` row names them, so the registration is a hand-add — `screens.ts`
+(route, purpose, `hasMobile: false`) and `rbac.ts` (`SCREEN_MODULE` → `jobcards`), each with the
+header note `port-design-data.mjs` refuses to regenerate over, plus the `workshop` arm of
+`SURFACE_RULES` in `build-registry.mjs` so the row is owned by 08 and not the `admin` default.
+`hasMobile` is **false** although the Mobile board exists: the flag means
+`project/<name>.Mobile.dc.html` is in the handoff bundle, and `build-registry.mjs` writes that path
+verbatim into `designMobileSource`, so a true here would have claimed a file that is not there.
+Canvas boards reach the registry through `PORTED.json` instead, which is the line added here.
+Barrel (`screens/domains/workshop.ts`), `lazyBarrel()` (`routes/index.tsx`) and the
+`EXPECTED_TEXT` row in `smoke.mjs` complete the chain; the registry-wide axe sweep needed no edit.
+
+Desktop: the trail Dashboard / Inspection templates, the title with its English reading and the
+line «فحص 60 نقطة · {{ count }} بنود معروضة», one white header action («Repair guides»), then the
+sections column — a card per section, the point's label with its key under it, a photo-required
+switch on each — the add-item card with the section select, the 48px field and the page's single
+orange «حفظ القالب · Save», and the Templates rail with the selected row in blue tint behind a 2px
+blue line and «+ قالب جديد · New» under it. Phone: `MobilePageHeader` over the same column, with no
+header action — the Mobile board's header is a back link and the two-line title, nothing else.
+
+**No new server surface.** `checklist-templates` was already a writable generic collection
+(`server/src/registry-workshop-ops.ts`) gated on `jobcards`, with `itemCount` computed by the writer
+and a CHECK in 0042 refusing a row where the count and the array disagree; the contract already
+carried `checklistTemplateCreate` / `checklistTemplateUpdate`, key uniqueness and the 60-point cap.
+
+#### What turned out to be real
+
+- **The templates.** `GET /workshop/checklist-templates` through `usePagedCollection` at the
+  page-size ceiling, so the rail is the whole set and not a first page. The demo build serves it
+  empty (the tables are new in 0042 and no fixture rows were invented), so the empty composition is
+  what a fresh tenant sees and what the quadrants sweep.
+- **The photo-required switch.** A new optional `photoRequired` on the item, in the contract
+  (`packages/contract/src/entities/workshop-ops.ts`) and the row (`rows-blk013.ts`). No migration:
+  `items` is jsonb and its only CHECK constrains the array and its length, never an element's keys.
+  Absent means not required, so templates written before the field keep their meaning.
+- **The grouping.** `section` / `sectionAr` on the item, the same way — a label the author types,
+  not a key. Points with none collect under one named group («بدون مجموعة · Ungrouped»), which is
+  every template written before the field existed, and first appearance fixes the order so the
+  author's own sequence survives a round trip.
+- **One save over the whole template.** The board draws a single orange action, so a flipped switch
+  and an added point are both pending until it is pressed; the edit buffer is null until something
+  is touched, which is what makes the disabled state honest. `itemCount` is left to the writer.
+- **Create.** The board draws a bare «+ New», but `checklistItems` refuses an array shorter than one
+  («a checklist needs at least one point») and 0042 ties `item_count` to its length, so the button
+  opens the smallest form the server will accept: the name and the first point together. It is in
+  the empty state as well as the rail, or the first template could never be made.
+- **The saved line.** «✓ حُفظ القالب · يسري على الفحوص الجديدة فقط» — not a flourish: a checklist
+  copies the template's points when it starts, so a template edited now changes nothing already
+  walked. Drawn through `SuccessState`, the product's own polite live region and the surface
+  `build-registry.mjs` reads, in a `blue` tinted card — the board's `#E3EEFD` / `#C4D9F8` / `#0A4FB8`
+  is exactly `blue-tint` / `blue-tint-border` / `blue-ink`, in both themes.
+- **Who may change it.** `jobcards` `e` for the switches, the add-item form and save; `c` for a new
+  template. A role with view only (qc, parts, accountant, call centre) reads the points and is told
+  so once, by `ReadOnlyNotice`, instead of discovering it at a dead control.
+- **Reachability.** `VehicleChecklist` gains the inbound link, so the screen is not a route only a
+  typed URL finds. `LINK_BUTTON` moved from `ServiceTemplates` into `OpsKit` and is shared rather
+  than copied.
+
+#### What the boards draw that the data cannot hold — omitted, not stubbed
+
+- **The per-item blank rate** that closes the right rail: «بند "سماكة الفحمات الخلفية" يُترك فارغاً
+  في 22% من الفحوص». That is one point's unanswered share across every checklist ever walked.
+  `GET /workshop/checklists/summary` returns org-wide totals only, and `tallyChecklist` counts a
+  whole checklist's unanswered points, not one point's across many; computing it means grouping the
+  `answers` jsonb of `vehicle_checklists` by key, which is an analytics endpoint and not this
+  screen. Nothing on the page states a percentage, and a test asserts that. *Owner question: add a
+  per-key blank share to the checklists summary?*
+- **The descriptor under each label** («{{ i.kind }}»). A point has no kind and there is nothing for
+  one to vary over — `checklistResult` is `pass | fail | na` for every point alike. The slot carries
+  the point's `key`, which is real, is what a recorded answer is matched to, and is the thing an
+  author needs to see before renaming a label.
+
+#### Declined, with the reason recorded
+
+- **Composing the bilingual chrome pairs through `tPair`.** `CHROME_PAIRS`
+  (`app/src/data/chrome-pairs.ts`) is documented as chrome-only — nav, stage names, recurring table
+  headers — and 5 screens of some three hundred use `tPair`. The board's pairs here are a page
+  title, section headings and field labels; they go through `t()` and the Arabic catalog like every
+  other screen's, and the English reading under the title is `PageHeader`'s own `titleEn` slot.
+- **Field-level validation messages on the create form.** There is no rule beyond non-empty — the
+  contract's own constraint — and the disabled button already expresses it. The failure message that
+  does exist is the server's refusal, in `role="alert"` and orange ink.
+- **The `Toggle` knob's white fill in dark mode.** Real, but not this screen's: it is the shared
+  component's, on all 27 screens that import it, so a fix here would have been a one-screen override
+  of a system control. Raised with the owner, who took it, and it is a separate commit against the
+  component rather than against this board. The first fix was a guess — `--text-heading` under
+  `.dark` — made before anyone had read the boards' own style kit. **The kit settles it:** every
+  artboard carries the same `knobS`, and its value is `--surface-card` in whichever theme the board
+  is drawn in (white on the light boards, the dark card surface on all 143 `.Dark` ones). The knob is
+  `bg-card` now, which is that rule in one class and is the design rather than an inference.
+  *Owner question: the design's dark knob is about 1.5:1 against the off track and 2.8:1 against the
+  blue on track, both under the 3:1 WCAG 1.4.11 asks of a control's state. Taken as drawn, because a
+  brighter knob is a design-system decision and not a screen's to make — should the dark knob or the
+  dark off track be lightened?*
+
+#### Tests
+
+- `tests/component/workshop-inspection-templates.test.tsx` (new, 8): the empty state still offering
+  the first template; a role without `c` seeing no create action; the points grouped into their
+  sections with the key under each label and one switch each; no percentage anywhere on the page;
+  save dead until a switch moves; a typed point keyed from its label (`handbrake-travel`) into the
+  chosen section; a view-only role reading with every switch disabled and no form; and an Arabic
+  session drawing the author's own `nameAr` / `labelAr` while a point they never translated keeps
+  its single label.
+- `app/e2e/quadrants/InspectionTemplates.spec.ts` (new): both compositions in all four theme ×
+  direction quadrants — the trail, one h1 and the board's one header action; that action reaching
+  `/ar-repair-guide`; the empty composition's control count with no switches, no rail and no
+  percentage; the create form opening at two fields and refusing an empty submit; no sideways
+  overflow at 1280 or on a 390×844 phone; the desktop header absent at phone width; theme and
+  direction mirroring from the seeded session.
+- The whole app suite passes with the new screen and the `VehicleChecklist` link in place.
+
+The port was read back against both boards before this entry was written, and fourteen differences
+were corrected first: three utility classes that do not exist in `tailwind.config.js`
+(`bg-salis-blue-tint`, `text-danger`, `bg-surface`), five cards with no padding (`Card` pads only
+through `padded` / `dense`), the rail's solid navy selection where the board tints, `breadcrumbs`
+where the board draws the plain `breadcrumb` trail, the missing `titleEn`, the phone's extra header
+action, two busy labels that were not dictionary keys («Saving» / «Creating» for «Saving...» /
+«Creating...»), a 44px field where the board draws 48, a hand-rolled `<select>` beside a product
+`Input`, and a save button carrying a glyph the board's does not.
+
+`InspectionTemplates.Dark.dc.html` and `InspectionTemplates.Mobile.Dark.dc.html` were then read as
+well, and they are the same composition: strip the inline styles and the dark board differs from the
+light one only in its title, its sibling hrefs and whitespace. So the dark quadrants need no separate
+region, and the CSS variables are the whole mechanism. Their style kit also confirms, value for
+value, two of the fixes above — the selected rail row (`radioS` on dark: the dark blue tint, the dark
+blue ink, a 2px blue line; off: the card fill, heading ink, a 1px border) and the switch track
+(`togS`: the brand blue on, `--border-default` off, in both themes).
+
+#### Added to the Arabic catalog (InspectionTemplates)
+
+21 keys in `ar-overrides-3.ts`. The board writes most of them itself, Arabic first, and those are
+taken verbatim: «قوالب الفحص», «صورة إلزامية», «حفظ القالب», «حُفظ القالب», «يسري على الفحوص
+الجديدة فقط», «بنود معروضة», «إضافة بند», «اسم البند», and the «مثال: صوت عند الفرملة» placeholder.
+Composed here in the same register: Ungrouped («بدون مجموعة»), Add item to, Template name, First
+point, the other placeholder, the empty state and its description, the loading and error lines, and
+the two save failures — these are the ones worth a native read. `Item`, `Section`, `Templates`,
+`Template`, `Add`, `Cancel`, `New template`, `Dashboard` and `Repair guides` were already in the
+dictionary, which wins (P6). `checklist points` is its own key («بنود», the board's count word, the
+same word as the «البند · Item» column it heads) rather than the shared `points`, which carries
+«نقاط» for the loyalty screens and must not move.
+
+## Screens — SettingsRoles, 2026-11-21
+
+`SettingsRoles{,.Mobile}.dc.html` → the existing screen `RolesPermissions` at `/roles-permissions`,
+both compositions. Class C, two boards over one screen: the registry already pointed at
+`project/RolesPermissions.dc.html`, and the owner settled on 2026-11-21
+(`NET-NEW-SCREENS-DECISION.md` §S) that this screen carries the workshop board rather than
+`settings/RoleManagement.tsx`, which is a roles table and where building the matrix a second time
+would have been duplication. The `RolesPermissions ↔ SettingsRoles` pair was already declared in
+both directions — `CANVAS_NAME` in `build-registry.mjs` and `REGISTRY_ALIAS` in
+`check-design-coverage.mjs` — and inert until `PORTED.json` named the screen. This commit names it,
+so the row's `designSource` and `designMobileSource` now point at the two workshop boards.
+
+What the board changes about the screen: the chip row that selected a role is gone and the board's
+right rail takes its place — a `radiogroup` of roles, each row carrying the current language's name
+over the other, the selected one in the blue tint behind a 2px blue line — and the page becomes the
+board's two columns, the stats, matrix and hidden-field cards on the left and the rail on the
+right, under the trail «الإعدادات / الصلاحيات». The chips were a toolbar; the board draws a list,
+which is also the control a screen reader moves through with the arrow keys.
+
+The rail carries the whole compiled role set, fifteen, where the board draws seven. The board says
+as much itself in its subtitle — «14 دوراً متاحاً في النظام، 7 مستخدمة هنا» — so the seven are the
+ones it had staff for, not the ones that exist. The split it implies is a staff count, and it is
+omitted for the same reason as the rail's «N مستخدم»: see below.
+
+#### What turned out to be real
+
+- **The matrix.** `PERMS`, 38 enforced modules × 6 actions, read for the selected role. It is
+  compiled from `packages/contract/src/rbac.ts` and the server re-checks the identical rules on
+  every request, which is why `build-registry.mjs` classifies this screen as `staticMatrixContent`
+  rather than data-backed. That classification is the reason several regions below are omitted.
+- **The role's own facts.** Data scope, the approval ceiling in SAR (`ROLES[].limit`, with
+  «Unlimited» and «No approval rights» for the null and zero cases) and the field rules hidden from
+  the role, all from the same compiled table.
+- **The tenant's own policy, above the matrix.** `AccessPolicyPanel` is server-backed —
+  `GET/PUT /admin/access-policy`, the per-user grants and the staff list — and is where a tenant
+  actually changes what a person may do. It renders disabled with a stated reason on the fixture
+  build. `AdminIpAllowlistPanel` sits beside it. Those four endpoints are this row's `dataSource`.
+
+#### What the boards draw that the data cannot hold — omitted, not stubbed
+
+Each is a control over something this product decides at build time, so drawing it would be an
+authorization control that changes nothing — worse than absent, because an administrator would
+believe it had taken effect.
+
+- **The matrix's editable cells and «حفظ التغييرات · Save»** (the board's cells are `aria-pressed`
+  buttons over a dirty buffer, with a «✓ {{ doneLine }}» banner on save). Role grants are not
+  runtime data: changing what the matrix shows is a contract change and a regeneration. What a
+  tenant can change per person is the panel above. The matrix stays a reader, and a test asserts
+  the table holds no buttons and nothing `aria-pressed`.
+- **«حد الخصم بدون موافقة · Discount limit»** — the board's radio row of percentage ceilings with
+  «لا يوجد» for none, saved with the matrix. Nothing in the contract, the server or the app records
+  a per-role discount authority, and nothing enforces one: estimates and invoices carry
+  `discountHalalas` with no role ceiling anywhere in their write path. The role table's own `limit`
+  is a different quantity — an approval ceiling in SAR, static, and read on this page under
+  «Approval limit». A saved percentage no write path consults would tell an administrator discounts
+  are capped when they are not. *Owner question: add a per-role discount ceiling, with its
+  enforcement point, or drop the region from the board?*
+- **«+ دور جديد · New role».** The role set is compiled too; a role created at runtime is one no
+  server check knows about.
+- **The «اقتراح فقط · Suggestion only» card** — «مستشاران يطلبان اعتماد خصومات 7-8% يومياً تقريباً.
+  رفع الحد إلى 10% يوفّر 11 طلب موافقة أسبوعياً.» It advises on the ceiling that does not exist, and
+  the numbers behind it are per-role approval-request analytics no endpoint computes. Both halves
+  would have had to be invented.
+- **The rail's user count («N مستخدم») and the subtitle's «7 مستخدمة هنا».** The staff rows that
+  would answer either are read on a live build by `AccessPolicyPanel`, not here; reading them here
+  would make this screen data-backed and overturn the registry's reasoning above. The rail carries
+  each role's two names and no number.
+
+#### Declined because this product contradicts it
+
+- **«المالك يملك كل الصلاحيات ولا يمكن تقييده · The owner always has full access.»** In `PERMS` the
+  owner is not a superset of the other roles: the accountant holds create, edit and delete on
+  `accounting`, the call-centre agent the same on `callcenter`, and the receptionist create, edit
+  and export on `kiosk`, none of which the owner has. Printing the board's reassurance would state a
+  guarantee the matrix underneath it denies, and the matrix is what the server enforces.
+  *Owner question: is the owner's missing write on accounting, callcenter and kiosk deliberate
+  separation of duties, or a gap?*
+
+#### Deviations from the board, recorded rather than silently taken
+
+- **The h1 stays "Roles & Permissions"** where the board writes «المستخدمون والصلاحيات · Users &
+  roles». The nav label (`src/data/generated/nav.ts`) and the smoke suite's `EXPECTED_TEXT` row for
+  `/roles-permissions` both say Roles & Permissions, and renaming the page would split the screen's
+  name from the thing a user clicks to reach it. The board's own wording is a heading, not a route.
+- **The phone composition keeps the shared `PageHeader`,** trail included, where the Mobile board
+  draws a back link and the two-line title alone. Every sibling admin screen renders the same
+  header in both compositions, and the mobile app bar already supplies the back affordance; a
+  one-screen exception would be inconsistency, not fidelity.
+- **Six action columns where the board draws four** (view, create, edit, approve). Six — delete and
+  export as well — is what `PERMS` enforces, and this screen's whole job is to answer who can do
+  what. The board sampled the columns; the page cannot.
+
+#### Tests
+
+- `tests/component/settings-roles-board.test.tsx` (new, 6): the rail as a radiogroup of all fifteen
+  compiled roles with the advisor selected first and both names on the row; the matrix subhead and
+  the stats following the rail; the table holding no buttons and nothing `aria-pressed`; no
+  discount text and no new-role control, with the real SAR ceiling still read; the Arabic session
+  leading with the Arabic name; and the Settings trail with one link and one `aria-current` crumb.
+- `app/e2e/quadrants/SettingsRoles.spec.ts` (new, 7): both compositions in all four theme ×
+  direction quadrants — the trail, the h1 and the rail; one role checked at a time with the table's
+  height unchanged as the role moves; the read-only matrix; the five omitted regions absent in both
+  languages and no percentage ceiling anywhere; no sideways overflow at 1280; and on a 390×844
+  phone the table replaced by the per-module rows with the same rail below it and the same regions
+  absent.
+- `tsc`, the gates, both lints, and the screen's existing suites (`route-smoke`,
+  `platform-admin-identity`, `rbac`, `access-policy-panel`) pass with the new composition: 355
+  cases.
+
+#### Arabic
+
+No new dictionary keys. The rail's heading and label go through `t('Roles')` and `t('Role')`, both
+already in the catalog, and `check-i18n` covers 8,887 of 8,887 literals. The role names themselves
+come from the compiled table's own `ar` field, which is what the board draws.
+
+The design-port ledger falls 25 → 24: 48 of 72 screens ported and swept.
+
+## Screens — Inbox, 2026-11-21
+
+`Inbox{,.Mobile}.dc.html` → the existing screen `Inbox` at `/inbox`, both compositions. This is the
+review the owner's note asked for rather than a build (`NET-NEW-SCREENS-DECISION.md` §S: the screen
+is already built and belongs in the review queue). It carried both `// Design:` headers already,
+but was never named in `PORTED.json`, so its registry row still had `designSource: null` and the
+coverage gate counted it owed. The read-back below was done against all four boards; what it found
+is in this commit, and the row now points at the two workshop boards.
+
+#### What the boards draw and the screen already had
+
+The trail «لوحة التحكم / المحادثات»; the title over its one-line summary; the thread with inbound
+and outbound bubbles and their times; a composer whose send is dead while the draft is empty, as
+the board draws it; the context card — the customer with their phone, «اتصال» as a real `tel:`
+link, the job-card chip through to `JobCardDetail`, the vehicles with their plate tags; and the
+conversation column with a filter above rows of name · time · channel · preview. Three stores back
+it, each gated: `chat_threads` / `chat_messages` on `callcenter`, the portal thread
+(`GET/POST /crm/portal-messages`) on `crm`, and `callLogs` with the follow-up queue. A call is a
+record, not a thread, so it has no composer; a channel the role cannot read is left out rather than
+shown failing, and one the server refuses says so.
+
+#### What the read-back changed
+
+- **Email is named among the channels that cannot be received.** The boards draw five
+  conversations and one of them is email — «بريد · أمر الشراء لعرض الفحمات مرفق». The screen's
+  notice named WhatsApp and SMS only, and email is in exactly the same position:
+  `integrations/email.ts` is transactional SMTP going out, with no mailbox read back, so an emailed
+  purchase order would never appear here. Saying two of the three was an omission that read as a
+  complete answer. The notice and its Arabic now name all three.
+- **The context card answers the board's one-line «who is this» question with facts it already
+  has.** The board writes «11 زيارة · رصيد 1,546.75 · يفضّل واتساب»; the card now carries the last
+  visit and the lifetime spend, both already on the customer row it fetches, so the line costs
+  nothing. The other three facts are below.
+
+#### What the boards draw that the data cannot hold — omitted, not stubbed
+
+- **The unread count on each row** («{{ c.un }}»). Nothing stores a per-staff read state: a chat
+  thread carries `status` and `lastMessageAt`, a portal message carries `authorKind`, and neither
+  says whether this user has seen it. A badge counting messages would read as "unread" and mean
+  "exists". The row carries the status chip instead — «Awaiting reply» when the customer spoke
+  last — which answers the same question from data that exists, and a test asserts no bare number
+  on the row.
+- **The «مميز» tag** beside the customer's name. There is no tier, grade or VIP flag on a customer;
+  `type` is individual / company / fleet, a different fact, and promoting it to a badge would
+  invent a loyalty scheme.
+- **The balance and the preferred channel** in the context line. A customer balance exists only as
+  the aging report (`GET /accounting/reports/aging`), gated on `accounting:v` — which owner,
+  manager, accountant and superadmin hold and the call-centre agent, advisor and receptionist do
+  not, so on this screen it would be a 403 for most of its audience. The preferred channel lives in
+  the customer's own notification preferences, whose routes refuse staff outright (403 by design,
+  documented in `routes/customer-notification-preferences.ts`, because RLS alone would hand one
+  person the whole tenant's switches). The visit count is not a field anywhere.
+- **«إرسال رابط الدفع · Pay link» and «إرسال صور الفحص · Photos».** No payment-link path exists
+  anywhere in the contract, the server or the integrations, and nothing sends inspection photos to a
+  customer. Both would be buttons that do nothing at the moment an advisor has just promised a
+  customer something.
+- **The three quick replies** that fill the draft. They are literals on the board, and there is no
+  message-template store to read them from — `/templates` is document templates (invoice and quote
+  layouts), gated on `admin`, which this screen's roles do not hold. Hard-coding them would ship
+  three unverifiable promises as one-tap buttons, one of which («سأرسل رابط الدفع الآن») names the
+  pay link that does not exist. *Owner question: add a tenant-editable, bilingual reply-template
+  store for the inbox?*
+
+#### Deviations from the boards, recorded rather than silently taken
+
+- **The filter is by channel, not by state.** The boards draw «مفتوحة (5) / لي (3) / مغلقة» —
+  open, mine, closed. "Mine" has no source: no conversation of any kind carries an assignee. "Open"
+  and "closed" mean different things per channel — a chat thread has a status, a portal message has
+  none, a call has its own — so one open/closed filter across the three would group rows by a field
+  two of them do not have. The port filters by channel, with each channel's own count, and shows
+  the state per row instead. *Owner question: give chat threads an assignee, so an agent can filter
+  to their own?*
+- **The subtitle names what this inbox really holds.** The board writes «واتساب والتطبيق والمكالمات
+  والبريد في مكان واحد» — WhatsApp, the app, calls and email. Two of those four cannot be received,
+  so the line would promise what the notice beneath it withdraws; the port names chat, the customer
+  portal and calls, with the conversation count and how many are waiting on us.
+
+#### Tests
+
+- `tests/inbox.test.tsx` gains an eighth case: no bare unread number on a row (and the status chip
+  in its place), no pay-link or photo control, no tier badge, and a composer whose only control is
+  the send — the four omitted regions, asserted where a later contributor would add them.
+- `app/e2e/quadrants/Inbox.spec.ts` grows from one case to three per composition: the heading,
+  direction and overflow it already checked, plus the board's trail, channel radio group and
+  conversation heading, plus the omitted regions absent in both languages. Six cases over the two
+  compositions, each in all four theme × direction quadrants.
+
+#### Arabic
+
+No new keys. The inbound notice's existing key was reworded in place, in both languages, to name
+email alongside WhatsApp and SMS; `Last visit` and `Lifetime` were already in the catalog.
+
+The design-port ledger falls 24 → 23: 49 of 72 screens ported and swept.

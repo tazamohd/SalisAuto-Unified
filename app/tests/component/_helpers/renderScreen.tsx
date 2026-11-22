@@ -8,7 +8,7 @@ import { arabic, renderWithProviders, type HarnessOptions } from '../../helpers/
  *  Nothing here is a second provider stack. `../../helpers/render` already
  *  holds the one from `App.tsx` — QueryClient with retries off, preferences,
  *  session, toasts, the modal queue, and a `MemoryRouter` so navigation is
- *  observable — and the repository seam is in fixture mode unless a test
+ *  observable — and the repository seam stays in fixture mode unless a test
  *  mocks `@/data/repository` itself. This file adds only what a
  *  screen-at-both-languages test needs on top of it, so a change to the
  *  provider stack stays in one place.
@@ -37,6 +37,20 @@ export function direction(): string {
   return document.documentElement.dir
 }
 
+/** The page's own heading, whatever level the shell gives it, as text.
+ *
+ *  A screen header renders its title through `t()`, and several render the
+ *  English subtitle beside the Arabic one, so a test asserts that the heading
+ *  CONTAINS the title it expects in the language under test rather than
+ *  matching the whole accessible name. */
+export function headingText(): string {
+  const heading =
+    document.querySelector('h1') ??
+    document.querySelector('[role="heading"][aria-level="1"]') ??
+    document.querySelector('h2')
+  return (heading?.textContent ?? '').replace(/\s+/g, ' ').trim()
+}
+
 /** Mounts `Screen` through the app's provider stack in one language. */
 export function renderScreen(Screen: ComponentType<never>, options: ScreenOptions = {}): RenderResult {
   const { props, ...harness } = options
@@ -48,7 +62,7 @@ export function renderScreen(Screen: ComponentType<never>, options: ScreenOption
  *  the same in Arabic — so one `it` covers both directions without either
  *  render seeing the other's DOM.
  *
- *  `assert` receives the language it is looking at, so a test can assert on
+ *  `assert` is told which language it is looking at, so a test can assert on
  *  source copy in English and on `arabic(source)` in Arabic. */
 export async function forEachLanguage(
   Screen: ComponentType<never>,

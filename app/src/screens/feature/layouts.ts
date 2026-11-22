@@ -163,7 +163,24 @@ export const FEATURE_LAYOUTS: Readonly<Record<string, Overrides>> = {
     notice: 'Pair a device to see live events; none is paired in the demo.',
     quickLinks: [goTo('Technicians', 'HardHat', '/technicians')],
   },
-  '/voice-commands': { quickLinks: [goTo('Voice Interface', 'Mic', '/voice-command-interface'), goTo('AI Assistant', 'Bot', '/aiassistant')] },
+  '/voice-commands': {
+    /*  A command log, not a register: the four stats count what the stations
+     *  heard today against how many are listening, and the one section is a
+     *  feed in time order. That is a monitor, the same read as the camera wall
+     *  and the telematics feed. The sibling interface screen keeps its
+     *  searchable table, because a phrase mapping is a row you look up. */
+    layout: 'monitor',
+    monitor: {
+      gauges: [
+        { label: 'Recognised', fromRows: true, max: 50, tone: 'info' },
+        { label: 'Failed', value: 0, max: 50, tone: 'warning' },
+        { label: 'Active Stations', value: 0, max: 16 },
+      ],
+      feedTitle: 'Command History',
+    },
+    notice: 'Commands arrive from a paired microphone; none is connected in the demo.',
+    quickLinks: [goTo('Voice Interface', 'Mic', '/voice-command-interface'), goTo('AI Assistant', 'Bot', '/aiassistant')],
+  },
   '/voice-command-interface': { quickLinks: [goTo('Voice Commands', 'MicVocal', '/voice-commands'), goTo('AI Assistant', 'Bot', '/aiassistant')] },
   '/drone-inspection': {
     layout: 'wizard',

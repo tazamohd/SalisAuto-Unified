@@ -229,7 +229,9 @@ describe('chain A — requisition → purchase order → goods receipt → stock
     const moves = await movementRows(part._id)
     expect(moves).toHaveLength(1)
     expect(moves[0]).toMatchObject({ type: 'in', qty: 6, delta: 6, ref: po.code, stock_branch_id: SEED.mainBranchId })
-    /* journal posting: Dr 1200 inventory / Cr 2000 payables for 6 × 40,000 */
+    /* journal posting: Dr 1200 inventory / Cr 2000 payables for 6 × 40,000.
+     * A receipt is not a stored entity — its id is minted for the posting and
+     * the entry names the order in `ref`, so the ledger is the read-back. */
     const receiptEntries = await rows<{ id: string; source_id: string }>(
       sql`select id, source_id from journal_entries
            where source = 'goods_receipt' and ref = ${po.code} and org_id = ${SEED.orgId} and deleted_at is null`,
@@ -309,6 +311,95 @@ describe('chain A — requisition → purchase order → goods receipt → stock
     expect(await accountBalance('1400')).toBe(beforeBill.inputVat)
     /* the goods on the shelf and their cost are untouched by the void */
     expect((await partRow(part._id)).on_hand).toBe(6)
+  })
+
+  it('books a partial receipt in two tranches: each tranche stocks, costs and posts only what arrived', async () => {
+    const owner = await harness.token('owner')
+    const procurement = await harness.token('procurement')
+
+    /* Two in stock at 10,000 already; the order buys ten more at 16,000. */
+    const part = await createPart('CHAIN-A-PARTIAL', 0)
+    const opening = await post(
+      `/inventory/${part._id}/movement`,
+      owner,
+      { type: 'in', qty: 2, unitCostHalalas: 10_000, reason: 'Opening purchase' },
+      { 'idempotency-key': freshKey('mv-open') },
+    )
+    expect(opening.statusCode, opening.body).toBe(200)
+    const supplierId = await newSupplier('Chain A Partial Co')
+    const raised = await post('/procurement/purchase-orders', owner, {
+      supplierId,
+      lines: [{ description: 'Wiper blades', partSku: part.sku, qty: 10, unitPriceHalalas: 16_000 }],
+    })
+    expect(raised.statusCode, raised.body).toBe(201)
+    const po = raised.json() as { code: string }
+    expect((await post(`/procurement/purchase-orders/${po.code}/approve`, procurement, {})).statusCode).toBe(200)
+    const lineId = ((await get(`/procurement/purchase-orders/${po.code}/lines`, procurement)).json() as {
+      rows: { _id: string }[]
+    }).rows[0]!._id
+    const receiptEntries = async () =>
+      rows<{ source_id: string }>(
+        sql`select source_id from journal_entries
+             where source = 'goods_receipt' and ref = ${po.code} and org_id = ${SEED.orgId} and deleted_at is null
+             order by created_at, id`,
+      )
+
+    /* tranche 1 · four of ten: the order is still open, receiving */
+    const first = await post(
+      `/procurement/purchase-orders/${po.code}/receive`,
+      procurement,
+      { lines: [{ lineId, qty: 4 }] },
+      { 'idempotency-key': freshKey('recv-part-1') },
+    )
+    expect(first.statusCode, first.body).toBe(200)
+    expect((first.json() as { status: string }).status).toBe('receiving')
+    const line1 = ((await get(`/procurement/purchase-orders/${po.code}/lines`, procurement)).json() as {
+      rows: { qty: number; receivedQty: number }[]
+    }).rows[0]!
+    expect(line1).toMatchObject({ qty: 10, receivedQty: 4 })
+    const afterFirst = await partRow(part._id)
+    expect(afterFirst.on_hand).toBe(6)
+    expect(await shelfQty(part._id, SEED.mainBranchId)).toBe(6)
+    /* moving average: (2 × 10,000 + 4 × 16,000) / 6 = 14,000 */
+    expect(Number(afterFirst.cost_halalas)).toBe(14_000)
+    const [firstSource] = await receiptEntries()
+    const [firstEntry] = await entriesFor('goods_receipt', firstSource!.source_id)
+    expect(firstEntry!.lines.get('1200')).toEqual({ debit: 64_000, credit: 0 })
+    expect(firstEntry!.lines.get('2000')).toEqual({ debit: 0, credit: 64_000 })
+
+    /* tranche 2 · the remaining six, then the line is full */
+    const secondKey = freshKey('recv-part-2')
+    const second = await post(
+      `/procurement/purchase-orders/${po.code}/receive`,
+      procurement,
+      { lines: [{ lineId, qty: 6 }] },
+      { 'idempotency-key': secondKey },
+    )
+    expect(second.statusCode, second.body).toBe(200)
+    expect((second.json() as { status: string }).status).toBe('received')
+    const afterSecond = await partRow(part._id)
+    expect(afterSecond.on_hand).toBe(12)
+    expect(await shelfQty(part._id, SEED.mainBranchId)).toBe(12)
+    /* (6 × 14,000 + 6 × 16,000) / 12 = 15,000 */
+    expect(Number(afterSecond.cost_halalas)).toBe(15_000)
+    const sources = await receiptEntries()
+    expect(sources).toHaveLength(2)
+    const [secondEntry] = await entriesFor('goods_receipt', sources[1]!.source_id)
+    expect(secondEntry!.lines.get('1200')).toEqual({ debit: 96_000, credit: 0 })
+    expect(secondEntry!.lines.get('2000')).toEqual({ debit: 0, credit: 96_000 })
+    const inMoves = (await movementRows(part._id)).filter((m) => m.ref === po.code)
+    expect(inMoves.map((m) => m.qty)).toEqual([4, 6])
+
+    /* replaying the second tranche books nothing more */
+    const replay = await post(
+      `/procurement/purchase-orders/${po.code}/receive`,
+      procurement,
+      { lines: [{ lineId, qty: 6 }] },
+      { 'idempotency-key': secondKey },
+    )
+    expect(replay.statusCode, replay.body).toBe(200)
+    expect((await partRow(part._id)).on_hand).toBe(12)
+    expect(await receiptEntries()).toHaveLength(2)
   })
 
   it('refuses a role without procurement access, and hides the whole chain from another tenant', async () => {
@@ -402,11 +493,12 @@ describe('chain B — stock reservation → job use → invoice', () => {
     })
     expect(estimate.statusCode, estimate.body).toBe(201)
     const estimateId = (estimate.json() as { _id: string })._id
-    /* an estimate must be sent before it can be approved; the raiser (advisor)
-     * may not approve it, so the owner does. */
+    /* A decision is made only on a quote that was put forward (SAL-11), so the
+     * estimate is sent before the owner approves it. */
     const sent = await inject('PATCH', `/estimates/${estimateId}`, advisor, { status: 'sent' })
     expect(sent.statusCode, sent.body).toBe(200)
-    expect((await post(`/estimates/${estimateId}/approve`, owner, {})).statusCode).toBe(200)
+    const approvedEstimate = await post(`/estimates/${estimateId}/approve`, owner, {})
+    expect(approvedEstimate.statusCode, approvedEstimate.body).toBe(200)
 
     const raised = await post(`/estimates/${estimateId}/invoice`, accountant, { dueDate: '2027-01-31' })
     expect(raised.statusCode, raised.body).toBe(201)
@@ -415,13 +507,16 @@ describe('chain B — stock reservation → job use → invoice', () => {
     /* 2 × 30,000 + 12,000 = 72,000 net, 15% VAT = 10,800 */
     expect(invoice.subtotalHalalas).toBe(72_000)
     expect(invoice.taxHalalas).toBe(10_800)
-    const invoiceLines = await rows<{ description: string; part_sku: string | null; qty: number; unit_price_halalas: number }>(
-      sql`select l.description, l.part_sku, l.qty::float as qty, l.unit_price_halalas::float8 as unit_price_halalas from invoice_lines l
+    const invoiceLines = await rows<{ description: string; part_sku: string | null; qty: string; unit_price_halalas: string }>(
+      sql`select l.description, l.part_sku, l.qty, l.unit_price_halalas from invoice_lines l
            join invoices i on i.id = l.invoice_id
           where l.invoice_id = ${invoice._id} and l.deleted_at is null order by l.sort`,
     )
     expect(invoiceLines).toHaveLength(2)
-    expect(invoiceLines[0]).toMatchObject({ part_sku: part.sku, qty: 2, unit_price_halalas: 30_000 })
+    /* `qty` is numeric and money is bigint: the driver hands both back as text. */
+    expect(invoiceLines[0]!.part_sku).toBe(part.sku)
+    expect(Number(invoiceLines[0]!.qty)).toBe(2)
+    expect(Number(invoiceLines[0]!.unit_price_halalas)).toBe(30_000)
 
     /* 4 · issuing the invoice posts one balanced entry for the sale. */
     const issuedInvoice = await post(`/invoices/${invoice._id}/issue`, accountant, {})

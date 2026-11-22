@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { Subscription } from '@/screens/admin/Subscription'
 
 /** Subscription (BLK-013). Previously an honest GAP state naming
  *  `subscription_requests` as its missing source — a real table with zero
@@ -74,6 +79,22 @@ describe('Subscription', () => {
     expect(screen.getByText(/starter.*pro/)).toBeInTheDocument()
     expect(screen.getByText('pending')).toBeInTheDocument()
     expect(screen.getByText('Need more branches')).toBeInTheDocument()
+  })
+
+  it("live: names the plan from the catalogue in the reader's language, not by its code", async () => {
+    live.api = {
+      overview: vi.fn().mockResolvedValue({ plan: 'enterprise', planName: 'Enterprise', planNameAr: 'المؤسسات', requests: [] }),
+      requestChange: vi.fn(),
+    }
+    const { Subscription } = await import('@/screens/admin/Subscription')
+    const first = renderWithProviders(<Subscription />, { role: 'owner' })
+    expect(await screen.findByText('Enterprise')).toBeInTheDocument()
+    expect(screen.queryByText('enterprise')).not.toBeInTheDocument()
+    first.unmount()
+
+    renderWithProviders(<Subscription />, { role: 'owner', language: 'ar' })
+    expect(await screen.findByText('المؤسسات')).toBeInTheDocument()
+    expect(screen.queryByText('Enterprise')).not.toBeInTheDocument()
   })
 
   it('live: filing a request calls the real create endpoint, not a fake success', async () => {
