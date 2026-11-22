@@ -40,6 +40,32 @@ export function BrandLogo({
 }
 
 /**
+ * The full-colour logo for navy surfaces, in either theme: the blue-orange
+ * artwork, whose white wordmark reads on navy where the full-colour file's
+ * navy wordmark would vanish. Same 1024px square framing as `BrandLogo`.
+ */
+export function BrandLogoOnNavy({
+  alt = 'SALIS AUTO',
+  className,
+  style,
+}: {
+  alt?: string
+  className?: string
+  style?: CSSProperties
+}) {
+  return (
+    <img
+      src="/assets/logo-blue-orange.png"
+      alt={alt}
+      width={1024}
+      height={1024}
+      style={style}
+      className={className}
+    />
+  )
+}
+
+/**
  * The text wordmark for navy surfaces — the sidebar and the mobile app bar
  * (MASTER §2, §5): SALIS in white, AUTO in blue-bright, Montserrat bold.
  * Always Latin and left-to-right, so an RTL page does not swap the two words.
