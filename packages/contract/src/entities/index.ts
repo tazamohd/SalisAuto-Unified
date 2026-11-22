@@ -65,6 +65,8 @@ export * from './ledger'
 export * from './year-end'
 export * from './reorder'
 export * from './portal'
+/* -- F-226: per-user language/theme, following the account across devices -- */
+export * from './user-preferences'
 export * from './compliance'
 export * from './workshop-ops'
 export * from './admin-platform'

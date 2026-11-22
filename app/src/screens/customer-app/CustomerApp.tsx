@@ -13,15 +13,14 @@ import {
   MobileList,
   MobilePageHeader,
 } from '@/components/shell/MobileShell'
-import { DeleteAccountSection } from '@/components/account/DeleteAccount'
 import { Avatar } from '@/components/ui/Avatar'
 import { Bilingual } from '@/components/ui/Bilingual'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { Icon } from '@/components/ui/Icon'
 import { MonoId } from '@/components/ui/MonoId'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
-import { Button } from '@/components/ui/Button'
-import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
 import { Timeline, type TimelineStep } from '@/components/ui/Timeline'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
@@ -40,6 +39,7 @@ import { formatDualDate, formatTime } from '@/lib/format'
 import type { CustomerWorkCard } from '@/data/repository'
 import { AppScreenTitle, failureText } from './bits'
 import { ApprovalPrompt, cardAwaitingApproval, useCustomerWork, useOpenApproval } from './work'
+import { CustomerAppAccount, ProfileErasure } from './CustomerAppProfile'
 
 /** The eleven customer-app screens. They render inside `CustomerAppShell`,
  *  which supplies the 430px frame, header and bottom tab bar. */
@@ -945,6 +945,13 @@ export function CustomerAppLoans() {
 }
 
 // ── Profile ─────────────────────────────────────────────────────────────────
+/** `CustomerApp.Profile.dc.html` — "My account". The account section (read and
+ *  edit) and the erasure request live in `./CustomerAppProfile` — the file
+ *  crossed its 1000-line ceiling with them in it, and their header carries the
+ *  full account-and-erasure story. What stays here is the frame the board
+ *  draws: the avatar row, the menu rows (every destination a real screen) and
+ *  the logout. The two panels mount by name, so the registry credits this
+ *  screen with exactly the reads they make. */
 export function CustomerAppProfile() {
   const { t } = usePreferences()
   const { userName, roleLabel, signOut } = useSession()
@@ -958,8 +965,11 @@ export function CustomerAppProfile() {
         <p className="text-xs text-muted">{roleLabel}</p>
       </div>
 
+      <CustomerAppAccount />
+
       <AppListRow icon="Wallet" title={t('Wallet')} onClick={() => navigate('/customer-app/wallet')} />
       <AppListRow icon="Package" title={t('My Orders')} onClick={() => navigate('/customer-app/orders')} />
+      <AppListRow icon="Bell" title={t('Notifications')} onClick={() => navigate('/customer-app/notifications')} />
       <AppListRow icon="Shield" title={t('Insurance')} onClick={() => navigate('/customer-app/insurance')} />
       <AppListRow icon="Banknote" title={t('Loans')} onClick={() => navigate('/customer-app/loans')} />
       <AppListRow
@@ -972,9 +982,7 @@ export function CustomerAppProfile() {
         }}
       />
 
-      <div className="mt-4">
-        <DeleteAccountSection compact />
-      </div>
+      <ProfileErasure />
     </>
   )
 }

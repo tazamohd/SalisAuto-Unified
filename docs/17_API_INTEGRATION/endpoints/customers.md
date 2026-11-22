@@ -10,7 +10,7 @@
 
 # API — customers
 
-**Status:** GENERATED · **Sources as of:** 2026-11-19 · 34 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-22 · 34 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -43,8 +43,8 @@
 | GET | `/api/v1/fleets/export` | customers:? | token | `fleets` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/partners` | customers:? | token | `partners` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/partners` | customers:? | token | `partners` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/partners/:id` | customers:? | token | `partners` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/partners/:id` | customers:? | token | `partners` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/partners/:id` | customers:? | token | `partners` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/partners/:id` | customers:? | token | `partners` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/partners/:id/history` | customers:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/partners/bulk-update` | customers:? | token | `partners` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/partners/export` | customers:? | token | `partners` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

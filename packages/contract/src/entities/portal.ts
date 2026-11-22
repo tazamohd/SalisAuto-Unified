@@ -8,7 +8,7 @@
  *  `0069_portal_scopes.sql`) refuse any row that is not the caller's own. A
  *  body that tried to name somebody else is a 400 before it reaches them. */
 import { z } from 'zod'
-import { ulid } from '../primitives'
+import { email, ulid } from '../primitives'
 
 /** A phone number as a person types it: digits with optional `+`, spaces,
  *  hyphens and parentheses. Seven to twenty digits — the length of any real
@@ -27,12 +27,19 @@ export const portalPhone = z
 export const portalLanguage = z.enum(['ar', 'en'])
 export type PortalLanguage = z.infer<typeof portalLanguage>
 
-/** `PATCH /portal/{customer,technician}/profile` — the fields a portal person
- *  may change about themselves. Name and email are not here: the name is
- *  `PATCH /auth/me`, and the email is the sign-in identity. */
+/** `PATCH /portal/customer/profile` — what the customer may change about their
+ *  own record. `name`, `phone` and `email` are written to the `customers` row
+ *  the login is linked to — the record the workshop reads and calls — and the
+ *  rest to the caller's own `portal_contact_prefs` row. The technician's and
+ *  the supplier's own routes (`technician-profile.ts`, the supplier overview)
+ *  never parse this body: a technician's name is `users.name` and stays on
+ *  `PATCH /auth/me`, and their contact fields are the `technician_profiles`
+ *  whitelist. */
 export const portalProfileUpdate = z
   .object({
+    name: z.string().trim().min(1, 'a name cannot be empty').max(200).optional(),
     phone: portalPhone.optional(),
+    email: email.nullable().optional(),
     preferredLanguage: portalLanguage.nullable().optional(),
     notifySms: z.boolean().optional(),
     notifyEmail: z.boolean().optional(),
@@ -41,6 +48,36 @@ export const portalProfileUpdate = z
   .strict()
   .refine((body) => Object.keys(body).length > 0, 'nothing to change')
 export type PortalProfileUpdate = z.infer<typeof portalProfileUpdate>
+
+/** `GET /portal/customer/profile` — the account section the customer-app
+ *  profile screen renders: the customer's own record (the number, name, mobile
+ *  and email the workshop holds, plus the branch they belong to) and their
+ *  contact-preference row. `customer` is null for a portal account nobody
+ *  linked to a customer record — the screen says so rather than inventing a
+ *  person. */
+export const portalCustomerProfileView = z
+  .object({
+    customer: z
+      .object({
+        id: ulid,
+        /** The record's own identifier — what the workshop's documents cite.
+         *  There is no separate number column; this id is the number. */
+        customerNumber: z.string(),
+        name: z.string(),
+        phone: z.string(),
+        email: z.string().nullable(),
+        branchName: z.string().nullable(),
+      })
+      .nullable(),
+    prefs: z.object({
+      recorded: z.boolean(),
+      preferredLanguage: portalLanguage.nullable(),
+      notifySms: z.boolean(),
+      notifyEmail: z.boolean(),
+      notifyWhatsapp: z.boolean(),
+    }),
+  })
+export type PortalCustomerProfileView = z.infer<typeof portalCustomerProfileView>
 
 /** A message body, trimmed, never empty. */
 const messageBody = z.string().trim().min(1, 'a message cannot be empty').max(2000)

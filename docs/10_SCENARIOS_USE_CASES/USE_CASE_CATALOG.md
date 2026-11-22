@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Sources as of:** 2026-11-22
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-370 behavioural use cases.
+372 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -132,6 +132,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-CRM-REFERRALS-CODES | POST /crm/referrals/codes | owner, manager, advisor, callcenter, test | crm:c | — | — | yes | — | `server/src/routes/referrals.ts` |
 | UC-PATCH-CUSTOMER-APP-CATALOGUE-CANNED-JOBS-ID | PATCH /customer-app/catalogue/canned-jobs/:id | — | (dynamic: module):e | — | — | — | yes | `server/src/routes/customer-app.ts` |
 | UC-PATCH-CUSTOMER-APP-CATALOGUE-PARTS-ID | PATCH /customer-app/catalogue/parts/:id | — | (dynamic: module):e | — | — | — | yes | `server/src/routes/customer-app.ts` |
+| UC-POST-CUSTOMER-APP-ERASURE-REQUESTS | POST /customer-app/erasure-requests | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | yes | `server/src/routes/pdpl.ts` |
 | UC-POST-CUSTOMER-APP-INSURANCE-INCIDENTS | POST /customer-app/insurance/incidents | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | yes | `server/src/routes/customer-app.ts` |
 | UC-POST-CUSTOMER-APP-INVOICES-ID-PAY-ONLINE | POST /customer-app/invoices/:id/pay-online | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | yes | `server/src/routes/customer-work.ts` |
 | UC-POST-CUSTOMER-APP-NOTIFICATION-PREFERENCES-MARKETING-CONSENT | POST /customer-app/notification-preferences/marketing-consent | owner, superadmin, manager, advisor, frontdesk +3 | portalcustomer:v | — | — | — | yes | `server/src/routes/customer-notification-preferences.ts` |
@@ -352,6 +353,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-TIME-CLOCK-ENTRIES-ID-LOCATION-APPROVAL | POST /time-clock/entries/:id/location-approval | owner, manager, hr, test | timeclock:e | — | — | — | yes | `server/src/routes/time-clock.ts` |
 | UC-POST-TIME-CLOCK-ENTRIES-ID-VOID | POST /time-clock/entries/:id/void | owner, manager, hr, test | timeclock:e | — | — | — | yes | `server/src/routes/time-clock.ts` |
 | UC-POST-TYRES-ID-MEASUREMENTS | POST /tyres/:id/measurements | — | public / auth | — | — | — | — | `server/src/routes/workshop-ops/tyres.ts` |
+| UC-PATCH-USER-PREFERENCES | PATCH /user-preferences | owner, superadmin, manager, advisor, technician +8 | dashboard:v | — | — | — | yes | `server/src/routes/user-preferences.ts` |
 | UC-POST-VEHICLE-CHECKLISTS | POST /vehicle-checklists | — | public / auth | — | — | — | — | `server/src/routes/workshop-ops/vehicle-checklists.ts` |
 | UC-POST-VEHICLE-CHECKLISTS-ID-ANSWERS | POST /vehicle-checklists/:id/answers | — | public / auth | — | — | — | — | `server/src/routes/workshop-ops/vehicle-checklists.ts` |
 | UC-POST-VEHICLE-DOCUMENTS | POST /vehicle-documents | owner, manager, advisor, frontdesk, customer +1 | vehicles:c | — | — | — | yes | `server/src/routes/document-expiry.ts` |

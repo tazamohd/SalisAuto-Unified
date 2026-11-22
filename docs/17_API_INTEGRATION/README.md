@@ -9,7 +9,7 @@
 
 # API and integration
 
-**Status:** GENERATED · **Sources as of:** 2026-11-19
+**Status:** GENERATED · **Sources as of:** 2026-11-22
 
 The API surface, per domain, generated from the routers.
 
@@ -65,6 +65,7 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/timeclock.md`](endpoints/timeclock.md) | API — timeclock | generated |
 | [`endpoints/vehicles.md`](endpoints/vehicles.md) | API — vehicles | generated |
 | [`endpoints/workshop.md`](endpoints/workshop.md) | API — workshop | generated |
+| [`EXTERNAL_DEPENDENCY_AUDIT.md`](EXTERNAL_DEPENDENCY_AUDIT.md) | SALIS AUTO — external dependency audit | authored |
 | [`PROVIDERS.md`](PROVIDERS.md) | External providers | authored |
 | [`SALIS_EXTERNAL_API_CATALOGUE.md`](SALIS_EXTERNAL_API_CATALOGUE.md) | SALIS AUTO — External API Catalogue | authored |
 
@@ -104,6 +105,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/gov-access/moroor-traffic-records.md`](../gov-access/moroor-traffic-records.md) | Moroor (General Department of Traffic) — traffic records and report references | `KEEP` |
 | [`docs/gov-access/mvp-canvas-dependencies.md`](../gov-access/mvp-canvas-dependencies.md) | MVP design canvas — open questions for dependencies without an earlier row | `KEEP` |
 | [`docs/gov-access/najm-accident-reports.md`](../gov-access/najm-accident-reports.md) | Najm — accident reports and liability determination | `KEEP` |
+| [`docs/gov-access/native-store-release.md`](../gov-access/native-store-release.md) | Native store release — Google Play Console and App Store Connect — open questions | `KEEP` |
 | [`docs/gov-access/obd-bridge.md`](../gov-access/obd-bridge.md) | The on-prem OBD scan-tool bridge — open questions | `KEEP` |
 | [`docs/gov-access/object-storage.md`](../gov-access/object-storage.md) | Object storage and the local document volume — open questions | `KEEP` |
 | [`docs/gov-access/online-payment.md`](../gov-access/online-payment.md) | Online payment of an invoice balance | `KEEP` |

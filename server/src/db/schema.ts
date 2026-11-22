@@ -305,6 +305,37 @@ export const users = pgTable(
   }),
 )
 
+/** Each login's interface preferences (0168, F-226): the language and theme
+ *  the account chose, stored server-side so they follow it across devices.
+ *  Null is "not stated on the server" — the client keeps its local resolution,
+ *  which is also what an anonymous or offline session sees. The row is its
+ *  user's own under every scope: `r_owner` in 0168 narrows to
+ *  `user_id = app_user()` unconditionally, so even a manager reaches only
+ *  their own row here. Name and email stay on `users` — this table repeats
+ *  neither, so there is one owner of each fact. */
+export const userPrefs = pgTable(
+  'user_prefs',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    /** `ar` · `en`, or null for "not stated". */
+    language: varchar('language', { length: 2 }),
+    /** `light` · `dark`, or null for "not stated". There is no "system": the
+     *  app's theme is one of the two (`PreferencesProvider`). */
+    theme: varchar('theme', { length: 8 }),
+  },
+  (t) => ({
+    userPerOrg: uniqueIndex('user_prefs_org_user_idx').on(t.orgId, t.userId),
+    /* ADR-009 Tier 2 (0138): the preferences belong to one of this
+     *  organization's users. */
+    user: foreignKey({
+      name: 'user_prefs_user_id_users_id_fk',
+      columns: [t.orgId, t.userId],
+      foreignColumns: [users.orgId, users.id],
+    }).onDelete('restrict'),
+  }),
+)
+
 export const userSessions = pgTable(
   'user_sessions',
   {

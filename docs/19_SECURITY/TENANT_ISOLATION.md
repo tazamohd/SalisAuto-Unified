@@ -8,13 +8,13 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-11-22
 
 ## Position
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**315 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 275 tenant-scoped tables, **0 lack a policy**.
+**316 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 276 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -1051,6 +1051,16 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_branch` | `fleet_estimate_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
 | `r_self` | `fleet_estimate_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self' OR fleet_id = (SELECT app_fleet())` |
 | `r_external` | `fleet_estimate_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `user_prefs` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_owner` | `user_prefs` | RESTRICTIVE | ALL | `user_id = app_user()` |
+| `r_self` | `erasure_requests` | RESTRICTIVE | SELECT | `app_scope() <> 'self'` |
+| `r_self_file` | `erasure_requests` | RESTRICTIVE | INSERT | — |
+| `r_self_update` | `erasure_requests` | RESTRICTIVE | UPDATE | `app_scope() <> 'self'` |
+| `r_self_delete` | `erasure_requests` | RESTRICTIVE | DELETE | `app_scope() <> 'self'` |
+| `r_self` | `branches` | RESTRICTIVE | SELECT | `app_scope() <> 'self' OR id = (SELECT branch_id FROM customers WHERE id = app_customer())` |
+| `r_self_insert` | `branches` | RESTRICTIVE | INSERT | — |
+| `r_self_update` | `branches` | RESTRICTIVE | UPDATE | `app_scope() <> 'self'` |
+| `r_self_delete` | `branches` | RESTRICTIVE | DELETE | `app_scope() <> 'self'` |
 
 ## Triggers
 

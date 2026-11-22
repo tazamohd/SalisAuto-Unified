@@ -10,7 +10,7 @@
 
 # API — dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-11-16 · 22 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-22 · 24 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -36,6 +36,8 @@
 | POST | `/api/v1/notifications/bulk-update` | dashboard:? | token | `notifications` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/notifications/events` | dashboard:c | token | — | — | 2 | `server/src/routes/push.ts` |
 | GET | `/api/v1/notifications/export` | dashboard:? | token | `notifications` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/user-preferences` | dashboard:v | token | — | — | 1 | `server/src/routes/user-preferences.ts` |
+| PATCH | `/api/v1/user-preferences` | dashboard:v | token | — | — | 1 | `server/src/routes/user-preferences.ts` |
 
 ## Query contract for generated collection routes
 
