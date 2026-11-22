@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Alert } from '@/components/ui/Alert'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
@@ -6,11 +7,27 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { isNotFound, organizationApi, securityApi, type OrgTaxProfile, type SecuritySummary } from '@/data/repository'
+import {
+  diagnostics,
+  isNotFound,
+  organizationApi,
+  securityApi,
+  type IntegrationStatus,
+  type OrgTaxProfile,
+  type SecuritySummary,
+} from '@/data/repository'
 import { HALALAS_PER_SAR } from '@/screens/finance/money'
 
 const ORG_TAX_PROFILE_KEY = ['organization'] as const
 const SECURITY_SUMMARY_KEY = ['security-summary'] as const
+const DELIVERY_STATUS_KEY = ['delivery-integrations'] as const
+
+/** The integration statuses the delivery banner reads off
+ *  `GET /diagnostics/integrations`. An entry's `requires` may mix env keys
+ *  with prose ("SMS provider credentials"), so the banner's key line keeps
+ *  only the env-var-shaped names. */
+const DELIVERY_IDS: ReadonlySet<string> = new Set(['otp_sms', 'messaging', 'email'])
+const ENV_KEY_LIKE = /^[A-Z][A-Z0-9_]*$/
 
 /** Eleven hand-picked values used to sit here across three sections. Checked
  *  directly, the same way `SecuritySettings`/`FinancialSettings` (BLK-004
@@ -42,6 +59,13 @@ const SECURITY_SUMMARY_KEY = ['security-summary'] as const
  *    Required` and `Password Policy: 'Strong'` are dropped: neither describes
  *    anything this system enforces (`SecuritySettings`' own comment: 2FA does
  *    not exist here).
+ *  - **Delivery banner**: while `GET /diagnostics/integrations` reports the
+ *    SMS or email provider unconfigured, a warning banner above the cards
+ *    says that password resets, staff invites and estimate approval codes
+ *    cannot go out, and names the env keys the deployment has to set. Every
+ *    send refuses with 503 until then — this is the one surface that tells
+ *    the garage owner why. A refused read omits the banner only; nothing is
+ *    ever shown as configured that is not.
  */
 export function SystemSettings() {
   const { t, language, notifications } = usePreferences()
@@ -57,6 +81,48 @@ export function SystemSettings() {
     queryFn: () => securityApi!.summary(),
     enabled: securityApi !== null,
   })
+  const delivery = useQuery<{ integrations: IntegrationStatus[] }>({
+    queryKey: DELIVERY_STATUS_KEY,
+    queryFn: () => diagnostics!.integrations(),
+    enabled: diagnostics !== null,
+  })
+
+  /* The message-delivery banner (P0-1): while the deployment has no SMS or
+   * email provider, password resets, staff invites and estimate approval
+   * codes refuse with 503, and nothing else in the product says why. The
+   * banner names the channels that are off, per channel — email is the
+   * reset/invite path, messaging is the estimate-approval OTP — plus the env
+   * keys the deployment has to set. A refused read (the endpoint is gated
+   * `jobcards:v`, which not every staff role holds) omits the banner: it is
+   * additive, and the cards beside it keep loading. */
+  const unconfiguredDelivery = (delivery.data?.integrations ?? []).filter(
+    (status) => DELIVERY_IDS.has(status.id) && !status.configured,
+  )
+  const emailOff = unconfiguredDelivery.some((status) => status.id === 'email')
+  const smsOff = unconfiguredDelivery.some((status) => status.id !== 'email')
+  const missingKeys = [
+    ...new Set(
+      unconfiguredDelivery
+        .flatMap((status) => status.requires)
+        .filter((key) => ENV_KEY_LIKE.test(key)),
+    ),
+  ]
+
+  const deliveryBanner =
+    diagnostics !== null && delivery.isSuccess && unconfiguredDelivery.length > 0 ? (
+      <Alert variant="warning" title={t('No message provider is configured on this deployment')}>
+        <div className="flex flex-col gap-1 text-[13px]">
+          {emailOff ? <p className="m-0">{t('Password-reset emails and staff invitations cannot be sent.')}</p> : null}
+          {smsOff ? <p className="m-0">{t("Estimate approval codes cannot reach the customer's phone.")}</p> : null}
+          <p className="m-0">{t('Set the provider keys on this deployment, then restart the API.')}</p>
+          {missingKeys.length > 0 ? (
+            <p className="m-0" dir="ltr">
+              <span className="font-mono text-xs">{missingKeys.join(', ')}</span>
+            </p>
+          ) : null}
+        </div>
+      </Alert>
+    ) : null
 
   const general = profile.data
     ? [
@@ -110,6 +176,7 @@ export function SystemSettings() {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
         <MobilePageHeader icon="Settings" title={t('System Settings')} subtitle={t('System configuration')} />
+        {deliveryBanner}
         <MobileCard>
           <MobileCardHeader leading={<p className="text-[13px] font-semibold text-heading">{t('General')}</p>} />
           {general.length > 0 ? generalBody : <div className="p-3">{generalBody}</div>}
@@ -125,6 +192,8 @@ export function SystemSettings() {
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <PageHeader icon="Settings" title={t('System Settings')} subtitle={t('System configuration')} />
+
+      {deliveryBanner}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="p-6">

@@ -70,8 +70,9 @@ const schema = z.object({
 
   /** The SMS/WhatsApp provider for campaign dispatch and — through
    *  `OTP_TRANSPORT=live` in `auth/config.ts` — for one-time codes.
-   *  `unifonic` is the live adapter. */
-  MESSAGING_TRANSPORT: z.enum(['unconfigured', 'mock', 'unifonic']).default('unconfigured'),
+   *  `unifonic` is the intended live adapter; `twilio` is the temporary trial
+   *  adapter standing in until the permanent provider is procured, SMS only. */
+  MESSAGING_TRANSPORT: z.enum(['unconfigured', 'mock', 'unifonic', 'twilio']).default('unconfigured'),
   /** Unifonic's REST root for SMS (e.g. `https://el.cloud.unifonic.com`). */
   MESSAGING_PROVIDER_URL: z.string().default(''),
   /** Unifonic `AppSid`. */
@@ -118,6 +119,16 @@ const schema = z.object({
   MESSAGING_SENDER_ID: z.string().default(''),
   /** Shared secret the delivery-report webhook is HMAC-signed with. */
   MESSAGING_WEBHOOK_SECRET: z.string().default(''),
+  /** Twilio trial adapter (`MESSAGING_TRANSPORT=twilio`) — the temporary SMS
+   *  provider while the permanent one is procured. The account SID, its auth
+   *  token and the sending number (on a trial account that is the purchased
+   *  trial number; an alphanumeric sender name is not available there). */
+  TWILIO_ACCOUNT_SID: z.string().default(''),
+  TWILIO_AUTH_TOKEN: z.string().default(''),
+  TWILIO_FROM: z.string().default(''),
+  /** Twilio's API root. Fixed in practice; overridable so the contract tests
+   *  can point the adapter at a local mock, like every provider base URL. */
+  TWILIO_API_BASE: z.string().default('https://api.twilio.com'),
   /** Unifonic's WhatsApp Business API root and its credentials. WhatsApp is
    *  optional on top of SMS: with these empty, a WhatsApp send refuses and SMS
    *  keeps working. */
@@ -306,6 +317,10 @@ export const MESSAGING_KEYS = [
   'MESSAGING_SENDER_ID',
   'MESSAGING_WEBHOOK_SECRET',
 ] as const
+/** The Twilio trial adapter's keys — the same three the client needs to send
+ *  one SMS. The diagnostics surface names these when the transport is selected
+ *  but the credentials are missing. */
+export const TWILIO_KEYS = ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM'] as const
 export const WHATSAPP_KEYS = ['WHATSAPP_PROVIDER_URL', 'WHATSAPP_PUBLIC_ID', 'WHATSAPP_SECRET'] as const
 export const EMAIL_KEYS = ['SMTP_HOST', 'EMAIL_FROM', 'APP_PUBLIC_URL'] as const
 export const S3_KEYS = ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'] as const
@@ -361,7 +376,11 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
     if (!zatcaBaseUrl(value)) zatcaMissing.push('ZATCA_API_BASE')
   }
   const payments = missingOf(value, PAYMENT_KEYS)
-  const messaging = missingOf(value, MESSAGING_KEYS)
+  /* Which key list `messaging` needs depends on the selected provider: the
+   * Twilio trial adapter reads its own three keys, everything else the
+   * Unifonic set. `whatsapp` stays Unifonic-only — the trial adapter is SMS. */
+  const messagingKeys = value.MESSAGING_TRANSPORT === 'twilio' ? TWILIO_KEYS : MESSAGING_KEYS
+  const messaging = missingOf(value, messagingKeys)
   const whatsapp = missingOf(value, WHATSAPP_KEYS)
   const email = missingOf(value, EMAIL_KEYS)
   const s3 = missingOf(value, S3_KEYS)
@@ -374,7 +393,8 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
      * bridge unconfigured and device commands refusing with 503. */
     obdConfigured:
       value.OBD_TRANSPORT === 'live' && Boolean(value.OBD_BRIDGE_URL.trim() && value.OBD_BRIDGE_TOKEN.trim()),
-    messagingConfigured: value.MESSAGING_TRANSPORT === 'unifonic' && messaging.length === 0,
+    messagingConfigured:
+      (value.MESSAGING_TRANSPORT === 'unifonic' || value.MESSAGING_TRANSPORT === 'twilio') && messaging.length === 0,
     whatsappConfigured:
       value.MESSAGING_TRANSPORT === 'unifonic' && messaging.length === 0 && whatsapp.length === 0,
     paymentsConfigured: value.PAYMENT_GATEWAY === 'moyasar' && payments.length === 0,
@@ -382,7 +402,8 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
     s3Configured: value.STORAGE_DRIVER === 's3' && s3.length === 0,
     missing: {
       payments: value.PAYMENT_GATEWAY === 'moyasar' ? payments : [],
-      messaging: value.MESSAGING_TRANSPORT === 'unifonic' ? messaging : [],
+      messaging:
+        value.MESSAGING_TRANSPORT === 'unifonic' || value.MESSAGING_TRANSPORT === 'twilio' ? messaging : [],
       whatsapp: value.MESSAGING_TRANSPORT === 'unifonic' ? whatsapp : [],
       email: value.EMAIL_TRANSPORT === 'smtp' ? email : [],
       s3: value.STORAGE_DRIVER === 's3' ? s3 : [],

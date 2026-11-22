@@ -34,6 +34,44 @@ still returns the honest 503 above and the screen opens no session. Component an
 tests cover the flow; live SMS delivery remains unverified until the owner actions below
 are completed.
 
+### Settings banner consumer
+
+The System Settings screen (`app/src/screens/settings/SystemSettings.tsx`) reads
+`GET /diagnostics/integrations` and, while the `messaging` or `otp_sms` entry reports
+`configured: false`, shows an Arabic-first warning banner naming what cannot go out
+(estimate approval codes) and the env keys the deployment has to set. This consumer adds
+no provider endpoint and no credential; the honest 503 behaviour is unchanged. A refused
+status read omits the banner rather than inventing a state.
+
+### Twilio trial adapter (`MESSAGING_TRANSPORT=twilio`) — temporary, SMS only
+
+`server/src/integrations/messaging.ts` also carries a Twilio client
+(`twilioClient`, `POST /2010-04-01/Accounts/{sid}/Messages.json`, Basic auth,
+form-encoded `To`/`From`/`Body`) behind the same `SmsClient` boundary, selected by
+`MESSAGING_TRANSPORT=twilio`. It exists so a deployment can deliver one-time codes
+before the permanent provider (Unifonic or Taqnyat) is procured — it is a stand-in,
+not a decision: the Unifonic adapter, its sender registration and its webhook remain
+the target state (row G-26's KSA evidence below still applies to the permanent
+provider).
+
+Deliberate limits of the trial adapter, each honest in the surfaces:
+
+- **SMS only.** The client reports no WhatsApp capability; `OTP_SMS_CHANNEL=whatsapp`
+  falls back to plain SMS for codes, and a WhatsApp campaign refuses.
+- **No delivery-report webhook.** Twilio's status callbacks are form-encoded and
+  unsigned in the way Unifonic's are not, and the trial adapter does not consume
+  them — its `message_deliveries` rows stop at `sent` and never reach `delivered`.
+  The webhook boundary (`POST /webhooks/messaging/unifonic`) stays Unifonic-only.
+- **Trial-account rules are the provider's, not ours.** A trial account sends only
+  to numbers verified in Twilio's console, prefixes the trial disclaimer, and has no
+  alphanumeric sender (`TWILIO_FROM` is the trial number). A trial refusal surfaces
+  as the same 503 any provider refusal does.
+- **Keys, by name only:** `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`
+  (+ `TWILIO_API_BASE`, which defaults to Twilio's public API and exists so the
+  contract tests can point the adapter at a local mock). The diagnostics surface
+  and the System Settings banner name these when the transport is selected but the
+  credentials are missing.
+
 ### Webhook and security
 
 - Signature: HMAC-SHA256 of the **raw** request body, hex digest, constant-time

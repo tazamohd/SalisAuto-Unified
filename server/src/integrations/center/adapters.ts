@@ -246,6 +246,17 @@ export function messagingAdapter(deps: AdapterDeps): IntegrationAdapter {
               },
         }
       }
+      if (messaging.name === 'twilio' && messaging.configured) {
+        return {
+          ok: true,
+          mode: 'live',
+          missingCredentialKeys: [],
+          detail: {
+            en: 'Live messaging through the Twilio trial adapter: plain SMS only — no WhatsApp and no delivery reports yet, so a send stops at "sent".',
+            ar: 'مراسلة فعلية عبر محوّل Twilio التجريبي: رسائل نصية فقط — بلا واتساب وبلا تقارير تسليم بعد، فيتوقف الإرسال عند حالة «أُرسلت».',
+          },
+        }
+      }
       if (messaging.name === 'mock') {
         return {
           ok: true,

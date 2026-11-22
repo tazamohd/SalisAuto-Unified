@@ -38,6 +38,11 @@ const security = vi.hoisted(() => ({
   summary: null as Record<string, unknown> | null,
   fail: false,
 }))
+/** What `GET /diagnostics/integrations` answers, as the banner reads it. */
+const delivery = vi.hoisted(() => ({
+  statuses: null as { id: string; configured: boolean; requires: string[]; state: string; dependency: string }[] | null,
+  fail: false,
+}))
 
 vi.mock('@/data/repository', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@/data/repository')>()
@@ -63,6 +68,16 @@ vi.mock('@/data/repository', async (importOriginal) => {
             summary: async () => {
               if (security.fail) throw new Error('boom')
               return security.summary
+            },
+          }
+        : null
+    },
+    get diagnostics() {
+      return delivery.statuses || delivery.fail
+        ? {
+            integrations: async () => {
+              if (delivery.fail) throw new Error('refused')
+              return { integrations: delivery.statuses }
             },
           }
         : null
@@ -96,6 +111,8 @@ beforeEach(() => {
   org.missing = false
   security.summary = null
   security.fail = false
+  delivery.statuses = null
+  delivery.fail = false
   window.localStorage.clear()
 })
 
@@ -169,5 +186,121 @@ describe('SystemSettings', () => {
     const { SystemSettings } = await import('@/screens/settings/SystemSettings')
     renderScreen(SystemSettings, { role: 'owner' })
     expect(await screen.findByText('Could not read the security policy')).toBeInTheDocument()
+  })
+})
+
+/** The message-delivery banner (P0-1): while the deployment has no SMS or
+ *  email provider, Settings must say so in Arabic and English — password
+ *  resets, staff invites and estimate approval codes otherwise refuse with 503
+ *  and the garage owner has nowhere to learn why. The banner reads
+ *  `GET /diagnostics/integrations` (`diagnostics.integrations()`), whose
+ *  `otp_sms`/`messaging`/`email` entries carry the honest `configured` flag
+ *  and the env keys the deployment is missing. The fixtures below mirror what
+ *  that endpoint answers when unconfigured and when live. */
+describe('SystemSettings message-delivery banner', () => {
+  const BANNER_TITLE = 'No message provider is configured on this deployment'
+
+  const UNCONFIGURED_DELIVERY = [
+    {
+      id: 'email',
+      configured: false,
+      requires: ['SMTP_HOST', 'EMAIL_FROM', 'APP_PUBLIC_URL'],
+      state: 'unconfigured: invites, resets and receipts refuse with 503 until SMTP is configured',
+      dependency: 'SMTP relay',
+    },
+    {
+      id: 'messaging',
+      configured: false,
+      requires: ['MESSAGING_PROVIDER_URL', 'MESSAGING_PROVIDER_TOKEN', 'MESSAGING_SENDER_ID', 'MESSAGING_WEBHOOK_SECRET'],
+      state: 'unconfigured: campaign, automation and reminder dispatch refuse with 503 until a provider is deployed',
+      dependency: 'SMS/WhatsApp provider (Unifonic)',
+    },
+    {
+      id: 'otp_sms',
+      configured: false,
+      requires: ['OTP_TRANSPORT', 'SMS provider credentials'],
+      state: 'unconfigured: approval OTP refuses with 503 until a messaging provider is set',
+      dependency: 'SMS messaging provider',
+    },
+  ]
+
+  const CONFIGURED_DELIVERY = [
+    {
+      id: 'email',
+      configured: true,
+      requires: ['SMTP_HOST', 'EMAIL_FROM', 'APP_PUBLIC_URL'],
+      state: 'live: SMTP via smtp.salisauto.test:587, TLS required',
+      dependency: 'SMTP relay',
+    },
+    {
+      id: 'messaging',
+      configured: true,
+      requires: ['MESSAGING_PROVIDER_URL', 'MESSAGING_PROVIDER_TOKEN', 'MESSAGING_SENDER_ID', 'MESSAGING_WEBHOOK_SECRET'],
+      state: 'live: Unifonic SMS (WhatsApp not configured); 5 messages per number per hour',
+      dependency: 'SMS/WhatsApp provider (Unifonic)',
+    },
+    {
+      id: 'otp_sms',
+      configured: true,
+      requires: ['OTP_TRANSPORT', 'SMS provider credentials'],
+      state: 'live transport: codes are delivered',
+      dependency: 'SMS messaging provider',
+    },
+  ]
+
+  it('live: warns that nothing can be sent while SMS and email are unconfigured', async () => {
+    flags.live = true
+    org.profile = PROFILE
+    security.summary = SUMMARY
+    delivery.statuses = UNCONFIGURED_DELIVERY
+    const { SystemSettings } = await import('@/screens/settings/SystemSettings')
+    renderScreen(SystemSettings, { role: 'owner' })
+    const banner = await screen.findByRole('alert')
+    expect(banner.textContent).toContain(BANNER_TITLE)
+    /* What cannot go out, named per channel rather than one blurred sentence. */
+    expect(banner.textContent).toContain('Password-reset emails and staff invitations cannot be sent.')
+    expect(banner.textContent).toContain("Estimate approval codes cannot reach the customer's phone.")
+    /* The env keys the deployment has to set, shown as keys, not prose. */
+    expect(banner.textContent).toContain('SMTP_HOST')
+    expect(banner.textContent).toContain('MESSAGING_PROVIDER_URL')
+    expect(banner.textContent).toContain('OTP_TRANSPORT')
+  })
+
+  it('live: the same banner speaks Arabic', async () => {
+    flags.live = true
+    org.profile = PROFILE
+    security.summary = SUMMARY
+    delivery.statuses = UNCONFIGURED_DELIVERY
+    const { SystemSettings } = await import('@/screens/settings/SystemSettings')
+    renderScreen(SystemSettings, { role: 'owner', language: 'ar' })
+    const banner = await screen.findByRole('alert')
+    expect(banner.textContent).toContain('لا يوجد مزوّد لإرسال الرسائل مُهيّأ في هذا النشر')
+    expect(banner.textContent).toContain('لا يمكن إرسال رسائل إعادة تعيين كلمة المرور ودعوات الموظفين.')
+    expect(banner.textContent).toContain('لا يمكن وصول رموز الموافقة على عرض السعر إلى هاتف العميل.')
+    expect(banner.textContent).toContain('عيّن مفاتيح المزوّد على هذا النشر ثم أعد تشغيل الواجهة البرمجية.')
+  })
+
+  it('live: every delivery channel configured — no banner', async () => {
+    flags.live = true
+    org.profile = PROFILE
+    security.summary = SUMMARY
+    delivery.statuses = CONFIGURED_DELIVERY
+    const { SystemSettings } = await import('@/screens/settings/SystemSettings')
+    renderScreen(SystemSettings, { role: 'owner' })
+    await screen.findByText('SALIS AUTO Riyadh')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByText(BANNER_TITLE)).not.toBeInTheDocument()
+  })
+
+  it('live: a refused diagnostics read omits the banner and leaves the cards working', async () => {
+    flags.live = true
+    org.profile = PROFILE
+    security.summary = SUMMARY
+    delivery.fail = true
+    const { SystemSettings } = await import('@/screens/settings/SystemSettings')
+    renderScreen(SystemSettings, { role: 'owner' })
+    await screen.findByText('SALIS AUTO Riyadh')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(await screen.findByText('12 characters')).toBeInTheDocument()
   })
 })

@@ -9794,7 +9794,7 @@
         "appliesTo": "user_prefs",
         "type": "PERMISSIVE",
         "command": "ALL",
-        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
         "purpose": null,
         "file": "server/drizzle/0168_user_prefs.sql"
       },
@@ -9803,7 +9803,7 @@
         "appliesTo": "user_prefs",
         "type": "RESTRICTIVE",
         "command": "ALL",
-        "predicate": "user_id = app_user()",
+        "predicate": "user_id = (SELECT app_user())",
         "purpose": null,
         "file": "server/drizzle/0168_user_prefs.sql"
       },
@@ -9812,7 +9812,7 @@
         "appliesTo": "erasure_requests",
         "type": "RESTRICTIVE",
         "command": "SELECT",
-        "predicate": "app_scope() <> 'self'",
+        "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
         "file": "server/drizzle/0169_erasure_requests_self_file.sql"
       },
@@ -9830,7 +9830,7 @@
         "appliesTo": "erasure_requests",
         "type": "RESTRICTIVE",
         "command": "UPDATE",
-        "predicate": "app_scope() <> 'self'",
+        "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
         "file": "server/drizzle/0169_erasure_requests_self_file.sql"
       },
@@ -9839,7 +9839,7 @@
         "appliesTo": "erasure_requests",
         "type": "RESTRICTIVE",
         "command": "DELETE",
-        "predicate": "app_scope() <> 'self'",
+        "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
         "file": "server/drizzle/0169_erasure_requests_self_file.sql"
       },
@@ -9848,7 +9848,7 @@
         "appliesTo": "branches",
         "type": "RESTRICTIVE",
         "command": "SELECT",
-        "predicate": "app_scope() <> 'self' OR id = (SELECT branch_id FROM customers WHERE id = app_customer())",
+        "predicate": "(SELECT app_scope()) <> 'self' OR id = (SELECT branch_id FROM customers WHERE id = (SELECT app_customer()))",
         "purpose": null,
         "file": "server/drizzle/0170_customer_branch_name.sql"
       },
@@ -9866,7 +9866,7 @@
         "appliesTo": "branches",
         "type": "RESTRICTIVE",
         "command": "UPDATE",
-        "predicate": "app_scope() <> 'self'",
+        "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
         "file": "server/drizzle/0170_customer_branch_name.sql"
       },
@@ -9875,7 +9875,7 @@
         "appliesTo": "branches",
         "type": "RESTRICTIVE",
         "command": "DELETE",
-        "predicate": "app_scope() <> 'self'",
+        "predicate": "(SELECT app_scope()) <> 'self'",
         "purpose": null,
         "file": "server/drizzle/0170_customer_branch_name.sql"
       }

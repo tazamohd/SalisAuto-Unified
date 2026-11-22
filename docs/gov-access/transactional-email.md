@@ -23,6 +23,12 @@ One-time codes, password-reset links (`/reset-password?token=…`), staff invite
 new-device security alerts. Each message is Arabic or English with a text part and an
 HTML part; the HTML carries `dir="rtl" lang="ar"` for Arabic.
 
+The System Settings screen (`app/src/screens/settings/SystemSettings.tsx`) surfaces the
+same honesty to the garage owner: while the `email` entry of
+`GET /diagnostics/integrations` reports `configured: false`, a warning banner there says
+that password-reset emails and staff invitations cannot be sent, and lists the env keys
+the deployment has to set. The banner adds no endpoint and no credential.
+
 **A reset link and an invite link are credentials.** That is why TLS is required by
 default (`SMTP_REQUIRE_TLS=true`, or `SMTP_SECURE=true` for port 465): a relay that
 will not upgrade the connection is refused rather than being handed a token in clear

@@ -1641,7 +1641,7 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 172550,
+      "bytes": 172640,
       "lines": 1426,
       "type": "GENERATED",
       "archived": false,
@@ -2015,8 +2015,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 84211,
-      "lines": 1024,
+      "bytes": 84284,
+      "lines": 1025,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -18449,7 +18449,7 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 417521,
+      "bytes": 418740,
       "lines": 967,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -18592,8 +18592,8 @@
     {
       "path": "gov-access/identity-verification.md",
       "section": "gov-access",
-      "bytes": 14218,
-      "lines": 254,
+      "bytes": 16519,
+      "lines": 287,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -18669,8 +18669,8 @@
     {
       "path": "gov-access/messaging-and-otp.md",
       "section": "gov-access",
-      "bytes": 7436,
-      "lines": 124,
+      "bytes": 9812,
+      "lines": 162,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -18922,8 +18922,8 @@
     {
       "path": "gov-access/transactional-email.md",
       "section": "gov-access",
-      "bytes": 4861,
-      "lines": 90,
+      "bytes": 5262,
+      "lines": 96,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

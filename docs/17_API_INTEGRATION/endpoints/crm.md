@@ -20,13 +20,13 @@
 | POST | `/api/v1/crm/automation/rules/:id/run` | crm:e | token | — | — | 2 | `server/src/routes/marketing-automation.ts` |
 | GET | `/api/v1/crm/automation/runs` | crm:v | token | — | — | 1 | `server/src/routes/marketing-automation.ts` |
 | GET | `/api/v1/crm/campaigns` | crm:? | token | `campaigns` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/crm/campaigns` | crm:? | token | `campaigns` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/crm/campaigns` | crm:? | token | `campaigns` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/crm/campaigns/:id` | crm:? | token | `campaigns` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/campaigns/:id` | crm:? | token | `campaigns` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/crm/campaigns/:id` | crm:? | token | `campaigns` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/campaigns/:id/deliveries` | crm:v | token | — | — | 1 | `server/src/routes/messaging.ts` |
 | GET | `/api/v1/crm/campaigns/:id/history` | crm:v | token | — | — | 1 | `server/src/routes/history.ts` |
-| POST | `/api/v1/crm/campaigns/:id/send` | crm:e | token | — | — | 4 | `server/src/routes/crm.ts` |
+| POST | `/api/v1/crm/campaigns/:id/send` | crm:e | token | — | — | 5 | `server/src/routes/crm.ts` |
 | POST | `/api/v1/crm/campaigns/bulk-delete` | crm:? | token | `campaigns` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/crm/campaigns/bulk-update` | crm:? | token | `campaigns` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/campaigns/export` | crm:? | token | `campaigns` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

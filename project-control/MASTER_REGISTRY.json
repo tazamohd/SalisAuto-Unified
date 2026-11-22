@@ -32515,6 +32515,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "diagnostics/integrations",
         "organization",
         "security/summary"
       ],

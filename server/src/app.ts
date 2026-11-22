@@ -183,6 +183,7 @@ import {
   createMessageLedger,
   createSmsSender,
   messagingTransportFor,
+  twilioClient,
   unifonicClient,
   type MessagingTransport,
 } from './integrations/messaging'
@@ -557,19 +558,27 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const obdBridge = deps.obdBridge ?? obdBridgeFor(integrationConfig)
   const partsCatalog = deps.partsCatalog ?? partsCatalogFor(integrationConfig)
   const messageLedger = createMessageLedger(deps.db, integrationConfig.MESSAGING_PER_NUMBER_PER_HOUR)
-  const unifonic = integrationConfig.messagingConfigured ? unifonicClient(integrationConfig) : null
+  /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic is the intended
+   * provider, `twilio` the temporary trial adapter standing in until the
+   * permanent one is procured. Both are live-only and refuse with 503 when
+   * their credentials are missing — never a simulated send. */
+  const smsClient = integrationConfig.messagingConfigured
+    ? integrationConfig.MESSAGING_TRANSPORT === 'twilio'
+      ? twilioClient(integrationConfig)
+      : unifonicClient(integrationConfig)
+    : null
   const messagingTransport =
     deps.messagingTransport ??
-    messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)
+    messagingTransportFor(integrationConfig, smsClient ? { client: smsClient, ledger: messageLedger } : undefined)
   const emailSender = deps.emailSender ?? emailSenderFor(integrationConfig, messageLedger)
   const paymentGateway = deps.paymentGateway ?? paymentGatewayFor(integrationConfig)
   const pushTransport = deps.pushTransport ?? pushTransportFor(integrationConfig)
 
   /* `OTP_TRANSPORT=live` delivers through the providers above — phone codes by
-   * Unifonic, email codes and recovery links by SMTP — each only when its own
-   * provider is configured. */
+   * the configured SMS provider, email codes and recovery links by SMTP —
+   * each only when its own provider is configured. */
   const liveTransport = liveOtpTransport({
-    sms: unifonic ? createSmsSender(integrationConfig, unifonic, messageLedger) : null,
+    sms: smsClient ? createSmsSender(integrationConfig, smsClient, messageLedger) : null,
     email: emailSender,
     integration: integrationConfig,
     auth: loadAuthConfig(),

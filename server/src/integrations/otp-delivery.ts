@@ -3,7 +3,7 @@
  *
  *  | channel  | provider                | message                          |
  *  |----------|-------------------------|----------------------------------|
- *  | `sms`    | Unifonic SMS / WhatsApp | the code, AR/EN template         |
+ *  | `sms`    | the configured SMS provider — Unifonic, or the Twilio trial adapter | the code, AR/EN template |
  *  | `email`  | SMTP                    | the code                         |
  *  | `reset`  | SMTP                    | a link to `/reset-password`      |
  *  | `invite` | SMTP                    | a link to `/invite-acceptance`   |
@@ -28,6 +28,9 @@ export function liveOtpTransport(input: {
 }): OtpTransport {
   const { sms, email, integration, auth } = input
   const base = integration.APP_PUBLIC_URL.replace(/\/+$/, '')
+  /* The refusal names the transport actually selected, not a hardcoded
+   * provider — `MESSAGING_TRANSPORT=twilio` must not be told to set `unifonic`. */
+  const smsProvider = integration.MESSAGING_TRANSPORT === 'twilio' ? 'twilio' : 'unifonic'
 
   const needEmail = (): EmailSender => {
     if (!email || (!email.configured && email.name !== 'mock')) {
@@ -59,7 +62,7 @@ export function liveOtpTransport(input: {
       if (message.channel === 'sms') {
         if (!sms) {
           throw new TransportUnavailable(
-            `Phone codes need MESSAGING_TRANSPORT=unifonic and ${(integration.missing.messaging.length ? integration.missing.messaging : MESSAGING_KEYS).join(', ')}.`,
+            `Phone codes need MESSAGING_TRANSPORT=${smsProvider} and ${(integration.missing.messaging.length ? integration.missing.messaging : MESSAGING_KEYS).join(', ')}.`,
           )
         }
         await sms
@@ -102,7 +105,7 @@ export function liveOtpTransport(input: {
       }
       if (!sms) {
         throw new TransportUnavailable(
-          `Reminders need MESSAGING_TRANSPORT=unifonic and ${(integration.missing.messaging.length ? integration.missing.messaging : MESSAGING_KEYS).join(', ')}.`,
+          `Reminders need MESSAGING_TRANSPORT=${smsProvider} and ${(integration.missing.messaging.length ? integration.missing.messaging : MESSAGING_KEYS).join(', ')}.`,
         )
       }
       await sms.sendText({ to: message.destination, body: message.body, purpose: 'approval_reminder' }).catch(asTransportFailure)

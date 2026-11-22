@@ -12,7 +12,7 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-11-22
 
 ## Purpose and scope
 
@@ -77,13 +77,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/automation/rules/:id/run` | crm:e | explicit | — | 2 |
 | GET | `/api/v1/crm/automation/runs` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/campaigns` | crm:? | generated | — | 4 |
-| POST | `/api/v1/crm/campaigns` | crm:? | generated | — | 6 |
+| POST | `/api/v1/crm/campaigns` | crm:? | generated | — | 7 |
 | DELETE | `/api/v1/crm/campaigns/:id` | crm:? | generated | — | 3 |
 | GET | `/api/v1/crm/campaigns/:id` | crm:? | generated | — | 5 |
 | PATCH | `/api/v1/crm/campaigns/:id` | crm:? | generated | — | 3 |
 | GET | `/api/v1/crm/campaigns/:id/deliveries` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/campaigns/:id/history` | crm:v | explicit | — | 1 |
-| POST | `/api/v1/crm/campaigns/:id/send` | crm:e | explicit | — | 4 |
+| POST | `/api/v1/crm/campaigns/:id/send` | crm:e | explicit | — | 5 |
 | POST | `/api/v1/crm/campaigns/bulk-delete` | crm:? | generated | — | 2 |
 | POST | `/api/v1/crm/campaigns/bulk-update` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/campaigns/export` | crm:? | generated | — | 5 |

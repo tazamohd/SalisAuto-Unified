@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-11-22
 
 ## Purpose and scope
 
@@ -151,7 +151,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/diagnostics/findings/:id/history` | jobcards:v | explicit | — | 1 |
 | GET | `/api/v1/diagnostics/findings/export` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/diagnostics/hub-summary` | jobcards:v | explicit | — | 1 |
-| GET | `/api/v1/diagnostics/integrations` | jobcards:v | explicit | — | 7 |
+| GET | `/api/v1/diagnostics/integrations` | jobcards:v | explicit | — | 8 |
 | GET | `/api/v1/diagnostics/labour` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/diagnostics/labour/:id` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/diagnostics/labour/:id/history` | jobcards:v | explicit | — | 1 |
@@ -188,7 +188,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/estimates/:id/lines` | estimates:v | explicit | — | 6 |
 | POST | `/api/v1/estimates/:id/lines/:lineId/decline` | estimates:a | explicit | — | 5 |
 | POST | `/api/v1/estimates/:id/reject` | estimates:a | explicit | — | 5 |
-| POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | explicit | — | 6 |
+| POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | explicit | — | 7 |
 | POST | `/api/v1/estimates/:id/revoke-approval-link` | estimates:e | explicit | — | 2 |
 | POST | `/api/v1/estimates/:id/verify-approval-otp` | estimates:e | explicit | — | 3 |
 | POST | `/api/v1/estimates/:id/videos` | estimates:e | explicit | — | 1 |

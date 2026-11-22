@@ -1721,6 +1721,14 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Monthly token budget": "ميزانية الرموز الشهرية",
   "No AI outputs yet": "لا توجد مخرجات ذكاء اصطناعي بعد",
   "No AI provider is configured on this deployment": "لا يوجد مزوّد ذكاء اصطناعي مُهيأ في هذا النشر",
+  // ── P0-1 · System Settings > message-delivery banner ──
+  // Shown while `GET /diagnostics/integrations` reports the SMS or email
+  // provider unconfigured: password resets, staff invites and estimate
+  // approval codes refuse with 503 until the deployment sets the keys.
+  "No message provider is configured on this deployment": "لا يوجد مزوّد لإرسال الرسائل مُهيّأ في هذا النشر",
+  "Password-reset emails and staff invitations cannot be sent.": "لا يمكن إرسال رسائل إعادة تعيين كلمة المرور ودعوات الموظفين.",
+  "Estimate approval codes cannot reach the customer's phone.": "لا يمكن وصول رموز الموافقة على عرض السعر إلى هاتف العميل.",
+  "Set the provider keys on this deployment, then restart the API.": "عيّن مفاتيح المزوّد على هذا النشر ثم أعد تشغيل الواجهة البرمجية.",
   "Off. No workshop data is sent to any AI provider.": "متوقف. لا تُرسل أي بيانات من الورشة إلى أي مزوّد ذكاء اصطناعي.",
   "On. The assistant and explanations can send minimised workshop data to the sub-processor above.": "مفعّل. يمكن للمساعد والشروحات إرسال بيانات مقلّصة من الورشة إلى المعالج الفرعي أعلاه.",
   "Processing region:": "منطقة المعالجة:",

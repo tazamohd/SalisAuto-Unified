@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-22
 
-978 spec files containing 9972 test cases.
+979 spec files containing 9983 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 716 | 7204 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 717 | 7215 | Handler behaviour, repository seam, presentation |
 | E2E | 123 | 922 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 59 | 632 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 31 | 435 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 364 | 4763 |
-| app | 473 | 4156 |
+| server | 365 | 4770 |
+| app | 473 | 4160 |
 | browser | 141 | 1053 |
 
 ## Suites
@@ -572,7 +572,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/settings-role-management-demo.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/settings-role-management.test.tsx` | UNIT_OR_API | 3 | owner, technician |
 | `app/tests/settings-security-settings.test.tsx` | SECURITY | 8 | owner |
-| `app/tests/settings-system-settings.test.tsx` | UNIT_OR_API | 7 | owner |
+| `app/tests/settings-system-settings.test.tsx` | UNIT_OR_API | 11 | owner |
 | `app/tests/settings-user-settings.test.tsx` | UNIT_OR_API | 8 | manager |
 | `app/tests/shared-vehicle-history-route.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/sso-login.test.tsx` | UNIT_OR_API | 9 | manager |
@@ -864,6 +864,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/marketing-automation.test.ts` | UNIT_OR_API | 10 | manager, owner, technician, frontdesk, advisor |
 | `server/tests/media-safe-path.test.ts` | UNIT_OR_API | 8 | — |
 | `server/tests/messaging-email.test.ts` | UNIT_OR_API | 16 | manager, owner, parts, accountant |
+| `server/tests/messaging-twilio.test.ts` | UNIT_OR_API | 7 | manager |
 | `server/tests/metrics.test.ts` | UNIT_OR_API | 6 | owner |
 | `server/tests/mfa-sso.test.ts` | UNIT_OR_API | 10 | owner, technician, manager |
 | `server/tests/migrate-guard.test.ts` | UNIT_OR_API | 1 | — |

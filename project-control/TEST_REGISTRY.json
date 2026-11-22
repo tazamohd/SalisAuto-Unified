@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 978,
-    "cases": 9972,
+    "suites": 979,
+    "cases": 9983,
     "byKind": {
       "INVENTORY_INTEGRITY": 435,
       "ACCESSIBILITY": 22,
       "E2E": 922,
       "FINANCIAL_INTEGRITY": 632,
       "SECURITY": 342,
-      "UNIT_OR_API": 7204,
+      "UNIT_OR_API": 7215,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -17901,7 +17901,8 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "SystemSettings"
+        "SystemSettings",
+        "SystemSettings message-delivery banner"
       ],
       "cases": [
         "fixture: reads nothing at all rather than showing hand-picked values",
@@ -17910,9 +17911,13 @@
         "live: reflects the real single notifications opt-in, not a fabricated channel",
         "live: a failed organization read is an error state, never a substituted name",
         "live: a missing organization record is an empty state, and the security card still loads",
-        "live: a failed security read is an error state, never a substituted policy"
+        "live: a failed security read is an error state, never a substituted policy",
+        "live: warns that nothing can be sent while SMS and email are unconfigured",
+        "live: the same banner speaks Arabic",
+        "live: every delivery channel configured — no banner",
+        "live: a refused diagnostics read omits the banner and leaves the cards working"
       ],
-      "caseCount": 7,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
         "owner"
@@ -36211,6 +36216,61 @@
         "owner",
         "parts",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-MESSAGING-TWILIO-TEST-TS",
+      "file": "server/tests/messaging-twilio.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "Twilio OTP delivery (OTP_TRANSPORT=live over MESSAGING_TRANSPORT=twilio)",
+        "Twilio status and honesty"
+      ],
+      "cases": [
+        "sends an Arabic code to the E.164 number from the trial sender, and that code verifies",
+        "delivers the estimate-approval code with the approval wording",
+        "caps each number per hour across campaigns and OTP, answering 429 with retry-after",
+        "answers 503 and records the failure when Twilio refuses",
+        "reports the live transport in diagnostics with its own key list",
+        "names the missing Twilio keys when the transport is selected but credentials are missing",
+        "never claims WhatsApp: OTP_SMS_CHANNEL=whatsapp falls back to plain SMS with Twilio"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/auth/request-otp",
+          "norm": "auth/request-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/verify-otp",
+          "norm": "auth/verify-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/EST-0230/request-approval-otp",
+          "norm": "estimates/*/request-approval-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/crm/campaigns",
+          "norm": "crm/campaigns"
+        },
+        {
+          "method": "POST",
+          "path": "/crm/campaigns/${id}/send",
+          "norm": "crm/campaigns/*/send"
+        },
+        {
+          "method": "GET",
+          "path": "/diagnostics/integrations",
+          "norm": "diagnostics/integrations"
+        }
+      ],
+      "touchesRoles": [
+        "manager"
       ]
     },
     {

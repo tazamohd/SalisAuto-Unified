@@ -10,7 +10,7 @@
 
 # API — estimates
 
-**Status:** GENERATED · **Sources as of:** 2026-11-20 · 46 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-22 · 46 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -51,7 +51,7 @@
 | GET | `/api/v1/estimates/:id/lines` | estimates:v | token | — | — | 6 | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/lines/:lineId/decline` | estimates:a | token | — | — | 5 | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/reject` | estimates:a | token | — | — | 5 | `server/src/routes/estimates.ts` |
-| POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | token | — | — | 6 | `server/src/routes/estimate-otp.ts` |
+| POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | token | — | — | 7 | `server/src/routes/estimate-otp.ts` |
 | POST | `/api/v1/estimates/:id/revoke-approval-link` | estimates:e | token | — | — | 2 | `server/src/routes/approval-links.ts` |
 | POST | `/api/v1/estimates/:id/verify-approval-otp` | estimates:e | token | — | — | 3 | `server/src/routes/estimate-otp.ts` |
 | POST | `/api/v1/estimates/:id/videos` | estimates:e | token | — | — | 1 | `server/src/routes/estimate-videos.ts` |

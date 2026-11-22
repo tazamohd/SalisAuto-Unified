@@ -245,6 +245,51 @@ export async function startUnifonicMock(appSid: string, whatsapp: { publicId: st
   return { ...mock, sms, whatsapp: wa, failNext: (status) => void (failure = status) }
 }
 
+/* ------------------------------------------------------------------ Twilio */
+
+export interface TwilioMock extends HttpMock {
+  sms: { to: string; from: string; body: string; messageId: string }[]
+  /** Make the next Messages call fail with this HTTP status. */
+  failNext(status: number): void
+}
+
+/** Twilio's Programmable Messaging API: `POST
+ *  /2010-04-01/Accounts/{sid}/Messages.json`, Basic auth, form-encoded
+ *  `To`/`From`/`Body`, 201 with a `sid`. */
+export async function startTwilioMock(accountSid: string, authToken: string): Promise<TwilioMock> {
+  const sms: TwilioMock['sms'] = []
+  let failure: number | null = null
+  let seq = 1000
+  const expectedAuth = `Basic ${Buffer.from(`${accountSid}:${authToken}`).toString('base64')}`
+  const mock = await httpMock((req, body, res, url) => {
+    if (failure) {
+      const status = failure
+      failure = null
+      return json(res, status, { code: 400, message: 'provider error', more_info: 'https://www.twilio.com/docs/errors/400' })
+    }
+    const match = /^\/2010-04-01\/Accounts\/([^/]+)\/Messages\.json$/.exec(url.pathname)
+    if (match && req.method === 'POST') {
+      if (match[1] !== accountSid) {
+        return json(res, 404, { code: 20404, message: 'The requested resource was not found' })
+      }
+      if (req.headers.authorization !== expectedAuth) {
+        return json(res, 401, { code: 20004, message: 'Authenticate' })
+      }
+      const form = new URLSearchParams(body)
+      const messageId = `SM${(++seq).toString(36)}${randomBytes(4).toString('hex')}`
+      sms.push({
+        to: form.get('To') ?? '',
+        from: form.get('From') ?? '',
+        body: form.get('Body') ?? '',
+        messageId,
+      })
+      return json(res, 201, { sid: messageId, status: 'queued', to: form.get('To') ?? '', from: form.get('From') ?? '' })
+    }
+    return json(res, 404, { code: 20404, message: 'The requested resource was not found' })
+  })
+  return { ...mock, sms, failNext: (status) => void (failure = status) }
+}
+
 /* --------------------------------------------------------------------- SMTP */
 
 export interface SmtpMock {
