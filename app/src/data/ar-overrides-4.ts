@@ -1239,7 +1239,6 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   // ── Fleet partner portal · FleetPartnerApprovals ──
   "Above {amount}": "فوق {amount}",
   "Approval limits": "حدود الموافقة",
-  "Authorization limits": "حدود الاعتماد",
   "Approved this month": "معتمدة هذا الشهر",
   "Awaiting you": "بانتظارك",
   "Every approval is signed electronically in your name and appears on the workshop's monthly statement.": "كل موافقة تُوقّع إلكترونياً باسمك وتظهر في كشف الورشة الشهري.",
@@ -1786,4 +1785,5 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "−{pct}% · contract": "−{pct}% · عقد",
   "−{pct}% · {count} branches": "−{pct}% · {count} فروع",
   "Empty, error, connectivity and permission states for the insurer, fleet and supplier portals · implementation reference": "الفارغ والخطأ والاتصال والصلاحيات لبوابات التأمين والأسطول والمورد · مرجع للتنفيذ",
+  "That sign-in has expired. Enter your password again.": "انتهت صلاحية عملية الدخول هذه. أدخل كلمة المرور مرة أخرى.",
 }

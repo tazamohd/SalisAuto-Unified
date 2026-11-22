@@ -395,6 +395,9 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
         invoices_outstanding: number
         outstanding_halalas: string | number
         upcoming_appointments: number
+        invoices_total: number
+        invoices_settled: number
+        paid_halalas: string | number
       }>(
         tx,
         sql`select
@@ -407,7 +410,14 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
               -- balance the invoice, payment and finance-report routes all use;
               -- applied credit reduced the receivable just as a payment did.
               (select coalesce(sum(total_halalas - paid_halalas - credit_applied_halalas), 0)::bigint from invoices where deleted_at is null and status in ('unpaid','partial','overdue')) as outstanding_halalas,
-              (select count(*)::int from appointments where deleted_at is null and scheduled_date >= current_date and status in ('confirmed','awaiting')) as upcoming_appointments`,
+              (select count(*)::int from appointments where deleted_at is null and scheduled_date >= current_date and status in ('confirmed','awaiting')) as upcoming_appointments,
+              -- The Payments tiles (F-120). Only issued invoices count: a
+              -- draft, one awaiting or refused clearance, or a cancelled draft
+              -- was never billed to the customer. Settled is nothing left to
+              -- pay: paid outright, or closed by a credit note.
+              (select count(*)::int from invoices where deleted_at is null and status in ('unpaid','partial','overdue','paid','credited')) as invoices_total,
+              (select count(*)::int from invoices where deleted_at is null and status in ('paid','credited')) as invoices_settled,
+              (select coalesce(sum(paid_halalas), 0)::bigint from invoices where deleted_at is null and status in ('unpaid','partial','overdue','paid','credited')) as paid_halalas`,
       )
 
       const jobs = await rows<{ id: string; code: string; vehicle_label: string; status: string; stage: string; updated_at: Date }>(
@@ -445,6 +455,9 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
           invoicesOutstanding: num(counts?.invoices_outstanding),
           outstandingHalalas: num(counts?.outstanding_halalas),
           upcomingAppointments: num(counts?.upcoming_appointments),
+          invoicesTotal: num(counts?.invoices_total),
+          invoicesSettled: num(counts?.invoices_settled),
+          paidHalalas: num(counts?.paid_halalas),
         },
         jobs: jobs.map((j) => ({
           id: j.id,

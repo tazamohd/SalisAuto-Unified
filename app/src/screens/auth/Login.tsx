@@ -178,6 +178,12 @@ export function Login() {
       })
       return
     }
+    if (!result.ok && result.mfaToken) {
+      /* The password was right; the sign-in finishes on the code prompt,
+       * which redeems this ticket at `POST /auth/2fa/verify`. */
+      navigate('/two-factor-verification', { state: { mfaToken: result.mfaToken } })
+      return
+    }
     if (!result.ok) {
       toast.show({ title: t('Sign in failed'), description: t(signInRefusal(result)), error: true })
       return

@@ -473,6 +473,42 @@ describe('summary (Portal Dashboard)', () => {
     expect((await outstanding()) - before).toBe(10_000 - 2_000 - 3_000)
   })
 
+  /* F-120: the Payments tiles. Totals over the caller's own issued invoices,
+   * summed in SQL — a draft or a cancelled draft was never billed to them. */
+  it('counts and sums the caller’s own issued invoices for the Payments tiles', async () => {
+    type Counts = { invoicesTotal: number; invoicesSettled: number; paidHalalas: number }
+    const counts = async (as: () => Promise<string>) =>
+      ((await call('GET', '/portal/customer/summary', await as())).json() as { counts: Counts }).counts
+    const before = await counts(asAhmed)
+    const herBefore = await counts(asFatima)
+    const row = (code: string, status: 'paid' | 'credited' | 'unpaid' | 'draft' | 'cancelled', paid: number) => ({
+      id: ulid(),
+      orgId: SEED.orgId,
+      branchId: SEED.mainBranchId,
+      code,
+      customerId: ahmed.customerId,
+      customerName: 'Ahmed Al-Rashid',
+      dueDate: '2030-01-31',
+      status,
+      totalHalalas: 10_000,
+      paidHalalas: paid,
+    })
+    await asPlatform((tx) =>
+      tx.insert(invoices).values([
+        row('PORTAL-PAY-PAID', 'paid', 10_000),
+        row('PORTAL-PAY-CREDITED', 'credited', 4_000),
+        row('PORTAL-PAY-UNPAID', 'unpaid', 1_500),
+        row('PORTAL-PAY-DRAFT', 'draft', 0),
+        row('PORTAL-PAY-CANCELLED', 'cancelled', 0),
+      ]),
+    )
+    const after = await counts(asAhmed)
+    expect(after.invoicesTotal - before.invoicesTotal).toBe(3)
+    expect(after.invoicesSettled - before.invoicesSettled).toBe(2)
+    expect(after.paidHalalas - before.paidHalalas).toBe(10_000 + 4_000 + 1_500)
+    expect(await counts(asFatima)).toEqual(herBefore)
+  })
+
   it('counts nothing for another organization', async () => {
     const body = (await call('GET', '/portal/customer/summary', await asNeighbour())).json() as {
       counts: Record<string, number>

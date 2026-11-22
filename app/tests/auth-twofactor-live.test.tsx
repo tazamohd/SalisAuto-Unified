@@ -95,3 +95,29 @@ describe('TwoFactorVerification (live, no ticket)', () => {
     expect(state.verifySecondFactor).not.toHaveBeenCalled()
   })
 })
+
+describe('TwoFactorVerification (live, expired ticket)', () => {
+  it('says the sign-in expired, in Arabic, and links back to the password step', async () => {
+    state.verifySecondFactor.mockResolvedValue({
+      ok: false,
+      message: 'That sign-in has expired. Enter your password again.',
+      code: 'unauthenticated',
+    })
+    const user = userEvent.setup()
+    renderWithProviders(
+      <Routes>
+        <Route path="/two-factor-verification" element={<TwoFactorVerification />} />
+        <Route path="/login" element={<h1>Password step</h1>} />
+      </Routes>,
+      { route: '/two-factor-verification', routerState: { mfaToken: 'stale-ticket' }, language: 'ar' },
+    )
+
+    await user.click(screen.getByLabelText('رمز التحقق'))
+    await user.keyboard('123456')
+
+    expect(await screen.findByText('انتهت صلاحية عملية الدخول هذه. أدخل كلمة المرور مرة أخرى.')).toBeInTheDocument()
+    expect(state.verifySecondFactor).toHaveBeenCalledWith('stale-ticket', '123456')
+    await user.click(screen.getByRole('link', { name: 'العودة للدخول' }))
+    expect(await screen.findByText('Password step')).toBeInTheDocument()
+  })
+})

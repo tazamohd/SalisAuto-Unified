@@ -10,13 +10,14 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { API_URL } from '@/data/repository'
+import { destinationFor } from '@/data/rbac'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { AuthBrandPanel } from './AuthBrandPanel'
 import { EnglishPair } from './EnglishPair'
 import { formatCountdown } from './firstRun'
 import { OneTimeCodeInput } from './OneTimeCodeInput'
-import { resendRefusal, verifyRefusal, type CodeRefusal } from './otpRefusal'
+import { resendRefusal, twoFactorRefusal, verifyRefusal, type CodeRefusal } from './otpRefusal'
 
 const CODE_LENGTH = 6
 /** Resend throttle from README §6b — the server enforces the same 60 seconds
@@ -348,30 +349,57 @@ export function OTPVerification() {
 
 /** Authenticator-app code, for accounts with 2FA enabled.
  *
- *  TOTP has no server-side enrolment store and no adapter: `POST /auth/2fa/*`
- *  answers 503 naming what is missing. So against a live API this screen says
- *  the factor is unavailable instead of accepting a code nothing could check,
- *  and in the fixture build it verifies against a locally-issued code the same
- *  way `OTPVerification` does. */
+ *  A password sign-in that met an enrolled authenticator arrives here with the
+ *  server's five-minute ticket in the navigation state; the code and the
+ *  ticket are redeemed at `POST /auth/2fa/verify` for the session. Arriving
+ *  live without a ticket there is no sign-in to finish, so the screen says the
+ *  factor is unavailable instead of accepting a code nothing could check. In
+ *  the fixture build it verifies against a locally-issued code the same way
+ *  `OTPVerification` does. */
 export function TwoFactorVerification() {
   const { t } = usePreferences()
   const navigate = useNavigate()
-  const { live } = useSession()
+  const location = useLocation()
+  const { live, verifySecondFactor } = useSession()
   const isMobile = useIsMobile()
+  const ticket = readTicket(location.state)
   const [code, setCode] = useState('')
   const [localCode, setLocalCode] = useState(() => (live ? null : issueLocalCode()))
   const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  /* An expired ticket cannot be retried here: only a new password step
+   * issues another, so the prompt says so and links back to it. */
+  const [expired, setExpired] = useState(false)
 
-  function verify(entered: string) {
+  async function verify(entered: string) {
+    if (busy) return
     if (entered.length < CODE_LENGTH) {
       setError(t('Enter the 6-digit code'))
       return
     }
     if (live) {
-      setCode('')
-      setError(
-        t('Two-factor sign-in is not available on this deployment: no authenticator has been enrolled.')
-      )
+      if (!ticket) {
+        setCode('')
+        setError(
+          t('Two-factor sign-in is not available on this deployment: no authenticator has been enrolled.')
+        )
+        return
+      }
+      setBusy(true)
+      const result = await verifySecondFactor(ticket, entered)
+      setBusy(false)
+      if (!result.ok) {
+        const refusal = twoFactorRefusal(result)
+        setCode('')
+        setError(t(refusal.key))
+        setExpired(refusal.expired)
+        return
+      }
+      if (result.mustChangePassword) {
+        navigate('/force-password-change', { replace: true })
+        return
+      }
+      navigate(destinationFor(result.role), { replace: true })
       return
     }
     if (entered !== localCode) {
@@ -398,16 +426,26 @@ export function TwoFactorVerification() {
             setCode(next)
             if (error) setError(null)
           }}
-          onComplete={verify}
+          onComplete={(entered) => void verify(entered)}
           length={CODE_LENGTH}
           autoFocus
           label={t('Verification code')}
           invalid={error !== null || undefined}
         />
         <CodeError message={error} />
-        <Button size="lg" className="w-full" onClick={() => verify(code)}>
-          {t('Verify')}
-        </Button>
+        {expired ? (
+          <Link
+            to="/login"
+            replace
+            className="flex min-h-11 w-full items-center justify-center font-semibold text-salis-blue focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+          >
+            {t('Back to sign in')}
+          </Link>
+        ) : (
+          <Button size="lg" className="w-full" disabled={busy} onClick={() => void verify(code)}>
+            {t('Verify')}
+          </Button>
+        )}
         {localCode ? (
           <p className="mt-3 rounded border border-border bg-inset px-3 py-2 text-[12px] text-muted">
             {t('No authenticator is enrolled in this build. Code issued locally')}:{' '}
@@ -447,3 +485,10 @@ function CodeError({ message }: { message: string | null }) {
 /* Create PIN and Biometric Setup live in `DeviceSecurityScreens.tsx`; the
  * route table imports them from here. */
 export { BiometricSetup, CreatePIN } from './DeviceSecurityScreens'
+
+/** The sign-in ticket `Login` hands over in the navigation state, or null. */
+function readTicket(state: unknown): string | null {
+  if (!state || typeof state !== 'object') return null
+  const token = (state as { mfaToken?: unknown }).mfaToken
+  return typeof token === 'string' && token.length > 0 ? token : null
+}

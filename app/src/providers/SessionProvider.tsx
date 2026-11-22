@@ -27,6 +27,7 @@ import { usePreferences } from './PreferencesProvider'
 import { disablePush } from '@/lib/push'
 import { authFetch } from './auth-fetch'
 import { requestPhoneSignInCode, type RequestPhoneCodeResult } from './phone-auth'
+import { secondFactorChallenge, type SignInResult } from './sign-in-result'
 import { withRefreshLock } from './refresh-lock'
 import { clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 /** The role a self-registered account holds: the owner of the organization it
@@ -114,30 +115,7 @@ export type SessionStatus = 'loading' | 'anonymous' | 'authenticated' | 'expired
  *  collapsing them signs people out on a flaky connection. */
 type RenewOutcome = 'ok' | 'none' | 'offline' | 'expired'
 
-export type SignInResult =
-  | {
-      ok: true
-      role: RoleId
-      /** An administrator reset this account's password, so the server will
-       *  refuse every route but the change-password one until it is replaced
-       *  (OC-05/T13). The caller lands the user on `/force-password-change`
-       *  instead of a dashboard they cannot load. */
-      mustChangePassword: boolean
-    }
-  | {
-      ok: false
-      /** The server's English sentence. Not for display: a screen says the
-       *  refusal from `code` in the reader's language. */
-      message: string
-      /** The envelope's error code (`unauthenticated`, `rate_limited`, …),
-       *  `network` when the server could not be reached, `unsupported` on a
-       *  build with no API. */
-      code: string
-      /** Seconds until the server's brute-force lockout lifts: present only
-       *  when it answered 429 with a `retry-after`, never assumed. */
-      lockedForSeconds?: number
-    }
-
+export type { SignInResult } from './sign-in-result'
 export type { RequestPhoneCodeResult } from './phone-auth'
 
 export interface SessionUser {
@@ -274,6 +252,9 @@ interface SessionValue {
   signInWithPhone: (phone: string, code: string) => Promise<SignInResult>
   /** `POST /auth/sso/callback`: the provider's `code` + `state` for our tokens. */
   completeSso: (code: string, state: string) => Promise<SignInResult>
+  /** `POST /auth/2fa/verify`: the ticket a password sign-in answered with,
+   *  plus the authenticator's code, for the token pair. */
+  verifySecondFactor: (mfaToken: string, code: string) => Promise<SignInResult>
   signOut: () => void
   /** Called by anything that receives a 401 from the API, so one rejected
    *  request ends the session rather than every subsequent one failing. */
@@ -604,6 +585,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           ...(result.status === 429 && result.retryAfter ? { lockedForSeconds: result.retryAfter } : {}),
         }
       }
+      const challenge = secondFactorChallenge(result.body)
+      if (challenge) return challenge
       const tokens = result.body as TokenResponse
       adopt(tokens)
       /* `isRoleId`: an unknown role is never treated as a known one. */
@@ -633,6 +616,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   )
   const completeSso = useCallback((code: string, state: string) =>
     exchangeForSession('/sso/callback', { code, state }, 'Single sign-on was refused.'), [exchangeForSession])
+  const verifySecondFactor = useCallback((mfaToken: string, code: string) =>
+    exchangeForSession('/2fa/verify', { mfaToken, code }, 'That code is not correct.'), [exchangeForSession])
 
   const signOut = useCallback(() => {
     if (LIVE) {
@@ -943,6 +928,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       requestPhoneSignInCode,
       signInWithPhone,
       completeSso,
+      verifySecondFactor,
       signOut,
       reportSessionInvalid,
       listDevices,
@@ -978,6 +964,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     requestPhoneSignInCode,
     signInWithPhone,
     completeSso,
+    verifySecondFactor,
     signOut,
     reportSessionInvalid,
     listDevices,

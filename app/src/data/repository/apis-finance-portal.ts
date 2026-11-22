@@ -621,6 +621,11 @@ export interface CustomerSummary {
     invoicesOutstanding: number
     outstandingHalalas: number
     upcomingAppointments: number
+    /** The Payments tiles, over the caller's own issued invoices: how many,
+     *  how many have nothing left to pay, and what was paid (halalas). */
+    invoicesTotal: number
+    invoicesSettled: number
+    paidHalalas: number
   }
   jobs: Array<{ id: string; code: string; vehicle: string; status: string; stage: string; updatedAt: string | null }>
   nextAppointment: { date: string; time: string; service: string | null } | null

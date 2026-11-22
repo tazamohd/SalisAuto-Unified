@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { MonoId } from '@/components/ui/MonoId'
@@ -10,6 +11,7 @@ import { InvoiceStatusBadge } from '@/screens/registry/badges'
 import { derived, UNKNOWN } from '@/screens/registry/writes'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import { AGGREGATE_GAP } from '@/screens/accounting/reporting'
+import { portalApi, type CustomerSummary } from '@/data/repository'
 
 /** The customer's payment history, read through the repository seam.
  *
@@ -43,6 +45,8 @@ type Invoice = RowOf<'invoices'> & {
   svc?: string | null
 }
 
+/** Shown only while the tiles are unknown (no API, or the summary has not
+ *  answered): the gap the fixture build has always named. */
 function AggregateNote() {
   const { t } = usePreferences()
   return (
@@ -133,22 +137,33 @@ export function CustomerAppPayments() {
   const { t } = usePreferences()
   const { data, isLoading, isError, error, refetch } = usePagedCollection('invoices')
   const rows = (data?.rows ?? []) as readonly Invoice[]
-  const total = data?.page.total
 
-  const settled = rows.filter((inv) => invoiceMoney(inv).fromServer && invoiceMoney(inv).balanceHalalas <= 0)
-  const outstanding = rows.filter((inv) => invoiceMoney(inv).fromServer && invoiceMoney(inv).balanceHalalas > 0)
-  const anyServerMoney = rows.some((inv) => invoiceMoney(inv).fromServer)
-  const paidHalalas = rows.reduce((sum, inv) => sum + (invoiceMoney(inv).fromServer ? invoiceMoney(inv).paidHalalas : 0), 0)
+  /* The tiles are the server's sums over the customer's own ledger
+   * (`GET /portal/customer/summary`, `r_self`), never a sum over this page of
+   * cards. In a build with no API, or while the summary is loading or has
+   * failed, each tile is honestly unknown. */
+  const summary = useQuery<CustomerSummary>({
+    queryKey: ['portal', 'customer', 'summary'],
+    queryFn: () => portalApi!.customerSummary(),
+    enabled: portalApi !== null,
+    retry: false,
+  })
+  const counts = summary.data?.counts
 
   const kpis = [
     {
       label: t('Total Paid'),
-      value: anyServerMoney ? <Money halalas={paidHalalas} /> : UNKNOWN,
+      value: counts ? <Money halalas={counts.paidHalalas} /> : UNKNOWN,
       icon: 'DollarSign',
     },
-    { label: t('Invoices'), value: total === undefined ? UNKNOWN : String(total), icon: 'Receipt' },
-    { label: t('Outstanding'), value: String(outstanding.length), icon: 'Clock', attention: outstanding.length > 0 },
-    { label: t('Settled'), value: String(settled.length), icon: 'CheckCircle' },
+    { label: t('Invoices'), value: counts ? String(counts.invoicesTotal) : UNKNOWN, icon: 'Receipt' },
+    {
+      label: t('Outstanding'),
+      value: counts ? String(counts.invoicesOutstanding) : UNKNOWN,
+      icon: 'Clock',
+      attention: (counts?.invoicesOutstanding ?? 0) > 0,
+    },
+    { label: t('Settled'), value: counts ? String(counts.invoicesSettled) : UNKNOWN, icon: 'CheckCircle' },
   ]
 
   return (
@@ -165,7 +180,7 @@ export function CustomerAppPayments() {
           </Card>
         ))}
       </div>
-      <AggregateNote />
+      {counts ? null : <AggregateNote />}
       <PaymentMethodsGap />
 
       <Bilingual en="Payment History" as="h2" className="mt-1 block" />

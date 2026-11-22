@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-21",
+  "generatedAt": "2026-11-22",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -26284,7 +26284,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "invoices"
+        "invoices",
+        "portal/customer/summary"
       ],
       "crud": {
         "create": false,
@@ -29432,6 +29433,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "equipment-warranties/summary",
         "equipmentWarranties"
       ],
       "crud": {

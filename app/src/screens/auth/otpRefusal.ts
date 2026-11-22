@@ -38,3 +38,18 @@ export function resendRefusal(status: number): CodeRefusal {
   if (status === 503) return { key: 'No messaging provider is configured, so a new code cannot be sent.' }
   return { key: 'A new code could not be sent. Try again.' }
 }
+
+/** What the second-factor prompt says when `POST /auth/2fa/verify` refuses.
+ *  Keyed on the envelope code and the route's two sentences
+ *  (`server/src/auth/mfa.ts`), never the sentence itself, for the same reason
+ *  as `verifyRefusal`. An expired ticket cannot be retried here: the password
+ *  has to be entered again for a new one. */
+export function twoFactorRefusal(result: { code: string; message: string }): CodeRefusal & { expired: boolean } {
+  if (result.code === 'network') return { key: 'The server could not be reached.', expired: false }
+  if (result.code === 'rate_limited') return { key: 'Too many attempts. Wait a minute and try again.', expired: false }
+  if (result.message.trim().startsWith('That sign-in has expired')) {
+    return { key: 'That sign-in has expired. Enter your password again.', expired: true }
+  }
+  if (result.code === 'unauthenticated') return { key: 'That code is not correct.', expired: false }
+  return { key: 'The code could not be verified. Try again.', expired: false }
+}

@@ -131,3 +131,53 @@ describe('Login — server lockout navigation', () => {
     })
   })
 })
+
+describe('Login — second factor', () => {
+  it('takes the ticket to the code prompt, which redeems it for the session', async () => {
+    const { TwoFactorVerification } = await import('@/screens/auth/VerificationScreens')
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url === 'https://api.test/auth/login') {
+        return new Response(JSON.stringify({ mfaRequired: true, mfaToken: 'ticket-from-the-password-step', methods: ['totp'] }), {
+          status: 200,
+        })
+      }
+      if (url === 'https://api.test/auth/2fa/verify') {
+        return new Response(
+          JSON.stringify({
+            accessToken: 'access-token',
+            refreshToken: 'refresh-token',
+            expiresIn: 900,
+            tokenType: 'Bearer',
+            user: { id: '01USER001', email: 'owner@example.sa', name: 'Owner', role: 'owner', orgId: 'org1', branchId: null },
+          }),
+          { status: 200 },
+        )
+      }
+      return new Response(JSON.stringify({ user: null, entitlements: null }), { status: 200 })
+    })
+    const user = userEvent.setup()
+    renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/two-factor-verification" element={<TwoFactorVerification />} />
+        <Route path="/dashboard" element={<h1>Dashboard landed</h1>} />
+      </Routes>,
+      { route: '/login' },
+    )
+
+    await user.type(screen.getByLabelText('Email'), 'owner@example.sa')
+    await user.type(document.querySelector('#pw') as HTMLInputElement, 'the-right-password')
+    await user.click(screen.getByRole('button', { name: 'Sign In' }))
+
+    const field = await screen.findByLabelText('Verification code')
+    await user.click(field)
+    await user.keyboard('123456')
+
+    expect(await screen.findByText('Dashboard landed')).toBeInTheDocument()
+    const redeem = fetchMock.mock.calls.find(([url]) => url === 'https://api.test/auth/2fa/verify')
+    expect(JSON.parse((redeem?.[1] as RequestInit).body as string)).toEqual({
+      mfaToken: 'ticket-from-the-password-step',
+      code: '123456',
+    })
+  })
+})

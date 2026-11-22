@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 998,
-    "cases": 9941,
+    "suites": 999,
+    "cases": 9947,
     "byKind": {
       "INVENTORY_INTEGRITY": 437,
       "ACCESSIBILITY": 22,
       "E2E": 922,
       "FINANCIAL_INTEGRITY": 613,
       "SECURITY": 343,
-      "UNIT_OR_API": 7189,
+      "UNIT_OR_API": 7195,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -6786,15 +6786,17 @@
       "surface": "app",
       "describes": [
         "TwoFactorVerification (live, with a sign-in ticket)",
-        "TwoFactorVerification (live, no ticket)"
+        "TwoFactorVerification (live, no ticket)",
+        "TwoFactorVerification (live, expired ticket)"
       ],
       "cases": [
         "redeems the ticket through /auth/2fa/verify and lands the session",
         "routes a must-change-password redemption to the change-password screen",
         "shows the refusal beside the field and keeps the ticket for a retry",
-        "says the factor is unavailable rather than accepting an unverifiable code"
+        "says the factor is unavailable rather than accepting an unverifiable code",
+        "says the sign-in expired, in Arabic, and links back to the password step"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": null,
@@ -6810,6 +6812,11 @@
           "method": null,
           "path": "/force-password-change",
           "norm": "force-password-change"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
         }
       ],
       "touchesRoles": [
@@ -15758,7 +15765,8 @@
       "describes": [
         "Login — live API never exposes the demo password",
         "Login — a refused sign-in is said in the reader’s language",
-        "Login — server lockout navigation"
+        "Login — server lockout navigation",
+        "Login — second factor"
       ],
       "cases": [
         "renders no demo password, role cards or demo badge (${language})",
@@ -15766,9 +15774,10 @@
         "says a lockout from its code, not the server’s sentence",
         "keeps the allowlist refusal apart from a wrong password",
         "says a wrong password in Arabic",
-        "opens the real lockout countdown and posts the normalized email"
+        "opens the real lockout countdown and posts the normalized email",
+        "takes the ticket to the code prompt, which redeems it for the session"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
@@ -15779,9 +15788,21 @@
           "method": null,
           "path": "/account-locked",
           "norm": "account-locked"
+        },
+        {
+          "method": null,
+          "path": "/two-factor-verification",
+          "norm": "two-factor-verification"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
         }
       ],
-      "touchesRoles": []
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-LOGIN-PHONE-TEST-TSX",
@@ -18002,6 +18023,25 @@
         "signOut under cookie transport POSTs /logout with the header and clears both keys"
       ],
       "caseCount": 9,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-SESSION-SECOND-FACTOR-TEST-TSX",
+      "file": "app/tests/session-second-factor.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "second factor"
+      ],
+      "cases": [
+        "hands back the login ticket and opens no session",
+        "redeems the ticket and the code at /auth/2fa/verify and adopts the session",
+        "passes the route's refusal through without opening a session"
+      ],
+      "caseCount": 3,
       "touches": [],
       "touchesRoles": [
         "owner"
@@ -39643,10 +39683,11 @@
         "lists the caller’s own upcoming appointments only",
         "sums the caller’s own outstanding invoices on the server, in halalas",
         "nets applied credit out of the outstanding balance, as the invoice routes do",
+        "counts and sums the caller’s own issued invoices for the Payments tiles",
         "counts nothing for another organization",
         "keeps invoices as a table the customer can only see their own of"
       ],
-      "caseCount": 27,
+      "caseCount": 28,
       "touches": [
         {
           "method": null,
@@ -47512,7 +47553,7 @@
         "creates a vehicle linked to the principal, named after them, with the parts",
         "names the owner after the principal even when the body names somebody else",
         "still cannot edit or delete a vehicle",
-        "lists a pinned branch to a caller with no credentials, nearest first, and nothing unpinned",
+        "lists the seeded pins to a caller with no credentials, nearest first, and a manager\\'s pin shows through",
         "refuses half a pin",
         "refuses half a pin that only the stored row reveals, with a field rather than a 500",
         "offers no delete on branches, whatever the role holds on dashboard",

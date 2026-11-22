@@ -34,6 +34,9 @@ export interface HarnessOptions {
   role?: RoleId
   language?: Language
   route?: string
+  /** Navigation state the first entry carries, as `navigate(to, { state })`
+   *  would leave it — e.g. the sign-in ticket the second-factor prompt reads. */
+  routerState?: unknown
 }
 
 function Providers({ children }: { children: ReactNode }) {
@@ -74,7 +77,15 @@ export function renderWithProviders(ui: ReactElement, options: HarnessOptions = 
   seed(options)
   return render(
     <Providers>
-      <MemoryRouter initialEntries={[options.route ?? '/']}>{ui}</MemoryRouter>
+      <MemoryRouter
+        initialEntries={[
+          options.routerState === undefined
+            ? options.route ?? '/'
+            : { pathname: options.route ?? '/', state: options.routerState },
+        ]}
+      >
+        {ui}
+      </MemoryRouter>
     </Providers>
   )
 }
