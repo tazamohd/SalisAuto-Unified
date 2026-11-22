@@ -42,28 +42,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // was already in the dictionaries and is reused rather than retyped (P6).
   "Last recorded": "آخر قراءة مسجلة",
 
-  // The inspection board's note under its evidence panel, from
-  // `Inspection.dc.html`, which writes it in both scripts. Everything else
-  // that screen needs — the three verdicts, the result and evidence headings,
-  // the estimate call to action, the technician label — was already in the
-  // dictionaries and is reused rather than retyped (P6).
-  "Photos are shared with the customer in the estimate": "تُرسل الصور للعميل مع عرض السعر",
-
-  // The estimate board's print control, from `Estimate.dc.html`, which writes
-  // it in both scripts and keeps the format's name in Latin. Everything else
-  // that screen needs — the group headings and their tags, the summary rows,
-  // the send section, the approval controls — was already in the dictionaries
-  // and is reused rather than retyped (P6).
-  "Preview PDF": "معاينة PDF",
-
-  // The quality-check boards' progress bar label and their open-items chip,
-  // from `QualityCheck.dc.html`, which writes both in both scripts; and the
-  // hint under its notes box, which on this screen is also the reason a
-  // return to repair must give.
-  "QC progress": "تقدم فحص الجودة",
-  "Items remaining": "بنود متبقية",
-  "Required to return the car to repair.": "مطلوبة لإعادة السيارة إلى الإصلاح.",
-
   // ── MVP-04 · Find-a-Garage map tiles (2026-10) ──────────────────────────────
   // The tile host is the page's one piece of external content; behind a
   // firewall or offline every tile request fails and the notice in
@@ -4488,15 +4466,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // draft run would otherwise draw, since its totals are frozen only at post.
   "Payroll runs": "مسيرات الرواتب",
   "payroll runs": "مسيرات رواتب",
-  // ── Workshop delivery (Delivery.dc.html) ────────────────────────────────────
-  // The board writes both scripts; these are its own Arabic.
-  "Amount due incl. VAT": "المبلغ المستحق شامل الضريبة",
-  "Handover checklist": "قائمة التسليم",
-  "Or by": "أو بحلول",
-  "Loading service reminders...": "جارٍ تحميل تذكيرات الصيانة...",
+  // The service-reminder failure text the live screen still asks for.
   "The service reminders could not be loaded": "تعذّر تحميل تذكيرات الصيانة",
-  "No service reminder for this vehicle": "لا يوجد تذكير صيانة لهذه المركبة",
-  "A reminder is added from the vehicle’s service reminders.": "يُضاف التذكير من تذكيرات الصيانة الخاصة بالمركبة.",
   // ── Mini ERP: ProfitLoss boards (section 13), on Profit-Analysis ───────────
   // The boards' own Arabic: "قائمة الدخل", "صافي الربح", "إجمالي الإيرادات",
   // "ملخص إداري وليس قوائم مالية مدققة".
