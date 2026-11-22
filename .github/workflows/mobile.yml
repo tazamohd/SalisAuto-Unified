@@ -2,6 +2,8 @@
 # "startup_failure" since 2026-10-20, including files whose content had not changed since they
 # were added and which had run successfully beforehand. The YAML here is valid; GitHub's
 # workflow registry was not. This comment forces each file to be parsed and registered again.
+# Re-touched 2026-11-22: the dispatched run on feat/native-store-boundary-20261122 started
+# with startup_failure against valid YAML — the same registry fault, same remedy.
 # SALIS AUTO — native mobile builds (MB1).
 #
 # Runs on main and on demand only: a native build takes minutes and a macOS
