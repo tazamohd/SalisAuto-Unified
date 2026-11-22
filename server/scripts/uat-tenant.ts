@@ -425,6 +425,10 @@ export async function generateUatTenant(db: Database, options: UatTenantOptions)
       nameAr: 'الفرع الرئيسي لاختبار القبول',
       city: 'Riyadh',
       isMain: true,
+      /* The public garage directory lists only branches carrying a pin, so the
+       * pilot garage is findable by REG-03 ("find a garage") only with one. */
+      latMicro: 24_713_600,
+      lngMicro: 46_675_300,
       createdBy: owner.id,
       updatedBy: owner.id,
     })
