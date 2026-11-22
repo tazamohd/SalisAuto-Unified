@@ -104,6 +104,8 @@ jobs:
           SALIS_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           SALIS_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          # Guard the exec bit: a checkout that lost it failed every Android run with exit 126 before gradle could run.
+          chmod +x gradlew
           if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
             ./gradlew --no-daemon bundleRelease assembleRelease
             # A release built without a signing config is named -unsigned; one
