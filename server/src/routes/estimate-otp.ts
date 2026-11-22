@@ -66,6 +66,7 @@ import { autoAdvanceJob } from './stage-gates'
 import { hasPermission, requirePermission } from '../security/permissions'
 import { ulid as ulidSchema } from '@salis/contract'
 import {
+  assertCanDeliver,
   issueBoundChallengeOnAuthPlane,
   verifyBoundChallengeOnAuthPlane,
   ResendTooSoon,
@@ -181,6 +182,10 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
       })
       /* Bound to this estimate on its own row channel (DEF-004); still
        * delivered as an SMS below. */
+      /* Refused before the challenge is written, so a deployment with no SMS
+       * provider leaves no row whose `created_at` starts a cooldown for a code
+       * that was never sent. */
+      assertCanDeliver(app.auth.transport, 'sms')
       const challenge = await issueBoundChallengeOnAuthPlane(
         deps.db,
         { destination: phone, binding: { purpose: 'estimate_approval', subjectId: estimateId } },

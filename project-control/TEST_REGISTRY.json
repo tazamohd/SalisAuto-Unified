@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-21",
+  "generatedAt": "2026-11-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 999,
-    "cases": 9947,
+    "cases": 9948,
     "byKind": {
       "INVENTORY_INTEGRITY": 437,
       "ACCESSIBILITY": 22,
       "E2E": 922,
       "FINANCIAL_INTEGRITY": 613,
       "SECURITY": 343,
-      "UNIT_OR_API": 7195,
+      "UNIT_OR_API": 7196,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -6641,6 +6641,7 @@
         "Login"
       ],
       "cases": [
+        "shows the colour logo artwork, not a text wordmark",
         "refuses an empty submit with a summary, not a toast",
         "validates the email inline when the field is left",
         "marks the email for autofill and pins it left-to-right",
@@ -6650,7 +6651,7 @@
         "pairs the same labels with their English in an Arabic session",
         "says sign-in needs the live server, never developer wording, when no server is connected"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
@@ -6666,6 +6667,21 @@
           "method": null,
           "path": "/technician-portal",
           "norm": "technician-portal"
+        },
+        {
+          "method": null,
+          "path": "/assets/logo-blue-orange.png",
+          "norm": "assets/logo-blue-orange.png"
+        },
+        {
+          "method": null,
+          "path": "/assets/logo-full-colour.png",
+          "norm": "assets/logo-full-colour.png"
+        },
+        {
+          "method": null,
+          "path": "/assets/logo-reversed-white.png",
+          "norm": "assets/logo-reversed-white.png"
         },
         {
           "method": null,

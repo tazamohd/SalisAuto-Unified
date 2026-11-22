@@ -535,6 +535,13 @@ const RAW_WRITERS: Record<string, Writer> = {
       if (typeof value.timeLabel === 'string' && value.startMinute === undefined) {
         value.startMinute = minuteOfDay(value.timeLabel)
       }
+      /* A customer's booking is a request the workshop confirms. Overwritten,
+       * not defaulted, so a body that says `confirmed` or names a technician
+       * books neither: the status and the technician are the workshop's call. */
+      if (ctx.principal.scope === 'self' && !existing) {
+        value.status = 'awaiting'
+        value.technicianName = null
+      }
       fillVehicleLabel(value, 'vehicleLabel')
       const merged = { ...(existing ?? {}), ...value }
       const bay = merged.bay as string | undefined

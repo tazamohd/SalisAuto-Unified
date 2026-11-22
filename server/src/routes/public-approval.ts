@@ -61,6 +61,7 @@ import { metaOf } from '../http/context'
 import {
   ResendTooSoon,
   TransportUnavailable,
+  assertCanDeliver,
   issueBoundChallengeOnAuthPlane,
   verifyBoundChallengeOnAuthPlane,
 } from '../auth/otp'
@@ -380,6 +381,10 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
       /* Bound to this estimate on the `approval` row channel (DEF-004), so
        * it can neither be spent at `/auth/verify-otp` nor be satisfied by a
        * login code. Still delivered as an SMS. */
+      /* Refused before the challenge is written, so a deployment with no SMS
+       * provider leaves no row whose `created_at` starts a cooldown for a code
+       * that was never sent. */
+      assertCanDeliver(app.auth.transport, 'sms')
       const challenge = await issueBoundChallengeOnAuthPlane(
         deps.db,
         { destination: phone, binding: { purpose: 'estimate_approval', subjectId: found.link.estimateId } },

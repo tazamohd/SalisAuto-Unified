@@ -84,6 +84,7 @@ import {
 } from '@salis/contract'
 import { computeInvoiceTotals, lineAmountHalalas } from '@salis/contract/rules'
 import {
+  assertCanDeliver,
   issueBoundChallengeOnAuthPlane,
   verifyBoundChallengeOnAuthPlane,
   ResendTooSoon,
@@ -427,6 +428,10 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
       })
       /* Bound to this case on the approval row channel (DEF-004); the code
        * goes to the phone on record, never a number the caller types. */
+      /* Refused before the challenge is written, so a deployment with no SMS
+       * provider leaves no row whose `created_at` starts a cooldown for a code
+       * that was never sent. */
+      assertCanDeliver(app.auth.transport, 'sms')
       const challenge = await issueBoundChallengeOnAuthPlane(
         deps.db,
         { destination: caseId.holderPhone, binding: { purpose: 'repair_case_consent', subjectId: caseId.id } },
@@ -1192,6 +1197,10 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
         requireStage(row, 'completion')
         return { id: row.id, holderPhone: row.holderPhone }
       })
+      /* Refused before the challenge is written, so a deployment with no SMS
+       * provider leaves no row whose `created_at` starts a cooldown for a code
+       * that was never sent. */
+      assertCanDeliver(app.auth.transport, 'sms')
       const challenge = await issueBoundChallengeOnAuthPlane(
         deps.db,
         { destination: found.holderPhone, binding: { purpose: 'repair_case_signoff', subjectId: found.id } },
