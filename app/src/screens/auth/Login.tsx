@@ -280,7 +280,7 @@ export function Login() {
           <span className="flex flex-col gap-0.5">
             <h1 className="m-0 font-display text-2xl font-bold leading-8 text-on-navy">{t('Sign In')}</h1>
             <EnglishPair text={EN.title} className="text-[13px] leading-5 text-on-navy-muted" />
-          </span>
+            </span>
         </header>
       ) : null}
 
@@ -290,9 +290,8 @@ export function Login() {
       >
         <div className="flex w-full max-w-[440px] flex-col gap-6">
           {isMobile ? null : (
-          <div className="flex items-center justify-between gap-3">
-            <BrandLogo className="h-auto w-[128px]" />
-            <span className="flex gap-2">
+          <div className="flex flex-col gap-2">
+            <span className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={toggleLanguage}
@@ -311,6 +310,7 @@ export function Login() {
                 <Icon name={theme === 'dark' ? 'Sun' : 'Moon'} size={16} aria-hidden />
               </button>
             </span>
+            <BrandLogo className="h-auto w-[176px] self-center" />
           </div>
           )}
 
