@@ -124,6 +124,12 @@ const QUADRANT_SPECS = [
   '**/quadrants/*.spec.ts',
 ]
 
+/** A project's own `testIgnore` replaces the top-level one rather than adding
+ *  to it, so every mock-lane project that sets its own must name the live
+ *  specs again — otherwise `desktop` and `mobile` run them against an API
+ *  that is not there. */
+const LIVE_SPECS = '**/live/**'
+
 const QUADRANTS = [
   { theme: 'light', lang: 'en' },
   { theme: 'dark', lang: 'en' },
@@ -137,7 +143,7 @@ export default defineConfig({
   // The live specs need a running API and their own build; the mock lane
   // (desktop, mobile, and every script that shells out to them) must never
   // pick them up. The `live` project overrides this with its own testIgnore.
-  testIgnore: '**/live/**',
+  testIgnore: LIVE_SPECS,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
@@ -239,14 +245,14 @@ export default defineConfig({
         // a fifth and sixth time here under a default they do not describe.
         {
           name: 'desktop',
-          testIgnore: QUADRANT_SPECS,
+          testIgnore: [LIVE_SPECS, ...QUADRANT_SPECS],
           use: {
             viewport: { width: 1280, height: 720 },
           },
         },
         {
           name: 'mobile',
-          testIgnore: QUADRANT_SPECS,
+          testIgnore: [LIVE_SPECS, ...QUADRANT_SPECS],
           use: {
             viewport: { width: 390, height: 844 },
           },
