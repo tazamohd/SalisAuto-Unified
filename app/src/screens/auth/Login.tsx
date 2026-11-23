@@ -15,7 +15,7 @@ import { ValidationSummary } from '@/components/ui/ValidationSummary'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { destinationFor } from '@/data/rbac'
-import { BrandLogo, BrandLogoOnNavy } from '@/components/shell/BrandLogo'
+import { BrandLogoOnNavy } from '@/components/shell/BrandLogo'
 import { AuthBrandPanel, BrandFeature } from './AuthBrandPanel'
 import { EnglishPair } from './EnglishPair'
 import { emailFromState, storedRegion } from './firstRun'
@@ -290,8 +290,7 @@ export function Login() {
       >
         <div className="flex w-full max-w-[440px] flex-col gap-6">
           {isMobile ? null : (
-          <div className="flex items-center justify-between gap-3">
-            <BrandLogo className="h-auto w-[128px]" />
+          <div className="flex items-center justify-end gap-3">
             <span className="flex gap-2">
               <button
                 type="button"
