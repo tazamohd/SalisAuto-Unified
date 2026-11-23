@@ -178,11 +178,14 @@ application role; boot refuses a superuser), optionally `DATABASE_ADMIN_URL`,
 and the S3 variables when `STORAGE_DRIVER=s3`. The first deployment fails its
 `/ready` probe until these exist.
 
-Because cookies are `SameSite`, the API shares the registrable domain with the
-app (`api.salisauto.app` with `app.salisauto.app`). The app's shipped CSP names
-the API origin in `app/api-config.mjs` (`API_CSP_ORIGINS`); a production build
-of the app sets `VITE_API_URL=https://api.salisauto.app/api/v1` and
-`SALIS_BUILD_KIND=production`, and `check-api-config` refuses any other origin.
+The app does not call `api.salisauto.app` from the browser. The root
+`vercel.json` rewrites `/api/(.*)` on the app's own origin to
+`https://api.salisauto.app/api/$1`, so a production build of the app sets
+`VITE_API_URL=/api/v1` and `SALIS_BUILD_KIND=production`, the shipped CSP keeps
+`connect-src 'self'`, cookies stay first-party, and `API_CSP_ORIGINS` in
+`app/api-config.mjs` stays empty (`check-api-config` refuses a non-empty list
+with a same-origin path). `CORS_ORIGINS` on the API still lists the app
+origins for any direct call.
 
 Verify a deployment with `GET https://api.salisauto.app/health` (process up)
 and `GET https://api.salisauto.app/ready` (database reachable).

@@ -39,7 +39,7 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 
 /** The cross-origin API origins the shipped CSP may call. Empty for every
  *  same-origin deployment — which is the default and the recommendation. */
-export const API_CSP_ORIGINS = ['https://api.salisauto.app']
+export const API_CSP_ORIGINS = []
 
 /** Lowest precedence first; later reads overwrite earlier ones, then the
  *  process environment overwrites everything. */
