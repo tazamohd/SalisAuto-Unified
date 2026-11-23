@@ -35,15 +35,17 @@ export function asPatch<TRow>(values: object): Partial<TRow> {
  *  system puts on that field. Returns `undefined` when there is no field to
  *  attach it to, so the caller can raise it at form level instead.
  *
- *  The API sends `error.field` for anything its Zod guard refuses. It does not
- *  send one for a unique-constraint conflict — a duplicate phone, plate or VIN
- *  arrives as a 409 with "That value is already in use." and no field — so that
- *  one lands on the form rather than on the control that caused it. */
-export function serverFieldError(cause: unknown): ServerValidationError | undefined {
+ *  The API sends `error.field` for anything its Zod guard refuses, and — since
+ *  the audit H4/B1 fix — for a duplicate phone, plate or SKU, which arrives as
+ *  a 409 with both languages of "this phone already exists" on the control
+ *  that caused it. Pass `rtl` so that refusal shows in the session's language;
+ *  without it the server's English text shows, as before. */
+export function serverFieldError(cause: unknown, rtl?: boolean): ServerValidationError | undefined {
   if (!(cause instanceof RepositoryError) || !cause.field) return undefined
   // `a.b` paths come from nested bodies; the form addresses top-level controls.
   const field = cause.field.split('.')[0]
-  return new ServerValidationError({ [field]: cause.message })
+  const message = cause.messages ? (rtl ? cause.messages.ar : cause.messages.en) : cause.message
+  return new ServerValidationError({ [field]: message })
 }
 
 /** A column the server derives and a freshly-created row does not carry yet.

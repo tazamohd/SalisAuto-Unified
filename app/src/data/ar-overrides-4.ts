@@ -1813,4 +1813,24 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   // never as a literal `t()` key, so in this catalog they would be orphans
   // against ar-coverage.test.ts's ratchet. Their Arabic readings live beside
   // their one consumer in screens/workshop/estimate-refusals.ts.
+  // ── Job card customer lookup and vehicle autofill (H5, 22–23 Nov audit) ──
+  "Pick a registered customer to list their vehicles, or type a walk-in's name.":
+    "اختر عميلاً مسجّلاً لعرض مركباته، أو اكتب اسم عميل زائر.",
+  "Showing this customer's registered vehicles. Picking one fills the fields below.":
+    "تُعرض مركبات هذا العميل المسجّلة. واختيار إحداها يملأ الحقول أدناه.",
+
+  // ── Supplier and customer tax identity (live audit M4 / M12) ──────────────
+  "not a VAT number": "ليس رقمًا ضريبيًا صحيحًا",
+  "not a CR number": "ليس رقم سجل تجاري صحيحًا",
+  // ── KSA HR master fields and lead contact (live audit H7 / H8): the
+  //    contract's own zod messages, surfaced by the staff and lead forms. ────
+  "not a phone number": "ليس رقم هاتف",
+  "not a national ID or iqama number": "ليس رقم هوية وطنية أو إقامة",
+  "not a GOSI number": "ليس رقم تأمينات اجتماعية",
+  "not a Saudi IBAN": "ليس آيبان سعوديًا",
+  "the IBAN check digits do not match": "أرقام التحقق في الآيبان غير متطابقة",
+  "Invalid email address": "عنوان بريد إلكتروني غير صالح",
+  "Enter the VAT number.": "أدخل الرقم الضريبي.",
+  "Enter the commercial registration.": "أدخل رقم السجل التجاري.",
+  "Select the customer type.": "اختر نوع العميل.",
 }

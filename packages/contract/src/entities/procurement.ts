@@ -13,7 +13,7 @@
  *  quantity and unit price; the server decides every currency value.
  */
 import { z } from 'zod'
-import { halalas, isoDate, nonEmpty, ulid } from '../primitives'
+import { crNumber, halalas, isoDate, nonEmpty, ulid, vatNumber } from '../primitives'
 import { pageMeta } from '../envelope'
 import { appRow } from './common'
 
@@ -103,6 +103,15 @@ export const supplierCreate = z.object({
   contactPhone: z.string().max(32).optional(),
   contactEmail: z.string().max(254).optional(),
   status: supplierStatus.optional(),
+  /** Tax identity on the supplier master (live audit M4). The supplier's VAT
+   *  registration is what an input-VAT claim is made against, and the CR is
+   *  the legal entity behind it. Optional and nullable — a directory row is
+   *  opened before the documents arrive — but the shape is refused whenever a
+   *  value is sent: a Saudi VAT number is 15 digits starting and ending with
+   *  3, a CR is 10 digits (`vatNumber`/`crNumber` in `primitives.ts`, the same
+   *  validators the supplier-bill and partner contracts use). */
+  vatNumber: vatNumber.nullable().optional(),
+  crNumber: crNumber.nullable().optional(),
   notes: z.string().max(2000).optional(),
 })
 export type SupplierCreate = z.infer<typeof supplierCreate>
@@ -120,6 +129,9 @@ export const supplierRow = appRow({
   contactPhone: z.string().nullable(),
   contactEmail: z.string().nullable(),
   status: supplierStatus,
+  /** Tax identity (M4): null until recorded. */
+  vatNumber: z.string().nullable(),
+  crNumber: z.string().nullable(),
 })
 export type SupplierRow = z.infer<typeof supplierRow>
 

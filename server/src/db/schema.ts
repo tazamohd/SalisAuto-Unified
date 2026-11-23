@@ -629,6 +629,14 @@ export const customers = pgTable(
     ...tenant,
     name: varchar('name', { length: 200 }).notNull(),
     phone: varchar('phone', { length: 32 }).notNull(),
+    /** `phone` in E.164 (`+9665…`), derived by `normalizePhoneE164` on every
+     *  write and backfilled by `drizzle/0170` (audit H4/B1), so `0500000001`
+     *  and `+966500000001` are one customer. Null when the raw value does not
+     *  read as a number — and null on the *later* rows of a duplicate group
+     *  that predates 0170, which is how the unique index below could be
+     *  created without rejecting or rewriting legacy data. Never shown back;
+     *  `phone` keeps what the user typed. */
+    phoneNormalized: varchar('phone_normalized', { length: 20 }),
     email: varchar('email', { length: 254 }),
     type: varchar('type', { length: 16 }).notNull().default('individual'),
     fleetId: varchar('fleet_id', { length: ULID_LENGTH }),
@@ -642,11 +650,24 @@ export const customers = pgTable(
     totalSpentHalalas: money('total_spent_halalas').notNull().default(0),
     lastVisitAt: timestamp('last_visit_at', { withTimezone: true }),
     lastVisitLabel: varchar('last_visit_label', { length: 64 }),
+    /** Tax identity (live audit M12, `drizzle/0176`): a corporate customer's
+     *  VAT registration — the buyer VAT a B2B e-invoice carries — and its
+     *  commercial registration. Null for individuals and for a corporate
+     *  account whose documents are not recorded yet; shapes are the
+     *  contract's `vatNumber`/`crNumber`, as on `partners` (0151). */
+    vatNumber: varchar('vat_number', { length: 15 }),
+    crNumber: varchar('cr_number', { length: 10 }),
     notes: text('notes'),
   },
   (t) => ({
     byOrg: index('customers_org_idx').on(t.orgId, t.branchId),
     phonePerOrg: uniqueIndex('customers_org_phone_idx').on(t.orgId, t.phone),
+    /** Audit H4/B1 (`drizzle/0170`). The middle segment `org_phone` makes
+     *  `uniqueViolationField` report `phone`, the control the form binds —
+     *  see `users.licenceNumberBidx` for why the name is load-bearing. */
+    normalizedPhonePerOrg: uniqueIndex('customers_norm_org_phone_idx')
+      .on(t.orgId, t.phoneNormalized)
+      .where(sql`phone_normalized IS NOT NULL AND deleted_at IS NULL`),
     /* ADR-009 (`drizzle/0138`): legal composite FK target for `users`,
      *  `vehicles`, `job_cards` and `insurance_policies`; adds no uniqueness. */
     orgScopedId: uniqueIndex('customers_org_id_key').on(t.orgId, t.id),
@@ -663,6 +684,11 @@ export const vehicles = pgTable(
   {
     ...tenant,
     plate: varchar('plate', { length: 16 }).notNull(),
+    /** `plate` upper-cased with whitespace collapsed (`normalizeIdentityCode`,
+     *  backfilled by `drizzle/0170`, audit H4/B1), so `AUDIT 0001` and
+     *  `audit 0001` are one vehicle. Null only on the later rows of a
+     *  pre-0170 duplicate group (see `customers.phoneNormalized`). */
+    plateNormalized: varchar('plate_normalized', { length: 16 }),
     makeModel: varchar('make_model', { length: 160 }).notNull(),
     /** `make_model`'s parts (0052) — see `jobCards.vehicleBrand`. */
     vehicleBrand: varchar('vehicle_brand', { length: 60 }),
@@ -697,6 +723,11 @@ export const vehicles = pgTable(
   (t) => ({
     byOrg: index('vehicles_org_idx').on(t.orgId, t.branchId),
     platePerOrg: uniqueIndex('vehicles_org_plate_idx').on(t.orgId, t.plate),
+    /** Audit H4/B1 (`drizzle/0170`); named so `uniqueViolationField` reports
+     *  `plate` — see `customers_norm_org_phone_idx`. */
+    normalizedPlatePerOrg: uniqueIndex('vehicles_norm_org_plate_idx')
+      .on(t.orgId, t.plateNormalized)
+      .where(sql`plate_normalized IS NOT NULL AND deleted_at IS NULL`),
     /** `DATA_MODEL.md`: VIN unique per tenant. */
     vinPerOrg: uniqueIndex('vehicles_org_vin_idx').on(t.orgId, t.vin),
     /* ADR-009 (`drizzle/0138`): legal composite FK target for `job_cards`
@@ -2366,6 +2397,11 @@ export const parts = pgTable(
     ...tenant,
     name: varchar('name', { length: 200 }).notNull(),
     sku: varchar('sku', { length: 64 }).notNull(),
+    /** `sku` upper-cased with whitespace collapsed (`normalizeIdentityCode`,
+     *  backfilled by `drizzle/0170`, audit H4/B1), so `AUDIT-BP-01` and
+     *  `audit-bp-01` are one part. Null only on the later rows of a pre-0170
+     *  duplicate group (see `customers.phoneNormalized`). */
+    skuNormalized: varchar('sku_normalized', { length: 64 }),
     priceHalalas: money('price_halalas').notNull().default(0),
     /** Redacted from roles that may not see margin (`FIELD_RULES`). */
     costHalalas: money('cost_halalas'),
@@ -2389,6 +2425,11 @@ export const parts = pgTable(
   },
   (t) => ({
     skuPerOrg: uniqueIndex('parts_org_sku_idx').on(t.orgId, t.sku),
+    /** Audit H4/B1 (`drizzle/0170`); named so `uniqueViolationField` reports
+     *  `sku` — see `customers_norm_org_phone_idx`. */
+    normalizedSkuPerOrg: uniqueIndex('parts_norm_org_sku_idx')
+      .on(t.orgId, t.skuNormalized)
+      .where(sql`sku_normalized IS NOT NULL AND deleted_at IS NULL`),
     byOrg: index('parts_org_idx').on(t.orgId, t.branchId),
     byZone: index('parts_org_zone_idx').on(t.orgId, t.zoneCode),
     /* ADR-009 (`drizzle/0137`): legal composite FK target for
@@ -2474,6 +2515,12 @@ export const suppliers = pgTable(
     contactPhone: varchar('contact_phone', { length: 32 }),
     contactEmail: varchar('contact_email', { length: 254 }),
     status: varchar('status', { length: 16 }).notNull().default('active'),
+    /** Tax identity (live audit M4, `drizzle/0176`): the VAT registration an
+     *  input-VAT claim names and the commercial registration behind it. Shapes
+     *  (15 digits `3…3`; 10 digits) are the contract's `vatNumber`/`crNumber`;
+     *  null means "not recorded yet", the same as `partners` (0151). */
+    vatNumber: varchar('vat_number', { length: 15 }),
+    crNumber: varchar('cr_number', { length: 10 }),
     notes: text('notes'),
   },
   (t) => ({
@@ -2679,6 +2726,10 @@ export const leads = pgTable(
   {
     ...tenant,
     name: varchar('name', { length: 200 }).notNull(),
+    /* Audit H8 (`drizzle/0175`): how the lead is contacted. Nullable — rows
+     * predate the columns — but the lead form requires the phone. */
+    phone: varchar('phone', { length: 32 }),
+    email: varchar('email', { length: 254 }),
     company: varchar('company', { length: 200 }),
     valueHalalas: money('value_halalas').notNull().default(0),
     source: varchar('source', { length: 64 }),
@@ -4442,6 +4493,16 @@ export const employees = pgTable(
     hireDate: date('hire_date'),
     status: varchar('status', { length: 16 }).notNull().default('active'),
     salaryHalalas: money('salary_halalas').notNull().default(0),
+    /* KSA HR master data (audit H7, `drizzle/0174`). `national_id` and `iban`
+     * are **sealed at rest** (OC-02, `security/encrypted-fields.ts`), hence
+     * `text` — ciphertext outgrows a varchar ceiling; the caller-facing limit
+     * lives in `packages/contract`. Shape-validated master data only: no GOSI,
+     * Absher or WPS system is called (docs/gov-access/REGISTER.md G-01, G-04). */
+    nationality: varchar('nationality', { length: 80 }),
+    nationalId: text('national_id'),
+    gosiNumber: varchar('gosi_number', { length: 20 }),
+    iban: text('iban'),
+    phone: varchar('phone', { length: 32 }),
     /** The login this employee signs in with, if any (BLK-013 pack U,
      *  `drizzle/0040`). What lets a performance review refuse self-review and
      *  lets an employee read their own reviews. Nullable — most employees have

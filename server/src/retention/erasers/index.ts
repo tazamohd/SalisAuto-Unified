@@ -251,6 +251,10 @@ export const customerContactEraser: DataClassEraser = {
           .set({
             name: 'Erased customer',
             phone: sql`${ANONYMISED_PREFIX} || ${customers.id}`,
+            /* The canonical phone (drizzle/0170) is derived from the raw one,
+             * so erasing the raw value erases it too — keeping it would keep
+             * the number in reversible form. */
+            phoneNormalized: null,
             email: null,
             notes: null,
           })

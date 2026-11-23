@@ -15,8 +15,9 @@
  *  the estimate; the approver is recorded for segregation of duties.
  */
 import { z } from 'zod'
-import { halalas, isoDate, nonEmpty, ulid } from '../primitives'
+import { halalas, isoDate, nonEmpty, phone, ulid } from '../primitives'
 import { appRow } from './common'
+import { saudiIban } from './partner'
 
 /* ------------------------------------------------------------- enumerations */
 
@@ -83,6 +84,17 @@ export const LEAVE_STATUS_TRANSITIONS: Readonly<Record<LeaveStatus, readonly Lea
 /** `YYYY-MM` — a payroll period is a calendar month. */
 export const payrollPeriod = z.string().regex(/^\d{4}-\d{2}$/, 'expected YYYY-MM')
 
+/** A Saudi national ID or iqama number: ten digits, the first a `1` (citizen)
+ *  or `2` (resident). Validated by shape only — nothing here calls Absher or
+ *  Yakeen (see `docs/gov-access/REGISTER.md` G-01). */
+export const saudiNationalId = z
+  .string()
+  .regex(/^[12]\d{9}$/, 'not a national ID or iqama number')
+
+/** A GOSI subscriber number — digits only, stored as master data for payroll.
+ *  Shape-validated only; no GOSI system is called (REGISTER.md G-04). */
+export const gosiNumber = z.string().regex(/^\d{6,15}$/, 'not a GOSI number')
+
 /* --------------------------------------------------------------- employees */
 
 export const employeeCreate = z.object({
@@ -95,6 +107,16 @@ export const employeeCreate = z.object({
   hireDate: isoDate.optional(),
   status: employmentStatus.optional(),
   salaryHalalas: halalas,
+  /* KSA HR master data (audit H7, `drizzle/0174`). All optional — rows that
+   * predate the columns stay valid — and all nullable so an edit can clear a
+   * value that was entered wrongly. Shapes only; no authority is called. */
+  nationality: z.string().max(80).nullable().optional(),
+  /** Sealed at rest on the server (OC-02); validated here by shape. */
+  nationalId: saudiNationalId.nullable().optional(),
+  gosiNumber: gosiNumber.nullable().optional(),
+  /** Sealed at rest on the server (OC-02). WPS salary account. */
+  iban: saudiIban.nullable().optional(),
+  phone: phone.nullable().optional(),
   /** The login this employee signs in with (BLK-013 pack U). Null unlinks. The
    *  database refuses a user of another organisation (composite FK) and a
    *  second employee on the same login (unique per org). */
@@ -121,6 +143,15 @@ export const employeeRow = appRow({
   salaryHalalas: z.number().int().min(0).nullable(),
   /** BLK-013 pack U: the linked login, or null. */
   userId: ulid.nullable(),
+  /* KSA HR master data (audit H7). Empty string when not recorded. */
+  nationality: z.string(),
+  nationalId: z.string(),
+  gosiNumber: z.string(),
+  /** Nullable: the `Bank account details` field rule nulls it on the wire for
+   *  the roles it names (hr among them) — null here is "hidden or absent",
+   *  never a fabricated blank. */
+  iban: z.string().nullable(),
+  phone: z.string(),
 })
 export type EmployeeRow = z.infer<typeof employeeRow>
 

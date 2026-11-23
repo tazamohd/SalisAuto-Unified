@@ -44,7 +44,15 @@ export function setWorkshopAccessTokenProvider(read: TokenReader): void {
 }
 
 interface ErrorBody {
-  error?: { code?: string; message?: string; field?: string; requestId?: string }
+  error?: {
+    code?: string
+    message?: string
+    field?: string
+    requestId?: string
+    /** Both languages of the refusal, when the server sent them (the odometer
+     *  rollback at check-in does, CC-04 / audit H3). */
+    messages?: { en: string; ar: string }
+  }
 }
 
 function errorFrom(body: unknown, status: number): RepositoryError {
@@ -52,7 +60,7 @@ function errorFrom(body: unknown, status: number): RepositoryError {
   return new RepositoryError(
     (envelope.error?.code as RepositoryError['code']) ?? 'internal',
     envelope.error?.message ?? `Request failed with status ${status}.`,
-    { field: envelope.error?.field, status, requestId: envelope.error?.requestId }
+    { field: envelope.error?.field, status, requestId: envelope.error?.requestId, messages: envelope.error?.messages }
   )
 }
 
@@ -118,17 +126,39 @@ async function get<TResult>(path: string): Promise<TResult> {
   return parsed as TResult
 }
 
+/** The check-in odometer capture a `checkin → inspection` transition carries
+ *  (CC-04, audit H3): the reading in whole km, and — only after the server
+ *  refused it as a rollback — the supervisor's override reason. */
+export interface TransitionOdometer {
+  km: number
+  overrideReason?: string
+}
+
 /** Moves a job card to the next stage.
  *
  *  `ref` is the ULID or the business code — the route accepts either. The
  *  returned row is the job card *as the server left it*, which is the only
- *  version worth putting back in the cache. */
+ *  version worth putting back in the cache.
+ *
+ *  `odometer` travels structured, not inside `reason`: the server runs the
+ *  rollback rule on it and writes the vehicle's history row in the same
+ *  transaction as the move (audit H3/B5). */
 export function transitionJob(
   ref: string,
   to: JobStage,
-  reason?: string
+  reason?: string,
+  odometer?: TransitionOdometer
 ): Promise<Record<string, unknown>> {
-  return post(`jobs/${encodeURIComponent(ref)}/transition`, reason ? { to, reason } : { to })
+  return post(`jobs/${encodeURIComponent(ref)}/transition`, {
+    to,
+    ...(reason ? { reason } : {}),
+    ...(odometer
+      ? {
+          odometerKm: odometer.km,
+          ...(odometer.overrideReason ? { odometerOverride: { reason: odometer.overrideReason } } : {}),
+        }
+      : {}),
+  })
 }
 
 /** The expected duration an assignment sets (CC-02): the minutes, and where

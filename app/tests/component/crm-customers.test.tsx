@@ -168,6 +168,10 @@ describe('Add Customer', () => {
       name: 'Noura Al-Qahtani',
       phone: '+966 50 887 2201',
       type: 'individual',
+      /* An individual's tax identity is explicitly null, not absent, so a
+       * type switch back from Corporate clears a previously typed VAT/CR. */
+      vatNumber: null,
+      crNumber: null,
     })
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(await screen.findByRole('status')).toHaveTextContent('Noura Al-Qahtani')

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { z } from 'zod'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/Button'
@@ -17,7 +17,8 @@ import {
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCreate, useEntity, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { useServerSearch } from '@/data/useServerSearch'
-import { RepositoryError, isLive } from '@/data/repository'
+import { RepositoryError, isLive, type VehicleRow } from '@/data/repository'
+import { rowId } from '../registry/writes'
 import type { JobRow } from './stages'
 import { isOdometerRollback } from './odometer-rollback'
 import {
@@ -40,6 +41,13 @@ import { VehicleReference } from './VehicleReference'
  *  endpoint validates against. `status` and `stage` are deliberately absent: the
  *  server defaults them to `pending`/`checkin`, and a client that sent its own
  *  guess would be the client deciding a lifecycle the server owns.
+ *
+ *  The customer is a lookup, not a spelling (audit H5): a combobox over the
+ *  customer register, searched server-side as the name is typed, with a
+ *  walk-in still typed free. A picked customer narrows the registered-vehicle
+ *  picker to their vehicles, and picking one fills the vehicle fields and the
+ *  odometer from its record; the ids ride along so the card links `customers`
+ *  and `vehicles` rows (the `job_cards` FKs from 0138) instead of text alone.
  *
  *  The vehicle is four fields — brand, series, model, year (`VehicleFields`) —
  *  and the one-line `vehicleLabel` the API also takes is composed from them on
@@ -134,23 +142,27 @@ export function JobCardForm({
   const update = useUpdate('jobs')
   const remove = useDelete('jobs')
   const editing = Boolean(job)
+  /* The customer is looked up as the name is typed (the AppointmentForm
+   * pattern): a registered customer picked from the list carries their id, so
+   * the card links to the record and not just to a spelling of the name. A
+   * walk-in is still typed free — the id is sent only while the typed name is
+   * exactly the picked customer's. */
+  const [customerTerm, setCustomerTerm] = useState('')
+  const customers = useServerSearch('customers', customerTerm, { enabled: open })
+  const [pickedCustomer, setPickedCustomer] = useState<{ name: string; id: string } | null>(() =>
+    job?.customerId && job.cust ? { name: job.cust, id: job.customerId } : null
+  )
   /* The register can hold far more vehicles than one page, so the picker asks
    * the server for what is typed (newest first while the box is empty) rather
    * than listing a fixed page. */
   const [vehicleTerm, setVehicleTerm] = useState('')
-  const registered = useServerSearch('vehicles', vehicleTerm, { enabled: open && !job })
-  /* A vehicle the counter already chose (the reception hand-off) may not be
-   * among the newest matches; fetch it so the picker can name it. */
-  const prefilled = useEntity('vehicles', open && !job ? prefill?.vehicleId : undefined)
-  /* Every option this form has offered, so the chosen vehicle keeps its label
-   * after the search that found it has been replaced by another. */
-  const knownVehicles = useRef(new Map<string, string>())
   /* Set when the server refused a check-in reading lower than the vehicle's
    * highest recorded one. */
   const [rollback, setRollback] = useState(false)
-  for (const row of [...registered.rows, ...(prefilled.data ? [prefilled.data] : [])]) {
-    if (row._id) knownVehicles.current.set(row._id, `${row.plate} · ${row.make}`)
-  }
+  /* Every vehicle this form has been offered, by id, so the chosen vehicle
+   * keeps its label — and its record stays readable for autofill — after the
+   * search that found it has been replaced by another. */
+  const knownVehicles = useRef(new Map<string, VehicleRow>())
 
   const legacyVehicle = vehicleIsLegacy(job)
 
@@ -172,6 +184,12 @@ export function JobCardForm({
         values
       const input = {
         ...rest,
+        /* The picked customer's id rides along only while the typed name is
+         * still theirs — a name retyped over the pick is a different (walk-in)
+         * customer, and sending the stale id would bill the wrong record. */
+        ...(pickedCustomer && pickedCustomer.name === values.customerName
+          ? { customerId: pickedCustomer.id }
+          : {}),
         ...(vehicleId && !job ? { vehicleId } : {}),
         ...(odometerOverrideReason ? { odometerOverride: { reason: odometerOverrideReason } } : {}),
         ...vehicleSave(
@@ -223,15 +241,94 @@ export function JobCardForm({
     },
   })
 
+  const typedCustomerName = typeof form.values.customerName === 'string' ? form.values.customerName : ''
+  /* The pick holds only while the box still says that customer's name. */
+  const pickedCustomerId =
+    pickedCustomer && pickedCustomer.name === typedCustomerName ? pickedCustomer.id : ''
+
+  /* With a registered customer picked, the vehicle picker lists *their*
+   * vehicles (H5): the server narrows by `filter[customerId]`, the same
+   * predicate the kiosk check-in uses, and the typed term searches within
+   * them. With no pick it searches the whole register as before. */
+  const vehicleFilter = useMemo(
+    () => (pickedCustomerId ? { customerId: pickedCustomerId } : undefined),
+    [pickedCustomerId]
+  )
+  const registered = useServerSearch('vehicles', vehicleTerm, {
+    enabled: open && !job,
+    filter: vehicleFilter,
+  })
+  /* A vehicle the counter already chose (the reception hand-off) may not be
+   * among the newest matches; fetch it so the picker can name it. */
+  const prefilled = useEntity('vehicles', open && !job ? prefill?.vehicleId : undefined)
+  for (const row of [...registered.rows, ...(prefilled.data ? [prefilled.data] : [])]) {
+    if (row._id) knownVehicles.current.set(row._id, row)
+  }
+
   const chosenVehicle = typeof form.values.vehicleId === 'string' ? form.values.vehicleId : ''
+
+  /* Picking a registered vehicle fills the card from its record (H5): the
+   * brand, series, model and year come from the vehicle's recorded parts (or
+   * a reading of its one-line label for a vehicle saved before the parts
+   * existed), and an empty odometer box starts from the vehicle's latest
+   * known reading — a starting point the advisor corrects to the dash, not a
+   * fact. Filled once per distinct pick, so a value then edited by hand is
+   * not fought over; clearing the pick leaves the typed fields alone. */
+  const autofilledFor = useRef('')
+  useEffect(() => {
+    if (job) return
+    if (!chosenVehicle) {
+      autofilledFor.current = ''
+      return
+    }
+    if (autofilledFor.current === chosenVehicle) return
+    const row = knownVehicles.current.get(chosenVehicle)
+    if (!row) return
+    autofilledFor.current = chosenVehicle
+    const parts = vehicleInitialValues({
+      veh: row.make,
+      vehicleBrand: row.vehicleBrand,
+      vehicleSeries: row.vehicleSeries,
+      vehicleModel: row.vehicleModel,
+      vehicleYear: row.vehicleYear,
+    })
+    form.setValue('vehicleBrand', parts.vehicleBrand)
+    form.setValue('vehicleSeries', parts.vehicleSeries ?? '')
+    form.setValue('vehicleModel', parts.vehicleModel ?? '')
+    form.setValue('vehicleYear', parts.vehicleYear)
+    if (!form.values.odometerKm && typeof row.mileageKm === 'number' && row.mileageKm > 0) {
+      form.setValue('odometerKm', String(row.mileageKm))
+    }
+    /* A vehicle picked before any customer was named brings its owner along,
+     * id and spelling both, so the card bills the record and not a retyping
+     * of the name. A name already in the box is never overwritten. */
+    if (!form.values.customerName && row.customerId && row.owner) {
+      setPickedCustomer({ name: row.owner, id: row.customerId })
+      form.setValue('customerName', row.owner)
+    }
+  }, [chosenVehicle, job, form])
+
+  /* Switching to another registered customer drops a chosen vehicle that is
+   * not theirs — the filtered list no longer offers it, and keeping it would
+   * save a card naming one customer and another customer's car. A vehicle
+   * with no owner on record stays. */
+  useEffect(() => {
+    if (job || !pickedCustomerId || !chosenVehicle) return
+    const row = knownVehicles.current.get(chosenVehicle)
+    if (row?.customerId && row.customerId !== pickedCustomerId) form.setValue('vehicleId', '')
+  }, [pickedCustomerId, chosenVehicle, job, form])
+
+  const vehicleLabelOf = (row: VehicleRow) => `${row.plate} · ${row.make}`
   const vehicleOptions = [
     { value: '', label: 'Not in the vehicle register' },
     ...registered.rows.flatMap((row) =>
-      row._id ? [{ value: row._id, label: `${row.plate} · ${row.make}` }] : []
+      row._id ? [{ value: row._id, label: vehicleLabelOf(row) }] : []
     ),
-    ...(chosenVehicle && !registered.rows.some((row) => row._id === chosenVehicle) && knownVehicles.current.has(chosenVehicle)
-      ? [{ value: chosenVehicle, label: knownVehicles.current.get(chosenVehicle) ?? chosenVehicle }]
-      : []),
+    ...(() => {
+      if (!chosenVehicle || registered.rows.some((row) => row._id === chosenVehicle)) return []
+      const known = knownVehicles.current.get(chosenVehicle)
+      return [{ value: chosenVehicle, label: known ? vehicleLabelOf(known) : chosenVehicle }]
+    })(),
   ]
 
   const { confirmDiscard } = useUnsavedChangesGuard(open && form.dirty)
@@ -323,7 +420,24 @@ export function JobCardForm({
       )}
       <Form form={form}>
         <FormErrorSummary />
-        <Field name="customerName" label="Customer" required placeholder={t('Ahmed Al-Rashid')} />
+        <Field
+          name="customerName"
+          label="Customer"
+          kind="combobox"
+          required
+          placeholder={t('Ahmed Al-Rashid')}
+          options={customers.rows.map((customer) => ({
+            value: rowId(customer) ?? customer.name,
+            label: customer.name,
+            hint: customer.phone,
+          }))}
+          onSearch={setCustomerTerm}
+          searching={customers.searching}
+          onPick={(option) =>
+            setPickedCustomer(option.value !== option.label ? { name: option.label, id: option.value } : null)
+          }
+          hint="Pick a registered customer to list their vehicles, or type a walk-in's name."
+        />
         <VehicleFields />
         <VehicleReference />
         <Field
@@ -349,7 +463,11 @@ export function JobCardForm({
             options={vehicleOptions}
             onSearch={setVehicleTerm}
             searching={registered.searching}
-            hint="Pick the vehicle on file so its odometer history is kept."
+            hint={
+              pickedCustomerId
+                ? "Showing this customer's registered vehicles. Picking one fills the fields below."
+                : 'Pick the vehicle on file so its odometer history is kept.'
+            }
           />
         )}
         <Field name="service" label="Service" kind="select" options={SERVICE_OPTIONS} required />

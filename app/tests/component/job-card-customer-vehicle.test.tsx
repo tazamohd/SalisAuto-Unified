@@ -1,0 +1,227 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { renderWithProviders } from '../helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — `vi.mock` is hoisted above imports, so the repository seam below is
+ * installed before the screen module is evaluated. */
+import { JobCardForm } from '@/screens/workshop/JobCardForm'
+
+/** Audit H5: the New Job Card form's customer is a lookup and the vehicle
+ *  picker follows it.
+ *
+ *  Before the fix the customer was free text, the registered-vehicle dropdown
+ *  listed every vehicle in the register, and choosing one filled nothing. Now
+ *  the customer combobox searches the customer register server-side; a picked
+ *  customer narrows the vehicle picker to their vehicles (`filter[customerId]`,
+ *  the server's own predicate); and picking a vehicle fills brand, series,
+ *  model, year and the odometer from its record. The saved card carries
+ *  `customerId` and `vehicleId` — the `job_cards` FKs — not just two strings.
+ *
+ *  The repository is mocked as the server behaves (the fixture collections
+ *  neither filter identically nor accept writes): `list` honours `q` and
+ *  `filter`, and `create` records what the form sent. */
+
+const h = vi.hoisted(() => ({
+  rows: {} as Record<string, Record<string, unknown>[]>,
+  listCalls: [] as { key: string; query: Record<string, unknown> }[],
+  created: [] as { key: string; input: Record<string, unknown> }[],
+}))
+
+vi.mock('@/data/repository', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/data/repository')>()
+
+  const collection = (key: string) => ({
+    async list(query: Record<string, unknown> = {}) {
+      h.listCalls.push({ key, query })
+      let rows = (h.rows[key] ?? []).slice()
+      if (typeof query.q === 'string' && query.q) {
+        const needle = (query.q as string).toLowerCase()
+        rows = rows.filter((row) =>
+          Object.entries(row).some(
+            ([k, v]) =>
+              !k.startsWith('_') &&
+              (typeof v === 'string' || typeof v === 'number') &&
+              String(v).toLowerCase().includes(needle),
+          ),
+        )
+      }
+      for (const [field, value] of Object.entries((query.filter ?? {}) as Record<string, unknown>)) {
+        rows = rows.filter((row) => row[field] === value)
+      }
+      const total = rows.length
+      return { rows, page: { page: 1, pageSize: rows.length || 1, total, totalPages: 1 } }
+    },
+    async get(id: string) {
+      const row = (h.rows[key] ?? []).find((r) => r._id === id)
+      if (!row) throw new actual.RepositoryError('not_found', `No ${key} "${id}".`)
+      return row
+    },
+    async create(input: Record<string, unknown>) {
+      h.created.push({ key, input })
+      return { ...input, id: 'JC-1001', _id: 'NEWJOB', _version: 1 }
+    },
+    async update(_id: string, patch: Record<string, unknown>) {
+      return patch
+    },
+    async delete() {},
+    async bulkCreate() {
+      return []
+    },
+    async bulkUpdate() {
+      return []
+    },
+    async bulkDelete() {},
+  })
+
+  return {
+    ...actual,
+    /* The form disables saving on a fixture build; this suite is about what a
+     * save sends, so the mocked repository presents itself as live. */
+    isLive: true,
+    repository: new Proxy({}, { get: (_target, key: string) => collection(key) }),
+  }
+})
+
+const AHMED = { _id: '01JCUST0000000000000000001', _version: 1, name: 'Ahmed Al-Rashid', phone: '+966 50 123 4567' }
+const FATIMA = { _id: '01JCUST0000000000000000002', _version: 1, name: 'Fatima Al-Zahra', phone: '+966 55 987 6543' }
+
+const CAMRY = {
+  _id: '01JVEH00000000000000000001',
+  _version: 1,
+  plate: 'RUH 4821',
+  make: 'Toyota Camry 2.5 GLE 2022',
+  owner: AHMED.name,
+  customerId: AHMED._id,
+  vehicleBrand: 'Toyota',
+  vehicleSeries: 'Camry',
+  vehicleModel: '2.5 GLE',
+  vehicleYear: 2022,
+  mileageKm: 45200,
+  status: 'active',
+}
+const ACCORD = {
+  _id: '01JVEH00000000000000000002',
+  _version: 1,
+  plate: 'JED 1234',
+  make: 'Honda Accord 2021',
+  owner: FATIMA.name,
+  customerId: FATIMA._id,
+  vehicleBrand: 'Honda',
+  vehicleSeries: 'Accord',
+  vehicleModel: null,
+  vehicleYear: 2021,
+  mileageKm: 60100,
+  status: 'active',
+}
+
+beforeEach(() => {
+  h.listCalls = []
+  h.created = []
+  h.rows = { customers: [AHMED, FATIMA], vehicles: [CAMRY, ACCORD], services: [], jobs: [] }
+})
+
+async function openForm() {
+  const user = userEvent.setup()
+  renderWithProviders(<JobCardForm open onClose={() => {}} />, { role: 'owner' })
+  const dialog = await screen.findByRole('dialog')
+  return { user, dialog }
+}
+
+/** Type into the customer combobox and pick the suggested record. */
+async function pickCustomer(user: ReturnType<typeof userEvent.setup>, dialog: HTMLElement, name: string) {
+  const box = within(dialog).getByRole('combobox', { name: /Customer/ })
+  await user.clear(box)
+  await user.type(box, name.split(' ')[0])
+  await user.click(await screen.findByRole('option', { name: new RegExp(name) }))
+  expect(box).toHaveValue(name)
+}
+
+/** Open the registered-vehicle picker and return its visual listbox. */
+async function openVehicleList(user: ReturnType<typeof userEvent.setup>, dialog: HTMLElement, closedLabel: RegExp) {
+  await user.click(within(dialog).getByRole('button', { name: closedLabel }))
+  return within(dialog).getByRole('listbox')
+}
+
+describe('JobCardForm — customer lookup, filtered vehicles, autofill (audit H5)', () => {
+  it('narrows the vehicle picker to the picked customer and fills the card from the chosen vehicle', async () => {
+    const { user, dialog } = await openForm()
+    await pickCustomer(user, dialog, AHMED.name)
+
+    /* The vehicle list is the server's answer for this customer, not the
+     * whole register. */
+    const list = await openVehicleList(user, dialog, /Not in the vehicle register/)
+    expect(await within(list).findByRole('option', { name: /RUH 4821/ })).toBeInTheDocument()
+    expect(within(list).queryByRole('option', { name: /JED 1234/ })).toBeNull()
+    await waitFor(() =>
+      expect(h.listCalls).toContainEqual({
+        key: 'vehicles',
+        query: expect.objectContaining({ filter: { customerId: AHMED._id } }),
+      }),
+    )
+
+    await user.click(within(list).getByRole('option', { name: /RUH 4821/ }))
+
+    /* The vehicle fields and the odometer fill from the record (they used to
+     * stay blank). The odometer starts from the latest known reading. */
+    await waitFor(() => expect(within(dialog).getByLabelText(/^Brand/)).toHaveValue('toyota'))
+    expect(within(dialog).getByLabelText(/^Series/)).toHaveValue('Camry')
+    expect(within(dialog).getByLabelText('Model')).toHaveValue('2.5 GLE')
+    expect(within(dialog).getByLabelText(/^Model Year/)).toHaveValue('2022')
+    expect(within(dialog).getByLabelText(/Odometer/)).toHaveValue(45200)
+
+    await user.click(within(dialog).getAllByRole('button', { name: 'New Job Card' })[0])
+    await waitFor(() => expect(h.created).toHaveLength(1))
+    expect(h.created[0].key).toBe('jobs')
+    expect(h.created[0].input).toEqual(
+      expect.objectContaining({
+        customerId: AHMED._id,
+        customerName: AHMED.name,
+        vehicleId: CAMRY._id,
+        vehicleBrand: 'Toyota',
+        vehicleSeries: 'Camry',
+        vehicleModel: '2.5 GLE',
+        vehicleYear: 2022,
+        vehicleLabel: 'Toyota Camry 2.5 GLE 2022',
+        odometerKm: 45200,
+      }),
+    )
+  })
+
+  it('drops a chosen vehicle when the customer changes to somebody it does not belong to', async () => {
+    const { user, dialog } = await openForm()
+    await pickCustomer(user, dialog, AHMED.name)
+    const list = await openVehicleList(user, dialog, /Not in the vehicle register/)
+    await user.click(await within(list).findByRole('option', { name: /RUH 4821/ }))
+    expect(within(dialog).getByRole('button', { name: /RUH 4821/ })).toBeInTheDocument()
+
+    await pickCustomer(user, dialog, FATIMA.name)
+
+    /* Ahmed's Camry is no longer the card's vehicle, and the picker now
+     * offers Fatima's vehicles. */
+    const reopened = await openVehicleList(user, dialog, /Not in the vehicle register/)
+    expect(await within(reopened).findByRole('option', { name: /JED 1234/ })).toBeInTheDocument()
+    expect(within(reopened).queryByRole('option', { name: /RUH 4821/ })).toBeNull()
+  })
+
+  it('still opens a card for a walk-in typed free, with no customerId and the whole register searchable', async () => {
+    const { user, dialog } = await openForm()
+    await user.type(within(dialog).getByRole('combobox', { name: /Customer/ }), 'Nobody On Record')
+
+    /* No pick, so the vehicle picker searches every vehicle. */
+    const list = await openVehicleList(user, dialog, /Not in the vehicle register/)
+    expect(await within(list).findByRole('option', { name: /RUH 4821/ })).toBeInTheDocument()
+    expect(within(list).getByRole('option', { name: /JED 1234/ })).toBeInTheDocument()
+    await user.click(within(list).getByRole('option', { name: /JED 1234/ }))
+
+    /* The walk-in's typed name is never overwritten by the vehicle's owner. */
+    expect(within(dialog).getByRole('combobox', { name: /Customer/ })).toHaveValue('Nobody On Record')
+
+    await user.click(within(dialog).getAllByRole('button', { name: 'New Job Card' })[0])
+    await waitFor(() => expect(h.created).toHaveLength(1))
+    expect(h.created[0].input).toEqual(
+      expect.objectContaining({ customerName: 'Nobody On Record', vehicleId: ACCORD._id }),
+    )
+    expect(h.created[0].input).not.toHaveProperty('customerId')
+  })
+})

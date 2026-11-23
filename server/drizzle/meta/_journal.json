@@ -1175,6 +1175,34 @@
       "when": 1795708999160,
       "tag": "0167_user_login_phones",
       "breakpoints": true
+    },
+    {
+      "idx": 168,
+      "version": "7",
+      "when": 1795709002160,
+      "tag": "0168_identity_normalized_uniqueness",
+      "breakpoints": true
+    },
+    {
+      "idx": 169,
+      "version": "7",
+      "when": 1795709006160,
+      "tag": "0169_employee_ksa_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 170,
+      "version": "7",
+      "when": 1795709007160,
+      "tag": "0170_lead_contact",
+      "breakpoints": true
+    },
+    {
+      "idx": 171,
+      "version": "7",
+      "when": 1795709008160,
+      "tag": "0171_customer_supplier_tax_ids",
+      "breakpoints": true
     }
   ]
 }

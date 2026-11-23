@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { gosiNumber, phone as phoneShape, saudiIban, saudiNationalId } from '@contract'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
 import { Input } from '@/components/ui/Input'
@@ -66,12 +67,83 @@ export function EmployeeDetail({
           <Row label="Hire date">
             <span dir="ltr">{employee.hireDate || '—'}</span>
           </Row>
+          {/* KSA HR master data (audit H7). Latin-digit identifiers are pinned
+            * LTR and monospaced so the bidi algorithm cannot reorder them in
+            * Arabic. The IBAN arrives null both when unrecorded and when the
+            * `Bank account details` rule redacts it for this role; either way
+            * there is nothing to show but the dash. */}
+          <Row label="Phone">
+            {employee.phone ? <span className="font-mono" dir="ltr">{employee.phone}</span> : '—'}
+          </Row>
+          <Row label="Nationality">{employee.nationality || '—'}</Row>
+          <Row label="National ID / Iqama">
+            {employee.nationalId ? <span className="font-mono" dir="ltr">{employee.nationalId}</span> : '—'}
+          </Row>
+          <Row label="GOSI number">
+            {employee.gosiNumber ? <span className="font-mono" dir="ltr">{employee.gosiNumber}</span> : '—'}
+          </Row>
+          <Row label="IBAN (WPS)">
+            {employee.iban ? <span className="font-mono" dir="ltr">{employee.iban}</span> : '—'}
+          </Row>
           <Row label="Salary">
             <Pay halalas={employee.salaryHalalas} className="font-bold" />
           </Row>
         </div>
       </div>
     </Modal>
+  )
+}
+
+/** One labelled control of the add-employee form, with its inline error. The
+ *  error is wired through `aria-describedby` and shown in orange ink — this
+ *  palette has no red, and colour is never the only signal (the wording is). */
+function CreateField({
+  id,
+  label,
+  value,
+  onChange,
+  disabled,
+  error,
+  ltr,
+  type,
+  placeholder,
+}: {
+  id: string
+  label: string
+  value: string
+  onChange: (next: string) => void
+  disabled: boolean
+  error?: string | null
+  ltr?: boolean
+  type?: string
+  placeholder?: string
+}) {
+  const { t } = usePreferences()
+  const messageId = `${id}-message`
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+        {t(label)}
+      </label>
+      <Input
+        id={id}
+        inputSize="md"
+        type={type}
+        dir={ltr ? 'ltr' : undefined}
+        className={ltr ? 'font-mono' : undefined}
+        value={value}
+        disabled={disabled}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? messageId : undefined}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      {error ? (
+        <span id={messageId} className="text-[13px] font-medium text-orange-ink">
+          {t(error)}
+        </span>
+      ) : null}
+    </div>
   )
 }
 
@@ -86,11 +158,43 @@ export function CreateEmployee({ onClose }: { onClose: () => void }) {
   const [title, setTitle] = useState('')
   const [departmentId, setDepartmentId] = useState('')
   const [salary, setSalary] = useState('')
+  /* KSA HR master data (audit H7). Optional on the form — a record can be
+   * completed later — but validated against the same contract shapes the
+   * server enforces, so nothing is refused only after the round trip. */
+  const [nationality, setNationality] = useState('')
+  const [nationalId, setNationalId] = useState('')
+  const [gosi, setGosi] = useState('')
+  const [iban, setIban] = useState('')
+  const [phone, setPhone] = useState('')
+  const [hireDate, setHireDate] = useState('')
   const [busy, setBusy] = useState(false)
 
   const deptRows = (departments.data ?? []) as Dept[]
   const salaryHalalas = Math.round(parseSar(salary) * 100)
-  const valid = name.trim().length > 0 && salaryHalalas >= 0 && salary.trim().length > 0
+  const idError =
+    nationalId.trim() && !saudiNationalId.safeParse(nationalId.trim()).success
+      ? 'Enter the 10-digit national ID or Iqama number, starting with 1 or 2.'
+      : null
+  const gosiError =
+    gosi.trim() && !gosiNumber.safeParse(gosi.trim()).success
+      ? 'Enter the GOSI subscriber number, digits only.'
+      : null
+  const ibanError =
+    iban.trim() && !saudiIban.safeParse(iban.trim()).success
+      ? 'Enter a Saudi IBAN: SA followed by 22 digits or letters.'
+      : null
+  const phoneError =
+    phone.trim() && !phoneShape.safeParse(phone.trim()).success
+      ? 'Enter a valid phone number.'
+      : null
+  const valid =
+    name.trim().length > 0 &&
+    salaryHalalas >= 0 &&
+    salary.trim().length > 0 &&
+    !idError &&
+    !gosiError &&
+    !ibanError &&
+    !phoneError
 
   async function submit() {
     if (!valid) return
@@ -102,6 +206,13 @@ export function CreateEmployee({ onClose }: { onClose: () => void }) {
           ...(title.trim() ? { title: title.trim() } : {}),
           ...(departmentId ? { departmentId } : {}),
           salaryHalalas,
+          ...(nationality.trim() ? { nationality: nationality.trim() } : {}),
+          ...(nationalId.trim() ? { nationalId: nationalId.trim() } : {}),
+          ...(gosi.trim() ? { gosiNumber: gosi.trim() } : {}),
+          /* Normalised the way the contract will: no spaces, upper case. */
+          ...(iban.trim() ? { iban: iban.replace(/\s/g, '').toUpperCase() } : {}),
+          ...(phone.trim() ? { phone: phone.trim() } : {}),
+          ...(hireDate ? { hireDate } : {}),
         } as Partial<EmployeeRow>,
       })
       void client.invalidateQueries({ queryKey: queryKeys.all('employees') })
@@ -184,6 +295,14 @@ export function CreateEmployee({ onClose }: { onClose: () => void }) {
           placeholder="0.00"
         />
       </div>
+      {/* KSA HR master data (audit H7) — what Nitaqat, GOSI and WPS payroll
+        * need on file. Optional here; validated against the contract shapes. */}
+      <CreateField id="emp-hire-date" label="Hire date" type="date" ltr value={hireDate} onChange={setHireDate} disabled={busy} />
+      <CreateField id="emp-phone" label="Phone" ltr value={phone} onChange={setPhone} disabled={busy} error={phoneError} placeholder="+966 5x xxx xxxx" />
+      <CreateField id="emp-nationality" label="Nationality" value={nationality} onChange={setNationality} disabled={busy} />
+      <CreateField id="emp-national-id" label="National ID / Iqama" ltr value={nationalId} onChange={setNationalId} disabled={busy} error={idError} placeholder="1xxxxxxxxx" />
+      <CreateField id="emp-gosi" label="GOSI number" ltr value={gosi} onChange={setGosi} disabled={busy} error={gosiError} />
+      <CreateField id="emp-iban" label="IBAN (WPS)" ltr value={iban} onChange={setIban} disabled={busy} error={ibanError} placeholder="SAxx xxxx xxxx xxxx xxxx xxxx" />
     </Modal>
   )
 }

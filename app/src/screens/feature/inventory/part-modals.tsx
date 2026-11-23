@@ -356,7 +356,7 @@ const partSchema = z.object({
  *  later change to it is a movement, which is what makes the opening term of
  *  the §A11 equation a constant rather than something a screen can revise. */
 export function AddPartModal({ onClose }: { onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const create = useCreate('parts')
 
@@ -384,7 +384,8 @@ export function AddPartModal({ onClose }: { onClose: () => void }) {
           options: { idempotencyKey: idempotencyKey() },
         })
       } catch (error) {
-        throw asFormError(error)
+        /* `rtl` so a duplicate SKU (audit H4) refuses in the session's language. */
+        throw asFormError(error, rtl)
       }
       toast.show({ title: t('Part added'), description: values.name })
       onClose()

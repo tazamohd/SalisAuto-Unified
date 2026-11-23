@@ -19,10 +19,15 @@ import { grantCustomerPortalAccess } from './customer-portal-access'
 import { NoWritesNotice, asPatch, refuseDemoWrite, repositoryMessage, rowId, serverFieldError } from './writes'
 
 /** Add / Edit Customer — the "Add New Customer" panel of
- *  `UI.Modals.CRUD.dc.html`, which carries exactly three fields: Full Name,
- *  Phone, Email. The contract's other customer columns (`type`, `fleetId`,
- *  `notes`) are optional with server defaults and have no designed control, so
- *  this form does not invent one.
+ *  `UI.Modals.CRUD.dc.html` (Full Name, Phone, Email), plus the customer type
+ *  and the corporate tax identity (live audit M12): the Customers list has
+ *  always filtered Individuals from Corporate, so the form has to be able to
+ *  say which one it is creating, and a corporate account needs the VAT
+ *  registration a B2B e-invoice carries as the buyer VAT, with the CR behind
+ *  it. VAT and CR are shown — and required — only for a corporate customer;
+ *  an individual has neither, and switching a customer back to individual
+ *  clears both on save. The remaining contract columns (`fleetId`, `notes`)
+ *  stay without a control here, as before.
  *
  *  The rules are not restated here. `customerCreate` in `packages/contract` is
  *  what the API validates against, so it is what this form validates against —
@@ -36,18 +41,47 @@ import { NoWritesNotice, asPatch, refuseDemoWrite, repositoryMessage, rowId, ser
  *  fixture-derived shape used to be limited to. */
 type Customer = RowOf<'customers'>
 
+const CUSTOMER_TYPE_OPTIONS = [
+  { value: 'individual', label: 'Individual' },
+  { value: 'fleet', label: 'Corporate' },
+] as const
+
 const customerForm = z
   .object({
     name: z.string(),
     phone: z.string(),
     email: z.string(),
+    type: z.enum(['individual', 'fleet'], { message: 'Select the customer type.' }),
+    vatNumber: z.string(),
+    crNumber: z.string(),
   })
-  .transform((values) => {
+  .superRefine((values, ctx) => {
+    /* Required only for a corporate customer: a B2B e-invoice needs the buyer
+     * VAT, and the CR names the legal entity. The shape itself (15 digits
+     * 3…3; 10 digits) is `customerCreate`'s, piped below, not restated. */
+    if (values.type !== 'fleet') return
+    if (!values.vatNumber.trim()) {
+      ctx.addIssue({ code: 'custom', path: ['vatNumber'], message: 'Enter the VAT number.' })
+    }
+    if (!values.crNumber.trim()) {
+      ctx.addIssue({ code: 'custom', path: ['crNumber'], message: 'Enter the commercial registration.' })
+    }
+  })
+  .transform((values): z.input<typeof customerCreate> => {
     const email = values.email.trim()
+    const corporate = values.type === 'fleet'
+    const vatNumber = values.vatNumber.trim()
+    const crNumber = values.crNumber.trim()
     return {
       name: values.name.trim(),
       phone: values.phone.trim(),
       ...(email ? { email } : {}),
+      type: values.type,
+      /* Null, not omitted: an individual (or a corrected corporate row) must
+       * clear a previously stored value, and a PATCH only clears what it
+       * names. */
+      vatNumber: corporate && vatNumber ? vatNumber : null,
+      crNumber: corporate && crNumber ? crNumber : null,
     }
   })
   .pipe(customerCreate)
@@ -78,6 +112,9 @@ export function CustomerFormModal({
       name: customer?.name ?? '',
       phone: customer?.phone ?? '',
       email: customer?.email ?? '',
+      type: customer?.type ?? 'individual',
+      vatNumber: customer?.vatNumber ?? '',
+      crNumber: customer?.crNumber ?? '',
     } satisfies CustomerFormValues,
     async onSubmit(values) {
       try {
@@ -95,7 +132,8 @@ export function CustomerFormModal({
       } catch (cause) {
         // A rejection the server attributed to a field belongs on that field,
         // not in a toast that vanishes while the user is still reading it.
-        const attributed = serverFieldError(cause)
+        // `rtl` so a duplicate phone (audit H4) refuses in the session's language.
+        const attributed = serverFieldError(cause, rtl)
         if (attributed) throw attributed
         const localized = repositoryMessage(cause, t, rtl)
         if (localized) throw new Error(localized)
@@ -221,6 +259,23 @@ export function CustomerFormModal({
         <Field name="name" label="Full Name" required />
         <Field name="phone" label="Phone" kind="phone" required placeholder="+966 55 210 4471" />
         <Field name="email" label="Email" kind="email" hint="Optional. Used for service reminders." />
+        <Field name="type" label="Customer type" kind="select" options={CUSTOMER_TYPE_OPTIONS} required />
+        {form.values.type === 'fleet' ? (
+          <>
+            <Field
+              name="vatNumber"
+              label="VAT number"
+              required
+              hint="The VAT number is 15 digits, starting and ending with 3."
+            />
+            <Field
+              name="crNumber"
+              label="Commercial registration"
+              required
+              hint="The commercial registration is 10 digits."
+            />
+          </>
+        ) : null}
         {/* The visible actions are in the modal's footer bar, as the design
             draws them. This keeps Enter working from any field — a form with no
             submit control inside it does not submit from the keyboard. It is

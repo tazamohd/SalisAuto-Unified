@@ -1,6 +1,6 @@
 /** Customers — individuals and fleet accounts (`DATA_MODEL.md` §Customers). */
 import { z } from 'zod'
-import { email, nonEmpty, phone, ulid } from '../primitives'
+import { crNumber, email, nonEmpty, phone, ulid, vatNumber } from '../primitives'
 import { appRow } from './common'
 
 export const customerType = z.enum(['individual', 'fleet'])
@@ -15,6 +15,15 @@ export const customerCreate = z.object({
   email: email.optional(),
   type: customerType.default('individual'),
   fleetId: ulid.optional(),
+  /** Tax identity on the customer master (live audit M12). A corporate
+   *  customer's VAT registration is what a B2B e-invoice carries as the buyer
+   *  VAT; individuals have neither. Optional and nullable at the API — a
+   *  corporate account opened before its documents arrive is still a legal
+   *  row, and requiring it here would refuse every such account the system
+   *  already holds. The customer form is what requires both when the type is
+   *  corporate; the shape is refused here whenever a value is sent. */
+  vatNumber: vatNumber.nullable().optional(),
+  crNumber: crNumber.nullable().optional(),
   notes: z.string().max(2000).optional(),
 })
 
@@ -35,6 +44,9 @@ export const customerRow = appRow({
   last: z.string(),
   type: customerType,
   email: z.string().nullable(),
+  /** Tax identity (M12): null until recorded. */
+  vatNumber: z.string().nullable(),
+  crNumber: z.string().nullable(),
   /** Lifetime spend in halalas — the value any client-side arithmetic must use
    *  instead of re-parsing `spent`. */
   totalSpentHalalas: z.number().int().min(0),

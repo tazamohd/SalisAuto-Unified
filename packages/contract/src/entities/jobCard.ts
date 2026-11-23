@@ -146,6 +146,14 @@ export const jobCardUpdate = jobCardCreate.partial().omit({ stage: true, status:
 export const jobTransitionBody = z.object({
   to: jobStage,
   reason: z.string().max(500).optional(),
+  /** The reading on the dash when check-in is completed (CC-04, audit H3/B5).
+   *  Honoured only on `checkin → inspection`, where it runs the same rollback
+   *  rule as every other capture point and lands in `odometer_readings` — it
+   *  used to travel inside `reason` as free text, which enforced nothing and
+   *  persisted nothing. */
+  odometerKm: odometerKm.optional(),
+  /** Carried when that reading is a rollback a supervisor is overriding. */
+  odometerOverride: odometerOverride.optional(),
 })
 
 /* ── CC-02: expected duration on the job card ─────────────────────────────── */

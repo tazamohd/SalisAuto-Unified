@@ -405,15 +405,19 @@ export function MovementModal({
  *  refusal becomes the form-level message, in the server's own words — it knows
  *  why (an approval ceiling, a segregation-of-duties pairing) and the client
  *  does not. */
-export function asFormError(error: unknown): Error {
+export function asFormError(error: unknown, rtl?: boolean): Error {
   if (!(error instanceof RepositoryError)) {
     return error instanceof Error ? error : new Error('The request failed.')
   }
-  if (error.field) return new ServerValidationError({ [error.field]: error.message })
+  /* The server's bilingual pair, in the session's language, when it sent one —
+   * a duplicate SKU's 409 does (audit H4/B1). Without `rtl` the English text
+   * shows, as before. */
+  const message = error.messages ? (rtl ? error.messages.ar : error.messages.en) : error.message
+  if (error.field) return new ServerValidationError({ [error.field]: message })
   if (error.code === 'forbidden') {
-    return new ServerValidationError({}, error.message)
+    return new ServerValidationError({}, message)
   }
-  return new Error(error.message)
+  return new Error(message)
 }
 
 export function idempotencyKey(): string {

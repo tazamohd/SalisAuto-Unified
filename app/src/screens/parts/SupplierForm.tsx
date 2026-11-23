@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { z } from 'zod'
+import { crNumber, vatNumber } from '@contract'
 import { Alert } from '@/components/ui/Alert'
 import { BackLink } from '@/components/ui/BackLink'
 import { BreadcrumbNav } from '@/components/ui/BreadcrumbNav'
@@ -35,13 +36,20 @@ import { AccountingMenu } from '../accounting/AccountingMenu'
  *  gated on `procurement:e` and audited server-side) and counts the bills and
  *  orders against it from the server's own page totals.
  *
- *  The board also draws a VAT number, a commercial registration, a national
- *  address, payment terms, a credit limit, bank accounts with a second-approver
- *  rule, an authorization rail and a chatter. None of them is a column of
- *  `suppliers` (code, names, contact, status), so none is shown: an empty box
- *  labelled IBAN would invite a reader to believe it is recorded somewhere.
- *  The status is the directory's active flag, not a verification, so it is
- *  labelled Active rather than Authorized. */
+ *  The VAT registration number and the commercial registration are columns of
+ *  `suppliers` now (live audit M4, `drizzle/0176`): an input-VAT claim is made
+ *  against the supplier's VAT number, so the master has to hold it. Both are
+ *  optional — a directory row is opened before the documents arrive — but a
+ *  value must have the Saudi shape (VAT: 15 digits starting and ending with
+ *  3; CR: 10 digits), the same `vatNumber`/`crNumber` validators the
+ *  supplier-bill contract uses.
+ *
+ *  The board also draws a national address, payment terms, a credit limit,
+ *  bank accounts with a second-approver rule, an authorization rail and a
+ *  chatter. None of those is a column of `suppliers`, so none is shown: an
+ *  empty box labelled IBAN would invite a reader to believe it is recorded
+ *  somewhere. The status is the directory's active flag, not a verification,
+ *  so it is labelled Active rather than Authorized. */
 
 const supplierForm = z.object({
   name: z.string().trim().min(1, 'Enter the supplier name.').max(200),
@@ -49,6 +57,10 @@ const supplierForm = z.object({
   contactName: z.string().trim().max(200),
   contactPhone: z.string().trim().max(32),
   contactEmail: z.union([z.literal(''), z.string().trim().email('Enter a valid email address.').max(254)]),
+  /* Optional, but a value must have the Saudi shape — the contract's own
+   * validators, so this form refuses exactly what the server refuses. */
+  vatNumber: z.union([z.literal(''), z.string().trim().pipe(vatNumber)]),
+  crNumber: z.union([z.literal(''), z.string().trim().pipe(crNumber)]),
 })
 
 type SupplierFormValues = z.input<typeof supplierForm>
@@ -121,6 +133,8 @@ function SupplierForm({ supplier, listHref }: { supplier: SupplierRow; listHref:
       contactName: supplier.contact ?? '',
       contactPhone: supplier.contactPhone ?? '',
       contactEmail: supplier.contactEmail ?? '',
+      vatNumber: supplier.vatNumber ?? '',
+      crNumber: supplier.crNumber ?? '',
     } satisfies SupplierFormValues,
     async onSubmit(values) {
       try {
@@ -132,6 +146,9 @@ function SupplierForm({ supplier, listHref }: { supplier: SupplierRow; listHref:
           contactName: values.contactName,
           contactPhone: values.contactPhone,
           contactEmail: values.contactEmail,
+          /* Null, not '': clearing the box clears the stored number. */
+          vatNumber: values.vatNumber || null,
+          crNumber: values.crNumber || null,
         })
       } catch (cause) {
         if (cause instanceof RepositoryError) {
@@ -245,11 +262,19 @@ function SupplierForm({ supplier, listHref }: { supplier: SupplierRow; listHref:
               <div className="grid grid-cols-1 gap-x-7 gap-y-3 sm:grid-cols-2">
                 <Field name="name" label="Supplier Name" required />
                 <Field name="nameAr" label="Arabic Name" />
+                <Field
+                  name="vatNumber"
+                  label="VAT number"
+                  hint="The VAT number is 15 digits, starting and ending with 3."
+                />
+                <Field name="crNumber" label="Commercial registration" hint="The commercial registration is 10 digits." />
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-x-7 gap-y-3 sm:grid-cols-2">
                 <ReadField label={t('Supplier Name')} value={supplier.name} emphasis />
                 <ReadField label={t('Arabic Name')} value={supplier.nameAr ?? '—'} />
+                <ReadField label={t('VAT number')} value={supplier.vatNumber ?? '—'} code />
+                <ReadField label={t('Commercial registration')} value={supplier.crNumber ?? '—'} code />
               </div>
             )}
 

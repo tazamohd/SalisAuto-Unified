@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22",
+  "generatedAt": "2026-11-23",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -36,7 +36,7 @@
     "crudUpdate": 74,
     "crudDelete": 47,
     "unregisteredDesigns": 1,
-    "orphanScreenFiles": 49,
+    "orphanScreenFiles": 48,
     "productionReady": 192
   },
   "unregisteredDesigns": [
@@ -56,7 +56,6 @@
     "src/screens/feature/layouts.ts",
     "src/screens/hr/StaffGap.tsx",
     "src/screens/hr/payroll-modals.tsx",
-    "src/screens/hr/staff-modals.tsx",
     "src/screens/inventory/AddPartModal.tsx",
     "src/screens/inventory/InventoryBits.tsx",
     "src/screens/inventory/InventoryReportPanels.tsx",

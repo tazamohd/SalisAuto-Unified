@@ -141,7 +141,9 @@ import {
   towTrucks,
   workflowBuilder as workflowBuilderTable,
 } from './db/schema'
-import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
+import { ApiError, badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
+/* ── audit H4/B1: duplicates by spelling ── */
+import { normalizeIdentityCode, normalizePhoneE164 } from './normalization'
 /* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
 import { blindIndexOrNull, context, sealOrNull } from './security/encrypted-fields'
 import { assertFleetContractUsable } from './fleet-contract'
@@ -260,6 +262,48 @@ function fillVehicleLabel(value: Record<string, unknown>, labelKey: 'vehicleLabe
   if (label) value[labelKey] = label
 }
 
+/** Audit H4/B1: writes the canonical column beside an identity field (the
+ *  phone in E.164, the plate or SKU upper-cased with whitespace collapsed —
+ *  `src/normalization.ts`, stored by `drizzle/0170`) and refuses a write
+ *  whose canonical form another live row of this tenant already carries,
+ *  with a 409 in both languages on the field's own control.
+ *
+ *  Runs only when the field is being *changed*: an edit that keeps the raw
+ *  value keeps the stored canonical value too, so a legacy duplicate row —
+ *  one 0170 found already colliding and left with a NULL canonical column —
+ *  stays editable until someone actually touches the colliding field. A value
+ *  that does not normalize (a phone that is not a number) stores NULL and is
+ *  judged by the raw-value unique index alone, as before. The partial unique
+ *  index 0170 created is the backstop under concurrency and beyond a
+ *  branch-scoped writer's visibility; this check is the message a person
+ *  sees first. */
+async function refuseNormalizedDuplicate(
+  ctx: WriteContext,
+  existing: Record<string, unknown> | null,
+  value: Record<string, unknown>,
+  spec: {
+    rawKey: string
+    normalizedKey: string
+    normalize: (raw: string) => string | null
+    /** Whether a live row other than `excludeId` carries this canonical form.
+     *  A lambda per table so the helper stays free of drizzle's table generics. */
+    find: (tx: Tx, normalized: string, excludeId: string | null) => Promise<boolean>
+    field: string
+    messages: { en: string; ar: string }
+  },
+): Promise<void> {
+  const raw = value[spec.rawKey]
+  if (typeof raw !== 'string') return
+  if (existing && raw === existing[spec.rawKey]) return
+  const normalized = spec.normalize(raw)
+  value[spec.normalizedKey] = normalized
+  if (!normalized) return
+  const excludeId = existing ? String(existing.id) : null
+  if (await spec.find(ctx.tx, normalized, excludeId)) {
+    throw new ApiError('conflict', spec.messages.en, { field: spec.field, messages: spec.messages })
+  }
+}
+
 const RAW_WRITERS: Record<string, Writer> = {
   branches: {
     create: branchCreate,
@@ -293,13 +337,39 @@ const RAW_WRITERS: Record<string, Writer> = {
   customers: {
     create: customerCreate,
     update: customerUpdate,
-    async toColumns(input, _ctx, existing) {
+    async toColumns(input, ctx, existing) {
       const { fleetId, ...rest } = input as Record<string, unknown>
       /* On create an absent fleet is "no fleet". On an update, absent means
        * "not being changed": writing `null` there detached a fleet customer
        * from its fleet on every rename or bulk note. */
-      if (existing && !('fleetId' in input)) return rest
-      return { ...rest, fleetId: fleetId ?? null }
+      const value: Record<string, unknown> =
+        existing && !('fleetId' in input) ? rest : { ...rest, fleetId: fleetId ?? null }
+      /* Audit H4/B1: `0500000001` and `+966500000001` are one phone. */
+      await refuseNormalizedDuplicate(ctx, existing, value, {
+        rawKey: 'phone',
+        normalizedKey: 'phoneNormalized',
+        normalize: normalizePhoneE164,
+        field: 'phone',
+        messages: {
+          en: 'A customer with this phone number already exists.',
+          ar: 'يوجد عميل مسجّل بهذا رقم الجوال بالفعل.',
+        },
+        find: async (tx, normalized, excludeId) => {
+          const [dup] = await tx
+            .select({ id: customers.id })
+            .from(customers)
+            .where(
+              and(
+                eq(customers.phoneNormalized, normalized),
+                isNull(customers.deletedAt),
+                ...(excludeId ? [ne(customers.id, excludeId)] : []),
+              ),
+            )
+            .limit(1)
+          return Boolean(dup)
+        },
+      })
+      return value
     },
   },
 
@@ -316,6 +386,31 @@ const RAW_WRITERS: Record<string, Writer> = {
       if (ctx.principal.scope === 'self') value.ownerName = ctx.principal.name ?? ''
       else if (!value.ownerName && !existing) value.ownerName = ''
       fillVehicleLabel(value, 'makeModel')
+      /* Audit H4/B1: `AUDIT 0001` and `audit 0001` are one plate. */
+      await refuseNormalizedDuplicate(ctx, existing, value, {
+        rawKey: 'plate',
+        normalizedKey: 'plateNormalized',
+        normalize: normalizeIdentityCode,
+        field: 'plate',
+        messages: {
+          en: 'A vehicle with this plate number already exists.',
+          ar: 'توجد مركبة مسجّلة بهذا رقم اللوحة بالفعل.',
+        },
+        find: async (tx, normalized, excludeId) => {
+          const [dup] = await tx
+            .select({ id: vehicles.id })
+            .from(vehicles)
+            .where(
+              and(
+                eq(vehicles.plateNormalized, normalized),
+                isNull(vehicles.deletedAt),
+                ...(excludeId ? [ne(vehicles.id, excludeId)] : []),
+              ),
+            )
+            .limit(1)
+          return Boolean(dup)
+        },
+      })
       return value
     },
   },
@@ -593,6 +688,31 @@ const RAW_WRITERS: Record<string, Writer> = {
           .limit(1)
         if (!zone) throw notFound('Warehouse zone')
       }
+      /* Audit H4/B1: `AUDIT-BP-01` and `audit-bp-01` are one SKU. */
+      await refuseNormalizedDuplicate(ctx, existing, rest, {
+        rawKey: 'sku',
+        normalizedKey: 'skuNormalized',
+        normalize: normalizeIdentityCode,
+        field: 'sku',
+        messages: {
+          en: 'A part with this SKU already exists.',
+          ar: 'يوجد صنف مسجّل بهذا الرمز التعريفي (SKU) بالفعل.',
+        },
+        find: async (tx, normalized, excludeId) => {
+          const [dup] = await tx
+            .select({ id: parts.id })
+            .from(parts)
+            .where(
+              and(
+                eq(parts.skuNormalized, normalized),
+                isNull(parts.deletedAt),
+                ...(excludeId ? [ne(parts.id, excludeId)] : []),
+              ),
+            )
+            .limit(1)
+          return Boolean(dup)
+        },
+      })
       if (existing) return passthrough(rest)
       return { ...rest, onHand: openingStock ?? 0, reserved: 0 }
     },
@@ -794,6 +914,23 @@ const RAW_WRITERS: Record<string, Writer> = {
        * screen never invents it — `EMP-0001`, sequential within the tenant. */
       if (!existing && !value.employeeNumber) {
         value.employeeNumber = await nextEmployeeNumber(ctx.tx)
+      }
+      /* OC-02 (`drizzle/0174`): national ID and IBAN are sealed at rest, so
+       * the plaintext the contract validated is replaced here and never
+       * reaches the insert. `in` rather than truthiness because `update` is
+       * partial: a body that does not mention a column must leave the stored
+       * value alone, which is a different thing from a body that sends null. */
+      if ('nationalId' in value) {
+        value.nationalId = sealOrNull(
+          value.nationalId == null ? null : String(value.nationalId),
+          context('employees', 'national_id'),
+        )
+      }
+      if ('iban' in value) {
+        value.iban = sealOrNull(
+          value.iban == null ? null : String(value.iban),
+          context('employees', 'iban'),
+        )
       }
       return value
     },

@@ -67,8 +67,10 @@ export const conflict = (message: string, messages?: { en: string; ar: string })
 export const versionConflict = (message = 'This record changed since you loaded it.') =>
   new ApiError('version_conflict', message)
 
-export const ruleViolated = (message: string, field?: string) =>
-  new ApiError('rule_violated', message, { field })
+/** `messages` carries both languages when the refusal is one the user must
+ *  read and act on at a form (the odometer rollback at check-in, H3/B5). */
+export const ruleViolated = (message: string, field?: string, messages?: { en: string; ar: string }) =>
+  new ApiError('rule_violated', message, { field, messages })
 
 export const approvalRequired = (message: string) => new ApiError('approval_required', message)
 

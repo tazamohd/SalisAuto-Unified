@@ -116,6 +116,11 @@ export function WorkshopCheckIn() {
    * the inline message appear once «حفظ ومتابعة» is pressed, then follow the
    * field as it is corrected. */
   const [submitted, setSubmitted] = useState(false)
+  /* Asked for only after the server refused the reading as a rollback (CC-04,
+   * audit H3) — the same recovery `JobCardForm` offers: a supervisor records
+   * why the reading is lower, then saves again. Component state, not the
+   * draft: an override reason is for this attempt, not worth persisting. */
+  const [overrideReason, setOverrideReason] = useState('')
   const odometerError =
     odometer.trim() && !ODOMETER_PATTERN.test(odometer.trim())
       ? t('Enter the odometer as a whole number of kilometres, digits only.')
@@ -176,6 +181,11 @@ export function WorkshopCheckIn() {
       ? t('A check-in photo is required by this workshop before continuing.')
       : null
 
+  /* The server refused the typed reading as lower than the vehicle's history
+   *  (CC-04): it named the field, so the refusal and the override input sit on
+   *  the odometer control rather than only at the top of the page. */
+  const rollback = stage.errorField === 'odometerKm'
+
   async function complete() {
     setSubmitted(true)
     if (odometerError) return
@@ -188,7 +198,25 @@ export function WorkshopCheckIn() {
     ]
       .filter(Boolean)
       .join(' · ')
-    if (await stage.advance('inspection', { reason: noted.slice(0, 500), then: '/workshop-inspection' })) clear()
+    /* The reading travels structured beside the free-text note (audit H3/B5):
+     * the server runs the rollback rule on it and writes the vehicle's history
+     * row in the same transaction as the stage move. The note keeps carrying
+     * it for the audit trail's prose. */
+    const reading = odometer.trim()
+      ? {
+          km: Number(odometer.trim()),
+          ...(overrideReason.trim() ? { overrideReason: overrideReason.trim() } : {}),
+        }
+      : undefined
+    const moved = await stage.advance('inspection', {
+      reason: noted.slice(0, 500),
+      then: '/workshop-inspection',
+      odometer: reading,
+    })
+    if (moved) {
+      setOverrideReason('')
+      clear()
+    }
   }
 
 
@@ -304,6 +332,30 @@ export function WorkshopCheckIn() {
                       {lastReading}
                     </span>
                   </span>
+                ) : null}
+                {/* The server refused the reading as a rollback (CC-04, audit
+                  * H3): its own bilingual sentence sits on the field it named,
+                  * and the recovery it describes — a supervisor's reason —
+                  * opens right under it, the same path JobCardForm offers. */}
+                {rollback ? (
+                  <>
+                    <span role="alert" className="flex items-start gap-1.5 text-xs font-semibold text-orange-ink">
+                      <Icon name="AlertTriangle" size={14} className="mt-0.5 flex-shrink-0" />
+                      {stage.error}
+                    </span>
+                    <label htmlFor="odometer-override" className="mt-1 text-sm font-semibold text-heading">
+                      {t('Supervisor override reason')}
+                    </label>
+                    <Input
+                      id="odometer-override"
+                      value={overrideReason}
+                      onChange={(e) => setOverrideReason(e.target.value)}
+                      aria-describedby="odometer-override-help"
+                    />
+                    <span id="odometer-override-help" className="text-xs text-muted">
+                      {t('A supervisor must record why this reading is lower, then save again.')}
+                    </span>
+                  </>
                 ) : null}
               </div>
 

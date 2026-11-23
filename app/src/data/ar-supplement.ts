@@ -1,5 +1,19 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Audit H7/H8 (2026-11): KSA HR master fields and lead contact details ───
+  // The employee form's Nitaqat/GOSI/WPS fields and the lead form's phone and
+  // email, with their validation messages (including the contract's own zod
+  // messages, which the forms surface through t()).
+  "Nationality": "الجنسية",
+  "National ID / Iqama": "الهوية الوطنية / الإقامة",
+  "GOSI number": "رقم التأمينات الاجتماعية",
+  "IBAN (WPS)": "الآيبان (حماية الأجور)",
+  "Enter the 10-digit national ID or Iqama number, starting with 1 or 2.": "أدخل رقم الهوية الوطنية أو الإقامة المكوّن من 10 أرقام، ويبدأ بـ 1 أو 2.",
+  "Enter the GOSI subscriber number, digits only.": "أدخل رقم المشترك في التأمينات الاجتماعية، أرقامًا فقط.",
+  "Enter a Saudi IBAN: SA followed by 22 digits or letters.": "أدخل آيبان سعوديًا: SA يليها 22 رقمًا أو حرفًا.",
+  "Enter a valid phone number.": "أدخل رقم هاتف صحيحًا.",
+  "Please enter a phone number.": "يرجى إدخال رقم الهاتف.",
+
   // ── Workshop Flow data-display kit (2026-11) ────────────────────────────────
   // BreadcrumbNav, BulkActionBar, AiSuggestionCard and the KPI target bar.
   // Wording is the design's: «اقتراح فقط» is fixed copy on every AI card.

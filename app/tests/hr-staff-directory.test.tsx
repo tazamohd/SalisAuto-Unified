@@ -60,6 +60,14 @@ function employee(over: Record<string, unknown> = {}) {
     status: 'active',
     salary: '6,500.00 SAR',
     salaryHalalas: 650_000,
+    /* KSA HR master data (audit H7, drizzle/0174). The IBAN is null the way
+     * the wire delivers it to hr — the `Bank account details` rule redacts it
+     * server-side even for the role that typed it in. */
+    nationality: 'Saudi',
+    nationalId: '1234567897',
+    gosiNumber: '600123456',
+    iban: null,
+    phone: '+966 55 210 4471',
     ...over,
   }
 }
@@ -88,6 +96,65 @@ describe('the live directory', () => {
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByText('EMP-0001')).toBeInTheDocument()
     expect(within(dialog).getByText('2024-02-01')).toBeInTheDocument()
+  })
+
+  it('shows the KSA master fields on the detail, and a dash for the redacted IBAN', () => {
+    /* Audit H7: nationality (Nitaqat), national ID / iqama, GOSI, phone. The
+     * IBAN arrives null for hr (`Bank account details` redaction), so the row
+     * must show the dash — never a fabricated value. */
+    renderScreen(StaffDirectory, { role: 'hr' })
+    fireEvent.click(screen.getByText('Yousef Al-Otaibi'))
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByText('Saudi')).toBeInTheDocument()
+    expect(within(dialog).getByText('1234567897')).toBeInTheDocument()
+    expect(within(dialog).getByText('600123456')).toBeInTheDocument()
+    expect(within(dialog).getByText('+966 55 210 4471')).toBeInTheDocument()
+    expect(within(dialog).getByText('IBAN (WPS)')).toBeInTheDocument()
+    expect(within(dialog).getAllByText('—').length).toBeGreaterThan(0)
+  })
+})
+
+describe('the add-employee form carries the KSA master fields', () => {
+  function openForm() {
+    renderScreen(StaffDirectory, { role: 'hr' })
+    fireEvent.click(screen.getByRole('button', { name: 'Add employee' }))
+    return screen.getByRole('dialog')
+  }
+
+  it('offers hire date, phone, nationality, national ID, GOSI and IBAN inputs', () => {
+    const dialog = openForm()
+    for (const label of [
+      'Hire date',
+      'Phone',
+      'Nationality',
+      'National ID / Iqama',
+      'GOSI number',
+      'IBAN (WPS)',
+    ]) {
+      expect(within(dialog).getByLabelText(label)).toBeInTheDocument()
+    }
+  })
+
+  it('refuses a malformed national ID with a worded message and a disabled submit', () => {
+    const dialog = openForm()
+    fireEvent.change(within(dialog).getByLabelText('Name'), { target: { value: 'Faisal' } })
+    fireEvent.change(within(dialog).getByLabelText('Monthly salary (SAR)'), { target: { value: '6500' } })
+    fireEvent.change(within(dialog).getByLabelText('National ID / Iqama'), { target: { value: '999' } })
+    expect(
+      within(dialog).getByText('Enter the 10-digit national ID or Iqama number, starting with 1 or 2.'),
+    ).toBeInTheDocument()
+    const buttons = within(dialog).getAllByRole('button', { name: 'Add employee' })
+    expect(buttons[buttons.length - 1]).toBeDisabled()
+  })
+
+  it('refuses an IBAN with broken check digits', () => {
+    const dialog = openForm()
+    fireEvent.change(within(dialog).getByLabelText('IBAN (WPS)'), {
+      target: { value: 'SA0480000000608010167519' },
+    })
+    expect(
+      within(dialog).getByText('Enter a Saudi IBAN: SA followed by 22 digits or letters.'),
+    ).toBeInTheDocument()
   })
 })
 

@@ -554,6 +554,15 @@ export interface EmployeeRow extends EntityMeta {
   salaryHalalas: number | null
   /** BLK-013 pack U: the login this employee signs in with, or null. */
   userId?: string | null
+  /* KSA HR master data (audit H7, drizzle/0174). Empty string when not
+   * recorded; optional because demo fixtures and optimistic create rows
+   * predate the columns. The IBAN is additionally nulled on the wire by the
+   * `Bank account details` field rule — even for hr. */
+  nationality?: string
+  nationalId?: string
+  gosiNumber?: string
+  iban?: string | null
+  phone?: string
 }
 
 /** A payroll run, as `GET /payroll/runs` presents it (vertical B). The totals
@@ -678,6 +687,10 @@ export interface SupplierRow extends EntityMeta {
   contactPhone: string | null
   contactEmail: string | null
   status: 'active' | 'inactive'
+  /** Tax identity (live audit M4): the VAT registration an input-VAT claim is
+   *  made against, and the CR behind it. Null until recorded. */
+  vatNumber: string | null
+  crNumber: string | null
   /** The supplier's partner (finance F1-05). */
   partnerId?: string | null
 }
@@ -791,6 +804,13 @@ export type VehicleRow = WithMeta<(typeof T.VEHICLES)[number]> & {
   vin?: string | null
   mileageKm?: number
   customerId?: string | null
+  /** The label's parts (0052) — null on a vehicle recorded with its one-line
+   *  `make` label only, absent on a fixture row. The job-card form reads them
+   *  to fill its vehicle fields when a registered vehicle is picked. */
+  vehicleBrand?: string | null
+  vehicleSeries?: string | null
+  vehicleModel?: string | null
+  vehicleYear?: number | null
 }
 
 /** Columns `GET /customers` serves that the design fixture never carried
@@ -800,6 +820,10 @@ export type VehicleRow = WithMeta<(typeof T.VEHICLES)[number]> & {
 export type CustomerRow = WithMeta<(typeof T.CUSTOMERS)[number]> & {
   email?: string | null
   type?: 'individual' | 'fleet'
+  /** Tax identity (live audit M12): the corporate customer's VAT registration
+   *  and commercial registration, null until recorded. */
+  vatNumber?: string | null
+  crNumber?: string | null
   totalSpentHalalas?: number
   /** The customer's partner (finance F1-05). */
   partnerId?: string | null

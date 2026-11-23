@@ -7,13 +7,17 @@
  *  Money is halalas; a client never sends a formatted `"45,000 SAR"`.
  */
 import { z } from 'zod'
-import { halalas, isoDate, nonEmpty } from '../primitives'
+import { email, halalas, isoDate, nonEmpty, phone } from '../primitives'
 import { appRow } from './common'
 
 /* ------------------------------------------------------------------- leads */
 
 export const leadCreate = z.object({
   name: nonEmpty.max(160),
+  /* Audit H8 (`drizzle/0175`): a lead without a phone cannot be contacted.
+   * Optional *here* because rows predate the column; the form requires it. */
+  phone: phone.nullable().optional(),
+  email: email.nullable().optional(),
   company: z.string().max(200).optional(),
   valueHalalas: halalas.default(0),
   source: z.string().max(64).optional(),
@@ -29,6 +33,10 @@ export type LeadUpdate = z.infer<typeof leadUpdate>
 
 export const leadRow = appRow({
   name: z.string(),
+  /* Audit H8: how the lead is contacted. Empty string when a legacy row
+   * predates the columns. */
+  phone: z.string(),
+  email: z.string(),
   company: z.string(),
   value: z.string(),
   source: z.string(),

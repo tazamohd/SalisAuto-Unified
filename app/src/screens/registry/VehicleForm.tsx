@@ -182,7 +182,8 @@ export function VehicleFormModal({
           await create.mutateAsync({ input: asPatch<Vehicle>(values) })
         }
       } catch (cause) {
-        const attributed = serverFieldError(cause)
+        /* `rtl` so a duplicate plate (audit H4) refuses in the session's language. */
+        const attributed = serverFieldError(cause, rtl)
         if (attributed) throw attributed
         const localized = repositoryMessage(cause, t, rtl)
         if (localized) throw new Error(localized)
