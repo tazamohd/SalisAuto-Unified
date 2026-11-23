@@ -464,7 +464,6 @@ export function TwoFactorVerification() {
               autoComplete="one-time-code"
               autoCapitalize="none"
               spellCheck={false}
-              placeholder="xxxxx-xxxxx"
               value={recoveryCode}
               invalid={error !== null}
               onChange={(event) => {
