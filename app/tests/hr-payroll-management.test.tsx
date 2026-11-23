@@ -118,6 +118,19 @@ describe('the runs list and lines', () => {
   })
 })
 
+describe('a partial just-created run cannot crash the list', () => {
+  it('renders the optimistic create input — a bare period with no status', () => {
+    /* Live audit 22–23 Nov, H1 / ERR-9897C4: `payrollRunCreate` names only the
+     * period; the server assigns `draft`. The optimistic row therefore has no
+     * `status`, and the pill's `.replace` on it crashed the whole app right
+     * after "Create draft". */
+    rows.payrollRuns = [draftRun(), { period: '2026-08', _optimistic: true }]
+    renderScreen(PayrollManagement, { role: 'hr' })
+    expect(screen.getByText('2026-08')).toBeInTheDocument()
+    expect(screen.getByText('2026-07')).toBeInTheDocument()
+  })
+})
+
 describe('posting a draft run', () => {
   it('posts through the action endpoint', async () => {
     renderScreen(PayrollManagement, { role: 'hr' })

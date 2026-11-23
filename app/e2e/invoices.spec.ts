@@ -18,17 +18,21 @@ test.describe('Invoices and finance', () => {
     expect(text).toContain('Line items')
   })
 
-  test('invoice create recomputes total when line removed', async ({ browser }) => {
+  test('invoice create opens empty and recomputes total as lines change', async ({ browser }) => {
     const ctx = await browser.newContext()
     await seedRole(ctx, 'accountant')
     const page = await ctx.newPage()
     await gotoReady(page, '/invoice-create')
+    // Live-audit C1: a new invoice starts with one empty line — never the
+    // design bundle's seven demo lines (2,116 SAR of them).
     const before = await bodyText(page)
-    expect(before).toContain('2,116.00 SAR')
+    expect(before).not.toContain('Brake Pads (Front) — Repair')
+    expect(before).not.toMatch(/(?<![\d,.])2,116\.00 SAR/)
 
+    await page.getByRole('textbox', { name: 'Unit Price' }).first().fill('310')
+    expect(await bodyText(page)).toContain('356.50 SAR')
     await page.getByRole('button', { name: /Remove/ }).first().click()
-    const after = await bodyText(page)
-    expect(after).not.toMatch(/(?<![\d,.])2,116\.00 SAR/)
+    expect(await bodyText(page)).not.toMatch(/(?<![\d,.])356\.50 SAR/)
     await ctx.close()
   })
 

@@ -2159,8 +2159,9 @@ const recordExternalFailure = (url, error) => {
   await context.close()
 }
 
-// InvoiceCreate must recompute its summary when a line is removed — the whole
-// point of a create screen the design shipped with fixed totals.
+// InvoiceCreate must open with one empty line and no demo data (live-audit C1:
+// seven pre-filled lines totalling 2,116 SAR were a wrong financial document
+// waiting to be issued), and must recompute its summary as lines change.
 {
   const context = await newContext(browser)
   await context.addInitScript(() => window.localStorage.setItem('salis-role', 'accountant'))
@@ -2168,15 +2169,21 @@ const recordExternalFailure = (url, error) => {
   const page = await context.newPage()
   await page.goto(BASE + '/invoice-create', { waitUntil: 'networkidle' })
   const before = await page.locator('body').innerText()
-  if (!before.includes('2,116.00 SAR')) {
-    failures.push({ route: 'invoice totals', problems: ['initial total was not 2,116.00 SAR'] })
+  if (before.includes('2,116.00 SAR') || before.includes('Brake Pads (Front) — Repair')) {
+    failures.push({ route: 'invoice totals', problems: ['a new invoice opened pre-filled with demo lines'] })
   } else {
-    await page.getByRole('button', { name: /Remove/ }).first().click()
-    const after = await page.locator('body').innerText()
-    if (after.includes('2,116.00 SAR')) {
-      failures.push({ route: 'invoice totals', problems: ['total did not change after removing a line'] })
+    await page.getByRole('textbox', { name: 'Unit Price' }).first().fill('310')
+    const priced = await page.locator('body').innerText()
+    if (!priced.includes('356.50 SAR')) {
+      failures.push({ route: 'invoice totals', problems: ['pricing a line did not recompute the total to 356.50 SAR'] })
     } else {
-      console.log('  ok  invoice total recomputes when a line is removed')
+      await page.getByRole('button', { name: /Remove/ }).first().click()
+      const after = await page.locator('body').innerText()
+      if (after.includes('356.50 SAR')) {
+        failures.push({ route: 'invoice totals', problems: ['total did not change after removing a line'] })
+      } else {
+        console.log('  ok  invoice opens empty and the total recomputes as lines change')
+      }
     }
   }
   await context.close()

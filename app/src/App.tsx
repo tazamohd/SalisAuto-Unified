@@ -10,6 +10,7 @@ import { TestRoleBar } from '@/components/shell/TestRoleBar'
 import { ImpersonationBannerMount } from '@/components/shell/ImpersonationBannerMount'
 import { NativeBridge } from '@/providers/NativeProvider'
 import { PushBridge } from '@/providers/PushBridge'
+import { UnhandledErrorToaster } from '@/components/shell/UnhandledErrorToaster'
 
 // Mock data never goes stale, and won't once it's real either — the screens
 // here are dashboards and registries, not tickers.
@@ -24,6 +25,12 @@ export function App() {
         <SessionProvider>
           <RepositoryProvider>
             <ToastProvider>
+              {/* The safety net for server refusals no screen caught (H2):
+                  renders nothing, listens for unhandled RepositoryError
+                  rejections and toasts them in the reader's language. At the
+                  app root because the silent-failure audit found cases in
+                  three different shells. */}
+              <UnhandledErrorToaster />
               <ModalProvider>
                 <BrowserRouter basename={import.meta.env.BASE_URL}>
                   {/* Splash, status bar, Android back, keyboard and deep

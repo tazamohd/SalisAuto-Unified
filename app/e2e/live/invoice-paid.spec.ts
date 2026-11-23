@@ -51,9 +51,12 @@ test.describe('Live API — invoice issued, paid and persisted', () => {
 
     await signIn(page)
     await page.goto('/invoice-create')
-    // The default due date (+30 days) and the seven default lines stand; the
+    // The default due date (+30 days) stands; a new invoice opens with one
+    // empty line (never demo data — live-audit C1), so price it here. The
     // owner's approval ceiling is unlimited, so issuing is allowed.
     await page.locator('[name=customerName]').fill(customerName)
+    await page.getByRole('textbox', { name: 'Description' }).first().fill('Full service')
+    await page.getByRole('textbox', { name: 'Unit Price' }).first().fill('1840')
     await expect(page.getByText('2,116.00 SAR').first()).toBeVisible()
 
     await page.getByRole('button', { name: 'Send Invoice' }).click()

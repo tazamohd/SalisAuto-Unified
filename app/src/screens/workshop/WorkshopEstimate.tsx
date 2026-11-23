@@ -14,18 +14,22 @@ import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { Loading } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { useToast } from '@/components/ui/Toast'
+import { useModal } from '@/components/ui/Modal'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { queryKeys, useCollection, type RowOf } from '@/data/useCollection'
+import { queryKeys, useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { fetchCannedJobLines } from './canned-job-api'
 import { StageTrail } from './StageFrame'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { CreateEstimatePanel } from './CreateEstimatePanel'
 import { EstimateCustomerPanel } from './EstimateCustomerPanel'
+import { EstimateLinesEditor } from './EstimateLinesEditor'
+import { FindingReviewModal } from './FindingReviewModal'
 import { StageNotice } from './StageNotice'
 import { useJobStage } from './useJobStage'
+import { useEstimateRefusalText } from './estimate-refusals'
 import {
   approveEstimate,
   fetchEstimateLines,
@@ -73,13 +77,21 @@ export function WorkshopEstimate() {
   useMobileAppBar({ title: t('Cost Estimate') })
   const { can, canApprove, roleMeta } = useSession()
   const toast = useToast()
+  const { confirm } = useModal()
+  const refusalText = useEstimateRefusalText()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
   const stage = useJobStage()
   const client = useQueryClient()
+  const putForward = useUpdate('estimates')
   const [selectedCannedJobId, setSelectedCannedJobId] = useState('')
   const [applying, setApplying] = useState(false)
   const [approving, setApproving] = useState(false)
+  /** The inspection finding whose review modal is open — the existing GL-06
+   *  flow (`FindingReviewModal`) is how a finding becomes a recommended line:
+   *  `POST /inspection-findings/:id/advisor-release` appends the line and
+   *  links the finding in one transaction. */
+  const [reviewing, setReviewing] = useState<RowOf<'inspectionFindings'> | null>(null)
 
   const estimates = useCollection('estimates', { filter: { jobCardId: stage.job?._id ?? '' } })
   const estimateRows = (estimates.data ?? []) as readonly Estimate[]
@@ -134,6 +146,13 @@ export function WorkshopEstimate() {
   const cannedJobs = useCollection('cannedJobs')
   const activeCannedJobs = ((cannedJobs.data ?? []) as readonly RowOf<'cannedJobs'>[]).filter((j) => j.active)
   const mayEditEstimate = can('estimates', 'e') && Boolean(estimate)
+  /* C2 (22–23 Nov audit): while the estimate is still undecided its line
+   * editor stays live. Draft and sent are the two states the server's
+   * full-replace PATCH accepts lines for — approved is a 409 and rejected is
+   * final — so the editor shows for exactly those. Live only: the fixture
+   * repository cannot PATCH an estimate. */
+  const linesEditable =
+    mayEditEstimate && isLive && (estimate?.status === 'draft' || estimate?.status === 'sent')
 
   /** Applies a canned job's lines onto this estimate, through the same
    *  full-replace `PATCH /estimates/:id` the estimate's own edit flow uses
@@ -169,7 +188,7 @@ export function WorkshopEstimate() {
     } catch (cause) {
       toast.show({
         title: t('Could not apply package'),
-        description: cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
+        description: refusalText(cause, t('Something went wrong. Nothing was saved.')),
         error: true,
       })
     } finally {
@@ -193,7 +212,12 @@ export function WorkshopEstimate() {
   const vat = estimate?.taxHalalas != null ? estimate.taxHalalas / 100 : 0
   const grandTotal = estimate?.totalHalalas != null ? estimate.totalHalalas / 100 : 0
 
-  const mayApprove = canApprove(grandTotal)
+  /* The approve action needs the `estimates:a` grant *and* the SAR ceiling.
+   * The ceiling alone used to decide here, so a role with a limit but no
+   * approve grant (the service advisor the audit caught) was offered a button
+   * the server answers with 403 — now that role routes to the approval inbox
+   * like any over-ceiling estimate. */
+  const mayApprove = can('estimates', 'a') && canApprove(grandTotal)
   const limit = roleMeta.limit
   const linesLoading = estimates.isLoading || (Boolean(ref) && lines.isLoading)
   const lineItemsEmpty = (
@@ -222,12 +246,51 @@ export function WorkshopEstimate() {
       return
     }
     if (!mayApprove) {
+      /* The approval inbox lists *sent* estimates (SAL-11), so a draft is put
+       * forward first — otherwise "sent for sign-off" would be untrue and the
+       * approver would find nothing waiting. Needs `estimates:e`, which is the
+       * same grant the customer panel's send uses. */
+      if (estimate.status === 'draft' && can('estimates', 'e')) {
+        try {
+          await putForward.mutateAsync({
+            id: estimate._id ?? estimate.id,
+            patch: { status: 'sent' } as Partial<RowOf<'estimates'>>,
+          })
+        } catch (cause) {
+          toast.show({
+            title: t("Couldn't send the estimate"),
+            description: refusalText(cause, t('Something went wrong. Nothing was saved.')),
+            error: true,
+          })
+          return
+        }
+      }
       toast.show({
         title: t('Above your approval limit'),
         description: t('Sent to the approval inbox for sign-off.'),
       })
       navigate('/approval-inbox')
       return
+    }
+    /* C3 (22–23 Nov audit): the lifecycle only allows sent → approved — a
+     * draft is not a quote yet (SAL-11) — and approving a draft used to fire
+     * the POST anyway and swallow the 422. The in-shop path is now explicit:
+     * on a draft, the advisor confirms "send, then approve", the estimate is
+     * put forward through the same PATCH the approval-link send uses
+     * (draft → sent is on the edit whitelist), and only then is the approve
+     * action called. The lifecycle, the ceiling and segregation of duties all
+     * stay the server's. */
+    const wasDraft = estimate.status === 'draft'
+    if (wasDraft) {
+      const ok = await confirm({
+        title: 'Send and approve?',
+        description:
+          'This estimate is still a draft. It will be marked as sent — put forward to the customer — and then approved in one step. The customer still signs separately (approval link, or the SMS code at the counter).',
+        icon: 'Send',
+        confirmLabel: 'Send & approve',
+        variant: 'lifecycle',
+      })
+      if (!ok) return
     }
     /* The shop's approval of the spend (ceiling, segregation of duties,
      * freshness — all the server's). It does not move the card itself: repair
@@ -236,6 +299,12 @@ export function WorkshopEstimate() {
      * repair is refused by the stage gate, so none is attempted here. */
     setApproving(true)
     try {
+      if (wasDraft) {
+        await putForward.mutateAsync({
+          id: estimate._id ?? estimate.id,
+          patch: { status: 'sent' } as Partial<RowOf<'estimates'>>,
+        })
+      }
       const after = (await approveEstimate(estimate._id ?? estimate.id)) as {
         customerSignedAt?: string | null
       }
@@ -254,10 +323,13 @@ export function WorkshopEstimate() {
         })
       }
     } catch (cause) {
+      /* The server's own refusal, shown rather than swallowed (the audit's
+       * silent 422): the lifecycle, ceiling and segregation-of-duties
+       * sentences all name which rule said no, and the known ones carry an
+       * Arabic reading (`estimate-refusals.ts`). */
       toast.show({
         title: t("Couldn't approve"),
-        description:
-          cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
+        description: refusalText(cause, t('Something went wrong. Nothing was saved.')),
         error: true,
       })
     } finally {
@@ -414,11 +486,39 @@ export function WorkshopEstimate() {
                 <span className="inline-flex h-6 items-center whitespace-nowrap rounded bg-orange-tint px-2 font-action text-xs font-semibold text-salis-orange-ink">
                   {t(SEVERITY_LABEL[finding.severity] ?? finding.severity)}
                 </span>
+                {/* C2: a finding becomes a recommended line through the GL-06
+                    review flow — the modal shows the one step the finding's
+                    stage allows this role (ask the supervisor, decide, or
+                    price it onto the estimate), and the advisor-release route
+                    appends the line and links the finding in one transaction.
+                    Only on a still-editable estimate: the release route
+                    refuses a decided one. */}
+                {linesEditable && finding._id ? (
+                  <Button variant="outline" size="sm" onClick={() => setReviewing(finding)}>
+                    <Icon name="Plus" size={13} />
+                    {t('Add to estimate')}
+                  </Button>
+                ) : null}
               </li>
             ))}
           </ul>
         )}
       </Panel>
+
+      {/* C2: the draft's live line editor — add, edit, delete, through the
+        * same full-replace PATCH the canned-job apply below uses. */}
+      {linesEditable && ref ? (
+        <Panel icon="ListChecks" title={t('Edit line items')}>
+          <EstimateLinesEditor
+            estimateRef={ref}
+            lines={lineRows}
+            onSaved={async () => {
+              await client.invalidateQueries({ queryKey: ['estimate-lines', ref] })
+              await client.invalidateQueries({ queryKey: queryKeys.all('estimates') })
+            }}
+          />
+        </Panel>
+      ) : null}
 
       {mayEditEstimate ? (
         <Panel icon="PackagePlus" title={t('Apply a Canned Job')}>
@@ -501,9 +601,13 @@ export function WorkshopEstimate() {
             ? t('Approved')
             : approving
               ? t('Saving...')
-              : t('Approve Estimate')}
+              : estimate?.status === 'draft' && mayApprove
+                ? t('Send & approve')
+                : t('Approve Estimate')}
         </Button>
       </div>
+
+      {reviewing ? <FindingReviewModal finding={reviewing} onClose={() => setReviewing(null)} /> : null}
 
       {/* Say up front where the button will actually take them. Discovering
           your ceiling only after pressing Approve is the kind of thing that
@@ -511,7 +615,7 @@ export function WorkshopEstimate() {
       {!mayApprove ? (
         <p className="flex items-center justify-end gap-1.5 text-[13px] text-muted">
           <Icon name="Info" size={14} className="text-salis-blue" />
-          {limit === 0
+          {limit === 0 || !can('estimates', 'a')
             ? t('Your role cannot approve estimates — this will be sent for sign-off.')
             : `${t('Above your approval limit')} (${t('Limit')}: SAR ${limit?.toLocaleString('en-US')})`}
         </p>

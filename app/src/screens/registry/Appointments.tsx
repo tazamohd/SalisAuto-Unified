@@ -31,7 +31,12 @@ const STATUS_LABEL: Record<string, string> = {
   'no-show': 'No Show',
 }
 
-function filterLabel(option: string): string {
+function filterLabel(option: string | undefined): string {
+  /* `option` can be missing at runtime: a just-created booking is shown
+   * optimistically as its create input, which carries no `status` (the server
+   * defaults it to `awaiting`). Reading `[0]` of that missing value crashed
+   * the whole app right after booking (live audit 22–23 Nov, H1). */
+  if (!option) return '—'
   return option === 'all' ? 'All' : (STATUS_LABEL[option] ?? option[0].toUpperCase() + option.slice(1))
 }
 
@@ -52,7 +57,10 @@ export function Appointments() {
     [appointments, filter]
   )
 
-  const statusBadge = (value: string) => {
+  const statusBadge = (value: string | undefined) => {
+    /* A partial just-created row has no status yet — a neutral dash, never a
+     * crash (see `filterLabel`). The refetch replaces it with the server's. */
+    if (!value) return <StatusChip tone="neutral">—</StatusChip>
     const tone = toneOf(value)
     return (
       <StatusChip tone={tone} icon={tone === 'attention' ? <Icon name="AlertTriangle" size={12} /> : undefined}>

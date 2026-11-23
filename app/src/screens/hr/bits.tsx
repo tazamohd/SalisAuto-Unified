@@ -45,8 +45,17 @@ const STATUS_TONE: Record<string, StatusTone> = {
   /* ── end pack U ── */
 }
 
-export function StatusPill({ value, label }: { value: string; label?: string }) {
+export function StatusPill({ value, label }: { value: string | null | undefined; label?: string }) {
   const { t } = usePreferences()
+  /* A just-created row can reach a list before the refetch lands: `useCreate`
+   * shows the create input optimistically, and neither `employeeCreate` nor
+   * `payrollRunCreate` names a status — the server assigns it. Calling
+   * `.replace` on that missing value crashed the whole app right after adding
+   * an employee or a payroll run (live audit 22–23 Nov, H1 / ERR-9897C4), so a
+   * missing status renders as a neutral dash until the real row arrives. */
+  if (typeof value !== 'string' || value.length === 0) {
+    return <StatusChip tone="neutral">{label ?? '—'}</StatusChip>
+  }
   return <StatusChip tone={STATUS_TONE[value] ?? 'neutral'}>{label ?? t(value.replace(/_/g, ' '))}</StatusChip>
 }
 

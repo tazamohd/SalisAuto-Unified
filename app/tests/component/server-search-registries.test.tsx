@@ -276,6 +276,9 @@ describe('DEF-008: the invoice-customer picker searches every customer on the se
     await user.click(await screen.findByRole('option', { name: new RegExp(OLD_CUSTOMER_NAME) }))
     expect(field).toHaveValue(OLD_CUSTOMER_NAME)
 
+    // A new invoice opens with one empty line; it must be priced to save.
+    await user.type(screen.getByRole('textbox', { name: 'Description' }), 'Front brake pads')
+    await user.type(screen.getByRole('textbox', { name: 'Unit Price' }), '310')
     await user.click(screen.getByRole('button', { name: /Save Draft/ }))
     await waitFor(() => expect(h.createInvoice).toHaveBeenCalledTimes(1))
     expect(h.createInvoice.mock.calls[0][0]).toEqual(
@@ -289,6 +292,8 @@ describe('DEF-008: the invoice-customer picker searches every customer on the se
     renderWithProviders(<InvoiceCreate />, { role: 'accountant', route: '/invoice-create' })
 
     await user.type(screen.getByRole('combobox', { name: /Customer/ }), 'Nobody On Record')
+    await user.type(screen.getByRole('textbox', { name: 'Description' }), 'Oil change')
+    await user.type(screen.getByRole('textbox', { name: 'Unit Price' }), '120')
     await user.click(screen.getByRole('button', { name: /Save Draft/ }))
     await waitFor(() => expect(h.createInvoice).toHaveBeenCalledTimes(1))
     const input = h.createInvoice.mock.calls[0][0]

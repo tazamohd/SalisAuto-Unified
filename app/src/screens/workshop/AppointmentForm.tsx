@@ -400,7 +400,25 @@ export function AppointmentForm({
               : t(`${series.booked} dates booked.`),
           })
         } else {
-          await create.mutateAsync({ input })
+          /* The create body (`timeLabel`/`customerName`/`serviceLabel`…) and
+           * the listed row (`time`/`cust`/`svc`/`status`…) are different
+           * shapes, and `useCreate` shows the input optimistically until the
+           * refetch lands. Supplying the presented fields keeps the board and
+           * the bookings list whole for that moment — a raw input rendered as
+           * a row has no `status`, which crashed the list (live audit H1). */
+          const optimistic = {
+            time: values.timeLabel,
+            cust: values.customerName,
+            veh: vehicle.vehicleLabel ?? '',
+            plate: values.plate.toUpperCase(),
+            svc: values.serviceLabel,
+            bay: values.bay,
+            tech: technician?.label ?? '',
+            mins: values.durationMins,
+            status: 'awaiting',
+            scheduledDate: values.scheduledDate,
+          } as Partial<RowOf<'appointments'>>
+          await create.mutateAsync({ input, optimistic })
         }
       } catch (cause) {
         if (cause instanceof RepositoryError) {

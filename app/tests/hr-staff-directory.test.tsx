@@ -105,6 +105,24 @@ describe('salary redaction is respected', () => {
   })
 })
 
+describe('a partial just-created row cannot crash the directory', () => {
+  it('renders the optimistic create input — no status, no employee number — beside a full row', () => {
+    /* Live audit 22–23 Nov, H1 / ERR-9897C4: `useCreate` shows the create
+     * input optimistically until the refetch lands, and `employeeCreate`
+     * names no `status` and no `employeeNumber` — the server assigns both.
+     * The status pill called `.replace` on that missing value and crashed
+     * the whole app right after "Add employee". */
+    rows.employees = [
+      employee(),
+      { name: 'Huda Al-Qahtani', title: 'Advisor', salaryHalalas: 700_000, _optimistic: true },
+    ]
+    renderScreen(StaffDirectory, { role: 'hr' })
+    const table = screen.getByRole('table')
+    expect(within(table).getByText('Huda Al-Qahtani')).toBeInTheDocument()
+    expect(within(table).getByText('Yousef Al-Otaibi')).toBeInTheDocument()
+  })
+})
+
 describe('the create gate is UX, honestly surfaced', () => {
   it('enables adding for a role with hr:create', () => {
     renderScreen(StaffDirectory, { role: 'hr' })

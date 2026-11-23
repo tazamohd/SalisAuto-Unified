@@ -116,6 +116,12 @@ describe('invoice recompute', () => {
     const { container } = renderScreen(InvoiceCreate, { role: 'accountant' })
     const summary = screen.getByText('Invoice Summary').parentElement as HTMLElement
 
+    // A new invoice opens with a single empty line — never demo data. Price
+    // it and add a second priced line so a removal has something to drop.
+    await user.type(screen.getByRole('textbox', { name: 'Unit Price' }), '310')
+    await user.click(screen.getByRole('button', { name: /Add Line/ }))
+    await user.type(screen.getAllByRole('textbox', { name: 'Unit Price' })[1], '225')
+
     const table = container.querySelector('table') as HTMLTableElement
     const before = lineTotals(table, 3)
     const subtotalBefore = summaryAmount(summary, 'Subtotal')
@@ -141,6 +147,9 @@ describe('invoice recompute', () => {
     const user = userEvent.setup()
     const { container } = renderScreen(InvoiceCreate, { role: 'accountant' })
     const summary = screen.getByText('Invoice Summary').parentElement as HTMLElement
+
+    // Price the opening empty line first, then change its quantity.
+    await user.type(screen.getByRole('textbox', { name: 'Unit Price' }), '120')
     const before = summaryAmount(summary, 'Subtotal')
 
     const table = container.querySelector('table') as HTMLTableElement

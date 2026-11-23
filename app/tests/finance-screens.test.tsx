@@ -518,6 +518,9 @@ describe('creating an invoice', () => {
     renderScreen(InvoiceCreate, { role: 'accountant' })
 
     await user.type(screen.getByLabelText(/Customer/), 'Ahmed Al-Rashid')
+    // A new invoice opens with a single empty line; price it by hand.
+    await user.type(screen.getByRole('textbox', { name: 'Description' }), 'Brake Pads (Front) — Repair')
+    await user.type(screen.getByRole('textbox', { name: 'Unit Price' }), '1840')
     await user.click(screen.getByRole('button', { name: /Save Draft/ }))
 
     await waitFor(() => expect(spies.createInvoice).toHaveBeenCalledTimes(1))
@@ -527,7 +530,7 @@ describe('creating an invoice', () => {
       description: 'Brake Pads (Front) — Repair',
       kind: 'part',
       qty: 1,
-      unitPriceHalalas: 31_000,
+      unitPriceHalalas: 184_000,
     })
     expect(input).not.toHaveProperty('totalHalalas')
     expect(typeof options.idempotencyKey).toBe('string')
@@ -551,6 +554,8 @@ describe('creating an invoice', () => {
     renderScreen(InvoiceCreate, { role: 'accountant' })
 
     await user.type(screen.getByLabelText(/Customer/), 'Ahmed Al-Rashid')
+    await user.type(screen.getByRole('textbox', { name: 'Description' }), 'Brake Pads (Front) — Repair')
+    await user.type(screen.getByRole('textbox', { name: 'Unit Price' }), '1840')
     await user.click(screen.getByRole('button', { name: /Save Draft/ }))
 
     expect(

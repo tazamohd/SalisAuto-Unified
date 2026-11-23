@@ -93,15 +93,19 @@ test.describe('New Customer to Paid Invoice (Golden Path 1)', () => {
     expect(text).toMatch(/(?<![\d,.])0\.00 SAR/)
   })
 
-  test('invoice create recomputes the total when a line is removed', async ({ browser }) => {
+  test('invoice create opens empty and recomputes the total as lines change', async ({ browser }) => {
     const ctx = await browser.newContext()
     await seedRole(ctx, 'accountant')
     const page = await ctx.newPage()
     await gotoReady(page, '/invoice-create')
-    expect(await bodyText(page)).toContain('2,116.00 SAR')
+    // Live-audit C1: a new invoice starts with one empty line and a zero
+    // total — never the design bundle's seven demo lines.
+    expect(await bodyText(page)).not.toContain('Brake Pads (Front) — Repair')
 
+    await page.getByRole('textbox', { name: 'Unit Price' }).first().fill('310')
+    expect(await bodyText(page)).toContain('356.50 SAR')
     await page.getByRole('button', { name: /Remove/ }).first().click()
-    expect(await bodyText(page)).not.toMatch(/(?<![\d,.])2,116\.00 SAR/)
+    expect(await bodyText(page)).not.toMatch(/(?<![\d,.])356\.50 SAR/)
     await ctx.close()
   })
 
@@ -144,16 +148,18 @@ test.describe('New customer to paid invoice lifecycle', () => {
     await gotoReady(page, '/workshop-estimate')
     expect(await bodyText(page)).toContain('No line items to show')
 
-    // 4. Billing turns the completed work into an invoice; removing a line
-    //    recomputes the total live, in the browser, before any save.
+    // 4. Billing turns the completed work into an invoice. The screen opens
+    //    with one empty line (never demo data — live-audit C1); pricing and
+    //    removing lines recomputes the total live, before any save.
     const acctCtx = await browser.newContext()
     await seedRole(acctCtx, 'accountant')
     const acctPage = await acctCtx.newPage()
     await gotoReady(acctPage, '/invoice-create')
-    const before = await bodyText(acctPage)
-    expect(before).toContain('2,116.00 SAR')
+    expect(await bodyText(acctPage)).not.toContain('Brake Pads (Front) — Repair')
+    await acctPage.getByRole('textbox', { name: 'Unit Price' }).first().fill('310')
+    expect(await bodyText(acctPage)).toContain('356.50 SAR')
     await acctPage.getByRole('button', { name: /Remove/ }).first().click()
-    expect(await bodyText(acctPage)).not.toMatch(/(?<![\d,.])2,116\.00 SAR/)
+    expect(await bodyText(acctPage)).not.toMatch(/(?<![\d,.])356\.50 SAR/)
 
     // 5. Payment collection against the outstanding balance.
     await gotoReady(acctPage, '/payments')

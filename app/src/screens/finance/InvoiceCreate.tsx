@@ -61,17 +61,11 @@ function blankLine(key: number): DraftLine {
   return { key, desc: '', kind: 'part', qty: '1', unit: '', partSku: '', taxId: '', incomeAccountId: '' }
 }
 
-/** The line items the design shows, as a starting point rather than as the
- *  invoice. Every one of them is editable and removable. */
-const INITIAL_LINES: DraftLine[] = [
-  { key: 1, desc: 'Brake Pads (Front) — Repair', kind: 'part', qty: '1', unit: '310', partSku: '', taxId: '', incomeAccountId: '' },
-  { key: 2, desc: 'Oil Filter (Toyota) — Maintenance', kind: 'part', qty: '2', unit: '45', partSku: '', taxId: '', incomeAccountId: '' },
-  { key: 3, desc: 'Air Filter (Universal)', kind: 'part', qty: '1', unit: '95', partSku: '', taxId: '', incomeAccountId: '' },
-  { key: 4, desc: 'Diagnostics — 1.5h', kind: 'labour', qty: '1', unit: '225', partSku: '', taxId: '', incomeAccountId: '' },
-  { key: 5, desc: 'Brake Repair — 2h Labor', kind: 'labour', qty: '1', unit: '360', partSku: '', taxId: '', incomeAccountId: '' },
-  { key: 6, desc: 'Multi-Point Inspection', kind: 'labour', qty: '1', unit: '170', partSku: '', taxId: '', incomeAccountId: '' },
-  { key: 7, desc: 'Maintenance — Oil Change', kind: 'labour', qty: '1', unit: '590', partSku: '', taxId: '', incomeAccountId: '' },
-]
+/** A new invoice starts with one empty line and nothing else. The design
+ *  bundle shipped seven demo lines here (2,116 SAR of them); on a live tenant
+ *  those were a financial document waiting to be issued by mistake, so the
+ *  only pre-filled thing is the row the user is about to type into. */
+const INITIAL_LINES: DraftLine[] = [blankLine(1)]
 
 const lineSchema = z
   .object({

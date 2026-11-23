@@ -1006,6 +1006,7 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "A receipt is not stored as a document, so the supplier invoice photo cannot be attached to it.": "لا يُحفظ الاستلام كمستند، لذا لا يمكن إرفاق صورة فاتورة المورد به.",
   /* lead: refusal-text — localized fallbacks for refused reads and writes (src/lib/refusal-text.ts). */
   "Your session has ended. Sign in again.": "انتهت جلستك. سجّل الدخول مرة أخرى.",
+  "The server hit a problem. Try again in a moment.": "واجه الخادم مشكلة. حاول مرة أخرى بعد قليل.",
   "This record could not be found. It may have been removed.": "تعذّر العثور على هذا السجل. ربما حُذف.",
   "The server refused this because of a workshop rule.": "رفض الخادم هذا الإجراء بسبب إحدى قواعد الورشة.",
   "This needs an approval before it can go ahead.": "يحتاج هذا إلى موافقة قبل المتابعة.",
@@ -1786,4 +1787,30 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "−{pct}% · contract": "−{pct}% · عقد",
   "−{pct}% · {count} branches": "−{pct}% · {count} فروع",
   "Empty, error, connectivity and permission states for the insurer, fleet and supplier portals · implementation reference": "الفارغ والخطأ والاتصال والصلاحيات لبوابات التأمين والأسطول والمورد · مرجع للتنفيذ",
+  /* lead: estimate lines editor (EstimateLinesEditor.tsx) — the two literals the i18n gate found uncovered. */
+  "Description (Arabic)": "الوصف (بالعربية)",
+  "Edit line items": "تعديل البنود",
+  "Send & approve": "إرسال وموافقة",
+  "Saving a change rewrites the estimate’s lines and totals, so an approval link already sent to the customer goes stale and must be reissued.": "حفظ أي تعديل يعيد كتابة بنود عرض السعر وإجمالياته، لذا يصبح رابط الموافقة المرسل للعميل غير صالح ويجب إعادة إرساله.",
+  // Estimate lines editor — the add/edit/delete flow (C2, 22–23 Nov audit).
+  "Add a line": "إضافة بند جديد",
+  "Edit the line": "تعديل البند",
+  "Save line": "حفظ البند",
+  "Line added": "أُضيف البند",
+  "Line saved": "حُفظ البند",
+  "Line deleted": "حُذف البند",
+  "Could not save the line": "تعذّر حفظ البند",
+  "Could not delete the line": "تعذّر حذف البند",
+  "Delete this line?": "حذف هذا البند؟",
+  "Delete line": "حذف البند",
+  // In-shop approval of a draft estimate (C3, 22–23 Nov audit): the confirm
+  // dialog of the send-then-approve flow.
+  "Send and approve?": "إرسال واعتماد؟",
+  "Couldn't send the estimate": "تعذّر إرسال عرض السعر",
+  "This estimate is still a draft. It will be marked as sent — put forward to the customer — and then approved in one step. The customer still signs separately (approval link, or the SMS code at the counter).": "ما زال عرض السعر مسودة. سيُعلَّم أنه أُرسل — أي قُدِّم للعميل — ثم يُعتمد في خطوة واحدة. ويبقى توقيع العميل منفصلاً (عبر رابط الموافقة، أو رمز التحقق عند الاستقبال).",
+  // The server's own estimate refusal sentences (lifecycle, ceiling,
+  // segregation of duties) are NOT here: they arrive from the API at runtime,
+  // never as a literal `t()` key, so in this catalog they would be orphans
+  // against ar-coverage.test.ts's ratchet. Their Arabic readings live beside
+  // their one consumer in screens/workshop/estimate-refusals.ts.
 }

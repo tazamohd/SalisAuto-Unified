@@ -63,11 +63,15 @@ afterEach(() => vi.clearAllMocks())
 
 describe('the invoice line editor', () => {
   it('offers only the 15% sale taxes the server accepts, with the default preselected on every line', async () => {
+    const user = userEvent.setup()
     const { InvoiceCreate } = await import('@/screens/finance/InvoiceCreate')
     renderScreen(InvoiceCreate, { role: 'accountant' })
 
+    // A new invoice starts with one empty line; add a second so "every line"
+    // covers a freshly added one too.
+    await user.click(screen.getByRole('button', { name: /Add Line/ }))
     const selects = screen.getAllByRole('combobox', { name: 'Tax' })
-    expect(selects.length).toBeGreaterThan(1)
+    expect(selects.length).toBe(2)
     for (const select of selects) {
       expect(select).toHaveValue('TAX-STD')
       const options = Array.from((select as HTMLSelectElement).options).map((o) => o.textContent)
@@ -81,7 +85,14 @@ describe('the invoice line editor', () => {
     renderScreen(InvoiceCreate, { role: 'accountant' })
 
     await user.type(screen.getByLabelText(/Customer/), 'Ahmed Al-Rashid')
+    // Fill the opening empty line, choose its income account, then add and
+    // fill a second line that keeps the defaults.
+    await user.type(screen.getByRole('textbox', { name: 'Description' }), 'Front brake pads')
+    await user.type(screen.getByRole('textbox', { name: 'Unit Price' }), '310')
     await user.selectOptions(screen.getAllByRole('combobox', { name: 'Income account' })[0]!, 'ACC-4000')
+    await user.click(screen.getByRole('button', { name: /Add Line/ }))
+    await user.type(screen.getAllByRole('textbox', { name: 'Description' })[1]!, 'Diagnostics')
+    await user.type(screen.getAllByRole('textbox', { name: 'Unit Price' })[1]!, '225')
     await user.click(screen.getByRole('button', { name: /Save Draft/ }))
 
     await waitFor(() => expect(spies.createInvoice).toHaveBeenCalledTimes(1))
