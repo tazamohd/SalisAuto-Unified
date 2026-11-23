@@ -1,9 +1,12 @@
-/** The reference adapters (V5-03; the OBD bridge joined with MVP-16 §5.1).
+/** The reference adapters (V5-03; the OBD bridge joined with MVP-16 §5.1),
+ *  plus the Odoo adapter they shaped.
  *
  *  ZATCA e-invoicing, the card gateway, the SMS/WhatsApp provider and the OBD
  *  scan-tool bridge are the integrations this build can actually talk to, so
  *  they are the ones the Center reports on honestly — and the shape every
- *  later adapter copies.
+ *  later adapter copies. Odoo ERP lives in `../odoo/adapter.ts`: the
+ *  first tenant-scoped adapter, whose health check really connects to the
+ *  tenant's own server and whose sync really exports.
  *
  *  **Nothing here changes how any of them behaves.** Each adapter reads state
  *  those modules already compute: `IntegrationConfig`'s `zatcaConfigured` /
@@ -27,6 +30,7 @@ import { zatcaEgsUnits } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 import type { IntegrationConfig } from '../config'
 import type { MessagingTransport } from '../messaging'
+import { odooAdapter } from '../odoo/adapter'
 import type { PaymentGateway } from '../payments'
 import type { IntegrationAdapter, IntegrationHealthContext, IntegrationHealthResult } from './port'
 import { missingCatalogCredentials } from '../tecdoc'
@@ -390,7 +394,7 @@ export function tecdocAdapter(deps: AdapterDeps): IntegrationAdapter {
 }
 
 /** The adapters this build ships, by catalog key. Five — and the catalog
- *  lists thirty, which is why `hasAdapter` is on every row. */
+ *  lists thirty-one, which is why `hasAdapter` is on every row. */
 export function shippedAdapters(deps: AdapterDeps): Map<string, IntegrationAdapter> {
   const list = [
     zatcaAdapter(deps),
@@ -398,6 +402,7 @@ export function shippedAdapters(deps: AdapterDeps): Map<string, IntegrationAdapt
     messagingAdapter(deps),
     obdBridgeAdapter(deps),
     tecdocAdapter(deps),
+    odooAdapter({ tx: deps.tx, allowPrivateUrl: deps.config.odooAllowPrivateUrls }),
   ]
   return new Map(list.map((adapter) => [adapter.key, adapter]))
 }

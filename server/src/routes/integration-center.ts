@@ -210,7 +210,7 @@ export function registerIntegrationCenterRoutes(app: FastifyInstance, deps: Inte
   /* ---------------------------------------------------- connection check */
   app.post('/integration-center/:key/health-check', async (request) =>
     write(request, 'command', async (tx, principal, entry, occurredAt) =>
-      runHealthCheck(tx, principal, { entry, adapter: adapterFor(tx, entry.key), occurredAt }),
+      runHealthCheck(tx, principal, { entry, adapter: adapterFor(tx, entry.key), occurredAt, sealer }),
     ),
   )
 
@@ -233,7 +233,7 @@ export function registerIntegrationCenterRoutes(app: FastifyInstance, deps: Inte
 
   app.post('/integration-center/:key/sync', async (request) =>
     write(request, 'command', async (tx, principal, entry, occurredAt) =>
-      runSync(tx, principal, { entry, adapter: adapterFor(tx, entry.key), occurredAt }),
+      runSync(tx, principal, { entry, adapter: adapterFor(tx, entry.key), occurredAt, sealer }),
     ),
   )
 }

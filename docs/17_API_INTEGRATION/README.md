@@ -129,6 +129,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/gov-access/workshop-vehicle-external-dependencies.md`](../gov-access/workshop-vehicle-external-dependencies.md) | Workshop & vehicle external dependencies — the seven future/external screens | `KEEP` |
 | [`docs/gov-access/zatca-tax-mode.md`](../gov-access/zatca-tax-mode.md) | ZATCA tax mode and readiness — what is decided, what is built, what is blocked | `KEEP` |
 | [`docs/INTEGRATIONS.md`](../INTEGRATIONS.md) | Integrations | `KEEP` |
+| [`docs/integrations/odoo.md`](../integrations/odoo.md) | Odoo ERP integration | `KEEP` |
 | [`docs/management/integration-management-plan.md`](../management/integration-management-plan.md) | SALIS AUTO -- Integration Management Plan | `MOVE` |
 | [`docs/system/api-versioning.md`](../system/api-versioning.md) | SALIS AUTO -- API Versioning Strategy | `MOVE` |
 | [`docs/system/integration/payment-gateway.md`](../system/integration/payment-gateway.md) | Payment Gateway | `MOVE` |

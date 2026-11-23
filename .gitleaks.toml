@@ -24,6 +24,9 @@ title = "SALIS AUTO gitleaks config"
 [extend]
 useDefault = true
 
+# Global allowlist: known false positives that live in HISTORY, which the
+# full-history scan reaches even after the tip is clean. Every entry names the
+# exact string, never a pattern wide enough to hide a real key.
 # A repository-wide allowlist, matched against the whole LINE a finding sits on.
 #
 # motaz/conductor-state/snapshot.json carries an `artifactHashes` map: keys are
@@ -45,10 +48,19 @@ useDefault = true
 # the whole line keeps it to a path-keyed digest manifest entry: a real
 # credential on a line of its own, or under any other key, is still caught.
 [allowlist]
-description = "Uppercase SHA-256 content digests in a path-keyed artifact manifest"
+description = "Known false positives: history fixtures and path-keyed digest manifests"
 regexTarget = "line"
 regexes = [
   '''"[A-Za-z0-9_./-]+\.json":\s*"[0-9A-F]{64}"''',
+  # (second entry, from PR #234)
+  # A deliberately-WRONG credential fixture that briefly existed in
+  # server/tests/odoo-client.test.ts (PR #234, commits 18624d5..dd178e7): the
+  # test proves a mistyped API key never reaches an error message, and the
+  # fixture's `sk-` shape tripped the generic-api-key rule. It was never a
+  # secret anywhere — the fake Odoo server in the same file is the only thing
+  # that ever saw it — and the tip now uses a value that does not look like
+  # one. This entry exists because the string is in history for good.
+  '''sk-a-distinctive-wrong-key-9f3b''',
 ]
 
 [[rules]]

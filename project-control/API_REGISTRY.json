@@ -33278,6 +33278,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS",
+        "TS-SERVER-TESTS-ODOO-CENTER-TEST-TS",
         "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
       ]
     },
@@ -33356,6 +33357,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS",
+        "TS-SERVER-TESTS-ODOO-CENTER-TEST-TS",
         "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
       ]
     },
@@ -33429,6 +33431,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS",
+        "TS-SERVER-TESTS-ODOO-CENTER-TEST-TS",
         "TS-SERVER-TESTS-PARTS-CATALOG-TEST-TS"
       ]
     },
@@ -33467,7 +33470,8 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS"
+        "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS",
+        "TS-SERVER-TESTS-ODOO-CENTER-TEST-TS"
       ]
     },
     {
@@ -33506,7 +33510,8 @@
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS"
+        "TS-SERVER-TESTS-INTEGRATION-CENTER-TEST-TS",
+        "TS-SERVER-TESTS-ODOO-CENTER-TEST-TS"
       ]
     },
     {
