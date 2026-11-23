@@ -15,7 +15,7 @@
 
 A capability is a grouping of **permission modules** and **screen domains** — the two taxonomies the implementation already agrees on. Inventing a third taxonomy for the documentation would give a map that looks tidy and drifts from the product within a release.
 
-All 471 registered screens and all 1559 endpoints map to exactly one capability. That is a property this generator checks, not a claim: an unmapped screen or endpoint is a failure in `docs:check`.
+All 471 registered screens and all 1561 endpoints map to exactly one capability. That is a property this generator checks, not a claim: an unmapped screen or endpoint is a failure in `docs:check`.
 
 ## Objectives to capabilities
 
@@ -48,7 +48,7 @@ flowchart LR
   OBJ_RETENTION --> CAP_CRM
   CAP_REPORTING["Reporting and analytics<br/>18 screens · 5 endpoints"]
   OBJ_VISIBILITY --> CAP_REPORTING
-  CAP_GOVERNANCE["Approvals, governance and compliance<br/>8 screens · 71 endpoints"]
+  CAP_GOVERNANCE["Approvals, governance and compliance<br/>8 screens · 72 endpoints"]
   OBJ_CONTROL --> CAP_GOVERNANCE
   CAP_PORTALS["Portals and channels<br/>42 screens · 17 endpoints"]
   OBJ_RETENTION --> CAP_PORTALS
@@ -60,7 +60,7 @@ flowchart LR
   OBJ_CONTROL --> CAP_IDENTITY
   CAP_WEBSITE["Public website and acquisition<br/>43 screens · 2 endpoints"]
   OBJ_RETENTION --> CAP_WEBSITE
-  CAP_CUSTOMERAPP["Customer mobile application<br/>11 screens · 22 endpoints"]
+  CAP_CUSTOMERAPP["Customer mobile application<br/>11 screens · 23 endpoints"]
   OBJ_RETENTION --> CAP_CUSTOMERAPP
   CAP_DESIGNSYSTEM["Design system and reference surfaces<br/>28 screens · 0 endpoints"]
   OBJ_VISIBILITY --> CAP_DESIGNSYSTEM
@@ -80,13 +80,13 @@ flowchart LR
 | CAP-HR | HR and payroll | OBJ-CAPACITY | `hr`, `technicians`, `performance`, `timeclock` | 22 | 20 | 130 | 12 | 10 |
 | CAP-CRM | CRM and sales | OBJ-RETENTION | `crm`, `callcenter` | 30 | 25 | 111 | 9 | 7 |
 | CAP-REPORTING | Reporting and analytics | OBJ-VISIBILITY | `reports`, `execreports` | 18 | 18 | 5 | 0 | 10 |
-| CAP-GOVERNANCE | Approvals, governance and compliance | OBJ-CONTROL | `approvals`, `audit`, `compliance`, `quality`, `safety` | 8 | 8 | 71 | 7 | 10 |
+| CAP-GOVERNANCE | Approvals, governance and compliance | OBJ-CONTROL | `approvals`, `audit`, `compliance`, `quality`, `safety` | 8 | 8 | 72 | 7 | 10 |
 | CAP-PORTALS | Portals and channels | OBJ-RETENTION | `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` | 42 | 40 | 17 | 0 | 14 |
 | CAP-AI | AI and automation | OBJ-THROUGHPUT | `ai`, `aiadmin` | 22 | 13 | 51 | 6 | 6 |
 | CAP-PLATFORM | Administration and platform | OBJ-CONTROL | `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` | 56 | 51 | 252 | 13 | 14 |
 | CAP-IDENTITY | Identity and access | OBJ-CONTROL | `auth` | 30 | 8 | 23 | 0 | 0 |
 | CAP-WEBSITE | Public website and acquisition | OBJ-RETENTION | _(screen domain: website)_ | 43 | 7 | 2 | 0 | 0 |
-| CAP-CUSTOMERAPP | Customer mobile application | OBJ-RETENTION | _(screen domain: customerapp)_ | 11 | 11 | 22 | 0 | 0 |
+| CAP-CUSTOMERAPP | Customer mobile application | OBJ-RETENTION | _(screen domain: customerapp)_ | 11 | 11 | 23 | 0 | 0 |
 | CAP-DESIGNSYSTEM | Design system and reference surfaces | OBJ-VISIBILITY | _(screen domain: ui, featuremap)_ | 28 | 0 | 0 | 0 | 0 |
 
 ## Objectives and the benefit each is for
@@ -256,7 +256,7 @@ flowchart LR
 | Permission modules | `approvals`, `audit`, `compliance`, `quality`, `safety` |
 | Screen domains | — |
 | Screens | 8 (8 data-backed) |
-| Endpoints | 71 |
+| Endpoints | 72 |
 | Entities | `approvalLines`, `complianceObligations`, `wasteDisposals`, `calibrationEquipment`, `calibrationRecords`, `qualityNonconformities`, `safetyIncidents` |
 | Roles with any grant | owner, superadmin, manager, advisor, qc, parts, accountant, hr, procurement, test |
 | Rule guards | BR-APPROVALS-checkApprovalCeiling, BR-APPROVALS-checkQcIndependence, BR-APPROVALS-checkSelfApproval, BR-APPROVALS-SOD_PAIRS |
@@ -340,7 +340,7 @@ flowchart LR
 | Permission modules | — |
 | Screen domains | `customerapp` |
 | Screens | 11 (11 data-backed) |
-| Endpoints | 22 |
+| Endpoints | 23 |
 | Entities | — |
 | Roles with any grant | — |
 | Rule guards | — |

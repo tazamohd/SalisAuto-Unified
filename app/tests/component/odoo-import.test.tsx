@@ -2,6 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { OdooImport } from '@/screens/accounting/OdooImport'
 
 /** Import from Odoo (finance F1-08, screen 09). The properties pinned: the five
  *  steps, the fixed column map, that Import stays disabled until a clean dry run
@@ -27,6 +32,7 @@ const CSV = 'Code,Account Name,Type\r\n101001,Cash,Bank and Cash\r\n'
 const RESULT = {
   entity: 'odoo-accounts',
   dryRun: true,
+  commitAvailable: true,
   rows: 10,
   created: 6,
   groupsCreated: 2,
@@ -106,6 +112,21 @@ describe('OdooImport', () => {
     await userEvent.click(screen.getByRole('button', { name: /Check file/ }))
     expect(await screen.findByText('unknown account type')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^Import$/ })).toBeDisabled()
+  })
+
+  it('P0-1: when the server says the commit is disabled, Import stays disabled and the notice shows in both languages', async () => {
+    live.api = {
+      importOdoo: vi.fn().mockResolvedValue({ ...RESULT, commitAvailable: false }),
+    }
+    await mount()
+    await pick()
+    await userEvent.click(screen.getByRole('button', { name: /Check file/ }))
+    await screen.findByText(/nothing was written/)
+    expect(screen.getByRole('button', { name: /^Import$/ })).toBeDisabled()
+    /* Both languages, one note: the pair renders as one line with the
+     * session's language leading (Bilingual inline). */
+    const note = screen.getByText('Import is temporarily disabled while we improve it.').closest('p')!
+    expect(note).toHaveTextContent('الاستيراد معطّل مؤقتًا أثناء تحسينه.')
   })
 
   it('import then tie-out: every bucket is listed and they add up to the rows read', async () => {

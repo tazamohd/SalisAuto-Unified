@@ -37,8 +37,28 @@ export function Toggle({
         (on ? 'bg-salis-blue' : 'bg-border')
       }
     >
+      {/* --surface-card, which is where the boards put it: every artboard's
+          style kit carries the same `knobS`, and its value is the card fill of
+          whichever theme the board is drawn in - white on the light boards, the
+          dark card surface on the 143 `.Dark` ones. Not an ink, and not a fixed
+          white. `bg-card` is that one rule in one class.
+
+          It was a hardcoded `bg-white`, which on dark put a 24px pure-white
+          disc over --border-default: about 20:1 against the page, brighter than
+          any heading on it, and a column of them (an inspection template's
+          points, Approvals, the settings screens) read as a row of lights. The
+          knob's small shadow is what gives its edge away on light, where the
+          track is pale and the knob is the same white as the card under it -
+          what every platform switch does - and on dark it draws nothing, so the
+          off state there is a faint pill with a cutout, by design.
+
+          OWNER QUESTION, recorded in WAVE-0: the boards' dark knob is ~1.5:1
+          against the off track and ~2.8:1 against the blue on track, both under
+          the 3:1 WCAG 1.4.11 asks of a control's state. It is the design's own
+          choice, taken here over a brighter guess, but if it should be lightened
+          it belongs in the design system, not in one screen. */}
       <span
-        className="block h-6 w-6 rounded-full bg-white shadow-sm transition-transform"
+        className="block h-6 w-6 rounded-full bg-card shadow-sm transition-transform"
         style={{
           transform: on
             ? `translateX(${rtl ? '-20px' : '20px'})`

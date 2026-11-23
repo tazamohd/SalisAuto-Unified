@@ -4,6 +4,11 @@ import { renderScreen } from './helpers/render'
 import { setViewportWidth } from '@/test-setup'
 import { matchedReceiptIds, suggestionsFor } from '@/screens/finance/bank-recon-match'
 import type { Receipt, Statement } from '@/screens/finance/bank-recon-parts'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { BankReconciliation } from '@/screens/finance/BankReconciliation'
 
 /** The finance-flow BankRec board's desktop panels: the statement lines beside
  *  the match for the selected line, the stage rail and the three counts.

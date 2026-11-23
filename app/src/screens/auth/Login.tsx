@@ -15,7 +15,8 @@ import { ValidationSummary } from '@/components/ui/ValidationSummary'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { destinationFor } from '@/data/rbac'
-import { AuthBrandPanel, BrandFeature, Wordmark } from './AuthBrandPanel'
+import { BrandLogo, BrandLogoOnNavy } from '@/components/shell/BrandLogo'
+import { AuthBrandPanel, BrandFeature } from './AuthBrandPanel'
 import { EnglishPair } from './EnglishPair'
 import { emailFromState, storedRegion } from './firstRun'
 
@@ -255,7 +256,7 @@ export function Login() {
       {isMobile ? (
         <header className="flex w-full flex-col gap-4 bg-sidebar px-4 pb-6 pt-[calc(1rem+var(--safe-top))] text-on-navy">
           <div className="flex items-center justify-between gap-3">
-            <Wordmark onNavy />
+            <BrandLogoOnNavy className="h-auto w-[112px]" />
             <span className="flex gap-2">
               <button
                 type="button"
@@ -277,7 +278,7 @@ export function Login() {
             </span>
           </div>
           <span className="flex flex-col gap-0.5">
-            <h1 className="m-0 font-display text-2xl font-bold leading-8">{t('Sign In')}</h1>
+            <h1 className="m-0 font-display text-2xl font-bold leading-8 text-on-navy">{t('Sign In')}</h1>
             <EnglishPair text={EN.title} className="text-[13px] leading-5 text-on-navy-muted" />
           </span>
         </header>
@@ -290,7 +291,7 @@ export function Login() {
         <div className="flex w-full max-w-[440px] flex-col gap-6">
           {isMobile ? null : (
           <div className="flex items-center justify-between gap-3">
-            <Wordmark />
+            <BrandLogo className="h-auto w-[128px]" />
             <span className="flex gap-2">
               <button
                 type="button"
@@ -634,7 +635,7 @@ export function Login() {
       </main>
 
       <AuthBrandPanel>
-        <h2 className="m-0 font-display text-[36px] font-bold leading-[48px]">{t('Your whole workshop on one screen')}</h2>
+        <h2 className="m-0 font-display text-[36px] font-bold leading-[48px] text-on-navy">{t('Your whole workshop on one screen')}</h2>
         <span className="text-base leading-relaxed text-on-navy-muted">
           {t('Job cards, parts, appointments and ZATCA invoices — Arabic first, built for Saudi workshops.')}
         </span>

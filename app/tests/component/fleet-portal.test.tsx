@@ -3,6 +3,11 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { RepositoryError } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { FleetPortal } from '@/screens/registry/FleetPortal'
 
 /** The fleet manager's portal. It reads `fleetPortalApi` — the HTTP client or
  *  nothing — so these pin: the fixture build says it is not connected and draws

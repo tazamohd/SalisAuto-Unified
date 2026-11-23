@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { Icon } from '@/components/ui/Icon'
+import { BrandLogoOnNavy } from '@/components/shell/BrandLogo'
 import { usePreferences } from '@/providers/PreferencesProvider'
 
 /** The product name as the boards set it: Latin, left-to-right in either
@@ -31,8 +32,8 @@ export function AuthBrandPanel({ children }: { children: ReactNode }) {
   const { t } = usePreferences()
   return (
     <aside className="hidden flex-[1_1_480px] flex-col justify-between gap-8 bg-sidebar p-14 text-on-navy desktop:flex">
-      <span className="flex flex-col gap-0.5">
-        <Wordmark onNavy large />
+      <span className="flex flex-col gap-2">
+        <BrandLogoOnNavy className="h-auto w-[200px] self-start" />
         <span className="text-[15px] text-on-navy-muted">{t('SALIS AUTO · Workshop management system')}</span>
       </span>
       <div className="flex max-w-[460px] flex-col gap-6">{children}</div>

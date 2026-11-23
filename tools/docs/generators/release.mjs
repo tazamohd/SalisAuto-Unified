@@ -9,6 +9,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { P } from '../lib/paths.mjs'
+import { toLf } from '../lib/eol.mjs'
+import { sortedNames } from '../lib/order.mjs'
 import { banner, table, write } from '../lib/write.mjs'
 
 /** PR-15 decides from the elicited baseline artefact, not from a hard-coded
@@ -58,7 +60,7 @@ function decidePr15() {
 function walk(dir, out = []) {
   let entries
   try {
-    entries = readdirSync(dir)
+    entries = sortedNames(dir)
   } catch {
     return out
   }
@@ -227,7 +229,7 @@ export function generateRelease(model, requirements, trace, controlStats) {
     if (!abs.endsWith('.md')) continue
     let content = ''
     try {
-      content = readFileSync(abs, 'utf8')
+      content = toLf(readFileSync(abs, 'utf8'))
     } catch {
       continue
     }

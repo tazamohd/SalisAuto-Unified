@@ -880,10 +880,10 @@ jobs:
           # codename it does publish when the runner's own is not there yet.
           if [ ! -x "$PG_BIN/pg_dump" ]; then
             sudo install -d -m 0755 /usr/share/postgresql-common/pgdg
-            sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+            sudo curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
               https://www.postgresql.org/media/keys/ACCC4CF8.asc
             codename="$(lsb_release -cs)"
-            curl -fsI "https://apt.postgresql.org/pub/repos/apt/dists/${codename}-pgdg/Release" >/dev/null \
+            curl -fsI --retry 3 --retry-delay 2 "https://apt.postgresql.org/pub/repos/apt/dists/${codename}-pgdg/Release" >/dev/null \
               || codename=noble
             echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${codename}-pgdg main" \
               | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
@@ -1057,10 +1057,10 @@ jobs:
           # codename it does publish when the runner's own is not there yet.
           if [ ! -x "$PG_BIN/pg_dump" ]; then
             sudo install -d -m 0755 /usr/share/postgresql-common/pgdg
-            sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+            sudo curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
               https://www.postgresql.org/media/keys/ACCC4CF8.asc
             codename="$(lsb_release -cs)"
-            curl -fsI "https://apt.postgresql.org/pub/repos/apt/dists/${codename}-pgdg/Release" >/dev/null \
+            curl -fsI --retry 3 --retry-delay 2 "https://apt.postgresql.org/pub/repos/apt/dists/${codename}-pgdg/Release" >/dev/null \
               || codename=noble
             echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${codename}-pgdg main" \
               | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null

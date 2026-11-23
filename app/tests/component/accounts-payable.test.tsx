@@ -4,6 +4,11 @@ import { RepositoryError, repository, seedFixtureRows, type Collection, type Col
 import { QueryClient } from '@tanstack/react-query'
 import { apAgingBucket, checkBillPaidOn } from '../../../packages/contract/src/rules/payables'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { AccountsPayable } from '@/screens/accounting/AccountsPayable'
 
 /** Accounts Payable (BLK-013, Batch 4 pack S). Previously a `GapCard`; it now
  *  reads the real `supplierBills` collection and the server's payables summary.

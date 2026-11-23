@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1559,
+    "endpoints": 1561,
     "generated": 758,
-    "explicit": 801,
+    "explicit": 803,
     "unauthenticated": 35,
-    "withPermissionGuard": 1461,
+    "withPermissionGuard": 1463,
     "withOtherNamedGuard": 21,
     "idempotent": 20,
-    "withTests": 1362
+    "withTests": 1366
   },
   "collections": [
     {
@@ -206,7 +206,9 @@
       "writable": true,
       "bespoke": false,
       "deletable": true,
-      "contracts": []
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ]
     },
     {
       "key": "vehicleChecklists",
@@ -237,7 +239,9 @@
       "writable": false,
       "bespoke": false,
       "deletable": true,
-      "contracts": []
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ]
     },
     {
       "key": "vehicleWalkarounds",
@@ -11574,6 +11578,7 @@
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
     },
@@ -11680,7 +11685,8 @@
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -11849,7 +11855,8 @@
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
-        "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
+        "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -12043,7 +12050,8 @@
         "TS-SERVER-TESTS-COVERAGE-APPOINTMENTS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -12259,6 +12267,37 @@
         "TS-SERVER-TESTS-COVERAGE-DASHBOARD-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-ADMIN-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-AUDIT-LOG-EXPORT",
+      "method": "GET",
+      "path": "/api/v1/audit-log/export",
+      "source": "server/src/routes/audit-log.ts",
+      "kind": "EXPLICIT",
+      "domain": "audit",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "audit",
+      "permissionAction": "x",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "audit",
+          "action": "x"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-GOVERNANCE",
+      "tests": [
+        "TS-SERVER-TESTS-AUDIT-LOG-READ-TEST-TS"
       ]
     },
     {
@@ -15373,7 +15412,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "List the collection with search, sort, filter and pagination — checklist_template.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -15409,7 +15450,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "Create one row — checklist_template.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -15447,7 +15490,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "Soft-delete one row — checklist_template.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -15483,7 +15528,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "Read one row by ULID or business code — checklist_template.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -15519,7 +15566,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "Update one row (optimistic concurrency on version) — checklist_template.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -15573,7 +15622,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": []
     },
@@ -15584,7 +15635,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "Soft-delete many rows — checklist_template.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -15620,7 +15673,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "Apply one patch to many rows — checklist_template.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -15656,7 +15711,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "Export the filtered collection as a file — checklist_template.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -19888,6 +19945,7 @@
       "tests": [
         "TS-APP-E2E-INSURANCE-CLAIM-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-BOOKING-ENTRY-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-PROFILE-TEST-TSX",
         "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS"
       ]
     },
@@ -19963,6 +20021,47 @@
       "capability": "CAP-CUSTOMERAPP",
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-CUSTOMER-APP-LOANS",
+      "method": "GET",
+      "path": "/api/v1/customer-app/loans",
+      "source": "server/src/routes/customer-app.ts",
+      "kind": "EXPLICIT",
+      "domain": "portalcustomer",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "portalcustomer",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "portalcustomer",
+          "action": "v",
+          "via": "requireCustomer"
+        },
+        {
+          "kind": "customer"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "loan.CustomerLoanView"
+      ],
+      "capability": "CAP-CUSTOMERAPP",
+      "tests": [
+        "TS-APP-E2E-LOAN-WORKFLOW-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-BOOKING-ENTRY-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-LOANS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-PROFILE-TEST-TSX",
+        "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS"
       ]
     },
     {
@@ -20413,6 +20512,7 @@
       "capability": "CAP-CUSTOMERAPP",
       "tests": [
         "TS-APP-E2E-CUSTOMER-PORTAL-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-PROFILE-TEST-TSX",
         "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS"
       ]
     },
@@ -21109,6 +21209,7 @@
         "TS-SERVER-TESTS-USER-ACCESS-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
     },
@@ -24306,7 +24407,8 @@
       ],
       "capability": "CAP-VEHICLES",
       "tests": [
-        "TS-SERVER-TESTS-DOCUMENT-EXPIRY-TEST-TS"
+        "TS-SERVER-TESTS-DOCUMENT-EXPIRY-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -24440,7 +24542,9 @@
       "validates": false,
       "contracts": [],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
+      ]
     },
     {
       "id": "API-DOCUMENTTEMPLATES-GET-LIST",
@@ -27780,7 +27884,6 @@
       "tests": [
         "TS-APP-E2E-LIVE-ESTIMATE-APPROVAL-SPEC-TS",
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
-        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-MONEY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-STATUS-PATCH-REGRESSION-TEST-TS",
@@ -28373,7 +28476,6 @@
       "tests": [
         "TS-APP-E2E-LIVE-ESTIMATE-APPROVAL-SPEC-TS",
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
-        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-MONEY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-STATUS-PATCH-REGRESSION-TEST-TS",
@@ -33983,7 +34085,8 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS",
         "TS-SERVER-TESTS-STOCK-POSTING-TEST-TS",
-        "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS"
+        "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -34075,7 +34178,8 @@
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
-        "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
+        "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -34198,7 +34302,8 @@
         "TS-SERVER-TESTS-NOTIFY-EVENTS-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-INVENTORY-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
-        "TS-SERVER-TESTS-STOCK-POSTING-TEST-TS"
+        "TS-SERVER-TESTS-STOCK-POSTING-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -34235,7 +34340,8 @@
         "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
-        "TS-SERVER-TESTS-STOCK-POSTING-TEST-TS"
+        "TS-SERVER-TESTS-STOCK-POSTING-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -34352,7 +34458,8 @@
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
-        "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
+        "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -34486,7 +34593,8 @@
         "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
         "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
-        "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
+        "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -36437,7 +36545,8 @@
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -36504,7 +36613,8 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
-        "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS"
+        "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -36561,7 +36671,8 @@
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -36886,7 +36997,8 @@
       "tests": [
         "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -37017,6 +37129,7 @@
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
     },
@@ -37051,7 +37164,8 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
-        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -37178,7 +37292,8 @@
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -37234,7 +37349,8 @@
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -37301,7 +37417,8 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
-        "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS"
+        "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -60053,7 +60170,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "List the collection with search, sort, filter and pagination — vehicle_checklist.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -60141,7 +60260,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "Read one row by ULID or business code — vehicle_checklist.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -60247,7 +60368,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": []
     },
@@ -60258,7 +60381,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "jobcards",
-      "contracts": [],
+      "contracts": [
+        "workshop-ops.ChecklistTemplateItem"
+      ],
       "purpose": "Export the filtered collection as a file — vehicle_checklist.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "jobcards",
@@ -60421,7 +60546,9 @@
         "document-expiry.vehicleDocumentCreate"
       ],
       "capability": "CAP-VEHICLES",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
+      ]
     },
     {
       "id": "API-DELETE-VEHICLE-DOCUMENTS-ID",
@@ -61509,7 +61636,8 @@
         "TS-SERVER-TESTS-VEHICLE-HISTORY-SHARE-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
-        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
+        "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -61556,7 +61684,8 @@
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -61609,7 +61738,8 @@
         "TS-SERVER-TESTS-LIST-COUNT-CEILING-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
-        "TS-SERVER-TESTS-VIN-DECODER-TEST-TS"
+        "TS-SERVER-TESTS-VIN-DECODER-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -61660,7 +61790,8 @@
         "TS-SERVER-TESTS-FUEL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
-        "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
+        "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -61950,7 +62081,8 @@
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -61998,7 +62130,8 @@
       "tests": [
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {
@@ -62051,7 +62184,8 @@
         "TS-SERVER-TESTS-LIST-COUNT-CEILING-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
-        "TS-SERVER-TESTS-VIN-DECODER-TEST-TS"
+        "TS-SERVER-TESTS-VIN-DECODER-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
     {

@@ -1,0 +1,2380 @@
+{
+  "label": "after-2",
+  "suite": "server",
+  "runner": "vitest",
+  "reporter": "json",
+  "command": "node node_modules/vitest/vitest.mjs run --reporter=json",
+  "environment": {
+    "postgres": "16.14 (initdb, disposable cluster on 127.0.0.1:5455)",
+    "roles": "salis (owner) + salis_app (RLS applies: rolsuper=f, rolbypassrls=f)",
+    "timezone": "UTC",
+    "locale": "C",
+    "node": "v26.2.0",
+    "fileParallelism": false
+  },
+  "totals": {
+    "files": 294,
+    "filesFailed": 0,
+    "filesPassed": 294,
+    "tests": 4866,
+    "passed": 4865,
+    "failed": 0,
+    "pending": 1
+  },
+  "success": true,
+  "failingFiles": [],
+  "perFile": [
+    {
+      "file": "server/tests/account-deletion.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/admin-ip-allowlist.test.ts",
+      "status": "passed",
+      "tests": 40,
+      "passed": 40,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/admin-platform.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/admin-remainder-rules.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/admin-remainder.test.ts",
+      "status": "passed",
+      "tests": 32,
+      "passed": 32,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/adversarial-sweep.test.ts",
+      "status": "passed",
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/ai-algorithms.test.ts",
+      "status": "passed",
+      "tests": 17,
+      "passed": 17,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/ai-automation.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/ai-platform.test.ts",
+      "status": "passed",
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/ai-recommend.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/ai-safety-evals.test.ts",
+      "status": "passed",
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/ai-usage-summary.test.ts",
+      "status": "passed",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/api.test.ts",
+      "status": "passed",
+      "tests": 45,
+      "passed": 45,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/appointment-bay-clash.test.ts",
+      "status": "passed",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/appointment-reminders.test.ts",
+      "status": "passed",
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/appointment-series.test.ts",
+      "status": "passed",
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/approval-link-review.test.ts",
+      "status": "passed",
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/approval-link-sign-contract.test.ts",
+      "status": "passed",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/approval-links.test.ts",
+      "status": "passed",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/approvals-queue.test.ts",
+      "status": "passed",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/audit-log-read.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/auth-invite-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/auth-password-change-devices.test.ts",
+      "status": "passed",
+      "tests": 23,
+      "passed": 23,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/auth-test-account.test.ts",
+      "status": "passed",
+      "tests": 25,
+      "passed": 25,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/auth.test.ts",
+      "status": "passed",
+      "tests": 47,
+      "passed": 47,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/authz-matrix.test.ts",
+      "status": "passed",
+      "tests": 20,
+      "passed": 20,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/authz-sod.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/backup-drills.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/backup-restore-drill.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/bank-match-receipt-regression.test.ts",
+      "status": "passed",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/bi-reports.test.ts",
+      "status": "passed",
+      "tests": 29,
+      "passed": 29,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/branch-stock.test.ts",
+      "status": "passed",
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/brand-profile.test.ts",
+      "status": "passed",
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/branded-document-locked.test.ts",
+      "status": "passed",
+      "tests": 33,
+      "passed": 33,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/budgets.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/business-registration.test.ts",
+      "status": "passed",
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/business-rules-section-12.test.ts",
+      "status": "passed",
+      "tests": 19,
+      "passed": 18,
+      "failed": 0,
+      "pending": 1
+    },
+    {
+      "file": "server/tests/call-logs.test.ts",
+      "status": "passed",
+      "tests": 40,
+      "passed": 40,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/canned-jobs.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/chat.test.ts",
+      "status": "passed",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/check-in-policy-rules.test.ts",
+      "status": "passed",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/check-in-policy.test.ts",
+      "status": "passed",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/coa-org-level.test.ts",
+      "status": "passed",
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/collections-crm-bulk.test.ts",
+      "status": "passed",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/collections-frontoffice-bulk.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/collections-hr-bulk.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/collections-reads-office.test.ts",
+      "status": "passed",
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/collections-reads-workshop.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/collections.test.ts",
+      "status": "passed",
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/commission-rules.test.ts",
+      "status": "passed",
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/commissions.test.ts",
+      "status": "passed",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/compliance-registers.test.ts",
+      "status": "passed",
+      "tests": 34,
+      "passed": 34,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/coverage-accounting.test.ts",
+      "status": "passed",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/coverage-admin.test.ts",
+      "status": "passed",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/coverage-appointments.test.ts",
+      "status": "passed",
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/coverage-callcenter-support.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/coverage-compliance.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/coverage-customers-crm.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/coverage-dashboard.test.ts",
+      "status": "passed",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/coverage-hr-performance.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/coverage-insurance.test.ts",
+      "status": "passed",
+      "tests": 25,
+      "passed": 25,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/coverage-inventory.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/coverage-jobcards.test.ts",
+      "status": "passed",
+      "tests": 22,
+      "passed": 22,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/coverage-payments-gateway-reads.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/coverage-quality.test.ts",
+      "status": "passed",
+      "tests": 18,
+      "passed": 18,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/coverage-safety.test.ts",
+      "status": "passed",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/coverage-technicians.test.ts",
+      "status": "passed",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/credit-note-rules.test.ts",
+      "status": "passed",
+      "tests": 22,
+      "passed": 22,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/credit-notes-list.test.ts",
+      "status": "passed",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/credit-notes.test.ts",
+      "status": "passed",
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/crm-actions-and-adapter-refusals.test.ts",
+      "status": "passed",
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/crm-campaigns.test.ts",
+      "status": "passed",
+      "tests": 17,
+      "passed": 17,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/crm-feedback-summary.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/crm-fleet.test.ts",
+      "status": "passed",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/crm-loyalty-rules.test.ts",
+      "status": "passed",
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/csv.test.ts",
+      "status": "passed",
+      "tests": 31,
+      "passed": 31,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/customer-app.test.ts",
+      "status": "passed",
+      "tests": 52,
+      "passed": 52,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/customer-approval-flow.test.ts",
+      "status": "passed",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/customer-fleet-link-regression.test.ts",
+      "status": "passed",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/customer-notification-preferences.test.ts",
+      "status": "passed",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/customer-registration.test.ts",
+      "status": "passed",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/customer-segments.test.ts",
+      "status": "passed",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/customer-self-scope.test.ts",
+      "status": "passed",
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/customer-work.test.ts",
+      "status": "passed",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/dashboard-widgets.test.ts",
+      "status": "passed",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/data-import.test.ts",
+      "status": "passed",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/db-invariants.test.ts",
+      "status": "passed",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/debit-notes.test.ts",
+      "status": "passed",
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/declined-jobs.test.ts",
+      "status": "passed",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/delivery-signoff.test.ts",
+      "status": "passed",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/departments-write.test.ts",
+      "status": "passed",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/deploy-migrate.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/document-chain.test.ts",
+      "status": "passed",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/document-expiry.test.ts",
+      "status": "passed",
+      "tests": 20,
+      "passed": 20,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/document-numbering.test.ts",
+      "status": "passed",
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/document-verification.test.ts",
+      "status": "passed",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/driver-gate-pass-envelope.test.ts",
+      "status": "passed",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/drivers.test.ts",
+      "status": "passed",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/email-delivery-boundary.test.ts",
+      "status": "passed",
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/env-hardening.test.ts",
+      "status": "passed",
+      "tests": 22,
+      "passed": 22,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/env.test.ts",
+      "status": "passed",
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/equipment-warranties.test.ts",
+      "status": "passed",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/erasure-requests.test.ts",
+      "status": "passed",
+      "tests": 27,
+      "passed": 27,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/errors.test.ts",
+      "status": "passed",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/estimate-approval-link-send.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/estimate-invoice-stage.test.ts",
+      "status": "passed",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/estimate-lifecycle.test.ts",
+      "status": "passed",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/estimate-money.test.ts",
+      "status": "passed",
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/estimate-otp.test.ts",
+      "status": "passed",
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/estimate-status-patch-regression.test.ts",
+      "status": "passed",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/expected-duration.test.ts",
+      "status": "passed",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/export.test.ts",
+      "status": "passed",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/feature-flag-admin.test.ts",
+      "status": "passed",
+      "tests": 17,
+      "passed": 17,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/feature-gate-paths.test.ts",
+      "status": "passed",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/feature-gate.test.ts",
+      "status": "passed",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/field-crypto.test.ts",
+      "status": "passed",
+      "tests": 17,
+      "passed": 17,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/field-encryption-at-rest.test.ts",
+      "status": "passed",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/finance-ledgers.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/finance-reports.test.ts",
+      "status": "passed",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/finance-statements.test.ts",
+      "status": "passed",
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/fk-tenant-references.test.ts",
+      "status": "passed",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/fleet-contract-eligibility.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/fleet-contract-versions.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/fuel-logs.test.ts",
+      "status": "passed",
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/gate-pass-audit.test.ts",
+      "status": "passed",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/gate-pass-payment.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/gate-pass.test.ts",
+      "status": "passed",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/gl-coverage.test.ts",
+      "status": "passed",
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/golden-path-1-money.test.ts",
+      "status": "passed",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/history-read.test.ts",
+      "status": "passed",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/hr-timesheet-summary.test.ts",
+      "status": "passed",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/hr.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/identity-verifier-port.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/impersonation.test.ts",
+      "status": "passed",
+      "tests": 42,
+      "passed": 42,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/inspection-finding-review.test.ts",
+      "status": "passed",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/inspection-findings.test.ts",
+      "status": "passed",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/insurance-case.test.ts",
+      "status": "passed",
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/insurance-loans.test.ts",
+      "status": "passed",
+      "tests": 17,
+      "passed": 17,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/integration-center.test.ts",
+      "status": "passed",
+      "tests": 25,
+      "passed": 25,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/integration-status-honesty.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/inventory-enforcement.test.ts",
+      "status": "passed",
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/inventory-stock-writes.test.ts",
+      "status": "passed",
+      "tests": 17,
+      "passed": 17,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/invoice-payment-flow.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/invoice-summary-rollup.test.ts",
+      "status": "passed",
+      "tests": 20,
+      "passed": 20,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/isolation.test.ts",
+      "status": "passed",
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/job-assignment-response.test.ts",
+      "status": "passed",
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/job-create-stage-regression.test.ts",
+      "status": "passed",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/job-tech-tenant.test.ts",
+      "status": "passed",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/job-timer.test.ts",
+      "status": "passed",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/jobcard-evidence.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/jobs-assign.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/journal-source-unique.test.ts",
+      "status": "passed",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/labour-rules.test.ts",
+      "status": "passed",
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/ledger-immutability.test.ts",
+      "status": "passed",
+      "tests": 23,
+      "passed": 23,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/ledger-invariants.test.ts",
+      "status": "passed",
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/ledger-posting.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/lifecycle-transitions.test.ts",
+      "status": "passed",
+      "tests": 27,
+      "passed": 27,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/line-quantity.test.ts",
+      "status": "passed",
+      "tests": 41,
+      "passed": 41,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/list-count-ceiling.test.ts",
+      "status": "passed",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/load-test.test.ts",
+      "status": "passed",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/login-lockout.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/loop-tables-isolation.test.ts",
+      "status": "passed",
+      "tests": 78,
+      "passed": 78,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/loyalty.test.ts",
+      "status": "passed",
+      "tests": 23,
+      "passed": 23,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/maintenance-due.test.ts",
+      "status": "passed",
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/maintenance-schedules.test.ts",
+      "status": "passed",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/marketing-automation.test.ts",
+      "status": "passed",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/media-safe-path.test.ts",
+      "status": "passed",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/messaging-email.test.ts",
+      "status": "passed",
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/metrics.test.ts",
+      "status": "passed",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/mfa-sso.test.ts",
+      "status": "passed",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/migrate-guard.test.ts",
+      "status": "passed",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/money-transitions.test.ts",
+      "status": "passed",
+      "tests": 29,
+      "passed": 29,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/mvp-coverage-check.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/net-income-by-year.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/notifications.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/notify-events.test.ts",
+      "status": "passed",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/obd-otp.test.ts",
+      "status": "passed",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/odometer-rollback.test.ts",
+      "status": "passed",
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/odometer.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/oem-subscriptions.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/org-decisions.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/org-settings.test.ts",
+      "status": "passed",
+      "tests": 32,
+      "passed": 32,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/organization-read.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/otp-privileges.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/otp-resend-cooldown.test.ts",
+      "status": "passed",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/part-requests.test.ts",
+      "status": "passed",
+      "tests": 17,
+      "passed": 17,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/part-warranties.test.ts",
+      "status": "passed",
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/parts-network-accepted-quotation-regression.test.ts",
+      "status": "passed",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/parts-network-bulk.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/parts-network.test.ts",
+      "status": "passed",
+      "tests": 34,
+      "passed": 34,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/payment-acceptance-boundary.test.ts",
+      "status": "passed",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/payment-idempotency.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/payments-gateway.test.ts",
+      "status": "passed",
+      "tests": 17,
+      "passed": 17,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/payroll-posted-delete-regression.test.ts",
+      "status": "passed",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/pdpl.test.ts",
+      "status": "passed",
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/performance-reviews.test.ts",
+      "status": "passed",
+      "tests": 38,
+      "passed": 38,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/platform-admin.test.ts",
+      "status": "passed",
+      "tests": 24,
+      "passed": 24,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/platform-audit.test.ts",
+      "status": "passed",
+      "tests": 18,
+      "passed": 18,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/portal-customer.test.ts",
+      "status": "passed",
+      "tests": 27,
+      "passed": 27,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/portal-supplier.test.ts",
+      "status": "passed",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/portal-technician.test.ts",
+      "status": "passed",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/predictive-rules.test.ts",
+      "status": "passed",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/predictive.test.ts",
+      "status": "passed",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/procurement-receive-regression.test.ts",
+      "status": "passed",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/procurement-writes.test.ts",
+      "status": "passed",
+      "tests": 20,
+      "passed": 20,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/procurement.test.ts",
+      "status": "passed",
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/promotions.test.ts",
+      "status": "passed",
+      "tests": 29,
+      "passed": 29,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/proof-actions-1.test.ts",
+      "status": "passed",
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/proof-actions-2.test.ts",
+      "status": "passed",
+      "tests": 22,
+      "passed": 22,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/proof-actions-3.test.ts",
+      "status": "passed",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/proof-collections-01.test.ts",
+      "status": "passed",
+      "tests": 38,
+      "passed": 38,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/proof-collections-02.test.ts",
+      "status": "passed",
+      "tests": 34,
+      "passed": 34,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/proof-collections-03.test.ts",
+      "status": "passed",
+      "tests": 40,
+      "passed": 40,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/proof-collections-04.test.ts",
+      "status": "passed",
+      "tests": 40,
+      "passed": 40,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/proof-collections-05.test.ts",
+      "status": "passed",
+      "tests": 40,
+      "passed": 40,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/proof-collections-06.test.ts",
+      "status": "passed",
+      "tests": 40,
+      "passed": 40,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/proof-collections-07.test.ts",
+      "status": "passed",
+      "tests": 37,
+      "passed": 37,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/proof-collections-08.test.ts",
+      "status": "passed",
+      "tests": 33,
+      "passed": 33,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/proof-collections-09.test.ts",
+      "status": "passed",
+      "tests": 33,
+      "passed": 33,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/proof-collections-10.test.ts",
+      "status": "passed",
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/public-leads-scope.test.ts",
+      "status": "passed",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/public-principal.test.ts",
+      "status": "passed",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/push-notifications.test.ts",
+      "status": "passed",
+      "tests": 29,
+      "passed": 29,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/qc-summary.test.ts",
+      "status": "passed",
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/rbac-lab.test.ts",
+      "status": "passed",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/rbac-matrix-enforcement.test.ts",
+      "status": "passed",
+      "tests": 33,
+      "passed": 33,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/rbac-parity.test.ts",
+      "status": "passed",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/referrals.test.ts",
+      "status": "passed",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/refresh-cookie.test.ts",
+      "status": "passed",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/refresh-grace.test.ts",
+      "status": "passed",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/registers-ah1.test.ts",
+      "status": "passed",
+      "tests": 17,
+      "passed": 17,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/registration-form-definitions-seed.test.ts",
+      "status": "passed",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/registry-search-paging.test.ts",
+      "status": "passed",
+      "tests": 22,
+      "passed": 22,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/reorder-procurement.test.ts",
+      "status": "passed",
+      "tests": 27,
+      "passed": 27,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/repair-cases.test.ts",
+      "status": "passed",
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/report-collections.test.ts",
+      "status": "passed",
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/repository-swap.test.ts",
+      "status": "passed",
+      "tests": 125,
+      "passed": 125,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/retention-coverage.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/retention.test.ts",
+      "status": "passed",
+      "tests": 31,
+      "passed": 31,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/rls-initplan.test.ts",
+      "status": "passed",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/route-optimiser.test.ts",
+      "status": "passed",
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/rules.test.ts",
+      "status": "passed",
+      "tests": 25,
+      "passed": 25,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/sales-targets.test.ts",
+      "status": "passed",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/scale-drill-dataset.test.ts",
+      "status": "passed",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/schema-parity.test.ts",
+      "status": "passed",
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/security-hardening.test.ts",
+      "status": "passed",
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/security-summary.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/security.test.ts",
+      "status": "passed",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/seed-coherence.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/seed-fidelity.test.ts",
+      "status": "passed",
+      "tests": 130,
+      "passed": 130,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/service-reminders.test.ts",
+      "status": "passed",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/service-tracking.test.ts",
+      "status": "passed",
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/sso-ssrf.test.ts",
+      "status": "passed",
+      "tests": 54,
+      "passed": 54,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/staff-scheduling.test.ts",
+      "status": "passed",
+      "tests": 18,
+      "passed": 18,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/stage-gates.test.ts",
+      "status": "passed",
+      "tests": 18,
+      "passed": 18,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/storage-s3.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/subscription.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/supplier-bills.test.ts",
+      "status": "passed",
+      "tests": 40,
+      "passed": 40,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/support-queue-summary.test.ts",
+      "status": "passed",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/technician-leaderboard.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/technician-profile.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/time-clock-attendance.test.ts",
+      "status": "passed",
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/time-clock-rules.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/time-clock.test.ts",
+      "status": "passed",
+      "tests": 37,
+      "passed": 37,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/towing.test.ts",
+      "status": "passed",
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/training-lms.test.ts",
+      "status": "passed",
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/transitions.test.ts",
+      "status": "passed",
+      "tests": 280,
+      "passed": 280,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/uat-tenant.test.ts",
+      "status": "passed",
+      "tests": 17,
+      "passed": 17,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/user-access.test.ts",
+      "status": "passed",
+      "tests": 36,
+      "passed": 36,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/vat-return.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/vehicle-cost-report.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/vehicle-health.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/vehicle-identity.test.ts",
+      "status": "passed",
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/vehicle-parties.test.ts",
+      "status": "passed",
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/video-estimates.test.ts",
+      "status": "passed",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/vin-decode.test.ts",
+      "status": "passed",
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/vin-decoder.test.ts",
+      "status": "passed",
+      "tests": 11,
+      "passed": 11,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/warehouse-zones.test.ts",
+      "status": "passed",
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/workflow-runs.test.ts",
+      "status": "passed",
+      "tests": 28,
+      "passed": 28,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/workshop-floor.test.ts",
+      "status": "passed",
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/workshop-full-flow.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/workshop-ops-rules.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/workshop-ops.test.ts",
+      "status": "passed",
+      "tests": 33,
+      "passed": 33,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/workshop-qc.test.ts",
+      "status": "passed",
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/workshop-reports.test.ts",
+      "status": "passed",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/workshop-tool-requests.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/writers-coverage.test.ts",
+      "status": "passed",
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/writes.test.ts",
+      "status": "passed",
+      "tests": 17,
+      "passed": 17,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/zatca-chain-migration.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/zatca-e2e.test.ts",
+      "status": "passed",
+      "tests": 35,
+      "passed": 35,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/zatca-fatoora-client.test.ts",
+      "status": "passed",
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/zatca-qr.test.ts",
+      "status": "passed",
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/zatca-signing.test.ts",
+      "status": "passed",
+      "tests": 23,
+      "passed": 23,
+      "failed": 0,
+      "pending": 0
+    },
+    {
+      "file": "server/tests/zatca-tax-mode-boundary.test.ts",
+      "status": "passed",
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0
+    }
+  ]
+}

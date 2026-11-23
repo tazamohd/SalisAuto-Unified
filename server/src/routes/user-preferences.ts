@@ -19,7 +19,7 @@
  *  their own language rides `portal_contact_prefs` (0032) instead.
  *
  *  Narrowing is the database's, twice over: `p_tenant` fences the tenant, and
- *  `r_owner` (0168) is an unconditional `user_id = app_user()` — a manager
+ *  `r_self` (0168) is an unconditional `user_id = app_user()` — a manager
  *  with scope `all` reaches exactly their own row, the same row an advisor
  *  reaches. The reads below carry no `WHERE user_id = …` on purpose, the same
  *  way `portal.ts`'s `readPrefs` does not: which row is "mine" is the policy's
@@ -40,7 +40,7 @@ import type { RouteDeps } from './collections'
 const MODULE = 'dashboard'
 
 /** The language/theme row the caller reaches. No `user_id` predicate: under
- *  `r_owner` the only rows visible are the caller's own, and more than one
+ *  `r_self` the only rows visible are the caller's own, and more than one
  *  would mean the policy is not narrowing — refuse rather than pick. */
 async function ownPrefs(tx: Tx): Promise<typeof userPrefs.$inferSelect | null> {
   const found = await tx

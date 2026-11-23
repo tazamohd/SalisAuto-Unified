@@ -150,7 +150,7 @@ One feature flag for one tenant (OC-04). A row with `source: 'plan'` is the defa
 
 ## `user_prefs`
 
-Each login's interface preferences (0168, F-226): the language and theme the account chose, stored server-side so they follow it across devices. Null is "not stated on the server" — the client keeps its local resolution, which is also what an anonymous or offline session sees. The row is its user's own under every scope: `r_owner` in 0168 narrows to `user_id = app_user()` unconditionally, so even a manager reaches only their own row here. Name and email stay on `users` — this table repeats neither, so there is one owner of each fact.
+Each login's interface preferences (0168, F-226): the language and theme the account chose, stored server-side so they follow it across devices. Null is "not stated on the server" — the client keeps its local resolution, which is also what an anonymous or offline session sees. The row is its user's own under every scope: `r_self` in 0168 narrows to `user_id = app_user()` unconditionally, so even a manager reaches only their own row here. Name and email stay on `users` — this table repeats neither, so there is one owner of each fact.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |

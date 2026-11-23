@@ -2,6 +2,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
 import { expectServerGap } from '../helpers/server-gap'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { BudgetManagement } from '@/screens/accounting/BudgetManagement'
+import { CapitalManagement } from '@/screens/accounting/CapitalManagement'
+import { CashFlowStatement } from '@/screens/accounting/CashFlowStatement'
+import { LossAccount } from '@/screens/accounting/LossAccount'
+import { PartnersCurrentAccount } from '@/screens/accounting/PartnersCurrentAccount'
 
 /** Pack AA finance screens (BLK-013 wave 2): Assets, Liabilities, Capital, the
  *  Profit and Loss Account, Partners' Current Account, the Cash Flow Statement

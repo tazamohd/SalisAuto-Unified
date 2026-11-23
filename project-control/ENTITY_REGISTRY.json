@@ -1694,6 +1694,9 @@
         "TS-APP-TESTS-AUTH-VERIFICATION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-ADVANCED-SETTINGS-BRANCH-PIN-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-MULTI-LOCATION-DASHBOARD-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-IDENTITY-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-BRANCHES-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-PLATFORM-BRANCHES-LIVE-TEST-TSX",
         "TS-APP-TESTS-INVENTORY-BRANCH-STOCK-TEST-TSX",
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
@@ -2188,7 +2191,7 @@
       "id": "ENT-USER-PREFS",
       "property": "userPrefs",
       "table": "user_prefs",
-      "description": "Each login's interface preferences (0168, F-226): the language and theme the account chose, stored server-side so they follow it across devices. Null is \"not stated on the server\" — the client keeps its local resolution, which is also what an anonymous or offline session sees. The row is its user's own under every scope: `r_owner` in 0168 narrows to `user_id = app_user()` unconditionally, so even a manager reaches only their own row here. Name and email stay on `users` — this table repeats neither, so there is one owner of each fact.",
+      "description": "Each login's interface preferences (0168, F-226): the language and theme the account chose, stored server-side so they follow it across devices. Null is \"not stated on the server\" — the client keeps its local resolution, which is also what an anonymous or offline session sees. The row is its user's own under every scope: `r_self` in 0168 narrows to `user_id = app_user()` unconditionally, so even a manager reaches only their own row here. Name and email stay on `users` — this table repeats neither, so there is one owner of each fact.",
       "columns": [
         {
           "property": "id",
@@ -28453,6 +28456,7 @@
       "tests": [
         "TS-APP-E2E-ACCOUNTING-RECONCILIATION-SPEC-TS",
         "TS-APP-E2E-ACCOUNTING-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-ACCOUNTING-FINANCIALSTATEMENTS-TEST-TSX",
         "TS-APP-TESTS-FINANCE-INTEGRITY-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
@@ -34946,7 +34950,9 @@
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
-      "tests": []
+      "tests": [
+        "TS-APP-TESTS-COMPONENT-BILLING-SALESMANAGEMENT-TEST-TSX"
+      ]
     },
     {
       "id": "ENT-EXPENSES",
@@ -49859,6 +49865,7 @@
       "relationshipsIn": [],
       "rlsEnabled": true,
       "tests": [
+        "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-INTEGRATIONS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-LIVE-WIRING-TEST-TSX",
         "TS-APP-TESTS-PARTNER-INSURANCE-SCREENS-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",

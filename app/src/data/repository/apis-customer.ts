@@ -156,6 +156,35 @@ export const customerInsuranceApi: CustomerInsuranceApi | null = API_URL
   ? createCustomerInsuranceApi(API_URL)
   : null
 
+/** One of the borrower's own loan contracts, as `GET /customer-app/loans`
+ *  serves it (mirrors `CustomerLoanView` in `@salis/contract`). Money is
+ *  integer halalas, decided by the server at origination. */
+export interface CustomerLoanView {
+  id: string
+  contractNumber: string
+  status: 'active' | 'settled' | 'defaulted' | 'cancelled'
+  principalHalalas: number
+  rateBps: number
+  termMonths: number
+  startDate: string
+  monthlyInstalmentHalalas: number
+}
+
+export interface CustomerLoansApi {
+  list(): Promise<{ contracts: CustomerLoanView[] }>
+}
+
+export function createCustomerLoansApi(baseUrl: string): CustomerLoansApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list() {
+      return request<{ contracts: CustomerLoanView[] }>(`${root}/customer-app/loans`)
+    },
+  }
+}
+
+export const customerLoansApi: CustomerLoansApi | null = API_URL ? createCustomerLoansApi(API_URL) : null
+
 export interface BackupDrillView {
   id: string
   drilledAt: string

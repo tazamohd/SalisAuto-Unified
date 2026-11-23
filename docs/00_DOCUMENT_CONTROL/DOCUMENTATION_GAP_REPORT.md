@@ -22,14 +22,14 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 287 of 287 |
 | Relationships documented | 860 (416 FK-backed, 444 convention only) |
-| Endpoints documented | 1559 of 1559 |
-| Endpoints with a linked test | 1362 of 1559 |
+| Endpoints documented | 1561 of 1561 |
+| Endpoints with a linked test | 1366 of 1561 |
 | Business rules documented | 138, each naming its enforcing function |
 | Lifecycles with a declared transition table | 60 of 106 |
 | Screens registered and mapped to a capability | 471 of 471 |
 | Screens wired to the live API | 354 of 471 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 978 containing 9972 cases |
+| Test suites catalogued | 1018 containing 10083 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 4 of 9 |
 | Direct contradictions between registers | 2 |
@@ -100,7 +100,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `requireStaticPermission`, `requirePersona`, `requireImpersonationOperator`, the customer-app helpers, `refuseNonStaff`, the file-local guard wrappers with their resolvable grants, the provider webhooks' HMAC signatures) are recognised and excluded from the first table, so each row there states no gate this parser can find in the handler. An endpoint may still guard through a mechanism the parser does not follow; each needs a human to confirm whether it is deliberate.
 
-### 4. 197 endpoints have no test matched to them
+### 4. 195 endpoints have no test matched to them
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
@@ -181,7 +181,7 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | --- | --- |
 | `docs/15_C4_ARCHITECTURE_DIAGRAMS/README.md` | 1093 |
 | `docs/17_API_INTEGRATION/endpoints/-dynamic-MODULE-FOR-KIND-input-kind-.md` | 1032 |
-| `docs/17_API_INTEGRATION/endpoints/audit.md` | 896 |
+| `docs/17_API_INTEGRATION/endpoints/audit.md` | 998 |
 | `docs/17_API_INTEGRATION/endpoints/def-module.md` | 820 |
 | `docs/17_API_INTEGRATION/endpoints/module.md` | 956 |
 | `docs/17_API_INTEGRATION/endpoints/portalsupplier.md` | 826 |
@@ -241,7 +241,7 @@ _None — every required document is present._
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 46 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
 3. **Confirm the 29 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 197 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+4. **Drive the 195 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Every product screen that reads data is wired to the API.** The 117 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

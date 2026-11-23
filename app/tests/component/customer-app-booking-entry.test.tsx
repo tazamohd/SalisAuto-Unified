@@ -5,9 +5,9 @@ import userEvent from '@testing-library/user-event'
 import {
   CustomerAppAppointments,
   CustomerAppGarage,
-  CustomerAppLoans,
 } from '@/screens/customer-app/CustomerApp'
 import { CustomerAppInsurance } from '@/screens/customer-app/CustomerAppInsurance'
+import { CustomerAppLoans } from '@/screens/customer-app/CustomerAppLoans'
 import { renderWithProviders } from '../helpers/render'
 
 /** The customer-app surface's booking entry point.

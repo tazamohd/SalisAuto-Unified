@@ -120,9 +120,19 @@ export function PromptLibrary() {
                       <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t('Active')}</Badge>
                     ) : null}
                   </div>
-                  <p dir={lang === 'ar' ? 'rtl' : 'ltr'} className="whitespace-pre-wrap text-[12px] text-body">
-                    {template.body}
-                  </p>
+                  {/* L5 (P0-4): the server sends the prompt body only to a role
+                   *  that may configure the AI platform. For everyone else the
+                   *  catalogue row stops at the title — and says so, rather
+                   *  than rendering an empty box that looks like a bug. */}
+                  {template.body ? (
+                    <p dir={lang === 'ar' ? 'rtl' : 'ltr'} className="whitespace-pre-wrap text-[12px] text-body">
+                      {template.body}
+                    </p>
+                  ) : (
+                    <p className="m-0 text-[12px] text-muted">
+                      {t('The full prompt text is visible to the Owner only.')}
+                    </p>
+                  )}
                 </div>
               ))}
             </Card>

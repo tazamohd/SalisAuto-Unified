@@ -13,6 +13,7 @@ import {
   type AuditLogEntry,
   type IntegrationCenterList,
   type OrgTaxProfile,
+  subscriptionPlanLabel,
   type SubscriptionOverview,
 } from '@/data/repository'
 import { zatcaAdminApi, type ZatcaStatusView } from '@/data/repository/apis-zatca'
@@ -214,9 +215,7 @@ export function SettingsHubAside() {
         ) : (
           <p className="m-0 text-[13.5px] text-body">
             {t('Current plan')}:{' '}
-            <span dir="ltr" className="font-semibold text-heading">
-              {plan.data.plan}
-            </span>
+            <span className="font-semibold text-heading">{subscriptionPlanLabel(plan.data, language)}</span>
           </p>
         )}
       </AsideCard>

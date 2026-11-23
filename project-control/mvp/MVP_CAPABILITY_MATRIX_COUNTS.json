@@ -1,8 +1,8 @@
 {
   "total": 471,
   "counts": {
-    "DONE": 231,
-    "NEEDS OWNERSHIP FIX": 179,
+    "DONE": 360,
+    "NEEDS OWNERSHIP FIX": 50,
     "POST-MVP": 28,
     "EXTERNAL DEPENDENCY": 9,
     "FUTURE": 24
@@ -100,7 +100,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 7,
       "dataBacked": 7,
-      "endpoints": 16
+      "endpoints": 17
     },
     {
       "capability": "CAP-CUSTOMERS",
@@ -124,7 +124,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 8,
       "dataBacked": 8,
-      "endpoints": 71
+      "endpoints": 72
     },
     {
       "capability": "CAP-HR",
@@ -302,8 +302,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1559,
-      "attributed": 1559,
+      "total": 1561,
+      "attributed": 1561,
       "ok": true
     },
     "surfaces": [

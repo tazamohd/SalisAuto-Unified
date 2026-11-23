@@ -11,6 +11,11 @@ import { FleetContract } from '@/screens/registry/FleetContract'
  * installs is registered before the screen module is evaluated. The
  * per-test `await import` forms below return this same module instance. */
 import { FleetPlan } from '@/screens/registry/FleetPlan'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { FleetInvoice } from '@/screens/registry/FleetInvoice'
 
 /** The fleet account and its two pages, as ported to the workshop-flow boards
  *  (`FleetAccount`, `FleetPlan`, `FleetInvoice`).

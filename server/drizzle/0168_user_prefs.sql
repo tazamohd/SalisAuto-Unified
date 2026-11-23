@@ -61,10 +61,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS "user_prefs_org_user_idx" ON "user_prefs" ("or
 --> statement-breakpoint
 -- RLS, written out literally (the shape 0025 / 0069 use).
 --
--- p_tenant is the usual permissive tenant fence. r_owner is the only
--- restrictive policy, and it is unconditional: whatever scope the principal
--- carries — all, branch, own, self, external — the row they reach is the one
--- bearing their own id, nothing wider.
+-- p_tenant is the usual permissive tenant fence. The three restrictive
+-- policies below are unconditional: whatever scope the principal carries —
+-- all, branch, own, self, external — the row they reach is the one bearing
+-- their own id, nothing wider. The names are the deny-by-default contract's
+-- own (`customer-self-scope.test.ts` requires an r_self policy and
+-- `portal-supplier.test.ts` an r_external one on every RLS-enabled table
+-- outside the plumbing), and here they are also the honest semantics: like
+-- `user_sessions` (0014), the row genuinely is the login's own, so every
+-- scope is narrowed, not denied.
 ALTER TABLE "user_prefs" ENABLE ROW LEVEL SECURITY;
 --> statement-breakpoint
 ALTER TABLE "user_prefs" FORCE ROW LEVEL SECURITY;
@@ -73,6 +78,20 @@ CREATE POLICY p_tenant ON "user_prefs" AS PERMISSIVE FOR ALL
   USING ((SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org()))
   WITH CHECK ((SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org()));
 --> statement-breakpoint
-CREATE POLICY r_owner ON "user_prefs" AS RESTRICTIVE FOR ALL
+CREATE POLICY r_self ON "user_prefs" AS RESTRICTIVE FOR ALL
+  USING (user_id = (SELECT app_user()))
+  WITH CHECK (user_id = (SELECT app_user()));
+--> statement-breakpoint
+-- `r_own` and `r_external` complete the standard four-policy set 0069 writes:
+-- the deny-by-default contract (`portal-supplier.test.ts`, with `r_self` in
+-- `customer-self-scope.test.ts`) requires every portal scope to be narrowed by
+-- name, and here every scope narrows the same way — to the principal's own
+-- row. A supplier login's preferences are as much that login's own as a
+-- manager's are.
+CREATE POLICY r_own ON "user_prefs" AS RESTRICTIVE FOR ALL
+  USING (user_id = (SELECT app_user()))
+  WITH CHECK (user_id = (SELECT app_user()));
+--> statement-breakpoint
+CREATE POLICY r_external ON "user_prefs" AS RESTRICTIVE FOR ALL
   USING (user_id = (SELECT app_user()))
   WITH CHECK (user_id = (SELECT app_user()));

@@ -83,18 +83,36 @@ describe('Create invoice', () => {
     expect(h.created).toHaveLength(0)
   })
 
-  it('sends the lines to the server and prints the figures the server priced', async () => {
+  it('opens with one empty line and 0.00 SAR, and refuses to save it that way (P0-3)', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<InvoiceCreate />, { role: 'owner' })
+
+    // No demo rows reach the draft: one empty line, nothing priced.
+    expect(screen.getAllByLabelText('Description')).toHaveLength(1)
+    expect(screen.getAllByText('0.00 SAR').length).toBeGreaterThan(0)
+    expect(screen.queryByText('Brake Pads (Front) — Repair')).not.toBeInTheDocument()
+
+    await user.type(await screen.findByLabelText(/Customer/), 'Noura Al-Qahtani')
+    await user.click(screen.getByRole('button', { name: 'Save Draft' }))
+
+    expect(await screen.findByText('Every line needs a description.')).toBeInTheDocument()
+    expect(h.created).toHaveLength(0)
+  })
+
+  it('sends the typed line to the server and prints the figures the server priced', async () => {
     const user = userEvent.setup()
     renderWithProviders(<InvoiceCreate />, { role: 'owner' })
 
     await user.type(await screen.findByLabelText(/Customer/), 'Noura Al-Qahtani')
+    await user.type(screen.getByLabelText('Description'), 'Front brake pads')
+    await user.type(screen.getByLabelText('Unit Price'), '310')
     await user.click(screen.getByRole('button', { name: 'Save Draft' }))
 
     await waitFor(() => expect(h.created).toHaveLength(1))
     expect(h.created[0]).toMatchObject({ customerName: 'Noura Al-Qahtani' })
     const lines = h.created[0].lines as { description: string; qty: number; unitPriceHalalas: number }[]
-    expect(lines).toHaveLength(7)
-    expect(lines[0]).toMatchObject({ description: 'Brake Pads (Front) — Repair', qty: 1, unitPriceHalalas: 31_000 })
+    expect(lines).toHaveLength(1)
+    expect(lines[0]).toMatchObject({ description: 'Front brake pads', qty: 1, unitPriceHalalas: 31_000 })
 
     // The server's own total, not the client's preview of it.
     expect(await screen.findByText('2,288.50 SAR')).toBeInTheDocument()
@@ -111,6 +129,10 @@ describe('Create invoice', () => {
     renderWithProviders(<InvoiceCreate />, { role: 'owner' })
 
     await user.type(await screen.findByLabelText(/Customer/), 'Noura Al-Qahtani')
+    // A real line, so the client's own validation passes and the refusal the
+    // test is about is the SERVER's, not the empty-line one.
+    await user.type(screen.getByLabelText('Description'), 'Front brake pads')
+    await user.type(screen.getByLabelText('Unit Price'), '310')
     await user.click(screen.getByRole('button', { name: 'Save Draft' }))
 
     expect(

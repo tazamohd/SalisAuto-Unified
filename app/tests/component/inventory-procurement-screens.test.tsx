@@ -2,6 +2,19 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { setViewportWidth } from '@/test-setup'
 import { arabic, renderScreen } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { IntelligentPriceOptimizer } from '@/screens/ai/IntelligentPriceOptimizer'
+import { SmartInventoryForecasting } from '@/screens/ai/Recommenders'
+import { DynamicPricing } from '@/screens/parts/DynamicPricing'
+import { Interactive3DParts } from '@/screens/parts/Interactive3DParts'
+import { PurchaseOrdersList } from '@/screens/parts/PurchaseOrdersList'
+import { SparePartsList } from '@/screens/parts/SparePartsList'
+import { PurchaseAgentInventory } from '@/screens/portals/purchase/PurchaseAgentInventory'
+import { PurchaseAgentOrders } from '@/screens/portals/purchase/PurchaseAgentOrders'
+import { PurchaseAgentSuppliers } from '@/screens/portals/purchase/PurchaseAgentSuppliers'
 
 /** The inventory & procurement screens that had no component coverage:
  *  SparePartsList, Interactive3DParts, DynamicPricing,

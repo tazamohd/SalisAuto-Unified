@@ -5,6 +5,11 @@ import { renderWithProviders } from './helpers/render'
 
 /** Workshop flow phase 5: quality control that is recorded.
  *
+ *  The board draws a three-way result per item - OK, Monitor, Needs repair -
+ *  and only «OK» records the item as passed. Monitor, Needs repair and an
+ *  unanswered row are all «not passed» to the server (D-219), so that is what
+ *  these tests drive and what the record carries.
+ *
  *  The attempt — what was checked, and the decision — is recorded on the
  *  server before the card moves, because the move out of QC reads it (D-219).
  *  A return to repair needs its reason; a refused record moves nothing.
@@ -42,6 +47,14 @@ vi.mock('@/screens/workshop/useJobStage', () => ({
 
 const { WorkshopQC } = await import('@/screens/workshop/WorkshopQC')
 
+/** Answer one row the way the board does: the row's own three-way control. */
+const answer = async (label: string, result: 'OK' | 'Monitor' | 'Needs repair') =>
+  userEvent.click(
+    within(await screen.findByRole('radiogroup', { name: new RegExp(label) })).getByRole('radio', {
+      name: new RegExp(`^${result}`),
+    }),
+  )
+
 const ITEMS = [
   { key: 'test_drive', label: 'Test Drive' },
   { key: 'cleaned', label: 'Cleaned' },
@@ -58,8 +71,8 @@ describe('WorkshopQC recorded', () => {
     recordQcResult.mockResolvedValue({})
     renderWithProviders(<WorkshopQC />, { role: 'qc' })
 
-    await userEvent.click(within(await screen.findByRole('radiogroup', { name: /Test Drive/ })).getByRole('radio', { name: /^OK/ }))
-    await userEvent.click(within(screen.getByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^OK/ }))
+    await answer('Test Drive', 'OK')
+    await answer('Cleaned', 'OK')
     await userEvent.click(screen.getByRole('button', { name: /Approve QC/ }))
 
     expect(recordQcResult).toHaveBeenCalledWith('01JOB00000000000000000000Q', {
@@ -77,7 +90,8 @@ describe('WorkshopQC recorded', () => {
     recordQcResult.mockResolvedValue({})
     renderWithProviders(<WorkshopQC />, { role: 'qc' })
 
-    await userEvent.click(within(await screen.findByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^OK/ }))
+    await answer('Cleaned', 'OK')
+    // Test Drive is left unanswered, which reaches the server as not passed.
     const back = screen.getByRole('button', { name: /Return to Repair/ })
     expect(back).toBeDisabled()
 
@@ -116,8 +130,8 @@ describe('WorkshopQC recorded', () => {
     recordQcResult.mockRejectedValue(new RepositoryError('rule_violated', 'A pass needs every item passed.'))
     renderWithProviders(<WorkshopQC />, { role: 'qc' })
 
-    await userEvent.click(within(await screen.findByRole('radiogroup', { name: /Test Drive/ })).getByRole('radio', { name: /^OK/ }))
-    await userEvent.click(within(screen.getByRole('radiogroup', { name: /Cleaned/ })).getByRole('radio', { name: /^OK/ }))
+    await answer('Test Drive', 'OK')
+    await answer('Cleaned', 'OK')
     await userEvent.click(screen.getByRole('button', { name: /Approve QC/ }))
 
     expect(await screen.findByText('A pass needs every item passed.')).toBeInTheDocument()

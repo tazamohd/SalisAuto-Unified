@@ -26,6 +26,7 @@ import { history, RepositoryError, type EntityHistory, type InspectionMediaRow }
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { JobCardForm } from './JobCardForm'
 import { railIndexFor, railLabelFor, type JobRow } from './stages'
+import { isDone } from '@/screens/portals/portal-data'
 
 /** A single job card: stage timeline, assigned technician, parts and costs.
  *
@@ -246,7 +247,7 @@ export function JobDetail() {
       <div className="flex flex-wrap items-start gap-6">
         <Card padded className="min-w-0 flex-[999_1_560px]">
           <h2 className="m-0 mb-5 font-display text-xl font-bold leading-7 text-heading">{t('Timeline')}</h2>
-          <Timeline steps={timelineFor(job.stage)} />
+          <Timeline steps={timelineFor(job.stage)} finished={isDone(job)} />
         </Card>
 
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4" aria-label={t('Job Card')}>
@@ -309,6 +310,17 @@ export function JobDetail() {
                   icon="Receipt"
                   title={t('Not invoiced yet')}
                   description={t('Totals appear once this job card is invoiced.')}
+                  /* P0-3: the honest way off this empty state is the draft
+                   * that starts from this card's approved estimate — offered
+                   * only to a role the server will accept, and refused with
+                   * the DF-002 message until the card reaches delivery. */
+                  action={
+                    can('invoices', 'c') && job ? (
+                      <Button size="sm" onClick={() => navigate(`/invoice-create?job=${encodeURIComponent(job.id ?? job._id ?? '')}`)}>
+                        {t('Create invoice')}
+                      </Button>
+                    ) : undefined
+                  }
                 />
               )}
             </Card>

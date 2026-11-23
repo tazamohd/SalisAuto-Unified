@@ -51,6 +51,7 @@ import {
   type OdooPartnerRow,
 } from '@salis/contract'
 import { chartOfAccounts, partners, paymentTerms } from '../db/schema'
+import { env } from '../env'
 import type { Principal, Tx } from '../db/tenant'
 import { auditImported, ensureExternalId, loadExternalIds, readOdooFile, type RequestMeta } from './common'
 
@@ -317,6 +318,7 @@ export async function importOdooPartners(
   const result: OdooImportResult = {
     entity: 'odoo-partners',
     dryRun,
+    commitAvailable: env().ODOO_IMPORT_ENABLED,
     rows: file.rows.length,
     created: count('created'),
     groupsCreated: 0,

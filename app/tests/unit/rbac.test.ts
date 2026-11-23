@@ -588,6 +588,10 @@ describe('field-level redaction', () => {
     'Supplier purchase price': ['inventory', 'procurement'],
     // WorkshopCheckIn.tsx and Registries.tsx (Customers).
     'Customer contact details': ['customers', 'jobcards'],
+    // P0-2: the customer list's spend column (Registries.tsx / Customers), and
+    // the estimate screens' totals and line prices.
+    'Customer spend': ['customers', 'jobcards'],
+    'Estimate prices': ['estimates', 'jobcards'],
     // Not yet rendered; belongs to payments and the accounting ledger.
     'Bank account details': ['accounting', 'payments'],
     // Reports.tsx (ExecutiveReports).
@@ -631,7 +635,7 @@ describe('field-level redaction', () => {
       if (reachable.length === 0) dead.push(rule.field)
     }
 
-    // DEFECT (reported, not fixed): two of the seven rules can never fire.
+    // DEFECT (reported, not fixed): two of the nine rules can never fire.
     // "Branch P&L" is denied to every one of its hidden roles by the
     // `execreports` module gate, and "Employee salary" likewise by `hr` — both
     // are redirected to /unauthorized before any field is rendered. Either the
@@ -640,7 +644,7 @@ describe('field-level redaction', () => {
     expect(dead).toEqual(['Employee salary', 'Branch P&L'])
   })
 
-  it('keeps the five live rules live — each hides a field from a role that can open the screen', () => {
+  it('keeps the eight live rules live — each hides a field from a role that can open the screen', () => {
     const live: Record<string, string[]> = {}
     for (const rule of FIELD_RULES) {
       const reachable = rule.hidden.filter((role) =>
@@ -658,6 +662,11 @@ describe('field-level redaction', () => {
       'Labour cost rate': ['technician', 'qc', 'frontdesk', 'callcenter', 'customer'],
       'Supplier purchase price': ['advisor', 'technician'],
       'Customer contact details': ['technician', 'qc'],
+      /* P0-2: the technician reads the customers of their assigned jobs and
+       * those jobs' estimates (both `v` grants), so both rules fire on live
+       * screens; the server nulls the same fields on the way out. */
+      'Customer spend': ['technician'],
+      'Estimate prices': ['technician'],
       'Bank account details': ['advisor', 'frontdesk'],
       /* `supplier` holds no grant on `jobcards` at all, so only `customer` —
        * who reads their own job card's findings — ever reaches a screen this
@@ -1036,9 +1045,9 @@ describe('fieldRuleIsLive()', () => {
     }
   })
 
-  it('reports the six live rules as live', () => {
+  it('reports the eight live rules as live', () => {
     const liveFields = FIELD_RULES.filter((r) => !DEFENCE_IN_DEPTH_FIELDS.includes(r.field))
-    expect(liveFields.length).toBe(6)
+    expect(liveFields.length).toBe(8)
     for (const rule of liveFields) {
       expect(fieldRuleIsLive(rule.field), `${rule.field} should be live`).toBe(true)
     }

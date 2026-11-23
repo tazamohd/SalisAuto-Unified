@@ -12,7 +12,12 @@ import { SupplierPortalOrders } from '@/screens/portals/SupplierPortalOrders'
  *  becomes the shell's filter rail, the orders become cards instead of a
  *  table, and «Export» moves from beside the title into the action bar at
  *  the foot of the screen. The home page already had a phone layout; this
- *  proves it holds the same data. */
+ *  proves it holds the same data.
+ *
+ *  The orders list reads `GET /portal/supplier/overview`, narrowed to the
+ *  supplier this login is — the endpoint the screen names when there is no
+ *  API — so the mock answers that endpoint. The home page still reads the
+ *  collections, so both seams are mocked here. */
 
 const h = vi.hoisted(() => ({
   state: {
@@ -20,6 +25,10 @@ const h = vi.hoisted(() => ({
     suppliers: [] as Record<string, unknown>[],
     error: null as unknown,
   },
+}))
+
+const live = vi.hoisted(() => ({
+  overview: null as unknown,
 }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
@@ -59,9 +68,15 @@ vi.mock('@/data/repository', async (importOriginal) => {
     ...actual,
     isLive: true,
     repository: new Proxy({}, { get: (_target, key: string) => collection(key) }),
+    get portalApi() {
+      return {
+        supplierOverview: async () => live.overview,
+      }
+    },
   }
 })
 
+/** The collection rows the home page reads. */
 const ORDER = {
   _id: 'po-1',
   id: 'PO-2026-0041',
@@ -82,10 +97,43 @@ const DELIVERED = {
 }
 const SUPPLIER = { _id: 'sup-1', name: 'Al-Watania Parts', rating: 4.6, totalRevenue: 240000 }
 
+/** The same two orders in the shape the supplier overview serves. */
+const OVERVIEW = {
+  supplier: { id: 'sup-1', code: 'SUP-001', name: 'Al-Watania Parts', nameAr: null, status: 'active' },
+  purchaseOrders: [
+    {
+      id: 'po-1',
+      code: 'PO-2026-0041',
+      status: 'sent',
+      totalHalalas: 184000,
+      orderedAt: '2026-11-12T08:00:00.000Z',
+      expectedAt: null,
+      lines: 2,
+      qty: 4,
+      receivedQty: 0,
+    },
+    {
+      id: 'po-2',
+      code: 'PO-2026-0039',
+      status: 'received',
+      totalHalalas: 32000,
+      orderedAt: '2026-11-04T08:00:00.000Z',
+      expectedAt: null,
+      lines: 1,
+      qty: 4,
+      receivedQty: 4,
+    },
+  ],
+  ordersByStatus: [],
+  openRequests: [],
+  quotations: [],
+}
+
 beforeEach(() => {
   h.state.purchaseOrders = [{ ...ORDER }, { ...DELIVERED }]
   h.state.suppliers = [{ ...SUPPLIER }]
   h.state.error = null
+  live.overview = OVERVIEW
 })
 
 describe('SupplierPortalOrders — the phone composition', () => {
@@ -101,7 +149,6 @@ describe('SupplierPortalOrders — the phone composition', () => {
     // The table is gone; the orders are cards.
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.getByText('PO-2026-0041')).toBeInTheDocument()
-    expect(screen.getAllByText('Al-Salam Workshop').length).toBeGreaterThan(0)
     // The states are the shell's filter rail.
     expect(screen.getByRole('tablist')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true')
@@ -120,12 +167,12 @@ describe('SupplierPortalOrders — the phone composition', () => {
 
     act(() => setViewportWidth(390))
 
-    await user.click(screen.getByRole('tab', { name: 'delivered' }))
+    await user.click(screen.getByRole('tab', { name: 'received' }))
     expect(screen.queryByText('PO-2026-0041')).not.toBeInTheDocument()
     expect(screen.getByText('PO-2026-0039')).toBeInTheDocument()
 
     await user.click(screen.getByRole('tab', { name: 'All' }))
-    await user.type(screen.getByLabelText('Search orders'), 'brake')
+    await user.type(screen.getByLabelText('Search orders'), '0041')
     expect(screen.queryByText('PO-2026-0039')).not.toBeInTheDocument()
     expect(screen.getByText('PO-2026-0041')).toBeInTheDocument()
   })
@@ -144,7 +191,7 @@ describe('SupplierPortalOrders — the phone composition', () => {
   })
 
   it('keeps the empty state', async () => {
-    h.state.purchaseOrders = []
+    live.overview = { ...OVERVIEW, purchaseOrders: [] }
     renderWithProviders(<SupplierPortalOrders />, {
       role: 'supplier',
       route: '/supplier-portal/orders',
@@ -167,8 +214,9 @@ describe('SupplierPortal — the phone layout it already had', () => {
 
     act(() => setViewportWidth(390))
     expect(container.querySelector('dl')?.className).toContain('grid-cols-2')
-    // The same figures either way.
-    expect(screen.getByText('4.6')).toBeInTheDocument()
+    // The same figures either way. A supplier rating is not among them: the
+    // live overview does not carry one, and inventing a score is what this
+    // portal stopped doing.
     expect(screen.getAllByText('Active Orders').length).toBeGreaterThan(0)
   })
 })

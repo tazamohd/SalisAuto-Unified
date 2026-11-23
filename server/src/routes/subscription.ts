@@ -11,13 +11,14 @@
  *  `effective_at`), tenant-scoped by RLS (`drizzle/0001_rls.sql`), with zero
  *  routes reading or writing it before this.
  *
- *  **What this does and does not serve.** There is no plan catalogue
- *  anywhere in the schema — no price list, no per-plan seat or storage limit,
- *  no billing-amount column — so this does not invent one. `GET /subscription`
- *  returns exactly what is real: `organizations.plan`, the string the org is
- *  actually on, and this org's own `subscription_requests` rows. The old
- *  fabricated numbers are replaced with nothing, not with a differently
- *  shaped fabrication.
+ *  **What this does and does not serve.** `GET /subscription` returns
+ *  exactly what is real: `organizations.plan`, the string the org is actually
+ *  on; that plan's English and Arabic names from the `saas_plans` catalogue
+ *  (0088) when it lists the code, null when it does not; and this org's own
+ *  `subscription_requests` rows. The catalogue's prices and limits are not
+ *  served here — they are NULL (unknown) in the seed, and the old fabricated
+ *  numbers are replaced with nothing, not with a differently shaped
+ *  fabrication.
  *
  *  **Reviewing a request — approving or rejecting it — is deliberately not
  *  here.** `reviewed_by`/`reviewed_at` exist for that, but a plan decision is
@@ -39,7 +40,7 @@ import { ulid } from 'ulid'
 import { subscriptionRequestCreate } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
-import { organizations, subscriptionRequests } from '../db/schema'
+import { organizations, saasPlans, subscriptionRequests } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -67,6 +68,20 @@ function presentRequest(row: SubscriptionRequestRow) {
   }
 }
 
+/** The catalogue's names for a plan code, or nulls when the catalogue
+ *  (`saas_plans`, 0088) has no live row for it. `organizations.plan` stays a
+ *  free string, so a tenant can be on a code the catalogue never listed; the
+ *  screen then shows the code as it always did. `saas_plans` is readable from
+ *  every tenant scope (its `p_read` policy), so this needs no platform scope. */
+async function planNames(tx: Tx, code: string): Promise<{ planName: string | null; planNameAr: string | null }> {
+  const [row] = await tx
+    .select({ name: saasPlans.name, nameAr: saasPlans.nameAr })
+    .from(saasPlans)
+    .where(and(eq(saasPlans.code, code), isNull(saasPlans.deletedAt)))
+    .limit(1)
+  return { planName: row?.name ?? null, planNameAr: row?.nameAr ?? null }
+}
+
 async function currentPlan(tx: Tx, orgId: string): Promise<string> {
   const [org] = await tx
     .select({ plan: organizations.plan })
@@ -90,7 +105,7 @@ export function registerSubscriptionRoutes(app: FastifyInstance, deps: Subscript
         .where(eq(subscriptionRequests.orgId, principal.orgId))
         .orderBy(desc(subscriptionRequests.createdAt))
 
-      return { plan, requests: requests.map(presentRequest) }
+      return { plan, ...(await planNames(tx, plan)), requests: requests.map(presentRequest) }
     })
   })
 

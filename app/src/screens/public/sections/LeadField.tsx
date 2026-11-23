@@ -4,8 +4,9 @@ import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import type { ZodForm } from '@/components/ui/Form'
-import { useT } from '@/providers/PreferencesProvider'
+import { usePreferences } from '@/providers/PreferencesProvider'
 import { cn } from '@/lib/cn'
+import { zodIssueMessage } from '@/lib/errorMessage'
 
 /** A form control for the public lead forms, bound to a `useZodForm` form.
  *
@@ -60,7 +61,7 @@ export function LeadField<TValues extends Record<string, unknown>>({
   options,
   disabled,
 }: LeadFieldProps<TValues>) {
-  const t = useT()
+  const { t, language } = usePreferences()
   const [blurError, setBlurError] = useState<string | null>(null)
 
   const id = `${form.id}-${name}`
@@ -82,7 +83,7 @@ export function LeadField<TValues extends Record<string, unknown>>({
     form.markTouched(name)
     if (!rule) return
     const parsed = rule.safeParse(value)
-    setBlurError(parsed.success ? null : parsed.error.issues[0]?.message ?? null)
+    setBlurError(parsed.success ? null : zodIssueMessage(parsed.error.issues[0], language) ?? null)
   }
 
   const shared = {

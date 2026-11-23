@@ -762,7 +762,7 @@ export const PERMS: PermissionMatrix = {
     "advisor": "",
     "technician": "",
     "qc": "",
-    "parts": "vc",
+    "parts": "vce",
     "accountant": "vax",
     "procurement": "vcedax",
     "supplier": "v",
@@ -1708,6 +1708,20 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "technician",
       "qc",
       "supplier"
+    ]
+  },
+  {
+    "field": "Customer spend",
+    "ar": "إجمالي إنفاق العميل",
+    "hidden": [
+      "technician"
+    ]
+  },
+  {
+    "field": "Estimate prices",
+    "ar": "أسعار عرض السعر",
+    "hidden": [
+      "technician"
     ]
   },
   {

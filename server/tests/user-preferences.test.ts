@@ -3,7 +3,7 @@
  *
  *  Three things this file exists to pin:
  *
- *  1. **The row is its user's own, staff included.** `r_owner` (0168) is an
+ *  1. **The row is its user's own, staff included.** `r_self` (0168) is an
  *     unconditional `user_id = app_user()`, so the bare select a route runs
  *     returns exactly one row for whoever calls — the proof that a manager
  *     with scope `all` reaches their own row and nobody else's, the same way
@@ -128,7 +128,7 @@ describe('the row is its user own, staff included', () => {
     expect(body).toMatchObject({ name: 'Branch Manager', language: null, theme: null })
   })
 
-  it("a bare select under the manager's principal returns exactly one row — r_owner, not a route predicate", async () => {
+  it("a bare select under the manager's principal returns exactly one row — r_self, not a route predicate", async () => {
     /* The manager saves first: an empty result would prove nothing, since a
      * user with no row sees none whether or not the policy narrows. */
     const saved = await call('PATCH', '/user-preferences', await asManager(), { theme: 'dark', language: 'en' })

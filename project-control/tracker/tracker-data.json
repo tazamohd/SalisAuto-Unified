@@ -1802,7 +1802,7 @@
           "route": "/customer-app/loans",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },

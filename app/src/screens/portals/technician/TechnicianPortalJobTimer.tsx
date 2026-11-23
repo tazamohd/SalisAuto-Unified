@@ -84,7 +84,7 @@ export function TechnicianPortalJobTimer() {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
         <PageHeader icon="Clock" title={t('Job Timer')} subtitle={t('Track time on an assigned job')} />
-        <Loading label="Loading job timer..." />
+        <Loading label={t('Loading job timer...')} />
       </div>
     )
   }

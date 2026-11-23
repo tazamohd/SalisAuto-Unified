@@ -109,8 +109,8 @@ export function CustomerAppOrders() {
         <AppScreenTitle back="/customer-app/home" title={t('My Orders')} caption={t('Invoices and payment')} />
         <EmptyState
           icon="Package"
-          title="No orders yet"
-          description="Work booked on your vehicles, its estimates and its invoices appear here."
+          title={t('No orders yet')}
+          description={t('Work booked on your vehicles, its estimates and its invoices appear here.')}
         />
         <AppNotice>{t('Parts are not sold through this app, so there are no shop orders to list.')}</AppNotice>
       </>

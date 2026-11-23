@@ -8,7 +8,7 @@
 
 # ADMIN ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-10-26 · 7 tables
+**Status:** GENERATED · **Sources as of:** 2026-11-15 · 7 tables
 
 ### ADMIN
 

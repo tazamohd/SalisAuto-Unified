@@ -260,14 +260,14 @@ export async function findOne(
   tx: Tx,
   def: CollectionDef,
   ref: string,
-  options: { includeDeleted?: boolean } = {},
+  options: { includeDeleted?: boolean; extra?: SQL[] } = {},
 ): Promise<Record<string, unknown>> {
   const cols = columnsOf(def)
   const idMatch = eq(cols.id as PgColumn, ref)
   const codeCol = def.codeColumn ? cols[def.codeColumn] : undefined
   const match = codeCol ? or(idMatch, eq(codeCol, ref)) : idMatch
 
-  const conditions: SQL[] = [match as SQL]
+  const conditions: SQL[] = [match as SQL, ...(options.extra ?? [])]
   if (!options.includeDeleted && cols.deletedAt) conditions.push(isNull(cols.deletedAt))
 
   const [row] = (await tx

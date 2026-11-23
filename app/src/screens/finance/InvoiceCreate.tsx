@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { z } from 'zod'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -26,6 +26,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { useServerSearch } from '@/data/useServerSearch'
 import { useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
+import { InvoiceFromJob, type JobPrefill } from './InvoiceCreateJob'
 import {
   createInvoice,
   issueInvoice,
@@ -38,7 +39,7 @@ import { computeInvoiceTotals, fromHalalas, toHalalas } from './money'
 
 /** A line as the editor holds it: money as the user typed it, converted to
  *  halalas only at the boundary. */
-interface DraftLine {
+export interface DraftLine {
   key: number
   desc: string
   kind: InvoiceLineInput['kind']
@@ -60,18 +61,6 @@ const KINDS: readonly { value: DraftLine['kind']; label: string }[] = [
 function blankLine(key: number): DraftLine {
   return { key, desc: '', kind: 'part', qty: '1', unit: '', partSku: '', taxId: '', incomeAccountId: '' }
 }
-
-/** The line items the design shows, as a starting point rather than as the
- *  invoice. Every one of them is editable and removable. */
-const INITIAL_LINES: DraftLine[] = [
-  { key: 1, desc: 'Brake Pads (Front) — Repair', kind: 'part', qty: '1', unit: '310', partSku: '', taxId: '', incomeAccountId: '' },
-  { key: 2, desc: 'Oil Filter (Toyota) — Maintenance', kind: 'part', qty: '2', unit: '45', partSku: '', taxId: '', incomeAccountId: '' },
-  { key: 3, desc: 'Air Filter (Universal)', kind: 'part', qty: '1', unit: '95', partSku: '', taxId: '', incomeAccountId: '' },
-  { key: 4, desc: 'Diagnostics — 1.5h', kind: 'labour', qty: '1', unit: '225', partSku: '', taxId: '', incomeAccountId: '' },
-  { key: 5, desc: 'Brake Repair — 2h Labor', kind: 'labour', qty: '1', unit: '360', partSku: '', taxId: '', incomeAccountId: '' },
-  { key: 6, desc: 'Multi-Point Inspection', kind: 'labour', qty: '1', unit: '170', partSku: '', taxId: '', incomeAccountId: '' },
-  { key: 7, desc: 'Maintenance — Oil Change', kind: 'labour', qty: '1', unit: '590', partSku: '', taxId: '', incomeAccountId: '' },
-]
 
 const lineSchema = z
   .object({
@@ -104,6 +93,14 @@ const lineSchema = z
  *  strings. Here the lines are real, the draft is created by the API, and —
  *  this is the part that matters — **the invoice's totals are the server's**.
  *
+ *  A new invoice starts from **one empty line**, never from the design's demo
+ *  rows (C1/P0-3): a draft that opens priced at 2,116 SAR is a fabricated
+ *  document one click from being issued. Opened from a job card
+ *  (`/invoice-create?job=<code or id>`), the card's **approved** estimate is
+ *  pulled and its lines become the draft, so the customer is billed the work
+ *  they actually approved; a card with no approved estimate starts empty like
+ *  any other new invoice, just linked to the card.
+ *
  *  While the draft is being composed there is no invoice yet, so the summary
  *  shows a provisional figure computed from the same rule the server applies,
  *  labelled as provisional. The moment the draft is saved that panel is
@@ -112,6 +109,13 @@ const lineSchema = z
  *  difference there means the client's transcription of the VAT rule has
  *  drifted from the server's, which is exactly the thing worth hearing about. */
 export function InvoiceCreate() {
+  const [params] = useSearchParams()
+  const jobRef = params.get('job')
+  if (jobRef) return <InvoiceFromJob jobRef={jobRef} />
+  return <InvoiceCreateForm />
+}
+
+export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -151,8 +155,11 @@ export function InvoiceCreate() {
     refetch: refetchCustomers,
   } = useServerSearch('customers', customerTerm)
   /** The customer chosen from the suggestions, until the name is edited away
-   *  from theirs. */
-  const [pickedCustomer, setPickedCustomer] = useState<{ name: string; id: string } | null>(null)
+   *  from theirs. Opened from a job card, the card's own customer starts
+   *  picked, so the invoice carries their id without a search round trip. */
+  const [pickedCustomer, setPickedCustomer] = useState<{ name: string; id: string } | null>(() =>
+    prefill?.customerId ? { name: prefill.customerName, id: prefill.customerId } : null,
+  )
   const [saved, setSaved] = useState<InvoiceResult | null>(null)
   const [issuing, setIssuing] = useState(false)
 
@@ -207,19 +214,23 @@ export function InvoiceCreate() {
       []
     ),
     initial: {
-      customerName: '',
+      customerName: prefill?.customerName ?? '',
       dueDate: dueInDays(30),
       discount: '',
       discountPercent: '',
       buyerVatNumber: '',
       notes: '',
-      lines: INITIAL_LINES,
+      lines: prefill?.lines.length ? prefill.lines : [blankLine(1)],
     },
     async onSubmit(values) {
       try {
         const created = await createInvoice(
           {
             customerName: values.customerName.trim(),
+            /* The card this draft bills, when the screen was opened from one.
+             * The server refuses to invoice a card that has not reached
+             * delivery (DF-002), which is the refusal worth surfacing. */
+            ...(prefill?.jobCardId ? { jobCardId: prefill.jobCardId } : {}),
             ...customerIdFor(pickedCustomer, customers, values.customerName),
             dueDate: values.dueDate,
             lines: values.lines.map((line) => toLineInput(line, defaultTaxId)),
@@ -346,6 +357,29 @@ export function InvoiceCreate() {
           {t('ZATCA Ready')}
         </StatusChip>
       </PageHeader>
+
+      {/* Where the draft's lines came from, when the screen was opened from a
+          card: the estimate the customer approved, or the honest absence of
+          one. A draft with no source starts empty, never from demo rows. */}
+      {prefill ? (
+        <p className="m-0 flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-inset px-3.5 py-3 text-xs text-muted">
+          <Icon name="Info" size={14} className="flex-shrink-0 text-salis-blue" />
+          {prefill.estimateCode ? (
+            <>
+              {t('Lines pulled from the approved estimate')}{' '}
+              <span dir="ltr" className="font-mono text-body">{prefill.estimateCode}</span>
+              {prefill.jobCode ? (
+                <>
+                  {' · '}
+                  {t('Job card')} <span dir="ltr" className="font-mono text-body">{prefill.jobCode}</span>
+                </>
+              ) : null}
+            </>
+          ) : (
+            t('No approved estimate on this job card. The draft starts empty.')
+          )}
+        </p>
+      ) : null}
 
       <Form form={form} className="gap-6">
         <div className={isMobile ? 'flex flex-col gap-5' : 'grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]'}>

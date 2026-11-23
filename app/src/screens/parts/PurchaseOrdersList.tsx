@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { MonoId } from '@/components/ui/MonoId'
@@ -51,6 +52,7 @@ const STATUS_LABEL: Record<PurchaseOrder['status'], string> = {
 
 export function PurchaseOrdersList() {
   const { t } = usePreferences()
+  const navigate = useNavigate()
   const isMobile = useIsMobile()
   const { data: orders = [], isLoading, isError, error, refetch } = useCollection('purchaseOrders')
 
@@ -66,7 +68,7 @@ export function PurchaseOrdersList() {
       ),
     },
     { header: 'Supplier', cell: (po) => po.supplierName },
-    { header: 'Total', cell: (po) => <Money sar={po.totalHalalas / 100} className="font-medium text-heading" /> },
+    { header: 'Total', cell: (po) => <Money halalas={po.totalHalalas} className="font-medium text-heading" /> },
     { header: 'Ordered', cell: (po) => <span className="text-muted">{po.orderedAt ?? '—'}</span> },
     { header: 'Expected', cell: (po) => <span className="text-muted">{po.expectedAt ?? '—'}</span> },
     { header: 'Status', cell: (po) => <StatusChip tone={STATUS_TONE[po.status]}>{t(STATUS_LABEL[po.status])}</StatusChip> },
@@ -81,6 +83,10 @@ export function PurchaseOrdersList() {
       columns={columns}
       rows={orders}
       rowKey={(po) => po.id}
+      /* The row opens the order: an order is a thing you go and read, not a
+       * thing you read a row of. The PO number keeps its own link to the
+       * goods receipt, which is the other thing you do with an order. */
+      onRowClick={(po) => navigate(`/purchase-order-detail?id=${encodeURIComponent(po.id)}`)}
       empty={<p className="py-8 text-center text-sm text-muted">{t('No purchase orders found')}</p>}
       mobileCard={(po) => (
         <>
@@ -91,7 +97,7 @@ export function PurchaseOrdersList() {
           />
           <MobileCardRow label={t('Supplier')} value={po.supplierName} />
           <MobileCardRow label={t('Total')}>
-            <Money sar={po.totalHalalas / 100} />
+            <Money halalas={po.totalHalalas} />
           </MobileCardRow>
           <MobileCardRow label={t('Expected')} value={po.expectedAt ?? '—'} />
         </>

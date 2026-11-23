@@ -2,6 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { repository } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { CustomerAppOrders } from '@/screens/customer-app/CustomerAppOrders'
 
 /** Customer app · My Orders (BLK-013, pack AH1). A workshop customer's orders
  *  are their job cards, estimates and invoices — read through the existing

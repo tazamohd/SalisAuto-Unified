@@ -663,6 +663,11 @@ export function odooIban(raw: string): string | null {
 export const odooImportResult = z.object({
   entity: z.enum(ODOO_IMPORT_ENTITIES),
   dryRun: z.boolean(),
+  /** P0-1 (O1): whether the server will commit a real run right now. The
+   *  importer's group-matching is being reworked and a real run is refused
+   *  unless `ODOO_IMPORT_ENABLED=true`; a dry run reports this so the screen
+   *  can say so before the owner clicks Import. */
+  commitAvailable: z.boolean(),
   /** Data rows read from the file. */
   rows: z.number().int().min(0),
   /** New accounts (or contacts) that are not archived. */

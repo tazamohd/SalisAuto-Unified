@@ -51,10 +51,14 @@ test.describe('Live API — invoice issued, paid and persisted', () => {
 
     await signIn(page)
     await page.goto('/invoice-create')
-    // The default due date (+30 days) and the seven default lines stand; the
-    // owner's approval ceiling is unlimited, so issuing is allowed.
+    // P0-3 (C1): the draft starts empty — the work is typed, never seeded.
+    // The default due date (+30 days) stands; the owner's approval ceiling is
+    // unlimited, so issuing is allowed. One line at 310 SAR + 15% VAT prices
+    // at 356.50 SAR in the provisional summary before the server reprices it.
     await page.locator('[name=customerName]').fill(customerName)
-    await expect(page.getByText('2,116.00 SAR').first()).toBeVisible()
+    await page.getByLabel('Description').first().fill('Live brake service')
+    await page.getByLabel('Unit Price').first().fill('310')
+    await expect(page.getByText('356.50 SAR').first()).toBeVisible()
 
     await page.getByRole('button', { name: 'Send Invoice' }).click()
     await expect(page).toHaveURL(/\/invoice-detail\?id=INV-/)
@@ -69,7 +73,7 @@ test.describe('Live API — invoice issued, paid and persisted', () => {
      * back is the settled card's own button rather than «Done». */
     await page.getByRole('button', { name: 'Record payment' }).click()
     await expect(page).toHaveURL(/\/invoice-payment\?id=/)
-    await page.locator('[name=amount]').fill('2116.00')
+    await page.locator('[name=amount]').fill('356.50')
     await page.locator('[name=method]').selectOption('Cash')
     await page.getByRole('button', { name: 'Record payment' }).click()
     /* The settled card's own status line, not the toast: both say «Payment

@@ -245,8 +245,23 @@ describe('who may use it', () => {
     expect((await api('GET', `/ai/assistant/threads/${id}`, owner)).statusCode).toBe(404)
   })
 
-  it('lets an advisor read the prompt templates but not author one', async () => {
-    expect((await api('GET', '/ai/templates', advisor)).statusCode).toBe(200)
+  it('lets an advisor read the prompt catalogue but not the prompt bodies, and not author one', async () => {
+    const listed = await api('GET', '/ai/templates', advisor)
+    expect(listed.statusCode).toBe(200)
+    /* L5 (P0-4): the catalogue — keys, titles, versions, badges — is readable
+     *  by every role that may use AI; the prompt BODY reaches only a role
+     *  holding `aiadmin:v`. The row without it must be complete otherwise. */
+    const rows = (listed.json() as { data: { body?: string; title?: string; version?: number }[] }).data
+    expect(rows.length).toBeGreaterThan(0)
+    for (const row of rows) {
+      expect(row.body, 'no prompt body for a non-aiadmin role').toBeUndefined()
+      expect(row.title).toBeTruthy()
+      expect(typeof row.version).toBe('number')
+    }
+    /* The owner, who holds aiadmin:v, still reads the full text. */
+    const ownerRows = ((await api('GET', '/ai/templates', owner)).json() as { data: { body?: string }[] }).data
+    expect(ownerRows.length).toBeGreaterThan(0)
+    for (const row of ownerRows) expect(typeof row.body).toBe('string')
     const created = await api('POST', '/ai/templates', advisor, {
       templateKey: 'assistant.system',
       locale: 'en',

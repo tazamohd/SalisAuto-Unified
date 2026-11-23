@@ -700,8 +700,23 @@ export interface SubscriptionRequestRow {
 }
 
 export interface SubscriptionOverview {
+  /** The code the organization is on (`organizations.plan`). */
   plan: string
+  /** The catalogue's names for that code (`saas_plans`), null when the
+   *  catalogue does not list it. Optional: a server older than the field
+   *  sends neither. */
+  planName?: string | null
+  planNameAr?: string | null
   requests: SubscriptionRequestRow[]
+}
+
+/** The plan as a person reads it: the catalogue's name in the reader's
+ *  language, the other language's name when only that one is recorded, and
+ *  the bare code only when the catalogue does not list the plan at all. */
+export function subscriptionPlanLabel(overview: SubscriptionOverview, language: string): string {
+  const ar = overview.planNameAr?.trim() || null
+  const en = overview.planName?.trim() || null
+  return (language === 'ar' ? (ar ?? en) : (en ?? ar)) ?? overview.plan
 }
 
 export interface SubscriptionApi {

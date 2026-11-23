@@ -194,7 +194,7 @@ PostgreSQL, accessed through Drizzle ORM. 287 tables, 5259 columns, 171 migratio
 | --- | --- | --- |
 | Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 316 tables |
 | Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 316 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 35 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 36 tables |
 | Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 316 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |

@@ -96,7 +96,7 @@ function initials(name: string): string {
  *  stays mounted across navigation and the app does not refetch on window
  *  focus, and decisions are made on screens that do not invalidate this
  *  query, so without a poll the count would hold whatever it read first. */
-const APPROVALS_POLL_MS = 60_000
+export const APPROVALS_POLL_MS = 60_000
 
 /** Items in the server's approvals queue the caller may decide — the same
  *  query the inbox runs. `0` without a live API: there is no queue to count. */
