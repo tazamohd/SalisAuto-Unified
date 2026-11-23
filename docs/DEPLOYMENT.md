@@ -133,6 +133,60 @@ something that runs:
   probes — see [Operations](OPERATIONS.md).
 - Needs a migration step that runs before, not alongside, the new version.
 
+### Vercel (API) — `api.salisauto.app`
+
+The API has a Vercel manifest at `server/vercel.json`. A Vercel project named
+`salisauto-api` with root directory `server` deploys it; the custom domain
+`api.salisauto.app` is attached to that project. The deployable unit is one
+serverless function:
+
+- `server/scripts/vercel-bundle.mjs` (the Vercel build command) bundles
+  `server/src/vercel.ts` and everything it imports — including the shared
+  `@salis/contract` sources outside the root directory — into
+  `server/dist/vercel.mjs` with esbuild, and copies the ZATCA XSD files next to
+  it. Node dependencies stay external and come from `npm ci`.
+- `server/api/index.js` re-exports that bundle; `server/vercel.json` rewrites
+  every path to it and includes `dist/**` in the function.
+- `server/src/vercel.ts` boots Fastify once per function instance (`env()`,
+  `createDb`, `assertNotSuperuser`, `buildApp`, `app.ready()`) and hands each
+  request to the Fastify HTTP server. Nothing listens on a port.
+
+Vercel builds every push and every pull request; the production branch is
+`main`. Differences from a long-running process:
+
+| Concern | On Vercel |
+|---------|-----------|
+| Connections | Each function instance has its own pool. Keep `DATABASE_POOL_MAX` small (5) and connect through a transaction-mode pooler (the client sets `prepare: false`, so one works). |
+| Uploads | The filesystem is read-only. `STORAGE_DRIVER=local` (the default) boots but every upload fails; set `STORAGE_DRIVER=s3` and the S3 variables for media and documents. |
+| Scheduled work | In-process `setInterval` jobs only run while an instance is warm. Run the cron scripts from a scheduler instead (`deploy/staging/README.md` lists them). |
+| Proxy | `TRUST_PROXY=true` so rate limits and audit rows see the client address. |
+| Migrations | Still a discrete step: `npm run db:migrate` from `server/` with the production `DATABASE_URL` / `DATABASE_ADMIN_URL`, before the deployment that needs them. Vercel never runs migrations. |
+
+Non-secret variables set on the project (production and preview):
+`NODE_ENV=production`, `TRUST_PROXY=true`, `DATABASE_POOL_MAX=5`,
+`CORS_ORIGINS=https://app.salisauto.app,https://www.salisauto.app`,
+`APP_PUBLIC_URL=https://app.salisauto.app`,
+`APPROVAL_LINK_URL_BASE=https://app.salisauto.app/estimate-approval`,
+`VEHICLE_HISTORY_URL_BASE=https://app.salisauto.app/shared-vehicle-history`,
+`PUBLIC_LEAD_BOOTSTRAP=true` with the placeholder `PUBLIC_LEAD_ORG_ID` (replace
+both once the first organisation exists), `LOG_LEVEL=info`.
+
+Secrets are entered in the Vercel dashboard as sensitive environment variables
+and never committed or pasted anywhere else: `DATABASE_URL` (the non-superuser
+application role; boot refuses a superuser), optionally `DATABASE_ADMIN_URL`,
+`JWT_SECRET` (at least 32 bytes), `FIELD_ENCRYPTION_KEYS` (`1:<base64 32-byte key>`),
+and the S3 variables when `STORAGE_DRIVER=s3`. The first deployment fails its
+`/ready` probe until these exist.
+
+Because cookies are `SameSite`, the API shares the registrable domain with the
+app (`api.salisauto.app` with `app.salisauto.app`). The app's shipped CSP names
+the API origin in `app/api-config.mjs` (`API_CSP_ORIGINS`); a production build
+of the app sets `VITE_API_URL=https://api.salisauto.app/api/v1` and
+`SALIS_BUILD_KIND=production`, and `check-api-config` refuses any other origin.
+
+Verify a deployment with `GET https://api.salisauto.app/health` (process up)
+and `GET https://api.salisauto.app/ready` (database reachable).
+
 ### Migrations at deploy time
 
 1. Migrations are forward-only.
@@ -148,7 +202,7 @@ something that runs:
 
 | Blocker | Why it blocks |
 |---------|---------------|
-| No API deployment manifest | The API cannot be deployed reproducibly |
+| No API deployment manifest for a long-running host | `server/vercel.json` covers Vercel only; Docker/VM deployment still has no manifest |
 | No database provisioning manifest | Environment parity is unverifiable |
 | No environment promotion path documented | Staging and production are not distinguished |
 | No rollback procedure | Recovery from a bad release is improvised |

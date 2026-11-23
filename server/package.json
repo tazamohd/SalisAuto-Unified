@@ -33,7 +33,8 @@
     "zatca:sandbox": "tsx scripts/zatca-sandbox.ts",
     "expiry:sweep": "tsx scripts/expiry-sweep.ts",
     "audit:rls-coverage": "tsx scripts/check-rls-coverage.ts",
-    "check:mvp-coverage": "tsx scripts/mvp-coverage-check.ts"
+    "check:mvp-coverage": "tsx scripts/mvp-coverage-check.ts",
+    "build:vercel": "node scripts/vercel-bundle.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.128.0",

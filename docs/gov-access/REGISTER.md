@@ -953,3 +953,5 @@ Neighbours kept apart on purpose: G-23 and G-24 are separate from G-06 because f
 
 
 **Fixture-lane e2e repair (`app/e2e/inventory.spec.ts`, `app/e2e/workshop-flow.spec.ts`) checked, 2026-11-20** — none found or touched; no row in the table above changed. Only two Playwright specs were brought in line with the current Inventory, Supplier quotes, Purchase order, Job detail and Workshop estimate screens on the fixture build; no screen, route, port, adapter, credential, endpoint, migration or `gov_integrations` row was added, read or changed, and no government, payment or other regulated-provider endpoint was called.
+
+**Vercel API deployment (`server/vercel.json`, `server/src/vercel.ts`, `server/scripts/vercel-bundle.mjs`, app CSP origin) checked, 2026-11-23** — none found or touched; no row in the table above changed. The change packages the existing Fastify server as a Vercel function at `api.salisauto.app` and names that origin in the app's CSP; no screen, route, port, adapter, credential, endpoint, migration or `gov_integrations` row was added, read or changed, and no government, payment or other regulated-provider endpoint was called.

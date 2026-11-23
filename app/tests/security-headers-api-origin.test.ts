@@ -20,6 +20,7 @@
  *     rather than half-understood.
  */
 import { describe, expect, it } from 'vitest'
+import { API_CSP_ORIGINS } from '../api-config.mjs'
 import { connectSources, SECURITY_HEADERS } from '../security-headers.mjs'
 
 describe('the connect-src origins', () => {
@@ -60,9 +61,24 @@ describe('the connect-src origins', () => {
   })
 
   it('is what the shipped policy actually carries', () => {
+    /* The shipped policy is 'self', the VITE_API_URL origin, and the
+     * cross-origin API origins `app/api-config.mjs` names — de-duplicated, in
+     * that order. `scripts/check-api-config.mjs` refuses a build whose
+     * VITE_API_URL and that list disagree, so the list never widens the policy
+     * past the API the app is built against. */
     const csp = SECURITY_HEADERS['Content-Security-Policy']
     const connectSrc = /connect-src ([^;]*)/.exec(csp)?.[1]?.trim() ?? ''
-    expect(connectSrc).toBe(connectSources(process.env.VITE_API_URL).join(' '))
+    const expected = [...new Set([...connectSources(process.env.VITE_API_URL), ...API_CSP_ORIGINS])]
+    expect(connectSrc).toBe(expected.join(' '))
     expect(connectSrc.startsWith("'self'")).toBe(true)
+  })
+
+  it('names every cross-origin API the config lists, once', () => {
+    const csp = SECURITY_HEADERS['Content-Security-Policy']
+    const connectSrc = /connect-src ([^;]*)/.exec(csp)?.[1]?.trim() ?? ''
+    const sources = connectSrc.split(/\s+/)
+    for (const origin of API_CSP_ORIGINS) {
+      expect(sources.filter((source) => source === origin)).toHaveLength(1)
+    }
   })
 })
