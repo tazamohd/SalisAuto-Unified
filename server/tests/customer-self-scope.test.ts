@@ -265,6 +265,52 @@ describe('booking an appointment', () => {
     expect(second.payload).not.toContain('ABC 1234')
   })
 
+  it('still sees the other booking when the probe is owned by a role RLS binds', async () => {
+    /* The test database's migration role is a superuser, which no policy
+     * binds, so the case above would pass even if the probe kept the
+     * customer's `self` scope inside its body. A deployment whose owner is an
+     * ordinary role gets no such pass. Hand both halves to the application
+     * role for the duration of this test and ask the same question. */
+    const owners = (await admin.db.execute(sql`
+      select p.proname as name, pg_get_userbyid(p.proowner) as owner
+        from pg_proc p
+       where p.proname in ('appointment_bay_taken', 'appointment_bay_taken_probe')
+    `)) as unknown as { name: string; owner: string }[]
+    expect(owners).toHaveLength(2)
+    const role = decodeURIComponent(new URL(harness.env.DATABASE_URL).username)
+    if (!role) throw new Error('DATABASE_URL names no application role')
+    const [super_] = (await admin.db.execute(
+      sql`select rolsuper, rolbypassrls from pg_roles where rolname = ${role}`,
+    )) as unknown as { rolsuper: boolean; rolbypassrls: boolean }[]
+    expect(super_).toEqual({ rolsuper: false, rolbypassrls: false })
+
+    const reown = async (to: (name: string) => string) => {
+      for (const { name } of owners) {
+        const signature =
+          name === 'appointment_bay_taken'
+            ? 'appointment_bay_taken(varchar, date, integer, integer, varchar)'
+            : 'appointment_bay_taken_probe(text, varchar, date, integer, integer, varchar)'
+        await admin.db.execute(sql.raw(`alter function ${signature} owner to "${to(name)}"`))
+      }
+    }
+    await reown(() => role)
+    try {
+      const slot = { ...booking, scheduledDate: '2026-09-04', timeLabel: '10:00 AM', startMinute: 600 }
+      const first = await book(await customerToken(ahmed.customerId), slot)
+      expect(first.statusCode).toBe(201)
+
+      const second = await book(await customerToken(fatima.customerId), {
+        ...slot,
+        customerName: 'Fatima Al-Zahrani',
+        timeLabel: '10:30 AM',
+        startMinute: 630,
+      })
+      expect(second.statusCode).toBe(422)
+    } finally {
+      await reown((name) => owners.find((o) => o.name === name)!.owner)
+    }
+  })
+
   it('starts as a request: status forced to awaiting and no technician taken from the body', async () => {
     const bearer = await customerToken(ahmed.customerId)
     const created = await book(bearer, {
