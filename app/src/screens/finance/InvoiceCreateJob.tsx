@@ -29,6 +29,10 @@ export interface JobPrefill {
   customerName: string
   estimateCode: string | null
   lines: DraftLine[]
+  /** The approved estimate's discount as the SAR text the form's discount
+   *  field holds, or '' when it carried none — so the invoice bills what the
+   *  customer approved, not the undiscounted line total. */
+  discount: string
 }
 
 /** One approved estimate line as the editor holds it. Estimate lines are
@@ -46,6 +50,12 @@ function draftFromEstimateLine(row: EstimateLineRow, index: number): DraftLine {
     taxId: '',
     incomeAccountId: '',
   }
+}
+
+/** An estimate's stored discount as the form's SAR text; '' for none. */
+function discountText(halalas: unknown): string {
+  const value = typeof halalas === 'number' ? halalas : Number(halalas ?? 0)
+  return Number.isFinite(value) && value > 0 ? String(fromHalalas(value)) : ''
 }
 
 export function InvoiceFromJob({ jobRef }: { jobRef: string }) {
@@ -100,6 +110,7 @@ export function InvoiceFromJob({ jobRef }: { jobRef: string }) {
     customerName: row.cust ?? '',
     estimateCode: (approved?.id ?? approved?._id) ?? null,
     lines: (lines.data?.rows ?? []).map(draftFromEstimateLine),
+    discount: discountText(approved?.discountHalalas),
   }
   return <InvoiceCreateForm prefill={prefill} />
 }

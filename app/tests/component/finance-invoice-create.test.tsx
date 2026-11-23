@@ -58,6 +58,16 @@ vi.mock('@/data/repository', async (importOriginal) => {
   } as unknown as typeof import('@/data/repository')
 })
 
+vi.mock('@/screens/workshop/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/screens/workshop/api')>()
+  return {
+    ...actual,
+    fetchEstimateLines: async () => ({
+      rows: [{ id: 'L1', description: 'Brake pads', kind: 'part', qty: 1, unitPriceHalalas: 40_000, partSku: null }],
+    }),
+  }
+})
+
 beforeEach(() => {
   h.created = []
   h.rejectCreate = null
@@ -65,6 +75,21 @@ beforeEach(() => {
 })
 
 describe('Create invoice', () => {
+  it('bills a job card at the approved estimate, discount included', async () => {
+    h.rows.jobs = [{ _id: 'J1', id: 'A1B2C3D4', cust: 'Noura Al-Qahtani', customerId: 'C1' }]
+    h.rows.estimates = [
+      { _id: 'E1', id: 'EST-9001', status: 'approved', jobCardId: 'J1', discountHalalas: 5_000 },
+    ]
+    const user = userEvent.setup()
+    renderWithProviders(<InvoiceCreate />, { role: 'owner', route: '/invoice-create?job=J1' })
+
+    expect(await screen.findByLabelText('Discount')).toHaveValue('50')
+    await user.click(screen.getByRole('button', { name: 'Save Draft' }))
+
+    await waitFor(() => expect(h.created).toHaveLength(1))
+    expect(h.created[0]).toMatchObject({ jobCardId: 'J1', discountHalalas: 5_000 })
+  })
+
   it('refuses the screen to a role that may not raise invoices', async () => {
     renderWithProviders(<InvoiceCreate />, { role: 'technician' })
 

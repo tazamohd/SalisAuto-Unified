@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -38,6 +38,11 @@ interface DraftLine {
   key: number
   kind: 'part' | 'labour'
   desc: string
+  /** The line's Arabic description as the server holds it (a canned job's
+   *  bilingual line). Carried through every save so a quantity-only edit does
+   *  not erase it; dropped once the English description is changed, since
+   *  the Arabic no longer describes the same thing. */
+  descAr: string | null
   qty: string
   /** SAR as typed; halalas only at the boundary. */
   unit: string
@@ -57,6 +62,7 @@ function fromServer(rows: readonly EstimateLineRow[]): DraftLine[] {
     key: index + 1,
     kind: row.kind === 'labour' ? 'labour' : 'part',
     desc: row.description ?? '',
+    descAr: row.descriptionAr ?? null,
     qty: String(row.qty ?? 1),
     unit: String(fromHalalas(row.unitPriceHalalas ?? 0)),
     partSku: row.partSku ?? '',
@@ -64,7 +70,7 @@ function fromServer(rows: readonly EstimateLineRow[]): DraftLine[] {
 }
 
 function blank(key: number, kind: DraftLine['kind']): DraftLine {
-  return { key, kind, desc: '', qty: '1', unit: '', partSku: '' }
+  return { key, kind, desc: '', descAr: null, qty: '1', unit: '', partSku: '' }
 }
 
 export function DraftLinesEditor({
@@ -87,6 +93,15 @@ export function DraftLinesEditor({
   const [rows, setRows] = useState<DraftLine[]>(() => fromServer(serverRows))
   const [dirty, setDirty] = useState(false)
   const [saving, setSaving] = useState(false)
+  /** Bumped on every edit. A save clears `dirty` only when no edit landed
+   *  while its request was in flight — otherwise the newer edits would be
+   *  overwritten by the server rows the moment `dirty` went false. */
+  const revision = useRef(0)
+
+  function touch() {
+    revision.current += 1
+    setDirty(true)
+  }
 
   /* The server's rows are the truth the editor starts from; they change
    * under it only when a save of its own comes back (or the canned-job panel
@@ -102,17 +117,23 @@ export function DraftLinesEditor({
   }, [openFindings, rows])
 
   function update(key: number, patch: Partial<DraftLine>) {
-    setDirty(true)
-    setRows((current) => current.map((row) => (row.key === key ? { ...row, ...patch } : row)))
+    touch()
+    setRows((current) =>
+      current.map((row) => {
+        if (row.key !== key) return row
+        const descChanged = patch.desc !== undefined && patch.desc !== row.desc
+        return { ...row, ...patch, ...(descChanged ? { descAr: null } : {}) }
+      }),
+    )
   }
 
   function add(kind: DraftLine['kind']) {
-    setDirty(true)
+    touch()
     setRows((current) => [...current, blank(current.length + 1, kind)])
   }
 
   function remove(key: number) {
-    setDirty(true)
+    touch()
     setRows((current) => current.filter((row) => row.key !== key).map((row, index) => ({ ...row, key: index + 1 })))
   }
 
@@ -120,7 +141,7 @@ export function DraftLinesEditor({
    *  own words as the description, priced by whoever is editing. Kind starts
    *  as a part (most findings name one) and is one select away from labour. */
   function addFinding(finding: EditableFinding) {
-    setDirty(true)
+    touch()
     setRows((current) => [
       ...current,
       { ...blank(current.length + 1, 'part'), desc: finding.item },
@@ -128,7 +149,7 @@ export function DraftLinesEditor({
   }
 
   function addAllFindings() {
-    setDirty(true)
+    touch()
     setRows((current) => [
       ...current,
       ...findingsPending.map((finding, index) => ({ ...blank(current.length + 1 + index, 'part'), desc: finding.item })),
@@ -167,15 +188,17 @@ export function DraftLinesEditor({
       return
     }
     setSaving(true)
+    const submitted = revision.current
     try {
       await replaceEstimateLines(estimateRef, rows.map((row) => ({
         description: row.desc.trim(),
+        ...(row.descAr?.trim() ? { descriptionAr: row.descAr.trim() } : {}),
         kind: row.kind,
         qty: Number(row.qty),
         unitPriceHalalas: Math.max(0, toHalalas(row.unit) ?? 0),
         ...(row.kind === 'part' && row.partSku.trim() ? { partSku: row.partSku.trim() } : {}),
       })))
-      setDirty(false)
+      if (revision.current === submitted) setDirty(false)
       await client.invalidateQueries({ queryKey: ['estimate-lines', estimateRef] })
       await client.invalidateQueries({ queryKey: queryKeys.all('estimates') })
       toast.show({ title: t('Lines saved'), description: t('The server re-priced the estimate.') })

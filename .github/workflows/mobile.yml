@@ -72,6 +72,22 @@ jobs:
         id: version
         run: node scripts/mobile-version.mjs
 
+      # Runs before the web build: VITE_MOBILE_BUILD_SIGNED below reads
+      # this step's output, and an output read before its step runs is empty.
+      # Decoded to the runner's temp directory, never the workspace, and
+      # deleted in the last step whatever happens in between.
+      - name: Signing key
+        id: signing
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No Android signing secrets — building an unsigned debug APK."
+            exit 0
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/salis-release.jks"
+          echo "SALIS_ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/salis-release.jks" >> "$GITHUB_ENV"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
       - name: Build the web app
         # The packaged app ships the fixture demo — there is no API origin in
         # the bundle — so the build declares that rather than leaving it to
@@ -93,20 +109,6 @@ jobs:
 
       - name: Sync into the Android project
         run: npx cap sync android
-
-      # Decoded to the runner's temp directory, never the workspace, and
-      # deleted in the last step whatever happens in between.
-      - name: Signing key
-        id: signing
-        run: |
-          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "signed=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::No Android signing secrets — building an unsigned debug APK."
-            exit 0
-          fi
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/salis-release.jks"
-          echo "SALIS_ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/salis-release.jks" >> "$GITHUB_ENV"
-          echo "signed=true" >> "$GITHUB_OUTPUT"
 
       - name: Build
         working-directory: app/android
@@ -182,21 +184,8 @@ jobs:
         id: version
         run: node scripts/mobile-version.mjs
 
-      - name: Build the web app
-        # Same declaration as the Android build: the packaged app ships the
-        # fixture demo, and says so. VITE_MOBILE_BUILD_* is the same run stamp
-        # the Android job passes — see that job's comment.
-        env:
-          SALIS_BUILD_KIND: demo
-          VITE_MOBILE_BUILD_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          VITE_MOBILE_BUILD_VERSION: ${{ steps.version.outputs.name }}
-          VITE_MOBILE_BUILD_CODE: ${{ steps.version.outputs.code }}
-          VITE_MOBILE_BUILD_SIGNED: ${{ steps.signing.outputs.signed }}
-        run: npm run build
-
-      - name: Sync into the iOS project
-        run: npx cap sync ios
-
+      # Runs before the web build, for the same reason as the Android job's
+      # signing step: the bundle stamps this step's `signed` output.
       # A throwaway keychain holding the distribution certificate, and the
       # provisioning profile installed where Xcode looks for it. Both live under
       # the runner's temp directory and are removed in the last step.
@@ -232,6 +221,21 @@ jobs:
           echo "SALIS_KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
           echo "SALIS_PROFILE_UUID=$PROFILE_UUID" >> "$GITHUB_ENV"
           echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build the web app
+        # Same declaration as the Android build: the packaged app ships the
+        # fixture demo, and says so. VITE_MOBILE_BUILD_* is the same run stamp
+        # the Android job passes — see that job's comment.
+        env:
+          SALIS_BUILD_KIND: demo
+          VITE_MOBILE_BUILD_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          VITE_MOBILE_BUILD_VERSION: ${{ steps.version.outputs.name }}
+          VITE_MOBILE_BUILD_CODE: ${{ steps.version.outputs.code }}
+          VITE_MOBILE_BUILD_SIGNED: ${{ steps.signing.outputs.signed }}
+        run: npm run build
+
+      - name: Sync into the iOS project
+        run: npx cap sync ios
 
       - name: Build
         env:

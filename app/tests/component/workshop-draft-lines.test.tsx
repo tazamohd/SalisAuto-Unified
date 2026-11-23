@@ -172,6 +172,29 @@ describe('WorkshopEstimate — the draft line editor', () => {
     expect(lines[1]).not.toHaveProperty('partSku')
   })
 
+  it('keeps the Arabic of a bilingual line description through a quantity-only edit, and drops it once the English changes', async () => {
+    h.serverLines = [
+      { id: 'L1', description: 'Oil change', descriptionAr: 'تغيير الزيت', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 },
+      { id: 'L2', description: 'Wheel alignment', descriptionAr: 'ضبط الزوايا', kind: 'labour', qty: 1, unitPriceHalalas: 15_000 },
+    ]
+    const user = userEvent.setup()
+    renderWithProviders(<WorkshopEstimate />, { role: 'advisor', route: '/workshop-estimate?id=A1B2C3D4' })
+
+    await screen.findByText('Edit draft lines')
+    await waitFor(() => expect(screen.getAllByLabelText('Hours')).toHaveLength(2))
+    const hours = screen.getAllByLabelText('Hours')[0]!
+    await user.clear(hours)
+    await user.type(hours, '2')
+    await user.type(screen.getAllByLabelText('Description')[1]!, ' (4 wheels)')
+    await user.click(screen.getByRole('button', { name: 'Save lines' }))
+
+    await waitFor(() => expect(h.replaced).toHaveLength(1))
+    const lines = h.replaced[0]![1] as Record<string, unknown>[]
+    expect(lines[0]).toMatchObject({ description: 'Oil change', descriptionAr: 'تغيير الزيت', qty: 2 })
+    expect(lines[1]).toMatchObject({ description: 'Wheel alignment (4 wheels)' })
+    expect(lines[1]).not.toHaveProperty('descriptionAr')
+  })
+
   it('is gone once the estimate is sent — the tables are the record', async () => {
     /* The sent estimate: the same card, put forward. The mock's rows are
      * hoisted state, so the swap happens before the first render. */

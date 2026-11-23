@@ -216,7 +216,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
     initial: {
       customerName: prefill?.customerName ?? '',
       dueDate: dueInDays(30),
-      discount: '',
+      discount: prefill?.discount ?? '',
       discountPercent: '',
       buyerVatNumber: '',
       notes: '',

@@ -101,29 +101,34 @@ export function UserSettings() {
   /* The account record and the saved choices, one read. Gated on the
    * accessor, like every live-only slice: on a build with no API it is null,
    * the query never fires, and the screen runs on the local values below. */
+  /* Keyed by the signed-in account: the QueryClient outlives a sign-out, so
+   * an unscoped key would show the previous user's name, email and saved
+   * language/theme to whoever signs in next on this workstation. */
+  const accountId = user?.id ?? null
+  const preferencesKey = ['user-preferences', accountId] as const
   const preferences = useQuery<UserPreferencesView>({
-    queryKey: ['user-preferences'],
+    queryKey: preferencesKey,
     queryFn: () => userPreferencesApi!.read(),
     enabled: userPreferencesApi !== null,
   })
   const save = useMutation({
     mutationFn: (patch: { language?: 'ar' | 'en'; theme?: 'light' | 'dark' }) => userPreferencesApi!.update(patch),
-    onSuccess: (view) => queryClient.setQueryData(['user-preferences'], view),
+    onSuccess: (view) => queryClient.setQueryData(preferencesKey, view),
   })
 
   /* Apply the server's choices the first time they arrive — the account's
    * language and theme follow the login, on this device too. One-shot: after
    * that, what the user picks here wins until the next sign-in. Refuses to
    * flip while a save is in flight, so a choice made mid-read is not undone. */
-  const applied = useRef(false)
+  const applied = useRef<string | null | undefined>(undefined)
   useEffect(() => {
-    if (applied.current || save.isPending) return
+    if (applied.current === accountId || save.isPending) return
     const view = preferences.data
     if (!view) return
-    applied.current = true
+    applied.current = accountId
     if (view.language && view.language !== language) setLanguage(view.language)
     if (view.theme && view.theme !== theme) setTheme(view.theme)
-  }, [preferences.data, save.isPending, language, theme, setLanguage, setTheme])
+  }, [accountId, preferences.data, save.isPending, language, theme, setLanguage, setTheme])
 
   function pickLanguage(next: 'ar' | 'en') {
     setLanguage(next)
