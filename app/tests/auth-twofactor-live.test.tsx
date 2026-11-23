@@ -83,6 +83,46 @@ describe('TwoFactorVerification (live, with a sign-in ticket)', () => {
   })
 })
 
+describe('TwoFactorVerification (live, recovery code)', () => {
+  it('accepts a recovery code the six-digit field cannot hold and sends it whole', async () => {
+    state.verifySecondFactor.mockResolvedValue({ ok: true, role: 'owner', mustChangePassword: false })
+    const user = userEvent.setup()
+    mount({ mfaToken: 'ticket' })
+
+    await user.click(screen.getByRole('button', { name: 'Use a recovery code instead' }))
+    await user.type(screen.getByLabelText('Recovery code'), 'abcd2-efgh3')
+    await user.click(screen.getByRole('button', { name: 'Verify' }))
+
+    expect(state.verifySecondFactor).toHaveBeenCalledWith('ticket', 'abcd2-efgh3')
+    expect(await screen.findByText('Dashboard landed')).toBeInTheDocument()
+  })
+
+  it('refuses a short recovery code before asking the server', async () => {
+    const user = userEvent.setup()
+    mount({ mfaToken: 'ticket' })
+
+    await user.click(screen.getByRole('button', { name: 'Use a recovery code instead' }))
+    await user.type(screen.getByLabelText('Recovery code'), 'abcd2{Enter}')
+
+    expect(await screen.findByText('Enter the 10-character recovery code')).toBeInTheDocument()
+    expect(state.verifySecondFactor).not.toHaveBeenCalled()
+  })
+
+  it('switches back to the authenticator code', async () => {
+    const user = userEvent.setup()
+    mount({ mfaToken: 'ticket' })
+
+    await user.click(screen.getByRole('button', { name: 'Use a recovery code instead' }))
+    await user.click(screen.getByRole('button', { name: 'Use the code from your authenticator app instead' }))
+    expect(field()).toBeInTheDocument()
+  })
+
+  it('is not offered without a ticket, where no code can be checked', () => {
+    mount()
+    expect(screen.queryByRole('button', { name: 'Use a recovery code instead' })).toBeNull()
+  })
+})
+
 describe('TwoFactorVerification (live, no ticket)', () => {
   it('says the factor is unavailable rather than accepting an unverifiable code', async () => {
     const user = userEvent.setup()

@@ -5,6 +5,7 @@ import { AuthLayout } from '@/components/shell/AuthLayout'
 import { AuthCard } from '@/components/shell/AuthCard'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
 import { Icon } from '@/components/ui/Icon'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -20,6 +21,8 @@ import { OneTimeCodeInput } from './OneTimeCodeInput'
 import { resendRefusal, twoFactorRefusal, verifyRefusal, type CodeRefusal } from './otpRefusal'
 
 const CODE_LENGTH = 6
+/** Letters and digits in a recovery code, without its dash (`generateRecoveryCodes`). */
+const RECOVERY_CODE_LENGTH = 10
 /** Resend throttle from README §6b — the server enforces the same 60 seconds
  *  and answers 429 with a `retry-after`; this is the client half of it. */
 const RESEND_SECONDS = 60
@@ -370,10 +373,28 @@ export function TwoFactorVerification() {
   /* An expired ticket cannot be retried here: only a new password step
    * issues another, so the prompt says so and links back to it. */
   const [expired, setExpired] = useState(false)
+  /* Someone who has lost their authenticator signs in with one of the
+   * recovery codes issued at enrolment (`xxxxx-xxxxx`, letters and digits),
+   * which the six-digit field cannot hold. Only a live sign-in has them. */
+  const [recovery, setRecovery] = useState(false)
+  const [recoveryCode, setRecoveryCode] = useState('')
+  const canUseRecovery = live && ticket !== null
+
+  function switchMode(next: boolean) {
+    setRecovery(next)
+    setCode('')
+    setRecoveryCode('')
+    setError(null)
+  }
 
   async function verify(entered: string) {
     if (busy) return
-    if (entered.length < CODE_LENGTH) {
+    if (recovery) {
+      if (recoveryCode.toLowerCase().replace(/[^a-z0-9]/g, '').length !== RECOVERY_CODE_LENGTH) {
+        setError(t('Enter the 10-character recovery code'))
+        return
+      }
+    } else if (entered.length < CODE_LENGTH) {
       setError(t('Enter the 6-digit code'))
       return
     }
@@ -386,11 +407,12 @@ export function TwoFactorVerification() {
         return
       }
       setBusy(true)
-      const result = await verifySecondFactor(ticket, entered)
+      const result = await verifySecondFactor(ticket, recovery ? recoveryCode.trim() : entered)
       setBusy(false)
       if (!result.ok) {
         const refusal = twoFactorRefusal(result)
         setCode('')
+        setRecoveryCode('')
         setError(t(refusal.key))
         setExpired(refusal.expired)
         return
@@ -417,21 +439,56 @@ export function TwoFactorVerification() {
         icon="ShieldCheck"
         title={t('Two-Factor Verification')}
         titleEn="Two-Factor Verification"
-        description={t('Enter the code from your authenticator app')}
+        description={
+          recovery
+            ? t('Enter one of the recovery codes you saved when you turned on two-factor sign-in')
+            : t('Enter the code from your authenticator app')
+        }
         className={isMobile ? 'p-4' : undefined}
       >
-        <OneTimeCodeInput
-          value={code}
-          onChange={(next) => {
-            setCode(next)
-            if (error) setError(null)
-          }}
-          onComplete={(entered) => void verify(entered)}
-          length={CODE_LENGTH}
-          autoFocus
-          label={t('Verification code')}
-          invalid={error !== null || undefined}
-        />
+        {recovery ? (
+          <form
+            className="mb-4 flex flex-col gap-1.5"
+            onSubmit={(event) => {
+              event.preventDefault()
+              void verify(recoveryCode)
+            }}
+          >
+            <label htmlFor="recovery-code" className="text-sm font-semibold leading-5 text-heading">
+              {t('Recovery code')}
+            </label>
+            <Input
+              id="recovery-code"
+              size="lg"
+              autoFocus
+              autoComplete="one-time-code"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="xxxxx-xxxxx"
+              value={recoveryCode}
+              invalid={error !== null}
+              onChange={(event) => {
+                setRecoveryCode(event.target.value)
+                if (error) setError(null)
+              }}
+              dir="ltr"
+              className="font-mono"
+            />
+          </form>
+        ) : (
+          <OneTimeCodeInput
+            value={code}
+            onChange={(next) => {
+              setCode(next)
+              if (error) setError(null)
+            }}
+            onComplete={(entered) => void verify(entered)}
+            length={CODE_LENGTH}
+            autoFocus
+            label={t('Verification code')}
+            invalid={error !== null || undefined}
+          />
+        )}
         <CodeError message={error} />
         {expired ? (
           <Link
@@ -446,6 +503,15 @@ export function TwoFactorVerification() {
             {t('Verify')}
           </Button>
         )}
+        {canUseRecovery && !expired ? (
+          <button
+            type="button"
+            onClick={() => switchMode(!recovery)}
+            className="mt-3 inline-flex min-h-11 w-full cursor-pointer items-center justify-center border-none bg-transparent p-0 text-sm font-semibold text-salis-blue focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+          >
+            {recovery ? t('Use the code from your authenticator app instead') : t('Use a recovery code instead')}
+          </button>
+        ) : null}
         {localCode ? (
           <p className="mt-3 rounded border border-border bg-inset px-3 py-2 text-[12px] text-muted">
             {t('No authenticator is enrolled in this build. Code issued locally')}:{' '}

@@ -1786,4 +1786,9 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "−{pct}% · {count} branches": "−{pct}% · {count} فروع",
   "Empty, error, connectivity and permission states for the insurer, fleet and supplier portals · implementation reference": "الفارغ والخطأ والاتصال والصلاحيات لبوابات التأمين والأسطول والمورد · مرجع للتنفيذ",
   "That sign-in has expired. Enter your password again.": "انتهت صلاحية عملية الدخول هذه. أدخل كلمة المرور مرة أخرى.",
+  "Use a recovery code instead": "استخدم رمز استرداد بدلاً من ذلك",
+  "Use the code from your authenticator app instead": "استخدم رمز تطبيق المصادقة بدلاً من ذلك",
+  "Recovery code": "رمز الاسترداد",
+  "Enter the 10-character recovery code": "أدخل رمز الاسترداد المكوّن من 10 خانات",
+  "Enter one of the recovery codes you saved when you turned on two-factor sign-in": "أدخل أحد رموز الاسترداد التي حفظتها عند تفعيل الدخول بخطوتين",
 }
