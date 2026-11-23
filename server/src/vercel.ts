@@ -51,7 +51,21 @@ async function boot(): Promise<FastifyInstance> {
   return app
 }
 
+/** A boot that fails — most often an environment variable the operator has
+ *  not entered yet — answers 503 with the reason, instead of the platform's
+ *  opaque FUNCTION_INVOCATION_FAILED page, so `/ready` says what is missing. */
 export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  const app = await getApp()
+  let app: FastifyInstance
+  try {
+    app = await getApp()
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error)
+    console.error('api boot failed', message)
+    res.statusCode = 503
+    res.setHeader('content-type', 'application/json; charset=utf-8')
+    res.setHeader('cache-control', 'no-store')
+    res.end(JSON.stringify({ error: { code: 'api_not_booted', message } }))
+    return
+  }
   app.server.emit('request', req, res)
 }
