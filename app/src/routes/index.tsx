@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
+import { redirectRoute } from './redirects'
 import type { ComponentType } from 'react'
 import { useRouteTables } from './routeTables'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
@@ -777,6 +778,8 @@ function AppRouteTable() {
         <Route path="/" element={<Navigate to="/public-portal/landing" replace />} />
 
         {SCREENS.map((screen) => {
+          const redirect = redirectRoute(screen.name, screen.route)
+          if (redirect) return redirect
           const entry = SCREEN_ENTRIES[screen.name]
 
           // Ungated screens render outside RequireAccess entirely rather than
@@ -821,6 +824,8 @@ function AppRouteTable() {
             entry exist and PendingScreen names what to build from. Screens that
             do have a design are already routed above. */}
         {SPEC_SCREENS.filter((spec) => !spec.designScreen).map((spec) => {
+          const redirect = redirectRoute(spec.id, spec.route)
+          if (redirect) return redirect
           // A domain that has built the real screen outranks both the kit and the
           // placeholder — that is how a feature-map route graduates.
           const owned = SCREEN_ENTRIES[spec.name]

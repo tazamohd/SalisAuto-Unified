@@ -1734,6 +1734,12 @@ const EXPECTED_REDIRECTS = {
   '/splash': '/welcome',
   '/customer-app': '/customer-app/home',
   '/support': '/call-center',
+  // The duplicate-concept routes, from the table the router reads.
+  ...Object.fromEntries(
+    Object.entries(
+      JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'route-redirects.json'), 'utf8')),
+    ).filter(([from]) => from.startsWith('/')),
+  ),
 }
 
 /** Built screens whose registry shell does not exist yet, so they render inside
@@ -1944,7 +1950,10 @@ const recordExternalFailure = (url, error) => {
      * generic content and their text check is skipped below, so waiting on
      * them buys nothing and costs the full timeout each — with ~175 of them
      * that alone took smoke from 2m30 to 7m40. */
-    const awaited = entry.domain === 'featuremap' ? undefined : EXPECTED_TEXT[entry.route]
+    /* A redirected route shows its destination's screen, so it is held to the
+     * destination's text, not the loser's. */
+    const landing = EXPECTED_REDIRECTS[entry.route] ?? entry.route
+    const awaited = entry.domain === 'featuremap' ? undefined : EXPECTED_TEXT[landing]
     if (awaited) {
       const spacedAwaited = awaited
         .replace(/([a-z])([A-Z])/g, '$1 $2')
@@ -1978,9 +1987,8 @@ const recordExternalFailure = (url, error) => {
       }
     }, PENDING_MARKER)
 
-    const destination = EXPECTED_REDIRECTS[entry.route] ?? entry.route
-    if (rendered.route !== destination) {
-      problems.push(`landed on ${rendered.route}, expected ${destination}`)
+    if (rendered.route !== landing) {
+      problems.push(`landed on ${rendered.route}, expected ${landing}`)
     }
 
     const shell = expectedShell(entry)
@@ -2023,7 +2031,7 @@ const recordExternalFailure = (url, error) => {
 
     /* Expected text must be on the page itself: the Workshop Flow sidebar no
      * longer lists every screen, so a route's own heading is what proves it. */
-    const expected = EXPECTED_TEXT[entry.route]
+    const expected = EXPECTED_TEXT[landing]
     if (expected && !rendered.pending && !rendered.text.includes(expected)) {
       // Feature-map screens render the same generic content for every route —
       // skip the title check there, since the registry title is the only
