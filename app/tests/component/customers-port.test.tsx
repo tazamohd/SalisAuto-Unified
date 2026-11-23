@@ -142,12 +142,13 @@ describe('Customers — Import', () => {
 })
 
 describe('Customers — phone', () => {
-  it('owns its chrome: sub-header back to the dashboard, cards, and the new customer in the action bar', async () => {
+  it('sits under the shell’s app bar: one h1, no back link of its own, cards, and the new customer in the action bar', async () => {
     act(() => setViewportWidth(390))
     renderWithProviders(<Customers />, { role: 'owner', route: '/customers' })
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Customers' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/dashboard')
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.queryByRole('link', { name: 'Back' })).toBeNull()
     expect(await screen.findByText('Ahmed Al-Rashid')).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Add Customer/ })).toBeInTheDocument()

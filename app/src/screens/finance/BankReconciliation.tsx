@@ -4,8 +4,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
-import { MobileActionBar, MobileCardHeader, MobileCardRow, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { BreadcrumbNav } from '@/components/ui/BreadcrumbNav'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -48,9 +48,9 @@ import { fromHalalas } from './money'
  *  (Import → Match → Post → Reconciled), three counts, then the statement lines
  *  beside the match for the selected line. The book side, which the board does
  *  not draw, stays below: it is the list the match draws its receipts from.
- *  Phone keeps the workshop-flow composition: `MobileSubHeader` over one
- *  scroller over `MobileActionBar`, the same sections stacked;
- *  `/bank-reconciliation` is in `OWNS_MOBILE_CHROME`.
+ *  Phone: the shell's app bar titled «Bank Reconciliation», `PhoneBoard`'s
+ *  `h1` with the matched count, the same sections stacked, and the actions in
+ *  a `BottomActionBar`.
  *
  *  Reconciliation is a two-sided match: the cash the system recorded (its
  *  receipts) against the lines a bank statement reports. This screen shows the
@@ -354,16 +354,12 @@ function NoStatementSource() {
           'Reconciliation needs statement lines to match receipts against. The server has no bank-statement collection yet, so no automated match can run. Nothing here is matched or unmatched — it is unreconciled.',
         )}
       />
-      <p className="m-0 flex items-start gap-1.5 text-label text-muted">
-        <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
-        {t('Missing server collection: bankStatements (imported statement lines and a matching endpoint).')}
-      </p>
     </Card>
   )
 }
 
 /** The phone board: back and title, the matched count under it where there is
- *  a statement to count, one scroller, and the export and print the desktop
+ *  a statement to count, the sections, and the export and print the desktop
  *  header offers — a phone is where a reconciliation gets checked on the way to
  *  the bank. The board draws no action bar; it carries the two actions the
  *  desktop header does rather than dropping them on a phone. */
@@ -377,46 +373,24 @@ function MobileLayout({
   children: ReactNode
 }) {
   const { t } = usePreferences()
-  const openNav = useMobileNav()
   const matched = statements.filter((line) => line.matched).length
   return (
-    <>
-      <MobileSubHeader
-        backTo="/expenses"
-        title={t('Bank Reconciliation')}
-        subtitle={
-          isLive && statements.length > 0 ? (
-            <>
-              <span dir="ltr">
-                {matched} / {statements.length}
-              </span>{' '}
-              {t('matched')}
-            </>
-          ) : undefined
-        }
-        action={
-          openNav ? (
-            <button
-              type="button"
-              onClick={openNav}
-              /* The phone board draws no overflow control and no other way to
-                 reach navigation; the tablet gate requires a visible menu
-                 button on every app-shell route at a phone width, so it is
-                 added here, as on the workshop stage screens. */
-              aria-label={t('Open menu')}
-              className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-            >
-              <Icon name="MoreHorizontal" size={20} />
-            </button>
-          ) : null
-        }
-      />
-      {/* The only scrolling region; `min-h-0` keeps the action bar on screen. */}
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-        {children}
-      </div>
-      <MobileActionBar primary={<div className="flex flex-wrap gap-2">{actions}</div>} />
-    </>
+    <PhoneBoard
+      title="Bank Reconciliation"
+      subtitle={
+        isLive && statements.length > 0 ? (
+          <>
+            <span dir="ltr">
+              {matched} / {statements.length}
+            </span>{' '}
+            {t('matched')}
+          </>
+        ) : undefined
+      }
+      actionBar={<div className="flex flex-wrap gap-2">{actions}</div>}
+    >
+      {children}
+    </PhoneBoard>
   )
 }
 

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { AuditLogEntry, AuditLogQuery } from '@/data/repository'
@@ -18,10 +18,11 @@ import { renderWithProviders } from '../helpers/render'
  *  off `API_URL`, which this mock leaves alone. */
 
 const auditList = vi.hoisted(() => vi.fn())
+const auditExport = vi.hoisted(() => vi.fn())
 
 vi.mock('@/data/repository', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/repository')>()
-  return { ...actual, isLive: true, auditLogApi: { list: auditList } }
+  return { ...actual, isLive: true, auditLogApi: { list: auditList, exportCsv: auditExport } }
 })
 
 function entry(overrides: Partial<AuditLogEntry> & Pick<AuditLogEntry, 'id' | 'action' | 'entity' | 'category'>): AuditLogEntry {
@@ -62,6 +63,10 @@ describe('Settings (workshop)', () => {
   it('keeps the smoke contract: the Settings H1 and the category hub over the form', () => {
     renderWithProviders(<Settings />, { role: 'owner', route: '/settings' })
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
+
+    const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' })
+    expect(within(crumbs).getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/dashboard')
+
     const hub = screen.getByRole('region', { name: 'Settings categories' })
     for (const [name, href] of [
       [/Branches & bays/, '/branches'],
@@ -73,9 +78,27 @@ describe('Settings (workshop)', () => {
     }
   })
 
+  it('with no API says so instead of rendering an invented settings form', () => {
+    renderWithProviders(<Settings />, { role: 'owner', route: '/settings' })
+    /* The hub's own words for the gap — the `NotAvailable` panel the whole
+     *  repo uses, not a bespoke sentence. */
+    expect(
+      screen.getByText(/kept on the workshop's server, which this build is not connected to/),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save Changes' })).toBeNull()
+    expect(screen.queryByRole('textbox')).toBeNull()
+  })
+
   it('Manage subscription links to the subscription page', () => {
     renderWithProviders(<Settings />, { role: 'owner', route: '/settings' })
     expect(screen.getByRole('link', { name: 'Manage subscription' })).toHaveAttribute('href', '/subscription')
+    expect(screen.getByRole('link', { name: 'All integrations' })).toHaveAttribute('href', '/integrations')
+    expect(screen.getByRole('link', { name: 'Open audit log' })).toHaveAttribute('href', '/audit-log')
+    // Nothing is read on a build with no API, and each card says so — in the
+    // words the aside renders.
+    expect(
+      screen.getAllByText("Read from the workshop's server, which this build is not connected to, so nothing is shown."),
+    ).toHaveLength(2)
   })
 })
 
@@ -146,5 +169,42 @@ describe('AuditLog', () => {
     await user.type(screen.getByRole('textbox', { name: 'Search audit log' }), 'nothing-matches-this')
     expect(screen.getByText('No audit entries')).toBeInTheDocument()
     expect(screen.getByText('No entries match the current search and filter.')).toBeInTheDocument()
+  })
+
+  it('exports the chosen category as a CSV file the browser saves', async () => {
+    auditExport.mockResolvedValue('at,action\r\n2026-11-10T08:00:00.000Z,create\r\n')
+    /* jsdom has no object URLs; stand them in and put back what was there. */
+    const saved = { createObjectURL: URL.createObjectURL, revokeObjectURL: URL.revokeObjectURL }
+    const createObjectURL = vi.fn(() => 'blob:audit')
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() })
+    onTestFinished(() => {
+      Object.assign(URL, saved)
+    })
+    const user = userEvent.setup()
+    renderWithProviders(<AuditLog />, { role: 'owner', route: '/audit-log' })
+    await screen.findByText('created job card')
+
+    await user.click(screen.getByRole('radio', { name: 'Data' }))
+    await user.click(screen.getByRole('button', { name: 'Export' }))
+
+    await waitFor(() => expect(auditExport).toHaveBeenCalledWith({ category: 'data' }))
+    await waitFor(() => expect(createObjectURL).toHaveBeenCalledTimes(1))
+  })
+
+  it('says so when the export is refused, rather than doing nothing', async () => {
+    auditExport.mockRejectedValue(new Error('Export failed with status 500.'))
+    const user = userEvent.setup()
+    renderWithProviders(<AuditLog />, { role: 'owner', route: '/audit-log' })
+    await screen.findByText('created job card')
+
+    await user.click(screen.getByRole('button', { name: 'Export' }))
+    expect(await screen.findByText('Could not export the audit log')).toBeInTheDocument()
+    expect(screen.getByText('Export failed with status 500.')).toBeInTheDocument()
+  })
+
+  it('offers no Export to a role without the audit export grant', async () => {
+    renderWithProviders(<AuditLog />, { role: 'advisor', route: '/audit-log' })
+    await screen.findByText('created job card')
+    expect(screen.queryByRole('button', { name: 'Export' })).toBeNull()
   })
 })

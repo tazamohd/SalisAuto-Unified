@@ -65,11 +65,12 @@ describe('Sidebar', () => {
     expect(name).toContain(arabic('Main navigation'))
   })
 
-  it('pins the wordmark LTR — "SALIS AUTO" is a name, not prose', () => {
+  it('heads the rail with the reversed logo, named once for assistive tech', () => {
     const { container } = renderWithProviders(<Sidebar />, { role: 'owner', language: 'ar' })
-    const wordmark = container.querySelector('span[dir="ltr"]')
-    expect(wordmark?.textContent).toContain('SALIS')
-    expect(wordmark?.textContent).toContain('AUTO')
+    const logos = [...container.querySelectorAll('img[alt="SALIS AUTO"]')]
+    expect(logos).toHaveLength(1)
+    expect(logos[0].getAttribute('src')).toBe('/assets/logo-reversed-white.png')
+    expect(logos[0].closest('a')?.getAttribute('href')).toBe('/dashboard')
   })
 
   it('collapses a group and brings it back', async () => {

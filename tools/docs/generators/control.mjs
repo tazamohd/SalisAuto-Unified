@@ -10,6 +10,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { P } from '../lib/paths.mjs'
+import { toLf } from '../lib/eol.mjs'
 import { statesGuard } from '../lib/extract-api.mjs'
 import { DOCUMENTATION_FINDINGS } from '../lib/findings.mjs'
 import { REQUIRED, SECTIONS } from '../lib/structure.mjs'
@@ -105,7 +106,7 @@ export function inventory() {
          * `bytes` landing in DOCUMENTATION_REGISTRY.json made every
          * cross-platform regeneration look stale to `check.mjs`
          * (generated-docs-stale flip-flop, CI run 37273644334). */
-        content = readFileSync(abs, 'utf8').replace(/\r\n/g, '\n')
+        content = toLf(readFileSync(abs, 'utf8'))
       } catch {
         /* unreadable files are reported as such below */
       }

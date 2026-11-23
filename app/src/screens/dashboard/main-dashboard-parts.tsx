@@ -165,7 +165,7 @@ export function ServerFiguresNote() {
   return (
     <p className="m-0 flex items-start gap-2 rounded-lg border border-border bg-tint-blue px-4 py-3 text-caption text-body">
       <Icon name="Info" size={16} className="mt-0.5 flex-shrink-0 text-salis-blue" />
-      <span>{t('The workshop’s counts, revenue and bays are computed by the server, and this build has no API.')}</span>
+      <span>{t('The workshop’s counts, revenue and bays are computed on the workshop’s server, which this build is not connected to.')}</span>
     </p>
   )
 }

@@ -90,7 +90,7 @@ const write = (abs, body) => {
   }
   fs.mkdirSync(path.dirname(abs), { recursive: true })
   fs.writeFileSync(abs, body)
-  return path.relative(REPO, abs)
+  return path.relative(REPO, abs).split(path.sep).join('/')
 }
 /** Generated `.ts` files are JSON literals after the `= `, so this is exact
  *  rather than a regex approximation of the same thing. */
@@ -399,8 +399,14 @@ const CANVAS_NAME = new Map([
   // Inert until the screen is in PORTED.json: `isPorted` is the only reader.
   ['ApprovalInbox', 'Approvals'],
   ['FleetContract', 'FleetAccount'],
+  // The technician knowledge base is the repair-guide board: its library, torque, time and code are real.
+  ['TechnicianKB', 'RepairGuide'],
+  // The template half of the vehicle checklist is the inspection-templates board.
+  ['Vehicle-Checklist', 'InspectionTemplates'],
   ['Accounts-Receivable', 'Receivables'],
   ['Service-Bay-Dashboard', 'TechBoard'],
+  ['Technician-Portal-My-Jobs', 'TechMyJobs'],
+  ['Technician-Management', 'TechnicianProfile'],
   ['CustomerApp.ServiceTracking', 'CustomerJob'],
   ['CustomerApp.Home', 'CustomerHome'],
   ['CustomerApp.Orders', 'CustomerPay'],
@@ -411,6 +417,7 @@ const CANVAS_NAME = new Map([
   ['SalesReports', 'RevenueReport'],
   ['Staff-Scheduling', 'ShiftRoster'],
   ['Accounts-Payable', 'SupplierBills'],
+  ['Quote-New', 'QuoteNew'],
   ['Templates', 'SettingsTemplates'],
   ['WorkshopQC', 'QualityCheck'],
   ['ZATCA-Settings', 'SettingsZatca'],
@@ -427,6 +434,18 @@ const CANVAS_NAME = new Map([
   // The staff-side profile (Sidebar active="customers"), not CustomerApp.Profile.
   ['CustomerDetail', 'CustomerProfile'],
   ['VehicleDetail', 'VehicleProfile'],
+  ['Report-Export', 'ReportExport'],
+  // The auth flow's three boards: sign-in, the one-time code, first-run setup.
+  ['Login', 'SignIn'],
+  ['OTPVerification', 'VerifyCode'],
+  ['Onboarding', 'WorkshopSetup'],
+  ['Daily-Close', 'DailyClose'],
+  ['Reports', 'ReportsHome'],
+  ['Part-Detail', 'PartDetail'],
+  ['Goods-Receipt', 'GoodsReceipt'],
+  ['Notification-Settings', 'NotificationSettings'],
+  ['RolesPermissions', 'SettingsRoles'],
+  ['Chat', 'Inbox'],
 ])
 
 const isPorted = (name) => ported.has(name) || ported.has(CANVAS_NAME.get(name))
@@ -571,6 +590,37 @@ const mobileImplemented = (() => {
     if (!names.has(wrapper) && names.has(target)) names.add(wrapper)
   }
 
+  /* Page-frame delegation: a screen whose whole page frame is `OpsPage` has
+   * the mobile layout, because OpsKit's own file branches on useIsMobile and
+   * renders the MobilePageHeader frame (the same claim Vehicles.tsx makes in
+   * its own file). The wrapper rule above cannot see this — a screen body
+   * composes many children besides the frame, and that rule deliberately
+   * refuses compositions. Mounting the frame is the different signal: the
+   * frame decides the page's layout at every width, whatever the body holds.
+   * OpsPage is listed by name rather than by scanning for "any component from
+   * a useIsMobile file", which would credit a screen for mounting one small
+   * mobile-aware widget while its page stayed desktop-only. */
+  const screensMountingOpsPage = (() => {
+    const mounted = new Set()
+    const walk2 = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name)
+        if (entry.isDirectory()) { walk2(full); continue }
+        if (!entry.name.endsWith('.tsx')) continue
+        try {
+          const src = fs.readFileSync(full, 'utf8')
+          if (!/<OpsPage\b/.test(src)) continue
+          for (const m of src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)) {
+            mounted.add(m[1])
+          }
+        } catch (_) { /* skip unreadable */ }
+      }
+    }
+    walk2(screensDir)
+    return mounted
+  })()
+  if (names.has('OpsPage')) for (const name of screensMountingOpsPage) names.add(name)
+
   // Also resolve domain barrel aliases: a barrel maps ScreenName → ImportedComponent,
   // so if the ImportedComponent is in our set, the ScreenName should be too.
   for (const [screenName, componentName] of BARREL_ALIASES) {
@@ -580,12 +630,50 @@ const mobileImplemented = (() => {
   return names
 })()
 
+/** Component names this file imports from a relative path (`./config/TaxesConfig`,
+ *  `../shared/Panel`): the screen's own building blocks, as opposed to the
+ *  shared kit under `@/components`. */
+const relativeImports = (src) => {
+  const names = new Set()
+  for (const m of src.matchAll(/import\s+\{([^}]*)\}\s*from\s*['"]\.\.?\/[^'"]*['"]/g)) {
+    for (const clause of m[1].split(',')) {
+      if (/^\s*type\s/.test(clause)) continue
+      const local = clause.trim().split(/\s+as\s+/)
+      const name = (local[1] ?? local[0]).trim()
+      if (/^[A-Z]/.test(name)) names.add(name)
+    }
+  }
+  return names
+}
+
 /** Screens whose source file imports Loading / ErrorState / EmptyState from
  *  the UI States module. Maps component name → { loading, error, empty }. */
 const stateImplemented = (() => {
   const map = new Map()
   const screensDir = path.join(APP, 'src/screens')
   if (!fs.existsSync(screensDir)) return map
+  /** The state heuristics, applied to any text: a whole file, or one export. */
+  const statesIn = (src) => {
+    /* `<ReportState isLoading error onRetry>` (accounting/PeriodControls.tsx)
+     * is the shared loading-and-error pair the report screens render. */
+    const reportState = /<ReportState\b[^>]*\berror=/.test(src)
+    const screenFrameQuery = passesScreenFrameQuery(src)
+    const loading = reportState || screenFrameQuery ||
+      (src.includes('Loading') && (src.includes('isLoading') || src.includes('<Loading'))) ||
+      passesTableLoading(src)
+    const error = reportState || screenFrameQuery || src.includes('ErrorState') || (src.includes('isError') && src.includes('error'))
+    /* `<FinanceList>` falls back to its own `<EmptyState>` when it has no rows
+     * (components/finance/FinanceList.tsx), so a screen that lists through it
+     * shows an empty state without naming one. */
+    const empty = src.includes('EmptyState') || src.includes('GapCard') || src.includes('<FinanceList') ||
+      (src.includes('empty') && (src.includes('length === 0') || src.includes('.length')))
+    return { loading, error, empty }
+  }
+  /** Each export's own state facts, read from its body alone. A panel file can
+   *  hold one component with every state beside another with none
+   *  (`ai/AiShared.tsx`), so crediting a composer by the panel's whole file
+   *  would hand it states the panel it mounts never renders. */
+  const panelStates = new Map()
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name)
@@ -593,23 +681,49 @@ const stateImplemented = (() => {
       if (!entry.name.endsWith('.tsx')) continue
       try {
         const src = fs.readFileSync(full, 'utf8')
-        /* `<ReportState isLoading error onRetry>` (accounting/PeriodControls.tsx)
-         * is the shared loading-and-error pair the report screens render. */
-        const reportState = /<ReportState\b[^>]*\berror=/.test(src)
-        const screenFrameQuery = passesScreenFrameQuery(src)
-        const hasLoading = reportState || screenFrameQuery ||
-          (src.includes('Loading') && (src.includes('isLoading') || src.includes('<Loading'))) ||
-          passesTableLoading(src)
-        const hasError = reportState || screenFrameQuery || src.includes('ErrorState') || (src.includes('isError') && src.includes('error'))
-        const hasEmpty = src.includes('EmptyState') || src.includes('GapCard') || src.includes('empty') && (src.includes('length === 0') || src.includes('.length'))
+        const starts = [...src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)]
+        starts.forEach((m, i) => {
+          panelStates.set(m[1], statesIn(src.slice(m.index, i + 1 < starts.length ? starts[i + 1].index : src.length)))
+        })
+        const { loading: hasLoading, error: hasError, empty: hasEmpty } = statesIn(src)
+        const exported = starts.map((m) => m[1])
+        if (!(hasLoading && hasError && hasEmpty)) {
+          const relative = relativeImports(src)
+          if (relative.size) composers.push({ exported, src, relative, own: { loading: hasLoading, error: hasError, empty: hasEmpty } })
+        }
         if (!hasLoading && !hasError && !hasEmpty) continue
-        for (const m of src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)) {
-          map.set(m[1], { loading: hasLoading, error: hasError, empty: hasEmpty })
+        for (const name of exported) {
+          map.set(name, { loading: hasLoading, error: hasError, empty: hasEmpty })
         }
       } catch (_) { /* skip unreadable */ }
     }
   }
+  /* A screen whose panels come from sibling files (`AccountingConfig`'s six
+   * `./config/*Config.tsx` tabs) renders their states, not its own: the same
+   * one-level, relative-import-only rule `dataBackedScreens` credits reads by. */
+  const composers = []
   walk(screensDir)
+  for (const { exported, src, relative, own } of composers) {
+    const fromPanels = { loading: false, error: false, empty: false }
+    for (const panel of relative) {
+      const facts = panelStates.get(panel)
+      if (!facts || !new RegExp(`<${panel}\\b`).test(src)) continue
+      fromPanels.loading ||= facts.loading
+      fromPanels.error ||= facts.error
+      fromPanels.empty ||= facts.empty
+    }
+    if (!fromPanels.loading && !fromPanels.error && !fromPanels.empty) continue
+    /* Merged, never replaced: a name exported by more than one file keeps
+     * whatever the other file already earned. */
+    for (const name of exported) {
+      const prev = map.get(name) ?? own
+      map.set(name, {
+        loading: prev.loading || own.loading || fromPanels.loading,
+        error: prev.error || own.error || fromPanels.error,
+        empty: prev.empty || own.empty || fromPanels.empty,
+      })
+    }
+  }
 
   for (const [screenName, componentName] of BARREL_ALIASES) {
     if (map.has(componentName) && !map.has(screenName)) map.set(screenName, map.get(componentName))
@@ -640,8 +754,8 @@ const stateImplemented = (() => {
  *  for a collection, not that what it renders is right. `useRecord` (one row by
  *  id: GET /:collection/:id) is a read through the same seam as `useEntity`. */
 const SEAM_CALL =
-  /\buse(PagedCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage)\s*(?:<[^>]*>)?\s*\(\s*['"]([\w./-]+)['"]/g
-const SEAM_ANY = /\buse(?:PagedCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage|Repository)\b/
+  /\buse(PagedCollection|WholeCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage)\s*(?:<[^>]*>)?\s*\(\s*['"]([\w./-]+)['"]/g
+const SEAM_ANY = /\buse(?:PagedCollection|WholeCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|ServerSearch|RegistryPage|Repository)\b/
 
 /** Screens that render the honest gap state instead of fixture rows: the
  *  `GapCard` component (BLK-004 bucket C) or the hand-written card the
@@ -755,10 +869,17 @@ const honestGapScreens = (() => {
  *  endpoint the hook actually reads, for the same reason `dataSource` records
  *  a collection name elsewhere: so the registry says what a screen is backed
  *  by, not just that it is. */
-const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\s*\(/g
-const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\b/
+const REPORT_HOOK_CALL = /\buse(TrialBalanceByPeriod|GeneralLedger|PartnerLedger|Aging|TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue|OpenPayables|LowStock)\s*\(/g
+const REPORT_HOOK_ANY = /\buse(?:TrialBalanceByPeriod|GeneralLedger|PartnerLedger|Aging|TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|QcSummary|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue|OpenPayables|LowStock)\b/
 const REPORT_HOOK_ENDPOINT = {
   TrialBalance: 'accounting/reports/trial-balance',
+  /* `useFinanceReports.ts`'s period-scoped reads. `GeneralLedger` and
+   * `TrialBalance` read only these, so without them both screens read as
+   * having no backend (BLK-013) while calling `GET /accounting/reports/*`. */
+  TrialBalanceByPeriod: 'accounting/reports/trial-balance-by-period',
+  GeneralLedger: 'accounting/reports/general-ledger',
+  Aging: 'accounting/reports/aging',
+  PartnerLedger: 'accounting/reports/partner-ledger',
   InvoicesSummary: 'invoices/summary',
   TaxReturn: 'accounting/tax/return',
   InsuranceClaimsSummary: 'insurance/claims/summary',
@@ -779,6 +900,18 @@ const REPORT_HOOK_ENDPOINT = {
   BusinessHeatmap: 'bi/reports/heatmap',
   KpiReport: 'bi/reports/kpis',
   CustomerValue: 'crm/reports/customer-value',
+  /* `src/data/stock-reports.ts`. Both hooks read a registered endpoint
+   * (GET /api/v1/procurement/reports/open-payables and
+   * GET /api/v1/inventory/reports/low-stock), and neither was listed here, so
+   * a screen whose only read is one of them was credited with no backend.
+   * That is how `Purchase-Agent-Payments` (F-082) came to carry MOCK_ONLY
+   * while calling the open-payables report and posting captures through
+   * POST /accounting/supplier-bills/:id/payments - and, being the one
+   * mock-only product screen left, it alone raised BLK-004 to CRITICAL and
+   * failed release gate RB-02. Same omission, same remedy as the
+   * `useFinanceReports` note above. */
+  OpenPayables: 'procurement/reports/open-payables',
+  LowStock: 'inventory/reports/low-stock',
   // ── BLK-013 wave 2 · pack AC ── (hooks in screens/workshop-ops/useWorkshopOps.ts)
   BayBoard: 'workshop/bays/board',
   QcResults: 'workshop/qc/results',
@@ -855,6 +988,11 @@ const BESPOKE_APIS = (() => {
     src = [readApp('src/data/repository.ts'),
       ...(fs.existsSync(path.join(APP, dir)) ? fs.readdirSync(path.join(APP, dir)) : []).filter((f) => f.endsWith('.ts')).sort()
         .map((f) => readApp(`${dir}/${f}`))].join('\n')
+    /* A Windows checkout carries CRLF, and the factory's end is found with
+     * `\n}\n`: without this every factory ran to the end of the whole text and
+     * its methods picked up the next file's endpoints, so the registry read
+     * differently on Windows than in CI. */
+    src = src.replace(/\r\n/g, '\n')
   } catch (_) { return apis }
 
   for (const [, accessor, factory] of src.matchAll(
@@ -878,7 +1016,11 @@ const BESPOKE_APIS = (() => {
      * arrow property (`queue: () => request(…)`, as `createWorkshopFloorApi`
      * writes every one of its methods). Reading only the first left that
      * accessor's screens with no data source at all. */
-    const methods = [...body.matchAll(/\n {4}(?:async )?(\w+)(?:\(|:\s*(?:async\s*)?\()/g)]
+    /* A one-method factory may return its object on one line —
+     * `return { get: () => request(`${root}/system/status`) }` in
+     * `apis-system-status.ts` — so the opening `return {` is a method's
+     * start too, or that accessor reads as having no methods at all. */
+    const methods = [...body.matchAll(/(?:\n {4}|\breturn \{ )(?:async )?(\w+)(?:\(|:\s*(?:async\s*)?\()/g)]
     const byMethod = new Map()
     methods.forEach((m, i) => {
       const segment = body.slice(m.index, i + 1 < methods.length ? methods[i + 1].index : body.length)
@@ -901,7 +1043,7 @@ const BESPOKE_APIS = (() => {
  *  the four that hold the accessor from the eighteen that hold the word. */
 const repositoryImports = (src) => {
   const names = new Set()
-  for (const m of src.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"][^'"]*data\/repository['"]/g)) {
+  for (const m of src.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"][^'"]*data\/repository(?:\/[\w-]+)?['"]/g)) {
     for (const clause of m[1].split(',')) {
       const local = clause.trim().replace(/^type\s+/, '').split(/\s+as\s+/)
       names.add((local[1] ?? local[0]).trim())
@@ -937,6 +1079,36 @@ const PROFILE_API_CALL = /\b(?:updateProfile|changePassword)\(/
  *  `HEALTH_CHECK_API_CALL` already read through. `UsersTeams.tsx` calls it
  *  for the whole of its table; `SEAM_CALL` only knows `useCollection`. */
 const STAFF_API_CALL = /\blistStaff\(/
+
+/** The auth screens' own calls. None goes through a collection hook or a
+ *  `data/repository` accessor: `Login` signs in through `useSession()`'s
+ *  `signInWithPassword` (`POST /auth/login`), and `OTPVerification` posts to
+ *  the two OTP routes with `fetch`. Each is a write the person fires - nothing
+ *  loads when the page opens - so the labels are in `WRITE_ONLY_SOURCES`
+ *  below, which is what makes loading, empty and error `N/A` rather than
+ *  owed. Matched on the call or the literal route, never on a word. */
+const AUTH_ENDPOINT_CALLS = [
+  [/\bsignInWithPassword\(/, 'auth/login'],
+  [/\/auth\/verify-otp/, 'auth/verify-otp'],
+  [/\/auth\/request-otp/, 'auth/request-otp'],
+  /* The website's lead forms (Book Demo, Contact, Request Demo) submit to the
+   * public, rate-limited `POST /public/leads`; reading them as content-only
+   * hid a real write behind the CONTENT_ONLY label. */
+  [/\/public\/leads/, 'public/leads'],
+  /* Biometric Setup enrols a passkey through `lib/passkeyEnrolment.ts`
+   * (`POST /auth/biometric/enrol` + `/enrol/verify`). */
+  [/\benrolPasskey\(/, 'auth/biometric/enrol'],
+  /* SSO Login starts OIDC with `POST /auth/sso/start` (`lib/ssoSignIn.ts`) and
+   * finishes it with `POST /auth/sso/callback` (`completeSso`). */
+  [/\bstartSso\(|\bcompleteSso\(/, 'auth/sso'],
+]
+/** The endpoints above that are writes with nothing to read back into a list. */
+const WRITE_ONLY_ENDPOINTS = new Set(['public/leads', 'auth/biometric/enrol', 'auth/sso'])
+/** `dailyCloseApi.get/save` — the branch cash box's live-only client
+ *  (`data/repository/apis-daily-close.ts`, `GET|POST /daily-close`). It is
+ *  imported by its own subpath rather than the `repository` barrel, so the
+ *  barrel-import rule above cannot credit it. */
+const DAILY_CLOSE_API_CALL = /\bdailyCloseApi\s*[!?]?\.\s*(?:get|save)\(/
 
 /** Which letter of CRUD each seam hook is.
  *
@@ -982,6 +1154,9 @@ const crudFrom = (calls, body) => {
  *  every one of them with everything any of them does. */
 const dataBackedScreens = (() => {
   const map = new Map()
+  /** Exports that fetch nothing themselves but import local components; resolved
+   *  against `map` once every file has been scanned. */
+  const composers = []
   const screensDir = path.join(APP, 'src/screens')
   if (!fs.existsSync(screensDir)) return map
 
@@ -1013,6 +1188,14 @@ const dataBackedScreens = (() => {
         if (!imported.has(object)) continue
         for (const endpoint of BESPOKE_APIS.get(object)?.get(method) ?? []) keys.add(endpoint)
       }
+      /* The same call through a type cast: `(systemStatusApi as
+       * NonNullable<typeof systemStatusApi>).get()`, the form a `useQuery`
+       * gated on `enabled: api !== null` takes. The loop above needs the
+       * accessor right before the dot, so `SystemStatus` read as mock-only. */
+      for (const [, object, method] of body.matchAll(/\(\s*(\w+)\s+as\s+[^()]*\)\s*[!?]?\.\s*(\w+)\s*\(/g)) {
+        if (!imported.has(object)) continue
+        for (const endpoint of BESPOKE_APIS.get(object)?.get(method) ?? []) keys.add(endpoint)
+      }
       /* `procurementApi()` reaches the same `procurement` accessor through a
        * call rather than a property, so the loop above cannot see it: it looks
        * for `object.method(`, and here the object *is* the call. Kept as its own
@@ -1025,16 +1208,24 @@ const dataBackedScreens = (() => {
       if (usesProfileApi) keys.add('auth/me')
       const usesStaffApi = STAFF_API_CALL.test(body)
       if (usesStaffApi) keys.add('admin/staff')
+      for (const [pattern, label] of AUTH_ENDPOINT_CALLS) if (pattern.test(body)) keys.add(label)
+      const usesDailyCloseApi = DAILY_CLOSE_API_CALL.test(body)
+      if (usesDailyCloseApi) keys.add('daily-close')
       const crud = crudFrom(calls, body)
-      if (reportCalls.length || usesProcurementApi || usesHealthCheckApi || usesStaffApi) crud.read = true
+      if (reportCalls.length || usesProcurementApi || usesHealthCheckApi || usesStaffApi || usesDailyCloseApi) crud.read = true
       if (usesProfileApi) crud.update = true
       /* Every seam call a write and nothing else reached (no report hook, no
        * bespoke accessor): a form like QuoteNew, which POSTs and reads
        * nothing, so it has no loading, empty or error state of a read. */
       const seamKeys = new Set(calls.map((c) => c[2]))
-      const writeOnly = calls.length > 0 &&
+      /* Endpoints outside the seam that only ever write (a lead form's POST, a
+       * passkey enrolment) count as writes here too: such a form reads
+       * nothing, so it owes no loading, empty or error state of a read. */
+      const extraKeys = [...keys].filter((k) => !seamKeys.has(k))
+      if (extraKeys.some((k) => WRITE_ONLY_ENDPOINTS.has(k))) crud.create = true
+      const writeOnly = (calls.length > 0 || extraKeys.length > 0) &&
         calls.every((c) => /^(Create|Update|Delete|Bulk)$/.test(c[1])) &&
-        keys.size === seamKeys.size && !crud.read
+        extraKeys.every((k) => WRITE_ONLY_ENDPOINTS.has(k)) && !crud.read
       direct.set(name, { body, keys: [...keys].sort(), crud, writeOnly })
     }
     /* A screen that renders a sibling from the same file rather than fetching
@@ -1076,8 +1267,24 @@ const dataBackedScreens = (() => {
           && !HEALTH_CHECK_API_CALL.test(src)
           && !PROFILE_API_CALL.test(src)
           && !STAFF_API_CALL.test(src)
-          && !/data\/repository['"]/.test(src)) continue
-        for (const [name, { keys, crud, writeOnly }] of scan(src)) {
+          && !AUTH_ENDPOINT_CALLS.some(([pattern]) => pattern.test(src))
+          && !DAILY_CLOSE_API_CALL.test(src)
+          && !/data\/repository(?:\/[\w-]+)?['"]/.test(src)) {
+          /* No seam of its own, but it may compose panels that have one. */
+          const relative = relativeImports(src)
+          if (relative.size) {
+            for (const [name, body] of exportBodies(src)) composers.push({ name, body, relative })
+          }
+          continue
+        }
+        const scanned = scan(src)
+        const relative = relativeImports(src)
+        if (relative.size) {
+          for (const [name, { body, keys }] of scanned) {
+            if (!keys.length) composers.push({ name, body, relative })
+          }
+        }
+        for (const [name, { keys, crud, writeOnly }] of scanned) {
           if (!keys.length) continue
           const prev = map.get(name)
           map.set(name, {
@@ -1091,6 +1298,26 @@ const dataBackedScreens = (() => {
     }
   }
   walk(screensDir)
+
+  /* A screen built from panels that live in sibling files — `AccountingConfig`
+   * renders six tabs, each its own `./config/*Config.tsx` reading its own
+   * collection — fetches nothing in its own body, so the in-file sibling rule
+   * above cannot see it and it read as mock-only. It is backed by what the
+   * panels it mounts read. One level, and only through a relative import, so
+   * a shared primitive (`<Card>`) or a same-named component elsewhere credits
+   * nothing. */
+  for (const { name, body, relative } of composers) {
+    const inherited = new Set()
+    let crud = { ...NO_CRUD }
+    for (const panel of relative) {
+      const facts = map.get(panel)
+      if (!facts?.keys.length || !mounts(body, panel)) continue
+      for (const k of facts.keys) inherited.add(k)
+      crud = mergeCrud(crud, facts.crud)
+    }
+    if (!inherited.size || map.has(name)) continue
+    map.set(name, { keys: [...inherited].sort(), crud, writeOnly: false })
+  }
 
   /* Through the barrel, same as the detectors above. Without this the registry
    * asks about `Customers-List` while this map only knows `CustomersList`, so a
@@ -1157,6 +1384,7 @@ const WRITE_ONLY_SOURCES = new Set([
   'auth/me',
   'public/customers/register', 'public/customers/resend-otp', 'public/customers/verify-otp',
   'data-import/:id',
+  'auth/login', 'auth/verify-otp', 'auth/request-otp',
 ])
 
 /** Reads whose answer is never empty, so an empty state would be one the
@@ -1458,7 +1686,7 @@ const VITEST_SCREEN_TESTS = (() => {
         const rec = byComponent.get(name) ?? { component: false, unit: false, files: new Set() }
         if (rtl) rec.component = true
         else rec.unit = true
-        rec.files.add(path.relative(APP, file))
+        rec.files.add(path.relative(APP, file).split(path.sep).join('/'))
         byComponent.set(name, rec)
       }
     }
@@ -1603,6 +1831,7 @@ const arabicFacts = (() => {
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-1.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-2.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-3.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-4.ts')),
     ])
   } catch (_) {
     return map // no dictionary to judge against; leave every screen unclaimed
@@ -2003,8 +2232,15 @@ for (const s of SPEC_SCREENS) {
     purpose: s.purpose,
     desktop: owned ? 'DONE' : kit ? 'PARTIAL' : 'MISSING',
     tablet: tabletStateOf(s.name, s.route, owned || kit),
-    mobile: owned || kit ? 'PARTIAL' : 'MISSING',
-    responsive: owned || kit ? 'PARTIAL' : 'MISSING',
+    /* The same `mobileImplemented` verdict the design loop above reads: an
+     * owned spec screen whose file carries a real useIsMobile branch has a
+     * mobile layout, and the hard 'PARTIAL' this used to be could never see
+     * it — a featuremap screen was capped at TESTED by construction, however
+     * much responsive code its owner wrote. The kit fallback keeps PARTIAL:
+     * the generic kit renders one responsive table and claims no designed
+     * mobile layout of its own. */
+    mobile: owned && mobileImplemented.has(s.name) ? 'DONE' : owned || kit ? 'PARTIAL' : 'MISSING',
+    responsive: owned && mobileImplemented.has(s.name) ? 'DONE' : owned || kit ? 'PARTIAL' : 'MISSING',
     arabic: arabicStateOf(s.name, s.route, owned || kit),
     rtl: rtlStateOf(s.name, s.route, owned || kit),
     loadingState: loadStateOf(s.name, owned || kit, 'loading'),
@@ -2218,8 +2454,15 @@ const RETAINED_REFERENCE = [
   'src/screens/public/landing/homepage/SocialProofBand.tsx',
 ]
 
-// Forward slashes on every OS and an explicit code-unit sort, so a Windows
-// run writes the same ledger CI does (the walk order differs per filesystem).
+/* Repository-relative, '/'-separated and sorted by code unit, so this list is
+ * the same on every platform. It is committed -- BLK-010's detail, the gap
+ * report's "Screen files no route reaches", and MASTER_REGISTRY's
+ * orphanScreenFiles -- and the CI gate re-runs this generator and fails if
+ * what it produces differs from what was committed. `path.relative` gives
+ * backslashes on Windows, and the directory walk's order is whatever the
+ * filesystem hands back, so a registry generated on Windows could never match
+ * one generated on Linux: the gate failed on separators and on case ordering
+ * alone, with nothing in the repository actually out of date. */
 const unreached = screenFiles
   .filter((f) => !reached.has(f))
   .map((f) => path.relative(APP, f).split(path.sep).join('/'))

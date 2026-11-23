@@ -73,7 +73,7 @@ export function useCrHealthText() {
         case 'ok':
           return t('Operational')
         case 'delayed':
-          return t('Delayed')
+          return t('Running behind')
         case 'affected':
           return t('Affected')
         case 'slow':
@@ -198,7 +198,7 @@ export function useCrHealthText() {
         case 'fix':
           return t('Fix')
         case 'review':
-          return t('Review')
+          return t('Debrief')
       }
     }
 
@@ -264,7 +264,8 @@ export function useCrHealthText() {
         case 'job_cards':
           return t('Job cards')
         case 'quotes':
-          return t('Quotes')
+          /* Not the app-wide 'Quotes': the board writes «عروض الأسعار». */
+          return t('Price quotes')
         case 'e_signature':
           return t('E-signature')
         case 'inventory':

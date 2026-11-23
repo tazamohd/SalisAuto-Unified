@@ -1,8 +1,5 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { MobileTabBar, MobileTopHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
-import { GlobalSearchPalette } from '@/components/shell/GlobalSearch'
+import { Link } from 'react-router'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Icon } from '@/components/ui/Icon'
 import { formatDate } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -17,15 +14,6 @@ import {
   ServerFiguresNote,
   useMainDashboard,
 } from './main-dashboard-parts'
-
-/** The bottom bar of the workshop flow's root screens, as the phone board
- *  draws it: three destinations and "More", which opens the shell's drawer.
- *  The same three `JobCards` carries. */
-export const WORKSHOP_TABS = [
-  { to: '/dashboard', icon: 'LayoutGrid', label: 'Home' },
-  { to: '/job-cards', icon: 'ClipboardList', label: 'Cards' },
-  { to: '/workshop-check-in', icon: 'Plus', label: 'Check in' },
-] as const
 
 /** The greeting the board opens with, by the hour on the reader's clock. */
 function greeting(t: (source: string) => string, now: Date): string {
@@ -68,7 +56,7 @@ function Greeting({ compact }: { compact: boolean }) {
   const now = new Date()
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      {/* One h1 per page: on a phone the navy header already carries it. */}
+      {/* One h1 per page: on a phone the compact title above carries it. */}
       {compact ? (
         <h2 className="m-0 font-display text-title-md text-heading">
           {greeting(t, now)} {userName}
@@ -120,47 +108,19 @@ function MainDesktop({ data }: { data: ReturnType<typeof useMainDashboard> }) {
   )
 }
 
-/** `Dashboard.Mobile.dc.html`. `/dashboard` is in `OWNS_MOBILE_CHROME`, so the
- *  shell draws no header and does not scroll `main`; these three are the
- *  column's flex children — navy header, the one scroller, the tab bar. */
+/** `Dashboard.Mobile.dc.html`, under the shell's app bar — which keeps the
+ *  wordmark on this route, and carries the search, notifications and menu the
+ *  board drew in its own header — and over the shell's tab bar. The page's
+ *  one `h1` is the compact title; the greeting stays an `h2` under it. */
 function MainMobile({ data }: { data: ReturnType<typeof useMainDashboard> }) {
-  const { t } = usePreferences()
-  const navigate = useNavigate()
-  const openNav = useMobileNav()
-  const [searching, setSearching] = useState(false)
-  const iconButton =
-    'flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright'
   return (
-    <>
-      <MobileTopHeader
-        title="Dashboard"
-        action={
-          <span className="ms-auto flex gap-2">
-            <button type="button" aria-label={t('Search')} onClick={() => setSearching(true)} className={iconButton}>
-              <Icon name="Search" size={20} />
-            </button>
-            <button
-              type="button"
-              aria-label={t('Notifications')}
-              onClick={() => navigate('/notification-center')}
-              className={iconButton}
-            >
-              <Icon name="Bell" size={20} />
-            </button>
-          </span>
-        }
-      />
-
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 pt-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-        <Greeting compact />
-        {data.live ? null : <ServerFiguresNote />}
-        <KpiTiles data={data} compact />
-        <PipelinePanel data={data} compact />
-        <ActiveJobsPanel data={data} compact />
-      </div>
-
-      <MobileTabBar items={WORKSHOP_TABS} onOpenNav={openNav} />
-      <GlobalSearchPalette open={searching} onClose={() => setSearching(false)} />
-    </>
+    <div className="flex flex-col gap-4">
+      <PageHeader title="Dashboard" titleEn="Dashboard" variant="compact" />
+      <Greeting compact />
+      {data.live ? null : <ServerFiguresNote />}
+      <KpiTiles data={data} compact />
+      <PipelinePanel data={data} compact />
+      <ActiveJobsPanel data={data} compact />
+    </div>
   )
 }

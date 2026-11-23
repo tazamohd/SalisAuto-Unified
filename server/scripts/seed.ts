@@ -100,6 +100,12 @@ export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
    *  a handful of rated comments so the read-back has something coherent to
    *  return under tenant scope (F-027). */
   feedback: 3,
+  /** D-26: the Workflow Builder's two canvas documents (Job Card Lifecycle,
+   *  Parts Requisition Approval). The design bundle carries no
+   *  workflow-definitions fixture — no screen reads the collection in a
+   *  fixture build — so both seeded rows are declared coherence extras, the
+   *  same footing as `branches`. */
+  workflowDefinitions: 2,
   /** INV-2026-0124 / -0128 / -0131 — the invoices three design receipts
    *  settle. The bundle's receipt history reaches further back than its
    *  invoice list; money must not arrive against nothing (F-016). */
@@ -2361,6 +2367,11 @@ export async function seedAll(tx: Tx): Promise<void> {
       name: 'Riyadh Main',
       city: 'Riyadh',
       isMain: true,
+      /* The public garage directory (`/api/v1/public/garages`) lists only
+       * branches carrying a pin — without one, a seeded garage is invisible
+       * to exactly the journey ("find a garage") that needs to find it. */
+      latMicro: 24_713_600,
+      lngMicro: 46_675_300,
     },
     {
       id: SEED.secondBranchId,
@@ -2368,6 +2379,8 @@ export async function seedAll(tx: Tx): Promise<void> {
       branchId: SEED.secondBranchId,
       name: 'Jeddah Branch',
       city: 'Jeddah',
+      latMicro: 21_485_800,
+      lngMicro: 39_192_500,
     },
     {
       id: SEED.otherBranchId,
@@ -2376,6 +2389,8 @@ export async function seedAll(tx: Tx): Promise<void> {
       name: 'Neighbour Main',
       city: 'Dammam',
       isMain: true,
+      latMicro: 26_420_700,
+      lngMicro: 50_088_800,
     },
   ])
 
@@ -2403,6 +2418,45 @@ export async function seedAll(tx: Tx): Promise<void> {
   ])
 
   await seed(tx, SEED.orgId, SEED.mainBranchId)
+
+  /* D-26: the Workflow Builder's canvas documents — two definitions for the
+   * demo organization (and deliberately none for the neighbour, which the
+   * tenant-isolation case in tests/workflow-definitions.test.ts relies on).
+   * The canvas JSON is schemaless by design; these carry the shape the
+   * builder screen draws today. */
+  await tx.insert(s.workflowDefinitions).values([
+    {
+      id: '01JAAAAAAAAAAAAAAAAAAAWD01',
+      orgId: SEED.orgId,
+      branchId: null,
+      name: 'Job Card Lifecycle',
+      description: 'Check-in to delivery, as the workshop runs it',
+      status: 'Active',
+      definition: {
+        steps: [
+          { icon: 'ClipboardCheck', label: 'Check-in' },
+          { icon: 'Search', label: 'Inspection' },
+          { icon: 'FileText', label: 'Estimate' },
+          { icon: 'Wrench', label: 'Repair' },
+          { icon: 'BadgeCheck', label: 'Quality check' },
+          { icon: 'Car', label: 'Delivery' },
+        ],
+      },
+      createdBy: SEED.systemUserId,
+      updatedBy: SEED.systemUserId,
+    },
+    {
+      id: '01JAAAAAAAAAAAAAAAAAAAWD02',
+      orgId: SEED.orgId,
+      branchId: null,
+      name: 'Parts Requisition Approval',
+      description: 'Request, review and approve a parts requisition',
+      status: 'Draft',
+      definition: {},
+      createdBy: SEED.systemUserId,
+      updatedBy: SEED.systemUserId,
+    },
+  ])
 
   /* Finance F1-03: the template's journals for each demo organization (the
    * cash journal once per branch). Only the journals: the demo keeps its

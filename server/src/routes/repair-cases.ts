@@ -83,7 +83,12 @@ import {
   repairCasePhotoPhase,
 } from '@salis/contract'
 import { computeInvoiceTotals, lineAmountHalalas } from '@salis/contract/rules'
-import { issueChallenge, verifyBoundChallenge, ResendTooSoon, TransportUnavailable } from '../auth/otp'
+import {
+  issueBoundChallengeOnAuthPlane,
+  verifyBoundChallengeOnAuthPlane,
+  ResendTooSoon,
+  TransportUnavailable,
+} from '../auth/otp'
 import { writeAudit } from '../audit/audit'
 import { nextDocumentCode } from '../db/document-sequences'
 import { invoices, repairCaseDecisions, repairCaseLines, repairCasePhotos, repairCases } from '../db/schema'
@@ -411,47 +416,50 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
     requirePermission(principal, MODULE, 'e')
     const { id } = request.params as { id: string }
     try {
-      const result = await withTenant(deps.db, principal, async (tx) => {
+      /* Checks under the caller's scope first, then the challenge on the auth
+       * plane (`otp_challenges` is platform-confined, 0166) — issued and
+       * committed on its own before the SMS goes out, so a delivered code
+       * always leaves its cooldown behind. */
+      const caseId = await withTenant(deps.db, principal, async (tx) => {
         const row = await loadCase(tx, id)
         requireStage(row, 'verify')
-        /* Bound to this case on the approval row channel (DEF-004); the code
-         * goes to the phone on record, never a number the caller types. */
-        const challenge = await issueChallenge(
-          tx,
-          {
-            channel: 'approval',
-            destination: row.holderPhone,
-            binding: { purpose: 'repair_case_consent', subjectId: row.id },
-          },
-          app.auth.config,
-        )
-        await app.auth.transport.send({
-          channel: 'sms',
-          destination: row.holderPhone,
-          code: challenge.code,
-          purpose: 'verification',
-        })
+        return { id: row.id, holderPhone: row.holderPhone }
+      })
+      /* Bound to this case on the approval row channel (DEF-004); the code
+       * goes to the phone on record, never a number the caller types. */
+      const challenge = await issueBoundChallengeOnAuthPlane(
+        deps.db,
+        { destination: caseId.holderPhone, binding: { purpose: 'repair_case_consent', subjectId: caseId.id } },
+        app.auth.config,
+      )
+      await app.auth.transport.send({
+        channel: 'sms',
+        destination: caseId.holderPhone,
+        code: challenge.code,
+        purpose: 'verification',
+      })
+      const result = await withTenant(deps.db, principal, async (tx) => {
         await tx
           .update(repairCases)
           .set({ otpChallengeId: challenge.id, updatedBy: principal.userId })
-          .where(eq(repairCases.id, row.id))
+          .where(eq(repairCases.id, caseId.id))
         await writeAudit(tx, {
           actor: principal,
           action: 'command',
           entity: 'repair_case',
-          entityId: row.id,
+          entityId: caseId.id,
           after: {
             command: 'request_consent_otp',
             channel: 'sms',
             purpose: 'repair_case_consent',
-            destination: maskPhone(row.holderPhone),
+            destination: maskPhone(caseId.holderPhone),
           },
           ...metaOf(request),
         })
         return {
           challengeId: challenge.id,
           expiresAt: challenge.expiresAt.toISOString(),
-          destination: maskPhone(row.holderPhone),
+          destination: maskPhone(caseId.holderPhone),
         }
       })
       reply.code(202)
@@ -473,36 +481,45 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
     }
     const { id } = request.params as { id: string }
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const row = await loadCase(tx, id)
-      requireStage(row, 'verify')
-      const verdict = await verifyBoundChallenge(
-        tx,
-        {
-          challengeId: parsed.data.challengeId,
-          code: parsed.data.code,
-          destination: row.holderPhone,
-          purpose: 'repair_case_consent',
-          subjectId: row.id,
-        },
-        app.auth.config,
-      )
-      if (verdict.kind !== 'verified') {
-        await writeAudit(tx, {
+    /* Checks under the caller's scope, the bound challenge on the auth plane
+     * (its own committed transaction — a code that verified once stays
+     * consumed whatever happens to the case write below), then the case write
+     * back under the tenant scope. */
+    const row = await withTenant(deps.db, principal, async (tx) => {
+      const found = await loadCase(tx, id)
+      requireStage(found, 'verify')
+      return found
+    })
+    const verdict = await verifyBoundChallengeOnAuthPlane(
+      deps.db,
+      {
+        challengeId: parsed.data.challengeId,
+        code: parsed.data.code,
+        destination: row.holderPhone,
+        purpose: 'repair_case_consent',
+        subjectId: row.id,
+      },
+      app.auth.config,
+    )
+    if (verdict.kind !== 'verified') {
+      await withTenant(deps.db, principal, (tx) =>
+        writeAudit(tx, {
           actor: principal,
           action: 'command',
           entity: 'repair_case',
           entityId: row.id,
           after: { command: 'verify_consent_otp', result: verdict.kind },
           ...metaOf(request),
-        })
-        reply.code(verdict.kind === 'wrong_code' ? 401 : 410)
-        return {
-          verified: false,
-          reason: verdict.kind,
-          ...(verdict.kind === 'wrong_code' ? { attemptsLeft: verdict.attemptsLeft } : {}),
-        }
+        }),
+      )
+      reply.code(verdict.kind === 'wrong_code' ? 401 : 410)
+      return {
+        verified: false,
+        reason: verdict.kind,
+        ...(verdict.kind === 'wrong_code' ? { attemptsLeft: verdict.attemptsLeft } : {}),
       }
+    }
+    return withTenant(deps.db, principal, async (tx) => {
       const [next] = await tx
         .update(repairCases)
         .set({ otpVerifiedAt: sql`now()`, otpChallengeId: verdict.challengeId, updatedBy: principal.userId })
@@ -1167,43 +1184,44 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
     requirePermission(principal, MODULE, 'e')
     const { id } = request.params as { id: string }
     try {
-      const result = await withTenant(deps.db, principal, async (tx) => {
+      /* Same shape as the consent request: checks under the caller's scope,
+       * the challenge issued and committed on the auth plane before the SMS
+       * goes out, then the audit under the caller's scope. */
+      const found = await withTenant(deps.db, principal, async (tx) => {
         const row = await loadCase(tx, id)
         requireStage(row, 'completion')
-        const challenge = await issueChallenge(
-          tx,
-          {
-            channel: 'approval',
-            destination: row.holderPhone,
-            binding: { purpose: 'repair_case_signoff', subjectId: row.id },
-          },
-          app.auth.config,
-        )
-        await app.auth.transport.send({
-          channel: 'sms',
-          destination: row.holderPhone,
-          code: challenge.code,
-          purpose: 'approval',
-        })
-        await writeAudit(tx, {
+        return { id: row.id, holderPhone: row.holderPhone }
+      })
+      const challenge = await issueBoundChallengeOnAuthPlane(
+        deps.db,
+        { destination: found.holderPhone, binding: { purpose: 'repair_case_signoff', subjectId: found.id } },
+        app.auth.config,
+      )
+      await app.auth.transport.send({
+        channel: 'sms',
+        destination: found.holderPhone,
+        code: challenge.code,
+        purpose: 'approval',
+      })
+      const result = await withTenant(deps.db, principal, (tx) =>
+        writeAudit(tx, {
           actor: principal,
           action: 'command',
           entity: 'repair_case',
-          entityId: row.id,
+          entityId: found.id,
           after: {
             command: 'request_signoff_otp',
             channel: 'sms',
             purpose: 'repair_case_signoff',
-            destination: maskPhone(row.holderPhone),
+            destination: maskPhone(found.holderPhone),
           },
           ...metaOf(request),
-        })
-        return {
+        }).then(() => ({
           challengeId: challenge.id,
           expiresAt: challenge.expiresAt.toISOString(),
-          destination: maskPhone(row.holderPhone),
-        }
-      })
+          destination: maskPhone(found.holderPhone),
+        })),
+      )
       reply.code(202)
       return result
     } catch (error) {
@@ -1221,36 +1239,44 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
       throw badRequest('Expected { challengeId, code }.', String(parsed.error.issues[0]?.path[0] ?? 'code'))
     }
     const { id } = request.params as { id: string }
-    return withTenant(deps.db, principal, async (tx) => {
-      const row = await loadCase(tx, id)
-      requireStage(row, 'completion')
-      const verdict = await verifyBoundChallenge(
-        tx,
-        {
-          challengeId: parsed.data.challengeId,
-          code: parsed.data.code,
-          destination: row.holderPhone,
-          purpose: 'repair_case_signoff',
-          subjectId: row.id,
-        },
-        app.auth.config,
-      )
-      if (verdict.kind !== 'verified') {
-        await writeAudit(tx, {
+    /* Checks under the caller's scope, the bound challenge on the auth plane
+     * (its own committed transaction), then the sign-off write back under
+     * the tenant scope. */
+    const row = await withTenant(deps.db, principal, async (tx) => {
+      const found = await loadCase(tx, id)
+      requireStage(found, 'completion')
+      return found
+    })
+    const verdict = await verifyBoundChallengeOnAuthPlane(
+      deps.db,
+      {
+        challengeId: parsed.data.challengeId,
+        code: parsed.data.code,
+        destination: row.holderPhone,
+        purpose: 'repair_case_signoff',
+        subjectId: row.id,
+      },
+      app.auth.config,
+    )
+    if (verdict.kind !== 'verified') {
+      await withTenant(deps.db, principal, (tx) =>
+        writeAudit(tx, {
           actor: principal,
           action: 'command',
           entity: 'repair_case',
           entityId: row.id,
           after: { command: 'customer_signoff', result: verdict.kind },
           ...metaOf(request),
-        })
-        reply.code(verdict.kind === 'wrong_code' ? 401 : 410)
-        return {
-          verified: false,
-          reason: verdict.kind,
-          ...(verdict.kind === 'wrong_code' ? { attemptsLeft: verdict.attemptsLeft } : {}),
-        }
+        }),
+      )
+      reply.code(verdict.kind === 'wrong_code' ? 401 : 410)
+      return {
+        verified: false,
+        reason: verdict.kind,
+        ...(verdict.kind === 'wrong_code' ? { attemptsLeft: verdict.attemptsLeft } : {}),
       }
+    }
+    return withTenant(deps.db, principal, async (tx) => {
       const [next] = await tx
         .update(repairCases)
         .set({

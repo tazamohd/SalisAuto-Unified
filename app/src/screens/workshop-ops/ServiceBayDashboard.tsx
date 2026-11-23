@@ -1,11 +1,14 @@
+// Design: project/workshop-flow/TechBoard.dc.html
 import { useMemo, useState } from 'react'
 import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { KpiCard, KpiGrid } from '@/components/ui/KpiCard'
-import { PageHeader } from '@/components/ui/PageHeader'
+import { Link } from 'react-router'
+import { BoardPage } from '@/components/shell/BoardPage'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { MonoId } from '@/components/ui/MonoId'
-import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { cn } from '@/lib/cn'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -20,6 +23,7 @@ import { railLabelFor } from '@/screens/workshop/stages'
 import { AbsentNote, JobSelect, Labeled, ServerTotalsNote, useOpsAction } from './OpsKit'
 import { liveOnly, opsApi, type BayBoardEntry, type BayOccupancy } from './ops-api'
 import { useBayBoard } from './useWorkshopOps'
+import { TechniciansPanel, UnassignedQueue } from './tech-board-parts'
 
 /** Service Bay Dashboard (BLK-013 wave 2 · pack AC). Was a zero-stat kit.
  *
@@ -58,6 +62,13 @@ const OCCUPANCY_TONE: Record<BayOccupancy, StatusTone> = {
   blocked: 'attention',
   unknown: 'neutral',
 }
+
+type BoardTab = 'bays' | 'techs' | 'queue'
+const TABS: readonly { id: BoardTab; label: string }[] = [
+  { id: 'bays', label: 'Bays' },
+  { id: 'techs', label: 'Technicians' },
+  { id: 'queue', label: 'Unassigned' },
+]
 
 function BayCard({
   bay,
@@ -100,12 +111,12 @@ function BayCard({
       {mayEdit ? (
         <div className="flex flex-wrap gap-2">
           {bay.job ? (
-            <Button size="sm" variant="secondary" onClick={() => onFree(bay)}>
+            <Button variant="secondary" onClick={() => onFree(bay)}>
               <Icon name="LogOut" size={13} />
               {t('Take Car Out')}
             </Button>
           ) : null}
-          <Button size="sm" variant="ghost" onClick={() => onBlock(bay)}>
+          <Button variant="ghost" onClick={() => onBlock(bay)}>
             <Icon name={bay.status === 'blocked' ? 'CheckCircle' : 'Construction'} size={13} />
             {bay.status === 'blocked' ? t('Return to Service') : t('Take Out of Service')}
           </Button>
@@ -118,7 +129,7 @@ function BayCard({
 export function ServiceBayDashboard() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  useMobileAppBar({ title: t('Service Bay Dashboard') })
+  const [tab, setTab] = useState<BoardTab>('bays')
   const { can } = useSession()
   const board = useBayBoard()
   const bays = useCollection('serviceBays')
@@ -218,16 +229,59 @@ export function ServiceBayDashboard() {
     </>
   )
 
+  const showBays = !isMobile || tab === 'bays'
+  const showTechs = !isMobile || tab === 'techs'
+  const showQueue = !isMobile || tab === 'queue'
+
+  const links = (
+    <>
+      <Link
+        to="/staff-scheduling"
+        className="inline-flex min-h-[44px] items-center rounded-lg border border-solid border-border bg-card px-4 text-sm font-semibold text-heading no-underline hover:no-underline"
+      >
+        {t('Shift rota')}
+      </Link>
+      <Link
+        to="/technician-portal-my-jobs"
+        className="inline-flex min-h-[44px] items-center rounded-lg border border-solid border-border bg-card px-4 text-sm font-semibold text-heading no-underline hover:no-underline"
+      >
+        {t('Technician view')}
+      </Link>
+    </>
+  )
+
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Service Bay Dashboard"
-        titleEn="Bays"
-        subtitle="Which car is in which bay, read from the live job cards"
-        compact={isMobile}
-        breadcrumb={isMobile ? undefined : [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Service Bay Dashboard' }]}
-        primaryAction={actions}
-      />
+    <BoardPage
+      crumbs={[{ label: 'Dashboard', to: '/dashboard' }]}
+      title="Technicians & bays"
+      subtitle="Which car is in which bay, read from the live job cards"
+      backTo="/dashboard"
+      actions={
+        <>
+          {links}
+          {actions}
+        </>
+      }
+      actionBar={mayCreate ? actions : undefined}
+    >
+      {isMobile ? (
+        <div role="tablist" aria-label={t('View')} className="flex gap-1 rounded-xl bg-chip p-1">
+          {TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === item.id}
+              onClick={() => setTab(item.id)}
+              className={`h-11 flex-1 cursor-pointer rounded-lg border-0 text-[13px] font-semibold ${
+                tab === item.id ? 'bg-card text-heading' : 'bg-transparent text-muted'
+              }`}
+            >
+              {t(item.label)}
+            </button>
+          ))}
+        </div>
+      ) : null}
       {opsApi === null ? <ServerTotalsNote endpoint="workshop/bays/board" /> : null}
       {kpis.length > 0 ? (
         <KpiGrid label="Key figures" className={isMobile ? 'grid-cols-2 gap-3' : undefined}>
@@ -236,6 +290,10 @@ export function ServiceBayDashboard() {
           ))}
         </KpiGrid>
       ) : null}
+      <NotAvailable
+        title="On shift, utilisation and billing efficiency"
+        reason="Nothing records who is on shift today or the hours clocked and billed per day, so these figures are not shown."
+      />
       {board.data && !board.data.occupancyComplete ? (
         <AbsentNote>
           {t('You see only the job cards assigned to you, so a bay with no job of yours is shown as not visible rather than free.')}
@@ -243,25 +301,42 @@ export function ServiceBayDashboard() {
       ) : null}
       <AbsentNote>{t('Time in bay is not measured: nothing records the moment a car entered a bay.')}</AbsentNote>
 
-      {failed ? (
+      {showBays ? (
+      failed ? (
         <Card>
           <ErrorState description={failed.message} onRetry={() => void (board.refetch(), bays.refetch())} />
         </Card>
       ) : loading ? (
         <Card>
-          <Loading />
+          <Loading label="Loading bays..." />
         </Card>
       ) : entries.length === 0 ? (
         <Card>
           <EmptyState icon="LayoutGrid" title={t('No service bays yet')} description={t('Add the bays of this workshop to see which car is in each.')} />
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {entries.map((bay) => (
-            <BayCard key={bay.id} bay={bay} mayEdit={mayEdit} onBlock={toggleBlock} onFree={free} />
-          ))}
+        <section aria-labelledby="bays-h" className="flex flex-col gap-3">
+          <h2 id="bays-h" className="m-0 font-display text-base font-bold text-heading">
+            <Bilingual en="Bays" inline />
+          </h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {entries.map((bay) => (
+              <BayCard key={bay.id} bay={bay} mayEdit={mayEdit} onBlock={toggleBlock} onFree={free} />
+            ))}
+          </div>
+        </section>
+      )
+      ) : null}
+
+      {showTechs || showQueue ? (
+        <div className={isMobile ? 'flex flex-col gap-4' : 'grid grid-cols-1 items-start gap-6 lg:grid-cols-2'}>
+          {showTechs && can('technicians', 'v') ? <TechniciansPanel entries={entries} /> : null}
+          {showQueue ? <UnassignedQueue /> : null}
         </div>
-      )}
+      ) : null}
+
+      {/* The board's "Suggestion only" card: nothing produces suggestions. */}
+      <NotAvailable title="Suggestions" reason="There is no source for suggestions yet." />
 
       <Modal
         open={adding}
@@ -320,6 +395,6 @@ export function ServiceBayDashboard() {
           </Labeled>
         </div>
       </Modal>
-    </div>
+    </BoardPage>
   )
 }

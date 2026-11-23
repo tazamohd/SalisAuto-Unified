@@ -10,6 +10,11 @@
 import { screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '../helpers/render'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { AdvancedSettings } from '@/screens/admin/AdvancedSettings'
 
 const HOME_ORG = '01JAAAAAAAAAAAAAAAAAAAAAA1'
 const OTHER_ORG = '01JBBBBBBBBBBBBBBBBBBBBBB2'

@@ -35,7 +35,7 @@ const VIEWPORTS = [
 ] as const
 
 /** Every registered capability, the same source the tablet sweep walks. */
-const SCREENS = REGISTRY.map((entry) => ({ path: entry.route, role: 'owner' as const }))
+const SCREENS = REGISTRY.map((entry) => ({ path: entry.route, visit: entry.sampleRoute ?? entry.route, role: 'owner' as const }))
 
 const BASELINE = fileURLToPath(new URL('../../project-control/BASELINE.json', import.meta.url))
 
@@ -113,7 +113,7 @@ for (const viewport of VIEWPORTS) {
   test.describe(`RTL layout — ${viewport.name} ${viewport.width}x${viewport.height}`, () => {
     for (const screen of SCREENS) {
       test(`${screen.path} mirrors without overflowing`, async ({ browser }) => {
-        const { context, page } = await openArabic(browser, viewport, screen.role, screen.path)
+        const { context, page } = await openArabic(browser, viewport, screen.role, screen.visit)
 
         const doc = await page.evaluate(() => ({
           dir: document.documentElement.dir,

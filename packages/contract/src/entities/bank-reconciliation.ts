@@ -33,7 +33,7 @@
  *  rounds.
  */
 import { z } from 'zod'
-import { calendarDay, halalas, nonEmpty } from '../primitives'
+import { calendarDay, halalas, nonEmpty, signedHalalas } from '../primitives'
 import type { ImportSpec } from './data-import'
 import type { LocalizedMessage } from './document-verification'
 
@@ -99,6 +99,41 @@ export const bankStatementImportRequest = z
   })
   .strict()
 export type BankStatementImportRequest = z.infer<typeof bankStatementImportRequest>
+
+/* ------------------------------------------------------------- the summary */
+
+const statementCount = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER)
+
+/** Server-derived statement totals, grouped by the optional account label on
+ *  the imported rows. Movement is signed: credits add and debits subtract. No
+ *  available balance is claimed because imported statements have no verified
+ *  opening balance. */
+export const bankAccountSummary = z.object({
+  accounts: z.array(z.object({
+    account: z.string().max(120).nullable(),
+    lineCount: statementCount,
+    matchedCount: statementCount,
+    unmatchedCount: statementCount,
+    creditHalalas: halalas,
+    debitHalalas: halalas,
+    netMovementHalalas: signedHalalas,
+    matchedNetMovementHalalas: signedHalalas,
+    unmatchedNetMovementHalalas: signedHalalas,
+    lastStatementDate: calendarDay,
+  }).strict()),
+  totals: z.object({
+    accountCount: statementCount,
+    lineCount: statementCount,
+    matchedCount: statementCount,
+    unmatchedCount: statementCount,
+    creditHalalas: halalas,
+    debitHalalas: halalas,
+    netMovementHalalas: signedHalalas,
+    matchedNetMovementHalalas: signedHalalas,
+    unmatchedNetMovementHalalas: signedHalalas,
+  }).strict(),
+}).strict()
+export type BankAccountSummary = z.infer<typeof bankAccountSummary>
 
 /* -------------------------------------------------------------- the feed */
 

@@ -26,6 +26,16 @@ const email = () => document.getElementById('email') as HTMLInputElement
 const password = () => document.getElementById('pw') as HTMLInputElement
 
 describe('Login', () => {
+  it('shows the colour logo artwork, not a text wordmark', () => {
+    const { container } = mount()
+    const logos = [...container.querySelectorAll('img[alt="SALIS AUTO"]')].map((img) => img.getAttribute('src'))
+    // The navy brand panel always carries the blue-orange artwork; the form
+    // side follows the theme between the two colour files.
+    expect(logos).toContain('/assets/logo-blue-orange.png')
+    expect(logos).toContain('/assets/logo-full-colour.png')
+    expect(logos).not.toContain('/assets/logo-reversed-white.png')
+  })
+
   it('refuses an empty submit with a summary, not a toast', async () => {
     const user = userEvent.setup()
     mount()
@@ -78,5 +88,38 @@ describe('Login', () => {
   it('prefills the email a session-expired screen passed along', () => {
     mount('/', { email: 'advisor@salis.example' })
     expect(email().value).toBe('advisor@salis.example')
+  })
+
+  it('pairs Remember me, Sign in and Create account with their Arabic in an English session', () => {
+    mount()
+    const remember = screen.getByRole('checkbox', { name: 'Remember me' })
+    expect(remember).toHaveTextContent('Remember me · تذكرني')
+    // The pair is visual only: the control keeps the session's own name.
+    expect(screen.getByRole('button', { name: 'Sign In' })).toHaveTextContent('Sign In · تسجيل الدخول')
+    const create = screen.getByRole('link', { name: 'Create account' })
+    expect(create).toHaveTextContent('Create account · إنشاء حساب')
+    expect(create).toHaveAttribute('href', '/register')
+  })
+
+  it('pairs the same labels with their English in an Arabic session', () => {
+    renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<Login />} />
+      </Routes>,
+      { route: '/login', language: 'ar' }
+    )
+    expect(screen.getByRole('checkbox', { name: 'تذكرني' })).toHaveTextContent('تذكرني · Remember me')
+    expect(screen.getByRole('button', { name: 'تسجيل الدخول' })).toHaveTextContent('تسجيل الدخول · Sign in')
+    expect(screen.getByRole('link', { name: 'إنشاء حساب' })).toHaveTextContent('إنشاء حساب · Create account')
+  })
+
+  it('says sign-in needs the live server, never developer wording, when no server is connected', async () => {
+    const user = userEvent.setup()
+    mount()
+    await user.type(email(), 'owner@salis.example')
+    await user.type(password(), 'a-password')
+    await user.click(screen.getByRole('button', { name: 'Sign In' }))
+    expect(await screen.findByText(/Needs the live server/)).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/API configured|VITE_API_URL/)
   })
 })

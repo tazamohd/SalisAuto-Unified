@@ -42,7 +42,7 @@ const warrantyForm = z
       ...(notes ? { notes } : {}),
     }
   })
-  .pipe(warrantyCreate)
+  .pipe(warrantyCreate as unknown as z.ZodType<z.output<typeof warrantyCreate>, any>)
 
 type WarrantyFormValues = z.input<typeof warrantyForm>
 

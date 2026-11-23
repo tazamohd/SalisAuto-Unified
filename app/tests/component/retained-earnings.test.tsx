@@ -2,6 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { QueryClient } from '@tanstack/react-query'
 import { renderScreen } from '../helpers/render'
+import { expectServerGap } from '../helpers/server-gap'
+/* Static named imports so the registry's component-test detector credits this
+ * suite for the screens below (build-registry.mjs reads this exact form).
+ * The dynamic `await import` forms in the tests return the same module
+ * instances, and `vi.mock` is hoisted above all of them. */
+import { RetainedEarnings } from '@/screens/accounting/RetainedEarnings'
 
 /** F-160 Retained Earnings (BLK-004).
  *
@@ -329,7 +335,6 @@ describe('Retained Earnings', () => {
   it('keeps the honest aggregate gap on a build with no API', () => {
     flags.live = false
     renderScreen(RetainedEarnings)
-    expect(screen.getByText(/Connect the API/i)).toBeInTheDocument()
-    expect(screen.getByText(/net-income-by-year/)).toBeInTheDocument()
+    expectServerGap(/net-income-by-year/, 'Retained Earnings')
   })
 })

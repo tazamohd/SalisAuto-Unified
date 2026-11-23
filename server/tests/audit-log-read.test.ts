@@ -216,3 +216,53 @@ describe('GET /audit-log', () => {
     expect(body.entries.length).toBeLessThanOrEqual(3)
   })
 })
+
+describe('GET /audit-log/export', () => {
+  it('refuses a role without the export grant on audit (403), even one that may not view it', async () => {
+    const technician = await token('technician', TECHNICIAN)
+    const res = await get('/audit-log/export', technician)
+    expect(res.statusCode).toBe(403)
+  })
+
+  it("returns the caller organization's own trail as CSV, narrowed like the feed, never another tenant's", async () => {
+    const needle = `export-${ulid()}`
+    const foreign = `export-foreign-${ulid()}`
+    await insertAudit({ actorId: OWNER, actorRole: 'owner', action: 'update', entity: 'customer', entityId: needle, reason: needle })
+    await insertAudit({
+      actorId: OWNER,
+      actorRole: 'owner',
+      action: 'update',
+      entity: 'customer',
+      entityId: foreign,
+      reason: foreign,
+      orgId: SEED.otherOrgId,
+    })
+
+    const owner = await token('owner', OWNER)
+    const res = await get(`/audit-log/export?q=${encodeURIComponent('export-')}`, owner)
+    expect(res.statusCode, res.body).toBe(200)
+    expect(res.headers['content-type']).toContain('text/csv')
+    expect(res.headers['content-disposition']).toMatch(/attachment; filename="audit-log-\d{4}-\d{2}-\d{2}\.csv"/)
+    const [header, ...lines] = res.body.trim().split('\r\n')
+    expect(header).toBe('at,actorName,actorRole,action,entity,entityId,category,reason,source,ip')
+    expect(lines.some((line) => line.includes(needle))).toBe(true)
+    expect(res.body).not.toContain(foreign)
+  })
+
+  it('records itself: an export row with the count and the narrowing, written as the export happens', async () => {
+    const needle = `export-recorded-${ulid()}`
+    await insertAudit({ actorId: OWNER, actorRole: 'owner', action: 'update', entity: 'customer', entityId: needle, reason: needle })
+
+    const owner = await token('owner', OWNER)
+    const res = await get(`/audit-log/export?category=data&q=${encodeURIComponent(needle)}`, owner)
+    expect(res.statusCode, res.body).toBe(200)
+
+    const feed = (await get('/audit-log?limit=200', owner)).json() as AuditLogBody
+    const recorded = feed.entries.find((e) => e.action === 'export' && e.entity === 'audit_log')
+    expect(recorded, 'the export left a row in the trail it exported').toBeDefined()
+    const [row] = await asOrg(SEED.orgId, (tx) =>
+      tx.execute(sql`select after from audit_log where id = ${recorded!.id}`),
+    ) as unknown as { after: { rowCount: number; truncated: boolean; query: { category: string; q: string } } }[]
+    expect(row!.after).toMatchObject({ rowCount: 1, truncated: false, query: { category: 'data', q: needle } })
+  })
+})

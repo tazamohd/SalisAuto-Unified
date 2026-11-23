@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
-import { ErrorState, Loading, SuccessState } from '@/components/ui/States'
+import { ErrorState, Loading, ReadOnlyNotice, SuccessState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { isLive, repository } from '@/data/repository'
 import { useCollection, useCreate, type RowOf } from '@/data/useCollection'
@@ -118,6 +118,26 @@ async function identify(phone: string, plate: string): Promise<Identity> {
     customerName: String(customer.name ?? '') || null,
     vehicles: (owned.rows as readonly VehicleRow[]).map(toFound),
   }
+}
+
+/* The kiosk is a public terminal: whoever types a plate or a phone number is
+ * not necessarily its owner. What it shows back is just enough for the owner
+ * to recognise themselves — each name part's first letter, and a plate's last
+ * three characters — never the full name or plate of somebody else's record.
+ * The booking itself still carries the real record. */
+export function maskName(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => `${Array.from(part)[0] ?? ''}•••`)
+    .join(' ')
+}
+
+export function maskPlate(plate: string): string {
+  const chars = Array.from(plate.replace(/\s+/g, ''))
+  if (chars.length <= 3) return '•••'
+  return `•••${chars.slice(-3).join('')}`
 }
 
 function toFound(row: VehicleRow): FoundVehicle {
@@ -277,6 +297,12 @@ export function KioskCheckIn() {
         </div>
         <LanguageToggle />
       </header>
+
+      {isLive ? null : (
+        <div className="px-6 pt-4">
+          <ReadOnlyNotice message={t('This build reads demo data. Saving needs the API — set VITE_API_URL.')} />
+        </div>
+      )}
 
       {/* Progress indicator */}
       <div role="group" aria-label={t('Check-in progress')} className="flex items-center justify-center gap-2 px-6 py-4">
@@ -483,8 +509,15 @@ function IdentifyStep({
       </div>
 
       {error ? (
-        <p role="alert" className="text-sm text-salis-red">
+        <p role="alert" className="text-sm text-orange-ink">
           {t('We could not reach the workshop’s records. Please try again.')}
+        </p>
+      ) : null}
+
+      {!isLive ? (
+        <p role="status" className="flex items-center gap-1.5 text-sm text-muted">
+          <Icon name="Info" size={16} />
+          {t('Self check-in needs the workshop’s live server, and this build has none. Please check in at the front desk.')}
         </p>
       ) : null}
 
@@ -562,7 +595,7 @@ function VehicleStep({
         <h2 className="font-display text-xl font-bold text-heading">{t('Select Your Vehicle')}</h2>
         <p className="mt-1 text-sm text-muted">
           {customerName
-            ? `${t('Welcome back')}${rtl ? '، ' : ', '}${customerName}`
+            ? `${t('Welcome back')}${rtl ? '، ' : ', '}${maskName(customerName)}`
             : t('Choose the vehicle for this visit')}
         </p>
       </div>
@@ -580,7 +613,7 @@ function VehicleStep({
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-base font-semibold text-heading">{v.make}</p>
-              <p className="mt-0.5 font-mono text-sm text-muted" dir="ltr">{v.plate}</p>
+              <p className="mt-0.5 font-mono text-sm text-muted" dir="ltr">{maskPlate(v.plate)}</p>
             </div>
             <Icon name="ChevronRight" size={20} className="text-muted" aria-hidden />
           </button>

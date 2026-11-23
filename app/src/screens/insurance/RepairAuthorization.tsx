@@ -13,6 +13,7 @@ import { PlateTag } from '@/components/ui/PlateTag'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -27,7 +28,6 @@ import {
   type RepairCaseWorkspace,
 } from '@/data/repository'
 import { claimActionFailureMessage } from './api'
-import { ConnectApi } from './bits'
 import { STAGES, STAGE_EN, StageMeter, StagePill, api } from './repair-case-shared'
 import { StageCard } from './RepairCaseStages'
 
@@ -58,11 +58,9 @@ export function RepairAuthorizationPanel() {
 
   if (!isLive) {
     return (
-      <ConnectApi
-        icon="ShieldAlert"
-        title="No repair cases to show"
-        description="Repair authorizations live on the server: identity checks, consent OTPs, insurer decisions and the ZATCA-gated close cannot be faked. Connect a live API to work insurer-funded repairs."
-        collection="repairCases"
+      <NotAvailable
+        title="Repair authorization"
+        reason="Insurance records are kept on the workshop's server, which this build is not connected to."
       />
     )
   }

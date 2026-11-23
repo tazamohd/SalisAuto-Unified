@@ -2,11 +2,9 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Drawer } from '@/components/ui/Drawer'
-import { Icon } from '@/components/ui/Icon'
 import { Search } from '@/components/ui/Search'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { MAX_PAGE_SIZE, usePagedCollection } from '@/data/useCollection'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -54,14 +52,13 @@ import {
  *  `SupplierForm.tsx`, finance F1-05), and «Accounting» its partner card in
  *  a drawer.
  *
- *  Phone: `MobileSubHeader` back to Inventory with the active count, one
- *  scroller (figures, search, scorecard, the selected supplier), and «New
- *  supplier» in `MobileActionBar` for a role that may add one. */
+ *  Phone: the shell's app bar titled «Suppliers», `PhoneBoard`'s `h1` with the
+ *  active count, the figures, search, scorecard and selected supplier, and
+ *  «New supplier» in a `BottomActionBar` for a role that may add one. */
 export function SuppliersList() {
   const { t } = usePreferences()
   const { canScreen } = useSession()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const [params] = useSearchParams()
   const supplierRef = params.get('supplier')
 
@@ -192,9 +189,8 @@ export function SuppliersList() {
   if (isMobile) {
     return (
       <>
-        <MobileSubHeader
-          backTo="/inventory"
-          title={t('Suppliers')}
+        <PhoneBoard
+          title="Suppliers"
           subtitle={
             <>
               <span dir="ltr" className="font-mono">
@@ -203,23 +199,8 @@ export function SuppliersList() {
               {t('Active')}
             </>
           }
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws no overflow control; the tablet gate
-                   requires a visible menu button on every app-shell route at
-                   a phone width, as on the other ported screens. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null
-          }
-        />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+          actionBar={newSupplier ?? undefined}
+        >
           <SupplierFigures active={activeCount} inactive={inactiveCount} insights={insights} className="grid-cols-2 gap-3" />
           {searchBox}
           {state ?? (
@@ -228,8 +209,7 @@ export function SuppliersList() {
               {detail}
             </>
           )}
-        </div>
-        {newSupplier ? <MobileActionBar primary={newSupplier} /> : null}
+        </PhoneBoard>
         {overlays}
       </>
     )

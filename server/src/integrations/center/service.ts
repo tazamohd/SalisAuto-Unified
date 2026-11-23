@@ -132,7 +132,7 @@ function missingKeys(entry: IntegrationCatalogEntry, record: IntegrationRecord |
 
 /** One catalog entry plus the tenant's record of it, in the contract's shape. */
 export function present(entry: IntegrationCatalogEntry, record: IntegrationRecord | null): IntegrationCenterRow {
-  const health = recordedHealth(record)
+  const health = entry.hasAdapter ? recordedHealth(record) : null
   const credentialsPresent = Boolean(record?.credentialsDigest)
   const missing = missingKeys(entry, record)
   return {
@@ -144,8 +144,10 @@ export function present(entry: IntegrationCatalogEntry, record: IntegrationRecor
     scope: entry.scope,
     /* Recomputed on every read from the stored evidence, never echoed from
      * the column. A row whose column drifted — a repair script, a restore —
-     * reads as what its evidence supports, not as what it says. */
-    status: integrationStatusFor({ credentialsPresent, missingCredentialKeys: missing, health }),
+     * reads as what its evidence supports, not as what it says. An entry
+     * with no adapter can never read as connected, whatever stale evidence a
+     * restore left in the row. */
+    status: integrationStatusFor({ hasAdapter: entry.hasAdapter, credentialsPresent, missingCredentialKeys: missing, health }),
     hasAdapter: entry.hasAdapter,
     unavailableReason: unavailableReasonFor(entry),
     credentialKeys: [...entry.credentialKeys],
@@ -153,12 +155,15 @@ export function present(entry: IntegrationCatalogEntry, record: IntegrationRecor
     credentialsPresent,
     credentialsUpdatedAt: record?.credentialsUpdatedAt ? record.credentialsUpdatedAt.toISOString() : null,
     health,
-    syncEnabled: record?.syncEnabled ?? false,
-    lastSyncAt: record?.lastSyncAt ? record.lastSyncAt.toISOString() : null,
-    lastSyncOutcome:
-      record?.lastSyncOutcome === 'ok' || record?.lastSyncOutcome === 'refused' || record?.lastSyncOutcome === 'failed'
+    /* Without an adapter there is nothing to sync, so a restored row that
+     * claims sync history reads as switched off. */
+    syncEnabled: entry.hasAdapter ? (record?.syncEnabled ?? false) : false,
+    lastSyncAt: entry.hasAdapter ? record?.lastSyncAt ? record.lastSyncAt.toISOString() : null : null,
+    lastSyncOutcome: entry.hasAdapter
+      ? record?.lastSyncOutcome === 'ok' || record?.lastSyncOutcome === 'refused' || record?.lastSyncOutcome === 'failed'
         ? record.lastSyncOutcome
-        : null,
+        : null
+      : null,
   }
 }
 

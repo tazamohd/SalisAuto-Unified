@@ -23,11 +23,31 @@ describe('TechnicianKB', () => {
     expect(await screen.findByText('Nothing matches')).toBeInTheDocument()
   })
 
-  it('opens a procedure in a modal with its torque spec', async () => {
+  it('selects a procedure and shows its torque spec, with the step checklist honestly not available', async () => {
     const user = userEvent.setup()
     renderWithProviders(<TechnicianKB />, { role: 'technician' })
     await user.click(await screen.findByText(/Front brake pad & rotor replacement/))
-    const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByText('Torque specification')).toBeInTheDocument()
+    const detail = await screen.findByRole('region', { name: 'Repair guide' })
+    expect(within(detail).getByText('Torque specification')).toBeInTheDocument()
+    // The table holds a step count only: the checklist is a not-available panel, never invented steps.
+    expect(within(detail).getByRole('group', { name: 'Step checklist · Not available yet' })).toBeInTheDocument()
+    expect(within(detail).queryAllByRole('checkbox')).toHaveLength(0)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('is titled as the board draws it, with the service-bulletin chip translated', async () => {
+    renderWithProviders(<TechnicianKB />, { role: 'technician' })
+    expect(await screen.findByRole('heading', { level: 1, name: 'Repair guide' })).toBeInTheDocument()
+    await screen.findByText(/Front brake pad & rotor replacement/)
+    expect(screen.getAllByText('TSB').length).toBeGreaterThan(0)
+  })
+
+  it('shows a step count only when one is recorded, never "undefined" or a zero', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<TechnicianKB />, { role: 'technician' })
+    await user.click(await screen.findByText(/Front brake pad & rotor replacement/))
+    const detail = await screen.findByRole('region', { name: 'Repair guide' })
+    expect(within(detail).getByText('9')).toBeInTheDocument()
+    expect(detail.textContent).not.toContain('undefined')
   })
 })

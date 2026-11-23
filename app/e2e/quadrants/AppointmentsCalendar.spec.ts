@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectInBottomActionBar, expectShellAppBar, say } from '../shell-app-bar'
+import { expectNoEndpointText } from '../not-available'
 
 /** AppointmentsCalendar, in all four theme × direction quadrants.
  *
@@ -52,8 +54,17 @@ test.describe('AppointmentsCalendar — desktop', () => {
       await expect(main.locator('a[href="/reception-queue"]')).toHaveCount(1)
       // The picked-booking panel beside the grid.
       await expect(main.locator('aside')).toHaveCount(1)
-      // The board's fixture people never leak in.
-      expect(await main.innerText()).not.toMatch(/\+966 5\d|ليلى السليمان|Layla Al-Sulaiman/)
+      // The board's fixture phone numbers never leak in anywhere.
+      expect(await main.innerText()).not.toMatch(/\+966 5\d/)
+      // A booked customer's name belongs only on the grid's booking blocks
+      // and in the picked-booking panel — nowhere else on the page.
+      const outsideBookings = await main.evaluate((el) => {
+        const copy = el.cloneNode(true) as HTMLElement
+        copy.querySelectorAll('aside, button[aria-pressed]').forEach((n) => n.remove())
+        return copy.textContent ?? ''
+      })
+      expect(outsideBookings).not.toMatch(/ليلى السليمان|Layla Al-Sulaiman/)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -67,6 +78,7 @@ test.describe('AppointmentsCalendar — desktop', () => {
       await block.click()
       await expect(block).toHaveAttribute('aria-pressed', 'true')
       await expect(page.locator('main aside h2')).toHaveCount(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -79,6 +91,7 @@ test.describe('AppointmentsCalendar — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -86,25 +99,24 @@ test.describe('AppointmentsCalendar — desktop', () => {
 })
 
 test.describe('AppointmentsCalendar — mobile', () => {
-  test('owns its chrome: navy header, day strip, one scroller, action bar', async ({ browser }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, the arrivals link and the booking action, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      // In OWNS_MOBILE_CHROME: this screen's own header is the top of the
-      // viewport, holding the arrivals link and the navigation opener. Counted, not
-      // named.
-      const header = page.locator('header').first()
-      await expect(header).toBeVisible()
-      await expect(header.getByRole('button')).toHaveCount(1)
-      await expect(header.getByRole('link')).toHaveCount(1)
-      await expect(header.getByRole('heading', { level: 1 })).toHaveCount(1)
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; no navy header of the
+      // screen's own, and one `h1` on the page.
+      await expectShellAppBar(page, say(lang, 'Appointments'))
 
-      const mainScrollsY = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        if (!main) return 'no main'
-        const overflowY = getComputedStyle(main).overflowY
-        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
-      })
-      expect(mainScrollsY).toBe(false)
+      // The arrivals link sits beside the page title now, and booking is the
+      // action bar's primary.
+      await expect(page.locator('main a[href="/reception-queue"]')).toHaveCount(1)
+      await expectInBottomActionBar(page, page.locator('main a[href="/book-appointment"]'))
+
+      const sideways = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(sideways).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -115,6 +127,7 @@ test.describe('AppointmentsCalendar — mobile', () => {
     try {
       await expect(page.locator('[role="tablist"]').first().getByRole('tab')).toHaveCount(5)
       await expect(page.locator('a[href="/book-appointment"]')).toHaveCount(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -127,6 +140,7 @@ test.describe('AppointmentsCalendar — mobile', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -141,6 +155,7 @@ test.describe('AppointmentsCalendar — mobile', () => {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.dir))
         .toBe(lang === 'ar' ? 'rtl' : 'ltr')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

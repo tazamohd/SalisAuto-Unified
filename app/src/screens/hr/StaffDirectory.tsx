@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
@@ -20,7 +20,10 @@ import { can } from '@/data/rbac'
 import { isLive, type EmployeeRow } from '@/data/repository'
 import type { RowOf } from '@/data/useCollection'
 import { actionFailureMessage } from './api'
-import { Avatar, ConnectApi, Pay, StatCard, StatusPill } from './bits'
+import { Avatar, Pay, StatCard, StatusPill } from './bits'
+import { NotAvailable } from '@/components/shell/NotAvailable'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
+import { useIsMobile } from '@/lib/useMediaQuery'
 
 /** The staff directory / HR management workspace.
  *
@@ -45,6 +48,11 @@ type Dept = RowOf<'departments'>
 
 export function StaffDirectory() {
   const { t } = usePreferences()
+  const sectionId = useId()
+  /* The shell's phone app bar names the page; this screen draws no header of
+   * its own above the page's `h1`. */
+  useMobileAppBar({ title: t('Staff Directory') })
+  const isMobile = useIsMobile()
   const { role } = useSession()
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState<'all' | EmployeeRow['status']>('all')
@@ -94,6 +102,8 @@ export function StaffDirectory() {
         secondaryActions={<><Link to="/leave-requests" className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-body no-underline hover:border-salis-blue hover:no-underline">{t('Leave Requests')}</Link><Link to="/payroll-management" className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-body no-underline hover:border-salis-blue hover:no-underline">{t('Payroll Management')}</Link></>}
         title="Staff Directory"
         titleEn="Staff Directory"
+        /* The board's trail on a desk; the phone's app bar is its header. */
+        breadcrumb={isMobile ? undefined : [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Staff' }]}
         subtitle="Employees, departments and status"
         primaryAction={
           <Button
@@ -101,7 +111,7 @@ export function StaffDirectory() {
             disabled={!canCreate || !isLive}
             title={
               !isLive
-                ? t('Connect a live API to add an employee')
+                ? t("Adding an employee needs the workshop's server, which this build is not connected to.")
                 : canCreate
                   ? undefined
                   : t('Your role cannot add employees')
@@ -113,100 +123,104 @@ export function StaffDirectory() {
         }
       />
 
-      {!isLive ? (
-        <ConnectApi
-          icon="Users"
-          title="No employees to show"
-          description="The staff directory lives on the server, gated on HR. The fixture build has none, and an employee record cannot be invented — connect a live API to see the directory."
-          collection="employees"
-        />
-      ) : employees.isLoading ? (
-        <Loading label="Loading employees..." />
-      ) : employees.isError ? (
-        <ErrorState
-          description={employees.error?.message}
-          onRetry={() => void employees.refetch()}
-        />
-      ) : (
-        <>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            <StatCard icon="Users" value={String(total)} label="Headcount" />
-            <StatCard
-              icon="UserCheck"
-              value={String(rows.filter((r) => r.status === 'active').length)}
-              label="Active (this page)"
-            />
-            <StatCard
-              icon="Clock"
-              value={String(rows.filter((r) => r.status === 'on_leave').length)}
-              label="On leave (this page)"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <ChipGroup label={t('Filter by status')}>
-              {(['all', ...STATUSES] as const).map((key) => (
-                <Chip key={key} label={key === 'all' ? t('All') : t(key.replace(/_/g, ' '))} selected={filter === key} onToggle={() => setFilter(key)} />
-              ))}
-            </ChipGroup>
-            <Input
-              icon="Search"
-              inputSize="sm"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={t('Search name or number')}
-              className="w-full sm:w-64"
-              aria-label={t('Search employees')}
-            />
-          </div>
-
-          <DataTable
-            caption="Staff directory"
-            columns={columns}
-            rows={[...rows]}
-            rowKey={(e, index) => e._id ?? `${e.employeeNumber}-${index}`}
-            onRowClick={(e) => setSelected(e)}
-            empty={
-              <EmptyState
-                icon="Users"
-                title={t('No employees here')}
-                description={
-                  q.trim() || filter !== 'all'
-                    ? t('No employees match the current search and filter.')
-                    : t('No employees have been added yet.')
-                }
-              />
-            }
-            mobileCard={(e) => (
-              <>
-                <MobileCardHeader
-                  leading={
-                    <div className="flex items-center gap-2.5">
-                      <Avatar name={e.name} />
-                      <div className="min-w-0">
-                        <span className="text-[13px] font-semibold text-heading">{e.name}</span>
-                        <span className="block font-mono text-[11px] text-muted" dir="ltr">
-                          {e.employeeNumber}
-                        </span>
-                      </div>
-                    </div>
-                  }
-                  trailing={<StatusPill value={e.status} />}
-                />
-                {e.title ? <MobileCardRow label={t('Job Title')} value={e.title} /> : null}
-                <MobileCardRow
-                  label={t('Department')}
-                  value={(e.departmentId && deptName.get(e.departmentId)) || '—'}
-                />
-                <MobileCardRow
-                  label={t('Salary')}
-                  value={<Pay halalas={e.salaryHalalas} bare />}
-                />
-              </>
-            )}
+      {/* The board's Team section, headed even when all it can say is that the
+       * employee list is not available in this build (`Staff.dc.html`). */}
+      <section aria-labelledby={sectionId} className="flex min-w-0 flex-col gap-6">
+        <h2 id={sectionId} className="m-0 font-display text-lg font-black text-heading">{t('Team')}</h2>
+        {!isLive ? (
+          <NotAvailable
+            level={3}
+            title="Employees"
+            reason="Employee records are kept on the workshop's server, which this build is not connected to."
           />
-        </>
-      )}
+        ) : employees.isLoading ? (
+          <Loading label="Loading employees..." />
+        ) : employees.isError ? (
+          <ErrorState
+            description={employees.error?.message}
+            onRetry={() => void employees.refetch()}
+          />
+        ) : (
+          <>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <StatCard icon="Users" value={String(total)} label="Headcount" />
+              <StatCard
+                icon="UserCheck"
+                value={String(rows.filter((r) => r.status === 'active').length)}
+                label="Active (this page)"
+              />
+              <StatCard
+                icon="Clock"
+                value={String(rows.filter((r) => r.status === 'on_leave').length)}
+                label="On leave (this page)"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <ChipGroup label={t('Filter by status')}>
+                {(['all', ...STATUSES] as const).map((key) => (
+                  <Chip key={key} label={key === 'all' ? t('All') : t(key.replace(/_/g, ' '))} selected={filter === key} onToggle={() => setFilter(key)} />
+                ))}
+              </ChipGroup>
+              <Input
+                icon="Search"
+                inputSize="sm"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder={t('Search name or number')}
+                className="w-full sm:w-64"
+                aria-label={t('Search employees')}
+              />
+            </div>
+
+            <DataTable
+              caption="Staff directory"
+              columns={columns}
+              rows={[...rows]}
+              rowKey={(e, index) => e._id ?? `${e.employeeNumber}-${index}`}
+              onRowClick={(e) => setSelected(e)}
+              empty={
+                <EmptyState
+                  icon="Users"
+                  title={t('No employees here')}
+                  description={
+                    q.trim() || filter !== 'all'
+                      ? t('No employees match the current search and filter.')
+                      : t('No employees have been added yet.')
+                  }
+                />
+              }
+              mobileCard={(e) => (
+                <>
+                  <MobileCardHeader
+                    leading={
+                      <div className="flex items-center gap-2.5">
+                        <Avatar name={e.name} />
+                        <div className="min-w-0">
+                          <span className="text-[13px] font-semibold text-heading">{e.name}</span>
+                          <span className="block font-mono text-[11px] text-muted" dir="ltr">
+                            {e.employeeNumber}
+                          </span>
+                        </div>
+                      </div>
+                    }
+                    trailing={<StatusPill value={e.status} />}
+                  />
+                  {e.title ? <MobileCardRow label={t('Job Title')} value={e.title} /> : null}
+                  <MobileCardRow
+                    label={t('Department')}
+                    value={(e.departmentId && deptName.get(e.departmentId)) || '—'}
+                  />
+                  <MobileCardRow
+                    label={t('Salary')}
+                    value={<Pay halalas={e.salaryHalalas} bare />}
+                  />
+                </>
+              )}
+            />
+          </>
+        )}
+      </section>
 
       {selected ? (
         <EmployeeDetail

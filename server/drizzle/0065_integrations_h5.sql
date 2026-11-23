@@ -16,6 +16,26 @@
 -- OIDC ceremony). They carry no org_id column for that reason. None holds
 -- business data; message_deliveries stores a hash of the recipient, never the
 -- number.
+--
+-- **`message_deliveries` is a partial exception and the paragraph above
+-- overstates it.** Its otp / invite / reset / receipt rows are genuinely
+-- pre-tenant, but its campaign rows are not: `integrations/messaging.ts` writes
+-- `purpose = 'campaign'` with the caller's own `campaign_id`, so a tenant *is*
+-- known at that moment and the row carries that tenant's business-object id
+-- beside a masked recipient. Those rows are un-tenanted because the table is,
+-- not because the tenant was unknowable. Two consequences follow, and neither
+-- is free:
+--
+--  * **There is no database fence.** `scripts/migrate.ts` grants the
+--    application role blanket SELECT, so a delivery row's isolation rests
+--    entirely on the call site. The one tenant-facing read,
+--    `GET /crm/campaigns/:id/deliveries` in `routes/messaging.ts`, is safe
+--    because it resolves the campaign inside `withTenant` against the
+--    RLS-protected `campaigns` table and only then keys on that validated id.
+--    A new query on `campaign_id`, `recipient_masked` or `purpose` that skips
+--    that step reads every tenant's rows, and nothing in the database stops it.
+--  * **The per-number send budget is global across tenants** — see the comment
+--    on `reserve` in `integrations/messaging.ts`.
 
 CREATE TABLE IF NOT EXISTS "gateway_payments" (
 	"id" varchar(26) PRIMARY KEY NOT NULL,

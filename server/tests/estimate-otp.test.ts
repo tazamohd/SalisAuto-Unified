@@ -28,6 +28,7 @@ import type { FastifyInstance } from 'fastify'
 import type { RoleId } from '@salis/contract'
 import { buildApp } from '../src/app'
 import { createDb, type DbHandle } from '../src/db/client'
+import { withAuthPlane } from '../src/auth/context'
 import type { Tx } from '../src/db/tenant'
 import type { Env } from '../src/env'
 import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
@@ -483,7 +484,6 @@ describe('DEF-004: a code is bound to its estimate and its purpose', () => {
     expect(login.statusCode, login.body).toBe(401)
 
     /* And the module itself, asked explicitly for an sms login code. */
-    const { withAuthPlane } = await import('../src/auth/context')
     const { verifyChallenge } = await import('../src/auth/otp')
     const verdict = await withAuthPlane(handle.db, (tx) =>
       verifyChallenge(tx, { destination: phone, code, channel: 'sms' }, app.auth.config),
@@ -501,7 +501,9 @@ describe('DEF-004: a code is bound to its estimate and its purpose', () => {
     const issued = await post('/auth/request-otp', { channel: 'sms', destination: phone })
     expect(issued.statusCode, issued.body).toBe(202)
     const code = codes.codeFor(phone) as string
-    const loginChallenge = await asOrg(SEED.orgId, (tx) =>
+    /* otp_challenges is auth-plane material (0166): a tenant context reads
+     * zero rows, so the fixture reads it the way the auth module does. */
+    const loginChallenge = await withAuthPlane(handle.db, (tx) =>
       one<{ id: string; channel: string; purpose: string | null }>(
         tx,
         sql`select id, channel, purpose from otp_challenges where destination = ${phone}
@@ -524,7 +526,10 @@ describe('DEF-004: a code is bound to its estimate and its purpose', () => {
   })
 
   it('stores the binding where the application role cannot move it', async () => {
-    const bound = await asOrg(SEED.orgId, (tx) =>
+    /* Same plane note as above: the row is read through the auth plane; the
+     * UPDATE below still runs as the bare application role, which is what the
+     * case is about. */
+    const bound = await withAuthPlane(handle.db, (tx) =>
       one<{ id: string; channel: string; purpose: string; subject_id: string }>(
         tx,
         sql`select id, channel, purpose, subject_id from otp_challenges

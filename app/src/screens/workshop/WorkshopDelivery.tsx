@@ -2,7 +2,7 @@
  * stage; the checklist, odometer and signature panels predate that board). */
 import { useEffect, useState } from 'react'
 import { DATE_TIME, formatDate, formatKm } from '@/lib/format'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { BiLabel } from '@/components/ui/BiLabel'
 import { Icon } from '@/components/ui/Icon'
@@ -22,7 +22,7 @@ import { RepositoryError, type DeliverySignoffChecklist, type EstimateRow } from
 import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
 import { asPatch } from '@/screens/registry/writes'
 import { StageNotice, stageBusy } from './StageNotice'
-import { ItemsLeftBadge, StageActions, StageHeader, StagePanel } from './StageFrame'
+import { StageActions, StageHeader, StagePanel } from './StageFrame'
 import { useJobStage } from './useJobStage'
 import { issueGatePass } from './gate-pass-api'
 import { GatePassQr } from './GatePassQr'
@@ -103,6 +103,13 @@ type GatePass = RowOf<'gatePasses'>
  *  and no gate pass, but this screen has both and they are the real record of
  *  the hand-back, so they stay. */
 export function WorkshopDelivery() {
+  const [params] = useSearchParams()
+  // Query-string navigation does not unmount the route. Reset the handover
+  // draft with its job so another vehicle never inherits checks or mileage.
+  return <DeliveryForJob key={params.get('id') ?? ''} />
+}
+
+function DeliveryForJob() {
   const { t, language, rtl } = usePreferences()
   /* Action-level RBAC (S3-3): the sign-off upload, the checklist PATCH and the
    * stage transition are all `jobcards:e` on the server. The capture and
@@ -316,11 +323,6 @@ export function WorkshopDelivery() {
         titleEn="Vehicle Delivery"
         dual
         job={stage.job}
-        breadcrumb={[
-          { label: 'Workshop' },
-          { label: 'Job Cards', to: '/job-cards' },
-          { label: jobCode ?? 'Vehicle Delivery' },
-        ]}
         rail={<WorkflowStepper stages={BILLING_RAIL} current={railCurrent} hrefs={railHrefs} />}
         meta={
           <span className="flex flex-wrap items-center gap-2">
@@ -369,7 +371,12 @@ export function WorkshopDelivery() {
           <StagePanel
             icon="ListChecks"
             title="Delivery Checklist"
-            action={<ItemsLeftBadge left={DELIVERY_CHECKS.length - done} />}
+            /* The board's count in the heading — ticked over stored checks. */
+            action={
+              <span dir="ltr" className="font-mono text-sm font-semibold text-salis-blue">
+                {done} / {DELIVERY_CHECKS.length}
+              </span>
+            }
           >
             <Checklist
               items={DELIVERY_CHECKS}
@@ -598,7 +605,13 @@ export function WorkshopDelivery() {
       </div>
 
       <StageActions
-        note={billing.invoicing ? t('The invoice is still to be raised or issued.') : undefined}
+        note={
+          !mayDeliver
+            ? t('Your role does not hold edit on job cards, or no API is configured — this screen cannot complete a delivery.')
+            : billing.invoicing
+              ? t('The invoice is still to be raised or issued.')
+              : undefined
+        }
         primary={
           mayDeliver ? (
             <Button
@@ -615,7 +628,15 @@ export function WorkshopDelivery() {
               <Icon name="CheckCircle" size={18} />
               <Bilingual en="Complete Delivery" ar="تسليم المركبة" inline />
             </Button>
-          ) : null
+          ) : (
+            /* The action stays visible and disabled rather than vanishing: a
+             *  reader who cannot act still learns the action exists and that
+             *  their role — not the work — is what withholds it. */
+            <Button size="lg" variant="primary" className={isMobile ? 'flex-1' : 'min-w-[240px]'} disabled>
+              <Icon name="CheckCircle" size={18} />
+              <Bilingual en="Complete Delivery" ar="تسليم المركبة" inline />
+            </Button>
+          )
         }
       />
     </div>

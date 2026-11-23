@@ -16,6 +16,8 @@ import {
   canWorkflowTransition,
   workflowCreate,
   workflowUpdate,
+  workflowDefinitionCreate,
+  workflowDefinitionUpdate,
   type WorkflowStatus,
 } from '@salis/contract'
 import {
@@ -115,6 +117,7 @@ import {
 import {
   checkBayFree,
   checkTransition,
+  lineAmountHalalas,
   payrollLineNetHalalas,
   type LifecycleKey,
   type TransitionOptions,
@@ -747,6 +750,16 @@ const RAW_WRITERS: Record<string, Writer> = {
     },
   },
 
+  /* D-26: the Workflow Builder's canvas documents. The database owns the
+   * defaults (`status` 'Draft', `definition` '{}'), so a definition is never
+   * half-born; the JSON is stored and returned exactly as sent — the
+   * survives-reload contract `tests/workflow-definitions.test.ts` pins. */
+  workflowDefinitions: {
+    create: workflowDefinitionCreate,
+    update: workflowDefinitionUpdate,
+    toColumns: passthrough,
+  },
+
   feedback: {
     create: feedbackCreate,
     update: feedbackUpdate,
@@ -1348,7 +1361,11 @@ const RAW_WRITERS: Record<string, Writer> = {
         }
         const qty = Number(value.qty ?? existing?.qty ?? 1)
         const unit = Number(value.unitPriceHalalas ?? existing?.unitPriceHalalas ?? 0)
-        value.totalHalalas = qty * unit
+        /* D-5: exact thousandths arithmetic, rounded half-up once — the
+         * contract's own line rule. The float multiply this replaces gave
+         * `0.7 × 115` as 80.49999…, which a bigint column then truncated
+         * against the half-up rule every other money path follows. */
+        value.totalHalalas = lineAmountHalalas({ qty, unitPriceHalalas: unit })
       }
       if ('status' in value) {
         const status = value.status

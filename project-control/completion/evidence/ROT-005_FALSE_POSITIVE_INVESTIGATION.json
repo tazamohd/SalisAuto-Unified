@@ -1,0 +1,86 @@
+{
+  "finding": "ROT-005 is a false positive",
+  "verdict": "NO_CREDENTIAL_FOUND",
+  "warning": "This is an investigation record, not a rotation and not an owner sign-off. ROT-005 is still pending and RB-10 is still FAIL.",
+  "investigatedAt": "2026-11-21",
+  "atCommit": "26b2ab5026fcaa5cf0f6e84d0cf80ad42b3e0d74",
+  "subject": {
+    "file": "project/2/API keys _ Google AI Studio.mhtml",
+    "blob": "53fbd6721a01ee37484f358a8256d66ec2409a43",
+    "size": 1324219,
+    "mimeParts": 131,
+    "pageTitle": "API keys | Google AI Studio",
+    "enteredHistory": {
+      "commit": "e6891536ed",
+      "date": "2026-09-09",
+      "subject": "docs(project): commit the SALIS AUTO documentation set"
+    },
+    "lastCarriedBy": "4b44260728 (2026-11-16)",
+    "removedBy": {
+      "commit": "1d2a7f0e31",
+      "date": "2026-11-20",
+      "subject": "chore(security): gitleaks sweep - remove the saved AI Studio keys page, triage the rest"
+    },
+    "presentAtTip": {
+      "origin/main": false,
+      "origin/docs/message-deliveries-rls-notes": false,
+      "HEAD": false
+    }
+  },
+  "whatTheScannerActuallyMatched": {
+    "tool": "gitleaks 8.30.1 re-run over the extracted blob",
+    "findings": 21,
+    "rules": {
+      "generic-api-key": 21
+    },
+    "secretLength": "16-23 chars",
+    "secretEntropy": "3.57-4.01",
+    "realGoogleKeyFor Comparison": "39 chars, entropy about 5",
+    "matchContexts": [
+      "ms-api-key-subheader _ngcontent=",
+      "ms-api-key-key-string _ngcontent=",
+      "MakerSuiteVeMetadataKey:"
+    ],
+    "conclusion": "The rule matched the words api-key inside Angular CSS class names and captured the adjacent component scoping hash or telemetry id. Most captured values end in 3D or D=, a URL-encoded equals sign."
+  },
+  "keySearch": {
+    "pattern": "AIza[0-9A-Za-z_-]{35}",
+    "rawBytes": 0,
+    "softLineBreaksRemoved": 0,
+    "insideDecodedBase64Part": 0,
+    "literalAIzaAnywhere": 0,
+    "note": "Searched with quoted-printable soft line-breaks stripped as well, in case a key had been split across lines."
+  },
+  "otherShapesSwept": {
+    "ya29 access token": 0,
+    "1// refresh token": 0,
+    "OAuth client id": 0,
+    "SAPISID/PSID cookie": 0,
+    "Set-Cookie header": 0,
+    "Authorization: Bearer": 0,
+    "JWT": 0,
+    "PEM private key": 0,
+    "AWS access key": 0,
+    "Slack token": 0,
+    "Stripe live key": 0
+  },
+  "highEntropyTokens": {
+    "count": 541,
+    "explanation": "Inline base64 payloads. One is a fonts.gstatic.com font?kit= parameter; the rest are continuous base64 streams of embedded font and image data."
+  },
+  "whyThePageHasNoKey": "The element that would hold a key, ms-api-key-key-string, carries only an Angular content attribute. AI Studio keeps key values hidden behind a show action, so the capture recorded the table without the secrets.",
+  "alsoChecked": {
+    "otherSavedCaptures": "This is the only .mhtml/.mht/.har/.webarchive ever added in any branch's history, and none is tracked now.",
+    "envInHistory": "A real .env was committed on 2026-07-25 in a756981ef7 (Add files via upload), holding DATABASE_URL (postgresql://postgres:<8-char password>@localhost:5432/slis_gms) and a 41-char SESSION_SECRET. It is untracked now and ignored by .gitignore:28 and server/.gitignore:3. This is NOT a new finding: it is ROT-001 and ROT-002, both rotated and confirmed by the owner on 2026-10-01."
+  },
+  "historyRewrite": "Not needed on security grounds. The file is already off every tip, and on this evidence what remains in history holds no credential.",
+  "limitation": "This proves no credential of a known shape is in the file. It cannot prove the keys were never exposed by some other route in 2026-09.",
+  "outcome": {
+    "ownerDecision": "Close ROT-005 as a false positive rather than rotate as a precaution.",
+    "decidedOn": "2026-11-21",
+    "decidedBy": "tazamohd (repository owner)",
+    "recordedIn": "project-control/SECRET_ROTATION_LOG.json — entry moved from pending to rotations with status closed, closedAs \"false positive\", resolvedWithoutRotation true.",
+    "rotationPerformed": false,
+    "gateEffect": "RB-10 returned to PASS: the tree and history scan is clean, rotation is recorded (BLK-003 closed, R-03 mitigated), and no pending entry remains. Gates are 5 PASS / 2 FAIL / 7 UNCHECKABLE, the two FAIL being RB-11 and RB-12 on the withheld database credential."
+  }
+}

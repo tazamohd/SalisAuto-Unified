@@ -19,8 +19,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { cn } from '@/lib/cn'
-import { MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { useCollection, useCreate, usePagedCollection, useUpdate } from '@/data/useCollection'
 import {
   callCenterApi,
@@ -108,9 +107,8 @@ const text = (value: unknown) => (typeof value === 'string' ? value : '')
  * customer's booking for today, read from `appointments` — and so is "Open
  * profile". The board's outcome tags are the call's disposition and outcome
  * selects, which are what `call_logs` records; the "Suggestion only" card has
- * no source and is left out. On a phone the screen owns its chrome
- * (`/call-center` is in `OWNS_MOBILE_CHROME`): a sub-header back to the inbox
- * over one scroller.
+ * no source and is left out. On a phone the shell's app bar carries the
+ * title and the caller's name, over `PhoneBoard`'s `h1` and the sections.
  *
  * RBAC is the matrix as it stands: only the callcenter role holds
  * `callcenter:c`/`e`. Owner and manager view and export; advisor and front desk
@@ -308,7 +306,7 @@ export function CallCenter() {
 
   /* ---- the form ---- */
   const formNote = !isLive
-    ? t('Calls are recorded by the live API. This demo build records nothing.')
+    ? t("Calls are recorded on the workshop's server, which this build is not connected to. This demo build records nothing.")
     : !canCreate
       ? t('Your role can view call logs but cannot record calls.')
       : null
@@ -526,7 +524,7 @@ export function CallCenter() {
     queueBody = (
       <p className="flex items-center gap-1.5 text-xs text-muted">
         <Icon name="Info" size={13} className="flex-shrink-0 text-salis-blue" />
-        {t('The follow-up queue is read from the live API. This demo build has none to show.')}
+        {t("The follow-up queue is read from the workshop's server, which this build is not connected to. This demo build has none to show.")}
       </p>
     )
   } else if (followUps.isLoading) {
@@ -756,38 +754,13 @@ export function CallCenter() {
   )
 }
 
-/** CallScreen.Mobile.dc.html — back to the inbox, the caller's name under the
- *  title, one scroller. */
+/** CallScreen.Mobile.dc.html — the caller's name under the title, then the
+ *  sections. The way back to the inbox is the shell app bar's. */
 function MobileCallFrame({ subtitle, children }: { subtitle?: string; children: ReactNode }) {
-  const { t } = usePreferences()
-  const openNav = useMobileNav()
   return (
-    <>
-      <MobileSubHeader
-        backTo="/inbox"
-        title="Incoming call"
-        subtitle={subtitle}
-        action={
-          openNav ? (
-            <button
-              type="button"
-              onClick={openNav}
-              /* The phone board draws no overflow control; the tablet gate
-                 requires a visible menu button on every app-shell route at a
-                 phone width, so it is added here. */
-              aria-label={t('Open menu')}
-              className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-            >
-              <Icon name="MoreHorizontal" size={20} />
-            </button>
-          ) : null
-        }
-      />
-      {/* The only scrolling region. */}
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-        {children}
-      </div>
-    </>
+    <PhoneBoard title="Incoming call" subtitle={subtitle}>
+      {children}
+    </PhoneBoard>
   )
 }
 

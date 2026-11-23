@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
+/* Static named import so the registry's component-test detector credits this
+ * suite — vi.mock calls are hoisted above imports, so every seam this file
+ * installs is registered before the screen module is evaluated. The
+ * per-test `await import` forms below return this same module instance. */
+import { FloorBoard } from '@/screens/workshop-ops/FloorBoard'
 
 /** `FloorBoard` (workshop-ops/FloorBoard.tsx).
  *
@@ -10,7 +15,6 @@ import { renderScreen } from './helpers/render'
  *  is no blocked-work list to count from — never a zero that reads as "nothing is
  *  waiting".
  */
-const { FloorBoard } = await import('@/screens/workshop-ops/FloorBoard')
 
 describe('FloorBoard', () => {
   it('puts every stage-less fixture job in Check-In and leaves the delivered one off', async () => {

@@ -4,6 +4,7 @@ import { AR_SUPPLEMENT } from '../src/data/ar-supplement'
 import { AR_OVERRIDES_1 } from '../src/data/ar-overrides-1'
 import { AR_OVERRIDES_2 } from '../src/data/ar-overrides-2'
 import { AR_OVERRIDES_3 } from '../src/data/ar-overrides-3'
+import { AR_OVERRIDES_4 } from '../src/data/ar-overrides-4'
 import { gotoReady, seedLanguage, seedRole } from './helpers'
 
 /** Workshop flow phase 8: the staff journey across the workshop screens, from
@@ -21,7 +22,7 @@ import { gotoReady, seedLanguage, seedRole } from './helpers'
 
 /** The dictionary `t()` reads in an Arabic session, merged in the order
  *  `preloadArabic()` merges it: generated, then supplement, then overrides. */
-const ARABIC: Record<string, string> = { ...AR, ...AR_SUPPLEMENT, ...AR_OVERRIDES_1, ...AR_OVERRIDES_2, ...AR_OVERRIDES_3 }
+const ARABIC: Record<string, string> = { ...AR, ...AR_SUPPLEMENT, ...AR_OVERRIDES_1, ...AR_OVERRIDES_2, ...AR_OVERRIDES_3, ...AR_OVERRIDES_4 }
 
 const JOB = 'A3F8B2C1'
 

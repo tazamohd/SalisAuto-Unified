@@ -141,7 +141,7 @@ export function FleetUtilisationSla({
   if (!metrics) {
     return (
       <p className="m-0 rounded-lg border border-border bg-inset px-3 py-2.5 text-[13px] text-muted">
-        {t('The utilisation and the service promise come from the API. Set VITE_API_URL to see them.')}
+        {t("The utilisation and the service promise come from the workshop's server, which this build is not connected to.")}
       </p>
     )
   }

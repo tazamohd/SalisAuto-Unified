@@ -173,7 +173,7 @@ describe('the mock transport can never be presented as live', () => {
     const publicConfig = (await call(mock, 'GET', '/payments/gateway', accountant)).json()
     expect(publicConfig).toEqual({ provider: 'mock', publishableKey: null, currency: 'SAR', mock: true })
 
-    const checkout = await call(mock, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' })
+    const checkout = await call(mock, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' }, 'pab-mock-checkout-1')
     expect(checkout.statusCode, checkout.body).toBe(201)
     expect(checkout.json().mock).toBe(true)
     expect(checkout.json().gatewayPayment.status).toBe('initiated')
@@ -211,7 +211,7 @@ describe('amount and currency are both verified at capture', () => {
     const cashBefore = await balance('1000')
 
     const checkout = (
-      await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' })
+      await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' }, 'pab-live-checkout-1')
     ).json()
     const ref = [...moyasar.invoices.values()].at(-1)?.id as string
     /* The gateway reports the right amount in the wrong currency. */
@@ -317,7 +317,7 @@ describe('the reconciliation procedure in the pack balances', () => {
     const since = new Date().toISOString()
     const invoice = await issuedInvoice(live, accountant)
     const checkout = (
-      await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' })
+      await call(live, 'POST', `/invoices/${invoice._id}/checkout`, accountant, { mode: 'hosted' }, 'pab-live-checkout-2')
     ).json()
     moyasar.pay([...moyasar.invoices.values()].at(-1)?.id as string)
     const captured = await call(live, 'POST', `/gateway-payments/${checkout.gatewayPayment._id}/confirm`, accountant)

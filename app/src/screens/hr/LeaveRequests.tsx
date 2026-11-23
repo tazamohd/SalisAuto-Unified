@@ -7,8 +7,7 @@ import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -17,7 +16,8 @@ import { useCollection, queryKeys } from '@/data/useCollection'
 import { can } from '@/data/rbac'
 import { isLive, type LeaveRequestRow } from '@/data/repository'
 import { actionFailureMessage, approveLeave, isRefusal } from './api'
-import { ConnectApi, StatusPill } from './bits'
+import { StatusPill } from './bits'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { LeaveDetail } from './leave-detail'
 
 /** Leave Requests (`Leave-Requests`, `/leave-requests`), ported from the
@@ -70,11 +70,10 @@ export function LeaveRequests() {
     isLive && pending > 0 ? `${pending} ${t('awaiting a decision')}` : t('Annual, sick and unpaid leave')
 
   const body = !isLive ? (
-    <ConnectApi
-      icon="CalendarClock"
-      title="No leave requests to show"
-      description="Leave requests and their approvals live on the server, gated on HR. A decision cannot be faked here — connect a live API to review and decide leave."
-      collection="leaveRequests"
+    <NotAvailable
+      level={3}
+      title="Requests"
+      reason="Leave requests and their decisions are kept on the workshop's server, which this build is not connected to."
     />
   ) : leave.isLoading ? (
     <Loading label="Loading leave requests..." />
@@ -158,36 +157,13 @@ export function LeaveRequests() {
   )
 }
 
-/** The phone board: the navy sub-header over one scroller. It draws no action
- *  bar — each request carries its own decision — and no overflow control, so
- *  the menu opener in the header is added for the tablet gate rather than
- *  copied from the design. */
+/** The phone board, under the shell's app bar: `PhoneBoard`'s `h1` over the
+ *  requests. It draws no action bar — each request carries its own decision. */
 function MobileLayout({ subtitle, children }: { subtitle: string; children: ReactNode }) {
-  const { t } = usePreferences()
-  const openNav = useMobileNav()
   return (
-    <>
-      <MobileSubHeader
-        backTo="/staff-directory"
-        title={t('Leave Requests')}
-        subtitle={subtitle}
-        action={
-          openNav ? (
-            <button
-              type="button"
-              onClick={openNav}
-              aria-label={t('Open menu')}
-              className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-            >
-              <Icon name="MoreHorizontal" size={20} />
-            </button>
-          ) : null
-        }
-      />
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
-        {children}
-      </div>
-    </>
+    <PhoneBoard title="Leave Requests" subtitle={subtitle}>
+      {children}
+    </PhoneBoard>
   )
 }
 

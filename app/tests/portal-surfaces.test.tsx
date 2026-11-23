@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { Route, Routes } from 'react-router'
 import { PortalShell, surfaceFor } from '@/components/shell/PortalShell'
@@ -87,6 +87,22 @@ describe('PortalShell surfaces', () => {
     expect(tabs.every((tab) => tab.getAttribute('href')?.startsWith('/purchase-agent-'))).toBe(true)
   })
 
+  /* No surface claims these routes, so they get the unregistered chrome: the
+   * shell still renders, with identity and sign-out, and no nav. The
+   * purchase-agent and client-portal routes these cases used to stand for are
+   * claimed in `SURFACES` now, so the fallback is pinned on routes genuinely
+   * nobody claims. */
+  it.each([
+    ['/unmapped-portal-demo', 'owner'],
+    ['/another-unclaimed-portal', 'technician'],
+  ] as const)('still gives an unclaimed portal route (%s) working chrome', (route, role) => {
+    mount(route, role)
+    expect(screen.getByRole('link', { name: /SALIS AUTO/ })).toHaveTextContent('Portal')
+    expect(screen.getByRole('link', { name: 'Logout' })).toHaveAttribute('href', '/logout-confirmation')
+    expect(screen.getByText('portal body')).toBeInTheDocument()
+    expect(screen.queryByRole('navigation')).toBeNull()
+  })
+
   it('gives the client portal its five tabs, home first', () => {
     mount('/client-portal-vehicles', 'customer')
     const tabs = within(tabBar('Customer Portal')).getAllByRole('link')
@@ -96,6 +112,24 @@ describe('PortalShell surfaces', () => {
   })
 })
 
+describe('the surfaces this shell claims', () => {
+  /* Real, built screens that fell through to the generic chrome until these
+   * surfaces landed. Each gets its own title and its own destinations; the
+   * titles are the ones the single entry per base carries. */
+  it.each([
+    ['/purchase-agent-dashboard', 'procurement', 'Procurement Agent'],
+    ['/client-portal-vehicles', 'customer', 'Customer Portal'],
+  ] as const)('claims (%s) with its own surface', (route, role, title) => {
+    mount(route, role)
+    expect(screen.getByRole('link', { name: /SALIS AUTO/ })).toHaveTextContent(title)
+    /* Desktop inline tabs and the phone bar both carry the surface's name --
+     * one navigation at least is the claim being asserted. */
+    expect(screen.getAllByRole('navigation', { name: title }).length).toBeGreaterThan(0)
+  })
+})
+
+const CURRENT_JOB = JOBS.find((job) => job.st === 'in_progress')!
+
 describe('TechnicianPortal affordances', () => {
   const CURRENT = JOBS.find((job) => job.st === 'in_progress')!
 
@@ -104,7 +138,13 @@ describe('TechnicianPortal affordances', () => {
    * which no screen has been ported to yet; they are not asserted here. */
   it('shows skeleton numerals while loading, then the current job with Open Job as its action', async () => {
     renderWithProviders(<TechnicianPortal />, { route: '/technician-portal', role: 'technician' })
-    // Before the collections resolve, the stat tiles hold skeletons, not '…'.
+    // Before the reads resolve, no figure is a number nobody counted: each
+    // stat tile holds a skeleton block, never an ellipsis a reader could
+    // parse as data or a screen reader could announce.
+    const skeletons = () => document.querySelectorAll('dd span[aria-hidden]')
+    expect(skeletons().length).toBeGreaterThan(0)
+    await screen.findByText(CURRENT.cust)
+    expect(skeletons()).toHaveLength(0)
     expect(screen.queryByText('…')).toBeNull()
     expect((await screen.findAllByText(CURRENT.cust)).length).toBeGreaterThan(0)
     expect(screen.getByText('Current Job')).toBeInTheDocument()
@@ -113,13 +153,25 @@ describe('TechnicianPortal affordances', () => {
   })
 })
 
+describe('TechnicianPortal for a QC inspector', () => {
+  it('does not read the schedule a QC login has no grant for, and shows no schedule', async () => {
+    /* It read `appointments` for every login, so a QC inspector's home made a
+     * request the server refuses with 403 on every visit. */
+    const list = vi.spyOn(repository.appointments, 'list')
+    onTestFinished(() => list.mockRestore())
+    renderWithProviders(<TechnicianPortal />, { route: '/technician-portal', role: 'qc' })
+    expect((await screen.findAllByText(CURRENT_JOB.cust)).length).toBeGreaterThan(0)
+    expect(list).not.toHaveBeenCalled()
+    expect(screen.queryByText("Today's Schedule")).toBeNull()
+  })
+})
+
 describe('TechnicianPortalMyJobs', () => {
   it('reads the jobs collection through the screen frame', async () => {
     renderWithProviders(<TechnicianPortalMyJobs />, { route: '/technician-portal-my-jobs', role: 'technician' })
-    expect(screen.getByRole('heading', { name: /My Jobs/ })).toBeInTheDocument()
-    // The card line reads "customer · service", so match the name within it.
-    expect(await screen.findByText(JOBS[0].id)).toBeInTheDocument()
-    expect(screen.getAllByText(new RegExp(JOBS[0].cust)).length).toBeGreaterThan(0)
+    expect(screen.getByRole('heading', { name: /My jobs/ })).toBeInTheDocument()
+    // A card's second line is the customer and the service, «Ahmed Al-Rashid · maintenance».
+    expect(await screen.findByText(new RegExp(`^${JOBS[0].cust} · `))).toBeInTheDocument()
     expect(screen.queryByText('WO-8830')).toBeNull()
   })
 })

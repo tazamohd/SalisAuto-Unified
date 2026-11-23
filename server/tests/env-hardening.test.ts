@@ -26,6 +26,9 @@ import { loadEnv } from '../src/env'
 
 const DEMO_ORG = '01JAAAAAAAAAAAAAAAAAAAAAA1'
 const REAL_ORG = '01JZZZZZZZZZZZZZZZZZZZZZZ9'
+/** The value `deploy/staging/README.md` and `PRODUCTION_SETUP_CHECKLIST.md`
+ *  tell an operator to write into `.env` before the first organization exists. */
+const PLACEHOLDER_ORG = '0'.repeat(26)
 
 const base = {
   DATABASE_URL: 'postgresql://example.invalid/salis',
@@ -133,6 +136,57 @@ describe('PUBLIC_LEAD_ORG_ID in production', () => {
 
   it('refuses the demo organization', () => {
     expect(() => loadEnv({ ...production, PUBLIC_LEAD_ORG_ID: DEMO_ORG })).toThrow(/demo/)
+  })
+
+  /* The guard used to compare against the demo id alone, while both runbooks
+   * told the operator to write 26 zeros into `.env` for the first deploy. That
+   * value is 26 characters, so the schema took it, production booted clean, and
+   * every public lead failed its foreign key with nothing to show for it until
+   * a real visitor used the marketing form. */
+  it('refuses the placeholder the runbooks hand out', () => {
+    expect(() => loadEnv({ ...production, PUBLIC_LEAD_ORG_ID: PLACEHOLDER_ORG })).toThrow(
+      /placeholder, not an organization id/,
+    )
+  })
+
+  it('refuses any id of one repeated character', () => {
+    for (const filler of ['A', 'X', '1']) {
+      expect(() => loadEnv({ ...production, PUBLIC_LEAD_ORG_ID: filler.repeat(26) })).toThrow(
+        /placeholder/,
+      )
+    }
+  })
+
+  /* The first organization is made by signing up against the running API, so
+   * the first boot cannot name one. Without the escape hatch the refusal above
+   * would make the documented first deploy impossible. */
+  it('allows a placeholder for the first deploy when PUBLIC_LEAD_BOOTSTRAP is set', () => {
+    const bootstrapping = {
+      ...production,
+      PUBLIC_LEAD_ORG_ID: PLACEHOLDER_ORG,
+      PUBLIC_LEAD_BOOTSTRAP: 'true',
+    }
+    expect(loadEnv(bootstrapping).PUBLIC_LEAD_ORG_ID).toBe(PLACEHOLDER_ORG)
+  })
+
+  /* Bootstrap is for the fill-in value, not for development config that
+   * followed someone into production. */
+  it('does not let the bootstrap flag excuse the demo organization', () => {
+    expect(() =>
+      loadEnv({ ...production, PUBLIC_LEAD_ORG_ID: DEMO_ORG, PUBLIC_LEAD_BOOTSTRAP: 'true' }),
+    ).toThrow(/demo/)
+  })
+
+  it('ignores a bootstrap flag that is not "true"', () => {
+    for (const raw of ['1', 'yes', 'false', '']) {
+      expect(() =>
+        loadEnv({
+          ...production,
+          PUBLIC_LEAD_ORG_ID: PLACEHOLDER_ORG,
+          PUBLIC_LEAD_BOOTSTRAP: raw,
+        }),
+      ).toThrow(/placeholder/)
+    }
   })
 
   it('accepts a real organization id', () => {

@@ -18,6 +18,7 @@ import { createDb } from '../src/db/client'
 import type { Env } from '../src/env'
 import { resetDatabase, SEED } from './harness'
 import { SignJWT } from 'jose'
+import postgres from 'postgres'
 import type { RoleId } from '@salis/contract'
 
 let app: FastifyInstance
@@ -75,13 +76,37 @@ describe('GET /subscription', () => {
     expect(body.requests).toEqual([])
   })
 
+  it("names the plan in both languages from the catalogue, so a screen never shows the bare code", async () => {
+    const owner = await token('owner', '01JSUBREADOWNER000000001')
+    const res = await get('/subscription', owner)
+    expect(res.statusCode, res.body).toBe(200)
+    const body = res.json() as { planName: string | null; planNameAr: string | null }
+    expect(body.planName).toBe('Enterprise')
+    expect(body.planNameAr).toBe('المؤسسات')
+  })
+
   it("never returns another organization's plan or requests", async () => {
     const stranger = await token('owner', '01JSUBREADSTRANGER00001', SEED.otherOrgId)
     const res = await get('/subscription', stranger)
     expect(res.statusCode, res.body).toBe(200)
-    const body = res.json() as { plan: string }
+    const body = res.json() as { plan: string; planName: string | null }
     expect(body.plan).toBe('starter')
     expect(body.plan).not.toBe('enterprise')
+    expect(body.planName).toBe('Starter')
+  })
+
+  it('leaves the names null for a plan code the catalogue does not list, rather than inventing one', async () => {
+    const admin = postgres(env.DATABASE_ADMIN_URL ?? env.DATABASE_URL, { max: 1, onnotice: () => {} })
+    try {
+      await admin`update organizations set plan = 'legacy-gold' where id = ${SEED.otherOrgId}`
+      const stranger = await token('owner', '01JSUBREADSTRANGER00001', SEED.otherOrgId)
+      const res = await get('/subscription', stranger)
+      expect(res.statusCode, res.body).toBe(200)
+      expect(res.json()).toMatchObject({ plan: 'legacy-gold', planName: null, planNameAr: null })
+    } finally {
+      await admin`update organizations set plan = 'starter' where id = ${SEED.otherOrgId}`
+      await admin.end({ timeout: 5 })
+    }
   })
 
   it('401s with no token', async () => {

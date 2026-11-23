@@ -225,7 +225,7 @@ function ReviewBody({ data }: { data: CrSignupReviewView }) {
             {r.amountHalalas !== null ? (
               <CrStatRow label={t('Monthly, VAT included')} value={formatHalalas(r.amountHalalas, { bare: true })} mono />
             ) : null}
-            <CrStatRow label={t('Starts on')} value={formatDate(review.startsOn, language, { day: 'numeric', month: 'long' })} />
+            <CrStatRow label={t('Begins')} value={formatDate(review.startsOn, language, { day: 'numeric', month: 'long' })} />
           </CrPanel>
 
           <CrPanel title={t('After approval')}>

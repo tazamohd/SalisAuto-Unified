@@ -9,7 +9,7 @@ import { renderWithProviders } from '../helpers/render'
  *  reports a save the next reload would contradict (§60). Every write control
  *  the four CRM surfaces now offer must therefore *say so* against the fixtures
  *  rather than fake it: this mounts each with `isLive` false and checks the
- *  honest "set VITE_API_URL" notice is on the write path. The live half lives in
+ *  honest demo-build refusal is on the write path. The live half lives in
  *  the two sibling detail/calendar tests. */
 
 const LEAD_ID = '01HQ8ZK3M4N5P6R7S8T9V0LEAD'
@@ -96,7 +96,7 @@ beforeEach(() => {
 })
 
 const at = (route: string) => ({ route, role: 'owner' as const })
-const NOTICE = /set VITE_API_URL/
+const NOTICE = /This build shows demo data\. Saving needs the workshop's server, which this build is not connected to\./
 
 describe('CRM writes against the fixtures say so rather than fake it', () => {
   it('LeadDetail edit shows the honest no-API notice', async () => {

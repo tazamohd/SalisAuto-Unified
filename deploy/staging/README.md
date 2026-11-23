@@ -79,9 +79,14 @@ DATABASE_ADMIN_URL=postgresql://<owner-user>:<owner-password>@<db-host>:5432/<db
 # >= 32 bytes in production:  openssl rand -base64 48
 JWT_SECRET=<generated-secret>
 # 26-character id of the organization public marketing leads are written to.
-# Production refuses to boot without one (and refuses the demo org's id). On the
-# very first deploy use the placeholder below, then replace it - section 4.
+# Production refuses to boot without one, and refuses a placeholder: the demo
+# org's id, or any id of one repeated character like the zeros below. On the very
+# first deploy no organization exists yet, so use the placeholder AND the
+# bootstrap line with it; section 4 replaces both.
 PUBLIC_LEAD_ORG_ID=00000000000000000000000000
+# First deploy only. Delete this line in the section 4 deploy - while it is set,
+# the marketing form accepts submissions it cannot store.
+PUBLIC_LEAD_BOOTSTRAP=true
 
 # --- API: needed for a usable staging, not enforced at boot ------------------
 # Origins allowed to call the API from a browser, comma-separated. This is only
@@ -144,8 +149,11 @@ its output is safe to paste into a run log or an evidence record.
    ```
 
    The response's `user.orgId` is the 26-character organization id.
-4. Put that id into `PUBLIC_LEAD_ORG_ID` in the VPS `.env` and run the workflow
-   again (a deploy restarts the api with the new value).
+4. Put that id into `PUBLIC_LEAD_ORG_ID` in the VPS `.env`, **delete the
+   `PUBLIC_LEAD_BOOTSTRAP=true` line**, and run the workflow again (a deploy
+   restarts the api with the new value). Leaving the bootstrap line in place is
+   the failure this guard exists to catch: the api boots, the marketing form
+   accepts submissions, and every one of them fails its foreign key.
 5. Login round-trip:
 
    ```bash

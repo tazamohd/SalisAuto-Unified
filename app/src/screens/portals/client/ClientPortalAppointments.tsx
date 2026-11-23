@@ -53,9 +53,10 @@ const FALLBACK_STYLE = { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' }
 function StatusPill({ value }: { value: string }) {
   const { t } = usePreferences()
   const style = STATUS_STYLES[value] ?? FALLBACK_STYLE
+  const label = value === 'no-show' ? 'No-show' : value.replace(/_/g, ' ')
   return (
     <Badge background={style.bg} color={style.fg}>
-      {t(value === 'no-show' ? 'No-show' : value[0].toUpperCase() + value.slice(1))}
+      {t(label)}
     </Badge>
   )
 }

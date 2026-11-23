@@ -74,7 +74,7 @@ export function useCrText() {
   const componentState = useCallback(
     (row: CrComponentHealthRow): string => {
       if (row.status === 'operational') return t('Operational')
-      const word = row.status === 'degraded' ? t('Delayed') : t('Down')
+      const word = row.status === 'degraded' ? t('Running behind') : t('Down')
       return row.affectedTenants ? `${word} · ${fill(t('{count} tenants'), { count: row.affectedTenants })}` : word
     },
     [t],
@@ -88,7 +88,7 @@ export function useCrText() {
         case 'whatsapp':
           return t('WhatsApp')
         case 'email':
-          return t('Email')
+          return t('Mail')
         case 'in_app':
           return t('In the app')
       }
@@ -185,9 +185,12 @@ export function useCrStaffText() {
     const presence = (code: CrPresence): string => {
       switch (code) {
         case 'online':
-          return t('Online')
+          /* Not the app-wide 'Online' («عبر الإنترنت»): presence is «متصل». */
+          return t('Signed in')
         case 'on_call':
-          return t('On call')
+          /* Not 'On call' («المناوب», the topbar keeps it): the chip reads
+           * «مناوب». */
+          return t('On duty')
         case 'later':
           return t('Later')
         case 'offline':
@@ -252,9 +255,12 @@ export function useCrStaffText() {
     const securityLevel = (level: CrSecurityLevel): string => {
       switch (level) {
         case 'high':
-          return t('High')
+          /* Not the app-wide 'High' («عالية», the KPI card keeps it): the
+           * board's level chip reads «عالٍ». */
+          return t('Elevated')
         case 'review':
-          return t('Review')
+          /* Not the app-wide 'Review': the board's chip reads «مراجعة». */
+          return t('For review')
         case 'locked':
           return t('Locked')
         case 'cleanup':
@@ -320,7 +326,7 @@ export function useCrStaffText() {
         case 'invoicing':
           return t('Invoicing')
         case 'quotes':
-          return t('Quotes')
+          return t('Quotations')
         case 'cards':
           return t('Job cards')
         case 'identity':
@@ -679,7 +685,7 @@ export function useCrTicketsText() {
         case 'whatsapp':
           return t('WhatsApp to owners')
         case 'email':
-          return t('Email')
+          return t('Mail')
         case 'sms':
           return t('Text message for emergencies only')
       }
@@ -693,7 +699,7 @@ export function useCrTicketsText() {
         case 'whatsapp':
           return t('WhatsApp')
         case 'email':
-          return t('Email')
+          return t('Mail')
         case 'sms':
           return t('Text message')
       }
@@ -741,7 +747,7 @@ export function useCrTicketsText() {
         case 'utility':
           return t('Utility')
         case 'marketing':
-          return t('Marketing')
+          return t('Promotional')
         case 'authentication':
           return t('Authentication (code)')
       }
@@ -750,7 +756,7 @@ export function useCrTicketsText() {
     const waStatus = (code: CrWaStatus): string => {
       switch (code) {
         case 'approved':
-          return t('Approved')
+          return t('Approved by Meta')
         case 'pending':
           return t('Waiting on Meta')
         case 'rejected':

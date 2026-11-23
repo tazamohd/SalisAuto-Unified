@@ -122,31 +122,21 @@ export function Profile() {
   /** Neither field can silently no-op: a demo build (`!live`) has no account
    *  to change either against, so both say so up front rather than the
    *  button pretending to work and then failing per-field. */
+  function refuseDemoBuild() {
+    toast.show({
+      title: t('Not available on this deployment'),
+      description: t('Set the API URL to update your profile or password.'),
+      error: true,
+    })
+  }
+
+  /** The profile's own save: the display name, nothing else. */
   async function handleSave() {
-    if (!live) {
-      toast.show({
-        title: t('Not available on this deployment'),
-        description: t('Set the API URL to update your profile or password.'),
-        error: true,
-      })
-      return
-    }
-
-    const changingPassword = Boolean(currentPassword || newPassword || confirmPassword)
-    if (changingPassword) {
-      const errors = validatePassword(t, currentPassword, newPassword, confirmPassword)
-      setPwErrors(errors)
-      if (Object.keys(errors).length > 0) {
-        toast.show({ title: t('Validation error'), description: t('Please fix the highlighted fields.'), error: true })
-        return
-      }
-    }
-
+    if (!live) return refuseDemoBuild()
     setBusy(true)
     setSaveError(null)
     try {
-      const nameChanged = fullName.trim() !== userName
-      if (nameChanged) {
+      if (fullName.trim() !== userName) {
         const result = await updateProfile(fullName)
         if (!result.ok) {
           setSaveError(result.message)
@@ -154,35 +144,50 @@ export function Profile() {
           return
         }
       }
-
-      if (changingPassword) {
-        const result = await changePassword(currentPassword, newPassword)
-        if (!result.ok) {
-          setPwErrors(result.field ? { [result.field === 'current' ? 'current' : 'next']: result.message } : {})
-          if (!result.field) setSaveError(result.message)
-          toast.show({ title: t('Could not change your password'), description: result.message, error: true })
-          return
-        }
-        /* changePassword already ended the session — every credential it
-         * revoked included this one. There is nothing left to clear locally;
-         * RequireAccess routes the now-signed-out session to /login on its
-         * own re-render. */
-        toast.show({
-          title: t('Password changed'),
-          description: t('Password updated. Every device has been signed out.'),
-        })
-        return
-      }
-
       toast.show({ title: t('Profile updated'), description: t('Your changes have been saved.') })
     } finally {
       setBusy(false)
     }
+  }
 
-    setCurrentPassword('')
-    setNewPassword('')
-    setConfirmPassword('')
-    setPwErrors({})
+  /** The password's own submit, scoped to its card: a credential change is a
+   *  security action, not a profile edit, and it gets the button that names
+   *  it. */
+  async function handleChangePassword() {
+    if (!live) return refuseDemoBuild()
+
+    const errors = validatePassword(t, currentPassword, newPassword, confirmPassword)
+    setPwErrors(errors)
+    if (Object.keys(errors).length > 0) {
+      toast.show({ title: t('Validation error'), description: t('Please fix the highlighted fields.'), error: true })
+      return
+    }
+
+    setBusy(true)
+    setSaveError(null)
+    try {
+      const result = await changePassword(currentPassword, newPassword)
+      if (!result.ok) {
+        setPwErrors(result.field ? { [result.field === 'current' ? 'current' : 'next']: result.message } : {})
+        if (!result.field) setSaveError(result.message)
+        toast.show({ title: t('Could not change your password'), description: result.message, error: true })
+        return
+      }
+      /* changePassword already ended the session -- every credential it
+       * revoked included this one. There is nothing left to clear locally;
+       * RequireAccess routes the now-signed-out session to /login on its
+       * own re-render. */
+      toast.show({
+        title: t('Password changed'),
+        description: t('Password updated. Every device has been signed out.'),
+      })
+      setCurrentPassword('')
+      setNewPassword('')
+      setConfirmPassword('')
+      setPwErrors({})
+    } finally {
+      setBusy(false)
+    }
   }
 
   /* The session is still being established on an API build: nothing on this
@@ -267,6 +272,10 @@ export function Profile() {
               onConfirmBlur={checkConfirmation}
             />
           </div>
+          <Button className="mt-3 self-end" onClick={() => void handleChangePassword()} disabled={busy}>
+            <Icon name="KeyRound" size={16} />
+            {t('Change Password')}
+          </Button>
         </Card>
 
         <Button className="self-end" onClick={() => void handleSave()} disabled={busy}>
@@ -325,6 +334,10 @@ export function Profile() {
             onConfirmBlur={checkConfirmation}
           />
         </div>
+        <Button className="mt-3.5 self-end" onClick={() => void handleChangePassword()} disabled={busy}>
+          <Icon name="KeyRound" size={16} />
+          {t('Change Password')}
+        </Button>
       </Card>
 
       <Button className="self-end" onClick={() => void handleSave()} disabled={busy}>

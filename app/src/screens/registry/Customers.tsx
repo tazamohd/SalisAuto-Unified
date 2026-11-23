@@ -14,8 +14,7 @@ import { StatusChip } from '@/components/ui/StatusChip'
 import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { useCommand, type Command } from '@/components/shell/commands'
-import { MobileActionBar, MobileSubHeader } from '@/components/shell/MobileShell'
-import { useMobileNav } from '@/components/shell/mobile-chrome'
+import { PhoneBoard } from '@/components/shell/BoardPage'
 import { isLive } from '@/data/repository'
 import { useDelete, usePagedCollection, type RowOf } from '@/data/useCollection'
 import { cn } from '@/lib/cn'
@@ -36,9 +35,9 @@ import { derived, refuseDemoWrite, rowId } from './writes'
  *  and the one orange action, the key figures, the search with its count and
  *  the type filter, then one row per customer — avatar, name and mobile, how
  *  many vehicles, last visit, lifetime spend, tags, and Call / Open. Phone:
- *  `MobileSubHeader` (back to the dashboard, the registry's size) over one
- *  scroller — search, filter, count, cards — over `MobileActionBar`, whose
- *  primary is the new customer. `/customers` is in `OWNS_MOBILE_CHROME`.
+ *  the shell's app bar titled «Customers», then `PhoneBoard`'s `h1` with the
+ *  registry's size, the search, filter, count and cards, over a
+ *  `BottomActionBar` whose primary is the new customer.
  *
  *  Searched, filtered and paged on the server (DEF-002): the search box sends
  *  `q` (name, mobile and email — the server's search columns for customers)
@@ -136,7 +135,6 @@ export function Customers() {
   const { t, tPair, rtl } = usePreferences()
   const { can, fieldHidden } = useSession()
   const isMobile = useIsMobile()
-  const openNav = useMobileNav()
   const toast = useToast()
 
   const [type, setType] = useState<TypeFilter>('all')
@@ -386,37 +384,23 @@ export function Customers() {
   )
 
   if (isMobile) {
-    const pair = tPair('Customers')
     return (
       <>
-        <MobileSubHeader
-          backTo="/dashboard"
+        <PhoneBoard
           title="Customers"
           subtitle={
-            <>
-              {pair.secondary ? <span lang={rtl ? 'en' : 'ar'}>{`${pair.secondary} · `}</span> : null}
-              <span dir="ltr" className="font-mono">
-                {counts.all ?? '…'}
-              </span>
-            </>
+            <span dir="ltr" className="font-mono">
+              {counts.all ?? '…'}
+            </span>
           }
-          action={
-            openNav ? (
-              <button
-                type="button"
-                onClick={openNav}
-                /* The phone board draws no overflow control; the tablet gate
-                   requires a visible menu button on every app-shell route at a
-                   phone width, as on the other ported screens. */
-                aria-label={t('Open menu')}
-                className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center border-none bg-transparent text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-bright"
-              >
-                <Icon name="MoreHorizontal" size={20} />
-              </button>
-            ) : null
+          actionBar={
+            mayCreate ? (
+              <Button size="lg" className="w-full" onClick={() => setForm(null)}>
+                {addLabel}
+              </Button>
+            ) : undefined
           }
-        />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))]">
+        >
           <div className="flex flex-col gap-2.5">
             {search}
             {filters}
@@ -424,16 +408,7 @@ export function Customers() {
           {shownLine}
           {list}
           {pagination && !isError ? <Pagination {...pagination} /> : null}
-        </div>
-        {mayCreate ? (
-          <MobileActionBar
-            primary={
-              <Button size="lg" className="w-full" onClick={() => setForm(null)}>
-                {addLabel}
-              </Button>
-            }
-          />
-        ) : null}
+        </PhoneBoard>
         {modals}
       </>
     )

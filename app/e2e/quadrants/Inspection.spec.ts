@@ -1,5 +1,7 @@
 import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
+import { expectShellAppBar, say } from '../shell-app-bar'
+import { expectNoEndpointText } from '../not-available'
 
 /** Inspection, in all four theme × direction quadrants.
  *
@@ -78,6 +80,7 @@ test.describe('Inspection — desktop', () => {
       // carry it — counted, not named.
       const legend = page.locator('main ul').filter({ has: page.locator('span[aria-hidden="true"]') })
       await expect(legend.first().locator('> li')).toHaveCount(3)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -101,6 +104,7 @@ test.describe('Inspection — desktop', () => {
       // Nothing is recorded in this build, so all three counters read zero and
       // no point claims a reading it was never given.
       await expect(main.getByRole('radio', { checked: true })).toHaveCount(0)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -129,6 +133,7 @@ test.describe('Inspection — desktop', () => {
       // screen is data that answered, and forbidding it would pin the screen
       // to showing less than it holds. What must not appear is a reading, and
       // that is what the patterns above check.
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -149,6 +154,7 @@ test.describe('Inspection — desktop', () => {
       // Whatever it holds, it is one token and not a sentence — a joined label
       // would mean the header had been assembled from something else.
       expect((await plate.innerText()).trim().split(/\s+/).length).toBeLessThanOrEqual(2)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -161,6 +167,7 @@ test.describe('Inspection — desktop', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -189,6 +196,7 @@ test.describe('Inspection — tablet', () => {
       const choice = page.locator('main [role="radiogroup"] [role="radio"]').first()
       const box = await choice.boundingBox()
       expect(box?.height).toBeGreaterThanOrEqual(60)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -201,6 +209,7 @@ test.describe('Inspection — tablet', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -208,38 +217,27 @@ test.describe('Inspection — tablet', () => {
 })
 
 test.describe('Inspection — mobile', () => {
-  test('owns its chrome: sub-header, stage strip with counters, one scroller', async ({
-    browser,
-  }, info) => {
-    const { context, page } = await open(browser, info, PHONE)
+  test('sits under the shell’s app bar: one navy bar with its title and menu, one h1, the stage strip, no sideways overflow', async ({ browser }, info) => {
+    const { context, page, lang } = await open(browser, info, PHONE)
     try {
-      // `/workshop-inspection` is in OWNS_MOBILE_CHROME, so the shell renders
-      // no MobileHeader and this screen's navy sub-header is the top of the
-      // viewport. The header holds the back link and exactly one button — the
-      // navigation opener, which the board draws nowhere and the tablet gate
-      // requires. Counted, not named.
-      const header = page.locator('header').first()
-      await expect(header).toBeVisible()
-      await expect(header.getByRole('button')).toHaveCount(1)
-      await expect(header.getByRole('link')).toHaveCount(1)
+      // The shell's one navy app bar, titled by the screen through
+      // `useMobileAppBar`, and its menu opener; no navy header of the
+      // screen's own, and one `h1` on the page.
+      await expectShellAppBar(page, say(lang, 'Vehicle Inspection'))
 
-      // The board's own strip: the six-segment bar, decorative, with the stage
-      // position stated in the header's subtitle instead.
-      const bar = page.locator('[aria-hidden="true"].grid-cols-6')
+      // The board's six-segment stage bar (`StageProgressBar`): one
+      // progressbar named for the job stage that says "n of 6" in words, its
+      // six segments aria-hidden so they carry no meaning of their own.
+      const bar = page.getByRole('progressbar', { name: say(lang, 'Job stage') })
       await expect(bar).toHaveCount(1)
-      await expect(bar.locator('> span')).toHaveCount(6)
+      await expect(bar).toHaveAttribute('aria-valuemax', '6')
+      await expect(bar.locator('> span[aria-hidden="true"]')).toHaveCount(6)
 
-      // `main` must not scroll vertically — the screen's own body is the
-      // scroller, and a second one above it carries the action bar off the
-      // bottom. Asserted on `main`, not by counting scrollers: CSS computes
-      // the other axis of a non-visible overflow to `auto`.
-      const mainScrollsY = await page.evaluate(() => {
-        const main = document.querySelector('main')
-        if (!main) return 'no main'
-        const overflowY = getComputedStyle(main).overflowY
-        return /(auto|scroll)/.test(overflowY) && main.scrollHeight > main.clientHeight + 1
-      })
-      expect(mainScrollsY).toBe(false)
+      const sideways = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(sideways).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -252,6 +250,7 @@ test.describe('Inspection — mobile', () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(1)
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }
@@ -266,6 +265,7 @@ test.describe('Inspection — mobile', () => {
       await expect
         .poll(() => page.evaluate(() => document.documentElement.dir))
         .toBe(lang === 'ar' ? 'rtl' : 'ltr')
+      await expectNoEndpointText(page)
     } finally {
       await context.close()
     }

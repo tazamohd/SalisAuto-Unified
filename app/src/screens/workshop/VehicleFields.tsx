@@ -185,12 +185,17 @@ export function VehicleFields({ disabled }: { disabled?: boolean }) {
   const fromVin = useVinFilled(form.values)
 
   // A series belongs to its brand: switching Toyota to Nissan with "Camry"
-  // still in the series box would save a car that does not exist.
+  // still in the series box would save a car that does not exist. A series
+  // set in the same update as the brand (the catalogue picker fills both at
+  // once) is the new brand's own, and stays.
   const previousBrand = useRef(brandId)
+  const previousSeries = useRef(typedSeries)
   useEffect(() => {
+    const seriesSetWithBrand = previousSeries.current !== typedSeries
+    previousSeries.current = typedSeries
     if (previousBrand.current === brandId) return
     previousBrand.current = brandId
-    if (typedSeries) form.setValue('vehicleSeries', '')
+    if (typedSeries && !seriesSetWithBrand) form.setValue('vehicleSeries', '')
   }, [brandId, typedSeries, form])
 
   // The series the brand sells, narrowed by what has been typed so far. The

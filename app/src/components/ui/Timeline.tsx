@@ -13,16 +13,19 @@ export interface TimelineStep {
 }
 
 /** Vertical progress rail. Completed steps carry a gradient dot; pending ones
- *  an outlined dot and a "Pending" label.
+ *  an outlined dot and a "Pending" label. A reached step with no timestamp
+ *  says what it is instead: the last reached step is "In progress" while the
+ *  work is still open, every one before it "Done". `finished` says the work is
+ *  over, so no step is still in progress.
  *
  *  Used by JobDetail and the workshop stage screens. */
-export function Timeline({ steps }: { steps: readonly TimelineStep[] }) {
+export function Timeline({ steps, finished = false }: { steps: readonly TimelineStep[]; finished?: boolean }) {
   const { t } = usePreferences()
 
   return (
     <ol aria-label={t('Progress')} className="flex list-none flex-col p-0">
       {steps.map((step, index) => {
-        const isCurrent = step.done && (index === steps.length - 1 || !steps[index + 1].done)
+        const isCurrent = !finished && step.done && (index === steps.length - 1 || !steps[index + 1].done)
         return (
         <li key={step.label} aria-current={isCurrent ? 'step' : undefined} className="flex gap-3.5">
           <div className="flex flex-col items-center">
@@ -44,7 +47,7 @@ export function Timeline({ steps }: { steps: readonly TimelineStep[] }) {
           </div>
           <div className="pb-5">
             <p className="text-sm font-semibold text-heading">{t(step.label)}</p>
-            <p className="mt-0.5 text-xs text-muted">{step.time ? t(step.time) : t('Pending')}</p>
+            <p className="mt-0.5 text-xs text-muted">{step.time ? t(step.time) : !step.done ? t('Pending') : isCurrent ? t('In progress') : t('Done')}</p>
           </div>
         </li>
         )

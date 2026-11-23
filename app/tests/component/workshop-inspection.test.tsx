@@ -21,7 +21,7 @@ describe('WorkshopInspection (fixture build)', () => {
   it('renders the real seeded job, not a fabricated one', async () => {
     renderWithProviders(<WorkshopInspection />, { role: 'technician' })
     expect(await screen.findByRole('heading', { name: /Vehicle Inspection/ })).toBeInTheDocument()
-    expect(await screen.findByText(/A3F8B2C1/)).toBeInTheDocument()
+    expect((await screen.findAllByText(/A3F8B2C1/)).length).toBeGreaterThan(0)
     expect(screen.getByText(/Toyota Camry 2022/)).toBeInTheDocument()
   })
 

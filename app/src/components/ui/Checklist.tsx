@@ -6,6 +6,11 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 export interface ChecklistItem {
   /** English source label. */
   label: string
+  /** What `checked` and `onToggle` key the row by. Defaults to the label; a
+   *  screen whose labels change with the language (the QC checklist shows the
+   *  garage's own Arabic wording) passes a stable id so a tick survives a
+   *  language switch and two rows sharing a label stay two answers. */
+  id?: string
   /** Optional lucide icon shown before the label. */
   icon?: string
 }
@@ -21,10 +26,11 @@ export function Checklist({
   onToggle,
   dual,
   statusLabels,
+  disabled,
 }: {
   items: readonly ChecklistItem[]
   checked: Readonly<Record<string, boolean>>
-  onToggle: (label: string) => void
+  onToggle: (id: string) => void
   /** Draw each label the way the Workshop Flow canvas does — both languages,
    *  the session's first, joined by a middle dot on the one line a checklist
    *  row has. Off by default; a screen opts in when its board is ported. */
@@ -34,23 +40,29 @@ export function Checklist({
    *  already says, so it renders outside the `<label>` — a screen reader is
    *  told a row is checked once, not twice. */
   statusLabels?: { on: string; off: string }
+  /** Set for a stage or role that cannot record an answer. The checkboxes stay
+   *  visible — the checklist is what the gate is judging — but they refuse
+   *  input rather than pretending a tick means anything. */
+  disabled?: boolean
 }) {
   const { t, rtl, ar } = usePreferences()
 
   return (
     <div className="flex flex-col">
       {items.map((item) => {
-        const on = !!checked[item.label]
+        const id = item.id ?? item.label
+        const on = !!checked[id]
         return (
           <div
-            key={item.label}
+            key={id}
             className="flex items-center gap-2.5 border-b border-border py-2.5 last:border-b-0"
           >
-            <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5">
+            <label className={cn('flex min-w-0 flex-1 items-center gap-2.5', disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer')}>
               <input
                 type="checkbox"
                 checked={on}
-                onChange={() => onToggle(item.label)}
+                disabled={disabled}
+                onChange={() => onToggle(id)}
                 className="peer sr-only"
               />
               <span
@@ -94,5 +106,5 @@ export function countChecked(
   items: readonly ChecklistItem[],
   checked: Readonly<Record<string, boolean>>
 ): number {
-  return items.filter((item) => checked[item.label]).length
+  return items.filter((item) => checked[item.id ?? item.label]).length
 }

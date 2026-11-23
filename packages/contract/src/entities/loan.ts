@@ -72,3 +72,20 @@ export const loanRepaymentRow = appRow({
   status: loanRepaymentStatus,
 })
 export type LoanRepaymentRow = z.infer<typeof loanRepaymentRow>
+
+/** A loan contract as its borrower's own customer app receives it
+ *  (`GET /customer-app/loans`). Only contracts whose `customer_id` is the
+ *  session's linked customer are served, so the borrower's name is left out:
+ *  it is always the caller. `startDate` is the stored `YYYY-MM-DD`. */
+export interface CustomerLoanView {
+  id: string
+  contractNumber: string
+  status: LoanContractStatus
+  principalHalalas: number
+  /** Annual interest rate in basis points (600 = 6.00%). */
+  rateBps: number
+  termMonths: number
+  startDate: string
+  /** The amortised monthly instalment, computed by the server at origination. */
+  monthlyInstalmentHalalas: number
+}
