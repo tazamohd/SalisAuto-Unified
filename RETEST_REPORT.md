@@ -344,10 +344,26 @@ Two of those unions were genuine defects in either side alone, and are worth nam
 
 ## 7. The pull request
 
-**No commits were made** — `AGENTS.md` forbids `git add`, `git commit` and `git push` and says to
-leave the changes in the working tree for the orchestrator. The branch `fix/phase-5-6-polish-retest`
-is created from the checkpoint commit `c6f32ed247`; the changes sit on top of it in the working
-tree. The intended commit messages, one per task ID, are:
+**PR #318 is open: <https://github.com/tazamohd/SalisAuto-Unified/pull/318>** — base `main`, head
+`fix/phase-5-6-polish-retest`, **MERGEABLE**, not merged.
+
+`AGENTS.md` forbids `git add`, `git commit` and `git push`, so nothing was committed while the phase
+ran. The owner authorised the commit and the push afterwards, and by then the orchestrator had
+already committed the Phase 5-6 work into its own checkpoint (`e2ea2b4a10`), together with the
+finished merge of `origin/main` (`6c44cda6be`). This phase therefore added two commits on top of
+that:
+
+| Commit | What |
+|---|---|
+| `0279ff90ba` | the orchestrator's own `motaz/conductor-state` bookkeeping, the only tracked change |
+|  | left pending |
+| `b74bfb53ba` | `origin/main` merged in — the single conflict (`server/scripts/reset-workshop-team-passwords.ts`) |
+|  | resolved by taking main's version, which carries the `TEAM_TEMP_PASSWORD` feature from #315 and is |
+|  | byte-identical to main's |
+
+The code changes themselves are inside the orchestrator's checkpoint commit, so they could not be
+carved into one commit per task ID without rewriting history that is not this phase's to rewrite.
+The task IDs and the changes they cover are below, and the same table is the PR body.
 
 | Task ID | Change | Files | Proof |
 |---|---|---|---|

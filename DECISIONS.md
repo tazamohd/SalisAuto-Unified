@@ -104,11 +104,16 @@ one of them generated) and 5 in `app/` (4 source files, 1 test) plus `docs/gov-a
 
 `AGENTS.md` forbids `git add`, `git commit` and `git push` and says to leave the changes in the
 working tree for the orchestrator. The brief asks for one commit per task ID and a pull request.
-Decision: **no commits were made.** The changes are in the working tree, and the intended
-commit messages are listed in `RETEST_REPORT.md` §6 so the orchestrator can commit them as
-written. The orchestrator also owns the `git merge --continue` for the merge this phase
-finished: the index still carries the unmerged entries, because marking them resolved needs
-`git add`.
+Decision, as it turned out: **the owner authorised the commit and the push after this phase had
+finished its work.** By then the orchestrator had already committed the Phase 5-6 work into its
+own checkpoint (`e2ea2b4a10`) and finished the `origin/main` merge (`6c44cda6be`), so the code
+changes are inside that commit rather than in one commit per task ID — splitting them out would
+have meant rewriting history that is not this phase's to rewrite.
+
+What this phase then added: the branch `fix/phase-5-6-polish-retest`, two commits on top of that
+checkpoint (the orchestrator's own `conductor-state` bookkeeping, and `origin/main` merged in),
+and the pull request **#318** (<https://github.com/tazamohd/SalisAuto-Unified/pull/318>), which
+is **open and MERGEABLE** and is not to be merged without reading `RETEST_REPORT.md`.
 
 ### D-5 · The Node version and one local repair
 
