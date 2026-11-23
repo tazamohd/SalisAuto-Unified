@@ -32,7 +32,47 @@ export async function seedTheme(context: BrowserContext, theme: 'light' | 'dark'
   }, theme)
 }
 
-export type Quadrant = { theme: 'light' | 'dark'; lang: 'en' | 'ar' }
+/** Seed several persisted preferences at once, for the specs that set more
+ *  than one (axe, visual) or one with no single-purpose helper (density).
+ *  Keys mirror `STORAGE_KEYS` in `src/lib/storage.ts`. */
+export async function seedPrefs(
+  context: BrowserContext,
+  prefs: { theme?: 'light' | 'dark'; lang?: 'en' | 'ar'; density?: 'comfortable' | 'compact' },
+) {
+  await context.addInitScript((p) => {
+    if (p.theme) window.localStorage.setItem('salis-theme', p.theme)
+    if (p.lang) window.localStorage.setItem('salis-lang', p.lang)
+    if (p.density) window.localStorage.setItem('salis-density', p.density)
+  }, prefs)
+}
+
+/** The routes the axe, RTL and visual sweeps cover. Restored from the side
+ *  branch that introduced those specs (99bfed42b), whose helpers never
+ *  reached main with them. */
+export const HERO_ROUTES = [
+  '/dashboard',
+  '/job-cards',
+  '/job-detail',
+  '/customers',
+  '/customer-detail',
+  '/vehicles',
+  '/invoices',
+  '/invoice-create',
+  '/invoice-detail',
+  '/estimates',
+  '/appointments',
+  '/inventory',
+  '/chart-of-accounts',
+  '/lead-pipeline',
+  '/settings',
+  '/profile',
+  '/notification-center',
+  '/login',
+  '/welcome',
+  '/public-portal/landing',
+] as const
+
+export type Quadrant ={ theme: 'light' | 'dark'; lang: 'en' | 'ar' }
 
 /** The quadrant a test is running in, from its project name.
  *
