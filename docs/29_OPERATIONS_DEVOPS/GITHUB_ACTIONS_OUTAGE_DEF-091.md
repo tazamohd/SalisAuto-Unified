@@ -151,3 +151,34 @@ Updated ask for the Support ticket: add to the reproduction the two API calls in
 `run_attempt: 1`, zero jobs and a path-as-name on a trigger the file does not
 declare. The wording "please restore workflow registration/parsing" stands;
 the registry is not reconciling with repository content.
+
+## Recurrence from 2026-11-21 (recorded 2026-11-25)
+
+The October outage ended by itself: jobs ran again from 2026-11-07 21:20Z
+with no repository change. It came back two weeks later in the same form.
+
+1. **Timeline.** The last run that created any job was Mobile `44787486792`
+   (2026-11-20 17:52Z). From then on runs carry zero jobs; from
+   2026-11-21 23:41Z every push produces only the synthetic `BuildFailed`
+   run (e.g. `44963042138`, `44963041395`, `44963042687`), and the run
+   attributed to CI at the same moment, `44963041885`, has zero jobs and
+   the file path as its name — the same corruption recorded on 2026-10-27.
+   Dispatches fail the same way: Deploy API to staging VPS `44973802923`
+   (2026-11-22 01:57Z) and Mobile `45038722286` / `45038901945` /
+   `45039083652` (2026-11-22).
+2. **Runner type is irrelevant.** A new workflow whose only jobs target a
+   self-hosted runner (`.github/workflows/self-hosted-probe.yml`, branch
+   `ci/self-hosted-runner`) failed identically on its first push, run
+   `45555193869` (2026-11-25 05:40Z): `BuildFailed`, a check suite with zero
+   check runs and no annotations, and the workflow never appeared in the
+   registry. The failure happens before GitHub reads the workflow or selects
+   a runner, so exhausted hosted minutes alone cannot explain it — those do
+   not stop self-hosted jobs.
+3. **A billing fix did not clear it.** The account holder corrected a
+   billing issue on 2026-11-25. Seven probe pushes over the next 20 minutes
+   all failed identically: `45557434340` (06:00Z), `45557569576`,
+   `45557973043`, `45558398556`, `45558834548`, `45559262856`,
+   `45559693683` (06:19Z).
+
+Add these to the Support ticket: the recurrence dates, the self-hosted probe
+run, and the post-billing-fix runs.
