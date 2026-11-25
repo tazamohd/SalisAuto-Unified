@@ -1,0 +1,53 @@
+name: Self-hosted runner probe
+
+# Proves the VPS runner (deploy/ci-runner/setup-runner.sh) can take jobs
+# before any real workflow is moved onto it. Two checks:
+#   1. a plain job lands on the runner at all, even while GitHub-hosted runs
+#      fail to start (DEF-091);
+#   2. a job with a Postgres service container starts, the way ci.yml's
+#      database jobs do.
+on:
+  push:
+    branches: [ci/self-hosted-runner]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner:
+    name: Runner reachable
+    runs-on: [self-hosted, linux, salis-vps]
+    timeout-minutes: 5
+    steps:
+      - name: Runner facts
+        run: |
+          echo "runner: $RUNNER_NAME"
+          uname -sr
+          echo "vCPU: $(nproc)"
+          free -h | awk '/^Mem:/{print "RAM: " $2 " total, " $7 " available"}'
+          df -h / | awk 'NR==2{print "disk /: " $4 " free"}'
+          docker version --format 'docker server: {{.Server.Version}}'
+
+  postgres-service:
+    name: Postgres service container
+    needs: runner
+    runs-on: [self-hosted, linux, salis-vps]
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: probe
+          POSTGRES_PASSWORD: probe
+          POSTGRES_DB: probe
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U probe"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Port 5432 answers
+        run: timeout 30 bash -c 'until </dev/tcp/127.0.0.1/5432; do sleep 1; done' && echo "postgres reachable on 127.0.0.1:5432"
