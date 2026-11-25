@@ -1036,6 +1036,10 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "These figures count every record, so they need the live server, which this build is not connected to.": "تحتسب هذه الأرقام كل السجلات، لذا تحتاج إلى الخادم الفعلي، وهذه النسخة غير متصلة به.",
   "Checklists are started, answered and completed on the workshop's server, which this build is not connected to.": "تُبدأ قوائم الفحص وتُجاب وتُكمَل على خادم الورشة، وهذه النسخة غير متصلة به.",
   "That email or password is not correct.": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+  //  The second factor's spent ticket. `/auth/2fa/verify` answers it under the
+  //  same `unauthenticated` code as a wrong code, so `otpRefusal.ts` shows this
+  //  sentence as written and nothing else of the server's.
+  "That sign-in has expired. Enter your password again.": "انتهت صلاحية محاولة تسجيل الدخول. أدخل كلمة المرور مرة أخرى.",
   "The workshop overview does not send the plate.": "لا ترسل نظرة الورشة العامة رقم اللوحة.",
   /* acceptance-fix: plain not-available wording in place of the connect-the-API gap cards on the HR, insurance, report and settings boards. */
   "Adding an employee needs the workshop's server, which this build is not connected to.": "تتطلب إضافة موظف خادم الورشة، وهذه النسخة غير متصلة به.",

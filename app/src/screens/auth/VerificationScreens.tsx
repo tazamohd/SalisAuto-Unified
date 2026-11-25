@@ -9,6 +9,8 @@ import { Icon } from '@/components/ui/Icon'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import type { SignInResult } from '@/providers/sign-in'
+import { destinationFor } from '@/data/rbac'
 import { API_URL } from '@/data/repository'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -16,7 +18,7 @@ import { AuthBrandPanel } from './AuthBrandPanel'
 import { EnglishPair } from './EnglishPair'
 import { formatCountdown } from './firstRun'
 import { OneTimeCodeInput } from './OneTimeCodeInput'
-import { resendRefusal, verifyRefusal, type CodeRefusal } from './otpRefusal'
+import { resendRefusal, secondFactorRefusal, verifyRefusal, type CodeRefusal } from './otpRefusal'
 
 const CODE_LENGTH = 6
 /** Resend throttle from README §6b — the server enforces the same 60 seconds
@@ -29,15 +31,20 @@ const EN = {
   branch: 'Welcome back — choose a branch',
 } as const
 
+/** A string the flow that sent a reader here carried in router state under
+ *  `key`, or null when it carried none. */
+function stateString(state: unknown, key: string): string | null {
+  if (!state || typeof state !== 'object' || !(key in state)) return null
+  const value = (state as Record<string, unknown>)[key]
+  return typeof value === 'string' && value.length > 0 ? value : null
+}
+
 /** Where the flow that sent the code says it went — a phone number or an email
  *  address, carried in router state so this screen never has to invent one. */
-function destinationFrom(state: unknown): string | null {
-  if (state && typeof state === 'object' && 'destination' in state) {
-    const value = (state as { destination?: unknown }).destination
-    if (typeof value === 'string' && value.length > 0) return value
-  }
-  return null
-}
+const destinationFrom = (state: unknown) => stateString(state, 'destination')
+
+/** The sign-in ticket `Login` hands over, or null for an arrival that has none. */
+const ticketFrom = (state: unknown) => stateString(state, 'mfaToken')
 
 function maskDestination(destination: string): string {
   if (destination.includes('@')) {
@@ -346,40 +353,88 @@ export function OTPVerification() {
   )
 }
 
-/** Authenticator-app code, for accounts with 2FA enabled.
+/** Authenticator-app code: the second step of a sign-in that met an enrolled
+ *  factor (`TwoFactorVerification.dc.html` and its Mobile board).
  *
- *  TOTP has no server-side enrolment store and no adapter: `POST /auth/2fa/*`
- *  answers 503 naming what is missing. So against a live API this screen says
- *  the factor is unavailable instead of accepting a code nothing could check,
- *  and in the fixture build it verifies against a locally-issued code the same
- *  way `OTPVerification` does. */
+ *  `Login` sends the reader here holding the ticket `POST /auth/login` answered
+ *  instead of tokens. The code and the ticket go together to
+ *  `POST /auth/2fa/verify`; a 200 is the token pair every sign-in path adopts,
+ *  and the reader lands where their role sends them — or on the
+ *  change-password screen when the server asks for that first.
+ *
+ *  A wrong code is said under the field in the reading language and the field
+ *  is cleared; the ticket still stands, so the next code is sent against it.
+ *  A ticket the server has refused for good is the other case: nothing typed
+ *  here can succeed now, so the screen says so and offers the way back to the
+ *  password instead of a button that would refuse forever.
+ *
+ *  Without a ticket there is no factor a code could be checked against, and
+ *  the screen says the factor is unavailable rather than accept one. In the
+ *  fixture build it verifies against a locally-issued code the way
+ *  `OTPVerification` does. */
 export function TwoFactorVerification() {
   const { t } = usePreferences()
   const navigate = useNavigate()
-  const { live } = useSession()
+  const location = useLocation()
+  const { live, verifySecondFactor } = useSession()
   const isMobile = useIsMobile()
+  /* Null for an arrival that carries none — a reload that lost it, or a back
+   * button into a sign-in already spent — which the screen says below. */
+  const ticket = ticketFrom(location.state)
   const [code, setCode] = useState('')
   const [localCode, setLocalCode] = useState(() => (live ? null : issueLocalCode()))
   const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [expired, setExpired] = useState(false)
+  /* The field completes by itself, so a disabled button is not the only way
+   * the same code could be sent twice. */
+  const inFlight = useRef(false)
 
-  function verify(entered: string) {
+  async function verify(entered: string) {
     if (entered.length < CODE_LENGTH) {
       setError(t('Enter the 6-digit code'))
       return
     }
-    if (live) {
+    if (!live) {
+      if (entered !== localCode) {
+        setCode('')
+        setError(t('That code is not correct.'))
+      } else {
+        navigate('/dashboard', { replace: true })
+      }
+      return
+    }
+    if (!ticket) {
+      /* Reaching this screen against a live API with no ticket means the
+       * password step did not hand one over. Saying so beats sending a code
+       * nothing could check. */
       setCode('')
       setError(
         t('Two-factor sign-in is not available on this deployment: no authenticator has been enrolled.')
       )
       return
     }
-    if (entered !== localCode) {
-      setCode('')
-      setError(t('That code is not correct.'))
+    if (expired || inFlight.current) return
+    inFlight.current = true
+    setBusy(true)
+    let result: SignInResult
+    try {
+      result = await verifySecondFactor(ticket, entered)
+    } catch {
+      /* An answer that would not parse is the transport failing, not the
+       * server's verdict on the code. */
+      result = { ok: false, message: 'The server could not be reached.', code: 'network' }
+    }
+    inFlight.current = false
+    setBusy(false)
+    if (result.ok) {
+      navigate(result.mustChangePassword ? '/force-password-change' : destinationFor(result.role), { replace: true })
       return
     }
-    navigate('/dashboard', { replace: true })
+    setCode('')
+    const refusal = secondFactorRefusal(result)
+    setError(t(refusal.key))
+    setExpired(refusal.ticketExpired)
   }
 
   return (
@@ -396,7 +451,7 @@ export function TwoFactorVerification() {
           value={code}
           onChange={(next) => {
             setCode(next)
-            if (error) setError(null)
+            if (error && !expired) setError(null)
           }}
           onComplete={verify}
           length={CODE_LENGTH}
@@ -405,9 +460,15 @@ export function TwoFactorVerification() {
           invalid={error !== null || undefined}
         />
         <CodeError message={error} />
-        <Button size="lg" className="w-full" onClick={() => verify(code)}>
-          {t('Verify')}
-        </Button>
+        {expired ? (
+          <Link to="/login" className="inline-flex min-h-11 w-full items-center justify-center text-sm font-semibold">
+            {t('Back to sign in')}
+          </Link>
+        ) : (
+          <Button size="lg" className="w-full" onClick={() => void verify(code)} disabled={busy}>
+            {busy ? t('Verifying…') : t('Verify')}
+          </Button>
+        )}
         {localCode ? (
           <p className="mt-3 rounded border border-border bg-inset px-3 py-2 text-[12px] text-muted">
             {t('No authenticator is enrolled in this build. Code issued locally')}:{' '}

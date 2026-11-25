@@ -173,6 +173,12 @@ export function Login() {
     setBusy(true)
     const result = await signInWithPassword(normalized, password)
     setBusy(false)
+    if ('mfaRequired' in result) {
+      /* The password was right and an authenticator is enrolled: the server
+       * opened no session, only a five-minute ticket for the code screen. */
+      navigate('/two-factor-verification', { state: { mfaToken: result.mfaToken } })
+      return
+    }
     if (!result.ok && result.lockedForSeconds) {
       navigate('/account-locked', {
         state: { retryAfterSeconds: result.lockedForSeconds, email: normalized },

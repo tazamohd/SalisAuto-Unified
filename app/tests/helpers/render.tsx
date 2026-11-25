@@ -34,6 +34,9 @@ export interface HarnessOptions {
   role?: RoleId
   language?: Language
   route?: string
+  /** Router `location.state` of the first entry: what the flow that sent the
+   *  reader to `route` carried, for a screen that reads it. */
+  routerState?: unknown
 }
 
 function Providers({ children }: { children: ReactNode }) {
@@ -72,9 +75,13 @@ function seed({ role, language = 'en' }: HarnessOptions): void {
 
 export function renderWithProviders(ui: ReactElement, options: HarnessOptions = {}): RenderResult {
   seed(options)
+  const route = options.route ?? '/'
+  /* A plain string unless there is state to carry, so every other entry is
+   *  written to the history exactly as it was before `routerState` existed. */
+  const entry = options.routerState === undefined ? route : { pathname: route, state: options.routerState }
   return render(
     <Providers>
-      <MemoryRouter initialEntries={[options.route ?? '/']}>{ui}</MemoryRouter>
+      <MemoryRouter initialEntries={[entry]}>{ui}</MemoryRouter>
     </Providers>
   )
 }
