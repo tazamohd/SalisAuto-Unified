@@ -226,7 +226,9 @@ const INTERNAL_DOCS = [/VERIFIED_CLAIMS\.md/g, /LEGAL_REVIEW_REQUIRED\.md/g]
 const SAMPLE_DATA_REQUIRED = [
   { file: 'PartsAccessories.tsx', why: 'renders catalogue prices' },
   { file: path.join('SupplyChain.tsx'), why: 'renders order and branch figures' },
-  { file: path.join('landing', 'homepage', 'ProductMockups.tsx'), why: 'renders invoice and dashboard figures' },
+  { file: path.join('landing', 'hud', 'FloorHud.tsx'), why: 'renders a bay board and inspection findings' },
+  { file: path.join('landing', 'hud', 'LedgerHud.tsx'), why: 'renders invoice lines and approval ceilings' },
+  { file: path.join('landing', 'hud', 'NetworkHud.tsx'), why: 'renders a branch map and a dispatch log' },
 ]
 
 /** Every string in the Arabic dictionaries, merged the way PreferencesProvider

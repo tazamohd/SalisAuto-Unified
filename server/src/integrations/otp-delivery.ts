@@ -3,7 +3,8 @@
  *
  *  | channel  | provider                | message                          |
  *  |----------|-------------------------|----------------------------------|
- *  | `sms`    | Unifonic SMS / WhatsApp | the code, AR/EN template         |
+ *  | `sms`    | Unifonic SMS / WhatsApp | the code, AR/EN template; `via`  |
+ *  |          |                         | picks SMS or WhatsApp per send   |
  *  | `email`  | SMTP                    | the code                         |
  *  | `reset`  | SMTP                    | a link to `/reset-password`      |
  *  | `invite` | SMTP                    | a link to `/invite-acceptance`   |
@@ -16,7 +17,7 @@
 import { TransportUnavailable, type OtpTransport } from '../auth/otp'
 import type { AuthConfig } from '../auth/config'
 import { ApiError } from '../http/errors'
-import { EMAIL_KEYS, MESSAGING_KEYS, type IntegrationConfig } from './config'
+import { EMAIL_KEYS, MESSAGING_KEYS, WHATSAPP_KEYS, type IntegrationConfig } from './config'
 import type { EmailSender } from './email'
 import type { SmsSender } from './messaging'
 
@@ -52,14 +53,22 @@ export function liveOtpTransport(input: {
     configured: Boolean(sms) || Boolean(email?.configured),
     /* Mirrors the refusals in `send`: phone codes need the SMS sender, every
      * other channel goes by email and needs `needEmail` to pass. */
-    canSend: (channel) =>
-      channel === 'sms' ? Boolean(sms) : Boolean(email && (email.configured || email.name === 'mock')),
+    canSend: (channel, via) =>
+      channel === 'sms'
+        ? Boolean(sms) && (via !== 'whatsapp' || Boolean(sms?.whatsapp))
+        : Boolean(email && (email.configured || email.name === 'mock')),
     async send(message) {
       const locale = message.locale ?? integration.MESSAGING_DEFAULT_LOCALE
       if (message.channel === 'sms') {
         if (!sms) {
           throw new TransportUnavailable(
             `Phone codes need MESSAGING_TRANSPORT=unifonic and ${(integration.missing.messaging.length ? integration.missing.messaging : MESSAGING_KEYS).join(', ')}.`,
+          )
+        }
+        if (message.via === 'whatsapp' && !sms.whatsapp) {
+          throw new TransportUnavailable(
+            `WhatsApp codes need ${(integration.missing.whatsapp.length ? integration.missing.whatsapp : WHATSAPP_KEYS).join(', ')} ` +
+              'and an approved WhatsApp OTP template (WHATSAPP_OTP_TEMPLATE).',
           )
         }
         await sms
@@ -69,6 +78,7 @@ export function liveOtpTransport(input: {
             purpose: message.purpose ?? 'verification',
             locale,
             ttlMinutes: auth.OTP_TTL_MINUTES,
+            ...(message.via ? { via: message.via } : {}),
           })
           .catch(asTransportFailure)
         return

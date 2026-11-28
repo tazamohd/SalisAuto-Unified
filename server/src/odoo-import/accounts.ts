@@ -48,6 +48,7 @@ import {
 } from '@salis/contract'
 import { SA_GARAGE_ACCOUNTS } from '../accounting/templates/sa-garage'
 import { accountGroups, budgets, chartOfAccounts, journalLines } from '../db/schema'
+import { env } from '../env'
 import type { Principal, Tx } from '../db/tenant'
 import { auditImported, ensureExternalId, loadExternalIds, readOdooFile, type RequestMeta } from './common'
 
@@ -474,6 +475,7 @@ export async function importOdooAccounts(
   const result: OdooImportResult = {
     entity: 'odoo-accounts',
     dryRun,
+    commitAvailable: env().ODOO_IMPORT_ENABLED,
     rows: file.rows.length,
     created: count('created'),
     groupsCreated: count('groupCreated'),

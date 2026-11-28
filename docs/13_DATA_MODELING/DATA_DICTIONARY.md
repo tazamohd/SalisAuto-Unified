@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-22
 
-Every column of every table, 5247 in total.
+Every column of every table, 5259 in total.
 
 ## `organizations`
 
@@ -147,6 +147,29 @@ One feature flag for one tenant (OC-04). A row with `source: 'plan'` is the defa
 | `users_supplier_idx` | no | orgId, supplierId |
 | `users_org_id_key` | yes | orgId, id |
 | `users_expires_idx` | no | orgId, expiresAt |
+
+## `user_prefs`
+
+Each login's interface preferences (0168, F-226): the language and theme the account chose, stored server-side so they follow it across devices. Null is "not stated on the server" — the client keeps its local resolution, which is also what an anonymous or offline session sees. The row is its user's own under every scope: `r_self` in 0168 narrows to `user_id = app_user()` unconditionally, so even a manager reaches only their own row here. Name and email stay on `users` — this table repeats neither, so there is one owner of each fact.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `language` | varchar(2) | nullable | — | — | — |
+| `theme` | varchar(8) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `user_prefs_org_user_idx` | yes | orgId, userId |
 
 ## `user_sessions`
 

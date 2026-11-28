@@ -12,6 +12,14 @@ import { usePreferences } from '@/providers/PreferencesProvider'
  *  translated names, and the slide count is announced politely. Under
  *  `prefers-reduced-motion` (or with a single quote) every card is laid out
  *  in a static grid: nothing moves, nothing needs a control. */
+/* Deliberately unwired, not forgotten: this is a member of the approved public-site
+ * section library (`src/screens/public/sections/`), the same library the public pages
+ * are composed from. It is not composed into a page yet, so no route reaches it and
+ * the release inventory lists it as an orphan screen file. Kept on purpose rather
+ * than deleted, because the library is the site's approved building-block set and
+ * this piece is part of it. Reviewed under BLK-010; the inventory's
+ * `RETAINED_REFERENCE` list in `app/scripts/build-registry.mjs` carries the path. */
+
 export interface Testimonial {
   quote: string
   author: string

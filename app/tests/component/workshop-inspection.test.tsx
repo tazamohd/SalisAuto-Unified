@@ -39,7 +39,10 @@ describe('WorkshopInspection (fixture build)', () => {
       expect(screen.getByText(new RegExp(system))).toBeInTheDocument()
     }
     expect(screen.getByText('Brake Pads')).toBeInTheDocument()
-    expect(screen.getByText('0/22 checks recorded')).toBeInTheDocument()
+    /* 21 points, not 22: the checklist asked about the coolant twice — once
+     *  under Engine & Transmission and once under Fluids & Filters — and the
+     *  duplicate line is gone, so the same point is asked and counted once. */
+    expect(screen.getByText('0/21 checks recorded')).toBeInTheDocument()
   })
 
   it('is honestly read-only without a live API, not a click that silently does nothing', async () => {

@@ -19,6 +19,19 @@ export function AppNotice({ children, icon = 'Info' }: { children: ReactNode; ic
   )
 }
 
+/** A plain statement inside the app frame — what this surface cannot do, or
+ *  what a figure is and is not, in the customer's own words.
+ *
+ *  Lives here rather than in `CustomerApp.tsx` so the screens that graduate
+ *  into their own files can carry it with them. */
+export function AppNote({ children }: { children: ReactNode }) {
+  return (
+    <p className="m-0 rounded-xl border border-border bg-inset px-3.5 py-3 text-xs leading-relaxed text-muted">
+      {children}
+    </p>
+  )
+}
+
 /** On a build with no API the live-only accessors are null. Rather than show a
  *  substitute, the screen names the endpoint it would read. */
 export function LiveOnlyNotice({ endpoint }: { endpoint: string }) {

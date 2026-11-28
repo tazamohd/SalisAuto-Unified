@@ -86,10 +86,10 @@ function OrderCard({
 
   async function approve() {
     const ok = await confirm({
-      title: 'Approve this purchase order?',
-      description: 'Approval commits the order total against the budget and releases it to the supplier.',
+      title: t('Approve this purchase order?'),
+      description: t('Approval commits the order total against the budget and releases it to the supplier.'),
       icon: 'CheckCircle2',
-      confirmLabel: 'Approve',
+      confirmLabel: t('Approve'),
     })
     if (!ok) return
     try {

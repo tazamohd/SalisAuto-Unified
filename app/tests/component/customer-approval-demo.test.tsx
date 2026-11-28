@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { CustomerApproval } from '@/screens/workshop/CustomerApproval'
+import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 
 /** CustomerApproval on the fixture build (no `VITE_API_URL`, so `estimateOtp`
@@ -36,5 +37,66 @@ describe('CustomerApproval — demo build refuses to sign', () => {
     expect(screen.queryByRole('button', { name: /Verify and sign/ })).toBeNull()
     const otpCalls = fetchSpy.mock.calls.filter(([url]) => String(url).includes('approval-otp'))
     expect(otpCalls).toEqual([])
+  })
+
+})
+
+/** The phone half of the secure approval link. The shell's app bar is the top
+ *  of the viewport on a phone, so the page keeps one visible heading of its
+ *  own — the wide screen hides the same heading from sight — and the line
+ *  items become a stack of cards. The summary, the approval step and the
+ *  honest "no API" refusal are the same ones the wide screen shows. */
+describe('CustomerApproval — phone layout', () => {
+  it('shows the visible heading, the summary and the refusal at 390px', async () => {
+    setViewportWidth(390)
+    renderWithProviders(<CustomerApproval />, {
+      role: 'advisor',
+      route: '/customer-approval?estimate=EST-0231',
+    })
+
+    /* The phone frame: the title is the page's own heading, and there is
+     * exactly one of them. */
+    expect(await screen.findByTestId('page-header-title')).toHaveTextContent(
+      'Estimate Approval',
+    )
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+
+    /* The real, server-computed total is shown — never derived here. It
+     * arrives with the estimate, so the customer's name is here too. */
+    expect(await screen.findByText('Total due')).toBeInTheDocument()
+    expect(screen.getByText('1,250.00 SAR')).toBeInTheDocument()
+
+    /* The brand block and the secure-link badge are still there. */
+    expect(screen.getByText('SALIS AUTO')).toBeInTheDocument()
+    expect(screen.getByText('Secure link')).toBeInTheDocument()
+    expect(screen.getByText('Ahmed Al-Rashid · Toyota Camry 2022')).toBeInTheDocument()
+
+    /* The line items are a list of cards on the wide screen and cards here;
+     * with no API to serve them the phone says so, exactly as the wide
+     * screen does. */
+    expect(await screen.findByText('No line items to show')).toBeInTheDocument()
+    expect(
+      screen.getByText('Line items load from the API. Connect a live server to see them.'),
+    ).toBeInTheDocument()
+
+    /* The approval step is the same refusal on the phone: the step is shown,
+     * disabled, with the reason — and no code is ever requested. */
+    expect(screen.getByText('Authorise the work')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Send one-time code/ })).toBeDisabled()
+    expect(screen.getByText(/no API configured/)).toBeInTheDocument()
+    const otpCalls = fetchSpy.mock.calls.filter(([url]) => String(url).includes('approval-otp'))
+    expect(otpCalls).toEqual([])
+  })
+
+  it('keeps the wide composition on a wide viewport', async () => {
+    renderWithProviders(<CustomerApproval />, {
+      role: 'advisor',
+      route: '/customer-approval?estimate=EST-0231',
+    })
+    expect(await screen.findByText('Total due')).toBeInTheDocument()
+    expect(screen.queryByTestId('page-header-title')).toBeNull()
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Estimate Approval' }),
+    ).toBeInTheDocument()
   })
 })

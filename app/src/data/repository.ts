@@ -169,6 +169,8 @@ export * from './repository/apis-workshop-floor'
 export * from './repository/apis-branding'
 /* -- OC-03: PDPL consent register, data-subject requests, erasure -- */
 export * from './repository/apis-pdpl'
+/* -- F-226: per-user language/theme following the account across devices -- */
+export * from './repository/apis-user-preferences'
 export * from './repository/apis-segments'
 export * from './repository/apis-vehicle'
 export * from './repository/apis-document-verification'

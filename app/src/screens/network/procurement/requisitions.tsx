@@ -1,16 +1,26 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { FeatureHeader } from '@/components/shell/FeatureScreen'
+import { PHONE_ICON_BUTTON, PhoneBoard } from '@/components/shell/BoardPage'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Money, formatSar } from '@/components/ui/Money'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { DataTable, EmptyState, TableFooter, type Column } from '@/components/ui/DataTable'
 import { Modal, useModal } from '@/components/ui/Modal'
-import { ErrorState, ReadOnlyNotice } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
+import {
+  MobileActionBar,
+  MobileCard,
+  MobileCardHeader,
+  MobileCardRow,
+  MobileFilterPills,
+  MobileList,
+} from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -43,6 +53,7 @@ import { RequisitionFormModal, RequisitionDetailModal } from './requisition-moda
  *  transport, or the honest state on a fixture build. */
 export function ProcurementRequisitions({ api: injected }: { api?: ProcurementApi | null } = {}) {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const { role, can } = useSession()
   const { confirm } = useModal()
   const toast = useToast()
@@ -245,6 +256,204 @@ export function ProcurementRequisitions({ api: injected }: { api?: ProcurementAp
     },
   ]
 
+  /* The two modals are the same on both layouts, so they are built once and
+   * mounted by whichever branch is running. */
+  const creatingModal = creating ? (
+    api ? (
+      <RequisitionFormModal
+        api={api}
+        onClose={() => setCreating(false)}
+        onSaved={() => {
+          setCreating(false)
+          refresh()
+        }}
+      />
+    ) : (
+      <Modal
+        open
+        onClose={() => setCreating(false)}
+        variant="status"
+        layout="centred"
+        icon="CloudOff"
+        title="Creating requisitions is not available yet"
+        description={t(unavailable ?? procurementUnavailableReason())}
+        footer={
+          <Button size="lg" onClick={() => setCreating(false)}>
+            {t('Close')}
+          </Button>
+        }
+      />
+    )
+  ) : null
+
+  const detailModal = openRow ? (
+    <RequisitionDetailModal
+      row={openRow}
+      api={api}
+      unavailable={unavailable}
+      onClose={() => setOpenRef(null)}
+      onChanged={refresh}
+    />
+  ) : null
+
+  /* ── the phone composition ───────────────────────────────────────────────
+   *
+   * The portal's own header is the top of the viewport on a phone, so this
+   * screen draws its title block and nothing else above it — no second shell
+   * header under the portal's. The status tabs become the phone's filter
+   * rail, the table becomes a stack of cards, and the one primary action
+   * moves to the foot of the content. Same rows, same filter, same
+   * selection and the same actions as the wide screen offers. */
+  if (isMobile) {
+    const pills = REQ_TABS.map((option) => ({
+      id: option,
+      label: option === 'all' ? 'All' : reqStatusLabel(option as ReqStatus),
+      count:
+        option === 'all'
+          ? requisitions.length
+          : requisitions.filter((r) => r.status === option).length,
+    }))
+    return (
+      <>
+        <PhoneBoard
+          title="Requisitions"
+          subtitle="Requests raised by branches awaiting procurement action"
+          titleAction={
+            <button
+              type="button"
+              onClick={exportCsv}
+              aria-label={t('Export')}
+              className={PHONE_ICON_BUTTON}
+            >
+              <Icon name="Download" size={18} />
+            </button>
+          }
+        >
+          {unavailable ? <ReadOnlyNotice message={t(unavailable)} /> : null}
+
+          <MobileFilterPills
+            pills={pills}
+            active={tab}
+            onPick={(id) => {
+              setTab(id as ReqStatus | 'all')
+              setSelected({})
+            }}
+            label="Filter by status"
+          />
+
+          <label className="block">
+            <span className="sr-only">{t('Search requisitions')}</span>
+            <Input
+              icon={<Icon name="Search" size={14} />}
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={t('Search requisitions...')}
+              inputSize="sm"
+            />
+          </label>
+
+          {isError ? (
+            <ErrorState
+              title={t("Couldn't load requisitions")}
+              onRetry={() => void liveQuery.refetch()}
+            />
+          ) : isLoading ? (
+            <Loading label="Loading requisitions..." />
+          ) : rows.length === 0 ? (
+            <Card className="p-6">
+              <EmptyState
+                icon="ClipboardList"
+                title={t('Nothing to review')}
+                description={t(
+                  'No requisitions in this state. New requests from branches will appear here.',
+                )}
+              />
+            </Card>
+          ) : (
+            <MobileList>
+              {rows.map((r) => {
+                const [bg, fg] = reqTone(r.status)
+                return (
+                  <MobileCard key={r.ref} onClick={() => setOpenRef(r.ref)}>
+                    <MobileCardHeader
+                      title={r.code}
+                      code
+                      trailing={
+                        <Badge background={bg} color={fg}>
+                          {t(reqStatusLabel(r.status))}
+                        </Badge>
+                      }
+                    />
+                    <MobileCardRow label={t('Requested By')}>{t(r.requester)}</MobileCardRow>
+                    {r.department ? (
+                      <MobileCardRow label={t('Department')}>{t(r.department)}</MobileCardRow>
+                    ) : null}
+                    <MobileCardRow label={t('Priority')}>
+                      {t(r.priority[0].toUpperCase() + r.priority.slice(1))}
+                    </MobileCardRow>
+                    <MobileCardRow label={t('When')}>{t(r.when)}</MobileCardRow>
+                    <MobileCardRow label={t('Estimated')}>
+                      <Money sar={r.amountHalalas / 100} className="font-semibold text-heading" />
+                    </MobileCardRow>
+                    <MobileCardRow label={t('Select')}>
+                      <input
+                        type="checkbox"
+                        aria-label={`${t('Select')} ${r.code}`}
+                        checked={!!selected[r.ref]}
+                        onChange={() => setSelected((s) => ({ ...s, [r.ref]: !s[r.ref] }))}
+                        onClick={(event) => event.stopPropagation()}
+                        className="h-[15px] w-[15px] cursor-pointer accent-salis-blue"
+                      />
+                    </MobileCardRow>
+                  </MobileCard>
+                )
+              })}
+            </MobileList>
+          )}
+
+          {selectedRows.length ? (
+            <div className="flex items-center gap-2 rounded-lg border border-salis-blue/[.22] bg-salis-blue/[.05] py-1 ps-3 pe-1.5">
+              <span className="text-xs font-semibold text-salis-blue">
+                <span dir="ltr" className="font-mono">
+                  {selectedRows.length}
+                </span>{' '}
+                {t('selected')}
+              </span>
+              {mayDecide ? (
+                <Button
+                  size="sm"
+                  disabled={!api || busy}
+                  onClick={() => void approveSelected()}
+                >
+                  {t('Approve')}
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+
+          {mayCreate ? (
+            <MobileActionBar
+              primary={
+                <Button
+                  variant="primary"
+                  size="lg"
+                  className="w-full"
+                  onClick={() => setCreating(true)}
+                >
+                  <Icon name="Plus" size={18} />
+                  {t('New Requisition')}
+                </Button>
+              }
+            />
+          ) : null}
+        </PhoneBoard>
+        {creatingModal}
+        {detailModal}
+      </>
+    )
+  }
+
   return (
     <>
       <FeatureHeader
@@ -375,43 +584,8 @@ export function ProcurementRequisitions({ api: injected }: { api?: ProcurementAp
         />
       )}
 
-      {creating ? (
-        api ? (
-          <RequisitionFormModal
-            api={api}
-            onClose={() => setCreating(false)}
-            onSaved={() => {
-              setCreating(false)
-              refresh()
-            }}
-          />
-        ) : (
-          <Modal
-            open
-            onClose={() => setCreating(false)}
-            variant="status"
-            layout="centred"
-            icon="CloudOff"
-            title="Creating requisitions is not available yet"
-            description={t(unavailable ?? procurementUnavailableReason())}
-            footer={
-              <Button size="lg" onClick={() => setCreating(false)}>
-                {t('Close')}
-              </Button>
-            }
-          />
-        )
-      ) : null}
-
-      {openRow ? (
-        <RequisitionDetailModal
-          row={openRow}
-          api={api}
-          unavailable={unavailable}
-          onClose={() => setOpenRef(null)}
-          onChanged={refresh}
-        />
-      ) : null}
+      {creatingModal}
+      {detailModal}
     </>
   )
 }

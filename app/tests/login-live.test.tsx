@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Route, Routes } from 'react-router'
+import { Route, Routes, useLocation } from 'react-router'
 import { DEMO_PASSWORD } from '@contract'
+import { useSession } from '@/providers/SessionProvider'
 import { renderWithProviders } from './helpers/render'
 
 /** S0-T11, live half. With an API configured the shared demo password must
@@ -129,5 +130,57 @@ describe('Login — server lockout navigation', () => {
       email: 'owner@example.sa',
       password: 'not-the-password',
     })
+  })
+})
+
+/** Stands where the code screen is routed and shows what reached it: the
+ *  ticket in router state, and whether the password step left a session. */
+function CodeScreenProbe() {
+  const location = useLocation()
+  const session = useSession()
+  const state = location.state as { mfaToken?: string } | null
+  return (
+    <>
+      <output data-testid="ticket">{state?.mfaToken}</output>
+      <output data-testid="session">{session.status}</output>
+    </>
+  )
+}
+
+describe('Login — an enrolled second factor', () => {
+  it('hands the ticket to the code screen and opens no session itself', async () => {
+    /* Any call this test does not answer itself — the `/auth/me` a wrongly
+     * adopted session would make — gets a body instead of a throw, so a
+     * regression fails on the assertions below rather than on a stray reject. */
+    fetchMock.mockResolvedValue(new Response('{}', { status: 200 }))
+    const ticket = 'ticket-handed-over-by-the-password-step'
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ mfaRequired: true, mfaToken: ticket, methods: ['totp', 'recovery_code'] }), {
+        status: 200,
+      }),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/two-factor-verification" element={<CodeScreenProbe />} />
+        <Route path="/dashboard" element={<h1>Dashboard landed</h1>} />
+      </Routes>,
+      { route: '/login' },
+    )
+    await user.type(screen.getByLabelText('Email'), 'owner@example.sa')
+    await user.type(document.querySelector('#pw') as HTMLInputElement, 'the-password')
+    await user.click(screen.getByRole('button', { name: 'Sign In' }))
+
+    expect(await screen.findByTestId('ticket')).toHaveTextContent(ticket)
+    /* The password was right, but the sign-in is not finished: nothing was
+     * adopted, so the reader is still anonymous and lands on no dashboard. */
+    await waitFor(() => expect(screen.getByTestId('session')).toHaveTextContent('anonymous'))
+    expect(screen.queryByText('Dashboard landed')).toBeNull()
+    expect(window.localStorage.getItem('salis-refresh')).toBeNull()
+    expect(window.localStorage.getItem('salis-refresh-mode')).toBeNull()
+    const request = fetchMock.mock.calls[0]?.[1] as RequestInit
+    expect(JSON.parse(request.body as string)).toEqual({ email: 'owner@example.sa', password: 'the-password' })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })

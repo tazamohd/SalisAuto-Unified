@@ -354,8 +354,22 @@ export function unifonicClient(config: IntegrationConfig, fetchImpl: FetchLike =
 /** What the OTP transport needs from messaging: one code to one number. */
 export interface SmsSender {
   readonly provider: string
+  /** The channel a code goes out on when the caller does not choose. */
   readonly channel: MessagingChannel
-  sendOtp(input: { to: string; code: string; purpose: OtpPurpose; locale: Locale; ttlMinutes: number }): Promise<void>
+  /** Whether WhatsApp credentials are present, so a code can be sent there
+   *  when the person picks it. */
+  readonly whatsapp: boolean
+  /** `via` is the person's choice; absent, `channel` applies. Choosing
+   *  WhatsApp with no WhatsApp credentials throws `MessagingUnavailable`
+   *  naming them — it never quietly sends an SMS the person did not ask for. */
+  sendOtp(input: {
+    to: string
+    code: string
+    purpose: OtpPurpose
+    locale: Locale
+    ttlMinutes: number
+    via?: MessagingChannel
+  }): Promise<void>
   /** An informational SMS — an approval-link reminder — through the same
    *  ledger (and so the same per-number budget) as the codes. Always plain SMS,
    *  even when codes go by WhatsApp: a free-text WhatsApp message outside a
@@ -369,11 +383,16 @@ export function createSmsSender(
   client: UnifonicClient,
   ledger: MessageLedger,
 ): SmsSender {
-  const channel: MessagingChannel = config.OTP_SMS_CHANNEL === 'whatsapp' && client.whatsapp ? 'whatsapp' : 'sms'
+  const fallback: MessagingChannel = config.OTP_SMS_CHANNEL === 'whatsapp' && client.whatsapp ? 'whatsapp' : 'sms'
   return {
     provider: 'unifonic',
-    channel,
-    async sendOtp({ to, code, purpose, locale, ttlMinutes }) {
+    channel: fallback,
+    whatsapp: client.whatsapp,
+    async sendOtp({ to, code, purpose, locale, ttlMinutes, via }) {
+      const channel = via ?? fallback
+      if (channel === 'whatsapp' && !client.whatsapp) {
+        throw new MessagingUnavailable(config.missing.whatsapp.length ? config.missing.whatsapp : WHATSAPP_KEYS, 'WhatsApp')
+      }
       const recipient = normalizeMsisdn(to)
       if (!recipient) throw new ApiError('bad_request', 'That is not a phone number a code can be sent to.', { field: 'destination' })
       const id = await ledger.reserve({ channel, purpose: purpose === 'approval' ? 'approval' : 'otp', recipient, provider: 'unifonic' })

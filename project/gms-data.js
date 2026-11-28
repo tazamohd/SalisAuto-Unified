@@ -469,7 +469,7 @@ export const PERMS={
  customers:      {owner:"vcedax",manager:"vcedx",advisor:"vce",technician:"v",qc:"",parts:"",accountant:"vx",hr:"",frontdesk:"vce",callcenter:"vce",procurement:"",superadmin:"v",test:"vcedax"},
  vehicles:       {owner:"vcedax",manager:"vcedx",advisor:"vce",technician:"v",qc:"v",parts:"",accountant:"v",frontdesk:"vce",callcenter:"v",customer:"v",superadmin:"v",test:"vcedax"},
  inventory:      {owner:"vcedax",manager:"vcedax",advisor:"v",technician:"v",qc:"",parts:"vcedax",accountant:"vx",procurement:"vcex",superadmin:"v",test:"vcedax"},
- procurement:    {owner:"vcedax",manager:"vcax",advisor:"",technician:"",qc:"",parts:"vc",accountant:"vax",procurement:"vcedax",supplier:"v",superadmin:"v",test:"vcedax"},
+ procurement:    {owner:"vcedax",manager:"vcax",advisor:"",technician:"",qc:"",parts:"vce",accountant:"vax",procurement:"vcedax",supplier:"v",superadmin:"v",test:"vcedax"},
  invoices:       {owner:"vcedax",manager:"vceax",advisor:"vc",technician:"",qc:"",parts:"",accountant:"vcedax",frontdesk:"vc",callcenter:"v",customer:"v",superadmin:"v",test:"vcedax"},
  payments:       {owner:"vcedax",manager:"vcax",advisor:"vc",technician:"",qc:"",parts:"",accountant:"vcedax",frontdesk:"vc",callcenter:"",superadmin:"v",test:"vcedax"},
  accounting:     {owner:"vax",manager:"vx",accountant:"vcedax",superadmin:"v",test:"vcedax"},
@@ -607,6 +607,8 @@ export const FIELD_RULES=[
  {field:"Employee salary",         ar:"راتب الموظف",             hidden:["advisor","technician","qc","parts","frontdesk","callcenter","procurement","supplier","customer"]},
  {field:"Supplier purchase price", ar:"سعر الشراء من المورد",    hidden:["advisor","technician","qc","frontdesk","callcenter","customer"]},
  {field:"Customer contact details",ar:"بيانات اتصال العميل",     hidden:["technician","qc","supplier"]},
+ {field:"Customer spend",         ar:"إجمالي إنفاق العميل",      hidden:["technician"]},
+ {field:"Estimate prices",        ar:"أسعار عرض السعر",          hidden:["technician"]},
  {field:"Bank account details",    ar:"بيانات الحساب البنكي",    hidden:["advisor","technician","qc","parts","frontdesk","callcenter","hr","procurement","supplier","customer"]},
  {field:"Branch P&L",              ar:"أرباح وخسائر الفرع",      hidden:["advisor","technician","qc","parts","frontdesk","callcenter","procurement","supplier","customer"]},
  {field:"Inspection internal notes",ar:"ملاحظات الفحص الداخلية",  hidden:["customer","supplier"]}

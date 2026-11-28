@@ -138,6 +138,7 @@ import { registerJournalItemsRoutes } from './routes/journal-items'
 /* ── BLK-013 pack T: time & attendance ── */
 import { registerTimeClockRoutes } from './routes/time-clock'
 import { registerTechnicianProfileRoutes } from './routes/technician-profile'
+import { registerUserPreferencesRoutes } from './routes/user-preferences'
 /* ── end pack T ── */
 /* ── CC-01: per-job timer with pause reasons ── */
 import { registerJobTimerRoutes } from './routes/job-timer'
@@ -1319,6 +1320,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerTimeClockRoutes(api, { db: deps.db, webauthn: auth.webauthn })
       registerTechnicianProfileRoutes(api, { db: deps.db })
       /* ── end pack T ── */
+      /* ── F-226: per-user language/theme following the account ── */
+      registerUserPreferencesRoutes(api, { db: deps.db })
       /* ── CC-01: per-job timer with pause reasons ── */
       registerJobTimerRoutes(api, { db: deps.db, messaging: messagingTransport })
       /* ── end CC-01 ── */

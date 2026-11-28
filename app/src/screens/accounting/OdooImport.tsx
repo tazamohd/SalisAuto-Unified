@@ -9,6 +9,7 @@ import {
   odooTieOut,
   type OdooImportFinding,
 } from '@contract'
+import { Bilingual } from '@/components/ui/Bilingual'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { DataTable } from '@/components/ui/DataTable'
@@ -327,7 +328,7 @@ function ImportPanel({ entity }: { entity: OdooImportEntityKey }) {
         <p className="m-0 font-display text-sm font-bold text-heading">{t('4 · Import')}</p>
         <div className="flex flex-wrap gap-2">
           <Button
-            disabled={!live || !clean || !mayCommit || commit.isPending}
+            disabled={!live || !clean || !mayCommit || commit.isPending || (checked?.result.commitAvailable === false)}
             onClick={() => csv !== null && commit.mutate({ csv })}
           >
             <Icon name="Upload" size={15} />
@@ -340,6 +341,19 @@ function ImportPanel({ entity }: { entity: OdooImportEntityKey }) {
             : t('You can check a file, but only the owner can import it.')}{' '}
           {t('Importing the same file again updates what the first run made and creates nothing new.')}
         </p>
+        {/* P0-1 (O1): the server refuses to commit while the importer's group
+         *  matching is being reworked; the dry run it just ran says so, so the
+         *  refusal is stated here rather than left for the click to discover.
+         *  Both languages, because the owner reading it may read either. */}
+        {clean && checked.result.commitAvailable === false ? (
+          <p className="m-0 flex items-start gap-1.5 rounded-xl border border-border bg-inset px-3.5 py-3 text-[12px] text-body">
+            <Icon name="Info" size={14} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+            <span>
+              <Bilingual en="Import is temporarily disabled while we improve it." ar="الاستيراد معطّل مؤقتًا أثناء تحسينه." inline />{' '}
+              {t('You can still check a file; nothing is committed until it is enabled again.')}
+            </span>
+          </p>
+        ) : null}
         {commit.isPending ? (
           <Loading inline label={t('Importing…')} />
         ) : commit.error ? (

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { decodeVin } from '@contract'
 import { Icon } from '@/components/ui/Icon'
@@ -20,6 +21,7 @@ import { checkInPolicyApi } from '@/data/repository'
 import { MAX_PAGE_SIZE, useCollection, type RowOf } from '@/data/useCollection'
 import { StageNotice, stageBusy } from './StageNotice'
 import { InfoField, StageActions, StageHeader, StagePanel } from './StageFrame'
+import type { JobRow } from './stages'
 import { useJobStage } from './useJobStage'
 import { useStageDraft } from './useStageDraft'
 import { WalkaroundPhotos, WALKAROUND } from './WalkaroundPhotos'
@@ -64,6 +66,12 @@ export function WorkshopCheckIn() {
   const { fieldHidden } = useSession()
   const stage = useJobStage()
   const isMobile = useIsMobile()
+  /* Whether the URL names a card. The sidebar's «رحلة العمل» opens this
+   *  route bare; the first card on file then loads as the design draws it,
+   *  and the picker strip below offers the rest — including raising a new
+   *  one — instead of pretending bare meant "nothing to check in". */
+  const [params] = useSearchParams()
+  const requested = params.get('id')
   /* The job names its customer and vehicle rather than linking them, so both
    * are searched on the server by the customer's name, at the page-size
    * ceiling, once the job is known — and matched exactly below. Not page 1 of
@@ -191,6 +199,27 @@ export function WorkshopCheckIn() {
     if (await stage.advance('inspection', { reason: noted.slice(0, 500), then: '/workshop-inspection' })) clear()
   }
 
+  /* P1-4 (H9): the sidebar's «رحلة العمل» opens this route with no card,
+   *  which used to answer «بطاقة العمل غير موجودة» over a dead form. With no
+   *  card chosen the page IS the picker: the cards waiting at check-in, and
+   *  the way to raise a new one. */
+  if (!job) {
+    return (
+      <>
+        <StageHeader
+          stage="Check-In"
+          title="Vehicle Check-In"
+          titleEn="Vehicle Check-In"
+          job={undefined}
+          showPlate={false}
+          breadcrumb={[{ label: 'Job Cards', to: '/job-cards' }, { label: 'Vehicle Check-In' }]}
+        />
+        <StageNotice stage={stage} />
+        <CheckInPicker />
+      </>
+    )
+  }
+
 
   const primaryLabel = <Bilingual en="Complete Check-In" ar="إتمام الاستلام وبدء الفحص" inline />
 
@@ -208,6 +237,7 @@ export function WorkshopCheckIn() {
       />
 
       <StageNotice stage={stage} />
+      {!requested ? <CheckInPicker current={job?.id} /> : null}
       {saved ? <p role="status" className="m-0 text-xs text-muted">{t('Draft saved')}</p> : null}
 
       {issuesList.length ? <ValidationSummary issues={issuesList} /> : null}
@@ -425,5 +455,66 @@ export function WorkshopCheckIn() {
         }
       />
     </div>
+  )
+}
+
+/** P1-4 (H9): the check-in job card picker.
+ *
+ *  Two faces of one list. With no card on file the page IS the picker — the
+ *  cards waiting at check-in, and the way to raise a new one — instead of the
+ *  bare «بطاقة العمل غير موجودة» over a dead form the sidebar's «رحلة العمل»
+ *  used to land on. With a card loaded from the design's first-card fallback
+ *  (no `?id` in the URL), the same list is the strip above the form: every
+ *  OTHER waiting card is one click away, named by its code, customer and
+ *  vehicle, and the new-card button goes where cards are raised. */
+function CheckInPicker({ current }: { current?: string }) {
+  const { t, rtl } = usePreferences()
+  const navigate = useNavigate()
+  const jobs = useCollection('jobs', { pageSize: MAX_PAGE_SIZE })
+  /* `stage` is the API's column; the design fixture predates it, so a fixture
+   *  row is simply never "waiting" and the list says so honestly. */
+  const waiting = (jobs.data ?? []).filter(
+    (row) => (row as JobRow).stage === 'checkin' && row.id !== current,
+  )
+
+  return (
+    <Card className="flex flex-col gap-3 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="m-0 flex items-center gap-1.5 font-display text-sm font-bold text-heading">
+          <Icon name="ListChecks" size={15} className="text-salis-blue" />
+          {t('Choose a job card to check in')}
+        </p>
+        {/* The way to raise a card: the Job Cards screen's own modal owns the
+         *  form, so the button goes there rather than restating it. */}
+        <Button variant="outline" size="sm" onClick={() => navigate('/job-cards')}>
+          <Icon name="Plus" size={14} />
+          {t('New job card')}
+        </Button>
+      </div>
+      {jobs.isLoading ? (
+        <Loading inline label={t('Loading job cards...')} />
+      ) : waiting.length === 0 ? (
+        <p className="m-0 text-[13px] text-muted">
+          {current
+            ? t('No other job cards are waiting at check-in.')
+            : t('No job cards are waiting at check-in. Raise one to begin.')}
+        </p>
+      ) : (
+        <ul className="m-0 flex list-none flex-col p-0">
+          {waiting.map((row) => (
+            <li key={row.id} className="border-0 border-t border-solid border-border first:border-t-0">
+              <Link
+                to={`/workshop-check-in?id=${encodeURIComponent(row.id)}`}
+                className="flex min-h-11 flex-wrap items-center gap-3 px-1 py-2 no-underline hover:bg-inset"
+              >
+                <span dir="ltr" className="font-mono text-[13px] font-semibold text-salis-blue">{row.id}</span>
+                <span className="min-w-0 flex-1 truncate text-[13px] text-body">{row.cust} · {row.veh}</span>
+                <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={15} className="text-muted" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   )
 }

@@ -182,6 +182,16 @@ const schema = z.object({
     .string()
     .optional()
     .transform((raw) => (raw ?? '').trim().toLowerCase() === 'true'),
+  /** O1 (P0-1): the Odoo chart-of-accounts importer's REAL run. The importer
+   *  matches account groups by code prefix and renames existing groups, which
+   *  has silently renamed real groups (Equity → "Expenses"); until that
+   *  matching is reworked, committing an import is refused outright. The dry
+   *  run stays open — it writes nothing and is how the rework is being judged.
+   *  Default off: absent, empty or any value other than `true` means off. */
+  ODOO_IMPORT_ENABLED: z
+    .string()
+    .optional()
+    .transform((raw) => (raw ?? '').trim().toLowerCase() === 'true'),
   /** Tight per-IP ceiling for the public lead form, independent of the
    *  authenticated API's budget. A contact form does not get 300 requests a
    *  minute from one address without being abuse. */

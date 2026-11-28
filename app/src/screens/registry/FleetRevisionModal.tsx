@@ -12,6 +12,7 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, serverFieldError } from './writes'
 import { RepositoryError, actionFailureMessage, proposeFleetVersion } from '../crm/api'
+import { zodIssueMessage } from '@/lib/errorMessage'
 
 /** Propose a revision of a fleet contract (MM-06).
  *
@@ -98,7 +99,7 @@ export function FleetRevisionModal({
   fleetRef: string
   fleetName: string
 }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
 
@@ -146,7 +147,7 @@ export function FleetRevisionModal({
       const parsed = fleetVersionCreate.safeParse(body)
       if (!parsed.success) {
         const issue = parsed.error.issues[0]
-        throw new Error(issue?.message ?? t('The revision could not be proposed.'))
+        throw new Error(zodIssueMessage(issue, language) || t('The revision could not be proposed.'))
       }
 
       try {

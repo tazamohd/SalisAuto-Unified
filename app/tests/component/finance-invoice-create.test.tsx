@@ -1,0 +1,167 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { InvoiceCreate } from '@/screens/finance/InvoiceCreate'
+import { RepositoryError } from '@/data/repository'
+import { renderWithProviders } from '../helpers/render'
+
+/** The invoice draft form (`D-InvoiceCreate`).
+ *
+ *  The form validates against the contract's own shape before it writes, and
+ *  the draft it writes is priced by the server — so the client sends
+ *  descriptions, quantities and net unit prices and prints what came back.
+ *  The test drives it through the repository seam and pins the three refusals
+ *  that matter: a role that may not raise invoices, a draft with no customer,
+ *  and a server that will not price it.
+ */
+
+const h = vi.hoisted(() => ({
+  created: [] as Record<string, unknown>[],
+  rejectCreate: null as unknown,
+  rows: {} as Record<string, Record<string, unknown>[]>,
+}))
+
+vi.mock('@/data/repository', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/data/repository')>()
+  const collection = (key: string) => ({
+    async list() {
+      const rows = h.rows[key] ?? []
+      return { rows, page: { page: 1, pageSize: rows.length || 1, total: rows.length, totalPages: 1 } }
+    },
+    async get(id: string) {
+      const row = (h.rows[key] ?? []).find((r) => r._id === id)
+      if (!row) throw new actual.RepositoryError('not_found', 'No record.')
+      return row
+    },
+    async create(input: Record<string, unknown>) {
+      if (h.rejectCreate) throw h.rejectCreate
+      h.created.push(input)
+      return {
+        ...input,
+        _id: 'INV-2026-0150',
+        id: 'INV-2026-0150',
+        status: 'draft',
+        subtotalHalalas: 199_000,
+        taxHalalas: 29_850,
+        totalHalalas: 228_850,
+      }
+    },
+    async update() {
+      return {}
+    },
+    async delete() {},
+  })
+  return {
+    ...actual,
+    isLive: true,
+    repository: new Proxy({}, { get: (_target, key: string) => collection(key) }),
+  } as unknown as typeof import('@/data/repository')
+})
+
+vi.mock('@/screens/workshop/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/screens/workshop/api')>()
+  return {
+    ...actual,
+    fetchEstimateLines: async () => ({
+      rows: [{ id: 'L1', description: 'Brake pads', kind: 'part', qty: 1, unitPriceHalalas: 40_000, partSku: null }],
+    }),
+  }
+})
+
+beforeEach(() => {
+  h.created = []
+  h.rejectCreate = null
+  h.rows = { accountTaxes: [], chartOfAccounts: [], customers: [] }
+})
+
+describe('Create invoice', () => {
+  it('bills a job card at the approved estimate, discount included', async () => {
+    h.rows.jobs = [{ _id: 'J1', id: 'A1B2C3D4', cust: 'Noura Al-Qahtani', customerId: 'C1' }]
+    h.rows.estimates = [
+      { _id: 'E1', id: 'EST-9001', status: 'approved', jobCardId: 'J1', discountHalalas: 5_000 },
+    ]
+    const user = userEvent.setup()
+    renderWithProviders(<InvoiceCreate />, { role: 'owner', route: '/invoice-create?job=J1' })
+
+    expect(await screen.findByLabelText('Discount')).toHaveValue('50')
+    await user.click(screen.getByRole('button', { name: 'Save Draft' }))
+
+    await waitFor(() => expect(h.created).toHaveLength(1))
+    expect(h.created[0]).toMatchObject({ jobCardId: 'J1', discountHalalas: 5_000 })
+  })
+
+  it('refuses the screen to a role that may not raise invoices', async () => {
+    renderWithProviders(<InvoiceCreate />, { role: 'technician' })
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Your role can view invoices but not raise them.')
+    expect(screen.queryByRole('button', { name: 'Save Draft' })).not.toBeInTheDocument()
+  })
+
+  it('refuses a draft that names no customer', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<InvoiceCreate />, { role: 'owner' })
+
+    await user.click(await screen.findByRole('button', { name: 'Save Draft' }))
+
+    expect(await screen.findByText('Name the customer this invoice bills.')).toBeInTheDocument()
+    expect(h.created).toHaveLength(0)
+  })
+
+  it('opens with one empty line and 0.00 SAR, and refuses to save it that way (P0-3)', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<InvoiceCreate />, { role: 'owner' })
+
+    // No demo rows reach the draft: one empty line, nothing priced.
+    expect(screen.getAllByLabelText('Description')).toHaveLength(1)
+    expect(screen.getAllByText('0.00 SAR').length).toBeGreaterThan(0)
+    expect(screen.queryByText('Brake Pads (Front) — Repair')).not.toBeInTheDocument()
+
+    await user.type(await screen.findByLabelText(/Customer/), 'Noura Al-Qahtani')
+    await user.click(screen.getByRole('button', { name: 'Save Draft' }))
+
+    expect(await screen.findByText('Every line needs a description.')).toBeInTheDocument()
+    expect(h.created).toHaveLength(0)
+  })
+
+  it('sends the typed line to the server and prints the figures the server priced', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<InvoiceCreate />, { role: 'owner' })
+
+    await user.type(await screen.findByLabelText(/Customer/), 'Noura Al-Qahtani')
+    await user.type(screen.getByLabelText('Description'), 'Front brake pads')
+    await user.type(screen.getByLabelText('Unit Price'), '310')
+    await user.click(screen.getByRole('button', { name: 'Save Draft' }))
+
+    await waitFor(() => expect(h.created).toHaveLength(1))
+    expect(h.created[0]).toMatchObject({ customerName: 'Noura Al-Qahtani' })
+    const lines = h.created[0].lines as { description: string; qty: number; unitPriceHalalas: number }[]
+    expect(lines).toHaveLength(1)
+    expect(lines[0]).toMatchObject({ description: 'Front brake pads', qty: 1, unitPriceHalalas: 31_000 })
+
+    // The server's own total, not the client's preview of it.
+    expect(await screen.findByText('2,288.50 SAR')).toBeInTheDocument()
+    expect(screen.getByText('Draft saved')).toBeInTheDocument()
+  })
+
+  it('shows the server refusal on the form when the draft is refused', async () => {
+    const user = userEvent.setup()
+    h.rejectCreate = new RepositoryError(
+      'rule_violated',
+      'The customer already has an unpaid invoice for this job.',
+      { status: 422 }
+    )
+    renderWithProviders(<InvoiceCreate />, { role: 'owner' })
+
+    await user.type(await screen.findByLabelText(/Customer/), 'Noura Al-Qahtani')
+    // A real line, so the client's own validation passes and the refusal the
+    // test is about is the SERVER's, not the empty-line one.
+    await user.type(screen.getByLabelText('Description'), 'Front brake pads')
+    await user.type(screen.getByLabelText('Unit Price'), '310')
+    await user.click(screen.getByRole('button', { name: 'Save Draft' }))
+
+    expect(
+      await screen.findByText('The customer already has an unpaid invoice for this job.'),
+    ).toBeInTheDocument()
+  })
+})

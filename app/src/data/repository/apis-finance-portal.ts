@@ -557,33 +557,8 @@ export const biReports: BiReportsApi | null = API_URL ? createBiReportsApi(API_U
 
 /* ------------------------------------------------------------------ portals */
 
-/** The self-service portals' own data (BLK-013 wave 2, pack AE), live only.
- *  `server/src/routes/portal.ts` answers every call with the caller's own rows
- *  — the customer, technician or supplier the login *is* — narrowed by the
- *  database's `r_self` / `r_own` / `r_external` policies. Staff who can open a
- *  portal screen to preview it are refused 403 there: they have no rows of
- *  their own in a portal. */
-export interface PortalPrefs {
-  recorded: boolean
-  phone?: string | null
-  preferredLanguage: 'ar' | 'en' | null
-  notifySms: boolean
-  notifyEmail: boolean
-  notifyWhatsapp: boolean
-}
-
-export interface PortalProfilePatch {
-  phone?: string
-  preferredLanguage?: 'ar' | 'en' | null
-  notifySms?: boolean
-  notifyEmail?: boolean
-  notifyWhatsapp?: boolean
-}
-
-export interface CustomerPortalProfile {
-  customer: { id: string; name: string; phone: string; email: string | null } | null
-  prefs: PortalPrefs
-}
+import type { CustomerPortalProfile, PortalProfilePatch } from './portal-profile-types'
+export type { PortalPrefs, PortalProfilePatch, CustomerPortalProfile } from './portal-profile-types'
 
 export interface CustomerReminders {
   intervalDays: number | null

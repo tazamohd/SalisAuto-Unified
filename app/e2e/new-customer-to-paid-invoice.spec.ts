@@ -93,15 +93,21 @@ test.describe('New Customer to Paid Invoice (Golden Path 1)', () => {
     expect(text).toMatch(/(?<![\d,.])0\.00 SAR/)
   })
 
-  test('invoice create recomputes the total when a line is removed', async ({ browser }) => {
+  test('invoice create starts empty and prices only what is typed', async ({ browser }) => {
     const ctx = await browser.newContext()
     await seedRole(ctx, 'accountant')
     const page = await ctx.newPage()
     await gotoReady(page, '/invoice-create')
-    expect(await bodyText(page)).toContain('2,116.00 SAR')
+    // P0-3 (C1): no demo lines on open — the total is 0.00 SAR until a line
+    // is typed, and goes back to it when the line is removed.
+    expect(await bodyText(page)).toMatch(/(?<![\d,.])0\.00 SAR/)
 
-    await page.getByRole('button', { name: /Remove/ }).first().click()
-    expect(await bodyText(page)).not.toMatch(/(?<![\d,.])2,116\.00 SAR/)
+    await page.getByLabel('Description').first().fill('Oil change')
+    await page.getByLabel('Unit Price').first().fill('590')
+    expect(await bodyText(page)).toContain('678.50 SAR')
+
+    await page.getByRole('button', { name: /^Remove/ }).first().click()
+    expect(await bodyText(page)).toMatch(/(?<![\d,.])0\.00 SAR/)
     await ctx.close()
   })
 
@@ -144,16 +150,19 @@ test.describe('New customer to paid invoice lifecycle', () => {
     await gotoReady(page, '/workshop-estimate')
     expect(await bodyText(page)).toContain('No line items to show')
 
-    // 4. Billing turns the completed work into an invoice; removing a line
-    //    recomputes the total live, in the browser, before any save.
+    // 4. Billing turns the completed work into an invoice. The draft starts
+    //    empty (P0-3/C1): the accountant types the work actually done, the
+    //    total prices live in the browser, and removing the line empties it.
     const acctCtx = await browser.newContext()
     await seedRole(acctCtx, 'accountant')
     const acctPage = await acctCtx.newPage()
     await gotoReady(acctPage, '/invoice-create')
-    const before = await bodyText(acctPage)
-    expect(before).toContain('2,116.00 SAR')
-    await acctPage.getByRole('button', { name: /Remove/ }).first().click()
-    expect(await bodyText(acctPage)).not.toMatch(/(?<![\d,.])2,116\.00 SAR/)
+    expect(await bodyText(acctPage)).toMatch(/(?<![\d,.])0\.00 SAR/)
+    await acctPage.getByLabel('Description').first().fill('Oil change')
+    await acctPage.getByLabel('Unit Price').first().fill('590')
+    expect(await bodyText(acctPage)).toContain('678.50 SAR')
+    await acctPage.getByRole('button', { name: /^Remove/ }).first().click()
+    expect(await bodyText(acctPage)).toMatch(/(?<![\d,.])0\.00 SAR/)
 
     // 5. Payment collection against the outstanding balance.
     await gotoReady(acctPage, '/payments')

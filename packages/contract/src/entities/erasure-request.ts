@@ -151,6 +151,41 @@ export const erasureRequestIdentify = z.object({
 
 export type ErasureRequestIdentify = z.infer<typeof erasureRequestIdentify>
 
+/** `POST /customer-app/erasure-requests` — a signed-in customer filing their
+ *  own erasure request from the app.
+ *
+ *  The subject is **not** in the body and the requester name/contact are not
+ *  either: the route stamps `customerId`, `requesterName` and
+ *  `requesterContact` from the authenticated customer's own record, the same
+ *  way `dataSubjectRequestCreate` never carries its subject. A body that could
+ *  name somebody else is the one thing this endpoint must not accept.
+ *
+ *  Filing is all it does. The request lands `identity_pending` — the same
+ *  state a staff-logged request with a known customer starts at — and the
+ *  workshop's own queue takes it from there; the app shows "request submitted"
+ *  and promises nothing else. Whether the subject may read the request
+ *  mid-flight (and so follow it to an answer) is the access question 0105
+ *  recorded and nobody has answered, so there is deliberately no GET beside
+ *  this route.
+ */
+export const customerErasureRequestCreate = z
+  .object({
+    /** What they asked for, in their words, if they said more than pressing
+     *  the button. Optional: the act of asking is the request. */
+    note: z.string().trim().max(2000).optional(),
+  })
+  .strict()
+export type CustomerErasureRequestCreate = z.infer<typeof customerErasureRequestCreate>
+
+/** What the app gets back: enough to say "submitted", and nothing that would
+ *  pretend the subject can follow the request's progress. */
+export const customerErasureRequestView = z.object({
+  id: ulid,
+  status: erasureRequestStatus,
+  receivedAt: isoDateTime,
+})
+export type CustomerErasureRequestView = z.infer<typeof customerErasureRequestView>
+
 /** The identity check a staff member performed themselves.
  *
  *  `note` is required and the server will not accept a blank one. An

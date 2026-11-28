@@ -4,7 +4,14 @@ import { Badge } from '@/components/ui/Badge'
 import { Money } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { PhoneBoard } from '@/components/shell/BoardPage'
+import {
+  MobileCard,
+  MobileCardHeader,
+  MobileCardRow,
+  MobileList,
+} from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
 
@@ -33,6 +40,7 @@ const SEVERITY_TINT: Record<string, { bg: string; fg: string; icon: string; labe
  *  endpoint yet. Both gaps are pinned in `workshop-approval-gaps.test.ts`. */
 export function DiagnosticReport() {
   const { t, rtl } = usePreferences()
+  const isMobile = useIsMobile()
   const stages = useCollection('diagStages')
   const findings = useCollection('diagFindings')
   const parts = useCollection('diagParts')
@@ -95,6 +103,217 @@ export function DiagnosticReport() {
     { header: 'Qty', cell: (part) => <span className="font-mono">{part.qty}</span> },
     { header: 'Unit price', cell: (part) => <Money sar={part.price} className="text-[12.5px] text-heading" /> },
   ]
+
+  /* The parts table is the same on both layouts: below 860px ~DataTable~
+   * renders the card list the ~mobileCard~ describes instead of the columns. */
+  const partsTable = (
+    <DataTable
+      caption="Parts required"
+      columns={partsColumns}
+      rows={partRows as Part[]}
+      rowKey={(part, index) => part._id ?? `${part.part}-${index}`}
+      empty={<EmptyState icon="Package" title={t('No parts listed')} />}
+      mobileCard={(part) => (
+        <>
+          <MobileCardHeader
+            leading={
+              <div className="min-w-0">
+                <span className="text-[12.5px] font-semibold text-heading">
+                  {rtl ? part.ar || part.desc : part.desc}
+                </span>
+                <span className="block font-mono text-[10.5px] text-muted" dir="ltr">
+                  {part.part}
+                </span>
+              </div>
+            }
+            trailing={
+              <Badge
+                background={part.stock === 'order' ? 'rgba(249,115,22,.13)' : 'rgba(10,94,215,.11)'}
+                color={part.stock === 'order' ? 'var(--salis-orange)' : 'var(--salis-blue)'}
+              >
+                {part.stock === 'order' ? t('On order') : t('In stock')}
+              </Badge>
+            }
+          />
+          <MobileCardRow label={t('Qty')} value={<span className="font-mono">{part.qty}</span>} />
+          <MobileCardRow
+            label={t('Unit price')}
+            value={<Money sar={part.price} className="text-[12.5px] text-heading" />}
+          />
+        </>
+      )}
+    />
+  )
+
+  /* ── the phone composition ───────────────────────────────────────────────
+   *
+   * The shell's app bar is the top of the viewport on a phone, so this report
+   * draws its title block and nothing else above it — no second shell header
+   * under the app bar's. Every section that is a table or a list on the wide
+   * screen becomes a stack of cards: the routing chain, the findings, the
+   * parts, the labour lines and the copies each hold their own labels. */
+  if (isMobile) {
+    return (
+      <PhoneBoard
+        title="Diagnostic Report"
+        subtitle="From OBD scan to customer approval"
+      >
+        <Card className="p-4">
+          <p className="mb-3 font-action text-[10.5px] font-bold uppercase tracking-wide text-muted">
+            {t('Routing chain')}
+          </p>
+          {stageRows.length === 0 ? (
+            <p className="text-[13px] text-muted">{t('No routing recorded.')}</p>
+          ) : (
+            <MobileList>
+              {stageRows.map((stage, index) => (
+                <MobileCard key={stage._id ?? stage.id}>
+                  <MobileCardHeader
+                    title={rtl ? stage.ar || stage.label : stage.label}
+                    trailing={
+                      <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md bg-blue-tint text-[11px] font-bold text-blue-ink">
+                        {index + 1}
+                      </span>
+                    }
+                  />
+                  <MobileCardRow label={t('Owner')}>
+                    {rtl ? stage.ar_owner || stage.owner : stage.owner}
+                  </MobileCardRow>
+                  <p className="m-0 truncate font-mono text-[10px] text-muted" dir="ltr">
+                    {stage.at ? t(stage.at) : '—'}
+                  </p>
+                </MobileCard>
+              ))}
+            </MobileList>
+          )}
+        </Card>
+
+        <Card className="overflow-hidden p-0">
+          <div className="flex items-center justify-between gap-2.5 border-0 border-b border-solid border-border p-3.5">
+            <div>
+              <p className="font-display text-[14.5px] font-bold text-heading">
+                {t('Diagnostic findings')}
+              </p>
+              <p className="mt-0.5 text-[11.5px] text-muted">
+                {t('Recorded by the technician from the OBD scan and visual inspection')}
+              </p>
+            </div>
+            {criticalCount > 0 ? (
+              <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">
+                {criticalCount} {t('critical')}
+              </Badge>
+            ) : null}
+          </div>
+          {findingRows.length === 0 ? (
+            <div className="p-4">
+              <EmptyState icon="SearchCheck" title={t('No findings recorded')} />
+            </div>
+          ) : (
+            <MobileList>
+              {findingRows.map((finding, index) => {
+                const sev = SEVERITY_TINT[finding.severity] ?? SEVERITY_TINT.advisory
+                return (
+                  <MobileCard key={finding._id ?? `${finding.finding}-${index}`}>
+                    <MobileCardHeader
+                      title={rtl ? finding.ar_system || finding.system : finding.system}
+                      trailing={
+                        <Badge background={sev.bg} color={sev.fg}>
+                          {t(sev.label)}
+                        </Badge>
+                      }
+                    />
+                    {finding.dtc && finding.dtc !== '—' ? (
+                      <p className="m-0 font-mono text-[11.5px] font-extrabold text-salis-blue">
+                        {finding.dtc}
+                      </p>
+                    ) : null}
+                    <p className="m-0 text-[13px] text-body">
+                      {rtl ? finding.ar || finding.finding : finding.finding}
+                    </p>
+                  </MobileCard>
+                )
+              })}
+            </MobileList>
+          )}
+        </Card>
+
+        <div className="flex flex-col gap-3">
+          <h2 className="m-0 font-display text-[14.5px] font-bold text-heading">
+            {t('Parts required')}
+          </h2>
+          {partsTable}
+        </div>
+
+        <Card className="overflow-hidden p-0">
+          <div className="border-0 border-b border-solid border-border p-3.5">
+            <p className="font-display text-[14.5px] font-bold text-heading">
+              {t('Labour & time')}
+            </p>
+          </div>
+          {labourRows.length === 0 ? (
+            <div className="p-4">
+              <EmptyState icon="Clock" title={t('No labour lines yet')} />
+            </div>
+          ) : (
+            <MobileList>
+              {labourRows.map((line, index) => (
+                <MobileCard key={line._id ?? `${line.task}-${index}`}>
+                  <MobileCardHeader title={rtl ? line.ar || line.task : line.task} />
+                  <p className="m-0 text-[11px] text-muted">
+                    {line.hrs} {t('hr')} × <Money sar={line.rate} bare className="text-muted" />
+                  </p>
+                </MobileCard>
+              ))}
+            </MobileList>
+          )}
+        </Card>
+
+        <Card className="p-4">
+          <p className="mb-1 font-display text-[13.5px] font-bold text-heading">{t('Distribution')}</p>
+          <p className="mb-3 text-[11.5px] leading-snug text-muted">
+            {t('Every desk that holds a copy of this report.')}
+          </p>
+          {copyRows.length === 0 ? (
+            <p className="text-[12px] text-muted">{t('No copies distributed yet.')}</p>
+          ) : (
+            <MobileList>
+              {copyRows.map((copy, index) => (
+                <MobileCard key={copy._id ?? `${copy.to}-${index}`}>
+                  <MobileCardHeader
+                    title={rtl ? copy.ar || copy.to : copy.to}
+                    trailing={
+                      <Badge
+                        background={copy.state === 'saved' ? 'rgba(11,179,255,.12)' : 'rgba(10,94,215,.11)'}
+                        color={copy.state === 'saved' ? 'var(--salis-blue-bright)' : 'var(--salis-blue)'}
+                      >
+                        {t(copy.state === 'saved' ? 'Saved' : 'Sent')}
+                      </Badge>
+                    }
+                  />
+                  <p className="m-0 truncate font-mono text-[10.5px] text-muted" dir="ltr">
+                    {t(copy.at)}
+                  </p>
+                </MobileCard>
+              ))}
+            </MobileList>
+          )}
+        </Card>
+
+        <Card className="p-4">
+          <p className="mb-3 font-display text-sm font-bold text-heading">{t('Cost build-up')}</p>
+          <p className="rounded-lg bg-inset p-3 text-[11.5px] leading-relaxed text-muted">
+            {t(
+              'The priced total, handling fee and VAT are computed and issued by the estimate the server generates from this report — never in the browser. This report exposes the line figures above; it does not expose a total.',
+            )}
+          </p>
+          <div className="mt-3 flex items-center gap-2 rounded-lg bg-salis-blue/[.06] p-2.5 text-[11.5px] text-body">
+            <Icon name="FileCheck" size={14} className="flex-shrink-0 text-salis-blue" />
+            {t('Totals live on the estimate, not this report.')}
+          </div>
+        </Card>
+      </PhoneBoard>
+    )
+  }
 
   return (
     <div className="flex max-w-[1300px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
@@ -211,42 +430,7 @@ export function DiagnosticReport() {
           </Card>
 
           {/* Parts */}
-          <DataTable
-            caption="Parts required"
-            columns={partsColumns}
-            rows={partRows as Part[]}
-            rowKey={(part, index) => part._id ?? `${part.part}-${index}`}
-            empty={<EmptyState icon="Package" title={t('No parts listed')} />}
-            mobileCard={(part) => (
-              <>
-                <MobileCardHeader
-                  leading={
-                    <div className="min-w-0">
-                      <span className="text-[12.5px] font-semibold text-heading">
-                        {rtl ? part.ar || part.desc : part.desc}
-                      </span>
-                      <span className="block font-mono text-[10.5px] text-muted" dir="ltr">
-                        {part.part}
-                      </span>
-                    </div>
-                  }
-                  trailing={
-                    <Badge
-                      background={part.stock === 'order' ? 'rgba(249,115,22,.13)' : 'rgba(10,94,215,.11)'}
-                      color={part.stock === 'order' ? 'var(--salis-orange)' : 'var(--salis-blue)'}
-                    >
-                      {part.stock === 'order' ? t('On order') : t('In stock')}
-                    </Badge>
-                  }
-                />
-                <MobileCardRow label={t('Qty')} value={<span className="font-mono">{part.qty}</span>} />
-                <MobileCardRow
-                  label={t('Unit price')}
-                  value={<Money sar={part.price} className="text-[12.5px] text-heading" />}
-                />
-              </>
-            )}
-          />
+          {partsTable}
 
           {/* Labour */}
           <Card className="overflow-hidden p-0">

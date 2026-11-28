@@ -2068,6 +2068,17 @@ const EXTERNAL = {
   // AIAssistant, which answers 503 without it). 'Smart Damage Assessment'
   // left it when the advisory, observation-driven draft was built — it no
   // longer waits on a computer-vision model.
+  // The two native shell surfaces (D-Native.Android, D-Native.iOS). Same test
+  // as the entries above — a named external system, not "this is unbuilt":
+  // both screens are built and their build facts are gate-verified
+  // (check-native-claims.mjs), and CI builds an unsigned debug APK / simulator
+  // app off main (.github/workflows/mobile.yml). What they wait on is the
+  // stores: the Google Play and Apple developer accounts, the signing key and
+  // certificates' custody, and the store review — none of which the
+  // repository can hold. docs/gov-access/native-store-release.md carries the
+  // open questions; the register row is G-34.
+  'Native.Android': 'Google Play developer account + Android signing key',
+  'Native.iOS': 'Apple Developer Program account + signing certificate and provisioning profile',
 }
 
 /** `EXTERNAL`'s keys are spec titles ("ML Fraud Detection"); a design screen's
@@ -2331,19 +2342,20 @@ for (const e of entries) {
    * of that import's other readers are action screens using it alongside a
    * real collection, where the rule must not fire. */
   const staticMatrixContent = e.name === 'RolesPermissions'
-  /* `UserSettings` reads the signed-in identity (`useSession`) and the two
-   * real preferences (`usePreferences`'s language/theme) — live-vs-demo data
-   * exactly like `dataBackedScreens` credits, just not through
-   * `useCollection`, and not a business collection either: there is nothing
-   * here for a `useCollection` call to read even in principle. Named rather
-   * than widening `SEAM_ANY` to `useSession`/`usePreferences` generally,
-   * which would over-credit any screen that merely renders the current
-   * language toggle alongside real fabricated business rows. */
-  /* `CustomerApp.Profile` is the same shape as `User-Settings`: real signed-in
-   * identity (`useSession`'s `userName`/`roleLabel`) and a navigation menu,
-   * no business rows and nothing a `useCollection` call could read even in
-   * principle. */
-  const identityContent = e.name === 'User-Settings' || e.name === 'CustomerApp.Profile'
+  /* `UserSettings` and `CustomerApp.Profile` used to sit here as the two
+   * identity-only screens: `useSession()` and `usePreferences()` and nothing a
+   * `useCollection` could read even in principle, which is why they were named
+   * rather than caught by a rule. Both have since grown the real persisted
+   * behaviour their designs show — `CustomerApp.Profile` reads and edits the
+   * signed-in customer's own record (`GET/PATCH /portal/customer/profile`) and
+   * files its "Delete account" through `POST /customer-app/erasure-requests`;
+   * `UserSettings` reads the signed-in user's own account record and persists
+   * language/theme per user (`GET/PATCH /user-preferences`, `user_prefs`,
+   * 0168) while still applying the choice through `PreferencesProvider`
+   * first. Each is credited `dataBacked` by its accessor calls under the
+   * normal rules, so the named exemption is removed rather than widened: a
+   * screen that falls back to identity-only rendering would need its own
+   * named line again, on its own facts. */
   /* `Native.Android`/`Native.iOS` render `native-build.ts`, a build-time
    * constant `scripts/check-native-claims.mjs` verifies against the actual
    * native projects (version against the manifest/plist, each capability
@@ -2366,7 +2378,7 @@ for (const e of entries) {
    * itself claims no statistic (see its docblock). */
   const guideContent = e.name === 'Sales-Guide'
   const contentSurface =
-    e.surface === 'auth' || e.surface === 'public' || staticMatrixContent || identityContent || verifiedBuildContent || guideContent
+    e.surface === 'auth' || e.surface === 'public' || staticMatrixContent || verifiedBuildContent || guideContent
   const noBackend = isHonestGap(e.name, e.route)
   if (product && rendered && !e.dataBacked && !contentSurface && !noBackend) f.push('MOCK_ONLY')
   if (product && rendered && !e.dataBacked && contentSurface) f.push('CONTENT_ONLY')
@@ -2439,19 +2451,36 @@ const { all: screenFiles, reached } = reachableScreenFiles()
  *  same kind of disclosure written at the file itself, or this list becomes
  *  where dead code hides silently. Every other unreachable file is a bug.
  *
- *  - `landing/{CommandDeck,PageNav,useLandingMotion}` and `landing/pages/*`
- *    (9 files) — the six-page "SALIS AUTO 2030" HUD tour the homepage
- *    redesign replaced. `public/Landing.tsx`'s own doc comment: left in the
- *    codebase, unlinked, "by the product owner's explicit decision" —
- *    remapping that content onto the redesigned pages is a later
- *    cascade-phase task, not an abandoned rewrite's leftovers.
  *  - `landing/homepage/SocialProofBand.tsx` — a reserved social-proof
  *    section with no real testimonials or logos to fill it yet. Its own doc
  *    comment: "Phase 1 omits this section... not composed into Landing.tsx
  *    yet for that reason."
+ *  - `public/sections/*` (10 files) — the approved public-site section
+ *    library. Nine of its nineteen members are composed into the public
+ *    pages; these ten are not composed into any page yet, so no route
+ *    reaches them. They are the same library the site is built from, not a
+ *    superseded copy of something else, so they are kept rather than
+ *    deleted — each carries the disclosure at the file itself.
+ *  - `feature/layouts.ts` and `feature/FeatureLayouts.tsx` — the
+ *    feature-screen layout system. The behaviour half is live and asserted
+ *    by `tests/unit/feature-definitions.test.ts`; the renderer half is not
+ *    composed into the generic feature-screen kit yet. Deleting the
+ *    renderer half would strand the tested half, so both are kept, each
+ *    with the disclosure at the file itself.
  */
 const RETAINED_REFERENCE = [
+  'src/screens/feature/FeatureLayouts.tsx',
+  'src/screens/feature/layouts.ts',
   'src/screens/public/landing/homepage/SocialProofBand.tsx',
+  'src/screens/public/sections/CtaBanner.tsx',
+  'src/screens/public/sections/Hero.tsx',
+  'src/screens/public/sections/HowItWorks.tsx',
+  'src/screens/public/sections/LeadField.tsx',
+  'src/screens/public/sections/LeadOutcome.tsx',
+  'src/screens/public/sections/PartnerLogos.tsx',
+  'src/screens/public/sections/Testimonials.tsx',
+  'src/screens/public/sections/TrustBand.tsx',
+  'src/screens/public/sections/ValueProposition.tsx',
 ]
 
 /* Repository-relative, '/'-separated and sorted by code unit, so this list is
