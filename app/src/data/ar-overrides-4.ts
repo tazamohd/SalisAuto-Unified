@@ -1847,4 +1847,9 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "05 — Across the Kingdom": "٠٥ — في أنحاء المملكة",
   "STRUCTURE": "البنية",
   "The platform ships in named releases, each one a working slice rather than a promise: the roles first, then the floor, then money, then parts, then production onboarding. Real releases, in order — including the one still ahead.": "تُطلق المنصة في إصدارات مُسمّاة، كل إصدار شريحة عاملة لا وعداً: الأدوار أولاً، ثم أرضية الورشة، ثم المال، ثم قطع الغيار، ثم التهيئة للإنتاج. إصدارات حقيقية بترتيبها — ومعها الإصدار القادم.",
+  "Send the code by": "أرسل الرمز عبر",
+  "Text message (SMS)": "رسالة نصية (SMS)",
+  "Channels that are greyed out are not set up on this server yet.": "القنوات المعطّلة لم تُهيّأ على هذا الخادم بعد.",
+  "Enter the six-digit code sent to your WhatsApp on": "أدخل الرمز المكوّن من ستة أرقام المرسل إلى واتساب على الرقم",
+  "WhatsApp delivery is not configured on this server. Choose a text message, or use email and password.": "الإرسال عبر واتساب غير مُهيّأ على هذا الخادم. اختر الرسالة النصية، أو استخدم البريد الإلكتروني وكلمة المرور.",
 }

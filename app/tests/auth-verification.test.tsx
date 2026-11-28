@@ -94,9 +94,9 @@ describe('OTPVerification', () => {
     expect(document.getElementById('otp-code-message')).toHaveTextContent('That code is not correct.')
   })
 
-  it('shows WhatsApp delivery as not available, with no button that would send', () => {
+  it('offers no WhatsApp send in a build with no API, where nothing could deliver it', () => {
     mount('/otpverification')
-    expect(screen.getByRole('group', { name: 'Send via WhatsApp · Not available yet' })).toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: 'WhatsApp' })).toBeNull()
     expect(screen.queryByRole('button', { name: /WhatsApp/ })).toBeNull()
   })
 

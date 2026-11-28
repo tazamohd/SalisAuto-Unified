@@ -254,7 +254,7 @@ interface SessionValue {
    *  same one password sign-in adopts. */
   verifySecondFactor: (mfaToken: string, code: string) => Promise<SignInResult>
   /** Send a login code through the server's configured SMS transport. */
-  requestPhoneSignInCode: (phone: string, locale: 'ar' | 'en') => Promise<RequestPhoneCodeResult>
+  requestPhoneSignInCode: (phone: string, locale: 'ar' | 'en', via?: 'sms' | 'whatsapp') => Promise<RequestPhoneCodeResult>
   /** Exchange the SMS code for the same token pair as password sign-in. */
   signInWithPhone: (phone: string, code: string) => Promise<SignInResult>
   /** `POST /auth/sso/callback`: the provider's `code` + `state` for our tokens. */
