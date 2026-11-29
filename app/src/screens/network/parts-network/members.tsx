@@ -5,7 +5,8 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
@@ -26,6 +27,7 @@ import { useNetworkErrors } from './shared'
 export function PartsNetworkMembers() {
   const { t } = usePreferences()
   const { can } = useSession()
+  const isMobile = useIsMobile()
   const members = useCollection('partsNetworkMembers')
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<Member | null>(null)
@@ -109,19 +111,35 @@ export function PartsNetworkMembers() {
 
   return (
     <>
-      <FeatureHeader
-        icon="Building2"
-        title={t('Network Members')}
-        subtitle={t('Garages, dealers, stores and suppliers you can trade with')}
-        actions={
-          mayCreate ? (
-            <Button size="md" onClick={() => setCreating(true)}>
+      {isMobile ? (
+        <div className="flex flex-col gap-3">
+          <MobilePageHeader
+            icon="Building2"
+            title="Network Members"
+            subtitle="Garages, dealers, stores and suppliers you can trade with"
+          />
+          {mayCreate ? (
+            <Button size="lg" className="w-full" onClick={() => setCreating(true)}>
               <Icon name="Plus" size={16} />
               {t('Add Member')}
             </Button>
-          ) : null
-        }
-      />
+          ) : null}
+        </div>
+      ) : (
+        <FeatureHeader
+          icon="Building2"
+          title={t('Network Members')}
+          subtitle={t('Garages, dealers, stores and suppliers you can trade with')}
+          actions={
+            mayCreate ? (
+              <Button size="md" onClick={() => setCreating(true)}>
+                <Icon name="Plus" size={16} />
+                {t('Add Member')}
+              </Button>
+            ) : null
+          }
+        />
+      )}
 
       <label className="flex flex-col gap-1">
         <span className="text-[11px] font-medium text-muted">{t('Search')}</span>
@@ -131,7 +149,7 @@ export function PartsNetworkMembers() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('Member, city or contact')}
           aria-label={t('Search network members')}
-          inputSize="sm"
+          inputSize={isMobile ? 'md' : 'sm'}
         />
       </label>
 
@@ -151,6 +169,21 @@ export function PartsNetworkMembers() {
               <NetworkBadge dictionary="memberKind" value={m.kind} />
             </MobileCardRow>
             <MobileCardRow label={t('City')}>{m.city ?? '—'}</MobileCardRow>
+            <MobileCardRow label={t('Contact')}>
+              {m.contactPhone ? (
+                <a href={`tel:${m.contactPhone}`} dir="ltr" className="font-semibold text-salis-blue">
+                  {m.contactPhone}
+                </a>
+              ) : (
+                m.contactName ?? '—'
+              )}
+            </MobileCardRow>
+            {mayEdit ? (
+              <Button size="lg" variant="subtle" className="w-full" onClick={() => setEditing(m)}>
+                <Icon name="Pencil" size={14} />
+                {t('Edit')}
+              </Button>
+            ) : null}
           </>
         )}
         empty={

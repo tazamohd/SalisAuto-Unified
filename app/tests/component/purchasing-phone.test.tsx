@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import { setViewportWidth } from '@/test-setup'
-import { repository, seedFixtureRows, type PurchaseOrderRow } from '@/data/repository'
+import { repository, seedFixtureRows, type PartsNetworkMemberRow, type PurchaseOrderRow } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 import { PurchaseAgentDashboard } from '@/screens/portals/purchase/PurchaseAgentDashboard'
 import { PurchaseAgentInventory } from '@/screens/portals/purchase/PurchaseAgentInventory'
@@ -9,6 +9,7 @@ import { PurchaseAgentOrders } from '@/screens/portals/purchase/PurchaseAgentOrd
 import { PurchaseAgentQuotations } from '@/screens/portals/purchase/PurchaseAgentQuotations'
 import { PurchaseAgentSuppliers } from '@/screens/portals/purchase/PurchaseAgentSuppliers'
 import { ProcurementPortal } from '@/screens/network/Procurement'
+import { PartsNetworkMembers } from '@/screens/network/parts-network/members'
 
 /** The purchasing and supplier screens on a phone (390 × 844).
  *
@@ -101,5 +102,39 @@ describe('ProcurementPortal on a phone', () => {
     expect(await screen.findByText('Nothing pending')).toBeInTheDocument()
     expectPhoneTitle('Procurement Portal')
     expect(screen.getByRole('button', { name: /Requisitions/ })).toHaveClass('w-full')
+  })
+})
+
+function seedMember(patch: Partial<PartsNetworkMemberRow> & { name: string }) {
+  return seedFixtureRows(repository.partsNetworkMembers, [
+    {
+      code: `NWM-PH-${Math.random().toString(36).slice(2, 6)}`,
+      kind: 'supplier',
+      nameAr: null,
+      city: 'Riyadh',
+      contactName: null,
+      contactPhone: null,
+      contactEmail: null,
+      supplierId: null,
+      status: 'active',
+      ratingTenths: null,
+      rating: null,
+      notes: null,
+      ...patch,
+    } as PartsNetworkMemberRow,
+  ])[0]
+}
+
+describe('PartsNetworkMembers on a phone', () => {
+  it('shows members as cards with a call link, an edit button and a full-width add action', async () => {
+    seedMember({ name: 'Phone Parts Depot', contactPhone: '+966500000001' })
+    setViewportWidth(PHONE)
+    renderWithProviders(<PartsNetworkMembers />, { route: '/parts-network/members', role: 'owner' })
+    expect(await screen.findByText('Phone Parts Depot')).toBeInTheDocument()
+    expectPhoneTitle('Network Members')
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(screen.getByRole('link', { name: '+966500000001' })).toHaveAttribute('href', 'tel:+966500000001')
+    expect(screen.getByRole('button', { name: /Add Member/ })).toHaveClass('w-full')
+    expect(screen.getAllByRole('button', { name: /Edit/ }).length).toBeGreaterThan(0)
   })
 })
