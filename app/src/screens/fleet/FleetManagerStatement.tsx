@@ -326,7 +326,7 @@ function DisputePanel({ invoice, statementId, onClose }: { invoice: FleetStateme
             <BiLabel label="Reason" size="sm" />
           </legend>
           {REASONS.map((code) => (
-            <label key={code} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-card px-4 py-2">
+            <label key={code} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-card px-4 py-2 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-salis-blue">
               <input type="radio" name="dispute-reason" className="size-5 shrink-0" checked={reason === code} onChange={() => setReason(code)} />
               <span className="text-sm text-body">{local(FLEET_DISPUTE_REASON_LABELS[code])}</span>
             </label>
@@ -411,7 +411,7 @@ function PaymentPanel({ statement, mode, onMode }: { statement: FleetStatementVi
           {MODES.map((option) => {
             const value = amountOf(option)
             return (
-              <label key={option} className="flex min-h-11 cursor-pointer flex-wrap items-center gap-3 rounded-lg border border-border bg-card px-4 py-2">
+              <label key={option} className="flex min-h-11 cursor-pointer flex-wrap items-center gap-3 rounded-lg border border-border bg-card px-4 py-2 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-salis-blue">
                 <input type="radio" name="pay-mode" className="size-5 shrink-0" checked={mode === option} onChange={() => onMode(option)} />
                 <span className="text-sm text-body">{t(MODE_LABEL[option])}</span>
                 {option !== 'other' ? (

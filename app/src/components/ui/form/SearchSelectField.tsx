@@ -135,7 +135,7 @@ export function SearchSelectField({
               value={search}
               onChange={(event) => updateSearch(event.target.value)}
               placeholder={t('Search...')}
-              className="w-full rounded border border-border bg-inset px-3 py-2 text-sm text-heading outline-none focus:border-salis-blue"
+              className="w-full rounded border border-border bg-inset px-3 py-2 text-sm text-heading outline-hidden focus:border-salis-blue focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
               autoFocus
             />
           </div>

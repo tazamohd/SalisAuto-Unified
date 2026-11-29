@@ -6,6 +6,7 @@
  *  Every destination is a built screen; none names a registry `screen`, so the
  *  portal's own sign-in decides who reaches it rather than the workshop role
  *  table, which knows nothing of an insurer's staff. */
+import type { ReactNode } from 'react'
 import { portalShellFor, type PortalConfig } from '@/components/shell/PortalShell'
 
 export const INSURER_PORTAL_BASE = '/insurer-portal'
@@ -36,4 +37,20 @@ export const INSURER_PORTAL_CONFIG: PortalConfig = {
   ],
 }
 
-export const InsurerShell = portalShellFor(INSURER_PORTAL_CONFIG)
+const PortalChrome = portalShellFor(INSURER_PORTAL_CONFIG)
+
+/** Every control in the chrome (header links and buttons, the rail and the tab
+ *  bar) is at least 44 by 44 px. The shared PortalShell sizes its header
+ *  controls at 32 to 40 px; this wrapper lifts them for the insurer portal
+ *  only, so no other portal's chrome moves. `contents` keeps the shell's own
+ *  layout intact. */
+const CONTROL_FLOOR =
+  'contents [&_header_a]:min-h-11 [&_header_a]:min-w-11 [&_header_button]:min-h-11 [&_header_button]:min-w-11 [&_nav_a]:min-h-11 [&_nav_a]:min-w-11'
+
+export function InsurerShell({ children }: { children: ReactNode }) {
+  return (
+    <div className={CONTROL_FLOOR}>
+      <PortalChrome>{children}</PortalChrome>
+    </div>
+  )
+}

@@ -29,7 +29,8 @@ export function Search({ value, onChange, placeholder, label, className, compact
       className={cn(
         'relative flex h-11 items-center gap-2 rounded border border-border bg-inset px-3 text-muted',
         'transition-colors duration-200 focus-within:border-salis-blue focus-within:bg-card',
-        'focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-salis-blue',
+        /* Drawn inside the border: a toolbar's card clips an outside ring. */
+        'focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-[-3px] focus-within:outline-salis-blue dark:focus-within:outline-salis-bright',
         className,
       )}
     >

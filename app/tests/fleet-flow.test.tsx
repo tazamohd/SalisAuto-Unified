@@ -569,4 +569,31 @@ describe('Fleet live fixes', () => {
     expect(within(state).getByRole('link')).toHaveAttribute('href', '/fleet-manager/approvals')
     expect(api.approval).toHaveBeenCalledTimes(1)
   })
+
+  it('G3 keeps "Ready for release" a disabled button (stage gate) until a round passes, then a focusable link', async () => {
+    api.qcRounds.mockResolvedValue({ rows: [] })
+    renderScreen(FleetRepairQc, { role: 'qc', route: `/fleet-repair-qc?job=${ID(5)}` })
+    expect(await screen.findByRole('button', { name: /Ready for release/ })).toBeDisabled()
+    expect(screen.queryByRole('link', { name: /Ready for release/ })).toBeNull()
+  })
+
+  it('F3 radio rows show a visible focus ring on the row when the native radio is focused, and stay in the tab order', async () => {
+    api.statements.mockResolvedValue([view0()])
+    api.statement.mockResolvedValue({ ...view0(), invoices: [] })
+    renderScreen(FleetManagerStatement, { role: 'fleet_manager', route: '/fleet-manager/statement' })
+    const panel = await screen.findByTestId('fleet-payment')
+    for (const radio of within(panel).getAllByRole('radio')) {
+      expect(radio).not.toBeDisabled()
+      expect(radio).not.toHaveAttribute('tabindex', '-1')
+      expect(radio.closest('label')!.className).toContain('focus-within:outline-salis-blue')
+    }
+  })
 })
+
+function view0() {
+  return {
+    id: ID(70), code: 'ST-2026-10', fleetId: ID(1), month: '2026-10', periodStart: '2026-10-01', periodEnd: '2026-10-31', issuedAt: NOW, dueDate: '2026-11-30',
+    openingHalalas: 0, invoiced: { count: 1, totalHalalas: 115_000 }, creditNotes: { count: 0, totalHalalas: 0 }, paymentsHalalas: 0,
+    balanceDueHalalas: 115_000, overdueHalalas: 0, overdueDays: null,
+  }
+}

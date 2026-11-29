@@ -91,7 +91,7 @@ export function Sidebar({
                     aria-controls={listId}
                     onClick={() => setToggled((prev) => ({ ...prev, [group.key]: open }))}
                     className={cn(
-                      'flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-md border-none bg-transparent px-2 text-start text-xs font-semibold',
+                      'flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md border-none bg-transparent px-2 text-start text-xs font-semibold',
                       SUB_ON_NAVY,
                       'transition-colors duration-200 hover:bg-sidebar-hover hover:text-white motion-reduce:transition-none',
                       FOCUS_ON_NAVY

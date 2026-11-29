@@ -11,6 +11,16 @@ import { arabic, renderWithProviders } from '../helpers/render'
  *  to walk: take the artboard's *appearance*, keep the component's own
  *  role filtering, and show nothing the app cannot actually back with data. */
 describe('Sidebar', () => {
+  it('keeps every group button at least 44px high', () => {
+    const { container } = renderWithProviders(<Sidebar />, { role: 'owner' })
+    const buttons = [...container.querySelectorAll('nav button[aria-expanded]')]
+    expect(buttons.length).toBeGreaterThan(0)
+    for (const button of buttons) {
+      expect(button.className).toMatch(/\bmin-h-11\b/)
+      expect(button.className).not.toMatch(/\bmin-h-9\b/)
+    }
+  })
+
   it('still hides what a role may not see, rather than disabling it', () => {
     const { container: ownerRail, unmount } = renderWithProviders(<Sidebar />, { role: 'owner' })
     const ownerGroups = ownerRail.querySelectorAll('nav [aria-expanded]').length

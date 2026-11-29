@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import userEvent from '@testing-library/user-event'
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
 /* Static named imports so the registry's component-test detector credits this
@@ -344,6 +345,41 @@ describe('I1 · Garage claim on the job card', () => {
     renderScreen(InsuranceJobClaim, { role: 'owner', route: `/insurance-claim?job=${ID(2)}` })
     expect(await screen.findByText(/Couldn't load the insurance claim/)).toBeInTheDocument()
     expect(screen.getByText(/Your role does not have access to this/)).toBeInTheDocument()
+  })
+
+  it('reaches every field, the note and the suggestion’s Dismiss with the Tab key', async () => {
+    api.getJobClaim.mockResolvedValue(jobClaim({ claim: null, canSubmit: false, stage: 'estimate' }))
+    api.jobPayer.mockResolvedValue({ jobCardId: ID(2), payerType: 'insurance', payerPartnerId: INSURER, awaitingFleetConfirmation: false })
+    renderScreen(InsuranceJobClaim, { role: 'owner', route: `/insurance-claim?job=${ID(2)}` })
+    const user = userEvent.setup()
+    await screen.findByLabelText(/Policy number/)
+    const form = screen.getByLabelText(/Policy number/).closest('form')!
+    const targets = [
+      ...Array.from(form.querySelectorAll<HTMLElement>('input, select, textarea')),
+      within(screen.getByRole('region', { name: 'Suggestion only' })).getByRole('button', { name: 'Dismiss' }),
+    ]
+    /* Nothing takes a control out of the tab order. */
+    for (const target of targets) {
+      expect(target.tabIndex, target.outerHTML.slice(0, 60)).toBeGreaterThanOrEqual(0)
+      expect(target).toBeEnabled()
+      expect(target.closest('[inert], [hidden], [aria-hidden="true"]')).toBeNull()
+    }
+    /* And the keyboard walk lands on each of them in turn. */
+    const seen = new Set<Element>()
+    for (let step = 0; step < 150 && !targets.every((target) => seen.has(target)); step += 1) {
+      await user.tab()
+      if (document.activeElement) seen.add(document.activeElement)
+    }
+    for (const target of targets) expect(seen.has(target), target.outerHTML.slice(0, 400)).toBe(true)
+  })
+
+  it('floors the insurer portal chrome at 44px for header controls and nav links, for this portal only', async () => {
+    const { InsurerShell } = await import('@/screens/partner/insurance/shell')
+    const { container } = renderScreen(() => <InsurerShell><p>x</p></InsurerShell>, { role: 'owner', route: '/insurer-portal/review' })
+    const floor = container.querySelector('div.contents')
+    expect(floor?.className).toMatch(/\[&_header_a\]:min-h-11/)
+    expect(floor?.className).toMatch(/\[&_header_button\]:min-w-11/)
+    expect(floor?.className).toMatch(/\[&_nav_a\]:min-h-11/)
   })
 
   it('lists the job cards to choose from when none is open', async () => {
