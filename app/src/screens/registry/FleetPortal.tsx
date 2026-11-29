@@ -12,8 +12,7 @@ import { Unavailable } from '@/components/ui/Unavailable'
 import { useToast } from '@/components/ui/Toast'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { BoardPage } from '@/components/shell/BoardPage'
-import { useMobileAppBar } from '@/components/shell/MobileAppBar'
-import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { PhoneAppPage } from '@/components/shell/PhoneAppPage'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import {
   fleetPortalApi,
@@ -280,24 +279,6 @@ function greetingLine(t: (source: string) => string, name: string | null, today:
   return [opener, today, fleetName].join(' · ')
 }
 
-/** The phone frame: the shell's app bar is told the page's name, and the page
- *  draws the compact phone header as its one `h1`. */
-function PhoneFrame({ subtitle, children }: { subtitle?: ReactNode; children: ReactNode }) {
-  const { t } = usePreferences()
-  useMobileAppBar({ title: t('Fleet portal') })
-  return (
-    <div className="flex min-w-0 flex-col gap-4">
-      {/* The greeting is a full sentence; it wraps rather than truncating. */}
-      <MobilePageHeader
-        icon="Truck"
-        title="Fleet portal"
-        subtitle={subtitle ? <span className="block whitespace-normal">{subtitle}</span> : undefined}
-      />
-      {children}
-    </div>
-  )
-}
-
 export function FleetPortal() {
   const { t, rtl } = usePreferences()
   const { user, userName } = useSession()
@@ -319,7 +300,9 @@ export function FleetPortal() {
   // A node, so the frame passes the composed line through untranslated.
   const frame = (content: ReactNode, subtitle?: ReactNode) =>
     isMobile ? (
-      <PhoneFrame subtitle={subtitle}>{content}</PhoneFrame>
+      <PhoneAppPage icon="Truck" title="Fleet portal" subtitle={subtitle}>
+        {content}
+      </PhoneAppPage>
     ) : (
       <BoardPage crumbs={[]} title="Fleet portal" subtitle={subtitle} backTo="/fleet-portal" ownsChrome={false}>
         {content}
