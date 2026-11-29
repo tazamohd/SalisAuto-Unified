@@ -2,49 +2,50 @@
 
 # SALIS AUTO — RBAC Matrix (live)
 
-16 roles × 39 modules, read from `PERMS` in the generated data layer. Actions: v=view, c=create, e=edit, d=delete, a=approve, x=export (x is export, never delete: reading it as delete once granted delete to ~20 role/module cells — see project/handoff/RBAC.md). This is the matrix the app enforces — the server must be asserted equal to it, not written from this page.
+17 roles × 40 modules, read from `PERMS` in the generated data layer. Actions: v=view, c=create, e=edit, d=delete, a=approve, x=export (x is export, never delete: reading it as delete once granted delete to ~20 role/module cells — see project/handoff/RBAC.md). This is the matrix the app enforces — the server must be asserted equal to it, not written from this page.
 
-| Module | owner | superadmin | manager | advisor | technician | qc | parts | accountant | hr | frontdesk | callcenter | procurement | supplier | customer | fleet_manager | test |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| accounting | vax | v | vx | · | · | · | · | vcedax | · | · | · | · | · | · | · | vcedax |
-| admin | vcedax | vcedax | v | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
-| ai | vcedax | vcedax | vce | v | · | · | · | v | · | · | · | · | · | · | · | vcedax |
-| aiadmin | vcedax | vcedax | · | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
-| appointments | vcedax | v | vcedax | vced | v | · | · | · | · | vced | vced | · | · | vc | · | vcedax |
-| approvals | vax | vx | vax | va | · | · | va | vax | va | · | · | vax | · | · | · | vcedax |
-| audit | vx | vx | vx | · | · | · | · | vx | · | · | · | · | · | · | · | vcedax |
-| callcenter | vx | v | vx | v | · | · | · | · | · | v | vcedx | · | · | · | · | vcedax |
-| compliance | vcedax | v | vce | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
-| crm | vcedax | v | vcedx | vce | · | · | · | · | · | · | vced | · | · | · | · | vcedax |
-| customers | vcedax | v | vcedx | vce | v | · | · | vx | · | vce | vce | · | · | · | · | vcedax |
-| dashboard | vedx | vedx | vedx | ved | ved | ved | ved | vedx | ved | ved | ved | ved | · | · | · | vcedax |
-| departments | vcedax | vcedax | v | · | · | · | · | v | vc | · | · | · | · | · | · | vcedax |
-| estimates | vcedax | v | vceax | vce | v | · | v | vx | · | v | v | · | · | v | · | vcedax |
-| execreports | vx | vx | vx | · | · | · | · | vx | · | · | · | · | · | · | · | vcedax |
-| hr | vcedax | v | vx | · | · | · | · | vx | vcedax | · | · | · | · | · | · | vcedax |
-| impersonation | · | vcd | · | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
-| insurance | vax | v | vx | · | · | · | · | vcedax | · | · | · | · | · | · | · | vcedax |
-| inventory | vcedax | v | vcedax | v | v | · | vcedax | vx | · | · | · | vcex | · | · | · | vcedax |
-| invoices | vcedax | v | vceax | vc | · | · | · | vcedax | · | vc | v | · | · | v | · | vcedax |
-| jobcards | vcedax | v | vcedax | vcea | ve | va | v | vx | · | vc | v | · | · | v | · | vcedax |
-| kiosk | v | v | v | v | · | · | · | · | · | vcex | v | · | · | · | · | vcedax |
-| network | vcedax | v | vcedx | · | · | · | vced | · | · | · | · | vcedax | vce | · | · | vcedax |
-| payments | vcedax | v | vcax | vc | · | · | · | vcedax | · | vc | · | · | · | · | · | vcedax |
-| performance | vcedax | · | vce | · | · | · | · | · | vcedax | · | · | · | · | · | · | vcedax |
-| portalcustomer | v | v | v | v | · | · | · | · | · | v | v | · | · | vcex | · | vcedax |
-| portalfleet | · | · | · | · | · | · | · | · | · | · | · | · | · | · | vcea | vcedax |
-| portalprocure | v | v | v | · | · | · | v | v | · | · | · | vx | · | · | · | vcedax |
-| portalsupplier | v | v | v | · | · | · | v | · | · | · | · | v | vx | · | · | vcedax |
-| portaltech | v | v | v | v | vx | vx | · | · | · | · | · | · | · | · | · | vcedax |
-| procurement | vcedax | v | vcax | · | · | · | vce | vax | · | · | · | vcedax | v | · | · | vcedax |
-| quality | vcedax | v | vce | · | · | vce | · | · | · | · | · | · | · | · | · | vcedax |
-| reports | vx | vx | vx | v | · | v | vx | vx | vx | · | · | vx | · | · | · | vcedax |
-| safety | vcedax | v | vce | · | · | · | · | · | v | · | · | · | · | · | · | vcedax |
-| settings | vcedax | vcedax | ve | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
-| superadmin | vcedax | vcedax | · | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
-| technicians | vcedax | v | vcedax | v | v | v | · | · | vcedx | v | · | · | · | · | · | vcedax |
-| timeclock | vcedax | v | vcex | · | vc | · | · | · | vex | · | · | · | · | · | · | vcedax |
-| vehicles | vcedax | v | vcedx | vce | v | v | · | v | · | vce | v | · | · | vc | · | vcedax |
+| Module | owner | superadmin | manager | advisor | technician | qc | parts | accountant | hr | frontdesk | callcenter | procurement | supplier | customer | fleet_manager | insurer_assessor | test |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| accounting | vax | v | vx | · | · | · | · | vcedax | · | · | · | · | · | · | · | · | vcedax |
+| admin | vcedax | vcedax | v | · | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
+| ai | vcedax | vcedax | vce | v | · | · | · | v | · | · | · | · | · | · | · | · | vcedax |
+| aiadmin | vcedax | vcedax | · | · | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
+| appointments | vcedax | v | vcedax | vced | v | · | · | · | · | vced | vced | · | · | vc | · | · | vcedax |
+| approvals | vax | vx | vax | va | · | · | va | vax | va | · | · | vax | · | · | · | · | vcedax |
+| audit | vx | vx | vx | · | · | · | · | vx | · | · | · | · | · | · | · | · | vcedax |
+| callcenter | vx | v | vx | v | · | · | · | · | · | v | vcedx | · | · | · | · | · | vcedax |
+| compliance | vcedax | v | vce | · | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
+| crm | vcedax | v | vcedx | vce | · | · | · | · | · | · | vced | · | · | · | · | · | vcedax |
+| customers | vcedax | v | vcedx | vce | v | · | · | vx | · | vce | vce | · | · | · | · | · | vcedax |
+| dashboard | vedx | vedx | vedx | ved | ved | ved | ved | vedx | ved | ved | ved | ved | · | · | · | · | vcedax |
+| departments | vcedax | vcedax | v | · | · | · | · | v | vc | · | · | · | · | · | · | · | vcedax |
+| estimates | vcedax | v | vceax | vce | v | · | v | vx | · | v | v | · | · | v | · | · | vcedax |
+| execreports | vx | vx | vx | · | · | · | · | vx | · | · | · | · | · | · | · | · | vcedax |
+| hr | vcedax | v | vx | · | · | · | · | vx | vcedax | · | · | · | · | · | · | · | vcedax |
+| impersonation | · | vcd | · | · | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
+| insurance | vax | v | vx | vce | · | · | · | vcedax | · | · | · | · | · | · | · | · | vcedax |
+| inventory | vcedax | v | vcedax | v | v | · | vcedax | vx | · | · | · | vcex | · | · | · | · | vcedax |
+| invoices | vcedax | v | vceax | vc | · | · | · | vcedax | · | vc | v | · | · | v | · | · | vcedax |
+| jobcards | vcedax | v | vcedax | vcea | ve | va | v | vx | · | vc | v | · | · | v | · | · | vcedax |
+| kiosk | v | v | v | v | · | · | · | · | · | vcex | v | · | · | · | · | · | vcedax |
+| network | vcedax | v | vcedx | · | · | · | vced | · | · | · | · | vcedax | vce | · | · | · | vcedax |
+| payments | vcedax | v | vcax | vc | · | · | · | vcedax | · | vc | · | · | · | · | · | · | vcedax |
+| performance | vcedax | · | vce | · | · | · | · | · | vcedax | · | · | · | · | · | · | · | vcedax |
+| portalcustomer | v | v | v | v | · | · | · | · | · | v | v | · | · | vcex | · | · | vcedax |
+| portalfleet | v | v | v | · | · | · | · | · | · | · | · | · | · | · | vcea | · | vcedax |
+| portalinsurer | v | v | v | · | · | · | · | · | · | · | · | · | · | · | · | vea | vcedax |
+| portalprocure | v | v | v | · | · | · | v | v | · | · | · | vx | · | · | · | · | vcedax |
+| portalsupplier | v | v | v | · | · | · | v | · | · | · | · | v | vx | · | · | · | vcedax |
+| portaltech | v | v | v | v | vx | vx | · | · | · | · | · | · | · | · | · | · | vcedax |
+| procurement | vcedax | v | vcax | · | · | · | vce | vax | · | · | · | vcedax | v | · | · | · | vcedax |
+| quality | vcedax | v | vce | · | · | vce | · | · | · | · | · | · | · | · | · | · | vcedax |
+| reports | vx | vx | vx | v | · | v | vx | vx | vx | · | · | vx | · | · | · | · | vcedax |
+| safety | vcedax | v | vce | · | · | · | · | · | v | · | · | · | · | · | · | · | vcedax |
+| settings | vcedax | vcedax | ve | · | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
+| superadmin | vcedax | vcedax | · | · | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
+| technicians | vcedax | v | vcedax | v | v | v | · | · | vcedx | v | · | · | · | · | · | · | vcedax |
+| timeclock | vcedax | v | vcex | · | vc | · | · | · | vex | · | · | · | · | · | · | · | vcedax |
+| vehicles | vcedax | v | vcedx | vce | v | v | · | v | · | vce | v | · | · | vc | · | · | vcedax |
 
 ## Approval ceilings
 
@@ -64,5 +65,6 @@
 | Procurement Agent | all | 20,000 |
 | Supplier | external | 0 |
 | Customer | self | 0 |
-| Fleet Manager | external | 0 |
+| Fleet Manager | self | 0 |
+| Insurer Assessor | external | 0 |
 | Test User | all | ∞ |

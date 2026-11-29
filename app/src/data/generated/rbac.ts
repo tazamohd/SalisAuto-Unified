@@ -648,6 +648,20 @@ export const ROLES = [
       "ar": "مدير الأسطول",
       "email": "fleet.manager@example.sa"
     },
+    "scope": "self",
+    "limit": 0,
+    "color": "var(--salis-blue)"
+  },
+  {
+    "id": "insurer_assessor",
+    "label": "Insurer Assessor",
+    "ar": "مقيّم شركة التأمين",
+    "icon": "ShieldCheck",
+    "demo": {
+      "name": "Insurer Assessor",
+      "ar": "مقيّم شركة التأمين",
+      "email": "insurer.assessor@example.sa"
+    },
     "scope": "external",
     "limit": 0,
     "color": "var(--salis-blue)"
@@ -963,10 +977,17 @@ export const PERMS: PermissionMatrix = {
     "test": "vcedax"
   },
   "portalfleet": {
-    "owner": "",
-    "manager": "",
+    "owner": "v",
+    "manager": "v",
     "fleet_manager": "vcea",
-    "superadmin": "",
+    "superadmin": "v",
+    "test": "vcedax"
+  },
+  "portalinsurer": {
+    "owner": "v",
+    "manager": "v",
+    "insurer_assessor": "vea",
+    "superadmin": "v",
     "test": "vcedax"
   },
   "portalprocure": {
@@ -987,6 +1008,7 @@ export const PERMS: PermissionMatrix = {
   "insurance": {
     "owner": "vax",
     "manager": "vx",
+    "advisor": "vce",
     "accountant": "vcedax",
     "superadmin": "v",
     "test": "vcedax"
@@ -1240,8 +1262,8 @@ export const RBAC_UNGATED: readonly string[] = [
 // Insurance payer flow (I1-I4): "Insurance-Job-Claim" is the garage's claim
 // (`insurance`, `server/src/routes/insurance-flow.ts`), "Insurance-Settlement"
 // reads insurer invoices (`invoices:v`; remittances need `payments:c`),
-// "Insurer-Review" is the assessor's own queue (`insurance`, confined to the
-// insurer_assessor role by SCREEN_ROLES) and "Customer-Claim-Tracker" is the
+// "Insurer-Review" is the assessor's own queue (`portalinsurer`, held by the
+// insurer_assessor role and confined to it by SCREEN_ROLES) and "Customer-Claim-Tracker" is the
 // policyholder's own claim (`portalcustomer`, confined to the customer role).
 // ── end pack S ──
 // MM-08 — "Client-Portal-Notification-Preferences" reads and writes
@@ -1691,7 +1713,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Fleet-Manager-Statement": "portalfleet",
   "Insurance-Job-Claim": "insurance",
   "Insurance-Settlement": "invoices",
-  "Insurer-Review": "insurance",
+  "Insurer-Review": "portalinsurer",
   "Customer-Claim-Tracker": "portalcustomer"
 }
 
@@ -1708,7 +1730,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "callcenter",
       "customer",
       "supplier",
-      "fleet_manager"
+      "fleet_manager",
+      "insurer_assessor"
     ]
   },
   {
@@ -1721,7 +1744,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "callcenter",
       "customer",
       "supplier",
-      "fleet_manager"
+      "fleet_manager",
+      "insurer_assessor"
     ]
   },
   {
@@ -1737,7 +1761,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "procurement",
       "supplier",
       "customer",
-      "fleet_manager"
+      "fleet_manager",
+      "insurer_assessor"
     ]
   },
   {
@@ -1750,7 +1775,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "frontdesk",
       "callcenter",
       "customer",
-      "fleet_manager"
+      "fleet_manager",
+      "insurer_assessor"
     ]
   },
   {
@@ -1760,7 +1786,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "technician",
       "qc",
       "supplier",
-      "fleet_manager"
+      "fleet_manager",
+      "insurer_assessor"
     ]
   },
   {
@@ -1791,7 +1818,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "procurement",
       "supplier",
       "customer",
-      "fleet_manager"
+      "fleet_manager",
+      "insurer_assessor"
     ]
   },
   {
@@ -1807,7 +1835,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "procurement",
       "supplier",
       "customer",
-      "fleet_manager"
+      "fleet_manager",
+      "insurer_assessor"
     ]
   },
   {
@@ -1816,7 +1845,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
     "hidden": [
       "customer",
       "supplier",
-      "fleet_manager"
+      "fleet_manager",
+      "insurer_assessor"
     ]
   }
 ]

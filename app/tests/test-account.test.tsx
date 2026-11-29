@@ -188,6 +188,7 @@ describe('TestRoleBar', () => {
         'supplier',
         'customer',
         'fleet_manager',
+        'insurer_assessor',
         'test',
       ].sort()
     )

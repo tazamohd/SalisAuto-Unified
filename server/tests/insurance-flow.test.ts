@@ -159,7 +159,7 @@ beforeAll(async () => {
   /* The insurer's B2B invoice goes on account: release does not wait for it. */
   await presetOrgDecisions(harness.env, { 'workshop.gateCustomerApproval': false, 'workshop.gatePassRequiresPayment': false })
   await withTenant(harness.handle.db, { userId: SEED.systemUserId, orgId: SEED.orgId, branchId: null, role: 'owner', scope: 'platform' } as Principal, async (tx) => {
-    for (const role of ['owner', 'manager', 'accountant'] as const) await insertUser(tx, { id: principalId(role), role })
+    for (const role of ['owner', 'manager', 'accountant', 'advisor'] as const) await insertUser(tx, { id: principalId(role), role })
   })
   await platformSql(async (q) => {
     await q`insert into customers (id, org_id, branch_id, name, phone, type) values
@@ -501,8 +501,12 @@ describe('the claim, the insurer, release and settlement', () => {
 describe('supplements and the surveyor', () => {
   it('a supplement needs a new insurer decision; a surveyor request keeps it waiting', async () => {
     const { jobId, estimateId } = await insuranceCard()
-    expect((await send('PUT', `/jobs/${jobId}/insurance-claim`, accountant, claimBody(partners.i1, 0))).statusCode).toBe(200)
-    const submitted = await send('POST', `/jobs/${jobId}/insurance-claim/submit`, accountant, {})
+    /* Item 3: the service advisor creates and submits the claim (HANDOFF §6 I1). */
+    const advisor = await harness.token('advisor')
+    const put = await send('PUT', `/jobs/${jobId}/insurance-claim`, advisor, claimBody(partners.i1, 0))
+    expect(put.statusCode, put.body).toBe(200)
+    const submitted = await send('POST', `/jobs/${jobId}/insurance-claim/submit`, advisor, {})
+    expect(submitted.statusCode, submitted.body).toBe(200)
     const claimId = (submitted.json() as { claim: { claimId: string } }).claim.claimId
     const review = (await send('GET', `/portal/insurer/claims/${claimId}`, assessor1)).json() as { lines: { lineId: string }[] }
     const surveyor = await send('POST', `/portal/insurer/claims/${claimId}/decision`, assessor1, { action: 'request_surveyor', reason: 'Check the frame' })

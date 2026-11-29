@@ -216,7 +216,7 @@ describe('portal access and self-scope', () => {
     expect(home.statusCode, home.body).toBe(200)
     expect((home.json() as { fleet: { id: string } }).fleet.id).toBe(ids.fleetA)
     const vehicles = (await send('GET', '/portal/fleet/vehicles', fleetA)).json() as { plate: string }[]
-    expect(vehicles.map((v) => v.plate).sort()).toEqual([plates.a1, plates.a2, plates.a3, plates.a4, plates.a5].sort())
+    expect(vehicles.map((v) => v.plate).sort()).toEqual([plates.a1, plates.a2, plates.a3, plates.a4, plates.a5, plates.a6].sort())
     expect(vehicles.some((v) => v.plate === plates.b1)).toBe(false)
     const garages = await send('GET', '/portal/fleet/garages', fleetA)
     expect(garages.statusCode).toBe(200)
@@ -380,7 +380,7 @@ describe('approvals (F2)', () => {
     })
     expect(staff.statusCode).toBe(403)
     /* Another fleet deciding through the shared decisions route: 404, never a 403 that confirms the version. */
-    const otherFleet = await send('POST', `/estimate-versions/${version.id}/decisions`, fleetB, {
+    const otherFleet = await send('POST', `/estimate-versions/${version.id}/decisions`, await harness.token('customer', { customerId: ids.managerB }), {
       decisions: sent.lines.map((l) => ({ lineId: l.id, decision: 'approved' })),
     })
     expect(otherFleet.statusCode, otherFleet.body).toBe(404)

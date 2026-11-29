@@ -23,7 +23,7 @@ import { REGISTRY } from '../src/data/generated/master-registry'
 const ALL_ROLE_IDS: RoleId[] = [
   'owner', 'superadmin', 'manager', 'advisor', 'technician', 'qc',
   'parts', 'accountant', 'hr', 'frontdesk', 'callcenter', 'procurement',
-  'supplier', 'customer', 'fleet_manager', 'test',
+  'supplier', 'customer', 'fleet_manager', 'insurer_assessor', 'test',
 ]
 
 const ALL_MODULES = [
@@ -31,7 +31,7 @@ const ALL_MODULES = [
   'vehicles', 'inventory', 'procurement', 'invoices', 'payments',
   'accounting', 'hr', 'technicians', 'crm', 'callcenter', 'reports',
   'approvals', 'kiosk', 'execreports', 'portaltech', 'portalcustomer',
-  'portalsupplier', 'portalprocure', 'portalfleet', 'insurance', 'ai', 'aiadmin', 'admin',
+  'portalsupplier', 'portalprocure', 'portalfleet', 'portalinsurer', 'insurance', 'ai', 'aiadmin', 'admin',
   'departments', 'settings', 'superadmin', 'audit', 'network',
   /* BLK-013 wave 2, pack AF — the compliance registers (D-072). */
   'compliance', 'quality', 'safety',
@@ -53,16 +53,16 @@ const ACTIONS: Action[] = ['v', 'c', 'e', 'x', 'a']
 // ---------------------------------------------------------------------------
 
 describe('RBAC data integrity', () => {
-  it('defines exactly 16 roles', () => {
-    expect(ROLES).toHaveLength(16)
+  it('defines exactly 17 roles', () => {
+    expect(ROLES).toHaveLength(17)
   })
 
   /* 32 + BLK-013 pack T's `timeclock` + pack U's `performance` + wave 2
    * pack AF's `compliance`, `quality` and `safety` + OC-07's `impersonation`.
    * MERGE HOTSPOT: a parallel pack adding its own module adds its own one
-   * here too. U3 adds the fleet manager's own `portalfleet`. */
-  it('defines exactly 39 modules', () => {
-    expect(Object.keys(PERMS)).toHaveLength(39)
+   * here too. U3 adds the fleet manager's own `portalfleet`, and the insurer assessor's own `portalinsurer`. */
+  it('defines exactly 40 modules', () => {
+    expect(Object.keys(PERMS)).toHaveLength(40)
   })
 
   it('ROLES ids match the expected list', () => {
@@ -215,7 +215,7 @@ describe('canScreen()', () => {
     for (const screen of RBAC_UNGATED) {
       const allowlisted = SIGNED_IN_ONLY.includes(screen)
       for (const roleId of ALL_ROLE_IDS) {
-        const staffScope = !['customer', 'supplier', 'fleet_manager'].includes(roleId)
+        const staffScope = !['customer', 'supplier', 'fleet_manager', 'insurer_assessor'].includes(roleId)
         expect(
           canScreen(screen, roleId),
           `${roleId} on ungated "${screen}" (allowlisted: ${allowlisted})`,
@@ -313,11 +313,12 @@ describe('navFor()', () => {
   it('returns non-empty nav for every role', () => {
     /* The fleet manager signs in to the fleet portal, whose own shell carries
      * its three tabs; the staff sidebar has nothing for an external payer. */
-    for (const roleId of ALL_ROLE_IDS.filter((role) => role !== 'fleet_manager')) {
+    for (const roleId of ALL_ROLE_IDS.filter((role) => role !== 'fleet_manager' && role !== 'insurer_assessor')) {
       const nav = navFor(roleId)
       expect(nav.length, `${roleId} nav should not be empty`).toBeGreaterThan(0)
     }
     expect(navFor('fleet_manager')).toEqual([])
+    expect(navFor('insurer_assessor')).toEqual([])
   })
 
   it('every item in the filtered nav is viewable by that role', () => {

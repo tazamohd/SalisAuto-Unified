@@ -42,7 +42,6 @@ const PARTNER_PORTAL_ROUTES: ReadonlyArray<{ name: string; path: string }> = [
   { name: 'Insurer-Payments', path: '/insurer-portal/payments' },
   { name: 'Insurer-Settings', path: '/insurer-portal/settings' },
   { name: 'Insurer-Survey', path: '/insurer-portal/survey' },
-  { name: 'Insurer-Review', path: '/insurer-portal/review' },
   { name: 'Supplier-Partner-Home', path: '/supplier-partner' },
   { name: 'Supplier-Partner-Requests', path: '/supplier-partner/requests' },
   { name: 'Supplier-Partner-Orders', path: '/supplier-partner/orders' },
@@ -55,12 +54,13 @@ const PARTNER_PORTAL_ROUTES: ReadonlyArray<{ name: string; path: string }> = [
  *  partner portal, but they ride this table so the route file `index.tsx` stays
  *  under its line budget: the garage's claim on the job card (`?job=`), the
  *  finance settlement of insurer invoices, and the policyholder's tracker
- *  (`?id=`, in the customer frame). I2 is `Insurer-Review` above. */
-const INSURANCE_FLOW_ROUTES: ReadonlyArray<{ name: string; path: string }> = [
+ *  (`?id=`, in the customer frame). I2 is `Insurer-Review`, in the insurer's shell. */
+export const INSURANCE_FLOW_ROUTES = [
+  { name: 'Insurer-Review', path: '/insurer-portal/review' },
   { name: 'Insurance-Job-Claim', path: '/insurance-claim' },
   { name: 'Insurance-Settlement', path: '/insurance-settlement' },
   { name: 'Customer-Claim-Tracker', path: '/customer-app/claim' },
-]
+] as const
 const PARTNER_ONBOARDING_ROUTES: ReadonlyArray<{ name: string; path: string }> = [
   { name: 'Partner-Sign-In', path: '/partners/sign-in' },
   { name: 'Partner-Join', path: '/partners/join' },
@@ -78,7 +78,7 @@ export function partnerScreenEntries() {
   ),
   'partner-insurance': lazyBarrel(
     () => import('@/screens/domains/partner-insurance'),
-    PARTNER_PORTAL_ROUTES.filter((r) => r.name.startsWith('Insurer-')).map((r) => r.name),
+    [...PARTNER_PORTAL_ROUTES.filter((r) => r.name.startsWith('Insurer-')).map((r) => r.name), 'Insurer-Review'],
     { shell: InsurerShell }
   ),
   'partner-supplier': lazyBarrel(

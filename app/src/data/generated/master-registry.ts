@@ -5326,6 +5326,90 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
+    "screenId": "D-Insurer-Review",
+    "name": "Insurer-Review",
+    "title": "Insurer-Review",
+    "route": "/insurer-portal/review",
+    "surface": "app",
+    "shell": "InsurerShell",
+    "module": "portalinsurer",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [
+      "NO_CONTENT_ASSERTION"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Insurance-Job-Claim",
+    "name": "Insurance-Job-Claim",
+    "title": "Insurance-Job-Claim",
+    "route": "/insurance-claim",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "insurance",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [
+      "NO_CONTENT_ASSERTION"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Insurance-Settlement",
+    "name": "Insurance-Settlement",
+    "title": "Insurance-Settlement",
+    "route": "/insurance-settlement",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "invoices",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [
+      "NO_CONTENT_ASSERTION"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Customer-Claim-Tracker",
+    "name": "Customer-Claim-Tracker",
+    "title": "Customer-Claim-Tracker",
+    "route": "/customer-app/claim",
+    "surface": "app",
+    "shell": "CustomerAppShell",
+    "module": "portalcustomer",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [
+      "NO_CONTENT_ASSERTION"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
     "screenId": "D-EstimateApproval",
     "name": "EstimateApproval",
     "title": "EstimateApproval",

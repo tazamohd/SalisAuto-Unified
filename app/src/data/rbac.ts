@@ -96,6 +96,7 @@ const PORTAL_SURFACE: readonly string[] = [
   'portalsupplier',
   'portalprocure',
   'portalfleet',
+  'portalinsurer',
 ]
 
 /** Screens narrower than any module grant: only these roles may open them,
@@ -122,7 +123,7 @@ export const SCREEN_ROLES: Readonly<Record<string, readonly string[]>> = {
   'Fleet-Manager-Statement': ['fleet_manager', 'test'],
   /* The insurer assessor decides the insurer's lines (I2); the policyholder
    * tracks their own claim (I4). No workshop role opens either. */
-  'Insurer-Review': ['insurer_assessor'],
+  'Insurer-Review': ['insurer_assessor', 'test'],
   'Customer-Claim-Tracker': ['customer'],
 }
 
@@ -344,6 +345,7 @@ export function canApprove(
 const LOGIN_DESTINATION: Partial<Record<RoleId, string>> = {
   supplier: '/supplier-portal',
   fleet_manager: '/fleet-manager',
+  insurer_assessor: '/insurer-portal',
   customer: '/customer-portal',
   technician: '/technician-portal',
   superadmin: '/super-admin',

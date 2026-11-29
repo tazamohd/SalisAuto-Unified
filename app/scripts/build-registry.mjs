@@ -171,7 +171,7 @@ const routesSrc = readApp('src/routes/index.tsx')
 const featureRouteSrc = readApp('src/routes/FeatureScreenRoute.tsx')
 /** The chrome the router actually gives each screen, read from the route table
  *  rather than guessed from the screen's name. See `lib/route-shells.mjs`. */
-const ROUTED_SHELLS = routedShells(routesSrc)
+const ROUTED_SHELLS = routedShells(routesSrc + '\n' + readApp('src/routes/partnerPortals.tsx'))
 /** `definitions.ts` is a barrel: the rows live in per-domain slices under
  *  `definitions/`, concatenated back in order. KIT_ROUTES scans route text, so
  *  read the barrel and every slice — a route in a slice is still a kit route. */
@@ -293,7 +293,7 @@ const ROUTE_LITERALS = (() => {
   const floor = []
   /* The fleet flow keeps its table beside its lazy entries (fleetFlowRoutes.tsx):
    * routes/index.tsx sits at its size limit. */
-  for (const src of [routesSrc, readApp('src/routes/fleetFlowRoutes.tsx')]) {
+  for (const src of [routesSrc, readApp('src/routes/fleetFlowRoutes.tsx'), readApp('src/routes/partnerPortals.tsx')]) {
     for (const table of src.matchAll(/const [A-Z_]+_ROUTES = \[/g)) {
       const block = src.slice(table.index, src.indexOf('] as const', table.index))
       for (const m of block.matchAll(/\{\s*name:\s*'([^']+)',\s*path:\s*'([^']+)'\s*\}/g)) {
@@ -2100,7 +2100,7 @@ const externalFor = (title) => EXTERNAL[title] ?? EXTERNAL[String(title).replace
  *  Kept in step with `PORTAL_SURFACE` in `src/data/rbac.ts` — the confinement
  *  below is the same rule `canScreen` applies, and a registry that reported the
  *  raw grant would name roles that cannot open the screen. */
-const PORTAL_SURFACE = ['portalcustomer', 'portaltech', 'portalsupplier', 'portalprocure']
+const PORTAL_SURFACE = ['portalcustomer', 'portaltech', 'portalsupplier', 'portalprocure', 'portalfleet', 'portalinsurer']
 const SELF_SCOPED = new Set(ROLES.filter((r) => r.scope === 'self').map((r) => r.id))
 /** Kept in step with `SCREEN_ROLES` in `src/data/rbac.ts`: screens only some
  *  of a module's holders may open. */
@@ -2108,7 +2108,10 @@ const SCREEN_ROLES = {
   Backup: ['owner'],
   'Data-Backup': ['owner'],
   'Parts-Approval': ['customer'],
-  'Insurer-Review': ['insurer_assessor'],
+  'Fleet-Manager-Home': ['fleet_manager', 'test'],
+  'Fleet-Manager-Approvals': ['fleet_manager', 'test'],
+  'Fleet-Manager-Statement': ['fleet_manager', 'test'],
+  'Insurer-Review': ['insurer_assessor', 'test'],
   'Customer-Claim-Tracker': ['customer'],
 }
 

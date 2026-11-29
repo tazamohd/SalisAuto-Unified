@@ -270,7 +270,14 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
           tab('Fleet billing', 'فوترة الأسطول', '/fleet-billing', 'Fleet-Billing'),
         ],
       },
-      { key: 'insurance', en: 'Insurance claims', ar: 'مطالبات التأمين', icon: 'Shield', route: '/insurance-claims', screen: 'Insurance-Claims' },
+      {
+        key: 'insurance', en: 'Insurance claims', ar: 'مطالبات التأمين', icon: 'Shield', route: '/insurance-claims', screen: 'Insurance-Claims',
+        tabs: [
+          tab('Claims', 'المطالبات', '/insurance-claims', 'Insurance-Claims'),
+          tab('Claim on a job card', 'مطالبة على بطاقة العمل', '/insurance-claim', 'Insurance-Job-Claim'),
+          tab('Insurer settlement', 'تسوية شركات التأمين', '/insurance-settlement', 'Insurance-Settlement'),
+        ],
+      },
     ],
   },
   {
