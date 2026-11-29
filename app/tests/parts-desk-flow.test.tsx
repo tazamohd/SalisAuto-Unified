@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { renderScreen, renderWithProviders } from './helpers/render'
 /* Static named imports so the registry's component-test detector credits this
  * suite for the screens below (build-registry.mjs reads this exact form). */
@@ -30,6 +30,7 @@ const api = vi.hoisted(() => ({
   returnDamaged: vi.fn(),
   returnLine: vi.fn(),
 }))
+const paged = vi.hoisted(() => ({ calls: [] as unknown[], state: { data: { rows: [] as Record<string, unknown>[] }, isLoading: false, isError: false, error: null as unknown, refetch: () => undefined } }))
 const procurementApi = vi.hoisted(() => ({ purchaseOrderLines: vi.fn() }))
 const rows = vi.hoisted(
   () => ({ suppliers: [], technicians: [], jobs: [], purchaseOrders: [] }) as Record<string, Record<string, unknown>[]>,
@@ -44,6 +45,10 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/useCollection')>()
   return {
     ...actual,
+    usePagedCollection: (_key: string, query: unknown) => {
+      paged.calls.push(query)
+      return paged.state
+    },
     useCollection: (key: string) => ({ data: rows[key] ?? [], isLoading: false, isError: false, error: null, refetch: () => undefined }),
     useEntity: (key: string, id: string | undefined) => ({
       data: (rows[key] ?? []).find((row) => row._id === id),
@@ -320,6 +325,23 @@ describe('P3 · Receive, issue & returns', () => {
     expect(await screen.findByTestId('parts-match-status')).toHaveTextContent('Mismatch')
     expect(screen.getByText('Quantity differs from the receipt')).toBeInTheDocument()
     expect(screen.getByText(/never by editing the invoice/)).toBeInTheDocument()
+  })
+
+  it('lists orders newest first by a field the server can sort, and shows the error state when the list fails', async () => {
+    paged.calls.length = 0
+    paged.state.data = { rows: [{ _id: ID(30), code: 'PO-2026-0291', supplierName: 'United Gulf Parts', status: 'sent' }] }
+    renderScreen(PartsReceiving, { role: 'parts', route: '/parts-receiving' })
+    expect(await screen.findByText('PO-2026-0291')).toBeInTheDocument()
+    expect(paged.calls[0]).toMatchObject({ sort: 'createdAt:desc' })
+    cleanup()
+
+    paged.state.isError = true
+    paged.state.error = new RepositoryError('validation', 'bad request', { status: 400, messages: { en: 'Cannot sort on that field.', ar: 'لا يمكن الترتيب بهذا الحقل.' } })
+    renderScreen(PartsReceiving, { role: 'parts', route: '/parts-receiving' })
+    expect(await screen.findByText(/Couldn't load the purchase orders/)).toBeInTheDocument()
+    expect(screen.queryByText(/Loading purchase orders/)).not.toBeInTheDocument()
+    paged.state.isError = false
+    paged.state.error = null
   })
 
   it('says the invoice is still awaited when none is recorded', async () => {

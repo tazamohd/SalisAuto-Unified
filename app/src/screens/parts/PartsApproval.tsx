@@ -218,7 +218,7 @@ function Offer({ requestId }: { requestId: string }) {
           <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-card px-4 py-2">
             <input
               type="checkbox"
-              className="size-5"
+              className="size-11 shrink-0"
               checked={keepOldParts}
               onChange={(event) => setKeepOldParts(event.target.checked)}
             />
@@ -235,7 +235,7 @@ function Offer({ requestId }: { requestId: string }) {
                 <label key={line.lineId} className="flex min-h-11 cursor-pointer items-center gap-3">
                   <input
                     type="checkbox"
-                    className="size-5"
+                    className="size-11 shrink-0"
                     checked={keptIds.has(line.lineId)}
                     onChange={(event) => {
                       const next = new Set(keptIds)
@@ -279,7 +279,7 @@ function Offer({ requestId }: { requestId: string }) {
 
           <div className="flex flex-col gap-2">
             <Button size="lg" loading={decide.isPending} onClick={approveAll}>
-              <BiLabel label="Approve parts" size="md" inline />
+              <BiLabel label="Approve parts" size="md" inline className="[&>span]:text-inherit" />
             </Button>
             <div className="grid grid-cols-2 gap-2">
               <Button variant="secondary" aria-expanded={modifying} onClick={() => setModifying((open) => !open)}>

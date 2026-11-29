@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { GoodsReceipt, PartsRequest, PartsRequestLine, PartsIssueSource, SupplierReturn, ThreeWayMatch, ThreeWayMatchLine } from '@contract'
@@ -61,11 +61,26 @@ export function PartsReceiving() {
   return <Receiving poId={po} requestId={requestId} />
 }
 
+/** Below the table breakpoint a row becomes a card: each column's header over
+ *  its cell, so nothing sits past the edge of a narrow screen. */
+function stackedCard<TRow>(columns: readonly Column<TRow>[], t: (key: string) => string) {
+  return (row: TRow) => (
+    <dl className="m-0 flex flex-col gap-3">
+      {columns.map((column) => (
+        <div key={column.key ?? column.header} className="flex flex-col gap-1">
+          <dt className="text-xs text-muted">{t(column.header)}</dt>
+          <dd className="m-0 min-w-0">{column.cell(row) as ReactNode}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 const RECEIVABLE = ['approved', 'sent', 'receiving', 'received'] as const
 
 function OrderPicker() {
   const { t } = usePreferences()
-  const orders = usePagedCollection('purchaseOrders', { page: 1, pageSize: 25, sort: 'orderedAt:desc' })
+  const orders = usePagedCollection('purchaseOrders', { page: 1, pageSize: 25, sort: 'createdAt:desc' })
   const rows = (orders.data?.rows ?? []).filter((order) => (RECEIVABLE as readonly string[]).includes(order.status))
   return (
     <div className="flex flex-col gap-4">
@@ -118,7 +133,7 @@ function Receiving({ poId, requestId }: { poId: string | null; requestId: string
         titleEn="Receive & inspect"
         breadcrumb={[
           { label: 'Purchasing', to: '/purchase-orders' },
-          ...(row ? [{ label: row.code }] : []),
+          ...(row ? [{ label: row.code, code: true }] : []),
           { label: 'Receiving' },
         ]}
         subtitle={row ? row.supplierName : undefined}
@@ -413,7 +428,7 @@ function ReceiveCard({
           disabled={closed || arriving.length === 0 || !allValid || uploading}
           onClick={() => receive.mutate()}
         >
-          <BiLabel label="Confirm receipt" size="sm" inline />
+          <BiLabel label="Confirm receipt" size="sm" inline className="[&>span]:text-inherit" />
         </Button>
       </div>
       {closed ? (
@@ -436,6 +451,7 @@ function ReceiveCard({
           rowKey={(row) => row.line._id}
           loading={linesQuery.isLoading}
           minWidth={820}
+          mobileCard={stackedCard(columns, t)}
           empty={<EmptyState icon="PackageCheck" title="This order has no lines" description="Add lines on the purchase order before receiving." />}
         />
       )}
@@ -646,6 +662,7 @@ function MatchCard({ query }: { query: { isLoading: boolean; isError: boolean; e
           rowKey={(line) => line.purchaseOrderLineId}
           loading={query.isLoading}
           minWidth={860}
+          mobileCard={stackedCard(columns, t)}
           empty={<EmptyState icon="Scale" title="Nothing to match yet" description="Lines appear here once the order has lines." />}
         />
       )}
