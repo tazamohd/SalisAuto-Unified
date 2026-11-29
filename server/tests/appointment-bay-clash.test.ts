@@ -137,3 +137,19 @@ describe('POST /appointments · a bay holds one booking at a time', () => {
     ])
   })
 })
+
+describe('POST /appointments · two counters at the same moment', () => {
+  it('books the slot once when the same bay and time are requested concurrently', async () => {
+    const advisor = await tok('advisor')
+    const bay = 'MVP Race Bay'
+    /* Without the per-slot lock each request reads an empty bay, passes the
+     * rule and inserts. With it, the later ones wait, read the first booking
+     * and are refused. */
+    const results = await Promise.all(
+      Array.from({ length: 6 }, (_, i) => book(advisor, { plate: `RCE ${4001 + i}`, startMinute: 780, bay })),
+    )
+    const codes = results.map((r) => r.statusCode).sort()
+    expect(codes, results.map((r) => r.body).join('\n')).toEqual([201, 422, 422, 422, 422, 422])
+    expect((await liveRows(bay)).length).toBe(1)
+  })
+})

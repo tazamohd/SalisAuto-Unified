@@ -11,6 +11,7 @@ import { ulid } from 'ulid'
 import { and, eq, isNull, ne, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { nextDocumentCode } from './db/document-sequences'
+import { lockBayDates } from './db/bay-lock'
 import { assertActivatable } from './workflow/runner'
 import {
   canWorkflowTransition,
@@ -557,6 +558,9 @@ const RAW_WRITERS: Record<string, Writer> = {
        * taken times through `appointment_bay_slots` (0171), which returns the
        * times and nothing about who holds them. */
       if (bay && scheduledDate && startMinute !== undefined && durationMins !== undefined) {
+        /* Held to the end of the transaction, so a concurrent booking of the
+         * same bay and date reads this one before it runs the rule. */
+        await lockBayDates(ctx.tx, ctx.principal.orgId, bay, [scheduledDate])
         const conditions = [
           eq(appointments.scheduledDate, scheduledDate),
           eq(appointments.bay, bay),

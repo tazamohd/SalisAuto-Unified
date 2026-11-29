@@ -84,9 +84,10 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
      * inspection`) is the intake act itself — odometer, fuel, belongings,
      * CC-09's fields — priced by no one, so `jobcards:c` carries it and the
      * receptionist is no longer told "your role may not edit job cards" for
-     * the one move that is theirs. The stage graph allows `inspection` from
-     * `checkin` alone, so the carve-out cannot reach any other move, and
-     * every other transition still needs `e` (or `a` for the approvals).
+     * the one move that is theirs. The stage graph also allows `inspection`
+     * from `estimate` (sending a quote back for another look), which is not
+     * intake, so once the card is loaded that move is held to `e` below.
+     * Every other transition still needs `e` (or `a` for the approvals).
      * `a` alone does not open it: F-014 gives the qc role `a` for the QC
      * gate's approvals only, never for a workflow move. */
     if (parsed.data.to === 'inspection') {
@@ -108,6 +109,10 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
 
     const moved = await withTenant(deps.db, principal, async (tx) => {
       const before = await loadJob(tx, id, { forUpdate: true })
+      /* The P1-5 carve-out above is for completing check-in only. */
+      if (parsed.data.to === 'inspection' && before.stage !== 'checkin') {
+        requirePermission(principal, 'jobcards', 'e')
+      }
       const failure = checkStageTransition(before.stage as JobStage, parsed.data.to)
       if (failure) throw ruleViolated(failure.message, failure.field)
       /* The board status is a projection of the stage; the stage check above

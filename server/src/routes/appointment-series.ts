@@ -55,6 +55,7 @@ import {
 } from '@salis/contract'
 import { checkBayFree } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
+import { lockBayDates } from '../db/bay-lock'
 import type { Database } from '../db/client'
 import { appointmentSeries, appointmentSeriesExceptions, appointments } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
@@ -220,7 +221,10 @@ export function registerAppointmentSeriesRoutes(app: FastifyInstance, deps: Appo
       /* The bay is checked per occurrence, against the bookings that exist for
        * that bay across the series' own range. The rule is the one the
        * single-booking writer runs (`rules/workshop.ts`), so a recurring
-       * booking and a one-off are refused by the same arithmetic. */
+       * booking and a one-off are refused by the same arithmetic. Every
+       * date is locked first (`lockBayDates`), so a one-off or another series
+       * booking the same bay at the same time waits for this one. */
+      await lockBayDates(tx, principal.orgId, body.bay, dates)
       const booked = await tx
         .select({
           bay: appointments.bay,

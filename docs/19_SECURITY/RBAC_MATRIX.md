@@ -7,9 +7,9 @@
 
 # RBAC matrix
 
-**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-11-15
+**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-11-29
 
-38 modules × 15 roles = 570 cells, of which 260 carry at least one grant.
+39 modules × 15 roles = 585 cells, of which 265 carry at least one grant.
 
 ## Grant alphabet
 
@@ -68,6 +68,7 @@ This is not a naming quibble. A router that checked `x` on `DELETE` under the fi
 | timeclock | vcedax | v | vcex | · | vc | · | · | · | vex | · | · | · | · | · | vcedax |
 | performance | vcedax | · | vce | · | · | · | · | · | vcedax | · | · | · | · | · | vcedax |
 | impersonation | · | vcd | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
+| receiving | vcedax | v | · | · | · | · | ve | · | · | · | · | vcedax | · | · | vcedax |
 
 ## Roles: data scope and approval ceiling
 
@@ -111,6 +112,8 @@ The grant says *which module*. The scope says *which rows*, and it is enforced b
 | Employee salary | راتب الموظف | advisor, technician, qc, parts, frontdesk, callcenter, procurement, supplier, customer |
 | Supplier purchase price | سعر الشراء من المورد | advisor, technician, qc, frontdesk, callcenter, customer |
 | Customer contact details | بيانات اتصال العميل | technician, qc, supplier |
+| Customer spend | إجمالي إنفاق العميل | technician |
+| Estimate prices | أسعار عرض السعر | technician |
 | Bank account details | بيانات الحساب البنكي | advisor, technician, qc, parts, frontdesk, callcenter, hr, procurement, supplier, customer |
 | Branch P&L | أرباح وخسائر الفرع | advisor, technician, qc, parts, frontdesk, callcenter, procurement, supplier, customer |
 | Inspection internal notes | ملاحظات الفحص الداخلية | customer, supplier |

@@ -11425,7 +11425,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -16678,7 +16678,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -18300,7 +18300,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -22070,7 +22070,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -22373,7 +22373,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -22969,7 +22969,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -23042,7 +23042,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -23408,7 +23408,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -23483,7 +23483,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -23556,7 +23556,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -23630,7 +23630,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -23703,7 +23703,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -23776,7 +23776,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -23849,7 +23849,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -23922,7 +23922,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -24067,7 +24067,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -24140,7 +24140,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",

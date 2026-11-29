@@ -271,7 +271,7 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
   const client = useQueryClient()
   const isMobile = useIsMobile()
 
-  const mayReceive = can('procurement', 'e')
+  const mayReceive = can('procurement', 'e') || can('receiving', 'e')
   const mayApproveOver = roleCanApprove(role, undefined, 'procurement')
   const receivable = RECEIVABLE.includes(order.status)
 
