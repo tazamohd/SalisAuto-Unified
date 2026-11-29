@@ -4897,4 +4897,9 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Yours": "طلباتك",
   "On your jobs": "على مهامك",
   "Network": "الشبكة",
+  "Tools for your jobs": "أدوات مهامك",
+  "Other workshop tools": "أدوات الورشة الأخرى",
+  "All diagnostic tools": "جميع أدوات التشخيص",
+  "Licence expires": "انتهاء الترخيص",
+  "Every recorded tool covers a job of yours.": "كل أداة مسجّلة تغطي إحدى مهامك.",
 }

@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 import { RepositoryError } from '@/data/repository'
 /* Static named imports so the registry's component-test detector credits this
@@ -368,5 +369,69 @@ describe('technician screens', () => {
     renderWithProviders(<TechnicianPortalSoftware />, { role: 'technician' })
     expect((await screen.findAllByText('Techstream')).length).toBeGreaterThan(0)
     expect(screen.getAllByText('A3F8B2C1').length).toBeGreaterThan(0)
+  })
+})
+
+/** Section 2 — the technician's Diagnostic Software on a phone (390x844).
+ *
+ *  A wide table lets the eye run down the «Your jobs» column; a phone shows
+ *  about three cards at a time, so the tools that cover a job of the
+ *  technician's own are lifted into their own section ahead of the shared
+ *  equipment list, and each card now carries the licence expiry that is a
+ *  column on the wide table. */
+describe('TechnicianPortalSoftware — the phone composition', () => {
+  afterEach(() => setViewportWidth(1280))
+
+  const TOOLS = {
+    tools: [
+      { id: 'o1', brand: 'Toyota / Lexus', tool: 'Techstream', status: 'connected', protocol: 'J2534', licence: 'Active', expiresOn: '2027-03-14', expired: false, forMyJobs: ['A3F8B2C1'] },
+      { id: 'o2', brand: 'Nissan', brandAr: null, tool: 'Consult III+', status: 'connected', protocol: 'J2534', licence: 'Active', expiresOn: '2026-01-02', expired: true, forMyJobs: [] },
+    ],
+  }
+
+  it('lifts the tools that cover the technician’s jobs into their own section', async () => {
+    live.api = { technicianSoftware: async () => TOOLS }
+    setViewportWidth(390)
+    renderWithProviders(<TechnicianPortalSoftware />, { role: 'technician' })
+
+    const mine = await screen.findByRole('region', { name: 'Tools for your jobs' })
+    expect(within(mine).getByText('Techstream')).toBeInTheDocument()
+    expect(within(mine).queryByText('Consult III+')).not.toBeInTheDocument()
+
+    const others = screen.getByRole('region', { name: 'Other workshop tools' })
+    expect(within(others).getByText('Consult III+')).toBeInTheDocument()
+
+    /* The licence expiry is on the card, not only in the wide table. */
+    expect(screen.getAllByText('Licence expires').length).toBeGreaterThan(0)
+    expect(screen.getByText('2027-03-14')).toBeInTheDocument()
+  })
+
+  it('keeps one table and no sections on a desktop', async () => {
+    live.api = { technicianSoftware: async () => TOOLS }
+    renderWithProviders(<TechnicianPortalSoftware />, { role: 'technician' })
+
+    expect((await screen.findAllByText('Techstream')).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('region', { name: 'Tools for your jobs' })).not.toBeInTheDocument()
+    expect(screen.getByText('Consult III+')).toBeInTheDocument()
+  })
+
+  it('keeps the empty, no-API and error states on a phone', async () => {
+    setViewportWidth(390)
+    const demo = renderWithProviders(<TechnicianPortalSoftware />, { role: 'technician' })
+    expect(await screen.findByText('This portal reads live records only')).toBeInTheDocument()
+    demo.unmount()
+
+    live.api = { technicianSoftware: async () => ({ tools: [] }) }
+    const none = renderWithProviders(<TechnicianPortalSoftware />, { role: 'technician' })
+    expect(await screen.findByText('No diagnostic tools recorded')).toBeInTheDocument()
+    none.unmount()
+
+    live.api = {
+      technicianSoftware: async () => {
+        throw new Error('The tool register is unreachable.')
+      },
+    }
+    renderWithProviders(<TechnicianPortalSoftware />, { role: 'technician' })
+    expect(await screen.findByText(/The tool register is unreachable/)).toBeInTheDocument()
   })
 })
