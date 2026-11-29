@@ -1,6 +1,6 @@
 # PLAN — Fleet · Insurance · Spare Parts (live task board)
 
-Status: **Phase 1 — Waves 1–3 reviewed (all PASS). Wave 3 live run, screenshots and full suites in progress (tester).** Plan and §7 decisions approved 2026-11-29.
+Status: **Phase 1 — Waves 1–3 reviewed (all PASS). Wave 3 live run done; 5 live defects fixed and re-reviewed (PASS). Final acceptance pass against HANDOFF §11 remaining.** Plan and §7 decisions approved 2026-11-29.
 Sources: `salis-auto-handoff/HANDOFF.md` (behaviour), `salis-auto-handoff/design-system/tokens.json` (look), `AGENTS.md` (repo rules, win on conflict — see §6).
 
 ## 0. Key finding: this is an extension, not a greenfield build
@@ -109,7 +109,7 @@ Each wave: reviewer ─> fix loop (max 2) ─> tester ─> lead integrates.
 | T1 | Core tests (mockup totals as fixtures, every §11 state) | tester | sonnet | C2 | done; full run equals main baseline by name (server 11, app 7) |
 | C5 / C6 | Fleet / Insurance payer strategies + routes | core-architect | opus | C3 | done (0175–0184), reviewed |
 | U3 / U4 | Fleet screens / Insurance screens (separate worktrees) | ui-builder ×2 | sonnet | C5 / C6 | done, merged, reviewed |
-| T2–T4 | Module tests + screenshots at 1440 and 390 | tester | sonnet | per wave | T2 done (Wave 2 gap tests, 12 screenshots in docs/screenshots/wave2-parts); T3–T4 todo |
+| T2–T4 | Module tests + screenshots at 1440 and 390 | tester | sonnet | per wave | T2 done (Wave 2 gap tests, 12 screenshots in docs/screenshots/wave2-parts); T3 done (live run, 18 gap tests, screenshots in docs/screenshots/wave3-fleet and wave3-insurance; server 11 and app 7 failures = main baseline) |
 | R1–R3 | Wave review vs HANDOFF §4–7 + tokens → PASS or defects `file:line` | reviewer | opus | per wave | R1, R2, R3 done — all PASS after fix loops |
 
 ## 5. Verification
