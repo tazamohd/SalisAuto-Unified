@@ -198,6 +198,11 @@ END $$;
 --> statement-breakpoint
 CREATE TRIGGER estimate_approvals_no_change BEFORE UPDATE OR DELETE ON "estimate_approvals"
   FOR EACH ROW EXECUTE FUNCTION estimate_approvals_append_only();
+--> statement-breakpoint
+-- TRUNCATE is neither an UPDATE nor a DELETE and fires no row trigger; an
+-- append-only table that one statement can empty is not append-only (0011).
+CREATE TRIGGER estimate_approvals_no_truncate BEFORE TRUNCATE ON "estimate_approvals"
+  FOR EACH STATEMENT EXECUTE FUNCTION estimate_approvals_append_only();
 
 --> statement-breakpoint
 -- ─────────────────────────────────────────────────── qc_rounds, qc_round_items
@@ -325,6 +330,7 @@ SELECT
   e."id", e."job_card_id", 1, false,
   CASE WHEN e."status" IN ('approved','rejected') THEN 'decided'
        WHEN e."status" = 'sent' THEN 'sent'
+       WHEN e."status" = 'expired' THEN 'superseded'
        ELSE 'draft' END,
   CASE WHEN e."status" IN ('sent','approved','rejected') THEN e."updated_at" END,
   CASE WHEN e."status" IN ('approved','rejected') THEN coalesce(e."approved_at", e."updated_at") END,

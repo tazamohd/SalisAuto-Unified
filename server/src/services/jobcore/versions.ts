@@ -226,8 +226,16 @@ async function ensureBaseVersion(tx: Tx, principal: Principal, estimate: Estimat
       jobCardId: estimate.jobCardId,
       versionNo: 1,
       supplementary: false,
-      status: decided ? 'decided' : estimate.status === 'sent' ? 'sent' : 'draft',
-      sentAt: estimate.status === 'draft' ? null : estimate.updatedAt,
+      /* An expired estimate is no longer standing: its v1 is superseded, never
+       * sent, exactly as 0171 maps it. */
+      status: decided
+        ? 'decided'
+        : estimate.status === 'sent'
+          ? 'sent'
+          : estimate.status === 'expired'
+            ? 'superseded'
+            : 'draft',
+      sentAt: estimate.status === 'sent' || decided ? estimate.updatedAt : null,
       decidedAt: decided ? (estimate.approvedAt ?? estimate.updatedAt) : null,
       backfilled: true,
       createdBy: principal.userId,
