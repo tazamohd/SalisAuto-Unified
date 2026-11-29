@@ -4896,6 +4896,5 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Search packages...": "البحث عن باقات...",
   "No packages match the search": "لا توجد باقات تطابق البحث",
   "Search declined jobs...": "البحث في المهام المرفوضة...",
-  "Search roles...": "البحث في الأدوار...",
   "No roles match the search": "لا توجد أدوار تطابق البحث",
 }
