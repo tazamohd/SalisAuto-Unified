@@ -29,20 +29,21 @@ const ITEMS = DESIGN_NAV.flatMap((g) => g.items)
 const TABS = ITEMS.flatMap((i) => i.tabs ?? [])
 
 describe('design nav', () => {
-  it('draws option B: ten groups, twenty-eight links', () => {
+  it('draws option B: eleven groups, twenty-nine links', () => {
     expect(DESIGN_NAV.map((g) => [g.key, g.items.length])).toEqual([
       ['top', 1],
       ['front', 2],
       ['workshop', 4],
-      ['customers', 3],
+      ['customers', 2],
       ['finance', 5],
       ['parts', 3],
+      ['partners', 2],
       ['marketing', 3],
       ['team', 2],
       ['insight', 3],
       ['settings', 2],
     ])
-    expect(ITEMS).toHaveLength(28)
+    expect(ITEMS).toHaveLength(29)
   })
 
   it('leads the Workshop group with the job journey, one tab per stage in order', () => {

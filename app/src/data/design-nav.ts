@@ -1,4 +1,4 @@
-/** The lean sidebar (Sidebar Redesign, option B): ten groups, twenty-eight
+/** The lean sidebar (Sidebar Redesign, option B): eleven groups, twenty-nine
  *  links, every one with its Arabic and English name.
  *
  *  Pages that used to be separate links are now `tabs` of the link that owns
@@ -26,6 +26,7 @@ export type DesignNavKey =
   | 'customers'
   | 'vehicles'
   | 'fleet'
+  | 'insurance'
   | 'invoices'
   | 'expenses'
   | 'accounting'
@@ -85,6 +86,7 @@ export type DesignNavGroupKey =
   | 'customers'
   | 'finance'
   | 'parts'
+  | 'partners'
   | 'marketing'
   | 'team'
   | 'insight'
@@ -168,7 +170,6 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
           tab('Job cards', 'البطاقات', '/job-cards', 'JobCards'),
           tab('Quotations', 'عروض الأسعار', '/quotes', 'Quotes'),
           tab('Inspections & guides', 'الفحوص والأدلة', '/service-templates', 'Service-Templates'),
-          tab('Insurance claims', 'مطالبات التأمين', '/insurance-claims', 'Insurance-Claims'),
         ],
       },
       {
@@ -195,13 +196,6 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
         ],
       },
       { key: 'vehicles', en: 'Vehicles', ar: 'المركبات', icon: 'Car', route: '/vehicles', screen: 'Vehicles' },
-      {
-        key: 'fleet', en: 'Fleet accounts', ar: 'الأسطول', icon: 'Truck', route: '/fleet-management', screen: 'FleetManagement',
-        tabs: [
-          tab('Accounts', 'الحسابات', '/fleet-management', 'FleetManagement'),
-          tab('Contracts', 'العقود', '/fleet-contract', 'FleetContract'),
-        ],
-      },
     ],
   },
   {
@@ -253,6 +247,21 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
           tab('Orders', 'الأوامر', '/parts-network/orders', 'PartsNetwork.Orders'),
         ],
       },
+    ],
+  },
+  {
+    key: 'partners',
+    en: 'Partners',
+    ar: 'الشركاء',
+    items: [
+      {
+        key: 'fleet', en: 'Fleet accounts', ar: 'الأسطول', icon: 'Truck', route: '/fleet-management', screen: 'FleetManagement',
+        tabs: [
+          tab('Accounts', 'الحسابات', '/fleet-management', 'FleetManagement'),
+          tab('Contracts', 'العقود', '/fleet-contract', 'FleetContract'),
+        ],
+      },
+      { key: 'insurance', en: 'Insurance claims', ar: 'مطالبات التأمين', icon: 'Shield', route: '/insurance-claims', screen: 'Insurance-Claims' },
     ],
   },
   {
