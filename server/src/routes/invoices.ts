@@ -111,7 +111,8 @@ export interface InvoiceRouteDeps extends RouteDeps {
   }
 }
 /* ── BLK-013 pack S: accounts payable & refunds ── */
-import { INVOICE_CREDITABLE_STATUSES, creditNoteStatus } from '@salis/contract'
+import { INVOICE_CREDITABLE_STATUSES, creditNoteStatus, type InvoiceKind } from '@salis/contract'
+import { creditFromGross, defaultKind, profileOfKind } from '@salis/contract/rules'
 import { canApprove, ceilingHalalas, granted } from '../security/permissions'
 /* ── end pack S ── */
 
@@ -692,7 +693,16 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     const principal = principalOf(request)
     requirePermission(principal, 'invoices', 'e')
     const { id } = request.params as { id: string }
+    return issueInvoice(request, principal, id)
+  })
 
+  /** Issue, shared by `POST /invoices/:id/issue` and billing's submit
+   *  (`routes/billing.ts`), which checks the permission and the ZATCA
+   *  configuration before calling it. `kind`, when given, is the invoice kind
+   *  billing decided; otherwise the draft's own, else what its buyer VAT
+   *  number says. The kind is written onto the row as it is issued and the
+   *  ZATCA profile follows it. */
+  async function issueInvoice(request: FastifyRequest, principal: Principal, id: string, opts: { kind?: InvoiceKind } = {}) {
     const issued = await withTenant(deps.db, principal, async (tx) => {
       const before = await loadInvoice(tx, id)
       /* Issuing twice is a 409 (it already happened; reload). Any other state
@@ -714,7 +724,11 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
        * v1 hash. Decided before the chain lock, and the profile's own
        * refusals (a B2B invoice with no buyer address) with it. */
       const unit = deps.zatca ? await deps.zatca.unitForSigning(tx, before.orgId) : null
-      const profile = profileFor(before.buyerVatNumber)
+      const kind: InvoiceKind = opts.kind ?? (before.invoiceKind as InvoiceKind | null) ?? defaultKind(before.buyerVatNumber)
+      if (kind === 'b2b' && !before.buyerVatNumber) {
+        throw ruleViolated('A B2B (standard) tax invoice needs the buyer’s VAT number. Add it to the draft before issuing.', 'buyerVatNumber')
+      }
+      const profile = profileOfKind(kind)
       if (unit && profile === 'standard' && !before.buyerAddress) {
         throw ruleViolated(
           'A standard (B2B) tax invoice needs the buyer’s national address. Add it to the draft before issuing.',
@@ -775,7 +789,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
         const position = ZatcaService.position({ icv, pih: pihOf(previous), issuedAt })
         let signed
         try {
-          signed = deps.zatca.sign(invoiceDocument(before, lines, unit, position), unit)
+          signed = deps.zatca.sign(invoiceDocument({ ...before, invoiceKind: kind }, lines, unit, position), unit)
         } catch (err) {
           /* The document cannot be formed: its figures do not reconcile, or a
            * QR value is too long. The transaction rolls back — still a draft,
@@ -823,7 +837,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
 
       const [after] = await tx
         .update(invoices)
-        .set({ ...set, updatedBy: principal.userId })
+        .set({ ...set, invoiceKind: kind, updatedBy: principal.userId })
         .where(and(eq(invoices.id, before.id), eq(invoices.version, before.version)))
         .returning()
       if (!after) throw conflict('This invoice changed since you loaded it.')
@@ -934,7 +948,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     return withTenant(deps.db, principal, async (tx) =>
       presentInvoice(tx, principal, issued.after as Record<string, unknown>),
     )
-  })
+  }
 
   /* --------------------------------------------------------------- lines */
   app.get('/invoices/:id/lines', async (request) => {

@@ -45,3 +45,5 @@ export * from './matching'
 export * from './job-core'
 /* -- Spare parts flow (C4): sale pricing, quote suggestion, 3-way match -- */
 export * from './parts-flow'
+/* -- Billing core (C3): allocation, exposure, amount credits -- */
+export * from './billing'

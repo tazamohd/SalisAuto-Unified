@@ -230,3 +230,5 @@ export * from './zatca-admin'
 export * from './job-core'
 /* -- Spare parts flow (C4): requests, RFQs, quotes, customer approval, GRN, 3-way match -- */
 export * from './parts-flow'
+/* -- Billing core (C3): invoice kind, billing status, allocations, exposure, short pay -- */
+export * from './billing'

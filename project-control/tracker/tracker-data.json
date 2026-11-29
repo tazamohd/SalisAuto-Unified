@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22",
+  "generatedAt": "2026-11-29",
   "domains": [
     {
       "id": "workshop",
@@ -436,6 +436,33 @@
           "status": "built",
           "mobile": "responsive",
           "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Parts-Desk",
+          "route": "/parts-desk",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Parts-Receiving",
+          "route": "/parts-receiving",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Parts-Approval",
+          "route": "/customer-app/parts-approval",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         }
@@ -4354,8 +4381,8 @@
     }
   ],
   "totals": {
-    "total": 471,
-    "built": 471,
+    "total": 474,
+    "built": 474,
     "designedMobile": 114
   }
 }

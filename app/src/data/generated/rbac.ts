@@ -1210,6 +1210,12 @@ export const RBAC_UNGATED: readonly string[] = [
 // behind a bill can read it; the roles without it cannot open a screen whose
 // reads would answer 403. Its ledger tab is an `accounting` read and says so
 // when the role has no accounting grant.
+// Spare parts flow (P1-P3) — three hand-applied SCREEN_MODULE entries, each on the
+// module its routes enforce (`server/src/routes/parts-flow.ts`): "Parts-Desk"
+// and "Parts-Receiving" read and write the request, quotes, match and receipt
+// under `procurement` (the storekeeper holds `vce`), and "Parts-Approval" is the
+// customer's own offer and decision (`portalcustomer`, self-scoped), confined to
+// the customer role by SCREEN_ROLES in src/data/rbac.ts. No grant moves.
 // ── end pack S ──
 // MM-08 — "Client-Portal-Notification-Preferences" reads and writes
 // `server/src/routes/customer-notification-preferences.ts`, which requires
@@ -1644,7 +1650,10 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Fuel-Log": "vehicles",
   "Vehicle-Cost-Report": "accounting",
   "Supplier-Bill-Detail": "accounting",
-  "Purchase-Order-Detail": "procurement"
+  "Purchase-Order-Detail": "procurement",
+  "Parts-Desk": "procurement",
+  "Parts-Receiving": "procurement",
+  "Parts-Approval": "portalcustomer"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

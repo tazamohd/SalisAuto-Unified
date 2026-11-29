@@ -2089,6 +2089,12 @@ export const invoices = pgTable(
       country?: string
       additionalNumber?: string | null
     } | null>(),
+    /** Billing core (`drizzle/0173`): `b2b` (standard, cleared) · `b2c`
+     *  (simplified, reported). Null on a draft not yet given one; set when it
+     *  is issued. A b2b invoice carries the buyer's VAT number (CHECKed). */
+    invoiceKind: varchar('invoice_kind', { length: 3 }),
+    /** The ZATCA-rejected invoice this one re-issues (voided, never edited). */
+    resubmitsInvoiceId: varchar('resubmits_invoice_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('invoices_org_code_idx').on(t.orgId, t.code),
@@ -2201,8 +2207,12 @@ export const payments = pgTable(
     reference: varchar('reference', { length: 64 }),
     amountHalalas: money('amount_halalas').notNull(),
     note: text('note'),
+    /** Who paid (`drizzle/0173`), for a payment that pays many invoices
+     *  through `payment_allocations`. Null for a counter payment. */
+    partnerId: varchar('partner_id', { length: ULID_LENGTH }),
   },
   (t) => ({
+    orgScopedId: uniqueIndex('payments_org_id_key').on(t.orgId, t.id),
     byInvoice: index('payments_invoice_idx').on(t.orgId, t.invoiceId),
     /* ADR-009 Tier 1 (`drizzle/0137`): a payment against no invoice cannot be
      *  reconciled. Nullable (an unallocated payment), so MATCH SIMPLE skips
@@ -2327,6 +2337,7 @@ export const creditNotes = pgTable(
     zatcaSettledAt: timestamp('zatca_settled_at', { withTimezone: true }),
   },
   (t) => ({
+    orgScopedId: uniqueIndex('credit_notes_org_id_key').on(t.orgId, t.id),
     codePerOrg: uniqueIndex('credit_notes_org_code_idx').on(t.orgId, t.code),
     icvPerOrg: uniqueIndex('credit_notes_org_icv_idx').on(t.orgId, t.icv).where(sql`${t.icv} is not null`),
     zatcaUuidPerOrg: uniqueIndex('credit_notes_org_zatca_uuid_idx')
@@ -3620,6 +3631,9 @@ export const partners = pgTable(
     iban: varchar('iban', { length: 24 }),
     customerRank: integer('customer_rank').notNull().default(0),
     supplierRank: integer('supplier_rank').notNull().default(0),
+    /** Billing core (`drizzle/0173`): a payer on hold, and why. */
+    onHold: boolean('on_hold').notNull().default(false),
+    onHoldReason: varchar('on_hold_reason', { length: 500 }),
   },
   (t) => ({
     orgScopedId: uniqueIndex('partners_org_id_key').on(t.orgId, t.id),
@@ -10252,5 +10266,69 @@ export const supplierCreditNotesExpected = pgTable(
   },
   (t) => ({
     perReturn: uniqueIndex('supplier_credit_notes_expected_return_idx').on(t.orgId, t.supplierReturnId),
+  }),
+)
+
+// ── Billing core (C3, drizzle/0173) ──
+/** Payment → many invoices. Append-only; the database refuses an allocation
+ *  past the payment's amount. Every single-invoice payment has one (`direct`). */
+export const paymentAllocations = pgTable(
+  'payment_allocations',
+  {
+    ...tenant,
+    paymentId: varchar('payment_id', { length: ULID_LENGTH }).notNull(),
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).notNull(),
+    amountHalalas: money('amount_halalas').notNull(),
+    /** `oldest_first` · `explicit` · `direct` (CHECKed). */
+    mode: varchar('mode', { length: 16 }).notNull(),
+  },
+  (t) => ({
+    orgScopedId: uniqueIndex('payment_allocations_org_id_key').on(t.orgId, t.id),
+    byPayment: index('payment_allocations_payment_idx').on(t.orgId, t.paymentId),
+    byInvoice: index('payment_allocations_invoice_idx').on(t.orgId, t.invoiceId),
+  }),
+)
+
+/** A payer's query of an invoice (statement disputes; a disputed short pay). */
+export const invoiceDisputes = pgTable(
+  'invoice_disputes',
+  {
+    ...tenant,
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).notNull(),
+    reasonCode: varchar('reason_code', { length: 32 }).notNull(),
+    note: varchar('note', { length: 2000 }).notNull(),
+    amountHalalas: money('amount_halalas'),
+    /** `open` · `resolved` (CHECKed); resolved is final. */
+    status: varchar('status', { length: 16 }).notNull().default('open'),
+    /** `credit_note` · `no_change`. */
+    outcome: varchar('outcome', { length: 16 }),
+    resolutionNote: varchar('resolution_note', { length: 2000 }),
+    creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH }),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+    resolvedBy: varchar('resolved_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    orgScopedId: uniqueIndex('invoice_disputes_org_id_key').on(t.orgId, t.id),
+    byInvoice: index('invoice_disputes_invoice_idx').on(t.orgId, t.invoiceId),
+  }),
+)
+
+/** A payer paid less than the invoice. Append-only. */
+export const shortPays = pgTable(
+  'short_pays',
+  {
+    ...tenant,
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).notNull(),
+    receivedHalalas: money('received_halalas').notNull(),
+    shortfallHalalas: money('shortfall_halalas').notNull(),
+    reason: varchar('reason', { length: 500 }).notNull(),
+    /** `accept` · `dispute` (CHECKed). */
+    resolution: varchar('resolution', { length: 8 }).notNull(),
+    creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH }),
+    disputeId: varchar('dispute_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    orgScopedId: uniqueIndex('short_pays_org_id_key').on(t.orgId, t.id),
+    byInvoice: index('short_pays_invoice_idx').on(t.orgId, t.invoiceId),
   }),
 )

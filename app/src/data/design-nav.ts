@@ -35,6 +35,8 @@ export type DesignNavKey =
   | 'inventory'
   | 'purchasing'
   | 'partsNetwork'
+  | 'partsDesk'
+  | 'partsReceiving'
   | 'leads'
   | 'campaigns'
   | 'followUps'
@@ -230,6 +232,8 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
     ar: 'القطع والمشتريات',
     items: [
       { key: 'inventory', en: 'Inventory', ar: 'المخزون', icon: 'Package', route: '/inventory', screen: 'Inventory' },
+      { key: 'partsDesk', en: 'Parts desk', ar: 'مكتب القطع', icon: 'ClipboardList', route: '/parts-desk', screen: 'Parts-Desk' },
+      { key: 'partsReceiving', en: 'Receiving & returns', ar: 'الاستلام والمرتجعات', icon: 'PackageCheck', route: '/parts-receiving', screen: 'Parts-Receiving' },
       {
         key: 'purchasing', en: 'Purchasing & suppliers', ar: 'المشتريات والموردون', icon: 'ShoppingCart', route: '/purchase-orders', screen: 'Purchase-Orders',
         tabs: [

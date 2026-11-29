@@ -360,15 +360,14 @@ describe('the release gate', () => {
     expect((await move(jobId, 'delivery', manager)).statusCode).toBe(200)
   })
 
-  it('blocks on an unissued part request and a missing round, whatever the garage switched off', async () => {
+  it('blocks on an unissued part request whatever the garage switched off; a retail card with no round is judged as today', async () => {
     await presetOrgDecisions(harness.env, { 'workshop.gateQcRecorded': false })
     try {
       const { jobId } = await cardAtQc()
-      const noRound = await move(jobId, 'delivery', manager)
-      expect(noRound.statusCode).toBe(422)
-      expect(noRound.json()).toMatchObject({ error: { field: 'releaseGate.qc_passed' } })
-
-      expect((await send('POST', `/jobs/${jobId}/qc-rounds`, manager, round())).statusCode).toBe(201)
+      /* Owner ruling: no job-core round on a retail card, recorded-QC gate
+       * off — the second person's move is the pass, so QC does not block. */
+      const gate = (await send('GET', `/jobs/${jobId}/release-gate`, owner)).json() as { checks: { key: string; ok: boolean }[] }
+      expect(gate.checks.find((c) => c.key === 'qc_passed')!.ok).toBe(true)
       const requestId = ulid()
       await platformSql((q) => q`
         insert into job_part_requests (id, org_id, branch_id, code, job_card_id, job_code, technician_name, requested_by, description, qty, reason, status, decided_by, decided_at)
@@ -400,52 +399,37 @@ describe('the release gate', () => {
     expect(refused.json()).toMatchObject({ error: { field: 'startWork.payer_rules' } })
   })
 
-  it('binds a legacy retail card too: QC is never vacuous, and an estimate on the card must be approved', async () => {
+  it('keeps a legacy retail card as today: the existing gates decide its QC and approval', async () => {
     await presetOrgDecisions(harness.env, { 'workshop.gateQcRecorded': false })
     try {
-      const qcPass = (jobId: string) =>
-        platformSql((q) => q`
-          insert into quality_control (id, org_id, branch_id, job_card_id, status, passed, result, checklist)
-          values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${jobId}, 'completed', true, 'pass', '[]'::jsonb)`)
       const toQc = async (jobId: string, from: readonly string[]) => {
         for (const stage of from) expect((await move(jobId, stage)).statusCode).toBe(200)
       }
-
-      /* No estimate at all: nothing for a payer to decide, but QC still binds. */
+      /* No estimate, no QC record, recorded-QC gate off: the second person's
+       * qc → delivery move is the pass. */
       const bare = (await send('POST', '/jobs', owner, { customerName: `Legacy ${ulid()}`, vehicleLabel: 'Kia Rio 2020', service: 'repair' })).json() as { _id: string }
       await toQc(bare._id, ['inspection', 'estimate', 'repair', 'qc'])
-      const noQc = await move(bare._id, 'delivery', manager)
-      expect(noQc.statusCode).toBe(422)
-      expect(noQc.json()).toMatchObject({ error: { field: 'releaseGate.qc_passed' } })
-      await qcPass(bare._id)
-      expect((await move(bare._id, 'delivery', manager)).statusCode).toBe(200)
+      const released = await move(bare._id, 'delivery', manager)
+      expect(released.statusCode, released.body).toBe(200)
 
-      /* An estimate nobody approved: the work is not the payer's yes. */
+      /* A legacy estimate nobody approved, customer-approval gate off (this
+       * suite's preset): release is the existing gates' call, not job core's. */
       const unapproved = await cardAtEstimate()
       await toQc(unapproved.jobId, ['repair'])
       await finishAllLines(unapproved.jobId)
       await toQc(unapproved.jobId, ['qc'])
-      await qcPass(unapproved.jobId)
       const undecided = await move(unapproved.jobId, 'delivery', manager)
-      expect(undecided.statusCode).toBe(422)
-      expect(undecided.json()).toMatchObject({ error: { field: 'releaseGate.lines_decided' } })
-
-      /* Approved on the legacy route, then a full legacy QC pass, releases. */
-      const { jobId, estimateId } = await cardAtEstimate()
-      const sentLegacy = await send('PATCH', `/estimates/${estimateId}`, owner, { status: 'sent' })
-      expect(sentLegacy.statusCode, sentLegacy.body).toBe(200)
-      const approved = await send('POST', `/estimates/${estimateId}/approve`, manager, {})
-      expect(approved.statusCode, approved.body).toBe(200)
-      await toQc(jobId, ['repair'])
-      await finishAllLines(jobId)
-      await toQc(jobId, ['qc'])
-      expect((await move(jobId, 'delivery', manager)).json()).toMatchObject({ error: { field: 'releaseGate.qc_passed' } })
-      await qcPass(jobId)
-      const released = await move(jobId, 'delivery', manager)
-      expect(released.statusCode, released.body).toBe(200)
+      expect(undecided.statusCode, undecided.body).toBe(200)
     } finally {
       await presetOrgDecisions(harness.env, { 'workshop.gateQcRecorded': true })
     }
+    /* Recorded-QC gate on (its default): a legacy card with no QC record is
+     * refused by that existing gate, not by job core. */
+    const gated = (await send('POST', '/jobs', owner, { customerName: `Legacy ${ulid()}`, vehicleLabel: 'Kia Rio 2020', service: 'repair' })).json() as { _id: string }
+    for (const stage of ['inspection', 'estimate', 'repair', 'qc']) expect((await move(gated._id, stage)).statusCode).toBe(200)
+    const refused = await move(gated._id, 'delivery', manager)
+    expect(refused.statusCode).toBe(422)
+    expect((refused.json() as { error: { field?: string } }).error.field ?? '').not.toMatch(/^releaseGate\./)
   })
 })
 
