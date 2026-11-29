@@ -428,6 +428,20 @@ describe('I2 · Insurer assessor review', () => {
     expect(within(queue).getAllByText(/h left/).length).toBeGreaterThan(0)
   })
 
+  it('keeps the queue filter and the decision buttons at 44px and lets the labels wrap at 390px', async () => {
+    api.insurerReview.mockResolvedValue(review())
+    renderScreen(InsurerReview, { role: 'insurer_assessor' as never, route: ROUTE_I2 })
+    const queue = await screen.findByTestId('insurer-queue')
+    for (const chip of within(queue).getAllByRole('radio')) expect(chip.className).toMatch(/\bh-11\b/)
+    await screen.findByTestId('insurer-review-body')
+    for (const name of [/Request a surveyor/, /Reject the claim/, /Approve and issue the authorization/]) {
+      const button = screen.getByRole('button', { name })
+      expect(button.className).toMatch(/\bmin-h-11\b/)
+      expect(button.className).toMatch(/\bwhitespace-normal\b/)
+      expect(button.className).toMatch(/\bw-full\b/)
+    }
+  })
+
   it('asks the server for the supplementary queue', async () => {
     renderScreen(InsurerReview, { role: 'insurer_assessor' as never, route: '/insurer-portal/review' })
     await screen.findByTestId('insurer-queue')
@@ -820,9 +834,32 @@ describe('I4 · Customer claim tracker', () => {
     renderScreen(CustomerClaimTracker, { role: 'customer', route: '/customer-app/claim' })
     expect(await screen.findByText('No claim chosen')).toBeInTheDocument()
     cleanup()
-    api.customerClaim.mockRejectedValue(new RepositoryError('not_found', 'x', { status: 404 }))
+    api.customerClaim.mockRejectedValue(new RepositoryError('internal', 'x', { status: 500 }))
     renderScreen(CustomerClaimTracker, { role: 'customer', route: `/customer-app/claim?id=${ID(1)}` })
     expect(await screen.findByText(/Couldn't load your claim/)).toBeInTheDocument()
+  })
+
+  it('shows a not-found state with a way back when the claim does not exist, in English and Arabic, and does not retry it', async () => {
+    api.customerClaim.mockReset()
+    api.customerClaim.mockRejectedValue(new RepositoryError('not_found', 'x', { status: 404 }))
+    renderScreen(CustomerClaimTracker, { role: 'customer', route: `/customer-app/claim?id=${ID(1)}` })
+    const state = await screen.findByTestId('claim-not-found')
+    expect(within(state).getByText("We couldn't find this claim")).toBeInTheDocument()
+    expect(within(state).getByRole('link', { name: 'Back to my home' })).toHaveAttribute('href', '/customer-app/home')
+    expect(api.customerClaim).toHaveBeenCalledTimes(1)
+    cleanup()
+    renderScreen(CustomerClaimTracker, { role: 'customer', language: 'ar', route: `/customer-app/claim?id=${ID(1)}` })
+    const arabic = await screen.findByTestId('claim-not-found')
+    expect(within(arabic).getByText('لم نعثر على هذه المطالبة')).toBeInTheDocument()
+    expect(within(arabic).getByRole('link', { name: 'العودة إلى الرئيسية' })).toBeInTheDocument()
+  })
+
+  it('retries only a read the server never answered', async () => {
+    const { retryUnlessAnswered } = await import('@/screens/insurance/insuranceFlowBits')
+    expect(retryUnlessAnswered(0, new RepositoryError('not_found', 'x', { status: 404 }))).toBe(false)
+    expect(retryUnlessAnswered(0, new RepositoryError('forbidden', 'x', { status: 403 }))).toBe(false)
+    expect(retryUnlessAnswered(0, new RepositoryError('internal', 'x', { status: 500 }))).toBe(true)
+    expect(retryUnlessAnswered(1, new RepositoryError('internal', 'x', { status: 500 }))).toBe(false)
   })
 
   it('is open to the customer role only', () => {

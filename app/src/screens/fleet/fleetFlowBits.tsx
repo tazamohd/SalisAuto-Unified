@@ -52,7 +52,7 @@ export function ReadError({
     return (
       <div data-testid="fleet-not-found">
         <EmptyState
-          icon="SearchX"
+          icon="Search"
           title="This record was not found"
           description="This record does not exist, or it belongs to another workshop."
           action={

@@ -29,7 +29,7 @@ import { useCollection } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { toHalalas } from '@/screens/finance/money'
 import { ReadError, useErrorText } from '@/screens/parts/partsFlowBits'
-import { InsuranceFlowUnavailable, useInsuranceMessage, useLocalized } from './insuranceFlowBits'
+import { InsuranceFlowUnavailable, retryUnlessAnswered, useInsuranceMessage, useLocalized } from './insuranceFlowBits'
 
 /** I3 · Insurer settlement and remittances (`/insurance-settlement`) — HANDOFF
  *  §6, `screens/insurance/Settlement.html`, for finance.

@@ -164,4 +164,7 @@ export const AR_OVERRIDES_INSURANCE: Record<string, string> = {
   "Receipt reference (optional)": "مرجع الإيصال (اختياري)",
   "The deductible was not collected": "لم يتم تحصيل التحمل",
   "mada": "مدى",
+  "We couldn't find this claim": "لم نعثر على هذه المطالبة",
+  "The link may be old, or the claim belongs to another account.": "قد يكون الرابط قديمًا، أو أن المطالبة تخص حسابًا آخر.",
+  "Back to my home": "العودة إلى الرئيسية",
 }

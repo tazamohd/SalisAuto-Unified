@@ -24,7 +24,7 @@ import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import { fleetFlowApi } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { Field, FleetFlowUnavailable, ReadError, WriteError, useErrorText, useLocalized } from './fleetFlowBits'
+import { Field, FleetFlowUnavailable, ReadError, WriteError, fleetRetry, useErrorText, useLocalized } from './fleetFlowBits'
 
 /** G1 · Fleet vehicle check-in (`/fleet-check-in`) — the garage receives a
  *  fleet vehicle, from a fleet's service request or as a walk-in (HANDOFF §5,
@@ -292,9 +292,9 @@ function Result({ result }: { result: FleetCheckInView }) {
 
 function Account({ fleetId }: { fleetId: string }) {
   const { t } = usePreferences()
-  const query = useQuery({ queryKey: ['fleet-account', fleetId], queryFn: () => fleetFlowApi!.account(fleetId) })
+  const query = useQuery({ queryKey: ['fleet-account', fleetId], retry: fleetRetry, queryFn: () => fleetFlowApi!.account(fleetId) })
   if (query.isLoading) return <Loading label="Loading the fleet account" />
-  if (query.isError || !query.data) return <ReadError error={query.error} onRetry={() => void query.refetch()} title="Couldn't load the fleet account" />
+  if (query.isError || !query.data) return <ReadError error={query.error} onRetry={() => void query.refetch()} title="Couldn't load the fleet account" backTo="/fleet-check-in" />
   const account = query.data
   return (
     <Card padded className="flex flex-col gap-3" data-testid="fleet-account">

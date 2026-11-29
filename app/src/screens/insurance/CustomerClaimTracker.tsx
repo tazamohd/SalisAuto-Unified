@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   INSURANCE_CUSTOMER_STEP_LABELS,
@@ -20,7 +20,7 @@ import { formatDualDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { AppNote, AppScreenTitle } from '@/screens/customer-app/bits'
 import { ReadError, useErrorText, useRefusalText } from '@/screens/parts/partsFlowBits'
-import { InsuranceFlowUnavailable, ReviewStateChip, useInsuranceMessage, useLocalized } from './insuranceFlowBits'
+import { InsuranceFlowUnavailable, retryUnlessAnswered, ReviewStateChip, useInsuranceMessage, useLocalized } from './insuranceFlowBits'
 
 /** I4 · The policyholder's claim tracker (`/customer-app/claim?id=`) — HANDOFF
  *  §6, `screens/insurance/Customer-App.html`, in the 390 px customer frame.
@@ -58,9 +58,29 @@ export function CustomerClaimTracker() {
 
 function Tracker({ claimId }: { claimId: string }) {
   const key = ['customer-claim', claimId] as const
-  const query = useQuery({ queryKey: key, queryFn: () => insuranceFlowApi!.customerClaim(claimId) })
+  const query = useQuery({ queryKey: key, queryFn: () => insuranceFlowApi!.customerClaim(claimId), retry: retryUnlessAnswered })
   const title = useBiLabel('My claim')
+  const { t } = usePreferences()
   if (query.isLoading) return <Loading label="Loading your claim" />
+  if (query.error instanceof RepositoryError && query.error.status === 404) {
+    return (
+      <div data-testid="claim-not-found">
+        <EmptyState
+          icon="SearchX"
+          title="We couldn't find this claim"
+          description="The link may be old, or the claim belongs to another account."
+          action={
+            <Link
+              to="/customer-app/home"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-5 text-sm font-semibold text-heading focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
+            >
+              {t('Back to my home')}
+            </Link>
+          }
+        />
+      </div>
+    )
+  }
   if (query.isError || !query.data) {
     return <ReadError error={query.error} onRetry={() => void query.refetch()} title="Couldn't load your claim" />
   }

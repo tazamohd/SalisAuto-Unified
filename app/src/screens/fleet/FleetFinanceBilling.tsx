@@ -26,7 +26,7 @@ import { useToast } from '@/components/ui/Toast'
 import { fleetFlowApi } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { toHalalas } from '@/screens/finance/money'
-import { CheckRow, Field, FleetFlowUnavailable, ReadError, WriteError, stackedCard, useErrorText, useLocalized } from './fleetFlowBits'
+import { CheckRow, Field, FleetFlowUnavailable, ReadError, WriteError, fleetRetry, stackedCard, useErrorText, useLocalized } from './fleetFlowBits'
 
 /** X1 · Fleet billing (`/fleet-billing`) — finance's view of every fleet's
  *  invoices, ZATCA clearance, receivables and the decisions waiting for it
@@ -49,7 +49,7 @@ export function FleetFinanceBilling() {
 
 function Billing() {
   const { t } = usePreferences()
-  const query = useQuery({ queryKey: ['fleet-billing'], queryFn: () => fleetFlowApi!.billing() })
+  const query = useQuery({ queryKey: ['fleet-billing'], retry: fleetRetry, queryFn: () => fleetFlowApi!.billing() })
   if (query.isLoading) return <Loading label="Loading fleet billing" />
   if (query.isError || !query.data) return <ReadError error={query.error} onRetry={() => void query.refetch()} title="Couldn't load fleet billing" />
   const data = query.data

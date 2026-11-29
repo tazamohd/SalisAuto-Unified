@@ -19,7 +19,7 @@ import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import { fleetFlowApi } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { Field, FleetFlowUnavailable, ReadError, WriteError, useErrorText, useFleetMessage } from './fleetFlowBits'
+import { Field, FleetFlowUnavailable, ReadError, WriteError, fleetRetry, useErrorText, useFleetMessage } from './fleetFlowBits'
 
 /** G4 · Fleet release (`/fleet-release?job=<jobCardId>`) — the garage's gate
  *  pass for a fleet vehicle (HANDOFF §5, `screens/fleet/Garage-Release.html`).
@@ -50,6 +50,7 @@ const CHECK_LABELS: Readonly<Record<string, string>> = {
 }
 
 export function FleetRelease() {
+  const { t } = usePreferences()
   const [params] = useSearchParams()
   const job = params.get('job')
   if (!fleetFlowApi) return <FleetFlowUnavailable />
@@ -59,6 +60,15 @@ export function FleetRelease() {
         icon="Truck"
         title="Open a fleet release from its job card"
         description="Choose the job card of the fleet vehicle that is leaving; this screen reads its gates and its collector."
+        action={
+          <Link
+            to="/job-cards"
+            data-testid="fleet-release-job-list"
+            className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg bg-salis-blue px-5 text-sm font-semibold text-white no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
+          >
+            {t('Open the job cards')}
+          </Link>
+        }
       />
     )
   }
@@ -67,9 +77,9 @@ export function FleetRelease() {
 
 function Release({ jobCardId }: { jobCardId: string }) {
   const { t } = usePreferences()
-  const query = useQuery({ queryKey: ['fleet-release', jobCardId], queryFn: () => fleetFlowApi!.release(jobCardId) })
+  const query = useQuery({ queryKey: ['fleet-release', jobCardId], retry: fleetRetry, queryFn: () => fleetFlowApi!.release(jobCardId) })
   if (query.isLoading) return <Loading label="Loading the release" />
-  if (query.isError || !query.data) return <ReadError error={query.error} onRetry={() => void query.refetch()} title="Couldn't load the release" />
+  if (query.isError || !query.data) return <ReadError error={query.error} onRetry={() => void query.refetch()} title="Couldn't load the release" backTo="/fleet-release" />
   const view = query.data
   return (
     <div className="flex flex-col gap-4" data-testid="fleet-release">
@@ -92,9 +102,9 @@ function Release({ jobCardId }: { jobCardId: string }) {
 
 function AccountCard({ view }: { view: FleetReleaseView }) {
   const { t } = usePreferences()
-  const query = useQuery({ queryKey: ['fleet-account', view.fleetId], queryFn: () => fleetFlowApi!.account(view.fleetId) })
+  const query = useQuery({ queryKey: ['fleet-account', view.fleetId], retry: fleetRetry, queryFn: () => fleetFlowApi!.account(view.fleetId) })
   if (query.isLoading) return <Loading label="Loading the fleet account" />
-  if (query.isError || !query.data) return <ReadError error={query.error} onRetry={() => void query.refetch()} title="Couldn't load the fleet account" />
+  if (query.isError || !query.data) return <ReadError error={query.error} onRetry={() => void query.refetch()} title="Couldn't load the fleet account" backTo="/fleet-release" />
   const account: FleetAccountPanel = query.data
   const limit = view.creditLimitHalalas ?? account.creditLimitHalalas
   const available = limit === null ? null : Math.max(0, limit - view.creditUsedAfterHalalas)

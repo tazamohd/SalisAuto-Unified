@@ -366,4 +366,7 @@ export const AR_OVERRIDES_FLEET: Record<string, string> = {
   "Your first statement appears after the end of the month in which a garage invoiced you.": "يظهر أول كشف لك بعد نهاية الشهر الذي فوترتك فيه ورشة.",
   "Dispute open": "اعتراض مفتوح",
   "Invoices appear here once the garage releases a vehicle on account.": "تظهر الفواتير هنا بعد أن تسلّم الورشة مركبة على الحساب.",
+  "Open the job cards": "افتح بطاقات العمل",
+  "This record was not found": "لم يُعثر على هذا السجل",
+  "Back to the list": "العودة إلى القائمة",
 }

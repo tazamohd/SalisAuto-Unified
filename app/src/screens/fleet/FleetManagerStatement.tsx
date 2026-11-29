@@ -31,7 +31,7 @@ import { useToast } from '@/components/ui/Toast'
 import { fleetFlowApi } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { toHalalas } from '@/screens/finance/money'
-import { Field, FleetFlowUnavailable, ReadError, WriteError, stackedCard, useErrorText, useFleetMessage, useLocalized } from './fleetFlowBits'
+import { Field, FleetFlowUnavailable, ReadError, WriteError, fleetRetry, stackedCard, useErrorText, useFleetMessage, useLocalized } from './fleetFlowBits'
 
 /** F3 · Statement and payment (`/fleet-manager/statement?id=<statementId>`) —
  *  the fleet manager's monthly statement (HANDOFF §5,
@@ -70,7 +70,7 @@ export function FleetManagerStatement() {
   const [params, setParams] = useSearchParams()
   const { t } = usePreferences()
   const id = params.get('id')
-  const list = useQuery({ queryKey: ['fleet-statements'], queryFn: () => fleetFlowApi!.statements(), enabled: !!fleetFlowApi })
+  const list = useQuery({ queryKey: ['fleet-statements'], retry: fleetRetry, queryFn: () => fleetFlowApi!.statements(), enabled: !!fleetFlowApi })
   if (!fleetFlowApi) return <FleetFlowUnavailable />
   if (list.isLoading) return <Loading label="Loading your statements" />
   if (list.isError) return <ReadError error={list.error} onRetry={() => void list.refetch()} title="Couldn't load your statements" />
@@ -118,12 +118,12 @@ export function FleetManagerStatement() {
 }
 
 function Statement({ id }: { id: string }) {
-  const query = useQuery({ queryKey: ['fleet-statement', id], queryFn: () => fleetFlowApi!.statement(id) })
+  const query = useQuery({ queryKey: ['fleet-statement', id], retry: fleetRetry, queryFn: () => fleetFlowApi!.statement(id) })
   const payRef = useRef<HTMLDivElement | null>(null)
   const [mode, setMode] = useState<FleetPaymentAmountMode>('full')
   const [disputing, setDisputing] = useState<FleetStatementInvoice | null>(null)
   if (query.isLoading) return <Loading label="Loading the statement" />
-  if (query.isError || !query.data) return <ReadError error={query.error} onRetry={() => void query.refetch()} title="Couldn't load the statement" />
+  if (query.isError || !query.data) return <ReadError error={query.error} onRetry={() => void query.refetch()} title="Couldn't load the statement" backTo="/fleet-manager/statement" />
   const statement = query.data
   return (
     <>

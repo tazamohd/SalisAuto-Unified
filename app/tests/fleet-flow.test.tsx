@@ -11,6 +11,7 @@ import { FleetManagerHome } from '@/screens/fleet/FleetManagerHome'
 import { FleetManagerApprovals } from '@/screens/fleet/FleetManagerApprovals'
 import { FleetManagerStatement } from '@/screens/fleet/FleetManagerStatement'
 import { FleetFinanceBilling } from '@/screens/fleet/FleetFinanceBilling'
+import { FleetManagerShell } from '@/screens/fleet/fleetManagerShell'
 
 /** The fleet flow screens G1–G4, F1–F3 and X1 (`screens/fleet/Fleet*.tsx`).
  *  The server's answers are mocked at the repository seam, so what is proven
@@ -539,5 +540,33 @@ describe('X1 · Finance fleet billing', () => {
     api.billing.mockRejectedValue(new RepositoryError('unavailable', 'down', { status: 503 }))
     renderScreen(FleetFinanceBilling, { role: 'accountant', route: '/fleet-billing' })
     expect(await screen.findByRole('alert')).toBeInTheDocument()
+  })
+})
+
+/* ═══════════════════════════════════════════════════ live defects */
+
+describe('Fleet live fixes', () => {
+  it('G4 without a job offers a way to the job cards instead of a dead end', () => {
+    renderScreen(FleetRelease, { role: 'frontdesk', route: '/fleet-release' })
+    const link = screen.getByTestId('fleet-release-job-list')
+    expect(link).toHaveAttribute('href', '/job-cards')
+    expect(link.className).toContain('min-h-11')
+  })
+
+  it('the fleet portal chrome lifts every header, tab and rail control to 44px', () => {
+    renderScreen(() => <FleetManagerShell><p>body</p></FleetManagerShell>, { role: 'fleet_manager', route: '/fleet-manager' })
+    const frame = document.querySelector('[data-shell="portal"]')!.parentElement!
+    for (const rule of ['[&_header_a]:min-h-11', '[&_header_button]:min-h-11', '[&_header_button]:min-w-11', '[&_nav_a]:min-h-11', '[&_nav_a]:min-w-11']) {
+      expect(frame.className).toContain(rule)
+    }
+  })
+
+  it('F2 shows a localized not-found state with a way back when the estimate is a 404, not a skeleton', async () => {
+    api.approvals.mockResolvedValue([])
+    api.approval.mockRejectedValue(new RepositoryError('not_found', 'missing', { status: 404 }))
+    renderScreen(FleetManagerApprovals, { role: 'fleet_manager', route: `/fleet-manager/approvals?id=${ID(10)}` })
+    const state = await screen.findByTestId('fleet-not-found')
+    expect(within(state).getByRole('link')).toHaveAttribute('href', '/fleet-manager/approvals')
+    expect(api.approval).toHaveBeenCalledTimes(1)
   })
 })

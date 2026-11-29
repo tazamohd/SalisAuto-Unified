@@ -18,7 +18,7 @@ import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import { fleetFlowApi } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { Field, FleetFlowUnavailable, ReadError, WriteError, useErrorText, useFleetMessage } from './fleetFlowBits'
+import { Field, FleetFlowUnavailable, ReadError, WriteError, fleetRetry, useErrorText, useFleetMessage } from './fleetFlowBits'
 
 /** F2 · Fleet estimate approval (`/fleet-manager/approvals?id=<versionId>`) —
  *  the fleet manager's decision on one estimate version, a supplement found
@@ -63,7 +63,7 @@ export function FleetManagerApprovals() {
 
 function Queue({ selected }: { selected: string | null }) {
   const { t } = usePreferences()
-  const query = useQuery({ queryKey: ['fleet-approvals'], queryFn: () => fleetFlowApi!.approvals() })
+  const query = useQuery({ queryKey: ['fleet-approvals'], retry: fleetRetry, queryFn: () => fleetFlowApi!.approvals() })
   const rows = query.data ?? []
   return (
     <>
@@ -129,10 +129,10 @@ function QueueCard({ row, selected }: { row: FleetApprovalQueueItem; selected: b
 /* ───────────────────────────────────────────────── one version */
 
 function Detail({ versionId }: { versionId: string }) {
-  const query = useQuery({ queryKey: ['fleet-approval', versionId], queryFn: () => fleetFlowApi!.approval(versionId) })
+  const query = useQuery({ queryKey: ['fleet-approval', versionId], retry: fleetRetry, queryFn: () => fleetFlowApi!.approval(versionId) })
   if (query.isLoading) return <Loading label="Loading the estimate" />
   if (query.isError || !query.data) {
-    return <ReadError error={query.error} onRetry={() => void query.refetch()} title="Couldn't load the estimate" />
+    return <ReadError error={query.error} onRetry={() => void query.refetch()} title="Couldn't load the estimate" backTo="/fleet-manager/approvals" />
   }
   return <Decision detail={query.data} versionId={versionId} />
 }

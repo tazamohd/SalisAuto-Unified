@@ -20,17 +20,7 @@ import { useToast } from '@/components/ui/Toast'
 import { fleetFlowApi, fleetRefusal } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { toHalalas } from '@/screens/finance/money'
-import {
-  CheckRow,
-  Field,
-  FleetFlowUnavailable,
-  FleetRefusalAlert,
-  ReadError,
-  WriteError,
-  stackedCard,
-  useErrorText,
-  useLocalized,
-} from './fleetFlowBits'
+import { CheckRow, Field, FleetFlowUnavailable, FleetRefusalAlert, ReadError, WriteError, fleetRetry, stackedCard, useErrorText, useLocalized } from './fleetFlowBits'
 
 /** F1 · Fleet dashboard (`/fleet-manager`) — the fleet manager's portal home
  *  (HANDOFF §5, `screens/fleet/Fleet-Portal.html`).
@@ -63,7 +53,7 @@ export function FleetManagerHome() {
 
 function Dashboard() {
   const { t } = usePreferences()
-  const query = useQuery({ queryKey: ['fleet-home'], queryFn: () => fleetFlowApi!.home() })
+  const query = useQuery({ queryKey: ['fleet-home'], retry: fleetRetry, queryFn: () => fleetFlowApi!.home() })
   const [garage, setGarage] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
   const settingsRef = useRef<HTMLDivElement | null>(null)
@@ -317,8 +307,8 @@ function NewRequest({ onDone }: { onDone: () => void }) {
   const errorText = useErrorText()
   const client = useQueryClient()
   const toast = useToast()
-  const vehicles = useQuery({ queryKey: ['fleet-vehicles'], queryFn: () => fleetFlowApi!.vehicles() })
-  const garages = useQuery({ queryKey: ['fleet-garages'], queryFn: () => fleetFlowApi!.garages() })
+  const vehicles = useQuery({ queryKey: ['fleet-vehicles'], retry: fleetRetry, queryFn: () => fleetFlowApi!.vehicles() })
+  const garages = useQuery({ queryKey: ['fleet-garages'], retry: fleetRetry, queryFn: () => fleetFlowApi!.garages() })
   const { rtl } = usePreferences()
   const [vehicleId, setVehicleId] = useState('')
   const [branchId, setBranchId] = useState('')
@@ -437,7 +427,7 @@ function Requests() {
   const errorText = useErrorText()
   const client = useQueryClient()
   const toast = useToast()
-  const query = useQuery({ queryKey: ['fleet-requests'], queryFn: () => fleetFlowApi!.serviceRequests('requested') })
+  const query = useQuery({ queryKey: ['fleet-requests'], retry: fleetRetry, queryFn: () => fleetFlowApi!.serviceRequests('requested') })
   const [error, setError] = useState<unknown>(null)
   const cancel = useMutation({
     mutationFn: (id: string) => fleetFlowApi!.cancelServiceRequest(id, {}),
@@ -488,7 +478,7 @@ function Settings() {
   const errorText = useErrorText()
   const client = useQueryClient()
   const toast = useToast()
-  const query = useQuery({ queryKey: ['fleet-settings'], queryFn: () => fleetFlowApi!.settings() })
+  const query = useQuery({ queryKey: ['fleet-settings'], retry: fleetRetry, queryFn: () => fleetFlowApi!.settings() })
   const [enabled, setEnabled] = useState<boolean | null>(null)
   const [limit, setLimit] = useState<string | null>(null)
   const [poRequired, setPoRequired] = useState<boolean | null>(null)

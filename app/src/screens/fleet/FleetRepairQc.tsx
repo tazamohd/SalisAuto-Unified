@@ -19,7 +19,7 @@ import { StatusChip } from '@/components/ui/StatusChip'
 import { useToast } from '@/components/ui/Toast'
 import { fleetFlowApi } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { Field, FleetFlowUnavailable, FleetLinesEditor, ReadError, WriteError, stackedCard, toVersionLines, useErrorText, useLocalized } from './fleetFlowBits'
+import { Field, FleetFlowUnavailable, FleetLinesEditor, ReadError, WriteError, fleetRetry, stackedCard, toVersionLines, useErrorText, useLocalized } from './fleetFlowBits'
 
 /** G3 · Fleet repair and QC (`/fleet-repair-qc?job=<jobCardId>&estimate=<estimateId>`)
  *  — the garage works only the lines the fleet approved, then records a quality
@@ -61,10 +61,10 @@ export function FleetRepairQc() {
 
 function Work({ jobId, estimateId }: { jobId: string; estimateId: string | null }) {
   const { t } = usePreferences()
-  const rounds = useQuery({ queryKey: ['fleet-qc-rounds', jobId], queryFn: () => fleetFlowApi!.qcRounds(jobId) })
+  const rounds = useQuery({ queryKey: ['fleet-qc-rounds', jobId], retry: fleetRetry, queryFn: () => fleetFlowApi!.qcRounds(jobId) })
   const [extra, setExtra] = useState(false)
   if (rounds.isLoading) return <Loading label="Loading the quality check" />
-  if (rounds.isError || !rounds.data) return <ReadError error={rounds.error} onRetry={() => void rounds.refetch()} title="Couldn't load the quality check" />
+  if (rounds.isError || !rounds.data) return <ReadError error={rounds.error} onRetry={() => void rounds.refetch()} title="Couldn't load the quality check" backTo="/fleet-repair-qc" />
   const history = [...rounds.data.rows].sort((a, b) => b.roundNo - a.roundNo)
   const latest = history[0]
   const readyForRelease = latest?.passed === true
@@ -115,9 +115,9 @@ function Work({ jobId, estimateId }: { jobId: string; estimateId: string | null 
 
 function ApprovedWork({ estimateId }: { estimateId: string }) {
   const { t } = usePreferences()
-  const query = useQuery({ queryKey: ['fleet-estimate-versions', estimateId], queryFn: () => fleetFlowApi!.estimateVersions(estimateId) })
+  const query = useQuery({ queryKey: ['fleet-estimate-versions', estimateId], retry: fleetRetry, queryFn: () => fleetFlowApi!.estimateVersions(estimateId) })
   if (query.isLoading) return <Loading label="Loading the approved lines" />
-  if (query.isError || !query.data) return <ReadError error={query.error} onRetry={() => void query.refetch()} title="Couldn't load the approved lines" />
+  if (query.isError || !query.data) return <ReadError error={query.error} onRetry={() => void query.refetch()} title="Couldn't load the approved lines" backTo="/fleet-repair-qc" />
   const lines = query.data.rows
     .filter((version) => version.status !== 'superseded')
     .flatMap((version) => version.lines)

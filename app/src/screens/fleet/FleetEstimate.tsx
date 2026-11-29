@@ -17,7 +17,7 @@ import { StatusChip, type StatusVariant } from '@/components/ui/StatusChip'
 import { useToast } from '@/components/ui/Toast'
 import { fleetFlowApi } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { FleetFlowUnavailable, FleetLinesEditor, ReadError, WriteError, seedLines, stackedCard, toVersionLines, useErrorText } from './fleetFlowBits'
+import { FleetFlowUnavailable, FleetLinesEditor, ReadError, WriteError, fleetRetry, seedLines, stackedCard, toVersionLines, useErrorText } from './fleetFlowBits'
 
 /** G2 · Fleet estimate (`/fleet-estimate?estimate=<estimateId>`) — the garage's
  *  view of an estimate whose payer is a fleet (HANDOFF §5,
@@ -80,10 +80,10 @@ export function FleetEstimate() {
 
 function Versions({ estimateId, fleetId }: { estimateId: string; fleetId: string | null }) {
   const { t } = usePreferences()
-  const query = useQuery({ queryKey: ['fleet-estimate-versions', estimateId], queryFn: () => fleetFlowApi!.estimateVersions(estimateId) })
+  const query = useQuery({ queryKey: ['fleet-estimate-versions', estimateId], retry: fleetRetry, queryFn: () => fleetFlowApi!.estimateVersions(estimateId) })
   const [revising, setRevising] = useState(false)
   if (query.isLoading) return <Loading label="Loading the estimate" />
-  if (query.isError || !query.data) return <ReadError error={query.error} onRetry={() => void query.refetch()} title="Couldn't load the estimate" />
+  if (query.isError || !query.data) return <ReadError error={query.error} onRetry={() => void query.refetch()} title="Couldn't load the estimate" backTo="/fleet-estimate" />
   const versions = [...query.data.rows].sort((a, b) => b.versionNo - a.versionNo)
   const current = versions[0]
   if (!current) {
@@ -162,7 +162,7 @@ function RulesNote() {
 
 function Rules({ fleetId }: { fleetId: string }) {
   const { t } = usePreferences()
-  const query = useQuery({ queryKey: ['fleet-account', fleetId], queryFn: () => fleetFlowApi!.account(fleetId) })
+  const query = useQuery({ queryKey: ['fleet-account', fleetId], retry: fleetRetry, queryFn: () => fleetFlowApi!.account(fleetId) })
   const limit = query.data?.autoApprovalLimitHalalas ?? null
   return (
     <Card padded className="flex flex-col gap-2" data-testid="fleet-rules">
