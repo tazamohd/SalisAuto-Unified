@@ -435,3 +435,74 @@ describe('TechnicianPortalSoftware — the phone composition', () => {
     expect(await screen.findByText(/The tool register is unreachable/)).toBeInTheDocument()
   })
 })
+
+/** Section 2 — the technician's Documentation on a phone (390x844).
+ *
+ *  The service bulletin is the one thing on this screen a technician must not
+ *  miss, and on a phone a chip at the end of a wrapping row lands under the
+ *  title where it reads as an afterthought. So on a phone it leads the
+ *  procedure, and the job's code becomes a labelled row of the card. */
+describe('TechnicianPortalDocumentation — the phone composition', () => {
+  afterEach(() => setViewportWidth(1280))
+
+  const DOCS = {
+    jobs: [
+      {
+        id: 'j1',
+        code: 'A3F8B2C1',
+        vehicle: 'Toyota Camry 2022',
+        service: 'maintenance',
+        status: 'in_progress',
+        procedures: [
+          { id: 'k1', code: 'TSB-2411', title: 'Front brake pad & rotor replacement', titleAr: null, category: 'Brakes', make: 'Toyota Camry 2018-2024', mins: 75, steps: 9, tsb: true, media: 'diagram' },
+        ],
+      },
+    ],
+    procedureCount: 6,
+  }
+
+  /** True when `first` comes before `second` in document order. */
+  const precedes = (first: Element, second: Element) =>
+    (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+
+  it('leads the procedure with its service bulletin and labels the job code', async () => {
+    live.api = { technicianDocumentation: async () => DOCS }
+    setViewportWidth(390)
+    renderWithProviders(<TechnicianPortalDocumentation />, { role: 'technician' })
+
+    const title = await screen.findByText('Front brake pad & rotor replacement')
+    const bulletin = screen.getByText('Service bulletin')
+    expect(precedes(bulletin, title)).toBe(true)
+    expect(screen.getByText('Job Card')).toBeInTheDocument()
+  })
+
+  it('keeps the bulletin at the end of the wide row on a desktop', async () => {
+    live.api = { technicianDocumentation: async () => DOCS }
+    renderWithProviders(<TechnicianPortalDocumentation />, { role: 'technician' })
+
+    const title = await screen.findByText('Front brake pad & rotor replacement')
+    const bulletin = screen.getByText('Service bulletin')
+    expect(precedes(title, bulletin)).toBe(true)
+    expect(screen.queryByText('Job Card')).not.toBeInTheDocument()
+  })
+
+  it('keeps the empty, no-API and error states on a phone', async () => {
+    setViewportWidth(390)
+    const demo = renderWithProviders(<TechnicianPortalDocumentation />, { role: 'technician' })
+    expect(await screen.findByText('This portal reads live records only')).toBeInTheDocument()
+    demo.unmount()
+
+    live.api = { technicianDocumentation: async () => ({ jobs: [], procedureCount: 0 }) }
+    const none = renderWithProviders(<TechnicianPortalDocumentation />, { role: 'technician' })
+    expect(await screen.findByText('No open jobs assigned to you')).toBeInTheDocument()
+    none.unmount()
+
+    live.api = {
+      technicianDocumentation: async () => {
+        throw new Error('The knowledge base is unreachable.')
+      },
+    }
+    renderWithProviders(<TechnicianPortalDocumentation />, { role: 'technician' })
+    expect(await screen.findByText(/The knowledge base is unreachable/)).toBeInTheDocument()
+  })
+})
