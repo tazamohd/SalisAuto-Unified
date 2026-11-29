@@ -596,6 +596,14 @@ export function registerPlatformRoutes(app: FastifyInstance, deps: PlatformDeps)
           entityId: auditLog.entityId,
           orgName: organizations.name,
           reason: auditLog.reason,
+          /* The control room's event detail: where the act came from, the
+           * request that carried it, the state it changed, and — for an act
+           * taken while impersonating — the operator who actually took it. */
+          ip: auditLog.ip,
+          requestId: auditLog.requestId,
+          impersonatorId: auditLog.impersonatorId,
+          before: auditLog.before,
+          after: auditLog.after,
           at: auditLog.ts,
         })
         .from(auditLog)
