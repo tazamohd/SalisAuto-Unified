@@ -337,3 +337,36 @@ behind the repository seam, before they can climb. `OrganizationSelection` reach
 while showing an honest "no data source yet" empty state; the owner may prefer to hold it.
 
 To reverse: drop the `contentOnlyLadder` clause from `ladderRungOf` and rerun `npm run registry`.
+
+## R-8 · The registry credits the password-recovery and invite routes (2026-11-29)
+
+**Status: pending owner approval.** Prepared on `claude/registry-content-only-057d44` (PR #332) at
+the owner's request; not merged.
+
+R-7 left `ForgotPassword`, `ResetPassword` and `InviteAcceptance` at `IMPLEMENTED`: each calls the
+server with `fetch`, so the guard rightly keeps them off `CONTENT_ONLY`, but the builder's
+`AUTH_ENDPOINT_CALLS` table knew none of their routes, so `dataBacked` stayed false and no state
+the screens rendered could move them. They were held by a gap in the detector, not by missing work
+in the screens — except Invite Acceptance, which genuinely had no error state.
+
+The change:
+
+- **Endpoints.** `AUTH_ENDPOINT_CALLS` (now `app/scripts/lib/auth-endpoints.mjs`) credits
+  `auth/forgot-password` and `auth/reset-password` (the route literal, or `postAuth('/…')`) and
+  `auth/invite` (the route literal, or `fetchInvite(`). A link to the page (`<Link
+  to="/forgot-password">` in Login) credits nothing. Pinned by `app/tests/unit/auth-endpoints.test.ts`.
+- **Write-only.** Forgot and Reset post a form and load nothing on open, so they join `login` and
+  the OTP routes in `WRITE_ONLY_SOURCES`: their loading, empty and error states are `N/A`.
+  `auth/invite` is a read and is **not** write-only — it still owes all three states.
+- **Screen.** `InviteAcceptance` now shows the shared `Loading` while the invite is read, an
+  `ErrorState` with retry when it cannot be read at all (previously folded into "invalid"), and the
+  "invalid or expired invite" message as the `EmptyState` of that read. Request and response logic
+  are unchanged. Phone-width (390px) component tests for all three cover loading, success and
+  failure (`app/tests/component/auth-recovery-pages.test.tsx`).
+- **Unchanged.** The `CONTENT_ONLY` guard and the R-7 ladder rule.
+
+Effect: the three screens reach `PRODUCTION_READY` (22 of 22 Section 7 pages); no other entry
+changes rung, status, data backing, load state or flags.
+
+To reverse: drop the three rows from `AUTH_ENDPOINT_CALLS` and the two labels from
+`AUTH_WRITE_ONLY_SOURCES`, then rerun `npm run registry`.
