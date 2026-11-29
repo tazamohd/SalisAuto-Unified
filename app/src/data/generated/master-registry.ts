@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-11-22'
+export const REGISTRY_GENERATED_AT = '2026-11-28'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -18,7 +18,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],
@@ -533,7 +533,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],
@@ -554,7 +554,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],
@@ -1088,7 +1088,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],
@@ -1301,7 +1301,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "CONTENT_ONLY"
+      "DIRECT_FETCH"
     ],
     "inNav": false,
     "designSource": "project/ForgotPassword.dc.html",
@@ -1455,7 +1455,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "CONTENT_ONLY"
+      "DIRECT_FETCH"
     ],
     "inNav": false,
     "designSource": "project/InviteAcceptance.dc.html",
@@ -1664,7 +1664,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],
@@ -1761,7 +1761,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],
@@ -1782,7 +1782,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],
@@ -2031,7 +2031,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],
@@ -2242,7 +2242,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],
@@ -3247,7 +3247,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],
@@ -3268,7 +3268,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],
@@ -3329,7 +3329,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "CONTENT_ONLY"
+      "DIRECT_FETCH"
     ],
     "inNav": false,
     "designSource": "project/ResetPassword.dc.html",
@@ -3348,7 +3348,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],
@@ -3407,7 +3407,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],
@@ -3485,7 +3485,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],
@@ -3506,7 +3506,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],
@@ -3774,7 +3774,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],
@@ -3795,7 +3795,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],
@@ -4291,7 +4291,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],
@@ -4407,7 +4407,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
+    "status": "PRODUCTION_READY",
     "flags": [
       "CONTENT_ONLY"
     ],

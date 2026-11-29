@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22",
+  "generatedAt": "2026-11-28",
   "domains": [
     {
       "id": "workshop",
@@ -1345,7 +1345,7 @@
           "route": "/cookie-policy",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
