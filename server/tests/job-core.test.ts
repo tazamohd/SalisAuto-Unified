@@ -8,7 +8,6 @@ import postgres from 'postgres'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { QC_ITEM_KEYS, type EstimateVersion, type QcItemKey } from '@salis/contract'
-import { shouldAutoApprove } from '@salis/contract/rules'
 import { insertUser, presetOrgDecisions, principalId, startHarness, SEED, type Harness } from './harness'
 import { withTenant, type Principal } from '../src/db/tenant'
 import {
@@ -242,15 +241,8 @@ describe('auto-approval through a payer strategy', () => {
   const fleet: PayerStrategy = {
     ...retailPayerStrategy,
     payerType: 'fleet',
-    async autoApproval(_ctx, version) {
-      return shouldAutoApprove({
-        payerType: 'fleet',
-        supplementary: version.supplementary,
-        totalInclVatHalalas: version.totalInclVatHalalas,
-        autoApprovalLimitHalalas: LIMIT,
-      })
-        ? { userId: LIMIT_SETTER }
-        : null
+    async autoApproval() {
+      return { userId: LIMIT_SETTER, limitHalalas: LIMIT }
     },
   }
   beforeAll(() => registerPayerStrategy(fleet))
@@ -395,16 +387,94 @@ describe('the release gate', () => {
     }
   })
 
-  it('refuses a payer with no strategy registered', async () => {
+  it('refuses a payer with no strategy registered: no one here decides for it, and work cannot start', async () => {
     const { jobId, estimateId } = await cardAtEstimate()
     await send('PUT', `/jobs/${jobId}/payer`, owner, { payerType: 'insurance', payerPartnerId: fleetPartnerId })
-    await approveAll(await sendVersion((await newVersion(estimateId)).id))
-    expect((await move(jobId, 'repair')).statusCode).toBe(200)
-    await finishAllLines(jobId)
-    expect((await move(jobId, 'qc')).statusCode).toBe(200)
-    expect((await send('POST', `/jobs/${jobId}/qc-rounds`, manager, round())).statusCode).toBe(201)
-    const refused = await move(jobId, 'delivery', manager)
-    expect(refused.json()).toMatchObject({ error: { field: 'releaseGate.payer_rules' } })
+    const v = await sendVersion((await newVersion(estimateId)).id)
+    const staff = await send('POST', `/estimate-versions/${v.id}/decisions`, manager, {
+      decisions: v.lines.map((l) => ({ lineId: l.id, decision: 'approved' })),
+    })
+    expect(staff.statusCode, staff.body).toBe(403)
+    const refused = await move(jobId, 'repair')
+    expect(refused.statusCode).toBe(422)
+    expect(refused.json()).toMatchObject({ error: { field: 'startWork.payer_rules' } })
+  })
+
+  it('binds a legacy retail card too: no approved estimate, or no full legacy QC pass, blocks delivery whatever the toggles', async () => {
+    await presetOrgDecisions(harness.env, { 'workshop.gateQcRecorded': false })
+    try {
+      const qcPass = (jobId: string) =>
+        platformSql((q) => q`
+          insert into quality_control (id, org_id, branch_id, job_card_id, status, passed, result, checklist)
+          values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${jobId}, 'completed', true, 'pass', '[]'::jsonb)`)
+
+      const bare = (await send('POST', '/jobs', owner, { customerName: `Legacy ${ulid()}`, vehicleLabel: 'Kia Rio 2020', service: 'repair' })).json() as { _id: string }
+      for (const stage of ['inspection', 'estimate', 'repair', 'qc']) expect((await move(bare._id, stage)).statusCode).toBe(200)
+      await qcPass(bare._id)
+      const noEstimate = await move(bare._id, 'delivery', manager)
+      expect(noEstimate.statusCode).toBe(422)
+      expect(noEstimate.json()).toMatchObject({ error: { field: 'releaseGate.lines_decided' } })
+
+      const { jobId, estimateId } = await cardAtEstimate()
+      const sentLegacy = await send('PATCH', `/estimates/${estimateId}`, owner, { status: 'sent' })
+      expect(sentLegacy.statusCode, sentLegacy.body).toBe(200)
+      const approved = await send('POST', `/estimates/${estimateId}/approve`, manager, {})
+      expect(approved.statusCode, approved.body).toBe(200)
+      expect((await move(jobId, 'repair')).statusCode).toBe(200)
+      await finishAllLines(jobId)
+      expect((await move(jobId, 'qc')).statusCode).toBe(200)
+      const noQc = await move(jobId, 'delivery', manager)
+      expect(noQc.statusCode).toBe(422)
+      expect(noQc.json()).toMatchObject({ error: { field: 'releaseGate.qc_passed' } })
+      await qcPass(jobId)
+      const released = await move(jobId, 'delivery', manager)
+      expect(released.statusCode, released.body).toBe(200)
+    } finally {
+      await presetOrgDecisions(harness.env, { 'workshop.gateQcRecorded': true })
+    }
+  })
+})
+
+describe('who decides a fleet version', () => {
+  const fleetId = ulid()
+  const otherFleetId = ulid()
+  const managerCustomer = ulid()
+  const otherManagerCustomer = ulid()
+  const managerUser = ulid()
+  const otherManagerUser = ulid()
+
+  beforeAll(async () => {
+    await platformSql(async (q) => {
+      await q`insert into fleets (id, org_id, name) values (${fleetId}, ${SEED.orgId}, 'Core fleet'), (${otherFleetId}, ${SEED.orgId}, 'Other fleet')`
+      await q`insert into customers (id, org_id, branch_id, name, phone, type, fleet_id, fleet_portal_manager) values
+        (${managerCustomer}, ${SEED.orgId}, ${SEED.mainBranchId}, 'Core fleet manager', '+966500000101', 'fleet', ${fleetId}, true),
+        (${otherManagerCustomer}, ${SEED.orgId}, ${SEED.mainBranchId}, 'Other fleet manager', '+966500000102', 'fleet', ${otherFleetId}, true)`
+      await q`insert into users (id, org_id, branch_id, email, name, role, customer_id) values
+        (${managerUser}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`${managerUser.toLowerCase()}@core.test`}, 'Core fleet manager', 'customer', ${managerCustomer}),
+        (${otherManagerUser}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`${otherManagerUser.toLowerCase()}@core.test`}, 'Other fleet manager', 'customer', ${otherManagerCustomer})`
+    })
+    registerPayerStrategy({ ...retailPayerStrategy, payerType: 'fleet' })
+  })
+  afterAll(() => unregisterPayerStrategy('fleet'))
+
+  it('refuses garage staff and another fleet, and records the fleet manager on the portal channel', async () => {
+    const { jobId, estimateId } = await cardAtEstimate()
+    await platformSql((q) => q`update job_cards set customer_id = ${managerCustomer} where id = ${jobId}`)
+    await send('PUT', `/jobs/${jobId}/payer`, owner, { payerType: 'fleet', payerPartnerId: fleetPartnerId })
+    const v = await sendVersion((await newVersion(estimateId)).id)
+    const body = { decisions: v.lines.map((l) => ({ lineId: l.id, decision: 'approved' })) }
+
+    const staff = await send('POST', `/estimate-versions/${v.id}/decisions`, manager, body)
+    expect(staff.statusCode, staff.body).toBe(403)
+    const other = await harness.token('customer', { customerId: otherManagerCustomer, sub: otherManagerUser })
+    expect((await send('POST', `/estimate-versions/${v.id}/decisions`, other, body)).statusCode).toBe(403)
+
+    const own = await harness.token('customer', { customerId: managerCustomer, sub: managerUser })
+    const decided = await send('POST', `/estimate-versions/${v.id}/decisions`, own, body)
+    expect(decided.statusCode, decided.body).toBe(200)
+    const version = decided.json() as EstimateVersion
+    expect(version.status).toBe('decided')
+    expect(version.approvals).toEqual([expect.objectContaining({ channel: 'portal', userId: managerUser })])
   })
 })
 

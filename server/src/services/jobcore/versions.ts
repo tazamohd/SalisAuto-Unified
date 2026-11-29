@@ -22,17 +22,20 @@ import {
   type LineDecisionsBody,
   type LineType,
   type PayerDecision,
+  type PayerType,
 } from '@salis/contract'
 import {
   computeInvoiceTotals,
   computeVersionTotals,
   legacyKindFor,
+  shouldAutoApprove,
   versionLineTotal,
 } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
-import { estimateApprovals, estimateLines, estimates, estimateVersions, jobCards } from '../../db/schema'
-import type { Principal, Tx } from '../../db/tenant'
-import { conflict, notFound, ruleViolated } from '../../http/errors'
+import { customers, estimateApprovals, estimateLines, estimates, estimateVersions, jobCards } from '../../db/schema'
+import { applyTenantContext, systemPrincipal, type Principal, type Tx } from '../../db/tenant'
+import { conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
+import { requireDifferentApprover } from '../../security/permissions'
 import type { RequestMeta } from '../../http/context'
 import { payerStrategyFor, type JobRow } from './payer-strategy'
 
@@ -428,26 +431,28 @@ export async function sendVersion(
   })
 
   const sent = await loadVersion(tx, row.id)
-  if (job && !row.supplementary) {
-    const strategy = payerStrategyFor(job.payerType)
-    const auto = strategy
-      ? await strategy.autoApproval(
-          { tx, principal, job, meta },
-          { supplementary: row.supplementary, totalInclVatHalalas: sent.totals.requested.totalHalalas },
-        )
-      : null
-    if (auto) {
-      const pending = sent.lines.filter((l) => !l.rework && l.decision === 'pending')
-      if (pending.length > 0) {
-        return decideLines(
-          tx,
-          principal,
-          row.id,
-          { decisions: pending.map((l) => ({ lineId: l.id, decision: 'approved' as const })) },
-          { channel: 'auto', userId: auto.userId, note: 'within the auto-approval limit' },
-          meta,
-        )
-      }
+  const strategy = job ? payerStrategyFor(job.payerType) : null
+  const auto = job && strategy ? await strategy.autoApproval({ tx, principal, job, meta }) : null
+  if (
+    job &&
+    auto &&
+    shouldAutoApprove({
+      payerType: job.payerType as PayerType,
+      supplementary: row.supplementary,
+      totalInclVatHalalas: sent.totals.requested.totalHalalas,
+      autoApprovalLimitHalalas: auto.limitHalalas,
+    })
+  ) {
+    const pending = sent.lines.filter((l) => !l.rework && l.decision === 'pending')
+    if (pending.length > 0) {
+      return decideLines(
+        tx,
+        principal,
+        row.id,
+        { decisions: pending.map((l) => ({ lineId: l.id, decision: 'approved' as const })) },
+        { channel: 'auto', userId: auto.userId, note: 'within the auto-approval limit' },
+        meta,
+      )
     }
   }
   await refreshAwaitingPayer(tx, row.jobCardId)
@@ -490,6 +495,77 @@ export interface DecisionActor {
    *  an auto-approval names the user who set the limit. */
   userId?: string
   note?: string | null
+  /** For a `portal` decision: the fleet the caller manages (`app_fleet()`
+   *  under the caller's own context), null when they manage none. */
+  payerFleetId?: string | null
+}
+
+/** Who may decide a version (HANDOFF §4 rule 5). Retail: the shop records the
+ *  customer's decision. Fleet: only that fleet's portal manager — the linkage
+ *  the fleet portal uses, a self-scoped customer flagged
+ *  `fleet_portal_manager` whose fleet (`app_fleet()`) holds the job card's
+ *  customer — and never the person who wrote the version. Insurance: no
+ *  insurer principal exists in this system yet, so nobody here may decide for
+ *  the insurer. An auto-approval is the system's path and is not judged here. */
+async function assertPayerMayDecide(
+  tx: Tx,
+  principal: Principal,
+  version: VersionRow,
+  job: JobRow | null,
+  actor: DecisionActor,
+): Promise<void> {
+  if (actor.channel === 'auto') return
+  if (!job || job.payerType === 'retail') {
+    if (actor.channel === 'portal') {
+      throw forbidden('A retail estimate is decided with the shop, which records the customer’s decision.')
+    }
+    return
+  }
+  if (job.payerType === 'fleet') {
+    const [customer] = job.customerId
+      ? await tx.select({ fleetId: customers.fleetId }).from(customers).where(eq(customers.id, job.customerId)).limit(1)
+      : []
+    const own = actor.channel === 'portal' && actor.payerFleetId && customer?.fleetId === actor.payerFleetId
+    if (!own) {
+      throw forbidden(`Job card ${job.code} is paid by a fleet. Only that fleet’s portal manager decides its estimate lines.`)
+    }
+  } else {
+    throw forbidden(
+      `Job card ${job.code} is paid by an insurer, and no insurer account is linked to decide on its behalf yet.`,
+    )
+  }
+  requireDifferentApprover(principal, version.createdBy)
+}
+
+/** A decision made by the signed-in caller. Garage staff decide under their
+ *  own context. A payer signed in from outside (self or external scope) holds
+ *  no row of the job-core tables (their `r_self` / `r_external` deny it), so
+ *  their own fleet is read under their context, and the version is then
+ *  decided under the system's — against their name — once
+ *  `assertPayerMayDecide` has bound them to the job's payer. */
+export async function decideAsCaller(
+  tx: Tx,
+  principal: Principal,
+  versionId: string,
+  body: Pick<LineDecisionsBody, 'decisions'> & { note?: string },
+  meta: Partial<RequestMeta>,
+): Promise<EstimateVersion> {
+  const outside = principal.scope === 'external' || principal.scope === 'self'
+  if (!outside) return decideLines(tx, principal, versionId, body, { channel: 'app', note: body.note ?? null }, meta)
+  const [own] = (await tx.execute(sql`select app_fleet() as fleet_id`)) as unknown as Array<{ fleet_id: string | null }>
+  await applyTenantContext(tx, systemPrincipal(principal.orgId, 'payer-portal'))
+  try {
+    return await decideLines(
+      tx,
+      principal,
+      versionId,
+      body,
+      { channel: 'portal', note: body.note ?? null, payerFleetId: own?.fleet_id ?? null },
+      meta,
+    )
+  } finally {
+    await applyTenantContext(tx, principal)
+  }
 }
 
 /** Records the payer's decision on lines of a sent version. Only pending,
@@ -504,6 +580,7 @@ export async function decideLines(
   meta: Partial<RequestMeta>,
 ): Promise<EstimateVersion> {
   const row = await lockVersion(tx, versionId)
+  await assertPayerMayDecide(tx, principal, row, await loadJobOf(tx, row.jobCardId), actor)
   if (row.status !== 'sent') {
     throw ruleViolated(`Version ${row.versionNo} is ${row.status}; the payer decides a sent version.`, 'status')
   }

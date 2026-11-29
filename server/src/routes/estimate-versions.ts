@@ -11,6 +11,8 @@
  *  A decision is recorded against the caller, with the time and the channel:
  *  `portal` for a payer signed in from outside (external or self scope),
  *  `app` for garage staff recording it. `auto` is never a caller's to claim.
+ *  A fleet or insurer version is the payer's alone: staff may not decide it
+ *  (`decideAsCaller`); a fleet's portal manager decides it with `portalcustomer:e`.
  *  Prices are the "Estimate prices" field rule's: a role it hides them from
  *  reads the work through `/jobs/:id/work-lines` instead. */
 import type { FastifyInstance, FastifyRequest } from 'fastify'
@@ -28,12 +30,13 @@ import { requirePermission } from '../security/permissions'
 import {
   createSupplement,
   createVersion,
-  decideLines,
+  decideAsCaller,
   listVersions,
   requestRevision,
   sendVersion,
 } from '../services/jobcore/versions'
 import type { RouteDeps } from './collections'
+import { CUSTOMER, requirePersona } from './portal'
 
 function parse<T>(schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { issues: { message: string; path: PropertyKey[] }[] } } }, body: unknown, what: string): T {
   const parsed = schema.safeParse(body ?? {})
@@ -101,10 +104,12 @@ export function registerEstimateVersionRoutes(app: FastifyInstance, deps: RouteD
 
   app.post('/estimate-versions/:id/decisions', async (request) => {
     const principal = principalOf(request)
-    requirePermission(principal, 'estimates', 'a')
+    /* Staff record a decision with approve authority on estimates. A payer
+     * signed in on its portal holds the portal's edit authority instead; which
+     * payer it is, and whether it may decide this version, is the service's. */
+    if (principal.scope === 'self') requirePersona(principal, CUSTOMER, 'e')
+    else requirePermission(principal, 'estimates', 'a')
     const body = parse(lineDecisionsBody, request.body, 'decision')
-    return withTenant(deps.db, principal, (tx) =>
-      decideLines(tx, principal, idOf(request), body, { channel: channelOf(principal), note: body.note ?? null }, metaOf(request)),
-    )
+    return withTenant(deps.db, principal, (tx) => decideAsCaller(tx, principal, idOf(request), body, metaOf(request)))
   })
 }

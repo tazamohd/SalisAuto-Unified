@@ -6,14 +6,17 @@
  *  payer strategy's own checks. These checks are **not** the garage's
  *  `workshop.gate*` toggles: no org decision switches them off.
  *
- *  They apply to every card on job core: a fleet or insurance payer, or a
- *  card with a job-core estimate version or a QC round. A retail card still on
- *  the legacy flow only (no version but the 0171 backfill, no round) keeps the
- *  legacy gates it had. */
+ *  They bind every card on qc → delivery. A card on job core (a fleet or
+ *  insurance payer, a job-core estimate version or a QC round) is judged on
+ *  its versions and rounds. A retail card still on the legacy flow only (no
+ *  version but the 0171 backfill, no round) is judged on the legacy records
+ *  that stand for them: an approved estimate for `lines_decided` and a full
+ *  pass of its latest `quality_control` attempt for `qc_passed`. Parts are
+ *  judged the same way for both. */
 import { and, desc, eq, isNull, sql } from 'drizzle-orm'
 import type { GateCheck, JobReleaseGate, PayerDecision, PayerType } from '@salis/contract'
-import { releaseGate } from '@salis/contract/rules'
-import { estimates, estimateVersions, jobPartRequests, qcRounds } from '../../db/schema'
+import { RELEASE_CHECK_KEYS, releaseGate } from '@salis/contract/rules'
+import { estimates, estimateVersions, jobPartRequests, qcRounds, qualityControl } from '../../db/schema'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { payerStrategyFor, type JobRow } from './payer-strategy'
@@ -63,8 +66,8 @@ async function partFacts(tx: Tx, jobCardId: string): Promise<{ outstanding: numb
 const NO_PAYER_RULES = (payerType: string): GateCheck => ({
   key: 'payer_rules',
   ok: false,
-  blockingReason: `No release rules are configured for the ${payerType} payer yet, so this job card cannot be released.`,
-  blockingReasonAr: `لم تُضبط قواعد التسليم للجهة الدافعة (${payerType}) بعد، لذا لا يمكن تسليم بطاقة العمل هذه.`,
+  blockingReason: `No release rules are configured for the ${payerType} payer yet, so this job card can neither start work nor be released.`,
+  blockingReasonAr: `لم تُضبط قواعد التسليم للجهة الدافعة (${payerType}) بعد، لذا لا يمكن بدء العمل على بطاقة العمل هذه ولا تسليمها.`,
 })
 
 export async function evaluateReleaseGate(
@@ -73,29 +76,80 @@ export async function evaluateReleaseGate(
   job: JobRow,
   meta: Partial<RequestMeta> = {},
 ): Promise<JobReleaseGate> {
+  const applies = await jobCoreApplies(tx, job)
   const lines = await liveLinesOfJob(tx, job.id)
-  const [latest] = await tx
-    .select({ passed: qcRounds.passed, roundNo: qcRounds.roundNo })
-    .from(qcRounds)
-    .where(and(eq(qcRounds.jobCardId, job.id), isNull(qcRounds.deletedAt)))
-    .orderBy(desc(qcRounds.roundNo))
-    .limit(1)
+  const latest = applies ? await latestRound(tx, job.id) : await legacyQcAsRound(tx, job.id)
   const parts = await partFacts(tx, job.id)
   const strategy = payerStrategyFor(job.payerType)
   const payerChecks = strategy ? await strategy.releaseChecks({ tx, principal, job, meta }) : [NO_PAYER_RULES(job.payerType)]
   const result = releaseGate({
     lines: lines.map((l) => ({ decision: l.payerDecision as PayerDecision, rework: l.isRework })),
-    latestQcRound: latest ?? null,
+    latestQcRound: latest,
     partsOutstanding: parts.outstanding,
     partsMismatched: parts.mismatched,
     payerChecks,
   })
-  return {
-    jobCardId: job.id,
-    payerType: job.payerType as PayerType,
-    applies: await jobCoreApplies(tx, job),
-    ...result,
+  if (!applies && !(await hasApprovedEstimate(tx, job.id))) {
+    const index = result.checks.findIndex((c) => c.key === RELEASE_CHECK_KEYS.linesDecided)
+    result.checks[index] = NO_APPROVED_ESTIMATE
+    result.canRelease = false
   }
+  return { jobCardId: job.id, payerType: job.payerType as PayerType, applies, ...result }
+}
+
+const NO_APPROVED_ESTIMATE: GateCheck = {
+  key: RELEASE_CHECK_KEYS.linesDecided,
+  ok: false,
+  blockingReason: 'This job card has no approved estimate, so none of its work is decided by the payer.',
+  blockingReasonAr: 'لا يوجد تقدير معتمد لبطاقة العمل هذه، لذا لم تقرر الجهة الدافعة أي عمل فيها.',
+}
+
+async function latestRound(tx: Tx, jobCardId: string): Promise<{ passed: boolean; roundNo: number } | null> {
+  const [row] = await tx
+    .select({ passed: qcRounds.passed, roundNo: qcRounds.roundNo })
+    .from(qcRounds)
+    .where(and(eq(qcRounds.jobCardId, jobCardId), isNull(qcRounds.deletedAt)))
+    .orderBy(desc(qcRounds.roundNo))
+    .limit(1)
+  return row ?? null
+}
+
+/** A legacy card's latest `quality_control` attempt, read as a round: it
+ *  passes only as a full pass — the attempt's decision is a pass (a row from
+ *  before 0144 carries only `passed`) and no item of its checklist failed. */
+async function legacyQcAsRound(tx: Tx, jobCardId: string): Promise<{ passed: boolean; roundNo: number } | null> {
+  const attempts = await tx
+    .select({ result: qualityControl.result, passed: qualityControl.passed, checklist: qualityControl.checklist })
+    .from(qualityControl)
+    .where(and(eq(qualityControl.jobCardId, jobCardId), isNull(qualityControl.deletedAt)))
+    .orderBy(desc(qualityControl.createdAt), desc(qualityControl.id))
+  const latest = attempts[0]
+  if (!latest) return null
+  const decidedPass = latest.result === 'pass' || (latest.result === null && latest.passed)
+  const items = Array.isArray(latest.checklist) ? (latest.checklist as Array<{ passed?: unknown }>) : []
+  return { passed: decidedPass && items.every((item) => item?.passed !== false), roundNo: attempts.length }
+}
+
+async function hasApprovedEstimate(tx: Tx, jobCardId: string): Promise<boolean> {
+  const [row] = await tx
+    .select({ id: estimates.id })
+    .from(estimates)
+    .where(and(eq(estimates.jobCardId, jobCardId), eq(estimates.status, 'approved'), isNull(estimates.deletedAt)))
+    .limit(1)
+  return Boolean(row)
+}
+
+/** What the payer adds before repair may start (`PayerStrategy.canStartWork`).
+ *  No garage toggle switches it off; a payer with no strategy registered
+ *  cannot start work, for the same reason it cannot be released. */
+export async function startWorkChecks(
+  tx: Tx,
+  principal: Principal,
+  job: JobRow,
+  meta: Partial<RequestMeta> = {},
+): Promise<GateCheck[]> {
+  const strategy = payerStrategyFor(job.payerType)
+  return strategy ? strategy.canStartWork({ tx, principal, job, meta }) : [NO_PAYER_RULES(job.payerType)]
 }
 
 /** The latest QC decision across the legacy `quality_control` attempts and job

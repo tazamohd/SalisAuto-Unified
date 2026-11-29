@@ -40,7 +40,7 @@ import { conflict } from '../http/errors'
 import type { RequestMeta } from '../http/context'
 import { approvedWorkLines } from './job-work-lines'
 import { readOrgDecision } from './org-decisions'
-import { evaluateReleaseGate, jobCoreApplies, latestQcRoundDecision } from '../services/jobcore/release-gate'
+import { evaluateReleaseGate, latestQcRoundDecision, startWorkChecks } from '../services/jobcore/release-gate'
 
 type JobRow = typeof jobCards.$inferSelect
 
@@ -230,17 +230,23 @@ export async function checkJobStageGates(
   const policy = await readStageGatePolicy(tx, orgId)
   const failure = checkStageGates(from, to, policy, await stageGateFacts(tx, job.id, from, to))
   if (failure) return failure
-  /* Job core's release gate (HANDOFF §4 rule 3): every line decided by the
-   * payer, the latest QC round 6/6, parts issued and matched, and the payer's
-   * own checks. It reads no `workshop.gate*` decision, so no garage policy
-   * switches it off. It binds every card on job core (`jobCoreApplies`). */
-  if (from === 'qc' && to === 'delivery') {
+  /* Job core (HANDOFF §4 rules 2–3). Neither reads a `workshop.gate*`
+   * decision, so no garage policy switches them off:
+   * - estimate → repair: the payer strategy's `canStartWork`;
+   * - qc → delivery: the release gate — every line decided by the payer, QC
+   *   passed in full, parts issued and matched, and the payer's own checks —
+   *   for every card, a legacy one judged on its legacy records. */
+  if ((from === 'estimate' && to === 'repair') || (from === 'qc' && to === 'delivery')) {
     const [card] = await tx.select().from(jobCards).where(eq(jobCards.id, job.id)).limit(1)
-    if (card && (await jobCoreApplies(tx, card))) {
-      const gate = await evaluateReleaseGate(tx, systemPrincipal(orgId, 'release-gate'), card)
-      const blocked = gate.checks.find((c) => !c.ok)
+    if (card) {
+      const system = systemPrincipal(orgId, from === 'qc' ? 'release-gate' : 'start-work-gate')
+      const checks =
+        from === 'qc' ? (await evaluateReleaseGate(tx, system, card)).checks : await startWorkChecks(tx, system, card)
+      const blocked = checks.find((c) => !c.ok)
       if (blocked) {
-        return { code: 'rule_violated', message: blocked.blockingReason ?? 'Release is blocked.', field: `releaseGate.${blocked.key}` }
+        const prefix = from === 'qc' ? 'releaseGate' : 'startWork'
+        const fallback = from === 'qc' ? 'Release is blocked.' : 'Work cannot start yet.'
+        return { code: 'rule_violated', message: blocked.blockingReason ?? fallback, field: `${prefix}.${blocked.key}` }
       }
     }
   }

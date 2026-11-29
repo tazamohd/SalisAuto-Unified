@@ -42,9 +42,11 @@ export interface PayerStrategy {
   /** The invoices release produces (fleet: one B2B; insurance: B2B to the
    *  insurer plus a B2C deductible). Drafts only: issuing them is billing's. */
   invoicesOnRelease(ctx: PayerContext): Promise<InvoiceDraft[]>
-  /** The user an auto-approval is recorded against, or null when this version
-   *  does not approve itself. Never called for a supplementary version. */
-  autoApproval(ctx: PayerContext, version: { supplementary: boolean; totalInclVatHalalas: number }): Promise<{ userId: string } | null>
+  /** The payer's auto-approval limit (incl. VAT) and the user an
+   *  auto-approval is recorded against, or null when this payer sets none.
+   *  Whether a version approves itself is the contract's `shouldAutoApprove`,
+   *  never the strategy's: a supplement never does, whatever the limit. */
+  autoApproval(ctx: PayerContext): Promise<{ userId: string; limitHalalas: number | null } | null>
 }
 
 const registry = new Map<PayerType, PayerStrategy>()
