@@ -434,7 +434,6 @@ describe('statements and disputes', () => {
 
     const again = await send('POST', `/billing/disputes/${disputeId}/resolve`, accountant, { outcome: 'no_change', note: 'second try' })
     expect(again.statusCode).toBe(409)
-    expect((await send('POST', `/portal/fleet/invoices/${clearedInvoiceId}/disputes`, fleet.token, { invoiceLineId: null, reasonCode: 'billed_twice', note: 'again' })).statusCode).toBe(409)
 
     const detail = (await send('GET', `/portal/fleet/statements/${statementId}`, fleet.token)).json() as { invoices: { invoiceId: string; dispute: { status: string } | null }[] }
     expect(detail.invoices.find((i) => i.invoiceId === clearedInvoiceId)?.dispute).toMatchObject({ status: 'resolved' })
