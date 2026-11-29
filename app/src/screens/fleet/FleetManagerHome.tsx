@@ -255,7 +255,7 @@ function VehiclesTable({ rows, onPickupCode }: { rows: readonly FleetVehicleInSe
                 <BiLabel label="Confirm" size="sm" inline className="[&>span]:text-inherit" />
               </Button>
               <Button variant="secondary" loading={decide.isPending} onClick={() => decide.mutate({ jobCardId: row.jobCardId, decision: 'decline' })}>
-                <BiLabel label="Not ours" size="sm" inline />
+                <BiLabel label="Not ours" size="sm" inline className="[&>span]:text-inherit" />
               </Button>
             </div>
           )
@@ -263,7 +263,7 @@ function VehiclesTable({ rows, onPickupCode }: { rows: readonly FleetVehicleInSe
         if (row.action === 'pickup') {
           return (
             <Button variant="secondary" onClick={onPickupCode}>
-              <BiLabel label="Pickup code" size="sm" inline />
+              <BiLabel label="Pickup code" size="sm" inline className="[&>span]:text-inherit" />
             </Button>
           )
         }
@@ -471,7 +471,7 @@ function Requests() {
             </span>
             {row.cancellable ? (
               <Button variant="secondary" loading={cancel.isPending} onClick={() => cancel.mutate(row.id)}>
-                <BiLabel label="Cancel request" size="sm" inline />
+                <BiLabel label="Cancel request" size="sm" inline className="[&>span]:text-inherit" />
               </Button>
             ) : null}
           </li>
@@ -603,7 +603,7 @@ function Settings() {
         </Field>
         <div>
           <Button variant="secondary" type="submit" loading={setPickup.isPending} disabled={!/^\d{6}$/.test(code)}>
-            <BiLabel label={terms.pickupCodeSet ? 'Change the pickup code' : 'Set the pickup code'} size="sm" inline />
+            <BiLabel label={terms.pickupCodeSet ? 'Change the pickup code' : 'Set the pickup code'} size="sm" inline className="[&>span]:text-inherit" />
           </Button>
         </div>
       </form>

@@ -159,7 +159,7 @@ function IssueStatements() {
           <Input type="month" dir="ltr" value={month} onChange={(event) => setMonth(event.target.value)} />
         </Field>
         <Button variant="secondary" type="submit" loading={issue.isPending} disabled={!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)}>
-          <BiLabel label="Issue this month's statements" size="sm" inline />
+          <BiLabel label="Issue this month's statements" size="sm" inline className="[&>span]:text-inherit" />
         </Button>
       </form>
       <WriteError error={error} title="Couldn't issue the statements" text={errorText} />
@@ -201,8 +201,16 @@ function Invoices({ data }: { data: FleetBillingOverview }) {
           )}
           {row.billingStatus === 'rejected'
             ? row.rejectionReasons.map((reason, index) => (
-                <span key={index} className="text-xs text-orange-ink">
-                  {reason.message}
+                <span key={index} className="flex flex-col gap-0.5 text-xs text-orange-ink">
+                  <span className="inline-flex flex-wrap items-center gap-2">
+                    <BiLabel label="Rejection reason" size="sm" inline />
+                    {reason.code ? (
+                      <span dir="ltr" className="font-mono">
+                        {reason.code}
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="text-muted">{reason.message}</span>
                 </span>
               ))
             : null}
@@ -412,11 +420,11 @@ function OverrideDecision({ override }: { override: FleetReleaseOverrideView }) 
         </Button>
         {declining ? (
           <Button variant="secondary" loading={decide.isPending} disabled={note.trim() === ''} onClick={() => decide.mutate('decline')}>
-            <BiLabel label="Decline with reason" size="sm" inline />
+            <BiLabel label="Decline with reason" size="sm" inline className="[&>span]:text-inherit" />
           </Button>
         ) : (
           <Button variant="secondary" onClick={() => setDeclining(true)}>
-            <BiLabel label="Decline" size="sm" inline />
+            <BiLabel label="Decline" size="sm" inline className="[&>span]:text-inherit" />
           </Button>
         )}
       </div>
@@ -488,7 +496,7 @@ function DisputeDecision({ dispute, invoiceCode }: { dispute: InvoiceDisputeView
               <BiLabel label="Accept and issue credit note" size="sm" inline className="[&>span]:text-inherit" />
             </Button>
             <Button variant="secondary" onClick={() => setMode('decline')}>
-              <BiLabel label="Decline with reason" size="sm" inline />
+              <BiLabel label="Decline with reason" size="sm" inline className="[&>span]:text-inherit" />
             </Button>
           </>
         )}
@@ -613,10 +621,10 @@ function NoticeDecision({ notice, data }: { notice: FleetPaymentNoticeView; data
             <BiLabel label="Allocate" size="sm" inline className="[&>span]:text-inherit" />
           </Button>
           <Button variant="secondary" onClick={() => setMode('choose')}>
-            <BiLabel label="Choose invoices" size="sm" inline />
+            <BiLabel label="Choose invoices" size="sm" inline className="[&>span]:text-inherit" />
           </Button>
           <Button variant="secondary" onClick={() => setMode('reject')}>
-            <BiLabel label="Reject the notice" size="sm" inline />
+            <BiLabel label="Reject the notice" size="sm" inline className="[&>span]:text-inherit" />
           </Button>
         </div>
       )}

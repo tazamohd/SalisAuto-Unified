@@ -314,7 +314,7 @@ function Decision({ detail, versionId }: { detail: FleetApprovalDetail; versionI
               </span>
             </Button>
             <Button variant="secondary" loading={decide.isPending} onClick={askRevision}>
-              <BiLabel label="Ask for a revision" size="sm" inline />
+              <BiLabel label="Ask for a revision" size="sm" inline className="[&>span]:text-inherit" />
             </Button>
             {confirmReject ? (
               <span className="inline-flex flex-wrap items-center gap-2" role="group" aria-label={t('Confirm rejecting everything')}>
@@ -328,7 +328,7 @@ function Decision({ detail, versionId }: { detail: FleetApprovalDetail; versionI
               </span>
             ) : (
               <Button variant="secondary" className="text-orange-ink" onClick={() => setConfirmReject(true)}>
-                <BiLabel label="Reject all" size="sm" inline />
+                <BiLabel label="Reject all" size="sm" inline className="[&>span]:text-inherit" />
               </Button>
             )}
           </div>

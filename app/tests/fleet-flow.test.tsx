@@ -218,8 +218,8 @@ describe('G2 · Fleet estimate', () => {
 
 describe('G3 · Fleet repair and QC', () => {
   const passAll = async () => {
-    for (const name of ['Road test', 'No warning lights', 'Fluid levels', 'Wheel-nut torque', 'No leaks', 'Clean, no new damage vs check-in photos']) {
-      fireEvent.click(screen.getByRole('button', { name: `${name} · Pass` }))
+    for (const name of ['Road test', 'No warning lights', 'Fluid levels correct', 'Wheel nuts torqued to spec', 'No leaks', 'Clean, no new damage']) {
+      fireEvent.click(within(screen.getByRole('radiogroup', { name: new RegExp(name) })).getByLabelText('Pass'))
     }
   }
 
@@ -250,12 +250,12 @@ describe('G3 · Fleet repair and QC', () => {
     renderScreen(FleetRepairQc, { role: 'qc', route: `/fleet-repair-qc?job=${ID(5)}` })
 
     const record = await screen.findByRole('button', { name: /Record the quality check/ })
-    for (const name of ['Road test', 'No warning lights', 'Fluid levels', 'Wheel-nut torque', 'No leaks']) {
-      fireEvent.click(screen.getByRole('button', { name: `${name} · Pass` }))
+    for (const name of ['Road test', 'No warning lights', 'Fluid levels correct', 'Wheel nuts torqued to spec', 'No leaks']) {
+      fireEvent.click(within(screen.getByRole('radiogroup', { name: new RegExp(name) })).getByLabelText('Pass'))
     }
-    fireEvent.click(screen.getByRole('button', { name: 'Clean, no new damage vs check-in photos · Fail' }))
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: /Clean, no new damage/ })).getByLabelText('Fail'))
     expect(record).toBeDisabled()
-    fireEvent.change(screen.getByLabelText(/^Why it failed/), { target: { value: 'Scratch on the left door' } })
+    fireEvent.change(screen.getByLabelText(/^Reason · Clean, no new damage/), { target: { value: 'Scratch on the left door' } })
     fireEvent.click(screen.getByRole('button', { name: /Add a rework line/ }))
     fireEvent.change(screen.getByLabelText(/^Description/), { target: { value: 'Polish the left door' } })
     await waitFor(() => expect(record).toBeEnabled())

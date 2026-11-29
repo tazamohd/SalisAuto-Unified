@@ -260,7 +260,7 @@ function Invoices({ statement, onDispute }: { statement: FleetStatementView; onD
       cell: (row) =>
         row.zatcaStatus === 'cleared' && !row.dispute ? (
           <Button variant="secondary" aria-label={`${t('Dispute')} · ${row.code}`} onClick={() => onDispute(row)}>
-            <BiLabel label="Dispute" size="sm" inline />
+            <BiLabel label="Dispute" size="sm" inline className="[&>span]:text-inherit" />
           </Button>
         ) : (
           <span className="text-muted">—</span>

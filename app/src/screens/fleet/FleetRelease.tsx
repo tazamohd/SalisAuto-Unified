@@ -271,7 +271,7 @@ function Collector({ view, jobCardId }: { view: FleetReleaseView; jobCardId: str
       ) : null}
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" loading={verify.isPending} disabled={!complete} onClick={() => verify.mutate()}>
-          <BiLabel label="Check the collector" size="sm" inline />
+          <BiLabel label="Check the collector" size="sm" inline className="[&>span]:text-inherit" />
         </Button>
         <Button type="submit" loading={issue.isPending} disabled={!complete}>
           <BiLabel label={view.releaseMode === 'on_account' ? 'Issue gate pass on account' : 'Issue gate pass'} size="sm" inline className="[&>span]:text-inherit" />

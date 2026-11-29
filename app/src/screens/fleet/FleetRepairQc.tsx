@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { QC_ITEM_KEYS, QC_ITEM_LABELS, type EstimateVersionLine, type LineType, type QcItemKey, type QcRound } from '@contract'
+import { QC_ITEM_KEYS, QC_ITEM_LABELS, type EstimateVersionLine, type LineType, type QcRound } from '@contract'
 import { Alert } from '@/components/ui/Alert'
 import { BiLabel } from '@/components/ui/BiLabel'
 import { Button } from '@/components/ui/Button'
@@ -12,6 +12,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { MonoId } from '@/components/ui/MonoId'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { QcChecklist, type QcResult } from '@/components/ui/QcChecklist'
 import { Select } from '@/components/ui/Select'
 import { EmptyState, Loading } from '@/components/ui/States'
 import { StatusChip } from '@/components/ui/StatusChip'
@@ -34,10 +35,6 @@ import { Field, FleetFlowUnavailable, FleetLinesEditor, ReadError, WriteError, s
 const TYPE_LABEL = { part: 'Part', labour: 'Labour', paint: 'Paint' } as const
 const REWORK_TYPES: readonly LineType[] = ['labour', 'part', 'paint']
 
-interface ItemState {
-  pass: boolean | null
-  reason: string
-}
 interface ReworkDraft {
   type: LineType
   description: string
@@ -155,25 +152,21 @@ function ApprovedWork({ estimateId }: { estimateId: string }) {
   )
 }
 
-function blankItems(): Record<QcItemKey, ItemState> {
-  return Object.fromEntries(QC_ITEM_KEYS.map((key) => [key, { pass: null, reason: '' }])) as Record<QcItemKey, ItemState>
-}
-
 function Round({ jobId, nextRound }: { jobId: string; nextRound: number }) {
   const { t } = usePreferences()
-  const local = useLocalized()
   const errorText = useErrorText()
   const toast = useToast()
   const client = useQueryClient()
-  const [items, setItems] = useState<Record<QcItemKey, ItemState>>(blankItems)
+  const [qc, setQc] = useState<QcResult | null>(null)
+  const [resetKey, setResetKey] = useState(0)
   const [rework, setRework] = useState<ReworkDraft[]>([])
   const [outcome, setOutcome] = useState<{ reworkRequired: boolean } | null>(null)
-  const patch = (key: QcItemKey, change: Partial<ItemState>) => setItems((current) => ({ ...current, [key]: { ...current[key], ...change } }))
   const patchRework = (index: number, change: Partial<ReworkDraft>) =>
     setRework((current) => current.map((row, i) => (i === index ? { ...row, ...change } : row)))
-  const anyFail = QC_ITEM_KEYS.some((key) => items[key].pass === false)
-  const answered = QC_ITEM_KEYS.every((key) => items[key].pass !== null)
-  const reasons = QC_ITEM_KEYS.every((key) => items[key].pass !== false || items[key].reason.trim() !== '')
+  const answers = qc?.answers ?? {}
+  const anyFail = QC_ITEM_KEYS.some((key) => answers[key]?.result === 'fail')
+  const answered = QC_ITEM_KEYS.every((key) => answers[key])
+  const reasons = qc?.reasonsComplete ?? false
   const reworkOk = !anyFail || rework.every((line) => line.description.trim() !== '' && Number(line.qty) > 0)
   const ready = answered && reasons && reworkOk
   const record = useMutation({
@@ -181,8 +174,8 @@ function Round({ jobId, nextRound }: { jobId: string; nextRound: number }) {
       fleetFlowApi!.recordQcRound(jobId, {
         items: QC_ITEM_KEYS.map((key) => ({
           key,
-          pass: items[key].pass === true,
-          ...(items[key].pass === false ? { reason: items[key].reason.trim() } : {}),
+          pass: answers[key]?.result === 'pass',
+          ...(answers[key]?.result === 'fail' ? { reason: answers[key]!.reason.trim() } : {}),
         })),
         ...(anyFail && rework.length > 0
           ? { rework: rework.map((line) => ({ type: line.type, description: line.description.trim(), qty: Number(line.qty) })) }
@@ -190,7 +183,8 @@ function Round({ jobId, nextRound }: { jobId: string; nextRound: number }) {
       }),
     onSuccess: (result) => {
       setOutcome({ reworkRequired: result.reworkRequired })
-      setItems(blankItems())
+      setResetKey((k) => k + 1)
+      setQc(null)
       setRework([])
       toast.show({ title: t(result.round.passed ? 'Quality check passed' : 'Quality check failed') })
       void client.invalidateQueries({ queryKey: ['fleet-qc-rounds', jobId] })
@@ -224,44 +218,7 @@ function Round({ jobId, nextRound }: { jobId: string; nextRound: number }) {
           if (ready) record.mutate()
         }}
       >
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
-          {QC_ITEM_KEYS.map((key) => {
-            const name = local(QC_ITEM_LABELS[key])
-            const state = items[key]
-            return (
-              <li key={key} className="flex flex-col gap-2 rounded-md border border-border p-3">
-                <fieldset className="m-0 flex flex-wrap items-center gap-3 border-0 p-0">
-                  <legend className="sr-only">{name}</legend>
-                  <span className="min-w-0 flex-1 text-sm font-semibold text-heading">{name}</span>
-                  {([true, false] as const).map((value) => (
-                    <button
-                      key={String(value)}
-                      type="button"
-                      aria-pressed={state.pass === value}
-                      aria-label={`${name} · ${t(value ? 'Pass' : 'Fail')}`}
-                      onClick={() => patch(key, { pass: value })}
-                      className={`inline-flex h-11 min-w-24 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue ${
-                        state.pass === value
-                          ? value
-                            ? 'border-salis-blue bg-salis-blue text-white'
-                            : 'border-salis-orange bg-salis-orange text-white'
-                          : 'border-border-strong bg-card text-body'
-                      }`}
-                    >
-                      <Icon name={value ? 'Check' : 'X'} size={16} />
-                      <span>{t(value ? 'Pass' : 'Fail')}</span>
-                    </button>
-                  ))}
-                </fieldset>
-                {state.pass === false ? (
-                  <Field label="Why it failed">
-                    <Input value={state.reason} maxLength={500} onChange={(event) => patch(key, { reason: event.target.value })} />
-                  </Field>
-                ) : null}
-              </li>
-            )
-          })}
-        </ul>
+        <QcChecklist key={resetKey} onResult={setQc} />
         {anyFail ? (
           <fieldset className="m-0 flex flex-col gap-3 rounded-md border border-border p-3">
             <legend className="px-1 text-sm font-semibold text-heading">{t('Rework to do (never billed)')}</legend>
