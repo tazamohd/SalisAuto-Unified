@@ -324,7 +324,9 @@ async function rebuiltDraftFor(tx: Tx, principal: Principal, rejected: InvoiceRo
   const payerCustomer = async (d: InvoiceDraft) => (d.payerPartnerId ? (await partnerRow(tx, d.payerPartnerId))?.customerId ?? null : job.customerId)
   const matching: InvoiceDraft[] = []
   for (const d of drafts) if ((await payerCustomer(d)) === rejected.customerId) matching.push(d)
-  const draft = matching.length === 1 ? matching[0] : drafts.length === 1 ? drafts[0] : undefined
+  /* Only this payer's own draft: a card's single draft for someone else is
+   *  never borrowed. */
+  const draft = matching.length === 1 ? matching[0] : undefined
   if (!draft || draft.lines.length === 0) {
     throw refuse('rule_violated', 'Nothing on this card is billable to this payer.', 'لا يوجد ما يُفوتر لهذا الدافع في هذه البطاقة.', 'patch.rebuildLines')
   }
