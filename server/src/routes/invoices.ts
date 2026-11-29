@@ -82,7 +82,7 @@ import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { ApiError, badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { autoAdvanceJob } from './stage-gates'
-import { registerBillingRoutes } from './billing'
+import { registerBillingRoutes, type BillingIssuers } from './billing'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import { collectionByKey } from '../registry'
 import { redact, requireApproval, requirePermission } from '../security/permissions'
@@ -243,7 +243,7 @@ export async function once<T>(
   return { status: args.status, body }
 }
 
-export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDeps): void {
+export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDeps): BillingIssuers {
   /* --------------------------------------------------------------- create */
   app.post('/invoices', async (request, reply) => {
     const principal = principalOf(request)
@@ -1712,6 +1712,9 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
 
   /* Billing core (C3): its routes issue through the two flows above. */
   registerBillingRoutes(app, deps, { issueInvoice, issueCreditNote })
+  /* Handed out so the gate pass can queue a card's drafts through this same
+   *  issue flow (C5/C6 gap A). */
+  return { issueInvoice, issueCreditNote }
 }
 
 /** The synchronous clearance attempt that follows an issue's commit. The

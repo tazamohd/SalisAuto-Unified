@@ -613,6 +613,18 @@ export class ZatcaService {
         reason: `ZATCA ${mode}: ${result.status}`,
         source: 'job',
       })
+      /* C6: once the policyholder's deductible invoice is cleared or
+       * reported, the deductible the desk already took is allocated to it.
+       * In a savepoint, so a refused allocation never undoes the settlement;
+       * the payment then stays unallocated for finance. Loaded lazily: the
+       * insurance service imports billing, which imports this module. */
+      if (accepted && invoice.jobCardId) {
+        const jobCardId = invoice.jobCardId
+        const { allocateDeductiblePayment } = await import('../services/insurance/claims')
+        await tx
+          .transaction((sp) => allocateDeductiblePayment(sp as unknown as Tx, { ...principal, orgId: invoice.orgId, branchId: invoice.branchId }, jobCardId, {}))
+          .catch((cause: unknown) => this.log?.warn({ err: cause, invoiceId: invoice.id }, 'deductible allocation after ZATCA settlement refused'))
+      }
     } else if (row.documentType === 'debit_note') {
       const [note] = await tx.select().from(debitNotes).where(eq(debitNotes.id, row.documentId)).for('update')
       if (!note) return

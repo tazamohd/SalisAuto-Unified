@@ -25,13 +25,14 @@
  */
 import { randomBytes } from 'node:crypto'
 import { and, eq, gt, isNull } from 'drizzle-orm'
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
 import { GATE_PASS_VALIDITY_HOURS, fleetCollector, gatePassScanBody, type CustomerGatePassResponse } from '@salis/contract'
-import { GATE_PASS_PAYMENT_DECISION, checkGatePassRelease } from '@salis/contract/rules'
+import { GATE_PASS_PAYMENT_DECISION, checkGatePassRelease, defaultKind } from '@salis/contract/rules'
+import type { InvoiceKind } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
-import { gatePasses } from '../db/schema'
-import { systemPrincipal, withTenant } from '../db/tenant'
+import { gatePasses, invoices } from '../db/schema'
+import { systemPrincipal, withTenant, type Principal } from '../db/tenant'
 import { ApiError, badRequest, conflict, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
@@ -45,6 +46,17 @@ import { onAccountStanding } from '../accounting/on-account'
 import { latestGatePass, presentCustomerPass } from '../services/customer-gate-pass'
 import { fleetGatePass, type FleetGatePassOutcome } from '../services/fleet/desk'
 import { parseFleetBody, pickupCodeWrong } from './fleet-flow'
+import type { BillingIssuers } from './billing'
+import type { ZatcaService } from '../zatca/service'
+import { assertZatcaReady, setDraftKind } from '../services/billing'
+import { allocateDeductiblePayment } from '../services/insurance/claims'
+
+export interface GatePassRouteDeps extends RouteDeps {
+  zatca?: ZatcaService
+  /** The invoice issue flow of `routes/invoices.ts`; without it the card's
+   *  drafts are left for the desk to submit. */
+  issuers?: BillingIssuers
+}
 
 /** Crockford base32 minus the letters a shop floor misreads as numbers
  *  (`I`/`L` for `1`, `O` for `0`) — the code is read off a phone screen at a
@@ -80,7 +92,50 @@ function jobsDef() {
   return found
 }
 
-export function registerGatePassRoutes(app: FastifyInstance, deps: RouteDeps): void {
+export function registerGatePassRoutes(app: FastifyInstance, deps: GatePassRouteDeps): void {
+  /** Gap A (C5/C6): once the car has a pass, the card's draft invoices are
+   *  queued for ZATCA through billing's own submit path (sign, chain, queue).
+   *  ZATCA not configured for the tenant: they stay drafts, in billing's
+   *  existing not-configured state, and nothing is pretended. A refused issue
+   *  (an approval ceiling, a missing buyer field) leaves that draft for the
+   *  desk; the pass already stands. */
+  async function queueCardInvoices(request: FastifyRequest, principal: Principal, jobCardId: string): Promise<void> {
+    const issuers = deps.issuers
+    if (!issuers) return
+    const drafts = await withTenant(deps.db, principal, async (tx) => {
+      try {
+        await assertZatcaReady(deps.zatca, tx, principal.orgId)
+      } catch {
+        return []
+      }
+      const rows = await tx
+        .select()
+        .from(invoices)
+        .where(and(eq(invoices.jobCardId, jobCardId), eq(invoices.status, 'draft'), isNull(invoices.zatcaStatus), isNull(invoices.deletedAt)))
+      const ready: { id: string; kind: InvoiceKind }[] = []
+      for (const row of rows) {
+        const kind = (row.invoiceKind as InvoiceKind | null) ?? defaultKind(row.buyerVatNumber)
+        try {
+          await tx.transaction((sp) => setDraftKind(sp as unknown as typeof tx, principal, row, kind))
+          ready.push({ id: row.id, kind })
+        } catch (cause) {
+          request.log.warn({ err: cause, invoiceId: row.id }, 'gate pass: draft left for the desk')
+        }
+      }
+      return ready
+    })
+    for (const draft of drafts) {
+      await issuers.issueInvoice(request, principal, draft.id, { kind: draft.kind }).catch((cause: unknown) => {
+        request.log.warn({ err: cause, invoiceId: draft.id }, 'gate pass: ZATCA submission left for the desk')
+      })
+    }
+    if (drafts.length > 0) {
+      await withTenant(deps.db, principal, (tx) => allocateDeductiblePayment(tx, principal, jobCardId, metaOf(request))).catch((cause: unknown) => {
+        request.log.warn({ err: cause, jobCardId }, 'gate pass: deductible allocation left for finance')
+      })
+    }
+  }
+
   /** `POST /job-cards/:id/gate-pass` — issue a pass for a job card.
    *
    *  Idempotent in the way a desk needs it to be: a job card may hold one
@@ -203,9 +258,11 @@ export function registerGatePassRoutes(app: FastifyInstance, deps: RouteDeps): v
     if (outcome.fleet) {
       /* The wrong code is on record and the fleet was told; now refuse. */
       if (outcome.fleet.kind === 'wrong_code') throw pickupCodeWrong()
+      await queueCardInvoices(request, principal, jobCardIdParam)
       reply.code(outcome.fleet.created ? 201 : 200)
       return outcome.fleet.result
     }
+    if (outcome.created) await queueCardInvoices(request, principal, String(outcome.row.jobCardId ?? jobCardIdParam))
     reply.code(outcome.created ? 201 : 200)
     return presentRow(passesDef(), principal, outcome.row)
   })
