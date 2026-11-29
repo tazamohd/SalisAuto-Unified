@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, within } from '@testing-library/react'
+import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 import { expectNoServerGap, expectServerGap } from '../helpers/server-gap'
 /* Static named imports so the registry's component-test detector credits this
@@ -370,5 +371,92 @@ describe('live BI screens', () => {
     renderWithProviders(<FixtureProfit />, { role: 'owner' })
     expect(await screen.findByText('Demo data')).toBeInTheDocument()
     expect(screen.queryByText('Live data')).not.toBeInTheDocument()
+  })
+})
+
+/** Section 2 — Technician Performance on a phone (390x844).
+ *
+ *  StatRow is one full-width card per figure on a phone, which puts four
+ *  screens of scroll between the header and the roster. The phone reads the
+ *  same four figures two to a row, and the roster's own rows become cards. */
+describe('TechnicianPerformance — the phone composition', () => {
+  afterEach(() => setViewportWidth(1280))
+
+  const hrApi = () => ({
+    technicianLeaderboard: vi.fn(async () => ({
+      rankedBy: 'jobsCompleted',
+      completedStatuses: ['completed', 'delivered'],
+      excludedInvoiceStatuses: ['draft', 'cancelled'],
+      counted: { technicians: 2, jobCards: 10, assignedJobCards: 8, completedJobCards: 6, ratedJobCards: 3, invoices: 4 },
+      rows: [
+        {
+          technicianId: 't1',
+          name: 'Saeed Al-Zahrani',
+          specialty: 'Engine',
+          jobsAssigned: 4,
+          jobsCompleted: 3,
+          invoiceCount: 2,
+          invoicedHalalas: 3_000_00,
+          ratedJobs: 2,
+          avgRatingTenths: 45,
+        },
+      ],
+    })),
+    timesheetSummary: vi.fn(),
+  })
+
+  it('reads the figures two to a row and the roster as cards', async () => {
+    live.hr = hrApi()
+    setViewportWidth(390)
+    const { container } = renderWithProviders(<TechnicianPerformance />, { role: 'owner' })
+
+    expect(await screen.findByText('Saeed Al-Zahrani')).toBeInTheDocument()
+    const figures = container.querySelector('dl[aria-label="Key figures"]')
+    expect(figures).not.toBeNull()
+    expect(figures!.className).toMatch(/grid-cols-2/)
+    expect(within(figures as HTMLElement).getByText('Technicians')).toBeInTheDocument()
+
+    /* The roster is cards, not a table, and carries the same ratio. */
+    expect(container.querySelector('table')).toBeNull()
+    expect(screen.getByText('3 / 4')).toBeInTheDocument()
+  })
+
+  it('keeps the stat row and the table on a desktop', async () => {
+    live.hr = hrApi()
+    const { container } = renderWithProviders(<TechnicianPerformance />, { role: 'owner' })
+
+    expect(await screen.findByText('Saeed Al-Zahrani')).toBeInTheDocument()
+    expect(container.querySelector('dl[aria-label="Key figures"]')).toBeNull()
+    expect(container.querySelector('table')).not.toBeNull()
+  })
+
+  it('keeps the no-API, empty and error states on a phone', async () => {
+    setViewportWidth(390)
+    const gap = renderWithProviders(<TechnicianPerformance />, { role: 'owner' })
+    expect(await screen.findByRole('group', { name: / · Not available yet$/ })).toBeInTheDocument()
+    gap.unmount()
+
+    live.hr = {
+      technicianLeaderboard: vi.fn(async () => ({
+        rankedBy: 'jobsCompleted',
+        completedStatuses: ['completed'],
+        excludedInvoiceStatuses: ['draft'],
+        counted: { technicians: 0, jobCards: 0, assignedJobCards: 0, completedJobCards: 0, ratedJobCards: 0, invoices: 0 },
+        rows: [],
+      })),
+      timesheetSummary: vi.fn(),
+    }
+    const none = renderWithProviders(<TechnicianPerformance />, { role: 'owner' })
+    expect(await screen.findByText('No technicians on the roster')).toBeInTheDocument()
+    none.unmount()
+
+    live.hr = {
+      technicianLeaderboard: vi.fn(async () => {
+        throw new Error('The leaderboard is unreachable.')
+      }),
+      timesheetSummary: vi.fn(),
+    }
+    renderWithProviders(<TechnicianPerformance />, { role: 'owner' })
+    expect(await screen.findByText(/The leaderboard is unreachable/)).toBeInTheDocument()
   })
 })

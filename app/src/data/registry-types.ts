@@ -48,6 +48,10 @@ export type RegistryFlag =
   /** An auth or public screen with no repository read. Not MOCK_ONLY: those
    *  surfaces read no collection by design, so there is nothing to wire. */
   | 'CONTENT_ONLY'
+  /** An auth or public screen that calls `fetch` or a collection hook itself
+   *  (directly or through a local helper), so it cannot carry CONTENT_ONLY:
+   *  its load states are owed (`scripts/lib/content-only.mjs`). */
+  | 'DIRECT_FETCH'
   /** Shows the honest gap state (`GapCard` or the hand-written wave 6-9
    *  card): no collection exists yet for it to read. Counted under BLK-013. */
   | 'NO_BACKEND'
