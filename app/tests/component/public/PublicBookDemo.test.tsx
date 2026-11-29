@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { PublicBookDemo, validateBookDemo } from '@/screens/public/BookDemo'
 import { normalizeLeadPhone, PHONE_ERROR } from '@/screens/public/sections/PhoneLeadForm'
 import { setViewportWidth } from '@/test-setup'
+import { arabic } from '../../helpers/render'
 import { forEachLanguage, headingText, renderScreen } from '../_helpers/renderScreen'
 
 /** Public portal · Book a Demo (/public-portal/book-demo). A Tier C
@@ -66,6 +67,16 @@ describe('PublicBookDemo on a phone (390px)', () => {
       expect(bar, label).toHaveClass('sticky', 'bottom-0')
       expect(within(bar).getByRole('button', { name: t('Book Demo') }), label).toBeInTheDocument()
     })
+  })
+
+  it('shows every validation message in Arabic', () => {
+    setViewportWidth(390)
+    renderScreen(PublicBookDemo, { language: 'ar' })
+    fireEvent.submit(screen.getByRole('form', { name: arabic('Book a demo form') }))
+    for (const source of Object.values(validateBookDemo({ name: '', email: '', company: '', date: '', time: '' }))) {
+      expect(arabic(source)).not.toBe(source)
+      expect(screen.getAllByText(arabic(source)).length).toBeGreaterThan(0)
+    }
   })
 
   it('has no pinned bar at desktop width', () => {

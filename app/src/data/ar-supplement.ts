@@ -4894,4 +4894,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No job cards are waiting at check-in. Raise one to begin.": "لا توجد بطاقات عمل في انتظار الاستلام. أنشئ بطاقة للبدء.",
   // ── Section 6: public lead-capture phone layouts ───────────────────────────
   "Enter a Saudi number such as 05X XXX XXXX, or an international number starting with +.": "أدخل رقمًا سعوديًا مثل 05X XXX XXXX، أو رقمًا دوليًا يبدأ بعلامة +.",
+  "Please enter your name.": "يُرجى إدخال اسمك.",
+  "Please enter a message.": "يُرجى كتابة رسالة.",
+  "Please choose a preferred date.": "يُرجى اختيار التاريخ المفضل.",
+  "Please choose a preferred time.": "يُرجى اختيار الوقت المفضل.",
 }

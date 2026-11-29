@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { PreferencesProvider } from '@/providers/PreferencesProvider'
@@ -120,6 +120,14 @@ describe('contact page on a phone (390px)', () => {
     expect(screen.getByRole('form', { name: arabic('Contact form') })).toBeInTheDocument()
     const bar = container.querySelector('[data-lead-submit-bar]') as HTMLElement
     expect(within(bar).getByRole('button', { name: arabic('Send Message') })).toBeInTheDocument()
+
+    // every validation message reads in Arabic, none falls back to its English source
+    fireEvent.submit(screen.getByRole('form', { name: arabic('Contact form') }))
+    for (const source of ['Please enter your name.', 'Please enter a message.']) {
+      expect(arabic(source)).not.toBe(source)
+      expect(screen.getAllByText(arabic(source)).length).toBeGreaterThan(0)
+      expect(screen.queryByText(source)).toBeNull()
+    }
   })
 
   it('moves focus to the first invalid field, then shows the fixture outcome', async () => {
