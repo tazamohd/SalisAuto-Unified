@@ -114,6 +114,10 @@ export const SCREEN_ROLES: Readonly<Record<string, readonly string[]>> = {
    * approving a customer's parts, and a customer must not see the staff views
    * (Parts-Desk, Parts-Receiving), which sit on `procurement`. */
   'Parts-Approval': ['customer'],
+  /* The insurer assessor decides the insurer's lines (I2); the policyholder
+   * tracks their own claim (I4). No workshop role opens either. */
+  'Insurer-Review': ['insurer_assessor'],
+  'Customer-Claim-Tracker': ['customer'],
 }
 
 /** The design-reference pages: fixture content, no tenant data, no module to

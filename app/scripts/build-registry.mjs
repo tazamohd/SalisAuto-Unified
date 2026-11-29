@@ -1832,6 +1832,7 @@ const arabicFacts = (() => {
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-2.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-3.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-4.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-insurance.ts')),
     ])
   } catch (_) {
     return map // no dictionary to judge against; leave every screen unclaimed
@@ -2098,7 +2099,13 @@ const PORTAL_SURFACE = ['portalcustomer', 'portaltech', 'portalsupplier', 'porta
 const SELF_SCOPED = new Set(ROLES.filter((r) => r.scope === 'self').map((r) => r.id))
 /** Kept in step with `SCREEN_ROLES` in `src/data/rbac.ts`: screens only some
  *  of a module's holders may open. */
-const SCREEN_ROLES = { Backup: ['owner'], 'Data-Backup': ['owner'], 'Parts-Approval': ['customer'] }
+const SCREEN_ROLES = {
+  Backup: ['owner'],
+  'Data-Backup': ['owner'],
+  'Parts-Approval': ['customer'],
+  'Insurer-Review': ['insurer_assessor'],
+  'Customer-Claim-Tracker': ['customer'],
+}
 
 const permissionsFor = (screen) => {
   const mod = SCREEN_MODULE[screen]

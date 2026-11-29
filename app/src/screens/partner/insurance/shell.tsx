@@ -18,6 +18,7 @@ export const INSURER_ROUTES = {
   payments: `${INSURER_PORTAL_BASE}/payments`,
   settings: `${INSURER_PORTAL_BASE}/settings`,
   survey: `${INSURER_PORTAL_BASE}/survey`,
+  review: `${INSURER_PORTAL_BASE}/review`,
 } as const
 
 export const INSURER_PORTAL_CONFIG: PortalConfig = {
@@ -27,6 +28,7 @@ export const INSURER_PORTAL_CONFIG: PortalConfig = {
   nav: [
     { to: INSURER_ROUTES.home, icon: 'Home', label: 'Home', end: true },
     { to: INSURER_ROUTES.claims, icon: 'ShieldCheck', label: 'Claims' },
+    { to: INSURER_ROUTES.review, icon: 'ClipboardCheck', label: 'Approvals' },
     { to: INSURER_ROUTES.survey, icon: 'ScanLine', label: 'Surveys' },
     { to: INSURER_ROUTES.payments, icon: 'Receipt', label: 'Payments and settlements' },
     { to: INSURER_ROUTES.network, icon: 'Users', label: 'Workshop network' },

@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Route } from 'react-router'
+import { CustomerAppShell } from '@/components/shell/CustomerAppShell'
 import { RouteLoader } from '@/components/shell/RouteLoader'
 import type { ScreenEntry, Shell } from '@/screens/registry'
 import { RequireAccess } from './RequireAccess'
@@ -41,6 +42,7 @@ const PARTNER_PORTAL_ROUTES: ReadonlyArray<{ name: string; path: string }> = [
   { name: 'Insurer-Payments', path: '/insurer-portal/payments' },
   { name: 'Insurer-Settings', path: '/insurer-portal/settings' },
   { name: 'Insurer-Survey', path: '/insurer-portal/survey' },
+  { name: 'Insurer-Review', path: '/insurer-portal/review' },
   { name: 'Supplier-Partner-Home', path: '/supplier-partner' },
   { name: 'Supplier-Partner-Requests', path: '/supplier-partner/requests' },
   { name: 'Supplier-Partner-Orders', path: '/supplier-partner/orders' },
@@ -48,6 +50,16 @@ const PARTNER_PORTAL_ROUTES: ReadonlyArray<{ name: string; path: string }> = [
   { name: 'Supplier-Partner-Finance', path: '/supplier-partner/finance' },
   { name: 'Supplier-Partner-Delivery', path: '/supplier-partner/delivery' },
   { name: 'Partner-Portal-States', path: '/partners/states' },
+]
+/** The insurance payer flow's other three screens (I1, I3, I4). They are not a
+ *  partner portal, but they ride this table so the route file `index.tsx` stays
+ *  under its line budget: the garage's claim on the job card (`?job=`), the
+ *  finance settlement of insurer invoices, and the policyholder's tracker
+ *  (`?id=`, in the customer frame). I2 is `Insurer-Review` above. */
+const INSURANCE_FLOW_ROUTES: ReadonlyArray<{ name: string; path: string }> = [
+  { name: 'Insurance-Job-Claim', path: '/insurance-claim' },
+  { name: 'Insurance-Settlement', path: '/insurance-settlement' },
+  { name: 'Customer-Claim-Tracker', path: '/customer-app/claim' },
 ]
 const PARTNER_ONBOARDING_ROUTES: ReadonlyArray<{ name: string; path: string }> = [
   { name: 'Partner-Sign-In', path: '/partners/sign-in' },
@@ -74,6 +86,15 @@ export function partnerScreenEntries() {
     PARTNER_PORTAL_ROUTES.filter((r) => r.name.startsWith('Supplier-Partner-')).map((r) => r.name),
     { shell: SupplierPartnerShell }
   ),
+  'insurance-flow': lazyBarrel(
+    () => import('@/screens/domains/insurance-flow'),
+    ['Insurance-Job-Claim', 'Insurance-Settlement']
+  ),
+  'insurance-flow-customer': lazyBarrel(
+    () => import('@/screens/domains/insurance-flow'),
+    ['Customer-Claim-Tracker'],
+    { shell: CustomerAppShell }
+  ),
   'partner-onboarding': lazyBarrel(
     () => import('@/screens/domains/partner-onboarding'),
     PARTNER_ONBOARDING_ROUTES.map((r) => r.name),
@@ -90,6 +111,21 @@ export function partnerScreenEntries() {
 export function partnerRouteElements(entries: Readonly<Record<string, ScreenEntry | undefined>>) {
   return [
     ...PARTNER_PORTAL_ROUTES.map(({ name, path }) => {
+      const entry = entries[name]
+      const Screen = entry?.component
+      return (
+        <Route
+          key={name}
+          path={path}
+          element={
+            <RequireAccess screen={name} shell={entry?.shell}>
+              {Screen ? <Screen /> : null}
+            </RequireAccess>
+          }
+        />
+      )
+    }),
+    ...INSURANCE_FLOW_ROUTES.map(({ name, path }) => {
       const entry = entries[name]
       const Screen = entry?.component
       return (

@@ -1550,6 +1550,9 @@ const EXPECTED_TEXT = {
   '/parts-desk': "Parts-Desk",
   '/parts-receiving': "Parts-Receiving",
   '/customer-app/parts-approval': "Parts-Approval",
+  '/insurance-claim': "Insurance-Job-Claim",
+  '/insurance-settlement': "Insurance-Settlement",
+  '/customer-app/claim': "Customer-Claim-Tracker",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────
