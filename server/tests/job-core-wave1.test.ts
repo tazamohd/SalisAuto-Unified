@@ -152,8 +152,7 @@ afterAll(async () => {
 
 describe('fixture A through the API: the insurance estimate', () => {
   it('requested 5,500.00 + 825.00 = 6,325.00; line 2 adjusted to 1,280.00 and line 5 rejected approve 4,980.00 + 747.00 = 5,727.00', async () => {
-    const { jobId, estimateId } = await cardAtEstimate()
-    expect((await send('PUT', `/jobs/${jobId}/payer`, owner, { payerType: 'insurance', payerPartnerId: partnerId })).statusCode).toBe(200)
+    const { estimateId } = await cardAtEstimate()
     const lines: LineIn[] = [
       { type: 'part', description: 'Front bumper cover', qty: 1, unitHalalas: sar(1850) },
       { type: 'part', description: 'Headlamp assembly', qty: 1, unitHalalas: sar(1420) },
@@ -223,6 +222,28 @@ describe('fixture A through the API: the insurance estimate', () => {
     const after = (await versionsOf(estimateId)).find((x) => x.id === v.id)!
     expect(after.approvals).toHaveLength(0)
     expect(after.lines.every((l) => l.decision === 'pending')).toBe(true)
+  })
+})
+
+describe('who may decide for the payer (HANDOFF rule 5)', () => {
+  it.each([
+    ['insurance', /insurer/],
+    ['fleet', /fleet/],
+  ] as const)('garage staff cannot decide lines on a %s job: 403, nothing recorded, version stays sent', async (payerType, message) => {
+    const { jobId, estimateId } = await cardAtEstimate()
+    expect((await send('PUT', `/jobs/${jobId}/payer`, owner, { payerType, payerPartnerId: partnerId })).statusCode).toBe(200)
+    const v = await sendVersion((await newVersion(estimateId)).id)
+    for (const token of [manager, owner]) {
+      const res = await send('POST', `/estimate-versions/${v.id}/decisions`, token, { decisions: [{ lineId: v.lines[0]!.id, decision: 'approved' }] })
+      expect(res.statusCode, res.body).toBe(403)
+      expect((res.json() as { error: { message: string } }).error.message).toMatch(message)
+    }
+    const after = (await versionsOf(estimateId)).find((x) => x.id === v.id)!
+    expect(after.status).toBe('sent')
+    expect(after.approvals).toHaveLength(0)
+    expect(after.lines.every((l) => l.decision === 'pending')).toBe(true)
+    const [n] = await platformSql((q) => q`select count(*)::int as n from estimate_approvals where version_id = ${v.id}`)
+    expect(n!.n).toBe(0)
   })
 })
 
@@ -738,8 +759,9 @@ describe('qc -> delivery is refused by the release gate even with every garage s
     await presetOrgDecisions(harness.env, allOff)
     try {
       const { jobId, estimateId } = await cardAtEstimate()
-      expect((await send('PUT', `/jobs/${jobId}/payer`, owner, { payerType: 'insurance', payerPartnerId: partnerId })).statusCode).toBe(200)
+      // staff may not decide for an insurer, so the lines are decided while the card is retail, then the payer is set
       await approveAll(await sendVersion((await newVersion(estimateId)).id))
+      expect((await send('PUT', `/jobs/${jobId}/payer`, owner, { payerType: 'insurance', payerPartnerId: partnerId })).statusCode).toBe(200)
       expect((await move(jobId, 'repair')).statusCode).toBe(200)
       await finishAllLines(jobId)
       expect((await move(jobId, 'qc')).statusCode).toBe(200)
