@@ -22,32 +22,33 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 | Measure | Value | Source |
 | --- | --- | --- |
-| Registered capabilities | 482 | `STATUS.json` |
-| Rendering | 482 of 482 | `STATUS.json` |
-| Wired to the API | 357 of 482 | `STATUS.json` |
-| Reading design fixtures | 8 of 482 | `STATUS.json` |
-| Product screens still to connect | 8 of 482 | `MASTER_REGISTRY.json` |
+| Registered capabilities | 486 | `STATUS.json` |
+| Rendering | 486 of 486 | `STATUS.json` |
+| Wired to the API | 361 of 486 | `STATUS.json` |
+| Reading design fixtures | 8 of 486 | `STATUS.json` |
+| Product screens still to connect | 8 of 486 | `MASTER_REGISTRY.json` |
 | Screens with no backend collection (BLK-013) | 0 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
-| End-to-end covered | 482 of 482 | `STATUS.json` |
+| End-to-end covered | 486 of 486 | `STATUS.json` |
 | Golden paths passing | 20 of 23 | `GOLDEN_PATHS.json` |
-| Arabic verified | 482 of 482 | `STATUS.json` |
-| Tablet verified | 482 of 482 | `STATUS.json` |
-| API endpoints | 1603 | the route files |
-| Test cases | 10310 | the spec files |
+| Arabic verified | 486 of 486 | `STATUS.json` |
+| Tablet verified | 486 of 486 | `STATUS.json` |
+| API endpoints | 1643 | the route files |
+| Test cases | 10370 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
-| Open blockers | 2 | `BLOCKERS.json` |
+| Open blockers | 3 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
 | Release gates passing | 11 of 14 (measured 2026-11-21) | `RELEASE_GATES.json` |
 
 ## The one number that matters most
 
-**8 of 482 product screens are still not connected to the API** (0 with no backend collection, 8 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
+**8 of 486 product screens are still not connected to the API** (0 with no backend collection, 8 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
 
 ## Open blockers
 
 | ID | Severity | Title | What to do | Owner |
 | --- | --- | --- | --- | --- |
 | BLK-004 | CRITICAL | 8 rendered capabilities are mock-only | They render, but read fixtures rather than an API. Auth and public pages read no collection by design, and honest gap states (NO_BACKEND) are counted under BLK-013, not here. Cleared per capability as G4+ lands. | 05 |
+| BLK-012 | HIGH | 4 rendering capabilities are visited but assert nothing | The route is checked but no content assertion covers it. A visit with no assertion is the weakest possible test. | 07 |
 | BLK-013 | BLOCKER | 3 golden paths fail | A journey walked the path and the product could not complete it. "No critical golden-path failure" is a release blocker. | 23 |
 
 ## BLK-013 — per-screen inventory

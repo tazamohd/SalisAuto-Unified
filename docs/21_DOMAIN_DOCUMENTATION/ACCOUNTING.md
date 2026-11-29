@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 43 screens, 252 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 44 screens, 255 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -25,7 +25,8 @@ This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It compr
 | --- | --- | --- | --- |
 | owner | all | unlimited | `accounting:vax` `insurance:vax` |
 | superadmin | platform | unlimited | `accounting:v` `insurance:v` |
-| manager | external | may not approve | `accounting:vx` `insurance:vx` |
+| manager | self | may not approve | `accounting:vx` `insurance:vx` |
+| advisor | branch | SAR 5,000 | `insurance:vce` |
 | accountant | all | SAR 25,000 | `accounting:vcedax` `insurance:vcedax` |
 | test | all | unlimited | `accounting:vcedax` `insurance:vcedax` |
 
@@ -246,6 +247,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/insurance-repair-authorizations/export` | insurance:? | generated | — | 1 |
 | POST | `/api/v1/insurance-supplements/:id/respond` | insurance:a | explicit | — | 1 |
 | GET | `/api/v1/insurance/claims/summary` | insurance:v | explicit | — | 1 |
+| GET | `/api/v1/jobs/:id/insurance-claim` | insurance:v | explicit | — | **0** |
+| PUT | `/api/v1/jobs/:id/insurance-claim` | insurance:e | explicit | — | 2 |
+| POST | `/api/v1/jobs/:id/insurance-claim/submit` | insurance:c | explicit | — | 2 |
 | GET | `/api/v1/loan-contracts` | insurance:? | generated | — | 2 |
 | GET | `/api/v1/loan-contracts/:id` | insurance:? | generated | — | 2 |
 | GET | `/api/v1/loan-contracts/:id/history` | insurance:v | explicit | — | 1 |
@@ -315,6 +319,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | BR-INSURANCE-FLOW-claimStageOf | I1: the current stage (the first one not done). | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
 | BR-INSURANCE-FLOW-coverageSplitOf | I1 coverage split: the policyholder's deductible (incl. VAT, capped at the total) and the insurer's share of a total incl. VAT. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
 | BR-INSURANCE-FLOW-customerStepsOf | I4: which of the six customer steps are done and which is current. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-deductibleInvoiceTotalsOf | The policyholder's B2C deductible invoice figures before it is raised: the net that, with 15% VAT, reaches the deductible exactly. Null when the deductible is 0 or cannot be invoiced to the halala. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
 | BR-INSURANCE-FLOW-deductibleIsInvoiceable | Whether a deductible can be invoiced to the halala: some net amount plus its 15% VAT reaches it exactly. The server refuses one that cannot. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
 | BR-INSURANCE-FLOW-INSURANCE_REPAIR_CHECK_KEYS | `INSURANCE_REPAIR_CHECK_KEYS` | CONSTANT | `packages/contract/src/rules/insurance-flow.ts` |
 | BR-INSURANCE-FLOW-insuranceInvoiceSplit | The two invoices an insurance release raises. The deductible (incl. VAT) is capped at the approved total; its net comes off the insurer's invoice as a discount, so each invoice carries VAT on its own net. Null when the deductible cannot be invoiced to the halala. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
@@ -433,34 +438,6 @@ stateDiagram-v2
   claimed --> expired
 ```
 
-### `fleetServiceRequestStatus` (fleet-flow)
-
-**State set only** — states: `requested`, `checked_in`, `cancelled`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `fleetWalkInStatus` (fleet-flow)
-
-**State set only** — states: `awaiting_fleet_confirmation`, `confirmed`, `declined`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `fleetVehicleStage` (fleet-flow)
-
-**State set only** — states: `awaiting_fleet_confirmation`, `checked_in`, `awaiting_approval`, `in_repair`, `waiting_part`, `qc`, `ready_for_pickup`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `fleetPaymentNoticeStatus` (fleet-flow)
-
-**State set only** — states: `submitted`, `allocated`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `fleetInvoicePaymentStatus` (fleet-flow)
-
-**State set only** — states: `unpaid`, `partial`, `paid`, `overdue`, `credited`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `fleetReleaseOverrideStatus` (fleet-flow)
-
-**State set only** — states: `pending`, `approved`, `declined`, `used`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `insuranceInvoicePaymentStatus` (insurance-flow)
-
-**State set only** — states: `paid`, `short_paid`, `overdue`, `within_terms`. No transition table is declared; legal moves are whatever the route handlers check.
-
 ### `insuranceFaultStatus` (insurance)
 
 **State set only** — states: `own_fault`, `no_fault`, `shared`, `disputed`, `unknown`. No transition table is declared; legal moves are whatever the route handlers check.
@@ -505,6 +482,7 @@ stateDiagram-v2
 | D-ClaimDetail | `/claims/detail` | app | yes | yes | yes | yes | verified | yes |
 | D-ClaimSubmit | `/claims/new` | app | yes | yes | yes | yes | verified | yes |
 | D-Accounting-Dashboard | `/accounting` | app | yes | yes | yes | yes | verified | yes |
+| D-Insurance-Job-Claim | `/insurance-claim` | app | yes | yes | yes | yes | verified | yes |
 | F-146 | `/general-ledger` | app | yes | yes | yes | yes | verified | yes |
 | F-148 | `/trial-balance` | app | yes | yes | yes | yes | verified | yes |
 | F-149 | `/balance-sheet` | app | yes | yes | yes | yes | verified | yes |
@@ -536,9 +514,9 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **1 of 43 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **53 of 252 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **13 lifecycles (`fleetServiceRequestStatus`, `fleetWalkInStatus`, `fleetVehicleStage`, `fleetPaymentNoticeStatus`, `fleetInvoicePaymentStatus`, `fleetReleaseOverrideStatus`, `insuranceInvoicePaymentStatus`, `insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`, `fiscalPeriodStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **1 of 44 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **54 of 255 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **6 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`, `fiscalPeriodStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 

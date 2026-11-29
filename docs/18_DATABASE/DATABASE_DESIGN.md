@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-29
 
-PostgreSQL, accessed through Drizzle ORM. 305 tables, 5572 columns, 175 migrations.
+PostgreSQL, accessed through Drizzle ORM. 314 tables, 5774 columns, 181 migrations.
 
 ## Migrations
 
@@ -191,24 +191,30 @@ PostgreSQL, accessed through Drizzle ORM. 305 tables, 5572 columns, 175 migratio
 | `server/drizzle/0172_parts_flow.sql` | — |
 | `server/drizzle/0173_billing_core.sql` | — |
 | `server/drizzle/0174_parts_flow_estimate_link.sql` | — |
+| `server/drizzle/0175_fleet_flow_accounts.sql` | — |
+| `server/drizzle/0176_fleet_flow_check_in.sql` | — |
+| `server/drizzle/0177_fleet_flow_release.sql` | — |
+| `server/drizzle/0178_fleet_flow_events.sql` | — |
+| `server/drizzle/0179_fleet_flow_statements.sql` | — |
+| `server/drizzle/0180_insurance_flow.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 334 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 334 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 343 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 343 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 36 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 334 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 343 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 285 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 93 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 294 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 98 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **442 of 939** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 497 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **451 of 976** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 525 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -798,3 +804,17 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `invoice_disputes` | `invoice_disputes_invoice_idx` | no | orgId, invoiceId |
 | `short_pays` | `short_pays_org_id_key` | yes | orgId, id |
 | `short_pays` | `short_pays_invoice_idx` | no | orgId, invoiceId |
+| `fleet_service_requests` | `fleet_service_requests_org_code_idx` | yes | orgId, code |
+| `fleet_service_requests` | `fleet_service_requests_fleet_idx` | no | orgId, fleetId, status |
+| `fleet_job_details` | `fleet_job_details_job_idx` | yes | orgId, jobCardId |
+| `fleet_job_details` | `fleet_job_details_fleet_idx` | no | orgId, fleetId |
+| `fleet_release_overrides` | `fleet_release_overrides_org_code_idx` | yes | orgId, code |
+| `fleet_release_overrides` | `fleet_release_overrides_job_idx` | no | orgId, jobCardId, status |
+| `fleet_pickup_checks` | `fleet_pickup_checks_job_idx` | no | orgId, jobCardId |
+| `fleet_events` | `fleet_events_fleet_idx` | no | orgId, fleetId, createdAt |
+| `fleet_statements` | `fleet_statements_org_code_idx` | yes | orgId, code |
+| `fleet_statements` | `fleet_statements_fleet_month_idx` | yes | orgId, fleetId, month |
+| `fleet_payment_notices` | `fleet_payment_notices_fleet_idx` | no | orgId, fleetId, status |
+| `insurance_claim_decisions` | `insurance_claim_decisions_claim_idx` | no | orgId, claimId |
+| `insurance_remittances` | `insurance_remittances_org_code_idx` | yes | orgId, code |
+| `insurance_remittances` | `insurance_remittances_insurer_idx` | no | orgId, insurerPartnerId |

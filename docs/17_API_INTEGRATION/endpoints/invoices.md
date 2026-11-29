@@ -10,7 +10,7 @@
 
 # API — invoices
 
-**Status:** GENERATED · **Sources as of:** 2026-11-29 · 50 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-29 · 54 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -22,7 +22,7 @@
 | POST | `/api/v1/billing/invoices/:id/fix-and-resubmit` | invoices:e | token | — | — | 2 | `server/src/routes/billing.ts` |
 | POST | `/api/v1/billing/invoices/:id/short-pay` | invoices:e | token | — | — | 1 | `server/src/routes/billing.ts` |
 | POST | `/api/v1/billing/invoices/:id/submit` | invoices:e | token | — | — | 2 | `server/src/routes/billing.ts` |
-| POST | `/api/v1/billing/jobs/:id/invoices` | invoices:c | token | — | — | 1 | `server/src/routes/billing.ts` |
+| POST | `/api/v1/billing/jobs/:id/invoices` | invoices:c | token | — | — | 2 | `server/src/routes/billing.ts` |
 | GET | `/api/v1/billing/partners/:id/exposure` | invoices:v | token | — | — | 2 | `server/src/routes/billing.ts` |
 | PUT | `/api/v1/billing/partners/:id/hold` | invoices:e | token | — | — | 2 | `server/src/routes/billing.ts` |
 | GET | `/api/v1/billing/partners/:id/kpis` | invoices:v | token | — | — | 1 | `server/src/routes/billing.ts` |
@@ -37,6 +37,10 @@
 | POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | token | — | yes | 3 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/debit-notes/:id/issue` | invoices:e | token | — | — | 4 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/estimates/:id/invoice` | invoices:c | token | — | yes | 12 | `server/src/routes/invoices.ts` |
+| GET | `/api/v1/fleet/billing` | invoices:v | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/fleet/release-overrides/:id/decision` | invoices:a | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/fleet/statements/issue` | invoices:c | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/insurance/settlement` | invoices:v | token | — | — | 1 | `server/src/routes/insurance-flow.ts` |
 | GET | `/api/v1/invoice-lines` | invoices:? | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoice-lines/:id` | invoices:? | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | token | — | — | 1 | `server/src/routes/history.ts` |
@@ -63,7 +67,7 @@
 | GET | `/api/v1/zatca/documents/:type/:id` | invoices:v | token | — | — | 2 | `server/src/routes/zatca.ts` |
 | POST | `/api/v1/zatca/invoices/:id/cancel` | invoices:e | token | — | — | 1 | `server/src/routes/zatca.ts` |
 | GET | `/api/v1/zatca/submissions` | invoices:v | token | — | — | 1 | `server/src/routes/zatca.ts` |
-| POST | `/api/v1/zatca/submissions/drain` | invoices:e | token | — | — | 3 | `server/src/routes/zatca.ts` |
+| POST | `/api/v1/zatca/submissions/drain` | invoices:e | token | — | — | 4 | `server/src/routes/zatca.ts` |
 
 ## Query contract for generated collection routes
 

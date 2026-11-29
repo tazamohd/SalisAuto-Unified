@@ -10,7 +10,7 @@
 
 # API — customers
 
-**Status:** GENERATED · **Sources as of:** 2026-11-29 · 34 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-29 · 36 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -29,11 +29,13 @@
 | DELETE | `/api/v1/fleets/:id` | customers:? | token | `fleets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/fleets/:id` | customers:? | token | `fleets` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/fleets/:id` | customers:? | token | `fleets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/fleets/:id/account` | customers:v | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
 | GET | `/api/v1/fleets/:id/history` | customers:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/fleets/:id/metrics` | customers:v | token | — | — | 1 | `server/src/routes/fleets.ts` |
 | GET | `/api/v1/fleets/:id/portal-decisions` | customers:v | token | — | — | 1 | `server/src/routes/fleet-portal.ts` |
 | GET | `/api/v1/fleets/:id/portal-settings` | customers:v | token | — | — | 1 | `server/src/routes/fleet-portal.ts` |
-| PUT | `/api/v1/fleets/:id/portal-settings` | customers:e | token | — | — | 1 | `server/src/routes/fleet-portal.ts` |
+| PUT | `/api/v1/fleets/:id/portal-settings` | customers:e | token | — | — | 2 | `server/src/routes/fleet-portal.ts` |
+| PUT | `/api/v1/fleets/:id/release-terms` | customers:e | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
 | POST | `/api/v1/fleets/:id/renew` | customers:e | token | — | — | 4 | `server/src/routes/fleets.ts` |
 | GET | `/api/v1/fleets/:id/versions` | customers:v | token | — | — | 1 | `server/src/routes/fleets.ts` |
 | POST | `/api/v1/fleets/:id/versions` | customers:e | token | — | — | 1 | `server/src/routes/fleets.ts` |

@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-RETENTION** (Retain customers). It compri
 | --- | --- | --- | --- |
 | owner | all | unlimited | `crm:vcedax` `callcenter:vx` |
 | superadmin | platform | unlimited | `crm:v` `callcenter:v` |
-| manager | external | may not approve | `crm:vcedx` `callcenter:vx` |
+| manager | self | may not approve | `crm:vcedx` `callcenter:vx` |
 | advisor | branch | SAR 5,000 | `crm:vce` `callcenter:v` |
 | frontdesk | branch | may not approve | `callcenter:v` |
 | callcenter | all | may not approve | `crm:vced` `callcenter:vcedx` |

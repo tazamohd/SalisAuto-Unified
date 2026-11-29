@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-29
 
-Every column of every table, 5572 in total.
+Every column of every table, 5774 in total.
 
 ## `organizations`
 
@@ -133,6 +133,7 @@ One feature flag for one tenant (OC-04). A row with `source: 'plan'` is the defa
 | `acting_role` | varchar(32) | nullable | — | — | — |
 | `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `supplier_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `payer_partner_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `password_hash` | text | nullable | — | — | — |
 | `must_change_password` | boolean | NOT NULL | — | false | — |
 | `status` | varchar(20) | NOT NULL | — | 'active' | — |
@@ -289,6 +290,15 @@ The devices an account has signed in from, one row per device per user. What a "
 | `contact_email` | varchar(254) | nullable | — | — | — |
 | `monthly_budget_halalas` | bigint | nullable | — | — | money — integer halalas |
 | `auto_approval_limit_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `partner_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `auto_approval_enabled` | boolean | NOT NULL | — | false | — |
+| `auto_approval_set_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `po_required` | boolean | NOT NULL | — | false | — |
+| `release_mode` | varchar(16) | NOT NULL | — | 'on_account' | — |
+| `pickup_code_hash` | text | nullable | — | — | — |
+| `pickup_code_rotated_at` | timestamptz | nullable | — | — | — |
+| `terms_updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `terms_updated_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -3014,6 +3024,20 @@ Insurance claims — a request against a policy, which may relate to a repair. R
 | `next_action` | varchar(240) | nullable | — | — | — |
 | `next_update_due` | timestamptz | nullable | — | — | — |
 | `closure_notes` | text | nullable | — | — | — |
+| `payer_partner_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `najm_number` | varchar(40) | nullable | — | — | — |
+| `liability_pct` | integer | nullable | — | — | — |
+| `coverage_type` | varchar(24) | nullable | — | — | — |
+| `note_to_assessor` | text | nullable | — | — | — |
+| `submitted_at` | timestamptz | nullable | — | — | — |
+| `review_state` | varchar(24) | NOT NULL | — | 'draft' | — |
+| `review_version_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `conditions` | text | nullable | — | — | — |
+| `authorization_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `deductible_paid_at` | timestamptz | nullable | — | — | — |
+| `deductible_payment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `decided_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `decided_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -8988,3 +9012,285 @@ A payer paid less than the invoice. Append-only.
 | --- | --- | --- |
 | `short_pays_org_id_key` | yes | orgId, id |
 | `short_pays_invoice_idx` | no | orgId, invoiceId |
+
+## `fleet_service_requests`
+
+A fleet's request to service one of its vehicles (F1), REQ-YYYY-NNNN. Cancellable until the vehicle is checked in.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `fleet_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `vehicle_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `service_type` | varchar(16) | NOT NULL | — | — | — |
+| `complaint` | text | NOT NULL | — | — | — |
+| `preferred_date` | date | NOT NULL | — | — | — |
+| `po_number` | varchar(40) | nullable | — | — | — |
+| `driver_name` | varchar(120) | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'requested' | — |
+| `job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `cancelled_at` | timestamptz | nullable | — | — | — |
+| `cancel_reason` | varchar(500) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `fleet_service_requests_org_code_idx` | yes | orgId, code |
+| `fleet_service_requests_fleet_idx` | no | orgId, fleetId, status |
+
+## `fleet_job_details`
+
+The fleet facts of one job card (G1): the check-in record and, for a plate that arrived with no request, the fleet's walk-in answer.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `job_card_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `fleet_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `service_request_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `po_number` | varchar(40) | nullable | — | — | — |
+| `odometer_km` | integer | NOT NULL | — | — | — |
+| `fuel_level` | varchar(16) | NOT NULL | — | — | — |
+| `drop_off_driver_name` | varchar(120) | NOT NULL | — | — | — |
+| `drop_off_driver_id_last4` | varchar(4) | NOT NULL | — | — | — |
+| `vin` | varchar(17) | nullable | — | — | — |
+| `photos` | jsonb | NOT NULL | — | [] | — |
+| `walk_in_status` | varchar(32) | nullable | — | — | — |
+| `walk_in_decided_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `walk_in_decided_at` | timestamptz | nullable | — | — | — |
+| `walk_in_note` | varchar(1000) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `fleet_job_details_job_idx` | yes | orgId, jobCardId |
+| `fleet_job_details_fleet_idx` | no | orgId, fleetId |
+
+## `fleet_release_overrides`
+
+Reception asks finance to release a blocked fleet vehicle once (G4/X1), RLO-YYYY-NNNN. Status moves forward only: pending → approved | declined, approved → used (by the gate pass it unblocks). Never deleted.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `job_card_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `fleet_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `invoice_total_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `over_limit_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `overdue_days` | integer | nullable | — | — | — |
+| `on_hold` | boolean | NOT NULL | — | — | — |
+| `reason` | varchar(1000) | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'pending' | — |
+| `requested_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
+| `requested_at` | timestamptz | NOT NULL | — | now() | — |
+| `decided_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `decided_at` | timestamptz | nullable | — | — | — |
+| `decision_note` | varchar(1000) | nullable | — | — | — |
+| `used_at` | timestamptz | nullable | — | — | — |
+| `gate_pass_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `fleet_release_overrides_org_code_idx` | yes | orgId, code |
+| `fleet_release_overrides_job_idx` | no | orgId, jobCardId, status |
+
+## `fleet_pickup_checks`
+
+Every collector check at the desk (#15). Append-only.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `job_card_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `fleet_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `collector_name` | varchar(120) | NOT NULL | — | — | — |
+| `collector_id_last4` | varchar(4) | NOT NULL | — | — | — |
+| `code_matches` | boolean | NOT NULL | — | — | — |
+| `different_driver` | boolean | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `fleet_pickup_checks_job_idx` | no | orgId, jobCardId |
+
+## `fleet_events`
+
+What the fleet was told, and when — the "fleet notified" record (a wrong pickup code, a walk-in awaiting confirmation, a supplement reminder). Append-only; the portal reads it.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `fleet_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `kind` | varchar(40) | NOT NULL | — | — | — |
+| `message_en` | text | NOT NULL | — | — | — |
+| `message_ar` | text | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `fleet_events_fleet_idx` | no | orgId, fleetId, createdAt |
+
+## `fleet_statements`
+
+A fleet's monthly statement (F3), STM-YYYY-NNNN: the figures as issued. Append-only; one per fleet and month.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `fleet_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `partner_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `month` | varchar(7) | NOT NULL | — | — | — |
+| `period_start` | date | NOT NULL | — | — | — |
+| `period_end` | date | NOT NULL | — | — | — |
+| `issued_at` | timestamptz | NOT NULL | — | now() | — |
+| `due_date` | date | NOT NULL | — | — | — |
+| `opening_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `invoiced_count` | integer | NOT NULL | — | — | — |
+| `invoiced_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `credit_count` | integer | NOT NULL | — | — | — |
+| `credit_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `payments_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `balance_due_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `invoice_ids` | jsonb | NOT NULL | — | [] | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `fleet_statements_org_code_idx` | yes | orgId, code |
+| `fleet_statements_fleet_month_idx` | yes | orgId, fleetId, month |
+
+## `fleet_payment_notices`
+
+The fleet says it paid (F3); finance allocates it against the bank or rejects it (X1). Status moves forward only.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `fleet_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `statement_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `amount_mode` | varchar(16) | NOT NULL | — | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `method` | varchar(16) | NOT NULL | — | — | — |
+| `reference` | varchar(60) | NOT NULL | — | — | — |
+| `receipt_media_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'submitted' | — |
+| `payment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `rejection_reason` | varchar(500) | nullable | — | — | — |
+| `handled_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `handled_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `fleet_payment_notices_fleet_idx` | no | orgId, fleetId, status |
+
+## `insurance_claim_decisions`
+
+Every insurer decision on a claim (I2): who, which action, the totals it stood for. Append-only.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `claim_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `version_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `action` | varchar(24) | NOT NULL | — | — | — |
+| `decided_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
+| `reason` | varchar(1000) | nullable | — | — | — |
+| `conditions` | text | nullable | — | — | — |
+| `approved_total_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `insurer_pays_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `deductible_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `authorization_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurance_claim_decisions_claim_idx` | no | orgId, claimId |
+
+## `insurance_remittances`
+
+An insurer remittance advice (I3), RMT-YYYY-NNNN, recorded as one billing payment and allocated through billing. Append-only.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `insurer_partner_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `received_on` | date | NOT NULL | — | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `reference` | varchar(60) | NOT NULL | — | — | — |
+| `payment_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `insurance_remittances_org_code_idx` | yes | orgId, code |
+| `insurance_remittances_insurer_idx` | no | orgId, insurerPartnerId |

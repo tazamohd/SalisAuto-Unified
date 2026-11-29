@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughpu
 | --- | --- | --- | --- |
 | owner | all | unlimited | `vehicles:vcedax` |
 | superadmin | platform | unlimited | `vehicles:v` |
-| manager | external | may not approve | `vehicles:vcedx` |
+| manager | self | may not approve | `vehicles:vcedx` |
 | advisor | branch | SAR 5,000 | `vehicles:vce` |
 | technician | own | may not approve | `vehicles:v` |
 | qc | branch | may not approve | `vehicles:v` |

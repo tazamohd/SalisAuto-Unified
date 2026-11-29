@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 14 screens, 76 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 15 screens, 84 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
 
 
 ## Actors
@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It compr
 | --- | --- | --- | --- |
 | owner | all | unlimited | `invoices:vcedax` `payments:vcedax` |
 | superadmin | platform | unlimited | `invoices:v` `payments:v` |
-| manager | external | may not approve | `invoices:vceax` `payments:vcax` |
+| manager | self | may not approve | `invoices:vceax` `payments:vcax` |
 | advisor | branch | SAR 5,000 | `invoices:vc` `payments:vc` |
 | accountant | all | SAR 25,000 | `invoices:vcedax` `payments:vcedax` |
 | frontdesk | branch | may not approve | `invoices:vc` `payments:vc` |
@@ -76,7 +76,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/billing/invoices/:id/fix-and-resubmit` | invoices:e | explicit | — | 2 |
 | POST | `/api/v1/billing/invoices/:id/short-pay` | invoices:e | explicit | — | 1 |
 | POST | `/api/v1/billing/invoices/:id/submit` | invoices:e | explicit | — | 2 |
-| POST | `/api/v1/billing/jobs/:id/invoices` | invoices:c | explicit | — | 1 |
+| POST | `/api/v1/billing/jobs/:id/invoices` | invoices:c | explicit | — | 2 |
 | GET | `/api/v1/billing/partners/:id/exposure` | invoices:v | explicit | — | 2 |
 | PUT | `/api/v1/billing/partners/:id/hold` | invoices:e | explicit | — | 2 |
 | GET | `/api/v1/billing/partners/:id/kpis` | invoices:v | explicit | — | 1 |
@@ -99,8 +99,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/debit-notes/:id/issue` | invoices:e | explicit | — | 4 |
 | POST | `/api/v1/debit-notes/:id/payments` | payments:c | explicit | yes | 3 |
 | POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 12 |
+| GET | `/api/v1/fleet/billing` | invoices:v | explicit | — | 1 |
+| POST | `/api/v1/fleet/payment-notices/:id/allocate` | payments:c | explicit | — | 1 |
+| POST | `/api/v1/fleet/payment-notices/:id/reject` | payments:c | explicit | — | 1 |
+| POST | `/api/v1/fleet/release-overrides/:id/decision` | invoices:a | explicit | — | 1 |
+| POST | `/api/v1/fleet/statements/issue` | invoices:c | explicit | — | 1 |
 | POST | `/api/v1/gateway-payments/:id/confirm` | payments:c | explicit | — | 4 |
 | GET | `/api/v1/gateway-payments/:id/refunds` | payments:v | explicit | — | 1 |
+| POST | `/api/v1/insurance/remittances` | payments:c | explicit | — | 1 |
+| GET | `/api/v1/insurance/settlement` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoice-lines/:id` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
@@ -124,6 +131,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 35 |
 | GET | `/api/v1/invoices/export` | invoices:? | generated | — | 21 |
 | GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 24 |
+| POST | `/api/v1/jobs/:id/insurance-claim/deductible-payment` | payments:c | explicit | — | 1 |
 | GET | `/api/v1/payments` | payments:? | generated | — | 6 |
 | GET | `/api/v1/payments/:id` | payments:? | generated | — | 4 |
 | GET | `/api/v1/payments/:id/history` | payments:v | explicit | — | 1 |
@@ -142,7 +150,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/zatca/documents/:type/:id` | invoices:v | explicit | — | 2 |
 | POST | `/api/v1/zatca/invoices/:id/cancel` | invoices:e | explicit | — | 1 |
 | GET | `/api/v1/zatca/submissions` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/zatca/submissions/drain` | invoices:e | explicit | — | 3 |
+| POST | `/api/v1/zatca/submissions/drain` | invoices:e | explicit | — | 4 |
 
 ## Business rules
 
@@ -234,6 +242,7 @@ stateDiagram-v2
 | D-Daily-Close | `/daily-close` | app | yes | yes | yes | yes | verified | yes |
 | D-RecordPayment | `/invoice-payment` | app | yes | yes | yes | yes | verified | yes |
 | D-Fleet-Billing | `/fleet-billing` | app | **mock** | yes | yes | yes | verified | yes |
+| D-Insurance-Settlement | `/insurance-settlement` | app | yes | yes | yes | yes | verified | yes |
 | F-052 | `/stripe-payment-processing` | app | **mock** | — | — | — | verified | yes |
 | F-053 | `/refund-management` | app | yes | yes | yes | yes | verified | yes |
 | F-152 | `/accounts-receivable` | app | yes | yes | yes | yes | verified | yes |
@@ -241,8 +250,8 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **2 of 14 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **3 of 76 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **2 of 15 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **3 of 84 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **3 lifecycles (`billingStatus`, `disputeStatus`, `dailyCloseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **8 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

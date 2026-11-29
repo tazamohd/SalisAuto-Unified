@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1036,
-    "cases": 10310,
+    "suites": 1039,
+    "cases": 10370,
     "byKind": {
       "INVENTORY_INTEGRITY": 437,
       "ACCESSIBILITY": 22,
       "E2E": 924,
       "FINANCIAL_INTEGRITY": 639,
       "SECURITY": 343,
-      "UNIT_OR_API": 7530,
+      "UNIT_OR_API": 7590,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -7199,7 +7199,7 @@
       ],
       "touchesRoles": [
         "accountant",
-        "advisor"
+        "technician"
       ]
     },
     {
@@ -10268,7 +10268,7 @@
       ],
       "touchesRoles": [
         "owner",
-        "advisor"
+        "technician"
       ]
     },
     {
@@ -15979,6 +15979,87 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-INSURANCE-FLOW-TEST-TSX",
+      "file": "app/tests/insurance-flow.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "I1 · Garage claim on the job card",
+        "I2 · Insurer assessor review",
+        "I3 · Insurer settlement and remittances",
+        "I4 · Customer claim tracker"
+      ],
+      "cases": [
+        "shows the server totals and coverage split, the missing photo and the suggestion only",
+        "draws the Najm number as unverified and never as verified",
+        "saves the claim details with the deductible in integer halalas",
+        "refuses an unreachable deductible before it is sent, in the contract’s words",
+        "says the job card is not insurer-paid and offers no save",
+        "shows the server’s refusal to submit in both languages and keeps the claim a draft",
+        "submits the claim, and once sent shows the insurer’s decisions read-only with the repair gates",
+        "lets a desk role with payments create collect the deductible at the server amount, and shows the refusal",
+        "does not offer the desk collection to a role without payments create",
+        "shows the photo evidence from the lines, and an empty state without any",
+        "shows the error state, not an endless skeleton, when the claim cannot be read",
+        "lists the job cards to choose from when none is open",
+        "opens a claim from the queue and shows Najm as unverified, never matched",
+        "asks the server for the supplementary queue",
+        "will not send a decision until every line is decided",
+        "refuses an adjustment without a reason or at the requested amount, then sends a partial approval with computed totals",
+        "needs a reason to reject the claim or ask for a surveyor",
+        "shows the server’s refusal in the reader’s language when the claim is no longer waiting",
+        "shows a decided claim read-only with its authorization and the server totals",
+        "fetches the claim photos through the insurer-scoped route, and the garage through the inspection route",
+        "shows the error state, not an endless skeleton, when the queue cannot be read",
+        "is closed to every workshop role and to the customer",
+        "shows the server’s four totals as given, cleared invoices with no edit, and the B2C note",
+        "needs a reason, then accepts a short-pay as a credit note through billing",
+        "disputes a short-pay with the short-pay reason code",
+        "records a remittance and shows the matched invoices",
+        "refuses allocations above the remittance in the contract’s words, and shows the server’s refusal too",
+        "shows the error state, not an endless skeleton, when the settlement cannot be read",
+        "is open to finance roles and not to a policyholder",
+        "shows the deductible and the six steps, with the current one marked, and not the insurer’s amount",
+        "shows the server’s not-configured message and the pay-at-workshop way, and never a payment made",
+        "shows the same refusal in Arabic in an Arabic session, and sends the rail the customer chose",
+        "offers no payment once the server says the deductible is paid",
+        "has nothing to pay when there is no deductible",
+        "asks which claim when none is open and shows the error state when it cannot be read",
+        "is open to the customer role only"
+      ],
+      "caseCount": 36,
+      "touches": [
+        {
+          "method": null,
+          "path": "/insurance-claim",
+          "norm": "insurance-claim"
+        },
+        {
+          "method": null,
+          "path": "/insurer-portal/review",
+          "norm": "insurer-portal/review"
+        },
+        {
+          "method": null,
+          "path": "/insurance-settlement",
+          "norm": "insurance-settlement"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/claim",
+          "norm": "customer-app/claim"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician",
+        "manager",
+        "accountant",
+        "advisor",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-INSURANCE-WORKSPACE-FIXTURE-TEST-TSX",
       "file": "app/tests/insurance-workspace-fixture.test.tsx",
       "kind": "UNIT_OR_API",
@@ -16038,7 +16119,7 @@
       ],
       "touchesRoles": [
         "accountant",
-        "advisor"
+        "technician"
       ]
     },
     {
@@ -17049,7 +17130,7 @@
         "checks the invitation, adds the colleague, and Undo removes them",
         "holds the report until every photo is taken, then sends it and Undo recalls it",
         "binds the portal chrome to the insurer routes",
-        "registers exactly the seven screens under the bound shell"
+        "registers exactly the seven portal screens and the assessor review under the bound shell"
       ],
       "caseCount": 24,
       "touches": [],
@@ -18393,8 +18474,8 @@
         "critical permission boundaries"
       ],
       "cases": [
-        "defines exactly 16 roles",
-        "defines exactly 39 modules",
+        "defines exactly 17 roles",
+        "defines exactly 40 modules",
         "ROLES ids match the expected list",
         "PERMS keys match the expected module list",
         "every role has required metadata fields",
@@ -21032,7 +21113,7 @@
         "effective grants override static PERMS in the client checks"
       ],
       "cases": [
-        "is the documented 16 roles × 39 modules × 6 actions",
+        "is the documented 17 roles × 40 modules × 6 actions",
         "grants no action to a role the module never names",
         "denies an unknown module and an unknown role outright",
         "agrees with the matrix for all role × module × action combinations",
@@ -28492,7 +28573,7 @@
         "refuses a role without insurance:c (owner holds vax) with 403, and writes nothing",
         "400s an invalid body and a claim-linked event; 404s another tenant and an unknown incident",
         "appends a claim-side entry carrying the claim incident, and posts nothing to the ledger",
-        "refuses owner and advisor (no insurance:c) with 403",
+        "refuses owner and technician (no insurance:c) with 403",
         "400s an invalid body and an incident-linked event; 404s another tenant",
         "reads one by id and by code; 403 without the grant; another tenant 404s",
         "exports the register as CSV for the exporter only",
@@ -28642,7 +28723,7 @@
         "owner",
         "accountant",
         "manager",
-        "advisor"
+        "technician"
       ]
     },
     {
@@ -33285,6 +33366,244 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-FLEET-FLOW-TEST-TS",
+      "file": "server/tests/fleet-flow.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "portal access and self-scope",
+        "service requests (F1)",
+        "terms and pickup code",
+        "check-in and walk-ins (G1)",
+        "approvals (F2)",
+        "release (G4), billing and statements (X1, F3)"
+      ],
+      "cases": [
+        "home, vehicles and garages are the caller’s own fleet",
+        "refuses staff and plain customers on the portal",
+        "creates REQ-YYYY-NNNN, lists and cancels; a cancelled request cannot be cancelled again",
+        "refuses a vehicle of another fleet (404) and a missing PO when the fleet requires one (422)",
+        "auto-approval is off by default; turning it on needs a limit; staff cannot set the limit",
+        "sets the pickup code; the code itself is never returned or stored in clear",
+        "refuses a check-in with a photo missing (400, bilingual)",
+        "a walk-in waits for the fleet; nothing is sent to the fleet until it confirms; a decision is final",
+        "a declined walk-in becomes a retail card; a plate on no fleet is retail from the start",
+        "auto-approval off: a version waits; approve-selected keeps the rest as next-visit recommendations; replay is safe",
+        "auto-approval on: an estimate within the limit approves itself, a supplement never does",
+        "a wrong pickup code blocks the release and tells the fleet; the credit limit blocks until finance allows once",
+        "five wrong pickup codes lock the card until finance lifts it; the code is trimmed the same at set and check",
+        "issues the month’s statement once, shows it to its fleet only, and takes a payment notice",
+        "the fleet disputes its own cleared invoice once; another fleet cannot",
+        "the account panel and release terms are staff’s"
+      ],
+      "caseCount": 16,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "POST",
+          "path": "/portal/fleet/service-requests",
+          "norm": "portal/fleet/service-requests"
+        },
+        {
+          "method": "POST",
+          "path": "/fleet/check-ins",
+          "norm": "fleet/check-ins"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/versions",
+          "norm": "estimates/*/versions"
+        },
+        {
+          "method": "POST",
+          "path": "/estimate-versions/${versionId}/send",
+          "norm": "estimate-versions/*/send"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/work-lines",
+          "norm": "jobs/*/work-lines"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/work-lines/${line.lineId}/done",
+          "norm": "jobs/*/work-lines/*/done"
+        },
+        {
+          "method": "GET",
+          "path": "/fleets/${fleetId}/account",
+          "norm": "fleets/*/account"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/fleet/home",
+          "norm": "portal/fleet/home"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/fleet/vehicles",
+          "norm": "portal/fleet/vehicles"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/fleet/garages",
+          "norm": "portal/fleet/garages"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/fleet/service-requests",
+          "norm": "portal/fleet/service-requests"
+        },
+        {
+          "method": "POST",
+          "path": "/portal/fleet/service-requests/${view.id}/cancel",
+          "norm": "portal/fleet/service-requests/*/cancel"
+        },
+        {
+          "method": "PUT",
+          "path": "/portal/fleet/settings",
+          "norm": "portal/fleet/settings"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/fleet/settings",
+          "norm": "portal/fleet/settings"
+        },
+        {
+          "method": "PUT",
+          "path": "/fleets/${ids.fleetA}/portal-settings",
+          "norm": "fleets/*/portal-settings"
+        },
+        {
+          "method": "PUT",
+          "path": "/portal/fleet/pickup-code",
+          "norm": "portal/fleet/pickup-code"
+        },
+        {
+          "method": "POST",
+          "path": "/portal/fleet/walk-ins/${view.jobCardId}/decision",
+          "norm": "portal/fleet/walk-ins/*/decision"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/fleet/approvals",
+          "norm": "portal/fleet/approvals"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/fleet/approvals/${version.id}",
+          "norm": "portal/fleet/approvals/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimate-versions/${version.id}/decisions",
+          "norm": "estimate-versions/*/decisions"
+        },
+        {
+          "method": "POST",
+          "path": "/portal/fleet/approvals/${version.id}/decision",
+          "norm": "portal/fleet/approvals/*/decision"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/supplements",
+          "norm": "estimates/*/supplements"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/qc-rounds",
+          "norm": "jobs/*/qc-rounds"
+        },
+        {
+          "method": "POST",
+          "path": "/job-cards/${jobId}/gate-pass",
+          "norm": "job-cards/*/gate-pass"
+        },
+        {
+          "method": "POST",
+          "path": "/fleet/jobs/${jobId}/collector-check",
+          "norm": "fleet/jobs/*/collector-check"
+        },
+        {
+          "method": "GET",
+          "path": "/fleet/jobs/${jobId}/release",
+          "norm": "fleet/jobs/*/release"
+        },
+        {
+          "method": "POST",
+          "path": "/fleet/jobs/${jobId}/release-overrides",
+          "norm": "fleet/jobs/*/release-overrides"
+        },
+        {
+          "method": "POST",
+          "path": "/fleet/release-overrides/${override.id}/decision",
+          "norm": "fleet/release-overrides/*/decision"
+        },
+        {
+          "method": "POST",
+          "path": "/portal/fleet/invoices/${invoiceId}/disputes",
+          "norm": "portal/fleet/invoices/*/disputes"
+        },
+        {
+          "method": "POST",
+          "path": "/fleet/statements/issue",
+          "norm": "fleet/statements/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/fleet/statements",
+          "norm": "portal/fleet/statements"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/fleet/statements/${mine.statementId}",
+          "norm": "portal/fleet/statements/*"
+        },
+        {
+          "method": "POST",
+          "path": "/portal/fleet/payments",
+          "norm": "portal/fleet/payments"
+        },
+        {
+          "method": "GET",
+          "path": "/fleet/billing",
+          "norm": "fleet/billing"
+        },
+        {
+          "method": "POST",
+          "path": "/fleet/payment-notices/${noticeView.id}/allocate",
+          "norm": "fleet/payment-notices/*/allocate"
+        },
+        {
+          "method": "POST",
+          "path": "/fleet/payment-notices/${second.id}/reject",
+          "norm": "fleet/payment-notices/*/reject"
+        },
+        {
+          "method": "PUT",
+          "path": "/fleets/${ids.fleetA}/release-terms",
+          "norm": "fleets/*/release-terms"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "accountant",
+        "technician",
+        "customer",
+        "qc"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-FLEET-PORTAL-BUDGET-TEST-TS",
       "file": "server/tests/fleet-portal-budget.test.ts",
       "kind": "UNIT_OR_API",
@@ -34744,6 +35063,183 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-INSURANCE-FLOW-TEST-TS",
+      "file": "server/tests/insurance-flow.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the claim, the insurer, release and settlement",
+        "supplements and the surveyor"
+      ],
+      "cases": [
+        "I1: refuses an unreachable deductible, an insurer with no assessor, and edits after submission",
+        "repair waits for the authorization; staff never decide; another insurer sees nothing",
+        "I2: the assessor reviews (Najm unverified, never matched) and decides every line",
+        "repair waits for the deductible; the online rails answer 503; the desk takes it once",
+        "release raises the insurer B2B and the deductible B2C, split to the halala; rework is billed to no one",
+        "gap A/B: the gate pass queues both invoices for ZATCA; the reported deductible invoice is paid from the desk payment",
+        "I3: settlement lists the insurer invoice; a remittance allocates through billing",
+        "a supplement needs a new insurer decision; a surveyor request keeps it waiting"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/${jobId}/payer",
+          "norm": "jobs/*/payer"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/versions",
+          "norm": "estimates/*/versions"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/work-lines",
+          "norm": "jobs/*/work-lines"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/work-lines/${line.lineId}/done",
+          "norm": "jobs/*/work-lines/*/done"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/submissions/drain",
+          "norm": "zatca/submissions/drain"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/csr",
+          "norm": "zatca/onboarding/csr"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/compliance-csid",
+          "norm": "zatca/onboarding/compliance-csid"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/compliance-checks",
+          "norm": "zatca/onboarding/compliance-checks"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/production-csid",
+          "norm": "zatca/onboarding/production-csid"
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/${jobId}/insurance-claim",
+          "norm": "jobs/*/insurance-claim"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/insurance-claim/submit",
+          "norm": "jobs/*/insurance-claim/submit"
+        },
+        {
+          "method": "POST",
+          "path": "/portal/insurer/claims/${claimId}/decision",
+          "norm": "portal/insurer/claims/*/decision"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/insurer/claims/${claimId}",
+          "norm": "portal/insurer/claims/*"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates/${estimateId}/versions",
+          "norm": "estimates/*/versions"
+        },
+        {
+          "method": "POST",
+          "path": "/estimate-versions/${version.id}/decisions",
+          "norm": "estimate-versions/*/decisions"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/insurer/claims",
+          "norm": "portal/insurer/claims"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/insurer/claims/${claimId}/photos/${photoId}",
+          "norm": "portal/insurer/claims/*/photos/*"
+        },
+        {
+          "method": "GET",
+          "path": "/portal/customer/claims/${claimId}",
+          "norm": "portal/customer/claims/*"
+        },
+        {
+          "method": "POST",
+          "path": "/portal/customer/claims/${claimId}/pay-deductible",
+          "norm": "portal/customer/claims/*/pay-deductible"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/insurance-claim/deductible-payment",
+          "norm": "jobs/*/insurance-claim/deductible-payment"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/qc-rounds",
+          "norm": "jobs/*/qc-rounds"
+        },
+        {
+          "method": "POST",
+          "path": "/billing/jobs/${jobId}/invoices",
+          "norm": "billing/jobs/*/invoices"
+        },
+        {
+          "method": "GET",
+          "path": "/insurance/settlement",
+          "norm": "insurance/settlement"
+        },
+        {
+          "method": "POST",
+          "path": "/job-cards/${jobId}/gate-pass",
+          "norm": "job-cards/*/gate-pass"
+        },
+        {
+          "method": "POST",
+          "path": "/insurance/remittances",
+          "norm": "insurance/remittances"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/supplements",
+          "norm": "estimates/*/supplements"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "accountant",
+        "advisor",
+        "customer",
+        "technician",
+        "qc"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
       "file": "server/tests/insurance-loans.test.ts",
       "kind": "UNIT_OR_API",
@@ -35859,7 +36355,7 @@
         "sends a failed round back to repair with unbilled rework, and passes only at 6/6",
         "blocks delivery on a pending supplement line, unblocks once decided",
         "blocks on an unissued part request whatever the garage switched off; a retail card with no round is judged as today",
-        "refuses a payer with no strategy registered: no one here decides for it, and work cannot start",
+        "an insurance card: staff never decide for the insurer, and work waits for its authorization",
         "keeps a legacy retail card as today: the existing gates decide its QC and approval",
         "refuses garage staff and another fleet, and records the fleet manager on the portal channel",
         "another tenant and an external login see none of them, and cannot write into this tenant",
@@ -40184,6 +40680,21 @@
           "method": "POST",
           "path": "/estimate-versions/${v.id}/decisions",
           "norm": "estimate-versions/*/decisions"
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/${jobId}/insurance-claim",
+          "norm": "jobs/*/insurance-claim"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/insurance-claim/submit",
+          "norm": "jobs/*/insurance-claim/submit"
+        },
+        {
+          "method": "POST",
+          "path": "/portal/insurer/claims/${claimId}/decision",
+          "norm": "portal/insurer/claims/*/decision"
         }
       ],
       "touchesRoles": [

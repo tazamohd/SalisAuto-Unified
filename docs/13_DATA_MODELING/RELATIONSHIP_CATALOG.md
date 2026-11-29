@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 939 relationships in the model, **442 are backed by a database foreign key** and **497 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 976 relationships in the model, **451 are backed by a database foreign key** and **525 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -42,6 +42,7 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-USER-LOGIN-DEVICES-USER-ID | `user_login_devices` | `user_id` | `users` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-FLEETS-ORG-ID | `fleets` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-FLEETS-BRANCH-ID | `fleets` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEETS-PARTNER-ID | `fleets` | `partner_id` | `partners` | many-to-one | optional | **INFERRED** | no |
 | REL-FLEET-CONTRACT-VERSIONS-ORG-ID | `fleet_contract_versions` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-FLEET-CONTRACT-VERSIONS-BRANCH-ID | `fleet_contract_versions` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-FLEET-CONTRACT-VERSIONS-FLEET-ID | `fleet_contract_versions` | `fleet_id` | `fleets` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -959,6 +960,42 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-SHORT-PAYS-BRANCH-ID | `short_pays` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-SHORT-PAYS-INVOICE-ID | `short_pays` | `invoice_id` | `invoices` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-SHORT-PAYS-CREDIT-NOTE-ID | `short_pays` | `credit_note_id` | `credit_notes` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-SERVICE-REQUESTS-ORG-ID | `fleet_service_requests` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-SERVICE-REQUESTS-BRANCH-ID | `fleet_service_requests` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-SERVICE-REQUESTS-FLEET-ID | `fleet_service_requests` | `fleet_id` | `fleets` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-FLEET-SERVICE-REQUESTS-VEHICLE-ID | `fleet_service_requests` | `vehicle_id` | `vehicles` | many-to-one | mandatory | **INFERRED** | no |
+| REL-FLEET-SERVICE-REQUESTS-JOB-CARD-ID | `fleet_service_requests` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-JOB-DETAILS-ORG-ID | `fleet_job_details` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-JOB-DETAILS-BRANCH-ID | `fleet_job_details` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-JOB-DETAILS-JOB-CARD-ID | `fleet_job_details` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-FLEET-JOB-DETAILS-FLEET-ID | `fleet_job_details` | `fleet_id` | `fleets` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-FLEET-RELEASE-OVERRIDES-ORG-ID | `fleet_release_overrides` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-RELEASE-OVERRIDES-BRANCH-ID | `fleet_release_overrides` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-RELEASE-OVERRIDES-JOB-CARD-ID | `fleet_release_overrides` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-FLEET-RELEASE-OVERRIDES-FLEET-ID | `fleet_release_overrides` | `fleet_id` | `fleets` | many-to-one | mandatory | **INFERRED** | no |
+| REL-FLEET-RELEASE-OVERRIDES-GATE-PASS-ID | `fleet_release_overrides` | `gate_pass_id` | `gate_passes` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-PICKUP-CHECKS-ORG-ID | `fleet_pickup_checks` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-PICKUP-CHECKS-BRANCH-ID | `fleet_pickup_checks` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-PICKUP-CHECKS-JOB-CARD-ID | `fleet_pickup_checks` | `job_card_id` | `job_cards` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-FLEET-PICKUP-CHECKS-FLEET-ID | `fleet_pickup_checks` | `fleet_id` | `fleets` | many-to-one | mandatory | **INFERRED** | no |
+| REL-FLEET-EVENTS-ORG-ID | `fleet_events` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-EVENTS-BRANCH-ID | `fleet_events` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-EVENTS-FLEET-ID | `fleet_events` | `fleet_id` | `fleets` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-FLEET-EVENTS-JOB-CARD-ID | `fleet_events` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-STATEMENTS-ORG-ID | `fleet_statements` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-STATEMENTS-BRANCH-ID | `fleet_statements` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-STATEMENTS-FLEET-ID | `fleet_statements` | `fleet_id` | `fleets` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-FLEET-STATEMENTS-PARTNER-ID | `fleet_statements` | `partner_id` | `partners` | many-to-one | mandatory | **INFERRED** | no |
+| REL-FLEET-PAYMENT-NOTICES-ORG-ID | `fleet_payment_notices` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FLEET-PAYMENT-NOTICES-BRANCH-ID | `fleet_payment_notices` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-FLEET-PAYMENT-NOTICES-FLEET-ID | `fleet_payment_notices` | `fleet_id` | `fleets` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-FLEET-PAYMENT-NOTICES-PAYMENT-ID | `fleet_payment_notices` | `payment_id` | `payments` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURANCE-CLAIM-DECISIONS-ORG-ID | `insurance_claim_decisions` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURANCE-CLAIM-DECISIONS-BRANCH-ID | `insurance_claim_decisions` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURANCE-CLAIM-DECISIONS-CLAIM-ID | `insurance_claim_decisions` | `claim_id` | `insurance_claims` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-INSURANCE-REMITTANCES-ORG-ID | `insurance_remittances` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-INSURANCE-REMITTANCES-BRANCH-ID | `insurance_remittances` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-INSURANCE-REMITTANCES-PAYMENT-ID | `insurance_remittances` | `payment_id` | `payments` | many-to-one | mandatory | **INFERRED** | no |
 
 ## Reference columns with no resolvable target
 
@@ -966,6 +1003,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 
 | Table | Column |
 | --- | --- |
+| `users` | `payer_partner_id` |
 | `user_sessions` | `family_id` |
 | `impersonation_sessions` | `actor_user_id` |
 | `impersonation_sessions` | `actor_org_id` |
@@ -997,6 +1035,10 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `payment_terms` | `odoo_external_id` |
 | `partners` | `odoo_external_id` |
 | `insurance_claims` | `incident_id` |
+| `insurance_claims` | `payer_partner_id` |
+| `insurance_claims` | `review_version_id` |
+| `insurance_claims` | `authorization_id` |
+| `insurance_claims` | `deductible_payment_id` |
 | `parts_network_requests` | `member_id` |
 | `parts_network_quotations` | `member_id` |
 | `parts_network_orders` | `member_id` |
@@ -1093,3 +1135,9 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `odoo_external_ids` | `salis_id` |
 | `parts_line_prices` | `chosen_quote_id` |
 | `short_pays` | `dispute_id` |
+| `fleet_job_details` | `service_request_id` |
+| `fleet_payment_notices` | `statement_id` |
+| `fleet_payment_notices` | `receipt_media_id` |
+| `insurance_claim_decisions` | `version_id` |
+| `insurance_claim_decisions` | `authorization_id` |
+| `insurance_remittances` | `insurer_partner_id` |

@@ -9,7 +9,7 @@
 
 **Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-11-29
 
-38 modules × 17 roles = 646 cells, of which 260 carry at least one grant.
+40 modules × 17 roles = 680 cells, of which 269 carry at least one grant.
 
 ## Grant alphabet
 
@@ -53,7 +53,9 @@ This is not a naming quibble. A router that checked `x` on `DELETE` under the fi
 | portalcustomer | v | v | v | v | · | · | · | · | · | v | v | · | · | vcex | · | · | vcedax |
 | portalsupplier | v | v | v | · | · | · | v | · | · | · | · | v | vx | · | · | · | vcedax |
 | portalprocure | v | v | v | · | · | · | v | v | · | · | · | vx | · | · | · | · | vcedax |
-| insurance | vax | v | vx | · | · | · | · | vcedax | · | · | · | · | · | · | · | · | vcedax |
+| portalfleet | v | v | v | · | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
+| portalinsurer | v | v | v | · | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
+| insurance | vax | v | vx | vce | · | · | · | vcedax | · | · | · | · | · | · | · | · | vcedax |
 | ai | vcedax | vcedax | vce | v | · | · | · | v | · | · | · | · | · | · | · | · | vcedax |
 | aiadmin | vcedax | vcedax | · | · | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
 | admin | vcedax | vcedax | v | · | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
@@ -77,7 +79,7 @@ The grant says *which module*. The scope says *which rows*, and it is enforced b
 | --- | --- | --- |
 | owner | all | unlimited |
 | superadmin | platform | unlimited |
-| manager | external | may not approve |
+| manager | self | may not approve |
 | advisor | branch | SAR 5,000 (500,000 halalas) |
 | technician | own | may not approve |
 | qc | branch | may not approve |

@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-11-19 · 64 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-29 · 87 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -60,9 +60,32 @@
 | GET | `/api/v1/platform/registrations/:id` | — | token | — | — | 1 | `server/src/routes/registration.ts` |
 | POST | `/api/v1/platform/registrations/:id/registry-check` | — | token | — | — | 1 | `server/src/routes/registration.ts` |
 | POST | `/api/v1/platform/registrations/:id/verification/:state` | — | token | — | — | 1 | `server/src/routes/registration.ts` |
+| GET | `/api/v1/portal/customer/claims/:id` | (persona: CUSTOMER):v | token | — | — | 1 | `server/src/routes/insurance-flow.ts` |
+| POST | `/api/v1/portal/customer/claims/:id/pay-deductible` | (persona: CUSTOMER):x | token | — | — | 1 | `server/src/routes/insurance-flow.ts` |
 | GET | `/api/v1/portal/customer/job-cards/:id/gate-pass` | (persona: CUSTOMER):v | token | — | — | 2 | `server/src/routes/gate-pass.ts` |
+| GET | `/api/v1/portal/fleet/approvals` | — | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/approvals/:versionId` | — | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/portal/fleet/approvals/:versionId/decision` | — | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
 | POST | `/api/v1/portal/fleet/estimates/:id/decision` | (persona: CUSTOMER):e | token | — | — | 1 | `server/src/routes/fleet-portal.ts` |
+| GET | `/api/v1/portal/fleet/garages` | — | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/home` | — | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/portal/fleet/invoices/:id/disputes` | — | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
 | GET | `/api/v1/portal/fleet/overview` | (persona: CUSTOMER):v | token | — | — | 1 | `server/src/routes/fleet-portal.ts` |
+| POST | `/api/v1/portal/fleet/payments` | — | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| PUT | `/api/v1/portal/fleet/pickup-code` | — | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/service-requests` | — | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/portal/fleet/service-requests` | — | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/portal/fleet/service-requests/:id/cancel` | — | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/settings` | — | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| PUT | `/api/v1/portal/fleet/settings` | — | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/statements` | — | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/statements/:id` | — | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/vehicles` | — | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/portal/fleet/walk-ins/:jobCardId/decision` | — | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/insurer/claims` | — | token | — | — | 1 | `server/src/routes/insurance-flow.ts` |
+| GET | `/api/v1/portal/insurer/claims/:id` | — | token | — | — | 1 | `server/src/routes/insurance-flow.ts` |
+| POST | `/api/v1/portal/insurer/claims/:id/decision` | — | token | — | — | 2 | `server/src/routes/insurance-flow.ts` |
+| GET | `/api/v1/portal/insurer/claims/:id/photos/:mediaId` | — | token | — | — | 1 | `server/src/routes/insurance-flow.ts` |
 | GET | `/api/v1/public/estimates/:token` | — | public | — | — | 7 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/estimates/:token/quote` | — | public | — | — | 1 | `server/src/routes/public-approval.ts` |
 | POST | `/api/v1/public/estimates/:token/request-otp` | — | public | — | — | 4 | `server/src/routes/public-approval.ts` |

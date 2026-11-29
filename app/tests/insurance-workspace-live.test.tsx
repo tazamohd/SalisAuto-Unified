@@ -217,7 +217,7 @@ describe('the role gate is UX, honestly surfaced', () => {
 
   it('disables filing for a role without the accounting create grant', () => {
     // `advisor` holds no accounting grant, so the create button is off and says why.
-    renderScreen(InsuranceClaims, { role: 'advisor' })
+    renderScreen(InsuranceClaims, { role: 'technician' })
     const fileButton = screen.getByRole('button', { name: 'New claim' })
     expect(fileButton).toBeDisabled()
     expect(fileButton).toHaveAttribute('title', 'Your role cannot file claims')

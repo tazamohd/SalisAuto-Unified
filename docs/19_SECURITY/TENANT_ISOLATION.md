@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**334 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 294 tenant-scoped tables, **0 lack a policy**.
+**343 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 303 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -1135,6 +1135,42 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_external` | `payment_allocations` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 | `r_external` | `invoice_disputes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 | `r_external` | `short_pays` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `fleet_service_requests` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `fleet_job_details` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `fleet_service_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `fleet_job_details` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `fleet_service_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `fleet_job_details` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `fleet_service_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `fleet_job_details` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `fleet_release_overrides` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `fleet_pickup_checks` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `fleet_release_overrides` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `fleet_pickup_checks` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `fleet_release_overrides` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `fleet_pickup_checks` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `fleet_release_overrides` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `fleet_pickup_checks` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `fleet_events` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `fleet_events` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `fleet_events` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `fleet_events` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `fleet_statements` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `fleet_payment_notices` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `fleet_statements` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `fleet_payment_notices` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `fleet_statements` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `fleet_payment_notices` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `fleet_statements` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `fleet_payment_notices` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `insurance_claim_decisions` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `insurance_remittances` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `insurance_claim_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `insurance_remittances` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `insurance_claim_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `insurance_remittances` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `insurance_claim_decisions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `insurance_remittances` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 
 ## Triggers
 
@@ -1502,6 +1538,25 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `invoice_disputes_resolved_final` | `invoice_disputes` | `invoice_disputes_resolved_final` | `server/drizzle/0173_billing_core.sql` |
 | `short_pays_no_change` | `short_pays` | `short_pays_append_only` | `server/drizzle/0173_billing_core.sql` |
 | `short_pays_no_truncate` | `short_pays` | `short_pays_append_only` | `server/drizzle/0173_billing_core.sql` |
+| `fleet_service_requests_forward_only` | `fleet_service_requests` | `fleet_service_requests_forward_only` | `server/drizzle/0176_fleet_flow_check_in.sql` |
+| `fleet_service_requests_bump_version` | `fleet_service_requests` | `bump_version` | `server/drizzle/0176_fleet_flow_check_in.sql` |
+| `fleet_job_details_guard` | `fleet_job_details` | `fleet_job_details_guard` | `server/drizzle/0176_fleet_flow_check_in.sql` |
+| `fleet_job_details_bump_version` | `fleet_job_details` | `bump_version` | `server/drizzle/0176_fleet_flow_check_in.sql` |
+| `fleet_release_overrides_forward_only` | `fleet_release_overrides` | `fleet_release_overrides_forward_only` | `server/drizzle/0177_fleet_flow_release.sql` |
+| `fleet_release_overrides_bump_version` | `fleet_release_overrides` | `bump_version` | `server/drizzle/0177_fleet_flow_release.sql` |
+| `fleet_pickup_checks_no_change` | `fleet_pickup_checks` | `fleet_pickup_checks_append_only` | `server/drizzle/0177_fleet_flow_release.sql` |
+| `fleet_pickup_checks_no_truncate` | `fleet_pickup_checks` | `fleet_pickup_checks_append_only` | `server/drizzle/0177_fleet_flow_release.sql` |
+| `fleet_events_no_change` | `fleet_events` | `fleet_events_append_only` | `server/drizzle/0178_fleet_flow_events.sql` |
+| `fleet_events_no_truncate` | `fleet_events` | `fleet_events_append_only` | `server/drizzle/0178_fleet_flow_events.sql` |
+| `fleet_statements_no_change` | `fleet_statements` | `fleet_statements_append_only` | `server/drizzle/0179_fleet_flow_statements.sql` |
+| `fleet_statements_no_truncate` | `fleet_statements` | `fleet_statements_append_only` | `server/drizzle/0179_fleet_flow_statements.sql` |
+| `fleet_payment_notices_forward_only` | `fleet_payment_notices` | `fleet_payment_notices_forward_only` | `server/drizzle/0179_fleet_flow_statements.sql` |
+| `fleet_payment_notices_bump_version` | `fleet_payment_notices` | `bump_version` | `server/drizzle/0179_fleet_flow_statements.sql` |
+| `insurance_claims_submitted_fixed` | `insurance_claims` | `insurance_claims_submitted_fixed` | `server/drizzle/0180_insurance_flow.sql` |
+| `insurance_claim_decisions_no_change` | `insurance_claim_decisions` | `insurance_claim_decisions_append_only` | `server/drizzle/0180_insurance_flow.sql` |
+| `insurance_claim_decisions_no_truncate` | `insurance_claim_decisions` | `insurance_claim_decisions_append_only` | `server/drizzle/0180_insurance_flow.sql` |
+| `insurance_remittances_no_change` | `insurance_remittances` | `insurance_remittances_append_only` | `server/drizzle/0180_insurance_flow.sql` |
+| `insurance_remittances_no_truncate` | `insurance_remittances` | `insurance_remittances_append_only` | `server/drizzle/0180_insurance_flow.sql` |
 
 ## Sequence: a request that reads tenant data
 

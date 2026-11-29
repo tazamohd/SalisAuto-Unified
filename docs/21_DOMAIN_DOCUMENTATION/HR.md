@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well)
 | --- | --- | --- | --- |
 | owner | all | unlimited | `hr:vcedax` `technicians:vcedax` `performance:vcedax` `timeclock:vcedax` |
 | superadmin | platform | unlimited | `hr:v` `technicians:v` `timeclock:v` |
-| manager | external | may not approve | `hr:vx` `technicians:vcedax` `performance:vce` `timeclock:vcex` |
+| manager | self | may not approve | `hr:vx` `technicians:vcedax` `performance:vce` `timeclock:vcex` |
 | advisor | branch | SAR 5,000 | `technicians:v` |
 | technician | own | may not approve | `technicians:v` `timeclock:vc` |
 | qc | branch | may not approve | `technicians:v` |

@@ -18,18 +18,18 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 148 |
-| Documents authored by hand | 724 |
+| Documents authored by hand | 725 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 305 of 305 |
-| Relationships documented | 939 (442 FK-backed, 497 convention only) |
-| Endpoints documented | 1603 of 1603 |
-| Endpoints with a linked test | 1406 of 1603 |
-| Business rules documented | 197, each naming its enforcing function |
+| Entities documented | 314 of 314 |
+| Relationships documented | 976 (451 FK-backed, 525 convention only) |
+| Endpoints documented | 1643 of 1643 |
+| Endpoints with a linked test | 1445 of 1643 |
+| Business rules documented | 198, each naming its enforcing function |
 | Lifecycles with a declared transition table | 60 of 117 |
-| Screens registered and mapped to a capability | 482 of 482 |
-| Screens wired to the live API | 357 of 482 |
-| Product screens still to connect (no backend collection, or reading fixtures) | 8 of 482 |
-| Test suites catalogued | 1036 containing 10310 cases |
+| Screens registered and mapped to a capability | 486 of 486 |
+| Screens wired to the live API | 361 of 486 |
+| Product screens still to connect (no backend collection, or reading fixtures) | 8 of 486 |
+| Test suites catalogued | 1039 containing 10370 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 2 |
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-497 of 939 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+525 of 976 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 60 of 117 lifecycles declare their legal transitions
 
@@ -80,7 +80,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 | POST | `/api/v1/auth/sessions/revoke-all` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/switch-role` | `server/src/auth/routes.ts` |
 
-**13 are tenant- or session-scoped rather than grant-gated**: they open no module gate but run inside `withTenant`, so row-level security narrows every row to the caller's organization (the shell reads: `/organization`, the feature-flag read, the push-token devices); a scope refusal names its audience (`org-settings/effective`); the impersonation banner's end route is gated by the session token naming the impersonation it runs under; and one helper (`assertOwnBranch`, named per row in the parser output) carries a local gate whose module is not statically resolvable.
+**34 are tenant- or session-scoped rather than grant-gated**: they open no module gate but run inside `withTenant`, so row-level security narrows every row to the caller's organization (the shell reads: `/organization`, the feature-flag read, the push-token devices); a scope refusal names its audience (`org-settings/effective`); the impersonation banner's end route is gated by the session token naming the impersonation it runs under; and one helper (`assertOwnBranch`, named per row in the parser output) carries a local gate whose module is not statically resolvable.
 
 | Method | Path | Declared in |
 | --- | --- | --- |
@@ -96,17 +96,38 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 | DELETE | `/api/v1/org-decisions/:key` | `server/src/routes/org-decisions.ts` |
 | GET | `/api/v1/org-settings/effective` | `server/src/routes/org-settings.ts` |
 | GET | `/api/v1/organization` | `server/src/routes/organization.ts` |
+| GET | `/api/v1/portal/fleet/approvals` | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/approvals/:versionId` | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/portal/fleet/approvals/:versionId/decision` | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/garages` | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/home` | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/portal/fleet/invoices/:id/disputes` | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/portal/fleet/payments` | `server/src/routes/fleet-flow.ts` |
+| PUT | `/api/v1/portal/fleet/pickup-code` | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/service-requests` | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/portal/fleet/service-requests` | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/portal/fleet/service-requests/:id/cancel` | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/settings` | `server/src/routes/fleet-flow.ts` |
+| PUT | `/api/v1/portal/fleet/settings` | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/statements` | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/statements/:id` | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/fleet/vehicles` | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/portal/fleet/walk-ins/:jobCardId/decision` | `server/src/routes/fleet-flow.ts` |
+| GET | `/api/v1/portal/insurer/claims` | `server/src/routes/insurance-flow.ts` |
+| GET | `/api/v1/portal/insurer/claims/:id` | `server/src/routes/insurance-flow.ts` |
+| POST | `/api/v1/portal/insurer/claims/:id/decision` | `server/src/routes/insurance-flow.ts` |
+| GET | `/api/v1/portal/insurer/claims/:id/photos/:mediaId` | `server/src/routes/insurance-flow.ts` |
 | GET | `/api/v1/security/summary` | `server/src/routes/security.ts` |
 
 The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `requireStaticPermission`, `requirePersona`, `requireImpersonationOperator`, the customer-app helpers, `refuseNonStaff`, the file-local guard wrappers with their resolvable grants, the provider webhooks' HMAC signatures) are recognised and excluded from the first table, so each row there states no gate this parser can find in the handler. An endpoint may still guard through a mechanism the parser does not follow; each needs a human to confirm whether it is deliberate.
 
-### 4. 197 endpoints have no test matched to them
+### 4. 198 endpoints have no test matched to them
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
-### 5. 125 of 482 screens are not wired to the live API
+### 5. 125 of 486 screens are not wired to the live API
 
-Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 0 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 8 still render design fixtures (MOCK_ONLY, BLK-004). The other 117 are unwired by design: 58 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 31 waiting on an external service. 482 of 482 have a content assertion.
+Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 0 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 8 still render design fixtures (MOCK_ONLY, BLK-004). The other 117 are unwired by design: 58 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 31 waiting on an external service. 482 of 486 have a content assertion.
 
 ## Implementation findings surfaced by documenting the system
 
@@ -156,8 +177,8 @@ Staleness alone would be tolerable. These are direct contradictions — one regi
 
 | Claim | Current reality |
 | --- | --- |
-| RELEASE_GATES.json gate RB-01 quotes 0 open blockers | BLOCKERS.json currently holds 2 |
-| RELEASE_GATES.json gate RB-02 quotes 0 open blockers | BLOCKERS.json currently holds 2 |
+| RELEASE_GATES.json gate RB-01 quotes 0 open blockers | BLOCKERS.json currently holds 3 |
+| RELEASE_GATES.json gate RB-02 quotes 0 open blockers | BLOCKERS.json currently holds 3 |
 
 A contradiction between two canonical registers is worse than a single stale document, because it carries the authority of two sources. It is reported rather than resolved here: picking a winner would hide the disagreement, which is the fact a reader most needs. Regenerating the stale registers is the fix, and it belongs to their owners rather than to the documentation toolchain.
 
@@ -242,8 +263,8 @@ _None — every required document is present._
 
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 57 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
-3. **Confirm the 29 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 197 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+3. **Confirm the 50 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
+4. **Drive the 198 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Connect the remaining 8 product screens to the API** (0 with no backend collection, 8 still on design fixtures). This is the bulk of the product work still outstanding. The other 117 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

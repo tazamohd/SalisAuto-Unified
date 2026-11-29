@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-VISIBILITY** (Give owners operational vis
 | --- | --- | --- | --- |
 | owner | all | unlimited | `reports:vx` `execreports:vx` |
 | superadmin | platform | unlimited | `reports:vx` `execreports:vx` |
-| manager | external | may not approve | `reports:vx` `execreports:vx` |
+| manager | self | may not approve | `reports:vx` `execreports:vx` |
 | advisor | branch | SAR 5,000 | `reports:v` |
 | qc | branch | may not approve | `reports:v` |
 | parts | branch | SAR 10,000 | `reports:vx` |

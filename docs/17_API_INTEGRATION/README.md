@@ -110,6 +110,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/gov-access/object-storage.md`](../gov-access/object-storage.md) | Object storage and the local document volume — open questions | `KEEP` |
 | [`docs/gov-access/online-payment.md`](../gov-access/online-payment.md) | Online payment of an invoice balance | `KEEP` |
 | [`docs/gov-access/part-warranty.md`](../gov-access/part-warranty.md) | Part warranties and supplier/OEM claims: open questions (GL-07) | `KEEP` |
+| [`docs/gov-access/payer-payment-rails.md`](../gov-access/payer-payment-rails.md) | Payer payment rails — SADAD, mada, Apple Pay for fleet statements and insurance deductibles | `KEEP` |
 | [`docs/gov-access/payment-acceptance.md`](../gov-access/payment-acceptance.md) | Payment acceptance — decision pack, operator run and evidence | `KEEP` |
 | [`docs/gov-access/pdpl-attendance-location.md`](../gov-access/pdpl-attendance-location.md) | PDPL and the attendance punch (CC-05) | `KEEP` |
 | [`docs/gov-access/pdpl-consent-requests.md`](../gov-access/pdpl-consent-requests.md) | PDPL consent register and access/correction requests — open questions | `KEEP` |

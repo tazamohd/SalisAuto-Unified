@@ -12,13 +12,13 @@
 
 **Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-11-29
 
-1603 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1643 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **758 of them are generated.** `server/src/registry.ts` describes each of the 138 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 138 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**845 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**885 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -89,20 +89,20 @@ Everything reachable without a token, in full. This list is short on purpose and
 | callcenter | 20 | 11 | 9 | 20 |
 | compliance | 25 | 16 | 9 | 25 |
 | crm | 92 | 51 | 41 | 92 |
-| customers | 34 | 22 | 12 | 34 |
+| customers | 36 | 22 | 14 | 36 |
 | dashboard | 24 | 17 | 7 | 24 |
 | departments | 9 | 8 | 1 | 9 |
 | estimates | 54 | 17 | 37 | 54 |
 | execreports | 5 | 0 | 5 | 5 |
 | hr | 81 | 64 | 17 | 81 |
-| insurance | 102 | 47 | 55 | 102 |
+| insurance | 105 | 47 | 58 | 105 |
 | inventory | 78 | 38 | 40 | 78 |
-| invoices | 50 | 6 | 44 | 50 |
-| jobcards | 211 | 120 | 91 | 206 |
+| invoices | 54 | 6 | 48 | 54 |
+| jobcards | 215 | 120 | 95 | 210 |
 | network | 38 | 32 | 6 | 38 |
-| payments | 26 | 6 | 20 | 26 |
+| payments | 30 | 6 | 24 | 30 |
 | performance | 12 | 8 | 4 | 10 |
-| platform | 64 | 0 | 64 | 0 |
+| platform | 87 | 0 | 87 | 0 |
 | portalcustomer | 31 | 0 | 31 | 31 |
 | portalsupplier | 1 | 0 | 1 | 1 |
 | portaltech | 5 | 0 | 5 | 5 |

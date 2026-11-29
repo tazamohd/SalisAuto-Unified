@@ -20,8 +20,8 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | no backend | 0 |
 | data backed | 361 |
 | e2e covered | 486 |
-| content asserted | 482 |
-| rendered without assertion | 4 |
+| content asserted | 486 |
+| rendered without assertion | 0 |
 | has loading state | 361 |
 | has error state | 355 |
 | has empty state | 365 |

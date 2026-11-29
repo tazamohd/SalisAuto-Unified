@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 58 screens, 294 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 59 screens, 298 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
 
 
 ## Actors
@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughpu
 | --- | --- | --- | --- |
 | owner | all | unlimited | `jobcards:vcedax` `appointments:vcedax` `estimates:vcedax` |
 | superadmin | platform | unlimited | `jobcards:v` `appointments:v` `estimates:v` |
-| manager | external | may not approve | `jobcards:vcedax` `appointments:vcedax` `estimates:vceax` |
+| manager | self | may not approve | `jobcards:vcedax` `appointments:vcedax` `estimates:vceax` |
 | advisor | branch | SAR 5,000 | `jobcards:vcea` `appointments:vced` `estimates:vce` |
 | technician | own | may not approve | `jobcards:ve` `appointments:v` `estimates:v` |
 | qc | branch | may not approve | `jobcards:va` |
@@ -171,16 +171,16 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/discount-codes` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/discount-codes/:id/redemptions` | estimates:v | explicit | — | 1 |
 | POST | `/api/v1/discount-codes/validate` | estimates:v | explicit | — | 1 |
-| POST | `/api/v1/estimate-versions/:id/decisions` | estimates:a | explicit | — | 4 |
+| POST | `/api/v1/estimate-versions/:id/decisions` | estimates:a | explicit | — | 6 |
 | POST | `/api/v1/estimate-versions/:id/request-revision` | estimates:a | explicit | — | 1 |
-| POST | `/api/v1/estimate-versions/:id/send` | estimates:e | explicit | — | 5 |
+| POST | `/api/v1/estimate-versions/:id/send` | estimates:e | explicit | — | 6 |
 | GET | `/api/v1/estimate-videos` | estimates:? | generated | — | 1 |
 | GET | `/api/v1/estimate-videos/:id` | estimates:? | generated | — | 1 |
 | GET | `/api/v1/estimate-videos/:id/file` | estimates:v | explicit | — | 1 |
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v | explicit | — | **0** |
 | GET | `/api/v1/estimate-videos/export` | estimates:? | generated | — | 1 |
 | GET | `/api/v1/estimates` | estimates:? | generated | — | 12 |
-| POST | `/api/v1/estimates` | estimates:c | explicit | — | 34 |
+| POST | `/api/v1/estimates` | estimates:c | explicit | — | 36 |
 | GET | `/api/v1/estimates/:id` | estimates:? | generated | — | 8 |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 18 |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 1 |
@@ -193,12 +193,16 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/estimates/:id/reject` | estimates:a | explicit | — | 5 |
 | POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | explicit | — | 6 |
 | POST | `/api/v1/estimates/:id/revoke-approval-link` | estimates:e | explicit | — | 2 |
-| POST | `/api/v1/estimates/:id/supplements` | estimates:e | explicit | — | 3 |
+| POST | `/api/v1/estimates/:id/supplements` | estimates:e | explicit | — | 5 |
 | POST | `/api/v1/estimates/:id/verify-approval-otp` | estimates:e | explicit | — | 3 |
-| GET | `/api/v1/estimates/:id/versions` | estimates:v | explicit | — | 4 |
-| POST | `/api/v1/estimates/:id/versions` | estimates:e | explicit | — | 5 |
+| GET | `/api/v1/estimates/:id/versions` | estimates:v | explicit | — | 5 |
+| POST | `/api/v1/estimates/:id/versions` | estimates:e | explicit | — | 7 |
 | POST | `/api/v1/estimates/:id/videos` | estimates:e | explicit | — | 1 |
 | GET | `/api/v1/estimates/export` | estimates:? | generated | — | 8 |
+| POST | `/api/v1/fleet/check-ins` | jobcards:c | explicit | — | 1 |
+| POST | `/api/v1/fleet/jobs/:id/collector-check` | jobcards:e | explicit | — | 1 |
+| GET | `/api/v1/fleet/jobs/:id/release` | jobcards:v | explicit | — | 1 |
+| POST | `/api/v1/fleet/jobs/:id/release-overrides` | jobcards:e | explicit | — | 1 |
 | GET | `/api/v1/gate-passes` | jobcards:? | generated | — | 3 |
 | GET | `/api/v1/gate-passes/:id` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/gate-passes/:id/history` | jobcards:v | explicit | — | **0** |
@@ -230,12 +234,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/inspection-media/bulk-update` | jobcards:? | generated | — | 2 |
 | GET | `/api/v1/inspection-media/export` | jobcards:? | generated | — | 2 |
 | POST | `/api/v1/job-cards/:id/delivery-signoff` | jobcards:e | explicit | — | 5 |
-| POST | `/api/v1/job-cards/:id/gate-pass` | jobcards:e | explicit | — | 6 |
+| POST | `/api/v1/job-cards/:id/gate-pass` | jobcards:e | explicit | — | 8 |
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | explicit | — | 6 |
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | explicit | — | 1 |
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | explicit | — | 2 |
 | GET | `/api/v1/jobs` | jobcards:? | generated | — | 18 |
-| POST | `/api/v1/jobs` | jobcards:? | generated | — | 31 |
+| POST | `/api/v1/jobs` | jobcards:? | generated | — | 32 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 7 |
 | GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 21 |
 | PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 7 |
@@ -250,14 +254,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/jobs/:id/history` | jobcards:v | explicit | — | 4 |
 | POST | `/api/v1/jobs/:id/holds` | jobcards:e | explicit | — | 2 |
 | GET | `/api/v1/jobs/:id/payer` | jobcards:v | explicit | — | 2 |
-| PUT | `/api/v1/jobs/:id/payer` | jobcards:e | explicit | — | 2 |
+| PUT | `/api/v1/jobs/:id/payer` | jobcards:e | explicit | — | 3 |
 | POST | `/api/v1/jobs/:id/qc-result` | jobcards:a | explicit | — | 2 |
 | GET | `/api/v1/jobs/:id/qc-rounds` | jobcards:v | explicit | — | 2 |
-| POST | `/api/v1/jobs/:id/qc-rounds` | jobcards:a | explicit | — | 2 |
+| POST | `/api/v1/jobs/:id/qc-rounds` | jobcards:a | explicit | — | 4 |
 | GET | `/api/v1/jobs/:id/release-gate` | jobcards:v | explicit | — | 2 |
-| POST | `/api/v1/jobs/:id/transition` | jobcards:e | explicit | — | 25 |
-| GET | `/api/v1/jobs/:id/work-lines` | jobcards:v | explicit | — | 5 |
-| POST | `/api/v1/jobs/:id/work-lines/:lineId/done` | jobcards:e | explicit | — | 4 |
+| POST | `/api/v1/jobs/:id/transition` | jobcards:e | explicit | — | 27 |
+| GET | `/api/v1/jobs/:id/work-lines` | jobcards:v | explicit | — | 7 |
+| POST | `/api/v1/jobs/:id/work-lines/:lineId/done` | jobcards:e | explicit | — | 6 |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/undone` | jobcards:e | explicit | — | 1 |
 | POST | `/api/v1/jobs/bulk-delete` | jobcards:? | generated | — | 6 |
 | POST | `/api/v1/jobs/bulk-update` | jobcards:? | generated | — | 6 |
@@ -543,6 +547,10 @@ stateDiagram-v2
 
 **State set only** — states: `queued`, `sent_mock`, `accepted`, `refused_unconfigured`, `failed`. No transition table is declared; legal moves are whatever the route handlers check.
 
+### `fleetReleaseOverrideStatus` (fleet-flow)
+
+**State set only** — states: `pending`, `approved`, `declined`, `used`. No transition table is declared; legal moves are whatever the route handlers check.
+
 ### `gatePassStatus` (gatePass)
 
 **State set only** — states: `issued`, `used`. No transition table is declared; legal moves are whatever the route handlers check.
@@ -614,6 +622,7 @@ stateDiagram-v2
 | D-Fleet-Manager-Home | `/fleet-manager` | app | **mock** | yes | yes | yes | verified | yes |
 | D-Fleet-Manager-Approvals | `/fleet-manager/approvals` | app | **mock** | yes | yes | yes | verified | yes |
 | D-Fleet-Manager-Statement | `/fleet-manager/statement` | app | **mock** | yes | yes | yes | verified | yes |
+| D-Insurer-Review | `/insurer-portal/review` | app | yes | yes | yes | yes | verified | yes |
 | F-013 | `/appointment-reminders` | app | yes | yes | yes | yes | verified | yes |
 | F-014 | `/calendar` | app | yes | yes | yes | yes | verified | yes |
 | F-015 | `/workshop-calendar` | app | yes | yes | yes | yes | verified | yes |
@@ -641,9 +650,9 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **8 of 58 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **33 of 294 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **9 lifecycles (`reminderStatus`, `gatePassStatus`, `estimateVersionStatus`, `partWarrantyStatus`, `discountCodeStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **8 of 59 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **33 of 298 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **10 lifecycles (`reminderStatus`, `fleetReleaseOverrideStatus`, `gatePassStatus`, `estimateVersionStatus`, `partWarrantyStatus`, `discountCodeStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **10 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

@@ -12,7 +12,7 @@
 
 ## Money is an integer count of halalas
 
-Every money column is `bigint` named `*_halalas`. 93 tables carry money; 168 columns in total. There is no `numeric` money column and no floating-point money anywhere.
+Every money column is `bigint` named `*_halalas`. 98 tables carry money; 180 columns in total. There is no `numeric` money column and no floating-point money anywhere.
 
 The reason is narrow and sufficient: a `numeric` rounding surprise must not be able to reach a ledger. An integer count of the smallest unit has no rounding behaviour to be surprised by.
 
@@ -94,6 +94,7 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-INSURANCE-FLOW-claimStageOf | I1: the current stage (the first one not done). | HELPER | insurance-flow | `insurance-flow.ts` |
 | BR-INSURANCE-FLOW-coverageSplitOf | I1 coverage split: the policyholder's deductible (incl. VAT, capped at the total) and the insurer's share of a total incl. VAT. | HELPER | insurance-flow | `insurance-flow.ts` |
 | BR-INSURANCE-FLOW-customerStepsOf | I4: which of the six customer steps are done and which is current. | HELPER | insurance-flow | `insurance-flow.ts` |
+| BR-INSURANCE-FLOW-deductibleInvoiceTotalsOf | The policyholder's B2C deductible invoice figures before it is raised: the net that, with 15% VAT, reaches the deductible exactly. Null when the deductible is 0 or cannot be invoiced to the halala. | HELPER | insurance-flow | `insurance-flow.ts` |
 | BR-INSURANCE-FLOW-deductibleIsInvoiceable | Whether a deductible can be invoiced to the halala: some net amount plus its 15% VAT reaches it exactly. The server refuses one that cannot. | HELPER | insurance-flow | `insurance-flow.ts` |
 | BR-INSURANCE-FLOW-INSURANCE_REPAIR_CHECK_KEYS | `INSURANCE_REPAIR_CHECK_KEYS` | CONSTANT | insurance-flow | `insurance-flow.ts` |
 | BR-INSURANCE-FLOW-insuranceInvoiceSplit | The two invoices an insurance release raises. The deductible (incl. VAT) is capped at the approved total; its net comes off the insurer's invoice as a discount, so each invoice carries VAT on its own net. Null when the deductible cannot be invoiced to the halala. | HELPER | insurance-flow | `insurance-flow.ts` |

@@ -14,12 +14,12 @@
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 2151 |
+| Documents in `docs/` | 2152 |
 | In the numbered architecture | 285 |
-| In the pre-existing folders (classified, not yet migrated) | 1866 |
+| In the pre-existing folders (classified, not yet migrated) | 1867 |
 | Machine-generated from source | 148 |
-| Authored | 724 |
-| Substantive (> 1.2 kB) | 2012 |
+| Authored | 725 |
+| Substantive (> 1.2 kB) | 2013 |
 | Thin — placeholder or stub | 139 |
 | Required documents present | 37 of 37 |
 
@@ -27,16 +27,16 @@
 
 | Area | Derived from | Count |
 | --- | --- | --- |
-| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 305 tables |
-| Relationship catalogue | `server/src/db/schema.ts` | 939 relationships |
-| API reference | the route files | 1603 endpoints |
-| RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 646 cells |
-| Business rules | `packages/contract/src/rules/*.ts` | 197 rules |
+| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 314 tables |
+| Relationship catalogue | `server/src/db/schema.ts` | 976 relationships |
+| API reference | the route files | 1643 endpoints |
+| RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 680 cells |
+| Business rules | `packages/contract/src/rules/*.ts` | 198 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 117 lifecycles |
-| Isolation and policies | `server/drizzle/*.sql` | 1100 policies |
-| Test catalogue | the spec files | 1036 suites |
-| Screen registry view | `project-control/MASTER_REGISTRY.json` | 482 screens |
-| Capability map, requirements, traceability | all of the above | 413 requirements |
+| Isolation and policies | `server/drizzle/*.sql` | 1136 policies |
+| Test catalogue | the spec files | 1039 suites |
+| Screen registry view | `project-control/MASTER_REGISTRY.json` | 486 screens |
+| Capability map, requirements, traceability | all of the above | 424 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.
 

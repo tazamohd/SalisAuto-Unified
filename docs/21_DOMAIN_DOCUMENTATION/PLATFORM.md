@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 56 screens, 252 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 56 screens, 275 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-CONTROL** (Keep financial control auditab
 | --- | --- | --- | --- |
 | owner | all | unlimited | `admin:vcedax` `departments:vcedax` `settings:vcedax` `superadmin:vcedax` `dashboard:vedx` `network:vcedax` |
 | superadmin | platform | unlimited | `admin:vcedax` `departments:vcedax` `settings:vcedax` `superadmin:vcedax` `dashboard:vedx` `network:v` |
-| manager | external | may not approve | `admin:v` `departments:v` `settings:ve` `dashboard:vedx` `network:vcedx` |
+| manager | self | may not approve | `admin:v` `departments:v` `settings:ve` `dashboard:vedx` `network:vcedx` |
 | advisor | branch | SAR 5,000 | `dashboard:ved` |
 | technician | own | may not approve | `dashboard:ved` |
 | qc | branch | may not approve | `dashboard:ved` |
@@ -282,9 +282,32 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/platform/registrations/:id` | — | explicit | — | 1 |
 | POST | `/api/v1/platform/registrations/:id/registry-check` | — | explicit | — | 1 |
 | POST | `/api/v1/platform/registrations/:id/verification/:state` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/customer/claims/:id` | (persona: CUSTOMER):v | explicit | — | 1 |
+| POST | `/api/v1/portal/customer/claims/:id/pay-deductible` | (persona: CUSTOMER):x | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/job-cards/:id/gate-pass` | (persona: CUSTOMER):v | explicit | — | 2 |
+| GET | `/api/v1/portal/fleet/approvals` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/fleet/approvals/:versionId` | — | explicit | — | 1 |
+| POST | `/api/v1/portal/fleet/approvals/:versionId/decision` | — | explicit | — | 1 |
 | POST | `/api/v1/portal/fleet/estimates/:id/decision` | (persona: CUSTOMER):e | explicit | — | 1 |
+| GET | `/api/v1/portal/fleet/garages` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/fleet/home` | — | explicit | — | 1 |
+| POST | `/api/v1/portal/fleet/invoices/:id/disputes` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/fleet/overview` | (persona: CUSTOMER):v | explicit | — | 1 |
+| POST | `/api/v1/portal/fleet/payments` | — | explicit | — | 1 |
+| PUT | `/api/v1/portal/fleet/pickup-code` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/fleet/service-requests` | — | explicit | — | 1 |
+| POST | `/api/v1/portal/fleet/service-requests` | — | explicit | — | 1 |
+| POST | `/api/v1/portal/fleet/service-requests/:id/cancel` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/fleet/settings` | — | explicit | — | 1 |
+| PUT | `/api/v1/portal/fleet/settings` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/fleet/statements` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/fleet/statements/:id` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/fleet/vehicles` | — | explicit | — | 1 |
+| POST | `/api/v1/portal/fleet/walk-ins/:jobCardId/decision` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/insurer/claims` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/insurer/claims/:id` | — | explicit | — | 1 |
+| POST | `/api/v1/portal/insurer/claims/:id/decision` | — | explicit | — | 2 |
+| GET | `/api/v1/portal/insurer/claims/:id/photos/:mediaId` | — | explicit | — | 1 |
 | GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 2 |
 | GET | `/api/v1/public/estimates/:token` | — | explicit | — | 7 |
 | POST | `/api/v1/public/estimates/:token/quote` | — | explicit | — | 1 |
@@ -315,10 +338,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 3 |
 | POST | `/api/v1/workshop/qc/:jobId/photos` | — | explicit | — | 1 |
 | POST | `/api/v1/workshop/qc/photos/:id/vision-score` | — | explicit | — | 1 |
-| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 4 |
-| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | explicit | — | 4 |
-| POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 4 |
-| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | explicit | — | 4 |
+| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 5 |
+| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | explicit | — | 5 |
+| POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 5 |
+| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | explicit | — | 5 |
 | POST | `/api/v1/zatca/onboarding/revoke` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/zatca/status` | admin:v | explicit | — | 2 |
 | GET | `/health` | — | explicit | — | 5 |
@@ -440,9 +463,33 @@ stateDiagram-v2
 
 **State set only** — states: `draft`, `active`, `archived`. No transition table is declared; legal moves are whatever the route handlers check.
 
+### `fleetServiceRequestStatus` (fleet-flow)
+
+**State set only** — states: `requested`, `checked_in`, `cancelled`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `fleetWalkInStatus` (fleet-flow)
+
+**State set only** — states: `awaiting_fleet_confirmation`, `confirmed`, `declined`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `fleetVehicleStage` (fleet-flow)
+
+**State set only** — states: `awaiting_fleet_confirmation`, `checked_in`, `awaiting_approval`, `in_repair`, `waiting_part`, `qc`, `ready_for_pickup`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `fleetPaymentNoticeStatus` (fleet-flow)
+
+**State set only** — states: `submitted`, `allocated`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `fleetInvoicePaymentStatus` (fleet-flow)
+
+**State set only** — states: `unpaid`, `partial`, `paid`, `overdue`, `credited`. No transition table is declared; legal moves are whatever the route handlers check.
+
 ### `franchiseStatus` (franchise)
 
 **State set only** — states: `prospect`, `active`, `suspended`, `terminated`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `insuranceInvoicePaymentStatus` (insurance-flow)
+
+**State set only** — states: `paid`, `short_paid`, `overdue`, `within_terms`. No transition table is declared; legal moves are whatever the route handlers check.
 
 ### `oemSubscriptionStatus` (oem-subscription)
 
@@ -517,8 +564,8 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **5 of 56 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **9 of 252 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **4 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **9 of 275 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **10 lifecycles (`templateStatus`, `fleetServiceRequestStatus`, `fleetWalkInStatus`, `fleetVehicleStage`, `fleetPaymentNoticeStatus`, `fleetInvoicePaymentStatus`, `franchiseStatus`, `insuranceInvoicePaymentStatus`, `oemSubscriptionStatus`, `retentionRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

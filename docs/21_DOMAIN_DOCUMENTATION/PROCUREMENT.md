@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin
 | --- | --- | --- | --- |
 | owner | all | unlimited | `procurement:vcedax` |
 | superadmin | platform | unlimited | `procurement:v` |
-| manager | external | may not approve | `procurement:vcax` |
+| manager | self | may not approve | `procurement:vcax` |
 | parts | branch | SAR 10,000 | `procurement:vce` |
 | accountant | all | SAR 25,000 | `procurement:vax` |
 | procurement | all | SAR 20,000 | `procurement:vcedax` |

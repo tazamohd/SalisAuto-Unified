@@ -279,10 +279,10 @@
 | Fleet-Manager-Home | `/fleet-manager` | app | portalfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
 | Fleet-Manager-Approvals | `/fleet-manager/approvals` | app | portalfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
 | Fleet-Manager-Statement | `/fleet-manager/statement` | app | portalfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
-| Insurer-Review | `/insurer-portal/review` | app | portalinsurer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 2 roles | route | DATA_BACKED |
-| Insurance-Job-Claim | `/insurance-claim` | app | insurance | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
-| Insurance-Settlement | `/insurance-settlement` | app | invoices | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
-| Customer-Claim-Tracker | `/customer-app/claim` | app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 1 roles | route | DATA_BACKED |
+| Insurer-Review | `/insurer-portal/review` | app | portalinsurer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 2 roles | route | TESTED |
+| Insurance-Job-Claim | `/insurance-claim` | app | insurance | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | TESTED |
+| Insurance-Settlement | `/insurance-settlement` | app | invoices | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | TESTED |
+| Customer-Claim-Tracker | `/customer-app/claim` | app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 1 roles | route | TESTED |
 | EstimateApproval | `/estimate-approval` | public | ungated | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | TESTED |
 | WaitingRoomBoard | `/waiting-room` | public | ungated | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
 | SharedVehicleHistory | `/shared-vehicle-history` | public | ungated | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |

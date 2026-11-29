@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-29
 
-305 tables. 294 are tenant-scoped (carry `org_id`) and 302 have row-level security enabled and forced.
+314 tables. 303 are tenant-scoped (carry `org_id`) and 311 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -28,12 +28,12 @@
 | ENT-PLANS | `plans` | 7 | no | no | no | no | no | yes | — | 0 |
 | ENT-TENANT-FEATURE-FLAGS | `tenant_feature_flags` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-BRANCHES | `branches` | 30 | yes | yes | yes | yes | yes | yes | — | 6 |
-| ENT-USERS | `users` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-USERS | `users` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-PREFS | `user_prefs` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-SESSIONS | `user_sessions` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-IMPERSONATION-SESSIONS | `impersonation_sessions` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-LOGIN-DEVICES | `user_login_devices` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-FLEETS | `fleets` | 23 | yes | yes | yes | yes | yes | yes | 3 | 8 |
+| ENT-FLEETS | `fleets` | 32 | yes | yes | yes | yes | yes | yes | 3 | 8 |
 | ENT-FLEET-CONTRACT-VERSIONS | `fleet_contract_versions` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-FLEET-CONTRACT-VERSION-TIERS | `fleet_contract_version_tiers` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-FLEET-SLA-TARGETS | `fleet_sla_targets` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -121,7 +121,7 @@
 | ENT-BANK-STATEMENTS | `bank_statements` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-SAVED-REPORTS | `saved_reports` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-INSURANCE-POLICIES | `insurance_policies` | 21 | yes | yes | yes | yes | yes | yes | 2 | 0 |
-| ENT-INSURANCE-CLAIMS | `insurance_claims` | 37 | yes | yes | yes | yes | yes | yes | 3 | 0 |
+| ENT-INSURANCE-CLAIMS | `insurance_claims` | 51 | yes | yes | yes | yes | yes | yes | 3 | 0 |
 | ENT-LOAN-CONTRACTS | `loan_contracts` | 18 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-LOAN-REPAYMENTS | `loan_repayments` | 17 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-EQUIPMENT-WARRANTIES | `equipment_warranties` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -329,6 +329,15 @@
 | ENT-PAYMENT-ALLOCATIONS | `payment_allocations` | 13 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INVOICE-DISPUTES | `invoice_disputes` | 19 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-SHORT-PAYS | `short_pays` | 16 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-FLEET-SERVICE-REQUESTS | `fleet_service_requests` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-FLEET-JOB-DETAILS | `fleet_job_details` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-FLEET-RELEASE-OVERRIDES | `fleet_release_overrides` | 25 | yes | yes | yes | yes | yes | yes | 2 | 0 |
+| ENT-FLEET-PICKUP-CHECKS | `fleet_pickup_checks` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-FLEET-EVENTS | `fleet_events` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-FLEET-STATEMENTS | `fleet_statements` | 25 | yes | yes | yes | yes | yes | yes | 5 | 0 |
+| ENT-FLEET-PAYMENT-NOTICES | `fleet_payment_notices` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-INSURANCE-CLAIM-DECISIONS | `insurance_claim_decisions` | 19 | yes | yes | yes | yes | yes | yes | 3 | 0 |
+| ENT-INSURANCE-REMITTANCES | `insurance_remittances` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 
 ## Tables without full universal-column coverage
 

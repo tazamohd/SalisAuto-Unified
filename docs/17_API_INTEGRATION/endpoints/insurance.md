@@ -10,7 +10,7 @@
 
 # API — insurance
 
-**Status:** GENERATED · **Sources as of:** 2026-11-19 · 102 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-29 · 105 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -65,6 +65,9 @@
 | GET | `/api/v1/insurance-repair-authorizations/export` | insurance:? | token | `insuranceRepairAuthorizations` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/insurance-supplements/:id/respond` | insurance:a | token | — | — | 1 | `server/src/routes/insurance-incidents.ts` |
 | GET | `/api/v1/insurance/claims/summary` | insurance:v | token | — | — | 1 | `server/src/routes/product-reports.ts` |
+| GET | `/api/v1/jobs/:id/insurance-claim` | insurance:v | token | — | — | — | `server/src/routes/insurance-flow.ts` |
+| PUT | `/api/v1/jobs/:id/insurance-claim` | insurance:e | token | — | — | 2 | `server/src/routes/insurance-flow.ts` |
+| POST | `/api/v1/jobs/:id/insurance-claim/submit` | insurance:c | token | — | — | 2 | `server/src/routes/insurance-flow.ts` |
 | GET | `/api/v1/loan-contracts` | insurance:? | token | `loanContracts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/loan-contracts/:id` | insurance:? | token | `loanContracts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/loan-contracts/:id/history` | insurance:v | token | — | — | 1 | `server/src/routes/history.ts` |

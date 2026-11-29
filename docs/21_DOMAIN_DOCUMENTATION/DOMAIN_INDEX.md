@@ -18,20 +18,20 @@ One document per domain, all to the same standard: purpose, actors and their dat
 
 | Domain | Document | Screens | Endpoints | Entities | Data-backed screens |
 | --- | --- | --- | --- | --- | --- |
-| Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 58 | 294 | 31 | 50 of 58 |
-| Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 5 | 34 | 3 | 5 of 5 |
+| Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 59 | 298 | 31 | 51 of 59 |
+| Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 5 | 36 | 3 | 5 of 5 |
 | Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 19 | 135 | 13 | 14 of 19 |
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 13 | 78 | 6 | 13 of 13 |
 | Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 19 | 48 | 4 | 19 of 19 |
-| Invoicing and payments | [CAP-BILLING](BILLING.md) | 14 | 76 | 4 | 12 of 14 |
-| Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 43 | 252 | 29 | 42 of 43 |
+| Invoicing and payments | [CAP-BILLING](BILLING.md) | 15 | 84 | 4 | 13 of 15 |
+| Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 44 | 255 | 29 | 43 of 44 |
 | HR and payroll | [CAP-HR](HR.md) | 22 | 130 | 12 | 20 of 22 |
 | CRM and sales | [CAP-CRM](CRM.md) | 30 | 111 | 9 | 25 of 30 |
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 18 | 5 | 0 | 18 of 18 |
 | Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 8 | 72 | 7 | 8 of 8 |
-| Portals and channels | [CAP-PORTALS](PORTALS.md) | 43 | 17 | 0 | 41 of 43 |
+| Portals and channels | [CAP-PORTALS](PORTALS.md) | 44 | 17 | 0 | 42 of 44 |
 | AI and automation | [CAP-AI](AI.md) | 22 | 51 | 6 | 13 of 22 |
-| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 56 | 252 | 13 | 51 of 56 |
+| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 56 | 275 | 13 | 51 of 56 |
 | Identity and access | [CAP-IDENTITY](IDENTITY.md) | 30 | 23 | 0 | 8 of 30 |
 | Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 43 | 2 | 0 | 7 of 43 |
 | Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 11 | 23 | 0 | 11 of 11 |

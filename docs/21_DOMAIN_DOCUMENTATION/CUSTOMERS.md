@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 34 API endpoints and 3 entities, gated by the `customers` permission module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 36 API endpoints and 3 entities, gated by the `customers` permission module.
 
 
 ## Actors
@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-RETENTION** (Retain customers). It compri
 | --- | --- | --- | --- |
 | owner | all | unlimited | `customers:vcedax` |
 | superadmin | platform | unlimited | `customers:v` |
-| manager | external | may not approve | `customers:vcedx` |
+| manager | self | may not approve | `customers:vcedx` |
 | advisor | branch | SAR 5,000 | `customers:vce` |
 | technician | own | may not approve | `customers:v` |
 | accountant | all | SAR 25,000 | `customers:vx` |
@@ -39,7 +39,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
-| `fleets` | 23 | yes | yes | yes | yes | `contract_value_halalas`, `monthly_budget_halalas`, `auto_approval_limit_halalas` |
+| `fleets` | 32 | yes | yes | yes | yes | `contract_value_halalas`, `monthly_budget_halalas`, `auto_approval_limit_halalas` |
 | `customers` | 20 | yes | yes | yes | yes | `total_spent_halalas` |
 | `partners` | 47 | yes | yes | yes | yes | `credit_limit_halalas` |
 
@@ -49,6 +49,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | --- | --- | --- | --- | --- |
 | `fleets` | `org_id` | `organizations` | mandatory | FK |
 | `fleets` | `branch_id` | `branches` | optional | **convention only** |
+| `fleets` | `partner_id` | `partners` | optional | **convention only** |
 | `customers` | `org_id` | `fleets` | mandatory | FK |
 | `customers` | `branch_id` | `branches` | optional | **convention only** |
 | `customers` | `fleet_id` | `fleets` | optional | FK |
@@ -82,11 +83,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/fleets/:id` | customers:? | generated | — | 2 |
 | GET | `/api/v1/fleets/:id` | customers:? | generated | — | 3 |
 | PATCH | `/api/v1/fleets/:id` | customers:? | generated | — | 2 |
+| GET | `/api/v1/fleets/:id/account` | customers:v | explicit | — | 1 |
 | GET | `/api/v1/fleets/:id/history` | customers:v | explicit | — | 1 |
 | GET | `/api/v1/fleets/:id/metrics` | customers:v | explicit | — | 1 |
 | GET | `/api/v1/fleets/:id/portal-decisions` | customers:v | explicit | — | 1 |
 | GET | `/api/v1/fleets/:id/portal-settings` | customers:v | explicit | — | 1 |
-| PUT | `/api/v1/fleets/:id/portal-settings` | customers:e | explicit | — | 1 |
+| PUT | `/api/v1/fleets/:id/portal-settings` | customers:e | explicit | — | 2 |
+| PUT | `/api/v1/fleets/:id/release-terms` | customers:e | explicit | — | 1 |
 | POST | `/api/v1/fleets/:id/renew` | customers:e | explicit | — | 4 |
 | GET | `/api/v1/fleets/:id/versions` | customers:v | explicit | — | 1 |
 | POST | `/api/v1/fleets/:id/versions` | customers:e | explicit | — | 1 |
@@ -153,9 +156,9 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **2 of 34 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **2 of 36 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`fleetVersionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
-- **3 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **4 of 14 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
 ## Evidence
@@ -163,7 +166,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/auth/routes.ts`, `server/src/routes/fleets.ts` |
+| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/auth/routes.ts`, `server/src/routes/fleet-flow.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

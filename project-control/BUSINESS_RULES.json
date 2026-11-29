@@ -8,7 +8,7 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 197,
+    "rules": 198,
     "guards": 28,
     "calculations": 5,
     "constants": 28
@@ -659,6 +659,17 @@
       "domain": "insurance-flow",
       "kind": "HELPER",
       "statement": "I4: which of the six customer steps are done and which is current.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/insurance-flow.ts",
+      "evidence": "packages/contract/src/rules/insurance-flow.ts"
+    },
+    {
+      "id": "BR-INSURANCE-FLOW-deductibleInvoiceTotalsOf",
+      "name": "deductibleInvoiceTotalsOf",
+      "domain": "insurance-flow",
+      "kind": "HELPER",
+      "statement": "The policyholder's B2C deductible invoice figures before it is raised: the net that, with 15% VAT, reaches the deductible exactly. Null when the deductible is 0 or cannot be invoiced to the halala.",
       "section": null,
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/insurance-flow.ts",

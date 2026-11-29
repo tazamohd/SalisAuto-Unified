@@ -8,7 +8,7 @@
 
 # ENTERPRISE ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-19 · 8 tables
+**Status:** GENERATED · **Sources as of:** 2026-11-29 · 8 tables
 
 ### ENTERPRISE
 
@@ -55,11 +55,11 @@ erDiagram
     varchar acting_role
     varchar customer_id FK
     varchar supplier_id FK
+    varchar payer_partner_id FK
     text password_hash
     boolean must_change_password
     varchar status
     timestamptz last_login_at
-    timestamptz expires_at
   }
   user_sessions {
     varchar id PK

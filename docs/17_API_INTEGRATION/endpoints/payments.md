@@ -10,7 +10,7 @@
 
 # API — payments
 
-**Status:** GENERATED · **Sources as of:** 2026-11-29 · 26 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-29 · 30 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -23,12 +23,16 @@
 | GET | `/api/v1/daily-close` | payments:v | token | — | — | 2 | `server/src/routes/daily-close.ts` |
 | POST | `/api/v1/daily-close` | payments:a | token | — | yes | 2 | `server/src/routes/daily-close.ts` |
 | POST | `/api/v1/debit-notes/:id/payments` | payments:c | token | — | yes | 3 | `server/src/routes/debit-notes.ts` |
+| POST | `/api/v1/fleet/payment-notices/:id/allocate` | payments:c | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
+| POST | `/api/v1/fleet/payment-notices/:id/reject` | payments:c | token | — | — | 1 | `server/src/routes/fleet-flow.ts` |
 | POST | `/api/v1/gateway-payments/:id/confirm` | payments:c | token | — | — | 4 | `server/src/routes/payments.ts` |
 | GET | `/api/v1/gateway-payments/:id/refunds` | payments:v | token | — | — | 1 | `server/src/routes/payments.ts` |
+| POST | `/api/v1/insurance/remittances` | payments:c | token | — | — | 1 | `server/src/routes/insurance-flow.ts` |
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | token | — | yes | 4 | `server/src/routes/payments.ts` |
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | token | — | — | 2 | `server/src/routes/payments.ts` |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | token | — | — | 5 | `server/src/routes/invoices.ts` |
 | POST | `/api/v1/invoices/:id/payments` | payments:c | token | — | yes | 35 | `server/src/routes/invoices.ts` |
+| POST | `/api/v1/jobs/:id/insurance-claim/deductible-payment` | payments:c | token | — | — | 1 | `server/src/routes/insurance-flow.ts` |
 | GET | `/api/v1/payments` | payments:? | token | `payments` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payments/:id` | payments:? | token | `payments` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payments/:id/history` | payments:v | token | — | — | 1 | `server/src/routes/history.ts` |

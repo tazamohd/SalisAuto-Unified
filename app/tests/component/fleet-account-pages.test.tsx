@@ -167,7 +167,7 @@ describe('FleetAccount (FleetContract)', () => {
   })
 
   it('tells a role without the four grants why there is no spending, and never asks', async () => {
-    renderWithProviders(<FleetContract />, { route: `/fleet-contract?id=${FLEET_ID}`, role: 'advisor' })
+    renderWithProviders(<FleetContract />, { route: `/fleet-contract?id=${FLEET_ID}`, role: 'technician' })
     await screen.findByRole('heading', { name: 'Riyadh Logistics Co.' })
 
     expect(screen.getByText('Your role cannot see this fleet’s spending.')).toBeInTheDocument()
@@ -221,7 +221,7 @@ describe('FleetInvoice', () => {
   })
 
   it('refuses a role that cannot read the report without calling it', async () => {
-    renderWithProviders(<FleetInvoice />, { route: `/fleet-invoice?id=${FLEET_ID}`, role: 'advisor' })
+    renderWithProviders(<FleetInvoice />, { route: `/fleet-invoice?id=${FLEET_ID}`, role: 'technician' })
 
     expect(await screen.findByText(/Your role cannot read all four/)).toBeInTheDocument()
     expect(h.report).not.toHaveBeenCalled()
