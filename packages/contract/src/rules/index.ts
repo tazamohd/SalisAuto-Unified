@@ -41,3 +41,5 @@ export * from './labour'
 export * from './document-lines'
 /* Finance F1-07: matching (payments over open items) and payment state. */
 export * from './matching'
+/* -- Job core C1/C2: versions, payer decisions, QC rounds, release gate -- */
+export * from './job-core'

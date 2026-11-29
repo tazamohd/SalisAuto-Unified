@@ -226,3 +226,5 @@ export * from './daily-close'
 /* -- Design port T10: ZATCA administration, read side -- */
 export * from './zatca-admin'
 /* -- end ZATCA administration -- */
+/* -- Job core C1/C2: payer, estimate versions, approvals, QC rounds -- */
+export * from './job-core'

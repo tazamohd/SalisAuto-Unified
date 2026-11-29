@@ -1239,9 +1239,24 @@ export const jobCards = pgTable(
     etaAt: timestamp('eta_at', { withTimezone: true }),
     /** CC-08: true while every live timer on the job is paused. */
     etaPaused: boolean('eta_paused').notNull().default(false),
+    /* ── Job core C1 (`drizzle/0171`): who pays for this job ──────────────
+     * `retail` is the customer at the counter; `fleet` and `insurance` name
+     * the partner who pays (a CHECK keeps the two in step). Set through
+     * `PUT /jobs/:id/payer`. `awaitingFleetConfirmation` is true while a fleet
+     * payer has a sent version it has not decided. */
+    payerType: varchar('payer_type', { length: 16 }).notNull().default('retail'),
+    payerPartnerId: varchar('payer_partner_id', { length: ULID_LENGTH }),
+    awaitingFleetConfirmation: boolean('awaiting_fleet_confirmation').notNull().default(false),
   },
   (t) => ({
     codePerOrg: uniqueIndex('job_cards_org_code_idx').on(t.orgId, t.code),
+    /* 0171: composite FK target for the job-core tables. */
+    orgScopedId: uniqueIndex('job_cards_org_id_key').on(t.orgId, t.id),
+    payerPartner: foreignKey({
+      name: 'job_cards_payer_partner_fk',
+      columns: [t.orgId, t.payerPartnerId],
+      foreignColumns: [partners.orgId, partners.id],
+    }).onDelete('restrict'),
     byOrg: index('job_cards_org_idx').on(t.orgId, t.branchId, t.status),
     byTech: index('job_cards_tech_idx').on(t.orgId, t.assignedTechId),
     byAppointment: index('job_cards_appointment_idx').on(t.orgId, t.appointmentId),
@@ -1439,6 +1454,44 @@ export const estimates = pgTable(
   }),
 )
 
+/** One version of an estimate (job core C1, `drizzle/0171`): v1 is the
+ *  estimate as first sent, a later non-supplementary version is a revision
+ *  that supersedes it, and a `supplementary` version is extra work found during
+ *  repair — always a new payer decision, whatever the amount. `backfilled`
+ *  marks the v1 rows 0171 wrote for estimates that predate job core.
+ *  `estimates.version` is unrelated: it is the optimistic lock. */
+export const estimateVersions = pgTable(
+  'estimate_versions',
+  {
+    ...tenant,
+    estimateId: varchar('estimate_id', { length: ULID_LENGTH }).notNull(),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    versionNo: integer('version_no').notNull(),
+    supplementary: boolean('supplementary').notNull().default(false),
+    status: varchar('status', { length: 20 }).notNull().default('draft'),
+    note: text('note'),
+    sentAt: timestamp('sent_at', { withTimezone: true }),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    backfilled: boolean('backfilled').notNull().default(false),
+  },
+  (t) => ({
+    orgScopedId: uniqueIndex('estimate_versions_org_id_key').on(t.orgId, t.id),
+    estimateScopedId: uniqueIndex('estimate_versions_estimate_id_key').on(t.orgId, t.estimateId, t.id),
+    versionNo: uniqueIndex('estimate_versions_no_idx').on(t.orgId, t.estimateId, t.versionNo),
+    byJob: index('estimate_versions_job_idx').on(t.orgId, t.jobCardId),
+    estimate: foreignKey({
+      name: 'estimate_versions_estimate_fk',
+      columns: [t.orgId, t.estimateId],
+      foreignColumns: [estimates.orgId, estimates.id],
+    }).onDelete('restrict'),
+    jobCard: foreignKey({
+      name: 'estimate_versions_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
+  }),
+)
+
 export const estimateLines = pgTable(
   'estimate_lines',
   {
@@ -1451,15 +1504,111 @@ export const estimateLines = pgTable(
     unitPriceHalalas: money('unit_price_halalas').notNull(),
     partSku: varchar('part_sku', { length: 64 }),
     sort: integer('sort').notNull().default(0),
+    /* ── Job core C1 (`drizzle/0171`) ──────────────────────────────────────
+     * The version the line belongs to (null on a line the legacy estimate
+     * route wrote), its type (`part | labour | paint`; null on a legacy line,
+     * read as `kind`), and the payer's decision. `approvedHalalas` is set
+     * exactly when the decision is `adjusted`; a reason is required for
+     * `adjusted` and `rejected`. Rework is never billable. */
+    versionId: varchar('version_id', { length: ULID_LENGTH }),
+    lineType: varchar('line_type', { length: 16 }),
+    payerDecision: varchar('payer_decision', { length: 12 }).notNull().default('pending'),
+    approvedHalalas: money('approved_halalas'),
+    decisionReason: text('decision_reason'),
+    isRework: boolean('is_rework').notNull().default(false),
+    recommendNextVisit: boolean('recommend_next_visit').notNull().default(false),
+    photoCount: integer('photo_count').notNull().default(0),
   },
   (t) => ({
     byEstimate: index('estimate_lines_estimate_idx').on(t.orgId, t.estimateId),
+    byVersion: index('estimate_lines_version_idx').on(t.orgId, t.versionId),
+    versionRef: foreignKey({
+      name: 'estimate_lines_version_fk',
+      columns: [t.orgId, t.estimateId, t.versionId],
+      foreignColumns: [estimateVersions.orgId, estimateVersions.estimateId, estimateVersions.id],
+    }).onDelete('restrict'),
     /* ADR-009 Tier 1 (`drizzle/0137`): the approved total is the sum of these
      *  lines; an orphan line is money in no document. */
     estimate: foreignKey({
       name: 'estimate_lines_estimate_fk',
       columns: [t.orgId, t.estimateId],
       foreignColumns: [estimates.orgId, estimates.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** Who decided which lines of a version, when, and through which channel
+ *  (job core C1, `drizzle/0171`; HANDOFF §4 rule 8). Append-only by trigger. */
+export const estimateApprovals = pgTable(
+  'estimate_approvals',
+  {
+    ...tenant,
+    versionId: varchar('version_id', { length: ULID_LENGTH }).notNull(),
+    lineIds: jsonb('line_ids').$type<string[]>().notNull(),
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+    channel: varchar('channel', { length: 8 }).notNull(),
+    note: text('note'),
+  },
+  (t) => ({
+    byVersion: index('estimate_approvals_version_idx').on(t.orgId, t.versionId, t.at),
+    versionRef: foreignKey({
+      name: 'estimate_approvals_version_fk',
+      columns: [t.orgId, t.versionId],
+      foreignColumns: [estimateVersions.orgId, estimateVersions.id],
+    }).onDelete('restrict'),
+    user: foreignKey({
+      name: 'estimate_approvals_user_fk',
+      columns: [t.orgId, t.userId],
+      foreignColumns: [users.orgId, users.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** One QC attempt on a job card (job core C2, `drizzle/0171`): six fixed
+ *  items in `qc_round_items`; `passed` only at six out of six. */
+export const qcRounds = pgTable(
+  'qc_rounds',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    roundNo: integer('round_no').notNull(),
+    passed: boolean('passed').notNull(),
+    recordedBy: varchar('recorded_by', { length: ULID_LENGTH }).notNull(),
+    recordedAt: timestamp('recorded_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    orgScopedId: uniqueIndex('qc_rounds_org_id_key').on(t.orgId, t.id),
+    roundNo: uniqueIndex('qc_rounds_job_round_idx').on(t.orgId, t.jobCardId, t.roundNo),
+    jobCard: foreignKey({
+      name: 'qc_rounds_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
+    recorder: foreignKey({
+      name: 'qc_rounds_recorded_by_fk',
+      columns: [t.orgId, t.recordedBy],
+      foreignColumns: [users.orgId, users.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** One item's result in a QC round. The key is one of the six (CHECK). */
+export const qcRoundItems = pgTable(
+  'qc_round_items',
+  {
+    ...tenant,
+    roundId: varchar('round_id', { length: ULID_LENGTH }).notNull(),
+    itemKey: varchar('item_key', { length: 32 }).notNull(),
+    pass: boolean('pass').notNull(),
+    reason: text('reason'),
+  },
+  (t) => ({
+    itemKey: uniqueIndex('qc_round_items_key_idx').on(t.orgId, t.roundId, t.itemKey),
+    round: foreignKey({
+      name: 'qc_round_items_round_fk',
+      columns: [t.orgId, t.roundId],
+      foreignColumns: [qcRounds.orgId, qcRounds.id],
     }).onDelete('restrict'),
   }),
 )
