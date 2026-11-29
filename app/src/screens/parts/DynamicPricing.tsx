@@ -6,7 +6,8 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { EmptyState, ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobileTotals } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { predictiveApi, type PricingRow } from '@/data/repository'
 import { DateCell, Halalas, LiveOnlyNotice } from '@/screens/portals/purchase/insights'
@@ -36,6 +37,7 @@ const POSITION = {
 
 export function DynamicPricing() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(1)
   const [historyOf, setHistoryOf] = useState<PricingRow | null>(null)
@@ -112,7 +114,23 @@ export function DynamicPricing() {
 
       {data ? <MarginBandPanel report={data} /> : null}
 
-      {data ? (
+      {/* Four tiles are four screenfuls at 390px, so the phone pins the same
+          four figures as a compact grid above the part cards. */}
+      {data && isMobile ? (
+        <MobileTotals
+          label="Totals"
+          items={[
+            { label: 'Parts', value: String(data.summary.parts) },
+            { label: 'With a recorded cost', value: data.summary.costRecorded === null ? '—' : String(data.summary.costRecorded) },
+            { label: 'Invoiced parts', value: String(data.summary.invoicedParts) },
+            {
+              label: 'Below the target band',
+              value: data.summary.below === null ? t('Not configured') : String(data.summary.below),
+              attention: (data.summary.below ?? 0) > 0,
+            },
+          ]}
+        />
+      ) : data ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           <KpiCard label={t('Parts')} value={String(data.summary.parts)} icon="Package" bg="var(--tint-blue)" fg="var(--salis-blue)" />
           <KpiCard label={t('With a recorded cost')} value={data.summary.costRecorded === null ? '—' : String(data.summary.costRecorded)} icon="Receipt" bg="var(--tint-blue)" fg="var(--salis-blue)" />
@@ -138,7 +156,7 @@ export function DynamicPricing() {
         }}
         placeholder={t('Search parts...')}
         aria-label={t('Search parts')}
-        className="max-w-xs"
+        className={isMobile ? undefined : 'max-w-xs'}
       />
       <DataTable
         caption="Part pricing"
