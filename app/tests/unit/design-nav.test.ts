@@ -3,6 +3,7 @@ import { canScreen, featureOff } from '@/data/rbac'
 import { NAV } from '@/data/generated/nav'
 import { SCREENS } from '@/data/generated/screens'
 import { SPEC_SCREENS } from '@/data/generated/spec-screens'
+import { REGISTRY } from '@/data/generated/master-registry'
 import {
   CHECK_IN_ROUTE,
   CHECK_IN_SCREEN,
@@ -23,27 +24,29 @@ import { ICONS } from '@/components/ui/icon-registry'
 const REGISTERED = new Map<string, string>()
 for (const s of SCREENS) REGISTERED.set(s.name, s.route)
 for (const s of SPEC_SCREENS) if (!REGISTERED.has(s.name)) REGISTERED.set(s.name, s.route)
+/* Screens routed from the domain barrels (the parts flow) are in the registry only. */
+for (const r of REGISTRY) if (!REGISTERED.has(r.name)) REGISTERED.set(r.name, r.route)
 for (const g of NAV) for (const i of g.items) if (i.screen && i.route && !REGISTERED.has(i.screen)) REGISTERED.set(i.screen, i.route)
 
 const ITEMS = DESIGN_NAV.flatMap((g) => g.items)
 const TABS = ITEMS.flatMap((i) => i.tabs ?? [])
 
 describe('design nav', () => {
-  it('draws option B: eleven groups, twenty-nine links', () => {
+  it('draws option B: eleven groups, thirty-one links', () => {
     expect(DESIGN_NAV.map((g) => [g.key, g.items.length])).toEqual([
       ['top', 1],
       ['front', 2],
       ['workshop', 4],
       ['customers', 2],
       ['finance', 5],
-      ['parts', 3],
+      ['parts', 5],
       ['partners', 2],
       ['marketing', 3],
       ['team', 2],
       ['insight', 3],
       ['settings', 2],
     ])
-    expect(ITEMS).toHaveLength(29)
+    expect(ITEMS).toHaveLength(31)
   })
 
   it('leads the Workshop group with the job journey, one tab per stage in order', () => {

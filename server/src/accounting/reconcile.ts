@@ -162,16 +162,21 @@ export async function reconcileLines(
   return matchLoaded(tx, principal, lines)
 }
 
-async function matchLoaded(tx: Tx, principal: Principal, lines: LineFacts[]): Promise<ReconcileResult> {
+async function matchLoaded(tx: Tx, principal: Principal, lines: LineFacts[], capHalalas?: number): Promise<ReconcileResult> {
   const debits = lines.filter((l) => l.residual > 0).sort(compareOpenLines)
   const credits = lines.filter((l) => l.residual < 0).sort(compareOpenLines)
   const partials: ReconcileResult['partials'] = []
+  /* An optional ceiling on what this call matches in all (billing core's
+   * allocation of part of a payment to one invoice). */
+  let capLeft = capHalalas ?? Number.POSITIVE_INFINITY
   for (const credit of credits) {
+    if (capLeft <= 0) break
     const plan = planMatching(
       debits.map((d) => ({ id: d.id, residualHalalas: d.residual, dateMaturity: d.dateMaturity, sort: d.sort })),
-      -credit.residual,
+      Math.min(-credit.residual, capLeft),
     )
     for (const step of plan.partials) {
+      capLeft -= step.amountHalalas
       const debit = debits.find((d) => d.id === step.lineId) as LineFacts
       debit.residual -= step.amountHalalas
       credit.residual += step.amountHalalas
@@ -216,6 +221,7 @@ export async function matchLineAgainstEntries(
   principal: Principal,
   lineId: string,
   entryIds: readonly string[],
+  options: { capHalalas?: number } = {},
 ): Promise<ReconcileResult> {
   const entries = [...new Set(entryIds)]
   if (entries.length === 0) return { partials: [], matchingNumbers: [] }
@@ -242,7 +248,7 @@ export async function matchLineAgainstEntries(
     (l) => l.posted && l.reconcile && (l.partner ?? '') === (own.partner ?? ''),
   )
   if (candidates.length === 0) return { partials: [], matchingNumbers: [] }
-  return matchLoaded(tx, principal, [own, ...candidates])
+  return matchLoaded(tx, principal, [own, ...candidates], options.capHalalas)
 }
 
 /** The ids of every line connected to `seed` through live partials. */

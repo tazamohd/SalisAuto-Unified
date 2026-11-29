@@ -274,3 +274,11 @@ export const partnerBillingKpis = z.object({
   outstandingHalalas: halalas,
 })
 export type PartnerBillingKpis = z.infer<typeof partnerBillingKpis>
+
+/** What submit answers while ZATCA e-invoicing is not configured for the
+ *  tenant (the deployment cannot sign, or the org is not onboarded). The
+ *  invoice stays a draft. */
+export const ZATCA_NOT_CONFIGURED_MESSAGE = {
+  en: 'ZATCA e-invoicing is not set up for this garage yet, so this invoice cannot be sent for clearance. It stays a draft.',
+  ar: 'لم يُفعَّل الربط مع منصة فاتورة (هيئة الزكاة والضريبة والجمارك) لهذه الورشة بعد، لذا لا يمكن إرسال هذه الفاتورة للاعتماد. تبقى مسودة.',
+} as const
