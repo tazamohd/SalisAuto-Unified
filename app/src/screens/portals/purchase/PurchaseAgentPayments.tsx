@@ -14,7 +14,8 @@ import { Money, formatSar } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { procurementInsights, type OpenPayablesOrder } from '@/data/repository'
 import { useOpenPayables, type OpenPayablesReader } from '@/data/stock-reports'
@@ -94,11 +95,17 @@ export function PurchaseAgentPayments({ reader }: { reader?: OpenPayablesReader 
   const [page, setPage] = useState(1)
   const report = useOpenPayables(reports, { page, pageSize: PAGE_SIZE })
   const [capturing, setCapturing] = useState<OpenPayablesOrder | null>(null)
+  const isMobile = useIsMobile()
+  const header = isMobile ? (
+    <MobilePageHeader icon="Wallet" title="Payments" subtitle="Amounts owed to suppliers, by purchase order" />
+  ) : (
+    <PageHeader icon="Wallet" title={t('Payments')} subtitle={t('Amounts owed to suppliers, by purchase order')} />
+  )
 
   if (reports === null) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <PageHeader icon="Wallet" title={t('Payments')} subtitle={t('Amounts owed to suppliers, by purchase order')} />
+        {header}
         <LiveOnlyNotice endpoint="GET /procurement/reports/open-payables" />
       </div>
     )
@@ -107,7 +114,7 @@ export function PurchaseAgentPayments({ reader }: { reader?: OpenPayablesReader 
   if (report.isError) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <PageHeader icon="Wallet" title={t('Payments')} subtitle={t('Amounts owed to suppliers, by purchase order')} />
+        {header}
         <Card className="p-6">
           <ErrorState description={report.error?.message} onRetry={() => void report.refetch()} />
         </Card>
@@ -206,7 +213,7 @@ export function PurchaseAgentPayments({ reader }: { reader?: OpenPayablesReader 
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Wallet" title={t('Payments')} subtitle={t('Amounts owed to suppliers, by purchase order')} />
+      {header}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         {kpis.map((k) => (
@@ -252,6 +259,24 @@ export function PurchaseAgentPayments({ reader }: { reader?: OpenPayablesReader 
                 <Money sar={fromHalalas(o.billPaidHalalas)} />
               )}
             </MobileCardRow>
+            {/* The row's one action, full width and thumb-sized on a phone;
+             * a closed action keeps its reason under it, as on the desktop. */}
+            <Button
+              variant="outline"
+              size="lg"
+              className="w-full"
+              disabled={captureReasonOf(o, t) !== null}
+              onClick={() => setCapturing(o)}
+              aria-label={`${t('Record payment')} ${o.code}`}
+            >
+              {t('Record payment')}
+            </Button>
+            {captureReasonOf(o, t) ? (
+              <span className="flex items-start gap-1 text-[11px] text-muted">
+                <Icon name="Lock" size={12} className="mt-0.5 flex-shrink-0" />
+                {captureReasonOf(o, t)}
+              </span>
+            ) : null}
           </>
         )}
         empty={<EmptyState icon="FileText" title={t('No purchase orders yet')} />}

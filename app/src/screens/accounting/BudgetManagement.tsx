@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { FeatureHeader, StatRow, type Stat } from '@/components/shell/FeatureScreen'
+import { MobileFilterDrawer, MobilePageHeader, MobileTotals } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { Button } from '@/components/ui/Button'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
@@ -36,6 +38,7 @@ import { useBudgets, useFinancialStatements } from './useFinanceStatements'
  *  hide what the server would refuse; the server decides. */
 export function BudgetManagement() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const { role, user } = useSession()
   const toast = useToast()
   const client = useQueryClient()
@@ -50,7 +53,28 @@ export function BudgetManagement() {
   const mayEdit = can('accounting', 'e', role)
   const mayDecide = can('accounting', 'a', role)
 
-  const header = (
+  const periodPicker = budgetsApi ? (
+    <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} />
+  ) : null
+  const newBudget =
+    budgetsApi && mayCreate ? (
+      <Button size={isMobile ? 'lg' : 'md'} onClick={() => setCreating(true)}>
+        <Icon name="Plus" size={15} />
+        {t('New Budget')}
+      </Button>
+    ) : null
+
+  /* On a phone the period picker goes behind the header's filter trigger
+   * and New Budget becomes a full-width control under the totals, where a
+   * thumb reaches it; both beside a 34/40 title do not fit 390px. */
+  const header = isMobile ? (
+    <MobilePageHeader
+      icon="Target"
+      title="Budget Management"
+      subtitle={t('Planned amounts per account, against the posted ledger')}
+      actions={periodPicker ? <MobileFilterDrawer label="Filters">{periodPicker}</MobileFilterDrawer> : null}
+    />
+  ) : (
     <FeatureHeader
       icon="Target"
       title="Budget Management"
@@ -58,13 +82,8 @@ export function BudgetManagement() {
       actions={
         budgetsApi ? (
           <>
-            <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} />
-            {mayCreate ? (
-              <Button size="md" onClick={() => setCreating(true)}>
-                <Icon name="Plus" size={15} />
-                {t('New Budget')}
-              </Button>
-            ) : null}
+            {periodPicker}
+            {newBudget}
           </>
         ) : null
       }
@@ -191,7 +210,15 @@ export function BudgetManagement() {
         <>
           <PeriodNote period={data.period} />
           <ServerTotalsNote endpoint="GET /budgets" />
-          <StatRow stats={stats} />
+          {isMobile ? (
+            <MobileTotals
+              label="Totals"
+              items={stats.map((stat) => ({ label: stat.label, value: stat.value, attention: stat.tone === 'warning' }))}
+            />
+          ) : (
+            <StatRow stats={stats} />
+          )}
+          {isMobile && newBudget ? <div className="flex flex-col">{newBudget}</div> : null}
           {data.actualsScope === 'branch' ? (
             <NotTrackedNote title="Your branch's postings only">
               {t('Budgets are organization-wide, but your access covers one branch, so the actuals beside them are the journal lines posted in your branch.')}
