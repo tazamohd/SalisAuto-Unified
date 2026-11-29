@@ -6,19 +6,17 @@
  *  payer strategy's own checks. These checks are **not** the garage's
  *  `workshop.gate*` toggles: no org decision switches them off.
  *
- *  They bind every card on qc → delivery. A card on job core (a fleet or
- *  insurance payer, a job-core estimate version or a QC round) is judged on
- *  its versions and rounds. A retail card still on the legacy flow only (no
- *  version but the 0171 backfill, no round) is judged on the legacy record
- *  that stands for a round: a full pass of its latest `quality_control`
- *  attempt for `qc_passed`. QC is never vacuous. `lines_decided` also needs a
- *  payer's yes behind the work: an approved estimate or a decided version; a
- *  retail card with no estimate at all has nothing to decide and passes it,
- *  a fleet or insurance card never does. Parts are judged the same for all. */
-import { and, desc, eq, isNull, sql } from 'drizzle-orm'
+ *  Owner ruling (retail QC, "keep retail as today"): a FLEET or INSURANCE
+ *  card always needs a decided version with no pending line, its latest
+ *  round at 6/6 and its parts issued. A RETAIL card's QC and approval stay
+ *  the existing switchable stage gates, except that a retail card with a
+ *  job-core round needs its latest round at 6/6, and one with job-core sent
+ *  or decided versions needs no pending non-rework line. Parts are judged
+ *  the same for all (vacuous when none were requested). */
+import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { GateCheck, JobReleaseGate, PayerDecision, PayerType } from '@salis/contract'
 import { RELEASE_CHECK_KEYS, releaseGate } from '@salis/contract/rules'
-import { estimates, estimateVersions, jobPartRequests, qcRounds, qualityControl } from '../../db/schema'
+import { estimateLines, estimates, estimateVersions, jobPartRequests, qcRounds } from '../../db/schema'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { payerStrategyFor, type JobRow } from './payer-strategy'
@@ -79,33 +77,53 @@ export async function evaluateReleaseGate(
   meta: Partial<RequestMeta> = {},
 ): Promise<JobReleaseGate> {
   const applies = await jobCoreApplies(tx, job)
-  const lines = await liveLinesOfJob(tx, job.id)
-  const latest = applies ? await latestRound(tx, job.id) : await legacyQcAsRound(tx, job.id)
+  const retail = job.payerType === 'retail'
+  const round = await latestRound(tx, job.id)
+  const lines = retail ? await decidingLinesOfJob(tx, job.id) : await liveLinesOfJob(tx, job.id)
   const parts = await partFacts(tx, job.id)
   const strategy = payerStrategyFor(job.payerType)
   const payerChecks = strategy ? await strategy.releaseChecks({ tx, principal, job, meta }) : [NO_PAYER_RULES(job.payerType)]
   const result = releaseGate({
     lines: lines.map((l) => ({ decision: l.payerDecision as PayerDecision, rework: l.isRework })),
-    latestQcRound: latest,
+    /* Owner ruling (retail QC, kept as today): a retail card with no job-core
+     * round is judged by the existing stage gates — the second person's
+     * qc → delivery move is the pass unless the garage switched on its
+     * recorded-QC gate. One with a round needs its latest round at 6/6. */
+    latestQcRound: retail && round === null ? { passed: true, roundNo: 0 } : round,
     partsOutstanding: parts.outstanding,
     partsMismatched: parts.mismatched,
     payerChecks,
   })
-  const decided = await decidedWork(tx, job.id)
-  /* Something the payer said yes to must stand behind the work. A retail card
-   * with no estimate at all has nothing to decide, so it passes vacuously; any
-   * estimate on it must be approved (or a version of it decided). A fleet or
-   * insurance card always needs a decided version. */
-  const backed =
-    job.payerType === 'retail'
-      ? !decided.anyEstimate || decided.approvedEstimate || decided.decidedVersion
-      : decided.decidedVersion
-  if (!backed) {
+  /* A fleet or insurance card always needs a decided version behind the
+   * work. A retail card's approval stays the existing customer-approval
+   * gate's; its job-core sent / decided versions are checked line by line
+   * above. */
+  if (!retail && !(await hasDecidedVersion(tx, job.id))) {
     const index = result.checks.findIndex((c) => c.key === RELEASE_CHECK_KEYS.linesDecided)
     result.checks[index] = NO_APPROVED_ESTIMATE
     result.canRelease = false
   }
   return { jobCardId: job.id, payerType: job.payerType as PayerType, applies, ...result }
+}
+
+/** A retail card's lines that bind release: those of its job-core versions
+ *  (not the 0171 backfill) that were sent to, or decided by, the payer. */
+async function decidingLinesOfJob(tx: Tx, jobCardId: string): Promise<Array<{ payerDecision: string; isRework: boolean }>> {
+  return tx
+    .select({ payerDecision: estimateLines.payerDecision, isRework: estimateLines.isRework })
+    .from(estimateLines)
+    .innerJoin(estimateVersions, eq(estimateVersions.id, estimateLines.versionId))
+    .innerJoin(estimates, eq(estimates.id, estimateLines.estimateId))
+    .where(
+      and(
+        eq(estimates.jobCardId, jobCardId),
+        isNull(estimates.deletedAt),
+        isNull(estimateLines.deletedAt),
+        isNull(estimateVersions.deletedAt),
+        eq(estimateVersions.backfilled, false),
+        inArray(estimateVersions.status, ['sent', 'decided']),
+      ),
+    )
 }
 
 const NO_APPROVED_ESTIMATE: GateCheck = {
@@ -125,41 +143,21 @@ async function latestRound(tx: Tx, jobCardId: string): Promise<{ passed: boolean
   return row ?? null
 }
 
-/** A legacy card's latest `quality_control` attempt, read as a round: it
- *  passes only as a full pass — the attempt's decision is a pass (a row from
- *  before 0144 carries only `passed`) and no item of its checklist failed. */
-async function legacyQcAsRound(tx: Tx, jobCardId: string): Promise<{ passed: boolean; roundNo: number } | null> {
-  const attempts = await tx
-    .select({ result: qualityControl.result, passed: qualityControl.passed, checklist: qualityControl.checklist })
-    .from(qualityControl)
-    .where(and(eq(qualityControl.jobCardId, jobCardId), isNull(qualityControl.deletedAt)))
-    .orderBy(desc(qualityControl.createdAt), desc(qualityControl.id))
-  const latest = attempts[0]
-  if (!latest) return null
-  const decidedPass = latest.result === 'pass' || (latest.result === null && latest.passed)
-  const items = Array.isArray(latest.checklist) ? (latest.checklist as Array<{ passed?: unknown }>) : []
-  return { passed: decidedPass && items.every((item) => item?.passed !== false), roundNo: attempts.length }
-}
-
-async function decidedWork(
-  tx: Tx,
-  jobCardId: string,
-): Promise<{ anyEstimate: boolean; approvedEstimate: boolean; decidedVersion: boolean }> {
+async function hasDecidedVersion(tx: Tx, jobCardId: string): Promise<boolean> {
   const [row] = await tx
-    .select({
-      any: sql<string>`count(*)`,
-      approved: sql<string>`count(*) filter (where ${estimates.status} = 'approved')`,
-      decidedVersion: sql<string>`count(*) filter (where exists (
-        select 1 from estimate_versions v
-         where v.estimate_id = "estimates"."id" and v.status = 'decided' and v.deleted_at is null))`,
-    })
-    .from(estimates)
-    .where(and(eq(estimates.jobCardId, jobCardId), isNull(estimates.deletedAt)))
-  return {
-    anyEstimate: Number(row?.any ?? 0) > 0,
-    approvedEstimate: Number(row?.approved ?? 0) > 0,
-    decidedVersion: Number(row?.decidedVersion ?? 0) > 0,
-  }
+    .select({ id: estimateVersions.id })
+    .from(estimateVersions)
+    .innerJoin(estimates, eq(estimates.id, estimateVersions.estimateId))
+    .where(
+      and(
+        eq(estimates.jobCardId, jobCardId),
+        isNull(estimates.deletedAt),
+        isNull(estimateVersions.deletedAt),
+        eq(estimateVersions.status, 'decided'),
+      ),
+    )
+    .limit(1)
+  return Boolean(row)
 }
 
 /** What the payer adds before repair may start (`PayerStrategy.canStartWork`).

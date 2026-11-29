@@ -26,7 +26,7 @@ let probe: DbHandle
 
 const API = '/api/v1'
 
-function send(method: 'GET' | 'POST' | 'PATCH', url: string, token: string, body?: unknown) {
+function send(method: 'GET' | 'POST', url: string, token: string, body?: unknown) {
   return harness.app.inject({
     method,
     url: `${API}${url}`,
@@ -135,10 +135,6 @@ describe('Golden Path 1 · new customer to paid invoice', () => {
      * repair legs and the manager — who never touched repair — passes QC. */
     const qc = await send('POST', `/jobs/${jobId}/transition`, owner, { to: 'qc' })
     expect(qc.statusCode, qc.body).toBe(200)
-    /* Release needs the payer's yes behind the work (job core's release gate). */
-    expect((await send('PATCH', `/estimates/${estimateId}`, owner, { status: 'sent' })).statusCode).toBe(200)
-    const approved = await send('POST', `/estimates/${estimateId}/approve`, manager, {})
-    expect(approved.statusCode, approved.body).toBe(200)
     const delivery = await send('POST', `/jobs/${jobId}/transition`, manager, { to: 'delivery' })
     expect(delivery.statusCode, delivery.body).toBe(200)
 
