@@ -1,16 +1,19 @@
 import { Link } from 'react-router'
 import { useMemo, useState } from 'react'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Input } from '@/components/ui/Input'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { useToast } from '@/components/ui/Toast'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCollection } from '@/data/useCollection'
-import { isLive, type TimesheetRow } from '@/data/repository'
+import { useSession } from '@/providers/SessionProvider'
+import { usePagedCollection, useUpdate, useWholeCollection } from '@/data/useCollection'
+import { isLive, RepositoryError, type TimesheetRow } from '@/data/repository'
 import { ConnectApi, StatCard, StatusPill } from './bits'
 
 /** Timesheets (`Timesheet-Management` and `Timeclock-Payroll`).
@@ -22,18 +25,68 @@ import { ConnectApi, StatCard, StatusPill } from './bits'
  *  filterable by status; worked minutes are the stored integer and `hours` is the
  *  server's decimal presentation, shown as-is (no client arithmetic).
  *
+ *  **The review.** A submitted sheet is approved or rejected; a rejected one
+ *  goes back to submitted; an approved sheet is final. Those are the server's
+ *  transitions (`TIMESHEET_STATUS_TRANSITIONS`), and the screen offers exactly
+ *  them, so a decision the server would refuse is never on the table. The
+ *  decision is a write on the `hr` module, so it is offered to the roles that
+ *  hold `hr:e` — the owner, an HR officer and the QA account — and to nobody
+ *  else: a manager, an accountant and a technician read the sheet and do not
+ *  decide it.
+ *
+ *  **The period.** The rail's figures are the period's, so the list is the
+ *  whole period rather than the API's default page of 25 rows: a sheet past
+ *  row 25 was on the server and missing from the review. The row count in the
+ *  foot line is the server's own total, so it stays right past the read's
+ *  page cap.
+ *
  *  Provenance: feature-map spec + screenshot, no `.dc.html` — design-system
  *  layout. See `./bits`.
  */
 
 const STATUSES: readonly TimesheetRow['status'][] = ['submitted', 'approved', 'rejected']
 
+/** The statuses each status may move to — the server's timesheet lifecycle,
+ *  transcribed. `approved` is empty on purpose: an approved sheet is final. */
+const DECISIONS: Readonly<Record<TimesheetRow['status'], readonly TimesheetRow['status'][]>> = {
+  submitted: ['approved', 'rejected'],
+  rejected: ['submitted'],
+  approved: [],
+}
+
+/** What the button that moves a sheet to that status says. */
+const DECISION_LABEL: Readonly<Record<TimesheetRow['status'], string>> = {
+  approved: 'Approve',
+  rejected: 'Reject',
+  submitted: 'Resubmit',
+}
+
+/** What the toast says when the sheet lands in that status. */
+const DECISION_NOTE: Readonly<Record<TimesheetRow['status'], string>> = {
+  approved: 'Timesheet approved',
+  rejected: 'Timesheet rejected',
+  submitted: 'Timesheet sent back for correction',
+}
+
 export function Timesheets() {
   const { t } = usePreferences()
+  const { can } = useSession()
+  const toast = useToast()
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState<'all' | TimesheetRow['status']>('all')
+  const [busyId, setBusyId] = useState<string | null>(null)
 
-  const sheets = useCollection('timesheets', { sort: 'workDate:desc' })
+  /* The whole period, not page one: the rail's figures are the period's, and
+   * a sheet past row 25 was on the server and missing from the review. */
+  const sheets = useWholeCollection('timesheets', { sort: 'workDate:desc' })
+  /* The server's own count for the period — read for one row, so it costs
+   * nothing and stays right past the whole-list read's page cap. */
+  const counted = usePagedCollection('timesheets', { pageSize: 1 })
+  const update = useUpdate('timesheets')
+  /* The decision is a write on `hr`. A role that may read the sheet but not
+   * write it sees no decision control at all. */
+  const mayDecide = can('hr', 'e')
+
   const rows = (sheets.data ?? []) as readonly TimesheetRow[]
 
   const shown = useMemo(() => {
@@ -58,7 +111,57 @@ export function Timesheets() {
   // Sum of worked minutes → hours, for the stat rail. Minutes are the stored
   // integer, so this is a count of worked time, not a money figure.
   const totalMinutes = shown.reduce((sum, r) => sum + r.minutes, 0)
+  /* Awaiting review counts the whole period, not the filtered page: it is the
+   * queue a reviewer has to work through, and a filter must not hide it. */
   const pending = rows.filter((r) => r.status === 'submitted').length
+  const total = counted.data?.page.total
+
+  const decide = async (row: TimesheetRow, status: TimesheetRow['status']) => {
+    const id = row._id
+    if (!id) return
+    setBusyId(id)
+    try {
+      await update.mutateAsync({ id, patch: { status } })
+      toast.show({ title: t(DECISION_NOTE[status]) })
+    } catch (cause) {
+      toast.show({
+        title: t('Could not update the timesheet'),
+        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        error: true,
+      })
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  /** The decision control for one sheet: the buttons the sheet's own status
+   *  allows, and nothing else. An approved sheet has none — its hours are
+   *  what payroll is prepared from. */
+  const decisionCell = (row: TimesheetRow) => {
+    const options = DECISIONS[row.status] ?? []
+    if (!mayDecide || options.length === 0) return <span className="text-muted">—</span>
+    const busy = busyId === row._id
+    return (
+      <div className="flex flex-wrap gap-2">
+        {options.map((next) => (
+          <Button
+            key={next}
+            variant="subtle"
+            size="sm"
+            disabled={busy}
+            onClick={() => void decide(row, next)}
+          >
+            <Icon
+              name={next === 'approved' ? 'CheckCircle' : next === 'rejected' ? 'XCircle' : 'Send'}
+              size={13}
+              className={next === 'rejected' ? 'text-salis-orange-ink' : 'text-salis-blue-ink'}
+            />
+            {t(DECISION_LABEL[next])}
+          </Button>
+        ))}
+      </div>
+    )
+  }
 
   const timesheetColumns: Column<TimesheetRow>[] = [
     { header: 'Date', cell: (r) => r.workDate, code: true },
@@ -66,6 +169,7 @@ export function Timesheets() {
     { header: 'Clock out', cell: (r) => r.clockOut ?? '—', code: true },
     { header: 'Hours', cell: (r) => r.hours.toFixed(2), code: true },
     { header: 'Status', cell: (r) => <StatusPill value={r.status} /> },
+    ...(mayDecide ? [{ header: 'Decision', cell: decisionCell }] : []),
   ]
 
   return (
@@ -128,7 +232,7 @@ export function Timesheets() {
                     </span>
                   </div>
                   <DataTable
-                    caption={`Timesheet records for ${employee}`}
+                    caption={`${t('Timesheet records for')} ${employee}`}
                     columns={timesheetColumns}
                     rows={records}
                     rowKey={(r, i) => r._id ?? `${r.workDate}-${i}`}
@@ -158,6 +262,7 @@ export function Timesheets() {
                             </span>
                           }
                         />
+                        {mayDecide ? <div className="pt-2">{decisionCell(r)}</div> : null}
                       </>
                     )}
                   />
@@ -165,6 +270,12 @@ export function Timesheets() {
               ))}
             </div>
           )}
+          {/* The server's own count for the period. The rows on screen are the
+              * period's too, but the count stays right past the read's page
+              * cap, and it is what says the list is complete. */}
+          {total !== undefined && total !== shown.length ? (
+            <p className="text-xs text-muted">{`${t('Showing the first')} ${shown.length} ${t('of')} ${total} ${t('records')}`}</p>
+          ) : null}
         </>
       )}
     </div>

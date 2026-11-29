@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { QueryClientContext } from '@tanstack/react-query'
 import { normalizeLoginPhone } from '@contract/auth'
 import {
   DEFAULT_ROLE,
@@ -25,7 +26,7 @@ import { isOrganizationKind, type OrganizationKind } from '@/data/organization-k
 import { API_URL, setAccessTokenProvider } from '@/data/repository'
 import { usePreferences } from './PreferencesProvider'
 import { disablePush } from '@/lib/push'
-import { authFetch } from './auth-fetch'
+import { authFetch, errorCode, errorMessage } from './auth-fetch'
 import { requestPhoneSignInCode, type RequestPhoneCodeResult } from './phone-auth'
 import { withRefreshLock } from './refresh-lock'
 import { mfaTicketOf, type PasswordSignInResult, type SignInResult } from './sign-in'
@@ -319,16 +320,6 @@ interface TokenResponse {
   user: SessionUser
 }
 
-function errorCode(body: unknown, fallback: string): string {
-  const envelope = body as { error?: { code?: string } } | null
-  return envelope?.error?.code ?? fallback
-}
-
-function errorMessage(body: unknown, fallback: string): string {
-  const envelope = body as { error?: { message?: string } } | null
-  return envelope?.error?.message ?? fallback
-}
-
 export function SessionProvider({ children }: { children: ReactNode }) {
   const { rtl } = usePreferences()
 
@@ -377,7 +368,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => setAccessTokenProvider(() => null)
   }, [])
 
+  /* Read through the context rather than `useQueryClient`, so a tree mounted
+   * without a query client (a narrow test harness) still works. */
+  const queryClient = useContext(QueryClientContext)
+
   const clearSession = useCallback((next: SessionStatus) => {
+    /* Every way a session ends comes through here, so this is where the
+     * records it fetched go too. The query cache lives above this provider
+     * (App.tsx) and outlives the session; without this, the next account to
+     * sign in on the same device — a shared workshop tablet — was served the
+     * previous account's cached rows for up to `staleTime` without a fetch. */
+    queryClient?.clear()
     accessTokenRef.current = null
     if (renewTimer.current) clearTimeout(renewTimer.current)
     renewTimer.current = null
@@ -387,7 +388,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setGrants(null)
     setImpersonation(null)
     setStatus(next)
-  }, [])
+  }, [queryClient])
 
   /* `adopt` schedules the next `renew`, and `renew` calls `adopt`. The timer
    * reaches the current `renew` through a ref, so neither function has to name

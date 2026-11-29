@@ -14,6 +14,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Leave empty for an open-ended agreement.": "اتركه فارغًا لاتفاقية مفتوحة المدة.",
   "Licensed waste carrier": "ناقل نفايات مرخّص",
   "Lifting Equipment": "معدات الرفع",
+  "Limited": "محدود",
   "Litres": "لتر",
   "Manifest": "بيان النقل",
   "Manifest Reference": "مرجع بيان النقل",
@@ -5154,4 +5155,15 @@ export const AR_OVERRIDES_3: Record<string, string> = {
     "تُفتح البطاقة عند الاستلام. تتقدّم المرحلة مع سير العمل.",
   "Stage and status are not editable here — they move through the workflow.":
     "المرحلة والحالة لا تُعدَّلان هنا — ينتقلان عبر مسار العمل.",
+  // ── Timesheet Management (F-139) · Customer app bookings & garage · Portal appointments ──
+  "Timesheet records for": "سجلات الدوام",
+  "Timesheet approved": "تم اعتماد الدوام",
+  "Timesheet rejected": "تم رفض الدوام",
+  "Timesheet sent back for correction": "أُعيد الدوام للتعديل",
+  "Could not update the timesheet": "تعذّر تحديث سجل الدوام",
+  "Resubmit": "إعادة تقديم",
+  "Past": "السابقة",
+  "Booking details": "تفاصيل الحجز",
+  "Add a car in My Vehicles and it appears here.": "أضف مركبة في «مركباتي» فتظهر هنا.",
+  "Try another status filter.": "جرّب مرشّح حالة أخرى.",
 }

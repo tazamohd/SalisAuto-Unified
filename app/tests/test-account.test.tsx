@@ -29,7 +29,7 @@ import { REGISTRATION_KIND_COPY, Register } from '@/screens/auth/Register'
 import { Login } from '@/screens/auth/Login'
 import { STORAGE_KEYS } from '@/lib/storage'
 import type { Action } from '@/data/types'
-import { renderWithProviders } from './helpers/render'
+import { arabic, renderWithProviders } from './helpers/render'
 
 /** The `test` identity: the account added so one login can walk the whole
  *  product, plus the two things that makes it worth having — a role switcher
@@ -261,6 +261,41 @@ describe('registration, from scratch', () => {
     /* Rejected on the field, before any request is attempted — which is why
      * this one still passes with no server. */
     expect(await screen.findByText(/at least 12 characters/)).toBeInTheDocument()
+  })
+
+  it('says the empty-field messages in Arabic', async () => {
+    /* The messages the dictionary carries are read in Arabic. The ones it does
+     * not carry yet fall back to the English source, which the Arabic audit
+     * reports separately. */
+    const user = userEvent.setup()
+    renderWithProviders(<Register />, { route: '/register', language: 'ar' })
+
+    await user.click(screen.getByRole('button', { name: arabic('Register') }))
+
+    /* Guard against the assertion passing on the English fallback. */
+    expect(arabic('Please enter your email address.')).not.toBe(
+      'Please enter your email address.'
+    )
+    expect(arabic('Please enter a password.')).not.toBe('Please enter a password.')
+    expect(
+      await screen.findByText(arabic('Please enter your email address.'))
+    ).toBeInTheDocument()
+    expect(screen.getByText(arabic('Please enter a password.'))).toBeInTheDocument()
+  })
+
+  it('says a password mismatch in Arabic', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<Register />, { route: '/register', language: 'ar' })
+
+    await user.type(screen.getByLabelText(arabic('Full Name')), 'Sara Al-Harbi')
+    await user.type(screen.getByLabelText(arabic('Email')), 'sara@example.sa')
+    await user.type(screen.getByLabelText(arabic('Phone')), '+966 55 000 1111')
+    await user.type(screen.getByLabelText(arabic('Password')), 'a-perfectly-fine-password')
+    await user.type(screen.getByLabelText(arabic('Confirm Password')), 'a-different-password')
+    await user.click(screen.getByRole('button', { name: arabic('Register') }))
+
+    expect(arabic('Passwords do not match.')).not.toBe('Passwords do not match.')
+    expect(await screen.findByText(arabic('Passwords do not match.'))).toBeInTheDocument()
   })
 })
 

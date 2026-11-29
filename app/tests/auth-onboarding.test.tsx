@@ -453,4 +453,73 @@ describe('Onboarding', () => {
     expect(await screen.findByText('Dashboard landed')).toBeInTheDocument()
     expect(api.updateProfile).toHaveBeenCalledTimes(1)
   })
+
+  it('lands a signed-in account on the dashboard when the wizard is finished', async () => {
+    /* The no-session path is covered above: it admits that nothing was stored.
+     * A signed-in account has a workshop to set up, so the wizard's last step
+     * has somewhere real to send it. */
+    signIn({ name: 'Salis Riyadh' })
+    const user = userEvent.setup()
+    mount()
+    await screen.findByLabelText('Trade name — English')
+    await user.type(screen.getByLabelText('Trade name — English'), 'Salis Riyadh')
+    await cont(user)
+    await waitFor(() => stepIs(2))
+    await cont(user)
+    await waitFor(() => stepIs(3))
+    await user.click(screen.getByRole('button', { name: 'Skip' }))
+    stepIs(4)
+
+    await user.click(screen.getByRole('button', { name: 'Open dashboard' }))
+    expect(await screen.findByText('Dashboard landed')).toBeInTheDocument()
+  })
+})
+
+describe('Onboarding — opened a second time', () => {
+  it('writes the organization once, however many times the wizard is opened', async () => {
+    const api = signIn({ name: 'Salis Riyadh' })
+    const user = userEvent.setup()
+    const first = mount()
+    await screen.findByLabelText('Trade name — English')
+    await cont(user)
+    await waitFor(() => expect(api.updateProfile).toHaveBeenCalledTimes(1))
+    first.unmount()
+
+    /* Opening the wizard again reads what is already stored and asks the
+     * server for nothing: the second visit does not write the setup a second
+     * time. */
+    mount()
+    await screen.findByLabelText('Trade name — English')
+    expect(api.updateProfile).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not send the team invitations again', async () => {
+    signIn({ name: 'Salis Riyadh' })
+    live.createStaff.mockResolvedValue({ mode: 'invite', user: {}, expiresAt: '2026-12-01T00:00:00Z' })
+    const user = userEvent.setup()
+    const first = mount()
+    await screen.findByLabelText('Trade name — English')
+    await cont(user)
+    await waitFor(() => stepIs(2))
+    await cont(user)
+    await waitFor(() => stepIs(3))
+
+    const list = screen.getByRole('list', { name: 'Team members' })
+    await user.type(within(list).getByLabelText('Name'), 'Saeed')
+    await user.type(within(list).getByLabelText('Email'), 'saeed@workshop.sa')
+    await user.click(screen.getByRole('button', { name: 'Send invites' }))
+    await waitFor(() => stepIs(4))
+    expect(live.createStaff).toHaveBeenCalledTimes(1)
+    first.unmount()
+
+    /* The team is still there, and the second visit offers to invite them
+     * again — it does not do it by itself. */
+    mount()
+    await screen.findByLabelText('Trade name — English')
+    await cont(user)
+    await waitFor(() => stepIs(2))
+    await cont(user)
+    await waitFor(() => stepIs(3))
+    expect(live.createStaff).toHaveBeenCalledTimes(1)
+  })
 })

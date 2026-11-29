@@ -5,13 +5,22 @@ import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { Pagination } from '@/components/ui/Pagination'
 import { useModal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MobileCard, MobileCardHeader, MobilePageHeader } from '@/components/shell/MobileShell'
-import { RepositoryError, useCollection, useDelete, useUpdate, type RowOf } from '@/data/useCollection'
+import {
+  RepositoryError,
+  useBulk,
+  useDelete,
+  usePagedCollection,
+  useUpdate,
+  useWholeCollection,
+  type RowOf,
+} from '@/data/useCollection'
 import { rowId } from '../registry/writes'
 
 /** F-181, the `/notifications` activity feed (BLK-004).
@@ -39,6 +48,10 @@ import { rowId } from '../registry/writes'
  *  guessed one. */
 
 type Notification = RowOf<'notifications'>
+
+/** How many notifications a page of the feed holds — the server's own default
+ *  page size, named here so the pager and the server agree on it. */
+const PAGE_SIZE = 25
 
 /* Severity drives the icon tile, category the trailing badge — the same two
  * maps `NotificationCenter` reads, kept in the vocabulary of the contract
@@ -79,15 +92,29 @@ export function NotificationsList() {
   const toast = useToast()
   const { confirm } = useModal()
   const update = useUpdate('notifications')
+  const bulk = useBulk('notifications')
   const remove = useDelete('notifications')
-  const { data: notifications = [], isLoading, isError, error, refetch } = useCollection('notifications')
+  const [page, setPage] = useState(1)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [markingAll, setMarkingAll] = useState(false)
 
   const mayWrite = can('dashboard', 'e')
   const mayDismiss = can('dashboard', 'd')
 
-  const unreadCount = useMemo(() => notifications.filter((n) => !n.read).length, [notifications])
+  /* The same collection the Notification Center reads — one feed, one set of
+   * records — read a page at a time rather than as one endless list. */
+  const list = usePagedCollection('notifications', { pageSize: PAGE_SIZE, page }, { keepPrevious: true })
+  const { isLoading, isError, error, refetch } = list
+  const notifications = list.data?.rows ?? []
+
+  /* The unread badge counts every notification, not the ones on this page —
+   * and the same whole set "mark all read" has to touch, so the badge and
+   * the action cannot tell different stories. */
+  const everyNotification = useWholeCollection('notifications')
+  const unreadCount = useMemo(
+    () => (everyNotification.data ?? []).filter((n) => !n.read).length,
+    [everyNotification.data],
+  )
 
   const handleMarkRead = async (notification: Notification) => {
     const id = rowId(notification)
@@ -107,16 +134,15 @@ export function NotificationsList() {
   }
 
   const handleMarkAllRead = async () => {
-    const unread = notifications.filter((n) => !n.read)
-    if (unread.length === 0) return
+    /* Every unread notification, not the ones on this page. */
+    const ids = (everyNotification.data ?? [])
+      .filter((n) => !n.read)
+      .map((n) => rowId(n))
+      .filter((id): id is string => Boolean(id))
+    if (ids.length === 0) return
     setMarkingAll(true)
     try {
-      await Promise.all(
-        unread.map((n) => {
-          const id = rowId(n)
-          return id ? update.mutateAsync({ id, patch: { read: true } as Partial<Notification> }) : Promise.resolve()
-        }),
-      )
+      await bulk.mutateAsync({ kind: 'update', ids, patch: { read: true } as Partial<Notification> })
       toast.show({ title: t('All notifications marked as read') })
     } catch (cause) {
       toast.show({
@@ -190,6 +216,19 @@ export function NotificationsList() {
 
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
+  /* The pager: the feed is a page of the server's list, so it says which
+   * page it is and how many records the feed holds. */
+  const pager =
+    notifications.length > 0 ? (
+      <Pagination
+        page={page}
+        pageSize={PAGE_SIZE}
+        total={list.data?.page.total ?? 0}
+        totalIsLowerBound={list.data?.page.totalIsLowerBound}
+        onPageChange={setPage}
+      />
+    ) : null
+
   const emptyFeed = (
     <EmptyState icon="BellOff" title={t('No notifications yet')} description={t('Job, appointment, invoice and stock alerts appear here as the system files them.')} />
   )
@@ -246,6 +285,7 @@ export function NotificationsList() {
             )
           })
         )}
+        {pager}
       </div>
     )
   }
@@ -310,6 +350,7 @@ export function NotificationsList() {
           </ul>
         )}
       </Card>
+      {pager}
     </div>
   )
 }

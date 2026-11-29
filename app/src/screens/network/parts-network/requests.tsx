@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
+import { Select } from '@/components/ui/Select'
 import { ErrorState, ReadOnlyNotice } from '@/components/ui/States'
 import { PhoneBoard } from '@/components/shell/BoardPage'
 import {
@@ -16,61 +17,91 @@ import {
   MobileList,
 } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { useModal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { RepositoryError, useCollection, useDelete, useUpdate } from '@/data/useCollection'
+import { RepositoryError, useCollection, useDelete, usePagedCollection, useUpdate } from '@/data/useCollection'
 import { rowId } from '../../registry/writes'
-import { NetworkBadge, QuotationFormModal, type NetworkRequest } from './bits'
-import { useNetworkErrors } from './shared'
+import { NetworkBadge, QuotationFormModal, REQUEST_STATUS_OPTIONS, type NetworkRequest } from './bits'
+import { PAGE_SIZE, useNetworkErrors } from './shared'
 
 // ── Dashboard ───────────────────────────────────────────────────────────────
 export function PartsNetworkDashboard() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const members = useCollection('partsNetworkMembers')
-  const requests = useCollection('partsNetworkRequests')
-  const quotations = useCollection('partsNetworkQuotations')
-  const orders = useCollection('partsNetworkOrders')
+  /* The four figures are the server's counts, not the rows this page happens
+   * to hold. Each one asks for a single row under the filter that defines it
+   * and reads the envelope's `total` — the number the server computed over
+   * every row it holds. A screen that counted its own page could only ever
+   * report a figure no larger than the page it was given, so the count
+   * quietly stopped being true the moment the collection grew past 25 rows. */
+  const activeMembers = usePagedCollection('partsNetworkMembers', {
+    filter: { status: 'active' },
+    pageSize: 1,
+  })
+  const openOutgoing = usePagedCollection('partsNetworkRequests', {
+    filter: { direction: 'outgoing', status: 'open' },
+    pageSize: 1,
+  })
+  const pendingQuotations = usePagedCollection('partsNetworkQuotations', {
+    filter: { status: 'pending' },
+    pageSize: 1,
+  })
+  const shippedOrders = usePagedCollection('partsNetworkOrders', {
+    filter: { status: 'shipped' },
+    pageSize: 1,
+  })
+  const openIncoming = usePagedCollection('partsNetworkRequests', {
+    filter: { direction: 'incoming', status: 'open' },
+    pageSize: 1,
+  })
+  const latest = usePagedCollection('partsNetworkRequests', { pageSize: 5 })
 
-  const memberRows = members.data ?? []
-  const requestRows = requests.data ?? []
-  const quotationRows = quotations.data ?? []
-  const orderRows = orders.data ?? []
-  const failure = useNetworkErrors(members, requests, quotations, orders)
+  const failure = useNetworkErrors(
+    activeMembers,
+    openOutgoing,
+    pendingQuotations,
+    shippedOrders,
+    openIncoming,
+    latest,
+  )
 
   const stats: Stat[] = useMemo(
     () => [
       {
         label: 'Network Members',
-        value: memberRows.filter((m) => m.status === 'active').length,
+        value: activeMembers.data?.page.total ?? 0,
         caption: 'Active partners',
         highlight: true,
       },
       {
         label: 'Open Requests',
-        value: requestRows.filter((r) => r.direction === 'outgoing' && r.status === 'open').length,
+        value: openOutgoing.data?.page.total ?? 0,
         caption: 'Awaiting quotes',
         tone: 'info',
+        /* Opening the list explains the figure: the list opens with the same
+         * filter the figure counted with. */
+        to: '/parts-network/requests?status=open',
       },
       {
         label: 'Pending Quotations',
-        value: quotationRows.filter((q) => q.status === 'pending').length,
+        value: pendingQuotations.data?.page.total ?? 0,
         caption: 'To compare',
-        tone: quotationRows.some((q) => q.status === 'pending') ? 'warning' : 'info',
+        tone: (pendingQuotations.data?.page.total ?? 0) > 0 ? 'warning' : 'info',
       },
       {
         label: 'Orders In Transit',
-        value: orderRows.filter((o) => o.status === 'shipped').length,
+        value: shippedOrders.data?.page.total ?? 0,
         caption: 'Shipped, not received',
         tone: 'info',
       },
     ],
-    [memberRows, requestRows, quotationRows, orderRows],
+    [activeMembers.data, openOutgoing.data, pendingQuotations.data, shippedOrders.data],
   )
 
-  const incomingCount = requestRows.filter((r) => r.direction === 'incoming' && r.status === 'open').length
+  const incomingCount = openIncoming.data?.page.total ?? 0
 
   const actions = [
     {
@@ -84,12 +115,12 @@ export function PartsNetworkDashboard() {
       title: 'View Incoming Requests',
       desc: 'Respond to quotation requests from other garages',
       cta: 'View Requests',
-      to: '/parts-network/incoming',
+      to: '/parts-network/incoming?status=open',
       icon: 'Inbox',
     },
   ]
 
-  if (failure) return <ErrorState description={failure} onRetry={() => void requests.refetch()} />
+  if (failure) return <ErrorState description={failure} onRetry={() => void latest.refetch()} />
 
   /* The table is the same on both layouts: at 860px and below ~DataTable~
    * renders the card list the ~mobileCard~ describes instead of the columns,
@@ -110,9 +141,9 @@ export function PartsNetworkDashboard() {
         { header: 'Status', cell: (r: NetworkRequest) => <NetworkBadge dictionary="requestStatus" value={r.status} /> },
         { header: 'Quotes', cell: (r: NetworkRequest) => r.quotationCount },
       ]}
-      rows={requestRows.slice(0, 5)}
+      rows={latest.data?.rows ?? []}
       rowKey={(r) => rowId(r) ?? r.code}
-      loading={requests.isLoading}
+      loading={latest.isLoading}
       mobileCard={(r) => (
         <>
           <MobileCardHeader
@@ -278,26 +309,85 @@ export function PartsNetworkRequests() {
   const { confirm } = useModal()
   const update = useUpdate('partsNetworkRequests')
   const remove = useDelete('partsNetworkRequests')
-  const requests = useCollection('partsNetworkRequests')
   const members = useCollection('partsNetworkMembers')
-  const [query, setQuery] = useState('')
+  const [params, setParams] = useSearchParams()
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
   const [busyId, setBusyId] = useState<string | null>(null)
 
   const mayEdit = can('network', 'e')
   const mayDelete = can('network', 'd')
   const mayCreate = can('network', 'c')
 
-  const rows = useMemo(() => {
-    const outgoing = (requests.data ?? []).filter((r) => r.direction === 'outgoing')
-    const needle = query.trim().toLowerCase()
-    if (!needle) return outgoing
-    return outgoing.filter(
-      (r) =>
-        r.partName.toLowerCase().includes(needle) ||
-        r.code.toLowerCase().includes(needle) ||
-        (r.partNumber ?? '').toLowerCase().includes(needle),
-    )
-  }, [requests.data, query])
+  /* The direction is the server's filter, not this screen's. A request that
+   * came in is a different row from one that went out, and the server can
+   * answer "the outgoing ones" over every row it holds — which a screen
+   * cannot do by narrowing the page it was handed. The status filter and the
+   * search are the server's for the same reason: both are applied before the
+   * page is cut, so a request past the first page is still reachable. */
+  const status = params.get('status') ?? ''
+  const query = useDebouncedValue(search.trim(), 250)
+  const requests = usePagedCollection(
+    'partsNetworkRequests',
+    {
+      filter: { direction: 'outgoing', ...(status ? { status } : {}) },
+      q: query || undefined,
+      page,
+      pageSize: PAGE_SIZE,
+    },
+    /* The previous rows stay on screen while the server answers the next
+     * query, so a search does not blank the list under the reader. */
+    { keepPrevious: true },
+  )
+  const rows = requests.data?.rows ?? []
+  const total = requests.data?.page.total ?? 0
+
+  /* A new search or filter starts at the first page again: page 3 of the
+   * old result set is not page 3 of the new one. */
+  const onSearch = (value: string) => {
+    setSearch(value)
+    setPage(1)
+  }
+  const onStatus = (value: string) => {
+    setPage(1)
+    setParams(value ? { status: value } : {}, { replace: true })
+  }
+
+  /* The search and the status filter, on both layouts. The status the URL
+   * carries is the one the list opens with, so a drill-down from the
+   * dashboard arrives already filtered. */
+  const filters = (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <label className="flex flex-1 flex-col gap-1">
+        <span className="text-[11px] font-medium text-muted">{t('Search')}</span>
+        <Input
+          type="search"
+          value={search}
+          onChange={(e) => onSearch(e.target.value)}
+          placeholder={t('Part name or request code')}
+          aria-label={t('Search requests')}
+          inputSize="sm"
+        />
+      </label>
+      <label className="flex flex-col gap-1 sm:w-48">
+        <span className="text-[11px] font-medium text-muted">{t('Status')}</span>
+        <Select
+          size="sm"
+          value={status}
+          onChange={(e) => onStatus(e.target.value)}
+          className="w-full text-[13px]"
+          aria-label={t('Status')}
+        >
+          <option value="">{t('All')}</option>
+          {REQUEST_STATUS_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {t(option.label)}
+            </option>
+          ))}
+        </Select>
+      </label>
+    </div>
+  )
 
   const move = async (request: NetworkRequest, status: NetworkRequest['status'], message: string) => {
     const id = rowId(request)
@@ -432,6 +522,17 @@ export function PartsNetworkRequests() {
       rows={rows}
       rowKey={(r) => rowId(r) ?? r.code}
       loading={requests.isLoading || members.isLoading}
+      pagination={
+        total > PAGE_SIZE
+          ? {
+              page,
+              pageSize: PAGE_SIZE,
+              total,
+              totalIsLowerBound: requests.data?.page.totalIsLowerBound,
+              onPageChange: setPage,
+            }
+          : undefined
+      }
       mobileCard={(r) => (
         <>
           <MobileCardHeader
@@ -493,11 +594,7 @@ export function PartsNetworkRequests() {
       empty={
         <EmptyState
           icon="Send"
-          title={t(
-            (requests.data ?? []).some((r) => r.direction === 'outgoing')
-              ? 'No requests match the search'
-              : 'No requests sent yet',
-          )}
+          title={t(query || status ? 'No requests match the search' : 'No requests sent yet')}
           description={t('Send a part request and the network’s replies will arrive under Quotations.')}
         />
       }
@@ -520,17 +617,7 @@ export function PartsNetworkRequests() {
           <ReadOnlyNotice message={t('You may view network requests but not send one.')} />
         )}
 
-        <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium text-muted">{t('Search')}</span>
-          <Input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('Part name or request code')}
-            aria-label={t('Search requests')}
-            inputSize="sm"
-          />
-        </label>
+        {filters}
 
         {requestsTable}
 
@@ -570,17 +657,7 @@ export function PartsNetworkRequests() {
 
       {mayCreate ? null : <ReadOnlyNotice message={t('You may view network requests but not send one.')} />}
 
-      <label className="flex flex-col gap-1">
-        <span className="text-[11px] font-medium text-muted">{t('Search')}</span>
-        <Input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('Part name or request code')}
-          aria-label={t('Search requests')}
-          inputSize="sm"
-        />
-      </label>
+      {filters}
 
       {requestsTable}
     </>
@@ -597,18 +674,57 @@ export function PartsNetworkIncoming() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const { can } = useSession()
-  const requests = useCollection('partsNetworkRequests')
   const members = useCollection('partsNetworkMembers')
+  const [params, setParams] = useSearchParams()
+  const [page, setPage] = useState(1)
   const [quoting, setQuoting] = useState<NetworkRequest | null>(null)
 
   const mayQuote = can('network', 'c')
 
   /* The Incoming view is a filtered read over the one requests collection, not a
    * table of its own: `direction` already carries the only fact that
-   * distinguishes them, so a second table would duplicate rather than add. */
-  const rows = useMemo(
-    () => (requests.data ?? []).filter((r) => r.direction === 'incoming'),
-    [requests.data],
+   * distinguishes them, so a second table would duplicate rather than add.
+   *
+   * The direction is the server's filter rather than this screen's, so an
+   * incoming request that sits past the first page of the mixed collection is
+   * still one this list can find — filtering the page in the browser could
+   * only ever narrow the 25 rows it was handed. */
+  const status = params.get('status') ?? ''
+  const requests = usePagedCollection(
+    'partsNetworkRequests',
+    {
+      filter: { direction: 'incoming', ...(status ? { status } : {}) },
+      page,
+      pageSize: PAGE_SIZE,
+    },
+    { keepPrevious: true },
+  )
+  const rows = requests.data?.rows ?? []
+  const total = requests.data?.page.total ?? 0
+
+  const onStatus = (value: string) => {
+    setPage(1)
+    setParams(value ? { status: value } : {}, { replace: true })
+  }
+
+  const filters = (
+    <label className="flex flex-col gap-1 sm:w-48">
+      <span className="text-[11px] font-medium text-muted">{t('Status')}</span>
+      <Select
+        size="sm"
+        value={status}
+        onChange={(e) => onStatus(e.target.value)}
+        className="w-full text-[13px]"
+        aria-label={t('Status')}
+      >
+        <option value="">{t('All')}</option>
+        {REQUEST_STATUS_OPTIONS.map((option) => (
+          <option key={option.value} value={option.value}>
+            {t(option.label)}
+          </option>
+        ))}
+      </Select>
+    </label>
   )
 
   const columns: Column<NetworkRequest>[] = [
@@ -648,6 +764,17 @@ export function PartsNetworkIncoming() {
       rows={rows}
       rowKey={(r) => rowId(r) ?? r.code}
       loading={requests.isLoading}
+      pagination={
+        total > PAGE_SIZE
+          ? {
+              page,
+              pageSize: PAGE_SIZE,
+              total,
+              totalIsLowerBound: requests.data?.page.totalIsLowerBound,
+              onPageChange: setPage,
+            }
+          : undefined
+      }
       mobileCard={(r) => (
         <>
           <MobileCardHeader
@@ -694,6 +821,8 @@ export function PartsNetworkIncoming() {
             <ReadOnlyNotice message={t('You may view incoming requests but not quote on them.')} />
           )}
 
+          {filters}
+
           {incomingTable}
         </PhoneBoard>
         {quotationModal}
@@ -712,6 +841,8 @@ export function PartsNetworkIncoming() {
       {mayQuote ? null : (
         <ReadOnlyNotice message={t('You may view incoming requests but not quote on them.')} />
       )}
+
+      {filters}
 
       {incomingTable}
 

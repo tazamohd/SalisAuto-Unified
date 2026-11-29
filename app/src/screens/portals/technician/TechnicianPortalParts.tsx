@@ -1,4 +1,5 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Bilingual } from '@/components/ui/Bilingual'
@@ -50,11 +51,24 @@ type NetworkRequest = TechnicianParts['networkRequests'][number]
 
 export function TechnicianPortalParts() {
   const { t } = usePreferences()
+  /* The job the technician came from, when they came from one: the portal's
+   * current job sends them here to ask for parts `for that job`, so the form
+   * opens on it instead of on an empty picker. */
+  const [searchParams] = useSearchParams()
+  const wanted = searchParams.get('job')
   const jobs = useCollection('jobs')
   const openJobs = useMemo(() => {
     const rows = (jobs.data ?? []) as unknown as Array<{ _id: string; id: string; veh: string; st: string }>
     return rows.filter((row) => row.st === 'pending' || row.st === 'in_progress')
   }, [jobs.data])
+  /* The picker carries the row id; the link carries the job code. Both name
+   * the same job, so either answers. A code that is not one of this
+   * technician's open jobs preselects nothing — the picker still lists only
+   * their own jobs. */
+  const preselected = useMemo(
+    () => openJobs.find((row) => row.id === wanted || row._id === wanted)?._id ?? null,
+    [openJobs, wanted],
+  )
   const parts = useQuery<TechnicianParts>({
     queryKey: ['portal', 'technician', 'parts'],
     queryFn: () => portalApi!.technicianParts(),
@@ -110,7 +124,7 @@ export function TechnicianPortalParts() {
         {openJobs.length === 0 ? (
           <EmptyState icon="Package" title={t('No open jobs to request parts for')} description={t('Parts can be requested on your jobs that are pending or in progress.')} />
         ) : (
-          <PartRequestForm jobs={openJobs} />
+          <PartRequestForm jobs={openJobs} selected={preselected} />
         )}
       </Card>
 
@@ -186,10 +200,17 @@ export function TechnicianPortalParts() {
 
 /** The request form: one of the technician's open jobs, what they need, how
  *  many, and why. The server re-checks every field and the job's ownership. */
-function PartRequestForm({ jobs }: { jobs: Array<{ _id: string; id: string; veh: string }> }) {
+function PartRequestForm({
+  jobs,
+  selected,
+}: {
+  jobs: Array<{ _id: string; id: string; veh: string }>
+  /** The job to open the picker on, when the technician arrived from one. */
+  selected?: string | null
+}) {
   const { t } = usePreferences()
   const queryClient = useQueryClient()
-  const [jobCardId, setJobCardId] = useState('')
+  const [jobCardId, setJobCardId] = useState(selected ?? '')
   const [description, setDescription] = useState('')
   const [partSku, setPartSku] = useState('')
   const [qty, setQty] = useState('1')
@@ -214,6 +235,13 @@ function PartRequestForm({ jobs }: { jobs: Array<{ _id: string; id: string; veh:
       void queryClient.invalidateQueries({ queryKey: ['portal', 'technician', 'parts'] })
     },
   })
+
+  /* A different job in the URL — the technician opened another job's parts
+   * from the portal — moves the picker with it. The technician's own choice
+   * is left alone: this only fires when the link's job changes. */
+  useEffect(() => {
+    if (selected) setJobCardId(selected)
+  }, [selected])
 
   const qtyNumber = Number(qty)
   const ready =
