@@ -28,6 +28,8 @@ let manager: string
 let accountant: string
 let assessor1: string
 let assessor2: string
+let parts: string
+let technicianId: string
 
 const API = '/api/v1'
 const SUFFIX = ulid().slice(-5)
@@ -40,6 +42,7 @@ const LINES = [
   { type: 'paint', description: 'Paint bumper', qty: 1, unitHalalas: 20_000, photoCount: 1 },
 ] as const
 const TOTAL_INCL_VAT = 103_500
+const STOCK_SKU = `IGP-STK-${SUFFIX}`
 
 type ErrorBody = { error: { code: string; field?: string; messages?: { en: string; ar: string } } }
 
@@ -162,9 +165,9 @@ beforeAll(async () => {
   })
   harness = await startHarness({ integrationConfig })
   admin = postgres(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, { max: 1, onnotice: () => {} })
-  await presetOrgDecisions(harness.env, { 'workshop.gateCustomerApproval': false, 'workshop.gatePassRequiresPayment': false })
+  await presetOrgDecisions(harness.env, { 'workshop.gateCustomerApproval': false, 'workshop.gatePassRequiresPayment': false, 'inventory.partsMarkupBps': 2_500 })
   await withTenant(harness.handle.db, { userId: SEED.systemUserId, orgId: SEED.orgId, branchId: null, role: 'owner', scope: 'platform' } as Principal, async (tx) => {
-    for (const role of ['owner', 'manager', 'accountant'] as const) await insertUser(tx, { id: principalId(role), role })
+    for (const role of ['owner', 'manager', 'accountant', 'parts', 'technician'] as const) await insertUser(tx, { id: principalId(role), role })
   })
   await platformSql(async (q) => {
     await q`insert into customers (id, org_id, branch_id, name, phone, type) values
@@ -182,7 +185,12 @@ beforeAll(async () => {
               (${ids.assessor2}, ${SEED.orgId}, null, ${`${ids.assessor2.toLowerCase()}@insurer.test`}, 'Assessor Two', 'insurer_assessor', ${partners.i2})`
     await q`insert into vehicles (id, org_id, branch_id, plate, make_model, customer_id)
               values (${ids.vehicle}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`IGP${SUFFIX}`}, 'Kia Sportage 2024', ${ids.holder})`
+    await q`insert into parts (id, org_id, branch_id, name, sku, price_halalas, cost_halalas, on_hand)
+              values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, 'Oil filter', ${STOCK_SKU}, 13000, 8000, 20)`
+    const [tech] = await q`select id from technicians where org_id = ${SEED.orgId} and deleted_at is null order by id limit 1`
+    technicianId = tech!.id as string
   })
+  parts = await harness.token('parts')
   owner = await harness.token('owner')
   manager = await harness.token('manager')
   accountant = await harness.token('accountant')
@@ -374,5 +382,58 @@ describe('a supplement is the insurer’s to decide, line by line', () => {
     const decisions = await platformSql((q) => q`select action from insurance_claim_decisions where claim_id = ${claimId}`)
     expect(decisions).toHaveLength(2)
     expect(firstCode).toMatch(/^AUTH-\d{4}-\d{4,}$/)
+  })
+})
+
+describe('parts on an insurance supplement', () => {
+  it('a part on an undecided supplement line cannot be issued; once the insurer approves that line it can', async () => {
+    const { jobId, estimateId } = await insuranceCard()
+    expect((await send('PUT', `/jobs/${jobId}/insurance-claim`, accountant, claimBody(0))).statusCode).toBe(200)
+    const submitted = await send('POST', `/jobs/${jobId}/insurance-claim/submit`, accountant, {})
+    expect(submitted.statusCode, submitted.body).toBe(200)
+    const claimId = (submitted.json() as { claim: { claimId: string } }).claim.claimId
+    const first = (await send('GET', `/portal/insurer/claims/${claimId}`, assessor1)).json() as { lines: { lineId: string }[] }
+    expect(
+      (await send('POST', `/portal/insurer/claims/${claimId}/decision`, assessor1, { action: 'approve', decisions: first.lines.map((l) => ({ lineId: l.lineId, decision: 'approved' })) })).statusCode,
+    ).toBe(200)
+    expect((await move(jobId, 'repair')).statusCode).toBe(200)
+
+    /* Found during repair: an in-stock part. The customer side approves the offer; the payer has not decided. */
+    const created = await send('POST', '/parts/requests', parts, {
+      jobCardId: jobId,
+      reason: 'Found during repair',
+      lines: [{ description: 'Oil filter', partSku: STOCK_SKU, qty: 1 }],
+    })
+    expect(created.statusCode, created.body).toBe(201)
+    const request = created.json() as { id: string; lines: { id: string }[] }
+    const sentOffer = await send('POST', `/parts/requests/${request.id}/send`, parts)
+    expect(sentOffer.statusCode, sentOffer.body).toBe(200)
+    const approved = await send('POST', `/parts/requests/${request.id}/decision`, manager, { decision: 'approve' })
+    expect(approved.statusCode, approved.body).toBe(200)
+    const versionId = (approved.json() as { estimateVersionId: string }).estimateVersionId
+    const versions = (await send('GET', `/estimates/${estimateId}/versions`, owner)).json() as { rows: EstimateVersion[] }
+    const supplement = versions.rows.find((v) => v.id === versionId)!
+    expect(supplement).toMatchObject({ supplementary: true })
+    expect(supplement.lines.every((l) => l.decision === 'pending')).toBe(true)
+
+    const lineId = request.lines[0]!.id
+    const issue = () => send('POST', '/parts/issue', parts, { lineId, source: 'reserved', technicianId })
+    const blocked = await issue()
+    expect(blocked.statusCode, blocked.body).toBe(409)
+    expect(bilingual(blocked).field).toBe('lineId')
+
+    /* The version reaches the insurer; staff cannot decide it, the assessor does. */
+    expect((await send('POST', `/estimate-versions/${versionId}/send`, owner)).statusCode).toBe(200)
+    const resubmitted = await send('POST', `/jobs/${jobId}/insurance-claim/submit`, accountant, {})
+    expect(resubmitted.statusCode, resubmitted.body).toBe(200)
+    expect((await issue()).statusCode).toBe(409)
+    const review = (await send('GET', `/portal/insurer/claims/${claimId}`, assessor1)).json() as { lines: { lineId: string }[] }
+    const decided = await send('POST', `/portal/insurer/claims/${claimId}/decision`, assessor1, {
+      action: 'approve',
+      decisions: review.lines.map((l) => ({ lineId: l.lineId, decision: 'approved' })),
+    })
+    expect(decided.statusCode, decided.body).toBe(200)
+    const done = await issue()
+    expect(done.statusCode, done.body).toBe(200)
   })
 })
