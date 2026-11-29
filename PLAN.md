@@ -108,9 +108,9 @@ Each wave: reviewer ─> fix loop (max 2) ─> tester ─> lead integrates.
 | U2 | Parts screens P1–P3 | ui-builder | sonnet | C2, C4, U1 | done, reviewed; screenshot fix loop 2 running |
 | T1 | Core tests (mockup totals as fixtures, every §11 state) | tester | sonnet | C2 | done; full run equals main baseline by name (server 11, app 7) |
 | C5 / C6 | Fleet / Insurance payer strategies + routes | core-architect | opus | C3 | done (0175–0184), reviewed |
-| U3 / U4 | Fleet screens / Insurance screens (separate worktrees) | ui-builder ×2 | sonnet | C5 / C6 | todo |
+| U3 / U4 | Fleet screens / Insurance screens (separate worktrees) | ui-builder ×2 | sonnet | C5 / C6 | done, merged, reviewed |
 | T2–T4 | Module tests + screenshots at 1440 and 390 | tester | sonnet | per wave | T2 done (Wave 2 gap tests, 12 screenshots in docs/screenshots/wave2-parts); T3–T4 todo |
-| R1–R3 | Wave review vs HANDOFF §4–7 + tokens → PASS or defects `file:line` | reviewer | opus | per wave | T2 done (Wave 2 gap tests, 12 screenshots in docs/screenshots/wave2-parts); T3–T4 todo |
+| R1–R3 | Wave review vs HANDOFF §4–7 + tokens → PASS or defects `file:line` | reviewer | opus | per wave | R1, R2, R3 done — all PASS after fix loops |
 
 ## 5. Verification
 
