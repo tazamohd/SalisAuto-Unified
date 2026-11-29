@@ -87,7 +87,11 @@ function rejectionReasons(row: InvoiceRow): { code: string | null; message: stri
   const messages = row.zatcaMessages as { errors?: unknown } | null
   const errors = Array.isArray(messages?.errors) ? (messages?.errors as unknown[]) : []
   return errors.map((e) => {
-    if (typeof e === 'string') return { code: null, message: e }
+    if (typeof e === 'string') {
+      /* The client keeps the authority's `CODE: message` lines as strings. */
+      const m = /^([A-Z][A-Z0-9_-]+):\s*(.*)$/.exec(e)
+      return m ? { code: m[1] as string, message: m[2] as string } : { code: null, message: e }
+    }
     const o = (e ?? {}) as { code?: unknown; message?: unknown }
     return { code: typeof o.code === 'string' ? o.code : null, message: typeof o.message === 'string' ? o.message : JSON.stringify(e) }
   })

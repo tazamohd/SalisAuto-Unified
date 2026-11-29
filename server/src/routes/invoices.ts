@@ -82,6 +82,7 @@ import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { ApiError, badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { autoAdvanceJob } from './stage-gates'
+import { registerBillingRoutes } from './billing'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import { collectionByKey } from '../registry'
 import { redact, requireApproval, requirePermission } from '../security/permissions'
@@ -1713,6 +1714,9 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     })
   })
   /* ── end pack S ── */
+
+  /* Billing core (C3): its routes issue through the two flows above. */
+  registerBillingRoutes(app, deps, { issueInvoice, issueCreditNote })
 }
 
 /** The synchronous clearance attempt that follows an issue's commit. The
