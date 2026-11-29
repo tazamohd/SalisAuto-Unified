@@ -8,7 +8,7 @@ import postgres from 'postgres'
 import { ulid } from 'ulid'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { creditFromGross } from '@salis/contract/rules'
-import type { BillingInvoiceView, BillingPaymentView, EstimateVersion, ExposureView, PartnerBillingKpis } from '@salis/contract'
+import type { BillingInvoiceView, BillingPaymentView, ExposureView } from '@salis/contract'
 import { loadIntegrationConfig } from '../src/integrations/config'
 import { MockFatoora } from '../src/zatca/mock/fatoora'
 import { withTenant, type Principal } from '../src/db/tenant'
@@ -148,15 +148,15 @@ describe('onboarding (mock authority)', () => {
 describe('hold, limit and overdue exposure', () => {
   it('a hold is reported beside exposure and never changes wouldExceed; lifting it clears the reason; audit row written', async () => {
     const p = await payer({ limitHalalas: 500_000 })
-    await cleared({ grossHalalas: 300_000, customerId: p.customerId, dueDate: '2099-01-01' })
-    const before = (await call('GET', `/billing/partners/${p.partnerId}/would-exceed?extraHalalas=200000`, owner)).json() as { wouldExceed: boolean; onHold: boolean; usedHalalas: number }
-    expect(before).toMatchObject({ wouldExceed: false, onHold: false, usedHalalas: 300_000 })
+    await cleared({ grossHalalas: 345_000, customerId: p.customerId, dueDate: '2099-01-01' })
+    const before = (await call('GET', `/billing/partners/${p.partnerId}/would-exceed?extraHalalas=155000`, owner)).json() as { wouldExceed: boolean; onHold: boolean; usedHalalas: number }
+    expect(before).toMatchObject({ wouldExceed: false, onHold: false, usedHalalas: 345_000 })
     const held = await call('PUT', `/billing/partners/${p.partnerId}/hold`, owner, { onHold: true, reason: 'Two months overdue' })
     expect(held.statusCode, held.body).toBe(200)
-    expect(held.json()).toMatchObject({ onHold: true, usedHalalas: 300_000, limitHalalas: 500_000 })
-    const during = (await call('GET', `/billing/partners/${p.partnerId}/would-exceed?extraHalalas=200001`, owner)).json() as { wouldExceed: boolean; onHold: boolean }
+    expect(held.json()).toMatchObject({ onHold: true, usedHalalas: 345_000, limitHalalas: 500_000 })
+    const during = (await call('GET', `/billing/partners/${p.partnerId}/would-exceed?extraHalalas=155001`, owner)).json() as { wouldExceed: boolean; onHold: boolean }
     expect(during).toMatchObject({ onHold: true, wouldExceed: true })
-    const same = (await call('GET', `/billing/partners/${p.partnerId}/would-exceed?extraHalalas=200000`, owner)).json() as { wouldExceed: boolean; onHold: boolean }
+    const same = (await call('GET', `/billing/partners/${p.partnerId}/would-exceed?extraHalalas=155000`, owner)).json() as { wouldExceed: boolean; onHold: boolean }
     expect(same).toMatchObject({ onHold: true, wouldExceed: false })
     const [row] = await platformSql((q) => q`select on_hold, on_hold_reason from partners where id = ${p.partnerId}`)
     expect(row).toMatchObject({ on_hold: true, on_hold_reason: 'Two months overdue' })
@@ -184,10 +184,15 @@ describe('hold, limit and overdue exposure', () => {
     await cleared({ grossHalalas: 115_000, customerId: p.customerId })
     const r = (await call('GET', `/billing/partners/${p.partnerId}/would-exceed?extraHalalas=999999999`, owner)).json() as { wouldExceed: boolean; limitHalalas: number | null }
     expect(r).toMatchObject({ wouldExceed: false, limitHalalas: null })
-    for (const bad of ['-1', '1.5', 'abc', '']) {
+    for (const bad of ['-1', '1.5', 'abc']) {
       expect((await call('GET', `/billing/partners/${p.partnerId}/would-exceed?extraHalalas=${bad}`, owner)).statusCode, bad).toBe(400)
     }
     expect((await call('GET', `/billing/partners/${p.partnerId}/would-exceed`, owner)).statusCode).toBe(400)
+  })
+
+  it('an empty extraHalalas is a bad request, not zero', async () => {
+    const p = await payer({ limitHalalas: 100_000 })
+    expect((await call('GET', `/billing/partners/${p.partnerId}/would-exceed?extraHalalas=`, owner)).statusCode).toBe(400)
   })
 
   it('an invoice that is fully paid is neither used nor overdue; a part-paid past-due one is overdue for its balance only', async () => {
@@ -294,7 +299,8 @@ describe('a rejected invoice is evidence, and its replacement is a new invoice',
     expect(fixed.id).not.toBe(id)
     expect(fixed.code).not.toBe(snap!.code)
     expect(fixed.resubmitsInvoiceId).toBe(id)
-    expect([fixed.subtotalHalalas, fixed.vatHalalas, fixed.totalHalalas]).toEqual([500_000, 75_000, 575_000])
+    const [fresh] = await platformSql((q) => q`select subtotal_halalas::int as s, tax_halalas::int as t, total_halalas::int as total from invoices where id = ${fixed.id}`)
+    expect(fresh).toEqual({ s: 500_000, t: 75_000, total: 575_000 })
     const [old] = await platformSql((q) => q`select code, signed_xml, total_halalas, tax_halalas, subtotal_halalas from invoices where id = ${id}`)
     expect(old).toEqual(snap)
     const view = (await call('GET', `/billing/invoices/${id}`, owner)).json() as BillingInvoiceView

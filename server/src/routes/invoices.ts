@@ -1219,16 +1219,11 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
       /* Billing core: whatever its lines say, no note takes the invoice's
        * credits past the invoice itself (an amount note credits no line, so
        * the per-line check alone would let a later line credit exceed it). */
-      const alreadyCredited = invoice.creditedHalalas + (await pendingCreditTotal(tx, invoice.id))
-      if (alreadyCredited + totals.totalHalalas > invoice.totalHalalas) {
-        throw new ApiError('rule_violated', `${cn.code} would credit more than is left of ${invoice.code}.`, {
-          field: 'lines',
-          messages: {
-            en: `${cn.code} would credit more than is left of ${invoice.code}.`,
-            ar: `يتجاوز إشعار الدائن ${cn.code} المتبقي من الفاتورة ${invoice.code}.`,
-          },
-        })
-      }
+      const alreadyCredited = Math.max(
+        await creditCommitments(tx, invoice.id, { drafts: false, excludeId: cn.id }),
+        invoice.creditedHalalas + (await pendingCreditTotal(tx, invoice.id)),
+      )
+      if (alreadyCredited + totals.totalHalalas > invoice.totalHalalas) throw overCredit(cn.code, invoice.code, 'lines')
 
       /* Reversing revenue commits an amount, so it sits under the same
        * ceiling as issuing the invoice did — on the invoice's RUNNING credit
@@ -2244,6 +2239,42 @@ async function pendingCreditTotal(tx: Tx, invoiceId: string): Promise<number> {
   return Number(row?.total ?? 0)
 }
 
+/** Billing core: Σ totals of every credit note against the invoice that
+ *  credits it or may yet — line notes and amount notes alike: issued (cleared,
+ *  reported or still pending at ZATCA; a note ZATCA rejected credits nothing)
+ *  and, with `drafts`, drafts too. `excludeId` leaves out the note being
+ *  issued. Read under the invoice lock, so two settlements cannot both pass. */
+async function creditCommitments(
+  tx: Tx,
+  invoiceId: string,
+  opts: { drafts: boolean; excludeId?: string },
+): Promise<number> {
+  const statuses = opts.drafts ? ['issued', 'draft'] : ['issued']
+  const [row] = await tx
+    .select({ total: sql<string | null>`coalesce(sum(${creditNotes.totalHalalas}), 0)` })
+    .from(creditNotes)
+    .where(
+      and(
+        eq(creditNotes.invoiceId, invoiceId),
+        inArray(creditNotes.status, statuses),
+        sql`coalesce(${creditNotes.zatcaStatus}, '') <> 'rejected'`,
+        ...(opts.excludeId ? [sql`${creditNotes.id} <> ${opts.excludeId}`] : []),
+        isNull(creditNotes.deletedAt),
+      ),
+    )
+  return Number(row?.total ?? 0)
+}
+
+function overCredit(code: string, invoiceCode: string, field: string): ApiError {
+  return new ApiError('rule_violated', `${code} would credit more than is left of ${invoiceCode}.`, {
+    field,
+    messages: {
+      en: `${code} would credit more than is left of ${invoiceCode}.`,
+      ar: `يتجاوز ${code} المتبقي من الفاتورة ${invoiceCode}.`,
+    },
+  })
+}
+
 /** Prices a credit of `requested` (milli-qty per line) on top of `credited`
  *  (already issued), by cumulative differencing (`computeCreditNoteTotals`). */
 function priceCredit(
@@ -2422,7 +2453,7 @@ export async function draftCreditNote(
 ) {
   /* Another tenant's invoice is invisible under RLS, so it is a 404 here
    * — never a 403, which would confirm it exists. */
-  const invoice = await loadInvoice(tx, id)
+  const invoice = await loadInvoice(tx, id, { forUpdate: true })
   assertCreditable(invoice)
   const lines = await invoiceLinesOf(tx, invoice.id)
   assertReconciles(invoice, lines)
@@ -2461,6 +2492,14 @@ export async function draftCreditNote(
   if (totals.totalHalalas <= 0) {
     throw ruleViolated('This credit comes to SAR 0; there is nothing to credit.', 'lines')
   }
+  /* Billing core: every issued or pending credit of either kind (line or
+   * amount) plus this one stays within the invoice. Competing drafts are
+   * judged when they issue. */
+  const issuedCredits = Math.max(
+    await creditCommitments(tx, invoice.id, { drafts: false }),
+    invoice.creditedHalalas + (await pendingCreditTotal(tx, invoice.id)),
+  )
+  if (issuedCredits + totals.totalHalalas > invoice.totalHalalas) throw overCredit('This credit note', invoice.code, 'lines')
 
   const cnId = ulid()
   const [cn] = await tx
@@ -2579,7 +2618,13 @@ export async function draftAmountCreditNote(
       },
     })
   }
-  const left = invoice.totalHalalas - invoice.creditedHalalas - (await pendingCreditTotal(tx, invoice.id))
+  /* Drafts count here: an amount note settles a short pay or a dispute, and
+   * two settlements racing on one invoice must not both fit. */
+  const committed = Math.max(
+    await creditCommitments(tx, invoice.id, { drafts: true }),
+    invoice.creditedHalalas + (await pendingCreditTotal(tx, invoice.id)),
+  )
+  const left = invoice.totalHalalas - committed
   if (input.grossHalalas > left) {
     throw new ApiError('rule_violated', `That credit is more than is left of ${invoice.code}.`, {
       field: 'amountHalalas',

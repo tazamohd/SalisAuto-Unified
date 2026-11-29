@@ -66,6 +66,10 @@ export type BillingSubmit = z.infer<typeof billingSubmit>
 
 /** What a rejected invoice's correction may change. Lines, when given,
  *  replace the rejected invoice's lines; totals are recomputed. */
+/** What a fix of a rejected invoice may change: the header and buyer fields
+ *  only. Lines and discount are never typed by the client; for a job-card
+ *  invoice `rebuildLines` rebuilds them from the card's billable lines (the
+ *  payer's decisions, rework at nothing), otherwise they are carried over. */
 export const billingFixPatch = z
   .object({
     customerName: nonEmpty.max(160).optional(),
@@ -74,21 +78,7 @@ export const billingFixPatch = z
     dueDate: isoDate.optional(),
     notes: z.string().max(2000).nullable().optional(),
     kind: invoiceKind.optional(),
-    lines: z
-      .array(
-        z.object({
-          description: nonEmpty.max(300),
-          descriptionAr: z.string().max(300).optional(),
-          kind: z.enum(['part', 'labour', 'fee']),
-          qty: z.number().positive().max(100_000),
-          unitPriceHalalas: halalas,
-          partSku: z.string().max(64).optional(),
-        }),
-      )
-      .min(1)
-      .max(500)
-      .optional(),
-    discountHalalas: halalas.optional(),
+    rebuildLines: z.boolean().optional(),
   })
   .strict()
 export type BillingFixPatch = z.infer<typeof billingFixPatch>

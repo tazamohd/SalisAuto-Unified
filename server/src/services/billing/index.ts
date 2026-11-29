@@ -308,6 +308,29 @@ export async function issueForJob(tx: Tx, principal: Principal, jobRef: string, 
 /** A corrected re-issue of a rejected invoice: a new draft with the patch
  *  applied, naming the rejected one. The caller voids the rejected one in the
  *  same transaction and issues this one after. */
+/** The card's billable lines for this payer, rebuilt the way release builds
+ *  them (`PayerStrategy.invoicesOnRelease` over `billableLineInputs`): the
+ *  draft whose payer is the rejected invoice's customer. */
+async function rebuiltDraftFor(tx: Tx, principal: Principal, rejected: InvoiceRow, meta: Partial<RequestMeta>): Promise<InvoiceDraft> {
+  if (!rejected.jobCardId) {
+    throw refuse('rule_violated', 'Only a job card invoice rebuilds its lines.', 'تُعاد بنود فاتورة بطاقة العمل فقط.', 'patch.rebuildLines')
+  }
+  const [job] = await tx.select().from(jobCards).where(eq(jobCards.id, rejected.jobCardId)).limit(1)
+  const strategy = job ? payerStrategyFor(job.payerType) : null
+  if (!job || !strategy) {
+    throw refuse('rule_violated', 'No billing rules are registered for this card’s payer.', 'لا توجد قواعد فوترة مسجلة لدافع هذه البطاقة.', 'patch.rebuildLines')
+  }
+  const drafts = await strategy.invoicesOnRelease({ tx, principal, job, meta })
+  const payerCustomer = async (d: InvoiceDraft) => (d.payerPartnerId ? (await partnerRow(tx, d.payerPartnerId))?.customerId ?? null : job.customerId)
+  const matching: InvoiceDraft[] = []
+  for (const d of drafts) if ((await payerCustomer(d)) === rejected.customerId) matching.push(d)
+  const draft = matching.length === 1 ? matching[0] : drafts.length === 1 ? drafts[0] : undefined
+  if (!draft || draft.lines.length === 0) {
+    throw refuse('rule_violated', 'Nothing on this card is billable to this payer.', 'لا يوجد ما يُفوتر لهذا الدافع في هذه البطاقة.', 'patch.rebuildLines')
+  }
+  return draft
+}
+
 export async function draftResubmission(
   tx: Tx,
   principal: Principal,
@@ -320,20 +343,33 @@ export async function draftResubmission(
     .from(invoiceLines)
     .where(and(eq(invoiceLines.invoiceId, rejected.id), isNull(invoiceLines.deletedAt)))
     .orderBy(asc(invoiceLines.sort))
-  const lines = patch.lines
-    ? patch.lines.map((l) => ({ ...l, descriptionAr: l.descriptionAr ?? null, partSku: l.partSku ?? null, taxId: null, incomeAccountId: null, cannedJobId: null }))
-    : old.map((l) => ({
-        description: l.description,
-        descriptionAr: l.descriptionAr,
-        kind: l.kind as 'part' | 'labour' | 'fee',
-        qty: Number(l.qty),
-        unitPriceHalalas: l.unitPriceHalalas,
-        partSku: l.partSku,
-        taxId: l.taxId,
-        incomeAccountId: l.incomeAccountId,
-        cannedJobId: l.cannedJobId,
-      }))
-  const discount = patch.discountHalalas ?? rejected.discountHalalas
+  let lines = old.map((l) => ({
+    description: l.description,
+    descriptionAr: l.descriptionAr,
+    kind: l.kind as 'part' | 'labour' | 'fee',
+    qty: Number(l.qty),
+    unitPriceHalalas: l.unitPriceHalalas,
+    partSku: l.partSku,
+    taxId: l.taxId,
+    incomeAccountId: l.incomeAccountId,
+    cannedJobId: l.cannedJobId,
+  }))
+  let discount = rejected.discountHalalas
+  if (patch.rebuildLines) {
+    const draft = await rebuiltDraftFor(tx, principal, rejected, meta)
+    lines = draft.lines.map((l) => ({
+      description: l.description,
+      descriptionAr: l.descriptionAr,
+      kind: LINE_KIND[l.type],
+      qty: l.qty,
+      unitPriceHalalas: l.unitHalalas,
+      partSku: l.partSku,
+      taxId: null,
+      incomeAccountId: null,
+      cannedJobId: null,
+    }))
+    discount = 0
+  }
   const totals = computeInvoiceTotals(lines.map((l) => ({ qty: l.qty, unitPriceHalalas: l.unitPriceHalalas })), discount)
   const buyerVatNumber = patch.buyerVatNumber === undefined ? rejected.buyerVatNumber : patch.buyerVatNumber
   const buyerAddress = patch.buyerAddress === undefined ? rejected.buyerAddress : patch.buyerAddress
@@ -420,6 +456,23 @@ async function openClearedInvoices(tx: Tx, customerId: string, lock: boolean): P
     )
     .orderBy(asc(invoices.dueDate), asc(invoices.issuedAt), asc(invoices.id))
   return lock ? q.for('update') : q
+}
+
+/** What a partner owes for exposure: every issued invoice that is not
+ *  cancelled, whatever its ZATCA status — one still awaiting clearance is
+ *  owed all the same. Allocation, by contrast, settles cleared ones only. */
+async function exposureInvoices(tx: Tx, customerId: string): Promise<InvoiceRow[]> {
+  return tx
+    .select()
+    .from(invoices)
+    .where(
+      and(
+        eq(invoices.customerId, customerId),
+        isNull(invoices.deletedAt),
+        sql`${invoices.issuedAt} is not null`,
+        sql`${invoices.status} <> 'cancelled'`,
+      ),
+    )
 }
 
 const balanceOf = (r: InvoiceRow) => r.totalHalalas - r.paidHalalas - r.creditAppliedHalalas
@@ -618,7 +671,7 @@ export async function allocatePayment(
 
 export async function exposureOf(tx: Tx, partnerId: string, today: string): Promise<ExposureView> {
   const partner = await partnerRow(tx, partnerId)
-  const open = partner.customerId ? await openClearedInvoices(tx, partner.customerId, false) : []
+  const open = partner.customerId ? await exposureInvoices(tx, partner.customerId) : []
   const facts = computeExposure(
     open.map((r) => ({ dueDate: String(r.dueDate), balanceHalalas: balanceOf(r) })),
     { limitHalalas: partner.creditLimitHalalas ?? null, onHold: partner.onHold },

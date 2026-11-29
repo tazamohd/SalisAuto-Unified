@@ -25,7 +25,7 @@
  *  answer 503 `external_dependency_unavailable` in both languages and write
  *  nothing. */
 import type { FastifyInstance, FastifyRequest } from 'fastify'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, inArray, sql } from 'drizzle-orm'
 import type { z } from 'zod'
 import {
   billingAllocate,
@@ -387,12 +387,28 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     const cnId = await withTenant(deps.db, principal, async (tx) => {
       const dispute = await loadDispute(tx, idOf(request), true)
       if (dispute.status !== 'open') throw refuse('conflict', 'This dispute is already resolved.', 'سبق حل هذا الاعتراض.', 'status')
-      const invoice = await loadInvoiceRow(tx, dispute.invoiceId)
+      /* The invoice lock serialises every settlement of this invoice (short
+       * pays, disputes, credit notes): the second waits, then counts the
+       * first one's note, draft or issued. */
+      const invoice = await loadInvoiceRow(tx, dispute.invoiceId, true)
       assertCleared(invoice)
+      const [settling] = await tx
+        .select({ id: creditNotes.id })
+        .from(creditNotes)
+        .where(
+          and(
+            eq(creditNotes.invoiceId, invoice.id),
+            inArray(creditNotes.status, ['draft', 'issued']),
+            sql`coalesce(${creditNotes.zatcaStatus}, '') <> 'rejected'`,
+            sql`${creditNotes.reason} like ${`Dispute ${dispute.id} %`}`,
+          ),
+        )
+        .limit(1)
+      if (settling) throw refuse('conflict', 'This dispute is already being settled.', 'تجري تسوية هذا الاعتراض بالفعل.', 'status')
       await assertZatcaReady(deps.zatca, tx, invoice.orgId).catch(govRefusal)
       const cn = (await draftAmountCreditNote(tx, request, principal, invoice.id, {
         grossHalalas: body.creditHalalas,
-        reason: `Dispute settled: ${body.note}`,
+        reason: `Dispute ${dispute.id} settled: ${body.note}`,
         description: 'Dispute settlement',
         descriptionAr: 'تسوية اعتراض',
       })) as { _id: string }
