@@ -69,6 +69,9 @@ export type ImpersonationRefusal =
   | 'expired'
   | 'organization_suspended'
   | 'already_active'
+  /** The caller sent `expectOrgId` and the target user is in another
+   *  organization. Refused before anything is created. */
+  | 'other_tenant'
   /** The window asked for is longer than `IMPERSONATION_MAX_MINUTES`. Refused
    *  by the schema at the route and by the CHECK at the row; this is the
    *  service's own answer, so a caller that reached it directly gets the same

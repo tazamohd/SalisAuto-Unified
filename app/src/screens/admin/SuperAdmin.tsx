@@ -6,6 +6,8 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { KpiCard, TONES } from '@/components/ui/KpiCard'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { EmptyState, ErrorState, Loading, PermissionDenied } from '@/components/ui/States'
 import { formatDate, DATE_TIME } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -46,10 +48,14 @@ const STATUS_STYLE: Record<string, readonly [string, string]> = {
  *      tenants, and the platform's own audit trail.
  *
  *  Every read here is itself audited on the server as a platform row that no
- *  tenant can see. */
+ *  tenant can see.
+ *
+ *  Below 860px: the phone header, the KPIs two to a row, and the way into the
+ *  organization directory as a full-width button under the newest tenants. */
 export function SuperAdmin() {
   const { t, language } = usePreferences()
   const { roleMeta } = useSession()
+  const isMobile = useIsMobile()
   const isPlatform = roleMeta.scope === 'platform'
   const enabled = isPlatform && platformApi !== null
 
@@ -65,8 +71,12 @@ export function SuperAdmin() {
   })
 
   const shell = (body: ReactNode) => (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Shield" title={t('Super Admin')} subtitle={t('Platform Control')} />
+    <div className={isMobile ? 'flex min-w-0 flex-col gap-4' : 'flex animate-fade-up flex-col gap-6 motion-reduce:animate-none'}>
+      {isMobile ? (
+        <MobilePageHeader icon="Shield" title="Super Admin" subtitle="Platform Control" />
+      ) : (
+        <PageHeader icon="Shield" title={t('Super Admin')} subtitle={t('Platform Control')} />
+      )}
       {body}
     </div>
   )
@@ -123,23 +133,25 @@ export function SuperAdmin() {
 
   return shell(
     <>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <KpiCard label={t('Organizations')} value={count(summary.organizations)} icon="Building2" {...TONES.blue} />
-        <KpiCard label={t('Active')} value={count(summary.active)} icon="CircleCheck" {...TONES.bright} />
-        <KpiCard label={t('Suspended')} value={count(summary.suspended)} icon="Pause" {...TONES.orange} />
-        <KpiCard label={t('Users')} value={count(summary.users)} icon="Users" {...TONES.navy} />
+      <div className={isMobile ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-2 gap-4 lg:grid-cols-4'}>
+        <KpiCard dense={isMobile} label={t('Organizations')} value={count(summary.organizations)} icon="Building2" {...TONES.blue} />
+        <KpiCard dense={isMobile} label={t('Active')} value={count(summary.active)} icon="CircleCheck" {...TONES.bright} />
+        <KpiCard dense={isMobile} label={t('Suspended')} value={count(summary.suspended)} icon="Pause" {...TONES.orange} />
+        <KpiCard dense={isMobile} label={t('Users')} value={count(summary.users)} icon="Users" {...TONES.navy} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="rounded-2xl p-5 shadow-sm">
+      <div className={isMobile ? 'flex min-w-0 flex-col gap-4' : 'grid gap-6 lg:grid-cols-2'}>
+        <Card className={isMobile ? 'min-w-0 rounded-2xl p-4 shadow-sm' : 'rounded-2xl p-5 shadow-sm'}>
           <div className="mb-4 flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm font-bold text-heading">
               <Icon name="Building2" size={16} className="text-salis-blue" />
               {t('Newest organizations')}
             </h2>
-            <Link to="/organizations" className="text-xs font-semibold text-salis-blue hover:underline">
-              {t('View all organizations')}
-            </Link>
+            {isMobile ? null : (
+              <Link to="/organizations" className="text-xs font-semibold text-salis-blue hover:underline">
+                {t('View all organizations')}
+              </Link>
+            )}
           </div>
           {rows.length === 0 ? (
             <EmptyState
@@ -165,17 +177,27 @@ export function SuperAdmin() {
                         {formatDate(row.createdAt, language)}
                       </p>
                     </div>
-                    <Badge background={bg} color={fg}>
-                      {row.status === 'suspended' ? t('Suspended') : t('Active')}
-                    </Badge>
+                    <span className="flex-shrink-0">
+                      <Badge background={bg} color={fg}>
+                        {row.status === 'suspended' ? t('Suspended') : t('Active')}
+                      </Badge>
+                    </span>
                   </li>
                 )
               })}
             </ul>
           )}
+          {isMobile ? (
+            <Link
+              to="/organizations"
+              className="mt-3 flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 text-sm font-semibold text-blue-ink no-underline hover:border-salis-blue"
+            >
+              {t('View all organizations')}
+            </Link>
+          ) : null}
         </Card>
 
-        <Card className="rounded-2xl p-5 shadow-sm">
+        <Card className={isMobile ? 'min-w-0 rounded-2xl p-4 shadow-sm' : 'rounded-2xl p-5 shadow-sm'}>
           <h2 className="mb-4 flex items-center gap-2 text-sm font-bold text-heading">
             <Icon name="Activity" size={16} className="text-salis-blue" />
             {t('Platform activity')}

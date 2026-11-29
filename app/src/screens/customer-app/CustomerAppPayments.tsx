@@ -1,5 +1,8 @@
 import { Card } from '@/components/ui/Card'
 import { Bilingual } from '@/components/ui/Bilingual'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { MonoId } from '@/components/ui/MonoId'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
@@ -131,6 +134,7 @@ function InvoiceCard({ invoice }: { invoice: Invoice }) {
 
 export function CustomerAppPayments() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const { data, isLoading, isError, error, refetch } = usePagedCollection('invoices')
   const rows = (data?.rows ?? []) as readonly Invoice[]
   const total = data?.page.total
@@ -152,9 +156,16 @@ export function CustomerAppPayments() {
   ]
 
   return (
-    <div className="flex animate-fade-up flex-col gap-3 motion-reduce:animate-none">
-      <Bilingual en="Payments" as="h1" size="md" className="block font-display text-lg" />
-      <div className="grid grid-cols-2 gap-3">
+    <div className={`flex animate-fade-up flex-col motion-reduce:animate-none ${isMobile ? 'gap-3' : 'gap-6'}`}>
+      {/* A phone gets the compact header and a 2-up tile grid with one invoice
+       * card per row; a wide screen gets the page header, the four tiles in a
+       * row and the invoice cards side by side. Same reads, same cards. */}
+      {isMobile ? (
+        <MobilePageHeader icon="CreditCard" title={t('Payments')} subtitle={t('Payment History')} />
+      ) : (
+        <PageHeader icon="CreditCard" title={t('Payments')} titleEn="Payments" subtitle={t('Payment History')} />
+      )}
+      <div className={isMobile ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-2 gap-4 xl:grid-cols-4'}>
         {kpis.map((k) => (
           <Card key={k.label} dense tint={k.attention ? 'orange' : undefined}>
             <div className="flex items-center gap-2 text-muted">
@@ -182,7 +193,9 @@ export function CustomerAppPayments() {
           />
         </Card>
       ) : (
-        rows.map((inv, index) => <InvoiceCard key={inv._id ?? `${inv.id}-${index}`} invoice={inv} />)
+        <div className={isMobile ? 'flex flex-col gap-3' : 'grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'}>
+          {rows.map((inv, index) => <InvoiceCard key={inv._id ?? `${inv.id}-${index}`} invoice={inv} />)}
+        </div>
       )}
     </div>
   )

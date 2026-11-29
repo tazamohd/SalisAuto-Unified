@@ -10,7 +10,8 @@ import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobileFilterPills } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { EmptyState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection } from '@/data/useCollection'
@@ -48,8 +49,14 @@ const TECHNICIAN_PARTS_HREFS = {
 } as const
 type NetworkRequest = TechnicianParts['networkRequests'][number]
 
+/** The phone's four sections, in the order a technician wants them: raise a
+ *  request, then where their own requests got to, then what is on the jobs. */
+type PartsSection = 'request' | 'own' | 'lines' | 'network'
+
 export function TechnicianPortalParts() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
+  const [section, setSection] = useState<PartsSection>('request')
   const jobs = useCollection('jobs')
   const openJobs = useMemo(() => {
     const rows = (jobs.data ?? []) as unknown as Array<{ _id: string; id: string; veh: string; st: string }>
@@ -103,90 +110,138 @@ export function TechnicianPortalParts() {
 
   const ownRequests = parts.data.partRequests
 
+  const requestCard = (
+    <Card dense>
+      <h2 className="mb-3 mt-0 font-display text-base font-bold text-heading"><Bilingual en="Request more parts" inline /></h2>
+      {openJobs.length === 0 ? (
+        <EmptyState icon="Package" title={t('No open jobs to request parts for')} description={t('Parts can be requested on your jobs that are pending or in progress.')} />
+      ) : (
+        <PartRequestForm jobs={openJobs} stacked={isMobile} />
+      )}
+    </Card>
+  )
+
+  const ownCard = (
+    <Card dense>
+      <h2 className="mb-3 mt-0 font-display text-base font-bold text-heading"><Bilingual en="Your part requests" inline /></h2>
+      {ownRequests.length === 0 ? (
+        <EmptyState icon="ClipboardList" title={t('No part requests yet')} description={t('Parts you request appear here with their approval and issue status.')} />
+      ) : (
+        <DataTable
+          caption="Your part requests"
+          columns={ownColumns}
+          rows={ownRequests}
+          rowKey={(r) => r.id}
+          mobileCard={(r) => (
+            <>
+              <MobileCardHeader title={r.description} trailing={<StatusBadge value={PART_REQUEST_BADGE[r.status]} label={t(PART_REQUEST_LABEL[r.status])} />} />
+              <MobileCardRow label={t('Job Card')} value={r.jobCode} />
+              <MobileCardRow label={t('Qty')} value={String(r.qty)} />
+              <MobileCardRow label={t('Reason')} value={r.reason} />
+              {r.decisionNote ? <MobileCardRow label={t('Note')} value={r.decisionNote} /> : null}
+            </>
+          )}
+        />
+      )}
+    </Card>
+  )
+
+  const linesCard = (
+    <Card dense>
+      <h2 className="mb-3 mt-0 font-display text-base font-bold text-heading"><Bilingual en="Parts on your jobs" inline /></h2>
+      {parts.data.lines.length === 0 ? (
+        <EmptyState icon="Package" title={t('No parts on your jobs yet')} description={t('Parts quoted or billed on the jobs assigned to you appear here.')} />
+      ) : (
+        <DataTable
+          caption="Parts on your jobs"
+          columns={lineColumns}
+          rows={parts.data.lines}
+          rowKey={(l) => `${l.source}-${l.documentCode}-${l.description}-${l.partSku ?? ''}`}
+          mobileCard={(l) => (
+            <>
+              <MobileCardHeader title={l.description} trailing={<StatusBadge value={l.documentStatus} label={t(l.documentStatus)} />} />
+              <MobileCardRow label={t('Job Card')} value={l.jobCode} />
+              <MobileCardRow label={t('Qty')} value={String(l.qty)} />
+              <MobileCardRow label={t('Source')} value={sourceLabel(l)} />
+            </>
+          )}
+        />
+      )}
+    </Card>
+  )
+
+  const networkCard = (
+    <Card dense>
+      <h2 className="mb-3 mt-0 font-display text-base font-bold text-heading"><Bilingual en="Parts network requests for your jobs" inline /></h2>
+      {parts.data.networkRequests.length === 0 ? (
+        <EmptyState icon="Network" title={t('No network requests for your jobs')} description={t('Parts the workshop sources from the network for your jobs appear here.')} />
+      ) : (
+        <DataTable
+          caption="Parts network requests for your jobs"
+          columns={requestColumns}
+          rows={parts.data.networkRequests}
+          rowKey={(r) => r.code}
+          mobileCard={(r) => (
+            <>
+              <MobileCardHeader title={r.partName} trailing={<StatusBadge value={r.status} label={t(r.status)} />} />
+              <MobileCardRow label={t('Job Card')} value={r.jobCode} />
+              <MobileCardRow label={t('Qty')} value={String(r.qty)} />
+            </>
+          )}
+        />
+      )}
+    </Card>
+  )
+
+  /* A phone shows one section at a time, chosen on the design's pill rail:
+   * four stacked card lists on a 390px screen is a page a technician has to
+   * scroll through to reach the one thing they came for, and the counts on the
+   * pills say what is in each without opening it. */
+  if (isMobile) {
+    const sections: Record<PartsSection, ReactNode> = {
+      request: requestCard,
+      own: ownCard,
+      lines: linesCard,
+      network: networkCard,
+    }
+    return frame(
+      <>
+        <MobileFilterPills
+          label="Parts sections"
+          active={section}
+          onPick={(id) => setSection(id as PartsSection)}
+          pills={[
+            { id: 'request', label: 'Request' },
+            { id: 'own', label: 'Yours', count: ownRequests.length },
+            { id: 'lines', label: 'On your jobs', count: parts.data.lines.length },
+            { id: 'network', label: 'Network', count: parts.data.networkRequests.length },
+          ]}
+        />
+        {sections[section]}
+      </>,
+    )
+  }
+
   return frame(
     <>
-      <Card dense>
-        <h2 className="mb-3 mt-0 font-display text-base font-bold text-heading"><Bilingual en="Request more parts" inline /></h2>
-        {openJobs.length === 0 ? (
-          <EmptyState icon="Package" title={t('No open jobs to request parts for')} description={t('Parts can be requested on your jobs that are pending or in progress.')} />
-        ) : (
-          <PartRequestForm jobs={openJobs} />
-        )}
-      </Card>
-
-      <Card dense>
-        <h2 className="mb-3 mt-0 font-display text-base font-bold text-heading"><Bilingual en="Your part requests" inline /></h2>
-        {ownRequests.length === 0 ? (
-          <EmptyState icon="ClipboardList" title={t('No part requests yet')} description={t('Parts you request appear here with their approval and issue status.')} />
-        ) : (
-          <DataTable
-            caption="Your part requests"
-            columns={ownColumns}
-            rows={ownRequests}
-            rowKey={(r) => r.id}
-            mobileCard={(r) => (
-              <>
-                <MobileCardHeader title={r.description} trailing={<StatusBadge value={PART_REQUEST_BADGE[r.status]} label={t(PART_REQUEST_LABEL[r.status])} />} />
-                <MobileCardRow label={t('Job Card')} value={r.jobCode} />
-                <MobileCardRow label={t('Qty')} value={String(r.qty)} />
-                <MobileCardRow label={t('Reason')} value={r.reason} />
-                {r.decisionNote ? <MobileCardRow label={t('Note')} value={r.decisionNote} /> : null}
-              </>
-            )}
-          />
-        )}
-      </Card>
-
-      <Card dense>
-        <h2 className="mb-3 mt-0 font-display text-base font-bold text-heading"><Bilingual en="Parts on your jobs" inline /></h2>
-        {parts.data.lines.length === 0 ? (
-          <EmptyState icon="Package" title={t('No parts on your jobs yet')} description={t('Parts quoted or billed on the jobs assigned to you appear here.')} />
-        ) : (
-          <DataTable
-            caption="Parts on your jobs"
-            columns={lineColumns}
-            rows={parts.data.lines}
-            rowKey={(l) => `${l.source}-${l.documentCode}-${l.description}-${l.partSku ?? ''}`}
-            mobileCard={(l) => (
-              <>
-                <MobileCardHeader title={l.description} trailing={<StatusBadge value={l.documentStatus} label={t(l.documentStatus)} />} />
-                <MobileCardRow label={t('Job Card')} value={l.jobCode} />
-                <MobileCardRow label={t('Qty')} value={String(l.qty)} />
-                <MobileCardRow label={t('Source')} value={sourceLabel(l)} />
-              </>
-            )}
-          />
-        )}
-      </Card>
-
-      <Card dense>
-        <h2 className="mb-3 mt-0 font-display text-base font-bold text-heading"><Bilingual en="Parts network requests for your jobs" inline /></h2>
-        {parts.data.networkRequests.length === 0 ? (
-          <EmptyState icon="Network" title={t('No network requests for your jobs')} description={t('Parts the workshop sources from the network for your jobs appear here.')} />
-        ) : (
-          <DataTable
-            caption="Parts network requests for your jobs"
-            columns={requestColumns}
-            rows={parts.data.networkRequests}
-            rowKey={(r) => r.code}
-            mobileCard={(r) => (
-              <>
-                <MobileCardHeader title={r.partName} trailing={<StatusBadge value={r.status} label={t(r.status)} />} />
-                <MobileCardRow label={t('Job Card')} value={r.jobCode} />
-                <MobileCardRow label={t('Qty')} value={String(r.qty)} />
-              </>
-            )}
-          />
-        )}
-      </Card>
-
+      {requestCard}
+      {ownCard}
+      {linesCard}
+      {networkCard}
     </>,
   )
 }
 
 /** The request form: one of the technician's open jobs, what they need, how
  *  many, and why. The server re-checks every field and the job's ownership. */
-function PartRequestForm({ jobs }: { jobs: Array<{ _id: string; id: string; veh: string }> }) {
+function PartRequestForm({
+  jobs,
+  stacked,
+}: {
+  jobs: Array<{ _id: string; id: string; veh: string }>
+  /** One field per row — a phone has no room for two. */
+  stacked?: boolean
+}) {
   const { t } = usePreferences()
   const queryClient = useQueryClient()
   const [jobCardId, setJobCardId] = useState('')
@@ -231,7 +286,7 @@ function PartRequestForm({ jobs }: { jobs: Array<{ _id: string; id: string; veh:
   }
 
   return (
-    <form className="grid gap-3 md:grid-cols-2" onSubmit={submit} noValidate>
+    <form className={stacked ? 'grid gap-3' : 'grid gap-3 md:grid-cols-2'} onSubmit={submit} noValidate>
       <FormRow id="pr-job" label={t('Job')}>
         <Select id="pr-job" size="md" className="w-full" value={jobCardId} onChange={(e) => setJobCardId(e.target.value)}>
           <option value="">{t('Choose a job')}</option>
@@ -251,14 +306,14 @@ function PartRequestForm({ jobs }: { jobs: Array<{ _id: string; id: string; veh:
       <FormRow id="pr-qty" label={t('Qty')}>
         <Input id="pr-qty" inputSize="md" type="number" inputMode="numeric" min={1} max={999} step={1} value={qty} onChange={(e) => setQty(e.target.value)} />
       </FormRow>
-      <div className="md:col-span-2">
+      <div className={stacked ? undefined : 'md:col-span-2'}>
         <FormRow id="pr-reason" label={t('Reason')}>
           <Textarea id="pr-reason" rows={2} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
         </FormRow>
       </div>
-      <div className="flex flex-col gap-2 md:col-span-2">
+      <div className={stacked ? 'flex flex-col gap-2' : 'flex flex-col gap-2 md:col-span-2'}>
         <div>
-          <Button type="submit" disabled={!ready || create.isPending}>
+          <Button type="submit" size={stacked ? 'lg' : 'md'} className={stacked ? 'w-full' : undefined} disabled={!ready || create.isPending}>
             <Icon name="Send" size={14} />
             {t('Send request')}
           </Button>

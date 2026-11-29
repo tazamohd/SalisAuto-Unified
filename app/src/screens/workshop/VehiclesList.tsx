@@ -11,7 +11,9 @@ import { EmptyState, ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { usePagedCollection, type RowOf } from '@/data/useCollection'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { Modal } from '@/components/ui/Modal'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { ListPage, ListToolbar } from '@/components/shell/ListPage'
 import { VehicleStatusBadge } from '@/screens/registry/badges'
 import { VehicleFormModal } from '@/screens/registry/VehicleForm'
@@ -49,6 +51,10 @@ import { VehicleDriverDocumentsPanel } from './VehicleDriverDocumentsPanel'
  *  screen that holds a vehicle id a reader has chosen — `/vehicle-history`
  *  carries none. Selection is display state: the row set is whatever the
  *  server already decided this principal may see.
+ *
+ *  Below 860px the search comes first, each vehicle is one card with a
+ *  Documents button, and the documents open as a full-screen sheet: under a
+ *  long card list the panel would sit where nobody sees it appear.
  */
 type Vehicle = RowOf<'vehicles'> & {
   /** Not projected by any build today — see the note above. */
@@ -67,6 +73,7 @@ function PlateCell({ plate }: { plate: string | undefined | null }) {
 export function VehiclesList() {
   const { t } = usePreferences()
   const { can } = useSession()
+  const isMobile = useIsMobile()
   const [search, setSearchText] = useState('')
   const [page, setPage] = useState(1)
   const [creating, setCreating] = useState(false)
@@ -108,20 +115,112 @@ export function VehiclesList() {
     { header: 'Status', cell: (r) => <VehicleStatusBadge value={r.status} /> },
   ]
 
-  const toolbar = (
-    <ListToolbar>
-      <Search
-        value={search}
-        onChange={setSearch}
-        placeholder={t('Search vehicles...')}
-        className="w-full sm:w-[320px]"
-      />
-    </ListToolbar>
+  const searchBox = (
+    <Search
+      value={search}
+      onChange={setSearch}
+      placeholder={t('Search vehicles...')}
+      className="w-full sm:w-[320px]"
+    />
   )
 
   const panel = selected?._id ? (
     <VehicleDriverDocumentsPanel vehicleId={selected._id} vehicleLabel={derived(selected.plate)} />
   ) : null
+
+  const newVehicle = can('vehicles', 'c') ? (
+    <Button onClick={() => setCreating(true)} className={isMobile ? 'w-full' : undefined}>
+      <Icon name="Plus" size={16} />
+      <Bilingual inline en="Add New Vehicle" subClassName="text-current opacity-80" />
+    </Button>
+  ) : undefined
+
+  const kpis = (
+    <div className={isMobile ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-2 gap-4'}>
+      <KpiCard
+        dense={isMobile}
+        label={t('Total Vehicles')}
+        labelEn="Total Vehicles"
+        value={total === undefined ? UNKNOWN : `${total}${totalIsLowerBound ? '+' : ''}`}
+        icon="Car"
+      />
+      <KpiCard
+        dense={isMobile}
+        label={t('Active')}
+        labelEn="Active"
+        value={activeTotal === undefined ? UNKNOWN : String(activeTotal)}
+        icon="CheckCircle"
+      />
+    </div>
+  )
+
+  const list = isError ? (
+    <Card>
+      <ErrorState description={error?.message} onRetry={() => void refetch()} />
+    </Card>
+  ) : (
+    <DataTable
+      caption="Registered vehicles"
+      columns={columns}
+      rows={[...rows]}
+      rowKey={(r, i) => r._id ?? `${r.plate}-${i}`}
+      loading={isLoading}
+      toolbar={isMobile ? undefined : <ListToolbar>{searchBox}</ListToolbar>}
+      onRowClick={(r) => setSelected((was) => (was?._id === r._id ? null : r))}
+      pagination={
+        matched > PAGE_SIZE
+          ? { page, pageSize: PAGE_SIZE, total: matched, totalIsLowerBound: matchedIsLowerBound, onPageChange: setPage }
+          : undefined
+      }
+      empty={
+        <EmptyState
+          icon="Car"
+          title={t(search.trim() ? 'No vehicles match the search' : 'No vehicles found')}
+        />
+      }
+      mobileCard={(r) => (
+        <>
+          <MobileCardHeader title={derived(r.make)} trailing={<VehicleStatusBadge value={r.status} />} />
+          <MobileCardRow label={t('Plate')}>
+            <PlateCell plate={r.plate} />
+          </MobileCardRow>
+          <MobileCardRow label={t('Owner')}>{derived(r.owner)}</MobileCardRow>
+          {r._id ? (
+            <Button
+              variant="secondary"
+              className="w-full"
+              onClick={(event) => {
+                // The card toggles the selection; the button only opens it.
+                event.stopPropagation()
+                setSelected(r)
+              }}
+            >
+              <Icon name="FileText" size={16} />
+              {t('Documents')}
+            </Button>
+          ) : null}
+        </>
+      )}
+    />
+  )
+
+  const form = <VehicleFormModal open={creating} onClose={() => setCreating(false)} />
+
+  if (isMobile) {
+    return (
+      <div className="flex min-w-0 flex-col gap-4">
+        <MobilePageHeader icon="Car" title="Vehicles" subtitle="Registry" />
+        {searchBox}
+        {newVehicle}
+        {kpis}
+        {list}
+        <Modal open={panel !== null} onClose={() => setSelected(null)} title="Documents" icon="FileText" sheet="full">
+          {panel}
+        </Modal>
+        {form}
+      </div>
+    )
+  }
 
   return (
     <>
@@ -130,63 +229,14 @@ export function VehiclesList() {
           title: 'Vehicles',
           titleEn: 'Vehicles',
           subtitle: t('Registry'),
-          primaryAction: can('vehicles', 'c') ? (
-            <Button onClick={() => setCreating(true)}>
-              <Icon name="Plus" size={16} />
-              <Bilingual inline en="Add New Vehicle" subClassName="text-current opacity-80" />
-            </Button>
-          ) : undefined,
+          primaryAction: newVehicle,
         }}
       >
-        <div className="grid grid-cols-2 gap-4">
-          <KpiCard
-            label={t('Total Vehicles')}
-            labelEn="Total Vehicles"
-            value={total === undefined ? UNKNOWN : `${total}${totalIsLowerBound ? '+' : ''}`}
-            icon="Car"
-          />
-          <KpiCard label={t('Active')} labelEn="Active" value={activeTotal === undefined ? UNKNOWN : String(activeTotal)} icon="CheckCircle" />
-        </div>
-
-        {isError ? (
-          <Card>
-            <ErrorState description={error?.message} onRetry={() => void refetch()} />
-          </Card>
-        ) : (
-          <DataTable
-            caption="Registered vehicles"
-            columns={columns}
-            rows={[...rows]}
-            rowKey={(r, i) => r._id ?? `${r.plate}-${i}`}
-            loading={isLoading}
-            toolbar={toolbar}
-            onRowClick={(r) => setSelected((was) => (was?._id === r._id ? null : r))}
-            pagination={
-              matched > PAGE_SIZE
-                ? { page, pageSize: PAGE_SIZE, total: matched, totalIsLowerBound: matchedIsLowerBound, onPageChange: setPage }
-                : undefined
-            }
-            empty={
-              <EmptyState
-                icon="Car"
-                title={t(search.trim() ? 'No vehicles match the search' : 'No vehicles found')}
-              />
-            }
-            mobileCard={(r) => (
-              <>
-                <MobileCardHeader title={derived(r.make)} trailing={<VehicleStatusBadge value={r.status} />} />
-                <MobileCardRow label={t('Plate')}>
-                  <PlateCell plate={r.plate} />
-                </MobileCardRow>
-                <MobileCardRow label={t('Owner')}>{derived(r.owner)}</MobileCardRow>
-              </>
-            )}
-          />
-        )}
-
+        {kpis}
+        {list}
         {panel}
       </ListPage>
-      <VehicleFormModal open={creating} onClose={() => setCreating(false)} />
+      {form}
     </>
   )
 }
