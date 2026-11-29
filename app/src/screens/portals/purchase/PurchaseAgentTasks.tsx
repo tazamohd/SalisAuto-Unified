@@ -4,7 +4,8 @@ import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
@@ -134,13 +135,18 @@ function TaskGroup({ group }: { group: ProcurementTasks['groups'][number] }) {
 
 export function PurchaseAgentTasks() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const tasks = useQuery({
     queryKey: ['procurement', 'tasks'],
     queryFn: () => procurementInsights!.tasks(),
     enabled: procurementInsights !== null,
   })
 
-  const header = <PageHeader icon="ListChecks" title={t('Tasks')} subtitle={t('Pending purchase actions')} />
+  const header = isMobile ? (
+    <MobilePageHeader icon="ListChecks" title="Tasks" subtitle="Pending purchase actions" />
+  ) : (
+    <PageHeader icon="ListChecks" title={t('Tasks')} subtitle={t('Pending purchase actions')} />
+  )
 
   if (procurementInsights === null) {
     return (
