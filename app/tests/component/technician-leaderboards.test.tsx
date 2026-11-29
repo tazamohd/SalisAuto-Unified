@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { TechnicianLeaderboards } from '@/screens/hr/TechnicianLeaderboards'
 import { repository, removeFixtureRows, seedFixtureRows } from '@/data/repository'
+import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 
 /** Technician Leaderboards (BLK-004) — the screen no longer renders
@@ -249,5 +251,81 @@ describe('TechnicianLeaderboards (fixture build)', () => {
     } finally {
       await cleanUp(created)
     }
+  })
+})
+
+/** Section 2 — the leaderboard on a phone (390x844).
+ *
+ *  Eleven columns become eleven labelled rows on a card, so one technician
+ *  would fill the screen and the board would stop reading as a ranking. The
+ *  phone splits the figures in two — the ranking, then the five computed KPIs
+ *  — over the same rows in the same order. */
+describe('TechnicianLeaderboards — the phone composition', () => {
+  afterEach(() => setViewportWidth(1280))
+
+  it('ranks on cards, with the KPIs one tap away', async () => {
+    const user = userEvent.setup()
+    const busy = await addTechnician('Phone Busy')
+    const quiet = await addTechnician('Phone Quiet')
+    const created: Created[] = [busy, quiet]
+    try {
+      created.push(await addJob({ code: 'PB-1', status: 'completed', techId: busy.id }))
+      created.push(await addJob({ code: 'PB-2', status: 'delivered', techId: busy.id }))
+      created.push(await addJob({ code: 'PQ-1', status: 'completed', techId: quiet.id }))
+
+      setViewportWidth(390)
+      const { container } = renderWithProviders(<TechnicianLeaderboards />, { role: 'owner' })
+
+      /* Cards, not a table. */
+      await screen.findByText('Phone Busy')
+      expect(container.querySelector('table')).toBeNull()
+
+      /* The ranking half is what the board opens on. The formula help text
+       * names every KPI whichever half is showing, so the card itself is
+       * what these read. */
+      const cardFor = (name: string) => screen.getByText(name).closest('div.bg-card') as HTMLElement
+      const rail = screen.getByRole('tablist', { name: 'Figures' })
+      expect(within(rail).getByRole('tab', { name: /Ranking/ })).toHaveAttribute('aria-selected', 'true')
+      expect(within(cardFor('Phone Busy')).getByText('Jobs Completed')).toBeInTheDocument()
+      expect(within(cardFor('Phone Busy')).queryByText('Productivity')).not.toBeInTheDocument()
+      /* Gold still leads it. */
+      expect(screen.getByText('Gold')).toBeInTheDocument()
+
+      await user.click(within(rail).getByRole('tab', { name: /Computed KPIs/ }))
+      expect(within(cardFor('Phone Busy')).getByText('Productivity')).toBeInTheDocument()
+      expect(within(cardFor('Phone Busy')).getByText('Attendance')).toBeInTheDocument()
+      expect(within(cardFor('Phone Busy')).queryByText('Jobs Completed')).not.toBeInTheDocument()
+      /* The rows did not change, only which figures they show. */
+      expect(screen.getByText('Phone Busy')).toBeInTheDocument()
+      expect(screen.getByText('Phone Quiet')).toBeInTheDocument()
+    } finally {
+      await cleanUp(created)
+    }
+  })
+
+  it('keeps every column in one table on a desktop, with no rail', async () => {
+    const busy = await addTechnician('Wide Busy')
+    const created: Created[] = [busy]
+    try {
+      created.push(await addJob({ code: 'WB-1', status: 'completed', techId: busy.id }))
+
+      const { container } = renderWithProviders(<TechnicianLeaderboards />, { role: 'owner' })
+
+      await screen.findByText('Wide Busy')
+      expect(container.querySelector('table')).not.toBeNull()
+      expect(screen.queryByRole('tablist', { name: 'Figures' })).not.toBeInTheDocument()
+      /* Both halves at once, as column headers. */
+      expect(screen.getByRole('columnheader', { name: 'Jobs Completed' })).toBeInTheDocument()
+      expect(screen.getByRole('columnheader', { name: 'Productivity' })).toBeInTheDocument()
+    } finally {
+      await cleanUp(created)
+    }
+  })
+
+  it('still shows the empty state on a phone', async () => {
+    setViewportWidth(390)
+    renderWithProviders(<TechnicianLeaderboards />, { role: 'owner' })
+    expect(await screen.findByText('No completed jobs to rank yet')).toBeInTheDocument()
+    expect(screen.queryByRole('tablist', { name: 'Figures' })).not.toBeInTheDocument()
   })
 })

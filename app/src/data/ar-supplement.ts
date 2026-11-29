@@ -4904,4 +4904,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Every recorded tool covers a job of yours.": "كل أداة مسجّلة تغطي إحدى مهامك.",
   "Filter by stock": "تصفية حسب المخزون",
   "Back to the library": "رجوع إلى المكتبة",
+  "Figures": "الأرقام",
+  "Ranking": "الترتيب",
+  "Computed KPIs": "المؤشرات المحسوبة",
 }
