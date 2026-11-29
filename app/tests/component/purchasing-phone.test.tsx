@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { setViewportWidth } from '@/test-setup'
 import { repository, seedFixtureRows, type PurchaseOrderRow } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 import { PurchaseAgentDashboard } from '@/screens/portals/purchase/PurchaseAgentDashboard'
+import { PurchaseAgentInventory } from '@/screens/portals/purchase/PurchaseAgentInventory'
+import { PurchaseAgentOrders } from '@/screens/portals/purchase/PurchaseAgentOrders'
+import { PurchaseAgentQuotations } from '@/screens/portals/purchase/PurchaseAgentQuotations'
+import { PurchaseAgentSuppliers } from '@/screens/portals/purchase/PurchaseAgentSuppliers'
 
 /** The purchasing and supplier screens on a phone (390 × 844).
  *
@@ -56,5 +60,35 @@ describe('PurchaseAgentDashboard on a phone', () => {
     expect(await screen.findByText('PO-PH-0001')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'Purchase Dashboard' })).not.toHaveClass('truncate')
     expect(screen.getByRole('table')).toBeInTheDocument()
+  })
+})
+
+describe('the other purchase-agent lists on a phone', () => {
+  it('PurchaseAgentOrders shows orders as cards under the phone title', async () => {
+    seedOrder({ code: 'PO-PH-0002', status: 'receiving' })
+    setViewportWidth(PHONE)
+    renderWithProviders(<PurchaseAgentOrders />, { route: '/purchase-agent-orders', role: 'procurement' })
+    expect(await screen.findByText('PO-PH-0002')).toBeInTheDocument()
+    expectPhoneTitle('Orders')
+    expect(screen.queryByRole('table')).toBeNull()
+  })
+
+  it.each([
+    ['PurchaseAgentInventory', PurchaseAgentInventory, 'Inventory Overview'],
+    ['PurchaseAgentQuotations', PurchaseAgentQuotations, 'Quotations'],
+    ['PurchaseAgentSuppliers', PurchaseAgentSuppliers, 'Supplier Directory'],
+  ] as const)('%s uses the compact phone title and no table', async (_name, Screen, title) => {
+    setViewportWidth(PHONE)
+    renderWithProviders(<Screen />, { role: 'procurement' })
+    await screen.findByRole('heading', { level: 1, name: title })
+    await waitFor(() => expect(screen.queryByText(/^Loading/)).toBeNull())
+    expectPhoneTitle(title)
+    expect(screen.queryByRole('table')).toBeNull()
+  })
+
+  it('PurchaseAgentQuotations stretches the search box across a phone', async () => {
+    setViewportWidth(PHONE)
+    renderWithProviders(<PurchaseAgentQuotations />, { role: 'procurement' })
+    expect(await screen.findByRole('searchbox', { name: 'Search quotations' })).toHaveClass('w-full')
   })
 })
