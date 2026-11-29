@@ -330,6 +330,10 @@ export const jobCardRow = appRow({
   id: z.string(),
   cust: z.string(),
   veh: z.string(),
+  /** The linked customer and vehicle records, null on a card opened with a
+   *  name and label only. */
+  customerId: ulid.nullable(),
+  vehicleId: ulid.nullable(),
   /** The label's parts, null on a card opened before they were recorded. */
   vehicleBrand: z.string().nullable(),
   vehicleSeries: z.string().nullable(),

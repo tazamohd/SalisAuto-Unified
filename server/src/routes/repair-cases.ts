@@ -84,6 +84,7 @@ import {
 } from '@salis/contract'
 import { computeInvoiceTotals, lineAmountHalalas } from '@salis/contract/rules'
 import {
+  assertCanDeliver,
   issueBoundChallengeOnAuthPlane,
   verifyBoundChallengeOnAuthPlane,
   ResendTooSoon,
@@ -427,6 +428,9 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
       })
       /* Bound to this case on the approval row channel (DEF-004); the code
        * goes to the phone on record, never a number the caller types. */
+      /* Refuse before the row exists: a committed challenge starts the resend
+       * cooldown, so an unconfigured transport must not leave one behind. */
+      assertCanDeliver(app.auth.transport, 'sms')
       const challenge = await issueBoundChallengeOnAuthPlane(
         deps.db,
         { destination: caseId.holderPhone, binding: { purpose: 'repair_case_consent', subjectId: caseId.id } },
@@ -1192,6 +1196,9 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
         requireStage(row, 'completion')
         return { id: row.id, holderPhone: row.holderPhone }
       })
+      /* Refuse before the row exists: a committed challenge starts the resend
+       * cooldown, so an unconfigured transport must not leave one behind. */
+      assertCanDeliver(app.auth.transport, 'sms')
       const challenge = await issueBoundChallengeOnAuthPlane(
         deps.db,
         { destination: found.holderPhone, binding: { purpose: 'repair_case_signoff', subjectId: found.id } },

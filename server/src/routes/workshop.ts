@@ -86,12 +86,13 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
      * receptionist is no longer told "your role may not edit job cards" for
      * the one move that is theirs. The stage graph allows `inspection` from
      * `checkin` alone, so the carve-out cannot reach any other move, and
-     * every other transition still needs `e` (or `a` for the approvals). */
+     * every other transition still needs `e` (or `a` for the approvals).
+     * `a` alone does not open it: F-014 gives the qc role `a` for the QC
+     * gate's approvals only, never for a workflow move. */
     if (parsed.data.to === 'inspection') {
       if (
         !hasPermission(principal, 'jobcards', 'c') &&
-        !hasPermission(principal, 'jobcards', 'e') &&
-        !hasPermission(principal, 'jobcards', 'a')
+        !hasPermission(principal, 'jobcards', 'e')
       ) {
         requirePermission(principal, 'jobcards', 'e')
       }
