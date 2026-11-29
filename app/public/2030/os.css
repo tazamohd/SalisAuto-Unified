@@ -17,6 +17,7 @@
   --navy:#0B1F3B; --navy-lift:#12294A;
   /* Signal */
   --blue:#0A5ED7; --cyan:#0BB3FF; --ember:#F97316; --amber:#F59E0B;
+  --blue-lift:#4D8DF0; /* --blue raised for text and lines on the dark ground */
   /* Type */
   --white:#FFFFFF; --mist:#C6D4E6; --steel:#8DA0B8; --dim:#5A6B82;
   /* Surfaces */
@@ -614,7 +615,7 @@ table.matrix tr:last-child th,table.matrix tr:last-child td{border-bottom:0}
    hub tile, and everything below draws from it. */
 .acc-cyan{--acc:var(--cyan);--acc-soft:rgba(11,179,255,.14);--acc-line:rgba(11,179,255,.45)}
 .acc-ember{--acc:var(--ember);--acc-soft:rgba(249,115,22,.14);--acc-line:rgba(249,115,22,.5)}
-.acc-blue{--acc:#4D8DF0;--acc-soft:rgba(10,94,215,.18);--acc-line:rgba(10,94,215,.6)}
+.acc-blue{--acc:var(--blue-lift);--acc-soft:rgba(10,94,215,.18);--acc-line:rgba(10,94,215,.6)}
 
 .tag-ico{inline-size:14px;block-size:14px;vertical-align:-2px;color:var(--acc,var(--cyan))}
 .biz-mast h1 .thin{color:var(--acc,var(--cyan))}

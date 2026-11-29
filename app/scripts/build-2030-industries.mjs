@@ -15,7 +15,8 @@
    customer counts, no outcome percentages, no "certified", ZATCA in §5
    wording. The scenarios are described as scenarios, never as customers.
 
-   Registration hands off to the app's real forms: /register?kind=<kind>
+   Registration hands off to the app's real forms, linked relative to the
+   page so a base path survives: register?kind=<kind>
    (the organization kinds in packages/contract) and /customer-register for
    car owners. These pages collect nothing themselves.
    ═══════════════════════════════════════════════════════════════════════ */
@@ -672,8 +673,13 @@ const tagNum = (lang, i) => n(lang, String(i).padStart(2, '0'))
 const statsHtml = (lang, stats) =>
   `<div class="stats two">${stats.map(([k, v]) => `<div><div class="k">${esc(k)}</div><div class="v${/^[0-9]+$/.test(v) ? '' : ' word'}">${esc(n(lang, v))}</div></div>`).join('')}</div>`
 
-function regHref(b) {
-  return b.kind ? `/register?kind=${b.kind}` : '/customer-register'
+/* App routes are linked relative to the page, never from '/': the app may be
+   served under a base path (GitHub Pages builds set VITE_BASE_PATH=/<repo>/),
+   and the 2030 site always sits one folder (EN) or two (AR) below the app's
+   root — the same reason os.js links '../../login' rather than '/login'. */
+const appRoot = (lang) => (lang === 'ar' ? '../../' : '../')
+function regHref(b, lang) {
+  return appRoot(lang) + (b.kind ? `register?kind=${b.kind}` : 'customer-register')
 }
 
 /* ── Hub ────────────────────────────────────────────────────────────── */
@@ -892,7 +898,7 @@ ${c.faq.map(([q, a]) => `    <details><summary>${esc(q)}</summary><div class="a"
     </div>
     <div class="hero-actions">
       <a class="btn ember" href="register-${b.slug}.html">${esc(u.regBtn)} ${arrow}</a>
-      <a class="btn ghost" href="/public-portal/book-demo">${esc(u.demoBtn)}</a>
+      <a class="btn ghost" href="${appRoot(lang)}public-portal/book-demo">${esc(u.demoBtn)}</a>
       <a class="btn ghost" href="industries.html">${esc(u.allBtn)}</a>
     </div>
   </div>
@@ -915,7 +921,7 @@ function registration(b, lang) {
       <h1 class="rise"><span class="thin">${esc(u.regTag)}</span> ${esc(c.name)}</h1>
       <p class="lede rise">${esc(r.lede)}</p>
       <div class="hero-actions rise">
-        <a class="btn ember" href="${regHref(b)}">${esc(u.regContinue)} ${arrow}</a>
+        <a class="btn ember" href="${regHref(b, lang)}">${esc(u.regContinue)} ${arrow}</a>
         <a class="btn ghost" href="for-${b.slug}.html">${esc(u.regLanding)}</a>
       </div>
     </div>
@@ -964,8 +970,8 @@ ${r.steps.map(([t, p], i) => `    <div><div class="n">${esc(u.stepWord)} ${tagNu
       <p class="form-note">${esc(u.regAfter)}: <b>${esc(r.after)}</b></p>
     </div>
     <div class="hero-actions">
-      <a class="btn ember" href="${regHref(b)}">${esc(u.regContinue)} ${arrow}</a>
-      <a class="btn ghost" href="/login">${esc(u.regSignIn)}</a>
+      <a class="btn ember" href="${regHref(b, lang)}">${esc(u.regContinue)} ${arrow}</a>
+      <a class="btn ghost" href="${appRoot(lang)}login">${esc(u.regSignIn)}</a>
       <a class="btn ghost" href="for-${b.slug}.html">${esc(u.regBack)}</a>
     </div>
   </div>
