@@ -943,7 +943,12 @@ async function toSupplement(
     await link(created.lines.map((l) => l.id))
     return created.id
   }
-  /* Undecided (or no version yet): the parts join the base as a new version. */
+  /* Undecided (or no version yet): the parts join the base as a new version.
+   * Not while the payer is part-way through deciding a sent base: replacing
+   * it would throw away the decisions already made. */
+  if (base?.status === 'sent' && base.lines.some((l) => l.decision !== 'pending')) {
+    throw refusal('basePartlyDecided', 'jobCardId', { code: 'conflict' })
+  }
   const carried = (base?.lines ?? []).map((l) => ({
     type: l.type,
     description: l.description,
@@ -954,6 +959,14 @@ async function toSupplement(
     photoCount: l.photoCount,
   }))
   const created = await createVersion(tx, principal, { estimateId: estimate.id, note, lines: [...carried, ...partLines], supplementary: false }, meta)
+  /* A carried rework line stays rework: never billed, at nothing. */
+  const reworkIds = created.lines.slice(0, carried.length).filter((_, i) => base!.lines[i]!.rework).map((l) => l.id)
+  if (reworkIds.length > 0) {
+    await tx
+      .update(estimateLines)
+      .set({ isRework: true, unitPriceHalalas: 0, updatedBy: principal.userId })
+      .where(inArray(estimateLines.id, reworkIds))
+  }
   await link(created.lines.slice(carried.length).map((l) => l.id))
   return created.id
 }

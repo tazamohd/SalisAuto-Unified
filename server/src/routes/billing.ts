@@ -45,7 +45,7 @@ import { creditNotes, invoiceDisputes, invoices } from '../db/schema'
 import { withTenant, type Principal } from '../db/tenant'
 import { GovAccessNotConfigured } from '../gov/ports/document-verifier'
 import { metaOf, principalOf } from '../http/context'
-import { badRequest, externalDependencyUnavailable } from '../http/errors'
+import { ApiError, badRequest, externalDependencyUnavailable } from '../http/errors'
 import { assertNotImpersonating } from '../security/impersonation'
 import { requirePermission } from '../security/permissions'
 import { assertTransition } from '../writers'
@@ -255,10 +255,14 @@ export function registerBillingRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     const principal = principalOf(request)
     requirePermission(principal, 'invoices', 'v')
     const raw = (request.query as { extraHalalas?: string }).extraHalalas
-    const extra = Number(raw)
-    if (raw === undefined || !Number.isSafeInteger(extra) || extra < 0) {
-      throw badRequest('extraHalalas must be a whole number of halalas.', 'extraHalalas')
+    /* Digits only: an empty value is not zero, and `Number('')` would say it is. */
+    if (typeof raw !== 'string' || !/^\d{1,15}$/.test(raw.trim())) {
+      throw new ApiError('bad_request', 'extraHalalas must be a whole number of halalas.', {
+        field: 'extraHalalas',
+        messages: { en: 'extraHalalas must be a whole number of halalas.', ar: 'يجب أن يكون المبلغ الإضافي عددًا صحيحًا من الهللات.' },
+      })
     }
+    const extra = Number(raw.trim())
     return withTenant(deps.db, principal, async (tx) => {
       const exposure = await exposureOf(tx, idOf(request), today())
       return { ...exposure, extraHalalas: extra, wouldExceed: wouldExceed(exposure, extra) }

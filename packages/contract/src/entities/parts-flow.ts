@@ -431,6 +431,10 @@ export const PARTS_FLOW_MESSAGES = {
     en: 'The payer has decided this estimate and the job is not in repair yet. Revise the estimate before adding parts to it.',
     ar: 'قرّر الدافع هذا التقدير والعمل لم يدخل مرحلة الإصلاح بعد. عدِّل التقدير قبل إضافة القطع إليه.',
   },
+  basePartlyDecided: {
+    en: 'The payer is deciding this estimate and has already decided some lines. Wait for the decision, then add the parts.',
+    ar: 'يقرّر الدافع هذا التقدير وقد قرّر بعض بنوده بالفعل. انتظر القرار ثم أضف القطع.',
+  },
   poNeedsCustomerApproval: {
     en: 'Purchase orders are raised for parts the customer approved.',
     ar: 'تُصدر أوامر الشراء للقطع التي وافق عليها العميل.',

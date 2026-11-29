@@ -610,6 +610,55 @@ describe('parts flow — the customer’s other answers', () => {
   })
 })
 
+describe('parts flow — review round 2', () => {
+  it('P1: a refusal names the status by its label in each language, not its code', async () => {
+    const jobId = await newJob()
+    const request = await newRequest(jobId, [{ partSku: SKU.stock, qty: 1 }])
+    expect((await send('POST', `/parts/requests/${request.id}/send`, parts)).statusCode).toBe(200)
+    expect((await send('POST', `/parts/requests/${request.id}/decision`, manager, { decision: 'approve' })).statusCode).toBe(200)
+    const res = await send('POST', `/parts/requests/${request.id}/send`, parts)
+    expect(res.statusCode).toBe(422)
+    const { messages } = (res.json() as { error: { messages: { en: string; ar: string } } }).error
+    expect(messages.en).toContain('approved by the customer')
+    expect(messages.ar).toContain('وافق عليه العميل')
+    expect(messages.ar).not.toContain('customer_approved')
+  })
+
+  it('P2: carried rework lines stay rework at 0; a sent base the payer has begun deciding is refused', async () => {
+    const jobId = await newJob()
+    const [est] = await platformSql((q) => q`select id from estimates where job_card_id = ${jobId}`)
+    const estimateId = est!.id as string
+    const v = (await send('POST', `/estimates/${estimateId}/versions`, owner, {
+      lines: [
+        { type: 'labour', description: 'Brake service', qty: 1, unitHalalas: 20_000 },
+        { type: 'labour', description: 'Redo alignment', qty: 1, unitHalalas: 0 },
+      ],
+    })).json() as EstimateVersion
+    await platformSql((q) => q`update estimate_lines set is_rework = true where id = ${v.lines[1]!.id}`)
+    const request = await newRequest(jobId, [{ partSku: SKU.stock, qty: 1 }])
+    expect((await send('POST', `/parts/requests/${request.id}/send`, parts)).statusCode).toBe(200)
+    const res = await send('POST', `/parts/requests/${request.id}/decision`, manager, { decision: 'approve' })
+    expect(res.statusCode, res.body).toBe(200)
+    const versionId = (res.json() as { estimateVersionId: string }).estimateVersionId
+    const created = (await versionsOf(estimateId)).find((x) => x.id === versionId)!
+    expect(created.lines.map((l) => [l.description, l.rework, l.unitHalalas])).toEqual([
+      ['Brake service', false, 20_000],
+      ['Redo alignment', true, 0],
+      [`Part ${SKU.stock}`, false, 13_000],
+    ])
+
+    /* The payer is part-way through deciding: the parts wait. */
+    expect((await send('POST', `/estimate-versions/${versionId}/send`, owner)).statusCode).toBe(200)
+    const partial = await send('POST', `/estimate-versions/${versionId}/decisions`, manager, { decisions: [{ lineId: created.lines[0]!.id, decision: 'approved' }] })
+    expect(partial.statusCode, partial.body).toBe(200)
+    const second = await newRequest(jobId, [{ partSku: SKU.stock, qty: 1 }])
+    expect((await send('POST', `/parts/requests/${second.id}/send`, parts)).statusCode).toBe(200)
+    const refused = await send('POST', `/parts/requests/${second.id}/decision`, manager, { decision: 'approve' })
+    expect(refused.statusCode, refused.body).toBe(409)
+    expect((refused.json() as { error: { messages: { ar: string } } }).error.messages.ar).toMatch(/الدافع/)
+  })
+})
+
 describe('parts flow — the workshop phone on the offer', () => {
   it('is the job branch’s stored phone, else the organization’s contact phone, else null', async () => {
     const jobId = await newJob()

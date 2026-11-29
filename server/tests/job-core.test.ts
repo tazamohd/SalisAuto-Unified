@@ -16,6 +16,7 @@ import {
   unregisterPayerStrategy,
   type PayerStrategy,
 } from '../src/services/jobcore'
+import { versionsWithBase } from '../src/services/jobcore/versions'
 
 let harness: Harness
 let admin: ReturnType<typeof postgres>
@@ -503,5 +504,23 @@ describe('row security on the job-core tables', () => {
       (e: Error) => `${e.message} ${(e as { cause?: Error }).cause?.message ?? ''}`,
     )
     expect(forged).toMatch(/row-level security|violates/)
+  })
+})
+
+describe('a retail card that predates job core', () => {
+  it('starts work exactly as before 0171: the retail check does not run on a backfilled-only card', async () => {
+    const { jobId, estimateId } = await cardAtEstimate()
+    const ownerPrincipal = { userId: principalId('owner'), orgId: SEED.orgId, branchId: SEED.mainBranchId, role: 'owner', scope: 'all' } as Principal
+    const checks = await withTenant(harness.handle.db, ownerPrincipal, async (tx) => {
+      /* The legacy estimate gets its backfilled v1 (pending, as the legacy
+       * estimate is undecided); nothing job core wrote is on the card. */
+      await versionsWithBase(tx, ownerPrincipal, estimateId)
+      const [job] = await tx.execute(sql`select * from job_cards where id = ${jobId}`)
+      const [v] = await tx.execute(sql`select backfilled from estimate_versions where estimate_id = ${estimateId}`)
+      expect(v).toMatchObject({ backfilled: true })
+      const row = job as Record<string, unknown>
+      return retailPayerStrategy.canStartWork({ tx, principal: ownerPrincipal, job: { ...row, id: row.id, payerType: row.payer_type } as never, meta: {} })
+    })
+    expect(checks).toEqual([])
   })
 })

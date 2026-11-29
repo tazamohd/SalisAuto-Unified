@@ -529,3 +529,72 @@ describe('permissions and tenant isolation', () => {
     ])
   })
 })
+
+describe('review round: credit caps, settlements, the fix patch and exposure', () => {
+  it('B1: the cap counts every issued credit of both kinds — a line credit after an amount credit cannot pass the invoice', async () => {
+    const view = await cleared({ grossHalalas: 230_000 })
+    const disputed = await call('POST', `/billing/invoices/${view.id}/short-pay`, owner, { receivedHalalas: 0, reason: 'Contested', resolution: 'dispute', reasonCode: 'billed_twice' })
+    const disputeId = (disputed.json() as { disputeId: string }).disputeId
+    const settled = await call('POST', `/billing/disputes/${disputeId}/resolve`, owner, { outcome: 'credit_note', note: 'Half agreed', creditHalalas: 115_000 })
+    expect(settled.statusCode, settled.body).toBe(200)
+    const lines = (await call('GET', `/invoices/${view.id}/lines`, owner)).json() as { rows: { _id: string }[] }
+    /* The line itself is uncredited, so only the invoice-wide cap stops this. */
+    const full = await call('POST', `/billing/invoices/${view.id}/credit-notes`, owner, { reasonCode: 'amount_changed', reason: 'all of it', lines: [{ invoiceLineId: lines.rows[0]!._id, qty: 1 }] })
+    expect(full.statusCode, full.body).toBe(422)
+    expect((full.json() as { error: { messages: { ar: string } } }).error.messages.ar).toMatch(/المتبقي/)
+    const half = await call('POST', `/billing/invoices/${view.id}/credit-notes`, owner, { reasonCode: 'amount_changed', reason: 'the rest', lines: [{ invoiceLineId: lines.rows[0]!._id, qty: 0.5 }] })
+    expect(half.statusCode, half.body).toBe(201)
+  })
+
+  it('B2: a draft credit note counts against what an amount credit may take; one dispute settles once', async () => {
+    const view = await cleared({ grossHalalas: 230_000 })
+    const draft = await call('POST', `/invoices/${view.id}/credit-notes`, owner, { reasonCode: 'cancellation', reason: 'Draft for the whole invoice' })
+    expect(draft.statusCode, draft.body).toBe(201)
+    const accept = await call('POST', `/billing/invoices/${view.id}/short-pay`, owner, { receivedHalalas: 200_000, reason: 'Short', resolution: 'accept' })
+    expect(accept.statusCode, accept.body).toBe(422)
+
+    const other = await cleared({ grossHalalas: 230_000 })
+    const disputed = await call('POST', `/billing/invoices/${other.id}/short-pay`, owner, { receivedHalalas: 0, reason: 'Contested', resolution: 'dispute', reasonCode: 'not_done' })
+    const disputeId = (disputed.json() as { disputeId: string }).disputeId
+    const body = { outcome: 'credit_note', note: 'Settled', creditHalalas: 11_500 }
+    const results = await Promise.all([
+      call('POST', `/billing/disputes/${disputeId}/resolve`, owner, body),
+      call('POST', `/billing/disputes/${disputeId}/resolve`, owner, body),
+    ])
+    expect(results.map((r) => r.statusCode).sort()).toEqual([200, 409])
+    const [n] = await platformSql((q) => q`select count(*)::int as n from credit_notes where invoice_id = ${other.id} and status = 'issued'`)
+    expect(n!.n).toBe(1)
+  })
+
+  it('B3: fix-and-resubmit takes header and buyer fields only; lines are rebuilt, never typed', async () => {
+    const id = await draftFor({ grossHalalas: 115_000 })
+    mock.failNext('/invoices/clearance/single', {
+      status: 400,
+      body: { clearanceStatus: 'NOT_CLEARED', validationResults: { status: 'ERROR', errorMessages: [{ code: 'BR-KSA-17', message: 'seller address incomplete' }] } },
+    })
+    expect(((await submit(id)).json() as BillingInvoiceView).billingStatus).toBe('rejected')
+    const typed = await call('POST', `/billing/invoices/${id}/fix-and-resubmit`, owner, {
+      patch: { lines: [{ description: 'Cheaper', kind: 'labour', qty: 1, unitPriceHalalas: 1 }] },
+      reason: 'try',
+    })
+    expect(typed.statusCode).toBe(400)
+    expect((await call('POST', `/billing/invoices/${id}/fix-and-resubmit`, owner, { patch: { discountHalalas: 100 }, reason: 'try' })).statusCode).toBe(400)
+    /* Not a job-card invoice: there is nothing to rebuild from. */
+    const rebuild = await call('POST', `/billing/invoices/${id}/fix-and-resubmit`, owner, { patch: { rebuildLines: true }, reason: 'try' })
+    expect(rebuild.statusCode, rebuild.body).toBe(422)
+    const fixed = await call('POST', `/billing/invoices/${id}/fix-and-resubmit`, owner, { patch: { notes: 'Address fixed', dueDate: '2027-01-31' }, reason: 'BR-KSA-17' })
+    expect(fixed.statusCode, fixed.body).toBe(200)
+    expect(fixed.json()).toMatchObject({ billingStatus: 'cleared', totalHalalas: 115_000 })
+  })
+
+  it('B4: exposure counts an issued invoice still awaiting clearance', async () => {
+    const p = await payer({ limitHalalas: 1_000_000 })
+    const id = await draftFor({ grossHalalas: 230_000, customerId: p.customerId })
+    mock.failNext('/invoices/clearance/single', { status: 503 })
+    const sent = await submit(id)
+    expect(sent.statusCode, sent.body).toBe(200)
+    expect((sent.json() as BillingInvoiceView).billingStatus).toBe('sending')
+    const exposure = (await call('GET', `/billing/partners/${p.partnerId}/exposure`, owner)).json() as ExposureView
+    expect(exposure.usedHalalas).toBe(230_000)
+  })
+})

@@ -9,11 +9,15 @@ import type { GateCheck, InvoiceDraft, LineType, PayerDecision } from '@salis/co
 import { billableLineInputs, computeInvoiceTotals } from '@salis/contract/rules'
 import { createSupplement, liveLinesOfJob } from './versions'
 import { registerPayerStrategy, type PayerStrategy } from './payer-strategy'
+import { jobCoreApplies } from './release-gate'
 
 export const retailPayerStrategy: PayerStrategy = {
   payerType: 'retail',
 
   async canStartWork({ tx, job }): Promise<GateCheck[]> {
+    /* A retail card that predates job core (no estimate version, no QC
+     * round) starts work exactly as it did before 0171. */
+    if (!(await jobCoreApplies(tx, job))) return []
     const lines = await liveLinesOfJob(tx, job.id)
     const pending = lines.filter((l) => !l.isRework && l.payerDecision === 'pending').length
     return [
