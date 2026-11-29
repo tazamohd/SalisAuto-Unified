@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-20",
+  "generatedAt": "2026-11-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Every lifecycle marked DECLARED_TRANSITION_TABLE carries the machine-readable legal transitions, and the server refuses a move no table declares — at the generic collection router and in the bespoke transition routes alike (checkLifecycleTransition, rules/lifecycles.ts). STATE_SET_ONLY entries, where any remain, have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 106,
+    "machines": 110,
     "withDeclaredTransitions": 60,
-    "stateSetOnly": 46
+    "stateSetOnly": 50
   },
   "machines": [
     {
@@ -2929,6 +2929,40 @@
       "evidence": "packages/contract/src/entities/ai.ts"
     },
     {
+      "id": "SM-BILLING-billingStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "billing",
+      "name": "billingStatus",
+      "statement": "The one billing status a screen shows (PLAN §2 `ZatcaStatus`).",
+      "states": [
+        "draft",
+        "sending",
+        "cleared",
+        "rejected"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/billing.ts"
+    },
+    {
+      "id": "SM-BILLING-disputeStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "billing",
+      "name": "disputeStatus",
+      "statement": null,
+      "states": [
+        "open",
+        "resolved"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/billing.ts"
+    },
+    {
       "id": "SM-COMMISSION-commissionLineStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "commission",
@@ -3264,6 +3298,25 @@
       "evidence": "packages/contract/src/entities/integration-center.ts"
     },
     {
+      "id": "SM-JOB-CORE-estimateVersionStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "job-core",
+      "name": "estimateVersionStatus",
+      "statement": null,
+      "states": [
+        "draft",
+        "sent",
+        "revision_requested",
+        "decided",
+        "superseded"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/job-core.ts"
+    },
+    {
       "id": "SM-JOB-TIMER-jobPauseStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "job-timer",
@@ -3330,6 +3383,24 @@
       "terminal": [],
       "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/partWarranty.ts"
+    },
+    {
+      "id": "SM-PARTS-FLOW-partsRequestStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "parts-flow",
+      "name": "partsRequestStatus",
+      "statement": null,
+      "states": [
+        "open",
+        "sent_to_customer",
+        "customer_approved",
+        "customer_rejected"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/parts-flow.ts"
     },
     {
       "id": "SM-PAYMENT-TOKEN-paymentTokenStatus",

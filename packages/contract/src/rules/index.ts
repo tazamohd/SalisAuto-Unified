@@ -41,3 +41,12 @@ export * from './labour'
 export * from './document-lines'
 /* Finance F1-07: matching (payments over open items) and payment state. */
 export * from './matching'
+/* -- Job core C1/C2: versions, payer decisions, QC rounds, release gate -- */
+export * from './job-core'
+/* -- Spare parts flow (C4): sale pricing, quote suggestion, 3-way match -- */
+export * from './parts-flow'
+/* -- Billing core (C3): allocation, exposure, amount credits -- */
+export * from './billing'
+/* -- Fleet (C5) and insurance (C6) payer flows -- */
+export * from './fleet-flow'
+export * from './insurance-flow'

@@ -7,17 +7,18 @@
 
 # Exception scenarios
 
-**Status:** GENERATED · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Sources as of:** 2026-11-29
 
 Every refusal the system can produce from a business rule, derived from the guard functions rather than imagined. Each is a scenario somebody has to design a screen for: a user who hits it needs to know what happened and what to do next.
 
-27 guards, each returning a named failure with a message intended for the user.
+28 guards, each returning a named failure with a message intended for the user.
 
 | Scenario | Trigger | What the user is told | Enforced in |
 | --- | --- | --- | --- |
 | SCN-APPROVALS-checkApprovalCeiling | A value above the role's ceiling must escalate rather than be approved. | "This role may not approve." / "${formatSar(amountHalalas)} is above this role" | `packages/contract/src/rules/approvals.ts` |
 | SCN-APPROVALS-checkQcIndependence | A technician cannot pass QC on a repair they performed. | "The technician who performed the repair cannot pass its quality check." | `packages/contract/src/rules/approvals.ts` |
 | SCN-APPROVALS-checkSelfApproval | The approver must not be the submitter — the first and most-broken SOD pair, and the one that lets a single person move money on their own say-so. | "The person who raised this cannot also approve it." | `packages/contract/src/rules/approvals.ts` |
+| SCN-BILLING-checkExplicitAllocations | Why an explicit allocation list is refused, or null. | _no message string found in the guard_ | `packages/contract/src/rules/billing.ts` |
 | SCN-FLEET-checkContractUsable | `canUseContract` as a `RuleFailure`, so a route surfaces the reason the way every other rule does and a form shows it on the customer field. `null` when the contract is usable. The message names which half failed — not active, or outside the term — so the refusal reads on its own. | "This fleet" / ""This fleet" | `packages/contract/src/rules/fleet.ts` |
 | SCN-HR-checkShiftFree | Is the candidate shift clear of the employee's other shifts? Every shift becomes an absolute minute range from its day, so an overnight shift on the 1st that runs to 06:00 collides with a 05:00 start on the 2nd exactly as it should. Ranges are half-open — `[start, end)` — so a shift ending at 16:00 and one starting at 16:00 *touch* and are allowed, the same bounds the database's `tsrange` exclusion constraint uses, so the rule and the constraint cannot disagree. Pure: the caller passes the employee's name for the sentence and the shifts it could read, and gets the first clash back as the 422 shape. | "${employeeName} already has a shift from ${hhmm(other.startMinute)} to ${hhmm(other.endMinute)} on ${other.workDate}." | `packages/contract/src/rules/hr.ts` |
 | SCN-INVENTORY-checkMovement | No negative stock unless the part is explicitly backorderable, and never a consumption larger than what is unreserved — unless it consumes a reservation, in which case the reservation is the bound. | "A movement quantity must be positive." / "Cannot consume more than is reserved." / "This movement would take stock negative and the part is not backorderable." / "Only unreserved stock can be consumed or transferred." | `packages/contract/src/rules/inventory.ts` |

@@ -8,7 +8,7 @@
 
 # Master ERD — the tenancy spine
 
-**Status:** GENERATED · **Sources as of:** 2026-11-19
+**Status:** GENERATED · **Sources as of:** 2026-11-29
 
 The twelve tables a reader needs to understand how a tenant, a customer, a vehicle, a job and its money hang together. Every other table hangs off this spine; the domain ERDs show those.
 
@@ -152,6 +152,7 @@ erDiagram
     varchar reference
     bigint amount_halalas
     text note
+    varchar partner_id FK
   }
   parts {
     varchar id PK
@@ -202,7 +203,6 @@ erDiagram
   customers ||--o{ vehicles : "org_id"
   branches |o--o{ vehicles : "branch_id"
   customers |o--o{ vehicles : "customer_id"
-  customers ||--o{ job_cards : "org_id"
   branches |o--o{ job_cards : "branch_id"
   customers |o--o{ job_cards : "customer_id"
   vehicles |o--o{ job_cards : "vehicle_id"

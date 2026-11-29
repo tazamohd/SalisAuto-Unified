@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-29
 
-Every column of every table, 5259 in total.
+Every column of every table, 5570 in total.
 
 ## `organizations`
 
@@ -797,10 +797,14 @@ A template attached to one vehicle, with the last service it has seen (MM-03, 01
 | `redoes_job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `eta_at` | timestamptz | nullable | — | — | — |
 | `eta_paused` | boolean | NOT NULL | — | false | — |
+| `payer_type` | varchar(16) | NOT NULL | — | 'retail' | — |
+| `payer_partner_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `awaiting_fleet_confirmation` | boolean | NOT NULL | — | false | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `job_cards_org_code_idx` | yes | orgId, code |
+| `job_cards_org_id_key` | yes | orgId, id |
 | `job_cards_org_idx` | no | orgId, branchId, status |
 | `job_cards_tech_idx` | no | orgId, assignedTechId |
 | `job_cards_appointment_idx` | no | orgId, appointmentId |
@@ -955,6 +959,38 @@ One date of a series that was not booked, and why. Read by the board to explain 
 | `estimates_org_idx` | no | orgId, branchId, status |
 | `estimates_org_id_key` | yes | orgId, id |
 
+## `estimate_versions`
+
+One version of an estimate (job core C1, `drizzle/0171`): v1 is the estimate as first sent, a later non-supplementary version is a revision that supersedes it, and a `supplementary` version is extra work found during repair — always a new payer decision, whatever the amount. `backfilled` marks the v1 rows 0171 wrote for estimates that predate job core. `estimates.version` is unrelated: it is the optimistic lock.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `estimate_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `version_no` | integer | NOT NULL | — | — | — |
+| `supplementary` | boolean | NOT NULL | — | false | — |
+| `status` | varchar(20) | NOT NULL | — | 'draft' | — |
+| `note` | text | nullable | — | — | — |
+| `sent_at` | timestamptz | nullable | — | — | — |
+| `decided_at` | timestamptz | nullable | — | — | — |
+| `backfilled` | boolean | NOT NULL | — | false | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `estimate_versions_org_id_key` | yes | orgId, id |
+| `estimate_versions_estimate_id_key` | yes | orgId, estimateId, id |
+| `estimate_versions_no_idx` | yes | orgId, estimateId, versionNo |
+| `estimate_versions_job_idx` | no | orgId, jobCardId |
+
 ## `estimate_lines`
 
 | Column | Type | Null | Key | Default | Notes |
@@ -976,10 +1012,95 @@ One date of a series that was not booked, and why. Read by the board to explain 
 | `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
 | `part_sku` | varchar(64) | nullable | — | — | — |
 | `sort` | integer | NOT NULL | — | 0 | — |
+| `version_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `line_type` | varchar(16) | nullable | — | — | — |
+| `payer_decision` | varchar(12) | NOT NULL | — | 'pending' | — |
+| `approved_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `decision_reason` | text | nullable | — | — | — |
+| `is_rework` | boolean | NOT NULL | — | false | — |
+| `recommend_next_visit` | boolean | NOT NULL | — | false | — |
+| `photo_count` | integer | NOT NULL | — | 0 | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `estimate_lines_estimate_idx` | no | orgId, estimateId |
+| `estimate_lines_version_idx` | no | orgId, versionId |
+
+## `estimate_approvals`
+
+Who decided which lines of a version, when, and through which channel (job core C1, `drizzle/0171`; HANDOFF §4 rule 8). Append-only by trigger.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `version_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `line_ids` | jsonb | NOT NULL | — | — | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `at` | timestamptz | NOT NULL | — | now() | — |
+| `channel` | varchar(8) | NOT NULL | — | — | — |
+| `note` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `estimate_approvals_version_idx` | no | orgId, versionId, at |
+
+## `qc_rounds`
+
+One QC attempt on a job card (job core C2, `drizzle/0171`): six fixed items in `qc_round_items`; `passed` only at six out of six.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `job_card_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `round_no` | integer | NOT NULL | — | — | — |
+| `passed` | boolean | NOT NULL | — | — | — |
+| `recorded_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
+| `recorded_at` | timestamptz | NOT NULL | — | now() | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `qc_rounds_org_id_key` | yes | orgId, id |
+| `qc_rounds_job_round_idx` | yes | orgId, jobCardId, roundNo |
+
+## `qc_round_items`
+
+One item's result in a QC round. The key is one of the six (CHECK).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `round_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `item_key` | varchar(32) | NOT NULL | — | — | — |
+| `pass` | boolean | NOT NULL | — | — | — |
+| `reason` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `qc_round_items_key_idx` | yes | orgId, roundId, itemKey |
 
 ## `declined_jobs`
 
@@ -1381,6 +1502,8 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | `zatca_messages` | jsonb | nullable | — | — | — |
 | `zatca_settled_at` | timestamptz | nullable | — | — | — |
 | `buyer_address` | jsonb | nullable | — | — | — |
+| `invoice_kind` | varchar(3) | nullable | — | — | — |
+| `resubmits_invoice_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -1462,9 +1585,11 @@ The `/invoices/summary` totals, kept as invoices change (DEF-012, `drizzle/0129`
 | `reference` | varchar(64) | nullable | — | — | — |
 | `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
 | `note` | text | nullable | — | — | — |
+| `partner_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `payments_org_id_key` | yes | orgId, id |
 | `payments_invoice_idx` | no | orgId, invoiceId |
 
 ## `daily_closes`
@@ -1580,6 +1705,7 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `credit_notes_org_id_key` | yes | orgId, id |
 | `credit_notes_org_code_idx` | yes | orgId, code |
 | `credit_notes_org_icv_idx` | yes | orgId, icv |
 | `credit_notes_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
@@ -1979,6 +2105,7 @@ A request to buy, raised into a purchase order once approved (F-022). The estima
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `po_lines_po_idx` | no | orgId, purchaseOrderId |
+| `purchase_order_lines_org_id_key` | yes | orgId, id |
 
 ## `reorder_rules`
 
@@ -2592,6 +2719,8 @@ Odoo's `res.partner`: the one counterparty table. Org-level (`partners_org_level
 | `iban` | varchar(24) | nullable | — | — | — |
 | `customer_rank` | integer | NOT NULL | — | 0 | — |
 | `supplier_rank` | integer | NOT NULL | — | 0 | — |
+| `on_hold` | boolean | NOT NULL | — | false | — |
+| `on_hold_reason` | varchar(500) | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -6767,6 +6896,7 @@ A supplier's tax invoice, recorded as a payable (`drizzle/0038`). Draft, then po
 | `supplier_bills_org_idx` | no | orgId, branchId, status |
 | `supplier_bills_open_due_idx` | no | orgId, dueDate |
 | `supplier_bills_po_idx` | no | orgId, purchaseOrderId |
+| `supplier_bills_org_id_key` | yes | orgId, id |
 
 ## `supplier_bill_payments`
 
@@ -7936,9 +8066,19 @@ A technician's request for more parts on a job (`drizzle/0135`). `requested → 
 | `issued_part_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `issued_part_sku` | varchar(64) | nullable | — | — | — |
 | `movement_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `parts_request_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `part_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `on_hand_at_request` | integer | nullable | — | — | — |
+| `flow_state` | varchar(24) | nullable | — | — | — |
+| `reserved_qty` | integer | NOT NULL | — | 0 | — |
+| `purchase_order_line_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `issue_source` | varchar(24) | nullable | — | — | — |
+| `issued_to_technician_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `job_part_requests_org_id_key` | yes | orgId, id |
+| `job_part_requests_parts_request_idx` | no | orgId, partsRequestId |
 | `job_part_requests_org_code_idx` | yes | orgId, code |
 | `job_part_requests_job_idx` | no | orgId, jobCardId |
 | `job_part_requests_requester_idx` | no | orgId, requestedBy |
@@ -8450,3 +8590,397 @@ Odoo's `ir.model.data` for the Odoo import: which record of ours an Odoo export 
 | --- | --- | --- |
 | `odoo_external_ids_org_xml_idx` | yes | orgId, model, odooXmlId |
 | `odoo_external_ids_org_record_idx` | yes | orgId, salisTable, salisId |
+
+## `parts_requests`
+
+A parts request (PR-YYYY-NNNN) for one job card; its lines are `job_part_requests` rows. Sent means priced at sale prices, valid to the end of the branch's local day. CHECKs are SQL only.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `job_card_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `job_code` | varchar(32) | NOT NULL | — | — | — |
+| `vehicle_label` | varchar(200) | nullable | — | — | presentation string from the design bundle |
+| `reason` | varchar(500) | NOT NULL | — | — | — |
+| `requested_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
+| `status` | varchar(24) | NOT NULL | — | 'open' | — |
+| `markup_bps` | integer | nullable | — | — | — |
+| `sent_at` | timestamptz | nullable | — | — | — |
+| `sent_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `price_valid_until` | timestamptz | nullable | — | — | — |
+| `keep_old_parts` | boolean | NOT NULL | — | false | — |
+| `decided_at` | timestamptz | nullable | — | — | — |
+| `decided_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `subtotal_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `vat_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `total_halalas` | bigint | nullable | — | — | money — integer halalas |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `parts_requests_org_id_key` | yes | orgId, id |
+| `parts_requests_org_code_idx` | yes | orgId, code |
+| `parts_requests_job_idx` | no | orgId, jobCardId |
+
+## `parts_line_prices`
+
+A flow line's sale price and the storekeeper's pick. Staff only.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `parts_request_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `job_part_request_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `source` | varchar(16) | NOT NULL | — | — | — |
+| `sale_unit_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `chosen_quote_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `chosen_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `chosen_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `parts_line_prices_line_idx` | yes | orgId, jobPartRequestId |
+| `parts_line_prices_request_idx` | no | orgId, partsRequestId |
+
+## `rfqs`
+
+One RFQ (RFQ-YYYY-NNNN) per non-stock request line.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `parts_request_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `job_part_request_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'open' | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `rfqs_org_id_key` | yes | orgId, id |
+| `rfqs_org_code_idx` | yes | orgId, code |
+| `rfqs_line_idx` | yes | orgId, jobPartRequestId |
+
+## `rfq_suppliers`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `rfq_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `supplier_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `rfq_suppliers_pair_idx` | yes | orgId, rfqId, supplierId |
+
+## `supplier_quotes`
+
+A supplier's quote on an RFQ: what one unit costs us. Never customer-facing.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `rfq_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `supplier_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `part_kind` | varchar(16) | NOT NULL | — | — | — |
+| `unit_cost_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `eta_days` | integer | NOT NULL | — | — | — |
+| `note` | varchar(500) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `supplier_quotes_org_id_key` | yes | orgId, id |
+| `supplier_quotes_one_per_supplier_idx` | yes | orgId, rfqId, supplierId |
+
+## `parts_customer_approvals`
+
+The customer's decision on a parts request. Append-only (SQL trigger).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `parts_request_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `decision` | varchar(16) | NOT NULL | — | — | — |
+| `approved_line_ids` | jsonb | NOT NULL | — | — | — |
+| `declined_line_ids` | jsonb | NOT NULL | — | — | — |
+| `keep_old_parts` | boolean | NOT NULL | — | — | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `channel` | varchar(8) | NOT NULL | — | — | — |
+| `at` | timestamptz | NOT NULL | — | now() | — |
+| `subtotal_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `vat_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `total_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `note` | varchar(500) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `parts_customer_approvals_request_idx` | no | orgId, partsRequestId, at |
+
+## `goods_receipts`
+
+A goods receipt (GRN-YYYY-NNNN), written by `POST /procurement/purchase-orders/:id/receive`. Its id is the ledger posting's `source_id`.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `purchase_order_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `supplier_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `received_by` | varchar(ULID_LENGTH) | NOT NULL | — | — | — |
+| `received_at` | timestamptz | NOT NULL | — | now() | — |
+| `photo_refs` | jsonb | NOT NULL | — | sql`'[]'::jsonb` | — |
+| `note` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `goods_receipts_org_id_key` | yes | orgId, id |
+| `goods_receipts_org_code_idx` | yes | orgId, code |
+| `goods_receipts_po_idx` | no | orgId, purchaseOrderId |
+
+## `goods_receipt_lines`
+
+One received PO line: `accepted = received − damaged` (SQL CHECK).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `goods_receipt_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `purchase_order_line_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `job_part_request_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `part_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `received_qty` | integer | NOT NULL | — | — | — |
+| `damaged_qty` | integer | NOT NULL | — | 0 | — |
+| `accepted_qty` | integer | NOT NULL | — | — | — |
+| `bin_location` | varchar(32) | nullable | — | — | — |
+| `unit_cost_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `goods_receipt_lines_org_id_key` | yes | orgId, id |
+| `goods_receipt_lines_receipt_idx` | no | orgId, goodsReceiptId |
+| `goods_receipt_lines_po_line_idx` | no | orgId, purchaseOrderLineId |
+
+## `supplier_invoice_lines`
+
+The supplier invoice's lines against a `supplier_bills` row, written once and never edited (SQL trigger).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `supplier_bill_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `purchase_order_line_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `qty` | integer | NOT NULL | — | — | — |
+| `unit_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `supplier_invoice_lines_pair_idx` | yes | orgId, supplierBillId, purchaseOrderLineId |
+
+## `supplier_returns`
+
+Parts going back to a supplier (RTN-YYYY-NNNN): damaged on arrival (a GRN line) or issued and unused (a request line).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `reason` | varchar(24) | NOT NULL | — | — | — |
+| `supplier_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `goods_receipt_line_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `job_part_request_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `qty` | integer | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'requested' | — |
+| `note` | varchar(500) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `supplier_returns_org_id_key` | yes | orgId, id |
+| `supplier_returns_org_code_idx` | yes | orgId, code |
+
+## `supplier_credit_notes_expected`
+
+The credit note a supplier return is expected to bring. Expected, not booked: the supplier's own credit note is the document.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `supplier_return_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `supplier_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `status` | varchar(16) | NOT NULL | — | 'expected' | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `supplier_credit_notes_expected_return_idx` | yes | orgId, supplierReturnId |
+
+## `payment_allocations`
+
+Payment → many invoices. Append-only; the database refuses an allocation past the payment's amount. Every single-invoice payment has one (`direct`).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `payment_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `mode` | varchar(16) | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `payment_allocations_org_id_key` | yes | orgId, id |
+| `payment_allocations_payment_idx` | no | orgId, paymentId |
+| `payment_allocations_invoice_idx` | no | orgId, invoiceId |
+
+## `invoice_disputes`
+
+A payer's query of an invoice (statement disputes; a disputed short pay).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `reason_code` | varchar(32) | NOT NULL | — | — | — |
+| `note` | varchar(2000) | NOT NULL | — | — | — |
+| `amount_halalas` | bigint | nullable | — | — | money — integer halalas |
+| `status` | varchar(16) | NOT NULL | — | 'open' | — |
+| `outcome` | varchar(16) | nullable | — | — | — |
+| `resolution_note` | varchar(2000) | nullable | — | — | — |
+| `credit_note_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `resolved_at` | timestamptz | nullable | — | — | — |
+| `resolved_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `invoice_disputes_org_id_key` | yes | orgId, id |
+| `invoice_disputes_invoice_idx` | no | orgId, invoiceId |
+
+## `short_pays`
+
+A payer paid less than the invoice. Append-only.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `received_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `shortfall_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `reason` | varchar(500) | NOT NULL | — | — | — |
+| `resolution` | varchar(8) | NOT NULL | — | — | — |
+| `credit_note_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `dispute_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `short_pays_org_id_key` | yes | orgId, id |
+| `short_pays_invoice_idx` | no | orgId, invoiceId |

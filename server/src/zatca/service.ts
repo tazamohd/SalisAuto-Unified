@@ -195,7 +195,9 @@ export function invoiceDocument(
   unit: EgsUnitRow,
   at: InvoiceChainPosition,
 ): ZatcaDocument {
-  const profile = profileFor(invoice.buyerVatNumber)
+  /* The invoice kind decides the profile (billing core, drizzle/0173); a
+   * draft that has none follows its buyer VAT number, as before. */
+  const profile: ZatcaProfile = invoice.invoiceKind === 'b2b' ? 'standard' : invoice.invoiceKind === 'b2c' ? 'simplified' : profileFor(invoice.buyerVatNumber)
   return {
     kind: 'invoice',
     profile,

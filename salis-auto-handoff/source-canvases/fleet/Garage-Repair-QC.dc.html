@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Repair, parts and quality check</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@600&amp;family=Montserrat:wght@700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+.side{flex:1 1 240px;background:#0B1F3B;color:#FFFFFF;padding:24px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.main{flex:999 1 560px;min-width:0;padding:24px 40px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}
+.nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:#C9D6E8;text-decoration:none;font-size:14px;font-weight:600;box-sizing:border-box}
+.nav:hover{color:#FFFFFF}
+.nav.on{background:#16325A;color:#FFFFFF;border-inline-start:3px solid #0BB3FF}
+.grp{padding:16px 12px 4px;font-size:12px;line-height:16px;color:#97A6B8;font-weight:600}
+.card{background:#FFFFFF;border:1px solid #DCE3EC;border-radius:12px;padding:24px;box-sizing:border-box;min-width:0}
+.h2{margin:0;font-family:'Montserrat','Noto Sans Arabic',system-ui,sans-serif;font-size:20px;line-height:28px;color:#0B1F3B}
+.sub{display:block;font-size:12px;line-height:16px;color:#5B6878;font-weight:400}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:600;font-size:14px}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.c-n{background:#E8EEF6;color:#16202E}.c-b{background:#E3EEFD;color:#0A4FB8}.c-bs{background:#0A5ED7;color:#FFFFFF}.c-o{background:#FFF0E4;color:#A84A0C}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;font:600 14px/20px 'Inter','Noto Sans Arabic',system-ui,sans-serif;border:1px solid #DCE3EC;background:#FFFFFF;color:#16202E;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn-p{background:#F97316;border-color:#F97316;color:#1E0D00}
+.btn-b{background:#0A5ED7;border-color:#0A5ED7;color:#FFFFFF}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.tbl th{text-align:right;font-size:12px;line-height:16px;color:#5B6878;font-weight:600;padding:10px 12px;border-bottom:1px solid #DCE3EC;white-space:nowrap}
+.tbl td{padding:12px;border-bottom:1px solid #DCE3EC;vertical-align:middle}
+.qc{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;min-height:56px;padding:8px 16px;border:1px solid #DCE3EC;border-radius:8px;font-size:14px;line-height:20px}
+.qc.fail{border-color:#F97316;background:#FFF0E4}
+.seg{display:inline-flex;border:1px solid #DCE3EC;border-radius:8px;overflow:hidden}
+.seg button{min-height:44px;min-width:72px;border:0;background:#FFFFFF;font:600 13px/20px 'Inter','Noto Sans Arabic',system-ui,sans-serif;color:#16202E;cursor:pointer}
+.seg .pass{background:#0A5ED7;color:#FFFFFF}
+.seg .fl{background:#F97316;color:#1E0D00}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:20px;font-weight:600}
+.fld input,.fld select,.fld textarea{min-height:44px;border:1px solid #DCE3EC;border-radius:8px;padding:10px 12px;font:400 14px/20px 'Inter','Noto Sans Arabic',system-ui,sans-serif;color:#16202E;background:#FFFFFF;box-sizing:border-box;width:100%}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif; font-size: 15px; line-height: 24px">
+
+<nav class="side" aria-label="Garage">
+<div style="padding: 4px 12px 16px; font-family: 'Montserrat', 'Noto Sans Arabic', system-ui, sans-serif; font-weight: 700; font-size: 20px; line-height: 28px"><span style="color: #FFFFFF">SALIS</span> <span style="color: #0BB3FF">AUTO</span><span style="display: block; font-size: 13px; line-height: 20px; color: #C9D6E8; font-weight: 600">سلس اوتو · ورشة الملز</span></div>
+<span class="grp">الورشة · Workshop</span>
+<a class="nav" href="Garage-CheckIn.dc.html">الاستقبال · Reception</a>
+<a class="nav" href="Garage-Estimate.dc.html">التقديرات · Estimates</a>
+<a class="nav on" href="Garage-Repair-QC.dc.html">أوامر العمل · Job cards</a>
+<a class="nav" href="Garage-Release.dc.html">التسليم · Release</a>
+<span class="grp">العملاء · Customers</span>
+<a class="nav" href="#">العملاء والأساطيل · Customers &amp; fleets</a>
+<span class="grp">المالية · Finance</span>
+<a class="nav" href="Finance-Billing.dc.html">فوترة الأساطيل · Fleet billing</a>
+</nav>
+
+<main class="main">
+<header style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+<div>
+<h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', system-ui, sans-serif; font-size: 34px; line-height: 44px; color: #0B1F3B">أمر عمل · <span class="mono" style="font-size: 28px">JC-26-0418</span></h1>
+<p style="margin: 0; color: #5B6878; font-size: 14px">Job card · RST 4821 · Toyota Hilux 2023 · Demo Fleet Co. · bay 3 · فني: خالد · Technician: Khalid</p>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="chip c-b" style="height: 32px">الإصلاح مكتمل · Repair done</span><span class="chip c-o" style="height: 32px">فحص الجودة: إعادة عمل · QC: rework</span></div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+
+<section class="card" style="padding: 0" aria-label="Work and parts">
+<div style="padding: 20px 24px"><h2 class="h2">الأعمال والقطع<span class="sub">Work &amp; parts · approved lines only</span></h2></div>
+<div style="overflow-x: auto">
+<table class="tbl">
+<thead><tr><th>العمل<span class="sub">Task</span></th><th>القطعة<span class="sub">Part</span></th><th>القطع<span class="sub">Parts status</span></th><th>العمل<span class="sub">Task status</span></th></tr></thead>
+<tbody>
+<tr><td>تبديل فحمات الفرامل الأمامية<span class="sub">Front brake pads</span></td><td class="mono">0986494-OEM<span class="sub">Bosch · 1 set</span></td><td><span class="chip c-bs">صُرفت · Issued</span></td><td><span class="chip c-b">تم · Done</span></td></tr>
+<tr><td>خراطة أقراص الفرامل<span class="sub">Skim front discs</span></td><td>—</td><td>—</td><td><span class="chip c-b">تم · Done</span></td></tr>
+<tr><td>تغيير زيت المحرك والفلتر<span class="sub">Engine oil &amp; filter</span></td><td class="mono">04152-YZZA6<span class="sub">filter · oil 7 L 5W-30</span></td><td><span class="chip c-bs">صُرفت · Issued</span></td><td><span class="chip c-b">تم · Done</span></td></tr>
+</tbody>
+</table>
+</div>
+<div style="padding: 16px 24px 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<button class="btn" type="button">+ عمل إضافي يحتاج اعتماد · Add extra work</button>
+<span style="font-size: 13px; color: #5B6878">يُرسل تقدير إضافي للأسطول؛ يتوقف هذا البند حتى الرد. · Sends a supplement to the fleet; that task waits for the answer.</span>
+</div>
+</section>
+
+<section class="card" style="display: flex; flex-direction: column; gap: 12px" aria-label="Quality check">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center">
+<h2 class="h2">فحص الجودة<span class="sub">Quality check · six standard items (D-220) · round 1</span></h2>
+<span class="chip c-o">٥ من ٦ ناجح · 5 of 6 passed</span>
+</div>
+<div class="qc"><span>اختبار الطريق<span class="sub">Road test</span></span><span class="seg"><button class="pass" type="button" aria-pressed="false">ناجح</button><button class="fl" type="button" aria-pressed="true">فشل</button></span></div>
+<div class="qc fail" style="margin-top: -12px; border-top: 0; border-radius: 0 0 8px 8px; flex-direction: column; align-items: stretch">
+<label class="fld">السبب · What failed<textarea rows="2">صوت خفيف من الفرامل عند التوقف — إعادة تركيب المشبك · Light squeal on braking, refit the pad clip</textarea></label>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center"><span class="chip c-o">أُعيد للفني خالد · Back to Khalid</span><span style="font-size: 13px; color: #A84A0C">يُعاد الفحص كاملاً بعد إعادة العمل · Full re-check after rework</span></div>
+</div>
+<div class="qc"><span>لا لمبات تحذير<span class="sub">No warning lights</span></span><span class="seg"><button class="pass" type="button" aria-pressed="true">ناجح ✓</button><button type="button" aria-pressed="false">فشل</button></span></div>
+<div class="qc"><span>مستويات السوائل<span class="sub">Fluid levels</span></span><span class="seg"><button class="pass" type="button" aria-pressed="true">ناجح ✓</button><button type="button" aria-pressed="false">فشل</button></span></div>
+<div class="qc"><span>عزم صواميل العجلات<span class="sub">Wheel nut torque</span></span><span class="seg"><button class="pass" type="button" aria-pressed="true">ناجح ✓</button><button type="button" aria-pressed="false">فشل</button></span></div>
+<div class="qc"><span>لا تسريبات<span class="sub">No leaks</span></span><span class="seg"><button class="pass" type="button" aria-pressed="true">ناجح ✓</button><button type="button" aria-pressed="false">فشل</button></span></div>
+<div class="qc"><span>نظافة ولا أضرار جديدة (مقارنة بصور الاستلام)<span class="sub">Clean, no new damage vs check-in photos</span></span><span class="seg"><button class="pass" type="button" aria-pressed="true">ناجح ✓</button><button type="button" aria-pressed="false">فشل</button></span></div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px">
+<button class="btn" type="button" disabled style="opacity: 0.6">جاهزة للتسليم · Ready for release</button>
+<span style="font-size: 13px; color: #5B6878; align-self: center">يتفعل عند نجاح البنود الستة. · Unlocks when all six pass.</span>
+</div>
+</section>
+</div>
+
+<aside style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 24px">
+<section class="card" style="display: flex; flex-direction: column; gap: 10px; border-color: #F97316" aria-label="Waiting for part">
+<span class="chip c-o" style="align-self: flex-start">بانتظار قطعة · Waiting for part</span>
+<b class="mono">JC-26-0402 · HDF 5518</b>
+<span style="font-size: 14px; line-height: 20px">مضخة ماء غير متوفرة. طلب شراء <span class="mono">PO-S-2261</span> من المورد، الوصول المتوقع ٢ ديسمبر.<span class="sub">Water pump out of stock, ordered from supplier, ETA 2 Dec</span></span>
+<span class="chip c-b" style="align-self: flex-start">أُبلغ الأسطول بالتأخير · Fleet told of delay</span>
+</section>
+
+<section class="card" style="display: flex; flex-direction: column; gap: 10px" aria-label="Supplement">
+<span class="chip c-o" style="align-self: flex-start">عمل إضافي بانتظار الأسطول · Supplement waiting</span>
+<b class="mono">JC-26-0397 · ANB 7302</b>
+<span style="font-size: 14px; line-height: 20px">أسطوانة الكلتش السفلية تسرب — <span class="mono">SAR 862.50</span><span class="sub">Found during clutch job · photo and video attached · other tasks continue</span></span>
+<a href="Garage-Estimate.dc.html" style="font-size: 14px">عرض التقدير · View estimate</a>
+</section>
+
+<section class="card" style="display: flex; flex-direction: column; gap: 10px" aria-label="Rework history">
+<h2 class="h2">إعادة العمل<span class="sub">Rework log</span></h2>
+<span style="font-size: 14px; line-height: 20px">الجولة ١: فشل اختبار الطريق · 29 Nov 15:20<span class="sub">Round 1 failed on road test, 15 min rework assigned</span></span>
+<span style="font-size: 13px; line-height: 20px; color: #5B6878">إعادة العمل لا تُضاف للفاتورة. · Rework is never billed.</span>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

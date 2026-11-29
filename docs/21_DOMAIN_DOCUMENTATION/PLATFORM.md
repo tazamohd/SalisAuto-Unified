@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-29
 
 ## Purpose and scope
 
@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-CONTROL** (Keep financial control auditab
 | --- | --- | --- | --- |
 | owner | all | unlimited | `admin:vcedax` `departments:vcedax` `settings:vcedax` `superadmin:vcedax` `dashboard:vedx` `network:vcedax` |
 | superadmin | platform | unlimited | `admin:vcedax` `departments:vcedax` `settings:vcedax` `superadmin:vcedax` `dashboard:vedx` `network:v` |
-| manager | branch | SAR 50,000 | `admin:v` `departments:v` `settings:ve` `dashboard:vedx` `network:vcedx` |
+| manager | external | may not approve | `admin:v` `departments:v` `settings:ve` `dashboard:vedx` `network:vcedx` |
 | advisor | branch | SAR 5,000 | `dashboard:ved` |
 | technician | own | may not approve | `dashboard:ved` |
 | qc | branch | may not approve | `dashboard:ved` |
@@ -315,10 +315,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 3 |
 | POST | `/api/v1/workshop/qc/:jobId/photos` | — | explicit | — | 1 |
 | POST | `/api/v1/workshop/qc/photos/:id/vision-score` | — | explicit | — | 1 |
-| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 2 |
-| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | explicit | — | 2 |
-| POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 2 |
-| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | explicit | — | 2 |
+| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 3 |
+| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | explicit | — | 3 |
+| POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 3 |
+| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | explicit | — | 3 |
 | POST | `/api/v1/zatca/onboarding/revoke` | admin:e | explicit | — | 1 |
 | GET | `/api/v1/zatca/status` | admin:v | explicit | — | 2 |
 | GET | `/health` | — | explicit | — | 5 |

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22",
+  "generatedAt": "2026-11-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1018,
-    "cases": 10083,
+    "suites": 1033,
+    "cases": 10261,
     "byKind": {
       "INVENTORY_INTEGRITY": 437,
       "ACCESSIBILITY": 22,
-      "E2E": 922,
-      "FINANCIAL_INTEGRITY": 632,
+      "E2E": 924,
+      "FINANCIAL_INTEGRITY": 639,
       "SECURITY": 343,
-      "UNIT_OR_API": 7312,
+      "UNIT_OR_API": 7481,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -1251,7 +1251,7 @@
         "Invoices and finance",
         "invoices list loads",
         "invoice detail loads with line items",
-        "invoice create recomputes total when line removed",
+        "invoice create starts empty and prices only what is typed",
         "payments screen loads",
         "invoice preview renders"
       ],
@@ -1474,6 +1474,80 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
+      "file": "app/e2e/live/journey.full.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — journey.full: one car, the whole journey"
+      ],
+      "cases": [
+        "Live API — journey.full: one car, the whole journey",
+        "check-in to gate pass through every stage screen"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${encodeURIComponent(code)}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        },
+        {
+          "method": null,
+          "path": "/workshop-inspection",
+          "norm": "workshop-inspection"
+        },
+        {
+          "method": null,
+          "path": "/workshop-estimate",
+          "norm": "workshop-estimate"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal/job-detail",
+          "norm": "technician-portal/job-detail"
+        },
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/invoices/${encodeURIComponent(invoiceCode)}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": null,
+          "path": "/workshop-delivery",
+          "norm": "workshop-delivery"
+        }
+      ],
+      "touchesRoles": [
+        "qc"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-ROLE-SCOPE-SPEC-TS",
@@ -2061,7 +2135,7 @@
         "opening \"New Job Card\" takes real customer and vehicle input",
         "check-in records odometer, fuel level and belongings",
         "estimate totals read from the real linked estimate, honestly empty here",
-        "invoice create recomputes the total when a line is removed",
+        "invoice create starts empty and prices only what is typed",
         "payments screen shows outstanding balances",
         "invoice preview renders the tax invoice with its ZATCA block",
         "New customer to paid invoice lifecycle",
@@ -6833,6 +6907,51 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-AUTH-TWOFACTOR-REFUSALS-TEST-TSX",
+      "file": "app/tests/auth-twofactor-refusals.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TwoFactorVerification (a ticket the server has refused for good)",
+        "TwoFactorVerification (a refused redemption the ticket survives)",
+        "TwoFactorVerification (one redemption at a time)",
+        "TwoFactorVerification (what stays out of the page and the console)"
+      ],
+      "cases": [
+        "is said as written, ends the retries and offers the way back to the password",
+        "says it in Arabic too, with the way back translated",
+        "says a lockout from its code, never the server’s seconds",
+        "says an unreachable server as such, not as a wrong code",
+        "says a wrong code in Arabic",
+        "holds a second code while the first is with the server",
+        "puts the code and the ticket in the request, and nowhere else"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/two-factor-verification",
+          "norm": "two-factor-verification"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/force-password-change",
+          "norm": "force-password-change"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-AUTH-VERIFICATION-LIVE-TEST-TSX",
       "file": "app/tests/auth-verification-live.test.tsx",
       "kind": "UNIT_OR_API",
@@ -6843,14 +6962,31 @@
       "cases": [
         "maps the server refusal and attempts count into the reader’s language",
         "says a transport failure without exposing the thrown English error",
-        "disables a second submit while the live request is pending"
+        "disables a second submit while the live request is pending",
+        "re-sends the code by the channel the reader picks, offering only what the server carries",
+        "greys out WhatsApp when the server has no WhatsApp provider"
       ],
-      "caseCount": 3,
+      "caseCount": 5,
       "touches": [
         {
           "method": null,
           "path": "/otpverification",
           "norm": "otpverification"
+        },
+        {
+          "method": null,
+          "path": "/auth/providers",
+          "norm": "auth/providers"
+        },
+        {
+          "method": null,
+          "path": "/auth/verify-otp",
+          "norm": "auth/verify-otp"
+        },
+        {
+          "method": null,
+          "path": "/auth/request-otp",
+          "norm": "auth/request-otp"
         }
       ],
       "touchesRoles": []
@@ -6872,7 +7008,7 @@
         "verifies as soon as the sixth digit lands, then continues without promising a signed-in dashboard",
         "draws the branch choice as not available instead of inventing branches",
         "says a wrong code under the field, in the catalogue wording",
-        "shows WhatsApp delivery as not available, with no button that would send",
+        "offers no WhatsApp send in a build with no API, where nothing could deliver it",
         "links back to sign-in to change the number",
         "clears a rejected code so the next attempt starts empty",
         "throttles resend for a minute and announces the wait politely",
@@ -9946,16 +10082,24 @@
         "Create invoice"
       ],
       "cases": [
+        "bills a job card at the approved estimate, discount included",
         "refuses the screen to a role that may not raise invoices",
         "refuses a draft that names no customer",
-        "sends the lines to the server and prints the figures the server priced",
+        "opens with one empty line and 0.00 SAR, and refuses to save it that way (P0-3)",
+        "sends the typed line to the server and prints the figures the server priced",
         "shows the server refusal on the form when the draft is refused"
       ],
-      "caseCount": 4,
-      "touches": [],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/invoice-create",
+          "norm": "invoice-create"
+        }
+      ],
       "touchesRoles": [
-        "technician",
-        "owner"
+        "owner",
+        "technician"
       ]
     },
     {
@@ -10641,9 +10785,10 @@
         "shows the fixed column map for each tab, naming the columns that are not stored",
         "dry run: counts, findings with their action, and Import follows only a clean check",
         "a dry run with problems lists them and keeps Import disabled",
+        "P0-1: when the server says the commit is disabled, Import stays disabled and the notice shows in both languages",
         "import then tie-out: every bucket is listed and they add up to the rows read"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
         "owner"
@@ -13845,6 +13990,32 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-DRAFT-LINES-TEST-TSX",
+      "file": "app/tests/component/workshop-draft-lines.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "WorkshopEstimate — the draft line editor"
+      ],
+      "cases": [
+        "holds 3 labour lines and 2 inventory parts, saves them through the full-replace PATCH",
+        "raises a failed inspection item as a line, and labels a typed part as non-stock",
+        "keeps the Arabic of a bilingual line description through a quantity-only edit, and drops it once the English changes",
+        "is gone once the estimate is sent — the tables are the record"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-estimate",
+          "norm": "workshop-estimate"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-ESTIMATE-DETAIL-TEST-TSX",
       "file": "app/tests/component/workshop-estimate-detail.test.tsx",
       "kind": "UNIT_OR_API",
@@ -16294,7 +16465,8 @@
       "describes": [
         "Login — live API never exposes the demo password",
         "Login — a refused sign-in is said in the reader’s language",
-        "Login — server lockout navigation"
+        "Login — server lockout navigation",
+        "Login — an enrolled second factor"
       ],
       "cases": [
         "renders no demo password, role cards or demo badge (${language})",
@@ -16302,9 +16474,10 @@
         "says a lockout from its code, not the server’s sentence",
         "keeps the allowlist refusal apart from a wrong password",
         "says a wrong password in Arabic",
-        "opens the real lockout countdown and posts the normalized email"
+        "opens the real lockout countdown and posts the normalized email",
+        "hands the ticket to the code screen and opens no session itself"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
@@ -16315,6 +16488,21 @@
           "method": null,
           "path": "/account-locked",
           "norm": "account-locked"
+        },
+        {
+          "method": null,
+          "path": "/auth/me",
+          "norm": "auth/me"
+        },
+        {
+          "method": null,
+          "path": "/two-factor-verification",
+          "norm": "two-factor-verification"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
         }
       ],
       "touchesRoles": []
@@ -16330,11 +16518,13 @@
       "cases": [
         "normalizes the number, sends a login code, and opens the returned session",
         "validates the number without calling the API",
+        "sends the login code by WhatsApp when the reader picks it",
+        "greys out a channel the server cannot carry and opens on one it can",
         "explains an unconfigured SMS provider and keeps the number editable",
         "localizes a refused code instead of displaying the server sentence",
         "renders the mobile flow and its validation in Arabic"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
@@ -16365,6 +16555,11 @@
           "method": null,
           "path": "/dashboard",
           "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/auth/providers",
+          "norm": "auth/providers"
         }
       ],
       "touchesRoles": [
@@ -16932,6 +17127,62 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-PARTS-DESK-FLOW-TEST-TSX",
+      "file": "app/tests/parts-desk-flow.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "P1 · Parts desk",
+        "P2 · Customer approves parts",
+        "P3 · Receive, issue & returns"
+      ],
+      "cases": [
+        "shows the server suggestion as a suggestion only and never picks it by itself",
+        "picks a supplier only when the storekeeper presses Choose",
+        "blocks sending while the parts markup is unset, in the server’s own words",
+        "renders the Arabic wording of the same refusal in an Arabic session",
+        "names a supplier-cost-free table: sale price is empty until a supplier is chosen",
+        "computes subtotal, VAT and total from the sale prices: 1,605.00 / 240.75 / 1,845.75",
+        "shows the expired state and offers no approval once the price has lapsed",
+        "does not send a rejection without a reason",
+        "approves with the keep-old-parts choice and then shows the approved state",
+        "renders right-to-left in Arabic with the mockup wording and the same totals",
+        "renders left-to-right in English",
+        "flags a 3-way mismatch in words, not by colour alone",
+        "says the invoice is still awaited when none is recorded",
+        "splits a damaged delivery, returns it, and shows the expected credit note",
+        "renders in Arabic with the mockup’s section names"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": null,
+          "path": "/parts-desk",
+          "norm": "parts-desk"
+        },
+        {
+          "method": null,
+          "path": "/settings",
+          "norm": "settings"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/parts-approval",
+          "norm": "customer-app/parts-approval"
+        },
+        {
+          "method": null,
+          "path": "/parts-receiving",
+          "norm": "parts-receiving"
+        }
+      ],
+      "touchesRoles": [
+        "supplier",
+        "parts",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
       "file": "app/tests/parts-flow-screens.test.tsx",
       "kind": "UNIT_OR_API",
@@ -17020,7 +17271,7 @@
       "touchesRoles": [
         "manager",
         "procurement",
-        "parts"
+        "accountant"
       ]
     },
     {
@@ -18563,6 +18814,35 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-SESSION-TWOFACTOR-TEST-TSX",
+      "file": "app/tests/session-twofactor.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the password step",
+        "redeeming the ticket"
+      ],
+      "cases": [
+        "hands back the ticket and adopts nothing when a second factor is owed",
+        "still opens the session when no factor is owed",
+        "posts the ticket and the code together, and adopts the session it answers",
+        "reports a forced password change from the redeemed session",
+        "a wrong code changes nothing",
+        "says an unreachable server as `network`, with no retry-after invented"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/auth/me",
+          "norm": "auth/me"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-SETTINGS-FINANCIAL-SETTINGS-TEST-TSX",
       "file": "app/tests/settings-financial-settings.test.tsx",
       "kind": "UNIT_OR_API",
@@ -19866,7 +20146,7 @@
         "design nav"
       ],
       "cases": [
-        "draws option B: ten groups, twenty-eight links",
+        "draws option B: eleven groups, thirty-one links",
         "leads the Workshop group with the job journey, one tab per stage in order",
         "drops a journey stage a role may not open and keeps the rest in order",
         "points every link and tab at a registered screen on its own route",
@@ -20271,6 +20551,52 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-JOB-CORE-KIT-TEST-TSX",
+      "file": "app/tests/unit/job-core-kit.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "LineDecisionTable with the insurance mockup (fixture A)",
+        "LineDecisionTable keyboard operation",
+        "LineDecisionTable in Arabic",
+        "QcChecklist keyboard operation",
+        "QcChecklist in Arabic",
+        "GateChecklist"
+      ],
+      "cases": [
+        "foots requested 5,500.00 and approved 4,980.00 from the lines, with VAT apart in MoneySummary",
+        "MoneySummary shows requested 5,500.00 / 825.00 / 6,325.00, approved 4,980.00 / 747.00 / 5,727.00, parts 1,605.00 / 240.75 / 1,845.75",
+        "MoneySummary rounds a half halala up once: 0.30 SAR carries 0.05 SAR VAT",
+        "clamps an adjusted amount above the request to the request (the screen never shows more than was asked)",
+        "reaches every decision control by Tab, in row order, each at least 44px (h-11)",
+        "decides a line from the keyboard: adjust shows the amount field, the amount and reason are typed, approved total follows",
+        "rejecting without a reason is flagged and clearing \"pending\" updates the pending count",
+        "read-only shows chips and no controls",
+        "without onLineChange the table is read-only even when not asked to be",
+        "has a caption for assistive technology and column headers in scope",
+        "is RTL, leads with the Arabic name, translates the decisions and keeps money LTR",
+        "names its controls in Arabic",
+        "passes all six from the keyboard (Tab + Space), shows 6/6 and only then the release button, operable by Enter",
+        "switching a failed item back to pass restores 6/6 and the release button",
+        "unanswered items count as not passed",
+        "read-only disables every radio and renders no release button, even at 6/6",
+        "at 6/6 with no onRelease handler there is still nothing to press",
+        "shows a labelled radiogroup per item and a labelled region",
+        "is RTL, keeps 5/6 LTR, translates the lock message and shows no release below 6/6",
+        "shows the Arabic release button at 6/6",
+        "is blocked when one gate is shut: says so in text, shows the reason, and renders no action",
+        "counts every shut gate",
+        "shows the action only when every gate is clear",
+        "does not show a reason for a clear gate even if one is passed",
+        "a shut gate with no reason still reads as blocked",
+        "falls back to the key, in LTR mono, when a gate has no label",
+        "renders blocked in Arabic: RTL, translated heading, region and status"
+      ],
+      "caseCount": 27,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-JOB-STATUS-TEST-TS",
       "file": "app/tests/unit/job-status.test.ts",
       "kind": "UNIT_OR_API",
@@ -20650,7 +20976,7 @@
         "shows a field nobody wrote a rule for",
         "has a module mapping for every rule",
         "reports which rules are dead — hidden only from roles that cannot open the screen",
-        "keeps the five live rules live — each hides a field from a role that can open the screen",
+        "keeps the eight live rules live — each hides a field from a role that can open the screen",
         "keeps Roles & Permissions reachable on an empty effective matrix",
         "does not hand that exemption to every other screen",
         "does not widen the editor to a role the static table excludes",
@@ -20681,7 +21007,7 @@
         "does not recognise UNKNOWN_ROLE.id as a valid RoleId",
         "returns UNKNOWN_ROLE from roleMeta for any unrecognised id",
         "reports the defence-in-depth fields as not live",
-        "reports the six live rules as live",
+        "reports the eight live rules as live",
         "treats an unknown field as live — it is not on the defence-in-depth list",
         "DEFENCE_IN_DEPTH_FIELDS lists exactly two fields",
         "treats a zero-ceiling role as authority without money — any amount is refused",
@@ -20938,6 +21264,45 @@
         "the criteria schema takes what the editor sends and refuses what it must not"
       ],
       "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-SHARED-KIT-MONEY-TEST-TSX",
+      "file": "app/tests/unit/shared-kit-money.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "MoneySummary",
+        "LineDecisionTable totals"
+      ],
+      "cases": [
+        "computes subtotal, 15% VAT and total from integer halalas",
+        "renders the three figures as LTR mono with two decimals",
+        "counts approved at the full amount, adjusted at its own, rejected and pending at nothing",
+        "flags an adjusted amount equal to or above the requested amount",
+        "never approves more than was requested"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-SHARED-KIT-QC-TEST-TSX",
+      "file": "app/tests/unit/shared-kit-qc.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "QC 6/6 rule"
+      ],
+      "cases": [
+        "has the six fixed items",
+        "allows release only at six passes",
+        "flags a fail with no reason",
+        "renders no release button below 6/6 and one at 6/6",
+        "asks for a reason when an item is failed and emits the result"
+      ],
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": []
     },
@@ -22607,7 +22972,7 @@
         "never lets a platform-scoped superadmin read or change another tenant’s AI settings",
         "counts the whole organization’s spend against the budget, whichever branch spent it",
         "lets an advisor (ai:v) converse, and keeps each conversation private to its author",
-        "lets an advisor read the prompt templates but not author one",
+        "lets an advisor read the prompt catalogue but not the prompt bodies, and not author one",
         "refuses a technician, who holds no ai grant",
         "withdraws consent when AI is turned off"
       ],
@@ -24811,6 +25176,198 @@
         "advisor",
         "parts",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-BILLING-CORE-TEST-TS",
+      "file": "server/tests/billing-core.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "ZATCA not configured for the tenant",
+        "onboarding (mock authority)",
+        "kind and the billing status",
+        "a cleared invoice is final",
+        "the insurer remittance (oldest first, short pay, KPIs)",
+        "explicit allocation, exposure and wouldExceed",
+        "issueForJob (retail)",
+        "permissions and tenant isolation"
+      ],
+      "cases": [
+        "answers GovAccessNotConfigured in both languages and leaves the invoice a draft",
+        "onboards the seeded org",
+        "clears a B2B invoice: kind b2b, standard profile",
+        "reports a B2C invoice: sending, then cleared once the authority has it",
+        "refuses kind b2b on a draft with no buyer VAT number",
+        "rejected → fix → resubmit → cleared; the rejected invoice is voided, never edited",
+        "the route refuses an edit and a second submit",
+        "the database refuses any business column, the lines and a delete, even for the owner",
+        "still lets the settlement bookkeeping move (rolled back here)",
+        "a credit note is the correction: capped at what is left, original untouched",
+        "allocates 13,867.50 oldest first: 5,227.00 in full, 8,640.50 of 8,940.50",
+        "accepting the 300.00 short pay issues a 300.00 credit note through ZATCA; the invoice is untouched",
+        "KPIs: invoiced 29,762.50 · received 13,867.50 · short-paid 300.00 · outstanding 15,595.00",
+        "a disputed short pay opens a dispute instead, resolved later by a credit note",
+        "exposure: used, limit, overdue and the oldest overdue days",
+        "explicit: pays exactly what is listed and keeps the rest on the payment; never over-allocates",
+        "a counter payment keeps working and is one direct allocation",
+        "makes one B2C draft of the approved, non-rework lines once the card can be released",
+        "refuses a role without the grant",
+        "another org sees none of it",
+        "every new table is under row security"
+      ],
+      "caseCount": 21,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/billing/invoices/${id}/submit",
+          "norm": "billing/invoices/*/submit"
+        },
+        {
+          "method": "GET",
+          "path": "/billing/invoices/${id}",
+          "norm": "billing/invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/csr",
+          "norm": "zatca/onboarding/csr"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/compliance-csid",
+          "norm": "zatca/onboarding/compliance-csid"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/compliance-checks",
+          "norm": "zatca/onboarding/compliance-checks"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/production-csid",
+          "norm": "zatca/onboarding/production-csid"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/submissions/drain",
+          "norm": "zatca/submissions/drain"
+        },
+        {
+          "method": null,
+          "path": "/invoices/clearance/single",
+          "norm": "invoices/clearance/single"
+        },
+        {
+          "method": "POST",
+          "path": "/billing/invoices/${id}/fix-and-resubmit",
+          "norm": "billing/invoices/*/fix-and-resubmit"
+        },
+        {
+          "method": "PATCH",
+          "path": "/invoices/${invoiceId}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${invoiceId}/lines",
+          "norm": "invoices/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/billing/invoices/${invoiceId}/credit-notes",
+          "norm": "billing/invoices/*/credit-notes"
+        },
+        {
+          "method": "POST",
+          "path": "/billing/payments",
+          "norm": "billing/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/billing/payments/${payment.id}/allocate",
+          "norm": "billing/payments/*/allocate"
+        },
+        {
+          "method": "POST",
+          "path": "/billing/invoices/${ids.b}/short-pay",
+          "norm": "billing/invoices/*/short-pay"
+        },
+        {
+          "method": "GET",
+          "path": "/billing/partners/${partnerId}/kpis",
+          "norm": "billing/partners/*/kpis"
+        },
+        {
+          "method": "POST",
+          "path": "/billing/disputes/${sp.disputeId}/resolve",
+          "norm": "billing/disputes/*/resolve"
+        },
+        {
+          "method": "GET",
+          "path": "/billing/partners/${partnerId}/exposure",
+          "norm": "billing/partners/*/exposure"
+        },
+        {
+          "method": "GET",
+          "path": "/billing/partners/${partnerId}/would-exceed",
+          "norm": "billing/partners/*/would-exceed"
+        },
+        {
+          "method": "PUT",
+          "path": "/billing/partners/${partnerId}/hold",
+          "norm": "billing/partners/*/hold"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${id}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/versions",
+          "norm": "estimates/*/versions"
+        },
+        {
+          "method": "POST",
+          "path": "/estimate-versions/${version.id}/send",
+          "norm": "estimate-versions/*/send"
+        },
+        {
+          "method": "POST",
+          "path": "/estimate-versions/${sent.id}/decisions",
+          "norm": "estimate-versions/*/decisions"
+        },
+        {
+          "method": "POST",
+          "path": "/billing/jobs/${jobId}/invoices",
+          "norm": "billing/jobs/*/invoices"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "technician"
       ]
     },
     {
@@ -34898,6 +35455,282 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-JOB-CORE-WAVE1-TEST-TS",
+      "file": "server/tests/job-core-wave1.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "fixture A through the API: the insurance estimate",
+        "who may decide for the payer (HANDOFF rule 5)",
+        "fixture B through the API: the parts approval",
+        "estimate version state machine",
+        "a supplement needs its own decisions and blocks only release",
+        "the approval record",
+        "permissions on every new route",
+        "cross-tenant access to every new route",
+        "the job payer",
+        "invoice from an estimate follows the payer decisions",
+        "qc -> delivery is refused by the release gate even with every garage stage gate off"
+      ],
+      "cases": [
+        "requested 5,500.00 + 825.00 = 6,325.00; line 2 adjusted to 1,280.00 and line 5 rejected approve 4,980.00 + 747.00 = 5,727.00",
+        "an adjusted amount above what was asked is refused 422 and records nothing; equal is refused too",
+        "a decision on an unknown line is 404, two decisions on one line in one request are refused, and nothing is written",
+        "1,605.00 + 240.75 = 1,845.75, and 15% of a half halala rounds up once on the sum",
+        "draft -> sent -> revision_requested -> new version -> sent -> decided, refusing every move off that path",
+        "an unknown version is 404 on every verb",
+        "refuses malformed bodies with 400 before any write",
+        "leaves the approved base work approved, lets the car reach QC, and blocks delivery until the supplement is decided",
+        "a supplement is refused before repair and on a decided-less estimate",
+        "names the user, the time and the channel, writes audit_log, and a second decision leaves the first approval row untouched",
+        "estimate_approvals refuses UPDATE, DELETE and a soft-delete from the owner role and from the app role",
+        "the channel is the server\\'s: staff are `app`, a signed-in outsider is `portal`, and `auto` is never a caller\\'s to claim",
+        "a role without the permission gets 403, and no token gets 401",
+        "the QC role records a failed round and then the passing one against its own user; a technician may not pass",
+        "another tenant gets 404 and changes nothing",
+        "validates the body, needs a partner that exists, and is fixed once repair starts",
+        "a retail card still on the legacy flow reports that the release gate does not apply",
+        "bills approved lines whole and adjusted lines at the approved amount, never rejected, superseded or rework lines",
+        "refuses an estimate with an undecided line (409) and bills nothing, rather than billing the pending line",
+        "refuses on each check alone, naming releaseGate.<check>, and allows once that check is met",
+        "an extra check from the payer strategy blocks too",
+        "a card with every check met releases with the gates off as well as on"
+      ],
+      "caseCount": 22,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/versions",
+          "norm": "estimates/*/versions"
+        },
+        {
+          "method": "POST",
+          "path": "/estimate-versions/${versionId}/send",
+          "norm": "estimate-versions/*/send"
+        },
+        {
+          "method": "POST",
+          "path": "/estimate-versions/${version.id}/decisions",
+          "norm": "estimate-versions/*/decisions"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates/${estimateId}/versions",
+          "norm": "estimates/*/versions"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/work-lines",
+          "norm": "jobs/*/work-lines"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/work-lines/${line.lineId}/done",
+          "norm": "jobs/*/work-lines/*/done"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/release-gate",
+          "norm": "jobs/*/release-gate"
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/${jobId}/payer",
+          "norm": "jobs/*/payer"
+        },
+        {
+          "method": "POST",
+          "path": "/estimate-versions/${v2.id}/request-revision",
+          "norm": "estimate-versions/*/request-revision"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${id}/supplements",
+          "norm": "estimates/*/supplements"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/qc-rounds",
+          "norm": "jobs/*/qc-rounds"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/payer",
+          "norm": "jobs/*/payer"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/qc-rounds",
+          "norm": "jobs/*/qc-rounds"
+        },
+        {
+          "method": "PATCH",
+          "path": "/estimates/${estimateId}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateCode}/invoice",
+          "norm": "estimates/*/invoice"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        }
+      ],
+      "touchesRoles": [
+        "qc",
+        "owner",
+        "manager",
+        "advisor",
+        "customer",
+        "technician",
+        "hr",
+        "frontdesk",
+        "accountant",
+        "procurement",
+        "callcenter"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOB-CORE-TEST-TS",
+      "file": "server/tests/job-core.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "estimate versions and supplements",
+        "partial line approval",
+        "auto-approval through a payer strategy",
+        "QC rounds: fail → rework → full re-check → pass",
+        "the release gate",
+        "who decides a fleet version",
+        "row security on the job-core tables"
+      ],
+      "cases": [
+        "adopts the legacy estimate as v1, supersedes it with a revision, and refuses a revision once decided",
+        "approved totals follow approved, adjusted and rejected lines, and the approval names the user and channel",
+        "approves a fleet version within the limit as `auto` against the limit setter, and never a supplement",
+        "leaves a fleet version over the limit for the fleet to decide",
+        "sends a failed round back to repair with unbilled rework, and passes only at 6/6",
+        "blocks delivery on a pending supplement line, unblocks once decided",
+        "blocks on an unissued part request whatever the garage switched off; a retail card with no round is judged as today",
+        "refuses a payer with no strategy registered: no one here decides for it, and work cannot start",
+        "keeps a legacy retail card as today: the existing gates decide its QC and approval",
+        "refuses garage staff and another fleet, and records the fleet manager on the portal channel",
+        "another tenant and an external login see none of them, and cannot write into this tenant"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/versions",
+          "norm": "estimates/*/versions"
+        },
+        {
+          "method": "POST",
+          "path": "/estimate-versions/${versionId}/send",
+          "norm": "estimate-versions/*/send"
+        },
+        {
+          "method": "POST",
+          "path": "/estimate-versions/${version.id}/decisions",
+          "norm": "estimate-versions/*/decisions"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/work-lines",
+          "norm": "jobs/*/work-lines"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/work-lines/${line.lineId}/done",
+          "norm": "jobs/*/work-lines/*/done"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates/${estimateId}/versions",
+          "norm": "estimates/*/versions"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/supplements",
+          "norm": "estimates/*/supplements"
+        },
+        {
+          "method": "PUT",
+          "path": "/jobs/${jobId}/payer",
+          "norm": "jobs/*/payer"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/payer",
+          "norm": "jobs/*/payer"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/qc-rounds",
+          "norm": "jobs/*/qc-rounds"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/release-gate",
+          "norm": "jobs/*/release-gate"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}/qc-rounds",
+          "norm": "jobs/*/qc-rounds"
+        }
+      ],
+      "touchesRoles": [
+        "qc",
+        "owner",
+        "manager",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
       "file": "server/tests/job-create-stage-regression.test.ts",
       "kind": "UNIT_OR_API",
@@ -36899,6 +37732,7 @@
       "surface": "server",
       "describes": [
         "Unifonic OTP delivery (OTP_TRANSPORT=live)",
+        "code delivery by the channel the person picks (POST /auth/request-otp)",
         "Unifonic campaigns and delivery reports",
         "SMTP transactional email",
         "unconfigured (the default)"
@@ -36911,6 +37745,10 @@
         "delivers the estimate-approval code with the approval wording",
         "carries informational messages (approval reminders) as SMS, so the reminder worker can run",
         "sends a WhatsApp OTP template when OTP_SMS_CHANNEL=whatsapp",
+        "sends a WhatsApp code when WhatsApp is picked, and that code verifies like an SMS code",
+        "sends an SMS when SMS is picked",
+        "emails a code when email is picked, and that code verifies",
+        "tells the picker every channel is available on a fully configured deployment",
         "dispatches a WhatsApp campaign as a template and counts deliveries from signed reports",
         "refuses a live send with no recipients rather than pretending it went",
         "does not show one organization another organization’s delivery counts",
@@ -36921,7 +37759,7 @@
         "refuses receipt email, delivery webhooks and phone codes with 503",
         "reports email and messaging in diagnostics"
       ],
-      "caseCount": 16,
+      "caseCount": 20,
       "touches": [
         {
           "method": "POST",
@@ -36947,6 +37785,11 @@
           "method": "POST",
           "path": "/estimates/EST-0230/request-approval-otp",
           "norm": "estimates/*/request-approval-otp"
+        },
+        {
+          "method": "GET",
+          "path": "/auth/providers",
+          "norm": "auth/providers"
         },
         {
           "method": "POST",
@@ -38116,6 +38959,7 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
+        "ODOO_IMPORT_ENABLED (P0-1): a real run is refused until it is set",
         "the 186-row chart (Odoo 17, Saudi localisation layout)",
         "the findings a dry run reports, each with an action",
         "contacts",
@@ -38123,6 +38967,9 @@
         "who may check a file and who may commit it"
       ],
       "cases": [
+        "the default (off) refuses the owner a real run, with the message in both languages",
+        "the dry run stays open with the flag off, and says the commit is not available",
+        "with the flag on, a dry run reports the commit as available",
         "a dry run reports 133 accounts, 48 groups and 5 archive candidates, and writes nothing",
         "the real run imports 133 accounts and 48 groups and archives 5, each with its Odoo id on the row and in the index",
         "maps display types to Odoo’s technical types, nests groups, and fills no Arabic name it was not given",
@@ -38152,7 +38999,7 @@
         "a real run needs admin:c: the accountant may check a file but only the owner commits it",
         "writes an audit row per record, tagged as an import, and one for the batch"
       ],
-      "caseCount": 28,
+      "caseCount": 31,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -38363,6 +39210,32 @@
         "technician",
         "accountant"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-OTP-DELIVERY-CHANNELS-TEST-TS",
+      "file": "server/tests/otp-delivery-channels.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "SMS channel",
+        "WhatsApp channel",
+        "email channel",
+        "what the picker is told (deliverableChannels)"
+      ],
+      "cases": [
+        "sends the code as a text message through Unifonic SMS",
+        "honours a pick of SMS even when the deployment defaults phone codes to WhatsApp",
+        "refuses, naming the Unifonic keys, when SMS is not configured",
+        "sends the code as the approved WhatsApp OTP template",
+        "refuses a WhatsApp pick with no WhatsApp credentials instead of sending an SMS",
+        "makes the SMS sender itself refuse WhatsApp without credentials",
+        "sends the code in the OTP email template over SMTP",
+        "refuses, naming the SMTP keys, when email is not configured",
+        "reports each channel exactly as configured"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-OTP-PRIVILEGES-TEST-TS",
@@ -38782,6 +39655,177 @@
         "technician",
         "manager",
         "owner",
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
+      "file": "server/tests/parts-flow.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "parts flow — request to issue",
+        "parts flow — the customer’s other answers",
+        "parts flow — who may do what, and whose rows"
+      ],
+      "cases": [
+        "reserves an in-stock line at once and sends the rest out for quotes",
+        "refuses to send while a non-stock line has no pick, and never applies the suggestion",
+        "records the storekeeper’s pick with who and when",
+        "refuses to send to the customer while the parts markup is unset, in both languages",
+        "sends at sale prices: stock at catalogue price, supplier parts at cost × (1 + markup)",
+        "never serialises a supplier cost, a supplier or the markup to the customer",
+        "records the customer’s approval with the keep-old-parts flag",
+        "raises one purchase order per chosen supplier for the non-stock lines only",
+        "receives on a GRN with the ok / damaged split, bin location and photos",
+        "returns damaged-on-arrival units to the supplier against an expected credit note",
+        "3-way matches PO ↔ GRN ↔ supplier invoice, flags a price mismatch, and never edits the invoice",
+        "issues from the reservation, from the receipt, or records the wait for a replacement",
+        "returns an unused part to stock or to its supplier",
+        "keeps flow lines out of the GL-05 approve / issue routes",
+        "approves some lines and declines the rest, releasing their reservation",
+        "rejects all lines only with a reason",
+        "refuses an approval after the price expired, in both languages",
+        "turns approved parts into a supplementary version when the estimate was already decided",
+        "refuses roles without the grant and staff deciding their own request",
+        "isolates tenants and keeps row security on every new table"
+      ],
+      "caseCount": 20,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/requests",
+          "norm": "parts/requests"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/lines/${line.id}/rfq",
+          "norm": "parts/lines/*/rfq"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/rfqs/${rfqId}/quotes",
+          "norm": "parts/rfqs/*/quotes"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/lines/${line.id}/pick",
+          "norm": "parts/lines/*/pick"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/requests/${request.id}/send",
+          "norm": "parts/requests/*/send"
+        },
+        {
+          "method": "GET",
+          "path": "/parts/requests/${request.id}",
+          "norm": "parts/requests/*"
+        },
+        {
+          "method": "GET",
+          "path": "/parts/requests/${request.id}/offer",
+          "norm": "parts/requests/*/offer"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/requests/${request.id}/decision",
+          "norm": "parts/requests/*/decision"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/requests/${request.id}/purchase-orders",
+          "norm": "parts/requests/*/purchase-orders"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${purchaseOrderId}/approve",
+          "norm": "procurement/purchase-orders/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/purchase-orders/${purchaseOrderId}/lines",
+          "norm": "procurement/purchase-orders/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${purchaseOrderId}/receive",
+          "norm": "procurement/purchase-orders/*/receive"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/goods-receipt-lines/${b.id}/return",
+          "norm": "parts/goods-receipt-lines/*/return"
+        },
+        {
+          "method": "GET",
+          "path": "/parts/purchase-orders/${purchaseOrderId}/match",
+          "norm": "parts/purchase-orders/*/match"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/supplier-bills/${billId}/lines",
+          "norm": "parts/supplier-bills/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/issue",
+          "norm": "parts/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/lines/${lineOf(request, SKU.stock).id}/return",
+          "norm": "parts/lines/*/return"
+        },
+        {
+          "method": "POST",
+          "path": "/part-requests/${lineOf(request, SKU.b).id}/issue",
+          "norm": "part-requests/*/issue"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/versions",
+          "norm": "estimates/*/versions"
+        },
+        {
+          "method": "POST",
+          "path": "/estimate-versions/${v.id}/send",
+          "norm": "estimate-versions/*/send"
+        },
+        {
+          "method": "POST",
+          "path": "/estimate-versions/${v.id}/decisions",
+          "norm": "estimate-versions/*/decisions"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates/${estimateId}/versions",
+          "norm": "estimates/*/versions"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "parts",
+        "technician",
+        "customer",
+        "accountant",
+        "supplier",
         "advisor"
       ]
     },
@@ -44831,7 +45875,7 @@
       "cases": [
         "grants exactly the same actions for every module and role",
         "covers every module the client knows about",
-        "agrees on data scope and approval ceiling for all 15 roles",
+        "agrees on data scope and approval ceiling for all 17 roles",
         "carries the same segregation-of-duties pairs and field rules"
       ],
       "caseCount": 4,
@@ -45791,6 +46835,69 @@
       "caseCount": 2,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-ROLE-WORKSHOP-PERMISSIONS-TEST-TS",
+      "file": "server/tests/role-workshop-permissions.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "reception completes the check-in it opened",
+        "the storekeeper receives goods",
+        "the accountant invoices a job card exactly when it is invoiceable"
+      ],
+      "cases": [
+        "frontdesk (jobcards vc) moves checkin → inspection",
+        "the same role cannot move the card further — inspection → estimate needs jobcards:e",
+        "parts (procurement vce) books a receipt against an approved purchase order",
+        "refuses before delivery with the DF-002 sentence, not a silent 422"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders",
+          "norm": "procurement/purchase-orders"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${order._id}/approve",
+          "norm": "procurement/purchase-orders/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/purchase-orders/${order._id}/lines",
+          "norm": "procurement/purchase-orders/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${order._id}/receive",
+          "norm": "procurement/purchase-orders/*/receive"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "frontdesk",
+        "procurement",
+        "manager",
+        "parts",
+        "accountant"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-ROUTE-OPTIMISER-TEST-TS",
@@ -47271,6 +48378,54 @@
       "touchesRoles": [
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TECHNICIAN-SCOPE-TEST-TS",
+      "file": "server/tests/technician-scope.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a technician reads only their assigned jobs (P0-2)"
+      ],
+      "cases": [
+        "GET /customers: their jobs’ customers only, with no contact details and no spend",
+        "GET /vehicles: their jobs’ vehicles only",
+        "GET /estimates: their jobs’ estimates only, and every price nulled",
+        "GET /estimates/:id/lines: theirs without prices; a colleague’s is a 404",
+        "GET /jobs/:id: an unassigned job card is a 404 (pinned from 0002)"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates/${saeed.estimateId}/lines",
+          "norm": "estimates/*/lines"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${saeed.jobId}",
+          "norm": "jobs/*"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "manager"
       ]
     },
     {

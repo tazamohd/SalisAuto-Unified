@@ -912,6 +912,8 @@ const ROLE_ABBR: Record<RoleId, string> = {
   procurement: 'prc',
   supplier: 'spl',
   customer: 'cus',
+  fleet_manager: 'flt',
+  insurer_assessor: 'ins',
   test: 'tst',
 }
 

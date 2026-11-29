@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 138,
-    "guards": 27,
-    "calculations": 3,
-    "constants": 22
+    "rules": 167,
+    "guards": 28,
+    "calculations": 5,
+    "constants": 25
   },
   "rules": [
     {
@@ -141,6 +141,149 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/bank-reconciliation.ts",
       "evidence": "packages/contract/src/rules/bank-reconciliation.ts"
+    },
+    {
+      "id": "BR-BILLING-billingStatusOf",
+      "name": "billingStatusOf",
+      "domain": "billing",
+      "kind": "HELPER",
+      "statement": "The one billing status, from the invoice's own columns. Null for a document outside the machine: a Phase-1 invoice (issued before the org was onboarded, never sent to the authority) or a cancelled draft.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/billing.ts",
+      "evidence": "packages/contract/src/rules/billing.ts"
+    },
+    {
+      "id": "BR-BILLING-checkExplicitAllocations",
+      "name": "checkExplicitAllocations",
+      "domain": "billing",
+      "kind": "GUARD",
+      "statement": "Why an explicit allocation list is refused, or null.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/billing.ts",
+      "evidence": "packages/contract/src/rules/billing.ts"
+    },
+    {
+      "id": "BR-BILLING-CLEARED_INVOICE_BOOKKEEPING_COLUMNS",
+      "name": "CLEARED_INVOICE_BOOKKEEPING_COLUMNS",
+      "domain": "billing",
+      "kind": "CONSTANT",
+      "statement": "The settlement columns a cleared invoice may still change. Everything else on the row is frozen by the database (`drizzle/0173`).",
+      "section": null,
+      "value": "[",
+      "enforcedIn": "packages/contract/src/rules/billing.ts",
+      "evidence": "packages/contract/src/rules/billing.ts"
+    },
+    {
+      "id": "BR-BILLING-CLEARED_INVOICE_PAYMENT_STATUSES",
+      "name": "CLEARED_INVOICE_PAYMENT_STATUSES",
+      "domain": "billing",
+      "kind": "CONSTANT",
+      "statement": "The payment statuses a cleared invoice may move between.",
+      "section": null,
+      "value": "['unpaid', 'partial', 'paid', 'overdue', 'credited'] as const",
+      "enforcedIn": "packages/contract/src/rules/billing.ts",
+      "evidence": "packages/contract/src/rules/billing.ts"
+    },
+    {
+      "id": "BR-BILLING-compareOldestFirst",
+      "name": "compareOldestFirst",
+      "domain": "billing",
+      "kind": "HELPER",
+      "statement": "Oldest first: by due date, then issue date, then id.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/billing.ts",
+      "evidence": "packages/contract/src/rules/billing.ts"
+    },
+    {
+      "id": "BR-BILLING-computeExposure",
+      "name": "computeExposure",
+      "domain": "billing",
+      "kind": "CALCULATION",
+      "statement": "A partner's exposure from its open cleared invoices. `today` is a YYYY-MM-DD; an invoice is overdue when its due date is before today.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/billing.ts",
+      "evidence": "packages/contract/src/rules/billing.ts"
+    },
+    {
+      "id": "BR-BILLING-creditFromGross",
+      "name": "creditFromGross",
+      "domain": "billing",
+      "kind": "HELPER",
+      "statement": "The net and VAT of a credit of exactly `grossHalalas` incl. VAT 15%, with VAT computed from the net exactly as `computeInvoiceTotals` does. Null when no net amount reaches that gross to the halala (VAT rounding skips some values); the caller then refuses rather than issue a note that does not say what was agreed.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/billing.ts",
+      "evidence": "packages/contract/src/rules/billing.ts"
+    },
+    {
+      "id": "BR-BILLING-defaultKind",
+      "name": "defaultKind",
+      "domain": "billing",
+      "kind": "HELPER",
+      "statement": "The kind a draft takes when none was set: a buyer VAT number makes it B2B.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/billing.ts",
+      "evidence": "packages/contract/src/rules/billing.ts"
+    },
+    {
+      "id": "BR-BILLING-kindRefusal",
+      "name": "kindRefusal",
+      "domain": "billing",
+      "kind": "HELPER",
+      "statement": "Why a draft of this kind cannot be submitted, or null.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/billing.ts",
+      "evidence": "packages/contract/src/rules/billing.ts"
+    },
+    {
+      "id": "BR-BILLING-planOldestFirst",
+      "name": "planOldestFirst",
+      "domain": "billing",
+      "kind": "HELPER",
+      "statement": "Spreads `availableHalalas` over the open invoices oldest first, each up to its balance. What is left stays on the payment.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/billing.ts",
+      "evidence": "packages/contract/src/rules/billing.ts"
+    },
+    {
+      "id": "BR-BILLING-profileOfKind",
+      "name": "profileOfKind",
+      "domain": "billing",
+      "kind": "HELPER",
+      "statement": "The ZATCA profile an invoice kind is issued under.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/billing.ts",
+      "evidence": "packages/contract/src/rules/billing.ts"
+    },
+    {
+      "id": "BR-BILLING-shortfallOf",
+      "name": "shortfallOf",
+      "domain": "billing",
+      "kind": "HELPER",
+      "statement": "The shortfall a short pay records: what remains of the invoice after the payer's money and any credit already applied. Null when the payer paid in full or more than is due.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/billing.ts",
+      "evidence": "packages/contract/src/rules/billing.ts"
+    },
+    {
+      "id": "BR-BILLING-wouldExceed",
+      "name": "wouldExceed",
+      "domain": "billing",
+      "kind": "HELPER",
+      "statement": "Whether `extraHalalas` more would take the partner over its credit limit. No limit set: never. A hold is reported beside it, not folded into it.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/billing.ts",
+      "evidence": "packages/contract/src/rules/billing.ts"
     },
     {
       "id": "BR-COMMISSIONS-commissionAmountHalalas",
@@ -412,6 +555,94 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/inventory.ts",
       "evidence": "packages/contract/src/rules/inventory.ts"
+    },
+    {
+      "id": "BR-JOB-CORE-computeVersionTotals",
+      "name": "computeVersionTotals",
+      "domain": "job-core",
+      "kind": "CALCULATION",
+      "statement": "Requested and approved subtotal / VAT / total for one version. Rework lines contribute 0 to both; rejected and pending lines contribute 0 to the approved side; an adjusted line contributes its approved amount, capped at what it asked for.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/job-core.ts",
+      "evidence": "packages/contract/src/rules/job-core.ts"
+    },
+    {
+      "id": "BR-JOB-CORE-legacyKindFor",
+      "name": "legacyKindFor",
+      "domain": "job-core",
+      "kind": "HELPER",
+      "statement": "The legacy `kind` column for a job-core line type (paint is labour there).",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/job-core.ts",
+      "evidence": "packages/contract/src/rules/job-core.ts"
+    },
+    {
+      "id": "BR-JOB-CORE-qcItemsForNextRound",
+      "name": "qcItemsForNextRound",
+      "domain": "job-core",
+      "kind": "HELPER",
+      "statement": "The items the next round must check: always all six. A failed round does not narrow the next one to the failed items — any fail means a full re-check (HANDOFF §4 rule 4).",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/job-core.ts",
+      "evidence": "packages/contract/src/rules/job-core.ts"
+    },
+    {
+      "id": "BR-JOB-CORE-qcRoundPassed",
+      "name": "qcRoundPassed",
+      "domain": "job-core",
+      "kind": "HELPER",
+      "statement": "True only when all six standard items were checked and all six passed.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/job-core.ts",
+      "evidence": "packages/contract/src/rules/job-core.ts"
+    },
+    {
+      "id": "BR-JOB-CORE-RELEASE_CHECK_KEYS",
+      "name": "RELEASE_CHECK_KEYS",
+      "domain": "job-core",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "{",
+      "enforcedIn": "packages/contract/src/rules/job-core.ts",
+      "evidence": "packages/contract/src/rules/job-core.ts"
+    },
+    {
+      "id": "BR-JOB-CORE-releaseGate",
+      "name": "releaseGate",
+      "domain": "job-core",
+      "kind": "HELPER",
+      "statement": "Whether the car may be released, and every check that says so. A rejected line is decided (the work is not done); a pending one blocks. Rework lines never need a payer decision.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/job-core.ts",
+      "evidence": "packages/contract/src/rules/job-core.ts"
+    },
+    {
+      "id": "BR-JOB-CORE-shouldAutoApprove",
+      "name": "shouldAutoApprove",
+      "domain": "job-core",
+      "kind": "HELPER",
+      "statement": "A fleet's version auto-approves only when: the payer is a fleet, the version is not supplementary, the fleet set a limit (null = off), and the total including VAT is at or under it.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/job-core.ts",
+      "evidence": "packages/contract/src/rules/job-core.ts"
+    },
+    {
+      "id": "BR-JOB-CORE-versionLineTotal",
+      "name": "versionLineTotal",
+      "domain": "job-core",
+      "kind": "HELPER",
+      "statement": "One line's requested value, `qty × unit`, rounded once.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/job-core.ts",
+      "evidence": "packages/contract/src/rules/job-core.ts"
     },
     {
       "id": "BR-JOB-TIMER-elapsedWholeMinutes",
@@ -778,6 +1009,94 @@
       "value": "1500",
       "enforcedIn": "packages/contract/src/rules/money.ts",
       "evidence": "packages/contract/src/rules/money.ts"
+    },
+    {
+      "id": "BR-PARTS-FLOW-expectedCreditHalalas",
+      "name": "expectedCreditHalalas",
+      "domain": "parts-flow",
+      "kind": "HELPER",
+      "statement": "What one damaged unit is expected back as: its order price.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/parts-flow.ts",
+      "evidence": "packages/contract/src/rules/parts-flow.ts"
+    },
+    {
+      "id": "BR-PARTS-FLOW-matchLine",
+      "name": "matchLine",
+      "domain": "parts-flow",
+      "kind": "HELPER",
+      "statement": "One PO line. With no invoice yet it awaits one. A quantity mismatch is an invoiced quantity other than what was received (ok and damaged together: damaged goods are corrected by the supplier's credit note, never by editing the invoice); a price mismatch is an invoiced unit price other than the order's.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/parts-flow.ts",
+      "evidence": "packages/contract/src/rules/parts-flow.ts"
+    },
+    {
+      "id": "BR-PARTS-FLOW-matchStatus",
+      "name": "matchStatus",
+      "domain": "parts-flow",
+      "kind": "HELPER",
+      "statement": null,
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/parts-flow.ts",
+      "evidence": "packages/contract/src/rules/parts-flow.ts"
+    },
+    {
+      "id": "BR-PARTS-FLOW-partsOfferTotals",
+      "name": "partsOfferTotals",
+      "domain": "parts-flow",
+      "kind": "HELPER",
+      "statement": "Subtotal, VAT 15% and total of what the customer is asked to approve.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/parts-flow.ts",
+      "evidence": "packages/contract/src/rules/parts-flow.ts"
+    },
+    {
+      "id": "BR-PARTS-FLOW-partsPriceExpired",
+      "name": "partsPriceExpired",
+      "domain": "parts-flow",
+      "kind": "HELPER",
+      "statement": "Whether an approval at `now` comes after the price stopped being valid.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/parts-flow.ts",
+      "evidence": "packages/contract/src/rules/parts-flow.ts"
+    },
+    {
+      "id": "BR-PARTS-FLOW-partsStep",
+      "name": "partsStep",
+      "domain": "parts-flow",
+      "kind": "HELPER",
+      "statement": null,
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/parts-flow.ts",
+      "evidence": "packages/contract/src/rules/parts-flow.ts"
+    },
+    {
+      "id": "BR-PARTS-FLOW-saleUnitFromCost",
+      "name": "saleUnitFromCost",
+      "domain": "parts-flow",
+      "kind": "HELPER",
+      "statement": "A supplier part's sale price for one unit: the quote's cost × (1 + markup), half-up to the halala. `markupBps` is basis points (1500 = 15%).",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/parts-flow.ts",
+      "evidence": "packages/contract/src/rules/parts-flow.ts"
+    },
+    {
+      "id": "BR-PARTS-FLOW-suggestSupplierQuote",
+      "name": "suggestSupplierQuote",
+      "domain": "parts-flow",
+      "kind": "HELPER",
+      "statement": "The rule, stated once: a genuine (OEM) part first; among those, the lowest unit price; then the shortest delivery; then the quote recorded first (the lower id). With no OEM quote, the same order among the aftermarket ones. Deterministic for the same quotes. Returns null with no quotes.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/parts-flow.ts",
+      "evidence": "packages/contract/src/rules/parts-flow.ts"
     },
     {
       "id": "BR-PAYABLES-apAgingBucket",

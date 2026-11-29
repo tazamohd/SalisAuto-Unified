@@ -110,6 +110,13 @@ export type SequencePrefix =
   | 'JE'
   | 'EST'
   | 'REQ'
+  /* ── Wave 3 payer flows ── fleet statements, release overrides; insurance
+   * claims, authorizations and remittances. Yearly. */
+  | 'STM'
+  | 'RLO'
+  | 'CLM'
+  | 'AUTH'
+  | 'RMT'
   | 'PO'
   | 'INS-CLM'
   /* ── NS7 insurance cases ── INS-INC-NNNN, INS-RAA-NNNN, INS-SUP-NNNN —
@@ -147,6 +154,14 @@ export type SequencePrefix =
    * revenue goal per period; the counter's row lock serialises concurrent
    * creates so the second does not collide on sales_targets_org_code_idx. */
   | 'TGT'
+  /* ── C4 spare parts flow (drizzle/0172) ── PR-YYYY-NNNN parts requests,
+   * RFQ-YYYY-NNNN requests for quotation, GRN-YYYY-NNNN goods receipts and
+   * RTN-YYYY-NNNN supplier returns; yearly, allocated at creation. */
+  | 'PR'
+  | 'RFQ'
+  | 'GRN'
+  | 'RTN'
+  /* ── end C4 ── */
 
 /** The doc_type of the invoice hash-chain head row. Not a code prefix. */
 const INVOICE_CHAIN = 'INV-CHAIN'

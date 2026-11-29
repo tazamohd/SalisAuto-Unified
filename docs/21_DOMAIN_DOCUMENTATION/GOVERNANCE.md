@@ -12,7 +12,7 @@
 
 # Domain — Approvals, governance and compliance
 
-**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-11-29
 
 ## Purpose and scope
 
@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-CONTROL** (Keep financial control auditab
 | --- | --- | --- | --- |
 | owner | all | unlimited | `approvals:vax` `audit:vx` `compliance:vcedax` `quality:vcedax` `safety:vcedax` |
 | superadmin | platform | unlimited | `approvals:vx` `audit:vx` `compliance:v` `quality:v` `safety:v` |
-| manager | branch | SAR 50,000 | `approvals:vax` `audit:vx` `compliance:vce` `quality:vce` `safety:vce` |
+| manager | external | may not approve | `approvals:vax` `audit:vx` `compliance:vce` `quality:vce` `safety:vce` |
 | advisor | branch | SAR 5,000 | `approvals:va` |
 | qc | branch | may not approve | `quality:vce` |
 | parts | branch | SAR 10,000 | `approvals:va` |

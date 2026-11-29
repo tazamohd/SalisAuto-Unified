@@ -31,7 +31,13 @@ export function BreadcrumbNav({ items, className }: { items: readonly Crumb[]; c
                 <Link
                   to={item.to}
                   dir={item.code ? 'ltr' : undefined}
-                  className="rounded-sm text-muted no-underline hover:text-link hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
+                  className={cn(
+                    /* A 44px hit area (master §8) held by padding and an equal negative
+                     * margin, so the trail keeps its height. */
+                    '-my-3 inline-flex min-h-11 items-center rounded-sm text-muted no-underline',
+                    item.code && 'font-mono font-semibold',
+                    'hover:text-link hover:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue',
+                  )}
                 >
                   {item.code ? item.label : t(item.label)}
                 </Link>
@@ -39,7 +45,7 @@ export function BreadcrumbNav({ items, className }: { items: readonly Crumb[]; c
                 <span
                   aria-current={last ? 'page' : undefined}
                   dir={item.code ? 'ltr' : undefined}
-                  className={last ? 'font-semibold text-heading' : undefined}
+                  className={cn(last && 'font-semibold text-heading', item.code && 'font-mono')}
                 >
                   {item.code ? item.label : t(item.label)}
                 </span>

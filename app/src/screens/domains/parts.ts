@@ -31,6 +31,11 @@ import {
 // ── Workshop Flow · parts ──
 import { PartDetail } from '../parts/PartDetail'
 import { PartsQuotes } from '../network/PartsQuotes'
+// ── Workshop Flow · spare parts flow (P1–P3) ──
+import { PartsDesk } from '../parts/PartsDesk'
+import { PartsApproval } from '../parts/PartsApproval'
+import { PartsReceiving } from '../parts/PartsReceiving'
+import { CustomerAppShell } from '@/components/shell/CustomerAppShell'
 
 export const SCREENS: DomainScreens = {
   InventoryReports,
@@ -65,4 +70,9 @@ export const SCREENS: DomainScreens = {
   // ── Workshop Flow · parts ── routed by path parameter (PARTS_FLOW_ROUTES)
   'Part-Detail': PartDetail,
   'Parts-Quotes': PartsQuotes,
+  // ── Workshop Flow · spare parts flow (P1–P3) ── routed by PARTS_FLOW_ROUTES
+  'Parts-Desk': PartsDesk,
+  'Parts-Receiving': PartsReceiving,
+  // The customer's approval renders in the customer frame, not the operational shell.
+  'Parts-Approval': { component: PartsApproval, shell: CustomerAppShell },
 }

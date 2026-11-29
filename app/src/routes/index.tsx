@@ -334,7 +334,10 @@ export const SCREEN_ENTRIES = composeScreens({
     // ── Workshop Flow · parts ── (routed below, in PARTS_FLOW_ROUTES)
     'Part-Detail',
     'Parts-Quotes',
+    'Parts-Desk',
+    'Parts-Receiving',
   ]),
+  'parts-customer': lazyBarrel(() => import('@/screens/domains/parts'), ['Parts-Approval'], { shell: CustomerAppShell }),
   procurement: lazyBarrel(() => import('@/screens/domains/procurement'), [
     'PurchaseOrder',
     // ── Workshop Flow · parts ── (routed below, in PARTS_FLOW_ROUTES)
@@ -748,6 +751,9 @@ const PARTS_FLOW_ROUTES = [
    * with no id each shows the real records to choose from. */
   { name: 'Part-Detail', path: '/part-detail' },
   { name: 'Goods-Receipt', path: '/goods-receipt' },
+  { name: 'Parts-Desk', path: '/parts-desk' },
+  { name: 'Parts-Receiving', path: '/parts-receiving' },
+  { name: 'Parts-Approval', path: '/customer-app/parts-approval' },
 ] as const
 // ── end Workshop Flow · parts ──
 
@@ -883,12 +889,13 @@ function AppRouteTable() {
 
         {/* ── Workshop Flow · parts ── */}
         {PARTS_FLOW_ROUTES.map(({ name, path }) => {
-          const Screen = SCREEN_ENTRIES[name]?.component
+          const entry = SCREEN_ENTRIES[name]
+          const Screen = entry?.component
           return (
             <Route
               key={path}
               path={path}
-              element={<RequireAccess screen={name}>{Screen ? <Screen /> : null}</RequireAccess>}
+              element={<RequireAccess screen={name} shell={entry?.shell}>{Screen ? <Screen /> : null}</RequireAccess>}
             />
           )
         })}
@@ -925,11 +932,7 @@ function AppRouteTable() {
             <Route
               key={name}
               path={path}
-              element={
-                <RequireAccess screen={name} shell={entry?.shell}>
-                  {Screen ? <Screen /> : null}
-                </RequireAccess>
-              }
+              element={<RequireAccess screen={name} shell={entry?.shell}>{Screen ? <Screen /> : null}</RequireAccess>}
             />
           )
         })}

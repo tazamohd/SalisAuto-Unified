@@ -8,7 +8,7 @@
 
 # BILLING ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15 · 4 tables
+**Status:** GENERATED · **Sources as of:** 2026-11-29 · 4 tables
 
 ### BILLING
 
@@ -53,6 +53,7 @@ erDiagram
     varchar reference
     bigint amount_halalas
     text note
+    varchar partner_id FK
   }
   receipts {
     varchar id PK

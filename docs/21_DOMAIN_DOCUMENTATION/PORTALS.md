@@ -12,11 +12,11 @@
 
 # Domain — Portals and channels
 
-**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-11-29
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 42 screens, 17 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 43 screens, 17 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-RETENTION** (Retain customers). It compri
 | --- | --- | --- | --- |
 | owner | all | unlimited | `portaltech:v` `portalcustomer:v` `portalsupplier:v` `portalprocure:v` `kiosk:v` |
 | superadmin | platform | unlimited | `portaltech:v` `portalcustomer:v` `portalsupplier:v` `portalprocure:v` `kiosk:v` |
-| manager | branch | SAR 50,000 | `portaltech:v` `portalcustomer:v` `portalsupplier:v` `portalprocure:v` `kiosk:v` |
+| manager | external | may not approve | `portaltech:v` `portalcustomer:v` `portalsupplier:v` `portalprocure:v` `kiosk:v` |
 | advisor | branch | SAR 5,000 | `portaltech:v` `portalcustomer:v` `kiosk:v` |
 | technician | own | may not approve | `portaltech:vx` |
 | qc | branch | may not approve | `portaltech:vx` |
@@ -93,6 +93,7 @@ _No lifecycle in the contract belongs to this domain._
 | D-TechnicianPortal | `/technician-portal` | portal | yes | yes | yes | yes | verified | yes |
 | D-TechnicianPortal.JobDetail | `/technician-portal/job-detail` | portal | yes | yes | yes | yes | verified | yes |
 | D-FleetPortal | `/fleet-portal` | app | yes | yes | yes | yes | verified | yes |
+| D-Parts-Approval | `/customer-app/parts-approval` | app | yes | yes | yes | yes | verified | yes |
 | F-070 | `/vendor-supplier-portal` | app | yes | yes | yes | yes | verified | yes |
 | F-093 | `/technician-portal-parts` | app | yes | yes | yes | yes | verified | yes |
 | F-094 | `/technician-portal-documentation` | app | yes | yes | yes | yes | verified | yes |
@@ -125,7 +126,7 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **2 of 42 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **2 of 43 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 

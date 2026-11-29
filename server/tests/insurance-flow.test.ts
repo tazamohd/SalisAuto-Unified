@@ -1,0 +1,428 @@
+/** The insurance payer flow (C6) end to end at the HTTP boundary: the claim on
+ *  the job card (I1), the insurer assessor's review and decision (I2), repair
+ *  start on authorization and the deductible, the two invoices on release
+ *  (insurer B2B with the deductible's net as a discount, policyholder B2C for
+ *  the deductible) split to the halala, settlement and remittances (I3), and
+ *  the policyholder's tracker (I4). Staff never decide; another insurer's
+ *  claim is 404; unconfigured rails and Najm never pretend. */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import postgres from 'postgres'
+import { ulid } from 'ulid'
+import { QC_ITEM_KEYS, type EstimateVersion } from '@salis/contract'
+import { insertUser, presetOrgDecisions, principalId, startHarness, SEED, type Harness } from './harness'
+import { withTenant, type Principal } from '../src/db/tenant'
+
+let harness: Harness
+let admin: ReturnType<typeof postgres>
+let owner: string
+let manager: string
+let accountant: string
+let assessor1: string
+let assessor2: string
+let policyholder: string
+let stranger: string
+
+const API = '/api/v1'
+const SUFFIX = ulid().slice(-5)
+const ids = {
+  insurer1Customer: ulid(),
+  insurer2Customer: ulid(),
+  insurer3Customer: ulid(),
+  assessor1: ulid(),
+  assessor2: ulid(),
+  holder: ulid(),
+  other: ulid(),
+  vehicle: ulid(),
+}
+const partners: { i1: string; i2: string; i3: string } = { i1: '', i2: '', i3: '' }
+
+const LINES = [
+  { type: 'part', description: 'Front bumper', qty: 1, unitHalalas: 40_000, partSku: 'BMP-1', photoCount: 2 },
+  { type: 'labour', description: 'Fit bumper', qty: 2, unitHalalas: 15_000, photoCount: 1 },
+  { type: 'paint', description: 'Paint bumper', qty: 1, unitHalalas: 20_000 },
+] as const
+
+type ErrorBody = { error: { code: string; field?: string; messages?: { en: string; ar: string } } }
+
+function send(method: 'GET' | 'POST' | 'PUT', url: string, token: string, body?: unknown) {
+  return harness.app.inject({
+    method,
+    url: `${API}${url}`,
+    headers: { authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
+    ...(body === undefined ? {} : { payload: JSON.stringify(body) }),
+  })
+}
+
+async function platformSql<T>(fn: (q: postgres.TransactionSql) => Promise<T>): Promise<T> {
+  return admin.begin(async (q) => {
+    await q`select set_config('app.scope', 'platform', true)`
+    return fn(q)
+  }) as Promise<T>
+}
+
+const move = (jobId: string, to: string, token = owner) => send('POST', `/jobs/${jobId}/transition`, token, { to })
+
+function bilingual(res: { json(): unknown }) {
+  const e = (res.json() as ErrorBody).error
+  expect(e.messages?.en.length).toBeGreaterThan(0)
+  expect(e.messages?.ar).toMatch(/[؀-ۿ]/)
+  return e
+}
+
+const claimBody = (insurerPartnerId: string, deductibleHalalas = 50_000) => ({
+  insurerPartnerId,
+  policyNumber: `POL-${SUFFIX}`,
+  najmNumber: `NJM-${SUFFIX}`,
+  liabilityPct: 100,
+  coverageType: 'comprehensive',
+  accidentDate: '2026-11-20',
+  deductibleHalalas,
+  noteToAssessor: 'Rear-ended at a light',
+})
+
+/** An insurance card at `estimate` with a draft version of LINES. */
+async function insuranceCard(): Promise<{ jobId: string; estimateId: string; version: EstimateVersion }> {
+  const created = await send('POST', '/jobs', owner, {
+    customerId: ids.holder,
+    customerName: 'Policy holder',
+    vehicleId: ids.vehicle,
+    vehicleLabel: 'Kia Sportage 2024',
+    service: 'repair',
+  })
+  expect(created.statusCode, created.body).toBe(201)
+  const jobId = (created.json() as { _id: string })._id
+  const payer = await send('PUT', `/jobs/${jobId}/payer`, owner, { payerType: 'insurance', payerPartnerId: partners.i1 })
+  expect(payer.statusCode, payer.body).toBe(200)
+  expect((await move(jobId, 'inspection')).statusCode).toBe(200)
+  expect((await move(jobId, 'estimate')).statusCode).toBe(200)
+  const estimate = await send('POST', '/estimates', owner, {
+    jobCardId: jobId,
+    customerName: 'Policy holder',
+    vehicleLabel: 'Kia Sportage 2024',
+    lines: [{ description: 'Inspection', kind: 'labour', qty: 1, unitPriceHalalas: 10_000 }],
+  })
+  expect(estimate.statusCode, estimate.body).toBe(201)
+  const estimateId = (estimate.json() as { _id: string })._id
+  const version = await send('POST', `/estimates/${estimateId}/versions`, owner, { lines: LINES })
+  expect(version.statusCode, version.body).toBe(201)
+  return { jobId, estimateId, version: version.json() as EstimateVersion }
+}
+
+async function finishAllLines(jobId: string): Promise<void> {
+  const lines = (await send('GET', `/jobs/${jobId}/work-lines`, owner)).json() as { rows: { lineId: string; done: boolean }[] }
+  for (const line of lines.rows.filter((l) => !l.done)) {
+    const done = await send('POST', `/jobs/${jobId}/work-lines/${line.lineId}/done`, owner, {})
+    expect(done.statusCode, done.body).toBe(200)
+  }
+}
+
+const qcRound = (fail?: string, rework?: object[]) => ({
+  items: QC_ITEM_KEYS.map((key, n) => (fail && n === 0 ? { key, pass: false, reason: fail } : { key, pass: true })),
+  ...(rework ? { rework } : {}),
+})
+
+const clear = (invoiceId: string) =>
+  platformSql((q) => q`update invoices set status = 'unpaid', issued_at = now(), zatca_status = 'cleared', signed_xml = '<Invoice/>',
+                         zatca_uuid = gen_random_uuid(), hash_scheme = 'zatca', hash_self = repeat('b', 64) where id = ${invoiceId}`)
+
+beforeAll(async () => {
+  harness = await startHarness()
+  admin = postgres(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, { max: 1, onnotice: () => {} })
+  await presetOrgDecisions(harness.env, { 'workshop.gateCustomerApproval': false })
+  await withTenant(harness.handle.db, { userId: SEED.systemUserId, orgId: SEED.orgId, branchId: null, role: 'owner', scope: 'platform' } as Principal, async (tx) => {
+    for (const role of ['owner', 'manager', 'accountant'] as const) await insertUser(tx, { id: principalId(role), role })
+  })
+  await platformSql(async (q) => {
+    await q`insert into customers (id, org_id, branch_id, name, phone, type) values
+              (${ids.insurer1Customer}, ${SEED.orgId}, null, ${`Tawuniya Test ${SUFFIX}`}, ${`+96654${SUFFIX}01`}, 'individual'),
+              (${ids.insurer2Customer}, ${SEED.orgId}, null, ${`Bupa Test ${SUFFIX}`}, ${`+96654${SUFFIX}02`}, 'individual'),
+              (${ids.insurer3Customer}, ${SEED.orgId}, null, ${`Walaa Test ${SUFFIX}`}, ${`+96654${SUFFIX}03`}, 'individual'),
+              (${ids.holder}, ${SEED.orgId}, ${SEED.mainBranchId}, 'Policy holder', ${`+96655${SUFFIX}01`}, 'individual'),
+              (${ids.other}, ${SEED.orgId}, ${SEED.mainBranchId}, 'Someone else', ${`+96655${SUFFIX}02`}, 'individual')`
+    const rows = await q`select id, customer_id from partners where customer_id in (${ids.insurer1Customer}, ${ids.insurer2Customer}, ${ids.insurer3Customer})`
+    const of = (c: string) => String(rows.find((r) => r.customer_id === c)!.id)
+    partners.i1 = of(ids.insurer1Customer)
+    partners.i2 = of(ids.insurer2Customer)
+    partners.i3 = of(ids.insurer3Customer)
+    await q`update partners set is_company = true, vat_number = '310000000000003', street = 'Olaya Street', building_number = '4321',
+              district = 'Olaya', city = 'Riyadh', postal_code = '12211' where id in (${partners.i1}, ${partners.i2}, ${partners.i3})`
+    await q`insert into users (id, org_id, branch_id, email, name, role, payer_partner_id) values
+              (${ids.assessor1}, ${SEED.orgId}, null, ${`${ids.assessor1.toLowerCase()}@insurer.test`}, 'Assessor One', 'insurer_assessor', ${partners.i1}),
+              (${ids.assessor2}, ${SEED.orgId}, null, ${`${ids.assessor2.toLowerCase()}@insurer.test`}, 'Assessor Two', 'insurer_assessor', ${partners.i2})`
+    await q`insert into vehicles (id, org_id, branch_id, plate, make_model, customer_id)
+              values (${ids.vehicle}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`INS${SUFFIX}`}, 'Kia Sportage 2024', ${ids.holder})`
+  })
+  owner = await harness.token('owner')
+  manager = await harness.token('manager')
+  accountant = await harness.token('accountant')
+  assessor1 = await harness.token('insurer_assessor', { sub: ids.assessor1, branchId: null, name: 'Assessor One' })
+  assessor2 = await harness.token('insurer_assessor', { sub: ids.assessor2, branchId: null, name: 'Assessor Two' })
+  policyholder = await harness.token('customer', { customerId: ids.holder })
+  stranger = await harness.token('customer', { customerId: ids.other })
+}, 180_000)
+
+afterAll(async () => {
+  await admin?.end({ timeout: 5 })
+  await harness?.close()
+})
+
+describe('the claim, the insurer, release and settlement', () => {
+  let jobId: string
+  let estimateId: string
+  let version: EstimateVersion
+  let claimId: string
+  let insurerInvoiceId: string
+  let customerInvoiceId: string
+
+  it('I1: refuses an unreachable deductible, an insurer with no assessor, and edits after submission', async () => {
+    ;({ jobId, estimateId, version } = await insuranceCard())
+    const odd = await send('PUT', `/jobs/${jobId}/insurance-claim`, accountant, claimBody(partners.i1, 311_500))
+    expect(odd.statusCode).toBe(422)
+    expect(bilingual(odd).field).toBe('deductibleHalalas')
+
+    expect((await send('PUT', `/jobs/${jobId}/insurance-claim`, await harness.token('technician'), claimBody(partners.i1))).statusCode).toBe(403)
+
+    const noAccount = await send('PUT', `/jobs/${jobId}/insurance-claim`, accountant, claimBody(partners.i3))
+    expect(noAccount.statusCode, noAccount.body).toBe(200)
+    const refused = await send('POST', `/jobs/${jobId}/insurance-claim/submit`, accountant, {})
+    expect(refused.statusCode).toBe(409)
+    bilingual(refused)
+
+    const put = await send('PUT', `/jobs/${jobId}/insurance-claim`, accountant, claimBody(partners.i1))
+    expect(put.statusCode, put.body).toBe(200)
+    const draft = put.json() as { claim: { code: string; claimId: string }; stage: string; coverage: { totalHalalas: number; deductibleHalalas: number; insurerShareHalalas: number }; suggestion: { label: string; lineIds: string[] } | null; canSubmit: boolean }
+    expect(draft.claim.code).toMatch(/^CLM-\d{4}-\d{4,}$/)
+    expect(draft.stage).toBe('submit')
+    expect(draft.coverage).toEqual({ totalHalalas: 103_500, deductibleHalalas: 50_000, insurerShareHalalas: 53_500 })
+    expect(draft.suggestion?.label).toBe('اقتراح فقط · Suggestion only')
+    expect(draft.suggestion?.lineIds).toEqual([version.lines[2]!.id])
+    expect(draft.canSubmit).toBe(true)
+    claimId = draft.claim.claimId
+
+    const submitted = await send('POST', `/jobs/${jobId}/insurance-claim/submit`, accountant, {})
+    expect(submitted.statusCode, submitted.body).toBe(200)
+    const view = submitted.json() as { stage: string; sla: { hoursLeft: number; breached: boolean } }
+    expect(view.stage).toBe('authorization')
+    expect(view.sla).toMatchObject({ hoursLeft: 23, breached: false })
+    const locked = await send('PUT', `/jobs/${jobId}/insurance-claim`, accountant, claimBody(partners.i1, 0))
+    expect(locked.statusCode).toBe(409)
+    bilingual(locked)
+  })
+
+  it('repair waits for the authorization; staff never decide; another insurer sees nothing', async () => {
+    const early = await move(jobId, 'repair')
+    expect(early.statusCode).toBe(422)
+    expect(early.json()).toMatchObject({ error: { field: 'startWork.insurer_authorization' } })
+
+    const staffPortal = await send('POST', `/portal/insurer/claims/${claimId}/decision`, owner, { action: 'reject', reason: 'No' })
+    expect(staffPortal.statusCode).toBe(403)
+    const staffView = await send('GET', `/portal/insurer/claims/${claimId}`, owner)
+    expect(staffView.statusCode).toBe(403)
+    bilingual(staffView)
+    const sent = (await send('GET', `/estimates/${estimateId}/versions`, owner)).json() as { rows: EstimateVersion[] }
+    const live = sent.rows.find((v) => v.id === version.id)!
+    expect(live.status).toBe('sent')
+    const staffDecide = await send('POST', `/estimate-versions/${version.id}/decisions`, manager, {
+      decisions: live.lines.map((l) => ({ lineId: l.id, decision: 'approved' })),
+    })
+    expect(staffDecide.statusCode).toBe(403)
+
+    expect(((await send('GET', '/portal/insurer/claims', assessor2)).json() as { claimId: string }[]).some((c) => c.claimId === claimId)).toBe(false)
+    const foreign = await send('GET', `/portal/insurer/claims/${claimId}`, assessor2)
+    expect(foreign.statusCode).toBe(404)
+    bilingual(foreign)
+    expect((await send('POST', `/portal/insurer/claims/${claimId}/decision`, assessor2, { action: 'reject', reason: 'x' })).statusCode).toBe(404)
+  })
+
+  it('I2: the assessor reviews (Najm unverified, never matched) and decides every line', async () => {
+    const queue = (await send('GET', '/portal/insurer/claims?filter=new', assessor1)).json() as { claimId: string; state: string }[]
+    expect(queue.find((c) => c.claimId === claimId)?.state).toBe('awaiting_review')
+    const review = await send('GET', `/portal/insurer/claims/${claimId}`, assessor1)
+    expect(review.statusCode, review.body).toBe(200)
+    const r = review.json() as { validation: { najmMatched: string; linesWithoutPhoto: string[] }; totals: { requestedTotalHalalas: number } }
+    expect(r.validation.najmMatched).toBe('unverified')
+    expect(r.validation.linesWithoutPhoto).toEqual([version.lines[2]!.id])
+    expect(r.totals.requestedTotalHalalas).toBe(103_500)
+    expect(review.body).not.toMatch(/cost/i)
+
+    const [bumper, fit, paint] = version.lines
+    const missing = await send('POST', `/portal/insurer/claims/${claimId}/decision`, assessor1, {
+      action: 'approve',
+      decisions: [{ lineId: bumper!.id, decision: 'approved' }],
+    })
+    expect(missing.statusCode).toBe(422)
+    expect(bilingual(missing).field).toBe('decisions')
+    const above = await send('POST', `/portal/insurer/claims/${claimId}/decision`, assessor1, {
+      action: 'approve',
+      decisions: [
+        { lineId: bumper!.id, decision: 'approved' },
+        { lineId: fit!.id, decision: 'adjusted', approvedHalalas: 30_000 },
+        { lineId: paint!.id, decision: 'approved' },
+      ],
+    })
+    expect(above.statusCode).toBe(422)
+    bilingual(above)
+    const noReason = await send('POST', `/portal/insurer/claims/${claimId}/decision`, assessor1, { action: 'reject' })
+    expect(noReason.statusCode).toBe(422)
+    bilingual(noReason)
+
+    const body = {
+      action: 'approve',
+      decisions: [
+        { lineId: bumper!.id, decision: 'approved' },
+        { lineId: fit!.id, decision: 'adjusted', approvedHalalas: 20_000, reason: 'Panel rate' },
+        { lineId: paint!.id, decision: 'approved' },
+      ],
+      conditions: 'OEM bumper only',
+    }
+    const approved = await send('POST', `/portal/insurer/claims/${claimId}/decision`, assessor1, body)
+    expect(approved.statusCode, approved.body).toBe(200)
+    const result = approved.json() as { state: string; authorizationCode: string; replayed: boolean; totals: Record<string, number> }
+    expect(result).toMatchObject({ state: 'authorized', replayed: false })
+    expect(result.authorizationCode).toMatch(/^AUTH-\d{4}-\d{4,}$/)
+    /* 40,000 + 20,000 + 20,000 = 80,000 + 12,000 VAT = 92,000; the deductible
+     * 50,000 incl. VAT is the policyholder's; the insurer pays 42,000. */
+    expect(result.totals).toMatchObject({
+      approvedSubtotalHalalas: 80_000,
+      approvedVatHalalas: 12_000,
+      approvedTotalHalalas: 92_000,
+      deductibleHalalas: 50_000,
+      insurerPaysHalalas: 42_000,
+    })
+    const [approval] = await platformSql((q) => q`select channel, user_id from estimate_approvals where version_id = ${version.id}`)
+    expect(approval).toMatchObject({ channel: 'portal', user_id: ids.assessor1 })
+    const decisions = await platformSql((q) => q`select action, insurer_pays_halalas from insurance_claim_decisions where claim_id = ${claimId}`)
+    expect(decisions).toEqual([{ action: 'approve', insurer_pays_halalas: '42000' }])
+
+    const replay = await send('POST', `/portal/insurer/claims/${claimId}/decision`, assessor1, body)
+    expect(replay.statusCode).toBe(200)
+    expect(replay.json()).toMatchObject({ replayed: true, state: 'authorized' })
+    const late = await send('POST', `/portal/insurer/claims/${claimId}/decision`, assessor1, { action: 'request_surveyor', reason: 'Check frame' })
+    expect(late.statusCode).toBe(409)
+    bilingual(late)
+  })
+
+  it('repair waits for the deductible; the online rails answer 503; the desk takes it once', async () => {
+    const waiting = await move(jobId, 'repair')
+    expect(waiting.statusCode).toBe(422)
+    expect(waiting.json()).toMatchObject({ error: { field: 'startWork.deductible_paid' } })
+
+    const tracker = await send('GET', `/portal/customer/claims/${claimId}`, policyholder)
+    expect(tracker.statusCode, tracker.body).toBe(200)
+    expect(tracker.json()).toMatchObject({
+      currentStep: 'deductible',
+      deductibleHalalas: 50_000,
+      deductiblePaid: false,
+      state: 'authorized',
+      deductibleInvoiceId: null,
+      deductibleTotals: { subtotalHalalas: 43_478, vatHalalas: 6_522, totalHalalas: 50_000 },
+    })
+    expect((await send('GET', `/portal/customer/claims/${claimId}`, stranger)).statusCode).toBe(404)
+    expect((await send('GET', `/portal/customer/claims/${claimId}`, owner)).statusCode).toBe(403)
+
+    const online = await send('POST', `/portal/customer/claims/${claimId}/pay-deductible`, policyholder, { rail: 'mada' })
+    expect(online.statusCode).toBe(503)
+    expect(bilingual(online).code).toBe('external_dependency_unavailable')
+    const applePay = await send('POST', `/portal/customer/claims/${claimId}/pay-deductible`, policyholder, { rail: 'apple_pay' })
+    expect(applePay.statusCode).toBe(503)
+
+    const desk = await send('POST', `/jobs/${jobId}/insurance-claim/deductible-payment`, accountant, { method: 'Mada', reference: 'POS-1' })
+    expect(desk.statusCode, desk.body).toBe(200)
+    expect((desk.json() as { repairChecks: { ok: boolean }[] }).repairChecks.every((c) => c.ok)).toBe(true)
+    const twice = await send('POST', `/jobs/${jobId}/insurance-claim/deductible-payment`, accountant, { method: 'Mada' })
+    expect(twice.statusCode).toBe(409)
+    bilingual(twice)
+    const paidAlready = await send('POST', `/portal/customer/claims/${claimId}/pay-deductible`, policyholder, { rail: 'mada' })
+    expect(paidAlready.statusCode).toBe(409)
+    bilingual(paidAlready)
+
+    expect((await move(jobId, 'repair')).statusCode).toBe(200)
+  })
+
+  it('release raises the insurer B2B and the deductible B2C, split to the halala; rework is billed to no one', async () => {
+    await finishAllLines(jobId)
+    expect((await move(jobId, 'qc')).statusCode).toBe(200)
+    const failed = await send('POST', `/jobs/${jobId}/qc-rounds`, manager, qcRound('Gap at the wing', [{ type: 'labour', description: 'Re-align bumper', qty: 1 }]))
+    expect(failed.statusCode, failed.body).toBe(201)
+    await finishAllLines(jobId)
+    expect((await move(jobId, 'qc')).statusCode).toBe(200)
+    expect((await send('POST', `/jobs/${jobId}/qc-rounds`, manager, qcRound())).statusCode).toBe(201)
+    expect((await move(jobId, 'delivery', manager)).statusCode).toBe(200)
+
+    const issued = await send('POST', `/billing/jobs/${jobId}/invoices`, owner)
+    expect(issued.statusCode, issued.body).toBe(201)
+    const rows = await platformSql((q) => q`select id, invoice_kind, customer_id, subtotal_halalas, discount_halalas, tax_halalas, total_halalas
+                                             from invoices where job_card_id = ${jobId} order by invoice_kind`)
+    expect(rows).toHaveLength(2)
+    const b2b = rows.find((r) => r.invoice_kind === 'b2b')!
+    const b2c = rows.find((r) => r.invoice_kind === 'b2c')!
+    expect(b2b).toMatchObject({ customer_id: ids.insurer1Customer, subtotal_halalas: '80000', discount_halalas: '43478', tax_halalas: '5478', total_halalas: '42000' })
+    expect(b2c).toMatchObject({ customer_id: ids.holder, subtotal_halalas: '43478', discount_halalas: '0', tax_halalas: '6522', total_halalas: '50000' })
+    expect(Number(b2b.total_halalas) + Number(b2c.total_halalas)).toBe(92_000)
+    const lines = await platformSql((q) => q`select description from invoice_lines where invoice_id = ${b2b.id}`)
+    expect(lines.map((l) => l.description)).not.toContain('Re-align bumper')
+    const raised = (await send('GET', `/portal/customer/claims/${claimId}`, policyholder)).json() as { deductibleInvoiceId: string; deductibleTotals: object }
+    expect(raised).toMatchObject({ deductibleInvoiceId: b2c.id, deductibleTotals: { subtotalHalalas: 43_478, vatHalalas: 6_522, totalHalalas: 50_000 } })
+    insurerInvoiceId = String(b2b.id)
+    customerInvoiceId = String(b2c.id)
+  })
+
+  it('I3: settlement lists the insurer invoice; a remittance allocates through billing', async () => {
+    await clear(insurerInvoiceId)
+    await clear(customerInvoiceId)
+    const board = await send('GET', `/insurance/settlement?insurerPartnerId=${partners.i1}`, accountant)
+    expect(board.statusCode, board.body).toBe(200)
+    const view = board.json() as { invoices: { invoiceId: string; paymentStatus: string; totalHalalas: number }[]; kpis: { outstandingHalalas: number } }
+    expect(view.invoices.map((i) => i.invoiceId)).toEqual([insurerInvoiceId])
+    expect(view.invoices[0]).toMatchObject({ paymentStatus: 'within_terms', totalHalalas: 42_000, outstandingHalalas: 42_000 })
+    expect(view.kpis.outstandingHalalas).toBe(42_000)
+
+    const base = { insurerPartnerId: partners.i1, receivedOn: new Date().toISOString().slice(0, 10), reference: 'RA-1' }
+    const notTheirs = await send('POST', '/insurance/remittances', accountant, { ...base, amountHalalas: 1_000, allocations: [{ invoiceId: customerInvoiceId, amountHalalas: 1_000 }] })
+    expect(notTheirs.statusCode).toBe(422)
+    bilingual(notTheirs)
+    const over = await send('POST', '/insurance/remittances', accountant, { ...base, amountHalalas: 1_000, allocations: [{ invoiceId: insurerInvoiceId, amountHalalas: 2_000 }] })
+    expect(over.statusCode).toBe(422)
+    bilingual(over)
+
+    const paid = await send('POST', '/insurance/remittances', accountant, { ...base, amountHalalas: 42_000 })
+    expect(paid.statusCode, paid.body).toBe(201)
+    const remittance = paid.json() as { code: string; matchedInvoiceIds: string[]; unallocatedHalalas: number }
+    expect(remittance.code).toMatch(/^RMT-\d{4}-\d{4,}$/)
+    expect(remittance).toMatchObject({ matchedInvoiceIds: [insurerInvoiceId], unallocatedHalalas: 0 })
+    const after = (await send('GET', `/insurance/settlement?insurerPartnerId=${partners.i1}`, accountant)).json() as { invoices: { paymentStatus: string; outstandingHalalas: number }[]; latestRemittance: { code: string } }
+    expect(after.invoices[0]).toMatchObject({ paymentStatus: 'paid', outstandingHalalas: 0 })
+    expect(after.latestRemittance.code).toBe(remittance.code)
+    expect((await send('GET', '/insurance/settlement', await harness.token('technician'))).statusCode).toBe(403)
+  })
+})
+
+describe('supplements and the surveyor', () => {
+  it('a supplement needs a new insurer decision; a surveyor request keeps it waiting', async () => {
+    const { jobId, estimateId } = await insuranceCard()
+    expect((await send('PUT', `/jobs/${jobId}/insurance-claim`, accountant, claimBody(partners.i1, 0))).statusCode).toBe(200)
+    const submitted = await send('POST', `/jobs/${jobId}/insurance-claim/submit`, accountant, {})
+    const claimId = (submitted.json() as { claim: { claimId: string } }).claim.claimId
+    const review = (await send('GET', `/portal/insurer/claims/${claimId}`, assessor1)).json() as { lines: { lineId: string }[] }
+    const surveyor = await send('POST', `/portal/insurer/claims/${claimId}/decision`, assessor1, { action: 'request_surveyor', reason: 'Check the frame' })
+    expect(surveyor.statusCode, surveyor.body).toBe(200)
+    expect(surveyor.json()).toMatchObject({ state: 'awaiting_surveyor', authorizationCode: null })
+    const approved = await send('POST', `/portal/insurer/claims/${claimId}/decision`, assessor1, {
+      action: 'approve',
+      decisions: review.lines.map((l) => ({ lineId: l.lineId, decision: 'approved' })),
+    })
+    expect(approved.statusCode, approved.body).toBe(200)
+    /* A zero deductible needs no payment: repair starts on the authorization. */
+    expect((await move(jobId, 'repair')).statusCode).toBe(200)
+
+    const sup = await send('POST', `/estimates/${estimateId}/supplements`, owner, { lines: [{ type: 'part', description: 'Bracket', qty: 1, unitHalalas: 1 }] })
+    expect(sup.statusCode, sup.body).toBe(201)
+    const again = await send('POST', `/jobs/${jobId}/insurance-claim/submit`, accountant, {})
+    expect(again.statusCode, again.body).toBe(200)
+    expect(again.json()).toMatchObject({ supplementary: true })
+    const queue = (await send('GET', '/portal/insurer/claims?filter=supplementary', assessor1)).json() as { claimId: string; supplementary: boolean; state: string }[]
+    expect(queue.find((c) => c.claimId === claimId)).toMatchObject({ supplementary: true, state: 'awaiting_review' })
+    const pending = (await send('GET', `/portal/insurer/claims/${claimId}`, assessor1)).json() as { lines: { lineId: string; decision: string }[] }
+    expect(pending.lines.every((l) => l.decision === 'pending')).toBe(true)
+  })
+})

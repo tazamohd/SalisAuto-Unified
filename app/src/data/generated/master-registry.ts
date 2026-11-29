@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-11-22'
+export const REGISTRY_GENERATED_AT = '2026-11-29'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -5098,6 +5098,63 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "inNav": false,
     "designSource": "project/workshop-flow/GoodsReceipt.dc.html",
     "designMobileSource": "project/workshop-flow/GoodsReceipt.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Parts-Desk",
+    "name": "Parts-Desk",
+    "title": "Parts-Desk",
+    "route": "/parts-desk",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "procurement",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "TESTED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Parts-Receiving",
+    "name": "Parts-Receiving",
+    "title": "Parts-Receiving",
+    "route": "/parts-receiving",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "procurement",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "TESTED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Parts-Approval",
+    "name": "Parts-Approval",
+    "title": "Parts-Approval",
+    "route": "/customer-app/parts-approval",
+    "surface": "app",
+    "shell": "CustomerAppShell",
+    "module": "portalcustomer",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "TESTED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
     "featureMapSource": null
   },
   {

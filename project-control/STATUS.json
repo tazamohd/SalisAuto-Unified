@@ -1,28 +1,28 @@
 {
-  "generatedAt": "2026-11-22",
+  "generatedAt": "2026-11-29",
   "totals": {
-    "capabilities": 471,
-    "product": 410,
+    "capabilities": 474,
+    "product": 413,
     "referenceOnly": 28,
     "externalDependency": 33,
-    "rendered": 471,
+    "rendered": 474,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 354,
-    "e2eCovered": 471,
-    "contentAsserted": 471,
+    "dataBacked": 357,
+    "e2eCovered": 474,
+    "contentAsserted": 474,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 346,
-    "hasErrorState": 340,
-    "hasEmptyState": 350,
+    "hasLoadingState": 349,
+    "hasErrorState": 343,
+    "hasEmptyState": 353,
     "hasSuccessState": 93,
-    "axeSwept": 471,
+    "axeSwept": 474,
     "successStateOwed": 0,
-    "tabletVerified": 471,
-    "arabicVerified": 471,
+    "tabletVerified": 474,
+    "arabicVerified": 474,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -30,7 +30,7 @@
     "goldenPathsFailing": 3,
     "goldenPathsUnwritten": 0,
     "crudCreate": 74,
-    "crudRead": 236,
+    "crudRead": 238,
     "crudUpdate": 73,
     "crudDelete": 47,
     "unregisteredDesigns": 0,
@@ -43,7 +43,7 @@
       "DISCOVERED": 0,
       "IMPLEMENTED": 58,
       "DATA_BACKED": 50,
-      "TESTED": 86,
+      "TESTED": 89,
       "VISUAL_VERIFIED": 0,
       "PRODUCTION_READY": 216,
       "BLOCKED": 33,
@@ -72,12 +72,12 @@
       "dataBacked": 8
     },
     "app": {
-      "total": 345,
-      "rendered": 345,
+      "total": 348,
+      "rendered": 348,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 345,
-      "dataBacked": 316
+      "e2e": 348,
+      "dataBacked": 319
     },
     "call-center": {
       "total": 2,
@@ -162,12 +162,12 @@
       "dataBacked": 11
     },
     "workshop": {
-      "total": 48,
-      "rendered": 48,
+      "total": 51,
+      "rendered": 51,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 48,
-      "dataBacked": 48
+      "e2e": 51,
+      "dataBacked": 51
     },
     "parts": {
       "total": 11,
@@ -380,12 +380,12 @@
       "dataBacked": 21
     },
     "portalcustomer": {
-      "total": 37,
-      "rendered": 37,
+      "total": 38,
+      "rendered": 38,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 37,
-      "dataBacked": 35
+      "e2e": 38,
+      "dataBacked": 36
     },
     "customers": {
       "total": 5,
@@ -468,12 +468,12 @@
       "dataBacked": 2
     },
     "procurement": {
-      "total": 17,
-      "rendered": 17,
+      "total": 19,
+      "rendered": 19,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 17,
-      "dataBacked": 17
+      "e2e": 19,
+      "dataBacked": 19
     },
     "portalsupplier": {
       "total": 3,

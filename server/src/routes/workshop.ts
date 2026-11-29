@@ -38,6 +38,8 @@ import { events } from '../notify/events'
 import { announceServiceMove } from '../notifications/service-moves'
 import { offerAssignment } from './job-assignment'
 import { STATUS_FOR_STAGE, checkJobStageGates, moveJobStage } from './stage-gates'
+import { jobPayerBody } from '@salis/contract'
+import { presentPayer, setJobPayer } from '../services/jobcore/payer'
 
 function def() {
   const found = collectionByKey('jobs')
@@ -51,6 +53,28 @@ function def() {
 export { STATUS_FOR_STAGE }
 
 export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): void {
+  /* Job core C1: who pays for this job card (retail · fleet · insurance). */
+  app.get('/jobs/:id/payer', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'jobcards', 'v')
+    const { id } = request.params as { id: string }
+    return withTenant(deps.db, principal, async (tx) => presentPayer(await loadJob(tx, id)))
+  })
+
+  app.put('/jobs/:id/payer', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'jobcards', 'e')
+    const parsed = jobPayerBody.safeParse(request.body ?? {})
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw badRequest(issue?.message ?? 'Invalid payer.', issue?.path.join('.'))
+    }
+    const { id } = request.params as { id: string }
+    return withTenant(deps.db, principal, async (tx) =>
+      setJobPayer(tx, principal, await loadJob(tx, id, { forUpdate: true }), parsed.data, metaOf(request)),
+    )
+  })
+
   app.post('/jobs/:id/transition', async (request) => {
     const principal = principalOf(request)
     /* A caller with no authority over job cards at all is refused before the

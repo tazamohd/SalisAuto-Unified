@@ -92,6 +92,8 @@ import {
 } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
 import { assertTransition } from '../writers'
+import { recordGoodsReceipt, type ReceivedLine } from '../services/parts/flow'
+import { stockOps } from './parts-flow'
 
 const MODULE = 'procurement'
 
@@ -697,9 +699,8 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
         .for('update')
       const byId = new Map(lines.map((line) => [line.id, line]))
 
-      /* One id for this receipt event. It is not a stored entity — receiving
-       * books against the order's lines — but the ledger posting needs a
-       * source id to be traceable back to what produced it. */
+      /* One id for this receipt event: the ledger posting's source id and,
+       * since C4 (drizzle/0172), the id of the GRN row it writes. */
       const receiptId = ulid()
 
       /* Where the received goods went. Every line lands in exactly one of
@@ -715,10 +716,26 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
       const notStocked: { lineId: string; partSku: string | null; reason: string }[] = []
       let stockedValueHalalas = 0
       let unstockedValueHalalas = 0
+      /* C4: what this receipt's GRN records, line by line. */
+      const grnLines: ReceivedLine[] = []
 
-      for (const receipt of input.lines) {
-        const line = byId.get(receipt.lineId)
+      for (const entry of input.lines) {
+        const line = byId.get(entry.lineId)
         if (!line) throw badRequest('That line is not on this purchase order.', 'lineId')
+        /* C4: units damaged on arrival are recorded on the GRN and go back to
+         * the supplier; only the accepted rest counts toward the order, is
+         * stocked and is owed. With no damage this is the receipt as before. */
+        const damagedQty = entry.damagedQty ?? 0
+        const receipt = { lineId: entry.lineId, qty: entry.qty - damagedQty }
+        grnLines.push({
+          purchaseOrderLineId: line.id,
+          receivedQty: entry.qty,
+          damagedQty,
+          binLocation: entry.binLocation ?? null,
+          unitCostHalalas: Number(line.unitPriceHalalas),
+          partId: null,
+        })
+        if (receipt.qty === 0) continue
         const outcome = checkReceive({
           orderedQty: line.qty,
           receivedQty: line.receivedQty,
@@ -828,6 +845,7 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
           qty: receipt.qty,
           onHand: movedPart.onHand,
         })
+        grnLines[grnLines.length - 1]!.partId = part.id
         stockedValueHalalas += lineValue
       }
 
@@ -843,6 +861,15 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
             isNull(purchaseOrderLines.deletedAt),
           ),
         )
+      const goodsReceipt = await recordGoodsReceipt(
+        tx,
+        principal,
+        receiptId,
+        { id: order.id, supplierId: order.supplierId, branchId: order.branchId },
+        grnLines,
+        { photoRefs: input.photoRefs ?? [], note: input.reason ?? null },
+        stockOps(deps, tx, principal, request),
+      )
       const complete = after.every((line) => line.receivedQty >= line.qty)
       const nextStatus = complete ? 'received' : 'receiving'
       /* Backstop against the table; the entry check above already admitted
@@ -915,7 +942,11 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
         before: { status: order.status },
         after: {
           status: updated.status,
-          received: input.lines.map((line: (typeof input.lines)[number]) => ({ lineId: line.lineId, qty: line.qty })),
+          received: input.lines.map((line: (typeof input.lines)[number]) => ({
+            lineId: line.lineId,
+            qty: line.qty,
+            damagedQty: line.damagedQty ?? 0,
+          })),
           overReceiptApproved: input.overReceiptApproved ?? false,
           /* Both outcomes on the audit row, not just the happy one: "which of
            * these actually reached the shelf" has to be answerable afterwards
@@ -931,6 +962,7 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
         ...(presentRow(poDef(), principal, updated as Record<string, unknown>) as Record<string, unknown>),
         stocked,
         notStocked,
+        goodsReceipt,
       }
       await recordResult(tx, {
         orgId: principal.orgId,
