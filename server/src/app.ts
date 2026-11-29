@@ -183,6 +183,7 @@ import {
   createMessageLedger,
   createSmsSender,
   messagingTransportFor,
+  twilioClient,
   unifonicClient,
   type MessagingTransport,
 } from './integrations/messaging'
@@ -557,7 +558,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const obdBridge = deps.obdBridge ?? obdBridgeFor(integrationConfig)
   const partsCatalog = deps.partsCatalog ?? partsCatalogFor(integrationConfig)
   const messageLedger = createMessageLedger(deps.db, integrationConfig.MESSAGING_PER_NUMBER_PER_HOUR)
-  const unifonic = integrationConfig.messagingConfigured ? unifonicClient(integrationConfig) : null
+  /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp)
+   * or Twilio (SMS only). Both are live-only and refuse with 503 when their
+   * credentials are missing, never a simulated send. */
+  const unifonic = integrationConfig.messagingConfigured
+    ? integrationConfig.MESSAGING_TRANSPORT === 'twilio'
+      ? twilioClient(integrationConfig)
+      : unifonicClient(integrationConfig)
+    : null
   const messagingTransport =
     deps.messagingTransport ??
     messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)

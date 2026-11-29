@@ -9,6 +9,7 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { formatSar } from '@/components/ui/Money'
 import { EmptyState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { portalApi, type SupplierOverview } from '@/data/repository'
 import { LiveOnlyNotice, NotTrackedNote, PortalLoadError, PortalPage, sarFrom } from '../portal-live'
 
@@ -30,11 +31,28 @@ type Quote = SupplierOverview['quotations'][number]
 
 export function VendorSupplierPortal() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const overview = useQuery<SupplierOverview>({
     queryKey: ['portal', 'supplier', 'overview'],
     queryFn: () => portalApi!.supplierOverview(),
     enabled: portalApi !== null,
   })
+
+  /* A list block. On a desktop each list sits in its own card around a table;
+   * on a phone the rows are already cards, so the block is a bare titled
+   * section instead of a card holding cards. */
+  const block = (title: string, body: ReactNode) =>
+    isMobile ? (
+      <section className="flex flex-col gap-3">
+        <h2 className="m-0 text-sm font-semibold text-heading">{t(title)}</h2>
+        {body}
+      </section>
+    ) : (
+      <Card className="rounded-2xl p-4 shadow-sm">
+        <h2 className="mb-3 mt-0 text-sm font-semibold text-heading">{t(title)}</h2>
+        {body}
+      </Card>
+    )
 
   const frame = (body: ReactNode) => (
     <PortalPage icon="Store" title={t('Vendor Portal')} subtitle={t('Orders, deliveries, and performance metrics')}>
@@ -115,9 +133,9 @@ export function VendorSupplierPortal() {
         ))}
       </div>
 
-      <Card className="rounded-2xl p-4 shadow-sm">
-        <h2 className="mb-3 mt-0 text-sm font-semibold text-heading">{t('Purchase orders sent to you')}</h2>
-        {data.purchaseOrders.length === 0 ? (
+      {block(
+        'Purchase orders sent to you',
+        data.purchaseOrders.length === 0 ? (
           <EmptyState icon="ShoppingCart" title={t('No purchase orders yet')} description={t('Orders the workshop sends you appear here.')} />
         ) : (
           <DataTable
@@ -128,17 +146,18 @@ export function VendorSupplierPortal() {
             mobileCard={(o) => (
               <>
                 <MobileCardHeader title={o.code} trailing={<StatusBadge value={o.status} label={t(o.status)} />} />
-                <MobileCardRow label={t('Received')} value={`${o.receivedQty} / ${o.qty}`} />
-                <MobileCardRow label={t('Total')} value={formatSar(sarFrom(o.totalHalalas))} />
+                <MobileCardRow label={t('Received')} value={<span dir="ltr" className="font-mono">{o.receivedQty} / {o.qty}</span>} />
+                <MobileCardRow label={t('Expected')} value={o.expectedAt ? <span dir="ltr" className="font-mono">{o.expectedAt.slice(0, 10)}</span> : '—'} />
+                <MobileCardRow label={t('Total')} value={<span dir="ltr" className="font-mono">{formatSar(sarFrom(o.totalHalalas))}</span>} />
               </>
             )}
           />
-        )}
-      </Card>
+        ),
+      )}
 
-      <Card className="rounded-2xl p-4 shadow-sm">
-        <h2 className="mb-3 mt-0 text-sm font-semibold text-heading">{t('Open parts requests')}</h2>
-        {data.openRequests.length === 0 ? (
+      {block(
+        'Open parts requests',
+        data.openRequests.length === 0 ? (
           <EmptyState icon="FileQuestion" title={t('No open requests')} description={t('Parts requests addressed to you or broadcast to the network appear here.')} />
         ) : (
           <DataTable
@@ -151,15 +170,17 @@ export function VendorSupplierPortal() {
                 <MobileCardHeader title={r.partName} trailing={<StatusBadge value={r.status} label={t(r.status)} />} />
                 <MobileCardRow label={t('Request')} value={r.code} />
                 <MobileCardRow label={t('Qty')} value={String(r.qty)} />
+                <MobileCardRow label={t('Needed by')} value={r.neededBy ? <span dir="ltr" className="font-mono">{r.neededBy}</span> : '—'} />
+                <MobileCardRow label={t('Sent to')} value={r.addressedToYou ? t('You') : t('Whole network')} />
               </>
             )}
           />
-        )}
-      </Card>
+        ),
+      )}
 
-      <Card className="rounded-2xl p-4 shadow-sm">
-        <h2 className="mb-3 mt-0 text-sm font-semibold text-heading">{t('Your quotations')}</h2>
-        {data.quotations.length === 0 ? (
+      {block(
+        'Your quotations',
+        data.quotations.length === 0 ? (
           <EmptyState icon="Tag" title={t('No quotations yet')} description={t('Quotations you send on network requests appear here.')} />
         ) : (
           <DataTable
@@ -174,8 +195,8 @@ export function VendorSupplierPortal() {
               </>
             )}
           />
-        )}
-      </Card>
+        ),
+      )}
 
       <NotTrackedNote>
         {t('Delivery performance is not shown: an order records when it was expected, but not when each delivery arrived, so an on-time rate would be invented.')}

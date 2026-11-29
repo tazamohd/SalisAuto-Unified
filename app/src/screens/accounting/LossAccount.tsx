@@ -3,7 +3,8 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Card } from '@/components/ui/Card'
 import { formatSar } from '@/components/ui/Money'
 import { EmptyState } from '@/components/ui/States'
-import { MobileCardHeader } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileFilterDrawer, MobilePageHeader, MobileTotals } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { financeStatements, type LedgerAccount } from '@/data/repository'
 import { fromHalalas } from '@/screens/finance/money'
@@ -22,20 +23,30 @@ import { useFinancialStatements } from './useFinanceStatements'
  *  that — and a loss is shown as a loss, in orange, not rounded away. */
 export function LossAccount() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const { choice, setChoice, query } = usePeriodChoice()
   const report = useFinancialStatements(query)
   const data = report.data
 
-  const header = (
+  const period = financeStatements ? (
+    <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} />
+  ) : null
+
+  /* On a phone the period picker goes behind the header's filter trigger:
+   * it is a select wide enough to push this page sideways at 390px. */
+  const header = isMobile ? (
+    <MobilePageHeader
+      icon="TrendingDown"
+      title="Profit and Loss Account"
+      subtitle="Revenue and expense for the period, from the posted ledger"
+      actions={period ? <MobileFilterDrawer label="Filters">{period}</MobileFilterDrawer> : null}
+    />
+  ) : (
     <FeatureHeader
       icon="TrendingDown"
       title="Profit and Loss Account"
       subtitle="Revenue and expense for the period, from the posted ledger"
-      actions={
-        financeStatements ? (
-          <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} />
-        ) : null
-      }
+      actions={period}
     />
   )
 
@@ -120,7 +131,14 @@ export function LossAccount() {
             </Card>
           ) : (
             <>
-              <StatRow stats={stats} />
+              {isMobile ? (
+                <MobileTotals
+                  label="Totals"
+                  items={stats.map((stat) => ({ label: stat.label, value: stat.value, attention: stat.tone === 'warning' }))}
+                />
+              ) : (
+                <StatRow stats={stats} />
+              )}
               <Section title="Revenue" subtitle="Credits less debits on each revenue account">
                 {table('Revenue', 'Revenue accounts')}
               </Section>
