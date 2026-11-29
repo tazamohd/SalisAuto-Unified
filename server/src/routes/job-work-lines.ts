@@ -51,9 +51,21 @@ export async function approvedWorkLines(tx: Tx, jobCardId: string): Promise<JobW
     .where(
       and(
         eq(estimates.jobCardId, jobCardId),
-        eq(estimates.status, 'approved'),
         isNull(estimates.deletedAt),
         isNull(estimateLines.deletedAt),
+        /* Job core (0171): a line on a version is work once its payer approved
+         * it (in full or adjusted) or it is rework, and its version is live; a
+         * pending supplement line waits and a rejected one is not done. A line
+         * with no version is the legacy shape and follows its estimate. */
+        sql`(
+          (${estimateLines.versionId} is null and ${estimates.status} = 'approved')
+          or (
+            ${estimateLines.versionId} is not null
+            and (${estimateLines.payerDecision} in ('approved','adjusted') or ${estimateLines.isRework})
+            and exists (select 1 from estimate_versions v
+                         where v.id = ${estimateLines.versionId} and v.status <> 'superseded' and v.deleted_at is null)
+          )
+        )`,
       ),
     )
     .orderBy(asc(estimates.createdAt), asc(estimateLines.sort))

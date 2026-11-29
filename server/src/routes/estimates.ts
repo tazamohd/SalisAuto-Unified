@@ -26,6 +26,8 @@ import {
   requirePermission,
 } from '../security/permissions'
 import { settleFindingsForLines } from '../services/finding-review'
+import { followLegacyDecision, legacyLineVersion } from '../services/jobcore/versions'
+import { registerEstimateVersionRoutes } from './estimate-versions'
 import { presentRow, type RouteDeps } from './collections'
 
 function def() {
@@ -41,6 +43,9 @@ function declinedJobsDef() {
 }
 
 export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): void {
+  /* Job core C1: versions, supplements and the payer's line decisions. */
+  registerEstimateVersionRoutes(app, deps)
+
   app.post('/estimates', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'estimates', 'c')
@@ -186,6 +191,10 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
           before.discountHalalas,
         )
         Object.assign(patch, totals)
+        /* Job core (0171): once an estimate has a version job core wrote, its
+         * lines change only through a new version or a supplement — replacing
+         * them here would erase the payer's recorded decisions. */
+        const versionId = await legacyLineVersion(tx, before.id)
         await tx.delete(estimateLines).where(eq(estimateLines.estimateId, before.id))
         await tx.insert(estimateLines).values(
           parsed.data.lines.map((line: (typeof parsed.data.lines)[number], index: number) => ({
@@ -200,6 +209,8 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
             unitPriceHalalas: line.unitPriceHalalas,
             partSku: line.partSku ?? null,
             sort: index,
+            versionId,
+            lineType: line.kind,
             createdBy: principal.userId,
             updatedBy: principal.userId,
           })),
@@ -295,6 +306,7 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
         .where(and(eq(estimates.id, before.id), eq(estimates.version, before.version)))
         .returning()
       if (!after) throw conflict('This estimate changed since you loaded it.')
+      await followLegacyDecision(tx, principal, after.id, 'approved')
 
       await writeAudit(tx, {
         actor: principal,
@@ -337,6 +349,7 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
         .where(and(eq(estimates.id, before.id), eq(estimates.version, before.version)))
         .returning()
       if (!after) throw conflict('This estimate changed since you loaded it.')
+      await followLegacyDecision(tx, principal, after.id, 'rejected')
 
       await writeAudit(tx, {
         actor: principal,

@@ -67,6 +67,7 @@ import {
   creditNotes,
   discountCodeRedemptions,
   estimateLines,
+  estimateVersions,
   estimates,
   invoiceLines,
   invoices,
@@ -539,11 +540,26 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
           throw conflict(`${estimate.code} has already been invoiced as ${existing.code}.`)
         }
 
-        const lines = await tx
-          .select()
-          .from(estimateLines)
-          .where(and(eq(estimateLines.estimateId, estimate.id), isNull(estimateLines.deletedAt)))
-          .orderBy(estimateLines.sort)
+        /* Job core (0171): only billable lines reach the invoice. A legacy
+         * line (no version) is billed as it stands; a version line is billed
+         * once its payer approved it — at the approved amount when adjusted —
+         * and never when it is rework, pending, rejected or superseded. */
+        const lines = (
+          await tx
+            .select({ line: estimateLines, versionStatus: estimateVersions.status })
+            .from(estimateLines)
+            .leftJoin(estimateVersions, eq(estimateVersions.id, estimateLines.versionId))
+            .where(and(eq(estimateLines.estimateId, estimate.id), isNull(estimateLines.deletedAt)))
+            .orderBy(estimateLines.sort)
+        ).flatMap(({ line, versionStatus }) => {
+          if (line.versionId === null) return [line]
+          if (line.isRework || versionStatus === 'superseded') return []
+          if (line.payerDecision === 'approved') return [line]
+          if (line.payerDecision === 'adjusted' && line.approvedHalalas !== null) {
+            return [{ ...line, qty: 1, unitPriceHalalas: line.approvedHalalas }]
+          }
+          return []
+        })
         if (lines.length === 0) {
           throw ruleViolated('That estimate has no lines to invoice.', 'lines')
         }
