@@ -1857,7 +1857,7 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "All gates clear": "جميع البوابات مفتوحة",
   "Estimate lines and payer decisions": "بنود التقدير وقرارات الجهة الدافعة",
   "Lines still pending": "بنود بانتظار القرار",
-  "Cannot exceed the requested amount": "لا يمكن أن يتجاوز المبلغ المطلوب",
+  "Must be lower than the requested amount": "يجب أن يكون أقل من المبلغ المطلوب",
   "A reason is required": "السبب مطلوب",
   "Adjusted": "معدّل",
   "Road test": "تجربة القيادة",

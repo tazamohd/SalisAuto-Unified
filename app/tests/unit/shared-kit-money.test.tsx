@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
 import { MoneySummary, summariseHalalas } from '@/components/ui/MoneySummary'
-import { computeDecisionTotals, type DecisionLine } from '@/components/ui/LineDecisionTable'
+import { LineDecisionTable, computeDecisionTotals, type DecisionLine } from '@/components/ui/LineDecisionTable'
 import { renderWithProviders } from '../helpers/render'
 
 const line = (over: Partial<DecisionLine>): DecisionLine => ({
@@ -45,6 +45,18 @@ describe('LineDecisionTable totals', () => {
       line({ id: 'd', totalHalalas: 7000, decision: 'pending' }),
     ])
     expect(totals).toEqual({ requestedHalalas: 42000, approvedHalalas: 25000, pendingCount: 1 })
+  })
+
+  it('flags an adjusted amount equal to or above the requested amount', () => {
+    renderWithProviders(
+      <LineDecisionTable
+        lines={[line({ decision: 'adjusted', approvedHalalas: 10000, reason: 'x', descriptionAr: 'تيل فرامل' })]}
+        onLineChange={() => {}}
+      />
+    )
+    expect(screen.getByText('Must be lower than the requested amount')).toBeTruthy()
+    expect(screen.getByText('تيل فرامل')).toBeTruthy()
+    expect(screen.getByText('Brake pads')).toBeTruthy()
   })
 
   it('never approves more than was requested', () => {

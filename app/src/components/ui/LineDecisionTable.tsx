@@ -13,6 +13,8 @@ export interface DecisionLine {
   id: string
   type: LineType
   description: string
+  /** Arabic name of the line; shown first, with `description` beneath. */
+  descriptionAr?: string | null
   qty: number
   unitHalalas: number
   totalHalalas: number
@@ -145,14 +147,21 @@ function Row({ line, editable, onChange }: { line: DecisionLine; editable: boole
   const { t } = usePreferences()
   const needsReason = line.decision === 'adjusted' || line.decision === 'rejected'
   const reasonMissing = needsReason && !(line.reason ?? '').trim()
-  const over = line.decision === 'adjusted' && (line.approvedHalalas ?? 0) > line.totalHalalas
+  const over = line.decision === 'adjusted' && (line.approvedHalalas ?? 0) >= line.totalHalalas
   const cell = 'px-3 py-2 align-top border-t border-border'
   const nameFor = (field: string) => `${field} · ${line.description}`
   return (
     <tr>
       <td className={cell}>
         <div className="flex flex-col gap-1">
-          <span className="text-body">{line.description}</span>
+          {line.descriptionAr && line.descriptionAr !== line.description ? (
+            <span className="flex flex-col">
+              <span lang="ar" className="text-body">{line.descriptionAr}</span>
+              <span lang="en" className="text-xs text-muted">{line.description}</span>
+            </span>
+          ) : (
+            <span className="text-body">{line.description}</span>
+          )}
           <span className="flex flex-wrap items-center gap-2">
             <StatusChip variant="neutral">{t(TYPE_LABEL[line.type])}</StatusChip>
             {line.photoCount > 0 ? (
@@ -199,7 +208,7 @@ function Row({ line, editable, onChange }: { line: DecisionLine; editable: boole
         ) : (
           <Money halalas={lineApprovedHalalas(line)} />
         )}
-        {over ? <p className="m-0 mt-1 text-xs text-orange-ink">{t('Cannot exceed the requested amount')}</p> : null}
+        {over ? <p className="m-0 mt-1 text-xs text-orange-ink">{t('Must be lower than the requested amount')}</p> : null}
       </td>
       <td className={cell}>
         {needsReason && editable ? (
