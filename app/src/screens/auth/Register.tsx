@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { cn } from '@/lib/cn'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
@@ -13,6 +13,15 @@ import { destinationFor } from '@/data/rbac'
 import { ORGANIZATION_KINDS, type OrganizationKind } from '@/data/organization-kinds'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/** The kind named in `?kind=`, when it is one this form registers. The
+ *  public site's per-industry registration pages link here with it, so a
+ *  fleet operator arrives with "Fleet operator" already chosen. Anything
+ *  else — missing, misspelt, or a kind that does not exist — falls back to
+ *  `garage`, the form's own default; the visitor can still change it. */
+export function kindFromQuery(value: string | null): OrganizationKind {
+  return value && (ORGANIZATION_KINDS as readonly string[]).includes(value) ? (value as OrganizationKind) : 'garage'
+}
 
 /** What the form says for each kind of business it can register. The kind
  *  itself (`ORGANIZATION_KINDS`) is the contract's; this is the copy — the
@@ -129,8 +138,9 @@ export function Register() {
   const navigate = useNavigate()
   const { register } = useSession()
   const [busy, setBusy] = useState(false)
+  const [params] = useSearchParams()
 
-  const [kind, setKind] = useState<OrganizationKind>('garage')
+  const [kind, setKind] = useState<OrganizationKind>(() => kindFromQuery(params.get('kind')))
   const [organizationName, setOrganizationName] = useState('')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
