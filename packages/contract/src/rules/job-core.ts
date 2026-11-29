@@ -28,15 +28,18 @@ function toMoneyTotals(lines: readonly LineInput[]): MoneyTotals {
 }
 
 /** The lines that may be billed, as invoice inputs: approved lines as they
- *  stand, adjusted lines at the approved amount (one unit of it), and nothing
- *  for a rework, pending or rejected line. */
+ *  stand, adjusted lines at the approved amount (one unit of it) but never
+ *  above what the line asked for, and nothing for a rework, pending or
+ *  rejected line. The server refuses an adjusted amount at or above the
+ *  request; the cap here keeps the rule safe for any caller that does not. */
 export function billableLineInputs<T extends VersionLineFacts>(lines: readonly T[]): { line: T; input: LineInput }[] {
   const out: { line: T; input: LineInput }[] = []
   for (const line of lines) {
     if (line.rework) continue
     if (line.decision === 'approved') out.push({ line, input: { qty: line.qty, unitPriceHalalas: line.unitHalalas } })
     else if (line.decision === 'adjusted' && line.approvedHalalas !== null) {
-      out.push({ line, input: { qty: 1, unitPriceHalalas: line.approvedHalalas } })
+      const requested = lineAmountHalalas({ qty: line.qty, unitPriceHalalas: line.unitHalalas })
+      out.push({ line, input: { qty: 1, unitPriceHalalas: Math.min(line.approvedHalalas, requested) } })
     }
   }
   return out
@@ -44,7 +47,8 @@ export function billableLineInputs<T extends VersionLineFacts>(lines: readonly T
 
 /** Requested and approved subtotal / VAT / total for one version.
  *  Rework lines contribute 0 to both; rejected and pending lines contribute 0
- *  to the approved side; an adjusted line contributes its approved amount. */
+ *  to the approved side; an adjusted line contributes its approved amount,
+ *  capped at what it asked for. */
 export function computeVersionTotals(lines: readonly VersionLineFacts[]): VersionTotals {
   const requested = lines.filter((l) => !l.rework).map((l) => ({ qty: l.qty, unitPriceHalalas: l.unitHalalas }))
   return {

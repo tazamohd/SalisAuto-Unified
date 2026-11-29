@@ -400,32 +400,46 @@ describe('the release gate', () => {
     expect(refused.json()).toMatchObject({ error: { field: 'startWork.payer_rules' } })
   })
 
-  it('binds a legacy retail card too: no approved estimate, or no full legacy QC pass, blocks delivery whatever the toggles', async () => {
+  it('binds a legacy retail card too: QC is never vacuous, and an estimate on the card must be approved', async () => {
     await presetOrgDecisions(harness.env, { 'workshop.gateQcRecorded': false })
     try {
       const qcPass = (jobId: string) =>
         platformSql((q) => q`
           insert into quality_control (id, org_id, branch_id, job_card_id, status, passed, result, checklist)
           values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${jobId}, 'completed', true, 'pass', '[]'::jsonb)`)
+      const toQc = async (jobId: string, from: readonly string[]) => {
+        for (const stage of from) expect((await move(jobId, stage)).statusCode).toBe(200)
+      }
 
+      /* No estimate at all: nothing for a payer to decide, but QC still binds. */
       const bare = (await send('POST', '/jobs', owner, { customerName: `Legacy ${ulid()}`, vehicleLabel: 'Kia Rio 2020', service: 'repair' })).json() as { _id: string }
-      for (const stage of ['inspection', 'estimate', 'repair', 'qc']) expect((await move(bare._id, stage)).statusCode).toBe(200)
+      await toQc(bare._id, ['inspection', 'estimate', 'repair', 'qc'])
+      const noQc = await move(bare._id, 'delivery', manager)
+      expect(noQc.statusCode).toBe(422)
+      expect(noQc.json()).toMatchObject({ error: { field: 'releaseGate.qc_passed' } })
       await qcPass(bare._id)
-      const noEstimate = await move(bare._id, 'delivery', manager)
-      expect(noEstimate.statusCode).toBe(422)
-      expect(noEstimate.json()).toMatchObject({ error: { field: 'releaseGate.lines_decided' } })
+      expect((await move(bare._id, 'delivery', manager)).statusCode).toBe(200)
 
+      /* An estimate nobody approved: the work is not the payer's yes. */
+      const unapproved = await cardAtEstimate()
+      await toQc(unapproved.jobId, ['repair'])
+      await finishAllLines(unapproved.jobId)
+      await toQc(unapproved.jobId, ['qc'])
+      await qcPass(unapproved.jobId)
+      const undecided = await move(unapproved.jobId, 'delivery', manager)
+      expect(undecided.statusCode).toBe(422)
+      expect(undecided.json()).toMatchObject({ error: { field: 'releaseGate.lines_decided' } })
+
+      /* Approved on the legacy route, then a full legacy QC pass, releases. */
       const { jobId, estimateId } = await cardAtEstimate()
       const sentLegacy = await send('PATCH', `/estimates/${estimateId}`, owner, { status: 'sent' })
       expect(sentLegacy.statusCode, sentLegacy.body).toBe(200)
       const approved = await send('POST', `/estimates/${estimateId}/approve`, manager, {})
       expect(approved.statusCode, approved.body).toBe(200)
-      expect((await move(jobId, 'repair')).statusCode).toBe(200)
+      await toQc(jobId, ['repair'])
       await finishAllLines(jobId)
-      expect((await move(jobId, 'qc')).statusCode).toBe(200)
-      const noQc = await move(jobId, 'delivery', manager)
-      expect(noQc.statusCode).toBe(422)
-      expect(noQc.json()).toMatchObject({ error: { field: 'releaseGate.qc_passed' } })
+      await toQc(jobId, ['qc'])
+      expect((await move(jobId, 'delivery', manager)).json()).toMatchObject({ error: { field: 'releaseGate.qc_passed' } })
       await qcPass(jobId)
       const released = await move(jobId, 'delivery', manager)
       expect(released.statusCode, released.body).toBe(200)

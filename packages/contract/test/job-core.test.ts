@@ -32,6 +32,12 @@ describe('computeVersionTotals', () => {
     expect(t.requested.subtotalHalalas).toBe(20_000)
     expect(t.approved).toEqual({ subtotalHalalas: 7_000, vatHalalas: 1_050, totalHalalas: 8_050 })
   })
+
+  it('never lets an adjusted amount above the request count for more than was asked', () => {
+    const t = computeVersionTotals([line({ decision: 'adjusted', approvedHalalas: 25_000, qty: 1 })])
+    expect(t.requested.subtotalHalalas).toBe(10_000)
+    expect(t.approved.subtotalHalalas).toBe(10_000)
+  })
 })
 
 describe('qcRoundPassed', () => {

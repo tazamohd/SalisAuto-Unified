@@ -9,10 +9,12 @@
  *  They bind every card on qc → delivery. A card on job core (a fleet or
  *  insurance payer, a job-core estimate version or a QC round) is judged on
  *  its versions and rounds. A retail card still on the legacy flow only (no
- *  version but the 0171 backfill, no round) is judged on the legacy records
- *  that stand for them: an approved estimate for `lines_decided` and a full
- *  pass of its latest `quality_control` attempt for `qc_passed`. Parts are
- *  judged the same way for both. */
+ *  version but the 0171 backfill, no round) is judged on the legacy record
+ *  that stands for a round: a full pass of its latest `quality_control`
+ *  attempt for `qc_passed`. QC is never vacuous. `lines_decided` also needs a
+ *  payer's yes behind the work: an approved estimate or a decided version; a
+ *  retail card with no estimate at all has nothing to decide and passes it,
+ *  a fleet or insurance card never does. Parts are judged the same for all. */
 import { and, desc, eq, isNull, sql } from 'drizzle-orm'
 import type { GateCheck, JobReleaseGate, PayerDecision, PayerType } from '@salis/contract'
 import { RELEASE_CHECK_KEYS, releaseGate } from '@salis/contract/rules'
@@ -89,7 +91,16 @@ export async function evaluateReleaseGate(
     partsMismatched: parts.mismatched,
     payerChecks,
   })
-  if (!applies && !(await hasApprovedEstimate(tx, job.id))) {
+  const decided = await decidedWork(tx, job.id)
+  /* Something the payer said yes to must stand behind the work. A retail card
+   * with no estimate at all has nothing to decide, so it passes vacuously; any
+   * estimate on it must be approved (or a version of it decided). A fleet or
+   * insurance card always needs a decided version. */
+  const backed =
+    job.payerType === 'retail'
+      ? !decided.anyEstimate || decided.approvedEstimate || decided.decidedVersion
+      : decided.decidedVersion
+  if (!backed) {
     const index = result.checks.findIndex((c) => c.key === RELEASE_CHECK_KEYS.linesDecided)
     result.checks[index] = NO_APPROVED_ESTIMATE
     result.canRelease = false
@@ -100,8 +111,8 @@ export async function evaluateReleaseGate(
 const NO_APPROVED_ESTIMATE: GateCheck = {
   key: RELEASE_CHECK_KEYS.linesDecided,
   ok: false,
-  blockingReason: 'This job card has no approved estimate, so none of its work is decided by the payer.',
-  blockingReasonAr: 'لا يوجد تقدير معتمد لبطاقة العمل هذه، لذا لم تقرر الجهة الدافعة أي عمل فيها.',
+  blockingReason: 'This job card has no estimate the payer approved, so its work is not decided by the payer.',
+  blockingReasonAr: 'لا يوجد لبطاقة العمل هذه تقدير اعتمدته الجهة الدافعة، لذا لم تقرر الجهة الدافعة عملها.',
 }
 
 async function latestRound(tx: Tx, jobCardId: string): Promise<{ passed: boolean; roundNo: number } | null> {
@@ -130,13 +141,25 @@ async function legacyQcAsRound(tx: Tx, jobCardId: string): Promise<{ passed: boo
   return { passed: decidedPass && items.every((item) => item?.passed !== false), roundNo: attempts.length }
 }
 
-async function hasApprovedEstimate(tx: Tx, jobCardId: string): Promise<boolean> {
+async function decidedWork(
+  tx: Tx,
+  jobCardId: string,
+): Promise<{ anyEstimate: boolean; approvedEstimate: boolean; decidedVersion: boolean }> {
   const [row] = await tx
-    .select({ id: estimates.id })
+    .select({
+      any: sql<string>`count(*)`,
+      approved: sql<string>`count(*) filter (where ${estimates.status} = 'approved')`,
+      decidedVersion: sql<string>`count(*) filter (where exists (
+        select 1 from estimate_versions v
+         where v.estimate_id = "estimates"."id" and v.status = 'decided' and v.deleted_at is null))`,
+    })
     .from(estimates)
-    .where(and(eq(estimates.jobCardId, jobCardId), eq(estimates.status, 'approved'), isNull(estimates.deletedAt)))
-    .limit(1)
-  return Boolean(row)
+    .where(and(eq(estimates.jobCardId, jobCardId), isNull(estimates.deletedAt)))
+  return {
+    anyEstimate: Number(row?.any ?? 0) > 0,
+    approvedEstimate: Number(row?.approved ?? 0) > 0,
+    decidedVersion: Number(row?.decidedVersion ?? 0) > 0,
+  }
 }
 
 /** What the payer adds before repair may start (`PayerStrategy.canStartWork`).
