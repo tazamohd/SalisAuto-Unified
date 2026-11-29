@@ -700,7 +700,7 @@ describe('qc -> delivery is refused by the release gate even with every garage s
   const restore = () =>
     presetOrgDecisions(harness.env, { ...Object.fromEntries(GATES.map((g) => [`workshop.gate${g}`, true])), 'workshop.gateCustomerApproval': false })
 
-  it('refuses on each check alone, naming releaseGate.<check>, and allows once that check is met', async () => {
+  it('refuses on each check alone, naming releaseGate.<check>, and allows once that check is met (retail QC follows the owner ruling)', async () => {
     await presetOrgDecisions(harness.env, allOff)
     try {
       // lines_decided: a supplement nobody decided
@@ -714,12 +714,14 @@ describe('qc -> delivery is refused by the release gate even with every garage s
         expect(res.statusCode, res.body).toBe(422)
         expect(errField(res)).toMatchObject({ code: 'rule_violated', field: 'releaseGate.lines_decided' })
       }
-      // qc_passed: no round at all, and then a failed round that sent it back
+      // qc_passed, retail (owner ruling): with no round the second person's qc -> delivery move is the pass
       {
         const { jobId } = await cardAtQc()
-        const none = await move(jobId, 'delivery', manager)
-        expect(none.statusCode).toBe(422)
-        expect(errField(none).field).toBe('releaseGate.qc_passed')
+        expect((await move(jobId, 'delivery', manager)).statusCode).toBe(200)
+      }
+      // qc_passed, retail with a round recorded: a failed latest round blocks, 6/6 releases
+      {
+        const { jobId } = await cardAtQc()
         expect((await send('POST', `/jobs/${jobId}/qc-rounds`, manager, round({ fluid_levels: 'Coolant low' }))).statusCode).toBe(201)
         expect((await move(jobId, 'qc')).statusCode).toBe(200)
         const failedRound = await move(jobId, 'delivery', manager)
@@ -727,6 +729,28 @@ describe('qc -> delivery is refused by the release gate even with every garage s
         expect(errField(failedRound).field).toBe('releaseGate.qc_passed')
         expect((await send('POST', `/jobs/${jobId}/qc-rounds`, manager, round())).statusCode).toBe(201)
         expect((await move(jobId, 'delivery', manager)).statusCode).toBe(200)
+      }
+      // qc_passed, non-retail: always needs six-item QC 6/6, never the bare move
+      {
+        registerPayerStrategy({ ...retailPayerStrategy, payerType: 'insurance', async releaseChecks() { return [] } })
+        try {
+          const { jobId } = await cardAtQc()
+          expect((await send('PUT', `/jobs/${jobId}/payer`, owner, { payerType: 'insurance', payerPartnerId: partnerId })).statusCode).toBe(422) // payer is fixed once repair starts
+          const { jobId: card, estimateId } = await cardAtEstimate()
+          await approveAll(await sendVersion((await newVersion(estimateId)).id))
+          expect((await send('PUT', `/jobs/${card}/payer`, owner, { payerType: 'insurance', payerPartnerId: partnerId })).statusCode).toBe(200)
+          expect((await move(card, 'repair')).statusCode).toBe(200)
+          await finishAllLines(card)
+          expect((await move(card, 'qc')).statusCode).toBe(200)
+          const none = await move(card, 'delivery', manager)
+          expect(none.statusCode, none.body).toBe(422)
+          expect(errField(none).field).toBe('releaseGate.qc_passed')
+          expect(failingKeys(await gateOf(card))).toEqual(['qc_passed'])
+          expect((await send('POST', `/jobs/${card}/qc-rounds`, manager, round())).statusCode).toBe(201)
+          expect((await move(card, 'delivery', manager)).statusCode).toBe(200)
+        } finally {
+          unregisterPayerStrategy('insurance')
+        }
       }
       // parts_issued: an approved request nobody issued
       {

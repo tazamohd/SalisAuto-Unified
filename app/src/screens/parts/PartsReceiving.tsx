@@ -10,6 +10,7 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Money } from '@/components/ui/Money'
+import { MoneySummary } from '@/components/ui/MoneySummary'
 import { MonoId } from '@/components/ui/MonoId'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Select } from '@/components/ui/Select'
@@ -534,10 +535,15 @@ function ReturnCard({ receipt, descriptionOf }: { receipt: GoodsReceipt; descrip
               </div>
               {made ? (
                 <div className="flex flex-col gap-1" data-testid="parts-expected-credit">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <BiLabel label="Expected credit note" size="sm" />
-                    <Money halalas={made.expectedCreditNote.amountHalalas} className="text-base font-bold text-heading" />
-                  </div>
+                  <BiLabel label="Expected credit note" size="sm" />
+                  <MoneySummary
+                    lines={[]}
+                    serverTotals={{
+                      subtotalHalalas: made.expectedCreditNote.subtotalHalalas,
+                      vatHalalas: made.expectedCreditNote.vatHalalas,
+                      totalHalalas: made.expectedCreditNote.totalHalalas,
+                    }}
+                  />
                   <span className="flex flex-wrap items-center gap-2 text-xs text-muted">
                     <MonoId id={made.code} />
                     <StatusChip variant="neutral">{t(made.expectedCreditNote.status === 'received' ? 'Credit note received' : 'Credit note expected')}</StatusChip>

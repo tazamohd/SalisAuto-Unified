@@ -71,6 +71,7 @@ function offer(overrides: Record<string, unknown> = {}) {
     priceValidUntil: '2099-01-01T20:59:59.000Z',
     expired: false,
     keepOldParts: false,
+    workshopPhone: null,
     totals: { subtotalHalalas: 160500, vatHalalas: 24075, totalHalalas: 184575 },
     lines: [
       { lineId: ID(11), description: 'Front brake pads', partSku: '04465-33471', qty: 1, source: 'stock', partKind: null, etaDays: null, saleUnitHalalas: 38000, lineTotalHalalas: 38000, state: 'reserved' },
@@ -203,6 +204,22 @@ describe('P1 · Parts desk', () => {
 describe('P2 · Customer approves parts', () => {
   const route = `/customer-app/parts-approval?id=${ID(1)}`
 
+  it('dials the workshop only when the offer carries its number', async () => {
+    api.offer.mockResolvedValue(offer())
+    const first = renderScreen(PartsApproval, { role: 'customer', route })
+    await screen.findByText('Front brake pads')
+    expect(screen.getByText(/Contact your workshop/)).toBeInTheDocument()
+    expect(document.querySelector('a[href^="tel:"]')).toBeNull()
+    first.unmount()
+
+    api.offer.mockResolvedValue(offer({ workshopPhone: '+966 11 555 0142' }))
+    renderScreen(PartsApproval, { role: 'customer', route })
+    await screen.findByText('Front brake pads')
+    const call = document.querySelector('a[href^="tel:"]')
+    expect(call).toHaveAttribute('href', 'tel:+966115550142')
+    expect(call?.querySelector('[dir="ltr"].font-mono')).toHaveTextContent('+966 11 555 0142')
+  })
+
   it('computes subtotal, VAT and total from the sale prices: 1,605.00 / 240.75 / 1,845.75', async () => {
     api.offer.mockResolvedValue(offer())
     renderScreen(PartsApproval, { role: 'customer', route })
@@ -321,7 +338,7 @@ describe('P3 · Receive, issue & returns', () => {
     })
     api.returnDamaged.mockResolvedValue({
       id: ID(50), code: 'RET-2026-0007', reason: 'damaged_on_arrival', qty: 1, goodsReceiptLineId: ID(41), jobPartRequestId: null, status: 'requested',
-      expectedCreditNote: { id: ID(51), supplierReturnId: ID(50), supplierId: ID(200), amountHalalas: 36000, status: 'expected' },
+      expectedCreditNote: { id: ID(51), supplierReturnId: ID(50), supplierId: ID(200), amountHalalas: 36000, subtotalHalalas: 36000, vatHalalas: 5400, totalHalalas: 41400, status: 'expected' },
     })
     renderScreen(PartsReceiving, { role: 'parts', route })
 
@@ -341,6 +358,9 @@ describe('P3 · Receive, issue & returns', () => {
     await waitFor(() => expect(api.returnDamaged).toHaveBeenCalledWith(ID(41), { qty: 1 }))
     const credit = await screen.findByTestId('parts-expected-credit')
     expect(credit).toHaveTextContent('360.00 SAR')
+    expect(credit).toHaveTextContent('54.00 SAR')
+    expect(credit).toHaveTextContent('414.00 SAR')
+    expect(credit).toHaveTextContent('VAT 15%')
     expect(credit).toHaveTextContent('Expected credit note')
     expect(screen.getByText(/The supplier invoice is never edited/)).toBeInTheDocument()
   })

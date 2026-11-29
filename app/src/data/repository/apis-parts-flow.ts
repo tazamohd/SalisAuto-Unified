@@ -76,7 +76,7 @@ export interface PartsFlowApi {
 
 /** A key per attempt, kept by the caller across retries of the same receipt. */
 export function partsReceiptIdempotencyKey(): string {
-  const globalCrypto = globalThis.crypto as Crypto | undefined
+  const globalCrypto = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto
   if (globalCrypto?.randomUUID) return `grn-${globalCrypto.randomUUID()}`
   return `grn-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
 }

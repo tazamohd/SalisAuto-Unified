@@ -21,14 +21,20 @@ export function summariseHalalas(lines: readonly number[], discountHalalas = 0):
 export function MoneySummary({
   lines,
   discountHalalas = 0,
+  serverTotals,
   className,
 }: {
   /** One entry per line, each an integer number of halalas. */
   lines: readonly number[]
   discountHalalas?: number
+  /** The server's own subtotal, VAT and total, shown as given when the record
+   *  already carries them (`lines` is then ignored). */
+  serverTotals?: { subtotalHalalas: number; vatHalalas: number; totalHalalas: number }
   className?: string
 }) {
-  const totals = summariseHalalas(lines, discountHalalas)
+  const totals: InvoiceTotals = serverTotals
+    ? { ...summariseHalalas([], 0), subtotalHalalas: serverTotals.subtotalHalalas, taxHalalas: serverTotals.vatHalalas, totalHalalas: serverTotals.totalHalalas }
+    : summariseHalalas(lines, discountHalalas)
   return (
     <dl className={cn('m-0 flex flex-col gap-2 rounded-lg border border-border bg-card p-4', className)}>
       <Row label="Subtotal" halalas={totals.subtotalHalalas} />

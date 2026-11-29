@@ -2036,4 +2036,5 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Estimated value received (before you confirm)": "القيمة المقدّرة للمستلم (قبل التأكيد)",
   "Quote request sent to {n} suppliers": "أُرسل طلب العرض إلى {n} موردين",
   "{good} good · {damaged} damaged": "{good} سليمة · {damaged} تالفة",
+  "Rework · never billed": "إعادة عمل · لا تُفوتر",
 }

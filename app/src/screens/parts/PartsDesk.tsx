@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { DatePill } from '@/components/ui/DatePill'
+import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Money } from '@/components/ui/Money'
 import { MonoId } from '@/components/ui/MonoId'
@@ -296,6 +297,11 @@ function RequestView({ requestId, initial }: { requestId: string; initial?: Part
         ]}
         secondaryActions={
           <>
+            {request.rework ? (
+              <StatusChip variant="attention" icon={<Icon name="RotateCcw" size={12} />}>
+                {t('Rework · never billed')}
+              </StatusChip>
+            ) : null}
             {request.status === 'customer_approved' ? (
               <Link
                 to={`/parts-receiving?request=${encodeURIComponent(request.id)}`}

@@ -285,7 +285,7 @@ function Offer({ requestId }: { requestId: string }) {
               <Button variant="secondary" aria-expanded={modifying} onClick={() => setModifying((open) => !open)}>
                 <BiLabel label="Reject or modify" size="sm" inline />
               </Button>
-              <AdvisorCall />
+              <AdvisorCall phone={offer.workshopPhone} />
             </div>
           </div>
         </>
@@ -293,7 +293,7 @@ function Offer({ requestId }: { requestId: string }) {
 
       {!actionable ? (
         <div className="flex flex-col gap-2">
-          <AdvisorCall />
+          <AdvisorCall phone={offer.workshopPhone} />
         </div>
       ) : null}
 
@@ -306,13 +306,27 @@ function Offer({ requestId }: { requestId: string }) {
   )
 }
 
-/** The offer carries no workshop number yet, so this only tells the customer
- *  to get in touch; it does not dial. */
-function AdvisorCall() {
+/** Dials the workshop only when the offer carries its number; otherwise it
+ *  tells the customer to get in touch, without a number. */
+function AdvisorCall({ phone }: { phone: string | null }) {
+  const label = useBiLabel('Call the advisor')
+  if (!phone) {
+    return (
+      <p className="m-0 inline-flex min-h-11 items-center gap-2 text-sm text-muted">
+        <Icon name="Phone" size={16} />
+        <BiLabel label="Contact your workshop" size="sm" inline />
+      </p>
+    )
+  }
   return (
-    <p className="m-0 inline-flex min-h-11 items-center gap-2 text-sm text-muted">
+    <a
+      href={`tel:${phone.replace(/\s+/g, '')}`}
+      aria-label={label.both}
+      className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-border bg-card px-4 text-sm font-semibold text-link no-underline hover:bg-row-hover focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
+    >
       <Icon name="Phone" size={16} />
-      <BiLabel label="Contact your workshop" size="sm" inline />
-    </p>
+      <BiLabel label="Call the advisor" size="sm" inline />
+      <span dir="ltr" className="font-mono">{phone}</span>
+    </a>
   )
 }
