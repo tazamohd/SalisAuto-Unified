@@ -16,7 +16,7 @@ import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection } from '@/data/useCollection'
 import { cn } from '@/lib/cn'
-import { railLabelFor, type JobStage } from './stages'
+import { railIndexForJob, railLabelFor, type JobStage } from './stages'
 import { moneyText } from '@/components/ui/Money'
 
 /** The pipeline's six columns are the rail steps the job walks before the
@@ -40,15 +40,12 @@ const PIPELINE_STAGES = PIPELINE_COLUMNS.map(({ id, icon }) => ({
   label: railLabelFor(id),
 }))
 
-/** The board projection: list rows carry `st` (the status), and the pipeline
- *  buckets a job into the stage column that status projects onto — the same
- *  projection `STATUS_FOR_STAGE` makes server-side, read backwards. */
-const STAGE_FOR_STATUS: Record<string, (typeof PIPELINE_COLUMNS)[number]['id']> = {
-  pending: 'checkin',
-  in_progress: 'repair',
-  completed: 'qc',
-  delivered: 'delivery',
-}
+/* The pipeline used to bucket on the board status alone (`st`), reading the
+ * projection backwards — so every `in_progress` card landed in the Repair
+ * column, including one standing at estimate (audit H9: "In progress, Repair
+ * highlighted, while at Estimate"). `railIndexForJob` reads the row's own
+ * recorded stage first and only falls back to the status projection for a row
+ * that carries none, so the column now says where the card actually is. */
 
 const TABS = [
   { id: 'pipeline', label: 'Job Pipeline', icon: 'GitBranch' },
@@ -96,7 +93,7 @@ export function ControlTracker() {
     const counts: Record<string, { id: string; cust: string; veh: string; svc: string; st: string; pr: string }[]> = {}
     for (const stage of PIPELINE_STAGES) counts[stage.id] = []
     for (const job of jobs) {
-      const stageId = STAGE_FOR_STATUS[job.st]
+      const stageId = PIPELINE_COLUMNS[railIndexForJob(job)]?.id
       if (stageId && counts[stageId]) counts[stageId].push({ ...job })
     }
     return counts

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { StatusBadge } from '@/components/ui/Badge'
 import { Money, parseSar } from '@/components/ui/Money'
-import { EmptyState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { useModal } from '@/components/ui/Modal'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -353,10 +353,22 @@ export function EstimateDetail() {
             title: 'Edit line items',
             icon: 'ListChecks',
             span: 'full',
-            children: (
+            /* The editor saves by full replace, so it must be seeded with the
+             * set the server actually holds. While that set is still loading —
+             * or failed to load — an editor over an empty/stale seed would
+             * silently drop the existing lines on save (Codex finding 4), so
+             * neither state renders anything savable. */
+            children: lines.isLoading ? (
+              <Loading inline label="Loading line items..." />
+            ) : lines.isError || !lines.data ? (
+              <ErrorState
+                description={t("Line items load from the workshop's server. They could not be read just now.")}
+                onRetry={() => void lines.refetch()}
+              />
+            ) : (
               <EstimateLinesEditor
                 estimateRef={ref}
-                lines={lineRows}
+                lines={lines.data.rows}
                 onSaved={async () => {
                   await client.invalidateQueries({ queryKey: ['estimate-lines', ref] })
                   await client.invalidateQueries({ queryKey: queryKeys.all('estimates') })

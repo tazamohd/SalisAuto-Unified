@@ -45,7 +45,10 @@ const CATEGORIES = [
     label: 'Electrical & Lighting',
     items: ['Battery', 'Headlights', 'Tail Lights', 'Indicators'],
   },
-  { icon: 'Droplets', label: 'Fluids & Filters', items: ['Coolant', 'Power Steering', 'Air Filter'] },
+  /* Coolant is checked once, under Engine & Transmission above — the template
+   * listed it here too (live audit, M8), and a technician was asked the same
+   * question twice on every inspection. */
+  { icon: 'Droplets', label: 'Fluids & Filters', items: ['Power Steering', 'Air Filter'] },
   {
     icon: 'Car',
     label: 'Body & Interior',
@@ -400,6 +403,7 @@ export function WorkshopInspection() {
                         >
                           <VerdictButton
                             label={t('Pass')}
+                            item={t(item)}
                             selected={verdict === 'pass'}
                             tone="pass"
                             disabled={busy}
@@ -407,6 +411,7 @@ export function WorkshopInspection() {
                           />
                           <VerdictButton
                             label={t('Fail')}
+                            item={t(item)}
                             selected={isFail}
                             tone="fail"
                             disabled={busy}
@@ -414,6 +419,7 @@ export function WorkshopInspection() {
                           />
                           <VerdictButton
                             label={t('N/A')}
+                            item={t(item)}
                             selected={verdict === 'na'}
                             tone="na"
                             disabled={busy}
@@ -507,12 +513,18 @@ const SEVERITY_TONE: Record<string, string> = {
 
 function VerdictButton({
   label,
+  item,
   selected,
   tone,
   disabled,
   onSelect,
 }: {
   label: string
+  /** The checklist item this verdict belongs to, already translated. It goes
+   *  into the accessible name because the visible word alone reads as 66
+   *  identical "Pass"/"Fail"/"N/A" buttons to a screen reader (live-audit
+   *  L3); the radiogroup's own label is not announced per button. */
+  item: string
   selected: boolean
   tone: 'pass' | 'fail' | 'na'
   disabled?: boolean
@@ -523,6 +535,7 @@ function VerdictButton({
       type="button"
       role="radio"
       aria-checked={selected}
+      aria-label={`${label} — ${item}`}
       disabled={disabled}
       onClick={onSelect}
       className={cn(

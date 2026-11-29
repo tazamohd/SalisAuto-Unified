@@ -21,8 +21,9 @@ import { useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import { RepositoryError, type DeliverySignoffChecklist, type EstimateRow } from '@/data/repository'
 import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
 import { asPatch } from '@/screens/registry/writes'
-import { StageNotice, stageBusy } from './StageNotice'
+import { StageGateNote, StageNotice, stageBusy } from './StageNotice'
 import { StageActions, StageHeader, StagePanel } from './StageFrame'
+import { stageNotReached } from './stages'
 import { useJobStage } from './useJobStage'
 import { issueGatePass } from './gate-pass-api'
 import { GatePassQr } from './GatePassQr'
@@ -296,6 +297,14 @@ function DeliveryForJob() {
   }
 
   const odometerInvalid = Boolean(odometerOut.trim()) && !/^\d{1,7}$/.test(odometerOut.trim())
+
+  /* Audit H9: a card still at estimate (or anywhere before delivery) cannot be
+   * handed over, and the server refuses the move — but the buttons used to
+   * stand live and let the advisor find that out the hard way. Withheld here
+   * with the reason beside them; null once the card reaches delivery, and for
+   * a card already past it (invoiced, closed), where the checklist save is
+   * still legitimate. */
+  const notReached = stageNotReached(stage.job, 'delivery')
 
   /* Where the card stands on the billing rail. Closed is the card's own
    * stage. Paid / on account is reached once every invoice is settled, or
@@ -578,7 +587,12 @@ function DeliveryForJob() {
                 {/* A pass that was spent (or that expired) does not block a new
                  * one: the car is at the barrier and needs a live code. */}
                 {mayDeliver && (gatePass.status === 'used' || passExpired) ? (
-                  <Button variant="secondary" onClick={() => void issuePass()} loading={issuingPass}>
+                  <Button
+                    variant="secondary"
+                    onClick={() => void issuePass()}
+                    loading={issuingPass}
+                    disabled={notReached !== null}
+                  >
                     <Icon name="QrCode" size={16} />
                     {t('Issue Gate Pass')}
                   </Button>
@@ -592,8 +606,17 @@ function DeliveryForJob() {
                 <p className="m-0 text-xs text-muted">
                   {t('The pass is issued once the invoice is paid in full, unless this garage releases vehicles on account.')}
                 </p>
+                {/* Audit H9: a card that has not reached delivery has no
+                  * vehicle to release — the button waits, and says why. */}
+                <StageGateNote notReached={notReached} />
                 {mayDeliver ? (
-                  <Button variant="secondary" className="self-start" onClick={() => void issuePass()} loading={issuingPass}>
+                  <Button
+                    variant="secondary"
+                    className="self-start"
+                    onClick={() => void issuePass()}
+                    loading={issuingPass}
+                    disabled={notReached !== null}
+                  >
                     <Icon name="QrCode" size={16} />
                     {t('Issue Gate Pass')}
                   </Button>
@@ -608,9 +631,11 @@ function DeliveryForJob() {
         note={
           !mayDeliver
             ? t('Your role does not hold edit on job cards, or no API is configured — this screen cannot complete a delivery.')
-            : billing.invoicing
-              ? t('The invoice is still to be raised or issued.')
-              : undefined
+            : notReached
+              ? <StageGateNote notReached={notReached} />
+              : billing.invoicing
+                ? t('The invoice is still to be raised or issued.')
+                : undefined
         }
         primary={
           mayDeliver ? (
@@ -623,7 +648,7 @@ function DeliveryForJob() {
               className={isMobile ? 'flex-1' : 'min-w-[240px]'}
               onClick={() => void completeDelivery()}
               loading={completing || stage.status === 'saving'}
-              disabled={stageBusy(stage) && stage.status !== 'saving'}
+              disabled={notReached !== null || (stageBusy(stage) && stage.status !== 'saving')}
             >
               <Icon name="CheckCircle" size={18} />
               <Bilingual en="Complete Delivery" ar="تسليم المركبة" inline />

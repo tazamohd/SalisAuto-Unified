@@ -316,6 +316,19 @@ export function AppointmentForm({
     async onSubmit(values) {
       const startMinute = parseTimeLabel(values.timeLabel)
       if (startMinute === null) throw new ServerValidationError({ timeLabel: 'Pick a time.' })
+      /* Audit M2/B6: a booking cannot be made for a date already gone; the
+       * server refuses it 422 (org-calendar "today", with a supervisor
+       * override path), and this is the same message inline before the round
+       * trip. Judged against the device's own calendar day — the courtesy
+       * check; the org's time zone is the server's authority. Only when the
+       * date is new or actually moved, so an old booking can still be edited. */
+      const today = new Intl.DateTimeFormat('en-CA').format(new Date())
+      const dateMoved = !existingRecord || values.scheduledDate !== existingRecord.scheduledDate
+      if (dateMoved && values.scheduledDate < today) {
+        throw new ServerValidationError({
+          scheduledDate: 'This date has already passed. Pick today or a later date.',
+        })
+      }
       const {
         vehicleBrand,
         vehicleSeries,

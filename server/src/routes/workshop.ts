@@ -21,7 +21,8 @@ import {
 import { checkCheckInPolicy, checkQcIndependence, checkStageTransition, mayCloseJobByHand } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { appointments, inspectionFindings, inspectionMedia, jobCards, technicians } from '../db/schema'
-import { assertTransition, jobCode } from '../writers'
+import { assertTransition } from '../writers'
+import { nextDocumentCode } from '../db/document-sequences'
 import { recordOdometerReading } from '../odometer'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { orgTimeZone } from '../db/org-timezone'
@@ -379,7 +380,9 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
           id: jobId,
           orgId: principal.orgId,
           branchId: appointment.branchId ?? principal.branchId,
-          code: jobCode(),
+          /* The same per-organization series the generic create mints (M6/B4):
+           * one counter for the format, not two that can drift. */
+          code: await nextDocumentCode(tx, 'JC', { yearly: false }),
           appointmentId: appointment.id,
           /* The booked instant, in this organization's own zone, so the
            * late-arrival rule reads it off the card rather than back out of

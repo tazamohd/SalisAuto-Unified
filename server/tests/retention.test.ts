@@ -622,6 +622,12 @@ describe('the erasers', () => {
         branchId: SEED.mainBranchId,
         name: 'Noura Al-Qahtani',
         company: 'Qahtani Logistics',
+        /* Regression (0170_lead_contact): the lead's phone and email arrived
+         * after the eraser was written, and the first version kept them —
+         * an "anonymised" lead still carried the person's direct contact
+         * details, and the ledger entry excluded it from every later run. */
+        phone: '+966501234888',
+        email: 'noura@example.sa',
         source: 'website',
       }),
     )
@@ -642,13 +648,18 @@ describe('the erasers', () => {
     const snapshot = ledger.snapshot as Record<string, unknown>
     expect(snapshot.name).toBe('Noura Al-Qahtani')
     expect(snapshot.company).toBe('Qahtani Logistics')
+    expect(snapshot.phone).toBe('+966501234888')
+    expect(snapshot.email).toBe('noura@example.sa')
 
-    /* And the live row no longer carries them. */
+    /* And the live row no longer carries them — the phone and the email
+     * included, which the eraser missed when 0170 added the columns. */
     const [live] = await withTenant(admin.db, principal(), (tx) =>
       tx.select().from(leads).where(eq(leads.id, id)),
     )
     expect(live.name).toBe('Erased lead')
     expect(live.company).toBeNull()
+    expect(live.phone).toBeNull()
+    expect(live.email).toBeNull()
     /* Kept: the marketing figures, which identify nobody. */
     expect(live.source).toBe('website')
 

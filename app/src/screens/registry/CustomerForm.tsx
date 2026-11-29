@@ -280,7 +280,14 @@ export function CustomerFormModal({
             draws them. This keeps Enter working from any field — a form with no
             submit control inside it does not submit from the keyboard. It is
             aria-hidden, which also takes it out of the dialog's focus trap. */}
-        <button type="submit" className="sr-only" tabIndex={-1} aria-hidden disabled={busy}>
+        <button
+          type="submit"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden
+          aria-label={t(editing ? 'Save Changes' : 'Add Customer')}
+          disabled={busy}
+        >
           {t(editing ? 'Save Changes' : 'Add Customer')}
         </button>
       </Form>

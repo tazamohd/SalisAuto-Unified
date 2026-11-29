@@ -1,6 +1,12 @@
 import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
+import { localeFor } from '@/lib/formatDate'
+import { usePreferences } from '@/providers/PreferencesProvider'
 import { Icon } from './Icon'
+
+/** Types whose value the browser renders itself, in a locale of its choosing.
+ *  Text inputs show the characters typed; these show a formatted picker. */
+const PICKER_TYPES: ReadonlySet<string> = new Set(['date', 'time', 'datetime-local', 'month', 'week'])
 
 export type FieldSize = 'sm' | 'md' | 'lg'
 
@@ -60,6 +66,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   { icon, trailing, invalid, autoFilled, size, inputSize, className, ...props },
   ref
 ) {
+  /* A native date/time control is formatted by the browser, which follows the
+   * element's `lang` (not the page's in every engine) — audited with the
+   * browser in Arabic, an English session's date inputs rendered Arabic-Indic
+   * digits (live-audit L4). Pinning the control to the session's own
+   * formatting locale keeps it in step with `formatDate`: Latin digits and
+   * Gregorian in both languages. An explicit `lang` from the caller wins. */
+  const { language } = usePreferences()
+  const pickerLang =
+    props.lang ?? (props.type && PICKER_TYPES.has(props.type) ? localeFor(language) : undefined)
   return (
     <span className="relative flex items-center">
       {icon ? (
@@ -79,6 +94,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           className
         )}
         {...props}
+        lang={pickerLang}
       />
       {trailing ? <span className="absolute end-3 flex">{trailing}</span> : null}
     </span>

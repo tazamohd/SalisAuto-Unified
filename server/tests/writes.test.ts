@@ -113,7 +113,7 @@ describe('write RBAC — gated by action, not just module', () => {
       .post('/api/v1/appointments')
       .set(auth(ownerToken))
       .send({
-        scheduledDate: '2026-09-15',
+        scheduledDate: '2033-09-15',
         timeLabel: '10:00 AM',
         startMinute: 600,
         durationMins: 45,
@@ -141,7 +141,7 @@ describe('write validation — 400 when the body does not match the schema', () 
       .post('/api/v1/appointments')
       .set(auth(ownerToken))
       .send({
-        scheduledDate: '2026-09-15',
+        scheduledDate: '2033-09-15',
         timeLabel: '10:00 AM',
         startMinute: 600,
         durationMins: 'not-a-number',

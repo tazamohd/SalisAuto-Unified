@@ -245,6 +245,15 @@ describe('who may use it', () => {
     expect((await api('GET', `/ai/assistant/threads/${id}`, owner)).statusCode).toBe(404)
   })
 
+  it('keeps the assistant system prompt out of a non-admin template read (live-audit L5)', async () => {
+    const advisorView = (await api('GET', '/ai/templates', advisor)).json().data as { templateKey: string }[]
+    expect(advisorView.length).toBeGreaterThan(0)
+    expect(advisorView.filter((t) => t.templateKey === 'assistant.system')).toHaveLength(0)
+    /* An AI administrator still reads the full library, system prompt included. */
+    const ownerView = (await api('GET', '/ai/templates', owner)).json().data as { templateKey: string }[]
+    expect(ownerView.filter((t) => t.templateKey === 'assistant.system').length).toBeGreaterThan(0)
+  })
+
   it('lets an advisor read the prompt templates but not author one', async () => {
     expect((await api('GET', '/ai/templates', advisor)).statusCode).toBe(200)
     const created = await api('POST', '/ai/templates', advisor, {

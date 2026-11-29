@@ -1,6 +1,7 @@
 // Design: project/workshop-flow/Invoices.dc.html
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
 import { ListToolbar } from '@/components/shell/ListPage'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Pagination } from '@/components/ui/Pagination'
@@ -26,9 +27,9 @@ import { useSession } from '@/providers/SessionProvider'
 import { useWholeCollection, type RowOf } from '@/data/useCollection'
 import { downloadCsv, toCsv } from '../accounting/reporting'
 import { InvoiceRowActions } from './InvoiceActions'
-import { NotAvailable } from '@/components/shell/NotAvailable'
 import { Unavailable } from '@/components/ui/Unavailable'
 import { financeReports } from '@/data/repository'
+import { dailyCloseApi, dailyCloseKey } from '@/data/repository/apis-daily-close'
 import { INVOICE_PAYABLE_STATUSES } from '@contract'
 import { useInvoicesSummary } from '../accounting/useFinanceReports'
 import { INVOICE_STATUS_LABEL, invoiceStatusLabel } from './invoice-status'
@@ -129,15 +130,20 @@ function payable(invoice: Invoice): PayableInvoice {
  *  the status tabs and the period filter (client-side over the loaded
  *  register, on `issuedAt`).
  *
+ *  «Collected today» (live audit, M11) is the daily close's own figure:
+ *  `GET /daily-close` sums the day's payments per tender on the server, in the
+ *  branch's business day, and the tile adds those four server totals — never a
+ *  payment row in the browser. The read needs `payments:v` (the route's own
+ *  grant) and the live API; for any other role or build the tile is absent,
+ *  not a promise.
+ *
  *  Drawn on the board and NOT here, said so on the page:
  *  - «Invoiced today»: the summary's date range is read on the day an invoice
  *    was raised, not issued, and its upper bound stops at the start of that
  *    day, so it cannot give a day's issued total; a sum of rows would be the
  *    browser's figure, so the tile is a not-available value;
- *  - «Collected today» and its method split: the payment rows carry a
- *    display date, not an instant, so a day's takings cannot be read from them
- *    without guessing;
- *  - «Credit note»: no credit-note screen exists to open from the register. */
+ *  - «Credit note»: no credit-note screen exists to open from the register,
+ *    so none is drawn or announced. */
 const INVOICE_EXPORT_COLUMNS: ExportColumn[] = [
   { key: 'id', label: 'Invoice #' },
   { key: 'cust', label: 'Customer' },
@@ -178,6 +184,23 @@ export function Invoices() {
   const [tab, setTab] = useState<Tab>('all')
   const [period, setPeriod] = useState<Period>('all')
   const [showExport, setShowExport] = useState(false)
+
+  /* «Collected today»: the daily close's per-tender day totals, read live
+   * under the route's own grant (`payments:v`). The sum of the four buckets is
+   * the day's takings as the server counted them — no payment row is dated or
+   * added up in the browser. */
+  const mayReadPayments = can('payments', 'v')
+  const collected = useQuery({
+    queryKey: dailyCloseKey('today'),
+    queryFn: () => dailyCloseApi!.get(),
+    enabled: dailyCloseApi !== null && mayReadPayments,
+  })
+  const collectedToday = collected.data
+    ? collected.data.expected.cashHalalas +
+      collected.data.expected.cardHalalas +
+      collected.data.expected.transferHalalas +
+      collected.data.expected.otherHalalas
+    : null
 
   /* Job codes for the Job column, read only where the role may view job
    * cards; without them the column links to the job by its id. */
@@ -376,10 +399,6 @@ export function Invoices() {
           />
           {tabs}
           {periodPicker}
-          <NotAvailable
-            title="Collected today and the credit note are not available yet"
-            reason="Payments carry a display date rather than an instant, so a day's takings cannot be read from them, and there is no credit-note screen to open from here."
-          />
           {error ? (
             <Card className="p-4">
               <ErrorState
@@ -521,6 +540,29 @@ export function Invoices() {
           }
           tone={overdueBalance && overdueBalance > 0 ? 'attention' : 'default'}
         />
+        {mayReadPayments && dailyCloseApi !== null ? (
+          <KpiCard
+            label={t('Collected today')}
+            labelEn="Collected today"
+            icon="HandCoins"
+            value={
+              collectedToday !== null ? (
+                <Money halalas={collectedToday} bare />
+              ) : collected.isError ? (
+                <Unavailable label="Collected today" reason={t("The day's payments could not be read.")} />
+              ) : (
+                '—'
+              )
+            }
+            context={
+              collectedToday !== null
+                ? t('Cash, cards and transfers recorded today.')
+                : collected.isError
+                  ? undefined
+                  : t("Loading the day's payments...")
+            }
+          />
+        ) : null}
         <KpiCard
           label={t('ZATCA status')}
           labelEn="ZATCA status"
@@ -539,11 +581,6 @@ export function Invoices() {
           }
         />
       </KpiGrid>
-
-      <NotAvailable
-        title="Collected today and the credit note are not available yet"
-        reason="Payments carry a display date rather than an instant, so a day's takings cannot be read from them, and there is no credit-note screen to open from here."
-      />
 
       {showExport ? (
         <ExportCenter

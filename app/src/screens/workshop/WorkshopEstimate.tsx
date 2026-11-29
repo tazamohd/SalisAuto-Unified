@@ -11,7 +11,7 @@ import { Money, SummaryRow } from '@/components/ui/Money'
 import { Panel } from '@/components/ui/FieldGrid'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
-import { Loading } from '@/components/ui/States'
+import { ErrorState, Loading } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { useToast } from '@/components/ui/Toast'
 import { useModal } from '@/components/ui/Modal'
@@ -159,12 +159,16 @@ export function WorkshopEstimate() {
    *  (`server/src/routes/estimates.ts`) — the existing lines travel with it,
    *  since the route replaces the whole set rather than appending. */
   async function applyCannedJob() {
-    if (!selectedCannedJobId || !estimate || !ref) return
+    /* Same full-replace seed rule as the line editor (Codex finding 4): the
+     * merge must start from the set the server holds, so until the lines
+     * fetch has succeeded there is nothing safe to apply onto — the button
+     * below is disabled on the same condition. */
+    if (!selectedCannedJobId || !estimate || !ref || !lines.data) return
     setApplying(true)
     try {
       const { rows: cannedLines } = await fetchCannedJobLines(selectedCannedJobId)
       const merged = [
-        ...lineRows.map((row) => ({
+        ...lines.data.rows.map((row) => ({
           description: row.description,
           descriptionAr: row.descriptionAr ?? undefined,
           kind: row.kind === 'labour' ? ('labour' as const) : ('part' as const),
@@ -506,17 +510,30 @@ export function WorkshopEstimate() {
       </Panel>
 
       {/* C2: the draft's live line editor — add, edit, delete, through the
-        * same full-replace PATCH the canned-job apply below uses. */}
+        * same full-replace PATCH the canned-job apply below uses. The editor
+        * saves the whole set it was seeded with, so it only mounts once the
+        * lines fetch has actually succeeded: seeded from a loading or failed
+        * fetch it would silently drop the existing lines on save (Codex
+        * finding 4). */}
       {linesEditable && ref ? (
         <Panel icon="ListChecks" title={t('Edit line items')}>
-          <EstimateLinesEditor
-            estimateRef={ref}
-            lines={lineRows}
-            onSaved={async () => {
-              await client.invalidateQueries({ queryKey: ['estimate-lines', ref] })
-              await client.invalidateQueries({ queryKey: queryKeys.all('estimates') })
-            }}
-          />
+          {lines.isLoading ? (
+            <Loading inline label="Loading line items..." />
+          ) : lines.isError || !lines.data ? (
+            <ErrorState
+              description={t("Line items load from the workshop's server. They could not be read just now.")}
+              onRetry={() => void lines.refetch()}
+            />
+          ) : (
+            <EstimateLinesEditor
+              estimateRef={ref}
+              lines={lines.data.rows}
+              onSaved={async () => {
+                await client.invalidateQueries({ queryKey: ['estimate-lines', ref] })
+                await client.invalidateQueries({ queryKey: queryKeys.all('estimates') })
+              }}
+            />
+          )}
         </Panel>
       ) : null}
 
@@ -547,7 +564,7 @@ export function WorkshopEstimate() {
                 type="button"
                 variant="outline"
                 onClick={() => void applyCannedJob()}
-                disabled={!selectedCannedJobId || applying}
+                disabled={!selectedCannedJobId || applying || !lines.data}
               >
                 <Icon name="Plus" size={14} />
                 {applying ? t('Applying...') : t('Apply to Estimate')}

@@ -3,6 +3,7 @@ import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Button } from '../Button'
 import { ValidationSummary } from '../ValidationSummary'
+import { fieldErrorText } from './form-error-text'
 import { fieldId, type ZodForm } from './useZodForm'
 
 // ── The form element ────────────────────────────────────────────────────────
@@ -57,7 +58,11 @@ export function FormErrorSummary() {
   return (
     <ValidationSummary
       focusOnMount={false}
-      title={form.formError ?? undefined}
+      /* Through the shared mapper: a form-level refusal can be zod's generated
+         default or a server sentence, neither of which bare `t` can cover
+         key-by-key (audit M1). Authored copy still resolves through the
+         catalog inside `fieldErrorText`. */
+      title={form.formError ? fieldErrorText(form.formError, t) : undefined}
       count={names.length}
       issues={names.flatMap((name) => {
         // Each link names the field it goes to. The reason is already on the

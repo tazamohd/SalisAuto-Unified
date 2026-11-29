@@ -220,7 +220,13 @@ export function WorkshopCheckIn() {
   }
 
 
-  const primaryLabel = <Bilingual en="Complete Check-In" ar="إتمام الاستلام وبدء الفحص" inline />
+  /* On the orange primary fill the secondary language must be on-orange ink
+   * too — `Bilingual`'s default muted grey is tuned for white and reads
+   * ~2.5:1 on the brand orange (live-audit L2). `text-current` inherits the
+   * button's `text-on-orange`, which the palette defines for this ground. */
+  const primaryLabel = (
+    <Bilingual en="Complete Check-In" ar="إتمام الاستلام وبدء الفحص" inline subClassName="text-current" />
+  )
 
   return (
     <div className="flex flex-col gap-6">

@@ -1203,6 +1203,13 @@
       "when": 1795709008160,
       "tag": "0171_customer_supplier_tax_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 172,
+      "version": "7",
+      "when": 1795709009160,
+      "tag": "0172_job_card_sequence",
+      "breakpoints": true
     }
   ]
 }

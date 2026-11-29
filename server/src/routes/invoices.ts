@@ -32,6 +32,7 @@ import {
 import {
   applyCreditToInvoice,
   checkCreditQuantity,
+  checkDiscountEntry,
   checkInvoiceable,
   checkPayment,
   checkRefund,
@@ -294,6 +295,20 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
           input.lines.map((line: (typeof input.lines)[number]) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas })),
           input.discountHalalas,
         )
+        /* Audit M3/B6: a typed discount larger than the subtotal used to be
+         * clamped silently; it is a mistake and is refused instead. The clamp
+         * in `computeInvoiceTotals` stays for derived discounts (promotion
+         * codes, a kept discount after lines shrink). */
+        const discountFailure = checkDiscountEntry({
+          discountHalalas: input.discountHalalas,
+          subtotalHalalas: totals.subtotalHalalas,
+        })
+        if (discountFailure) {
+          throw ruleViolated(discountFailure.message, discountFailure.field, {
+            en: discountFailure.message,
+            ar: 'لا يمكن أن يتجاوز الخصم المجموع الفرعي للفاتورة، ولا أن يكون سالبًا.',
+          })
+        }
 
         const id = ulid()
         const [invoice] = await tx
@@ -400,6 +415,22 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
           parsed.data.lines.map((l: (typeof parsed.data.lines)[number]) => ({ qty: l.qty, unitPriceHalalas: l.unitPriceHalalas })),
           parsed.data.discountHalalas ?? before.discountHalalas,
         )
+        /* Audit M3/B6: only a discount the caller actually sent is held to
+         * `0 ≤ discount ≤ subtotal` — the kept `before.discountHalalas` may
+         * legitimately exceed a shrunken subtotal (a redeemed promotion), and
+         * there the documented clamp still applies. */
+        if (parsed.data.discountHalalas !== undefined) {
+          const discountFailure = checkDiscountEntry({
+            discountHalalas: parsed.data.discountHalalas,
+            subtotalHalalas: totals.subtotalHalalas,
+          })
+          if (discountFailure) {
+            throw ruleViolated(discountFailure.message, discountFailure.field, {
+              en: discountFailure.message,
+              ar: 'لا يمكن أن يتجاوز الخصم المجموع الفرعي للفاتورة، ولا أن يكون سالبًا.',
+            })
+          }
+        }
         Object.assign(patch, totals)
         const patchTaxIds = await prepareDocumentLines(tx, principal, parsed.data.lines)
         await tx.delete(invoiceLines).where(eq(invoiceLines.invoiceId, before.id))

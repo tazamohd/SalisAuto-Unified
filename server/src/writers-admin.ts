@@ -71,7 +71,7 @@ async function loadTechnician(tx: Tx, id: string, field: string): Promise<{ id: 
   return row
 }
 
-/** Random, like `jobCode()`, rather than counted: a branch-scoped writer
+/** Random, like the towing codes in `writers.ts`, rather than counted: a branch-scoped writer
  *  (manager, parts) sees only its own branch's tools under RLS, so a count
  *  would hand two branches the same `TL-0001`. */
 function toolCode(): string {

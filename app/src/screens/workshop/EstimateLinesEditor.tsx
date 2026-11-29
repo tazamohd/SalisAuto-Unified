@@ -63,6 +63,17 @@ export function EstimateLinesEditor({
    * price parsed as decimal text into halalas. */
   const typedQty = /^\d+(\.\d{1,3})?$/.test(qty.trim()) ? Number(qty.trim()) : null
   const priceHalalas = toHalalas(price)
+  /* Audit M7: an invalid number used to only disable the button, silently.
+   * The reason now sits under the offending field — shown once the field has
+   * content, so an untouched form is not a wall of complaints. */
+  const qtyReason =
+    qty.trim() && (typedQty === null || typedQty <= 0)
+      ? 'Enter a quantity above zero — up to three decimals, with no minus sign.'
+      : null
+  const priceReason =
+    price.trim() && (priceHalalas === null || priceHalalas < 0)
+      ? 'Enter a unit price of zero or more, like 125.50.'
+      : null
   const ready =
     description.trim().length > 0 && typedQty !== null && typedQty > 0 && priceHalalas !== null && priceHalalas >= 0
 
@@ -211,11 +222,39 @@ export function EstimateLinesEditor({
           </label>
           <label className="flex flex-col gap-1 text-sm font-semibold text-heading">
             {t('Quantity')}
-            <Input value={qty} onChange={(e) => setQty(e.target.value)} inputMode="decimal" dir="ltr" className="font-mono" disabled={busy} />
+            <Input
+              value={qty}
+              onChange={(e) => setQty(e.target.value)}
+              inputMode="decimal"
+              dir="ltr"
+              className="font-mono"
+              disabled={busy}
+              aria-invalid={qtyReason ? true : undefined}
+              aria-describedby={qtyReason ? 'estimate-line-qty-reason' : undefined}
+            />
+            {qtyReason ? (
+              <span id="estimate-line-qty-reason" className="text-[12px] font-medium text-orange-ink">
+                {t(qtyReason)}
+              </span>
+            ) : null}
           </label>
           <label className="flex flex-col gap-1 text-sm font-semibold text-heading">
             {t('Unit price (SAR, before VAT)')}
-            <Input value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" dir="ltr" className="font-mono" disabled={busy} />
+            <Input
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              inputMode="decimal"
+              dir="ltr"
+              className="font-mono"
+              disabled={busy}
+              aria-invalid={priceReason ? true : undefined}
+              aria-describedby={priceReason ? 'estimate-line-price-reason' : undefined}
+            />
+            {priceReason ? (
+              <span id="estimate-line-price-reason" className="text-[12px] font-medium text-orange-ink">
+                {t(priceReason)}
+              </span>
+            ) : null}
           </label>
           {kind === 'part' ? (
             <label className="flex flex-col gap-1 text-sm font-semibold text-heading">

@@ -224,7 +224,7 @@ describe('workshop stage screens with a job card but empty side reads', () => {
       route: `/workshop-inspection?id=${encodeURIComponent(String(JOB.id))}`,
     })
     expect(await screen.findByText('Loading saved findings...')).toBeInTheDocument()
-    const [firstPass] = screen.getAllByRole('radio', { name: 'Pass' })
+    const [firstPass] = screen.getAllByRole('radio', { name: /^Pass — / })
     expect(firstPass).toBeDisabled()
   })
 

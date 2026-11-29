@@ -351,7 +351,12 @@ export const vehicleOwnerEraser: DataClassEraser = {
 
 /** Marketing lead details.
  *
- *  **Cleared:** `name` and `company`.
+ *  **Cleared:** `name`, `company`, `phone` and `email`. The contact columns
+ *  arrived with `drizzle/0170_lead_contact` (audit H8) after this eraser was
+ *  written, and an "anonymised" lead that kept them kept the person's direct
+ *  identifiers — worse than keeping the name, since the ledger entry excluded
+ *  the row from every later run. Both are nullable and carry no unique index,
+ *  so plain NULLs clear them (no `'anon:' || id` needed).
  *
  *  **Kept:** `source`, `stage`, `value_halalas` and `lead_date` — the
  *  marketing figures, which identify nobody. A lead that was converted keeps
@@ -405,7 +410,7 @@ export const leadContactEraser: DataClassEraser = {
       anonymise: (ids, orgId) =>
         tx
           .update(leads)
-          .set({ name: 'Erased lead', company: null })
+          .set({ name: 'Erased lead', company: null, phone: null, email: null })
           .where(and(eq(leads.orgId, orgId), inArray(leads.id, ids))),
     })
   },
@@ -684,9 +689,12 @@ function operationalEraser(spec: OperationalEraserSpec): DataClassEraser {
 
 /** The customer's portal account, and the credentials it still holds.
  *
- *  **Cleared:** `name`, `name_ar`, `email` and `password_hash` on the account,
- *  and in the same transaction every live session is revoked and every push
- *  token overwritten.
+ *  **Cleared:** `name`, `name_ar`, `email`, `phone` and `password_hash` on the
+ *  account, and in the same transaction every live session is revoked and
+ *  every push token overwritten. The phone (drizzle/0167, sign-in by phone)
+ *  arrived after this class was written and is both a direct identifier and a
+ *  login identity; its unique index is partial on `phone IS NOT NULL`, so
+ *  nulling it cannot collide.
  *
  *  **Why the sessions matter.** Clearing the password alone does not sign
  *  anyone out. `auth/service.ts`'s refresh path checks the account's status and
@@ -745,6 +753,9 @@ export const portalLoginEraser: DataClassEraser = operationalEraser({
      * constant. `.invalid` is reserved by RFC 2606 precisely so that it can
      * never resolve or be delivered to. */
     email: sql`${ANONYMISED_PREFIX} || ${users.id} || '@invalid'`,
+    /* The sign-in phone (0167). Nullable, and its unique index is partial on
+     * NOT NULL, so NULL both erases and releases the number. */
+    phone: null,
     passwordHash: null,
   }),
   alsoApply: async (tx, ids, orgId) => {

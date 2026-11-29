@@ -26,34 +26,36 @@ describe('Sidebar', () => {
     expect(techGroups).toBeLessThan(ownerGroups)
   })
 
-  /* The lean sidebar (option B, #259) draws each link on one 44px line: the
-   * name in the reading language, the other language's name as the link's
-   * tooltip. The two cases below pin that both languages are still carried;
-   * they replace the two-line sub-label the earlier canvas port drew. Only the
-   * group links are read: the wordmark and branch links sit in the same nav. */
+  /* The lean sidebar (option B, #259) draws each link on one 44px line in the
+   * reading language. The tooltip used to carry the *other* language's name —
+   * which put «لوحة التحكم» into the English sidebar, flagged by the live
+   * audit (L4) — so it now speaks the reading language too, and its value is
+   * naming the pages folded into the link as tabs. These two cases pin that
+   * each session reads the sidebar wholly in its own language. Only the group
+   * links are read: the wordmark and branch links sit in the same nav. */
   const groupLinks = (container: HTMLElement) => [...container.querySelectorAll('nav [id^="nav-group-"] a')]
   const ARABIC = /[؀-ۿ]/
   const LATIN = /[A-Za-z]/
 
-  it('carries every item in both languages: English to read, Arabic as its tooltip', () => {
+  it('reads wholly in English in an English session, tooltips included (live-audit L4)', () => {
     const { container } = renderWithProviders(<Sidebar />, { role: 'owner' })
     const links = groupLinks(container)
     expect(links.length).toBeGreaterThan(0)
 
     for (const link of links) {
       expect(link.querySelector('span[lang]')?.getAttribute('lang')).toBe('en')
-      expect(link.getAttribute('title') ?? '', link.textContent ?? '').toMatch(ARABIC)
+      expect(link.getAttribute('title') ?? '', link.textContent ?? '').not.toMatch(ARABIC)
+      expect(link.getAttribute('title') ?? '').toMatch(LATIN)
     }
   })
 
-  it('leads with Arabic in an Arabic session, and still carries the English', () => {
+  it('reads wholly in Arabic in an Arabic session, tooltips included', () => {
     const { container } = renderWithProviders(<Sidebar />, { role: 'owner', language: 'ar' })
     const links = groupLinks(container)
     expect(links.length).toBeGreaterThan(0)
-    // The toggle changes which language leads, not which one you get.
     for (const link of links) {
       expect(link.querySelector('span[lang]')?.getAttribute('lang')).toBe('ar')
-      expect(link.getAttribute('title') ?? '', link.textContent ?? '').toMatch(LATIN)
+      expect(link.getAttribute('title') ?? '', link.textContent ?? '').toMatch(ARABIC)
     }
   })
 

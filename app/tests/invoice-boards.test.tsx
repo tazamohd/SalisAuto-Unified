@@ -10,11 +10,13 @@ import { AccountsReceivable } from '@/screens/accounting/AccountsReceivable'
 
 /** The reskinned finance boards: Invoices, InvoiceDetail and Receivables.
  *
- *  Pinned here: the board regions that have real data (today's invoiced
- *  figure, the ZATCA tile and column, the Job column, the server's four ageing
- *  tiles), the regions that have none and say so (collected today, credit
- *  limits and hold credit) instead of drawing zeros, and that the invoice
- *  page takes a payment on the routed page rather than in a dialog. */
+ *  Pinned here: the board regions that have real data (the ZATCA tile and
+ *  column, the Job column, the server's four ageing tiles, and — live audit
+ *  M11 — Collected today from the daily close's per-tender day totals), the
+ *  regions that have none and say so (invoiced today, credit limits and hold
+ *  credit) instead of drawing zeros, that no coming-soon note announces the
+ *  credit note, and that the invoice page takes a payment on the routed page
+ *  rather than in a dialog. */
 
 const rows = vi.hoisted(() => ({
   invoices: [] as Record<string, unknown>[],
@@ -63,6 +65,28 @@ vi.mock('@/screens/accounting/useFinanceReports', async () => {
   }
 })
 
+/* «Collected today» (live audit, M11) reads `GET /daily-close` through its
+ * module-level client, which is null in a test build. The getter lets one test
+ * stand a live daily close up without inventing one for the rest. */
+const dailyClose = vi.hoisted(() => ({ enabled: false, view: undefined as unknown }))
+vi.mock('@/data/repository/apis-daily-close', async () => {
+  const actual = await vi.importActual<typeof import('@/data/repository/apis-daily-close')>(
+    '@/data/repository/apis-daily-close',
+  )
+  return {
+    ...actual,
+    get dailyCloseApi() {
+      if (!dailyClose.enabled) return null
+      return {
+        get: async () => dailyClose.view,
+        save: async () => {
+          throw new Error('not saved in these tests')
+        },
+      }
+    },
+  }
+})
+
 const navigateSpy = vi.hoisted(() => vi.fn())
 vi.mock('react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router')>()
@@ -99,6 +123,8 @@ beforeEach(() => {
   rows.invoicePayments = []
   aging.data = undefined
   invoiceSummary.data = undefined
+  dailyClose.enabled = false
+  dailyClose.view = undefined
 })
 
 /** The not-available value slot inside a KPI tile. The tile itself is also a
@@ -172,13 +198,40 @@ describe('Invoices board', () => {
     expect(within(valueSlot('Outstanding')).getByText('Needs the live server')).toBeInTheDocument()
   })
 
-  it('says collected today and the credit note are not available, instead of a zero', async () => {
+  it('sums the server’s daily-close buckets into Collected today when the live read is there', async () => {
+    dailyClose.enabled = true
+    dailyClose.view = {
+      businessDate: '2026-11-29',
+      branchId: '01JXBRANCH0000000000000001',
+      expected: {
+        cashHalalas: 50_000,
+        cardHalalas: 30_000,
+        transferHalalas: 20_000,
+        otherHalalas: 0,
+        invoiceCount: 3,
+        paymentCount: 4,
+      },
+      close: null,
+    }
     const { Invoices } = await import('@/screens/finance/Invoices')
     renderScreen(Invoices, { role: 'owner' })
+    // 500 + 300 + 200 SAR, the server's own per-tender day totals.
+    expect(await screen.findByText('1,000.00')).toBeInTheDocument()
+    expect(screen.getAllByText('Collected today').length).toBeGreaterThan(0)
+    expect(screen.getByText('Cash, cards and transfers recorded today.')).toBeInTheDocument()
+  })
+
+  it('draws no Collected today tile and no coming-soon note without the live daily close (live audit, M11)', async () => {
+    const { Invoices } = await import('@/screens/finance/Invoices')
+    renderScreen(Invoices, { role: 'owner' })
+    /* The banner this pinned («Collected today and the credit note are not
+     * available yet») was an unfinished feature announced to users; it is
+     * gone, and so is any zero standing in for the figure. */
     expect(
-      screen.getByText('Collected today and the credit note are not available yet'),
-    ).toBeInTheDocument()
-    expect(screen.queryByText(/Collected today$/)).not.toBeInTheDocument()
+      screen.queryByText('Collected today and the credit note are not available yet'),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByText('Collected today')).not.toBeInTheDocument()
+    expect(screen.queryByText(/credit note/i)).not.toBeInTheDocument()
   })
 
   it('filters by status tab and by period over the loaded register', async () => {
@@ -196,12 +249,12 @@ describe('Invoices board', () => {
     expect(within(table).queryByText('INV-2026-0902')).not.toBeInTheDocument()
   })
 
-  it('carries the not-available note in Arabic', async () => {
+  it('carries no coming-soon note in Arabic either (live audit, M11)', async () => {
     const { Invoices } = await import('@/screens/finance/Invoices')
     renderScreen(Invoices, { role: 'owner', language: 'ar' })
     expect(
-      screen.getByText(arabic('Collected today and the credit note are not available yet')),
-    ).toBeInTheDocument()
+      screen.queryByText(arabic('Collected today and the credit note are not available yet')),
+    ).not.toBeInTheDocument()
   })
 })
 

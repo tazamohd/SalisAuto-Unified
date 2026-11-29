@@ -4845,4 +4845,160 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The fleet register itself is on the Fleet Management screen; vehicles and their service history are real there.":
     "سجلّ الأسطول نفسه في شاشة إدارة الأسطول؛ المركبات وسجلّ صيانتها حقيقي هناك.",
   "Single sign-on did not complete. Start again.": "لم يكتمل تسجيل الدخول الموحّد. ابدأ من جديد.",
+  // Live audit, M10: the PO register's own create action — the sidebar now
+  // lands on the register, and the new-order form opens from this button.
+  "New purchase order": "أمر شراء جديد",
+  // Live audit, M11: the invoices register's «Collected today» tile, computed
+  // from the daily close's per-tender day totals.
+  "Cash, cards and transfers recorded today.": "النقد والبطاقات والتحويلات المسجّلة اليوم.",
+
+  // ── Live audit Sprint 3, M1: English leaks in Arabic mode ─────────────────
+  // (a) The template sentences `fieldErrorText` (components/ui/form/
+  // form-error-text.ts) rewrites zod's generated defaults and the server's
+  // 23505 envelope onto. `{n}` / `{field}` are substituted after translation.
+  "Enter at least {n} characters.": "أدخل {n} أحرف على الأقل.",
+  "Enter at most {n} characters.": "أدخل {n} أحرف كحد أقصى.",
+  "Enter exactly {n} characters.": "أدخل {n} حرفًا بالضبط.",
+  "Select at least {n}.": "اختر {n} على الأقل.",
+  "Select at most {n}.": "اختر {n} كحد أقصى.",
+  "Enter {n} or more.": "أدخل {n} أو أكثر.",
+  "Enter {n} or less.": "أدخل {n} أو أقل.",
+  "Enter more than {n}.": "أدخل أكثر من {n}.",
+  "Enter less than {n}.": "أدخل أقل من {n}.",
+  "Enter a number.": "أدخل رقمًا.",
+  "This value is not valid.": "هذه القيمة غير صالحة.",
+  "This does not match the expected format.": "هذه القيمة لا تطابق التنسيق المتوقع.",
+  "Choose one of the listed options.": "اختر أحد الخيارات المدرجة.",
+  "That {field} is already in use.": "سبق استخدام {field}.",
+  // The column tokens the 23505 sentence can carry (`uniqueViolationField`,
+  // server/src/app.ts) — translated inside the template above.
+  "phone": "رقم الهاتف",
+  "plate": "رقم اللوحة",
+  "sku": "رمز الصنف (SKU)",
+  "vin": "رقم الهيكل (VIN)",
+  "name": "الاسم",
+  "code": "الرمز",
+  "value": "هذه القيمة",
+  "vatNumber": "الرقم الضريبي",
+  "crNumber": "رقم السجل التجاري",
+  "employeeNumber": "الرقم الوظيفي",
+  // (b) The unsaved-changes guard (useZodForm's confirmDiscard) and the
+  // form system's own form-level fallbacks.
+  "Discard your changes?": "أتريد تجاهل تعديلاتك؟",
+  "This form has edits that have not been saved. Leaving now loses them.":
+    "في هذا النموذج تعديلات لم تُحفظ بعد، والمغادرة الآن تعني فقدانها.",
+  "Keep Editing": "متابعة التحرير",
+  "The server rejected this submission.": "رفض الخادم هذا الإرسال.",
+  // (c) Customers — the save toasts and the edit title reach t() through a
+  // ternary, which the literal scan cannot vouch for; the VAT and amount
+  // lines are the invoice form's authored zod messages.
+  "Customer added": "أُضيف العميل",
+  "Customer updated": "حُدّث العميل",
+  "Edit Customer": "تعديل العميل",
+  "A Saudi VAT number is 15 digits, starting and ending with 3.":
+    "الرقم الضريبي السعودي 15 رقمًا، يبدأ وينتهي بـ 3.",
+  "That is not an amount.": "هذه ليست قيمة مبلغ.",
+  // (d) Vehicles and fleet.
+  "Vehicle updated": "حُدّثت المركبة",
+  "Edit Fleet Account": "تعديل حساب الأسطول",
+  "Fleet account updated": "حُدّث حساب الأسطول",
+  "Renewal Date": "تاريخ التجديد",
+  "Technician updated": "حُدّث الفني",
+  // (e) Leads and CRM — the lead/campaign source options and the modal
+  // ternaries.
+  "Social": "وسائل التواصل",
+  "Cold Call": "اتصال بارد",
+  "Lead added": "أُضيف العميل المحتمل",
+  "Lead not found": "العميل المحتمل غير موجود",
+  "It may have converted or been removed, or the link is out of date.":
+    "ربما جرى تحويله أو حذفه، أو أن الرابط لم يعد صالحًا.",
+  "Edit Campaign": "تعديل الحملة",
+  "Campaign updated": "حُدّثت الحملة",
+  "Opportunity added": "أُضيفت الفرصة",
+  "Opportunity updated": "حُدّثت الفرصة",
+  "Closed Won": "أُغلقت بنجاح",
+  "Closed Lost": "أُغلقت بخسارة",
+  "Edit Segment": "تعديل الشريحة",
+  "Edit Task": "تعديل المهمة",
+  "Task updated": "حُدّثت المهمة",
+  // (f) Inventory and purchase orders — the approve confirmation and the
+  // refusal toast titles reach t() by variable.
+  "OEM": "أصلي (OEM)",
+  "Approve this purchase order?": "اعتماد أمر الشراء هذا؟",
+  "Approval commits the order total against the budget and releases it to the supplier.":
+    "الاعتماد يقيّد إجمالي الأمر على الميزانية ويطلقه إلى المورّد.",
+  "Above the approval ceiling": "أعلى من سقف الاعتماد",
+  "Approval refused": "رُفض الاعتماد",
+  "Edit Item": "تعديل الصنف",
+  // (g) Invoices.
+  "Issue this invoice?": "إصدار هذه الفاتورة؟",
+  "Cancel this invoice?": "إلغاء هذه الفاتورة؟",
+  "A cancelled invoice can no longer take a payment. Money already received against it stays recorded and has to be refunded separately.":
+    "الفاتورة الملغاة لا تقبل أي دفعة بعد ذلك. والمبالغ المستلمة عليها تبقى مسجّلة ويجب ردّها على نحو منفصل.",
+  "New receipt": "سند قبض جديد",
+  // The invoice composer's authored line-level zod messages, surfaced through
+  // t() by the lines table and the Field error line.
+  "Add at least one line item before sending.": "أضف بندًا واحدًا على الأقل قبل الإرسال.",
+  "Every line needs a description.": "كل بند يحتاج إلى وصف.",
+  "Every line needs a quantity above zero.": "كل بند يحتاج إلى كمية أكبر من صفر.",
+  "Every line needs a unit price of zero or more.": "كل بند يحتاج إلى سعر وحدة يساوي صفرًا أو أكثر.",
+  // (h) Staff and HR — the employment statuses the directory derives from
+  // snake_case values, and the staff/payroll modal ternaries and options.
+  "terminated": "منتهي الخدمة",
+  "on leave": "في إجازة",
+  "Adding...": "جارٍ الإضافة...",
+  "Add rule": "إضافة قاعدة",
+  "Rule paused": "أُوقفت القاعدة مؤقتًا",
+  "Rule resumed": "استُؤنفت القاعدة",
+  "Create draft": "إنشاء مسودة",
+  "Post run": "ترحيل المسيّر",
+  "Posting...": "جارٍ الترحيل...",
+  "Create now (I will hand them the password)": "أنشئ الحساب الآن (سأسلّم كلمة المرور بنفسي)",
+  "Email an invite to set their own password": "أرسل دعوة بالبريد ليعيّن كلمة مروره بنفسه",
+  "Bronze": "برونزي",
+  "Advanced": "متقدم",
+  // (i) Job cards and workshop — the form's modal title/description, the
+  // cancel confirmation, the control tracker's tabs and KPI labels, and the
+  // canned-jobs toasts.
+  "Edit Job Card": "تعديل بطاقة العمل",
+  "Opens the card at Check-In. The stage moves as the work does.":
+    "تُفتح البطاقة عند الاستقبال، وتتقدم المرحلة مع تقدم العمل.",
+  "Stage and status are not editable here — they move through the workflow.":
+    "المرحلة والحالة لا تُعدَّلان هنا — بل تتقدمان عبر سير العمل.",
+  "Job card updated": "حُدّثت بطاقة العمل",
+  "Cancel this job card?": "إلغاء بطاقة العمل هذه؟",
+  "The job card will be removed from the active workshop queue.":
+    "ستُزال بطاقة العمل من قائمة انتظار الورشة النشطة.",
+  "Decline this line?": "رفض هذا البند؟",
+  "Decline line": "رفض البند",
+  "Appointment updated": "حُدّث الموعد",
+  "Edit Appointment": "تعديل الموعد",
+  "Package created": "أُنشئت الباقة",
+  "Package updated": "حُدّثت الباقة",
+  "Package retired": "أُوقفت الباقة",
+  "Package reactivated": "أُعيد تفعيل الباقة",
+  "Bay Map": "خريطة الخلجان",
+  "Bay Utilization": "استخدام الخلجان",
+  "Parts Status": "حالة قطع الغيار",
+  "Technicians On-Floor": "الفنيون في الورشة",
+
+  // ── Audit H9 (2026-11): the job-journey entry and stage gating ─────────────
+  // The card picker a stage screen shows when opened with no `?id=`, and the
+  // disabled-with-reason line on an action the card's stage has not reached.
+  "Pick the job card to work on, or open a new one.": "اختر بطاقة العمل التي تريد العمل عليها، أو افتح بطاقة جديدة.",
+  "No open job cards on the board.": "لا توجد بطاقات عمل مفتوحة على اللوحة.",
+  "This job card has not reached this stage yet, so this action waits.": "لم تصل بطاقة العمل إلى هذه المرحلة بعد، لذا ينتظر هذا الإجراء.",
+  // ── Live audit Sprint 3 · M2/M3/M5/M7 ───────────────────────────────────────
+  // Past-date refusals, the discount bound, the below-cost warning and the
+  // inline reasons that replaced silently disabled submit buttons.
+  "This date has already passed. Pick today or a later date.": "هذا التاريخ قد مضى. اختر تاريخ اليوم أو تاريخًا لاحقًا.",
+  "The expected delivery date has already passed. Pick today or a later date.": "تاريخ التسليم المتوقع قد مضى. اختر تاريخ اليوم أو تاريخًا لاحقًا.",
+  "A discount cannot be negative.": "لا يمكن أن يكون الخصم سالبًا.",
+  "A discount cannot be more than the subtotal.": "لا يمكن أن يتجاوز الخصم المجموع الفرعي.",
+  "Enter a quantity above zero — up to three decimals, with no minus sign.": "أدخل كمية أكبر من صفر — حتى ثلاث منازل عشرية، وبدون إشارة سالبة.",
+  "Enter a unit price of zero or more, like 125.50.": "أدخل سعر وحدة يساوي صفرًا أو أكثر، مثل 125.50.",
+  "Enter a monthly salary of zero or more, like 4500.00.": "أدخل راتبًا شهريًا يساوي صفرًا أو أكثر، مثل 4500.00.",
+  "The sell price is below the cost price, so every sale of this part loses money. You can still save it if that is intended.": "سعر البيع أقل من سعر التكلفة، لذا كل عملية بيع لهذا الصنف تخسر مالًا. لا يزال بإمكانك الحفظ إذا كان ذلك مقصودًا.",
+  "This price is below the part’s cost": "هذا السعر أقل من تكلفة الصنف",
+  "every sale at it loses money. You can still save it if that is intended.": "كل عملية بيع به تخسر مالًا. لا يزال بإمكانك الحفظ إذا كان ذلك مقصودًا.",
 }

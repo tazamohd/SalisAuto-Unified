@@ -5,7 +5,10 @@ import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
-import { parseSar } from '@/components/ui/Money'
+/* `toHalalas` parses the typed SAR amount as decimal text — `null` for text
+ * that is not an amount, negative for `-500` or `(500)` — so the salary field
+ * can say *why* it refuses instead of silently reading garbage as zero. */
+import { toHalalas } from '@/screens/finance/money'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, useCreate, queryKeys } from '@/data/useCollection'
@@ -170,7 +173,14 @@ export function CreateEmployee({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false)
 
   const deptRows = (departments.data ?? []) as Dept[]
-  const salaryHalalas = Math.round(parseSar(salary) * 100)
+  /* Audit M7: a negative or unreadable salary used to only disable the
+   * button, silently (and unreadable text parsed as zero). The reason now
+   * sits under the field, like every other inline error on this form. */
+  const salaryHalalas = toHalalas(salary)
+  const salaryError =
+    salary.trim() && (salaryHalalas === null || salaryHalalas < 0)
+      ? 'Enter a monthly salary of zero or more, like 4500.00.'
+      : null
   const idError =
     nationalId.trim() && !saudiNationalId.safeParse(nationalId.trim()).success
       ? 'Enter the 10-digit national ID or Iqama number, starting with 1 or 2.'
@@ -189,15 +199,16 @@ export function CreateEmployee({ onClose }: { onClose: () => void }) {
       : null
   const valid =
     name.trim().length > 0 &&
-    salaryHalalas >= 0 &&
     salary.trim().length > 0 &&
+    salaryHalalas !== null &&
+    salaryHalalas >= 0 &&
     !idError &&
     !gosiError &&
     !ibanError &&
     !phoneError
 
   async function submit() {
-    if (!valid) return
+    if (!valid || salaryHalalas === null) return
     setBusy(true)
     try {
       const row = await create.mutateAsync({
@@ -291,9 +302,16 @@ export function CreateEmployee({ onClose }: { onClose: () => void }) {
           dir="ltr"
           value={salary}
           disabled={busy}
+          aria-invalid={salaryError ? true : undefined}
+          aria-describedby={salaryError ? 'emp-salary-message' : undefined}
           onChange={(e) => setSalary(e.target.value)}
           placeholder="0.00"
         />
+        {salaryError ? (
+          <span id="emp-salary-message" className="text-[13px] font-medium text-orange-ink">
+            {t(salaryError)}
+          </span>
+        ) : null}
       </div>
       {/* KSA HR master data (audit H7) — what Nitaqat, GOSI and WPS payroll
         * need on file. Optional here; validated against the contract shapes. */}

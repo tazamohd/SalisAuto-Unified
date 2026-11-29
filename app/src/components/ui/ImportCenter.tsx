@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { fieldErrorText } from './form/form-error-text'
 import { Card } from './Card'
 import { Button } from './Button'
 import { Icon } from './Icon'
@@ -186,7 +187,10 @@ export function ImportCenter({
                   {result.errors.map((err) => (
                     <tr key={err.row} className="border-b border-border last:border-0">
                       <td className="px-3 py-1.5 font-mono text-heading">{err.row}</td>
-                      <td className="px-3 py-1.5 text-body">{err.message}</td>
+                      {/* A row's refusal is the server's or the contract's own
+                          sentence ("not a phone number") — through the shared
+                          mapper so the catalog gets its chance (audit M1). */}
+                      <td className="px-3 py-1.5 text-body">{fieldErrorText(err.message, t)}</td>
                     </tr>
                   ))}
                 </tbody>

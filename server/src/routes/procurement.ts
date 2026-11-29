@@ -83,6 +83,8 @@ import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { applyShelf, defaultShelf } from '../services/branch-stock'
 import { metaOf, principalOf } from '../http/context'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
+/* Audit M2/B6: a past expected-delivery date needs a supervisor override. */
+import { assertDateNotPast } from '../past-date'
 import { collectionByKey } from '../registry'
 import {
   hasPermission,
@@ -472,6 +474,18 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
       }
       if (!supplierName) throw badRequest('A purchase order needs a supplier.', 'supplierName')
 
+      /* Audit M2/B6: a delivery date already gone is a typo far more often
+       * than a fact; refused 422 unless a supervisor with the approve grant
+       * records why (the odometer-rollback discipline, `past-date.ts`). */
+      if (input.expectedDate) {
+        await assertDateNotPast(tx, principal, {
+          date: input.expectedDate,
+          field: 'expectedDate',
+          label: { en: 'expected delivery date', ar: 'تاريخ التسليم المتوقع' },
+          override: input.pastDateOverride,
+        })
+      }
+
       /* Raising from a requisition: it must be approved and in this tenant, and
        * it is marked ordered so it cannot be raised twice. */
       let requisitionId: string | null = null
@@ -565,6 +579,20 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
         patch.supplierName = parsed.data.supplierName
       }
       if (parsed.data.expectedDate !== undefined) {
+        /* Audit M2/B6, the edit half: checked only when the date actually
+         * changes, so a draft whose promise has since passed can still take
+         * other corrections without tripping over its own history. */
+        const storedDay = before.expectedAt
+          ? new Date(before.expectedAt as Date).toISOString().slice(0, 10)
+          : null
+        if (parsed.data.expectedDate && parsed.data.expectedDate !== storedDay) {
+          await assertDateNotPast(tx, principal, {
+            date: parsed.data.expectedDate,
+            field: 'expectedDate',
+            label: { en: 'expected delivery date', ar: 'تاريخ التسليم المتوقع' },
+            override: parsed.data.pastDateOverride,
+          })
+        }
         patch.expectedAt = parsed.data.expectedDate
           ? new Date(`${parsed.data.expectedDate}T00:00:00Z`)
           : null

@@ -376,7 +376,7 @@ describe('PurchaseOrder — the order builder over live inventory reads', () => 
     await waitFor(() => expect(screen.getByLabelText(/^Supplier/)).toBeInTheDocument())
 
     await user.selectOptions(screen.getByLabelText(/^Supplier/), 'sup-ulid-1')
-    await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+    await user.type(screen.getByLabelText(/Expected Delivery/), '2033-08-20')
     await user.click(screen.getByRole('button', { name: /Raise Order/ }))
 
     expect(await screen.findByText(/Add at least one item/)).toBeInTheDocument()
@@ -392,7 +392,7 @@ describe('PurchaseOrder — the order builder over live inventory reads', () => 
 
     await user.click(screen.getAllByRole('button', { name: `Order · ${part.name}` })[0]!)
     await user.selectOptions(screen.getByLabelText(/^Supplier/), 'sup-ulid-1')
-    await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+    await user.type(screen.getByLabelText(/Expected Delivery/), '2033-08-20')
     await user.click(screen.getByRole('button', { name: /Raise Order/ }))
 
     await waitFor(() => expect(api.raisePurchaseOrder).toHaveBeenCalledTimes(1))
@@ -552,7 +552,7 @@ describe('PurchaseOrder — receiving against the order by line id', () => {
       const part = LOW_STOCK[0]!
       await user.click((await screen.findAllByRole('button', { name: `Order · ${part.name}` }))[0]!)
       await waitFor(() => expect(screen.getByLabelText(/^Supplier/)).toHaveValue('sup-ulid-1'))
-      await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+      await user.type(screen.getByLabelText(/Expected Delivery/), '2033-08-20')
       await waitFor(() => expect(screen.getByText('PO-2026-0090')).toBeInTheDocument())
 
       await user.click(await screen.findByRole('button', { name: /^Receive$/ }))

@@ -7,10 +7,12 @@ import {
   createApprovalsApi,
   createAuditLogApi,
   createCrmReports,
+  createCustomerReports,
   createFinanceReports,
   createHistoryApi,
   createWorkshopReports,
   type CrmReportsApi,
+  type CustomerReportsApi,
   type FinanceReportsApi,
   type HistoryApi,
   type WorkshopReportsApi,
@@ -66,6 +68,11 @@ export const accountingSettingsApi: AccountingSettingsApi | null = API_URL
  *  list itself is real on both builds — only these totals need the server, and
  *  the screen says so rather than summing the page it holds. */
 export const crmReports: CrmReportsApi | null = API_URL ? createCrmReports(API_URL) : null
+
+/** The customer-registry counts by type (live-audit B7), live only against the
+ *  API. On the fixtures the screen falls back to the `pageSize=1` list reads it
+ *  always used — the fixtures serve those locally, so nothing is invented. */
+export const customerReports: CustomerReportsApi | null = API_URL ? createCustomerReports(API_URL) : null
 
 /** The audit-trail reads (F-029), live only against the API. Null on the
  *  fixtures: a record's history is a server computation over the append-only

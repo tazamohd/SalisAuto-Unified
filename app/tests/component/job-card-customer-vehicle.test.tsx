@@ -188,6 +188,52 @@ describe('JobCardForm — customer lookup, filtered vehicles, autofill (audit H5
     )
   })
 
+  it('vehicle-first: shows the owner as a hint but sends NO customerId, leaving payer resolution to the server', async () => {
+    /* Why no customerId: `server/src/writers.ts` calls `resolvePayerForBilling`
+     * only when the create carries no customerId, and the responsible payer of
+     * a vehicle (fleet, insurance) can differ from its owner. Sending the
+     * owner's id as if the advisor had explicitly chosen them would open the
+     * card against the wrong account — so the owner's name fills the box as a
+     * hint, and the id is only ever sent on an explicit combobox pick. */
+    const { user, dialog } = await openForm()
+    const list = await openVehicleList(user, dialog, /Not in the vehicle register/)
+    await user.click(await within(list).findByRole('option', { name: /RUH 4821/ }))
+
+    /* The owner's name is shown, and the hint says who is actually billed. */
+    await waitFor(() =>
+      expect(within(dialog).getByRole('combobox', { name: /Customer/ })).toHaveValue(AHMED.name),
+    )
+    expect(within(dialog).getByText(/responsible payer/)).toBeInTheDocument()
+
+    await user.click(within(dialog).getAllByRole('button', { name: 'New Job Card' })[0])
+    await waitFor(() => expect(h.created).toHaveLength(1))
+    expect(h.created[0].input).toEqual(
+      expect.objectContaining({ customerName: AHMED.name, vehicleId: CAMRY._id }),
+    )
+    expect(h.created[0].input, 'an auto-derived owner must not ride as an explicit pick').not.toHaveProperty(
+      'customerId',
+    )
+  })
+
+  it('vehicle-first then an explicit confirm of the customer sends the customerId again', async () => {
+    const { user, dialog } = await openForm()
+    const list = await openVehicleList(user, dialog, /Not in the vehicle register/)
+    await user.click(await within(list).findByRole('option', { name: /RUH 4821/ }))
+    await waitFor(() =>
+      expect(within(dialog).getByRole('combobox', { name: /Customer/ })).toHaveValue(AHMED.name),
+    )
+
+    /* The advisor confirms the customer in the combobox — now it IS an
+     * explicit choice, and the id goes with the card as before. */
+    await pickCustomer(user, dialog, AHMED.name)
+
+    await user.click(within(dialog).getAllByRole('button', { name: 'New Job Card' })[0])
+    await waitFor(() => expect(h.created).toHaveLength(1))
+    expect(h.created[0].input).toEqual(
+      expect.objectContaining({ customerId: AHMED._id, customerName: AHMED.name, vehicleId: CAMRY._id }),
+    )
+  })
+
   it('drops a chosen vehicle when the customer changes to somebody it does not belong to', async () => {
     const { user, dialog } = await openForm()
     await pickCustomer(user, dialog, AHMED.name)

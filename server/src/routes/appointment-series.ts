@@ -60,6 +60,8 @@ import { appointmentSeries, appointmentSeriesExceptions, appointments } from '..
 import { withTenant, type Tx } from '../db/tenant'
 import { conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
+/* Audit M2/B6: a series starting on a date already gone needs a supervisor. */
+import { assertDateNotPast } from '../past-date'
 import { requirePermission } from '../security/permissions'
 import { parseBody, requireStaff } from './crm-loyalty-common'
 
@@ -217,6 +219,15 @@ export function registerAppointmentSeriesRoutes(app: FastifyInstance, deps: Appo
     const seriesId = ulid()
 
     const result = await withTenant(deps.db, principal, async (tx) => {
+      /* Audit M2/B6: a series whose first date is already gone books past
+       * appointments — the same refusal (and supervisor override) the
+       * single-booking writer applies. Later dates are all after the first. */
+      await assertDateNotPast(tx, principal, {
+        date: body.scheduledDate,
+        field: 'scheduledDate',
+        label: { en: 'appointment date', ar: 'تاريخ الموعد' },
+        override: body.pastDateOverride,
+      })
       /* The bay is checked per occurrence, against the bookings that exist for
        * that bay across the series' own range. The rule is the one the
        * single-booking writer runs (`rules/workshop.ts`), so a recurring

@@ -234,6 +234,7 @@ function SupervisorForm({ findingId, busy, run }: { findingId: string; busy: boo
 
 function AdvisorReleaseForm({ finding, busy, run }: { finding: InspectionFindingRow; busy: boolean; run: Run }) {
   const { t } = usePreferences()
+  const client = useQueryClient()
   /* The server narrows to this job's estimates, so the picker is complete
    * however many estimates the workshop holds; a job has a handful at most,
    * well inside one page. */
@@ -289,14 +290,24 @@ function AdvisorReleaseForm({ finding, busy, run }: { finding: InspectionFinding
           disabled={busy || !ready}
           onClick={() =>
             void run(
-              () =>
-                releaseFinding(finding._id ?? '', {
+              async () => {
+                const released = await releaseFinding(finding._id ?? '', {
                   estimateId: chosen,
                   customerNote: wording.trim(),
                   lineDescription: line.trim(),
                   ...(lineAr.trim() ? { lineDescriptionAr: lineAr.trim() } : {}),
                   priceHalalas: priceHalalas ?? 0,
-                }),
+                })
+                /* The release appended a line server-side, so the estimate's
+                 * cached line set is now stale — and the line editor saves by
+                 * full replace, so an editor still seeded from that cache
+                 * would drop the released line on its next save (Codex
+                 * finding 5). The key matches how the estimate screens
+                 * compose it: ['estimate-lines', estimate._id] — `chosen` is
+                 * that `_id`, the same value the release was addressed to. */
+                await client.invalidateQueries({ queryKey: ['estimate-lines', chosen] })
+                return released
+              },
               'Released to the customer',
               'Could not release the finding',
             )

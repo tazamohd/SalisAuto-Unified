@@ -286,7 +286,8 @@ export function planUatDataset(seed: number): UatPlan {
   }
   const jobCodes: string[] = []
   while (jobCodes.length < JOB_DEFS.length) {
-    /* Eight hex characters, the shape `jobCode()` in writers.ts issues. */
+    /* Eight hex characters — the legacy job-card code shape (cards opened
+     * before the JC-0001 sequence, M6/B4), still valid on existing rows. */
     const code = Math.floor(rand() * 0xffffffff).toString(16).toUpperCase().padStart(8, '0')
     if (!jobCodes.includes(code)) jobCodes.push(code)
   }

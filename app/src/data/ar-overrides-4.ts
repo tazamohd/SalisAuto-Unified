@@ -1818,6 +1818,10 @@ export const AR_OVERRIDES_4: Record<string, string> = {
     "اختر عميلاً مسجّلاً لعرض مركباته، أو اكتب اسم عميل زائر.",
   "Showing this customer's registered vehicles. Picking one fills the fields below.":
     "تُعرض مركبات هذا العميل المسجّلة. واختيار إحداها يملأ الحقول أدناه.",
+  // A vehicle picked before any customer brings the owner's NAME as a hint
+  // only; the server resolves the responsible payer (V5-05).
+  "The vehicle's owner on record. The card is billed to the vehicle's responsible payer — pick the customer here to bill them explicitly.":
+    "مالك المركبة كما في السجل. تُقيَّد البطاقة على الدافع المسؤول عن المركبة — اختر العميل هنا لتقييدها عليه صراحةً.",
 
   // ── Supplier and customer tax identity (live audit M4 / M12) ──────────────
   "not a VAT number": "ليس رقمًا ضريبيًا صحيحًا",

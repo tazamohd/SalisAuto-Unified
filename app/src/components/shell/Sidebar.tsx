@@ -238,23 +238,25 @@ function BranchSwitcher({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
-/** One 44px link: icon and the name in the reading language. The other
- *  language's name is the link's tooltip, with the pages folded into it.
+/** One 44px link: icon and the name in the reading language. The tooltip
+ *  repeats that name with the pages folded into it as tabs.
  *  A plain `Link`: the link is current on any of its tabs' routes too, which
  *  `NavLink`'s own path match does not know. */
 function SidebarLink({ item, active, onNavigate }: { item: DesignNavItem; active: boolean; onNavigate?: () => void }) {
   const { rtl } = usePreferences()
-  const other = rtl ? item.en : item.ar
+  /* The tooltip speaks the reading language, like the visible label. It used
+   * to carry the *other* language's name, which put «لوحة التحكم» and
+   * «المواعيد · List, Calendar» into the English sidebar (live-audit L4);
+   * the Arabic interface keeps Arabic the same way. Its value now is naming
+   * the pages folded into the link as tabs. */
+  const name = rtl ? item.ar : item.en
   const tabs = (item.tabs ?? []).map((tab) => (rtl ? tab.ar : tab.en))
   return (
     <Link
       to={item.route}
       onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
-      title={tabs.length > 1 ? `${other} · ${tabs.join(rtl ? '، ' : ', ')}` : other}
-      /* A one-page item's tooltip is the other language's name alone, so the
-         link declares that language; its visible name carries its own lang. */
-      lang={tabs.length > 1 ? undefined : rtl ? 'en' : 'ar'}
+      title={tabs.length > 1 ? `${name} · ${tabs.join(rtl ? '، ' : ', ')}` : name}
       className={cn(
         'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm no-underline',
         'transition-colors duration-200 motion-reduce:transition-none',

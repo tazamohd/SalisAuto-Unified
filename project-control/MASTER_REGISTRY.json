@@ -20,7 +20,7 @@
     "hasLoadingState": 345,
     "hasErrorState": 339,
     "hasEmptyState": 349,
-    "hasSuccessState": 94,
+    "hasSuccessState": 96,
     "axeSwept": 471,
     "successStateOwed": 0,
     "tabletVerified": 471,
@@ -31,10 +31,10 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 74,
+    "crudCreate": 79,
     "crudRead": 236,
-    "crudUpdate": 74,
-    "crudDelete": 47,
+    "crudUpdate": 76,
+    "crudDelete": 53,
     "unregisteredDesigns": 1,
     "orphanScreenFiles": 48,
     "productionReady": 192
@@ -3686,7 +3686,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "customers"
+        "customers",
+        "customers/reports/summary"
       ],
       "crud": {
         "create": true,
@@ -5648,7 +5649,8 @@
       "dataSource": [
         "accountTaxes",
         "chartOfAccounts",
-        "customers"
+        "customers",
+        "status"
       ],
       "crud": {
         "create": false,
@@ -5872,6 +5874,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "daily-close",
         "invoices",
         "invoices/summary",
         "jobs"
@@ -15941,10 +15944,10 @@
         "workshop/check-in-policy"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
         "update": true,
-        "delete": false
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -16021,10 +16024,10 @@
         "invoices"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
         "update": true,
-        "delete": false
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -16101,7 +16104,7 @@
         "create": true,
         "read": true,
         "update": true,
-        "delete": false
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -16175,10 +16178,10 @@
         "inspectionMedia"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
         "update": true,
-        "delete": false
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -16244,7 +16247,7 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
@@ -16254,10 +16257,10 @@
         "technicians"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
-        "update": false,
-        "delete": false
+        "update": true,
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -16400,17 +16403,17 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "invoices"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
-        "update": false,
-        "delete": false
+        "update": true,
+        "delete": true
       },
       "approval": false,
       "export": false,

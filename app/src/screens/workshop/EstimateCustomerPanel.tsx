@@ -97,7 +97,9 @@ export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApproval
   const sendButton = (
     <Button size={isMobile ? 'lg' : 'md'} onClick={() => void send()} loading={sending} className={isMobile ? 'flex-1' : undefined}>
       <Icon name="Send" size={16} />
-      <Bilingual en="Send approval link" ar="إرسال للعميل" inline />
+      {/* `text-current` keeps the secondary language in on-orange ink — the
+        * default muted grey fails contrast on the orange fill (live-audit L2). */}
+      <Bilingual en="Send approval link" ar="إرسال للعميل" inline subClassName="text-current" />
     </Button>
   )
 

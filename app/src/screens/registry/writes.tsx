@@ -38,13 +38,19 @@ export function asPatch<TRow>(values: object): Partial<TRow> {
  *  The API sends `error.field` for anything its Zod guard refuses, and — since
  *  the audit H4/B1 fix — for a duplicate phone, plate or SKU, which arrives as
  *  a 409 with both languages of "this phone already exists" on the control
- *  that caused it. Pass `rtl` so that refusal shows in the session's language;
- *  without it the server's English text shows, as before. */
+ *  that caused it. `rtl` picks the session's language; when the caller does
+ *  not pass it (most call sites predate the parameter), the document's own
+ *  direction answers the same question (audit M1 — a bilingual refusal showed
+ *  its English half in an Arabic session). A refusal with no bilingual pair
+ *  stays the server's English sentence here; `Field` runs it through
+ *  `fieldErrorText`, which localizes the known generated shapes at render. */
 export function serverFieldError(cause: unknown, rtl?: boolean): ServerValidationError | undefined {
   if (!(cause instanceof RepositoryError) || !cause.field) return undefined
   // `a.b` paths come from nested bodies; the form addresses top-level controls.
   const field = cause.field.split('.')[0]
-  const message = cause.messages ? (rtl ? cause.messages.ar : cause.messages.en) : cause.message
+  const arabic =
+    rtl ?? (typeof document !== 'undefined' && document.documentElement.dir === 'rtl')
+  const message = cause.messages ? (arabic ? cause.messages.ar : cause.messages.en) : cause.message
   return new ServerValidationError({ [field]: message })
 }
 

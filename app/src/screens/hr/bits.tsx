@@ -45,6 +45,12 @@ const STATUS_TONE: Record<string, StatusTone> = {
   /* ── end pack U ── */
 }
 
+/** The derived reading of a snake_case status, written out so its English
+ *  exists as a literal in src — `t('on leave')` otherwise reaches the catalog
+ *  through `value.replace(…)` only, and the Arabic entry would be an orphan
+ *  against the i18n guards (audit M1: "on leave" showed in English). */
+const STATUS_WORDING: Record<string, string> = { on_leave: 'on leave' }
+
 export function StatusPill({ value, label }: { value: string | null | undefined; label?: string }) {
   const { t } = usePreferences()
   /* A just-created row can reach a list before the refetch lands: `useCreate`
@@ -56,7 +62,7 @@ export function StatusPill({ value, label }: { value: string | null | undefined;
   if (typeof value !== 'string' || value.length === 0) {
     return <StatusChip tone="neutral">{label ?? '—'}</StatusChip>
   }
-  return <StatusChip tone={STATUS_TONE[value] ?? 'neutral'}>{label ?? t(value.replace(/_/g, ' '))}</StatusChip>
+  return <StatusChip tone={STATUS_TONE[value] ?? 'neutral'}>{label ?? t(STATUS_WORDING[value] ?? value.replace(/_/g, ' '))}</StatusChip>
 }
 
 /** One figure in the stat rail. A server-computed aggregate or a simple row

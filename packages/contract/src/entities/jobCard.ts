@@ -334,7 +334,9 @@ export type JobCardCreate = z.infer<typeof jobCardCreate>
 export type JobCardUpdate = z.infer<typeof jobCardUpdate>
 
 export const jobCardRow = appRow({
-  /** The human code the board shows, e.g. `A3F8B2C1`. */
+  /** The human code the board shows: `JC-0001`, sequential per tenant
+   *  (M6/B4); cards opened before the sequence carry the legacy random hex
+   *  shape, e.g. `A3F8B2C1`. */
   id: z.string(),
   cust: z.string(),
   veh: z.string(),

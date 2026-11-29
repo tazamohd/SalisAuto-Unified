@@ -189,7 +189,7 @@ describe('one customer cannot reach another', () => {
 
 describe('booking an appointment', () => {
   const booking = {
-    scheduledDate: '2026-08-14',
+    scheduledDate: '2033-08-14',
     timeLabel: '11:00 AM',
     startMinute: 660,
     durationMins: 60,
@@ -250,7 +250,7 @@ describe('booking an appointment', () => {
   })
 
   it("cannot take a bay slot another customer already holds, and learns nothing about it", async () => {
-    const slot = { ...booking, scheduledDate: '2026-08-21', timeLabel: '09:00 AM', startMinute: 540 }
+    const slot = { ...booking, scheduledDate: '2033-08-21', timeLabel: '09:00 AM', startMinute: 540 }
     const first = await book(await customerToken(ahmed.customerId), slot)
     expect(first.statusCode).toBe(201)
 
@@ -269,7 +269,7 @@ describe('booking an appointment', () => {
     const bearer = await customerToken(ahmed.customerId)
     const created = await book(bearer, {
       ...booking,
-      scheduledDate: '2026-08-28',
+      scheduledDate: '2033-08-28',
       timeLabel: '02:00 PM',
       startMinute: 840,
       status: 'confirmed',

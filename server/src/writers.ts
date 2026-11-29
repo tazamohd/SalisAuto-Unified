@@ -148,6 +148,8 @@ import { normalizeIdentityCode, normalizePhoneE164 } from './normalization'
 import { blindIndexOrNull, context, sealOrNull } from './security/encrypted-fields'
 import { assertFleetContractUsable } from './fleet-contract'
 import { recordOdometerReading } from './odometer'
+/* Audit M2/B6: past-dated bookings need a supervisor override. */
+import { assertDateNotPast } from './past-date'
 import {
   editedSingleLine,
   editsSinglePart,
@@ -563,7 +565,13 @@ const RAW_WRITERS: Record<string, Writer> = {
             'stage',
           )
         }
-        value.code = jobCode()
+        /* M6/B4: the sequential display code, JC-0001… per organization, from
+         * the same counter every other generated document uses (drizzle/0029;
+         * 0172 teaches the resync the JC prefix). Cards opened before the
+         * sequence keep their random eight-hex codes — they are printed on
+         * documents and snapshotted into `job_code` columns, so they are never
+         * rewritten. */
+        value.code = await nextDocumentCode(ctx.tx, 'JC', { yearly: false })
         /* SALIS §12 rule 2: opening a job card for a fleet customer is a
          * transaction raised against its service contract, so the contract
          * must be usable now. A no-op for a walk-in or an individual customer;
@@ -629,6 +637,28 @@ const RAW_WRITERS: Record<string, Writer> = {
       const value = { ...input } as Record<string, unknown>
       if (typeof value.timeLabel === 'string' && value.startMinute === undefined) {
         value.startMinute = minuteOfDay(value.timeLabel)
+      }
+      /* Audit M2/B6: a booking cannot be made for a date already gone — today
+       * is the org's own calendar day — unless a supervisor with the approve
+       * grant records why (same discipline as the odometer rollback). Checked
+       * on create and when an edit moves the date, so an old booking can still
+       * be marked no-show without tripping over its own history. Not a column:
+       * stripped before the row is written. */
+      const pastOverride = value.pastDateOverride as
+        | { reason: string; supervisorId?: string }
+        | null
+        | undefined
+      delete value.pastDateOverride
+      if (
+        typeof value.scheduledDate === 'string' &&
+        (!existing || value.scheduledDate !== (existing.scheduledDate as string | null))
+      ) {
+        await assertDateNotPast(ctx.tx, ctx.principal, {
+          date: value.scheduledDate,
+          field: 'scheduledDate',
+          label: { en: 'appointment date', ar: 'تاريخ الموعد' },
+          override: pastOverride,
+        })
       }
       fillVehicleLabel(value, 'vehicleLabel')
       const merged = { ...(existing ?? {}), ...value }
@@ -2277,14 +2307,13 @@ async function loadEmployee(tx: Tx, employeeId: string): Promise<{ id: string; n
   return employee
 }
 
-/** The eight-character code the job board shows. Random rather than sequential
- *  so one tenant's volume is not readable from another's job numbers. */
-/** The job-card code the board shows, e.g. `A3F8B2C1`. Exported so the route
- *  that opens a job card from an appointment mints the same shape — one owner
- *  for the format, not two that can drift. */
-export function jobCode(): string {
-  return randomBytes(4).toString('hex').toUpperCase()
-}
+/* The job-card code used to be minted here as eight random hex characters
+ * (`jobCode()`, e.g. `A3F8B2C1`) so one tenant's volume was not readable from
+ * another's job numbers. The counter in `document_sequences` is per
+ * organization, so JC-0001… discloses nothing across tenants either, and the
+ * live audit (M6/B4) found the hash fragment unreadable next to INV-/EST-/PO-
+ * numbers on the same documents. New cards are numbered in `toColumns` above
+ * and in `POST /appointments/:id/job-card`; legacy hex codes stay valid. */
 
 /* ── BLK-013 pack R: call center ── */
 

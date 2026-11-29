@@ -16,6 +16,9 @@ import { z } from 'zod'
 import { crNumber, halalas, isoDate, nonEmpty, ulid, vatNumber } from '../primitives'
 import { pageMeta } from '../envelope'
 import { appRow } from './common'
+/* Audit M2/B6: an expected delivery date already gone needs a supervisor
+ * override, with the same shape the past-dated booking carries. */
+import { pastDateOverride } from './appointment'
 
 /* ------------------------------------------------------------- enumerations */
 
@@ -207,6 +210,10 @@ export const purchaseOrderCreate = z
     supplierName: z.string().max(200).optional(),
     requisitionId: ulid.optional(),
     expectedDate: isoDate.optional(),
+    /** Required when `expectedDate` is already in the past (audit M2/B6):
+     *  only a supervisor with approval authority may record a back-dated
+     *  delivery promise, and must say why. */
+    pastDateOverride: pastDateOverride.optional(),
     /** `placed` raises the order straight to `sent`; `draft` keeps it editable
      *  until approval. Approval is a separate, ceiling-gated action either way. */
     place: z.boolean().optional(),
@@ -223,6 +230,9 @@ export const purchaseOrderUpdate = z.object({
   supplierId: ulid.optional(),
   supplierName: z.string().max(200).optional(),
   expectedDate: isoDate.optional(),
+  /** See `purchaseOrderCreate.pastDateOverride` — the edit path is held to
+   *  the same rule, checked only when the date actually changes. */
+  pastDateOverride: pastDateOverride.optional(),
   notes: z.string().max(2000).optional(),
   lines: z.array(purchaseOrderLine).min(1).max(200).optional(),
 })

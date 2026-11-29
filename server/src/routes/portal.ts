@@ -49,7 +49,11 @@ import {
   portalMessages,
 } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
-import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
+import { ApiError, badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
+/* Audit H4/B1: the stored canonical phone follows the raw one, here as in
+ * `writers.ts` and `auth/service.ts` — a portal write that skipped it left the
+ * unique index 0168 reserving the OLD number and not protecting the new. */
+import { normalizePhoneE164 } from '../normalization'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission, type GrantAction } from '../security/permissions'
 import { readOrgDecision } from './org-decisions'
@@ -196,6 +200,20 @@ export async function ownCustomer(tx: Tx): Promise<OwnCustomer | null> {
 /** Is this error — however drizzle wrapped it — the unique violation of the
  *  one-portal-review-per-job index? The cause-chain walk mirrors `app.ts`'s
  *  `driverErrorOf`; any other 23505 is left to the global handler. */
+/** Is this error — however drizzle wrapped it — the unique violation of the
+ *  canonical-phone index (`customers_norm_org_phone_idx`, drizzle/0168)? The
+ *  cause-chain walk mirrors `app.ts`'s `driverErrorOf`; any other 23505 is
+ *  left to the global handler. */
+function isNormalizedPhoneDuplicate(error: unknown): boolean {
+  let current: unknown = error
+  for (let depth = 0; depth < 8 && typeof current === 'object' && current !== null; depth += 1) {
+    const candidate = current as { code?: unknown; constraint_name?: unknown }
+    if (candidate.code === '23505') return candidate.constraint_name === 'customers_norm_org_phone_idx'
+    current = (current as { cause?: unknown }).cause
+  }
+  return false
+}
+
 function isPortalReviewDuplicate(error: unknown): boolean {
   let current: unknown = error
   for (let depth = 0; depth < 8 && typeof current === 'object' && current !== null; depth += 1) {
@@ -270,12 +288,43 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
     return withTenant(deps.db, principal, async (tx) => {
       const customer = await requireOwnCustomer(tx)
       /* The phone is the customer record's own — the number the workshop
-       * calls — so it is written there, not to the preference row. */
+       * calls — so it is written there, not to the preference row. The stored
+       * canonical phone (audit H4/B1, `drizzle/0168`) is written beside it,
+       * exactly as the registry writer and auth registration do: without it a
+       * portal change left `phone_normalized` reserving the old number while
+       * the new one went unprotected against duplicate spellings.
+       *
+       * Unlike `writers.ts` there is no pre-check SELECT here: under the
+       * customer's `self` scope, RLS admits only the caller's own row, so a
+       * query for another customer holding this canonical form would always
+       * come back empty. The partial unique index is the arbiter instead, and
+       * its violation is translated into the same bilingual 409 on the same
+       * field the registry path answers with. */
       if (body.phone !== undefined && body.phone !== customer.phone) {
-        await tx
-          .update(customers)
-          .set({ phone: body.phone, updatedBy: principal.userId, updatedAt: new Date() })
-          .where(and(eq(customers.id, customer.id), isNull(customers.deletedAt)))
+        try {
+          await tx
+            .update(customers)
+            .set({
+              phone: body.phone,
+              phoneNormalized: normalizePhoneE164(body.phone),
+              updatedBy: principal.userId,
+              updatedAt: new Date(),
+            })
+            .where(and(eq(customers.id, customer.id), isNull(customers.deletedAt)))
+        } catch (error) {
+          if (isNormalizedPhoneDuplicate(error)) {
+            /* The registry writer's words, verbatim, so the same collision
+             * reads the same whichever door it came through. */
+            throw new ApiError('conflict', 'A customer with this phone number already exists.', {
+              field: 'phone',
+              messages: {
+                en: 'A customer with this phone number already exists.',
+                ar: 'يوجد عميل مسجّل بهذا رقم الجوال بالفعل.',
+              },
+            })
+          }
+          throw error
+        }
       }
       await writePrefs(tx, principal, customer.branch_id, body, false)
       const prefs = await readPrefs(tx)

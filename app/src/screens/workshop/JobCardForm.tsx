@@ -152,6 +152,16 @@ export function JobCardForm({
   const [pickedCustomer, setPickedCustomer] = useState<{ name: string; id: string } | null>(() =>
     job?.customerId && job.cust ? { name: job.cust, id: job.customerId } : null
   )
+  /* The owner's name a vehicle pick brought along, kept apart from
+   * `pickedCustomer` on purpose: an auto-derived owner is shown, never sent
+   * as `customerId`. The server's writer resolves who PAYS for a card that
+   * names a vehicle but no customer (`resolvePayerForBilling`: the
+   * `responsible_payer` party, then `legal_owner`, then the owner of record)
+   * — a fleet or insurance arrangement can make that someone other than the
+   * owner, so submitting the owner's id as if the advisor chose them would
+   * open the card against the wrong account and skip that resolution. An
+   * explicit pick in the combobox still sends the id, as it always has. */
+  const [derivedOwner, setDerivedOwner] = useState('')
   /* The register can hold far more vehicles than one page, so the picker asks
    * the server for what is typed (newest first while the box is empty) rather
    * than listing a fixed page. */
@@ -279,6 +289,9 @@ export function JobCardForm({
     if (job) return
     if (!chosenVehicle) {
       autofilledFor.current = ''
+      /* Clearing the vehicle leaves the typed fields alone, but a name that
+       * only ever came from the vehicle is no longer "the owner on record". */
+      setDerivedOwner('')
       return
     }
     if (autofilledFor.current === chosenVehicle) return
@@ -299,11 +312,13 @@ export function JobCardForm({
     if (!form.values.odometerKm && typeof row.mileageKm === 'number' && row.mileageKm > 0) {
       form.setValue('odometerKm', String(row.mileageKm))
     }
-    /* A vehicle picked before any customer was named brings its owner along,
-     * id and spelling both, so the card bills the record and not a retyping
-     * of the name. A name already in the box is never overwritten. */
+    /* A vehicle picked before any customer was named shows its owner's name —
+     * but only as a hint, NOT as a pick. See `derivedOwner` above: the card is
+     * sent with `vehicleId` and no `customerId`, so the server resolves the
+     * responsible payer, who for a fleet or insured vehicle is not the owner.
+     * A name already in the box is never overwritten. */
     if (!form.values.customerName && row.customerId && row.owner) {
-      setPickedCustomer({ name: row.owner, id: row.customerId })
+      setDerivedOwner(row.owner)
       form.setValue('customerName', row.owner)
     }
   }, [chosenVehicle, job, form])
@@ -433,10 +448,17 @@ export function JobCardForm({
           }))}
           onSearch={setCustomerTerm}
           searching={customers.searching}
-          onPick={(option) =>
+          onPick={(option) => {
             setPickedCustomer(option.value !== option.label ? { name: option.label, id: option.value } : null)
+            /* An explicit pick supersedes a vehicle-derived name: from here on
+             * the id is sent and the owner hint no longer applies. */
+            setDerivedOwner('')
+          }}
+          hint={
+            derivedOwner && !pickedCustomerId && typedCustomerName === derivedOwner
+              ? "The vehicle's owner on record. The card is billed to the vehicle's responsible payer — pick the customer here to bill them explicitly."
+              : "Pick a registered customer to list their vehicles, or type a walk-in's name."
           }
-          hint="Pick a registered customer to list their vehicles, or type a walk-in's name."
         />
         <VehicleFields />
         <VehicleReference />

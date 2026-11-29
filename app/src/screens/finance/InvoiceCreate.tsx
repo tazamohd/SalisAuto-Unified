@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -26,6 +27,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { useServerSearch } from '@/data/useServerSearch'
 import { useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
+import { zatcaAdminApi } from '@/data/repository/apis-zatca'
 import {
   createInvoice,
   issueInvoice,
@@ -130,6 +132,30 @@ export function InvoiceCreate() {
     [accountRows],
   )
   const mayChooseIncome = can('accounting', 'v')
+  /* The «ZATCA Ready» badge (live audit, M9): it used to be printed
+   * unconditionally, so a deployment with ZATCA off — or no seller VAT/CR
+   * registered — still claimed readiness over every new invoice. Now it is
+   * drawn only when `GET /zatca/status` says onboarding is actually complete:
+   * the mode is on, the deployment's configuration is whole, and the EGS unit
+   * is `active` (it holds a production CSID, and its seller record carries the
+   * VAT and CR numbers a signed document needs). The read needs `admin:v` —
+   * the same grant the route enforces — so for any other role, a fixture
+   * build, or an incomplete onboarding the badge is simply absent; a chip
+   * saying "not ready" would be noise on a screen about raising one invoice. */
+  const mayReadZatca = can('admin', 'v')
+  const zatcaStatus = useQuery({
+    queryKey: ['zatca', 'status'],
+    queryFn: () => zatcaAdminApi!.status(),
+    enabled: zatcaAdminApi !== null && mayReadZatca,
+    staleTime: 5 * 60_000,
+  })
+  const zatcaReady =
+    zatcaStatus.data !== undefined &&
+    zatcaStatus.data.mode !== 'off' &&
+    zatcaStatus.data.configured &&
+    zatcaStatus.data.unit?.status === 'active' &&
+    zatcaStatus.data.unit.seller.vatNumber.trim() !== '' &&
+    zatcaStatus.data.unit.seller.crNumber.trim() !== ''
   /* The customer field is a combobox searched on the server (DEF-008): the
    * typed name goes out as `q` against `/customers`, which searches name, phone
    * and email across every customer. It used to offer — and resolve the
@@ -173,12 +199,36 @@ export function InvoiceCreate() {
             lines: z.array(lineSchema).min(1, 'Add at least one line item before sending.'),
           })
           .superRefine((values, ctx) => {
-            if (values.discount.trim() && toHalalas(values.discount) === null) {
+            /* Audit M3/B6: the server now refuses `0 ≤ discount ≤ subtotal`
+             * violations with a 422 instead of clamping, so the form says the
+             * reason here, next to the field, before the round trip. */
+            const typedDiscount = values.discount.trim() ? toHalalas(values.discount) : null
+            if (values.discount.trim() && typedDiscount === null) {
               ctx.addIssue({
                 code: z.ZodIssueCode.custom,
                 path: ['discount'],
                 message: 'That is not an amount.',
               })
+            } else if (typedDiscount !== null && typedDiscount < 0) {
+              ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['discount'],
+                message: 'A discount cannot be negative.',
+              })
+            } else if (typedDiscount !== null) {
+              const subtotal = computeInvoiceTotals(
+                values.lines.map((line) => ({
+                  qty: Number(line.qty) || 0,
+                  unitPriceHalalas: toHalalas(line.unit) ?? 0,
+                })),
+              ).subtotalHalalas
+              if (typedDiscount > subtotal) {
+                ctx.addIssue({
+                  code: z.ZodIssueCode.custom,
+                  path: ['discount'],
+                  message: 'A discount cannot be more than the subtotal.',
+                })
+              }
             }
             if (values.discountPercent.trim()) {
               const pct = Number(values.discountPercent)
@@ -217,8 +267,10 @@ export function InvoiceCreate() {
             ...customerIdFor(pickedCustomer, customers, values.customerName),
             dueDate: values.dueDate,
             lines: values.lines.map((line) => toLineInput(line, defaultTaxId)),
+            /* Validated above: non-null, `0 ≤ discount ≤ subtotal`. No clamp —
+             * a figure outside the rule never leaves the form (audit M3). */
             ...(values.discount.trim()
-              ? { discountHalalas: Math.max(0, toHalalas(values.discount) ?? 0) }
+              ? { discountHalalas: toHalalas(values.discount) ?? 0 }
               : {}),
             ...(values.discountPercent.trim()
               ? { discountPercent: Number(values.discountPercent) }
@@ -336,9 +388,11 @@ export function InvoiceCreate() {
           </span>
         }
       >
-        <StatusChip tone="progress" icon={<Icon name="ShieldCheck" size={14} />}>
-          {t('ZATCA Ready')}
-        </StatusChip>
+        {zatcaReady ? (
+          <StatusChip tone="progress" icon={<Icon name="ShieldCheck" size={14} />}>
+            {t('ZATCA Ready')}
+          </StatusChip>
+        ) : null}
       </PageHeader>
 
       <Form form={form} className="gap-6">
