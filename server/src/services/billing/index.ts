@@ -375,7 +375,7 @@ export async function draftResubmission(
       incomeAccountId: null,
       cannedJobId: null,
     }))
-    discount = 0
+    discount = draft.discountHalalas ?? 0
   }
   const totals = computeInvoiceTotals(lines.map((l) => ({ qty: l.qty, unitPriceHalalas: l.unitPriceHalalas })), discount)
   const buyerVatNumber = patch.buyerVatNumber === undefined ? rejected.buyerVatNumber : patch.buyerVatNumber
