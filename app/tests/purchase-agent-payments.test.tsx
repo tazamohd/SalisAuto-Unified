@@ -248,6 +248,10 @@ describe('on a phone, in Arabic, and for a screen reader', () => {
 
     expect(await screen.findByText('PO-0001')).toBeInTheDocument()
     expect(screen.getByText('Total on Open Orders')).toBeInTheDocument()
+    // The phone title, the orders as cards, and the capture action on the card.
+    expect(screen.getByRole('heading', { level: 1, name: 'Payments' })).toHaveClass('text-2xl', 'truncate')
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Record payment PO-0001' })).toHaveClass('w-full')
   })
 
   it('renders in Arabic, right to left', async () => {
