@@ -51,6 +51,7 @@ import { events } from '../notify/events'
 import { hasPermission, requireDifferentApprover, requirePermission } from '../security/permissions'
 import { assertTransition } from '../writers'
 import { bookMovement } from './inventory'
+import { registerPartsFlowRoutes } from './parts-flow'
 import { readOrgDecision } from './org-decisions'
 import { TECHNICIAN, iso, parse, requirePersona } from './portal'
 import type { RouteDeps } from './collections'
@@ -135,8 +136,13 @@ function requireApprover(principal: Principal, roles: readonly string[] | null, 
   requireDifferentApprover(principal, row.requestedBy)
 }
 
-/** Same-state repeat → 409 (reload); a move the lifecycle forbids → 422. */
+/** Same-state repeat → 409 (reload); a move the lifecycle forbids → 422.
+ *  A line of a C4 parts request is decided by the customer and issued
+ *  through `/parts/*`, never here. */
 function requireMove(row: RequestRow, to: JobPartRequestStatus): void {
+  if (row.partsRequestId) {
+    throw ruleViolated('This line belongs to a parts request; the customer decides it and the parts desk issues it there.', 'id')
+  }
   if (row.status === to) throw conflict(`This part request is already ${to}.`)
   assertTransition('jobPartRequest', row.status, to)
 }
@@ -166,6 +172,9 @@ async function transitionAudit(
 }
 
 export function registerPartRequestRoutes(app: FastifyInstance, deps: RouteDeps): void {
+  /* C4: the spare parts flow, whose lines are these rows. */
+  registerPartsFlowRoutes(app, deps)
+
   /* ---------------------------------------------------------- technician */
   app.post('/portal/technician/part-requests', async (request, reply) => {
     const principal = principalOf(request)

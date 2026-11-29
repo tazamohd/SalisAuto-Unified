@@ -222,10 +222,18 @@ export const purchaseOrderApproveBody = z.object({
 export type PurchaseOrderApproveBody = z.infer<typeof purchaseOrderApproveBody>
 
 /** One line's incoming quantity, addressed by the line's ULID. */
-export const purchaseOrderReceiptLine = z.object({
-  lineId: ulid,
-  qty: z.number().int().min(1).max(1_000_000),
-})
+export const purchaseOrderReceiptLine = z
+  .object({
+    lineId: ulid,
+    qty: z.number().int().min(1).max(1_000_000),
+    /** C4: of `qty` received, how many were damaged on arrival. Only the rest
+     *  is stocked and counts toward the order; the damaged units go back to
+     *  the supplier against an expected credit note. */
+    damagedQty: z.number().int().min(0).max(1_000_000).optional(),
+    /** C4: where the accepted units were put away. */
+    binLocation: z.string().trim().min(1).max(32).optional(),
+  })
+  .refine((v) => (v.damagedQty ?? 0) <= v.qty, { path: ['damagedQty'], message: 'More damaged than received.' })
 export type PurchaseOrderReceiptLine = z.infer<typeof purchaseOrderReceiptLine>
 
 export const purchaseOrderReceiveBody = z.object({
@@ -234,6 +242,8 @@ export const purchaseOrderReceiveBody = z.object({
    *  set AND the caller holds procurement approval authority. Never silent. */
   overReceiptApproved: z.boolean().optional(),
   reason: z.string().max(500).optional(),
+  /** C4: inspection photos already uploaded (file references), kept on the GRN. */
+  photoRefs: z.array(z.string().trim().min(1).max(128)).max(20).optional(),
 })
 export type PurchaseOrderReceiveBody = z.infer<typeof purchaseOrderReceiveBody>
 

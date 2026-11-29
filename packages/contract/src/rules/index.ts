@@ -43,3 +43,5 @@ export * from './document-lines'
 export * from './matching'
 /* -- Job core C1/C2: versions, payer decisions, QC rounds, release gate -- */
 export * from './job-core'
+/* -- Spare parts flow (C4): sale pricing, quote suggestion, 3-way match -- */
+export * from './parts-flow'

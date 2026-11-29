@@ -781,6 +781,29 @@ async function loadPart(tx: Tx, ref: string): Promise<PartRow> {
   return row
 }
 
+/** Holds (or releases) `qty` of part `ref` for a job's parts request (C4):
+ *  the same row lock, rule and audit row as `POST/DELETE
+ *  /inventory/:id/reservation`, in the caller's transaction. */
+export async function holdStock(
+  tx: Tx,
+  principal: Principal,
+  request: Parameters<typeof metaOf>[0],
+  ref: string,
+  qty: number,
+  action: 'reserve' | 'release',
+  reason: { ref: string; reason: string },
+): Promise<PartRow> {
+  const part = await lockPart(tx, ref)
+  const failure =
+    action === 'reserve'
+      ? checkReservation({ qty, onHand: part.onHand, reserved: part.reserved })
+      : checkReservationRelease({ qty, reserved: part.reserved })
+  if (failure) throw ruleViolated(failure.message, failure.field)
+  const next = action === 'reserve' ? part.reserved + qty : part.reserved - qty
+  await applyReservation(tx, principal, request, part, { qty, ...reason }, next, action)
+  return { ...part, reserved: next }
+}
+
 async function applyReservation(
   tx: Tx,
   principal: Principal,

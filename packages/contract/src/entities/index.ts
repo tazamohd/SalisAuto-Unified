@@ -228,3 +228,5 @@ export * from './zatca-admin'
 /* -- end ZATCA administration -- */
 /* -- Job core C1/C2: payer, estimate versions, approvals, QC rounds -- */
 export * from './job-core'
+/* -- Spare parts flow (C4): requests, RFQs, quotes, customer approval, GRN, 3-way match -- */
+export * from './parts-flow'

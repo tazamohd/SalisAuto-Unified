@@ -90,12 +90,11 @@ describe('fixture A: insurance estimate totals, to the halala', () => {
     ])
   })
 
-  it('does not clamp an adjusted amount above the request: the pure rule trusts it, so the server must refuse it', () => {
-    // Actual behaviour of computeVersionTotals: approved exceeds requested.
-    // (The server refuses this input with a 422; see server/tests/job-core-wave1.test.ts.)
+  it('clamps an adjusted amount above the request to what was asked (the server also refuses it)', () => {
+    // The server refuses this input with a 422; see server/tests/job-core-wave1.test.ts.
     const t = computeVersionTotals([L({ unitHalalas: 10_000, decision: 'adjusted', approvedHalalas: 25_000 })])
     expect(t.requested.subtotalHalalas).toBe(10_000)
-    expect(t.approved.subtotalHalalas).toBe(25_000)
+    expect(t.approved.subtotalHalalas).toBe(10_000)
   })
 })
 

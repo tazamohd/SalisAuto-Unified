@@ -323,6 +323,16 @@ export const ORG_DECISIONS = {
     decision: 'D-096',
     description: 'The roles that may approve or decline a technician’s request for more parts on a job.',
   },
+  /* C4 spare parts: what a supplier part sells for, as a markup on the quote's
+   * cost in basis points (1500 = 15%). The owner's decision; no default. Unset,
+   * nothing is sent to a customer for approval, because a sale price would have
+   * to be guessed. Stock parts sell at their catalogue price. */
+  'inventory.partsMarkupBps': {
+    schema: z.number().int().min(0).max(100_000),
+    module: 'settings',
+    decision: 'D-223',
+    description: 'The markup, in basis points, a supplier part’s sale price adds to the supplier’s quoted cost.',
+  },
 } as const satisfies Record<string, OrgDecisionDef>
 
 /** Whether the runtime recognises `value` as an IANA time zone. */
