@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22",
+  "generatedAt": "2026-11-29",
   "domains": [
     {
       "id": "workshop",
@@ -336,7 +336,7 @@
           "route": "/fleet-portal",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -408,7 +408,7 @@
           "route": "/notification-settings",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -417,7 +417,7 @@
           "route": "/system-status",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1085,7 +1085,7 @@
           "route": "/declined-jobs",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1094,7 +1094,7 @@
           "route": "/canned-jobs",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1265,7 +1265,7 @@
           "route": "/super-admin",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -2501,7 +2501,7 @@
           "route": "/dashboard-home",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2519,7 +2519,7 @@
           "route": "/dashboard-main",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2528,7 +2528,7 @@
           "route": "/customers-list",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -2636,7 +2636,7 @@
           "route": "/vehicles-list",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3563,7 +3563,7 @@
           "route": "/timesheet-management",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3572,7 +3572,7 @@
           "route": "/timeclock-payroll",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -4238,7 +4238,7 @@
           "route": "/role-management",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
