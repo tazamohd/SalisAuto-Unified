@@ -205,10 +205,11 @@
   .core .chip { margin-block-start: 6px; }
   .wv {
     position: absolute; inline-size: 150px; block-size: 92px; border-radius: 12px; padding: 10px 12px;
-    display: flex; flex-direction: column; gap: 2px; text-align: start; cursor: pointer;
+    display: block; cursor: pointer;
     background: var(--surface-card); border: 1px solid var(--border-default); color: var(--text-primary);
     font-size: 12px; overflow: hidden;
   }
+  .wvin { display: flex; flex-direction: column; gap: 2px; text-align: start; inline-size: 100%; block-size: 100%; }
   .wv .en { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-inline-size: 100%; }
   .wv .fig { font-family: var(--font-mono); font-size: 18px; font-weight: 600; color: var(--text-muted); }
   .wv.done { background: var(--salis-blue); border-color: var(--salis-blue); color: var(--on-blue); }
@@ -254,7 +255,7 @@
   .titlerow h1 { font-family: var(--font-display); font-size: 34px; line-height: 40px; font-weight: 700; color: var(--text-heading); }
   .titlerow .lead { font-size: 15px; color: var(--text-muted); }
   .sec { display: flex; flex-direction: column; gap: 12px; }
-  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; align-items: start; }
   .need { gap: 10px; padding: 20px; }
   .need .t { font-size: 16px; font-weight: 600; }
   .need .d { font-size: 13px; color: var(--text-muted); }
@@ -810,7 +811,9 @@ function renderMission() {
 }
 
 /* The hub is geometry, not reading order, so it is laid out in a fixed
- * left-to-right box whichever way the page runs. */
+ * left-to-right box whichever way the page runs. A logical inset resolves
+ * against the positioned element's own direction, so each wave button stays
+ * LTR to share the SVG's origin and only its inner text runs RTL. */
 function renderHub() {
   const n = PLAN.waves.length, cx = 300, cy = 300, R = 220
   const pts = PLAN.waves.map((w, i) => { const a = (-90 + i * 360 / n) * Math.PI / 180
@@ -824,12 +827,12 @@ function renderHub() {
       <span class="sub" dir="ltr">Release score / 10 · yours</span>
       ${chip('cta', `الهدف ٩٫٥ · ${ltr('Gate 9.5')}`)}
     </div>
-    ${pts.map(p => `<button type="button" class="wv ${p.info.state}" dir="rtl" data-go="plan" data-wave="${p.i}"
+    ${pts.map(p => `<button type="button" class="wv ${p.info.state}" dir="ltr" data-go="plan" data-wave="${p.i}"
       style="inset-inline-start:${Math.round(p.x - 75)}px;inset-block-start:${Math.round(p.y - 46)}px"
       aria-label="${esc(p.w.id)} ${esc(p.info.ar)} · ${esc(p.info.en)} · ${WAVE_STATE[p.info.state]} · ${p.info.landed}/${p.info.size}">
-      <span class="ar">${ltr(esc(p.w.id))} · ${esc(p.info.ar)}${p.info.state === 'active' ? ' — الآن' : ''}</span>
+      <span class="wvin" dir="rtl"><span class="ar">${ltr(esc(p.w.id))} · ${esc(p.info.ar)}${p.info.state === 'active' ? ' — الآن' : ''}</span>
       <span class="en" dir="ltr">${esc(p.info.en)}</span>
-      <span class="fig" dir="ltr">${p.info.landed}/${p.info.size} <span style="font-size:12px;font-weight:500">landed</span></span>
+      <span class="fig" dir="ltr">${p.info.landed}/${p.info.size} <span style="font-size:12px;font-weight:500">landed</span></span></span>
     </button>`).join('')}
   </div>`
 }
@@ -869,6 +872,8 @@ function renderBoard() {
   const need = attention()
   const blockedAgents = new Set(need.map(d => d.blocks)).size
   const a = avgScore(), toGate = a > 0 ? Math.max(0, 9.5 - a) : null
+  /* The gate is every category at 9.5, not the mean: one weak category holds it. */
+  const below = PLAN.releaseCategories.filter(c => !(Number(ov.score[c]) >= 9.5)).length
   const scored = PLAN.releaseCategories.filter(c => ov.score[c]).length
   const meters = [
     ['المسارات الذهبية', gpMeasured() ? `Golden paths passing · ${gpCount('FAILING')} failing · ${gpCount('UNWRITTEN')} unwritten` : 'Golden paths — never measured',
@@ -911,12 +916,13 @@ function renderBoard() {
         </button></li>` }).join('')}</ol>
     </section>
 
-    <div class="grid3" style="grid-template-columns:repeat(auto-fit, minmax(320px, 1fr))">
+    <div class="grid3" style="grid-template-columns:repeat(auto-fit, minmax(min(320px, 100%), 1fr))">
       <section class="card" aria-labelledby="b-score">
         <div class="stack"><h2 id="b-score">جاهزية الإصدار</h2><span class="sub" dir="ltr">Release score · your judgement, not a measurement</span></div>
         <div class="scorebig"><span class="big" dir="ltr">${scoreText()}</span><span class="of" dir="ltr">/ 10</span><div class="grow"></div>
           ${toGate === null ? chip('neutral', `لم تُقيَّم بعد · ${ltr('Not scored yet')}`)
             : toGate > 0 ? chip('orange', `ينقص ${ltr(toGate.toFixed(1))} عن الهدف · ${ltr(toGate.toFixed(1) + ' to gate')}`)
+            : below > 0 ? chip('orange', `${ltr(below)} فئات دون الهدف · ${ltr(below + ' below 9.5')}`)
             : chip('solid', `بلغت الهدف · ${ltr('At the 9.5 gate')}`)}</div>
         <ul class="meters">${meters.map(m => `<li><div class="hd"><span class="nm grow">${m[0]}</span><span class="v" dir="ltr">${esc(m[2])}</span></div>
           ${bar(m[3], m[4])}<span class="sub" dir="ltr">${esc(m[1])}</span></li>`).join('')}</ul>
