@@ -14,8 +14,8 @@ export const I18N_COVERAGE: I18nCoverage = {
   "dynamicSites": 2179,
   "dictionaryEntries": {
     "generated": 2122,
-    "supplement": 4052,
+    "supplement": 4057,
     "overrides": 12278,
-    "total": 18243
+    "total": 18248
   }
 }
