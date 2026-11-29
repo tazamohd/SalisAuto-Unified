@@ -5158,6 +5158,174 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
+    "screenId": "D-Fleet-Check-In",
+    "name": "Fleet-Check-In",
+    "title": "Fleet-Check-In",
+    "route": "/fleet-check-in",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "jobcards",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Fleet-Estimate",
+    "name": "Fleet-Estimate",
+    "title": "Fleet-Estimate",
+    "route": "/fleet-estimate",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "estimates",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Fleet-Repair-QC",
+    "name": "Fleet-Repair-QC",
+    "title": "Fleet-Repair-QC",
+    "route": "/fleet-repair-qc",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "jobcards",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Fleet-Release",
+    "name": "Fleet-Release",
+    "title": "Fleet-Release",
+    "route": "/fleet-release",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "jobcards",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Fleet-Billing",
+    "name": "Fleet-Billing",
+    "title": "Fleet-Billing",
+    "route": "/fleet-billing",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "invoices",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Fleet-Manager-Home",
+    "name": "Fleet-Manager-Home",
+    "title": "Fleet-Manager-Home",
+    "route": "/fleet-manager",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "portalfleet",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Fleet-Manager-Approvals",
+    "name": "Fleet-Manager-Approvals",
+    "title": "Fleet-Manager-Approvals",
+    "route": "/fleet-manager/approvals",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "portalfleet",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Fleet-Manager-Statement",
+    "name": "Fleet-Manager-Statement",
+    "title": "Fleet-Manager-Statement",
+    "route": "/fleet-manager/statement",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "portalfleet",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
     "screenId": "D-EstimateApproval",
     "name": "EstimateApproval",
     "title": "EstimateApproval",

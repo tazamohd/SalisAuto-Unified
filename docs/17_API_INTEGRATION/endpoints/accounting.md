@@ -154,7 +154,7 @@
 | POST | `/api/v1/equipment-warranties/bulk-update` | accounting:? | token | `equipmentWarranties` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/equipment-warranties/export` | accounting:? | token | `equipmentWarranties` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/equipment-warranties/summary` | accounting:v | token | — | — | 4 | `server/src/routes/equipment-warranties.ts` |
-| POST | `/api/v1/parts/supplier-bills/:id/lines` | accounting:e | token | — | — | 1 | `server/src/routes/parts-flow.ts` |
+| POST | `/api/v1/parts/supplier-bills/:id/lines` | accounting:e | token | — | — | 2 | `server/src/routes/parts-flow.ts` |
 | GET | `/api/v1/saved-reports` | accounting:? | token | `savedReports` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/saved-reports` | accounting:? | token | `savedReports` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/saved-reports/:id` | accounting:? | token | `savedReports` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

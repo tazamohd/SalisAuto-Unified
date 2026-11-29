@@ -465,6 +465,78 @@
           "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
+        },
+        {
+          "name": "Fleet-Check-In",
+          "route": "/fleet-check-in",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Fleet-Estimate",
+          "route": "/fleet-estimate",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Fleet-Repair-QC",
+          "route": "/fleet-repair-qc",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Fleet-Release",
+          "route": "/fleet-release",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Fleet-Billing",
+          "route": "/fleet-billing",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Fleet-Manager-Home",
+          "route": "/fleet-manager",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Fleet-Manager-Approvals",
+          "route": "/fleet-manager/approvals",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Fleet-Manager-Statement",
+          "route": "/fleet-manager/statement",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
         }
       ]
     },
@@ -4381,8 +4453,8 @@
     }
   ],
   "totals": {
-    "total": 474,
-    "built": 474,
+    "total": 482,
+    "built": 482,
     "designedMobile": 114
   }
 }

@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-11-29
 
-PostgreSQL, accessed through Drizzle ORM. 305 tables, 5570 columns, 174 migrations.
+PostgreSQL, accessed through Drizzle ORM. 305 tables, 5572 columns, 175 migrations.
 
 ## Migrations
 
@@ -190,6 +190,7 @@ PostgreSQL, accessed through Drizzle ORM. 305 tables, 5570 columns, 174 migratio
 | `server/drizzle/0171_job_core.sql` | — |
 | `server/drizzle/0172_parts_flow.sql` | — |
 | `server/drizzle/0173_billing_core.sql` | — |
+| `server/drizzle/0174_parts_flow_estimate_link.sql` | — |
 
 ## Structural guarantees
 
@@ -207,7 +208,7 @@ PostgreSQL, accessed through Drizzle ORM. 305 tables, 5570 columns, 174 migratio
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **442 of 938** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 496 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **442 of 939** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 497 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -294,6 +295,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `estimate_versions` | `estimate_versions_job_idx` | no | orgId, jobCardId |
 | `estimate_lines` | `estimate_lines_estimate_idx` | no | orgId, estimateId |
 | `estimate_lines` | `estimate_lines_version_idx` | no | orgId, versionId |
+| `estimate_lines` | `estimate_lines_org_id_key` | yes | orgId, id |
 | `estimate_approvals` | `estimate_approvals_version_idx` | no | orgId, versionId, at |
 | `qc_rounds` | `qc_rounds_org_id_key` | yes | orgId, id |
 | `qc_rounds` | `qc_rounds_job_round_idx` | yes | orgId, jobCardId, roundNo |
@@ -715,6 +717,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `job_service_moves` | `job_service_moves_once_idx` | yes | orgId, jobCardId, event, sourceRef |
 | `job_service_moves` | `job_service_moves_job_idx` | no | orgId, jobCardId |
 | `job_part_requests` | `job_part_requests_org_id_key` | yes | orgId, id |
+| `job_part_requests` | `job_part_requests_estimate_line_idx` | no | orgId, estimateLineId |
 | `job_part_requests` | `job_part_requests_parts_request_idx` | no | orgId, partsRequestId |
 | `job_part_requests` | `job_part_requests_org_code_idx` | yes | orgId, code |
 | `job_part_requests` | `job_part_requests_job_idx` | no | orgId, jobCardId |

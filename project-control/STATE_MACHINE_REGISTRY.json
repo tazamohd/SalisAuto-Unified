@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Every lifecycle marked DECLARED_TRANSITION_TABLE carries the machine-readable legal transitions, and the server refuses a move no table declares — at the generic collection router and in the bespoke transition routes alike (checkLifecycleTransition, rules/lifecycles.ts). STATE_SET_ONLY entries, where any remain, have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 110,
+    "machines": 117,
     "withDeclaredTransitions": 60,
-    "stateSetOnly": 50
+    "stateSetOnly": 57
   },
   "machines": [
     {
@@ -3136,6 +3136,115 @@
       "evidence": "packages/contract/src/entities/emerging.ts"
     },
     {
+      "id": "SM-FLEET-FLOW-fleetServiceRequestStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "fleet-flow",
+      "name": "fleetServiceRequestStatus",
+      "statement": "A service request lives until check-in; it can be cancelled only before.",
+      "states": [
+        "requested",
+        "checked_in",
+        "cancelled"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/fleet-flow.ts"
+    },
+    {
+      "id": "SM-FLEET-FLOW-fleetWalkInStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "fleet-flow",
+      "name": "fleetWalkInStatus",
+      "statement": "A plate on the fleet register arriving with no request (HANDOFF §5).",
+      "states": [
+        "awaiting_fleet_confirmation",
+        "confirmed",
+        "declined"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/fleet-flow.ts"
+    },
+    {
+      "id": "SM-FLEET-FLOW-fleetVehicleStage",
+      "kind": "STATE_SET_ONLY",
+      "entity": "fleet-flow",
+      "name": "fleetVehicleStage",
+      "statement": "F1 stage chip for a vehicle in service, derived from the job card.",
+      "states": [
+        "awaiting_fleet_confirmation",
+        "checked_in",
+        "awaiting_approval",
+        "in_repair",
+        "waiting_part",
+        "qc",
+        "ready_for_pickup"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/fleet-flow.ts"
+    },
+    {
+      "id": "SM-FLEET-FLOW-fleetPaymentNoticeStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "fleet-flow",
+      "name": "fleetPaymentNoticeStatus",
+      "statement": null,
+      "states": [
+        "submitted",
+        "allocated",
+        "rejected"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/fleet-flow.ts"
+    },
+    {
+      "id": "SM-FLEET-FLOW-fleetInvoicePaymentStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "fleet-flow",
+      "name": "fleetInvoicePaymentStatus",
+      "statement": "The statement's per-invoice payment state (F3 chips).",
+      "states": [
+        "unpaid",
+        "partial",
+        "paid",
+        "overdue",
+        "credited"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/fleet-flow.ts"
+    },
+    {
+      "id": "SM-FLEET-FLOW-fleetReleaseOverrideStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "fleet-flow",
+      "name": "fleetReleaseOverrideStatus",
+      "statement": null,
+      "states": [
+        "pending",
+        "approved",
+        "declined",
+        "used"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/fleet-flow.ts"
+    },
+    {
       "id": "SM-FLEET-fleetVersionStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "fleet",
@@ -3185,6 +3294,24 @@
       "terminal": [],
       "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/gatePass.ts"
+    },
+    {
+      "id": "SM-INSURANCE-FLOW-insuranceInvoicePaymentStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "insurance-flow",
+      "name": "insuranceInvoicePaymentStatus",
+      "statement": "I3: an insurer invoice's payment state.",
+      "states": [
+        "paid",
+        "short_paid",
+        "overdue",
+        "within_terms"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/insurance-flow.ts"
     },
     {
       "id": "SM-INSURANCE-insuranceFaultStatus",

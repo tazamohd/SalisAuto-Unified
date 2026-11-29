@@ -102,9 +102,16 @@ describe('the test role in the matrix', () => {
     /* All-access means every module, not every person's evidence: restore-drill
      * results are the tenant's own owner's (SCREEN_ROLES). Pinned by name so a
      * new exception has to be added here on purpose. */
-    expect(Object.keys(SCREEN_ROLES).sort()).toEqual(['Backup', 'Data-Backup', 'Parts-Approval'])
+    expect(Object.keys(SCREEN_ROLES).sort()).toEqual([
+      'Backup',
+      'Data-Backup',
+      'Fleet-Manager-Approvals',
+      'Fleet-Manager-Home',
+      'Fleet-Manager-Statement',
+      'Parts-Approval',
+    ])
     for (const screenName of Object.keys(SCREEN_MODULE)) {
-      expect(canScreen(screenName, 'test'), `test on ${screenName}`).toBe(!(screenName in SCREEN_ROLES))
+      expect(canScreen(screenName, 'test'), `test on ${screenName}`).toBe(!SCREEN_ROLES[screenName] || SCREEN_ROLES[screenName]!.includes('test'))
     }
   })
 
@@ -179,6 +186,7 @@ describe('TestRoleBar', () => {
         'procurement',
         'supplier',
         'customer',
+        'fleet_manager',
         'test',
       ].sort()
     )

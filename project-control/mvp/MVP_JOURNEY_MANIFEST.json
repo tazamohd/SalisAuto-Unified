@@ -7,12 +7,12 @@
     "steps": 33,
     "screensOnJourneys": 51,
     "screenCalls": 105,
-    "screensInScopeLedger": 474,
+    "screensInScopeLedger": 482,
     "endpointsInRegistry": 1603,
     "excludedScreens": 78,
-    "supportingMvpScreens": 255,
+    "supportingMvpScreens": 263,
     "notOnJourneys": {
-      "mvpScreensNotOnAJourney": 255,
+      "mvpScreensNotOnAJourney": 263,
       "full": 140,
       "reference": 28
     }
@@ -129,6 +129,13 @@
         "D-GatePass",
         "D-Quotes",
         "D-Quote-New",
+        "D-Fleet-Check-In",
+        "D-Fleet-Estimate",
+        "D-Fleet-Repair-QC",
+        "D-Fleet-Release",
+        "D-Fleet-Manager-Home",
+        "D-Fleet-Manager-Approvals",
+        "D-Fleet-Manager-Statement",
         "F-013",
         "F-014",
         "F-015",
@@ -297,6 +304,19 @@
       ]
     },
     {
+      "capability": "CAP-BILLING",
+      "screens": [
+        "D-InvoicePreview",
+        "D-FleetInvoice",
+        "D-Daily-Close",
+        "D-RecordPayment",
+        "D-Fleet-Billing",
+        "F-053",
+        "F-152",
+        "F-166"
+      ]
+    },
+    {
       "capability": "CAP-GOVERNANCE",
       "screens": [
         "D-AuditLog",
@@ -306,18 +326,6 @@
         "F-188",
         "F-189",
         "F-239"
-      ]
-    },
-    {
-      "capability": "CAP-BILLING",
-      "screens": [
-        "D-InvoicePreview",
-        "D-FleetInvoice",
-        "D-Daily-Close",
-        "D-RecordPayment",
-        "F-053",
-        "F-152",
-        "F-166"
       ]
     },
     {

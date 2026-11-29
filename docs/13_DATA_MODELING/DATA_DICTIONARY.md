@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-29
 
-Every column of every table, 5570 in total.
+Every column of every table, 5572 in total.
 
 ## `organizations`
 
@@ -1025,6 +1025,7 @@ One version of an estimate (job core C1, `drizzle/0171`): v1 is the estimate as 
 | --- | --- | --- |
 | `estimate_lines_estimate_idx` | no | orgId, estimateId |
 | `estimate_lines_version_idx` | no | orgId, versionId |
+| `estimate_lines_org_id_key` | yes | orgId, id |
 
 ## `estimate_approvals`
 
@@ -8074,10 +8075,12 @@ A technician's request for more parts on a job (`drizzle/0135`). `requested → 
 | `purchase_order_line_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `issue_source` | varchar(24) | nullable | — | — | — |
 | `issued_to_technician_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `estimate_line_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `job_part_requests_org_id_key` | yes | orgId, id |
+| `job_part_requests_estimate_line_idx` | no | orgId, estimateLineId |
 | `job_part_requests_parts_request_idx` | no | orgId, partsRequestId |
 | `job_part_requests_org_code_idx` | yes | orgId, code |
 | `job_part_requests_job_idx` | no | orgId, jobCardId |
@@ -8618,6 +8621,7 @@ A parts request (PR-YYYY-NNNN) for one job card; its lines are `job_part_request
 | `sent_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `price_valid_until` | timestamptz | nullable | — | — | — |
 | `keep_old_parts` | boolean | NOT NULL | — | false | — |
+| `rework` | boolean | NOT NULL | — | false | — |
 | `decided_at` | timestamptz | nullable | — | — | — |
 | `decided_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `subtotal_halalas` | bigint | nullable | — | — | money — integer halalas |

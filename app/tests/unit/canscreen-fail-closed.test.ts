@@ -14,7 +14,7 @@ import { canScreen, SIGNED_IN_ONLY } from '../../src/data/rbac'
 import { ROLES } from '../../src/data/generated/rbac'
 
 const ALL_ROLES = ROLES.map((r) => r.id)
-const STAFF_SCOPED = ALL_ROLES.filter((r) => !['customer', 'supplier'].includes(r))
+const STAFF_SCOPED = ALL_ROLES.filter((r) => !['customer', 'supplier', 'fleet_manager'].includes(r))
 
 describe('canScreen fails closed for unmapped screens', () => {
   it('refuses a screen nobody mapped, for every role', () => {

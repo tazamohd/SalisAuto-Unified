@@ -15,34 +15,34 @@
 
 | Measure | Count | Of |
 | --- | --- | --- |
-| Registered capabilities | 474 | — |
-| Product screens | 413 | 474 |
-| Reference-only | 28 | 474 |
-| Rendered | 474 | 474 |
-| Placeholder | 0 | 474 |
-| Data-backed (live API) | 357 | 474 |
-| Mock-only (design fixtures) | 0 | 474 |
-| No backend collection yet | 0 | 474 |
-| End-to-end covered | 474 | 474 |
-| Content-asserted (not just routed) | 474 | 474 |
-| Has a loading state | 349 | 474 |
-| Has an error state | 343 | 474 |
-| Has an empty state | 353 | 474 |
-| Arabic verified | 474 | 474 |
+| Registered capabilities | 482 | — |
+| Product screens | 421 | 482 |
+| Reference-only | 28 | 482 |
+| Rendered | 482 | 482 |
+| Placeholder | 0 | 482 |
+| Data-backed (live API) | 357 | 482 |
+| Mock-only (design fixtures) | 8 | 482 |
+| No backend collection yet | 0 | 482 |
+| End-to-end covered | 482 | 482 |
+| Content-asserted (not just routed) | 482 | 482 |
+| Has a loading state | 357 | 482 |
+| Has an error state | 351 | 482 |
+| Has an empty state | 361 | 482 |
+| Arabic verified | 482 | 482 |
 | RTL hazards | 0 | — |
-| Tablet verified | 474 | 474 |
+| Tablet verified | 482 | 482 |
 | Golden paths passing | 20 of 23 | — |
 
 ## The gap this table is really showing
 
-Every screen renders and every screen has an end-to-end assertion on its content. But **0 of 474 product screens are not yet connected to the API** (0 with no backend collection, 0 on design fixtures), and only 474 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
+Every screen renders and every screen has an end-to-end assertion on its content. But **8 of 482 product screens are not yet connected to the API** (0 with no backend collection, 8 on design fixtures), and only 482 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
 
 ## By surface
 
 | Surface | Screens | Data-backed | In navigation |
 | --- | --- | --- | --- |
 | auth | 30 | 8 | 0 |
-| app | 348 | 319 | 93 |
+| app | 356 | 319 | 93 |
 | call-center | 2 | 2 | 2 |
 | customer-app | 11 | 11 | 0 |
 | portal | 9 | 9 | 4 |
@@ -55,12 +55,12 @@ Every screen renders and every screen has an end-to-end assertion on its content
 
 | Capability | Screens | Data-backed | Loading | Error | Empty | Arabic verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| CAP-WORKSHOP | 51 | 50 | 50 | 50 | 50 | 51 |
+| CAP-WORKSHOP | 58 | 50 | 57 | 57 | 57 | 58 |
 | CAP-CUSTOMERS | 5 | 5 | 5 | 5 | 5 | 5 |
 | CAP-VEHICLES | 19 | 14 | 14 | 14 | 15 | 19 |
 | CAP-INVENTORY | 13 | 13 | 13 | 13 | 13 | 13 |
 | CAP-PROCUREMENT | 19 | 19 | 19 | 19 | 19 | 19 |
-| CAP-BILLING | 13 | 12 | 12 | 12 | 12 | 13 |
+| CAP-BILLING | 14 | 12 | 13 | 13 | 13 | 14 |
 | CAP-ACCOUNTING | 43 | 42 | 42 | 42 | 42 | 43 |
 | CAP-HR | 22 | 20 | 20 | 20 | 20 | 22 |
 | CAP-CRM | 30 | 25 | 25 | 25 | 25 | 30 |

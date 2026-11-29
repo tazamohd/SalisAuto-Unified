@@ -20,24 +20,24 @@
 | GET | `/api/v1/part-warranty-claims/:id/history` | procurement:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/part-warranty-claims/:id/transition` | — | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
 | GET | `/api/v1/part-warranty-claims/export` | procurement:? | token | `partWarrantyClaims` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/parts/goods-receipt-lines/:id/return` | procurement:e | token | — | — | 1 | `server/src/routes/parts-flow.ts` |
-| POST | `/api/v1/parts/lines/:id/pick` | procurement:e | token | — | — | 1 | `server/src/routes/parts-flow.ts` |
-| POST | `/api/v1/parts/lines/:id/rfq` | procurement:e | token | — | — | 1 | `server/src/routes/parts-flow.ts` |
-| GET | `/api/v1/parts/purchase-orders/:id/match` | procurement:v | token | — | — | 1 | `server/src/routes/parts-flow.ts` |
+| POST | `/api/v1/parts/goods-receipt-lines/:id/return` | procurement:e | token | — | — | 2 | `server/src/routes/parts-flow.ts` |
+| POST | `/api/v1/parts/lines/:id/pick` | procurement:e | token | — | — | 2 | `server/src/routes/parts-flow.ts` |
+| POST | `/api/v1/parts/lines/:id/rfq` | procurement:e | token | — | — | 2 | `server/src/routes/parts-flow.ts` |
+| GET | `/api/v1/parts/purchase-orders/:id/match` | procurement:v | token | — | — | 2 | `server/src/routes/parts-flow.ts` |
 | GET | `/api/v1/parts/requests` | procurement:v | token | — | — | 1 | `server/src/routes/parts-flow.ts` |
-| GET | `/api/v1/parts/requests/:id` | procurement:v | token | — | — | 2 | `server/src/routes/parts-flow.ts` |
-| POST | `/api/v1/parts/requests/:id/purchase-orders` | procurement:c | token | — | — | 1 | `server/src/routes/parts-flow.ts` |
-| POST | `/api/v1/parts/requests/:id/send` | procurement:e | token | — | — | 1 | `server/src/routes/parts-flow.ts` |
-| POST | `/api/v1/parts/rfqs/:id/quotes` | procurement:e | token | — | — | 1 | `server/src/routes/parts-flow.ts` |
+| GET | `/api/v1/parts/requests/:id` | procurement:v | token | — | — | 3 | `server/src/routes/parts-flow.ts` |
+| POST | `/api/v1/parts/requests/:id/purchase-orders` | procurement:c | token | — | — | 2 | `server/src/routes/parts-flow.ts` |
+| POST | `/api/v1/parts/requests/:id/send` | procurement:e | token | — | — | 2 | `server/src/routes/parts-flow.ts` |
+| POST | `/api/v1/parts/rfqs/:id/quotes` | procurement:e | token | — | — | 2 | `server/src/routes/parts-flow.ts` |
 | GET | `/api/v1/procurement/deliveries` | procurement:v | token | — | — | 2 | `server/src/routes/procurement-reports.ts` |
 | GET | `/api/v1/procurement/purchase-orders` | procurement:? | token | `purchaseOrders` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/procurement/purchase-orders` | procurement:c | token | — | — | 15 | `server/src/routes/procurement.ts` |
 | GET | `/api/v1/procurement/purchase-orders/:id` | procurement:? | token | `purchaseOrders` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/procurement/purchase-orders/:id` | procurement:e | token | — | — | 4 | `server/src/routes/procurement.ts` |
-| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | token | — | — | 14 | `server/src/routes/procurement.ts` |
+| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | token | — | — | 15 | `server/src/routes/procurement.ts` |
 | GET | `/api/v1/procurement/purchase-orders/:id/history` | procurement:v | token | — | — | 1 | `server/src/routes/history.ts` |
-| GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | token | — | — | 16 | `server/src/routes/procurement.ts` |
-| POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:e | token | — | yes | 17 | `server/src/routes/procurement.ts` |
+| GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | token | — | — | 17 | `server/src/routes/procurement.ts` |
+| POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:e | token | — | yes | 18 | `server/src/routes/procurement.ts` |
 | GET | `/api/v1/procurement/purchase-orders/export` | procurement:? | token | `purchaseOrders` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/procurement/reports/open-payables` | procurement:v | token | — | — | 1 | `server/src/routes/procurement-reports.ts` |
 | GET | `/api/v1/procurement/reports/summary` | procurement:v | token | — | — | 2 | `server/src/routes/procurement-reports.ts` |

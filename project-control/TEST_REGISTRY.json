@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1033,
-    "cases": 10261,
+    "suites": 1036,
+    "cases": 10310,
     "byKind": {
       "INVENTORY_INTEGRITY": 437,
       "ACCESSIBILITY": 22,
       "E2E": 924,
       "FINANCIAL_INTEGRITY": 639,
       "SECURITY": 343,
-      "UNIT_OR_API": 7481,
+      "UNIT_OR_API": 7530,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -15467,6 +15467,92 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-FLEET-FLOW-TEST-TSX",
+      "file": "app/tests/fleet-flow.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "G1 · Fleet check-in",
+        "G2 · Fleet estimate",
+        "G3 · Fleet repair and QC",
+        "G4 · Fleet release",
+        "F1 · Fleet manager dashboard",
+        "F2 · Fleet approvals",
+        "F3 · Fleet statement and payment",
+        "X1 · Finance fleet billing"
+      ],
+      "cases": [
+        "keeps the submit disabled until all six photos are uploaded, then sends a walk-in with no request id",
+        "shows the server refusal for a missing photo in the server’s own words",
+        "offers no approve or reject control for a fleet version, labels the auto channel and links to the work",
+        "shows the approval rules with the fleet’s limit, and says extra work always needs a new approval",
+        "needs all six items marked and sends a clean pass with no rework",
+        "requires a reason for a failed item and sends rework lines with the round",
+        "offers release only after the latest round passed",
+        "shows the computed available credit and a wrong pickup code blocks in the server’s words",
+        "issues the gate pass with the collector details when the server accepts",
+        "asks finance for an override rather than granting one, and the collector form stays hidden while blocked",
+        "shows the error state when the release cannot be read",
+        "starts with auto-approval off and saves a limit that is compared with the total including VAT",
+        "links a vehicle waiting for approval to its estimate in the fleet portal",
+        "approves the ticked lines only, computing what you approve and never taking an amount",
+        "asks for a revision only with a note, in the contract’s wording",
+        "sends the payment with the server-computed amount mode and shows the failure when SADAD or mada is not connected",
+        "lets the fleet dispute a cleared invoice without editing it",
+        "lets finance allow a release override once, and records nothing else",
+        "shows the error state when billing cannot be read"
+      ],
+      "caseCount": 19,
+      "touches": [
+        {
+          "method": null,
+          "path": "/fleet-check-in",
+          "norm": "fleet-check-in"
+        },
+        {
+          "method": null,
+          "path": "/fleet-estimate",
+          "norm": "fleet-estimate"
+        },
+        {
+          "method": null,
+          "path": "/fleet-repair-qc",
+          "norm": "fleet-repair-qc"
+        },
+        {
+          "method": null,
+          "path": "/fleet-release",
+          "norm": "fleet-release"
+        },
+        {
+          "method": null,
+          "path": "/fleet-manager",
+          "norm": "fleet-manager"
+        },
+        {
+          "method": null,
+          "path": "/fleet-manager/approvals",
+          "norm": "fleet-manager/approvals"
+        },
+        {
+          "method": null,
+          "path": "/fleet-manager/statement",
+          "norm": "fleet-manager/statement"
+        },
+        {
+          "method": null,
+          "path": "/fleet-billing",
+          "norm": "fleet-billing"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk",
+        "advisor",
+        "qc",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-FORCE-PASSWORD-CHANGE-TEST-TSX",
       "file": "app/tests/force-password-change.test.tsx",
       "kind": "UNIT_OR_API",
@@ -17142,6 +17228,7 @@
         "blocks sending while the parts markup is unset, in the server’s own words",
         "renders the Arabic wording of the same refusal in an Arabic session",
         "names a supplier-cost-free table: sale price is empty until a supplier is chosen",
+        "dials the workshop only when the offer carries its number",
         "computes subtotal, VAT and total from the sale prices: 1,605.00 / 240.75 / 1,845.75",
         "shows the expired state and offers no approval once the price has lapsed",
         "does not send a rejection without a reason",
@@ -17149,11 +17236,12 @@
         "renders right-to-left in Arabic with the mockup wording and the same totals",
         "renders left-to-right in English",
         "flags a 3-way mismatch in words, not by colour alone",
+        "lists orders newest first by a field the server can sort, and shows the error state when the list fails",
         "says the invoice is still awaited when none is recorded",
         "splits a damaged delivery, returns it, and shows the expected credit note",
         "renders in Arabic with the mockup’s section names"
       ],
-      "caseCount": 15,
+      "caseCount": 17,
       "touches": [
         {
           "method": null,
@@ -18305,8 +18393,8 @@
         "critical permission boundaries"
       ],
       "cases": [
-        "defines exactly 15 roles",
-        "defines exactly 38 modules",
+        "defines exactly 16 roles",
+        "defines exactly 39 modules",
         "ROLES ids match the expected list",
         "PERMS keys match the expected module list",
         "every role has required metadata fields",
@@ -20944,7 +21032,7 @@
         "effective grants override static PERMS in the client checks"
       ],
       "cases": [
-        "is the documented 15 roles × 38 modules × 6 actions",
+        "is the documented 16 roles × 39 modules × 6 actions",
         "grants no action to a role the module never names",
         "denies an unknown module and an unknown role outright",
         "agrees with the matrix for all role × module × action combinations",
@@ -25191,7 +25279,8 @@
         "the insurer remittance (oldest first, short pay, KPIs)",
         "explicit allocation, exposure and wouldExceed",
         "issueForJob (retail)",
-        "permissions and tenant isolation"
+        "permissions and tenant isolation",
+        "review round: credit caps, settlements, the fix patch and exposure"
       ],
       "cases": [
         "answers GovAccessNotConfigured in both languages and leaves the invoice a draft",
@@ -25214,9 +25303,13 @@
         "makes one B2C draft of the approved, non-rework lines once the card can be released",
         "refuses a role without the grant",
         "another org sees none of it",
-        "every new table is under row security"
+        "every new table is under row security",
+        "B1: the cap counts every issued credit of both kinds — a line credit after an amount credit cannot pass the invoice",
+        "B2: a draft credit note counts against what an amount credit may take; one dispute settles once",
+        "B3: fix-and-resubmit takes header and buyer fields only; lines are rebuilt, never typed",
+        "B4: exposure counts an issued invoice still awaiting clearance"
       ],
-      "caseCount": 21,
+      "caseCount": 25,
       "touches": [
         {
           "method": "POST",
@@ -25362,12 +25455,142 @@
           "method": "POST",
           "path": "/billing/jobs/${jobId}/invoices",
           "norm": "billing/jobs/*/invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${view.id}/credit-notes",
+          "norm": "invoices/*/credit-notes"
         }
       ],
       "touchesRoles": [
         "owner",
         "manager",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
+      "file": "server/tests/billing-gaps.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "onboarding (mock authority)",
+        "hold, limit and overdue exposure",
+        "payments larger than what is open, and ties",
+        "credit notes: VAT split and what may be credited",
+        "a rejected invoice is evidence, and its replacement is a new invoice"
+      ],
+      "cases": [
+        "onboards the seeded org",
+        "a hold is reported beside exposure and never changes wouldExceed; lifting it clears the reason; audit row written",
+        "refuses a hold from a role without invoices:e (403), a bad body (400) and another tenant (404)",
+        "a partner with no limit never would-exceed; a bad extra amount is 400",
+        "an empty extraHalalas is a bad request, not zero",
+        "an invoice that is fully paid is neither used nor overdue; a part-paid past-due one is overdue for its balance only",
+        "a payment larger than every open invoice pays them all, never over-allocates, and keeps the rest on the payment",
+        "invoices with the same due date are paid in issue order",
+        "refuses a payment of zero or less, a missing idempotency key is not a duplicate, and another tenant cannot allocate it",
+        "a partial credit note splits its total into subtotal and VAT at 15% and leaves the invoice as cleared",
+        "a credit note on a draft invoice, on an unknown invoice, from a role without the grant, or with zero quantity is refused",
+        "fix-and-resubmit makes a new invoice with its own code; the rejected one keeps its figures, rejection reasons and XML at the database"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": "POST",
+          "path": "/billing/invoices/${id}/submit",
+          "norm": "billing/invoices/*/submit"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/csr",
+          "norm": "zatca/onboarding/csr"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/compliance-csid",
+          "norm": "zatca/onboarding/compliance-csid"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/compliance-checks",
+          "norm": "zatca/onboarding/compliance-checks"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/production-csid",
+          "norm": "zatca/onboarding/production-csid"
+        },
+        {
+          "method": "GET",
+          "path": "/billing/partners/${p.partnerId}/would-exceed",
+          "norm": "billing/partners/*/would-exceed"
+        },
+        {
+          "method": "PUT",
+          "path": "/billing/partners/${p.partnerId}/hold",
+          "norm": "billing/partners/*/hold"
+        },
+        {
+          "method": "GET",
+          "path": "/billing/partners/${p.partnerId}/exposure",
+          "norm": "billing/partners/*/exposure"
+        },
+        {
+          "method": "POST",
+          "path": "/billing/payments",
+          "norm": "billing/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/billing/payments/${pay.id}/allocate",
+          "norm": "billing/payments/*/allocate"
+        },
+        {
+          "method": "GET",
+          "path": "/billing/invoices/${old.id}",
+          "norm": "billing/invoices/*"
+        },
+        {
+          "method": "GET",
+          "path": "/billing/payments/${pay.id}",
+          "norm": "billing/payments/*"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${inv.id}/lines",
+          "norm": "invoices/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/billing/invoices/${inv.id}/credit-notes",
+          "norm": "billing/invoices/*/credit-notes"
+        },
+        {
+          "method": null,
+          "path": "/invoices/clearance/single",
+          "norm": "invoices/clearance/single"
+        },
+        {
+          "method": "POST",
+          "path": "/billing/invoices/${id}/fix-and-resubmit",
+          "norm": "billing/invoices/*/fix-and-resubmit"
+        },
+        {
+          "method": "PATCH",
+          "path": "/invoices/${id}",
+          "norm": "invoices/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "hr"
       ]
     },
     {
@@ -35492,7 +35715,7 @@
         "a retail card still on the legacy flow reports that the release gate does not apply",
         "bills approved lines whole and adjusted lines at the approved amount, never rejected, superseded or rework lines",
         "refuses an estimate with an undecided line (409) and bills nothing, rather than billing the pending line",
-        "refuses on each check alone, naming releaseGate.<check>, and allows once that check is met",
+        "refuses on each check alone, naming releaseGate.<check>, and allows once that check is met (retail QC follows the owner ruling)",
         "an extra check from the payer strategy blocks too",
         "a card with every check met releases with the gates off as well as on"
       ],
@@ -35625,7 +35848,8 @@
         "QC rounds: fail → rework → full re-check → pass",
         "the release gate",
         "who decides a fleet version",
-        "row security on the job-core tables"
+        "row security on the job-core tables",
+        "a retail card that predates job core"
       ],
       "cases": [
         "adopts the legacy estimate as v1, supersedes it with a revision, and refuses a revision once decided",
@@ -35638,9 +35862,10 @@
         "refuses a payer with no strategy registered: no one here decides for it, and work cannot start",
         "keeps a legacy retail card as today: the existing gates decide its QC and approval",
         "refuses garage staff and another fleet, and records the fleet manager on the portal channel",
-        "another tenant and an external login see none of them, and cannot write into this tenant"
+        "another tenant and an external login see none of them, and cannot write into this tenant",
+        "starts work exactly as before 0171: the retail check does not run on a backfilled-only card"
       ],
-      "caseCount": 11,
+      "caseCount": 12,
       "touches": [
         {
           "method": "POST",
@@ -39659,6 +39884,140 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-PARTS-FLOW-GAPS-TEST-TS",
+      "file": "server/tests/parts-flow-gaps.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "fleet cards: purchase and issue wait for the payer",
+        "damaged on arrival: expected credit note and the 3-way match",
+        "rework parts and the customer offer"
+      ],
+      "cases": [
+        "a fleet card cannot raise a purchase order or issue a part until the fleet has decided the estimate line",
+        "2 of 3 units damaged: the expected credit note is 2 x 123.45, VAT 15% rounded once, and no more than the damaged units can be returned",
+        "3-way match: an invoice for what arrived (ok + damaged) matches and leaves the damage to the credit note; an invoice for the accepted units only is a quantity mismatch",
+        "a rework request on a retail card sells at 0, raises no supplement, and its offer carries no cost or supplier key"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates/${estimateId}/versions",
+          "norm": "estimates/*/versions"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/requests",
+          "norm": "parts/requests"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/lines/${line.id}/rfq",
+          "norm": "parts/lines/*/rfq"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/rfqs/${rfqId}/quotes",
+          "norm": "parts/rfqs/*/quotes"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/lines/${line.id}/pick",
+          "norm": "parts/lines/*/pick"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/requests/${request.id}/send",
+          "norm": "parts/requests/*/send"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/requests/${request.id}/decision",
+          "norm": "parts/requests/*/decision"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/requests/${request.id}/purchase-orders",
+          "norm": "parts/requests/*/purchase-orders"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${purchaseOrderId}/approve",
+          "norm": "procurement/purchase-orders/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/purchase-orders/${purchaseOrderId}/lines",
+          "norm": "procurement/purchase-orders/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/procurement/purchase-orders/${purchaseOrderId}/receive",
+          "norm": "procurement/purchase-orders/*/receive"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/issue",
+          "norm": "parts/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/parts/requests/${request.id}",
+          "norm": "parts/requests/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimate-versions/${versionId}/send",
+          "norm": "estimate-versions/*/send"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/goods-receipt-lines/${line.id}/return",
+          "norm": "parts/goods-receipt-lines/*/return"
+        },
+        {
+          "method": "POST",
+          "path": "/parts/supplier-bills/${billA}/lines",
+          "norm": "parts/supplier-bills/*/lines"
+        },
+        {
+          "method": "GET",
+          "path": "/parts/purchase-orders/${jobB.purchaseOrderId}/match",
+          "norm": "parts/purchase-orders/*/match"
+        },
+        {
+          "method": "GET",
+          "path": "/parts/requests/${request.id}/offer",
+          "norm": "parts/requests/*/offer"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "parts",
+        "technician",
+        "customer",
+        "hr",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PARTS-FLOW-TEST-TS",
       "file": "server/tests/parts-flow.test.ts",
       "kind": "UNIT_OR_API",
@@ -39666,6 +40025,8 @@
       "describes": [
         "parts flow — request to issue",
         "parts flow — the customer’s other answers",
+        "parts flow — review round 2",
+        "parts flow — the workshop phone on the offer",
         "parts flow — who may do what, and whose rows"
       ],
       "cases": [
@@ -39687,15 +40048,37 @@
         "rejects all lines only with a reason",
         "refuses an approval after the price expired, in both languages",
         "turns approved parts into a supplementary version when the estimate was already decided",
+        "refuses an approval that could not reach a bill: no estimate on the card",
+        "a portal decline releases the hold through the inventory writer, with its audit row",
+        "on an insurance card, purchase and issue wait for the payer’s decision on the estimate line",
+        "rework parts are never billed: lines at 0 as rework, no supplement, no payer wait",
+        "P1: a refusal names the status by its label in each language, not its code",
+        "P2: carried rework lines stay rework at 0; a sent base the payer has begun deciding is refused",
+        "is the job branch’s stored phone, else the organization’s contact phone, else null",
         "refuses roles without the grant and staff deciding their own request",
         "isolates tenants and keeps row security on every new table"
       ],
-      "caseCount": 20,
+      "caseCount": 27,
       "touches": [
         {
           "method": "POST",
           "path": "/jobs",
           "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates/${estimateId}/versions",
+          "norm": "estimates/*/versions"
         },
         {
           "method": "POST",
@@ -39789,16 +40172,6 @@
         },
         {
           "method": "POST",
-          "path": "/jobs/${jobId}/transition",
-          "norm": "jobs/*/transition"
-        },
-        {
-          "method": "POST",
-          "path": "/estimates",
-          "norm": "estimates"
-        },
-        {
-          "method": "POST",
           "path": "/estimates/${estimateId}/versions",
           "norm": "estimates/*/versions"
         },
@@ -39811,11 +40184,6 @@
           "method": "POST",
           "path": "/estimate-versions/${v.id}/decisions",
           "norm": "estimate-versions/*/decisions"
-        },
-        {
-          "method": "GET",
-          "path": "/estimates/${estimateId}/versions",
-          "norm": "estimates/*/versions"
         }
       ],
       "touchesRoles": [

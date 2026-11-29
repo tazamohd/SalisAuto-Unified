@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 167,
+    "rules": 197,
     "guards": 28,
     "calculations": 5,
-    "constants": 25
+    "constants": 28
   },
   "rules": [
     {
@@ -410,6 +410,193 @@
       "evidence": "packages/contract/src/rules/fleet.ts"
     },
     {
+      "id": "BR-FLEET-FLOW-agingBucketOf",
+      "name": "agingBucketOf",
+      "domain": "fleet-flow",
+      "kind": "HELPER",
+      "statement": null,
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/fleet-flow.ts",
+      "evidence": "packages/contract/src/rules/fleet-flow.ts"
+    },
+    {
+      "id": "BR-FLEET-FLOW-canCancelServiceRequest",
+      "name": "canCancelServiceRequest",
+      "domain": "fleet-flow",
+      "kind": "HELPER",
+      "statement": null,
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/fleet-flow.ts",
+      "evidence": "packages/contract/src/rules/fleet-flow.ts"
+    },
+    {
+      "id": "BR-FLEET-FLOW-FLEET_RELEASE_CHECK_KEYS",
+      "name": "FLEET_RELEASE_CHECK_KEYS",
+      "domain": "fleet-flow",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "{",
+      "enforcedIn": "packages/contract/src/rules/fleet-flow.ts",
+      "evidence": "packages/contract/src/rules/fleet-flow.ts"
+    },
+    {
+      "id": "BR-FLEET-FLOW-FLEET_SUPPLEMENT_REMINDER_HOURS",
+      "name": "FLEET_SUPPLEMENT_REMINDER_HOURS",
+      "domain": "fleet-flow",
+      "kind": "CONSTANT",
+      "statement": "HANDOFF §5: the fleet is reminded once a supplement has waited 4 h.",
+      "section": null,
+      "value": "4",
+      "enforcedIn": "packages/contract/src/rules/fleet-flow.ts",
+      "evidence": "packages/contract/src/rules/fleet-flow.ts"
+    },
+    {
+      "id": "BR-FLEET-FLOW-fleetAging",
+      "name": "fleetAging",
+      "domain": "fleet-flow",
+      "kind": "HELPER",
+      "statement": null,
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/fleet-flow.ts",
+      "evidence": "packages/contract/src/rules/fleet-flow.ts"
+    },
+    {
+      "id": "BR-FLEET-FLOW-fleetAutoApproval",
+      "name": "fleetAutoApproval",
+      "domain": "fleet-flow",
+      "kind": "HELPER",
+      "statement": "Why a fleet version is or is not auto-approved. Off by default (no limit), compared to the total INCLUDING VAT, never for a supplement. The decision itself is job core's `shouldAutoApprove`; this only names the reason.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/fleet-flow.ts",
+      "evidence": "packages/contract/src/rules/fleet-flow.ts"
+    },
+    {
+      "id": "BR-FLEET-FLOW-fleetCollectorCheck",
+      "name": "fleetCollectorCheck",
+      "domain": "fleet-flow",
+      "kind": "HELPER",
+      "statement": "#15: the collector check. `codeMatches` is the server's hash comparison; a different driver is someone other than the drop-off driver (by name, case and spacing ignored, or by ID last four).",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/fleet-flow.ts",
+      "evidence": "packages/contract/src/rules/fleet-flow.ts"
+    },
+    {
+      "id": "BR-FLEET-FLOW-fleetLineSplit",
+      "name": "fleetLineSplit",
+      "domain": "fleet-flow",
+      "kind": "HELPER",
+      "statement": "A line's parts and labour split, ex VAT. Paint counts as labour.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/fleet-flow.ts",
+      "evidence": "packages/contract/src/rules/fleet-flow.ts"
+    },
+    {
+      "id": "BR-FLEET-FLOW-fleetPaymentAmount",
+      "name": "fleetPaymentAmount",
+      "domain": "fleet-flow",
+      "kind": "HELPER",
+      "statement": "The amount an F3 payment option stands for. Null when it is not payable: nothing due for the option, no amount for `other`, or more than the balance.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/fleet-flow.ts",
+      "evidence": "packages/contract/src/rules/fleet-flow.ts"
+    },
+    {
+      "id": "BR-FLEET-FLOW-fleetReleaseChecks",
+      "name": "fleetReleaseChecks",
+      "domain": "fleet-flow",
+      "kind": "HELPER",
+      "statement": "The fleet's own release checks, added to job core's gate (D-221). Blocked when the invoice would take the fleet over its limit, or the account is on hold or overdue — unless finance allowed it once or the amount is paid. `pay_at_release` fleets are gated by payment alone.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/fleet-flow.ts",
+      "evidence": "packages/contract/src/rules/fleet-flow.ts"
+    },
+    {
+      "id": "BR-FLEET-FLOW-fleetSelectionTotals",
+      "name": "fleetSelectionTotals",
+      "domain": "fleet-flow",
+      "kind": "HELPER",
+      "statement": "F2 totals: the full estimate and what a selection would approve, each with VAT apart. Lines already decided keep their decision.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/fleet-flow.ts",
+      "evidence": "packages/contract/src/rules/fleet-flow.ts"
+    },
+    {
+      "id": "BR-FLEET-FLOW-fleetStatementFigures",
+      "name": "fleetStatementFigures",
+      "domain": "fleet-flow",
+      "kind": "HELPER",
+      "statement": "`balance = opening + invoiced − credit notes − payments`. Credited invoices stay in `invoiced`; their credit note is counted under credit notes.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/fleet-flow.ts",
+      "evidence": "packages/contract/src/rules/fleet-flow.ts"
+    },
+    {
+      "id": "BR-FLEET-FLOW-missingCheckInPhotos",
+      "name": "missingCheckInPhotos",
+      "domain": "fleet-flow",
+      "kind": "HELPER",
+      "statement": "The G1 photo slots still missing.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/fleet-flow.ts",
+      "evidence": "packages/contract/src/rules/fleet-flow.ts"
+    },
+    {
+      "id": "BR-FLEET-FLOW-overdueOf",
+      "name": "overdueOf",
+      "domain": "fleet-flow",
+      "kind": "HELPER",
+      "statement": "Open balance past its due date, and how many days the oldest is late.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/fleet-flow.ts",
+      "evidence": "packages/contract/src/rules/fleet-flow.ts"
+    },
+    {
+      "id": "BR-FLEET-FLOW-planFleetDecision",
+      "name": "planFleetDecision",
+      "domain": "fleet-flow",
+      "kind": "HELPER",
+      "statement": "The per-line decisions an F2 action stands for. Only pending, non-rework lines are decided. Approve-selected rejects every other pending line and keeps it as a recommendation for the next visit; ask-revision decides nothing. Null when a selected id is not a pending line of the version.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/fleet-flow.ts",
+      "evidence": "packages/contract/src/rules/fleet-flow.ts"
+    },
+    {
+      "id": "BR-FLEET-FLOW-supplementReminderDue",
+      "name": "supplementReminderDue",
+      "domain": "fleet-flow",
+      "kind": "HELPER",
+      "statement": null,
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/fleet-flow.ts",
+      "evidence": "packages/contract/src/rules/fleet-flow.ts"
+    },
+    {
+      "id": "BR-FLEET-FLOW-utilisationPct",
+      "name": "utilisationPct",
+      "domain": "fleet-flow",
+      "kind": "HELPER",
+      "statement": "`round(used / limit × 100)`, half up; null without a positive limit.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/fleet-flow.ts",
+      "evidence": "packages/contract/src/rules/fleet-flow.ts"
+    },
+    {
       "id": "BR-HR-checkShiftFree",
       "name": "checkShiftFree",
       "domain": "hr",
@@ -443,6 +630,151 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/hr.ts",
       "evidence": "packages/contract/src/rules/hr.ts"
+    },
+    {
+      "id": "BR-INSURANCE-FLOW-claimStageOf",
+      "name": "claimStageOf",
+      "domain": "insurance-flow",
+      "kind": "HELPER",
+      "statement": "I1: the current stage (the first one not done).",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/insurance-flow.ts",
+      "evidence": "packages/contract/src/rules/insurance-flow.ts"
+    },
+    {
+      "id": "BR-INSURANCE-FLOW-coverageSplitOf",
+      "name": "coverageSplitOf",
+      "domain": "insurance-flow",
+      "kind": "HELPER",
+      "statement": "I1 coverage split: the policyholder's deductible (incl. VAT, capped at the total) and the insurer's share of a total incl. VAT.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/insurance-flow.ts",
+      "evidence": "packages/contract/src/rules/insurance-flow.ts"
+    },
+    {
+      "id": "BR-INSURANCE-FLOW-customerStepsOf",
+      "name": "customerStepsOf",
+      "domain": "insurance-flow",
+      "kind": "HELPER",
+      "statement": "I4: which of the six customer steps are done and which is current.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/insurance-flow.ts",
+      "evidence": "packages/contract/src/rules/insurance-flow.ts"
+    },
+    {
+      "id": "BR-INSURANCE-FLOW-deductibleIsInvoiceable",
+      "name": "deductibleIsInvoiceable",
+      "domain": "insurance-flow",
+      "kind": "HELPER",
+      "statement": "Whether a deductible can be invoiced to the halala: some net amount plus its 15% VAT reaches it exactly. The server refuses one that cannot.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/insurance-flow.ts",
+      "evidence": "packages/contract/src/rules/insurance-flow.ts"
+    },
+    {
+      "id": "BR-INSURANCE-FLOW-INSURANCE_REPAIR_CHECK_KEYS",
+      "name": "INSURANCE_REPAIR_CHECK_KEYS",
+      "domain": "insurance-flow",
+      "kind": "CONSTANT",
+      "statement": null,
+      "section": null,
+      "value": "{ authorization: 'insurer_authorization', deductible: 'deductible_paid' } as const",
+      "enforcedIn": "packages/contract/src/rules/insurance-flow.ts",
+      "evidence": "packages/contract/src/rules/insurance-flow.ts"
+    },
+    {
+      "id": "BR-INSURANCE-FLOW-insuranceInvoiceSplit",
+      "name": "insuranceInvoiceSplit",
+      "domain": "insurance-flow",
+      "kind": "HELPER",
+      "statement": "The two invoices an insurance release raises. The deductible (incl. VAT) is capped at the approved total; its net comes off the insurer's invoice as a discount, so each invoice carries VAT on its own net. Null when the deductible cannot be invoiced to the halala.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/insurance-flow.ts",
+      "evidence": "packages/contract/src/rules/insurance-flow.ts"
+    },
+    {
+      "id": "BR-INSURANCE-FLOW-insuranceRepairChecks",
+      "name": "insuranceRepairChecks",
+      "domain": "insurance-flow",
+      "kind": "HELPER",
+      "statement": "HANDOFF §6: repair starts only with the authorization issued AND the deductible paid (a zero deductible needs no payment).",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/insurance-flow.ts",
+      "evidence": "packages/contract/src/rules/insurance-flow.ts"
+    },
+    {
+      "id": "BR-INSURANCE-FLOW-insuranceSlaOf",
+      "name": "insuranceSlaOf",
+      "domain": "insurance-flow",
+      "kind": "HELPER",
+      "statement": "The insurer's 24 h from submission. Not submitted: no clock.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/insurance-flow.ts",
+      "evidence": "packages/contract/src/rules/insurance-flow.ts"
+    },
+    {
+      "id": "BR-INSURANCE-FLOW-insurerTotalsOf",
+      "name": "insurerTotalsOf",
+      "domain": "insurance-flow",
+      "kind": "HELPER",
+      "statement": "I2 totals. `insurerPays` is the insurer invoice's total, i.e. approved subtotal + VAT − deductible; with VAT rounded per invoice it can differ from that formula by at most one halala, and the invoice wins.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/insurance-flow.ts",
+      "evidence": "packages/contract/src/rules/insurance-flow.ts"
+    },
+    {
+      "id": "BR-INSURANCE-FLOW-linesWithoutPhoto",
+      "name": "linesWithoutPhoto",
+      "domain": "insurance-flow",
+      "kind": "HELPER",
+      "statement": null,
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/insurance-flow.ts",
+      "evidence": "packages/contract/src/rules/insurance-flow.ts"
+    },
+    {
+      "id": "BR-INSURANCE-FLOW-missingPhotoSuggestionOf",
+      "name": "missingPhotoSuggestionOf",
+      "domain": "insurance-flow",
+      "kind": "HELPER",
+      "statement": "The I1 suggestion, or null when every line has a photo. Never applied.",
+      "section": null,
+      "messages": [
+        "{ ...MISSING_PHOTO_SUGGESTION_MESSAGE } }"
+      ],
+      "enforcedIn": "packages/contract/src/rules/insurance-flow.ts",
+      "evidence": "packages/contract/src/rules/insurance-flow.ts"
+    },
+    {
+      "id": "BR-INSURANCE-FLOW-settlementKpisOf",
+      "name": "settlementKpisOf",
+      "domain": "insurance-flow",
+      "kind": "HELPER",
+      "statement": "I3 KPIs. Outstanding = invoiced − received − short-paid; the oldest age is the most days past due among invoices still owed (0 if none is late).",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/insurance-flow.ts",
+      "evidence": "packages/contract/src/rules/insurance-flow.ts"
+    },
+    {
+      "id": "BR-INSURANCE-FLOW-settlementStatusOf",
+      "name": "settlementStatusOf",
+      "domain": "insurance-flow",
+      "kind": "HELPER",
+      "statement": "An insurer invoice's I3 state and its day count (late, or left).",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/insurance-flow.ts",
+      "evidence": "packages/contract/src/rules/insurance-flow.ts"
     },
     {
       "id": "BR-INVENTORY-checkMovement",
@@ -1015,7 +1347,7 @@
       "name": "expectedCreditHalalas",
       "domain": "parts-flow",
       "kind": "HELPER",
-      "statement": "What one damaged unit is expected back as: its order price.",
+      "statement": "What the supplier is expected to credit for returned units: the order price before VAT, the VAT 15% on it shown separately, and the total — computed exactly as a document's totals are (`computeInvoiceTotals`).",
       "section": null,
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/parts-flow.ts",

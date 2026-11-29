@@ -15,18 +15,18 @@
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | POST | `/api/v1/billing/disputes/:id/resolve` | invoices:e | token | — | — | 1 | `server/src/routes/billing.ts` |
-| GET | `/api/v1/billing/invoices/:id` | invoices:v | token | — | — | 1 | `server/src/routes/billing.ts` |
-| POST | `/api/v1/billing/invoices/:id/credit-notes` | invoices:e | token | — | — | 1 | `server/src/routes/billing.ts` |
+| GET | `/api/v1/billing/invoices/:id` | invoices:v | token | — | — | 2 | `server/src/routes/billing.ts` |
+| POST | `/api/v1/billing/invoices/:id/credit-notes` | invoices:e | token | — | — | 2 | `server/src/routes/billing.ts` |
 | GET | `/api/v1/billing/invoices/:id/disputes` | invoices:v | token | — | — | — | `server/src/routes/billing.ts` |
 | POST | `/api/v1/billing/invoices/:id/disputes` | invoices:e | token | — | — | — | `server/src/routes/billing.ts` |
-| POST | `/api/v1/billing/invoices/:id/fix-and-resubmit` | invoices:e | token | — | — | 1 | `server/src/routes/billing.ts` |
+| POST | `/api/v1/billing/invoices/:id/fix-and-resubmit` | invoices:e | token | — | — | 2 | `server/src/routes/billing.ts` |
 | POST | `/api/v1/billing/invoices/:id/short-pay` | invoices:e | token | — | — | 1 | `server/src/routes/billing.ts` |
-| POST | `/api/v1/billing/invoices/:id/submit` | invoices:e | token | — | — | 1 | `server/src/routes/billing.ts` |
+| POST | `/api/v1/billing/invoices/:id/submit` | invoices:e | token | — | — | 2 | `server/src/routes/billing.ts` |
 | POST | `/api/v1/billing/jobs/:id/invoices` | invoices:c | token | — | — | 1 | `server/src/routes/billing.ts` |
-| GET | `/api/v1/billing/partners/:id/exposure` | invoices:v | token | — | — | 1 | `server/src/routes/billing.ts` |
-| PUT | `/api/v1/billing/partners/:id/hold` | invoices:e | token | — | — | 1 | `server/src/routes/billing.ts` |
+| GET | `/api/v1/billing/partners/:id/exposure` | invoices:v | token | — | — | 2 | `server/src/routes/billing.ts` |
+| PUT | `/api/v1/billing/partners/:id/hold` | invoices:e | token | — | — | 2 | `server/src/routes/billing.ts` |
 | GET | `/api/v1/billing/partners/:id/kpis` | invoices:v | token | — | — | 1 | `server/src/routes/billing.ts` |
-| GET | `/api/v1/billing/partners/:id/would-exceed` | invoices:v | token | — | — | 1 | `server/src/routes/billing.ts` |
+| GET | `/api/v1/billing/partners/:id/would-exceed` | invoices:v | token | — | — | 2 | `server/src/routes/billing.ts` |
 | GET | `/api/v1/credit-notes` | invoices:v | token | — | — | 2 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/credit-notes/:id` | invoices:v | token | — | — | 3 | `server/src/routes/invoices.ts` |
 | POST | `/api/v1/credit-notes/:id/cancel` | invoices:e | token | — | — | 2 | `server/src/routes/invoices.ts` |
@@ -42,18 +42,18 @@
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | token | `invoiceLines` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoices` | invoices:? | token | `invoices` | — | 23 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/invoices` | invoices:c | token | — | yes | 67 | `server/src/routes/invoices.ts` |
+| POST | `/api/v1/invoices` | invoices:c | token | — | yes | 68 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id` | invoices:? | token | `invoices` | — | 25 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/invoices/:id` | invoices:e | token | — | — | 10 | `server/src/routes/invoices.ts` |
+| PATCH | `/api/v1/invoices/:id` | invoices:e | token | — | — | 11 | `server/src/routes/invoices.ts` |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | token | — | — | — | `server/src/routes/promotions.ts` |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | token | — | — | 1 | `server/src/routes/invoices.ts` |
-| POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | token | — | yes | 11 | `server/src/routes/invoices.ts` |
+| POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | token | — | yes | 12 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | token | — | — | 1 | `server/src/routes/debit-notes.ts` |
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | token | — | yes | 4 | `server/src/routes/debit-notes.ts` |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/invoices/:id/issue` | invoices:e | token | — | — | 44 | `server/src/routes/invoices.ts` |
-| GET | `/api/v1/invoices/:id/lines` | invoices:v | token | — | — | 7 | `server/src/routes/invoices.ts` |
+| GET | `/api/v1/invoices/:id/lines` | invoices:v | token | — | — | 8 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/export` | invoices:? | token | `invoices` | — | 21 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoices/summary` | invoices:v | token | — | — | 24 | `server/src/routes/finance-reports.ts` |
 | GET | `/api/v1/sales-targets` | invoices:v | token | — | — | 1 | `server/src/routes/sales-targets.ts` |

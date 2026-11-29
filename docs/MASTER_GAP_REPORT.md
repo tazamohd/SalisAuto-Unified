@@ -8,6 +8,7 @@ Computed from the registry. Every line is a query, not an opinion.
 
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
+| BLK-004 | CRITICAL | 8 rendered capabilities are mock-only | 05 | W2 |
 | BLK-013 | BLOCKER | 3 golden paths fail | 23 | W4 |
 
 ## BLK-013 — screens with no backend collection
@@ -21,11 +22,11 @@ _None — every product screen has a backend collection._
 | Flag | Count | Meaning |
 |---|---|---|
 | CONTENT_ONLY | 58 | auth or public surface: renders content, reads no collection by design |
+| MOCK_ONLY | 8 | renders, but from fixtures rather than an API |
 | ARABIC_MISSING | 0 | Arabic not certified: outside the CI Arabic audit, with an untranslated or dynamic key |
 | DESKTOP_ONLY | 0 | renders on desktop with no mobile treatment |
 | DUPLICATE | 0 | two entries claim one route |
 | MOBILE_MISSING | 0 | a .Mobile design exists and is not built |
-| MOCK_ONLY | 0 | renders, but from fixtures rather than an API |
 | NO_BACKEND | 0 | shows the honest gap state: no collection exists yet for it to read |
 | NO_CONTENT_ASSERTION | 0 | the route is visited but nothing is asserted about it |
 | NO_RBAC_MODULE | 0 | no RBAC module maps to this screen |

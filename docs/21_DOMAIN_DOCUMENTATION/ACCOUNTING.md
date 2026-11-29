@@ -255,7 +255,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/loan-repayments/:id/history` | insurance:v | explicit | — | 1 |
 | GET | `/api/v1/loan-repayments/export` | insurance:? | generated | — | 2 |
 | GET | `/api/v1/loans/summary` | insurance:v | explicit | — | 1 |
-| POST | `/api/v1/parts/supplier-bills/:id/lines` | accounting:e | explicit | — | 1 |
+| POST | `/api/v1/parts/supplier-bills/:id/lines` | accounting:e | explicit | — | 2 |
 | GET | `/api/v1/repair-case-decisions` | insurance:? | generated | — | 1 |
 | GET | `/api/v1/repair-case-decisions/:id` | insurance:? | generated | — | **0** |
 | GET | `/api/v1/repair-case-decisions/:id/history` | insurance:v | explicit | — | **0** |
@@ -310,7 +310,21 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Business rules
 
-_No rule guard in `packages/contract/src/rules` is specific to this domain. Any constraint is in the route handlers, or absent._
+| ID | Rule | Kind | Enforced in |
+| --- | --- | --- | --- |
+| BR-INSURANCE-FLOW-claimStageOf | I1: the current stage (the first one not done). | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-coverageSplitOf | I1 coverage split: the policyholder's deductible (incl. VAT, capped at the total) and the insurer's share of a total incl. VAT. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-customerStepsOf | I4: which of the six customer steps are done and which is current. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-deductibleIsInvoiceable | Whether a deductible can be invoiced to the halala: some net amount plus its 15% VAT reaches it exactly. The server refuses one that cannot. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-INSURANCE_REPAIR_CHECK_KEYS | `INSURANCE_REPAIR_CHECK_KEYS` | CONSTANT | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-insuranceInvoiceSplit | The two invoices an insurance release raises. The deductible (incl. VAT) is capped at the approved total; its net comes off the insurer's invoice as a discount, so each invoice carries VAT on its own net. Null when the deductible cannot be invoiced to the halala. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-insuranceRepairChecks | HANDOFF §6: repair starts only with the authorization issued AND the deductible paid (a zero deductible needs no payment). | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-insuranceSlaOf | The insurer's 24 h from submission. Not submitted: no clock. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-insurerTotalsOf | I2 totals. `insurerPays` is the insurer invoice's total, i.e. approved subtotal + VAT − deductible; with VAT rounded per invoice it can differ from that formula by at most one halala, and the invoice wins. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-linesWithoutPhoto | `linesWithoutPhoto` | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-missingPhotoSuggestionOf | The I1 suggestion, or null when every line has a photo. Never applied. | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-settlementKpisOf | I3 KPIs. Outstanding = invoiced − received − short-paid; the oldest age is the most days past due among invoices still owed (0 if none is late). | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
+| BR-INSURANCE-FLOW-settlementStatusOf | An insurer invoice's I3 state and its day count (late, or left). | HELPER | `packages/contract/src/rules/insurance-flow.ts` |
 
 ## Lifecycles
 
@@ -419,6 +433,34 @@ stateDiagram-v2
   claimed --> expired
 ```
 
+### `fleetServiceRequestStatus` (fleet-flow)
+
+**State set only** — states: `requested`, `checked_in`, `cancelled`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `fleetWalkInStatus` (fleet-flow)
+
+**State set only** — states: `awaiting_fleet_confirmation`, `confirmed`, `declined`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `fleetVehicleStage` (fleet-flow)
+
+**State set only** — states: `awaiting_fleet_confirmation`, `checked_in`, `awaiting_approval`, `in_repair`, `waiting_part`, `qc`, `ready_for_pickup`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `fleetPaymentNoticeStatus` (fleet-flow)
+
+**State set only** — states: `submitted`, `allocated`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `fleetInvoicePaymentStatus` (fleet-flow)
+
+**State set only** — states: `unpaid`, `partial`, `paid`, `overdue`, `credited`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `fleetReleaseOverrideStatus` (fleet-flow)
+
+**State set only** — states: `pending`, `approved`, `declined`, `used`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `insuranceInvoicePaymentStatus` (insurance-flow)
+
+**State set only** — states: `paid`, `short_paid`, `overdue`, `within_terms`. No transition table is declared; legal moves are whatever the route handlers check.
+
 ### `insuranceFaultStatus` (insurance)
 
 **State set only** — states: `own_fault`, `no_fault`, `shared`, `disputed`, `unknown`. No transition table is declared; legal moves are whatever the route handlers check.
@@ -496,9 +538,8 @@ stateDiagram-v2
 
 - **1 of 43 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **53 of 252 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **6 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`, `fiscalPeriodStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **13 lifecycles (`fleetServiceRequestStatus`, `fleetWalkInStatus`, `fleetVehicleStage`, `fleetPaymentNoticeStatus`, `fleetInvoicePaymentStatus`, `fleetReleaseOverrideStatus`, `insuranceInvoicePaymentStatus`, `insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`, `fiscalPeriodStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
-- **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
@@ -508,5 +549,5 @@ stateDiagram-v2
 | Entities and columns | `server/src/db/schema.ts` |
 | Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/bank.ts`, `server/src/routes/expenses.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
-| Rules | — |
+| Rules | `packages/contract/src/rules/insurance-flow.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

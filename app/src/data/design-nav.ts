@@ -263,6 +263,11 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
         tabs: [
           tab('Accounts', 'الحسابات', '/fleet-management', 'FleetManagement'),
           tab('Contracts', 'العقود', '/fleet-contract', 'FleetContract'),
+          tab('Check-in', 'الاستلام', '/fleet-check-in', 'Fleet-Check-In'),
+          tab('Estimate', 'التقدير', '/fleet-estimate', 'Fleet-Estimate'),
+          tab('Repair and QC', 'الإصلاح والجودة', '/fleet-repair-qc', 'Fleet-Repair-QC'),
+          tab('Release', 'التسليم', '/fleet-release', 'Fleet-Release'),
+          tab('Fleet billing', 'فوترة الأسطول', '/fleet-billing', 'Fleet-Billing'),
         ],
       },
       { key: 'insurance', en: 'Insurance claims', ar: 'مطالبات التأمين', icon: 'Shield', route: '/insurance-claims', screen: 'Insurance-Claims' },
