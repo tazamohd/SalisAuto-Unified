@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22",
+  "generatedAt": "2026-11-29",
   "domains": [
     {
       "id": "workshop",
@@ -228,7 +228,7 @@
           "route": "/supplier-bill-detail",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -237,7 +237,7 @@
           "route": "/purchase-order-detail",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -658,7 +658,7 @@
           "route": "/parts-network/members",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -667,7 +667,7 @@
           "route": "/parts-network/orders",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -703,7 +703,7 @@
           "route": "/parts-supply-network",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         }
@@ -1677,7 +1677,7 @@
           "route": "/procurement-portal",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -3041,7 +3041,7 @@
           "route": "/vendor-supplier-portal",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3077,7 +3077,7 @@
           "route": "/purchase-agent-dashboard",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3086,7 +3086,7 @@
           "route": "/purchase-agent-tasks",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3095,7 +3095,7 @@
           "route": "/purchase-agent-quotations",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3104,7 +3104,7 @@
           "route": "/purchase-agent-payments",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3113,7 +3113,7 @@
           "route": "/purchase-agent-delivery",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3122,7 +3122,7 @@
           "route": "/purchase-agent-orders",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3131,7 +3131,7 @@
           "route": "/purchase-agent-suppliers",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3140,7 +3140,7 @@
           "route": "/purchase-agent-inventory",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3149,7 +3149,7 @@
           "route": "/purchase-agent-price-compare",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3158,7 +3158,7 @@
           "route": "/purchase-agent-tracking",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
@@ -3167,7 +3167,7 @@
           "route": "/purchase-agent-reports",
           "status": "kit",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "spec",
           "category": "PRODUCT"
         },
