@@ -8,6 +8,7 @@ import { PurchaseAgentInventory } from '@/screens/portals/purchase/PurchaseAgent
 import { PurchaseAgentOrders } from '@/screens/portals/purchase/PurchaseAgentOrders'
 import { PurchaseAgentQuotations } from '@/screens/portals/purchase/PurchaseAgentQuotations'
 import { PurchaseAgentSuppliers } from '@/screens/portals/purchase/PurchaseAgentSuppliers'
+import { ProcurementPortal } from '@/screens/network/Procurement'
 
 /** The purchasing and supplier screens on a phone (390 × 844).
  *
@@ -90,5 +91,15 @@ describe('the other purchase-agent lists on a phone', () => {
     setViewportWidth(PHONE)
     renderWithProviders(<PurchaseAgentQuotations />, { role: 'procurement' })
     expect(await screen.findByRole('searchbox', { name: 'Search quotations' })).toHaveClass('w-full')
+  })
+})
+
+describe('ProcurementPortal on a phone', () => {
+  it('uses the phone title and puts its actions full width under it', async () => {
+    setViewportWidth(PHONE)
+    renderWithProviders(<ProcurementPortal />, { route: '/procurement-portal', role: 'procurement' })
+    expect(await screen.findByText('Nothing pending')).toBeInTheDocument()
+    expectPhoneTitle('Procurement Portal')
+    expect(screen.getByRole('button', { name: /Requisitions/ })).toHaveClass('w-full')
   })
 })
