@@ -26,6 +26,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { recordKeys, scanFile } from './lib/i18n-scan.mjs'
+import { AUTH_ENDPOINT_CALLS, AUTH_WRITE_ONLY_SOURCES } from './lib/auth-endpoints.mjs'
 import { arabicStateFrom, layoutFacts } from './lib/screen-facts.mjs'
 import { routedShells } from './lib/route-shells.mjs'
 import { computeI18nCoverage, renderI18nCoverage } from './lib/i18n-coverage.mjs'
@@ -1119,29 +1120,11 @@ const PROFILE_API_CALL = /\b(?:updateProfile|changePassword)\(/
  *  for the whole of its table; `SEAM_CALL` only knows `useCollection`. */
 const STAFF_API_CALL = /\blistStaff\(/
 
-/** The auth screens' own calls. None goes through a collection hook or a
- *  `data/repository` accessor: `Login` signs in through `useSession()`'s
- *  `signInWithPassword` (`POST /auth/login`), and `OTPVerification` posts to
- *  the two OTP routes with `fetch`. Each is a write the person fires - nothing
- *  loads when the page opens - so the labels are in `WRITE_ONLY_SOURCES`
- *  below, which is what makes loading, empty and error `N/A` rather than
- *  owed. Matched on the call or the literal route, never on a word. */
-const AUTH_ENDPOINT_CALLS = [
-  [/\bsignInWithPassword\(/, 'auth/login'],
-  [/\/auth\/verify-otp/, 'auth/verify-otp'],
-  [/\/auth\/request-otp/, 'auth/request-otp'],
-  /* The website's lead forms (Book Demo, Contact, Request Demo) submit to the
-   * public, rate-limited `POST /public/leads`; reading them as content-only
-   * hid a real write behind the CONTENT_ONLY label. */
-  [/\/public\/leads/, 'public/leads'],
-  /* Biometric Setup enrols a passkey through `lib/passkeyEnrolment.ts`
-   * (`POST /auth/biometric/enrol` + `/enrol/verify`). */
-  [/\benrolPasskey\(/, 'auth/biometric/enrol'],
-  /* SSO Login starts OIDC with `POST /auth/sso/start` (`lib/ssoSignIn.ts`) and
-   * finishes it with `POST /auth/sso/callback` (`completeSso`). */
-  [/\bstartSso\(|\bcompleteSso\(/, 'auth/sso'],
-]
-/** The endpoints above that are writes with nothing to read back into a list. */
+/** The auth screens' own calls live in `lib/auth-endpoints.mjs`. Each is a
+ *  route the screen calls directly; the write-only ones are listed in
+ *  `WRITE_ONLY_SOURCES` below, which is what makes loading, empty and error
+ *  `N/A` rather than owed. */
+/** The auth endpoints that are writes with nothing to read back into a list. */
 const WRITE_ONLY_ENDPOINTS = new Set(['public/leads', 'auth/biometric/enrol', 'auth/sso'])
 /** `dailyCloseApi.get/save` — the branch cash box's live-only client
  *  (`data/repository/apis-daily-close.ts`, `GET|POST /daily-close`). It is
@@ -1423,7 +1406,7 @@ const WRITE_ONLY_SOURCES = new Set([
   'auth/me',
   'public/customers/register', 'public/customers/resend-otp', 'public/customers/verify-otp',
   'data-import/:id',
-  'auth/login', 'auth/verify-otp', 'auth/request-otp',
+  ...AUTH_WRITE_ONLY_SOURCES,
 ])
 
 /** Reads whose answer is never empty, so an empty state would be one the
