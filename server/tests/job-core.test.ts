@@ -387,7 +387,7 @@ describe('the release gate', () => {
     }
   })
 
-  it('refuses a payer with no strategy registered: no one here decides for it, and work cannot start', async () => {
+  it('an insurance card: staff never decide for the insurer, and work waits for its authorization', async () => {
     const { jobId, estimateId } = await cardAtEstimate()
     await send('PUT', `/jobs/${jobId}/payer`, owner, { payerType: 'insurance', payerPartnerId: fleetPartnerId })
     const v = await sendVersion((await newVersion(estimateId)).id)
@@ -397,7 +397,7 @@ describe('the release gate', () => {
     expect(staff.statusCode, staff.body).toBe(403)
     const refused = await move(jobId, 'repair')
     expect(refused.statusCode).toBe(422)
-    expect(refused.json()).toMatchObject({ error: { field: 'startWork.payer_rules' } })
+    expect(refused.json()).toMatchObject({ error: { field: 'startWork.insurer_authorization' } })
   })
 
   it('keeps a legacy retail card as today: the existing gates decide its QC and approval', async () => {

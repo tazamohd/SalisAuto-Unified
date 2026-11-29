@@ -15,6 +15,7 @@
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
+  FLEET_FLOW_MESSAGES,
   type ApprovalChannel,
   type EstimateVersion,
   type EstimateVersionLine,
@@ -32,9 +33,9 @@ import {
   versionLineTotal,
 } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
-import { customers, estimateApprovals, estimateLines, estimates, estimateVersions, jobCards } from '../../db/schema'
+import { customers, estimateApprovals, estimateLines, estimates, estimateVersions, fleetJobDetails, jobCards } from '../../db/schema'
 import { applyTenantContext, systemPrincipal, type Principal, type Tx } from '../../db/tenant'
-import { conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
+import { ApiError, conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
 import { requireDifferentApprover } from '../../security/permissions'
 import type { RequestMeta } from '../../http/context'
 import { payerStrategyFor, type JobRow } from './payer-strategy'
@@ -425,11 +426,24 @@ export async function sendVersion(
   if (row.status !== 'draft') {
     throw ruleViolated(`Version ${row.versionNo} is ${row.status}; only a draft is sent.`, 'status')
   }
+  const job = await loadJobOf(tx, row.jobCardId)
+  /* A fleet walk-in waits for the fleet to confirm it before any estimate
+   * goes to the fleet (HANDOFF §5). */
+  if (job?.payerType === 'fleet') {
+    const [details] = await tx
+      .select({ walkIn: fleetJobDetails.walkInStatus })
+      .from(fleetJobDetails)
+      .where(and(eq(fleetJobDetails.jobCardId, job.id), isNull(fleetJobDetails.deletedAt)))
+      .limit(1)
+    if (details?.walkIn === 'awaiting_fleet_confirmation') {
+      const m = FLEET_FLOW_MESSAGES.awaitingFleetConfirmation
+      throw new ApiError('conflict', m.en, { field: 'walkIn', messages: { en: m.en, ar: m.ar } })
+    }
+  }
   await tx
     .update(estimateVersions)
     .set({ status: 'sent', sentAt: sql`now()`, updatedBy: principal.userId })
     .where(eq(estimateVersions.id, row.id))
-  const job = await loadJobOf(tx, row.jobCardId)
   await writeAudit(tx, {
     actor: principal,
     action: 'update',
@@ -508,15 +522,19 @@ export interface DecisionActor {
   /** For a `portal` decision: the fleet the caller manages (`app_fleet()`
    *  under the caller's own context), null when they manage none. */
   payerFleetId?: string | null
+  /** For a `portal` decision: the payer partner (insurer) the caller decides
+   *  for (`app_payer_partner()` under the caller's own context). */
+  payerPartnerId?: string | null
 }
 
 /** Who may decide a version (HANDOFF §4 rule 5). Retail: the shop records the
  *  customer's decision. Fleet: only that fleet's portal manager — the linkage
  *  the fleet portal uses, a self-scoped customer flagged
  *  `fleet_portal_manager` whose fleet (`app_fleet()`) holds the job card's
- *  customer — and never the person who wrote the version. Insurance: no
- *  insurer principal exists in this system yet, so nobody here may decide for
- *  the insurer. An auto-approval is the system's path and is not judged here. */
+ *  customer — and never the person who wrote the version. Insurance: only
+ *  the assessor bound to the job's insurer partner (`users.payer_partner_id`,
+ *  0180), deciding in the insurer portal. An auto-approval is the system's
+ *  path and is not judged here. */
 async function assertPayerMayDecide(
   tx: Tx,
   principal: Principal,
@@ -540,9 +558,10 @@ async function assertPayerMayDecide(
       throw forbidden(`Job card ${job.code} is paid by a fleet. Only that fleet’s portal manager decides its estimate lines.`)
     }
   } else {
-    throw forbidden(
-      `Job card ${job.code} is paid by an insurer, and no insurer account is linked to decide on its behalf yet.`,
-    )
+    const own = actor.channel === 'portal' && actor.payerPartnerId && job.payerPartnerId === actor.payerPartnerId
+    if (!own) {
+      throw forbidden(`Job card ${job.code} is paid by an insurer. Only that insurer's assessor decides its estimate lines.`)
+    }
   }
   requireDifferentApprover(principal, version.createdBy)
 }
@@ -562,7 +581,10 @@ export async function decideAsCaller(
 ): Promise<EstimateVersion> {
   const outside = principal.scope === 'external' || principal.scope === 'self'
   if (!outside) return decideLines(tx, principal, versionId, body, { channel: 'app', note: body.note ?? null }, meta)
-  const [own] = (await tx.execute(sql`select app_fleet() as fleet_id`)) as unknown as Array<{ fleet_id: string | null }>
+  const [own] = (await tx.execute(sql`select app_fleet() as fleet_id, app_payer_partner() as partner_id`)) as unknown as Array<{
+    fleet_id: string | null
+    partner_id: string | null
+  }>
   await applyTenantContext(tx, systemPrincipal(principal.orgId, 'payer-portal'))
   try {
     return await decideLines(
@@ -570,7 +592,7 @@ export async function decideAsCaller(
       principal,
       versionId,
       body,
-      { channel: 'portal', note: body.note ?? null, payerFleetId: own?.fleet_id ?? null },
+      { channel: 'portal', note: body.note ?? null, payerFleetId: own?.fleet_id ?? null, payerPartnerId: own?.partner_id ?? null },
       meta,
     )
   } finally {
