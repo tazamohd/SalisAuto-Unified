@@ -6,6 +6,8 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { todayIso, type AppointmentRow, type InvoiceRow, type VehicleRow } from '../portal-data'
 
 /* This screen was MOCK_ONLY (BLK-004): every KPI (3 vehicles, 5 messages,
@@ -20,6 +22,7 @@ import { todayIso, type AppointmentRow, type InvoiceRow, type VehicleRow } from 
 export function ClientPortalDashboard() {
   const { t, rtl } = usePreferences()
   const { userName } = useSession()
+  const isMobile = useIsMobile()
 
   const vehicles = useCollection('vehicles')
   const appointments = useCollection('appointments')
@@ -41,14 +44,19 @@ export function ClientPortalDashboard() {
     read.isLoading ? '…' : read.isError ? '—' : String(value)
 
   const kpis = [
-    { label: t('My Vehicles'), labelEn: 'My Vehicles', value: figure(vehicles, (vehicles.data as readonly VehicleRow[] | undefined)?.length ?? 0), icon: 'Car', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Appointments'), labelEn: 'Appointments', value: figure(appointments, upcoming.length), icon: 'Calendar', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
-    { label: t('Open Invoices'), labelEn: 'Open Invoices', value: figure(invoices, openInvoices.length), icon: 'FileText', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+    { label: t('My Vehicles'), labelEn: 'My Vehicles', value: figure(vehicles, (vehicles.data as readonly VehicleRow[] | undefined)?.length ?? 0), icon: 'Car', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)', to: '/client-portal-vehicles' },
+    { label: t('Appointments'), labelEn: 'Appointments', value: figure(appointments, upcoming.length), icon: 'Calendar', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)', to: '/client-portal-appointments' },
+    { label: t('Open Invoices'), labelEn: 'Open Invoices', value: figure(invoices, openInvoices.length), icon: 'FileText', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)', to: '/client-portal-invoices' },
   ]
+  const greeting = `${t('Welcome back')}${rtl ? '، ' : ', '}${userName}`
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="LayoutDashboard" title={t('My Dashboard')} titleEn="My Dashboard" subtitle={`${t('Welcome back')}${rtl ? '، ' : ', '}${userName}`} />
+    <div className={`flex animate-fade-up flex-col motion-reduce:animate-none ${isMobile ? 'gap-4' : 'gap-6'}`}>
+      {isMobile ? (
+        <MobilePageHeader icon="LayoutDashboard" title={t('My Dashboard')} subtitle={greeting} />
+      ) : (
+        <PageHeader icon="LayoutDashboard" title={t('My Dashboard')} titleEn="My Dashboard" subtitle={greeting} />
+      )}
 
       {failed.length > 0 ? (
         <Card className="p-4">
@@ -62,9 +70,12 @@ export function ClientPortalDashboard() {
         </Card>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {kpis.map((k) => (
-          <KpiCard key={k.label} {...k} />
+      {/* On a phone each tile is the way into its own list — a thumb-sized
+       * tap target, two up, the third across the row — rather than a figure
+       * the customer then has to find the menu entry for. */}
+      <div className={isMobile ? 'grid grid-cols-2 gap-3 [&>*:last-child]:col-span-2' : 'grid grid-cols-1 gap-4 sm:grid-cols-3'}>
+        {kpis.map(({ to, ...k }) => (
+          <KpiCard key={k.label} {...k} to={isMobile ? to : undefined} />
         ))}
       </div>
 

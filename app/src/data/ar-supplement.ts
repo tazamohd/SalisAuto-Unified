@@ -4907,4 +4907,9 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Figures": "الأرقام",
   "Ranking": "الترتيب",
   "Computed KPIs": "المؤشرات المحسوبة",
+  // ── Section 5: core & admin phone layouts ───────────────────────────────────
+  "Search packages...": "البحث عن باقات...",
+  "No packages match the search": "لا توجد باقات تطابق البحث",
+  "Search declined jobs...": "البحث في المهام المرفوضة...",
+  "No roles match the search": "لا توجد أدوار تطابق البحث",
 }

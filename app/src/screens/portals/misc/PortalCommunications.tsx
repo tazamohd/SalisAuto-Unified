@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { EmptyState, Loading } from '@/components/ui/States'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { portalApi, type CustomerSummary } from '@/data/repository'
 import { LiveOnlyNotice, NotTrackedNote, PortalLoadError, PortalPage, writeErrorMessage } from '../portal-live'
@@ -23,6 +24,7 @@ import { LiveOnlyNotice, NotTrackedNote, PortalLoadError, PortalPage, writeError
  * records a message sent *to* a customer outside this thread. */
 export function PortalCommunications() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const client = useQueryClient()
   const [body, setBody] = useState('')
   const [jobCardId, setJobCardId] = useState('')
@@ -57,10 +59,13 @@ export function PortalCommunications() {
   if (messages.isLoading || !messages.data) return frame(<Loading />)
 
   const jobs = summary.data?.jobs ?? []
+  /* A phone card loses a step of padding and the send action spans the
+   * composer, at the full touch height, where a thumb lands. */
+  const card = isMobile ? 'rounded-2xl p-4 shadow-sm' : 'rounded-2xl p-6 shadow-sm'
 
   return frame(
     <>
-      <Card className="rounded-2xl p-6 shadow-sm">
+      <Card className={card}>
         <div className="mb-4 flex items-center gap-2">
           <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="MessagesSquare" size={16} /></span>
           <h2 className="text-sm font-semibold text-heading">{t('Messages')}</h2>
@@ -95,7 +100,7 @@ export function PortalCommunications() {
         )}
       </Card>
 
-      <Card className="rounded-2xl p-6 shadow-sm">
+      <Card className={card}>
         <form
           className="grid gap-3"
           onSubmit={(event) => {
@@ -119,8 +124,8 @@ export function PortalCommunications() {
           {send.isError ? (
             <p role="alert" className="m-0 text-[13px] text-salis-orange">{writeErrorMessage(send.error, t('Your message could not be sent.'))}</p>
           ) : null}
-          <div className="flex justify-end">
-            <Button type="submit" disabled={!body.trim() || send.isPending}>
+          <div className={isMobile ? 'flex' : 'flex justify-end'}>
+            <Button type="submit" className={isMobile ? 'w-full' : undefined} disabled={!body.trim() || send.isPending}>
               <Icon name="Send" size={15} />
               {t('Send message')}
             </Button>
