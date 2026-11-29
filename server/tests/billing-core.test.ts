@@ -52,14 +52,17 @@ async function platformSql<T>(fn: (q: postgres.TransactionSql) => Promise<T>): P
 /** A customer with a partner row: the payer of B2B invoices. */
 async function payer(opts: { limitHalalas?: number | null; orgId?: string } = {}): Promise<{ partnerId: string; customerId: string }> {
   const customerId = ulid()
-  const partnerId = ulid()
+  let partnerId = ''
   const orgId = opts.orgId ?? SEED.orgId
   await platformSql(async (q) => {
-    await q`insert into customers (id, org_id, name, phone) values (${customerId}, ${orgId}, ${`Insurer ${customerId}`}, '+966500000000')`
-    await q`insert into partners (id, org_id, kind, is_company, name, customer_id, vat_number, customer_kind, credit_limit_halalas,
-                                  street, building_number, district, city, postal_code)
-            values (${partnerId}, ${orgId}, 'customer', true, ${`Insurer ${customerId}`}, ${customerId}, ${BUYER_VAT}, 'insurer',
-                    ${opts.limitHalalas ?? null}, ${ADDRESS.street}, ${ADDRESS.buildingNumber}, ${ADDRESS.district}, ${ADDRESS.city}, ${ADDRESS.postalCode})`
+    await q`insert into customers (id, org_id, name, phone) values (${customerId}, ${orgId}, ${`Insurer ${customerId}`}, ${`+9665${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`})`
+    /* The customer sync trigger (0151) creates the partner row; make it the insurer. */
+    const [row] = await q`update partners set is_company = true, vat_number = ${BUYER_VAT}, customer_kind = 'insurer',
+                                credit_limit_halalas = ${opts.limitHalalas ?? null}, street = ${ADDRESS.street},
+                                building_number = ${ADDRESS.buildingNumber}, district = ${ADDRESS.district},
+                                city = ${ADDRESS.city}, postal_code = ${ADDRESS.postalCode}
+                          where org_id = ${orgId} and customer_id = ${customerId} returning id`
+    partnerId = row!.id as string
   })
   return { partnerId, customerId }
 }
@@ -176,10 +179,19 @@ describe('kind and the billing status', () => {
     const sent = res.json() as BillingInvoiceView
     expect(sent.kind).toBe('b2c')
     expect(['sending', 'cleared']).toContain(sent.billingStatus)
-    await platformSql((q) => q`update zatca_submissions set next_attempt_at = now() where document_id = ${id} and status = 'pending'`)
-    expect((await call('POST', '/zatca/submissions/drain', owner, {})).statusCode).toBe(200)
-    const after = (await call('GET', `/billing/invoices/${id}`, owner)).json() as BillingInvoiceView
-    expect(after.billingStatus).toBe('cleared')
+    /* Reporting runs after the commit on the service's own timer; drain it
+     * here until it lands, whichever of the two gets to it first. */
+    let after = (await call('GET', `/billing/invoices/${id}`, owner)).json() as BillingInvoiceView
+    const seen: string[] = []
+    for (let i = 0; i < 20 && after.billingStatus !== 'cleared'; i += 1) {
+      await platformSql((q) => q`update zatca_submissions set next_attempt_at = now() where document_id = ${id} and status = 'pending'`)
+      const drain = await call('POST', '/zatca/submissions/drain', owner, {})
+      expect(drain.statusCode, drain.body).toBe(200)
+      seen.push(drain.body)
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      after = (await call('GET', `/billing/invoices/${id}`, owner)).json() as BillingInvoiceView
+    }
+    expect(after.billingStatus, seen.join('\n')).toBe('cleared')
     expect(after.zatcaStatus).toBe('reported')
   })
 
@@ -282,7 +294,7 @@ describe('a cleared invoice is final', () => {
     expect(half.statusCode, half.body).toBe(201)
     expect(half.json()).toMatchObject({ status: 'issued', zatcaStatus: 'cleared', totalHalalas: 230_000 })
     const [after] = await platformSql((q) => q`select total_halalas, signed_xml, credited_halalas from invoices where id = ${invoiceId}`)
-    expect(after).toMatchObject({ total_halalas: before!.total_halalas, signed_xml: before!.signed_xml, credited_halalas: 230_000 })
+    expect(after).toMatchObject({ total_halalas: before!.total_halalas, signed_xml: before!.signed_xml, credited_halalas: '230000' })
 
     /* The rest is creditable once, and no more. */
     const rest = await call('POST', `/billing/invoices/${invoiceId}/credit-notes`, owner, {
@@ -303,7 +315,11 @@ describe('the insurer remittance (oldest first, short pay, KPIs)', () => {
     partnerId = p.partnerId
     ids.a = (await cleared({ grossHalalas: 522_700, customerId: p.customerId, dueDate: '2026-09-01' })).id
     ids.b = (await cleared({ grossHalalas: 894_050, customerId: p.customerId, dueDate: '2026-09-15' })).id
-    ids.c = (await cleared({ grossHalalas: 311_500, customerId: p.customerId, dueDate: '2026-10-01' })).id
+    /* 3,115.00 is not a reachable total at 15% VAT on a whole-halala net
+     * (270,869 → 3,114.99; 270,870 → 3,115.01), so that bucket is two
+     * invoices of 1,002.00 + 2,113.00 due the same day. */
+    ids.c = (await cleared({ grossHalalas: 100_200, customerId: p.customerId, dueDate: '2026-10-01' })).id
+    ids.c2 = (await cleared({ grossHalalas: 211_300, customerId: p.customerId, dueDate: '2026-10-01' })).id
     ids.d = (await cleared({ grossHalalas: 1_248_000, customerId: p.customerId, dueDate: '2026-10-15' })).id
   })
 
@@ -339,7 +355,7 @@ describe('the insurer remittance (oldest first, short pay, KPIs)', () => {
     const sp = res.json() as { shortfallHalalas: number; creditNoteId: string; resolution: string }
     expect(sp).toMatchObject({ shortfallHalalas: 30_000, resolution: 'accept' })
     const [cn] = await platformSql((q) => q`select total_halalas, tax_halalas, subtotal_halalas, status, zatca_status from credit_notes where id = ${sp.creditNoteId}`)
-    expect(cn).toMatchObject({ total_halalas: 30_000, subtotal_halalas: 26_087, tax_halalas: 3_913, status: 'issued', zatca_status: 'cleared' })
+    expect(cn).toMatchObject({ total_halalas: '30000', subtotal_halalas: '26087', tax_halalas: '3913', status: 'issued', zatca_status: 'cleared' })
     const [after] = await platformSql((q) => q`select total_halalas, signed_xml, status from invoices where id = ${ids.b}`)
     expect(after).toMatchObject({ total_halalas: before!.total_halalas, signed_xml: before!.signed_xml, status: 'paid' })
   })
@@ -364,7 +380,7 @@ describe('the insurer remittance (oldest first, short pay, KPIs)', () => {
     })
     expect(res.statusCode, res.body).toBe(201)
     const sp = res.json() as { disputeId: string; shortfallHalalas: number }
-    expect(sp.shortfallHalalas).toBe(311_500)
+    expect(sp.shortfallHalalas).toBe(100_200)
     const resolved = await call('POST', `/billing/disputes/${sp.disputeId}/resolve`, owner, {
       outcome: 'credit_note',
       note: 'Agreed one item was not done',

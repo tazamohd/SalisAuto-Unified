@@ -12,11 +12,11 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-11-21
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-11-29
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 13 screens, 60 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 13 screens, 76 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
 
 
 ## Actors
@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It compr
 | --- | --- | --- | --- |
 | owner | all | unlimited | `invoices:vcedax` `payments:vcedax` |
 | superadmin | platform | unlimited | `invoices:v` `payments:v` |
-| manager | branch | SAR 50,000 | `invoices:vceax` `payments:vcax` |
+| manager | external | may not approve | `invoices:vceax` `payments:vcax` |
 | advisor | branch | SAR 5,000 | `invoices:vc` `payments:vc` |
 | accountant | all | SAR 25,000 | `invoices:vcedax` `payments:vcedax` |
 | frontdesk | branch | may not approve | `invoices:vc` `payments:vc` |
@@ -39,8 +39,8 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
-| `invoices` | 42 | yes | yes | yes | yes | `subtotal_halalas`, `tax_halalas`, `discount_halalas`, `total_halalas`, `paid_halalas`, `credited_halalas`, `credit_applied_halalas` |
-| `payments` | 16 | yes | yes | yes | yes | `amount_halalas` |
+| `invoices` | 44 | yes | yes | yes | yes | `subtotal_halalas`, `tax_halalas`, `discount_halalas`, `total_halalas`, `paid_halalas`, `credited_halalas`, `credit_applied_halalas` |
+| `payments` | 17 | yes | yes | yes | yes | `amount_halalas` |
 | `receipts` | 16 | yes | yes | yes | yes | `amount_halalas` |
 
 ### Relationships
@@ -57,6 +57,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `payments` | `org_id` | `invoices` | mandatory | FK |
 | `payments` | `branch_id` | `branches` | optional | **convention only** |
 | `payments` | `invoice_id` | `invoices` | optional | FK |
+| `payments` | `partner_id` | `partners` | optional | **convention only** |
 | `receipts` | `org_id` | `organizations` | mandatory | FK |
 | `receipts` | `branch_id` | `branches` | optional | **convention only** |
 
@@ -67,6 +68,22 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | POST | `/api/v1/accounting/supplier-bills/:id/payments` | payments:c | explicit | yes | 9 |
+| POST | `/api/v1/billing/disputes/:id/resolve` | invoices:e | explicit | — | 1 |
+| GET | `/api/v1/billing/invoices/:id` | invoices:v | explicit | — | 1 |
+| POST | `/api/v1/billing/invoices/:id/credit-notes` | invoices:e | explicit | — | 1 |
+| GET | `/api/v1/billing/invoices/:id/disputes` | invoices:v | explicit | — | **0** |
+| POST | `/api/v1/billing/invoices/:id/disputes` | invoices:e | explicit | — | **0** |
+| POST | `/api/v1/billing/invoices/:id/fix-and-resubmit` | invoices:e | explicit | — | 1 |
+| POST | `/api/v1/billing/invoices/:id/short-pay` | invoices:e | explicit | — | 1 |
+| POST | `/api/v1/billing/invoices/:id/submit` | invoices:e | explicit | — | 1 |
+| POST | `/api/v1/billing/jobs/:id/invoices` | invoices:c | explicit | — | 1 |
+| GET | `/api/v1/billing/partners/:id/exposure` | invoices:v | explicit | — | 1 |
+| PUT | `/api/v1/billing/partners/:id/hold` | invoices:e | explicit | — | 1 |
+| GET | `/api/v1/billing/partners/:id/kpis` | invoices:v | explicit | — | 1 |
+| GET | `/api/v1/billing/partners/:id/would-exceed` | invoices:v | explicit | — | 1 |
+| POST | `/api/v1/billing/payments` | payments:c | explicit | yes | 1 |
+| GET | `/api/v1/billing/payments/:id` | payments:v | explicit | — | **0** |
+| POST | `/api/v1/billing/payments/:id/allocate` | payments:c | explicit | — | 1 |
 | GET | `/api/v1/credit-notes` | invoices:v | explicit | — | 2 |
 | GET | `/api/v1/credit-notes/:id` | invoices:v | explicit | — | 3 |
 | POST | `/api/v1/credit-notes/:id/cancel` | invoices:e | explicit | — | 2 |
@@ -81,7 +98,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | explicit | yes | 3 |
 | POST | `/api/v1/debit-notes/:id/issue` | invoices:e | explicit | — | 4 |
 | POST | `/api/v1/debit-notes/:id/payments` | payments:c | explicit | yes | 3 |
-| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 11 |
+| POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | 12 |
 | POST | `/api/v1/gateway-payments/:id/confirm` | payments:c | explicit | — | 4 |
 | GET | `/api/v1/gateway-payments/:id/refunds` | payments:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines` | invoices:? | generated | — | 2 |
@@ -89,9 +106,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoices` | invoices:? | generated | — | 23 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 65 |
-| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 24 |
-| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 9 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 67 |
+| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 25 |
+| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 10 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | **0** |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | yes | 4 |
@@ -102,11 +119,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | explicit | — | 2 |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 44 |
-| GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 6 |
+| GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 7 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 5 |
-| POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 34 |
-| GET | `/api/v1/invoices/export` | invoices:? | generated | — | 20 |
-| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 23 |
+| POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 35 |
+| GET | `/api/v1/invoices/export` | invoices:? | generated | — | 21 |
+| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 24 |
 | GET | `/api/v1/payments` | payments:? | generated | — | 6 |
 | GET | `/api/v1/payments/:id` | payments:? | generated | — | 4 |
 | GET | `/api/v1/payments/:id/history` | payments:v | explicit | — | 1 |
@@ -125,7 +142,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/zatca/documents/:type/:id` | invoices:v | explicit | — | 2 |
 | POST | `/api/v1/zatca/invoices/:id/cancel` | invoices:e | explicit | — | 1 |
 | GET | `/api/v1/zatca/submissions` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/zatca/submissions/drain` | invoices:e | explicit | — | 2 |
+| POST | `/api/v1/zatca/submissions/drain` | invoices:e | explicit | — | 3 |
 
 ## Business rules
 
@@ -190,6 +207,14 @@ stateDiagram-v2
   pending_reporting --> rejected
 ```
 
+### `billingStatus` (billing)
+
+**State set only** — states: `draft`, `sending`, `cleared`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `disputeStatus` (billing)
+
+**State set only** — states: `open`, `resolved`. No transition table is declared; legal moves are whatever the route handlers check.
+
 ### `dailyCloseStatus` (daily-close)
 
 **State set only** — states: `open`, `closed`. No transition table is declared; legal moves are whatever the route handlers check.
@@ -216,9 +241,9 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 of 13 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **1 of 60 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **1 lifecycle (`dailyCloseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
-- **7 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **4 of 76 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **3 lifecycles (`billingStatus`, `disputeStatus`, `dailyCloseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **8 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
@@ -227,7 +252,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/payables.ts`, `server/src/routes/invoices.ts`, `server/src/routes/payments.ts`, `server/src/routes/daily-close.ts` |
+| Endpoints and guards | `server/src/routes/payables.ts`, `server/src/routes/billing.ts`, `server/src/routes/invoices.ts`, `server/src/routes/payments.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

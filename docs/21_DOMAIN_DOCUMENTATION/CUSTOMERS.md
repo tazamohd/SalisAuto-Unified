@@ -12,7 +12,7 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-11-29
 
 ## Purpose and scope
 
@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-RETENTION** (Retain customers). It compri
 | --- | --- | --- | --- |
 | owner | all | unlimited | `customers:vcedax` |
 | superadmin | platform | unlimited | `customers:v` |
-| manager | branch | SAR 50,000 | `customers:vcedx` |
+| manager | external | may not approve | `customers:vcedx` |
 | advisor | branch | SAR 5,000 | `customers:vce` |
 | technician | own | may not approve | `customers:v` |
 | accountant | all | SAR 25,000 | `customers:vx` |
@@ -41,7 +41,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | --- | --- | --- | --- | --- | --- | --- |
 | `fleets` | 23 | yes | yes | yes | yes | `contract_value_halalas`, `monthly_budget_halalas`, `auto_approval_limit_halalas` |
 | `customers` | 20 | yes | yes | yes | yes | `total_spent_halalas` |
-| `partners` | 45 | yes | yes | yes | yes | `credit_limit_halalas` |
+| `partners` | 47 | yes | yes | yes | yes | `credit_limit_halalas` |
 
 ### Relationships
 
@@ -67,7 +67,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:? | generated | — | 36 |
+| GET | `/api/v1/customers` | customers:? | generated | — | 37 |
 | POST | `/api/v1/customers` | customers:? | generated | — | 47 |
 | DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 10 |
 | GET | `/api/v1/customers/:id` | customers:? | generated | — | 16 |

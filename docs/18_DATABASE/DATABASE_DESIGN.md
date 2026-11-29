@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Sources as of:** 2026-11-29
 
-PostgreSQL, accessed through Drizzle ORM. 287 tables, 5259 columns, 171 migrations.
+PostgreSQL, accessed through Drizzle ORM. 305 tables, 5570 columns, 174 migrations.
 
 ## Migrations
 
@@ -187,24 +187,27 @@ PostgreSQL, accessed through Drizzle ORM. 287 tables, 5259 columns, 171 migratio
 | `server/drizzle/0168_user_prefs.sql` | — |
 | `server/drizzle/0169_erasure_requests_self_file.sql` | — |
 | `server/drizzle/0170_customer_branch_name.sql` | — |
+| `server/drizzle/0171_job_core.sql` | — |
+| `server/drizzle/0172_parts_flow.sql` | — |
+| `server/drizzle/0173_billing_core.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 316 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 316 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 334 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 334 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 36 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 316 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 334 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 267 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 83 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 285 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 93 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **416 of 860** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 444 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **442 of 938** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 496 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -270,6 +273,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `vehicle_maintenance_schedules` | `vehicle_maintenance_schedules_live_idx` | yes | orgId, vehicleId, templateId |
 | `vehicle_maintenance_schedules` | `vehicle_maintenance_schedules_vehicle_idx` | no | orgId, vehicleId |
 | `job_cards` | `job_cards_org_code_idx` | yes | orgId, code |
+| `job_cards` | `job_cards_org_id_key` | yes | orgId, id |
 | `job_cards` | `job_cards_org_idx` | no | orgId, branchId, status |
 | `job_cards` | `job_cards_tech_idx` | no | orgId, assignedTechId |
 | `job_cards` | `job_cards_appointment_idx` | no | orgId, appointmentId |
@@ -284,7 +288,16 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `estimates` | `estimates_org_code_idx` | yes | orgId, code |
 | `estimates` | `estimates_org_idx` | no | orgId, branchId, status |
 | `estimates` | `estimates_org_id_key` | yes | orgId, id |
+| `estimate_versions` | `estimate_versions_org_id_key` | yes | orgId, id |
+| `estimate_versions` | `estimate_versions_estimate_id_key` | yes | orgId, estimateId, id |
+| `estimate_versions` | `estimate_versions_no_idx` | yes | orgId, estimateId, versionNo |
+| `estimate_versions` | `estimate_versions_job_idx` | no | orgId, jobCardId |
 | `estimate_lines` | `estimate_lines_estimate_idx` | no | orgId, estimateId |
+| `estimate_lines` | `estimate_lines_version_idx` | no | orgId, versionId |
+| `estimate_approvals` | `estimate_approvals_version_idx` | no | orgId, versionId, at |
+| `qc_rounds` | `qc_rounds_org_id_key` | yes | orgId, id |
+| `qc_rounds` | `qc_rounds_job_round_idx` | yes | orgId, jobCardId, roundNo |
+| `qc_round_items` | `qc_round_items_key_idx` | yes | orgId, roundId, itemKey |
 | `declined_jobs` | `declined_jobs_org_idx` | no | orgId, branchId, status |
 | `declined_jobs` | `declined_jobs_estimate_idx` | no | orgId, estimateId |
 | `declined_jobs` | `declined_jobs_line_once_idx` | yes | orgId, estimateLineId |
@@ -320,10 +333,12 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `invoice_lines` | `invoice_lines_invoice_idx` | no | orgId, invoiceId |
 | `invoice_lines` | `invoice_lines_tax_idx` | no | orgId, taxId |
 | `invoice_lines` | `invoice_lines_canned_job_idx` | no | orgId, cannedJobId |
+| `payments` | `payments_org_id_key` | yes | orgId, id |
 | `payments` | `payments_invoice_idx` | no | orgId, invoiceId |
 | `daily_closes` | `daily_closes_branch_day_idx` | yes | orgId, branchId, businessDate |
 | `receipts` | `receipts_org_code_idx` | yes | orgId, code |
 | `receipts` | `receipts_org_id_key` | yes | orgId, id |
+| `credit_notes` | `credit_notes_org_id_key` | yes | orgId, id |
 | `credit_notes` | `credit_notes_org_code_idx` | yes | orgId, code |
 | `credit_notes` | `credit_notes_org_icv_idx` | yes | orgId, icv |
 | `credit_notes` | `credit_notes_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
@@ -362,6 +377,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `purchase_orders` | `purchase_orders_org_idx` | no | orgId, branchId, status |
 | `purchase_orders` | `purchase_orders_org_id_key` | yes | orgId, id |
 | `purchase_order_lines` | `po_lines_po_idx` | no | orgId, purchaseOrderId |
+| `purchase_order_lines` | `purchase_order_lines_org_id_key` | yes | orgId, id |
 | `reorder_rules` | `reorder_rules_org_part_live_idx` | yes | orgId, partId |
 | `reorder_rules` | `reorder_rules_org_idx` | no | orgId, branchId, status |
 | `technicians` | `technicians_org_idx` | no | orgId, branchId |
@@ -626,6 +642,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `supplier_bills` | `supplier_bills_org_idx` | no | orgId, branchId, status |
 | `supplier_bills` | `supplier_bills_open_due_idx` | no | orgId, dueDate |
 | `supplier_bills` | `supplier_bills_po_idx` | no | orgId, purchaseOrderId |
+| `supplier_bills` | `supplier_bills_org_id_key` | yes | orgId, id |
 | `supplier_bill_payments` | `supplier_bill_payments_bill_idx` | no | orgId, supplierBillId |
 | `time_clock_entries` | `time_clock_entries_one_open_idx` | yes | orgId, technicianId |
 | `time_clock_entries` | `time_clock_entries_org_idx` | no | orgId, branchId, workDate |
@@ -697,6 +714,8 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `discount_code_redemptions` | `discount_code_redemptions_invoice_once_idx` | yes | orgId, invoiceId |
 | `job_service_moves` | `job_service_moves_once_idx` | yes | orgId, jobCardId, event, sourceRef |
 | `job_service_moves` | `job_service_moves_job_idx` | no | orgId, jobCardId |
+| `job_part_requests` | `job_part_requests_org_id_key` | yes | orgId, id |
+| `job_part_requests` | `job_part_requests_parts_request_idx` | no | orgId, partsRequestId |
 | `job_part_requests` | `job_part_requests_org_code_idx` | yes | orgId, code |
 | `job_part_requests` | `job_part_requests_job_idx` | no | orgId, jobCardId |
 | `job_part_requests` | `job_part_requests_requester_idx` | no | orgId, requestedBy |
@@ -747,3 +766,32 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `journal_line_partial_reconciles` | `journal_line_partial_reconciles_full_idx` | no | orgId, fullReconcileNumber |
 | `odoo_external_ids` | `odoo_external_ids_org_xml_idx` | yes | orgId, model, odooXmlId |
 | `odoo_external_ids` | `odoo_external_ids_org_record_idx` | yes | orgId, salisTable, salisId |
+| `parts_requests` | `parts_requests_org_id_key` | yes | orgId, id |
+| `parts_requests` | `parts_requests_org_code_idx` | yes | orgId, code |
+| `parts_requests` | `parts_requests_job_idx` | no | orgId, jobCardId |
+| `parts_line_prices` | `parts_line_prices_line_idx` | yes | orgId, jobPartRequestId |
+| `parts_line_prices` | `parts_line_prices_request_idx` | no | orgId, partsRequestId |
+| `rfqs` | `rfqs_org_id_key` | yes | orgId, id |
+| `rfqs` | `rfqs_org_code_idx` | yes | orgId, code |
+| `rfqs` | `rfqs_line_idx` | yes | orgId, jobPartRequestId |
+| `rfq_suppliers` | `rfq_suppliers_pair_idx` | yes | orgId, rfqId, supplierId |
+| `supplier_quotes` | `supplier_quotes_org_id_key` | yes | orgId, id |
+| `supplier_quotes` | `supplier_quotes_one_per_supplier_idx` | yes | orgId, rfqId, supplierId |
+| `parts_customer_approvals` | `parts_customer_approvals_request_idx` | no | orgId, partsRequestId, at |
+| `goods_receipts` | `goods_receipts_org_id_key` | yes | orgId, id |
+| `goods_receipts` | `goods_receipts_org_code_idx` | yes | orgId, code |
+| `goods_receipts` | `goods_receipts_po_idx` | no | orgId, purchaseOrderId |
+| `goods_receipt_lines` | `goods_receipt_lines_org_id_key` | yes | orgId, id |
+| `goods_receipt_lines` | `goods_receipt_lines_receipt_idx` | no | orgId, goodsReceiptId |
+| `goods_receipt_lines` | `goods_receipt_lines_po_line_idx` | no | orgId, purchaseOrderLineId |
+| `supplier_invoice_lines` | `supplier_invoice_lines_pair_idx` | yes | orgId, supplierBillId, purchaseOrderLineId |
+| `supplier_returns` | `supplier_returns_org_id_key` | yes | orgId, id |
+| `supplier_returns` | `supplier_returns_org_code_idx` | yes | orgId, code |
+| `supplier_credit_notes_expected` | `supplier_credit_notes_expected_return_idx` | yes | orgId, supplierReturnId |
+| `payment_allocations` | `payment_allocations_org_id_key` | yes | orgId, id |
+| `payment_allocations` | `payment_allocations_payment_idx` | no | orgId, paymentId |
+| `payment_allocations` | `payment_allocations_invoice_idx` | no | orgId, invoiceId |
+| `invoice_disputes` | `invoice_disputes_org_id_key` | yes | orgId, id |
+| `invoice_disputes` | `invoice_disputes_invoice_idx` | no | orgId, invoiceId |
+| `short_pays` | `short_pays_org_id_key` | yes | orgId, id |
+| `short_pays` | `short_pays_invoice_idx` | no | orgId, invoiceId |

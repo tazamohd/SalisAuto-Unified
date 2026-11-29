@@ -12,11 +12,11 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-11-29
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 43 screens, 251 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 43 screens, 252 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It compr
 | --- | --- | --- | --- |
 | owner | all | unlimited | `accounting:vax` `insurance:vax` |
 | superadmin | platform | unlimited | `accounting:v` `insurance:v` |
-| manager | branch | SAR 50,000 | `accounting:vx` `insurance:vx` |
+| manager | external | may not approve | `accounting:vx` `insurance:vx` |
 | accountant | all | SAR 25,000 | `accounting:vcedax` `insurance:vcedax` |
 | test | all | unlimited | `accounting:vcedax` `insurance:vcedax` |
 
@@ -255,6 +255,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/loan-repayments/:id/history` | insurance:v | explicit | — | 1 |
 | GET | `/api/v1/loan-repayments/export` | insurance:? | generated | — | 2 |
 | GET | `/api/v1/loans/summary` | insurance:v | explicit | — | 1 |
+| POST | `/api/v1/parts/supplier-bills/:id/lines` | accounting:e | explicit | — | 1 |
 | GET | `/api/v1/repair-case-decisions` | insurance:? | generated | — | 1 |
 | GET | `/api/v1/repair-case-decisions/:id` | insurance:? | generated | — | **0** |
 | GET | `/api/v1/repair-case-decisions/:id/history` | insurance:v | explicit | — | **0** |
@@ -494,7 +495,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 of 43 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **53 of 251 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **53 of 252 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **6 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`, `fiscalPeriodStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

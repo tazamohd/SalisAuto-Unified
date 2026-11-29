@@ -8,11 +8,11 @@
 
 # State machines
 
-**Status:** GENERATED · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Sources as of:** 2026-11-29
 
 ## What is and is not declared
 
-106 lifecycles exist in the contract. **60 declares a machine-readable transition table**; the other 46 declare a set of states with no table of legal moves.
+110 lifecycles exist in the contract. **60 declares a machine-readable transition table**; the other 50 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
 
@@ -1765,7 +1765,27 @@ States: `pending` · `confirmed` · `rejected` · `failed`
 
 Money or stock: no — an automation action’s outcome (pending/confirmed/rejected/failed) — no money or stock changes with it.
 
-Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `scoreBankMatch` (packages/contract/src/rules/bank-reconciliation.ts), `canUseContract` (packages/contract/src/rules/fleet.ts), `checkContractUsable` (packages/contract/src/rules/fleet.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `nextMovingAverageCost` (packages/contract/src/rules/inventory.ts), `shelfDraw` (packages/contract/src/rules/inventory.ts), `stockMovementPosting` (packages/contract/src/rules/inventory.ts), `hourlyCostHalalas` (packages/contract/src/rules/labour.ts), `labourEfficiencyBps` (packages/contract/src/rules/labour.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `paymentStateFromResiduals` (packages/contract/src/rules/matching.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `checkBillPaidOn` (packages/contract/src/rules/payables.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `marginSuggestion` (packages/contract/src/rules/predictive.ts), `checkDiscountCode` (packages/contract/src/rules/promotions.ts), `quoteDiscountCode` (packages/contract/src/rules/promotions.ts), `serviceMoveForPauseReason` (packages/contract/src/rules/service-tracking.ts), `attendanceBps` (packages/contract/src/rules/technician-kpis.ts), `avgRatingTenths` (packages/contract/src/rules/technician-kpis.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts), `productivityBps` (packages/contract/src/rules/technician-kpis.ts), `reworkBps` (packages/contract/src/rules/technician-kpis.ts), `technicianKpis` (packages/contract/src/rules/technician-kpis.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `countToolLoans` (packages/contract/src/rules/tools.ts), `toolMaintenanceDueOn` (packages/contract/src/rules/tools.ts), `toolMaintenanceStanding` (packages/contract/src/rules/tools.ts), `checkTransition` (packages/contract/src/rules/transitions.ts), `checkGatePassRelease` (packages/contract/src/rules/workshop.ts), `checkStageGates` (packages/contract/src/rules/workshop.ts), `LATE_ARRIVAL_GRACE_MINUTES` (packages/contract/src/rules/workshop.ts).
+Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `scoreBankMatch` (packages/contract/src/rules/bank-reconciliation.ts), `planOldestFirst` (packages/contract/src/rules/billing.ts), `shortfallOf` (packages/contract/src/rules/billing.ts), `canUseContract` (packages/contract/src/rules/fleet.ts), `checkContractUsable` (packages/contract/src/rules/fleet.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `nextMovingAverageCost` (packages/contract/src/rules/inventory.ts), `shelfDraw` (packages/contract/src/rules/inventory.ts), `stockMovementPosting` (packages/contract/src/rules/inventory.ts), `legacyKindFor` (packages/contract/src/rules/job-core.ts), `qcItemsForNextRound` (packages/contract/src/rules/job-core.ts), `hourlyCostHalalas` (packages/contract/src/rules/labour.ts), `labourEfficiencyBps` (packages/contract/src/rules/labour.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `paymentStateFromResiduals` (packages/contract/src/rules/matching.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `matchLine` (packages/contract/src/rules/parts-flow.ts), `checkBillPaidOn` (packages/contract/src/rules/payables.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `marginSuggestion` (packages/contract/src/rules/predictive.ts), `checkDiscountCode` (packages/contract/src/rules/promotions.ts), `quoteDiscountCode` (packages/contract/src/rules/promotions.ts), `serviceMoveForPauseReason` (packages/contract/src/rules/service-tracking.ts), `attendanceBps` (packages/contract/src/rules/technician-kpis.ts), `avgRatingTenths` (packages/contract/src/rules/technician-kpis.ts), `efficiencyBps` (packages/contract/src/rules/technician-kpis.ts), `productivityBps` (packages/contract/src/rules/technician-kpis.ts), `reworkBps` (packages/contract/src/rules/technician-kpis.ts), `technicianKpis` (packages/contract/src/rules/technician-kpis.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `countToolLoans` (packages/contract/src/rules/tools.ts), `toolMaintenanceDueOn` (packages/contract/src/rules/tools.ts), `toolMaintenanceStanding` (packages/contract/src/rules/tools.ts), `checkTransition` (packages/contract/src/rules/transitions.ts), `checkGatePassRelease` (packages/contract/src/rules/workshop.ts), `checkStageGates` (packages/contract/src/rules/workshop.ts), `LATE_ARRIVAL_GRACE_MINUTES` (packages/contract/src/rules/workshop.ts).
+
+### billing — `billingStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/billing.ts`
+
+States: `draft` · `sending` · `cleared` · `rejected`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+Guarded by: `billingStatusOf` (packages/contract/src/rules/billing.ts), `checkExplicitAllocations` (packages/contract/src/rules/billing.ts), `CLEARED_INVOICE_BOOKKEEPING_COLUMNS` (packages/contract/src/rules/billing.ts), `CLEARED_INVOICE_PAYMENT_STATUSES` (packages/contract/src/rules/billing.ts), `compareOldestFirst` (packages/contract/src/rules/billing.ts), `computeExposure` (packages/contract/src/rules/billing.ts), `creditFromGross` (packages/contract/src/rules/billing.ts), `defaultKind` (packages/contract/src/rules/billing.ts), `kindRefusal` (packages/contract/src/rules/billing.ts), `planOldestFirst` (packages/contract/src/rules/billing.ts), `profileOfKind` (packages/contract/src/rules/billing.ts), `shortfallOf` (packages/contract/src/rules/billing.ts), `wouldExceed` (packages/contract/src/rules/billing.ts), `labourRevenueHalalas` (packages/contract/src/rules/labour.ts).
+
+### billing — `disputeStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/billing.ts`
+
+States: `open` · `resolved`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+Guarded by: `billingStatusOf` (packages/contract/src/rules/billing.ts), `checkExplicitAllocations` (packages/contract/src/rules/billing.ts), `CLEARED_INVOICE_BOOKKEEPING_COLUMNS` (packages/contract/src/rules/billing.ts), `CLEARED_INVOICE_PAYMENT_STATUSES` (packages/contract/src/rules/billing.ts), `compareOldestFirst` (packages/contract/src/rules/billing.ts), `computeExposure` (packages/contract/src/rules/billing.ts), `creditFromGross` (packages/contract/src/rules/billing.ts), `defaultKind` (packages/contract/src/rules/billing.ts), `kindRefusal` (packages/contract/src/rules/billing.ts), `planOldestFirst` (packages/contract/src/rules/billing.ts), `profileOfKind` (packages/contract/src/rules/billing.ts), `shortfallOf` (packages/contract/src/rules/billing.ts), `wouldExceed` (packages/contract/src/rules/billing.ts), `labourRevenueHalalas` (packages/contract/src/rules/labour.ts).
 
 ### commission — `commissionLineStatus`
 
@@ -1875,7 +1895,7 @@ States: `draft` · `approved` · `rejected`
 
 Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
-Guarded by: `canUseContract` (packages/contract/src/rules/fleet.ts), `checkContractUsable` (packages/contract/src/rules/fleet.ts), `checkGatePassRelease` (packages/contract/src/rules/workshop.ts).
+Guarded by: `canUseContract` (packages/contract/src/rules/fleet.ts), `checkContractUsable` (packages/contract/src/rules/fleet.ts), `shouldAutoApprove` (packages/contract/src/rules/job-core.ts), `checkGatePassRelease` (packages/contract/src/rules/workshop.ts).
 
 ### franchise — `franchiseStatus`
 
@@ -1957,6 +1977,16 @@ Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 pro
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
 
+### job-core — `estimateVersionStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/job-core.ts`
+
+States: `draft` · `sent` · `revision_requested` · `decided` · `superseded`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+Guarded by: `computeVersionTotals` (packages/contract/src/rules/job-core.ts), `legacyKindFor` (packages/contract/src/rules/job-core.ts), `qcItemsForNextRound` (packages/contract/src/rules/job-core.ts), `qcRoundPassed` (packages/contract/src/rules/job-core.ts), `RELEASE_CHECK_KEYS` (packages/contract/src/rules/job-core.ts), `releaseGate` (packages/contract/src/rules/job-core.ts), `shouldAutoApprove` (packages/contract/src/rules/job-core.ts), `versionLineTotal` (packages/contract/src/rules/job-core.ts).
+
 ### job-timer — `jobPauseStatus`
 
 **STATE SET ONLY** · `packages/contract/src/entities/job-timer.ts`
@@ -1996,6 +2026,16 @@ States: `pending` · `fitted`
 Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
 No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### parts-flow — `partsRequestStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/parts-flow.ts`
+
+States: `open` · `sent_to_customer` · `customer_approved` · `customer_rejected`
+
+Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
+
+Guarded by: `expectedCreditHalalas` (packages/contract/src/rules/parts-flow.ts), `matchLine` (packages/contract/src/rules/parts-flow.ts), `matchStatus` (packages/contract/src/rules/parts-flow.ts), `partsOfferTotals` (packages/contract/src/rules/parts-flow.ts), `partsPriceExpired` (packages/contract/src/rules/parts-flow.ts), `partsStep` (packages/contract/src/rules/parts-flow.ts), `saleUnitFromCost` (packages/contract/src/rules/parts-flow.ts), `suggestSupplierQuote` (packages/contract/src/rules/parts-flow.ts).
 
 ### payment-token — `paymentTokenStatus`
 

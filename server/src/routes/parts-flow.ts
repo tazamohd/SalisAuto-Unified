@@ -34,7 +34,7 @@ import {
   supplierReturnCreate,
 } from '@salis/contract'
 import { partsRequests } from '../db/schema'
-import { withTenant, type Principal, type Tx } from '../db/tenant'
+import { systemPrincipal, withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
@@ -165,7 +165,10 @@ export function registerPartsFlowRoutes(app: FastifyInstance, deps: RouteDeps): 
         principal,
         idOf(request),
         body,
-        principal.scope === 'self' ? null : stockOps(deps, tx, principal, request),
+        /* A portal decline releases the shelf hold through the inventory
+         * writer (row lock, rule, audit row) under the system hand-off:
+         * `parts` is staff data the customer's own RLS cannot write. */
+        stockOps(deps, tx, principal.scope === 'self' ? systemPrincipal(principal.orgId, 'customer-portal') : principal, request),
         metaOf(request),
       ),
     )

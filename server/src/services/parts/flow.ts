@@ -40,6 +40,7 @@ import {
   type SupplierReturnCreate,
   type ThreeWayMatch,
   type PartsFlowMessageKey,
+  type ErrorCode,
 } from '@salis/contract'
 import {
   expectedCreditHalalas,
@@ -56,6 +57,7 @@ import { writeAudit } from '../../audit/audit'
 import { nextDocumentCode } from '../../db/document-sequences'
 import { orgTimeZone } from '../../db/org-timezone'
 import {
+  estimateLines,
   estimates,
   goodsReceiptLines,
   goodsReceipts,
@@ -79,11 +81,11 @@ import {
   technicians,
 } from '../../db/schema'
 import { applyTenantContext, systemPrincipal, type Principal, type Tx } from '../../db/tenant'
-import { ApiError, badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
+import { ApiError } from '../../http/errors'
 import type { RequestMeta } from '../../http/context'
 import { requireDifferentApprover } from '../../security/permissions'
 import { iso } from '../../routes/portal'
-import { createSupplement, listVersions } from '../jobcore/versions'
+import { createSupplement, createVersion, reworkTargetVersion, versionsWithBase } from '../jobcore/versions'
 
 type LineRow = typeof jobPartRequests.$inferSelect
 type PriceRow = typeof partsLinePrices.$inferSelect
@@ -104,10 +106,19 @@ export interface StockOps {
   ): Promise<{ movementId: string; partId: string; sku: string }>
 }
 
-function refusal(key: PartsFlowMessageKey, field?: string): ApiError {
-  const messages = PARTS_FLOW_MESSAGES[key]
-  return new ApiError('rule_violated', messages.en, { field, messages: { en: messages.en, ar: messages.ar } })
+/** Every refusal of the flow carries both languages (contract
+ *  `PARTS_FLOW_MESSAGES`); `vars` fill the `{name}` placeholders. */
+function refusal(
+  key: PartsFlowMessageKey,
+  field?: string,
+  options: { code?: ErrorCode; vars?: Record<string, string | number> } = {},
+): ApiError {
+  const fill = (text: string) => text.replace(/\{(\w+)\}/g, (all, name: string) => String(options.vars?.[name] ?? all))
+  const en = fill(PARTS_FLOW_MESSAGES[key].en)
+  const ar = fill(PARTS_FLOW_MESSAGES[key].ar)
+  return new ApiError(options.code ?? 'rule_violated', en, { field, messages: { en, ar } })
 }
+const missing = (key: PartsFlowMessageKey) => refusal(key, undefined, { code: 'not_found' })
 
 /* ───────────────────────────────────────────────────────────── loading */
 
@@ -118,7 +129,7 @@ async function lockRequest(tx: Tx, id: string): Promise<RequestRow> {
     .where(and(isNull(partsRequests.deletedAt), sql`(${partsRequests.id} = ${id} or ${partsRequests.code} = ${id})`))
     .limit(1)
     .for('update')
-  if (!row) throw notFound('Parts request')
+  if (!row) throw missing('requestNotFound')
   return row
 }
 
@@ -145,7 +156,7 @@ async function lockLine(tx: Tx, lineId: string): Promise<LineRow> {
     .where(and(eq(jobPartRequests.id, lineId), isNull(jobPartRequests.deletedAt)))
     .limit(1)
     .for('update')
-  if (!row || !row.partsRequestId) throw notFound('Parts request line')
+  if (!row || !row.partsRequestId) throw missing('lineNotFound')
   return row
 }
 
@@ -159,7 +170,7 @@ async function setState(tx: Tx, principal: Principal, line: LineRow, patch: Part
     .set({ ...patch, updatedBy: principal.userId } as never)
     .where(and(eq(jobPartRequests.id, line.id), eq(jobPartRequests.version, line.version)))
     .returning()
-  if (!after) throw conflict('This parts request line changed since it was loaded.')
+  if (!after) throw refusal('lineChanged', undefined, { code: 'conflict' })
   return after
 }
 
@@ -216,7 +227,7 @@ export async function loadPartsRequest(tx: Tx, id: string): Promise<PartsRequest
     .from(partsRequests)
     .where(and(isNull(partsRequests.deletedAt), sql`(${partsRequests.id} = ${id} or ${partsRequests.code} = ${id})`))
     .limit(1)
-  if (!row) throw notFound('Parts request')
+  if (!row) throw missing('requestNotFound')
   const lines = await linesOf(tx, row.id)
   const prices = await pricesOf(tx, row.id)
   const rfqByLine = await rfqViews(
@@ -240,6 +251,7 @@ export async function loadPartsRequest(tx: Tx, id: string): Promise<PartsRequest
       chosenBy: price?.chosenBy ?? null,
       chosenAt: iso(price?.chosenAt),
       purchaseOrderLineId: l.purchaseOrderLineId,
+      estimateLineId: l.estimateLineId,
       rfq: rfqByLine.get(l.id) ?? null,
     }
   })
@@ -258,6 +270,7 @@ export async function loadPartsRequest(tx: Tx, id: string): Promise<PartsRequest
     sentAt: iso(row.sentAt),
     priceValidUntil: iso(row.priceValidUntil),
     keepOldParts: row.keepOldParts,
+    rework: row.rework,
     lines: presented,
     totals:
       row.totalHalalas === null
@@ -284,9 +297,9 @@ export async function createPartsRequest(
     .from(jobCards)
     .where(and(eq(jobCards.id, body.jobCardId), isNull(jobCards.deletedAt)))
     .limit(1)
-  if (!job) throw notFound('Job card')
+  if (!job) throw missing('jobNotFound')
   if (job.status === 'delivered' || job.status === 'cancelled') {
-    throw ruleViolated(`Job card ${job.code} is ${job.status}; it needs no more parts.`, 'jobCardId')
+    throw refusal('jobClosed', 'jobCardId', { vars: { code: job.code, status: job.status } })
   }
 
   const requestId = ulid()
@@ -300,6 +313,7 @@ export async function createPartsRequest(
     jobCode: job.code,
     vehicleLabel: job.vehicleLabel,
     reason: body.reason,
+    rework: body.rework ?? false,
     requestedBy: principal.userId,
     status: 'open',
     createdBy: principal.userId,
@@ -374,7 +388,7 @@ export async function createPartsRequest(
 
 function requireOpen(row: RequestRow): void {
   if (row.status !== 'open') {
-    throw ruleViolated(`Parts request ${row.code} is ${row.status}; quotes and picks are made before it is sent.`, 'status')
+    throw refusal('requestNotOpen', 'status', { vars: { code: row.code, status: row.status } })
   }
 }
 
@@ -382,13 +396,13 @@ export async function createRfq(tx: Tx, principal: Principal, lineId: string, bo
   const line = await lockLine(tx, lineId)
   const request = await lockRequest(tx, line.partsRequestId!)
   requireOpen(request)
-  if (stateOf(line) !== 'rfq') throw ruleViolated('Only a line that is not in stock goes out for quotes.', 'lineId')
+  if (stateOf(line) !== 'rfq') throw refusal('lineNotRfq', 'lineId')
   const ids = [...new Set(body.supplierIds)]
   const found = await tx
     .select({ id: suppliers.id })
     .from(suppliers)
     .where(and(inArray(suppliers.id, ids), isNull(suppliers.deletedAt)))
-  if (found.length !== ids.length) throw notFound('Supplier')
+  if (found.length !== ids.length) throw missing('supplierNotFound')
 
   const [existing] = await tx
     .select()
@@ -447,7 +461,7 @@ export async function recordQuote(
     .from(rfqs)
     .where(and(eq(rfqs.id, rfqId), isNull(rfqs.deletedAt)))
     .limit(1)
-  if (!rfq) throw notFound('RFQ')
+  if (!rfq) throw missing('rfqNotFound')
   const request = await lockRequest(tx, rfq.partsRequestId)
   requireOpen(request)
   const [invited] = await tx
@@ -455,13 +469,13 @@ export async function recordQuote(
     .from(rfqSuppliers)
     .where(and(eq(rfqSuppliers.rfqId, rfq.id), eq(rfqSuppliers.supplierId, body.supplierId)))
     .limit(1)
-  if (!invited) throw ruleViolated('This supplier was not asked to quote on this RFQ.', 'supplierId')
+  if (!invited) throw refusal('supplierNotInvited', 'supplierId')
   const [already] = await tx
     .select({ id: supplierQuotes.id })
     .from(supplierQuotes)
     .where(and(eq(supplierQuotes.rfqId, rfq.id), eq(supplierQuotes.supplierId, body.supplierId), isNull(supplierQuotes.deletedAt)))
     .limit(1)
-  if (already) throw conflict('This supplier has already quoted on this RFQ.')
+  if (already) throw refusal('alreadyQuoted', undefined, { code: 'conflict' })
   const id = ulid()
   await tx.insert(supplierQuotes).values({
     id,
@@ -499,14 +513,14 @@ export async function pickQuote(
   const request = await lockRequest(tx, line.partsRequestId!)
   requireOpen(request)
   const state = stateOf(line)
-  if (state !== 'rfq' && state !== 'picked') throw ruleViolated('Only a line out for quotes takes a supplier pick.', 'lineId')
+  if (state !== 'rfq' && state !== 'picked') throw refusal('lineNotPickable', 'lineId')
   const [quote] = await tx
     .select({ q: supplierQuotes })
     .from(supplierQuotes)
     .innerJoin(rfqs, eq(rfqs.id, supplierQuotes.rfqId))
     .where(and(eq(supplierQuotes.id, body.quoteId), eq(rfqs.jobPartRequestId, line.id), isNull(supplierQuotes.deletedAt)))
     .limit(1)
-  if (!quote) throw notFound('Supplier quote')
+  if (!quote) throw missing('quoteNotFound')
   await tx
     .update(partsLinePrices)
     .set({ chosenQuoteId: quote.q.id, chosenBy: principal.userId, chosenAt: sql`now()`, updatedBy: principal.userId } as never)
@@ -548,7 +562,7 @@ export async function sendToCustomer(tx: Tx, principal: Principal, id: string, m
   const request = await lockRequest(tx, id)
   const resend = request.status === 'sent_to_customer' && partsPriceExpired(request.priceValidUntil, new Date())
   if (request.status !== 'open' && !resend) {
-    throw ruleViolated(`Parts request ${request.code} is ${request.status}.`, 'status')
+    throw refusal('requestStatus', 'status', { vars: { code: request.code, status: request.status } })
   }
   if (markupBps === null) throw refusal('markupUnset', 'markupBps')
 
@@ -557,20 +571,24 @@ export async function sendToCustomer(tx: Tx, principal: Principal, id: string, m
   const priced: { qty: number; saleUnitHalalas: number }[] = []
   for (const line of lines) {
     const price = prices.get(line.id)!
-    if (price.source === 'stock') {
+    if (price.source === 'stock' && !request.rework) {
       priced.push({ qty: line.qty, saleUnitHalalas: Number(price.saleUnitHalalas) })
       continue
     }
-    if (stateOf(line) !== 'picked' || !price.chosenQuoteId) throw refusal('unpricedLines', 'lines')
-    const [quote] = await tx.select().from(supplierQuotes).where(eq(supplierQuotes.id, price.chosenQuoteId)).limit(1)
-    const sale = saleUnitFromCost(Number(quote!.unitCostHalalas), markupBps)
+    if (price.source === 'supplier' && (stateOf(line) !== 'picked' || !price.chosenQuoteId)) throw refusal('unpricedLines', 'lines')
+    /* Rework is never billed: every line of a rework request sells at 0. */
+    let sale = 0
+    if (!request.rework) {
+      const [quote] = await tx.select().from(supplierQuotes).where(eq(supplierQuotes.id, price.chosenQuoteId!)).limit(1)
+      sale = saleUnitFromCost(Number(quote!.unitCostHalalas), markupBps)
+    }
     await tx
       .update(partsLinePrices)
       .set({ saleUnitHalalas: sale, updatedBy: principal.userId })
       .where(eq(partsLinePrices.id, price.id))
     priced.push({ qty: line.qty, saleUnitHalalas: sale })
   }
-  if (priced.length === 0) throw ruleViolated('This parts request has no line to send.', 'lines')
+  if (priced.length === 0) throw refusal('nothingToSend', 'lines')
   const totals = partsOfferTotals(priced)
   const until = await endOfLocalDay(tx, principal.orgId, request.branchId)
   await tx
@@ -659,11 +677,11 @@ async function asCustomer<T>(tx: Tx, principal: Principal, id: string, work: (ro
       .from(partsRequests)
       .where(and(isNull(partsRequests.deletedAt), sql`(${partsRequests.id} = ${id} or ${partsRequests.code} = ${id})`))
       .limit(1)
-    if (!row) throw notFound('Parts request')
+    if (!row) throw missing('requestNotFound')
     return work(row)
   }
   const own = (await tx.execute(sql`select id from customers where deleted_at is null limit 2`)) as unknown as Array<{ id: string }>
-  if (own.length !== 1) throw notFound('Parts request')
+  if (own.length !== 1) throw missing('requestNotFound')
   const customerId = own[0]!.id
   await applyTenantContext(tx, systemPrincipal(principal.orgId, 'customer-portal'))
   try {
@@ -674,7 +692,7 @@ async function asCustomer<T>(tx: Tx, principal: Principal, id: string, work: (ro
       .where(and(isNull(partsRequests.deletedAt), sql`(${partsRequests.id} = ${id} or ${partsRequests.code} = ${id})`))
       .limit(1)
     /* Another customer's request is the same 404 as a missing one. */
-    if (!row || row.customerId !== customerId || row.r.status === 'open') throw notFound('Parts request')
+    if (!row || row.customerId !== customerId || row.r.status === 'open') throw missing('requestNotFound')
     return await work(row.r)
   } finally {
     await applyTenantContext(tx, principal)
@@ -697,14 +715,14 @@ export async function decideOffer(
   principal: Principal,
   id: string,
   body: PartsCustomerDecisionBody,
-  stock: StockOps | null,
+  stock: StockOps,
   meta: Meta,
 ): Promise<DecisionResult> {
   const channel = principal.scope === 'self' ? 'portal' : 'app'
   return asCustomer(tx, principal, id, async (found) => {
     const request = await lockRequest(tx, found.id)
     if (request.status !== 'sent_to_customer') {
-      throw conflict(`Parts request ${request.code} is ${request.status}; it is not waiting for the customer.`)
+      throw refusal('notWaitingForCustomer', undefined, { code: 'conflict', vars: { code: request.code, status: request.status } })
     }
     /* Enforced here, at the moment of the decision, against the database's
      * clock — never the caller's. */
@@ -714,7 +732,7 @@ export async function decideOffer(
     const lines = (await linesOf(tx, request.id)).filter((l) => stateOf(l) !== 'declined')
     const prices = await pricesOf(tx, request.id)
     const known = new Set(lines.map((l) => l.id))
-    for (const lineId of body.lineIds ?? []) if (!known.has(lineId)) throw notFound('Parts request line')
+    for (const lineId of body.lineIds ?? []) if (!known.has(lineId)) throw missing('lineNotFound')
     const approvedIds =
       body.decision === 'reject' ? new Set<string>() : new Set(body.lineIds ?? lines.map((l) => l.id))
     const approved = lines.filter((l) => approvedIds.has(l.id))
@@ -745,14 +763,7 @@ export async function decideOffer(
      * the system hand-off for a portal decision: `parts` is staff data. */
     const toRelease = declined.filter((l) => l.reservedQty > 0 && l.partId)
     for (const line of toRelease) {
-      if (stock) {
-        await stock.hold(line.partId!, line.reservedQty, 'release', { ref: request.code, reason: 'Declined by the customer' })
-      } else {
-        await tx
-          .update(parts)
-          .set({ reserved: sql`${parts.reserved} - ${line.reservedQty}` })
-          .where(eq(parts.id, line.partId!))
-      }
+      await stock.hold(line.partId!, line.reservedQty, 'release', { ref: request.code, reason: 'Declined by the customer' })
     }
 
     const decision = approved.length > 0 ? 'approved' : 'rejected'
@@ -815,9 +826,18 @@ export async function decideOffer(
   })
 }
 
-/** Approved parts on a job whose estimate the payer already decided become a
- *  supplementary version (extra work during repair or QC) — a draft that
- *  needs its own payer approval. Otherwise nothing is written here. */
+/** Every approved part reaches the job's estimate, so it reaches the bill:
+ *
+ *  - rework: the lines join the newest live version as `is_rework` at 0
+ *    (rework is never billed) and no supplement is raised;
+ *  - the payer has decided the base version and the job is in repair or QC:
+ *    a supplementary version, a draft that needs its own payer approval;
+ *  - the base version is still undecided: a new version of the base with the
+ *    parts added (`createVersion`, superseding it), sent to the payer as usual.
+ *
+ *  A job with no estimate, or a decided estimate before repair, is refused:
+ *  the approval would otherwise never reach the bill. Each parts line keeps
+ *  the estimate line it became (`estimate_line_id`). */
 async function toSupplement(
   tx: Tx,
   principal: Principal,
@@ -827,34 +847,109 @@ async function toSupplement(
   meta: Meta,
 ): Promise<string | null> {
   const [job] = await tx.select({ stage: jobCards.stage }).from(jobCards).where(eq(jobCards.id, request.jobCardId)).limit(1)
-  if (!job || (job.stage !== 'repair' && job.stage !== 'qc')) return null
   const [estimate] = await tx
     .select({ id: estimates.id })
     .from(estimates)
     .where(and(eq(estimates.jobCardId, request.jobCardId), isNull(estimates.deletedAt)))
     .orderBy(desc(estimates.createdAt))
     .limit(1)
-  if (!estimate) return null
-  const versions = await listVersions(tx, estimate.id)
+  if (!job || !estimate) throw refusal('noEstimate', 'jobCardId', { code: 'conflict' })
+  const partLines = approved.map((l) => ({
+    type: 'part' as const,
+    description: l.description,
+    qty: l.qty,
+    unitHalalas: request.rework ? 0 : Number(prices.get(l.id)!.saleUnitHalalas ?? 0),
+    ...(l.partSku ? { partSku: l.partSku } : {}),
+  }))
+  const link = async (lineIds: readonly string[]) => {
+    for (const [index, line] of approved.entries()) {
+      await tx
+        .update(jobPartRequests)
+        .set({ estimateLineId: lineIds[index]!, updatedBy: principal.userId })
+        .where(eq(jobPartRequests.id, line.id))
+    }
+  }
+
+  /* A legacy estimate gets its v1 first, so its lines stay on the bill. */
+  const versions = await versionsWithBase(tx, principal, estimate.id)
+  if (request.rework) {
+    const target = await reworkTargetVersion(tx, request.jobCardId)
+    if (!target) throw refusal('noEstimate', 'jobCardId', { code: 'conflict' })
+    const [maxSort] = await tx
+      .select({ n: sql<number>`coalesce(max(${estimateLines.sort}), -1)::int` })
+      .from(estimateLines)
+      .where(eq(estimateLines.estimateId, target.estimateId))
+    const firstSort = Number(maxSort?.n ?? -1) + 1
+    const rows = partLines.map((line, index) => ({
+      id: ulid(),
+      orgId: target.orgId,
+      branchId: target.branchId,
+      estimateId: target.estimateId,
+      versionId: target.id,
+      description: line.description,
+      kind: 'part',
+      lineType: 'part',
+      qty: line.qty,
+      unitPriceHalalas: 0,
+      partSku: line.partSku ?? null,
+      isRework: true,
+      sort: firstSort + index,
+      createdBy: principal.userId,
+      updatedBy: principal.userId,
+    }))
+    await tx.insert(estimateLines).values(rows)
+    await link(rows.map((r) => r.id))
+    await writeAudit(tx, {
+      actor: principal,
+      action: 'create',
+      entity: 'job_card',
+      entityId: request.jobCardId,
+      after: { kind: 'parts_rework_lines', partsRequestId: request.id, versionId: target.id, lineIds: rows.map((r) => r.id) },
+      ...meta,
+    })
+    return target.id
+  }
+
   const base = versions.filter((v) => v.status !== 'superseded' && !v.supplementary).at(-1)
-  if (!base || base.status !== 'decided') return null
-  const created = await createSupplement(
-    tx,
-    principal,
-    {
-      estimateId: estimate.id,
-      note: `Parts approved by the customer on ${request.code}`,
-      lines: approved.map((l) => ({
-        type: 'part' as const,
-        description: l.description,
-        qty: l.qty,
-        unitHalalas: Number(prices.get(l.id)!.saleUnitHalalas ?? 0),
-        partSku: l.partSku ?? undefined,
-      })),
-    },
-    meta,
-  )
+  const note = `Parts approved by the customer on ${request.code}`
+  if (base?.status === 'decided') {
+    if (job.stage !== 'repair' && job.stage !== 'qc') throw refusal('decidedBeforeRepair', 'jobCardId', { code: 'conflict' })
+    const created = await createSupplement(tx, principal, { estimateId: estimate.id, note, lines: partLines }, meta)
+    await link(created.lines.map((l) => l.id))
+    return created.id
+  }
+  /* Undecided (or no version yet): the parts join the base as a new version. */
+  const carried = (base?.lines ?? []).map((l) => ({
+    type: l.type,
+    description: l.description,
+    ...(l.descriptionAr ? { descriptionAr: l.descriptionAr } : {}),
+    qty: l.qty,
+    unitHalalas: l.unitHalalas,
+    ...(l.partSku ? { partSku: l.partSku } : {}),
+    photoCount: l.photoCount,
+  }))
+  const created = await createVersion(tx, principal, { estimateId: estimate.id, note, lines: [...carried, ...partLines], supplementary: false }, meta)
+  await link(created.lines.slice(carried.length).map((l) => l.id))
   return created.id
+}
+
+/** On a fleet or insurance card the payer decides the part on the estimate:
+ *  the customer's approval of the parts offer alone does not buy or issue it.
+ *  A retail card's payer is the customer, whose approval this already is.
+ *  Rework lines are the workshop's own cost and wait for no payer. */
+async function awaitingPayer(tx: Tx, request: RequestRow, lines: readonly LineRow[]): Promise<Set<string>> {
+  if (request.rework || lines.length === 0) return new Set()
+  const [job] = await tx.select({ payerType: jobCards.payerType }).from(jobCards).where(eq(jobCards.id, request.jobCardId)).limit(1)
+  if (!job || job.payerType === 'retail') return new Set()
+  const ids = lines.map((l) => l.estimateLineId).filter((id): id is string => id !== null)
+  const rows = ids.length
+    ? await tx
+        .select({ id: estimateLines.id, decision: estimateLines.payerDecision, rework: estimateLines.isRework })
+        .from(estimateLines)
+        .where(inArray(estimateLines.id, ids))
+    : []
+  const decided = new Set(rows.filter((r) => r.rework || r.decision === 'approved' || r.decision === 'adjusted').map((r) => r.id))
+  return new Set(lines.filter((l) => !l.estimateLineId || !decided.has(l.estimateLineId)).map((l) => l.id))
 }
 
 /* ───────────────────────────────────────────── 5. purchase orders */
@@ -872,10 +967,13 @@ export interface RaisedOrder {
 export async function raisePurchaseOrders(tx: Tx, principal: Principal, id: string, meta: Meta): Promise<RaisedOrder[]> {
   const request = await lockRequest(tx, id)
   if (request.status !== 'customer_approved') {
-    throw ruleViolated('Purchase orders are raised for parts the customer approved.', 'status')
+    throw refusal('poNeedsCustomerApproval', 'status')
   }
-  const lines = (await linesOf(tx, request.id)).filter((l) => l.status === 'approved' && stateOf(l) === 'picked')
-  if (lines.length === 0) throw conflict('No approved line is waiting for a purchase order.')
+  const candidates = (await linesOf(tx, request.id)).filter((l) => l.status === 'approved' && stateOf(l) === 'picked')
+  const waiting = await awaitingPayer(tx, request, candidates)
+  const lines = candidates.filter((l) => !waiting.has(l.id))
+  if (lines.length === 0 && waiting.size > 0) throw refusal('payerDecisionPending', 'lineId', { code: 'conflict' })
+  if (lines.length === 0) throw refusal('noLineForPo', undefined, { code: 'conflict' })
   const prices = await pricesOf(tx, request.id)
   const quoteIds = lines.map((l) => prices.get(l.id)!.chosenQuoteId!)
   const quotes = await tx.select().from(supplierQuotes).where(inArray(supplierQuotes.id, quoteIds))
@@ -889,7 +987,7 @@ export async function raisePurchaseOrders(tx: Tx, principal: Principal, id: stri
   const raised: RaisedOrder[] = []
   for (const [supplierId, group] of bySupplier) {
     const [supplier] = await tx.select().from(suppliers).where(eq(suppliers.id, supplierId)).limit(1)
-    if (!supplier) throw notFound('Supplier')
+    if (!supplier) throw missing('supplierNotFound')
     const poLines = group.map((l) => ({
       line: l,
       id: ulid(),
@@ -1059,14 +1157,14 @@ export async function recordSupplierInvoiceLines(
     .where(and(eq(supplierBills.id, billId), isNull(supplierBills.deletedAt)))
     .limit(1)
     .for('update')
-  if (!bill) throw notFound('Supplier bill')
-  if (!bill.purchaseOrderId) throw ruleViolated('This supplier bill names no purchase order to match.', 'purchaseOrderId')
+  if (!bill) throw missing('billNotFound')
+  if (!bill.purchaseOrderId) throw refusal('billNoPo', 'purchaseOrderId')
   const [already] = await tx
     .select({ id: supplierInvoiceLines.id })
     .from(supplierInvoiceLines)
     .where(eq(supplierInvoiceLines.supplierBillId, bill.id))
     .limit(1)
-  if (already) throw conflict('This supplier invoice already has its lines. A supplier invoice is never edited; a correction is the supplier’s credit note.')
+  if (already) throw refusal('billAlreadyHasLines', undefined, { code: 'conflict' })
   const poLines = await tx
     .select({ id: purchaseOrderLines.id })
     .from(purchaseOrderLines)
@@ -1074,8 +1172,8 @@ export async function recordSupplierInvoiceLines(
   const onOrder = new Set(poLines.map((l) => l.id))
   const seen = new Set<string>()
   for (const line of body.lines) {
-    if (!onOrder.has(line.purchaseOrderLineId)) throw badRequest('That line is not on the bill’s purchase order.', 'purchaseOrderLineId')
-    if (seen.has(line.purchaseOrderLineId)) throw badRequest('A purchase order line is invoiced twice.', 'purchaseOrderLineId')
+    if (!onOrder.has(line.purchaseOrderLineId)) throw refusal('billLineNotOnPo', 'purchaseOrderLineId', { code: 'bad_request' })
+    if (seen.has(line.purchaseOrderLineId)) throw refusal('billLineTwice', 'purchaseOrderLineId', { code: 'bad_request' })
     seen.add(line.purchaseOrderLineId)
   }
   await tx.insert(supplierInvoiceLines).values(
@@ -1108,7 +1206,7 @@ export async function threeWayMatch(tx: Tx, purchaseOrderId: string): Promise<Th
     .from(purchaseOrders)
     .where(and(eq(purchaseOrders.id, purchaseOrderId), isNull(purchaseOrders.deletedAt)))
     .limit(1)
-  if (!order) throw notFound('Purchase order')
+  if (!order) throw missing('poNotFound')
   const lines = await tx
     .select()
     .from(purchaseOrderLines)
@@ -1177,32 +1275,29 @@ export async function issueLine(
 ): Promise<PartsRequest> {
   const line = await lockLine(tx, body.lineId)
   if (line.status !== 'approved') {
-    throw ruleViolated(`This line is ${line.status}; only a line the customer approved is issued.`, 'lineId')
+    throw refusal('issueNeedsApproval', 'lineId', { vars: { status: line.status } })
   }
+  const [owner] = await tx.select().from(partsRequests).where(eq(partsRequests.id, line.partsRequestId!)).limit(1)
+  if ((await awaitingPayer(tx, owner!, [line])).size > 0) throw refusal('payerDecisionPending', 'lineId', { code: 'conflict' })
   const [tech] = await tx
     .select({ id: technicians.id })
     .from(technicians)
     .where(and(eq(technicians.id, body.technicianId), isNull(technicians.deletedAt)))
     .limit(1)
-  if (!tech) throw notFound('Technician')
+  if (!tech) throw missing('technicianNotFound')
   const state = stateOf(line)
 
   if (body.source === 'waiting_replacement') {
     if (state !== 'ordered' && state !== 'received' && state !== 'waiting_replacement') {
-      throw ruleViolated('Only a line bought for this job can wait for a replacement.', 'source')
+      throw refusal('replacementNotBought', 'source')
     }
     await setState(tx, principal, line, { flowState: 'waiting_replacement', issuedToTechnicianId: tech.id })
   } else {
     const expected = body.source === 'reserved' ? 'reserved' : 'received'
     if (state !== expected) {
-      throw ruleViolated(
-        body.source === 'reserved'
-          ? 'This line was not in stock when requested; issue it from its goods receipt.'
-          : 'This line has not been received in full; issue it once it arrives, or record that it waits for a replacement.',
-        'source',
-      )
+      throw refusal(body.source === 'reserved' ? 'issueFromReceipt' : 'notReceivedInFull', 'source')
     }
-    if (line.reservedQty < line.qty || !line.partId) throw ruleViolated('Not enough is held on the shelf for this line.', 'qty')
+    if (line.reservedQty < line.qty || !line.partId) throw refusal('notEnoughHeld', 'qty')
     const moved = await stock.move(line.partId, {
       type: 'out',
       qty: line.qty,
@@ -1270,7 +1365,8 @@ async function openReturn(
     updatedBy: principal.userId,
   })
   const creditId = ulid()
-  const amount = expectedCreditHalalas(input.qty, input.unitHalalas)
+  const credit = expectedCreditHalalas(input.qty, input.unitHalalas)
+  const amount = credit.subtotalHalalas
   await tx.insert(supplierCreditNotesExpected).values({
     id: creditId,
     orgId: principal.orgId,
@@ -1287,7 +1383,7 @@ async function openReturn(
     action: 'create',
     entity: 'supplier_return',
     entityId: id,
-    after: { code, reason: input.reason, qty: input.qty, expectedCreditHalalas: amount },
+    after: { code, reason: input.reason, qty: input.qty, expectedCredit: credit },
     reason: input.note,
     ...meta,
   })
@@ -1303,7 +1399,9 @@ async function openReturn(
       id: creditId,
       supplierReturnId: id,
       supplierId: input.supplierId,
-      amountHalalas: amount,
+      amountHalalas: credit.subtotalHalalas,
+      vatHalalas: credit.vatHalalas,
+      totalHalalas: credit.totalHalalas,
       status: 'expected',
     },
   }
@@ -1325,14 +1423,14 @@ export async function returnDamaged(
     .where(and(eq(goodsReceiptLines.id, grnLineId), isNull(goodsReceiptLines.deletedAt)))
     .limit(1)
     .for('update')
-  if (!line) throw notFound('Goods receipt line')
+  if (!line) throw missing('receiptLineNotFound')
   const [returned] = await tx
     .select({ n: sql<string>`coalesce(sum(${supplierReturns.qty}), 0)` })
     .from(supplierReturns)
     .where(and(eq(supplierReturns.goodsReceiptLineId, line.l.id), isNull(supplierReturns.deletedAt)))
   const left = line.l.damagedQty - Number(returned?.n ?? 0)
   if (body.qty > left) {
-    throw ruleViolated(`Only ${left} damaged unit(s) on this receipt line are left to return.`, 'qty')
+    throw refusal('damagedLeft', 'qty', { vars: { left } })
   }
   return openReturn(
     tx,
@@ -1362,7 +1460,7 @@ export async function returnLine(
   meta: Meta,
 ): Promise<{ request: PartsRequest; supplierReturn: SupplierReturn | null }> {
   const line = await lockLine(tx, lineId)
-  if (stateOf(line) !== 'issued') throw ruleViolated('Only an issued part comes back unused.', 'lineId')
+  if (stateOf(line) !== 'issued') throw refusal('notIssued', 'lineId')
   let supplierReturn: SupplierReturn | null = null
   if (body.destination === 'stock') {
     await stock.move(line.issuedPartId ?? line.partId!, {
@@ -1374,7 +1472,7 @@ export async function returnLine(
     await setState(tx, principal, line, { flowState: 'returned_to_stock' })
   } else {
     if (!line.purchaseOrderLineId) {
-      throw ruleViolated('This part came from stock, not from a supplier order; return it to stock.', 'destination')
+      throw refusal('fromStockNotSupplier', 'destination')
     }
     const [po] = await tx
       .select({ unit: purchaseOrderLines.unitPriceHalalas, supplierId: purchaseOrders.supplierId })

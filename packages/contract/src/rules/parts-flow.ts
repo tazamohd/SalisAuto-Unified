@@ -100,9 +100,12 @@ export function matchStatus(lines: readonly Pick<ThreeWayMatchLine, 'status'>[])
   return 'matched'
 }
 
-/** What one damaged unit is expected back as: its order price. */
-export function expectedCreditHalalas(qty: number, unitHalalas: number): number {
-  return qty * unitHalalas
+/** What the supplier is expected to credit for returned units: the order
+ *  price before VAT, the VAT 15% on it shown separately, and the total —
+ *  computed exactly as a document's totals are (`computeInvoiceTotals`). */
+export function expectedCreditHalalas(qty: number, unitHalalas: number): MoneyTriple {
+  const t = computeInvoiceTotals([{ qty, unitPriceHalalas: unitHalalas }])
+  return { subtotalHalalas: t.subtotalHalalas, vatHalalas: t.taxHalalas, totalHalalas: t.totalHalalas }
 }
 
 /* ── the eight-step stepper (P1) ── */

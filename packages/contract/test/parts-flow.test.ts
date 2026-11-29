@@ -99,7 +99,8 @@ describe('3-way match', () => {
     expect(matchStatus([])).toBe('awaiting_invoice')
   })
   it('expects a credit at the order price', () => {
-    expect(expectedCreditHalalas(1, 18_000)).toBe(18_000)
+    expect(expectedCreditHalalas(1, 18_000)).toEqual({ subtotalHalalas: 18_000, vatHalalas: 2_700, totalHalalas: 20_700 })
+    expect(expectedCreditHalalas(3, 333)).toEqual({ subtotalHalalas: 999, vatHalalas: 150, totalHalalas: 1_149 })
     /* GRN received value fixture: 1,180.00 = 460.00 + 720.00. */
     expect(2 * 23_000 + 4 * 18_000).toBe(118_000)
   })

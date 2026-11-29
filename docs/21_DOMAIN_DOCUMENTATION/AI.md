@@ -12,7 +12,7 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-11-29
 
 ## Purpose and scope
 
@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughpu
 | --- | --- | --- | --- |
 | owner | all | unlimited | `ai:vcedax` `aiadmin:vcedax` |
 | superadmin | platform | unlimited | `ai:vcedax` `aiadmin:vcedax` |
-| manager | branch | SAR 50,000 | `ai:vce` |
+| manager | external | may not approve | `ai:vce` |
 | advisor | branch | SAR 5,000 | `ai:v` |
 | accountant | all | SAR 25,000 | `ai:v` |
 | test | all | unlimited | `ai:vcedax` `aiadmin:vcedax` |

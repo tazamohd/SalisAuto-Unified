@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-11-21
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-11-29
 
 ## Purpose and scope
 
@@ -25,7 +25,7 @@ This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well)
 | --- | --- | --- | --- |
 | owner | all | unlimited | `hr:vcedax` `technicians:vcedax` `performance:vcedax` `timeclock:vcedax` |
 | superadmin | platform | unlimited | `hr:v` `technicians:v` `timeclock:v` |
-| manager | branch | SAR 50,000 | `hr:vx` `technicians:vcedax` `performance:vce` `timeclock:vcex` |
+| manager | external | may not approve | `hr:vx` `technicians:vcedax` `performance:vce` `timeclock:vcex` |
 | advisor | branch | SAR 5,000 | `technicians:v` |
 | technician | own | may not approve | `technicians:v` `timeclock:vc` |
 | qc | branch | may not approve | `technicians:v` |

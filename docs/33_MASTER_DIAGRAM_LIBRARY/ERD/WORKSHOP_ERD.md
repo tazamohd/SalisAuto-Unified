@@ -8,7 +8,7 @@
 
 # WORKSHOP ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15 · 12 tables
+**Status:** GENERATED · **Sources as of:** 2026-11-29 · 12 tables
 
 ### WORKSHOP
 
@@ -77,6 +77,11 @@ erDiagram
     bigint unit_price_halalas
     varchar part_sku
     integer sort
+    varchar version_id FK
+    varchar line_type
+    varchar payer_decision
+    bigint approved_halalas
+    text decision_reason
   }
   technicians {
     varchar id PK
@@ -154,8 +159,6 @@ erDiagram
   appointments |o--o{ job_cards : "appointment_id"
   technicians |o--o{ appointments : "technician_id"
   job_cards |o--o{ estimates : "job_card_id"
-  estimates ||--o{ estimate_lines : "org_id"
-  estimates ||--o{ estimate_lines : "estimate_id"
 ```
 
 

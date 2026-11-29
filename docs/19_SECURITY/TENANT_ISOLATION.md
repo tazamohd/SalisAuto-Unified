@@ -8,13 +8,13 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-11-29
 
 ## Position
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**316 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 276 tenant-scoped tables, **0 lack a policy**.
+**334 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 294 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -1063,6 +1063,78 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_self_insert` | `branches` | RESTRICTIVE | INSERT | — |
 | `r_self_update` | `branches` | RESTRICTIVE | UPDATE | `(SELECT app_scope()) <> 'self'` |
 | `r_self_delete` | `branches` | RESTRICTIVE | DELETE | `(SELECT app_scope()) <> 'self'` |
+| `p_tenant` | `estimate_versions` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `estimate_approvals` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `qc_rounds` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `qc_round_items` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `estimate_versions` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `estimate_approvals` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `qc_rounds` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `qc_round_items` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `estimate_versions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `estimate_approvals` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `qc_rounds` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `qc_round_items` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `estimate_versions` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `estimate_approvals` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `qc_rounds` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `qc_round_items` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `parts_requests` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `parts_line_prices` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `rfqs` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `rfq_suppliers` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `supplier_quotes` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `parts_customer_approvals` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `goods_receipts` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `goods_receipt_lines` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `supplier_invoice_lines` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `supplier_returns` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `supplier_credit_notes_expected` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `parts_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `parts_line_prices` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `rfqs` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `rfq_suppliers` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `supplier_quotes` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `parts_customer_approvals` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `goods_receipts` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `goods_receipt_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `supplier_invoice_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `supplier_returns` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `supplier_credit_notes_expected` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `parts_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `parts_line_prices` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `rfqs` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `rfq_suppliers` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `supplier_quotes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `parts_customer_approvals` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `goods_receipts` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `goods_receipt_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `supplier_invoice_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `supplier_returns` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `supplier_credit_notes_expected` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `parts_requests` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `parts_line_prices` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `rfqs` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `rfq_suppliers` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `supplier_quotes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `parts_customer_approvals` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `goods_receipts` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `goods_receipt_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `supplier_invoice_lines` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `supplier_returns` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `supplier_credit_notes_expected` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `p_tenant` | `payment_allocations` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `invoice_disputes` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `p_tenant` | `short_pays` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())` |
+| `r_branch` | `payment_allocations` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `invoice_disputes` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_branch` | `short_pays` | RESTRICTIVE | ALL | `(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())` |
+| `r_self` | `payment_allocations` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `invoice_disputes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_self` | `short_pays` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `payment_allocations` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `invoice_disputes` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `r_external` | `short_pays` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 
 ## Triggers
 
@@ -1402,6 +1474,34 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `year_end_closes_bump_version` | `year_end_closes` | `bump_version` | `server/drizzle/0158_year_end_close.sql` |
 | `workflow_definitions_bump_version` | `workflow_definitions` | `bump_version` | `server/drizzle/0162_workflow_definitions.sql` |
 | `fleet_estimate_decisions_bump_version` | `fleet_estimate_decisions` | `bump_version` | `server/drizzle/0165_fleet_estimate_decisions.sql` |
+| `estimate_versions_bump_version` | `estimate_versions` | `bump_version` | `server/drizzle/0171_job_core.sql` |
+| `estimate_approvals_no_change` | `estimate_approvals` | `estimate_approvals_append_only` | `server/drizzle/0171_job_core.sql` |
+| `estimate_approvals_no_truncate` | `estimate_approvals` | `estimate_approvals_append_only` | `server/drizzle/0171_job_core.sql` |
+| `qc_rounds_bump_version` | `qc_rounds` | `bump_version` | `server/drizzle/0171_job_core.sql` |
+| `qc_round_items_bump_version` | `qc_round_items` | `bump_version` | `server/drizzle/0171_job_core.sql` |
+| `parts_requests_bump_version` | `parts_requests` | `bump_version` | `server/drizzle/0172_parts_flow.sql` |
+| `rfqs_bump_version` | `rfqs` | `bump_version` | `server/drizzle/0172_parts_flow.sql` |
+| `rfq_suppliers_bump_version` | `rfq_suppliers` | `bump_version` | `server/drizzle/0172_parts_flow.sql` |
+| `supplier_quotes_bump_version` | `supplier_quotes` | `bump_version` | `server/drizzle/0172_parts_flow.sql` |
+| `parts_line_prices_bump_version` | `parts_line_prices` | `bump_version` | `server/drizzle/0172_parts_flow.sql` |
+| `goods_receipts_bump_version` | `goods_receipts` | `bump_version` | `server/drizzle/0172_parts_flow.sql` |
+| `goods_receipt_lines_bump_version` | `goods_receipt_lines` | `bump_version` | `server/drizzle/0172_parts_flow.sql` |
+| `supplier_invoice_lines_no_change` | `supplier_invoice_lines` | `supplier_invoice_lines_append_only` | `server/drizzle/0172_parts_flow.sql` |
+| `supplier_invoice_lines_no_truncate` | `supplier_invoice_lines` | `supplier_invoice_lines_append_only` | `server/drizzle/0172_parts_flow.sql` |
+| `parts_customer_approvals_no_change` | `parts_customer_approvals` | `parts_customer_approvals_append_only` | `server/drizzle/0172_parts_flow.sql` |
+| `parts_customer_approvals_no_truncate` | `parts_customer_approvals` | `parts_customer_approvals_append_only` | `server/drizzle/0172_parts_flow.sql` |
+| `supplier_returns_bump_version` | `supplier_returns` | `bump_version` | `server/drizzle/0172_parts_flow.sql` |
+| `supplier_credit_notes_expected_bump_version` | `supplier_credit_notes_expected` | `bump_version` | `server/drizzle/0172_parts_flow.sql` |
+| `invoices_zatca_immutable` | `invoices` | `invoices_document_immutable` | `server/drizzle/0173_billing_core.sql` |
+| `invoices_cleared_no_delete` | `invoices` | `invoices_cleared_no_delete` | `server/drizzle/0173_billing_core.sql` |
+| `invoice_lines_cleared_immutable` | `invoice_lines` | `invoice_lines_cleared_immutable` | `server/drizzle/0173_billing_core.sql` |
+| `payment_allocations_within_payment` | `payment_allocations` | `payment_allocations_within_payment` | `server/drizzle/0173_billing_core.sql` |
+| `payment_allocations_no_change` | `payment_allocations` | `payment_allocations_append_only` | `server/drizzle/0173_billing_core.sql` |
+| `payment_allocations_no_truncate` | `payment_allocations` | `payment_allocations_append_only` | `server/drizzle/0173_billing_core.sql` |
+| `invoice_disputes_bump_version` | `invoice_disputes` | `bump_version` | `server/drizzle/0173_billing_core.sql` |
+| `invoice_disputes_resolved_final` | `invoice_disputes` | `invoice_disputes_resolved_final` | `server/drizzle/0173_billing_core.sql` |
+| `short_pays_no_change` | `short_pays` | `short_pays_append_only` | `server/drizzle/0173_billing_core.sql` |
+| `short_pays_no_truncate` | `short_pays` | `short_pays_append_only` | `server/drizzle/0173_billing_core.sql` |
 
 ## Sequence: a request that reads tenant data
 

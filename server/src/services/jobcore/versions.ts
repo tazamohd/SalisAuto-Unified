@@ -147,6 +147,16 @@ export async function listVersions(tx: Tx, estimateRef: string): Promise<Estimat
   return presentVersions(tx, rows)
 }
 
+/** The estimate's versions, after giving a legacy estimate (lines but no
+ *  version yet) its v1 — what `createVersion` does first. A caller that adds
+ *  lines to the live version (parts flow, C4) reads the base this way, so the
+ *  legacy lines are carried rather than superseded away. */
+export async function versionsWithBase(tx: Tx, principal: Principal, estimateRef: string): Promise<EstimateVersion[]> {
+  const estimate = await loadEstimate(tx, estimateRef, true)
+  await ensureBaseVersion(tx, principal, estimate)
+  return listVersions(tx, estimate.id)
+}
+
 export async function loadVersion(tx: Tx, versionId: string): Promise<EstimateVersion> {
   const [row] = await tx
     .select()

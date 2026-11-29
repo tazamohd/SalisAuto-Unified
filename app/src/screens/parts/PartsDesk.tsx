@@ -145,6 +145,7 @@ function NewRequest({ jobCardId }: { jobCardId: string }) {
   const toast = useToast()
   const client = useQueryClient()
   const [reason, setReason] = useState('')
+  const [rework, setRework] = useState(false)
   const [lines, setLines] = useState<DraftLine[]>([{ partSku: '', description: '', qty: '1' }])
   const [error, setError] = useState<unknown>(null)
   const create = useMutation({
@@ -152,6 +153,7 @@ function NewRequest({ jobCardId }: { jobCardId: string }) {
       partsFlowApi!.createRequest({
         jobCardId,
         reason: reason.trim(),
+        rework,
         lines: lines.map((line) => ({
           partSku: line.partSku.trim(),
           description: line.description.trim(),
@@ -196,6 +198,10 @@ function NewRequest({ jobCardId }: { jobCardId: string }) {
           <label className="flex flex-col gap-1">
             <BiLabel label="Why the parts are needed" size="sm" />
             <Textarea value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} />
+          </label>
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-card px-4 py-2">
+            <input type="checkbox" className="size-5" checked={rework} onChange={(event) => setRework(event.target.checked)} />
+            <BiLabel label="Parts for rework · never billed" size="sm" />
           </label>
           {lines.map((line, index) => (
             <fieldset key={index} className="m-0 grid gap-3 rounded-md border border-border p-3 sm:grid-cols-[1fr_2fr_6rem_auto]">

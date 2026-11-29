@@ -10,7 +10,7 @@
 
 # API — estimates
 
-**Status:** GENERATED · **Sources as of:** 2026-11-21 · 46 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-29 · 54 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -34,29 +34,37 @@
 | GET | `/api/v1/discount-codes` | estimates:v | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | GET | `/api/v1/discount-codes/:id/redemptions` | estimates:v | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | POST | `/api/v1/discount-codes/validate` | estimates:v | token | — | — | 1 | `server/src/routes/promotions.ts` |
+| POST | `/api/v1/estimate-versions/:id/decisions` | estimates:a | token | — | — | 4 | `server/src/routes/estimate-versions.ts` |
+| POST | `/api/v1/estimate-versions/:id/request-revision` | estimates:a | token | — | — | 1 | `server/src/routes/estimate-versions.ts` |
+| POST | `/api/v1/estimate-versions/:id/send` | estimates:e | token | — | — | 4 | `server/src/routes/estimate-versions.ts` |
 | GET | `/api/v1/estimate-videos` | estimates:? | token | `estimateVideos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/estimate-videos/:id` | estimates:? | token | `estimateVideos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/estimate-videos/:id/file` | estimates:v | token | — | — | 1 | `server/src/routes/estimate-videos.ts` |
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/estimate-videos/export` | estimates:? | token | `estimateVideos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/estimates` | estimates:? | token | `estimates` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/estimates` | estimates:c | token | — | — | 29 | `server/src/routes/estimates.ts` |
+| GET | `/api/v1/estimates` | estimates:? | token | `estimates` | — | 12 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/estimates` | estimates:c | token | — | — | 33 | `server/src/routes/estimates.ts` |
 | GET | `/api/v1/estimates/:id` | estimates:? | token | `estimates` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/estimates/:id` | estimates:e | token | — | — | 17 | `server/src/routes/estimates.ts` |
+| PATCH | `/api/v1/estimates/:id` | estimates:e | token | — | — | 18 | `server/src/routes/estimates.ts` |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | POST | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | token | — | — | 2 | `server/src/routes/promotions.ts` |
-| POST | `/api/v1/estimates/:id/approve` | estimates:a | token | — | — | 17 | `server/src/routes/estimates.ts` |
+| POST | `/api/v1/estimates/:id/approve` | estimates:a | token | — | — | 18 | `server/src/routes/estimates.ts` |
 | GET | `/api/v1/estimates/:id/history` | estimates:v | token | — | — | 3 | `server/src/routes/history.ts` |
 | POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | token | — | — | 8 | `server/src/routes/approval-links.ts` |
-| GET | `/api/v1/estimates/:id/lines` | estimates:v | token | — | — | 6 | `server/src/routes/estimates.ts` |
+| GET | `/api/v1/estimates/:id/lines` | estimates:v | token | — | — | 7 | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/lines/:lineId/decline` | estimates:a | token | — | — | 5 | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/reject` | estimates:a | token | — | — | 5 | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | token | — | — | 6 | `server/src/routes/estimate-otp.ts` |
 | POST | `/api/v1/estimates/:id/revoke-approval-link` | estimates:e | token | — | — | 2 | `server/src/routes/approval-links.ts` |
+| POST | `/api/v1/estimates/:id/supplements` | estimates:e | token | — | — | 3 | `server/src/routes/estimate-versions.ts` |
 | POST | `/api/v1/estimates/:id/verify-approval-otp` | estimates:e | token | — | — | 3 | `server/src/routes/estimate-otp.ts` |
+| GET | `/api/v1/estimates/:id/versions` | estimates:v | token | — | — | 3 | `server/src/routes/estimate-versions.ts` |
+| POST | `/api/v1/estimates/:id/versions` | estimates:e | token | — | — | 5 | `server/src/routes/estimate-versions.ts` |
 | POST | `/api/v1/estimates/:id/videos` | estimates:e | token | — | — | 1 | `server/src/routes/estimate-videos.ts` |
 | GET | `/api/v1/estimates/export` | estimates:? | token | `estimates` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inspection-findings/:id/advisor-release` | estimates:e | token | — | — | 3 | `server/src/routes/inspection.ts` |
+| POST | `/api/v1/parts/requests/:id/decision` | estimates:a | token | — | — | 1 | `server/src/routes/parts-flow.ts` |
+| GET | `/api/v1/parts/requests/:id/offer` | estimates:v | token | — | — | 1 | `server/src/routes/parts-flow.ts` |
 | GET | `/api/v1/reports/declined-jobs` | estimates:v | token | — | — | 1 | `server/src/routes/declined-jobs-report.ts` |
 | GET | `/api/v1/video-estimates` | estimates:v | token | — | — | 1 | `server/src/routes/estimate-videos.ts` |
 | GET | `/api/v1/workshop/service-templates/summary` | estimates:v | token | — | — | 1 | `server/src/routes/workshop-ops/service-templates.ts` |

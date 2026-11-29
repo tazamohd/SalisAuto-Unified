@@ -1522,6 +1522,7 @@ export const estimateLines = pgTable(
   (t) => ({
     byEstimate: index('estimate_lines_estimate_idx').on(t.orgId, t.estimateId),
     byVersion: index('estimate_lines_version_idx').on(t.orgId, t.versionId),
+    orgScopedId: uniqueIndex('estimate_lines_org_id_key').on(t.orgId, t.id),
     versionRef: foreignKey({
       name: 'estimate_lines_version_fk',
       columns: [t.orgId, t.estimateId, t.versionId],
@@ -9275,9 +9276,13 @@ export const jobPartRequests = pgTable(
     purchaseOrderLineId: varchar('purchase_order_line_id', { length: ULID_LENGTH }),
     issueSource: varchar('issue_source', { length: 24 }),
     issuedToTechnicianId: varchar('issued_to_technician_id', { length: ULID_LENGTH }),
+    /** The estimate line the approved part was written to (`drizzle/0174`):
+     *  purchase and issue wait for that line's payer decision. */
+    estimateLineId: varchar('estimate_line_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     orgScopedId: uniqueIndex('job_part_requests_org_id_key').on(t.orgId, t.id),
+    byEstimateLine: index('job_part_requests_estimate_line_idx').on(t.orgId, t.estimateLineId),
     byPartsRequest: index('job_part_requests_parts_request_idx').on(t.orgId, t.partsRequestId),
     byCode: uniqueIndex('job_part_requests_org_code_idx').on(t.orgId, t.code),
     byJob: index('job_part_requests_job_idx').on(t.orgId, t.jobCardId),
@@ -10064,6 +10069,8 @@ export const partsRequests = pgTable(
     sentBy: varchar('sent_by', { length: ULID_LENGTH }),
     priceValidUntil: timestamp('price_valid_until', { withTimezone: true }),
     keepOldParts: boolean('keep_old_parts').notNull().default(false),
+    /** Parts for rework (`drizzle/0174`): never billed, no supplement. */
+    rework: boolean('rework').notNull().default(false),
     decidedAt: timestamp('decided_at', { withTimezone: true }),
     decidedBy: varchar('decided_by', { length: ULID_LENGTH }),
     subtotalHalalas: money('subtotal_halalas'),

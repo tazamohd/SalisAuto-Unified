@@ -91,6 +91,9 @@ export const partsRequestCreate = z.object({
   jobCardId: ulid,
   reason: nonEmpty.max(500),
   lines: z.array(partsRequestLineInput).min(1).max(50),
+  /** Parts for rework. Rework is never billed: the approved lines go on the
+   *  estimate as rework at 0 and no supplement is raised. */
+  rework: z.boolean().default(false),
 })
 export type PartsRequestCreate = z.infer<typeof partsRequestCreate>
 
@@ -228,6 +231,9 @@ export const partsRequestLine = z.object({
   chosenBy: z.string().nullable(),
   chosenAt: z.string().nullable(),
   purchaseOrderLineId: ulid.nullable(),
+  /** The estimate line the approved part became; its payer decision gates
+   *  purchase and issue. */
+  estimateLineId: ulid.nullable(),
   rfq: partsRfq.nullable(),
 })
 export type PartsRequestLine = z.infer<typeof partsRequestLine>
@@ -244,6 +250,8 @@ export const partsRequest = z.object({
   sentAt: z.string().nullable(),
   priceValidUntil: z.string().nullable(),
   keepOldParts: z.boolean(),
+  /** Parts for rework: never billed. */
+  rework: z.boolean(),
   lines: z.array(partsRequestLine),
   /** What the customer is (or was) asked to approve, at sale prices. */
   totals: moneyTriple.nullable(),
@@ -313,7 +321,11 @@ export const expectedCreditNote = z.object({
   id: ulid,
   supplierReturnId: ulid,
   supplierId: ulid.nullable(),
+  /** The credit before VAT (the order price of the units returned). */
   amountHalalas: halalas,
+  /** VAT 15% on it, shown separately, and the total the supplier credits. */
+  vatHalalas: halalas,
+  totalHalalas: halalas,
   status: z.enum(['expected', 'received']),
 })
 export type ExpectedCreditNote = z.infer<typeof expectedCreditNote>
@@ -373,6 +385,90 @@ export const PARTS_FLOW_MESSAGES = {
   unpricedLines: {
     en: 'Every line not in stock needs a picked supplier quote before the customer is asked.',
     ar: 'كل بند غير متوفر في المخزون يحتاج إلى عرض مورد مختار قبل إرساله إلى العميل.',
+  },
+  /* Every other refusal of the flow, both languages. `{name}` placeholders
+   * are filled by the server (codes, statuses, counts — never free text). */
+  requestNotFound: { en: 'Parts request not found.', ar: 'طلب القطع غير موجود.' },
+  lineNotFound: { en: 'Parts request line not found.', ar: 'بند طلب القطع غير موجود.' },
+  lineChanged: { en: 'This parts request line changed since it was loaded.', ar: 'تغيّر بند طلب القطع منذ تحميله. حدِّث الصفحة.' },
+  jobNotFound: { en: 'Job card not found.', ar: 'بطاقة العمل غير موجودة.' },
+  jobClosed: {
+    en: 'Job card {code} is {status}; it needs no more parts.',
+    ar: 'بطاقة العمل {code} حالتها {status}؛ لا تحتاج إلى قطع أخرى.',
+  },
+  requestNotOpen: {
+    en: 'Parts request {code} is {status}; quotes and picks are made before it is sent.',
+    ar: 'طلب القطع {code} حالته {status}؛ تُطلب العروض وتُختار قبل إرساله.',
+  },
+  lineNotRfq: { en: 'Only a line that is not in stock goes out for quotes.', ar: 'يُطلب عرض سعر للبند غير المتوفر في المخزون فقط.' },
+  supplierNotFound: { en: 'Supplier not found.', ar: 'المورد غير موجود.' },
+  rfqNotFound: { en: 'RFQ not found.', ar: 'طلب عرض السعر غير موجود.' },
+  supplierNotInvited: {
+    en: 'This supplier was not asked to quote on this RFQ.',
+    ar: 'لم يُطلب من هذا المورد تقديم عرض على طلب عرض السعر هذا.',
+  },
+  alreadyQuoted: { en: 'This supplier has already quoted on this RFQ.', ar: 'قدّم هذا المورد عرضه على طلب عرض السعر هذا من قبل.' },
+  lineNotPickable: { en: 'Only a line out for quotes takes a supplier pick.', ar: 'يُختار المورد للبند المطروح لعروض الأسعار فقط.' },
+  quoteNotFound: { en: 'Supplier quote not found.', ar: 'عرض المورد غير موجود.' },
+  requestStatus: { en: 'Parts request {code} is {status}.', ar: 'طلب القطع {code} حالته {status}.' },
+  nothingToSend: { en: 'This parts request has no line to send.', ar: 'لا يحتوي طلب القطع هذا على بند يُرسل.' },
+  notWaitingForCustomer: {
+    en: 'Parts request {code} is {status}; it is not waiting for the customer.',
+    ar: 'طلب القطع {code} حالته {status}؛ ليس بانتظار العميل.',
+  },
+  noEstimate: {
+    en: 'This job card has no estimate to carry the approved parts. Create the estimate first.',
+    ar: 'لا يوجد تقدير لبطاقة العمل هذه ليحمل القطع الموافق عليها. أنشئ التقدير أولًا.',
+  },
+  decidedBeforeRepair: {
+    en: 'The payer has decided this estimate and the job is not in repair yet. Revise the estimate before adding parts to it.',
+    ar: 'قرّر الدافع هذا التقدير والعمل لم يدخل مرحلة الإصلاح بعد. عدِّل التقدير قبل إضافة القطع إليه.',
+  },
+  poNeedsCustomerApproval: {
+    en: 'Purchase orders are raised for parts the customer approved.',
+    ar: 'تُصدر أوامر الشراء للقطع التي وافق عليها العميل.',
+  },
+  noLineForPo: { en: 'No approved line is waiting for a purchase order.', ar: 'لا يوجد بند موافق عليه بانتظار أمر شراء.' },
+  payerDecisionPending: {
+    en: 'The payer has not approved this part on the estimate yet. Purchase and issue wait for the payer’s decision.',
+    ar: 'لم يوافق الدافع على هذه القطعة في التقدير بعد. ينتظر الشراء والصرف قرار الدافع.',
+  },
+  billNotFound: { en: 'Supplier bill not found.', ar: 'فاتورة المورد غير موجودة.' },
+  billNoPo: { en: 'This supplier bill names no purchase order to match.', ar: 'لا تذكر فاتورة المورد هذه أمر شراء للمطابقة.' },
+  billAlreadyHasLines: {
+    en: 'This supplier invoice already has its lines. A supplier invoice is never edited; a correction is the supplier’s credit note.',
+    ar: 'لفاتورة المورد هذه بنودها بالفعل. لا تُعدَّل فاتورة المورد أبدًا؛ التصحيح بإشعار دائن من المورد.',
+  },
+  billLineNotOnPo: { en: 'That line is not on the bill’s purchase order.', ar: 'هذا البند ليس في أمر الشراء الخاص بالفاتورة.' },
+  billLineTwice: { en: 'A purchase order line is invoiced twice.', ar: 'بند أمر الشراء مُفوتر مرتين.' },
+  poNotFound: { en: 'Purchase order not found.', ar: 'أمر الشراء غير موجود.' },
+  issueNeedsApproval: {
+    en: 'This line is {status}; only a line the customer approved is issued.',
+    ar: 'هذا البند حالته {status}؛ يُصرف البند الذي وافق عليه العميل فقط.',
+  },
+  technicianNotFound: { en: 'Technician not found.', ar: 'الفني غير موجود.' },
+  replacementNotBought: {
+    en: 'Only a line bought for this job can wait for a replacement.',
+    ar: 'ينتظر البديلَ البندُ المشترى لهذا العمل فقط.',
+  },
+  issueFromReceipt: {
+    en: 'This line was not in stock when requested; issue it from its goods receipt.',
+    ar: 'لم يكن هذا البند متوفرًا عند طلبه؛ اصرفه من سند الاستلام الخاص به.',
+  },
+  notReceivedInFull: {
+    en: 'This line has not been received in full; issue it once it arrives, or record that it waits for a replacement.',
+    ar: 'لم يُستلم هذا البند كاملًا؛ اصرفه عند وصوله، أو سجّل أنه ينتظر بديلًا.',
+  },
+  notEnoughHeld: { en: 'Not enough is held on the shelf for this line.', ar: 'الكمية المحجوزة على الرف لا تكفي لهذا البند.' },
+  receiptLineNotFound: { en: 'Goods receipt line not found.', ar: 'بند سند الاستلام غير موجود.' },
+  damagedLeft: {
+    en: 'Only {left} damaged unit(s) on this receipt line are left to return.',
+    ar: 'المتبقي للإرجاع من الوحدات التالفة في بند الاستلام هذا {left} فقط.',
+  },
+  notIssued: { en: 'Only an issued part comes back unused.', ar: 'تُرجع القطعة المصروفة غير المستخدمة فقط.' },
+  fromStockNotSupplier: {
+    en: 'This part came from stock, not from a supplier order; return it to stock.',
+    ar: 'جاءت هذه القطعة من المخزون لا من طلب مورد؛ أعدها إلى المخزون.',
   },
 } as const
 export type PartsFlowMessageKey = keyof typeof PARTS_FLOW_MESSAGES

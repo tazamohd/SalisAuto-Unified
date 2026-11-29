@@ -2031,4 +2031,5 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "to issue its parts to the job card.": "لصرف قطعه على بطاقة العمل.",
   "Receiving & returns": "الاستلام والمرتجعات",
   "Receive and issue": "استلام وصرف",
+  "Parts for rework · never billed": "قطع لإعادة العمل · لا تُفوتَر أبدًا",
 }
