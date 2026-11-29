@@ -20,6 +20,7 @@ import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import {
   PARTS_FLOW_MESSAGES,
+  PARTS_STATUS_LABELS,
   type GoodsReceipt,
   type PartsCustomerDecisionBody,
   type PartsCustomerOffer,
@@ -114,9 +115,16 @@ function refusal(
   field?: string,
   options: { code?: ErrorCode; vars?: Record<string, string | number> } = {},
 ): ApiError {
-  const fill = (text: string) => text.replace(/\{(\w+)\}/g, (all, name: string) => String(options.vars?.[name] ?? all))
-  const en = fill(PARTS_FLOW_MESSAGES[key].en)
-  const ar = fill(PARTS_FLOW_MESSAGES[key].ar)
+  /* A status is interpolated by its label in each language, never its code. */
+  const fill = (text: string, lang: 'en' | 'ar') =>
+    text.replace(/\{(\w+)\}/g, (all, name: string) => {
+      const value = options.vars?.[name]
+      if (value === undefined) return all
+      if (name === 'status') return PARTS_STATUS_LABELS[String(value)]?.[lang] ?? String(value)
+      return String(value)
+    })
+  const en = fill(PARTS_FLOW_MESSAGES[key].en, 'en')
+  const ar = fill(PARTS_FLOW_MESSAGES[key].ar, 'ar')
   return new ApiError(options.code ?? 'rule_violated', en, { field, messages: { en, ar } })
 }
 const missing = (key: PartsFlowMessageKey) => refusal(key, undefined, { code: 'not_found' })

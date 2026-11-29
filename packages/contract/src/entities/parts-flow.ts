@@ -479,3 +479,19 @@ export const PARTS_FLOW_MESSAGES = {
   },
 } as const
 export type PartsFlowMessageKey = keyof typeof PARTS_FLOW_MESSAGES
+
+/** The labels a status is shown by inside a refusal, never its raw code:
+ *  parts request statuses, parts line statuses and the job statuses that end
+ *  a card's need for parts. */
+export const PARTS_STATUS_LABELS: Record<string, { en: string; ar: string }> = {
+  open: { en: 'open', ar: 'مفتوح' },
+  sent_to_customer: { en: 'sent to the customer', ar: 'مُرسل إلى العميل' },
+  customer_approved: { en: 'approved by the customer', ar: 'وافق عليه العميل' },
+  customer_rejected: { en: 'rejected by the customer', ar: 'رفضه العميل' },
+  requested: { en: 'requested', ar: 'مطلوب' },
+  approved: { en: 'approved', ar: 'موافق عليه' },
+  declined: { en: 'declined', ar: 'مرفوض' },
+  issued: { en: 'issued', ar: 'مصروف' },
+  delivered: { en: 'delivered', ar: 'مُسلَّم' },
+  cancelled: { en: 'cancelled', ar: 'ملغى' },
+}
