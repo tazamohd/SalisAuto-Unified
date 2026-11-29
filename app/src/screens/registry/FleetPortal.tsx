@@ -12,6 +12,8 @@ import { Unavailable } from '@/components/ui/Unavailable'
 import { useToast } from '@/components/ui/Toast'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { BoardPage } from '@/components/shell/BoardPage'
+import { useMobileAppBar } from '@/components/shell/MobileAppBar'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import {
   fleetPortalApi,
@@ -23,6 +25,7 @@ import {
 } from '@/data/repository'
 import { useDateFormat } from '@/lib/formatDate'
 import { refusalText } from '@/lib/refusal-text'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 
@@ -46,7 +49,11 @@ import { useSession } from '@/providers/SessionProvider'
  *  upcoming group maintenance, and the photo/video attachments on an
  *  estimate. A vehicle in the workshop shows its label and driver, and its
  *  plate slot as unavailable: the overview sends no plate and no job-card
- *  number for it (`server/src/routes/fleet-portal.ts`). */
+ *  number for it (`server/src/routes/fleet-portal.ts`).
+ *
+ *  Below 860px the regions stack in one column under the phone header — the
+ *  estimates first, since they are the only thing to act on — and Send spans
+ *  its card. */
 type Pick = FleetPortalDecision | ''
 
 const CHOICES: ReadonlyArray<{ value: FleetPortalDecision; label: string }> = [
@@ -65,6 +72,7 @@ function EstimateCard({ estimate }: { estimate: FleetPortalAwaitingEstimate }) {
   const { t, rtl } = usePreferences()
   const toast = useToast()
   const queryClient = useQueryClient()
+  const isMobile = useIsMobile()
   const [pick, setPick] = useState<Pick>('')
   const [note, setNote] = useState('')
   const [sent, setSent] = useState<FleetPortalDecision | null>(null)
@@ -88,7 +96,7 @@ function EstimateCard({ estimate }: { estimate: FleetPortalAwaitingEstimate }) {
   const titleId = `fleet-estimate-${estimate.estimateId}`
 
   return (
-    <Card className="flex flex-col gap-4 p-5">
+    <Card className={isMobile ? 'flex min-w-0 flex-col gap-4 p-4' : 'flex flex-col gap-4 p-5'}>
       <header className="flex flex-col gap-1">
         <span className="text-xs font-semibold text-orange-ink">{t('Needs your approval')}</span>
         <h3 id={titleId} className="m-0 text-base font-bold text-heading">
@@ -164,7 +172,7 @@ function EstimateCard({ estimate }: { estimate: FleetPortalAwaitingEstimate }) {
             </label>
           ) : null}
           <Button
-            className="self-start"
+            className={isMobile ? 'min-h-11 w-full' : 'self-start'}
             disabled={blocked}
             loading={send.isPending}
             onClick={() => {
@@ -272,10 +280,32 @@ function greetingLine(t: (source: string) => string, name: string | null, today:
   return [opener, today, fleetName].join(' · ')
 }
 
+/** The phone frame: the shell's app bar is told the page's name, and the page
+ *  draws the compact phone header as its one `h1`. */
+function PhoneFrame({ subtitle, children }: { subtitle?: ReactNode; children: ReactNode }) {
+  const { t } = usePreferences()
+  useMobileAppBar({ title: t('Fleet portal') })
+  return (
+    <div className="flex min-w-0 flex-col gap-4">
+      {/* The greeting is a full sentence; it wraps rather than truncating. */}
+      <MobilePageHeader
+        icon="Truck"
+        title="Fleet portal"
+        subtitle={subtitle ? <span className="block whitespace-normal">{subtitle}</span> : undefined}
+      />
+      {children}
+    </div>
+  )
+}
+
 export function FleetPortal() {
   const { t, rtl } = usePreferences()
   const { user, userName } = useSession()
   const dates = useDateFormat()
+  const isMobile = useIsMobile()
+  const split = isMobile ? 'flex min-w-0 flex-col gap-4' : 'flex flex-wrap items-start gap-6'
+  const main = isMobile ? 'flex min-w-0 flex-col gap-4' : 'flex min-w-0 flex-[999_1_520px] flex-col gap-6'
+  const aside = isMobile ? 'flex min-w-0 flex-col gap-4' : 'flex min-w-0 flex-[1_1_320px] flex-col gap-6'
   const overview = useQuery({
     queryKey: ['fleet-portal', 'overview'],
     queryFn: () => fleetPortalApi!.fleetOverview(),
@@ -287,11 +317,14 @@ export function FleetPortal() {
    * off, so the frame draws no action bar either. The board draws no
    * breadcrumb trail above the portal, so the trail is the page itself. */
   // A node, so the frame passes the composed line through untranslated.
-  const frame = (content: ReactNode, subtitle?: ReactNode) => (
-    <BoardPage crumbs={[]} title="Fleet portal" subtitle={subtitle} backTo="/fleet-portal" ownsChrome={false}>
-      {content}
-    </BoardPage>
-  )
+  const frame = (content: ReactNode, subtitle?: ReactNode) =>
+    isMobile ? (
+      <PhoneFrame subtitle={subtitle}>{content}</PhoneFrame>
+    ) : (
+      <BoardPage crumbs={[]} title="Fleet portal" subtitle={subtitle} backTo="/fleet-portal" ownsChrome={false}>
+        {content}
+      </BoardPage>
+    )
 
   /* FleetPortal.dc.html's regions — the estimate awaiting approval, the
    * vehicles in the workshop, the month's budget, the invoices — all come from
@@ -300,12 +333,12 @@ export function FleetPortal() {
   if (fleetPortalApi === null) {
     const reason = 'The fleet portal reads the workshop’s server, which this build is not connected to.'
     return frame(
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-6">
+      <div className={split}>
+        <div className={main}>
           <NotAvailable title="Awaiting your approval" reason={reason} />
           <NotAvailable title="In the workshop now" reason={reason} />
         </div>
-        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
+        <div className={aside}>
           <NotAvailable title="Monthly budget" reason={reason} />
           <NotAvailable title="Invoices" reason="The fleet portal does not show the fleet's invoices or statement yet." />
         </div>
@@ -324,8 +357,8 @@ export function FleetPortal() {
   if (!data) return frame(<Card className="p-6"><EmptyState icon="Inbox" title={t('Nothing to show')} /></Card>)
 
   return frame(
-    <div className="flex flex-wrap items-start gap-6">
-      <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-6">
+    <div className={split}>
+      <div className={main}>
         <section aria-labelledby="fleet-awaiting" className="flex flex-col gap-3">
           <h2 id="fleet-awaiting" className="m-0 text-base font-bold text-heading">{t('Awaiting your approval')}</h2>
           {data.awaiting.length === 0 ? (
@@ -354,7 +387,7 @@ export function FleetPortal() {
           </Card>
         </section>
       </div>
-      <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-6">
+      <div className={aside}>
         <BudgetCard budget={data.budget} />
         <NotAvailable
           title="Invoices"
