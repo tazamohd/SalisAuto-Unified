@@ -12,6 +12,17 @@ import { cn } from '@/lib/cn'
  *  - `hot`       — live incident, P1, breached, critical       orange / on-orange */
 export type StatusTone = 'neutral' | 'progress' | 'done' | 'attention' | 'hot'
 
+/** The four chip meanings the Fleet, Insurance and Parts screens are specced
+ *  in (HANDOFF §3): neutral chip, positive blue tint, final solid blue,
+ *  attention orange tint. Each is one of the tones above. */
+export type StatusVariant = 'neutral' | 'positive' | 'final' | 'attention'
+export const VARIANT_TONE: Record<StatusVariant, StatusTone> = {
+  neutral: 'neutral',
+  positive: 'progress',
+  final: 'done',
+  attention: 'attention',
+}
+
 /** Complete class names per tone — Tailwind cannot see `bg-${tone}`. Each
  *  colour is a themed token, so dark mode needs no `dark:` pair here. */
 export const TONE_CLASSES: Record<StatusTone, string> = {
@@ -82,11 +93,14 @@ export const toneOf = statusTone
 /** Status pill: 24px, 12px/600, one line. */
 export const StatusChip = memo(function StatusChip({
   tone = 'neutral',
+  variant,
   icon,
   children,
   className,
 }: {
   tone?: StatusTone
+  /** Handoff name for a tone; wins over `tone` when both are passed. */
+  variant?: StatusVariant
   /** Decorative; the chip's text carries the meaning. */
   icon?: ReactNode
   children: ReactNode
@@ -96,7 +110,7 @@ export const StatusChip = memo(function StatusChip({
     <span
       className={cn(
         'inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-full px-2.5 font-ui text-xs font-semibold leading-4',
-        TONE_CLASSES[tone],
+        TONE_CLASSES[variant ? VARIANT_TONE[variant] : tone],
         className
       )}
     >
