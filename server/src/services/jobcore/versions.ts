@@ -543,10 +543,15 @@ async function assertPayerMayDecide(
   actor: DecisionActor,
 ): Promise<void> {
   if (actor.channel === 'auto') return
+  /* A payer signed in from outside never learns another payer's version
+   *  exists: anything not bound to them answers 404, in both languages. */
+  const notTheirs = () =>
+    new ApiError('not_found', 'Estimate version not found.', {
+      field: 'versionId',
+      messages: { en: 'Estimate version not found.', ar: 'نسخة التقدير غير موجودة.' },
+    })
   if (!job || job.payerType === 'retail') {
-    if (actor.channel === 'portal') {
-      throw forbidden('A retail estimate is decided with the shop, which records the customer’s decision.')
-    }
+    if (actor.channel === 'portal') throw notTheirs()
     return
   }
   if (job.payerType === 'fleet') {
@@ -554,11 +559,13 @@ async function assertPayerMayDecide(
       ? await tx.select({ fleetId: customers.fleetId }).from(customers).where(eq(customers.id, job.customerId)).limit(1)
       : []
     const own = actor.channel === 'portal' && actor.payerFleetId && customer?.fleetId === actor.payerFleetId
+    if (!own && actor.channel === 'portal') throw notTheirs()
     if (!own) {
       throw forbidden(`Job card ${job.code} is paid by a fleet. Only that fleet’s portal manager decides its estimate lines.`)
     }
   } else {
     const own = actor.channel === 'portal' && actor.payerPartnerId && job.payerPartnerId === actor.payerPartnerId
+    if (!own && actor.channel === 'portal') throw notTheirs()
     if (!own) {
       throw forbidden(`Job card ${job.code} is paid by an insurer. Only that insurer's assessor decides its estimate lines.`)
     }

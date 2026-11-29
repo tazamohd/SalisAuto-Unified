@@ -146,16 +146,22 @@ export async function ensureFleetPartner(tx: Tx, principal: Principal, fleet: Fl
 /* ── the pickup code (#15) ── */
 
 /** `scrypt$<salt>$<hash>`; the code itself is never stored or returned. */
+/** The one normal form of a pickup code, applied at hash and at compare. */
+export const normalPickupCode = (code: string): string => code.trim()
+
+/** Wrong codes on one card before the desk is locked out. */
+export const PICKUP_CODE_MAX_WRONG = 5
+
 export function hashPickupCode(code: string): string {
   const salt = randomBytes(16)
-  return `scrypt$${salt.toString('hex')}$${scryptSync(code, salt, 32).toString('hex')}`
+  return `scrypt$${salt.toString('hex')}$${scryptSync(normalPickupCode(code), salt, 32).toString('hex')}`
 }
 
 export function pickupCodeMatches(stored: string, code: string): boolean {
   const [scheme, saltHex, hashHex] = stored.split('$')
   if (scheme !== 'scrypt' || !saltHex || !hashHex) return false
   const expected = Buffer.from(hashHex, 'hex')
-  const actual = scryptSync(code.trim(), Buffer.from(saltHex, 'hex'), expected.length)
+  const actual = scryptSync(normalPickupCode(code), Buffer.from(saltHex, 'hex'), expected.length)
   return expected.length === actual.length && timingSafeEqual(expected, actual)
 }
 

@@ -723,6 +723,10 @@ export const FLEET_FLOW_MESSAGES = {
     en: 'The pickup code is wrong. The vehicle stays, and the fleet has been told.',
     ar: 'رمز الاستلام غير صحيح. تبقى المركبة في الورشة وتم إبلاغ الأسطول.',
   },
+  pickupCodeLocked: {
+    en: 'Pickup is locked after 5 wrong codes. The fleet manager must set a new code, or finance must grant a release override.',
+    ar: 'أُقفل الاستلام بعد 5 رموز خاطئة. يجب أن يحدد مدير الأسطول رمزًا جديدًا أو أن تمنح المالية تجاوزًا للتسليم.',
+  },
   releaseOverLimit: {
     en: 'This invoice would take the fleet over its credit limit.',
     ar: 'هذه الفاتورة تتجاوز حد الائتمان للأسطول.',

@@ -80,6 +80,7 @@ import {
   notifyFleet,
   payerVisibleInvoice,
   pickupCodeMatches,
+  PICKUP_CODE_MAX_WRONG,
   refusal,
   today,
   type FleetRow,
@@ -398,6 +399,8 @@ export async function checkCollector(
   body: FleetCollector,
 ): Promise<FleetCollectorCheck> {
   if (!fleet.pickupCodeHash) throw fleetError('conflict', 'pickupCodeNotSet', 'pickupCode')
+  const wrongSoFar = await wrongPickupAttempts(tx, job, fleet)
+  if (wrongSoFar >= PICKUP_CODE_MAX_WRONG) throw fleetError('conflict', 'pickupCodeLocked', 'pickupCode')
   const [details] = await tx.select().from(fleetJobDetails).where(eq(fleetJobDetails.jobCardId, job.id)).limit(1)
   const check = fleetCollectorCheck({
     codeMatches: pickupCodeMatches(fleet.pickupCodeHash, body.pickupCode),
@@ -420,16 +423,46 @@ export async function checkCollector(
     updatedBy: principal.userId,
   })
   if (!check.codeMatches) {
+    const lockedNow = wrongSoFar + 1 >= PICKUP_CODE_MAX_WRONG
     await notifyFleet(tx, principal, {
       fleetId: fleet.id,
       jobCardId: job.id,
       branchId: job.branchId,
       kind: 'pickup_code_wrong',
-      en: `A wrong pickup code was given at the desk for job ${job.code} by ${body.driverName} (ID ending ${body.driverIdLast4}). The vehicle was not released.`,
-      ar: `قُدّم رمز استلام خاطئ في الاستقبال لبطاقة ${job.code} من ${body.driverName} (هوية تنتهي بـ ${body.driverIdLast4}). لم تُسلَّم المركبة.`,
+      en:
+        `A wrong pickup code was given at the desk for job ${job.code} by ${body.driverName} (ID ending ${body.driverIdLast4}). The vehicle was not released.` +
+        (lockedNow ? ` After ${PICKUP_CODE_MAX_WRONG} wrong codes pickup is locked until you set a new code or finance grants a release override.` : ''),
+      ar:
+        `قُدّم رمز استلام خاطئ في الاستقبال لبطاقة ${job.code} من ${body.driverName} (هوية تنتهي بـ ${body.driverIdLast4}). لم تُسلَّم المركبة.` +
+        (lockedNow ? ` بعد ${PICKUP_CODE_MAX_WRONG} رموز خاطئة أُقفل الاستلام حتى تحدد رمزًا جديدًا أو تمنح المالية تجاوزًا للتسليم.` : ''),
     })
   }
   return { ...check, fleetNotified: !check.codeMatches }
+}
+
+/** Wrong codes on this card since the lock last lifted: the fleet's newest
+ *  code, or finance's newest approved release override for the card. */
+async function wrongPickupAttempts(tx: Tx, job: JobRow, fleet: FleetRow): Promise<number> {
+  const [override] = await tx
+    .select({ decidedAt: fleetReleaseOverrides.decidedAt })
+    .from(fleetReleaseOverrides)
+    .where(and(eq(fleetReleaseOverrides.jobCardId, job.id), eq(fleetReleaseOverrides.status, 'approved'), isNull(fleetReleaseOverrides.deletedAt)))
+    .orderBy(desc(fleetReleaseOverrides.decidedAt))
+    .limit(1)
+  const marks = [fleet.pickupCodeRotatedAt, override?.decidedAt].filter((d): d is Date => d instanceof Date)
+  const since = marks.length ? new Date(Math.max(...marks.map((d) => d.getTime()))) : null
+  const [row] = await tx
+    .select({ n: sql<string>`count(*)` })
+    .from(fleetPickupChecks)
+    .where(
+      and(
+        eq(fleetPickupChecks.jobCardId, job.id),
+        eq(fleetPickupChecks.fleetId, fleet.id),
+        eq(fleetPickupChecks.codeMatches, false),
+        since ? gt(fleetPickupChecks.createdAt, since) : undefined,
+      ),
+    )
+  return Number(row?.n ?? 0)
 }
 
 export async function collectorCheck(tx: Tx, principal: Principal, jobCardId: string, body: FleetCollector): Promise<FleetCollectorCheck> {
@@ -552,7 +585,9 @@ export async function requestOverride(tx: Tx, principal: Principal, jobCardId: s
     throw fleetError('conflict', 'overridePending', 'jobCardId')
   }
   const fleetBlocked = figures.view.checks.some((c) => c.key.startsWith('fleet_') && !c.ok && c.key !== 'fleet_walk_in' && c.key !== 'fleet_decided')
-  if (!fleetBlocked || fleet.releaseMode === 'pay_at_release') throw fleetError('conflict', 'overrideNotNeeded', 'jobCardId')
+  /* A card locked out by wrong pickup codes may ask finance to lift it. */
+  const locked = fleet.pickupCodeHash ? (await wrongPickupAttempts(tx, job, fleet)) >= PICKUP_CODE_MAX_WRONG : false
+  if (!locked && (!fleetBlocked || fleet.releaseMode === 'pay_at_release')) throw fleetError('conflict', 'overrideNotNeeded', 'jobCardId')
   const exposure = await asSystem(tx, principal, () => exposureOf(tx, fleet.partnerId as string, today()))
   const id = ulid()
   const [row] = await tx
