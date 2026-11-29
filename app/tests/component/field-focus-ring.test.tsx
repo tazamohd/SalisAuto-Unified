@@ -6,13 +6,13 @@ import { Textarea } from '@/components/ui/Textarea'
 import { Search } from '@/components/ui/Search'
 import { renderWithProviders } from '../helpers/render'
 
-/** Why this exists: Tailwind's built-in `outline-none` sets
+/** Why this exists: Tailwind's built-in `outline-none` (and `outline-hidden`) set
  *  `--tw-outline-style: none`, and the `focus-visible:outline` ring reads that
  *  variable, so a field that carried both drew no ring at all. The shared
- *  fields must use `outline-hidden` and carry a 3px ring in both themes. */
+ *  fields must drop both `outline-none` and `outline-hidden` and carry a 3px ring in both themes. */
 const hasRing = (el: Element) => {
   const cls = el.className
-  expect(cls).not.toMatch(/(^|\s)outline-none(\s|$)/)
+  expect(cls).not.toMatch(/(^|\s)outline-(none|hidden)(\s|$)/)
   expect(cls).toMatch(/focus-visible:outline-\[3px\]/)
   expect(cls).toMatch(/focus-visible:outline-salis-blue/)
   expect(cls).toMatch(/dark:focus-visible:outline-salis-bright/)

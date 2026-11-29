@@ -25,9 +25,9 @@ export const FIELD_HEIGHTS: Record<FieldSize, string> = {
  *  sizes to its options. Only colours transition, and reduced motion turns that off too. */
 export function fieldSurface({ invalid, autoFilled }: { invalid?: boolean; autoFilled?: boolean }): string {
   return cn(
-    /* `outline-hidden`, not `outline-none`: the built-in `outline-none` sets
-     * `--tw-outline-style: none`, which silently turns the ring below into nothing. */
-    'rounded font-action text-heading outline-hidden',
+    /* No `outline-none` / `outline-hidden` here: both set `--tw-outline-style: none`,
+     * which the `focus-visible:outline` ring below reads, so the ring vanished. */
+    'rounded font-action text-heading',
     'transition-colors duration-200 ease-salis motion-reduce:transition-none',
     'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright',
     'disabled:cursor-not-allowed disabled:opacity-60',
