@@ -303,3 +303,37 @@ continue" rule. Each is also stated in a code comment or test header where it li
   runs against a real API + Postgres with every gate on. It drives the golden path and the
   Phase-1 pieces through their shipped UI (receptionist check-in, draft line editor, in-shop
   OTP approval, invoice pulled from the job card, payment, gate pass).
+
+## R-7 · Content-only auth pages skip the data rung (2026-11-29)
+
+**Status: pending owner approval.** Prepared on `claude/registry-content-only-057d44`; not merged.
+
+The registry ladder (`app/scripts/build-registry.mjs`, `ladderRungOf`) puts every screen that is
+not `dataBacked` on `IMPLEMENTED` and stops there. The auth pages flagged `CONTENT_ONLY` read
+no collection by design — a 404, a logout confirmation, a role explainer — so they could never
+pass that rung, and their loading, empty and error states were `MISSING` for a read that does
+not exist. They were held at the floor by construction, not by anything left to build.
+
+The change:
+
+- **Rule.** For a `CONTENT_ONLY` entry on the `auth` surface, the data rung counts as
+  satisfied, and an owed `loadingState` / `emptyState` / `errorState` is recorded as `'N/A'`
+  (one the page genuinely renders stays `DONE`). Every other rung is unchanged: content
+  assertion, component test, desktop/tablet/mobile, Arabic, RTL, axe, success state.
+- **Guard.** `CONTENT_ONLY` is earned by the source, not the surface: a screen whose own body,
+  or a file-local helper it calls, uses `useList`, `useGet`, `useCreate`, `useCollection`,
+  `Collection<T>` or `fetch(` can never carry it, and carries `DIRECT_FETCH` instead. The
+  predicates are in `app/scripts/lib/content-only.mjs`, pinned both ways by
+  `app/tests/unit/content-only.test.ts`.
+- **Scope.** The 36 public marketing pages (`PublicPortal.*`) also carry `CONTENT_ONLY`;
+  applying the rule to them would move 36 screens this change was not reviewed for, so the rule
+  is limited to the `auth` surface. Widening it is a separate decision.
+
+Effect at `origin/main` `1426f021`: 19 of the 22 auth/info pages reach `PRODUCTION_READY`; no
+other screen changes rung or status. `ForgotPassword`, `ResetPassword` (`postAuth` → `fetch`)
+and `InviteAcceptance` (`fetchInvite` → `fetch`, a real read on open) fail the guard and stay
+`IMPLEMENTED` with `DIRECT_FETCH` — they need real loading/error states, or their calls moved
+behind the repository seam, before they can climb. `OrganizationSelection` reaches the top rung
+while showing an honest "no data source yet" empty state; the owner may prefer to hold it.
+
+To reverse: drop the `contentOnlyLadder` clause from `ladderRungOf` and rerun `npm run registry`.
