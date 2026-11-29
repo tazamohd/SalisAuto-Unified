@@ -4902,4 +4902,5 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "All diagnostic tools": "جميع أدوات التشخيص",
   "Licence expires": "انتهاء الترخيص",
   "Every recorded tool covers a job of yours.": "كل أداة مسجّلة تغطي إحدى مهامك.",
+  "Filter by stock": "تصفية حسب المخزون",
 }
