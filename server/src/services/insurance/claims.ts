@@ -52,6 +52,7 @@ import {
   branches,
   estimateVersions,
   gatePasses,
+  inspectionMedia,
   insuranceClaimDecisions,
   insuranceClaims,
   insuranceRemittances,
@@ -60,6 +61,7 @@ import {
   jobCards,
   partners,
   paymentAllocations,
+  payments,
   shortPays,
   users,
   vehicles,
@@ -171,7 +173,19 @@ async function header(tx: Tx, claim: ClaimRow, job: JobRow): Promise<InsuranceCl
   }
 }
 
-function claimLines(version: EstimateVersion | null): InsuranceClaimLine[] {
+/** The card's damage photos (inspection evidence, photos only), oldest first.
+ *  Read-only references to media already stored; estimate lines carry no link
+ *  to a finding, so the card's evidence is listed on each claim line. */
+async function damagePhotoIds(tx: Tx, jobCardId: string): Promise<string[]> {
+  const rows = await tx
+    .select({ id: inspectionMedia.id })
+    .from(inspectionMedia)
+    .where(and(eq(inspectionMedia.jobCardId, jobCardId), eq(inspectionMedia.kind, 'photo'), isNull(inspectionMedia.deletedAt)))
+    .orderBy(asc(inspectionMedia.createdAt))
+  return rows.map((r) => r.id)
+}
+
+function claimLines(version: EstimateVersion | null, photoMediaIds: string[] = []): InsuranceClaimLine[] {
   if (!version) return []
   return version.lines
     .filter((l) => !l.rework)
@@ -184,7 +198,7 @@ function claimLines(version: EstimateVersion | null): InsuranceClaimLine[] {
       unitHalalas: l.unitHalalas,
       totalHalalas: l.totalHalalas,
       photoCount: l.photoCount,
-      photoMediaIds: [],
+      photoMediaIds,
       decision: l.decision,
       approvedHalalas: l.approvedHalalas,
       reason: l.reason,
@@ -254,7 +268,7 @@ export async function jobClaimView(tx: Tx, jobRef: string): Promise<InsuranceJob
   const job = await loadJob(tx, jobRef)
   const claim = await claimOfJob(tx, job.id)
   const version = await currentVersionOf(tx, job.id)
-  const lines = claimLines(version)
+  const lines = claimLines(version, await damagePhotoIds(tx, job.id))
   const [vehicle] = job.vehicleId
     ? await tx.select({ plate: vehicles.plate, vin: vehicles.vin }).from(vehicles).where(eq(vehicles.id, job.vehicleId)).limit(1)
     : []
@@ -412,6 +426,46 @@ export async function recordDeductiblePayment(
   return jobClaimView(tx, job.id)
 }
 
+/** Pays the policyholder's B2C deductible invoice from the deductible the
+ *  desk took earlier, through billing's allocation (append-only). Billing only
+ *  allocates to an issued invoice ZATCA has cleared or reported, so this runs
+ *  when that happens; before it, or with nothing left on the payment, it does
+ *  nothing. Safe to call more than once. */
+export async function allocateDeductiblePayment(tx: Tx, principal: Principal, jobCardId: string, meta: Meta): Promise<boolean> {
+  const [claim] = await tx
+    .select()
+    .from(insuranceClaims)
+    .where(and(eq(insuranceClaims.jobCardId, jobCardId), isNull(insuranceClaims.deletedAt), sql`${insuranceClaims.deductiblePaymentId} is not null`))
+    .limit(1)
+  if (!claim?.deductiblePaymentId) return false
+  const [job] = await tx.select({ customerId: jobCards.customerId }).from(jobCards).where(eq(jobCards.id, jobCardId)).limit(1)
+  if (!job?.customerId) return false
+  const [invoice] = await tx
+    .select()
+    .from(invoices)
+    .where(
+      and(
+        eq(invoices.jobCardId, jobCardId),
+        eq(invoices.customerId, job.customerId),
+        isNull(invoices.deletedAt),
+        inArray(invoices.status, ['unpaid', 'partial', 'overdue']),
+        payerVisibleInvoice(),
+      ),
+    )
+    .limit(1)
+  if (!invoice) return false
+  const [payment] = await tx.select({ id: payments.id, amountHalalas: payments.amountHalalas }).from(payments).where(eq(payments.id, claim.deductiblePaymentId)).limit(1)
+  if (!payment) return false
+  const [used] = await tx
+    .select({ s: sql<string>`coalesce(sum(${paymentAllocations.amountHalalas}), 0)` })
+    .from(paymentAllocations)
+    .where(and(eq(paymentAllocations.paymentId, payment.id), isNull(paymentAllocations.deletedAt)))
+  const amount = Math.min(payment.amountHalalas - Number(used?.s ?? 0), invoice.totalHalalas - invoice.paidHalalas - invoice.creditAppliedHalalas)
+  if (amount <= 0) return false
+  await allocatePayment(tx, principal, payment.id, { mode: 'explicit', allocations: [{ invoiceId: invoice.id, amountHalalas: amount }] }, meta)
+  return true
+}
+
 /* ── I2: the insurer's queue, review and decision ── */
 
 async function claimOfInsurer(tx: Tx, insurerPartnerId: string, claimId: string, forUpdate = false): Promise<{ claim: ClaimRow; job: JobRow }> {
@@ -484,7 +538,7 @@ async function najmState(claim: ClaimRow, plate: string): Promise<'ok' | 'warn' 
 export async function insurerReview(tx: Tx, insurerPartnerId: string, claimId: string): Promise<InsurerReviewView> {
   const { claim, job } = await claimOfInsurer(tx, insurerPartnerId, claimId)
   const version = claim.reviewVersionId ? await loadVersion(tx, claim.reviewVersionId) : null
-  const lines = claimLines(version)
+  const lines = claimLines(version, await damagePhotoIds(tx, job.id))
   const [vehicle] = job.vehicleId ? await tx.select({ plate: vehicles.plate }).from(vehicles).where(eq(vehicles.id, job.vehicleId)).limit(1) : []
   return {
     item: await queueItem(tx, claim, job, version),

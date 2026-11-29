@@ -446,7 +446,7 @@ async function wrongPickupAttempts(tx: Tx, job: JobRow, fleet: FleetRow): Promis
   const [override] = await tx
     .select({ decidedAt: fleetReleaseOverrides.decidedAt })
     .from(fleetReleaseOverrides)
-    .where(and(eq(fleetReleaseOverrides.jobCardId, job.id), eq(fleetReleaseOverrides.status, 'approved'), isNull(fleetReleaseOverrides.deletedAt)))
+    .where(and(eq(fleetReleaseOverrides.jobCardId, job.id), inArray(fleetReleaseOverrides.status, ['approved', 'used']), isNull(fleetReleaseOverrides.deletedAt)))
     .orderBy(desc(fleetReleaseOverrides.decidedAt))
     .limit(1)
   const marks = [fleet.pickupCodeRotatedAt, override?.decidedAt].filter((d): d is Date => d instanceof Date)
