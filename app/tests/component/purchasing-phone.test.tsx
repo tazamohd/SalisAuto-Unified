@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { setViewportWidth } from '@/test-setup'
 import { repository, seedFixtureRows, type PartsNetworkMemberRow, type PurchaseOrderRow } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
@@ -9,7 +10,7 @@ import { PurchaseAgentOrders } from '@/screens/portals/purchase/PurchaseAgentOrd
 import { PurchaseAgentQuotations } from '@/screens/portals/purchase/PurchaseAgentQuotations'
 import { PurchaseAgentSuppliers } from '@/screens/portals/purchase/PurchaseAgentSuppliers'
 import { ProcurementPortal } from '@/screens/network/Procurement'
-import { PartsNetworkMembers } from '@/screens/network/parts-network/members'
+import { PartsNetworkMembers, PartsSupplyNetwork } from '@/screens/network/parts-network/members'
 
 /** The purchasing and supplier screens on a phone (390 × 844).
  *
@@ -136,5 +137,21 @@ describe('PartsNetworkMembers on a phone', () => {
     expect(screen.getByRole('link', { name: '+966500000001' })).toHaveAttribute('href', 'tel:+966500000001')
     expect(screen.getByRole('button', { name: /Add Member/ })).toHaveClass('w-full')
     expect(screen.getAllByRole('button', { name: /Edit/ }).length).toBeGreaterThan(0)
+  })
+})
+
+describe('PartsSupplyNetwork on a phone', () => {
+  it('turns the section tabs into the filter rail and the partners into cards', async () => {
+    seedMember({ name: 'Rail Partner Co.' })
+    setViewportWidth(PHONE)
+    renderWithProviders(<PartsSupplyNetwork />, { route: '/parts-supply-network', role: 'owner' })
+    expect(await screen.findByText('Rail Partner Co.')).toBeInTheDocument()
+    expectPhoneTitle('Parts Supply Network')
+    expect(screen.queryByRole('table')).toBeNull()
+    const partners = screen.getByRole('tab', { name: /Network Partners/ })
+    expect(partners).toHaveAttribute('aria-selected', 'true')
+    await userEvent.setup().click(screen.getByRole('tab', { name: /Shipments/ }))
+    expect(screen.getByRole('tab', { name: /Shipments/ })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.queryByText('Rail Partner Co.')).toBeNull()
   })
 })

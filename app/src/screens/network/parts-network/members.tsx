@@ -5,7 +5,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobileFilterPills, MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -217,6 +217,7 @@ export function PartsSupplyNetwork() {
   const members = useCollection('partsNetworkMembers')
   const orders = useCollection('partsNetworkOrders')
   const [tab, setTab] = useState('partners')
+  const isMobile = useIsMobile()
 
   const tabs = [
     { id: 'partners', label: 'Network Partners', icon: 'Users' },
@@ -268,13 +269,37 @@ export function PartsSupplyNetwork() {
 
   return (
     <>
-      <FeatureHeader
-        icon="Network"
-        title={t('Parts Supply Network')}
-        subtitle={t('Network partners, fulfilment and shipment tracking')}
-      />
+      {isMobile ? (
+        <>
+          <MobilePageHeader
+            icon="Network"
+            title="Parts Supply Network"
+            subtitle="Network partners, fulfilment and shipment tracking"
+          />
+          {/* The three views as the phone's sideways-scrolling filter rail,
+           * each with its row count, instead of the desktop pill tabs. */}
+          <MobileFilterPills
+            label="Section tabs"
+            active={tab}
+            onPick={setTab}
+            pills={[
+              { id: 'partners', label: 'Network Partners', count: memberRows.length },
+              { id: 'fulfillment', label: 'Fulfillment Orders', count: fulfilment.length },
+              { id: 'shipments', label: 'Shipments', count: shipments.length },
+            ]}
+          />
+        </>
+      ) : (
+        <>
+          <FeatureHeader
+            icon="Network"
+            title={t('Parts Supply Network')}
+            subtitle={t('Network partners, fulfilment and shipment tracking')}
+          />
 
-      <TabBar tabs={tabs} value={tab} onChange={setTab} />
+          <TabBar tabs={tabs} value={tab} onChange={setTab} />
+        </>
+      )}
 
       <StatRow
         stats={[
