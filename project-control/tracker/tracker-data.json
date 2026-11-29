@@ -1345,7 +1345,7 @@
           "route": "/cookie-policy",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
