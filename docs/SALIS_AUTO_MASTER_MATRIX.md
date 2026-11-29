@@ -16,8 +16,8 @@
 | AppointmentCalendar | `/appointment-calendar` | app | appointments | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 8 roles | route | PRODUCTION_READY |
 | Appointments | `/appointments` | app | appointments | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 8 roles | route | PRODUCTION_READY |
 | ApprovalInbox | `/approval-inbox` | app | approvals | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 9 roles | route | PRODUCTION_READY |
-| DeclinedJobs | `/declined-jobs` | app | estimates | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | TESTED |
-| CannedJobs | `/canned-jobs` | app | estimates | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | TESTED |
+| DeclinedJobs | `/declined-jobs` | app | estimates | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 10 roles | route | PRODUCTION_READY |
+| CannedJobs | `/canned-jobs` | app | estimates | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 10 roles | route | PRODUCTION_READY |
 | Parts-Catalogue | `/parts-catalogue` | app | inventory | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 9 roles | route | PRODUCTION_READY |
 | Close-The-Month | `/close-the-month` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | TESTED |
 | HealthCheckReport | `/customer-portal/health-check-report` | app | jobcards | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 11 roles | route | PRODUCTION_READY |
@@ -187,7 +187,7 @@
 | Splash | `/splash` | auth | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | SSOLogin | `/ssologin` | auth | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | — | route | PRODUCTION_READY |
 | Subscription | `/subscription` | app | settings | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 4 roles | route | PRODUCTION_READY |
-| SuperAdmin | `/super-admin` | app | superadmin | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 3 roles | route | TESTED |
+| SuperAdmin | `/super-admin` | app | superadmin | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 3 roles | route | PRODUCTION_READY |
 | SupplierPortal | `/supplier-portal` | portal | portalsupplier | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 7 roles | route | PRODUCTION_READY |
 | SupplierPortal · Orders | `/supplier-portal/orders` | portal | portalsupplier | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 7 roles | route | PRODUCTION_READY |
 | SystemIntegrations | `/system-integrations` | app | settings | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 4 roles | route | PRODUCTION_READY |
@@ -256,7 +256,7 @@
 | ClaimSubmit | `/claims/new` | app | insurance | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | PRODUCTION_READY |
 | FleetPlan | `/fleet-plan` | app | vehicles | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 10 roles | route | PRODUCTION_READY |
 | FleetInvoice | `/fleet-invoice` | app | invoices | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 8 roles | route | PRODUCTION_READY |
-| FleetPortal | `/fleet-portal` | app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | TESTED |
+| FleetPortal | `/fleet-portal` | app | portalcustomer | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 8 roles | route | PRODUCTION_READY |
 | NewCustomer | `/customers/new` | app | customers | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 9 roles | route | PRODUCTION_READY |
 | Quotes | `/quotes` | app | estimates | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 10 roles | route | PRODUCTION_READY |
 | Quote-New | `/quotes/new` | app | estimates | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 10 roles | route | PRODUCTION_READY |
@@ -264,17 +264,17 @@
 | RecordPayment | `/invoice-payment` | app | payments | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | TESTED |
 | Report-Export | `/report-export` | app | reports | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
 | Accounting-Dashboard | `/accounting` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | TESTED |
-| Notification-Settings | `/notification-settings` | app | settings | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 4 roles | route | TESTED |
-| System-Status | `/system-status` | app | settings | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 4 roles | route | TESTED |
+| Notification-Settings | `/notification-settings` | app | settings | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 4 roles | route | PRODUCTION_READY |
+| System-Status | `/system-status` | app | settings | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 4 roles | route | PRODUCTION_READY |
 | Part-Detail | `/part-detail` | app | inventory | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 9 roles | route | PRODUCTION_READY |
 | Goods-Receipt | `/goods-receipt` | app | procurement | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 8 roles | route | PRODUCTION_READY |
 | EstimateApproval | `/estimate-approval` | public | ungated | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | TESTED |
 | WaitingRoomBoard | `/waiting-room` | public | ungated | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
 | SharedVehicleHistory | `/shared-vehicle-history` | public | ungated | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
-| Dashboard Home | `/dashboard-home` | app | dashboard | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 13 roles | route | TESTED |
+| Dashboard Home | `/dashboard-home` | app | dashboard | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 13 roles | route | PRODUCTION_READY |
 | Welcome Page | `/welcome-page` | app | dashboard | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 13 roles | route | PRODUCTION_READY |
-| Dashboard Main | `/dashboard-main` | app | dashboard | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 13 roles | route | TESTED |
-| Customers List | `/customers-list` | app | customers | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 9 roles | route | TESTED |
+| Dashboard Main | `/dashboard-main` | app | dashboard | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 13 roles | route | PRODUCTION_READY |
+| Customers List | `/customers-list` | app | customers | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 9 roles | route | PRODUCTION_READY |
 | Customer Loyalty | `/customer-loyalty` | app | crm | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
 | Customer Reviews Ratings | `/customer-reviews-ratings` | app | crm | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
 | Referral Program | `/referral-program` | app | crm | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
@@ -286,7 +286,7 @@
 | AI Scheduling | `/ai-scheduling` | app | appointments | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 8 roles | route | PRODUCTION_READY |
 | Smart Assignment | `/smart-assignment` | app | jobcards | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 11 roles | route | PRODUCTION_READY |
 | Routing Optimizer | `/routing-optimizer` | app | jobcards | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 11 roles | route | PRODUCTION_READY |
-| Vehicles List | `/vehicles-list` | app | vehicles | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | TESTED |
+| Vehicles List | `/vehicles-list` | app | vehicles | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 10 roles | route | PRODUCTION_READY |
 | Vehicle Inspections | `/vehicle-inspections` | app | jobcards | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 11 roles | route | PRODUCTION_READY |
 | Vehicle Checklist | `/vehicle-checklist` | app | jobcards | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 11 roles | route | PRODUCTION_READY |
 | Vehicle History | `/vehicle-history` | app | vehicles | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 10 roles | route | PRODUCTION_READY |
@@ -389,8 +389,8 @@
 | Staff Directory | `/staff-directory` | app | hr | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | PRODUCTION_READY |
 | Staff Scheduling | `/staff-scheduling` | app | technicians | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 9 roles | route | PRODUCTION_READY |
 | Staff Performance Review | `/staff-performance-review` | app | dashboard | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 13 roles | route | TESTED |
-| Timesheet Management | `/timesheet-management` | app | hr | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | TESTED |
-| Timeclock Payroll | `/timeclock-payroll` | app | hr | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | TESTED |
+| Timesheet Management | `/timesheet-management` | app | hr | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | PRODUCTION_READY |
+| Timeclock Payroll | `/timeclock-payroll` | app | hr | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | PRODUCTION_READY |
 | Payroll Management | `/payroll-management` | app | hr | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | PRODUCTION_READY |
 | Leave Requests | `/leave-requests` | app | hr | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | PRODUCTION_READY |
 | Training LMS | `/training-lms` | app | hr | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | TESTED |
@@ -464,7 +464,7 @@
 | System Settings | `/system-settings` | app | settings | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 4 roles | route | PRODUCTION_READY |
 | User Settings | `/user-settings` | app | dashboard | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 13 roles | route | PRODUCTION_READY |
 | Security Settings | `/security-settings` | app | settings | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 4 roles | route | PRODUCTION_READY |
-| Role Management | `/role-management` | app | admin | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 4 roles | route | TESTED |
+| Role Management | `/role-management` | app | admin | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 4 roles | route | PRODUCTION_READY |
 | Tasks | `/tasks` | app | crm | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
 | Task Management | `/task-management` | app | crm | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 6 roles | route | PRODUCTION_READY |
 | Tools | `/tools` | app | inventory | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 9 roles | route | PRODUCTION_READY |

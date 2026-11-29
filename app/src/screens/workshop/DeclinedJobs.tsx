@@ -9,6 +9,11 @@ import { Money, formatSar } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { Search } from '@/components/ui/Search'
+import { FilterSheet } from '@/components/shell/FilterSheet'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
+import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useUpdate, type RowOf } from '@/data/useCollection'
@@ -74,7 +79,12 @@ const REASON_LABEL: Record<string, string> = {
  *
  *  The revenue summary is server-computed (`GET /reports/declined-jobs`,
  *  §A10): "lost" sums every row still in an active decline state, "recovered"
- *  sums `approved_later` — a customer who said no and then said yes. */
+ *  sums `approved_later` — a customer who said no and then said yes.
+ *
+ *  Below 860px the search comes first (the server's own `q`, so it reaches
+ *  every declined line), the status filter moves into a sheet and each record
+ *  is one card with its follow-up controls full width. The figures at the top
+ *  never follow the search. */
 export function DeclinedJobs() {
   const { t } = usePreferences()
   /* Action-level RBAC (S3-3): the follow-up PATCH goes through the generic
@@ -96,15 +106,26 @@ export function DeclinedJobs() {
     retry: false,
   })
 
+  const isMobile = useIsMobile()
+  const [search, setSearch] = useState('')
+  const debounced = useDebouncedValue(search.trim())
+  const needle = isMobile ? debounced : ''
+  const found = useCollection(
+    'declinedJobs',
+    { pageSize: 100, sort: 'declinedAt:desc', q: needle },
+    { enabled: needle !== '', keepPrevious: true },
+  )
+
   const rows = (jobs.data ?? []) as readonly DeclinedJob[]
+  const listed = needle ? ((found.data ?? []) as readonly DeclinedJob[]) : rows
   const shown = useMemo(
     () =>
       filter === 'all'
-        ? rows
+        ? listed
         : filter === 'open'
-          ? rows.filter((row) => OPEN_STATUSES.has(row.status))
-          : rows.filter((row) => row.status === filter),
-    [rows, filter]
+          ? listed.filter((row) => OPEN_STATUSES.has(row.status))
+          : listed.filter((row) => row.status === filter),
+    [listed, filter]
   )
 
   async function setFollowUp(job: DeclinedJob, patch: Partial<Pick<DeclinedJob, 'status' | 'followUpDate'>>) {
@@ -142,13 +163,142 @@ export function DeclinedJobs() {
     },
   ]
 
-  return (
-    <div className="flex max-w-[1240px] animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-      <PageHeader
-        icon="CircleX"
-        title={t('Declined Jobs')}
-        subtitle={t('Work customers said no to — tracked for follow-up, not forgotten')}
+  const filterOptions = [
+    { value: 'open' as const, label: t('Open') },
+    { value: 'all' as const, label: t('All') },
+    ...STATUS_OPTIONS.map((s) => ({ value: s, label: t(STATUS_LABEL[s]) })),
+  ]
+
+  /** One record's three parts: what was declined, what it was worth, and the
+   *  follow-up controls. Both layouts draw the same three. */
+  function parts(job: DeclinedJob) {
+    const tone = SEVERITY_TONE[job.safetySeverity] ?? SEVERITY_TONE.monitor!
+    const busy = update.isPending && update.variables?.id === (job._id!)
+    return (
+      <>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[13px] font-bold text-heading">{job.customer}</span>
+            <Badge background={tone.bg} color={tone.fg}>
+              {t(job.safetySeverity)}
+            </Badge>
+            <Badge background="var(--tint-blue)" color="var(--salis-blue)">
+              {t(REASON_LABEL[job.reasonCategory] ?? job.reasonCategory)}
+            </Badge>
+          </div>
+          <p className="mt-1 text-[13px] text-body">{job.description}</p>
+          <p className="mt-0.5 text-[11px] text-muted">{job.vehicle}</p>
+          {job.reasonNotes ? <p className="mt-1 text-[11px] italic text-muted">{job.reasonNotes}</p> : null}
+        </div>
+
+        <div className={isMobile ? 'flex items-center justify-between gap-2' : 'min-w-[88px] flex-shrink-0 text-end'}>
+          <Money sar={job.valueHalalas / 100} className="text-sm font-extrabold text-heading" />
+          <p className={isMobile ? 'm-0' : 'mt-1'}>
+            <StatusBadge value={job.status} label={t(STATUS_LABEL[job.status as (typeof STATUS_OPTIONS)[number]] ?? job.status)} />
+          </p>
+        </div>
+
+        {mayFollowUp ? (
+          <div className={isMobile ? 'flex flex-col gap-2' : 'flex flex-shrink-0 flex-col gap-1.5'}>
+            <Select
+              aria-label={t('Follow-up status')}
+              value={job.status}
+              disabled={busy}
+              className={isMobile ? 'w-full' : undefined}
+              onChange={(event) => void setFollowUp(job, { status: event.target.value as DeclinedJob['status'] })}
+            >
+              {STATUS_OPTIONS.map((s) => (
+                <option key={s} value={s}>
+                  {t(STATUS_LABEL[s])}
+                </option>
+              ))}
+            </Select>
+            <input
+              type="date"
+              aria-label={t('Follow-up date')}
+              value={job.followUpDate ?? ''}
+              disabled={busy}
+              onChange={(event) => void setFollowUp(job, { followUpDate: event.target.value || null })}
+              className={
+                (isMobile ? 'h-11 w-full min-w-0 ' : 'h-9 ') +
+                'rounded border border-border bg-card px-2.5 text-[12px] text-heading outline-none focus:border-salis-blue focus:shadow-[0_0_0_3px_rgba(10,94,215,.15)]'
+              }
+            />
+          </div>
+        ) : null}
+      </>
+    )
+  }
+
+  const nothing = (
+    <Card className="p-4">
+      <EmptyState
+        icon="ThumbsUp"
+        title={t('Nothing here')}
+        description={t(
+          needle ? 'Nothing matches the current filters.' : 'Declined estimate lines show up here automatically, with nothing to add by hand.'
+        )}
       />
+    </Card>
+  )
+
+  const list = needle && found.isError ? (
+    <ErrorState title={t("Couldn't load this")} description={found.error?.message} onRetry={() => void found.refetch()} />
+  ) : needle && found.isLoading ? (
+    <Loading label={t('Loading declined jobs...')} />
+  ) : shown.length === 0 ? (
+    nothing
+  ) : isMobile ? (
+    <ul className="m-0 flex list-none flex-col gap-3 p-0">
+      {shown.map((job) => (
+        <li key={job._id!}>
+          <Card className="flex min-w-0 flex-col gap-3 p-3.5">{parts(job)}</Card>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <Card className="overflow-hidden p-0">
+      <ul className="m-0 flex list-none flex-col p-0">
+        {shown.map((job, index) => (
+          <li
+            key={job._id!}
+            className={
+              'flex flex-wrap items-start gap-3 p-3.5 sm:flex-nowrap ' +
+              (index ? 'border-0 border-t border-solid border-border' : '')
+            }
+          >
+            {parts(job)}
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+
+  return (
+    <div
+      className={
+        isMobile
+          ? 'flex min-w-0 flex-col gap-4'
+          : 'flex max-w-[1240px] animate-fade-up flex-col gap-4 motion-reduce:animate-none'
+      }
+    >
+      {isMobile ? (
+        <>
+          <MobilePageHeader
+            icon="CircleX"
+            title="Declined Jobs"
+            subtitle="Work customers said no to — tracked for follow-up, not forgotten"
+          />
+          <Search value={search} onChange={setSearch} placeholder={t('Search declined jobs...')} className="w-full" />
+          <FilterSheet options={filterOptions} value={filter} onChange={setFilter} />
+        </>
+      ) : (
+        <PageHeader
+          icon="CircleX"
+          title={t('Declined Jobs')}
+          subtitle={t('Work customers said no to — tracked for follow-up, not forgotten')}
+        />
+      )}
 
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         {stats.map((s) => (
@@ -173,88 +323,20 @@ export function DeclinedJobs() {
         </div>
       ) : null}
 
-      <ChipGroup label={t('Filter')}>
-        <Chip label={t('Open')} selected={filter === 'open'} onToggle={() => setFilter('open')} />
-        <Chip label={t('All')} selected={filter === 'all'} onToggle={() => setFilter('all')} />
-        {STATUS_OPTIONS.map((s) => (
-          <Chip key={s} label={t(STATUS_LABEL[s])} selected={filter === s} onToggle={() => setFilter(s)} />
-        ))}
-      </ChipGroup>
-
-      {shown.length === 0 ? (
-        <Card className="p-4">
-          <EmptyState
-            icon="ThumbsUp"
-            title={t('Nothing here')}
-            description={t('Declined estimate lines show up here automatically, with nothing to add by hand.')}
-          />
-        </Card>
-      ) : (
-        <Card className="overflow-hidden p-0">
-          <ul className="m-0 flex list-none flex-col p-0">
-            {shown.map((job, index) => {
-              const tone = SEVERITY_TONE[job.safetySeverity] ?? SEVERITY_TONE.monitor!
-              const busy = update.isPending && update.variables?.id === (job._id!)
-              return (
-                <li
-                  key={job._id!}
-                  className={
-                    'flex flex-wrap items-start gap-3 p-3.5 sm:flex-nowrap ' +
-                    (index ? 'border-0 border-t border-solid border-border' : '')
-                  }
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[13px] font-bold text-heading">{job.customer}</span>
-                      <Badge background={tone.bg} color={tone.fg}>
-                        {t(job.safetySeverity)}
-                      </Badge>
-                      <Badge background="var(--tint-blue)" color="var(--salis-blue)">
-                        {t(REASON_LABEL[job.reasonCategory] ?? job.reasonCategory)}
-                      </Badge>
-                    </div>
-                    <p className="mt-1 text-[13px] text-body">{job.description}</p>
-                    <p className="mt-0.5 text-[11px] text-muted">{job.vehicle}</p>
-                    {job.reasonNotes ? <p className="mt-1 text-[11px] italic text-muted">{job.reasonNotes}</p> : null}
-                  </div>
-
-                  <div className="min-w-[88px] flex-shrink-0 text-end">
-                    <Money sar={job.valueHalalas / 100} className="text-sm font-extrabold text-heading" />
-                    <p className="mt-1">
-                      <StatusBadge value={job.status} label={t(STATUS_LABEL[job.status as (typeof STATUS_OPTIONS)[number]] ?? job.status)} />
-                    </p>
-                  </div>
-
-                  {mayFollowUp ? (
-                  <div className="flex flex-shrink-0 flex-col gap-1.5">
-                    <Select
-                      aria-label={t('Follow-up status')}
-                      value={job.status}
-                      disabled={busy}
-                      onChange={(event) => void setFollowUp(job, { status: event.target.value as DeclinedJob['status'] })}
-                    >
-                      {STATUS_OPTIONS.map((s) => (
-                        <option key={s} value={s}>
-                          {t(STATUS_LABEL[s])}
-                        </option>
-                      ))}
-                    </Select>
-                    <input
-                      type="date"
-                      aria-label={t('Follow-up date')}
-                      value={job.followUpDate ?? ''}
-                      disabled={busy}
-                      onChange={(event) => void setFollowUp(job, { followUpDate: event.target.value || null })}
-                      className="h-9 rounded border border-border bg-card px-2.5 text-[12px] text-heading outline-none focus:border-salis-blue focus:shadow-[0_0_0_3px_rgba(10,94,215,.15)]"
-                    />
-                  </div>
-                  ) : null}
-                </li>
-              )
-            })}
-          </ul>
-        </Card>
+      {isMobile ? null : (
+        <ChipGroup label={t('Filter')}>
+          {filterOptions.map((option) => (
+            <Chip
+              key={option.value}
+              label={option.label}
+              selected={filter === option.value}
+              onToggle={() => setFilter(option.value)}
+            />
+          ))}
+        </ChipGroup>
       )}
+
+      {list}
     </div>
   )
 }
