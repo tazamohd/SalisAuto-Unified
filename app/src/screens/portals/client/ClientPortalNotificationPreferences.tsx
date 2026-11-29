@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Toggle } from '@/components/ui/Toggle'
 import { EmptyState, Loading } from '@/components/ui/States'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
   customerNotificationPreferencesApi,
@@ -41,6 +42,7 @@ type Row = { event: NotificationEvent; enabled: (channel: NotificationChannel) =
 
 export function ClientPortalNotificationPreferences() {
   const { t, language } = usePreferences()
+  const isMobile = useIsMobile()
   const client = useQueryClient()
 
   const queryKey = ['customer-app', 'notification-preferences']
@@ -190,20 +192,57 @@ export function ClientPortalNotificationPreferences() {
     </td>
   )
 
+  /* The phone composition of the same switches: a 4-column grid of toggles
+   * does not fit 390 px, so each kind of message is its own card and its
+   * three channels are labelled rows, every switch a full-width row a thumb
+   * can hit. Same rows, same labels, same writes as the table. */
+  const phoneEvents: Array<{ row: Row; title: string; labels: Record<NotificationChannel, string> }> = [
+    { row: rows.service, title: t('Service updates'), labels: { sms: t('Service updates by SMS'), email: t('Service updates by email'), whatsapp: t('Service updates by WhatsApp') } },
+    { row: rows.estimate, title: t('Estimates'), labels: { sms: t('Estimates by SMS'), email: t('Estimates by email'), whatsapp: t('Estimates by WhatsApp') } },
+    { row: rows.invoice, title: t('Invoices'), labels: { sms: t('Invoices by SMS'), email: t('Invoices by email'), whatsapp: t('Invoices by WhatsApp') } },
+    { row: rows.appointment, title: t('Appointments'), labels: { sms: t('Appointments by SMS'), email: t('Appointments by email'), whatsapp: t('Appointments by WhatsApp') } },
+    { row: rows.message, title: t('Messages'), labels: { sms: t('Messages by SMS'), email: t('Messages by email'), whatsapp: t('Messages by WhatsApp') } },
+  ]
+  const channelNames: Array<[NotificationChannel, string]> = [
+    ['sms', t('SMS')],
+    ['email', t('Email')],
+    ['whatsapp', t('WhatsApp')],
+  ]
+  const phoneSwitches = (
+    <ul className="m-0 grid list-none gap-3 p-0">
+      {phoneEvents.map(({ row, title: eventTitle, labels }) => (
+        <li key={row.event} className="rounded-lg border border-border p-3">
+          <p className="m-0 mb-1 text-sm font-semibold text-heading">{eventTitle}</p>
+          {channelNames.map(([channel, name]) => (
+            <div key={channel} className="flex min-h-11 items-center justify-between gap-3 border-t border-border/40 first-of-type:border-t-0">
+              <span className="text-sm text-body">{name}</span>
+              <Toggle
+                on={row.enabled(channel)}
+                onToggle={() => row.toggle(channel, !row.enabled(channel))}
+                label={labels[channel]}
+                disabled={busy}
+              />
+            </div>
+          ))}
+        </li>
+      ))}
+    </ul>
+  )
+
   const decidedLine = (channel: NotificationChannel): ReactNode => {
     const consent = consentFor(channel)
     if (!consent?.decidedAt) return <>{t('No decision recorded yet.')}</>
     return (
       <>
-        {new Date(consent.decidedAt).toLocaleDateString(language === 'en' ? 'en' : 'ar')} Â· {consent.policyVersion}
+        {new Date(consent.decidedAt).toLocaleDateString(language === 'en' ? 'en' : 'ar')} · {consent.policyVersion}
       </>
     )
   }
 
   return (
     <PortalPage icon="Bell" title={title} subtitle={subtitle}>
-      <div className="grid grid-cols-1 gap-6">
-        <Card className="p-6">
+      <div className={isMobile ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 gap-6'}>
+        <Card className={isMobile ? 'p-4' : 'p-6'}>
           <div className="mb-1 flex items-center gap-2">
             <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden>
               <Icon name="SlidersHorizontal" size={16} />
@@ -216,6 +255,7 @@ export function ClientPortalNotificationPreferences() {
             )}
           </p>
 
+          {isMobile ? phoneSwitches : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-sm">
               <caption className="sr-only">{t('Contact preferences')}</caption>
@@ -279,9 +319,10 @@ export function ClientPortalNotificationPreferences() {
               </tbody>
             </table>
           </div>
+          )}
         </Card>
 
-        <Card className="p-6">
+        <Card className={isMobile ? 'p-4' : 'p-6'}>
           <div className="mb-1 flex items-center gap-2">
             <span className="flex rounded-lg bg-tint-orange p-1.5 text-salis-orange" aria-hidden>
               <Icon name="Megaphone" size={16} />
@@ -298,7 +339,7 @@ export function ClientPortalNotificationPreferences() {
             <div className="flex items-center justify-between gap-3 border-b border-border/40 pb-3">
               <div className="min-w-0">
                 <p className="m-0 text-sm text-heading">
-                  {t('Allow marketing')} Â· {t('SMS')}
+                  {t('Allow marketing')} · {t('SMS')}
                 </p>
                 <p className="m-0 text-[13px] text-muted">{decidedLine('sms')}</p>
               </div>
@@ -315,7 +356,7 @@ export function ClientPortalNotificationPreferences() {
             <div className="flex items-center justify-between gap-3 border-b border-border/40 pb-3">
               <div className="min-w-0">
                 <p className="m-0 text-sm text-heading">
-                  {t('Allow marketing')} Â· {t('Email')}
+                  {t('Allow marketing')} · {t('Email')}
                 </p>
                 <p className="m-0 text-[13px] text-muted">{decidedLine('email')}</p>
               </div>
@@ -332,7 +373,7 @@ export function ClientPortalNotificationPreferences() {
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="m-0 text-sm text-heading">
-                  {t('Allow marketing')} Â· {t('WhatsApp')}
+                  {t('Allow marketing')} · {t('WhatsApp')}
                 </p>
                 <p className="m-0 text-[13px] text-muted">{decidedLine('whatsapp')}</p>
               </div>

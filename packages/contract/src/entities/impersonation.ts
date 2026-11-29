@@ -49,10 +49,16 @@ export const IMPERSONATION_DEFAULT_MINUTES = 30
  *
  *  No `orgId`: the target user's id names its organization, and accepting an
  *  org from the caller would let a mismatched pair name a user in one tenant
- *  while filing the record under another. */
+ *  while filing the record under another.
+ *
+ *  `expectOrgId` is not that. It files nothing and chooses nothing: when it is
+ *  sent and the target user is not in that organization, the start is refused
+ *  before any session, token or record exists. A console opened on one tenant
+ *  sends it so a pasted id from another tenant cannot open a session at all. */
 export const impersonationStart = z
   .object({
     userId: ulid,
+    expectOrgId: ulid.optional(),
     reason: z
       .string()
       .trim()

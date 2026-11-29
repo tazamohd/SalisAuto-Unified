@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Toggle } from '@/components/ui/Toggle'
 import { EmptyState, Loading } from '@/components/ui/States'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { portalApi, type CustomerPortalProfile, type PortalProfilePatch } from '@/data/repository'
@@ -28,6 +29,7 @@ import { LiveOnlyNotice, PortalLoadError, PortalPage, writeErrorMessage } from '
 export function ClientPortalProfile() {
   const { t } = usePreferences()
   const { userName } = useSession()
+  const isMobile = useIsMobile()
   const client = useQueryClient()
 
   const profile = useQuery<CustomerPortalProfile>({
@@ -120,8 +122,10 @@ export function ClientPortalProfile() {
 
   return (
     <PortalPage icon="User" title={t('My Profile')} subtitle={t('Account details and preferences')}>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card className="p-6">
+      {/* A phone stacks the two cards a step tighter, and the save action spans
+       * the form at the full touch height. */}
+      <div className={isMobile ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 gap-6 lg:grid-cols-2'}>
+        <Card className={isMobile ? 'p-4' : 'p-6'}>
           <div className="mb-4 flex items-center gap-2">
             <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="User" size={16} /></span>
             <h2 className="text-sm font-semibold text-heading">{t('Personal Information')}</h2>
@@ -139,7 +143,7 @@ export function ClientPortalProfile() {
           </dl>
         </Card>
 
-        <Card className="p-6">
+        <Card className={isMobile ? 'p-4' : 'p-6'}>
           <div className="mb-4 flex items-center gap-2">
             <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="SlidersHorizontal" size={16} /></span>
             <h2 className="text-sm font-semibold text-heading">{t('Contact preferences')}</h2>
@@ -193,8 +197,8 @@ export function ClientPortalProfile() {
             {saved && !save.isPending ? (
               <p role="status" className="m-0 text-[13px] text-salis-blue">{t('Your preferences were saved.')}</p>
             ) : null}
-            <div className="flex justify-end">
-              <Button type="submit" disabled={save.isPending}>
+            <div className={isMobile ? 'flex' : 'flex justify-end'}>
+              <Button type="submit" className={isMobile ? 'w-full' : undefined} disabled={save.isPending}>
                 <Icon name="Save" size={15} />
                 {t('Save changes')}
               </Button>

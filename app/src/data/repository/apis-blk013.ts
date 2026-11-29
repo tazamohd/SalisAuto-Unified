@@ -208,6 +208,16 @@ export interface PlatformAuditRow {
   entityId: string | null
   orgName: string | null
   reason: string | null
+  /* Optional so a caller built before the feed carried them still compiles;
+   * the server always sends them (null when the row has none). */
+  ip?: string | null
+  /** The row's recorded state before and after the act, as stored (JSON). */
+  before?: unknown
+  after?: unknown
+  requestId?: string | null
+  /** The operator who actually acted, when the act was taken while
+   *  impersonating `actorId` (OC-07). */
+  impersonatorId?: string | null
   at: string
 }
 
@@ -231,7 +241,7 @@ export interface PlatformApi {
     id: string,
     body: { reason?: string; version?: number },
   ): Promise<PlatformOrganizationDetail['organization']>
-  listAudit(query?: { orgId?: string; limit?: number; before?: string }): Promise<{ rows: PlatformAuditRow[] }>
+  listAudit(query?: { orgId?: string; limit?: number; before?: string; beforeId?: string }): Promise<{ rows: PlatformAuditRow[] }>
 }
 
 /** `undefined` and empty values are dropped rather than sent as `q=`. */
