@@ -18526,8 +18526,7 @@
       "shell": "CustomerAppShell",
       "module": "portalcustomer",
       "permissions": [
-        "customer:vcex",
-        "test:vcedax"
+        "customer:vcex"
       ],
       "category": "PRODUCT",
       "domain": "workshop",

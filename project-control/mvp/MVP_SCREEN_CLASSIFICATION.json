@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22",
+  "generatedAt": "2026-11-29",
   "source": "project-control/MASTER_REGISTRY.json + CAPABILITY_REGISTRY.json + API_REGISTRY.json",
   "rule": {
     "screenAttribution": "surface, then permission module, then domain",
@@ -11,17 +11,17 @@
     }
   },
   "totals": {
-    "screens": 471,
+    "screens": 474,
     "endpoints": 1561,
     "byDeliveryClass": {
-      "DONE": 360,
+      "DONE": 363,
       "NEEDS OWNERSHIP FIX": 50,
       "POST-MVP": 28,
       "EXTERNAL DEPENDENCY": 9,
       "FUTURE": 24
     },
     "byScopeClass": {
-      "MVP": 303,
+      "MVP": 306,
       "FULL": 140,
       "REFERENCE": 28
     },
@@ -37,17 +37,17 @@
       "CAP-CRM": 30,
       "CAP-CUSTOMERAPP": 11,
       "CAP-CUSTOMERS": 5,
-      "CAP-PORTALS": 42,
+      "CAP-PORTALS": 43,
       "CAP-HR": 22,
       "CAP-VEHICLES": 19,
       "CAP-DESIGNSYSTEM": 28,
       "CAP-BILLING": 13,
       "CAP-WEBSITE": 43,
-      "CAP-PROCUREMENT": 17
+      "CAP-PROCUREMENT": 19
     },
     "bySurface": {
       "auth": 30,
-      "app": 345,
+      "app": 348,
       "call-center": 2,
       "customer-app": 11,
       "portal": 9,
@@ -59,8 +59,8 @@
   },
   "reconciliation": {
     "screens": {
-      "total": 471,
-      "attributed": 471,
+      "total": 474,
+      "attributed": 474,
       "ok": true
     },
     "endpoints": {
@@ -726,7 +726,7 @@
       "route": "/customer-app/loans",
       "domain": "customerapp",
       "accountAbilityOwner": "16",
-      "repoStatus": "PRODUCTION_READY",
+      "repoStatus": "TESTED",
       "dataBacked": true,
       "deliveryClassification": "DONE",
       "scopeClass": "FULL",
@@ -3163,7 +3163,7 @@
       "route": "/supplier-portal/orders",
       "domain": "portals",
       "accountAbilityOwner": "16",
-      "repoStatus": "TESTED",
+      "repoStatus": "PRODUCTION_READY",
       "dataBacked": true,
       "deliveryClassification": "DONE",
       "scopeClass": "MVP",
@@ -4439,6 +4439,54 @@
       "domain": "workshop",
       "accountAbilityOwner": "08",
       "repoStatus": "PRODUCTION_READY",
+      "dataBacked": true,
+      "deliveryClassification": "DONE",
+      "scopeClass": "MVP",
+      "slice": "ALL",
+      "sliceScope": "MVP_REQUIRED",
+      "journeys": []
+    },
+    {
+      "screenId": "D-Parts-Desk",
+      "capability": "CAP-PROCUREMENT",
+      "surface": "app",
+      "module": "procurement",
+      "route": "/parts-desk",
+      "domain": "workshop",
+      "accountAbilityOwner": "08",
+      "repoStatus": "TESTED",
+      "dataBacked": true,
+      "deliveryClassification": "DONE",
+      "scopeClass": "MVP",
+      "slice": "ALL",
+      "sliceScope": "MVP_REQUIRED",
+      "journeys": []
+    },
+    {
+      "screenId": "D-Parts-Receiving",
+      "capability": "CAP-PROCUREMENT",
+      "surface": "app",
+      "module": "procurement",
+      "route": "/parts-receiving",
+      "domain": "workshop",
+      "accountAbilityOwner": "08",
+      "repoStatus": "TESTED",
+      "dataBacked": true,
+      "deliveryClassification": "DONE",
+      "scopeClass": "MVP",
+      "slice": "ALL",
+      "sliceScope": "MVP_REQUIRED",
+      "journeys": []
+    },
+    {
+      "screenId": "D-Parts-Approval",
+      "capability": "CAP-PORTALS",
+      "surface": "app",
+      "module": "portalcustomer",
+      "route": "/customer-app/parts-approval",
+      "domain": "workshop",
+      "accountAbilityOwner": "08",
+      "repoStatus": "TESTED",
       "dataBacked": true,
       "deliveryClassification": "DONE",
       "scopeClass": "MVP",

@@ -113,7 +113,7 @@ export const SCREEN_ROLES: Readonly<Record<string, readonly string[]>> = {
    * hold `portalcustomer:v` for support, but a staff session has no business
    * approving a customer's parts, and a customer must not see the staff views
    * (Parts-Desk, Parts-Receiving), which sit on `procurement`. */
-  'Parts-Approval': ['customer', 'test'],
+  'Parts-Approval': ['customer'],
 }
 
 /** The design-reference pages: fixture content, no tenant data, no module to

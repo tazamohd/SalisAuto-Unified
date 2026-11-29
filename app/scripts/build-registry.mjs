@@ -2098,7 +2098,7 @@ const PORTAL_SURFACE = ['portalcustomer', 'portaltech', 'portalsupplier', 'porta
 const SELF_SCOPED = new Set(ROLES.filter((r) => r.scope === 'self').map((r) => r.id))
 /** Kept in step with `SCREEN_ROLES` in `src/data/rbac.ts`: screens only some
  *  of a module's holders may open. */
-const SCREEN_ROLES = { Backup: ['owner'], 'Data-Backup': ['owner'], 'Parts-Approval': ['customer', 'test'] }
+const SCREEN_ROLES = { Backup: ['owner'], 'Data-Backup': ['owner'], 'Parts-Approval': ['customer'] }
 
 const permissionsFor = (screen) => {
   const mod = SCREEN_MODULE[screen]
