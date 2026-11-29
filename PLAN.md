@@ -1,6 +1,6 @@
 # PLAN — Fleet · Insurance · Spare Parts (live task board)
 
-Status: **Phase 1 — Waves 1–3 reviewed (all PASS). Wave 3 live run done; 5 live defects fixed and re-reviewed (PASS). Final acceptance pass against HANDOFF §11 remaining.** Plan and §7 decisions approved 2026-11-29.
+Status: **Phase 1 — Waves 1–3 reviewed (all PASS). Wave 3 live run done; 5 live defects fixed and re-reviewed (PASS). Acceptance pass against HANDOFF §11 done (reviewer ACCEPT); browser-measured accessibility defects fixed.** Plan and §7 decisions approved 2026-11-29.
 Sources: `salis-auto-handoff/HANDOFF.md` (behaviour), `salis-auto-handoff/design-system/tokens.json` (look), `AGENTS.md` (repo rules, win on conflict — see §6).
 
 ## 0. Key finding: this is an extension, not a greenfield build

@@ -478,6 +478,30 @@ describe('I2 · Insurer assessor review', () => {
     }
   })
 
+  it('scrolls a focused decision control into its card with room for the focus ring, in both directions', async () => {
+    api.insurerReview.mockResolvedValue(review())
+    renderScreen(InsurerReview, { role: 'insurer_assessor' as never, route: ROUTE_I2 })
+    const select = await screen.findByLabelText(/Decision · Front bumper/)
+    const box = select.closest('.overflow-x-auto') as HTMLElement
+    const rect = (left: number, right: number) => ({ left, right, top: 0, bottom: 44, width: right - left, height: 44, x: left, y: 0, toJSON: () => ({}) }) as DOMRect
+    vi.spyOn(box, 'getBoundingClientRect').mockReturnValue(rect(100, 600))
+    /* Past the right edge: scrolled so the control ends 8px inside it. */
+    const spy = vi.spyOn(select, 'getBoundingClientRect').mockReturnValue(rect(520, 640))
+    box.scrollLeft = 0
+    fireEvent.focus(select)
+    expect(box.scrollLeft).toBe(640 + 8 - 600)
+    /* Past the left edge (right-to-left layouts scroll negative). */
+    spy.mockReturnValue(rect(90, 210))
+    box.scrollLeft = 0
+    fireEvent.focus(select)
+    expect(box.scrollLeft).toBe(90 - 8 - 100)
+    /* Already inside with room: untouched. */
+    spy.mockReturnValue(rect(200, 320))
+    box.scrollLeft = 5
+    fireEvent.focus(select)
+    expect(box.scrollLeft).toBe(5)
+  })
+
   it('asks the server for the supplementary queue', async () => {
     renderScreen(InsurerReview, { role: 'insurer_assessor' as never, route: '/insurer-portal/review' })
     await screen.findByTestId('insurer-queue')

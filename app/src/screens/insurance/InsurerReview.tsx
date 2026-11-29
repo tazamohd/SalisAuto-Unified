@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type FocusEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -82,6 +82,21 @@ export function InsurerReview() {
       </div>
     </div>
   )
+}
+
+/** The decision table is wider than its card at desktop width and scrolls
+ *  inside it. A control that takes focus is scrolled into the card with room
+ *  for its 3 px ring and 2 px offset on both sides, in either writing
+ *  direction, so the ring is never clipped by the scroll container. */
+const RING_ROOM_PX = 8
+function keepFocusRingVisible(event: FocusEvent<HTMLElement>) {
+  const target = event.target as HTMLElement
+  const box = target.closest<HTMLElement>('.overflow-x-auto')
+  if (!box) return
+  const inner = target.getBoundingClientRect()
+  const outer = box.getBoundingClientRect()
+  if (inner.left - RING_ROOM_PX < outer.left) box.scrollLeft += inner.left - RING_ROOM_PX - outer.left
+  else if (inner.right + RING_ROOM_PX > outer.right) box.scrollLeft += inner.right + RING_ROOM_PX - outer.right
 }
 
 /* ────────────────────────────────────────────────────────────── queue */
@@ -348,11 +363,13 @@ function ReviewBody({ view, queryKey }: { view: InsurerReviewView; queryKey: rea
 
       <Card padded className="flex flex-col gap-3">
         <h2 className="m-0"><BiLabel label="Line-by-line decision" size="lg" /></h2>
-        <LineDecisionTable
-          lines={lines}
-          readOnly={!editable}
-          onLineChange={(id, patch) => setEdits((current) => ({ ...current, [id]: { ...current[id], ...patch } }))}
-        />
+        <div onFocusCapture={keepFocusRingVisible}>
+          <LineDecisionTable
+            lines={lines}
+            readOnly={!editable}
+            onLineChange={(id, patch) => setEdits((current) => ({ ...current, [id]: { ...current[id], ...patch } }))}
+          />
+        </div>
         {showProblems && editable && (pending.length > 0 || overAdjusted.length > 0 || noReason.length > 0) ? (
           <div role="alert" data-testid="decision-problems" className="flex flex-col gap-1 text-sm text-orange-ink">
             {pending.length > 0 ? <ProblemLine text={message('decideEveryLine')} /> : null}
