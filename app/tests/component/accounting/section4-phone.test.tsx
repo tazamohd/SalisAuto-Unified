@@ -4,10 +4,14 @@ import userEvent from '@testing-library/user-event'
 import type { ComponentType } from 'react'
 import { setViewportWidth } from '@/test-setup'
 import { AccountingConfig } from '@/screens/accounting/AccountingConfig'
+import { AccountingDashboard } from '@/screens/accounting/AccountingDashboard'
+import { AccountsReceivable } from '@/screens/accounting/AccountsReceivable'
+import { BudgetManagement } from '@/screens/accounting/BudgetManagement'
 import { AssetsManagement } from '@/screens/accounting/AssetsManagement'
 import { CapitalManagement } from '@/screens/accounting/CapitalManagement'
 import { CloseTheMonth } from '@/screens/accounting/CloseTheMonth'
 import { EquityManagement } from '@/screens/accounting/EquityManagement'
+import { ExpensesManagement } from '@/screens/accounting/ExpensesManagement'
 import { ExpenseTracking } from '@/screens/accounting/ExpenseTracking'
 import { GeneralLedger } from '@/screens/accounting/GeneralLedger'
 import { LiabilitiesManagement } from '@/screens/accounting/LiabilitiesManagement'
@@ -16,6 +20,7 @@ import { PartnersCurrentAccount } from '@/screens/accounting/PartnersCurrentAcco
 import { RetainedEarnings } from '@/screens/accounting/RetainedEarnings'
 import { SalesManagement } from '@/screens/accounting/SalesManagement'
 import { TrialBalance } from '@/screens/accounting/TrialBalance'
+import { RecordPayment } from '@/screens/finance/RecordPayment'
 import { arabic, headingText, renderScreen, OWNER } from '../_helpers/renderScreen'
 
 /** Phone layouts for the accounting and finance screens (Section 4).
@@ -63,9 +68,12 @@ interface Case {
   drawer?: boolean
 }
 
-/* Every screen in the section whose page frame is its own (the two pricing
- * screens mount `PredictivePage`, which owns the frame, and the receivables
- * board and the dashboard are driven separately below). */
+/* Every screen in the section that draws its own page frame — eighteen of the
+ * twenty. The two left out are `DynamicPricing` and `IntelligentPriceOptimizer`,
+ * which mount `PredictivePage`: that component owns the frame and already has a
+ * phone header of its own, so what their own branch changes is the figures
+ * above the table, which only exist once `predictiveApi` returns a report.
+ * Those two are covered in `section4-pricing-phone.test.tsx`, which mocks it. */
 const CASES: readonly Case[] = [
   { name: 'TrialBalance', Screen: TrialBalance, route: '/trial-balance', title: 'Trial Balance', drawer: true },
   { name: 'GeneralLedger', Screen: GeneralLedger, route: '/general-ledger', title: 'General Ledger', drawer: true },
@@ -90,6 +98,29 @@ const CASES: readonly Case[] = [
     title: "Partners' Current Account",
   },
   { name: 'CloseTheMonth', Screen: CloseTheMonth, route: '/close-the-month', title: 'Close the month' },
+  {
+    name: 'AccountingDashboard',
+    Screen: AccountingDashboard,
+    route: '/accounting',
+    title: 'Accounting dashboard',
+  },
+  {
+    name: 'AccountsReceivable',
+    Screen: AccountsReceivable,
+    route: '/accounts-receivable',
+    title: 'Receivables',
+    drawer: true,
+  },
+  { name: 'BudgetManagement', Screen: BudgetManagement, route: '/budget-management', title: 'Budget Management' },
+  {
+    name: 'ExpensesManagement',
+    Screen: ExpensesManagement,
+    route: '/expenses-management',
+    title: 'Expenses Management',
+  },
+  /* The payment page with no invoice in the link: its refusal state, which
+   * needs no server, draws the same header as the other four states. */
+  { name: 'RecordPayment', Screen: RecordPayment, route: '/invoice-payment', title: 'Record payment' },
 ]
 
 describe('Section 4 phone layouts', () => {
