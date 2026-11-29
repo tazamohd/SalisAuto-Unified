@@ -32,6 +32,7 @@ import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { ReadError, useErrorText } from '@/screens/parts/partsFlowBits'
 import {
+  ClaimPhotos,
   FactRow,
   InsuranceFlowUnavailable,
   InvoiceSplit,
@@ -354,6 +355,8 @@ function ReviewBody({ view, queryKey }: { view: InsurerReviewView; queryKey: rea
           </div>
         ) : null}
       </Card>
+
+      <ClaimPhotos mediaIds={view.lines.flatMap((line) => line.photoMediaIds)} />
 
       <Card padded className="flex flex-col gap-4" data-testid="insurer-totals">
         <h2 className="m-0"><BiLabel label="Totals" size="lg" /></h2>

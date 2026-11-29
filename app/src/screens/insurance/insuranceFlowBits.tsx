@@ -13,6 +13,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
 import { MoneySummary } from '@/components/ui/MoneySummary'
 import { StatusChip, type StatusVariant } from '@/components/ui/StatusChip'
+import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
 import { formatDualDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 
@@ -234,6 +235,47 @@ export function FactRow({ label, children }: { label: string; children: ReactNod
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border py-2 last:border-b-0">
       <dt className="m-0"><BiLabel label={label} size="sm" /></dt>
       <dd className="m-0 min-w-0 text-sm text-body">{children}</dd>
+    </div>
+  )
+}
+
+/** The claim's photo evidence, from the lines' `photoMediaIds`. Each thumbnail
+ *  is fetched through the authenticated media route; one that cannot be read
+ *  shows a labelled placeholder rather than a broken image. */
+export function ClaimPhotos({ mediaIds }: { mediaIds: readonly string[] }) {
+  const { t } = usePreferences()
+  const unique = [...new Set(mediaIds)]
+  return (
+    <Card padded className="flex flex-col gap-3" data-testid="claim-photos">
+      <h2 className="m-0"><BiLabel label="Photo evidence" size="lg" /></h2>
+      {unique.length === 0 ? (
+        <p className="m-0 text-sm text-muted">{t('No photos attached to these lines yet.')}</p>
+      ) : (
+        <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
+          {unique.map((id, index) => (
+            <li key={id}>
+              <ClaimPhoto id={id} label={`${t('Photo')} ${index + 1}`} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
+
+function ClaimPhoto({ id, label }: { id: string; label: string }) {
+  const { t } = usePreferences()
+  const { src, error } = useAuthenticatedMediaUrl(`inspection-media/${id}/file`)
+  return (
+    <div className="flex aspect-square min-h-11 items-center justify-center overflow-hidden rounded-lg border border-border bg-inset">
+      {src ? (
+        <img src={src} alt={label} className="h-full w-full object-cover" />
+      ) : (
+        <span className="flex flex-col items-center gap-1 p-1 text-center text-xs text-muted">
+          <Icon name="Image" size={16} />
+          {error ? t('Photo unavailable') : t('Loading')}
+        </span>
+      )}
     </div>
   )
 }

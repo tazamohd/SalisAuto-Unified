@@ -409,7 +409,7 @@ function RemittanceForm({
   const [touched, setTouched] = useState(false)
   const [error, setError] = useState<unknown>(null)
 
-  const owed = (view?.invoices ?? []).filter((invoice) => invoice.totalHalalas - invoice.receivedHalalas - invoice.shortPaidHalalas > 0)
+  const owed = (view?.invoices ?? []).filter((invoice) => invoice.outstandingHalalas > 0)
   const amountHalalas = toHalalas(amount)
   const lines = owed
     .map((invoice) => ({ invoiceId: invoice.invoiceId, amountHalalas: toHalalas(allocations[invoice.invoiceId] ?? '') ?? 0 }))
@@ -487,7 +487,7 @@ function RemittanceForm({
               <label key={invoice.invoiceId} className="grid min-h-11 grid-cols-[1fr_9rem] items-center gap-3">
                 <span className="flex flex-wrap items-center gap-2 text-sm text-body">
                   <MonoId id={invoice.invoiceCode} />
-                  <Money halalas={invoice.totalHalalas - invoice.receivedHalalas - invoice.shortPaidHalalas} className="text-xs text-muted" />
+                  <Money halalas={invoice.outstandingHalalas} className="text-xs text-muted" />
                 </span>
                 <Input
                   dir="ltr"

@@ -11,6 +11,7 @@ import { BiLabel, useBiLabel } from '@/components/ui/BiLabel'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
+import { MoneySummary } from '@/components/ui/MoneySummary'
 import { EmptyState, Loading } from '@/components/ui/States'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { insuranceFlowApi, RepositoryError } from '@/data/repository'
@@ -160,7 +161,11 @@ function PaymentCard({ claim, queryKey }: { claim: ClaimTracker; queryKey: reado
         <BiLabel label="Your deductible" size="md" />
         <Money halalas={claim.deductibleHalalas} className="text-lg font-bold text-heading" />
       </div>
-      <p className="m-0 text-xs text-muted">{t('Incl. VAT 15%')}</p>
+      {claim.deductibleTotals ? (
+        <MoneySummary lines={[]} serverTotals={claim.deductibleTotals} />
+      ) : (
+        <p className="m-0 text-xs text-muted">{t('Incl. VAT 15%')}</p>
+      )}
       <AppNote>{t('The insurer covers the rest of the approved repair.')}</AppNote>
 
       {claim.deductiblePaid ? (

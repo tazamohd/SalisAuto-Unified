@@ -36,7 +36,8 @@ import { useCollection } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { fromHalalas, toHalalas } from '@/screens/finance/money'
 import { ReadError, useErrorText } from '@/screens/parts/partsFlowBits'
-import { FactRow, InsuranceFlowUnavailable, Stamp, useInsuranceMessage, useLocalized } from './insuranceFlowBits'
+import { DeductibleDesk } from './DeductibleDesk'
+import { ClaimPhotos, FactRow, InsuranceFlowUnavailable, Stamp, useInsuranceMessage, useLocalized } from './insuranceFlowBits'
 
 /** I1 · Garage claim on the job card (`/insurance-claim?job=`) — HANDOFF §6,
  *  `screens/insurance/Garage-Claim.html`.
@@ -492,6 +493,8 @@ function ClaimView({
           ) : null}
 
           {submitted ? <GateChecklist gates={gates} /> : null}
+          {submitted ? <DeductibleDesk jobId={jobId} view={view} queryKey={queryKey} /> : null}
+          <ClaimPhotos mediaIds={view.lines.flatMap((line) => line.photoMediaIds)} />
 
           <Card padded className="flex flex-col gap-3">
             <h2 className="m-0"><BiLabel label="Activity" size="lg" /></h2>

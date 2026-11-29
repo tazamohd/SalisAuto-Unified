@@ -156,4 +156,12 @@ export const AR_OVERRIDES_INSURANCE: Record<string, string> = {
   "Your claim is in progress": "مطالبتك قيد المعالجة",
   "The workshop will update you at each step.": "ستوافيك الورشة بكل خطوة.",
   "Incl. VAT 15%": "شامل ضريبة القيمة المضافة 15%",
+  "Photo evidence": "صور الإثبات",
+  "No photos attached to these lines yet.": "لا توجد صور مرفقة بهذه البنود بعد.",
+  "Deductible collected": "تم تحصيل التحمل",
+  "Collect deductible": "تحصيل التحمل",
+  "Deductible (incl. VAT 15%)": "نسبة التحمل (شاملة ضريبة القيمة المضافة 15%)",
+  "Receipt reference (optional)": "مرجع الإيصال (اختياري)",
+  "The deductible was not collected": "لم يتم تحصيل التحمل",
+  "mada": "مدى",
 }

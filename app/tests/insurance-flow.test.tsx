@@ -29,6 +29,7 @@ const api = vi.hoisted(() => ({
   shortPay: vi.fn(),
   customerClaim: vi.fn(),
   payDeductible: vi.fn(),
+  collectDeductible: vi.fn(),
 }))
 const rows = vi.hoisted(() => ({ jobs: [], partners: [] }) as Record<string, Record<string, unknown>[]>)
 
@@ -271,6 +272,66 @@ describe('I1 · Garage claim on the job card', () => {
     expect(screen.queryByRole('button', { name: /Submit for approval/ })).not.toBeInTheDocument()
   })
 
+  it('lets a desk role with payments create collect the deductible at the server amount, and shows the refusal', async () => {
+    const authorized = jobClaim({
+      stage: 'authorization',
+      claim: claimHeader({ authorizationCode: 'AUTH-2026-0001' }),
+      sla: { submittedAt: '2026-11-29T06:20:00.000Z', dueAt: '2026-11-30T06:20:00.000Z', hoursLeft: 18, breached: false },
+      repairChecks: [
+        { key: 'insurer_authorization', ok: true, blockingReason: null, blockingReasonAr: null },
+        { key: 'deductible_paid', ok: false, blockingReason: INSURANCE_FLOW_MESSAGES.deductibleUnpaid.en, blockingReasonAr: INSURANCE_FLOW_MESSAGES.deductibleUnpaid.ar },
+      ],
+    })
+    api.getJobClaim.mockResolvedValue(authorized)
+    api.collectDeductible.mockRejectedValueOnce(refusal('deductibleAlreadyPaid', 409, 'conflict'))
+    renderScreen(InsuranceJobClaim, { role: 'owner', route: `/insurance-claim?job=${ID(2)}` })
+    const desk = await screen.findByTestId('deductible-desk')
+    /* The amount is the claim's, shown and not typed. */
+    expect(within(desk).getByText('500.00 SAR')).toBeInTheDocument()
+    expect(within(desk).queryByLabelText(/amount/i)).not.toBeInTheDocument()
+    fireEvent.click(within(desk).getByRole('button', { name: /Collect deductible/ }))
+    expect(await screen.findByTestId('deductible-desk-error')).toHaveTextContent(INSURANCE_FLOW_MESSAGES.deductibleAlreadyPaid.en)
+    expect(api.collectDeductible).toHaveBeenCalledWith(ID(2), { method: 'Cash' })
+
+    api.collectDeductible.mockResolvedValueOnce(
+      jobClaim({
+        ...authorized,
+        repairChecks: [
+          { key: 'insurer_authorization', ok: true, blockingReason: null, blockingReasonAr: null },
+          { key: 'deductible_paid', ok: true, blockingReason: null, blockingReasonAr: null },
+        ],
+      }),
+    )
+    fireEvent.click(within(screen.getByTestId('deductible-desk')).getByRole('button', { name: /Collect deductible/ }))
+    await waitFor(() => expect(screen.queryByTestId('deductible-desk')).not.toBeInTheDocument())
+  })
+
+  it('does not offer the desk collection to a role without payments create', async () => {
+    api.getJobClaim.mockResolvedValue(
+      jobClaim({
+        stage: 'authorization',
+        claim: claimHeader({ authorizationCode: 'AUTH-2026-0001' }),
+        sla: { submittedAt: '2026-11-29T06:20:00.000Z', dueAt: '2026-11-30T06:20:00.000Z', hoursLeft: 18, breached: false },
+        repairChecks: [{ key: 'deductible_paid', ok: false, blockingReason: 'x', blockingReasonAr: 'x' }],
+      }),
+    )
+    renderScreen(InsuranceJobClaim, { role: 'technician', route: `/insurance-claim?job=${ID(2)}` })
+    await screen.findByTestId('claim-authorization')
+    expect(screen.queryByTestId('deductible-desk')).not.toBeInTheDocument()
+  })
+
+  it('shows the photo evidence from the lines, and an empty state without any', async () => {
+    api.getJobClaim.mockResolvedValue(jobClaim())
+    renderScreen(InsuranceJobClaim, { role: 'owner', route: `/insurance-claim?job=${ID(2)}` })
+    expect(await within(await screen.findByTestId('claim-photos')).findByText(/No photos attached/)).toBeInTheDocument()
+    cleanup()
+    api.getJobClaim.mockResolvedValue(jobClaim({ lines: [line(1, 'Front bumper', 185000, 1, 2, { photoMediaIds: [ID(70), ID(71)] })] }))
+    renderScreen(InsuranceJobClaim, { role: 'owner', route: `/insurance-claim?job=${ID(2)}` })
+    const gallery = await screen.findByTestId('claim-photos')
+    expect(within(gallery).getAllByText(/Photo (unavailable|Loading)|Loading|unavailable/).length).toBeGreaterThan(0)
+    expect(within(gallery).getAllByRole('listitem')).toHaveLength(2)
+  })
+
   it('shows the error state, not an endless skeleton, when the claim cannot be read', async () => {
     api.getJobClaim.mockRejectedValue(new RepositoryError('forbidden', 'no', { status: 403 }))
     renderScreen(InsuranceJobClaim, { role: 'owner', route: `/insurance-claim?job=${ID(2)}` })
@@ -488,7 +549,9 @@ describe('I2 · Insurer assessor review', () => {
 /* ═══════════════════════════════════════════════════════════════ I3 */
 
 function invoiceRow(n: number, extra: Record<string, unknown> = {}) {
+  const base = { totalHalalas: 522700, receivedHalalas: 522700, shortPaidHalalas: 0, ...extra } as { totalHalalas: number; receivedHalalas: number; shortPaidHalalas: number }
   return {
+    outstandingHalalas: Math.max(0, base.totalHalalas - base.receivedHalalas - base.shortPaidHalalas),
     claimId: ID(n),
     claimCode: `CLM-2026-03${n}`,
     invoiceId: ID(60 + n),
@@ -663,6 +726,7 @@ function tracker(extra: Record<string, unknown> = {}) {
     deductibleHalalas: 50000,
     deductiblePaid: false,
     deductibleInvoiceId: ID(5),
+    deductibleTotals: { subtotalHalalas: 43478, vatHalalas: 6522, totalHalalas: 50000 },
     ...extra,
   }
 }
@@ -673,9 +737,9 @@ describe('I4 · Customer claim tracker', () => {
     renderScreen(CustomerClaimTracker, { role: 'customer', route: `/customer-app/claim?id=${ID(1)}` })
     const card = await screen.findByTestId('deductible-card')
     expect(within(card).getAllByText('500.00 SAR').length).toBeGreaterThan(0)
-    /* The amount is the server's, labelled as VAT-inclusive; no net/VAT is derived here. */
-    expect(within(card).getByText('Incl. VAT 15%')).toBeInTheDocument()
-    expect(within(card).queryByText('434.78 SAR')).not.toBeInTheDocument()
+    /* Net and VAT 15% are the server's deductibleTotals. */
+    expect(within(card).getByText('434.78 SAR')).toBeInTheDocument()
+    expect(within(card).getByText('65.22 SAR')).toBeInTheDocument()
     const items = screen.getAllByRole('listitem').filter((li) => li.hasAttribute('aria-current'))
     expect(items).toHaveLength(1)
     expect(items[0]).toHaveTextContent('Pay your deductible')

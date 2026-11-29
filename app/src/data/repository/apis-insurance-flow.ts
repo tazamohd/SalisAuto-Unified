@@ -12,6 +12,7 @@
  *  `rule_violated` or 503 `external_dependency_unavailable` with the reason in
  *  both languages in `error.messages`; the screens show that wording. */
 import type {
+  BillingPaymentCreate,
   BillingShortPay,
   CustomerClaimTracker,
   DeductiblePayBody,
@@ -48,6 +49,9 @@ export interface InsuranceFlowApi {
   createRemittance(body: RemittanceCreate): Promise<RemittanceView>
   /** Billing's short-pay: accept ⇒ credit note, or dispute. */
   shortPay(invoiceId: string, body: BillingShortPay): Promise<ShortPayView>
+  /** The desk takes the deductible: billing's payment body without the payer
+   *  and the amount, which are the claim's. */
+  collectDeductible(jobId: string, body: Omit<BillingPaymentCreate, 'partnerId' | 'amountHalalas'>): Promise<InsuranceJobClaimView>
   customerClaim(claimId: string): Promise<CustomerClaimTracker>
   /** Always refused with 503 until a payment provider is contracted. */
   payDeductible(claimId: string, body: DeductiblePayBody): Promise<unknown>
@@ -70,6 +74,7 @@ export function createInsuranceFlowApi(baseUrl: string): InsuranceFlowApi {
       request(`${root}/insurance/settlement${insurerPartnerId ? `?insurerPartnerId=${enc(insurerPartnerId)}` : ''}`),
     createRemittance: (body) => send('/insurance/remittances', body),
     shortPay: (invoiceId, body) => send(`/billing/invoices/${enc(invoiceId)}/short-pay`, body),
+    collectDeductible: (jobId, body) => send(`/jobs/${enc(jobId)}/insurance-claim/deductible-payment`, body),
     customerClaim: (claimId) => request(`${root}/portal/customer/claims/${enc(claimId)}`),
     payDeductible: (claimId, body) => send(`/portal/customer/claims/${enc(claimId)}/pay-deductible`, body),
   }
