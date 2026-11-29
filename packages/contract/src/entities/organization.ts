@@ -124,6 +124,10 @@ export const platformAuditQuery = z.object({
   orgId: ulid.optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50),
   before: z.string().datetime({ offset: true }).optional(),
+  /** With `before`: the id of the oldest row already shown. `at` is served at
+   *  millisecond precision, so rows sharing that millisecond are told apart by
+   *  id rather than skipped. */
+  beforeId: ulid.optional(),
 })
 export type PlatformAuditQuery = z.infer<typeof platformAuditQuery>
 

@@ -439,6 +439,12 @@
 // beside it in SCREEN_MODULE with no marker there: port-design-data.mjs reads
 // that literal as JSON, so a comment inside it breaks the generator.
 // ── end Control Room · requests group ──
+// ── Control Room · support sessions and audit log ──
+// "Control-Room-Support" (impersonation, /platform/impersonation, which the
+// server gates with requireImpersonationOperator) and "Control-Room-Audit"
+// (/platform/audit, requirePlatformOperator) are "superadmin", on the same
+// terms as "Control-Room" above. No grant in PERMS moves.
+// ── end Control Room · support sessions and audit log ──
 import type { Role, PermissionMatrix, FieldRule, SodRule } from '../types'
 
 export const ROLES = [
@@ -1473,6 +1479,8 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Control-Room-Incident": "superadmin",
   "Control-Room-Releases": "superadmin",
   "Control-Room-Analytics": "superadmin",
+  "Control-Room-Support": "superadmin",
+  "Control-Room-Audit": "superadmin",
   "Reception-Queue": "appointments",
   "BookAppointment": "appointments",
   "Computer-Vision-QC": "jobcards",

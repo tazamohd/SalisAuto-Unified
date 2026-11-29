@@ -184,6 +184,31 @@ describe('who may start an impersonation', () => {
     expect(res.statusCode).toBe(400)
   })
 
+  it('refuses, before anything exists, a target outside the tenant the console named', async () => {
+    const operator = await operatorToken()
+    const target = await userIdFor('tech@salisauto.sa')
+    const res = await call('POST', '/platform/impersonation', operator, {
+      userId: target,
+      expectOrgId: '01JZZZZZZZZZZZZZZZZZZZZZZZ',
+      reason: 'INC-4821 — opened from another tenant',
+    })
+    expect(res.statusCode, res.payload).toBe(422)
+    expect(res.headers['set-cookie']).toBeUndefined()
+    const live = await call('GET', `/platform/impersonation?activeOnly=true&subjectUserId=${target}`, operator)
+    expect((live.json() as { rows: unknown[] }).rows).toHaveLength(0)
+  })
+
+  it('starts when the target is in the tenant the console named', async () => {
+    const operator = await operatorToken()
+    const res = await call('POST', '/platform/impersonation', operator, {
+      userId: await userIdFor('tech@salisauto.sa'),
+      expectOrgId: SEED.orgId,
+      reason: 'INC-4821 — opened from the right tenant',
+    })
+    expect(res.statusCode, res.payload).toBe(201)
+    await call('DELETE', `/platform/impersonation/${(res.json() as { impersonation: { id: string } }).impersonation.id}`, operator)
+  })
+
   it('refuses another platform operator as a target', async () => {
     const res = await call('POST', '/platform/impersonation', await operatorToken(), {
       userId: await userIdFor('admin@salisauto.com'),
