@@ -1,6 +1,6 @@
 # PLAN — Fleet · Insurance · Spare Parts (live task board)
 
-Status: **Phase 1 — Wave 1 in final fix loop; Wave 2 in progress (C4 parts server done, C3 billing and U2 parts screens running).** Plan and §7 decisions approved 2026-11-29.
+Status: **Phase 1 — Waves 1 and 2 reviewed and tested; Parts screenshot fix loop closing; Wave 3 (Fleet, Insurance) next.** Plan and §7 decisions approved 2026-11-29.
 Sources: `salis-auto-handoff/HANDOFF.md` (behaviour), `salis-auto-handoff/design-system/tokens.json` (look), `AGENTS.md` (repo rules, win on conflict — see §6).
 
 ## 0. Key finding: this is an extension, not a greenfield build
@@ -101,16 +101,16 @@ Each wave: reviewer ─> fix loop (max 2) ─> tester ─> lead integrates.
 |---|---|---|---|---|---|
 | S0 | Scout: resolve every *(verify)* above; mockup → states/copy checklists (15 screens) | scout | haiku | — | done |
 | C1 | Contracts + migrations 0171–0179 | core-architect | opus | S0 | done (0171) |
-| C2 | Job-card core services + routes | core-architect | opus | C1 | fix loop 2 (retail QC ruling) |
+| C2 | Job-card core services + routes | core-architect | opus | C1 | done, reviewed (retail keeps today's QC; fleet/insurance need 6/6) |
 | U1 | Token gap-fill, unified RTL sidebar, kit additions | ui-builder | sonnet | — | done, reviewed |
-| C3 | Billing: B2B/B2C issue, ZATCA status, credit notes, allocation, exposure, short-pay | core-architect | opus | C1 | in progress |
-| C4 | Parts server: RFQ, quotes, GRN, 3-way match, returns | core-architect | opus | C1 | done (0172), review pending |
-| U2 | Parts screens P1–P3 | ui-builder | sonnet | C2, C4, U1 | in progress |
-| T1 | Core tests (mockup totals as fixtures, every §11 state) | tester | sonnet | C2 | done (131 tests); final full run owed |
+| C3 | Billing: B2B/B2C issue, ZATCA status, credit notes, allocation, exposure, short-pay | core-architect | opus | C1 | done (0173), reviewed |
+| C4 | Parts server: RFQ, quotes, GRN, 3-way match, returns | core-architect | opus | C1 | done (0172, 0174), reviewed |
+| U2 | Parts screens P1–P3 | ui-builder | sonnet | C2, C4, U1 | done, reviewed; screenshot fix loop 2 running |
+| T1 | Core tests (mockup totals as fixtures, every §11 state) | tester | sonnet | C2 | done; full run equals main baseline by name (server 11, app 7) |
 | C5 / C6 | Fleet / Insurance payer strategies + routes | core-architect | opus | C3 | todo |
 | U3 / U4 | Fleet screens / Insurance screens (separate worktrees) | ui-builder ×2 | sonnet | C5 / C6 | todo |
-| T2–T4 | Module tests + screenshots at 1440 and 390 | tester | sonnet | per wave | todo |
-| R1–R3 | Wave review vs HANDOFF §4–7 + tokens → PASS or defects `file:line` | reviewer | opus | per wave | todo |
+| T2–T4 | Module tests + screenshots at 1440 and 390 | tester | sonnet | per wave | T2 done (Wave 2 gap tests, 12 screenshots in docs/screenshots/wave2-parts); T3–T4 todo |
+| R1–R3 | Wave review vs HANDOFF §4–7 + tokens → PASS or defects `file:line` | reviewer | opus | per wave | T2 done (Wave 2 gap tests, 12 screenshots in docs/screenshots/wave2-parts); T3–T4 todo |
 
 ## 5. Verification
 
