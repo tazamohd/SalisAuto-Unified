@@ -15,7 +15,7 @@
     "audited": 283,
     "withMoneyColumns": 93,
     "rlsEnabled": 302,
-    "columns": 5570
+    "columns": 5572
   },
   "entities": [
     {
@@ -12914,6 +12914,14 @@
             "orgId",
             "versionId"
           ]
+        },
+        {
+          "name": "estimate_lines_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
         }
       ],
       "primaryKey": [
@@ -13005,7 +13013,8 @@
       "relationshipsIn": [
         "REL-DECLINED-JOBS-ESTIMATE-LINE-ID",
         "REL-INSPECTION-FINDINGS-ESTIMATE-LINE-ID",
-        "REL-JOB-LINE-PROGRESS-ESTIMATE-LINE-ID"
+        "REL-JOB-LINE-PROGRESS-ESTIMATE-LINE-ID",
+        "REL-JOB-PART-REQUESTS-ESTIMATE-LINE-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -18871,6 +18880,7 @@
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
         "TS-SERVER-TESTS-AGING-TEST-TS",
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-BILLING-GAPS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTE-RULES-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
@@ -96653,6 +96663,21 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "estimateLineId",
+          "column": "estimate_line_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -96662,6 +96687,14 @@
           "columns": [
             "orgId",
             "id"
+          ]
+        },
+        {
+          "name": "job_part_requests_estimate_line_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "estimateLineId"
           ]
         },
         {
@@ -96735,7 +96768,8 @@
         "REL-JOB-PART-REQUESTS-JOB-CARD-ID",
         "REL-JOB-PART-REQUESTS-PARTS-REQUEST-ID",
         "REL-JOB-PART-REQUESTS-PART-ID",
-        "REL-JOB-PART-REQUESTS-PURCHASE-ORDER-LINE-ID"
+        "REL-JOB-PART-REQUESTS-PURCHASE-ORDER-LINE-ID",
+        "REL-JOB-PART-REQUESTS-ESTIMATE-LINE-ID"
       ],
       "relationshipsIn": [
         "REL-PARTS-LINE-PRICES-JOB-PART-REQUEST-ID",
@@ -102884,6 +102918,21 @@
         {
           "property": "keepOldParts",
           "column": "keep_old_parts",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "rework",
+          "column": "rework",
           "type": "boolean",
           "via": null,
           "length": null,

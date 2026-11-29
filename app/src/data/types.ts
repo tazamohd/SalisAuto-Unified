@@ -18,6 +18,8 @@ export type RoleId =
   | 'procurement'
   | 'supplier'
   | 'customer'
+  /** A fleet's own manager, signed in to the fleet portal from outside the garage. */
+  | 'fleet_manager'
   /** The all-access QA account. Not a business role: it holds every action on
    *  every module so one login can walk the whole product, and it is the only
    *  role allowed to act as another one (`/auth/switch-role`). Every request it

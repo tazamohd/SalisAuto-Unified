@@ -1550,6 +1550,14 @@ const EXPECTED_TEXT = {
   '/parts-desk': "Parts-Desk",
   '/parts-receiving': "Parts-Receiving",
   '/customer-app/parts-approval': "Parts-Approval",
+  '/fleet-check-in': "Fleet-Check-In",
+  '/fleet-estimate': "Fleet-Estimate",
+  '/fleet-repair-qc': "Fleet-Repair-QC",
+  '/fleet-release': "Fleet-Release",
+  '/fleet-billing': "Fleet-Billing",
+  '/fleet-manager': "Fleet-Manager-Home",
+  '/fleet-manager/approvals': "Fleet-Manager-Approvals",
+  '/fleet-manager/statement': "Fleet-Manager-Statement",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────

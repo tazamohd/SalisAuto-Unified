@@ -107,7 +107,7 @@
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | token | — | — | 1 | `server/src/routes/part-warranties.ts` |
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | token | — | — | 2 | `server/src/routes/workshop-floor.ts` |
 | GET | `/api/v1/jobs` | jobcards:? | token | `jobCards` | — | 18 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/jobs` | jobcards:? | token | `jobCards` | — | 30 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/jobs` | jobcards:? | token | `jobCards` | — | 31 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/jobs/:id` | jobcards:? | token | `jobCards` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/jobs/:id` | jobcards:? | token | `jobCards` | — | 21 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/jobs/:id` | jobcards:? | token | `jobCards` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -127,7 +127,7 @@
 | GET | `/api/v1/jobs/:id/qc-rounds` | jobcards:v | token | — | — | 2 | `server/src/routes/qc-results.ts` |
 | POST | `/api/v1/jobs/:id/qc-rounds` | jobcards:a | token | — | — | 2 | `server/src/routes/qc-results.ts` |
 | GET | `/api/v1/jobs/:id/release-gate` | jobcards:v | token | — | — | 2 | `server/src/routes/qc-results.ts` |
-| POST | `/api/v1/jobs/:id/transition` | jobcards:e | token | — | — | 24 | `server/src/routes/workshop.ts` |
+| POST | `/api/v1/jobs/:id/transition` | jobcards:e | token | — | — | 25 | `server/src/routes/workshop.ts` |
 | GET | `/api/v1/jobs/:id/work-lines` | jobcards:v | token | — | — | 5 | `server/src/routes/job-work-lines.ts` |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/done` | jobcards:e | token | — | — | 4 | `server/src/routes/job-work-lines.ts` |
 | POST | `/api/v1/jobs/:id/work-lines/:lineId/undone` | jobcards:e | token | — | — | 1 | `server/src/routes/job-work-lines.ts` |

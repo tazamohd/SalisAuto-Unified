@@ -95,6 +95,7 @@ const PORTAL_SURFACE: readonly string[] = [
   'portaltech',
   'portalsupplier',
   'portalprocure',
+  'portalfleet',
 ]
 
 /** Screens narrower than any module grant: only these roles may open them,
@@ -114,6 +115,11 @@ export const SCREEN_ROLES: Readonly<Record<string, readonly string[]>> = {
    * approving a customer's parts, and a customer must not see the staff views
    * (Parts-Desk, Parts-Receiving), which sit on `procurement`. */
   'Parts-Approval': ['customer'],
+  /* The fleet manager's own portal: the fleet decides, in its portal, and
+   * garage staff never see these screens. `test` is the all-access QA login. */
+  'Fleet-Manager-Home': ['fleet_manager', 'test'],
+  'Fleet-Manager-Approvals': ['fleet_manager', 'test'],
+  'Fleet-Manager-Statement': ['fleet_manager', 'test'],
 }
 
 /** The design-reference pages: fixture content, no tenant data, no module to
@@ -333,6 +339,7 @@ export function canApprove(
 /** Where a role lands after sign-in (README §4). */
 const LOGIN_DESTINATION: Partial<Record<RoleId, string>> = {
   supplier: '/supplier-portal',
+  fleet_manager: '/fleet-manager',
   customer: '/customer-portal',
   technician: '/technician-portal',
   superadmin: '/super-admin',

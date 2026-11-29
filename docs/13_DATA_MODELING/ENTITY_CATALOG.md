@@ -297,7 +297,7 @@
 | ENT-DISCOUNT-CODES | `discount_codes` | 23 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-DISCOUNT-CODE-REDEMPTIONS | `discount_code_redemptions` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-JOB-SERVICE-MOVES | `job_service_moves` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-JOB-PART-REQUESTS | `job_part_requests` | 36 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-JOB-PART-REQUESTS | `job_part_requests` | 37 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-JOB-ASSIGNMENT-OFFERS | `job_assignment_offers` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-RETENTION-POLICIES | `retention_policies` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-RETENTION-RUNS | `retention_runs` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -315,7 +315,7 @@
 | ENT-ACCOUNT-PAYMENTS | `account_payments` | 24 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-JOURNAL-LINE-PARTIAL-RECONCILES | `journal_line_partial_reconciles` | 13 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-ODOO-EXTERNAL-IDS | `odoo_external_ids` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-PARTS-REQUESTS | `parts_requests` | 26 | yes | yes | yes | yes | yes | yes | 3 | 0 |
+| ENT-PARTS-REQUESTS | `parts_requests` | 27 | yes | yes | yes | yes | yes | yes | 3 | 0 |
 | ENT-PARTS-LINE-PRICES | `parts_line_prices` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-RFQS | `rfqs` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-RFQ-SUPPLIERS | `rfq_suppliers` | 11 | yes | yes | yes | yes | yes | yes | — | 0 |

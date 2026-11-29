@@ -77,12 +77,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/parts-catalog/search` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/parts-catalog/status` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/parts-catalog/vehicles/:vehicleId/articles` | inventory:v | explicit | — | 1 |
-| GET | `/api/v1/parts/:partId/catalog-references` | inventory:v | explicit | — | 2 |
+| GET | `/api/v1/parts/:partId/catalog-references` | inventory:v | explicit | — | 3 |
 | POST | `/api/v1/parts/:partId/catalog-references` | inventory:e | explicit | — | 1 |
 | DELETE | `/api/v1/parts/:partId/catalog-references/:id` | inventory:d | explicit | — | 1 |
-| POST | `/api/v1/parts/issue` | inventory:e | explicit | — | 2 |
+| POST | `/api/v1/parts/issue` | inventory:e | explicit | — | 3 |
 | POST | `/api/v1/parts/lines/:id/return` | inventory:e | explicit | — | 1 |
-| POST | `/api/v1/parts/requests` | inventory:e | explicit | — | 2 |
+| POST | `/api/v1/parts/requests` | inventory:e | explicit | — | 3 |
 | GET | `/api/v1/predictive/pricing` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/predictive/pricing/:partId/history` | inventory:v | explicit | — | 1 |
 | POST | `/api/v1/procurement/reorder/evaluate` | inventory:v | explicit | — | 1 |

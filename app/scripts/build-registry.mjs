@@ -291,10 +291,14 @@ const ROUTE_LITERALS = (() => {
    * table of bare path strings (INBOX_ROUTES, the RETIRED_* redirects) has no
    * `name:` and matches nothing. */
   const floor = []
-  for (const table of routesSrc.matchAll(/const [A-Z_]+_ROUTES = \[/g)) {
-    const block = routesSrc.slice(table.index, routesSrc.indexOf('] as const', table.index))
-    for (const m of block.matchAll(/\{\s*name:\s*'([^']+)',\s*path:\s*'([^']+)'\s*\}/g)) {
-      floor.push({ name: m[1], route: m[2], kind: 'floor' })
+  /* The fleet flow keeps its table beside its lazy entries (fleetFlowRoutes.tsx):
+   * routes/index.tsx sits at its size limit. */
+  for (const src of [routesSrc, readApp('src/routes/fleetFlowRoutes.tsx')]) {
+    for (const table of src.matchAll(/const [A-Z_]+_ROUTES = \[/g)) {
+      const block = src.slice(table.index, src.indexOf('] as const', table.index))
+      for (const m of block.matchAll(/\{\s*name:\s*'([^']+)',\s*path:\s*'([^']+)'\s*\}/g)) {
+        floor.push({ name: m[1], route: m[2], kind: 'floor' })
+      }
     }
   }
   const direct = []
@@ -1832,6 +1836,7 @@ const arabicFacts = (() => {
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-2.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-3.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides-4.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-overrides-fleet.ts')),
     ])
   } catch (_) {
     return map // no dictionary to judge against; leave every screen unclaimed

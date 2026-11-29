@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 13 screens, 76 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 14 screens, 76 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
 
 
 ## Actors
@@ -69,21 +69,21 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | --- | --- | --- | --- | --- | --- |
 | POST | `/api/v1/accounting/supplier-bills/:id/payments` | payments:c | explicit | yes | 9 |
 | POST | `/api/v1/billing/disputes/:id/resolve` | invoices:e | explicit | — | 1 |
-| GET | `/api/v1/billing/invoices/:id` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/billing/invoices/:id/credit-notes` | invoices:e | explicit | — | 1 |
+| GET | `/api/v1/billing/invoices/:id` | invoices:v | explicit | — | 2 |
+| POST | `/api/v1/billing/invoices/:id/credit-notes` | invoices:e | explicit | — | 2 |
 | GET | `/api/v1/billing/invoices/:id/disputes` | invoices:v | explicit | — | **0** |
 | POST | `/api/v1/billing/invoices/:id/disputes` | invoices:e | explicit | — | **0** |
-| POST | `/api/v1/billing/invoices/:id/fix-and-resubmit` | invoices:e | explicit | — | 1 |
+| POST | `/api/v1/billing/invoices/:id/fix-and-resubmit` | invoices:e | explicit | — | 2 |
 | POST | `/api/v1/billing/invoices/:id/short-pay` | invoices:e | explicit | — | 1 |
-| POST | `/api/v1/billing/invoices/:id/submit` | invoices:e | explicit | — | 1 |
+| POST | `/api/v1/billing/invoices/:id/submit` | invoices:e | explicit | — | 2 |
 | POST | `/api/v1/billing/jobs/:id/invoices` | invoices:c | explicit | — | 1 |
-| GET | `/api/v1/billing/partners/:id/exposure` | invoices:v | explicit | — | 1 |
-| PUT | `/api/v1/billing/partners/:id/hold` | invoices:e | explicit | — | 1 |
+| GET | `/api/v1/billing/partners/:id/exposure` | invoices:v | explicit | — | 2 |
+| PUT | `/api/v1/billing/partners/:id/hold` | invoices:e | explicit | — | 2 |
 | GET | `/api/v1/billing/partners/:id/kpis` | invoices:v | explicit | — | 1 |
-| GET | `/api/v1/billing/partners/:id/would-exceed` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/billing/payments` | payments:c | explicit | yes | 1 |
-| GET | `/api/v1/billing/payments/:id` | payments:v | explicit | — | **0** |
-| POST | `/api/v1/billing/payments/:id/allocate` | payments:c | explicit | — | 1 |
+| GET | `/api/v1/billing/partners/:id/would-exceed` | invoices:v | explicit | — | 2 |
+| POST | `/api/v1/billing/payments` | payments:c | explicit | yes | 2 |
+| GET | `/api/v1/billing/payments/:id` | payments:v | explicit | — | 1 |
+| POST | `/api/v1/billing/payments/:id/allocate` | payments:c | explicit | — | 2 |
 | GET | `/api/v1/credit-notes` | invoices:v | explicit | — | 2 |
 | GET | `/api/v1/credit-notes/:id` | invoices:v | explicit | — | 3 |
 | POST | `/api/v1/credit-notes/:id/cancel` | invoices:e | explicit | — | 2 |
@@ -106,20 +106,20 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoices` | invoices:? | generated | — | 23 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 67 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 68 |
 | GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 25 |
-| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 10 |
+| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 11 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | **0** |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | yes | 4 |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | explicit | — | 1 |
-| POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | 11 |
+| POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | 12 |
 | GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | explicit | yes | 4 |
 | GET | `/api/v1/invoices/:id/gateway-payments` | payments:v | explicit | — | 2 |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | 44 |
-| GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 7 |
+| GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 8 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 5 |
 | POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 35 |
 | GET | `/api/v1/invoices/export` | invoices:? | generated | — | 21 |
@@ -233,6 +233,7 @@ stateDiagram-v2
 | D-FleetInvoice | `/fleet-invoice` | app | yes | yes | yes | yes | verified | yes |
 | D-Daily-Close | `/daily-close` | app | yes | yes | yes | yes | verified | yes |
 | D-RecordPayment | `/invoice-payment` | app | yes | yes | yes | yes | verified | yes |
+| D-Fleet-Billing | `/fleet-billing` | app | **mock** | yes | yes | yes | verified | yes |
 | F-052 | `/stripe-payment-processing` | app | **mock** | — | — | — | verified | yes |
 | F-053 | `/refund-management` | app | yes | yes | yes | yes | verified | yes |
 | F-152 | `/accounts-receivable` | app | yes | yes | yes | yes | verified | yes |
@@ -240,8 +241,8 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **1 of 13 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **4 of 76 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **2 of 14 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **3 of 76 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **3 lifecycles (`billingStatus`, `disputeStatus`, `dailyCloseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **8 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

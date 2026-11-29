@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-474 capabilities · 474 rendering · 0 placeholder · 357 data-backed.
+482 capabilities · 482 rendering · 0 placeholder · 357 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -271,6 +271,14 @@
 | Parts-Desk | `/parts-desk` | app | procurement | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | TESTED |
 | Parts-Receiving | `/parts-receiving` | app | procurement | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | TESTED |
 | Parts-Approval | `/customer-app/parts-approval` | app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 1 roles | route | TESTED |
+| Fleet-Check-In | `/fleet-check-in` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 11 roles | route | IMPLEMENTED |
+| Fleet-Estimate | `/fleet-estimate` | app | estimates | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 10 roles | route | IMPLEMENTED |
+| Fleet-Repair-QC | `/fleet-repair-qc` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 11 roles | route | IMPLEMENTED |
+| Fleet-Release | `/fleet-release` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 11 roles | route | IMPLEMENTED |
+| Fleet-Billing | `/fleet-billing` | app | invoices | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 8 roles | route | IMPLEMENTED |
+| Fleet-Manager-Home | `/fleet-manager` | app | portalfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Fleet-Manager-Approvals | `/fleet-manager/approvals` | app | portalfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
+| Fleet-Manager-Statement | `/fleet-manager/statement` | app | portalfleet | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 2 roles | route | IMPLEMENTED |
 | EstimateApproval | `/estimate-approval` | public | ungated | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | TESTED |
 | WaitingRoomBoard | `/waiting-room` | public | ungated | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
 | SharedVehicleHistory | `/shared-vehicle-history` | public | ungated | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |

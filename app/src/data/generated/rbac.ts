@@ -639,6 +639,20 @@ export const ROLES = [
     "color": "var(--salis-orange)"
   },
   {
+    "id": "fleet_manager",
+    "label": "Fleet Manager",
+    "ar": "مدير الأسطول",
+    "icon": "Truck",
+    "demo": {
+      "name": "Fleet Manager",
+      "ar": "مدير الأسطول",
+      "email": "fleet.manager@example.sa"
+    },
+    "scope": "external",
+    "limit": 0,
+    "color": "var(--salis-blue)"
+  },
+  {
     "id": "test",
     "label": "Test User",
     "ar": "مستخدم اختبار",
@@ -946,6 +960,13 @@ export const PERMS: PermissionMatrix = {
     "procurement": "v",
     "supplier": "vx",
     "superadmin": "v",
+    "test": "vcedax"
+  },
+  "portalfleet": {
+    "owner": "",
+    "manager": "",
+    "fleet_manager": "vcea",
+    "superadmin": "",
     "test": "vcedax"
   },
   "portalprocure": {
@@ -1653,7 +1674,15 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Purchase-Order-Detail": "procurement",
   "Parts-Desk": "procurement",
   "Parts-Receiving": "procurement",
-  "Parts-Approval": "portalcustomer"
+  "Parts-Approval": "portalcustomer",
+  "Fleet-Check-In": "jobcards",
+  "Fleet-Estimate": "estimates",
+  "Fleet-Repair-QC": "jobcards",
+  "Fleet-Release": "jobcards",
+  "Fleet-Billing": "invoices",
+  "Fleet-Manager-Home": "portalfleet",
+  "Fleet-Manager-Approvals": "portalfleet",
+  "Fleet-Manager-Statement": "portalfleet"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */
@@ -1668,7 +1697,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "frontdesk",
       "callcenter",
       "customer",
-      "supplier"
+      "supplier",
+      "fleet_manager"
     ]
   },
   {
@@ -1680,7 +1710,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "frontdesk",
       "callcenter",
       "customer",
-      "supplier"
+      "supplier",
+      "fleet_manager"
     ]
   },
   {
@@ -1695,7 +1726,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "callcenter",
       "procurement",
       "supplier",
-      "customer"
+      "customer",
+      "fleet_manager"
     ]
   },
   {
@@ -1707,7 +1739,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "qc",
       "frontdesk",
       "callcenter",
-      "customer"
+      "customer",
+      "fleet_manager"
     ]
   },
   {
@@ -1716,7 +1749,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
     "hidden": [
       "technician",
       "qc",
-      "supplier"
+      "supplier",
+      "fleet_manager"
     ]
   },
   {
@@ -1746,7 +1780,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "hr",
       "procurement",
       "supplier",
-      "customer"
+      "customer",
+      "fleet_manager"
     ]
   },
   {
@@ -1761,7 +1796,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
       "callcenter",
       "procurement",
       "supplier",
-      "customer"
+      "customer",
+      "fleet_manager"
     ]
   },
   {
@@ -1769,7 +1805,8 @@ export const FIELD_RULES: readonly FieldRule[] = [
     "ar": "ملاحظات الفحص الداخلية",
     "hidden": [
       "customer",
-      "supplier"
+      "supplier",
+      "fleet_manager"
     ]
   }
 ]

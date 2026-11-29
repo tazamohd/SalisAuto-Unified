@@ -26,20 +26,20 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 31 | 294 | 12 | 51 | 0 | 124 |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 31 | 294 | 12 | 58 | 0 | 125 |
 | OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 3 | 34 | 9 | 5 | 0 | 66 |
 | OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 135 | 11 | 19 | 0 | 53 |
-| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 78 | 9 | 13 | 9 | 45 |
-| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 48 | 8 | 19 | 4 | 33 |
-| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 76 | 9 | 13 | 0 | 102 |
-| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 29 | 252 | 5 | 43 | 0 | 74 |
+| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 78 | 9 | 13 | 9 | 46 |
+| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 4 | 48 | 8 | 19 | 4 | 34 |
+| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 76 | 9 | 14 | 0 | 103 |
+| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 29 | 252 | 5 | 43 | 13 | 75 |
 | OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 130 | 10 | 22 | 16 | 42 |
 | OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 111 | 7 | 30 | 0 | 35 |
 | OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 5 | 10 | 18 | 0 | 2 |
 | OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 72 | 10 | 8 | 4 | 18 |
 | OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 17 | 14 | 43 | 0 | 10 |
 | OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 6 | 51 | 6 | 22 | 0 | 19 |
-| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 252 | 14 | 56 | 0 | 126 |
+| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 252 | 14 | 56 | 0 | 127 |
 | OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 23 | 0 | 30 | 0 | 37 |
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 2 | 0 | 43 | 0 | 4 |
 | OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 23 | 0 | 11 | 0 | 12 |
@@ -70,7 +70,7 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (198 of 1603)
+### Endpoints with no linked test (197 of 1603)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 
@@ -113,7 +113,6 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | POST | `/api/v1/auth/biometric/punch-challenge` | — |
 | GET | `/api/v1/billing/invoices/:id/disputes` | invoices:v |
 | POST | `/api/v1/billing/invoices/:id/disputes` | invoices:e |
-| GET | `/api/v1/billing/payments/:id` | payments:v |
 | GET | `/api/v1/call-logs/:id/history` | callcenter:v |
 | GET | `/api/v1/checklist-templates` | jobcards:? |
 | DELETE | `/api/v1/checklist-templates/:id` | jobcards:? |
@@ -136,8 +135,9 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | DELETE | `/api/v1/drivers/:id` | vehicles:? |
 | GET | `/api/v1/drivers/:id/history` | vehicles:v |
 | POST | `/api/v1/drivers/bulk-delete` | vehicles:? |
+| POST | `/api/v1/drivers/bulk-update` | vehicles:? |
 
-_…and 138 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
+_…and 137 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
 
 ### Rule guards with no test naming them (11 of 33)
 

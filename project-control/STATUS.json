@@ -1,28 +1,28 @@
 {
   "generatedAt": "2026-11-29",
   "totals": {
-    "capabilities": 474,
-    "product": 413,
+    "capabilities": 482,
+    "product": 421,
     "referenceOnly": 28,
     "externalDependency": 33,
-    "rendered": 474,
+    "rendered": 482,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
-    "mockOnly": 0,
+    "mockOnly": 8,
     "noBackend": 0,
     "dataBacked": 357,
-    "e2eCovered": 474,
-    "contentAsserted": 474,
+    "e2eCovered": 482,
+    "contentAsserted": 482,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 349,
-    "hasErrorState": 343,
-    "hasEmptyState": 353,
+    "hasLoadingState": 357,
+    "hasErrorState": 351,
+    "hasEmptyState": 361,
     "hasSuccessState": 93,
-    "axeSwept": 474,
+    "axeSwept": 482,
     "successStateOwed": 0,
-    "tabletVerified": 474,
-    "arabicVerified": 474,
+    "tabletVerified": 482,
+    "arabicVerified": 482,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -41,7 +41,7 @@
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
-      "IMPLEMENTED": 58,
+      "IMPLEMENTED": 66,
       "DATA_BACKED": 50,
       "TESTED": 89,
       "VISUAL_VERIFIED": 0,
@@ -72,11 +72,11 @@
       "dataBacked": 8
     },
     "app": {
-      "total": 348,
-      "rendered": 348,
+      "total": 356,
+      "rendered": 356,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 348,
+      "e2e": 356,
       "dataBacked": 319
     },
     "call-center": {
@@ -162,11 +162,11 @@
       "dataBacked": 11
     },
     "workshop": {
-      "total": 51,
-      "rendered": 51,
+      "total": 59,
+      "rendered": 59,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 51,
+      "e2e": 59,
       "dataBacked": 51
     },
     "parts": {
@@ -300,11 +300,11 @@
       "dataBacked": 1
     },
     "estimates": {
-      "total": 12,
-      "rendered": 12,
+      "total": 13,
+      "rendered": 13,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 12,
+      "e2e": 13,
       "dataBacked": 12
     },
     "inventory": {
@@ -324,11 +324,11 @@
       "dataBacked": 38
     },
     "jobcards": {
-      "total": 32,
-      "rendered": 32,
+      "total": 35,
+      "rendered": 35,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 32,
+      "e2e": 35,
       "dataBacked": 31
     },
     "audit": {
@@ -428,11 +428,11 @@
       "dataBacked": 14
     },
     "invoices": {
-      "total": 8,
-      "rendered": 8,
+      "total": 9,
+      "rendered": 9,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 8,
+      "e2e": 9,
       "dataBacked": 8
     },
     "kiosk": {
@@ -506,6 +506,14 @@
       "mobileOwed": 0,
       "e2e": 4,
       "dataBacked": 4
+    },
+    "portalfleet": {
+      "total": 3,
+      "rendered": 3,
+      "placeholder": 0,
+      "mobileOwed": 0,
+      "e2e": 3,
+      "dataBacked": 0
     },
     "timeclock": {
       "total": 3,

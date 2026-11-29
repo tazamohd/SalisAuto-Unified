@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 938,
+    "relationships": 939,
     "declared": 442,
-    "inferred": 496,
+    "inferred": 497,
     "orphanReferenceColumns": 127
   },
   "orphanReferences": [
@@ -12957,6 +12957,21 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-JOB-PART-REQUESTS-ESTIMATE-LINE-ID",
+      "from": "job_part_requests",
+      "fromColumn": "estimate_line_id",
+      "to": "estimate_lines",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
       "evidence": "server/src/db/schema.ts"
     },
     {

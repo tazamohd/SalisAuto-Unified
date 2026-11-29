@@ -48,8 +48,8 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 474,
-    "screensTotal": 474,
+    "screensMapped": 482,
+    "screensTotal": 482,
     "endpointsMapped": 1603,
     "endpointsTotal": 1603
   },
@@ -364,7 +364,7 @@
         "API-GET-WORKSHOP-SERVICE-TEMPLATES-SUMMARY",
         "API-GET-WORKSHOP-WALKAROUNDS-SUMMARY"
       ],
-      "screenCount": 51,
+      "screenCount": 58,
       "screens": [
         "D-AppointmentCalendar",
         "D-Appointments",
@@ -393,6 +393,13 @@
         "D-GatePass",
         "D-Quotes",
         "D-Quote-New",
+        "D-Fleet-Check-In",
+        "D-Fleet-Estimate",
+        "D-Fleet-Repair-QC",
+        "D-Fleet-Release",
+        "D-Fleet-Manager-Home",
+        "D-Fleet-Manager-Approvals",
+        "D-Fleet-Manager-Statement",
         "F-013",
         "F-014",
         "F-015",
@@ -1082,7 +1089,7 @@
         "API-GET-ZATCA-SUBMISSIONS",
         "API-POST-ZATCA-SUBMISSIONS-DRAIN"
       ],
-      "screenCount": 13,
+      "screenCount": 14,
       "screens": [
         "D-InvoiceCreate",
         "D-InvoiceDetail",
@@ -1093,6 +1100,7 @@
         "D-FleetInvoice",
         "D-Daily-Close",
         "D-RecordPayment",
+        "D-Fleet-Billing",
         "F-052",
         "F-053",
         "F-152",
@@ -1461,7 +1469,21 @@
         "repairCases",
         "savedReports"
       ],
-      "rules": [],
+      "rules": [
+        "BR-INSURANCE-FLOW-claimStageOf",
+        "BR-INSURANCE-FLOW-coverageSplitOf",
+        "BR-INSURANCE-FLOW-customerStepsOf",
+        "BR-INSURANCE-FLOW-deductibleIsInvoiceable",
+        "BR-INSURANCE-FLOW-INSURANCE_REPAIR_CHECK_KEYS",
+        "BR-INSURANCE-FLOW-insuranceInvoiceSplit",
+        "BR-INSURANCE-FLOW-insuranceRepairChecks",
+        "BR-INSURANCE-FLOW-insuranceSlaOf",
+        "BR-INSURANCE-FLOW-insurerTotalsOf",
+        "BR-INSURANCE-FLOW-linesWithoutPhoto",
+        "BR-INSURANCE-FLOW-missingPhotoSuggestionOf",
+        "BR-INSURANCE-FLOW-settlementKpisOf",
+        "BR-INSURANCE-FLOW-settlementStatusOf"
+      ],
       "roles": [
         "owner",
         "superadmin",

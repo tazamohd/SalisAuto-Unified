@@ -58,10 +58,11 @@ const UNLIMITED: RoleId[] = ['owner', 'superadmin']
 describe('matrix shape', () => {
   /* 32 + BLK-013 pack T's `timeclock` + pack U's `performance` + wave 2
    * pack AF's `compliance`, `quality` and `safety` + OC-07's `impersonation`.
+   * U3 adds the `fleet_manager` role and its `portalfleet` module.
    * MERGE HOTSPOT: sum with any other pack's new module. */
-  it('is the documented 15 roles × 38 modules × 6 actions', () => {
-    expect(ROLE_IDS).toHaveLength(15)
-    expect(MODULES).toHaveLength(38)
+  it('is the documented 16 roles × 39 modules × 6 actions', () => {
+    expect(ROLE_IDS).toHaveLength(16)
+    expect(MODULES).toHaveLength(39)
     expect(ACTIONS).toHaveLength(6)
     expect(new Set(ROLE_IDS).size).toBe(ROLE_IDS.length)
   })
@@ -395,7 +396,7 @@ describe('canScreen()', () => {
       expect(SCREEN_MODULE[screen]).toBeUndefined()
       const allowlisted = SIGNED_IN_ONLY.includes(screen)
       for (const role of ROLE_IDS) {
-        const staffScope = !['customer', 'supplier'].includes(role)
+        const staffScope = !['customer', 'supplier', 'fleet_manager'].includes(role)
         expect(canScreen(screen, role), `${screen}/${role}`).toBe(allowlisted && staffScope)
       }
     }
@@ -722,6 +723,9 @@ describe('approval ceilings', () => {
     procurement: 20_000,
     supplier: 0,
     customer: 0,
+    /* A fleet's own manager approves its fleet's estimates in the fleet portal,
+     * which is not the garage's approval ceiling. */
+    fleet_manager: 0,
     /* The all-access test account: unlimited, like the owner, because approving
      * is one of the things it exists to exercise. */
     test: null,
