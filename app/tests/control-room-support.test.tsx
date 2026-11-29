@@ -4,12 +4,13 @@
  *  The test build has no `VITE_API_URL`, so `impersonationApi` is really null
  *  there; the mock below keeps that as the default and lets a test hand the
  *  screen a client instead, to prove what a start sends and what happens when
- *  the account turns out to be in another tenant.
+ *  the server refuses an account in another tenant.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { Route, Routes } from 'react-router'
 import { renderWithProviders } from './helpers/render'
+import { RepositoryError } from '@/data/repository'
 import type { ImpersonationApi, ImpersonationRow, ImpersonationStarted } from '@/data/repository/apis-oc07'
 import { CRSupport } from '@/screens/control-room/CRSupport'
 
@@ -122,8 +123,10 @@ describe('CRSupport', () => {
     await waitFor(() => expect(api.end).toHaveBeenCalledWith('imp-1'))
   })
 
-  it('sends the ticket in the reason, and ends at once a session opened on an account in another tenant', async () => {
-    const api = fakeApi(startedIn('org-other'))
+  it('sends the ticket in the reason and the tenant as expectOrgId, and stays put when the server refuses another tenant', async () => {
+    const api = fakeApi(startedIn('t-alwisam'))
+    const refusal = 'That account is not in the tenant this session was opened for, so no session was started.'
+    api.start.mockRejectedValueOnce(new RepositoryError('rule_violated', refusal, { status: 422 }))
     holder.api = api
     supportAt('?tenant=t-alwisam')
     await screen.findByRole('link', { name: 'Al-Wisam Cars Workshop' })
@@ -139,13 +142,24 @@ describe('CRSupport', () => {
         userId: '01JD0000000000000000000000',
         reason: 'TCK-1042 · owner reports a stuck invoice',
         minutes: 60,
+        expectOrgId: 't-alwisam',
       }),
     )
-    await waitFor(() => expect(api.end).toHaveBeenCalledWith('imp-new'))
-    expect(
-      (await screen.findAllByText('This account is not in this tenant. The session was ended at once and nothing was done in it.')).length,
-    ).toBeGreaterThan(0)
+    expect((await screen.findAllByText(refusal)).length).toBeGreaterThan(0)
+    /* Refused before anything existed: there is no session to end. */
+    expect(api.end).not.toHaveBeenCalled()
     expect(screen.queryByText('dashboard')).not.toBeInTheDocument()
+  })
+
+  it('refuses a start without a ticket, without calling the server', async () => {
+    const api = fakeApi(startedIn('t-alwisam'))
+    holder.api = api
+    supportAt()
+    fireEvent.change(screen.getByLabelText(/Account to act as/), { target: { value: '01JD0000000000000000000000' } })
+    fireEvent.change(screen.getByLabelText(/Reason/), { target: { value: 'owner reports a stuck invoice' } })
+    fireEvent.click(screen.getByRole('button', { name: /Start session/ }))
+    expect((await screen.findAllByText('Enter the ticket this session is for.')).length).toBeGreaterThan(0)
+    expect(api.start).not.toHaveBeenCalled()
   })
 
   it('refuses a reason shorter than ten characters without calling the server', async () => {

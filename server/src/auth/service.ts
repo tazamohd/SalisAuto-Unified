@@ -250,6 +250,8 @@ export function refusalMessage(code: impersonations.ImpersonationRefusal): strin
       return 'That organization is suspended, so no session can be opened inside it.'
     case 'already_active':
       return 'Somebody is already acting as that account. End that impersonation first.'
+    case 'other_tenant':
+      return 'That account is not in the tenant this session was opened for, so no session was started.'
     case 'window_too_long':
       return `An impersonation may not run longer than ${IMPERSONATION_MAX_MINUTES} minutes.`
   }
@@ -2943,6 +2945,9 @@ export function createAuthService(deps: AuthDeps) {
         await impersonations.endLapsedFor(tx, operator, input.userId, now)
         const target = await impersonations.resolveTarget(tx, operator, input.userId, now)
         if (!target.ok) return target
+        if (input.expectOrgId && target.target.orgId !== input.expectOrgId) {
+          return { ok: false as const, refusal: 'other_tenant' as const }
+        }
         const actorRow: impersonations.ImpersonationActor = {
           userId: operator.userId,
           orgId: operator.orgId,

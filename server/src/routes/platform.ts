@@ -53,7 +53,7 @@
  *  Money: none. Counts come back from PostgreSQL as bigint strings and are
  *  mapped through `Number()`.
  */
-import { and, asc, desc, eq, ilike, isNull, lt, or, sql, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import {
   adminIpAllowlistBreakGlass,
@@ -69,6 +69,7 @@ import { writePlatformAudit } from '../audit/platform'
 import type { Database } from '../db/client'
 import {
   auditLog,
+  garageApplications,
   orgAccessPolicy,
   organizations,
   subscriptionRequests,
@@ -582,8 +583,35 @@ export function registerPlatformRoutes(app: FastifyInstance, deps: PlatformDeps)
 
     return withTenant(deps.db, principal, async (tx) => {
       const parts: SQL[] = [isNull(auditLog.orgId)]
-      if (query.orgId) parts.push(eq(auditLog.entityId, query.orgId))
-      if (query.before) parts.push(lt(auditLog.ts, new Date(query.before)))
+      if (query.orgId) {
+        /* A platform row names its tenant through `entity_id`: the
+         * organization itself, or — for a registration review — the
+         * registration, whose `org_id` is the tenant. */
+        const tenantRow = or(
+          eq(auditLog.entityId, query.orgId),
+          and(
+            eq(auditLog.entity, 'business_registration'),
+            inArray(
+              auditLog.entityId,
+              tx.select({ id: garageApplications.id }).from(garageApplications).where(eq(garageApplications.orgId, query.orgId)),
+            ),
+          ),
+        )
+        if (tenantRow) parts.push(tenantRow)
+      }
+      /* Rows are served with `at` at millisecond precision, so the cursor is
+       * compared at that precision too, with the id breaking ties: a strict
+       * `ts < before` against the microsecond column would skip the rest of
+       * the boundary millisecond. */
+      const atMs = sql`date_trunc('milliseconds', ${auditLog.ts})`
+      if (query.before) {
+        const before = new Date(query.before)
+        parts.push(
+          query.beforeId
+            ? sql`(${atMs}, ${auditLog.id}) < (${before}::timestamptz, ${query.beforeId})`
+            : sql`${atMs} < ${before}::timestamptz`,
+        )
+      }
 
       const rows = await tx
         .select({
@@ -610,7 +638,7 @@ export function registerPlatformRoutes(app: FastifyInstance, deps: PlatformDeps)
         .leftJoin(users, eq(users.id, auditLog.actorId))
         .leftJoin(organizations, eq(organizations.id, auditLog.entityId))
         .where(and(...parts))
-        .orderBy(desc(auditLog.ts), desc(auditLog.id))
+        .orderBy(desc(atMs), desc(auditLog.id))
         .limit(query.limit)
 
       return { rows: rows.map((row) => ({ ...row, at: iso(row.at) as string })) }

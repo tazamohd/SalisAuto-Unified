@@ -69,6 +69,13 @@ function AuditHeader({ onExport, canExport }: { onExport?: () => void; canExport
   )
 }
 
+/** A spreadsheet runs a cell that starts with `=`, `+`, `-`, `@`, a tab or a
+ *  carriage return as a formula. Tenant names and reasons are typed by other
+ *  people, so such a cell is exported with a leading apostrophe, as text. */
+function inertCell(value: string | null | undefined): string | null | undefined {
+  return typeof value === 'string' && /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+}
+
 /* ------------------------------------------------------------------ body */
 
 function AuditBody() {
@@ -87,11 +94,16 @@ function AuditBody() {
 
   const audit = useInfiniteQuery({
     queryKey: ['platform', 'audit', 'control-room', orgId],
-    queryFn: ({ pageParam }) => api.listAudit({ orgId: orgId || undefined, limit: PAGE, before: pageParam }),
-    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) =>
+      api.listAudit({ orgId: orgId || undefined, limit: PAGE, before: pageParam?.at, beforeId: pageParam?.id }),
+    initialPageParam: undefined as { at: string; id: string } | undefined,
     /* A short page is the end of the log; otherwise the next page starts
-     * strictly before the oldest row loaded. */
-    getNextPageParam: (last) => (last.rows.length < PAGE ? undefined : last.rows.at(-1)?.at),
+     * strictly before the oldest row loaded — by time, then by id, so rows that
+     * share its millisecond are not skipped. */
+    getNextPageParam: (last) => {
+      const oldest = last.rows.at(-1)
+      return last.rows.length < PAGE || !oldest ? undefined : { at: oldest.at, id: oldest.id }
+    },
   })
 
   const loaded = useMemo(() => audit.data?.pages.flatMap((p) => p.rows) ?? [], [audit.data])
@@ -107,7 +119,9 @@ function AuditBody() {
   const exportCsv = () => {
     const csv = toCsv(
       [t('Event'), t('Time'), t('Actor'), t('Role'), t('Action'), t('Target'), t('IP'), t('Request'), t('Reason')],
-      rows.map((r) => [r.id, r.at, actorName(r), r.actorRole, r.action, target(r), r.ip, r.requestId, r.reason]),
+      rows.map((r) =>
+        [r.id, r.at, actorName(r), r.actorRole, r.action, target(r), r.ip, r.requestId, r.reason].map(inertCell),
+      ),
     )
     if (!downloadCsv(`platform-audit-${new Date().toISOString().slice(0, 10)}.csv`, csv)) {
       say(t('This device cannot save the file. Nothing was exported.'), undefined, { error: true })

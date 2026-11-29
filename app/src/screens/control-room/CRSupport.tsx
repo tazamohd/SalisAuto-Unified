@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { Field, Form, FormErrorSummary, ServerValidationError, useZodForm } from '@/components/ui/Form'
+import { Field, Form, FormErrorSummary, useZodForm } from '@/components/ui/Form'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
@@ -42,7 +42,10 @@ const FOCUS =
 
 const startForm = z
   .object({
-    ticket: z.string().refine((value) => value.trim().length <= 60, 'Keep the ticket reference under 60 characters.'),
+    ticket: z
+      .string()
+      .refine((value) => value.trim().length > 0, 'Enter the ticket this session is for.')
+      .refine((value) => value.trim().length <= 60, 'Keep the ticket reference under 60 characters.'),
     userId: z.string().refine((value) => value.trim().length > 0, 'Enter the id of the account to act as.'),
     reason: z
       .string()
@@ -153,7 +156,6 @@ function StartCard({
   const { t } = usePreferences()
   const { adoptImpersonation } = useSession()
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const actor = useActor()
   const text = useCrText()
 
@@ -165,32 +167,15 @@ function StartCard({
     initial: EMPTY,
     async onSubmit(values) {
       if (!api) return
+      /* The tenant goes to the server as `expectOrgId`, so an account in another
+       * tenant is refused before any session, token or cookie exists — there is
+       * nothing to undo afterwards. */
       const started = await api.start({
         userId: values.userId,
         reason: composeReason(values.ticket, values.reason),
         minutes: values.minutes,
+        ...(tenantId ? { expectOrgId: tenantId } : {}),
       })
-      /* The start body names no org (the contract refuses one), so the tenant
-       * is checked here, after the fact, and before this browser becomes the
-       * session: a session on an account in another tenant is ended unused. */
-      if (tenantId && started.user.orgId !== tenantId) {
-        try {
-          await api.end(started.impersonation.id)
-        } catch (cause) {
-          await queryClient.invalidateQueries({ queryKey: SUPPORT_SESSIONS_ROOT })
-          throw new ServerValidationError(
-            {
-              userId:
-                'This account is not in this tenant, and the session it opened could not be ended. End it from Recent sessions below.',
-            },
-            cause instanceof Error ? cause.message : undefined,
-          )
-        }
-        await queryClient.invalidateQueries({ queryKey: SUPPORT_SESSIONS_ROOT })
-        throw new ServerValidationError({
-          userId: 'This account is not in this tenant. The session was ended at once and nothing was done in it.',
-        })
-      }
       adoptImpersonation({
         accessToken: started.accessToken,
         refreshToken: started.refreshToken,
@@ -232,7 +217,7 @@ function StartCard({
           <Field
             name="ticket"
             label="Ticket reference"
-            optional
+            required
             disabled={disabled}
             hint="Written at the start of the reason, so the record leads back to the conversation."
           />

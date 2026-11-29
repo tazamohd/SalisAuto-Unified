@@ -16,6 +16,13 @@ const live = vi.hoisted(() => ({
   } | null,
 }))
 
+const csv = vi.hoisted(() => ({ download: vi.fn((_name: string, _body: string) => true) }))
+
+vi.mock('@/screens/accounting/reporting', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/screens/accounting/reporting')>()
+  return { ...mod, downloadCsv: csv.download }
+})
+
 vi.mock('@/data/repository/apis-blk013', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@/data/repository/apis-blk013')>()
   return {
@@ -150,8 +157,24 @@ describe('CRAudit', () => {
     renderWithProviders(<CRAudit />)
     fireEvent.click(await screen.findByRole('button', { name: 'Load older' }))
     await waitFor(() =>
-      expect(api.listAudit).toHaveBeenLastCalledWith({ orgId: undefined, limit: 50, before: page.at(-1)!.at }),
+      expect(api.listAudit).toHaveBeenLastCalledWith({
+        orgId: undefined,
+        limit: 50,
+        before: page.at(-1)!.at,
+        beforeId: page.at(-1)!.id,
+      }),
     )
+  })
+  it('exports a tenant-typed value that a spreadsheet would run as a formula as text', async () => {
+    mockApi([{ ...READ, orgName: '=HYPERLINK("http://example.invalid")', reason: '+1 call back' }])
+    renderWithProviders(<CRAudit />)
+    await screen.findByRole('table')
+    fireEvent.click(screen.getByRole('button', { name: 'Export (CSV)' }))
+    expect(csv.download).toHaveBeenCalledTimes(1)
+    const body = csv.download.mock.calls[0]![1]
+    expect(body).toContain(`'=HYPERLINK`)
+    expect(body).toContain(`'+1 call back`)
+    expect(body).not.toMatch(/(^|,)"?=HYPERLINK/m)
   })
 })
 

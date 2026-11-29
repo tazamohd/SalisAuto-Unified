@@ -241,7 +241,7 @@ export interface PlatformApi {
     id: string,
     body: { reason?: string; version?: number },
   ): Promise<PlatformOrganizationDetail['organization']>
-  listAudit(query?: { orgId?: string; limit?: number; before?: string }): Promise<{ rows: PlatformAuditRow[] }>
+  listAudit(query?: { orgId?: string; limit?: number; before?: string; beforeId?: string }): Promise<{ rows: PlatformAuditRow[] }>
 }
 
 /** `undefined` and empty values are dropped rather than sent as `q=`. */
