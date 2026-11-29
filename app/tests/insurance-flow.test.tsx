@@ -37,6 +37,13 @@ vi.mock('@/data/repository', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/repository')>()
   return { ...actual, insuranceFlowApi: api }
 })
+const mediaPaths = vi.hoisted(() => [] as (string | undefined)[])
+vi.mock('@/data/useAuthenticatedMedia', () => ({
+  useAuthenticatedMediaUrl: (path: string | undefined) => {
+    mediaPaths.push(path)
+    return { src: null, error: false }
+  },
+}))
 vi.mock('@/data/useCollection', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/useCollection')>()
   return {
@@ -531,6 +538,21 @@ describe('I2 · Insurer assessor review', () => {
     expect(screen.queryByRole('button', { name: /Approve/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: /Decision/ })).not.toBeInTheDocument()
     expect(within(screen.getByTestId('insurer-totals')).getAllByText('650.00 SAR').length).toBeGreaterThan(0)
+  })
+
+  it('fetches the claim photos through the insurer-scoped route, and the garage through the inspection route', async () => {
+    mediaPaths.length = 0
+    api.insurerReview.mockResolvedValue(review({ lines: [line(1, 'Front bumper', 100000, 1, 1, { photoMediaIds: [ID(70)] })] }))
+    renderScreen(InsurerReview, { role: 'insurer_assessor' as never, route: ROUTE_I2 })
+    await screen.findByTestId('claim-photos')
+    expect(mediaPaths).toContain(`portal/insurer/claims/${ID(1)}/photos/${ID(70)}`)
+    expect(mediaPaths.some((p) => p?.startsWith('inspection-media/'))).toBe(false)
+    cleanup()
+    mediaPaths.length = 0
+    api.getJobClaim.mockResolvedValue(jobClaim({ lines: [line(1, 'Front bumper', 185000, 1, 1, { photoMediaIds: [ID(70)] })] }))
+    renderScreen(InsuranceJobClaim, { role: 'owner', route: `/insurance-claim?job=${ID(2)}` })
+    await screen.findByTestId('claim-photos')
+    expect(mediaPaths).toContain(`inspection-media/${ID(70)}/file`)
   })
 
   it('shows the error state, not an endless skeleton, when the queue cannot be read', async () => {

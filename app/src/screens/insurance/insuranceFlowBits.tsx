@@ -240,9 +240,10 @@ export function FactRow({ label, children }: { label: string; children: ReactNod
 }
 
 /** The claim's photo evidence, from the lines' `photoMediaIds`. Each thumbnail
- *  is fetched through the authenticated media route; one that cannot be read
+ *  is fetched through the authenticated media route (the insurer's own claim
+ *  route on I2, where an assessor holds no `jobcards:v`; the inspection route on I1); one that cannot be read
  *  shows a labelled placeholder rather than a broken image. */
-export function ClaimPhotos({ mediaIds }: { mediaIds: readonly string[] }) {
+export function ClaimPhotos({ mediaIds, insurerClaimId }: { mediaIds: readonly string[]; insurerClaimId?: string }) {
   const { t } = usePreferences()
   const unique = [...new Set(mediaIds)]
   return (
@@ -254,7 +255,7 @@ export function ClaimPhotos({ mediaIds }: { mediaIds: readonly string[] }) {
         <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
           {unique.map((id, index) => (
             <li key={id}>
-              <ClaimPhoto id={id} label={`${t('Photo')} ${index + 1}`} />
+              <ClaimPhoto id={id} label={`${t('Photo')} ${index + 1}`} insurerClaimId={insurerClaimId} />
             </li>
           ))}
         </ul>
@@ -263,9 +264,11 @@ export function ClaimPhotos({ mediaIds }: { mediaIds: readonly string[] }) {
   )
 }
 
-function ClaimPhoto({ id, label }: { id: string; label: string }) {
+function ClaimPhoto({ id, label, insurerClaimId }: { id: string; label: string; insurerClaimId?: string }) {
   const { t } = usePreferences()
-  const { src, error } = useAuthenticatedMediaUrl(`inspection-media/${id}/file`)
+  const { src, error } = useAuthenticatedMediaUrl(
+    insurerClaimId ? `portal/insurer/claims/${insurerClaimId}/photos/${id}` : `inspection-media/${id}/file`,
+  )
   return (
     <div className="flex aspect-square min-h-11 items-center justify-center overflow-hidden rounded-lg border border-border bg-inset">
       {src ? (

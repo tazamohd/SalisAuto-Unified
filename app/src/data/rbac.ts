@@ -345,7 +345,7 @@ export function canApprove(
 const LOGIN_DESTINATION: Partial<Record<RoleId, string>> = {
   supplier: '/supplier-portal',
   fleet_manager: '/fleet-manager',
-  insurer_assessor: '/insurer-portal',
+  insurer_assessor: '/insurer-portal/review',
   customer: '/customer-portal',
   technician: '/technician-portal',
   superadmin: '/super-admin',

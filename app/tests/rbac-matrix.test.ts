@@ -416,7 +416,7 @@ describe('fieldHidden()', () => {
 
   it('Bank account details is the most restricted field', () => {
     const bankRule = FIELD_RULES.find((r) => r.field === 'Bank account details')!
-    expect(bankRule.hidden.length).toBe(11)
+    expect(bankRule.hidden.length).toBe(12)
     expect(bankRule.hidden).not.toContain('owner')
     expect(bankRule.hidden).not.toContain('manager')
     expect(bankRule.hidden).not.toContain('accountant')

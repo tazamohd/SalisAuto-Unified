@@ -1558,6 +1558,10 @@ const EXPECTED_TEXT = {
   '/fleet-manager': "Fleet-Manager-Home",
   '/fleet-manager/approvals': "Fleet-Manager-Approvals",
   '/fleet-manager/statement': "Fleet-Manager-Statement",
+  '/insurer-portal/review': "Insurer-Review",
+  '/insurance-claim': "Insurance-Job-Claim",
+  '/insurance-settlement': "Insurance-Settlement",
+  '/customer-app/claim': "Customer-Claim-Tracker",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────

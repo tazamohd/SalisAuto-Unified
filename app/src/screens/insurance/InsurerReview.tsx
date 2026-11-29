@@ -356,7 +356,7 @@ function ReviewBody({ view, queryKey }: { view: InsurerReviewView; queryKey: rea
         ) : null}
       </Card>
 
-      <ClaimPhotos mediaIds={view.lines.flatMap((line) => line.photoMediaIds)} />
+      <ClaimPhotos mediaIds={view.lines.flatMap((line) => line.photoMediaIds)} insurerClaimId={view.claim.claimId} />
 
       <Card padded className="flex flex-col gap-4" data-testid="insurer-totals">
         <h2 className="m-0"><BiLabel label="Totals" size="lg" /></h2>
