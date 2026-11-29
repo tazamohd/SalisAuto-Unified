@@ -39,6 +39,7 @@ const plates = {
   a3: `FA3${SUFFIX}`,
   a4: `FA4${SUFFIX}`,
   a5: `FA5${SUFFIX}`,
+  a6: `FA6${SUFFIX}`,
   b1: `FB1${SUFFIX}`,
   r1: `RT1${SUFFIX}`,
 }
@@ -48,6 +49,7 @@ const vehicleIds: Record<keyof typeof plates, string> = {
   a3: ulid(),
   a4: ulid(),
   a5: ulid(),
+  a6: ulid(),
   b1: ulid(),
   r1: ulid(),
 }
@@ -183,7 +185,7 @@ beforeAll(async () => {
               (${ids.managerAUser}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`${ids.managerAUser.toLowerCase()}@fleet.test`}, 'Waleed', 'fleet_manager', ${ids.managerA}),
               (${ids.managerBUser}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`${ids.managerBUser.toLowerCase()}@fleet.test`}, 'Fahad', 'fleet_manager', ${ids.managerB})`
   })
-  for (const key of ['a1', 'a2', 'a3', 'a4', 'a5'] as const) await insertVehicle(vehicleIds[key], plates[key], ids.driverA)
+  for (const key of ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'] as const) await insertVehicle(vehicleIds[key], plates[key], ids.driverA)
   await insertVehicle(vehicleIds.b1, plates.b1, ids.driverB)
   await insertVehicle(vehicleIds.r1, plates.r1, ids.retail)
   owner = await harness.token('owner')
@@ -377,6 +379,12 @@ describe('approvals (F2)', () => {
       decisions: sent.lines.map((l) => ({ lineId: l.id, decision: 'approved' })),
     })
     expect(staff.statusCode).toBe(403)
+    /* Another fleet deciding through the shared decisions route: 404, never a 403 that confirms the version. */
+    const otherFleet = await send('POST', `/estimate-versions/${version.id}/decisions`, fleetB, {
+      decisions: sent.lines.map((l) => ({ lineId: l.id, decision: 'approved' })),
+    })
+    expect(otherFleet.statusCode, otherFleet.body).toBe(404)
+    bilingual(otherFleet)
 
     const empty = await send('POST', `/portal/fleet/approvals/${version.id}/decision`, fleetA, { action: 'approve_selected', lineIds: [] })
     expect(empty.statusCode).toBe(422)
@@ -503,12 +511,52 @@ describe('release (G4), billing and statements (X1, F3)', () => {
     invoiceId = result.invoiceIds[0]!
     const [inv] = await platformSql((q) => q`select invoice_kind, total_halalas, tax_halalas from invoices where id = ${invoiceId}`)
     expect(inv).toMatchObject({ invoice_kind: 'b2b', total_halalas: '103500', tax_halalas: '13500' })
+    /* Gap A: ZATCA is not configured here, so the gate pass leaves the invoice a draft; nothing pretends clearance. */
+    expect((await platformSql((q) => q`select status, zatca_status, issued_at from invoices where id = ${invoiceId}`))[0]).toMatchObject({
+      status: 'draft',
+      zatca_status: null,
+      issued_at: null,
+    })
     const [used] = await platformSql((q) => q`select status, gate_pass_id from fleet_release_overrides where id = ${override.id}`)
     expect(used!.status).toBe('used')
     await platformSql((q) => q`update partners set credit_limit_halalas = null where id = ${fleet!.partner_id}`)
   })
 
+  it('five wrong pickup codes lock the card until finance lifts it; the code is trimmed the same at set and check', async () => {
+    const card = await fleetCardWithVersion('a6')
+    const sent = await sendVersion(card.version.id)
+    expect((await send('POST', `/portal/fleet/approvals/${sent.id}/decision`, fleetA, { action: 'approve_selected', lineIds: sent.lines.map((l) => l.id) })).statusCode).toBe(200)
+    expect((await move(card.jobId, 'repair')).statusCode).toBe(200)
+    await finishAllLines(card.jobId)
+    expect((await move(card.jobId, 'qc')).statusCode).toBe(200)
+    expect((await send('POST', `/jobs/${card.jobId}/qc-rounds`, manager, qcRound())).statusCode).toBe(201)
+    expect((await move(card.jobId, 'delivery', manager)).statusCode).toBe(200)
+
+    const collector = { driverName: 'Saleh Al-Harbi', driverIdLast4: '1234' }
+    for (let n = 1; n <= 5; n += 1) {
+      const wrong = await send('POST', `/job-cards/${card.jobId}/gate-pass`, owner, { ...collector, pickupCode: '111111' })
+      expect(wrong.statusCode).toBe(422)
+    }
+    const told = await platformSql((q) => q`select message_en from fleet_events where job_card_id = ${card.jobId} and kind = 'pickup_code_wrong' order by created_at`)
+    expect(told).toHaveLength(5)
+    expect(String(told[4]!.message_en)).toMatch(/locked/)
+    const locked = await send('POST', `/job-cards/${card.jobId}/gate-pass`, owner, { ...collector, pickupCode: '482913' })
+    expect(locked.statusCode).toBe(409)
+    expect(bilingual(locked).field).toBe('pickupCode')
+    expect((await send('POST', `/fleet/jobs/${card.jobId}/collector-check`, owner, { ...collector, pickupCode: '482913' })).statusCode).toBe(409)
+
+    const asked = await send('POST', `/fleet/jobs/${card.jobId}/release-overrides`, owner, { reason: 'Driver confirmed by phone' })
+    expect(asked.statusCode, asked.body).toBe(201)
+    const allowed = await send('POST', `/fleet/release-overrides/${(asked.json() as { id: string }).id}/decision`, accountant, { decision: 'allow_once' })
+    expect(allowed.statusCode, allowed.body).toBe(200)
+    const pass = await send('POST', `/job-cards/${card.jobId}/gate-pass`, owner, { ...collector, pickupCode: '  482913 ' })
+    expect(pass.statusCode, pass.body).toBe(201)
+  })
+
   it('issues the month’s statement once, shows it to its fleet only, and takes a payment notice', async () => {
+    /* Item 2: a draft never reaches the fleet — not disputable, not on the home balance. */
+    const draftDispute = await send('POST', `/portal/fleet/invoices/${invoiceId}/disputes`, fleetA, { invoiceLineId: null, reasonCode: 'billed_twice', note: 'x' })
+    expect(draftDispute.statusCode).toBe(404)
     /* The invoice as billing issues it (ZATCA clearance is billing's own suite). */
     await platformSql((q) => q`update invoices set status = 'unpaid', issued_at = now(), zatca_status = 'cleared', signed_xml = '<Invoice/>',
                                  zatca_uuid = gen_random_uuid(), hash_scheme = 'zatca', hash_self = repeat('a', 64) where id = ${invoiceId}`)

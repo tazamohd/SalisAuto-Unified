@@ -110,6 +110,7 @@ describe('the test role in the matrix', () => {
       'Fleet-Manager-Statement',
       'Parts-Approval',
     ])
+    expect(Object.keys(SCREEN_ROLES).sort()).toEqual(['Backup', 'Customer-Claim-Tracker', 'Data-Backup', 'Insurer-Review', 'Parts-Approval'])
     for (const screenName of Object.keys(SCREEN_MODULE)) {
       expect(canScreen(screenName, 'test'), `test on ${screenName}`).toBe(!SCREEN_ROLES[screenName] || SCREEN_ROLES[screenName]!.includes('test'))
     }

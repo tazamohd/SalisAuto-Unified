@@ -1237,6 +1237,12 @@ export const RBAC_UNGATED: readonly string[] = [
 // under `procurement` (the storekeeper holds `vce`), and "Parts-Approval" is the
 // customer's own offer and decision (`portalcustomer`, self-scoped), confined to
 // the customer role by SCREEN_ROLES in src/data/rbac.ts. No grant moves.
+// Insurance payer flow (I1-I4): "Insurance-Job-Claim" is the garage's claim
+// (`insurance`, `server/src/routes/insurance-flow.ts`), "Insurance-Settlement"
+// reads insurer invoices (`invoices:v`; remittances need `payments:c`),
+// "Insurer-Review" is the assessor's own queue (`insurance`, confined to the
+// insurer_assessor role by SCREEN_ROLES) and "Customer-Claim-Tracker" is the
+// policyholder's own claim (`portalcustomer`, confined to the customer role).
 // ── end pack S ──
 // MM-08 — "Client-Portal-Notification-Preferences" reads and writes
 // `server/src/routes/customer-notification-preferences.ts`, which requires
@@ -1682,7 +1688,11 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Fleet-Billing": "invoices",
   "Fleet-Manager-Home": "portalfleet",
   "Fleet-Manager-Approvals": "portalfleet",
-  "Fleet-Manager-Statement": "portalfleet"
+  "Fleet-Manager-Statement": "portalfleet",
+  "Insurance-Job-Claim": "insurance",
+  "Insurance-Settlement": "invoices",
+  "Insurer-Review": "insurance",
+  "Customer-Claim-Tracker": "portalcustomer"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

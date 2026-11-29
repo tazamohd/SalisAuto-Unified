@@ -12,6 +12,8 @@ import { InsurerNetwork } from '../partner/insurance/InsurerNetwork'
 import { InsurerPayments } from '../partner/insurance/InsurerPayments'
 import { InsurerSettings } from '../partner/insurance/InsurerSettings'
 import { InsurerSurvey } from '../partner/insurance/InsurerSurvey'
+// ── Insurance payer flow (I2) ──
+import { InsurerReview } from '../insurance/InsurerReview'
 
 export const SCREENS: DomainScreens = {
   'Insurer-Home': { component: InsurerHome },
@@ -21,4 +23,6 @@ export const SCREENS: DomainScreens = {
   'Insurer-Payments': { component: InsurerPayments },
   'Insurer-Settings': { component: InsurerSettings },
   'Insurer-Survey': { component: InsurerSurvey },
+  // I2 · the assessor's queue and line-by-line review (insurer_assessor only)
+  'Insurer-Review': { component: InsurerReview },
 }

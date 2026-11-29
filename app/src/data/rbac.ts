@@ -120,6 +120,10 @@ export const SCREEN_ROLES: Readonly<Record<string, readonly string[]>> = {
   'Fleet-Manager-Home': ['fleet_manager', 'test'],
   'Fleet-Manager-Approvals': ['fleet_manager', 'test'],
   'Fleet-Manager-Statement': ['fleet_manager', 'test'],
+  /* The insurer assessor decides the insurer's lines (I2); the policyholder
+   * tracks their own claim (I4). No workshop role opens either. */
+  'Insurer-Review': ['insurer_assessor'],
+  'Customer-Claim-Tracker': ['customer'],
 }
 
 /** The design-reference pages: fixture content, no tenant data, no module to

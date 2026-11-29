@@ -27,6 +27,7 @@ const SHARDS: Array<() => Promise<Record<string, string>>> = [
   async () => (await import('./ar-overrides-3')).AR_OVERRIDES_3,
   async () => (await import('./ar-overrides-4')).AR_OVERRIDES_4,
   async () => (await import('./ar-overrides-fleet')).AR_OVERRIDES_FLEET,
+  async () => (await import('./ar-overrides-insurance')).AR_OVERRIDES_INSURANCE,
 ]
 
 let overridesCache: Record<string, string> | null = null
