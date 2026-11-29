@@ -323,5 +323,8 @@ export interface InvoiceDraft {
   /** The partner who pays; null for the retail customer. */
   payerPartnerId: string | null
   lines: InvoiceDraftLine[]
+  /** An invoice-level discount ex VAT (default 0): the insurer's invoice
+   *  carries the policyholder's deductible net this way. Never negative. */
+  discountHalalas?: number
   totals: MoneyTotals
 }

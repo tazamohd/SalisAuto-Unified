@@ -23,6 +23,9 @@ import { payerStrategyFor, type JobRow } from './payer-strategy'
 /* The retail strategy registers itself on import; the gate must never run
  * without it. */
 import './retail'
+/* The fleet and insurance payers (C5, C6) register the same way. */
+import '../fleet/strategy'
+import '../insurance/strategy'
 import { liveLinesOfJob } from './versions'
 
 /** Whether the card is on job core, so the release gate binds it. */

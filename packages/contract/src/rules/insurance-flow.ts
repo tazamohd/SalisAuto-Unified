@@ -45,6 +45,15 @@ export function deductibleIsInvoiceable(deductibleHalalas: number): boolean {
   return deductibleHalalas === 0 || creditFromGross(deductibleHalalas) !== null
 }
 
+/** The policyholder's B2C deductible invoice figures before it is raised:
+ *  the net that, with 15% VAT, reaches the deductible exactly. Null when the
+ *  deductible is 0 or cannot be invoiced to the halala. */
+export function deductibleInvoiceTotalsOf(deductibleHalalas: number): { subtotalHalalas: number; vatHalalas: number; totalHalalas: number } | null {
+  if (deductibleHalalas <= 0) return null
+  const net = creditFromGross(deductibleHalalas)
+  return net ? { subtotalHalalas: net.netHalalas, vatHalalas: net.vatHalalas, totalHalalas: deductibleHalalas } : null
+}
+
 export interface InsuranceInvoiceSplit {
   /** The approved work, ex VAT, and its VAT on one invoice. */
   approved: { subtotalHalalas: number; vatHalalas: number; totalHalalas: number }

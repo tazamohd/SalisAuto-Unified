@@ -27,7 +27,7 @@ import { randomBytes } from 'node:crypto'
 import { and, eq, gt, isNull } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
-import { GATE_PASS_VALIDITY_HOURS, gatePassScanBody, type CustomerGatePassResponse } from '@salis/contract'
+import { GATE_PASS_VALIDITY_HOURS, fleetCollector, gatePassScanBody, type CustomerGatePassResponse } from '@salis/contract'
 import { GATE_PASS_PAYMENT_DECISION, checkGatePassRelease } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { gatePasses } from '../db/schema'
@@ -43,6 +43,8 @@ import { CUSTOMER, requirePersona } from './portal'
 import { jobInvoiceSettlement } from './stage-gates'
 import { onAccountStanding } from '../accounting/on-account'
 import { latestGatePass, presentCustomerPass } from '../services/customer-gate-pass'
+import { fleetGatePass, type FleetGatePassOutcome } from '../services/fleet/desk'
+import { parseFleetBody, pickupCodeWrong } from './fleet-flow'
 
 /** Crockford base32 minus the letters a shop floor misreads as numbers
  *  (`I`/`L` for `1`, `O` for `0`) — the code is read off a phone screen at a
@@ -92,7 +94,10 @@ export function registerGatePassRoutes(app: FastifyInstance, deps: RouteDeps): v
     requirePermission(principal, 'jobcards', 'e')
     const { id: jobCardIdParam } = request.params as { id: string }
 
-    const outcome = await withTenant(deps.db, principal, async (tx) => {
+    const outcome = await withTenant(deps.db, principal, async (tx): Promise<
+      | { row: Record<string, unknown>; created: boolean; fleet?: undefined }
+      | { fleet: FleetGatePassOutcome; row?: undefined; created?: undefined }
+    > => {
       /* Under the caller's own RLS: a job card that is not visible to them
        * (wrong tenant, wrong branch) 404s here rather than at the insert. */
       const job = await findOne(tx, jobsDef(), jobCardIdParam)
@@ -103,6 +108,14 @@ export function registerGatePassRoutes(app: FastifyInstance, deps: RouteDeps): v
         throw conflict(
           `This job card is at the "${stage}" stage. A gate pass can be issued once the vehicle is ready for collection.`,
         )
+      }
+
+      /* C5 (G4): a fleet card leaves only to a collector with the fleet's
+       * pickup code, inside the fleet's credit terms. Its own checks replace
+       * the counter settlement below. */
+      if (job.payerType === 'fleet') {
+        const collector = parseFleetBody(fleetCollector, request.body)
+        return { fleet: await fleetGatePass(tx, principal, jobCardId, collector, metaOf(request)) }
       }
 
       /* Phase 6 (D-221): the car leaves once the money is in. On unless the
@@ -187,6 +200,12 @@ export function registerGatePassRoutes(app: FastifyInstance, deps: RouteDeps): v
       return { row: row as Record<string, unknown>, created: true }
     })
 
+    if (outcome.fleet) {
+      /* The wrong code is on record and the fleet was told; now refuse. */
+      if (outcome.fleet.kind === 'wrong_code') throw pickupCodeWrong()
+      reply.code(outcome.fleet.created ? 201 : 200)
+      return outcome.fleet.result
+    }
     reply.code(outcome.created ? 201 : 200)
     return presentRow(passesDef(), principal, outcome.row)
   })

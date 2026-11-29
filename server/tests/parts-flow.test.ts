@@ -35,7 +35,7 @@ const CUSTOMER_USER = ulid()
 const OTHER_CUSTOMER_ID = ulid()
 const OTHER_CUSTOMER_USER = ulid()
 
-function send(method: 'GET' | 'POST' | 'PATCH', url: string, token: string, body?: unknown, headers: Record<string, string> = {}) {
+function send(method: 'GET' | 'POST' | 'PATCH' | 'PUT', url: string, token: string, body?: unknown, headers: Record<string, string> = {}) {
   return harness.app.inject({
     method,
     url: `${API}${url}`,
@@ -578,12 +578,35 @@ describe('parts flow — the customer’s other answers', () => {
     const stockLine = lineOf(request, SKU.stock)
     expect((await send('POST', '/parts/issue', parts, { lineId: stockLine.id, source: 'reserved', technicianId })).statusCode).toBe(409)
 
-    /* The version goes to the payer. No insurer account can decide in this
-     * system yet (job core refuses every caller), so the insurer's approval
-     * is written as its own channel would record it. */
+    /* The version goes to the insurer (C6). Staff cannot decide it; the
+     * insurer's own assessor does, through the insurer portal. */
     expect((await send('POST', `/estimate-versions/${versionId}/send`, owner)).statusCode).toBe(200)
     expect((await send('POST', `/estimate-versions/${versionId}/decisions`, manager, { decisions: [] })).statusCode).not.toBe(200)
-    await platformSql((q) => q`update estimate_lines set payer_decision = 'approved' where version_id = ${versionId}`)
+    const assessorId = ulid()
+    await platformSql((q) => q`insert into users (id, org_id, branch_id, email, name, role, payer_partner_id)
+                               values (${assessorId}, ${SEED.orgId}, null, ${`${assessorId.toLowerCase()}@fixture.test`}, 'Assessor', 'insurer_assessor', ${partner!.id})`)
+    const accountant = await harness.token('accountant')
+    const claimBody = {
+      insurerPartnerId: partner!.id,
+      policyNumber: 'POL-PARTS-1',
+      najmNumber: 'NJM-PARTS-1',
+      liabilityPct: 100,
+      coverageType: 'comprehensive',
+      accidentDate: '2026-11-01',
+      deductibleHalalas: 0,
+    }
+    const upsert = await send('PUT', `/jobs/${jobId}/insurance-claim`, accountant, claimBody)
+    expect(upsert.statusCode, upsert.body).toBe(200)
+    const submitted = await send('POST', `/jobs/${jobId}/insurance-claim/submit`, accountant, {})
+    expect(submitted.statusCode, submitted.body).toBe(200)
+    const claimId = (submitted.json() as { claim: { claimId: string } }).claim.claimId
+    const assessor = await harness.token('insurer_assessor', { sub: assessorId, branchId: null })
+    const version = (await versionsOf((await platformSql((q) => q`select estimate_id from estimate_versions where id = ${versionId}`))[0]!.estimate_id as string)).find((v) => v.id === versionId)!
+    const insurerSays = await send('POST', `/portal/insurer/claims/${claimId}/decision`, assessor, {
+      action: 'approve',
+      decisions: version.lines.filter((l) => !l.rework).map((l) => ({ lineId: l.id, decision: 'approved' })),
+    })
+    expect(insurerSays.statusCode, insurerSays.body).toBe(200)
     expect((await send('POST', `/parts/requests/${request.id}/purchase-orders`, parts)).statusCode).toBe(201)
     expect((await send('POST', '/parts/issue', parts, { lineId: stockLine.id, source: 'reserved', technicianId })).statusCode).toBe(200)
   })

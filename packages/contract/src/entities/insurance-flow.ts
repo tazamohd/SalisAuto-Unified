@@ -316,6 +316,8 @@ export const insuranceSettlementInvoice = z.object({
   totalHalalas: halalas,
   receivedHalalas: halalas,
   shortPaidHalalas: halalas,
+  /** Total − received − short-paid/credited, never below 0. Server-computed. */
+  outstandingHalalas: halalas,
   paymentStatus: insuranceInvoicePaymentStatus,
   /** Days overdue, or days left within terms. */
   days: z.number().int().min(0),
@@ -387,6 +389,10 @@ export const customerClaimTracker = z.object({
   deductiblePaid: z.boolean(),
   /** The B2C deductible invoice, once raised. */
   deductibleInvoiceId: ulid.nullable(),
+  /** The deductible's B2C invoice figures (net, 15% VAT, total = the
+   *  deductible): the raised invoice's own once it exists, otherwise the
+   *  server's split. Null while no deductible is set. */
+  deductibleTotals: z.object({ subtotalHalalas: halalas, vatHalalas: halalas, totalHalalas: halalas }).nullable(),
 })
 export type CustomerClaimTracker = z.infer<typeof customerClaimTracker>
 

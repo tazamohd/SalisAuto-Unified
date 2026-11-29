@@ -418,8 +418,10 @@ export function registerFleetPortalRoutes(app: FastifyInstance, deps: RouteDeps)
       await tx
         .update(fleets)
         .set({
+          /* The auto-approval limit is the fleet's own term (C5): only the
+           * fleet manager sets it, on `PUT /portal/fleet/settings`. A value
+           * sent here is ignored and the stored one kept. */
           monthlyBudgetHalalas: body.monthlyBudgetHalalas,
-          autoApprovalLimitHalalas: body.autoApprovalLimitHalalas,
           updatedBy: principal.userId,
         })
         .where(eq(fleets.id, id))

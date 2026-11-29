@@ -186,7 +186,12 @@ export async function createInvoiceFromDraft(
   if (draft.lines.length === 0) {
     throw refuse('rule_violated', 'There is nothing billable on this draft.', 'لا يوجد ما يُفوتر في هذه المسودة.', 'lines')
   }
-  const totals = computeInvoiceTotals(draft.lines.map((l) => ({ qty: l.qty, unitPriceHalalas: l.unitHalalas })))
+  const discount = draft.discountHalalas ?? 0
+  const gross = computeInvoiceTotals(draft.lines.map((l) => ({ qty: l.qty, unitPriceHalalas: l.unitHalalas })))
+  if (!Number.isSafeInteger(discount) || discount < 0 || (discount > 0 && discount >= gross.subtotalHalalas)) {
+    throw refuse('rule_violated', 'The draft’s discount must be at least zero and below its subtotal.', 'يجب أن يكون خصم المسودة صفرًا أو أكثر وأقل من إجماليها قبل الضريبة.', 'discountHalalas')
+  }
+  const totals = computeInvoiceTotals(draft.lines.map((l) => ({ qty: l.qty, unitPriceHalalas: l.unitHalalas })), discount)
   if (totals.totalHalalas !== draft.totals.totalHalalas || totals.taxHalalas !== draft.totals.vatHalalas) {
     throw refuse('conflict', 'The draft’s totals do not match its lines.', 'إجماليات المسودة لا تطابق بنودها.', 'totals')
   }
@@ -233,7 +238,7 @@ export async function createInvoiceFromDraft(
       status: 'draft',
       subtotalHalalas: totals.subtotalHalalas,
       taxHalalas: totals.taxHalalas,
-      discountHalalas: 0,
+      discountHalalas: totals.discountHalalas,
       totalHalalas: totals.totalHalalas,
       buyerVatNumber,
       buyerAddress,

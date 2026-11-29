@@ -110,6 +110,13 @@ export type SequencePrefix =
   | 'JE'
   | 'EST'
   | 'REQ'
+  /* ── Wave 3 payer flows ── fleet statements, release overrides; insurance
+   * claims, authorizations and remittances. Yearly. */
+  | 'STM'
+  | 'RLO'
+  | 'CLM'
+  | 'AUTH'
+  | 'RMT'
   | 'PO'
   | 'INS-CLM'
   /* ── NS7 insurance cases ── INS-INC-NNNN, INS-RAA-NNNN, INS-SUP-NNNN —

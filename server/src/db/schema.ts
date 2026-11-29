@@ -250,6 +250,10 @@ export const users = pgTable(
      *  caller's own row and every `r_external` policy narrows by it. Null for
      *  everyone else, and null for an unlinked supplier, who then sees nothing. */
     supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
+    /** The payer partner (an insurer) this account decides for — the insurer
+     *  assessor's binding (`drizzle/0180`, `app_payer_partner()`). Null for
+     *  everyone else. */
+    payerPartnerId: varchar('payer_partner_id', { length: ULID_LENGTH }),
     passwordHash: text('password_hash'),
     /** The account must choose a new password before it may do anything else.
      *
@@ -534,6 +538,19 @@ export const fleets = pgTable(
     /* Fleet portal terms (`drizzle/0162`). Integer halalas, null = not set. */
     monthlyBudgetHalalas: money('monthly_budget_halalas'),
     autoApprovalLimitHalalas: money('auto_approval_limit_halalas'),
+    /* Fleet payer flow (`drizzle/0175`). The partner the fleet is billed as,
+     * linked on first use; auto-approval is off until the fleet manager turns
+     * it on (owner #06); the pickup code is stored hashed (owner #15). */
+    partnerId: varchar('partner_id', { length: ULID_LENGTH }),
+    autoApprovalEnabled: boolean('auto_approval_enabled').notNull().default(false),
+    autoApprovalSetBy: varchar('auto_approval_set_by', { length: ULID_LENGTH }),
+    poRequired: boolean('po_required').notNull().default(false),
+    /** `on_account` · `pay_at_release` (CHECKed). */
+    releaseMode: varchar('release_mode', { length: 16 }).notNull().default('on_account'),
+    pickupCodeHash: text('pickup_code_hash'),
+    pickupCodeRotatedAt: timestamp('pickup_code_rotated_at', { withTimezone: true }),
+    termsUpdatedBy: varchar('terms_updated_by', { length: ULID_LENGTH }),
+    termsUpdatedAt: timestamp('terms_updated_at', { withTimezone: true }),
   },
   (t) => ({
     byOrg: index('fleets_org_idx').on(t.orgId),
@@ -4019,6 +4036,26 @@ export const insuranceClaims = pgTable(
     nextAction: varchar('next_action', { length: 240 }),
     nextUpdateDue: timestamp('next_update_due', { withTimezone: true }),
     closureNotes: text('closure_notes'),
+    /* ── Insurance payer flow C6 (`drizzle/0180`) ── */
+    /** The insurer partner who pays and whose assessor decides. */
+    payerPartnerId: varchar('payer_partner_id', { length: ULID_LENGTH }),
+    najmNumber: varchar('najm_number', { length: 40 }),
+    liabilityPct: integer('liability_pct'),
+    /** `comprehensive` · `third_party` (the contract's `insurancePolicyType`). */
+    coverageType: varchar('coverage_type', { length: 24 }),
+    noteToAssessor: text('note_to_assessor'),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    /** `draft` · `awaiting_review` · `awaiting_surveyor` ·
+     *  `revision_requested` · `authorized` · `rejected` (CHECKed). */
+    reviewState: varchar('review_state', { length: 24 }).notNull().default('draft'),
+    /** The estimate version under the insurer's review. */
+    reviewVersionId: varchar('review_version_id', { length: ULID_LENGTH }),
+    conditions: text('conditions'),
+    authorizationId: varchar('authorization_id', { length: ULID_LENGTH }),
+    deductiblePaidAt: timestamp('deductible_paid_at', { withTimezone: true }),
+    deductiblePaymentId: varchar('deductible_payment_id', { length: ULID_LENGTH }),
+    decidedBy: varchar('decided_by', { length: ULID_LENGTH }),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
   },
   (t) => ({
     numberPerOrg: uniqueIndex('insurance_claims_org_number_idx').on(t.orgId, t.claimNumber),
@@ -10337,5 +10374,228 @@ export const shortPays = pgTable(
   (t) => ({
     orgScopedId: uniqueIndex('short_pays_org_id_key').on(t.orgId, t.id),
     byInvoice: index('short_pays_invoice_idx').on(t.orgId, t.invoiceId),
+  }),
+)
+
+/* ── Fleet payer flow C5 (`drizzle/0176`–`0179`) ─────────────────────────── */
+
+/** A fleet's request to service one of its vehicles (F1), REQ-YYYY-NNNN.
+ *  Cancellable until the vehicle is checked in. */
+export const fleetServiceRequests = pgTable(
+  'fleet_service_requests',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    fleetId: varchar('fleet_id', { length: ULID_LENGTH }).notNull(),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
+    serviceType: varchar('service_type', { length: 16 }).notNull(),
+    complaint: text('complaint').notNull(),
+    preferredDate: date('preferred_date').notNull(),
+    poNumber: varchar('po_number', { length: 40 }),
+    driverName: varchar('driver_name', { length: 120 }).notNull(),
+    /** `requested` · `checked_in` · `cancelled` (CHECKed, forward only). */
+    status: varchar('status', { length: 16 }).notNull().default('requested'),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+    cancelReason: varchar('cancel_reason', { length: 500 }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('fleet_service_requests_org_code_idx').on(t.orgId, t.code),
+    byFleet: index('fleet_service_requests_fleet_idx').on(t.orgId, t.fleetId, t.status),
+  }),
+)
+
+/** The fleet facts of one job card (G1): the check-in record and, for a
+ *  plate that arrived with no request, the fleet's walk-in answer. */
+export const fleetJobDetails = pgTable(
+  'fleet_job_details',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    fleetId: varchar('fleet_id', { length: ULID_LENGTH }).notNull(),
+    serviceRequestId: varchar('service_request_id', { length: ULID_LENGTH }),
+    poNumber: varchar('po_number', { length: 40 }),
+    odometerKm: integer('odometer_km').notNull(),
+    fuelLevel: varchar('fuel_level', { length: 16 }).notNull(),
+    dropOffDriverName: varchar('drop_off_driver_name', { length: 120 }).notNull(),
+    dropOffDriverIdLast4: varchar('drop_off_driver_id_last4', { length: 4 }).notNull(),
+    vin: varchar('vin', { length: 17 }),
+    /** `[{ slot, mediaId }]`, all six slots. */
+    photos: jsonb('photos').notNull().default([]),
+    /** `awaiting_fleet_confirmation` · `confirmed` · `declined`; null when the
+     *  car came on a request. */
+    walkInStatus: varchar('walk_in_status', { length: 32 }),
+    walkInDecidedBy: varchar('walk_in_decided_by', { length: ULID_LENGTH }),
+    walkInDecidedAt: timestamp('walk_in_decided_at', { withTimezone: true }),
+    walkInNote: varchar('walk_in_note', { length: 1000 }),
+  },
+  (t) => ({
+    onePerJob: uniqueIndex('fleet_job_details_job_idx').on(t.orgId, t.jobCardId),
+    byFleet: index('fleet_job_details_fleet_idx').on(t.orgId, t.fleetId),
+  }),
+)
+
+/** Reception asks finance to release a blocked fleet vehicle once (G4/X1),
+ *  RLO-YYYY-NNNN. Status moves forward only: pending → approved | declined,
+ *  approved → used (by the gate pass it unblocks). Never deleted. */
+export const fleetReleaseOverrides = pgTable(
+  'fleet_release_overrides',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    fleetId: varchar('fleet_id', { length: ULID_LENGTH }).notNull(),
+    invoiceTotalHalalas: money('invoice_total_halalas').notNull(),
+    overLimitHalalas: money('over_limit_halalas').notNull(),
+    overdueDays: integer('overdue_days'),
+    onHold: boolean('on_hold').notNull(),
+    reason: varchar('reason', { length: 1000 }).notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('pending'),
+    requestedBy: varchar('requested_by', { length: ULID_LENGTH }).notNull(),
+    requestedAt: timestamp('requested_at', { withTimezone: true }).notNull().defaultNow(),
+    decidedBy: varchar('decided_by', { length: ULID_LENGTH }),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    decisionNote: varchar('decision_note', { length: 1000 }),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    gatePassId: varchar('gate_pass_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('fleet_release_overrides_org_code_idx').on(t.orgId, t.code),
+    byJob: index('fleet_release_overrides_job_idx').on(t.orgId, t.jobCardId, t.status),
+  }),
+)
+
+/** Every collector check at the desk (#15). Append-only. */
+export const fleetPickupChecks = pgTable(
+  'fleet_pickup_checks',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    fleetId: varchar('fleet_id', { length: ULID_LENGTH }).notNull(),
+    collectorName: varchar('collector_name', { length: 120 }).notNull(),
+    collectorIdLast4: varchar('collector_id_last4', { length: 4 }).notNull(),
+    codeMatches: boolean('code_matches').notNull(),
+    differentDriver: boolean('different_driver').notNull(),
+  },
+  (t) => ({
+    byJob: index('fleet_pickup_checks_job_idx').on(t.orgId, t.jobCardId),
+  }),
+)
+
+/** What the fleet was told, and when — the "fleet notified" record (a wrong
+ *  pickup code, a walk-in awaiting confirmation, a supplement reminder).
+ *  Append-only; the portal reads it. */
+export const fleetEvents = pgTable(
+  'fleet_events',
+  {
+    ...tenant,
+    fleetId: varchar('fleet_id', { length: ULID_LENGTH }).notNull(),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    /** `walk_in_arrived` · `pickup_code_wrong` · `supplement_reminder` ·
+     *  `released` · `statement_issued` (CHECKed). */
+    kind: varchar('kind', { length: 40 }).notNull(),
+    messageEn: text('message_en').notNull(),
+    messageAr: text('message_ar').notNull(),
+  },
+  (t) => ({
+    byFleet: index('fleet_events_fleet_idx').on(t.orgId, t.fleetId, t.createdAt),
+  }),
+)
+
+/** A fleet's monthly statement (F3), STM-YYYY-NNNN: the figures as issued.
+ *  Append-only; one per fleet and month. */
+export const fleetStatements = pgTable(
+  'fleet_statements',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    fleetId: varchar('fleet_id', { length: ULID_LENGTH }).notNull(),
+    partnerId: varchar('partner_id', { length: ULID_LENGTH }).notNull(),
+    month: varchar('month', { length: 7 }).notNull(),
+    periodStart: date('period_start').notNull(),
+    periodEnd: date('period_end').notNull(),
+    issuedAt: timestamp('issued_at', { withTimezone: true }).notNull().defaultNow(),
+    dueDate: date('due_date').notNull(),
+    openingHalalas: money('opening_halalas').notNull(),
+    invoicedCount: integer('invoiced_count').notNull(),
+    invoicedHalalas: money('invoiced_halalas').notNull(),
+    creditCount: integer('credit_count').notNull(),
+    creditHalalas: money('credit_halalas').notNull(),
+    paymentsHalalas: money('payments_halalas').notNull(),
+    balanceDueHalalas: money('balance_due_halalas').notNull(),
+    /** The invoices the statement lists, as issued. */
+    invoiceIds: jsonb('invoice_ids').notNull().default([]),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('fleet_statements_org_code_idx').on(t.orgId, t.code),
+    onePerMonth: uniqueIndex('fleet_statements_fleet_month_idx').on(t.orgId, t.fleetId, t.month),
+  }),
+)
+
+/** The fleet says it paid (F3); finance allocates it against the bank or
+ *  rejects it (X1). Status moves forward only. */
+export const fleetPaymentNotices = pgTable(
+  'fleet_payment_notices',
+  {
+    ...tenant,
+    fleetId: varchar('fleet_id', { length: ULID_LENGTH }).notNull(),
+    statementId: varchar('statement_id', { length: ULID_LENGTH }).notNull(),
+    amountMode: varchar('amount_mode', { length: 16 }).notNull(),
+    amountHalalas: money('amount_halalas').notNull(),
+    method: varchar('method', { length: 16 }).notNull(),
+    reference: varchar('reference', { length: 60 }).notNull(),
+    receiptMediaId: varchar('receipt_media_id', { length: ULID_LENGTH }),
+    status: varchar('status', { length: 16 }).notNull().default('submitted'),
+    paymentId: varchar('payment_id', { length: ULID_LENGTH }),
+    rejectionReason: varchar('rejection_reason', { length: 500 }),
+    handledBy: varchar('handled_by', { length: ULID_LENGTH }),
+    handledAt: timestamp('handled_at', { withTimezone: true }),
+  },
+  (t) => ({
+    byFleet: index('fleet_payment_notices_fleet_idx').on(t.orgId, t.fleetId, t.status),
+  }),
+)
+
+/* ── Insurance payer flow C6 (`drizzle/0180`) ───────────────────────────── */
+
+/** Every insurer decision on a claim (I2): who, which action, the totals it
+ *  stood for. Append-only. */
+export const insuranceClaimDecisions = pgTable(
+  'insurance_claim_decisions',
+  {
+    ...tenant,
+    claimId: varchar('claim_id', { length: ULID_LENGTH }).notNull(),
+    versionId: varchar('version_id', { length: ULID_LENGTH }).notNull(),
+    /** `approve` · `reject` · `request_surveyor` (CHECKed). */
+    action: varchar('action', { length: 24 }).notNull(),
+    decidedBy: varchar('decided_by', { length: ULID_LENGTH }).notNull(),
+    reason: varchar('reason', { length: 1000 }),
+    conditions: text('conditions'),
+    approvedTotalHalalas: money('approved_total_halalas').notNull(),
+    insurerPaysHalalas: money('insurer_pays_halalas').notNull(),
+    deductibleHalalas: money('deductible_halalas').notNull(),
+    authorizationId: varchar('authorization_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byClaim: index('insurance_claim_decisions_claim_idx').on(t.orgId, t.claimId),
+  }),
+)
+
+/** An insurer remittance advice (I3), RMT-YYYY-NNNN, recorded as one billing
+ *  payment and allocated through billing. Append-only. */
+export const insuranceRemittances = pgTable(
+  'insurance_remittances',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    insurerPartnerId: varchar('insurer_partner_id', { length: ULID_LENGTH }).notNull(),
+    receivedOn: date('received_on').notNull(),
+    amountHalalas: money('amount_halalas').notNull(),
+    reference: varchar('reference', { length: 60 }).notNull(),
+    paymentId: varchar('payment_id', { length: ULID_LENGTH }).notNull(),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('insurance_remittances_org_code_idx').on(t.orgId, t.code),
+    byInsurer: index('insurance_remittances_insurer_idx').on(t.orgId, t.insurerPartnerId),
   }),
 )

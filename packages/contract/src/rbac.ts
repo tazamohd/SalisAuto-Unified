@@ -51,6 +51,11 @@ export const moduleId = z.enum([
   'portalcustomer',
   'portalsupplier',
   'portalprocure',
+  /* Wave 3 (C5/C6): the fleet manager's and the insurer assessor's own
+   * portals. Self-scoped through `app_fleet()` / the user's
+   * `payer_partner_id`; staff hold a preview `v` like the other portals. */
+  'portalfleet',
+  'portalinsurer',
   /* Insurance policies/claims and loan contracts/repayments — vertical A's
    * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:
    * these were gated on `accounting`, which conflated ledger authority with
@@ -254,6 +259,8 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
   'portalcustomer': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'v', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'vcex', 'fleet_manager': '', 'insurer_assessor': '', 'test': 'vcedax' },
   'portalsupplier': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'v', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'v', 'supplier': 'vx', 'customer': '', 'fleet_manager': '', 'insurer_assessor': '', 'test': 'vcedax' },
   'portalprocure': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'v', 'accountant': 'v', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vx', 'supplier': '', 'customer': '', 'fleet_manager': '', 'insurer_assessor': '', 'test': 'vcedax' },
+  'portalfleet': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'fleet_manager': 'vcea', 'insurer_assessor': '', 'test': 'vcedax' },
+  'portalinsurer': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'fleet_manager': '', 'insurer_assessor': 'vea', 'test': 'vcedax' },
   'insurance': { 'owner': 'vax', 'superadmin': 'v', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'fleet_manager': '', 'insurer_assessor': '', 'test': 'vcedax' },
   'ai': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': 'vce', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'v', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'fleet_manager': '', 'insurer_assessor': '', 'test': 'vcedax' },
   'aiadmin': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'fleet_manager': '', 'insurer_assessor': '', 'test': 'vcedax' },
@@ -316,7 +323,8 @@ export const ROLE_META: Readonly<Record<RoleId, RoleMeta>> = {
   'procurement': { scope: 'all', limitSar: 20000 },
   'supplier': { scope: 'external', limitSar: 0 },
   'customer': { scope: 'self', limitSar: 0 },
-  'fleet_manager': { scope: 'external', limitSar: 0 },
+  /* Self-scoped: bound to one fleet through `app_fleet()` (0164). */
+  'fleet_manager': { scope: 'self', limitSar: 0 },
   'insurer_assessor': { scope: 'external', limitSar: 0 },
   /* Organization-wide, not `platform`: "do everything" stops at the tenant
    * boundary. A test account that could read another organization's rows would
