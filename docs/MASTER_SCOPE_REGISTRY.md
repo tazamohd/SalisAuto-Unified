@@ -8,41 +8,41 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 
 | Metric | Count |
 |---|---|
-| capabilities | 473 |
-| product | 414 |
+| capabilities | 471 |
+| product | 410 |
 | reference only | 28 |
-| external dependency | 31 |
-| rendered | 473 |
+| external dependency | 33 |
+| rendered | 471 |
 | placeholder | 0 |
 | designed mobile owed | 0 |
 | untested | 0 |
 | mock only | 0 |
 | no backend | 0 |
-| data backed | 354 |
-| e2e covered | 473 |
-| content asserted | 473 |
+| data backed | 357 |
+| e2e covered | 471 |
+| content asserted | 471 |
 | rendered without assertion | 0 |
 | has loading state | 347 |
 | has error state | 341 |
 | has empty state | 351 |
-| has success state | 97 |
-| axe swept | 473 |
+| has success state | 93 |
+| axe swept | 471 |
 | success state owed | 0 |
 | tablet verified | 473 |
 | arabic verified | 473 |
 | rtl hazards | 0 |
 | golden paths | 23 |
 | golden paths measured | yes |
-| golden paths passing | 23 |
-| golden paths failing | 0 |
+| golden paths passing | 20 |
+| golden paths failing | 3 |
 | golden paths unwritten | 0 |
-| crud create | 80 |
-| crud read | 237 |
-| crud update | 76 |
-| crud delete | 53 |
-| unregistered designs | 1 |
-| orphan screen files | 48 |
-| production ready | 192 |
+| crud create | 74 |
+| crud read | 236 |
+| crud update | 73 |
+| crud delete | 47 |
+| unregistered designs | 0 |
+| orphan screen files | 0 |
+| production ready | 321 |
 
 ## By surface
 

@@ -13,10 +13,11 @@
  *  file's own and not the Saudi template's. */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { OdooImportResult, RoleId } from '@salis/contract'
+import { env, setEnv } from '../src/env'
 import { withAuthPlane } from '../src/auth/context'
 import { seedPaymentTerms } from '../src/accounting/templates/seed-finance-setup'
 import { systemPrincipal, withTenant, type Tx } from '../src/db/tenant'
@@ -78,6 +79,48 @@ async function run(
   expect(res.statusCode, res.body).toBe(200)
   return res.json() as OdooImportResult
 }
+
+/* P0-1 (O1): the suite's real runs need the flag the production default
+ * refuses. The one describe that proves the refusal sets the flag off itself;
+ * everything else runs with it on, and afterAll puts the default back. */
+beforeEach(() => {
+  setEnv({ ...env(), ODOO_IMPORT_ENABLED: true })
+})
+afterAll(() => {
+  setEnv({ ...env(), ODOO_IMPORT_ENABLED: false })
+})
+
+describe('ODOO_IMPORT_ENABLED (P0-1): a real run is refused until it is set', () => {
+  let org: Org
+
+  beforeAll(async () => {
+    org = await freshOrg()
+  })
+
+  it('the default (off) refuses the owner a real run, with the message in both languages', async () => {
+    setEnv({ ...env(), ODOO_IMPORT_ENABLED: false })
+    const res = await odoo(org, 'odoo-accounts', CHART.split('\n').slice(0, 3).join('\n') + '\n', { dryRun: false })
+    expect(res.statusCode).toBe(403)
+    const body = res.json() as { error: { message: string; messages?: { en: string; ar: string } } }
+    expect(body.error.message).toBe('Import is temporarily disabled while we improve it.')
+    expect(body.error.messages?.ar).toBe('الاستيراد معطّل مؤقتًا أثناء تحسينه.')
+  })
+
+  it('the dry run stays open with the flag off, and says the commit is not available', async () => {
+    setEnv({ ...env(), ODOO_IMPORT_ENABLED: false })
+    const res = await odoo(org, 'odoo-accounts', CHART, { dryRun: true })
+    expect(res.statusCode, res.body).toBe(200)
+    const result = res.json() as OdooImportResult
+    expect(result.commitAvailable).toBe(false)
+    expect(result.dryRun).toBe(true)
+  })
+
+  it('with the flag on, a dry run reports the commit as available', async () => {
+    const res = await odoo(org, 'odoo-accounts', CHART, { dryRun: true })
+    expect(res.statusCode, res.body).toBe(200)
+    expect((res.json() as OdooImportResult).commitAvailable).toBe(true)
+  })
+})
 
 async function check(org: Org, entity: 'odoo-accounts' | 'odoo-partners', csv: string): Promise<OdooImportResult> {
   const res = await odoo(org, entity, csv, { dryRun: true })

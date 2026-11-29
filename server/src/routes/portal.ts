@@ -42,6 +42,7 @@ import {
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import {
+  branches,
   customerFeedback,
   customers,
   jobCards,
@@ -265,10 +266,33 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
     requirePersona(principal, CUSTOMER, 'v')
     return withTenant(deps.db, principal, async (tx) => {
       const customer = await ownCustomer(tx)
+      /* The branch the customer belongs to, named: the account section the
+       * profile screen renders answers "which garage am I registered with".
+       * Read under the caller's own RLS like everything else — a branch the
+       * policy refuses would simply not resolve, and the screen says the
+       * branch is unstated rather than inventing a name. */
+      const branch = customer?.branch_id
+        ? (
+            await rows<{ name: string }>(
+              tx,
+              sql`select name from ${branches} where id = ${customer.branch_id} and deleted_at is null limit 1`,
+            )
+          )[0]
+        : undefined
       const prefs = await readPrefs(tx)
       return {
         customer: customer
-          ? { id: customer.id, name: customer.name, phone: customer.phone, email: customer.email }
+          ? {
+              id: customer.id,
+              /* The record's own identifier is the customer number: there is
+               * no separate code column, and the documents the workshop
+               * issues cite this id. */
+              customerNumber: customer.id,
+              name: customer.name,
+              phone: customer.phone,
+              email: customer.email,
+              branchName: branch?.name ?? null,
+            }
           : null,
         prefs: {
           recorded: prefs.recorded,
@@ -287,29 +311,33 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
     const body = parse(portalProfileUpdate, request.body)
     return withTenant(deps.db, principal, async (tx) => {
       const customer = await requireOwnCustomer(tx)
-      /* The phone is the customer record's own — the number the workshop
-       * calls — so it is written there, not to the preference row. The stored
-       * canonical phone (audit H4/B1, `drizzle/0168`) is written beside it,
-       * exactly as the registry writer and auth registration do: without it a
-       * portal change left `phone_normalized` reserving the old number while
-       * the new one went unprotected against duplicate spellings.
+      /* The name, phone and email are the customer record's own — the name the
+       * workshop writes on its documents and the number it calls — so they are
+       * written there, not to the preference row. Each only when the body
+       * carried it and it differs from what is stored.
        *
-       * Unlike `writers.ts` there is no pre-check SELECT here: under the
-       * customer's `self` scope, RLS admits only the caller's own row, so a
-       * query for another customer holding this canonical form would always
-       * come back empty. The partial unique index is the arbiter instead, and
-       * its violation is translated into the same bilingual 409 on the same
-       * field the registry path answers with. */
+       * The phone carries its stored canonical form (audit H4/B1,
+       * `drizzle/0173`) beside it, exactly as the registry writer and auth
+       * registration do: without it a portal change left `phone_normalized`
+       * reserving the old number while the new one went unprotected against
+       * duplicate spellings. Unlike `writers.ts` there is no pre-check SELECT
+       * here: under the customer's `self` scope, RLS admits only the caller's
+       * own row, so a query for another customer holding this canonical form
+       * would always come back empty. The partial unique index is the arbiter
+       * instead, and its violation is translated into the same bilingual 409
+       * on the same field the registry path answers with. */
+      const changes: Record<string, unknown> = {}
+      if (body.name !== undefined && body.name !== customer.name) changes.name = body.name
       if (body.phone !== undefined && body.phone !== customer.phone) {
+        changes.phone = body.phone
+        changes.phoneNormalized = normalizePhoneE164(body.phone)
+      }
+      if (body.email !== undefined && body.email !== customer.email) changes.email = body.email
+      if (Object.keys(changes).length > 0) {
         try {
           await tx
             .update(customers)
-            .set({
-              phone: body.phone,
-              phoneNormalized: normalizePhoneE164(body.phone),
-              updatedBy: principal.userId,
-              updatedAt: new Date(),
-            })
+            .set({ ...changes, updatedBy: principal.userId, updatedAt: new Date() })
             .where(and(eq(customers.id, customer.id), isNull(customers.deletedAt)))
         } catch (error) {
           if (isNormalizedPhoneDuplicate(error)) {
@@ -328,17 +356,32 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
       }
       await writePrefs(tx, principal, customer.branch_id, body, false)
       const prefs = await readPrefs(tx)
+      const branch = customer.branch_id
+        ? (
+            await rows<{ name: string }>(
+              tx,
+              sql`select name from ${branches} where id = ${customer.branch_id} and deleted_at is null limit 1`,
+            )
+          )[0]
+        : undefined
       await writeAudit(tx, {
         actor: principal,
         action: 'update',
         entity: 'portal_profile',
         entityId: customer.id,
-        before: { phone: customer.phone },
+        before: { name: customer.name, phone: customer.phone, email: customer.email },
         after: { ...body },
         ...metaOf(request),
       })
       return {
-        customer: { id: customer.id, name: customer.name, phone: body.phone ?? customer.phone, email: customer.email },
+        customer: {
+          id: customer.id,
+          customerNumber: customer.id,
+          name: body.name ?? customer.name,
+          phone: body.phone ?? customer.phone,
+          email: body.email !== undefined ? body.email : customer.email,
+          branchName: branch?.name ?? null,
+        },
         prefs: {
           recorded: prefs.recorded,
           preferredLanguage: prefs.preferredLanguage,

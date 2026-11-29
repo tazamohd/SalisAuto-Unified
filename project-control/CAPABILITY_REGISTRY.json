@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29",
+  "generatedAt": "2026-11-22",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -48,8 +48,8 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 473,
-    "screensTotal": 473,
+    "screensMapped": 471,
+    "screensTotal": 471,
     "endpointsMapped": 1561,
     "endpointsTotal": 1561
   },
@@ -2226,7 +2226,10 @@
       ],
       "goldenPaths": [
         "e2e/new-customer-to-paid-invoice.spec.ts",
-        "e2e/insurance-claim.spec.ts"
+        "e2e/customer-estimate-approval.spec.ts",
+        "e2e/insurance-claim.spec.ts",
+        "e2e/customer-portal.spec.ts",
+        "e2e/kiosk.spec.ts"
       ]
     },
     {
@@ -2247,7 +2250,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 250,
+      "endpointCount": 252,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -2487,6 +2490,8 @@
         "API-POST-SUBSCRIPTION-REQUESTS",
         "API-GET-SYSTEM-STATUS",
         "API-PUT-TIME-CLOCK-POLICY",
+        "API-GET-USER-PREFERENCES",
+        "API-PATCH-USER-PREFERENCES",
         "API-POST-WEBHOOKS-MESSAGING-UNIFONIC",
         "API-POST-WEBHOOKS-PAYMENTS-MOYASAR",
         "API-POST-WORKSHOP-QC-JOBID-PHOTOS",
@@ -2559,7 +2564,7 @@
         "F-233",
         "F-234"
       ],
-      "dataBackedScreens": 50,
+      "dataBackedScreens": 51,
       "entities": [
         "departments",
         "branches",
@@ -2754,10 +2759,11 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 22,
+      "endpointCount": 23,
       "endpoints": [
         "API-PATCH-CUSTOMER-APP-CATALOGUE-CANNED-JOBS-ID",
         "API-PATCH-CUSTOMER-APP-CATALOGUE-PARTS-ID",
+        "API-POST-CUSTOMER-APP-ERASURE-REQUESTS",
         "API-GET-CUSTOMER-APP-INSURANCE",
         "API-POST-CUSTOMER-APP-INSURANCE-INCIDENTS",
         "API-POST-CUSTOMER-APP-INVOICES-ID-PAY-ONLINE",
@@ -2793,7 +2799,7 @@
         "D-CustomerApp.ServiceTracking",
         "D-CustomerApp.Wallet"
       ],
-      "dataBackedScreens": 10,
+      "dataBackedScreens": 11,
       "entities": [],
       "rules": [],
       "roles": [],

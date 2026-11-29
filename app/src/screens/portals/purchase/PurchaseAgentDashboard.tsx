@@ -2,7 +2,8 @@ import { KpiCard } from '@/components/ui/KpiCard'
 import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Loading, ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { Money } from '@/components/ui/Money'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -40,6 +41,7 @@ const STATUS_STYLES: Record<PurchaseOrder['status'], { bg: string; fg: string }>
  * with a supplier. */
 export function PurchaseAgentDashboard() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const orders = useCollection('purchaseOrders')
   const suppliers = useCollection('suppliers')
   const requisitions = useCollection('requisitions', { filter: { status: 'submitted' } })
@@ -70,8 +72,12 @@ export function PurchaseAgentDashboard() {
   if (orders.isError) return <ErrorState description={orders.error?.message} onRetry={() => void orders.refetch()} />
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="ShoppingCart" title={t('Purchase Dashboard')} subtitle={t('Purchase agent overview and KPIs')} />
+    <div className={'flex animate-fade-up flex-col motion-reduce:animate-none ' + (isMobile ? 'gap-4' : 'gap-6')}>
+      {isMobile ? (
+        <MobilePageHeader icon="ShoppingCart" title="Purchase Dashboard" subtitle="Purchase agent overview and KPIs" />
+      ) : (
+        <PageHeader icon="ShoppingCart" title={t('Purchase Dashboard')} subtitle={t('Purchase agent overview and KPIs')} />
+      )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {kpis.map((k) => (

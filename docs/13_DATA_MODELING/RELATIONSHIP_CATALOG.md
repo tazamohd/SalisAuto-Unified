@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-29
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-22
 
 ## The one thing to read first
 
-Of 857 relationships in the model, **414 are backed by a database foreign key** and **443 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 860 relationships in the model, **416 are backed by a database foreign key** and **444 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -29,6 +29,9 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-USERS-BRANCH-ID | `users` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-USERS-CUSTOMER-ID | `users` | `customer_id` | `customers` | many-to-one | optional | DECLARED (FK) | yes |
 | REL-USERS-SUPPLIER-ID | `users` | `supplier_id` | `suppliers` | many-to-one | optional | **INFERRED** | yes |
+| REL-USER-PREFS-ORG-ID | `user_prefs` | `org_id` | `users` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-USER-PREFS-BRANCH-ID | `user_prefs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-USER-PREFS-USER-ID | `user_prefs` | `user_id` | `users` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-USER-SESSIONS-ORG-ID | `user_sessions` | `org_id` | `users` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-USER-SESSIONS-BRANCH-ID | `user_sessions` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-USER-SESSIONS-USER-ID | `user_sessions` | `user_id` | `users` | many-to-one | mandatory | DECLARED (FK) | yes |

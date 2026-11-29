@@ -41,7 +41,7 @@ import { aiOutputs, aiPromptTemplates, automationRules, automationRuns } from '.
 import { withTenant } from '../db/tenant'
 import { metaOf, principalOf } from '../http/context'
 import { badRequest, notFound } from '../http/errors'
-import { hasPermission, requirePermission } from '../security/permissions'
+import { granted, requirePermission } from '../security/permissions'
 import { confirmAction, createThread, listThreads, readThread, rejectAction, runTurn } from '../ai/assistant'
 import { dryRun, type AutomationEngine } from '../ai/automation'
 import type { AiConfig } from '../ai/config'
@@ -166,22 +166,17 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
 
   app.get('/ai/templates', async (request) => {
     const principal = principalOf(request)
-    /* Reading the prompts that shape your answers is part of using AI;
-     * authoring one below is configuration and needs `aiadmin`.
-     *
-     * The assistant's *system* prompt is the exception (live-audit L5): its
-     * full text — instructions, tool posture, refusal rules — is platform
-     * configuration, and serving it to every `ai:v` role put it on screen in
-     * the Prompt Library. Only a role that can administer AI (`aiadmin:v`)
-     * receives those entries; everyone else still gets the rest of the
-     * library. Filtered here, on the server, so no client can read it back.
-     *
-     * The base gate stays `ai:v` — the L5 filter narrows what the library
-     * returns, it never widens who may read it (rbac-lab pins this). */
+    /* Reading WHICH prompts shape your answers is part of using AI; authoring
+     * one below is configuration and needs `aiadmin`. L5 (P0-4) draws the
+     * line one field further in: titles, versions and badges are catalogue
+     * facts, but the prompt BODY is the product's instruction set, and it
+     * leaves the server only for a role that may configure the AI platform
+     * (`aiadmin:v` — the owner, platform superadmin and the all-access test
+     * account). Everyone else sees the catalogue, without the text. */
     requirePermission(principal, 'ai', 'v')
-    const templates = await withTenant(deps.db, principal, (tx) => listTemplates(tx, principal.orgId))
-    const mayReadSystemPrompt = hasPermission(principal, 'aiadmin', 'v')
-    return { data: mayReadSystemPrompt ? templates : templates.filter((t) => t.templateKey !== 'assistant.system') }
+    const mayReadBody = granted('aiadmin', 'v', principal.role, principal.permissionMatrix)
+    const data = await withTenant(deps.db, principal, (tx) => listTemplates(tx, principal.orgId))
+    return { data: mayReadBody ? data : data.map(({ body: _body, ...rest }) => rest) }
   })
 
   app.post('/ai/templates', async (request, reply) => {

@@ -24,12 +24,14 @@ import { fetchCannedJobLines } from './canned-job-api'
 import { StageTrail } from './StageFrame'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { CreateEstimatePanel } from './CreateEstimatePanel'
+import { DraftLinesEditor } from './DraftLinesEditor'
 import { EstimateCustomerPanel } from './EstimateCustomerPanel'
 import { EstimateLinesEditor } from './EstimateLinesEditor'
 import { FindingReviewModal } from './FindingReviewModal'
 import { StageNotice } from './StageNotice'
 import { useJobStage } from './useJobStage'
 import { useEstimateRefusalText } from './estimate-refusals'
+import { estimateMayApprove } from './estimate-eligibility'
 import {
   approveEstimate,
   fetchEstimateLines,
@@ -466,6 +468,26 @@ export function WorkshopEstimate() {
         />
       </Panel>
 
+      {/* P1-1 (C2): while the estimate is a DRAFT the line editor stays live —
+        *  add, edit and remove labour and parts lines, parts picked from
+        *  inventory, failed inspection items raised as lines. The moment it is
+        *  sent or approved the tables above are the read-only record, and the
+        *  server holds the same line. */}
+      {estimate && estimate.status === 'draft' && isLive && can('estimates', 'e') ? (
+        <Panel icon="ListChecks" title={t('Edit draft lines')}>
+          <DraftLinesEditor
+            estimateRef={ref as string}
+            serverRows={lineRows}
+            openFindings={openFindings.map((finding) => ({
+              id: finding._id ?? finding.item,
+              item: finding.item,
+              severity: SEVERITY_LABEL[finding.severity] ?? finding.severity,
+            }))}
+            onSaved={() => undefined}
+          />
+        </Panel>
+      ) : null}
+
       <Panel
         icon="SearchCheck"
         title={pageRecommended}
@@ -596,8 +618,17 @@ export function WorkshopEstimate() {
 
       <div className={`flex gap-3 ${isMobile ? 'flex-col' : 'flex-wrap justify-end'}`}>
         {/* Named "Preview", not "Send": the send is the customer-approval
-            panel above, which issues a real, single-use link. */}
-        <Button variant="outline" size="lg" onClick={() => navigate('/customer-approval')} className={isMobile ? 'w-full' : ''}>
+         *  panel above, which issues a real, single-use link. The preview is
+         *  the SAME page the link opens, carrying this estimate's id — the
+         *  button used to navigate bare, and the page answered "no estimate
+         *  attached" for a link that had one (P1-2). */}
+        <Button
+          variant="outline"
+          size="lg"
+          onClick={() => navigate(`/customer-approval${ref ? `?estimate=${encodeURIComponent(ref)}` : ''}`)}
+          disabled={!estimate}
+          className={isMobile ? 'w-full' : ''}
+        >
           <Icon name="ExternalLink" size={16} />
           {t('Preview Customer Approval')}
         </Button>
@@ -606,8 +637,11 @@ export function WorkshopEstimate() {
           onClick={() => void approve()}
           disabled={
             !estimate ||
-            estimate.status === 'approved' ||
-            estimate.status === 'rejected' ||
+            /* SAL-11 (P1-3): a DRAFT is not a quote yet — the server refuses
+             *  the move (422), so the button must not offer it. Issuing the
+             *  approval link in the customer panel above marks the estimate
+             *  sent, and that is the state a decision is made on. */
+            !estimateMayApprove(estimate.status) ||
             approving ||
             !stage.chosen
           }
@@ -625,6 +659,13 @@ export function WorkshopEstimate() {
       </div>
 
       {reviewing ? <FindingReviewModal finding={reviewing} onClose={() => setReviewing(null)} /> : null}
+      {/* Why the button above is not clickable, in the state it is in. */}
+      {estimate && !estimateMayApprove(estimate.status) && estimate.status !== 'approved' && estimate.status !== 'rejected' ? (
+        <p className="flex items-center justify-end gap-1.5 text-[13px] text-muted">
+          <Icon name="Info" size={14} className="text-salis-blue" />
+          {t('A draft is not a quote yet. Send it to the customer — issuing the approval link marks it sent — before approving.')}
+        </p>
+      ) : null}
 
       {/* Say up front where the button will actually take them. Discovering
           your ceiling only after pressing Approve is the kind of thing that

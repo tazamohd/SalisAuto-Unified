@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { errorText as errorTextFor } from '@/lib/errorMessage'
 import { Chip, ChipGroup } from '../Chip'
 import { Icon } from '../Icon'
 import { FIELD_HEIGHTS, Input, fieldSurface } from '../Input'
@@ -14,7 +15,6 @@ import { useFormContext } from './FormElement'
 import { SearchSelectField } from './SearchSelectField'
 import { SignatureField } from './SignatureField'
 import type { FieldProps } from './types'
-import { fieldErrorText } from './form-error-text'
 import { fieldId } from './useZodForm'
 
 /** The one message for a VIN whose mandatory check digit is wrong — shared by
@@ -63,6 +63,9 @@ export function Field({
   const id = fieldId(form.id, name)
   const messageId = `${id}-message`
   const error = form.errors[name]
+  // A refusal the server wrote arrives in English; the translator says it in
+  // the session's language when the dictionary has nothing for it.
+  const errorText = error ? errorTextFor(error, t, language) : ''
   // A message the user has not yet earned is noise: errors wait for a blur, or
   // for the submit that refused the form.
   const showError = Boolean(error) && (form.touched[name] || form.submitted)
@@ -439,10 +442,7 @@ export function Field({
       {kind === 'vin' && !showError ? <VinCheckLine value={raw} /> : null}
       {showError ? (
         <FieldMessage id={messageId} tone="error">
-          {/* Through the shared mapper, not bare `t`: zod's generated defaults
-              and the server's 23505 sentence carry inlined numbers and column
-              names no catalog key can cover (audit M1). */}
-          {fieldErrorText(error ?? '', t)}
+          {errorText}
         </FieldMessage>
       ) : success ? (
         <FieldMessage id={messageId} tone="success">

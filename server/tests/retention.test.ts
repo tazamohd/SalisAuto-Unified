@@ -622,7 +622,7 @@ describe('the erasers', () => {
         branchId: SEED.mainBranchId,
         name: 'Noura Al-Qahtani',
         company: 'Qahtani Logistics',
-        /* Regression (0170_lead_contact): the lead's phone and email arrived
+        /* Regression (0175_lead_contact): the lead's phone and email arrived
          * after the eraser was written, and the first version kept them —
          * an "anonymised" lead still carried the person's direct contact
          * details, and the ledger entry excluded it from every later run. */

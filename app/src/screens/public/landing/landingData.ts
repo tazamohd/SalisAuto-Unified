@@ -12,3 +12,16 @@ export interface EraRow {
   readonly headline: string
   readonly body: string
 }
+
+/** One priced line on the ZATCA invoice mock rendered by `hud/LedgerHud.tsx`
+ *  — the same shape the 2030 design study's own invoice used. A type only:
+ *  every label is produced by a literal `t(...)` call at the call site. */
+export interface LedgerLine {
+  readonly label: string
+  readonly amount: string
+}
+
+export interface LedgerData {
+  readonly total: string
+  readonly lines: readonly LedgerLine[]
+}

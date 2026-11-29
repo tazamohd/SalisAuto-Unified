@@ -10,7 +10,7 @@
 
 # API overview
 
-**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-11-29
+**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-11-22
 
 1561 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
@@ -89,8 +89,8 @@ Everything reachable without a token, in full. This list is short on purpose and
 | callcenter | 20 | 11 | 9 | 20 |
 | compliance | 25 | 16 | 9 | 25 |
 | crm | 92 | 51 | 41 | 92 |
-| customers | 35 | 22 | 13 | 35 |
-| dashboard | 22 | 17 | 5 | 22 |
+| customers | 34 | 22 | 12 | 34 |
+| dashboard | 24 | 17 | 7 | 24 |
 | departments | 9 | 8 | 1 | 9 |
 | estimates | 46 | 17 | 29 | 46 |
 | execreports | 5 | 0 | 5 | 5 |
@@ -103,7 +103,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | payments | 23 | 6 | 17 | 23 |
 | performance | 12 | 8 | 4 | 10 |
 | platform | 64 | 0 | 64 | 0 |
-| portalcustomer | 30 | 0 | 30 | 30 |
+| portalcustomer | 31 | 0 | 31 | 31 |
 | portalsupplier | 1 | 0 | 1 | 1 |
 | portaltech | 5 | 0 | 5 | 5 |
 | procurement | 39 | 17 | 22 | 38 |

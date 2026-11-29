@@ -85,6 +85,7 @@ function statusFor(code: ImpersonationRefused['code']): number {
     case 'inactive':
     case 'expired':
     case 'organization_suspended':
+    case 'other_tenant':
     case 'window_too_long':
       return 422
   }

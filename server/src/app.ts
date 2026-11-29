@@ -139,6 +139,7 @@ import { registerJournalItemsRoutes } from './routes/journal-items'
 /* ── BLK-013 pack T: time & attendance ── */
 import { registerTimeClockRoutes } from './routes/time-clock'
 import { registerTechnicianProfileRoutes } from './routes/technician-profile'
+import { registerUserPreferencesRoutes } from './routes/user-preferences'
 /* ── end pack T ── */
 /* ── CC-01: per-job timer with pause reasons ── */
 import { registerJobTimerRoutes } from './routes/job-timer'
@@ -183,6 +184,7 @@ import {
   createMessageLedger,
   createSmsSender,
   messagingTransportFor,
+  twilioClient,
   unifonicClient,
   type MessagingTransport,
 } from './integrations/messaging'
@@ -557,7 +559,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const obdBridge = deps.obdBridge ?? obdBridgeFor(integrationConfig)
   const partsCatalog = deps.partsCatalog ?? partsCatalogFor(integrationConfig)
   const messageLedger = createMessageLedger(deps.db, integrationConfig.MESSAGING_PER_NUMBER_PER_HOUR)
-  const unifonic = integrationConfig.messagingConfigured ? unifonicClient(integrationConfig) : null
+  /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp)
+   * or Twilio (SMS only). Both are live-only and refuse with 503 when their
+   * credentials are missing, never a simulated send. */
+  const unifonic = integrationConfig.messagingConfigured
+    ? integrationConfig.MESSAGING_TRANSPORT === 'twilio'
+      ? twilioClient(integrationConfig)
+      : unifonicClient(integrationConfig)
+    : null
   const messagingTransport =
     deps.messagingTransport ??
     messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)
@@ -1321,6 +1330,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerTimeClockRoutes(api, { db: deps.db, webauthn: auth.webauthn })
       registerTechnicianProfileRoutes(api, { db: deps.db })
       /* ── end pack T ── */
+      /* ── F-226: per-user language/theme following the account ── */
+      registerUserPreferencesRoutes(api, { db: deps.db })
       /* ── CC-01: per-job timer with pause reasons ── */
       registerJobTimerRoutes(api, { db: deps.db, messaging: messagingTransport })
       /* ── end CC-01 ── */

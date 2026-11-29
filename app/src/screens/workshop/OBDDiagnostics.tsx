@@ -6,6 +6,14 @@ import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { PhoneBoard } from '@/components/shell/BoardPage'
+import {
+  MobileCard,
+  MobileCardHeader,
+  MobileCardRow,
+  MobileList,
+} from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import {
@@ -58,6 +66,7 @@ const SEVERITY_TINT: Record<string, { bg: string; fg: string; icon: string; labe
  */
 export function OBDDiagnostics() {
   const { t, rtl } = usePreferences()
+  const isMobile = useIsMobile()
   const devices = useCollection('obdDevices')
   const dtc = useCollection('dtcCodes')
   const [picked, setPicked] = useState(0)
@@ -148,6 +157,317 @@ export function OBDDiagnostics() {
     : []
 
   const status = STATUS_TINT[selected?.status ?? 'offline'] ?? STATUS_TINT.offline
+
+  /* ── the phone composition ───────────────────────────────────────────────
+   *
+   * The shell's app bar is the top of the viewport on a phone, so this screen
+   * draws its title block and nothing else above it. The scan tools become a
+   * stack of cards a thumb can pick from, the four telemetry tiles become
+   * four labelled cards, and the trouble codes become a card each — the same
+   * rows, the same readings and the same commands as the wide screen. */
+  if (isMobile) {
+    return (
+      <PhoneBoard
+        title="OBD-II Live Diagnostics"
+        subtitle="Connected scan tools across the workshop"
+        titleAction={
+          <span className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-full bg-tint-blue px-2.5 py-1 font-action text-[11px] font-semibold text-salis-blue">
+            <span className="h-1.5 w-1.5 rounded-full bg-salis-blue" aria-hidden />
+            {liveCount} {t('streaming')}
+          </span>
+        }
+      >
+        <p className="font-action text-[11px] font-bold uppercase tracking-wide text-muted">
+          {t('Scan tools')}
+        </p>
+        {deviceRows.length === 0 ? (
+          <Card className="p-4">
+            <EmptyState icon="Bluetooth" title={t('No scan tools paired')} />
+          </Card>
+        ) : (
+          <MobileList>
+            {deviceRows.map((device, index) => {
+              const dStatus = STATUS_TINT[device.status] ?? STATUS_TINT.offline
+              const on = index === picked
+              return (
+                <MobileCard key={device._id ?? device.id} onClick={() => setPicked(index)}>
+                  <MobileCardHeader
+                    title={device.vehicle}
+                    trailing={
+                      <span className="flex flex-shrink-0 items-center gap-1.5">
+                        <span
+                          className="h-2 w-2 flex-shrink-0 rounded-full"
+                          style={{ background: dStatus.fg }}
+                          aria-hidden
+                        />
+                        {device.dtc > 0 ? (
+                          <span className="flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-salis-orange/[.15] px-1.5 text-[10.5px] font-bold text-salis-orange-ink">
+                            {device.dtc}
+                          </span>
+                        ) : null}
+                      </span>
+                    }
+                  />
+                  <MobileCardRow label={t('Status')}>
+                    <Badge background={dStatus.bg} color={dStatus.fg}>
+                      {t(dStatus.label)}
+                    </Badge>
+                  </MobileCardRow>
+                  <p className="m-0 truncate font-mono text-[11px] text-muted" dir="ltr">
+                    {device.plate} · {t(device.bay)}
+                  </p>
+                  {on ? (
+                    <p className="m-0 flex items-center gap-1.5 text-[11px] font-semibold text-salis-blue">
+                      <Icon name="Check" size={12} />
+                      {t('Selected')}
+                    </p>
+                  ) : null}
+                </MobileCard>
+              )
+            })}
+          </MobileList>
+        )}
+        <div className="flex items-start gap-2.5 rounded-xl border border-dashed border-salis-blue/[.28] bg-salis-blue/[.05] p-3">
+          <Icon name="Bluetooth" size={14} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+          <div>
+            <p className="text-[12px] font-semibold text-heading">{t('Pair a new tool')}</p>
+            <p className="mt-0.5 text-[11px] leading-snug text-muted">
+              {t('Plug the dongle into the OBD port and hold the pair button for 3 seconds.')}
+            </p>
+          </div>
+        </div>
+
+        {selected ? (
+          <Card className="p-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-display text-lg font-black text-heading">{selected.vehicle}</p>
+                  <Badge background={status.bg} color={status.fg}>
+                    {t(status.label)}
+                  </Badge>
+                </div>
+                <p className="mt-1 font-mono text-[12.5px] text-muted" dir="ltr">
+                  VIN {selected.vin} · {t(selected.bay)} · {selected.id}
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-[11px] text-muted">
+                <Icon name="Clock" size={12} />
+                {t('Last reading')}
+              </span>
+            </div>
+            <div className="mt-3.5">
+              <MobileList>
+                {pids.map((pid) => (
+                  <MobileCard key={pid.label}>
+                    <MobileCardHeader
+                      title={pid.label}
+                      trailing={
+                        <span
+                          className={
+                            'font-display text-lg font-black leading-tight ' +
+                            (pid.warn ? 'text-salis-orange-ink' : 'text-salis-blue')
+                          }
+                        >
+                          {pid.value}
+                        </span>
+                      }
+                    />
+                    <div className="h-[3px] overflow-hidden rounded-full bg-border">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${Math.max(2, Math.min(100, pid.pct))}%`,
+                          background: pid.warn ? 'var(--salis-orange)' : 'var(--salis-blue)',
+                        }}
+                      />
+                    </div>
+                  </MobileCard>
+                ))}
+              </MobileList>
+            </div>
+            {diagnostics ? (
+              <div className="mt-3.5 flex flex-col gap-2.5">
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    onClick={() => void runCommand('rescan')}
+                    disabled={command.kind === 'pending'}
+                  >
+                    <Icon name="RefreshCw" size={13} />
+                    {t(command.kind === 'pending' ? 'Working...' : 'Re-scan')}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void runCommand('clearCodes')}
+                    disabled={command.kind === 'pending'}
+                  >
+                    <Icon name="Eraser" size={13} />
+                    {t('Clear codes')}
+                  </Button>
+                </div>
+
+                {command.kind === 'unavailable' ? (
+                  <div
+                    role="note"
+                    className="flex items-start gap-2.5 rounded-lg border border-salis-orange/[.28] bg-salis-orange/[.07] p-2.5"
+                  >
+                    <Icon name="Plug" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-bold text-salis-orange-ink">
+                        {t('OBD bridge not connected')}
+                      </p>
+                      <p className="mt-0.5 text-[11.5px] text-body">{command.message}</p>
+                    </div>
+                  </div>
+                ) : null}
+
+                {command.kind === 'error' ? (
+                  <div
+                    role="alert"
+                    className="rounded-lg border border-salis-orange/[.28] bg-salis-orange/[.07] p-2.5 text-[11.5px] text-body"
+                  >
+                    {command.message}
+                  </div>
+                ) : null}
+
+                {command.kind === 'done' ? (
+                  <div className="rounded-lg bg-salis-blue/[.06] p-2.5 text-[11.5px] text-body">
+                    {t('Command completed')}: {command.result.command}
+                    {command.result.mock ? (
+                      <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">
+                        {t('Mock bridge — not a live scan')}
+                      </Badge>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                {obdBridge && !obdBridge.configured ? (
+                  <p className="rounded-lg bg-inset p-2.5 text-[11px] leading-relaxed text-muted">
+                    {t('The OBD bridge is not configured in this deployment')} — {obdBridge.dependency}.{' '}
+                    {t('Commands refuse until it is connected; nothing is faked.')}
+                  </p>
+                ) : null}
+              </div>
+            ) : (
+              <p className="mt-3 rounded-lg bg-inset p-2.5 text-[11px] leading-relaxed text-muted">
+                {t('Re-scan, clear codes and add-to-job are device commands the API does not expose yet.')}
+              </p>
+            )}
+          </Card>
+        ) : null}
+
+        {selected ? (
+          <Card className="overflow-hidden p-0">
+            <div className="flex items-center justify-between gap-2.5 border-0 border-b border-solid border-border p-3.5">
+              <div>
+                <p className="font-display text-[14.5px] font-bold text-heading">
+                  {t('Trouble code reference')}
+                </p>
+                <p className="mt-0.5 text-[11.5px] text-muted">
+                  {diagnostics && readingRows.length
+                    ? `${readingRows.length} ${t('codes recorded on this device')}`
+                    : `${selected.dtc} ${t('faults on this tool · codes below are the reference catalog')}`}
+                </p>
+              </div>
+            </div>
+            {diagnostics && (readings.isLoading || readingRows.length) ? (
+              readings.isLoading ? (
+                <div className="p-4">
+                  <Loading inline label="Loading device codes..." />
+                </div>
+              ) : (
+                <MobileList>
+                  {readingRows.map((reading, index) => (
+                    <MobileCard key={reading._id ?? `${reading.dtc}-${index}`}>
+                      <MobileCardHeader
+                        title={reading.dtc}
+                        code
+                        trailing={
+                          <span className="flex flex-shrink-0 items-center gap-1.5">
+                            <span className="rounded-full bg-inset px-1.5 py-0.5 font-action text-[10px] font-semibold text-muted">
+                              {reading.severity}
+                            </span>
+                            {reading.cleared ? (
+                              <Badge background="rgba(10,94,215,.11)" color="var(--salis-blue)">
+                                {t('Cleared')}
+                              </Badge>
+                            ) : null}
+                            {reading.mock ? (
+                              <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">
+                                {t('Mock')}
+                              </Badge>
+                            ) : null}
+                          </span>
+                        }
+                      />
+                      <p className="m-0 text-[12.5px] text-body">{reading.desc}</p>
+                    </MobileCard>
+                  ))}
+                </MobileList>
+              )
+            ) : dtc.isLoading ? (
+              <div className="p-4">
+                <Loading inline label="Loading codes..." />
+              </div>
+            ) : dtcRows.length === 0 ? (
+              <div className="p-4">
+                <EmptyState
+                  icon="ShieldCheck"
+                  title={t('No codes stored')}
+                  description={t('The ECU reports no active or pending faults.')}
+                />
+              </div>
+            ) : (
+              <MobileList>
+                {dtcRows.map((code) => {
+                  const sev = SEVERITY_TINT[code.severity] ?? SEVERITY_TINT.low
+                  return (
+                    <MobileCard key={code._id ?? code.code}>
+                      <MobileCardHeader
+                        title={code.code}
+                        code
+                        trailing={
+                          <span className="flex flex-shrink-0 items-center gap-1.5">
+                            <Icon
+                              name={sev.icon}
+                              size={13}
+                              aria-label={t(sev.label)}
+                              style={{ color: sev.fg }}
+                            />
+                            <span className="rounded-full bg-inset px-1.5 py-0.5 font-action text-[10px] font-semibold text-muted">
+                              {t(code.system)}
+                            </span>
+                            {code.freeze ? (
+                              <Badge background="rgba(11,179,255,.12)" color="var(--salis-bright-ink)">
+                                <Icon name="Camera" size={9} />
+                                {t('Freeze frame')}
+                              </Badge>
+                            ) : null}
+                          </span>
+                        }
+                      />
+                      <p className="m-0 text-[12.5px] text-body">
+                        {rtl ? code.ar || code.desc : code.desc}
+                      </p>
+                      <Link
+                        to="/technician-kb"
+                        className="inline-flex flex-shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 font-action text-[11px] font-semibold text-salis-blue no-underline hover:bg-salis-blue/[.07] hover:no-underline"
+                      >
+                        <Icon name="BookOpen" size={11} />
+                        {t('Procedure')}
+                      </Link>
+                    </MobileCard>
+                  )
+                })}
+              </MobileList>
+            )}
+          </Card>
+        ) : null}
+      </PhoneBoard>
+    )
+  }
 
   return (
     <div className="animate-fade-up motion-reduce:animate-none">

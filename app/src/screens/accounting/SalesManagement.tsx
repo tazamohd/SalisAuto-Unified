@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { FeatureHeader, StatRow, type Stat } from '@/components/shell/FeatureScreen'
+import { MobileFilterDrawer, MobilePageHeader, MobileTotals } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { Money, formatSar } from '@/components/ui/Money'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -65,6 +67,7 @@ const STATUS_PALETTE: Record<string, readonly [string, string]> = {
 
 export function SalesManagement() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const { role } = useSession()
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('All')
@@ -114,49 +117,72 @@ export function SalesManagement() {
     } },
   ]
 
+  /* Search and status: inline on desktop, the body of the header's filter
+   * drawer on a phone, so the invoice cards start at the top of the
+   * scroll instead of below two stacked control labels. */
+  const controls = (
+    <div className="flex flex-wrap items-end gap-3">
+      <label className="flex flex-col gap-1">
+        <span className="text-[11px] font-medium text-muted">{t('Search')}</span>
+        <Input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t('Invoice or customer')}
+          aria-label={t('Search sales')}
+          inputSize="sm"
+        />
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-[11px] font-medium text-muted">{t('Status')}</span>
+        <Select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          aria-label={t('Filter by status')}
+          size="md"
+        >
+          {statuses.map((st) => (
+            <option key={st} value={st}>
+              {st === 'All' ? t('All Statuses') : t(st)}
+            </option>
+          ))}
+        </Select>
+      </label>
+    </div>
+  )
+
   if (isLoading) return <Loading label={t('Loading sales…')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <FeatureHeader
-        icon="ShoppingCart"
-        title={t('Sales Management')}
-        subtitle={t('Sales invoices, payment tracking and revenue targets')}
-      />
-      <StatRow stats={stats} />
+      {isMobile ? (
+        <MobilePageHeader
+          icon="ShoppingCart"
+          title="Sales Management"
+          subtitle={t('Sales invoices, payment tracking and revenue targets')}
+          actions={<MobileFilterDrawer label="Filters">{controls}</MobileFilterDrawer>}
+        />
+      ) : (
+        <FeatureHeader
+          icon="ShoppingCart"
+          title={t('Sales Management')}
+          subtitle={t('Sales invoices, payment tracking and revenue targets')}
+        />
+      )}
+      {isMobile ? (
+        <MobileTotals
+          label="Totals"
+          items={stats.map((stat) => ({ label: stat.label, value: stat.value, attention: stat.tone === 'warning' }))}
+        />
+      ) : (
+        <StatRow stats={stats} />
+      )}
 
       <SalesTargetsSection role={role} />
 
       <h2 className="m-0 text-[15px] font-semibold text-heading">{t('Invoices')}</h2>
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium text-muted">{t('Search')}</span>
-          <Input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('Invoice or customer')}
-            aria-label={t('Search sales')}
-            inputSize="sm"
-          />
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium text-muted">{t('Status')}</span>
-          <Select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            aria-label={t('Filter by status')}
-            size="md"
-          >
-            {statuses.map((st) => (
-              <option key={st} value={st}>
-                {st === 'All' ? t('All Statuses') : t(st)}
-              </option>
-            ))}
-          </Select>
-        </label>
-      </div>
+      {isMobile ? null : controls}
 
       <DataTable
         caption="Sales invoices"

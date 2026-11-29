@@ -352,7 +352,7 @@ export const vehicleOwnerEraser: DataClassEraser = {
 /** Marketing lead details.
  *
  *  **Cleared:** `name`, `company`, `phone` and `email`. The contact columns
- *  arrived with `drizzle/0170_lead_contact` (audit H8) after this eraser was
+ *  arrived with `drizzle/0175_lead_contact` (audit H8) after this eraser was
  *  written, and an "anonymised" lead that kept them kept the person's direct
  *  identifiers — worse than keeping the name, since the ledger entry excluded
  *  the row from every later run. Both are nullable and carry no unique index,

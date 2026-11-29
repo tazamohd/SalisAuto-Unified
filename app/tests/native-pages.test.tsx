@@ -32,6 +32,17 @@ describe('Android app page', () => {
   it('says the app is not on a store, rather than implying it is', () => {
     renderWithProviders(<NativeAndroid />)
     expect(screen.getByText(/Not published to Google Play/i)).toBeInTheDocument()
+    /* The boundary stated, not implied: publishing waits on the developer
+     * accounts and signing keys — the unconfigured state, same shape as a
+     * gov integration that returns "not configured" — and the one store
+     * thing that exists, listing text in both languages, is named as
+     * prepared rather than as submitted. */
+    expect(
+      screen.getByText(/Publishing needs the store developer accounts and the signing keys/)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/The listing text for both stores, in Arabic and English, is prepared/)
+    ).toBeInTheDocument()
   })
 
   it('renders no star rating — there is no listing to rate', () => {
@@ -93,10 +104,13 @@ describe('both pages', () => {
     renderWithProviders(<NativeAndroid />, { language: 'ar' })
 
     expect(await screen.findByText('ما يفعله التطبيق')).toBeInTheDocument()
-    expect(screen.getByText('غير متوفر في التطبيق بعد')).toBeInTheDocument()
     expect(screen.getByText('المنتج كاملًا، وليس نسخة مختصرة')).toBeInTheDocument()
+    expect(screen.getByText('غير متوفر في التطبيق بعد')).toBeInTheDocument()
     expect(screen.getByText('قراءة اللوحة أو رقم الهيكل المطبوع بالكاميرا')).toBeInTheDocument()
     expect(screen.getByText('مسح باركود القطع وملصقات رقم الهيكل')).toBeInTheDocument()
     expect(screen.getByText(/لم يُنشر بعد/)).toBeInTheDocument()
+    /* The store boundary and the prepared listing, in Arabic. */
+    expect(screen.getByText('النشر يحتاج حسابات المطوّر لدى المتجرين ومفاتيح التوقيع، وهي غير مُعدّة بعد.')).toBeInTheDocument()
+    expect(screen.getByText('نصّ قائمة المتجرين، بالعربية والإنجليزية، مُعدّ ومُتحقَّق منه داخل المستودع.')).toBeInTheDocument()
   })
 })

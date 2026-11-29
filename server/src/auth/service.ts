@@ -59,6 +59,7 @@ import { deviceIdentity, recordLoginDevice } from './devices'
 import {
   ResendTooSoon,
   assertCanDeliver,
+  deliverableChannels,
   issueChallenge,
   peekRecoveryToken,
   recoveryToken,
@@ -66,7 +67,9 @@ import {
   verifyChallenge,
   verifyRecoveryToken,
   type OtpChannel,
+  type OtpDeliveryChannel,
   type OtpTransport,
+  type PhoneDelivery,
 } from './otp'
 import {
   checkPasswordPolicy,
@@ -248,6 +251,8 @@ export function refusalMessage(code: impersonations.ImpersonationRefusal): strin
       return 'That organization is suspended, so no session can be opened inside it.'
     case 'already_active':
       return 'Somebody is already acting as that account. End that impersonation first.'
+    case 'other_tenant':
+      return 'That account is not in the tenant this session was opened for, so no session was started.'
     case 'window_too_long':
       return `An impersonation may not run longer than ${IMPERSONATION_MAX_MINUTES} minutes.`
   }
@@ -2791,34 +2796,47 @@ export function createAuthService(deps: AuthDeps) {
 
     /** `POST /auth/request-otp` — the issuing half of `verify-otp`. */
     async requestOtp(input: {
-      /* Login channels only. The route's zod already says so; the type now
+      /* Delivery channels only. The route's zod already says so; the type
        * does too, so no caller can mint an unbound 'approval' (or 'invite')
        * row through the public request path. */
-      channel: Extract<OtpChannel, 'email' | 'sms'>
+      channel: OtpDeliveryChannel
       destination: string
       locale?: 'ar' | 'en'
       purpose?: 'login'
     }): Promise<{ cooldownSeconds: number; transport: string }> {
+      /* WhatsApp is a way of reaching a phone, not a kind of code: the row is
+       * an `sms` challenge whichever the person picked, so it verifies and
+       * signs in exactly as an SMS code does and the login-channel fence in
+       * `verifyChallenge` is untouched. Only the delivery differs. */
+      const channel: Extract<OtpChannel, 'email' | 'sms'> = input.channel === 'email' ? 'email' : 'sms'
+      const via: PhoneDelivery | undefined = input.channel === 'email' ? undefined : input.channel
       let destination = input.destination
-      if (input.channel === 'sms' && input.purpose === 'login') {
+      if (channel === 'sms' && input.purpose === 'login') {
         const normalized = normalizeLoginPhone(destination)
         if (!normalized) {
           throw new AuthFailure('invalid_credentials', 'That phone number or code is not correct.')
         }
         destination = normalized
       }
-      assertCanDeliver(transport, input.channel)
+      assertCanDeliver(transport, channel, via)
       const challenge = await withAuthPlane(db, async (tx) =>
-        issueChallenge(tx, { channel: input.channel, destination }, config),
+        issueChallenge(tx, { channel, destination }, config),
       )
       await transport.send({
-        channel: input.channel,
+        channel,
         destination,
         code: challenge.code,
         purpose: input.purpose ?? 'verification',
         locale: input.locale,
+        ...(via ? { via } : {}),
       })
       return { cooldownSeconds: config.OTP_RESEND_SECONDS, transport: transport.name }
+    },
+
+    /** The delivery channels a code can go out on right now, for the app's
+     *  picker (`GET /auth/providers`). */
+    otpChannels(): Record<OtpDeliveryChannel, boolean> {
+      return deliverableChannels(transport)
     },
 
     /** `POST /auth/verify-otp` without a login purpose: verification only. */
@@ -2938,6 +2956,9 @@ export function createAuthService(deps: AuthDeps) {
         await impersonations.endLapsedFor(tx, operator, input.userId, now)
         const target = await impersonations.resolveTarget(tx, operator, input.userId, now)
         if (!target.ok) return target
+        if (input.expectOrgId && target.target.orgId !== input.expectOrgId) {
+          return { ok: false as const, refusal: 'other_tenant' as const }
+        }
         const actorRow: impersonations.ImpersonationActor = {
           userId: operator.userId,
           orgId: operator.orgId,

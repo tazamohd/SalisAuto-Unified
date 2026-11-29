@@ -103,6 +103,15 @@ async function ownerToken(): Promise<string> {
   return h.token('owner', { sub: await userIdFor('owner@salisauto.sa') })
 }
 
+/** Ends any live impersonation of `target`, so a case asserts its own rule
+ *  rather than `already_active` left behind by an earlier one. */
+async function endLiveOn(target: string, operator: string): Promise<void> {
+  const live = await call('GET', `/platform/impersonation?activeOnly=true&subjectUserId=${target}`, operator)
+  for (const row of (live.json() as { rows: { id: string }[] }).rows) {
+    await call('DELETE', `/platform/impersonation/${row.id}`, operator)
+  }
+}
+
 async function impersonate(email: string, minutes = 15) {
   const operator = await operatorToken()
   const target = await userIdFor(email)
@@ -182,6 +191,34 @@ describe('who may start an impersonation', () => {
       minutes: 10_000,
     })
     expect(res.statusCode).toBe(400)
+  })
+
+  it('refuses, before anything exists, a target outside the tenant the console named', async () => {
+    const operator = await operatorToken()
+    const target = await userIdFor('manager@salisauto.sa')
+    await endLiveOn(target, operator)
+    const res = await call('POST', '/platform/impersonation', operator, {
+      userId: target,
+      expectOrgId: '01JZZZZZZZZZZZZZZZZZZZZZZZ',
+      reason: 'INC-4821 — opened from another tenant',
+    })
+    expect(res.statusCode, res.payload).toBe(422)
+    expect(res.headers['set-cookie']).toBeUndefined()
+    const live = await call('GET', `/platform/impersonation?activeOnly=true&subjectUserId=${target}`, operator)
+    expect((live.json() as { rows: unknown[] }).rows).toHaveLength(0)
+  })
+
+  it('starts when the target is in the tenant the console named', async () => {
+    const operator = await operatorToken()
+    const target = await userIdFor('manager@salisauto.sa')
+    await endLiveOn(target, operator)
+    const res = await call('POST', '/platform/impersonation', operator, {
+      userId: target,
+      expectOrgId: SEED.orgId,
+      reason: 'INC-4821 — opened from the right tenant',
+    })
+    expect(res.statusCode, res.payload).toBe(201)
+    await call('DELETE', `/platform/impersonation/${(res.json() as { impersonation: { id: string } }).impersonation.id}`, operator)
   })
 
   it('refuses another platform operator as a target', async () => {

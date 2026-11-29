@@ -26,10 +26,14 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { recordKeys, scanFile } from './lib/i18n-scan.mjs'
+import { AUTH_ENDPOINT_CALLS, AUTH_WRITE_ONLY_SOURCES } from './lib/auth-endpoints.mjs'
 import { arabicStateFrom, layoutFacts } from './lib/screen-facts.mjs'
 import { routedShells } from './lib/route-shells.mjs'
 import { computeI18nCoverage, renderI18nCoverage } from './lib/i18n-coverage.mjs'
 import { passesScreenFrameQuery, passesTableLoading } from './lib/jsx-props.mjs'
+import {
+  contentOnlyLadder, contentOnlyLoadState, fetchesData, mayCarryContentOnly,
+} from './lib/content-only.mjs'
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = path.resolve(APP, '..')
@@ -789,6 +793,42 @@ const localFunctionBodies = (src) => {
   return bodies
 }
 
+/** Screens whose own body, or a file-local helper it calls, makes a data call
+ *  (`useList`/`useGet`/`useCreate`/`useCollection`/`Collection<T>`/`fetch(`).
+ *  The CONTENT_ONLY guard: such a screen can never carry that flag, whatever
+ *  surface it sits on. Helpers are top-level `function` declarations and
+ *  `const x = (…) =>` arrows, so `postAuth()` in PasswordScreens counts. */
+const screensFetchingData = (() => {
+  const names = new Set()
+  const screensDir = path.join(APP, 'src/screens')
+  if (!fs.existsSync(screensDir)) return names
+  const helpersOf = (src) => {
+    const starts = [...src.matchAll(/(?:^|\n)(?:async\s+)?function\s+(\w+)|(?:^|\n)const\s+(\w+)\s*=\s*(?:async\s*)?\(/g)]
+    const bodies = new Map()
+    starts.forEach((m, i) => {
+      bodies.set(m[1] ?? m[2], src.slice(m.index, i + 1 < starts.length ? starts[i + 1].index : src.length))
+    })
+    return bodies
+  }
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) { walk(full); continue }
+      if (!entry.name.endsWith('.tsx')) continue
+      const src = fs.readFileSync(full, 'utf8')
+      const helpers = helpersOf(src)
+      for (const [name, body] of exportBodies(src)) {
+        if (fetchesData(body, helpers)) names.add(name)
+      }
+    }
+  }
+  walk(screensDir)
+  for (const [screenName, componentName] of BARREL_ALIASES) {
+    if (names.has(componentName)) names.add(screenName)
+  }
+  return names
+})()
+
 /** Every marker a screen renders itself, cross-file: `GapCard` (this bucket's
  *  own component), `hr/bits.tsx`'s `ConnectApi` (used across HR),
  *  `accounting/ReportControls.tsx`'s `ReportGap` (the same honest-gap card for
@@ -1080,29 +1120,11 @@ const PROFILE_API_CALL = /\b(?:updateProfile|changePassword)\(/
  *  for the whole of its table; `SEAM_CALL` only knows `useCollection`. */
 const STAFF_API_CALL = /\blistStaff\(/
 
-/** The auth screens' own calls. None goes through a collection hook or a
- *  `data/repository` accessor: `Login` signs in through `useSession()`'s
- *  `signInWithPassword` (`POST /auth/login`), and `OTPVerification` posts to
- *  the two OTP routes with `fetch`. Each is a write the person fires - nothing
- *  loads when the page opens - so the labels are in `WRITE_ONLY_SOURCES`
- *  below, which is what makes loading, empty and error `N/A` rather than
- *  owed. Matched on the call or the literal route, never on a word. */
-const AUTH_ENDPOINT_CALLS = [
-  [/\bsignInWithPassword\(/, 'auth/login'],
-  [/\/auth\/verify-otp/, 'auth/verify-otp'],
-  [/\/auth\/request-otp/, 'auth/request-otp'],
-  /* The website's lead forms (Book Demo, Contact, Request Demo) submit to the
-   * public, rate-limited `POST /public/leads`; reading them as content-only
-   * hid a real write behind the CONTENT_ONLY label. */
-  [/\/public\/leads/, 'public/leads'],
-  /* Biometric Setup enrols a passkey through `lib/passkeyEnrolment.ts`
-   * (`POST /auth/biometric/enrol` + `/enrol/verify`). */
-  [/\benrolPasskey\(/, 'auth/biometric/enrol'],
-  /* SSO Login starts OIDC with `POST /auth/sso/start` (`lib/ssoSignIn.ts`) and
-   * finishes it with `POST /auth/sso/callback` (`completeSso`). */
-  [/\bstartSso\(|\bcompleteSso\(/, 'auth/sso'],
-]
-/** The endpoints above that are writes with nothing to read back into a list. */
+/** The auth screens' own calls live in `lib/auth-endpoints.mjs`. Each is a
+ *  route the screen calls directly; the write-only ones are listed in
+ *  `WRITE_ONLY_SOURCES` below, which is what makes loading, empty and error
+ *  `N/A` rather than owed. */
+/** The auth endpoints that are writes with nothing to read back into a list. */
 const WRITE_ONLY_ENDPOINTS = new Set(['public/leads', 'auth/biometric/enrol', 'auth/sso'])
 /** `dailyCloseApi.get/save` — the branch cash box's live-only client
  *  (`data/repository/apis-daily-close.ts`, `GET|POST /daily-close`). It is
@@ -1384,7 +1406,7 @@ const WRITE_ONLY_SOURCES = new Set([
   'auth/me',
   'public/customers/register', 'public/customers/resend-otp', 'public/customers/verify-otp',
   'data-import/:id',
-  'auth/login', 'auth/verify-otp', 'auth/request-otp',
+  ...AUTH_WRITE_ONLY_SOURCES,
 ])
 
 /** Reads whose answer is never empty, so an empty state would be one the
@@ -2068,6 +2090,17 @@ const EXTERNAL = {
   // AIAssistant, which answers 503 without it). 'Smart Damage Assessment'
   // left it when the advisory, observation-driven draft was built — it no
   // longer waits on a computer-vision model.
+  // The two native shell surfaces (D-Native.Android, D-Native.iOS). Same test
+  // as the entries above — a named external system, not "this is unbuilt":
+  // both screens are built and their build facts are gate-verified
+  // (check-native-claims.mjs), and CI builds an unsigned debug APK / simulator
+  // app off main (.github/workflows/mobile.yml). What they wait on is the
+  // stores: the Google Play and Apple developer accounts, the signing key and
+  // certificates' custody, and the store review — none of which the
+  // repository can hold. docs/gov-access/native-store-release.md carries the
+  // open questions; the register row is G-34.
+  'Native.Android': 'Google Play developer account + Android signing key',
+  'Native.iOS': 'Apple Developer Program account + signing certificate and provisioning profile',
 }
 
 /** `EXTERNAL`'s keys are spec titles ("ML Fraud Detection"); a design screen's
@@ -2331,19 +2364,20 @@ for (const e of entries) {
    * of that import's other readers are action screens using it alongside a
    * real collection, where the rule must not fire. */
   const staticMatrixContent = e.name === 'RolesPermissions'
-  /* `UserSettings` reads the signed-in identity (`useSession`) and the two
-   * real preferences (`usePreferences`'s language/theme) — live-vs-demo data
-   * exactly like `dataBackedScreens` credits, just not through
-   * `useCollection`, and not a business collection either: there is nothing
-   * here for a `useCollection` call to read even in principle. Named rather
-   * than widening `SEAM_ANY` to `useSession`/`usePreferences` generally,
-   * which would over-credit any screen that merely renders the current
-   * language toggle alongside real fabricated business rows. */
-  /* `CustomerApp.Profile` is the same shape as `User-Settings`: real signed-in
-   * identity (`useSession`'s `userName`/`roleLabel`) and a navigation menu,
-   * no business rows and nothing a `useCollection` call could read even in
-   * principle. */
-  const identityContent = e.name === 'User-Settings' || e.name === 'CustomerApp.Profile'
+  /* `UserSettings` and `CustomerApp.Profile` used to sit here as the two
+   * identity-only screens: `useSession()` and `usePreferences()` and nothing a
+   * `useCollection` could read even in principle, which is why they were named
+   * rather than caught by a rule. Both have since grown the real persisted
+   * behaviour their designs show — `CustomerApp.Profile` reads and edits the
+   * signed-in customer's own record (`GET/PATCH /portal/customer/profile`) and
+   * files its "Delete account" through `POST /customer-app/erasure-requests`;
+   * `UserSettings` reads the signed-in user's own account record and persists
+   * language/theme per user (`GET/PATCH /user-preferences`, `user_prefs`,
+   * 0168) while still applying the choice through `PreferencesProvider`
+   * first. Each is credited `dataBacked` by its accessor calls under the
+   * normal rules, so the named exemption is removed rather than widened: a
+   * screen that falls back to identity-only rendering would need its own
+   * named line again, on its own facts. */
   /* `Native.Android`/`Native.iOS` render `native-build.ts`, a build-time
    * constant `scripts/check-native-claims.mjs` verifies against the actual
    * native projects (version against the manifest/plist, each capability
@@ -2366,10 +2400,27 @@ for (const e of entries) {
    * itself claims no statistic (see its docblock). */
   const guideContent = e.name === 'Sales-Guide'
   const contentSurface =
-    e.surface === 'auth' || e.surface === 'public' || staticMatrixContent || identityContent || verifiedBuildContent || guideContent
+    e.surface === 'auth' || e.surface === 'public' || staticMatrixContent || verifiedBuildContent || guideContent
   const noBackend = isHonestGap(e.name, e.route)
   if (product && rendered && !e.dataBacked && !contentSurface && !noBackend) f.push('MOCK_ONLY')
-  if (product && rendered && !e.dataBacked && contentSurface) f.push('CONTENT_ONLY')
+  /* The guard (`lib/content-only.mjs`): the label is earned by the source, not
+   * the surface. An auth/public screen that calls `fetch` or a collection hook
+   * itself is not content-only; it carries DIRECT_FETCH instead, so the
+   * registry says why, and its load states stay owed. */
+  const fetches = screensFetchingData.has(e.name)
+  if (product && rendered && !e.dataBacked && contentSurface && !mayCarryContentOnly({ contentSurface, fetches })) {
+    f.push('DIRECT_FETCH')
+  }
+  if (product && rendered && !e.dataBacked && mayCarryContentOnly({ contentSurface, fetches })) {
+    f.push('CONTENT_ONLY')
+    /* The ladder rule: a content-only auth page has no read, so loading,
+     * empty and error are 'N/A' (one it genuinely renders stays 'DONE'). */
+    if (contentOnlyLadder(e)) {
+      e.loadingState = contentOnlyLoadState(e.loadingState)
+      e.emptyState = contentOnlyLoadState(e.emptyState)
+      e.errorState = contentOnlyLoadState(e.errorState)
+    }
+  }
   if (product && rendered && !e.dataBacked && !contentSurface && noBackend) f.push('NO_BACKEND')
   if (product && e.surface !== 'auth' && e.surface !== 'public' && !e.module) f.push('NO_RBAC_MODULE')
 }
@@ -2439,19 +2490,36 @@ const { all: screenFiles, reached } = reachableScreenFiles()
  *  same kind of disclosure written at the file itself, or this list becomes
  *  where dead code hides silently. Every other unreachable file is a bug.
  *
- *  - `landing/{CommandDeck,PageNav,useLandingMotion}` and `landing/pages/*`
- *    (9 files) — the six-page "SALIS AUTO 2030" HUD tour the homepage
- *    redesign replaced. `public/Landing.tsx`'s own doc comment: left in the
- *    codebase, unlinked, "by the product owner's explicit decision" —
- *    remapping that content onto the redesigned pages is a later
- *    cascade-phase task, not an abandoned rewrite's leftovers.
  *  - `landing/homepage/SocialProofBand.tsx` — a reserved social-proof
  *    section with no real testimonials or logos to fill it yet. Its own doc
  *    comment: "Phase 1 omits this section... not composed into Landing.tsx
  *    yet for that reason."
+ *  - `public/sections/*` (10 files) — the approved public-site section
+ *    library. Nine of its nineteen members are composed into the public
+ *    pages; these ten are not composed into any page yet, so no route
+ *    reaches them. They are the same library the site is built from, not a
+ *    superseded copy of something else, so they are kept rather than
+ *    deleted — each carries the disclosure at the file itself.
+ *  - `feature/layouts.ts` and `feature/FeatureLayouts.tsx` — the
+ *    feature-screen layout system. The behaviour half is live and asserted
+ *    by `tests/unit/feature-definitions.test.ts`; the renderer half is not
+ *    composed into the generic feature-screen kit yet. Deleting the
+ *    renderer half would strand the tested half, so both are kept, each
+ *    with the disclosure at the file itself.
  */
 const RETAINED_REFERENCE = [
+  'src/screens/feature/FeatureLayouts.tsx',
+  'src/screens/feature/layouts.ts',
   'src/screens/public/landing/homepage/SocialProofBand.tsx',
+  'src/screens/public/sections/CtaBanner.tsx',
+  'src/screens/public/sections/Hero.tsx',
+  'src/screens/public/sections/HowItWorks.tsx',
+  'src/screens/public/sections/LeadField.tsx',
+  'src/screens/public/sections/LeadOutcome.tsx',
+  'src/screens/public/sections/PartnerLogos.tsx',
+  'src/screens/public/sections/Testimonials.tsx',
+  'src/screens/public/sections/TrustBand.tsx',
+  'src/screens/public/sections/ValueProposition.tsx',
 ]
 
 /* Repository-relative, '/'-separated and sorted by code unit, so this list is
@@ -2549,7 +2617,10 @@ const ladderRungOf = (e) => {
   if (e.blockers.length) return 'BLOCKED'
   if (e.category !== 'PRODUCT') return 'IMPLEMENTED'
 
-  if (!e.dataBacked) return 'IMPLEMENTED'
+  /* CONTENT_ONLY auth pages read nothing by design, so the data rung is
+   * satisfied for them; every rung above it still applies (DECISIONS.md,
+   * 2026-11-29). The flag itself is guarded in `lib/content-only.mjs`. */
+  if (!e.dataBacked && !contentOnlyLadder(e)) return 'IMPLEMENTED'
   if (!(e.e2eContent && e.tests.component)) return 'DATA_BACKED'
   if (!(e.desktop === 'DONE' && e.tablet === 'DONE' && e.mobile === 'DONE')) return 'TESTED'
   if (!(e.arabic === 'VERIFIED' && e.rtl === 'VERIFIED' &&
@@ -3075,6 +3146,7 @@ const FLAG_MEANINGS = {
   MOCK_ONLY: 'renders, but from fixtures rather than an API',
   NO_BACKEND: 'shows the honest gap state: no collection exists yet for it to read',
   CONTENT_ONLY: 'auth or public surface: renders content, reads no collection by design',
+  DIRECT_FETCH: 'auth or public surface that calls fetch or a collection hook itself, so it is not content-only and its load states are owed',
   UNTESTED: 'no route check in the smoke suite',
   TABLET_MISSING: 'no md:/lg: layout in the source — nothing written for 768–1024',
   ARABIC_MISSING: 'Arabic not certified: outside the CI Arabic audit, with an untranslated or dynamic key',

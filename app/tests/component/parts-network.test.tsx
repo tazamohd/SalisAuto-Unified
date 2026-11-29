@@ -19,6 +19,7 @@ import {
   type PartsNetworkQuotationRow,
   type PartsNetworkRequestRow,
 } from '@/data/repository'
+import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 
 /** Parts Network (BLK-004) — all eight screens used to render an honest
@@ -869,5 +870,79 @@ describe('Parts network part lines (fixture build)', () => {
     const row = (await screen.findByText('Single Line Gasket')).closest('tr')!
     expect(within(row).getByText('3')).toBeInTheDocument()
     expect(within(row).queryByText('By line')).toBeNull()
+  })
+})
+
+/** The phone halves of the two network screens. The shell's app bar is the top
+ *  of the viewport on a phone, so a screen hands its title to that bar and
+ *  keeps one heading of its own; the rows become cards and the primary action
+ *  moves to the foot of the content. */
+describe('PartsNetwork — phone layout', () => {
+  /** The card a request's part name belongs to. The fixture store is
+   *  session-scoped and every case seeds rows of its own, so a name is
+   *  matched rather than counted. */
+  function cardOf(part: string): HTMLElement {
+    const card = screen.getByText(part).closest('div.rounded-lg')
+    if (!card) throw new Error(`expected a card containing "${part}"`)
+    return card as HTMLElement
+  }
+
+  it('stacks the dashboard figures, the actions and the latest requests at 390px', async () => {
+    await seedRequest({ partName: 'Phone Dashboard Request', qty: 7, urgency: 'high', status: 'open' })
+    setViewportWidth(390)
+    renderWithProviders(<PartsNetworkDashboard />, { role: 'procurement' })
+    await screen.findAllByText('Phone Dashboard Request')
+
+    expect(screen.getByTestId('page-header-title')).toHaveTextContent('Parts Network')
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+
+    /* The four figures are cards, each still naming what it counts. */
+    expect(screen.getByText('Network Members')).toBeInTheDocument()
+    expect(screen.getByText('Open Requests')).toBeInTheDocument()
+    expect(screen.getByText('Pending Quotations')).toBeInTheDocument()
+    expect(screen.getByText('Orders In Transit')).toBeInTheDocument()
+
+    /* The two actions still lead where they led. */
+    expect(screen.getByRole('link', { name: /Send Request/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /View Requests/ })).toBeInTheDocument()
+
+    /* The latest request is a card: its part, its code and its quantity. */
+    expect(screen.getByText('Phone Dashboard Request')).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /NRQ-/ }).length).toBeGreaterThan(0)
+  })
+
+  it('keeps the row actions reachable in the request cards at 390px', async () => {
+    await seedRequest({ partName: 'Phone Action Request', qty: 3, urgency: 'high', status: 'open' })
+    setViewportWidth(390)
+    renderWithProviders(<PartsNetworkRequests />, { role: 'procurement' })
+    await screen.findAllByText('Phone Action Request')
+
+    expect(screen.getByTestId('page-header-title')).toHaveTextContent('My Requests')
+
+    /* The table is gone — the rows are cards, not a narrowed table. */
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.getByText('Phone Action Request')).toBeInTheDocument()
+
+    /* The Actions column's controls are on the card, so a phone reaches the
+     * same lifecycle moves the wide screen offers. */
+    const card = within(cardOf('Phone Action Request'))
+    expect(card.getByRole('button', { name: /Cancel/ })).toBeInTheDocument()
+    expect(card.getByRole('button', { name: /Delete/ })).toBeInTheDocument()
+
+    /* The request code still opens its quotes screen. */
+    expect(card.getByRole('link', { name: /NRQ-/ })).toBeInTheDocument()
+
+    /* The primary action sits at the foot of the content, not in a header. */
+    expect(screen.getByRole('button', { name: /Send Request/ })).toBeInTheDocument()
+  })
+
+  it('hides the send action from a role without network create, on the phone too', async () => {
+    await seedRequest({ partName: 'Phone Read Only Request' })
+    setViewportWidth(390)
+    renderWithProviders(<PartsNetworkRequests />, { role: 'superadmin' })
+    await screen.findAllByText('Phone Read Only Request')
+
+    expect(screen.queryByRole('button', { name: /Send Request/ })).toBeNull()
+    expect(screen.getByText(/may view network requests but not send one/)).toBeInTheDocument()
   })
 })

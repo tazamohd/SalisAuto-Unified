@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-29
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-22
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 56 screens, 250 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 56 screens, 252 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -309,6 +309,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 2 |
 | GET | `/api/v1/system/status` | settings:v | explicit | — | 1 |
 | PUT | `/api/v1/time-clock/policy` | settings:e | explicit | — | 1 |
+| GET | `/api/v1/user-preferences` | dashboard:v | explicit | — | 1 |
+| PATCH | `/api/v1/user-preferences` | dashboard:v | explicit | — | 1 |
 | POST | `/api/v1/webhooks/messaging/unifonic` | — | explicit | — | 2 |
 | POST | `/api/v1/webhooks/payments/moyasar` | — | explicit | — | 3 |
 | POST | `/api/v1/workshop/qc/:jobId/photos` | — | explicit | — | 1 |
@@ -506,7 +508,7 @@ stateDiagram-v2
 | F-222 | `/data-backup` | app | yes | yes | yes | yes | verified | yes |
 | F-224 | `/user-profile` | app | yes | yes | yes | yes | verified | yes |
 | F-225 | `/system-settings` | app | yes | yes | yes | yes | verified | yes |
-| F-226 | `/user-settings` | app | **mock** | — | — | — | verified | yes |
+| F-226 | `/user-settings` | app | yes | yes | yes | yes | verified | yes |
 | F-228 | `/security-settings` | app | yes | yes | yes | yes | verified | yes |
 | F-229 | `/role-management` | app | yes | yes | yes | yes | verified | yes |
 | F-233 | `/dashboard-widgets` | app | yes | yes | yes | yes | verified | yes |
@@ -514,12 +516,12 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **6 of 56 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **9 of 250 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **5 of 56 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **9 of 252 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **6 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

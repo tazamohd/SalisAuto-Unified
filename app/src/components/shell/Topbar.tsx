@@ -101,7 +101,7 @@ function initials(name: string): string {
  *  the badge is advisory — the inbox itself re-reads on open — and an
  *  approval waiting two extra minutes for its badge costs less than a full
  *  queue read per minute per open tab all day. */
-const APPROVALS_POLL_MS = 180_000
+export const APPROVALS_POLL_MS = 180_000
 
 /** Items in the server's approvals queue the caller may decide — the same
  *  query the inbox runs. `0` without a live API: there is no queue to count. */

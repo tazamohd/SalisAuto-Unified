@@ -1,14 +1,21 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { API_URL } from '@/data/repository'
 import { useT } from '@/providers/PreferencesProvider'
 import { Textarea } from '@/components/ui/Textarea'
 import { cn } from '@/lib/cn'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePageMeta } from './usePageMeta'
 import { SectionIntro } from './sections/SectionIntro'
 import { TINT_CHIP, type Tint } from './sections/tints'
 import { CornerBrackets } from './sections/CornerBrackets'
+import {
+  LeadSubmitBar,
+  PHONE_CONTROL,
+  PHONE_TAP,
+  usePhoneSubmitFeedback,
+} from './sections/PhoneLeadForm'
 
 /** PublicPortal.Contact — `project/PublicPortal.Contact.dc.html`.
  *
@@ -30,7 +37,11 @@ import { CornerBrackets } from './sections/CornerBrackets'
  *
  *  `tests/public-contact-form.test.tsx` covers the fixture + validation paths;
  *  `tests/public-contact-live.test.tsx` mocks the endpoint and asserts the real
- *  202 success and the 429/400 mappings. */
+ *  202 success and the 429/400 mappings.
+ *
+ *  Phone layout (inside `PublicShell`, which keeps its own header): one
+ *  column, 48px controls at 16px, a send bar pinned to the bottom edge while
+ *  the form is on screen, and thumb-sized call and email links below it. */
 
 /** The fixture build ships no backend; a set `VITE_API_URL` is the live API. */
 const LIVE = API_URL !== ''
@@ -92,6 +103,8 @@ export function validateContact(values: {
 
 export function PublicContact() {
   const t = useT()
+  const isMobile = useIsMobile()
+  const formRef = useRef<HTMLFormElement>(null)
   usePageMeta({
     title: t('Contact — SALIS AUTO'),
     description: t('Get in touch with our team'),
@@ -124,6 +137,12 @@ export function PublicContact() {
   const [errors, setErrors] = useState<FieldErrors>({})
   const [status, setStatus] = useState<Status>('idle')
   const [errorMessage, setErrorMessage] = useState('')
+
+  usePhoneSubmitFeedback(isMobile, formRef, errors, status)
+
+  const controlSize = isMobile ? 'lg' : 'md'
+  const controlClass = isMobile ? PHONE_CONTROL : undefined
+  const linkClass = isMobile ? PHONE_TAP : undefined
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -207,26 +226,48 @@ export function PublicContact() {
     )
   }
 
+  const submitButton = (
+    <button
+      type="submit"
+      disabled={status === 'sending'}
+      className={cn(
+        'cursor-pointer rounded-lg border-none bg-salis-gradient font-action text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-70 focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2',
+        isMobile ? 'h-12' : 'h-11'
+      )}
+    >
+      {status === 'sending' ? t('Sending…') : t('Send Message')}
+    </button>
+  )
+
   return (
-    <div className="mx-auto max-w-[800px] animate-fade-up motion-reduce:animate-none px-5 py-10 md:px-10 md:py-[60px]">
+    <div
+      data-layout={isMobile ? 'phone' : 'desktop'}
+      className={cn(
+        'mx-auto max-w-[800px] animate-fade-up motion-reduce:animate-none',
+        isMobile ? 'px-4 py-6' : 'px-5 py-10 md:px-10 md:py-[60px]'
+      )}
+    >
       <SectionIntro eyebrow="Open a channel" title="Contact Us" subtitle="Get in touch with our team" />
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div className={cn('grid grid-cols-1 gap-6', !isMobile && 'sm:grid-cols-2')}>
         <form
+          ref={formRef}
           noValidate
           onSubmit={submit}
           aria-label={t('Contact form')}
-          className="rounded-2xl border border-border bg-card p-6"
+          className={cn('rounded-2xl border border-border bg-card', isMobile ? 'p-4' : 'p-6')}
         >
           <div className="flex flex-col gap-4">
             {field(nameId, 'Name', errors.name, (invalid, describedBy) => (
               <Input
                 id={nameId}
+                autoComplete="name"
                 value={values.name}
                 onChange={(e) => setValues((v) => ({ ...v, name: e.target.value }))}
                 placeholder={t('Your name')}
                 invalid={invalid}
                 aria-describedby={describedBy}
-                inputSize="md"
+                inputSize={controlSize}
+                className={controlClass}
               />
             ))}
             {field(emailId, 'Email', errors.email, (invalid, describedBy) => (
@@ -234,17 +275,20 @@ export function PublicContact() {
                 id={emailId}
                 type="email"
                 dir="ltr"
+                autoComplete="email"
                 value={values.email}
                 onChange={(e) => setValues((v) => ({ ...v, email: e.target.value }))}
                 placeholder="your@email.com"
                 invalid={invalid}
                 aria-describedby={describedBy}
-                inputSize="md"
+                inputSize={controlSize}
+                className={controlClass}
               />
             ))}
             {field(messageId, 'Message', errors.message, (invalid, describedBy) => (
               <Textarea
                 id={messageId}
+                className={controlClass}
                 rows={4}
                 value={values.message}
                 onChange={(e) => setValues((v) => ({ ...v, message: e.target.value }))}
@@ -257,6 +301,7 @@ export function PublicContact() {
             {status === 'sent' ? (
               <div
                 role="status"
+                data-lead-outcome
                 className="rounded-[14px] border border-salis-blue bg-salis-blue/[.06] p-4 text-[13px] leading-relaxed text-heading"
               >
                 <p className="m-0 font-semibold">{t('Message sent.')}</p>
@@ -271,6 +316,7 @@ export function PublicContact() {
             {status === 'unavailable' || status === 'error' ? (
               <div
                 role="alert"
+                data-lead-outcome
                 className="rounded-[14px] border border-salis-orange bg-salis-orange/[.06] p-4 text-[13px] leading-relaxed text-heading"
               >
                 <p className="m-0 font-semibold">
@@ -282,11 +328,11 @@ export function PublicContact() {
                   {status === 'unavailable'
                     ? t('Online messaging has not launched for this site yet. Reach us directly at')
                     : `${errorMessage} ${t('You can also reach us directly at')}`}{' '}
-                  <a href="mailto:info@salisauto.sa" dir="ltr">
+                  <a href="mailto:info@salisauto.sa" dir="ltr" className={linkClass}>
                     info@salisauto.sa
                   </a>{' '}
                   {t('or')}{' '}
-                  <a href="tel:+966112345678" dir="ltr">
+                  <a href="tel:+966112345678" dir="ltr" className={linkClass}>
                     +966 11 234 5678
                   </a>
                   {' — '}
@@ -295,21 +341,24 @@ export function PublicContact() {
               </div>
             ) : null}
 
-            <button
-              type="submit"
-              disabled={status === 'sending'}
-              className="h-11 cursor-pointer rounded-lg border-none bg-salis-gradient font-action text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-70 focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-            >
-              {status === 'sending' ? t('Sending…') : t('Send Message')}
-            </button>
+            {isMobile ? <LeadSubmitBar>{submitButton}</LeadSubmitBar> : submitButton}
           </div>
         </form>
 
-        <address className="relative flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 not-italic">
+        <address
+          className={cn(
+            'relative flex flex-col rounded-2xl border border-border bg-card not-italic',
+            isMobile ? 'gap-3 p-4' : 'gap-5 p-6'
+          )}
+        >
           <CornerBrackets />
           {CHANNELS.map((channel) => {
             const value = channel.href ? (
-              <a href={channel.href} dir={channel.ltr ? 'ltr' : undefined} className="text-[13px]">
+              <a
+                href={channel.href}
+                dir={channel.ltr ? 'ltr' : undefined}
+                className={isMobile ? cn(PHONE_TAP, 'text-base') : 'text-[13px]'}
+              >
                 {channel.value}
               </a>
             ) : (

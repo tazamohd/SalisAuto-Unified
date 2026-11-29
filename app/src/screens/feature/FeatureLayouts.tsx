@@ -41,6 +41,15 @@ import type {
 
 /* ── Hero figure ─────────────────────────────────────────────────────────── */
 
+/* Deliberately unwired, not forgotten: this is the feature-screen layout system —
+ * `layouts.ts` carries the per-route behaviour and its unit test asserts it, and this
+ * file carries the renderers the generic feature-screen kit will draw that behaviour
+ * with. The kit does not compose them yet, so no route reaches this file and the
+ * release inventory lists it as an orphan screen file. Kept on purpose rather than
+ * deleted: the behaviour half is live and tested, and deleting the renderer half
+ * would strand it. Reviewed under BLK-010; the inventory's `RETAINED_REFERENCE` list
+ * in `app/scripts/build-registry.mjs` carries the path. */
+
 export function FeatureHeroCard({ hero }: { hero: FeatureHero }) {
   const { t } = usePreferences()
   return (

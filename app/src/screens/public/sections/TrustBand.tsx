@@ -6,6 +6,14 @@ import { useT } from '@/providers/PreferencesProvider'
  *
  *  Follows the StatBand horizontal pattern but styled as a subdued confidence
  *  signal rather than a stat grid. */
+/* Deliberately unwired, not forgotten: this is a member of the approved public-site
+ * section library (`src/screens/public/sections/`), the same library the public pages
+ * are composed from. It is not composed into a page yet, so no route reaches it and
+ * the release inventory lists it as an orphan screen file. Kept on purpose rather
+ * than deleted, because the library is the site's approved building-block set and
+ * this piece is part of it. Reviewed under BLK-010; the inventory's
+ * `RETAINED_REFERENCE` list in `app/scripts/build-registry.mjs` carries the path. */
+
 export interface TrustBandProps {
   headline: string
   logos: readonly string[]

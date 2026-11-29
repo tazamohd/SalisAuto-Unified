@@ -45,9 +45,10 @@ const CATEGORIES = [
     label: 'Electrical & Lighting',
     items: ['Battery', 'Headlights', 'Tail Lights', 'Indicators'],
   },
-  /* Coolant is checked once, under Engine & Transmission above — the template
-   * listed it here too (live audit, M8), and a technician was asked the same
-   * question twice on every inspection. */
+  /* «Coolant» was on the checklist twice — item 2 under Engine & Transmission
+   *  and again here as item 16 — so the same point was asked and answered
+   *  twice and the board counted it twice. It is checked once, under the
+   *  system it belongs to. */
   { icon: 'Droplets', label: 'Fluids & Filters', items: ['Power Steering', 'Air Filter'] },
   {
     icon: 'Car',

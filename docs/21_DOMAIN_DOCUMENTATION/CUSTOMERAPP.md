@@ -12,11 +12,11 @@
 
 # Domain — Customer mobile application
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-11-21
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-11-22
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 22 API endpoints and 0 entities, gated by the `customerapp` screen domain.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 23 API endpoints and 0 entities, gated by the `customerapp` screen domain.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 
@@ -38,6 +38,7 @@ _No entity is owned exclusively by this domain._
 | --- | --- | --- | --- | --- | --- |
 | PATCH | `/api/v1/customer-app/catalogue/canned-jobs/:id` | (dynamic: module):e | explicit | — | 1 |
 | PATCH | `/api/v1/customer-app/catalogue/parts/:id` | (dynamic: module):e | explicit | — | 1 |
+| POST | `/api/v1/customer-app/erasure-requests` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/customer-app/insurance` | portalcustomer:v | explicit | — | 4 |
 | POST | `/api/v1/customer-app/insurance/incidents` | portalcustomer:v | explicit | — | 1 |
 | POST | `/api/v1/customer-app/invoices/:id/pay-online` | portalcustomer:v | explicit | — | 1 |
@@ -46,8 +47,8 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/customer-app/notification-preferences` | portalcustomer:v | explicit | — | 1 |
 | PUT | `/api/v1/customer-app/notification-preferences/:channel/:event` | portalcustomer:v | explicit | — | 1 |
 | POST | `/api/v1/customer-app/notification-preferences/marketing-consent` | portalcustomer:v | explicit | — | 2 |
-| GET | `/api/v1/customer-app/notifications` | portalcustomer:v | explicit | — | 2 |
-| POST | `/api/v1/customer-app/notifications` | crm:c | explicit | — | 2 |
+| GET | `/api/v1/customer-app/notifications` | portalcustomer:v | explicit | — | 3 |
+| POST | `/api/v1/customer-app/notifications` | crm:c | explicit | — | 3 |
 | POST | `/api/v1/customer-app/notifications/:id/read` | portalcustomer:v | explicit | — | 1 |
 | POST | `/api/v1/customer-app/notifications/read-all` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/customer-app/privacy-requests` | portalcustomer:v | explicit | — | 1 |
@@ -99,13 +100,12 @@ stateDiagram-v2
 | D-CustomerApp.Marketplace | `/customer-app/marketplace` | customer-app | yes | yes | yes | yes | verified | yes |
 | D-CustomerApp.Notifications | `/customer-app/notifications` | customer-app | yes | yes | yes | yes | verified | yes |
 | D-CustomerApp.Orders | `/customer-app/orders` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Profile | `/customer-app/profile` | customer-app | **mock** | yes | yes | yes | verified | yes |
+| D-CustomerApp.Profile | `/customer-app/profile` | customer-app | yes | yes | yes | yes | verified | yes |
 | D-CustomerApp.ServiceTracking | `/customer-app/service-tracking` | customer-app | yes | yes | yes | yes | verified | yes |
 | D-CustomerApp.Wallet | `/customer-app/wallet` | customer-app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **1 of 11 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **1 lifecycle (`paymentTokenStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
@@ -114,7 +114,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/customer-app.ts`, `server/src/routes/customer-work.ts`, `server/src/routes/customer-notification-preferences.ts`, `server/src/routes/pdpl.ts` |
+| Endpoints and guards | `server/src/routes/customer-app.ts`, `server/src/routes/pdpl.ts`, `server/src/routes/customer-work.ts`, `server/src/routes/customer-notification-preferences.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

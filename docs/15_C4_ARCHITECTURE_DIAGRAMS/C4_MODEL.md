@@ -10,7 +10,7 @@
 
 # C4 model
 
-**Status:** GENERATED · **Sources as of:** 2026-11-29 · **Scope:** CURRENT implementation
+**Status:** GENERATED · **Sources as of:** 2026-11-22 · **Scope:** CURRENT implementation
 
 Everything on these diagrams exists in the repository today. Nothing planned is drawn.
 
@@ -45,7 +45,7 @@ flowchart TB
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
   api["<b>API</b><br/>Fastify 5 on Node<br/>1561 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
-  db[("<b>PostgreSQL</b><br/>286 tables<br/>Row-level security on 315<br/>Drizzle ORM")]
+  db[("<b>PostgreSQL</b><br/>287 tables<br/>Row-level security on 316<br/>Drizzle ORM")]
   browser --> spa
   spa -->|"HTTPS, Bearer token"| api
   spa -.->|"types, RBAC, rules"| contract
@@ -130,8 +130,8 @@ sequenceDiagram
 | callcenter | 20 | CAP-CRM |
 | compliance | 25 | CAP-GOVERNANCE |
 | crm | 92 | CAP-CRM |
-| customers | 35 | CAP-CUSTOMERS |
-| dashboard | 22 | CAP-PLATFORM |
+| customers | 34 | CAP-CUSTOMERS |
+| dashboard | 24 | CAP-PLATFORM |
 | departments | 9 | CAP-PLATFORM |
 | estimates | 46 | CAP-WORKSHOP |
 | execreports | 5 | CAP-REPORTING |
@@ -144,7 +144,7 @@ sequenceDiagram
 | payments | 23 | CAP-BILLING |
 | performance | 12 | CAP-HR |
 | platform | 64 | CAP-PLATFORM |
-| portalcustomer | 30 | CAP-PORTALS |
+| portalcustomer | 31 | CAP-PORTALS |
 | portalsupplier | 1 | CAP-PORTALS |
 | portaltech | 5 | CAP-PORTALS |
 | procurement | 39 | CAP-PROCUREMENT |

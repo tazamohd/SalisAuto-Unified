@@ -8,7 +8,7 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
-import { declinedJobDeclineBody, estimateApproveBody, estimateCreate, estimateUpdate } from '@salis/contract'
+import { declinedJobDeclineBody, estimateApproveBody, estimateCreate, estimateUpdate, fieldHidden } from '@salis/contract'
 import { checkEstimateFresh, computeInvoiceTotals, lineAmountHalalas } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { nextDocumentCode } from '../db/document-sequences'
@@ -232,12 +232,28 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
     const { id } = request.params as { id: string }
     return withTenant(deps.db, principal, async (tx) => {
       const estimate = await loadEstimate(tx, id)
+      /* P0-2: an own-scoped technician reads only the estimates of the jobs
+       *  assigned to them. The job_cards select runs under the caller's RLS,
+       * where r_own has already narrowed it to those jobs — so an estimate
+       * on anyone else's card is simply not found, the same answer the
+       * collection detail route gives, not a special one. */
+      if (principal.scope === 'own') {
+        const [visible] = await tx
+          .select({ id: jobCards.id })
+          .from(jobCards)
+          .where(eq(jobCards.id, estimate.jobCardId ?? ''))
+        if (!visible) throw notFound('Estimate')
+      }
       const rows = await tx
         .select()
         .from(estimateLines)
         .where(and(eq(estimateLines.estimateId, estimate.id), isNull(estimateLines.deletedAt)))
         .orderBy(estimateLines.sort)
-      return { rows }
+      /* P0-2: the lines' unit prices are the "Estimate prices" field rule —
+       * the same rule that nulls the estimate row's totals. A technician
+       * reads WHAT was agreed, not what it costs. */
+      const hidePrices = fieldHidden('Estimate prices', principal.role)
+      return { rows: rows.map((row) => (hidePrices ? { ...row, unitPriceHalalas: null } : row)) }
     })
   })
 

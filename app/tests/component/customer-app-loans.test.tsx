@@ -33,7 +33,7 @@ const CONTRACT = {
 }
 
 async function render() {
-  const { CustomerAppLoans } = await import('@/screens/customer-app/CustomerApp')
+  const { CustomerAppLoans } = await import('@/screens/customer-app/CustomerAppLoans')
   return renderWithProviders(<CustomerAppLoans />, { role: 'customer', route: '/customer-app/loans' })
 }
 

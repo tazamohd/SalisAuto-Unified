@@ -18,21 +18,25 @@ test.describe('Invoices and finance', () => {
     expect(text).toContain('Line items')
   })
 
-  test('invoice create opens empty and recomputes total as lines change', async ({ browser }) => {
+  test('invoice create starts empty and prices only what is typed', async ({ browser }) => {
     const ctx = await browser.newContext()
     await seedRole(ctx, 'accountant')
     const page = await ctx.newPage()
     await gotoReady(page, '/invoice-create')
-    // Live-audit C1: a new invoice starts with one empty line — never the
-    // design bundle's seven demo lines (2,116 SAR of them).
+    // P0-3 (C1): a new invoice opens with one empty line and no demo rows —
+    // 0.00 SAR, nothing priced, nothing to remove by accident.
     const before = await bodyText(page)
-    expect(before).not.toContain('Brake Pads (Front) — Repair')
-    expect(before).not.toMatch(/(?<![\d,.])2,116\.00 SAR/)
+    expect(before).toMatch(/(?<![\d,.])0\.00 SAR/)
+    expect(before).not.toContain('Brake Pads')
 
-    await page.getByRole('textbox', { name: 'Unit Price' }).first().fill('310')
-    expect(await bodyText(page)).toContain('356.50 SAR')
-    await page.getByRole('button', { name: /Remove/ }).first().click()
-    expect(await bodyText(page)).not.toMatch(/(?<![\d,.])356\.50 SAR/)
+    await page.getByLabel('Description').first().fill('Brake pads (front)')
+    await page.getByLabel('Unit Price').first().fill('310')
+    const typed = await bodyText(page)
+    expect(typed).toContain('310.00 SAR')
+    expect(typed).toContain('356.50 SAR')
+
+    await page.getByRole('button', { name: /^Remove/ }).first().click()
+    expect(await bodyText(page)).toMatch(/(?<![\d,.])0\.00 SAR/)
     await ctx.close()
   })
 

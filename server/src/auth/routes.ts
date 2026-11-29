@@ -673,7 +673,11 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
 
   /* ------------------------------------- unconfigured external providers */
 
-  app.get('/auth/providers', async () => ({ providers: providerStatus(config) }))
+  /* `otpChannels` is what the app's code-delivery picker offers: a channel
+   * is true only while its provider is configured here, so the picker never
+   * offers a way to send a code this deployment would refuse. Booleans only —
+   * never a credential, a sender id or a template name. */
+  app.get('/auth/providers', async () => ({ providers: providerStatus(config), otpChannels: service.otpChannels() }))
 
   const refuse = (run: () => Promise<unknown>) =>
     async function handler(request: FastifyRequest, reply: FastifyReply) {

@@ -4,8 +4,9 @@ import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import type { ZodForm } from '@/components/ui/Form'
-import { useT } from '@/providers/PreferencesProvider'
+import { usePreferences } from '@/providers/PreferencesProvider'
 import { cn } from '@/lib/cn'
+import { zodIssueMessage } from '@/lib/errorMessage'
 
 /** A form control for the public lead forms, bound to a `useZodForm` form.
  *
@@ -21,6 +22,14 @@ import { cn } from '@/lib/cn'
  *    are Latin runs even under Arabic;
  *  - a label that stays exactly the source string (no asterisk), so the
  *    accessible name matches the copy. */
+/* Deliberately unwired, not forgotten: this is a member of the approved public-site
+ * section library (`src/screens/public/sections/`), the same library the public pages
+ * are composed from. It is not composed into a page yet, so no route reaches it and
+ * the release inventory lists it as an orphan screen file. Kept on purpose rather
+ * than deleted, because the library is the site's approved building-block set and
+ * this piece is part of it. Reviewed under BLK-010; the inventory's
+ * `RETAINED_REFERENCE` list in `app/scripts/build-registry.mjs` carries the path. */
+
 export type LeadFieldKind = 'text' | 'email' | 'tel' | 'date' | 'textarea' | 'select'
 
 export interface LeadFieldProps<TValues extends Record<string, unknown>> {
@@ -52,7 +61,7 @@ export function LeadField<TValues extends Record<string, unknown>>({
   options,
   disabled,
 }: LeadFieldProps<TValues>) {
-  const t = useT()
+  const { t, language } = usePreferences()
   const [blurError, setBlurError] = useState<string | null>(null)
 
   const id = `${form.id}-${name}`
@@ -74,7 +83,7 @@ export function LeadField<TValues extends Record<string, unknown>>({
     form.markTouched(name)
     if (!rule) return
     const parsed = rule.safeParse(value)
-    setBlurError(parsed.success ? null : parsed.error.issues[0]?.message ?? null)
+    setBlurError(parsed.success ? null : zodIssueMessage(parsed.error.issues[0], language) ?? null)
   }
 
   const shared = {

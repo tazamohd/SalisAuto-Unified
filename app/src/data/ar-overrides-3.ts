@@ -4813,6 +4813,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Up to this many rows per file:": "الحد الأقصى لعدد الصفوف في الملف:",
   "Would be updated": "سيُحدَّث",
   "You can check a file, but only the owner can import it.": "يمكنك فحص الملف، لكن المالك وحده يستطيع استيراده.",
+  "You can still check a file; nothing is committed until it is enabled again.": "لا يزال بإمكانك فحص الملف؛ ولن يُعتمد أي شيء حتى يُفعَّل الاستيراد مرة أخرى.",
   "Map columns": "مطابقة الأعمدة",
   "Odoo column": "عمود أودو",
   "Becomes": "يصبح",
@@ -5140,4 +5141,17 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   // Supplier portal: the purchase-order status and the orders export.
   "receiving": "قيد الاستلام",
   "Could not export the orders": "تعذّر تصدير الطلبات",
+  // The unsaved-changes guard, the purchase-order approval, and the job-card
+  // modal: English that reached the screen without the translator.
+  "Discard your changes?": "هل تريد تجاهل تغييراتك؟",
+  "Keep Editing": "متابعة التعديل",
+  "This form has edits that have not been saved. Leaving now loses them.":
+    "يحتوي هذا النموذج على تعديلات لم تُحفظ. مغادرة الصفحة الآن تفقدها.",
+  "Approve this purchase order?": "هل تعتمد أمر الشراء هذا؟",
+  "Approval commits the order total against the budget and releases it to the supplier.":
+    "الاعتماد يخصم إجمالي الأمر من الميزانية ويحرّره للمورّد.",
+  "Opens the card at Check-In. The stage moves as the work does.":
+    "تُفتح البطاقة عند الاستلام. تتقدّم المرحلة مع سير العمل.",
+  "Stage and status are not editable here — they move through the workflow.":
+    "المرحلة والحالة لا تُعدَّلان هنا — ينتقلان عبر مسار العمل.",
 }

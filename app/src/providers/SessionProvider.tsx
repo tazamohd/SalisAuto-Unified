@@ -28,6 +28,7 @@ import { disablePush } from '@/lib/push'
 import { authFetch } from './auth-fetch'
 import { requestPhoneSignInCode, type RequestPhoneCodeResult } from './phone-auth'
 import { withRefreshLock } from './refresh-lock'
+import { mfaTicketOf, type PasswordSignInResult, type SignInResult } from './sign-in'
 import { clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 /** The role a self-registered account holds: the owner of the organization it
  *  just created, exactly as the server's `POST /auth/register` decides it. Used
@@ -43,7 +44,9 @@ const REGISTERED_ROLE: RoleId = 'owner'
  *  - **Live.** `POST /auth/login` returns an access token and a refresh token.
  *    The role, the name and the entitlements come from `GET /auth/me`, so they
  *    are the server's answer and not a guess. The access token is refreshed
- *    before it expires and the session ends when the server says it has.
+ *    before it expires and the session ends when the server says it has. An
+ *    account with an enrolled authenticator is answered with a short ticket
+ *    instead, which `verifySecondFactor` redeems for the same pair.
  *  - **Demo.** The design's role-picker: a role id in `localStorage`, no
  *    network, every screen renders. This is what every build does today.
  *
@@ -114,30 +117,7 @@ export type SessionStatus = 'loading' | 'anonymous' | 'authenticated' | 'expired
  *  collapsing them signs people out on a flaky connection. */
 type RenewOutcome = 'ok' | 'none' | 'offline' | 'expired'
 
-export type SignInResult =
-  | {
-      ok: true
-      role: RoleId
-      /** An administrator reset this account's password, so the server will
-       *  refuse every route but the change-password one until it is replaced
-       *  (OC-05/T13). The caller lands the user on `/force-password-change`
-       *  instead of a dashboard they cannot load. */
-      mustChangePassword: boolean
-    }
-  | {
-      ok: false
-      /** The server's English sentence. Not for display: a screen says the
-       *  refusal from `code` in the reader's language. */
-      message: string
-      /** The envelope's error code (`unauthenticated`, `rate_limited`, …),
-       *  `network` when the server could not be reached, `unsupported` on a
-       *  build with no API. */
-      code: string
-      /** Seconds until the server's brute-force lockout lifts: present only
-       *  when it answered 429 with a `retry-after`, never assumed. */
-      lockedForSeconds?: number
-    }
-
+export type { SignInResult } from './sign-in'
 export type { RequestPhoneCodeResult } from './phone-auth'
 
 export interface SessionUser {
@@ -266,10 +246,15 @@ interface SessionValue {
   /** Create an account from scratch and sign in as it. */
   register: (input: RegisterInput) => Promise<RegisterResult>
   /** Live mode. The role in the success case comes from the server's response,
-   *  so the caller can route on it without having guessed it from the form. */
-  signInWithPassword: (email: string, password: string) => Promise<SignInResult>
+   *  so the caller can route on it without having guessed it from the form. An
+   *  enrolled second factor answers with the ticket instead of a session. */
+  signInWithPassword: (email: string, password: string) => Promise<PasswordSignInResult>
+  /** Live mode. Redeem that ticket — `POST /auth/2fa/verify` with the ticket
+   *  and the authenticator code — and adopt the session it answers with, the
+   *  same one password sign-in adopts. */
+  verifySecondFactor: (mfaToken: string, code: string) => Promise<SignInResult>
   /** Send a login code through the server's configured SMS transport. */
-  requestPhoneSignInCode: (phone: string, locale: 'ar' | 'en') => Promise<RequestPhoneCodeResult>
+  requestPhoneSignInCode: (phone: string, locale: 'ar' | 'en', via?: 'sms' | 'whatsapp') => Promise<RequestPhoneCodeResult>
   /** Exchange the SMS code for the same token pair as password sign-in. */
   signInWithPhone: (phone: string, code: string) => Promise<SignInResult>
   /** `POST /auth/sso/callback`: the provider's `code` + `state` for our tokens. */
@@ -604,6 +589,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           ...(result.status === 429 && result.retryAfter ? { lockedForSeconds: result.retryAfter } : {}),
         }
       }
+      /* `/login` answers 200 with a ticket and no tokens when a second factor
+       * is owed: no session exists yet, so nothing is adopted. */
+      const mfaToken = mfaTicketOf(result.body)
+      if (mfaToken) return { ok: false, message: 'A second factor is required.', code: 'second_factor', mfaToken }
       const tokens = result.body as TokenResponse
       adopt(tokens)
       /* `isRoleId`: an unknown role is never treated as a known one. */
@@ -615,8 +604,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     },
     [adopt],
   )
-  const signInWithPassword = useCallback((email: string, password: string) =>
-    exchangeForSession('/login', { email, password }, 'That email or password is not correct.'), [exchangeForSession])
+  const signInWithPassword = useCallback(
+    async (email: string, password: string): Promise<PasswordSignInResult> => {
+      const result = await exchangeForSession('/login', { email, password }, 'That email or password is not correct.')
+      /* The password was right and the server owes a code: the ticket is this
+       * step's outcome, and the password exchange is the only one that reports it. */
+      return !result.ok && result.mfaToken ? { ok: true, mfaRequired: true, mfaToken: result.mfaToken } : result
+    },
+    [exchangeForSession],
+  )
+  const verifySecondFactor = useCallback((mfaToken: string, code: string) =>
+    exchangeForSession('/2fa/verify', { mfaToken, code }, 'That code is not correct.'), [exchangeForSession])
   const signInWithPhone = useCallback(
     async (phone: string, code: string): Promise<SignInResult> => {
       const destination = normalizeLoginPhone(phone)
@@ -940,6 +938,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       deleteAccount,
       register,
       signInWithPassword,
+      verifySecondFactor,
       requestPhoneSignInCode,
       signInWithPhone,
       completeSso,
@@ -975,6 +974,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     user,
     signIn,
     signInWithPassword,
+    verifySecondFactor,
     requestPhoneSignInCode,
     signInWithPhone,
     completeSso,

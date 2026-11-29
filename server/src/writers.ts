@@ -661,6 +661,15 @@ const RAW_WRITERS: Record<string, Writer> = {
         })
       }
       fillVehicleLabel(value, 'vehicleLabel')
+      /* A customer's booking is a request: the workshop confirms it and picks
+       * the technician. Overwritten, not defaulted, as `vehicles` does with
+       * the owner's name. Create only — the customer holds no edit on
+       * appointments, so cannot PATCH a booking to confirmed. */
+      if (ctx.principal.scope === 'self' && !existing) {
+        value.status = 'awaiting'
+        value.technicianId = null
+        value.technicianName = null
+      }
       const merged = { ...(existing ?? {}), ...value }
       const bay = merged.bay as string | undefined
       const scheduledDate = merged.scheduledDate as string | undefined
@@ -668,7 +677,10 @@ const RAW_WRITERS: Record<string, Writer> = {
       const durationMins = merged.durationMins as number | undefined
 
       /* A bay cannot be double-booked. Checked inside the request's
-       * transaction against the rows the caller may actually see. */
+       * transaction. Staff read the rows they may see; a customer's own RLS
+       * hides every other customer's booking, so their check reads the bay's
+       * taken times through `appointment_bay_slots` (0171), which returns the
+       * times and nothing about who holds them. */
       if (bay && scheduledDate && startMinute !== undefined && durationMins !== undefined) {
         const conditions = [
           eq(appointments.scheduledDate, scheduledDate),
@@ -676,16 +688,24 @@ const RAW_WRITERS: Record<string, Writer> = {
           isNull(appointments.deletedAt),
         ]
         if (existing?.id) conditions.push(ne(appointments.id, existing.id as string))
-        const booked = await ctx.tx
-          .select({
-            bay: appointments.bay,
-            scheduledDate: appointments.scheduledDate,
-            startMinute: appointments.startMinute,
-            durationMins: appointments.durationMins,
-            status: appointments.status,
-          })
-          .from(appointments)
-          .where(and(...conditions))
+        const booked =
+          ctx.principal.scope === 'self'
+            ? (
+                (await ctx.tx.execute(sql`
+                  select start_minute as "startMinute", duration_mins as "durationMins"
+                    from appointment_bay_slots(${scheduledDate}::date, ${bay}, ${(existing?.id as string | undefined) ?? null})
+                `)) as unknown as { startMinute: number; durationMins: number }[]
+              ).map((row) => ({ ...row, bay, scheduledDate, status: 'awaiting' }))
+            : await ctx.tx
+                .select({
+                  bay: appointments.bay,
+                  scheduledDate: appointments.scheduledDate,
+                  startMinute: appointments.startMinute,
+                  durationMins: appointments.durationMins,
+                  status: appointments.status,
+                })
+                .from(appointments)
+                .where(and(...conditions))
 
         const failure = checkBayFree(
           { bay, scheduledDate, startMinute, durationMins },
@@ -945,7 +965,7 @@ const RAW_WRITERS: Record<string, Writer> = {
       if (!existing && !value.employeeNumber) {
         value.employeeNumber = await nextEmployeeNumber(ctx.tx)
       }
-      /* OC-02 (`drizzle/0169_employee_ksa_fields.sql`): national ID and IBAN are sealed at rest, so
+      /* OC-02 (`drizzle/0174_employee_ksa_fields.sql`): national ID and IBAN are sealed at rest, so
        * the plaintext the contract validated is replaced here and never
        * reaches the insert. `in` rather than truthiness because `update` is
        * partial: a body that does not mention a column must leave the stored

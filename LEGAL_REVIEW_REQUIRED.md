@@ -193,3 +193,13 @@ describing what the code does, **not** reviewed by counsel:
   simplified one (`server/src/zatca/ubl.ts`). Counsel should confirm the
   wording of ZATCA's role (a public authority acting under its own mandate,
   not a processor).
+
+## Registry status of the three legal pages (2026-11-29) — pending legal review
+
+The registry rule change recorded in `DECISIONS.md` (R-7, pending owner approval) lets
+`PrivacyPolicy`, `CookiePolicy` and `TermsConditions` reach `PRODUCTION_READY` on the
+registry ladder. That rung is an engineering status — layout, Arabic/RTL, accessibility and
+tests — and **says nothing about the legal text**. All three pages remain **pending legal
+review**: every open item above still applies, and their wording was not changed by that work
+(the only edit was the phone gutter `CookiePolicy.tsx` now shares with the other two). None of
+the three should be treated as legally final until counsel signs off.

@@ -32,6 +32,7 @@ import { DetailPage, type DetailSection, type DetailStat } from '@/components/sh
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useRecord } from '@/data/useCollection'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import {
   isLive,
   procurement,
@@ -74,6 +75,7 @@ function useOrderLines(order: PurchaseOrderRow | undefined) {
 
 export function PurchaseOrderDetail() {
   const { t, rtl } = usePreferences()
+  const isMobile = useIsMobile()
   const [params] = useSearchParams()
   const orderId = params.get('id')
 
@@ -196,7 +198,15 @@ export function PurchaseOrderDetail() {
               rows={orderLines}
               rowKey={(line) => line._id}
               footer={
-                <div className="flex flex-wrap items-center justify-end gap-6">
+                /* Under the cards on a phone the totals stack, one full-width
+                 * line each, so the figures line up at the inline end. */
+                <div
+                  className={
+                    isMobile
+                      ? 'flex flex-col gap-2 rounded-lg border border-border bg-card p-4'
+                      : 'flex flex-wrap items-center justify-end gap-6'
+                  }
+                >
                   <div className="flex items-center justify-between gap-3 text-[13px]">
                     <span className="text-muted">{t('Untaxed Amount')}</span>
                     <Money sar={order.subtotalHalalas / 100} className="font-semibold text-heading" />
@@ -260,7 +270,7 @@ export function PurchaseOrderDetail() {
       span: 'full',
       children: (
         <div className="flex flex-col gap-4">
-          <dl className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <dl className={isMobile ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3 md:grid-cols-3'}>
             <Fact label={t('Supplier')} value={order.supplierName} />
             <Fact label={t('Requisition')} value={order.requisitionId ?? '—'} code />
             <Fact label={t('Expected date')} value={order.expectedAt ? order.expectedAt.slice(0, 10) : '—'} code />

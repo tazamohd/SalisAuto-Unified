@@ -81,7 +81,10 @@ export interface AiTemplate {
   locale: AiLocale
   version: number
   title: string
-  body: string
+  /** The prompt text. OMITTED by `GET /ai/templates` for a role without
+   *  `aiadmin:v` (L5/P0-4): the body is the product's instruction set, not a
+   *  catalogue fact, so non-Owner roles get the catalogue without the text. */
+  body?: string
   builtin: boolean
   /** True for the version a new model call would use. */
   active: boolean

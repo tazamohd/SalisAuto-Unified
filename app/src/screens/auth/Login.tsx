@@ -15,10 +15,15 @@ import { ValidationSummary } from '@/components/ui/ValidationSummary'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { destinationFor } from '@/data/rbac'
-import { BrandLogo, BrandLogoOnNavy } from '@/components/shell/BrandLogo'
+import { BrandLogoOnNavy } from '@/components/shell/BrandLogo'
 import { AuthBrandPanel, BrandFeature } from './AuthBrandPanel'
 import { EnglishPair } from './EnglishPair'
 import { emailFromState, storedRegion } from './firstRun'
+import { OtpChannelPicker, firstOffered, useOtpChannels } from './OtpChannelPicker'
+
+/** The ways a sign-in code can reach a phone. */
+const PHONE_CHANNELS = ['sms', 'whatsapp'] as const
+type PhoneChannel = (typeof PHONE_CHANNELS)[number]
 
 /** English lines the board draws under its Arabic labels. Shown in an Arabic
  *  session only (`EnglishPair`), so they are not translation keys. */
@@ -113,6 +118,11 @@ export function Login() {
   const [phone, setPhone] = useState('')
   const [otp, setOtp] = useState('')
   const [phoneStep, setPhoneStep] = useState<'enter' | 'verify'>('enter')
+  const [phoneChannel, setPhoneChannel] = useState<PhoneChannel>('sms')
+  const otpChannels = useOtpChannels(live && method === 'phone')
+  /* Never start on a channel the server cannot carry: with SMS unconfigured
+   * and WhatsApp set up, the picker opens on WhatsApp. */
+  const deliveryChannel = firstOffered(PHONE_CHANNELS, otpChannels, phoneChannel)
   const [phoneTouched, setPhoneTouched] = useState(false)
   const [phoneSubmitted, setPhoneSubmitted] = useState(false)
   const [resendAfter, setResendAfter] = useState(0)
@@ -155,7 +165,9 @@ export function Login() {
       unauthenticated: 'That phone number or code is not correct.',
       rate_limited: 'Too many attempts. Wait a minute and try again.',
       external_dependency_unavailable:
-        'SMS delivery is not configured on this server. Ask your administrator to configure messaging, or use email and password.',
+        deliveryChannel === 'whatsapp'
+          ? 'WhatsApp delivery is not configured on this server. Choose a text message, or use email and password.'
+          : 'SMS delivery is not configured on this server. Ask your administrator to configure messaging, or use email and password.',
     }
     return messages[result.code] ?? REFUSAL_FALLBACK
   }
@@ -173,6 +185,12 @@ export function Login() {
     setBusy(true)
     const result = await signInWithPassword(normalized, password)
     setBusy(false)
+    if ('mfaRequired' in result) {
+      /* The password was right and an authenticator is enrolled: the server
+       * opened no session, only a five-minute ticket for the code screen. */
+      navigate('/two-factor-verification', { state: { mfaToken: result.mfaToken } })
+      return
+    }
     if (!result.ok && result.lockedForSeconds) {
       navigate('/account-locked', {
         state: { retryAfterSeconds: result.lockedForSeconds, email: normalized },
@@ -198,7 +216,7 @@ export function Login() {
       return
     }
     setBusy(true)
-    const result = await requestPhoneSignInCode(normalizedPhone, rtl ? 'ar' : 'en')
+    const result = await requestPhoneSignInCode(normalizedPhone, rtl ? 'ar' : 'en', deliveryChannel)
     setBusy(false)
     if (!result.ok) {
       if (result.lockedForSeconds) setResendAfter(result.lockedForSeconds)
@@ -290,8 +308,7 @@ export function Login() {
       >
         <div className="flex w-full max-w-[440px] flex-col gap-6">
           {isMobile ? null : (
-          <div className="flex items-center justify-between gap-3">
-            <BrandLogo className="h-auto w-[128px]" />
+          <div className="flex items-center justify-end gap-3">
             <span className="flex gap-2">
               <button
                 type="button"
@@ -412,11 +429,24 @@ export function Login() {
                       {t(shownPhoneError)}
                     </span>
                   ) : null}
+                  <div className="mt-2">
+                    <OtpChannelPicker
+                      name="signin-code-channel"
+                      options={PHONE_CHANNELS}
+                      value={deliveryChannel}
+                      onChange={setPhoneChannel}
+                      availability={otpChannels}
+                      disabled={busy}
+                    />
+                  </div>
                 </div>
               ) : (
                 <>
                   <p id="otp-note" className="m-0 text-sm leading-6 text-muted">
-                    {t('Enter the six-digit code sent to your mobile number.')} <span dir="ltr">{normalizedPhone}</span>
+                    {deliveryChannel === 'whatsapp'
+                      ? t('Enter the six-digit code sent to your WhatsApp on')
+                      : t('Enter the six-digit code sent to your mobile number.')}{' '}
+                    <span dir="ltr">{normalizedPhone}</span>
                   </p>
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor="otp" className="text-sm font-semibold leading-5 text-heading">

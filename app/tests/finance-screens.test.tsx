@@ -518,16 +518,17 @@ describe('creating an invoice', () => {
     renderScreen(InvoiceCreate, { role: 'accountant' })
 
     await user.type(screen.getByLabelText(/Customer/), 'Ahmed Al-Rashid')
-    // A new invoice opens with a single empty line; price it by hand.
-    await user.type(screen.getByRole('textbox', { name: 'Description' }), 'Brake Pads (Front) — Repair')
-    await user.type(screen.getByRole('textbox', { name: 'Unit Price' }), '1840')
+    // P0-3 (C1): the draft starts empty; the line is typed, not seeded.
+    await user.type(screen.getByLabelText('Description'), 'Front brake pads')
+    await user.type(screen.getByLabelText('Unit Price'), '310')
     await user.click(screen.getByRole('button', { name: /Save Draft/ }))
 
     await waitFor(() => expect(spies.createInvoice).toHaveBeenCalledTimes(1))
     const [input, options] = spies.createInvoice.mock.calls[0]
     expect(input.customerName).toBe('Ahmed Al-Rashid')
+    expect(input.lines).toHaveLength(1)
     expect(input.lines[0]).toEqual({
-      description: 'Brake Pads (Front) — Repair',
+      description: 'Front brake pads',
       kind: 'part',
       qty: 1,
       unitPriceHalalas: 184_000,
@@ -554,8 +555,10 @@ describe('creating an invoice', () => {
     renderScreen(InvoiceCreate, { role: 'accountant' })
 
     await user.type(screen.getByLabelText(/Customer/), 'Ahmed Al-Rashid')
-    await user.type(screen.getByRole('textbox', { name: 'Description' }), 'Brake Pads (Front) — Repair')
-    await user.type(screen.getByRole('textbox', { name: 'Unit Price' }), '1840')
+    // A line, so the client's provisional figure exists to disagree with the
+    // server's; the mock's total is one the client's rule would never make.
+    await user.type(screen.getByLabelText('Description'), 'Front brake pads')
+    await user.type(screen.getByLabelText('Unit Price'), '310')
     await user.click(screen.getByRole('button', { name: /Save Draft/ }))
 
     expect(

@@ -5,6 +5,7 @@ import { DiagnosticReport } from '@/screens/workshop/DiagnosticReport'
 import { CustomerApproval } from '@/screens/workshop/CustomerApproval'
 import { OBDDiagnostics } from '@/screens/workshop/OBDDiagnostics'
 import { ApprovalInbox } from '@/screens/workshop/ApprovalInbox'
+import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 
 /** Server gaps this tranche renders honestly instead of faking. Each test pins
@@ -99,5 +100,49 @@ describe('GAP: workshop server capabilities rendered honestly', () => {
     expect(
       screen.getByText(/the estimate does not carry who raised it/)
     ).toBeInTheDocument()
+  })
+})
+
+/** The phone half of the report: the shell's app bar is the top of the
+ *  viewport on a phone, so the report keeps one heading of its own, and every
+ *  section that is a table or a list on the wide screen becomes a stack of
+ *  cards. The same rows, the same figures and the same honest gap. */
+describe('DiagnosticReport — phone layout', () => {
+  it('stacks the routing chain, the findings, the parts, the labour and the copies as cards at 390px', async () => {
+    setViewportWidth(390)
+    renderWithProviders(<DiagnosticReport />, { role: 'advisor' })
+    await screen.findByText('Diagnostic check')
+
+    expect(screen.getByTestId('page-header-title')).toHaveTextContent('Diagnostic Report')
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+
+    /* The routing chain is a card each: the desk, its owner and when. */
+    expect(screen.getByText('Diagnostic check')).toBeInTheDocument()
+    expect(screen.getByText('Saeed Al-Zahrani')).toBeInTheDocument()
+
+    /* The findings keep their code, their severity and their text. */
+    expect(screen.getByText('P0301')).toBeInTheDocument()
+    expect(screen.getByText(/Cylinder 1 misfire under load/)).toBeInTheDocument()
+    expect(screen.getAllByText('Critical').length).toBeGreaterThan(0)
+
+    /* The parts table became cards — no table, the same part and its price. */
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.getByText('BP-TC-2101')).toBeInTheDocument()
+    expect(screen.getByText('420.00 SAR')).toBeInTheDocument()
+
+    /* The labour lines and the copies are cards too. */
+    expect(screen.getByText('Brake pads & rotors — front')).toBeInTheDocument()
+    expect(screen.getByText('Reception')).toBeInTheDocument()
+
+    /* The honest gap survives the narrower layout. */
+    expect(screen.getByText(/Totals live on the estimate, not this report/)).toBeInTheDocument()
+  })
+
+  it('keeps the wide composition on a wide viewport', async () => {
+    renderWithProviders(<DiagnosticReport />, { role: 'advisor' })
+    await screen.findByText('Diagnostic check')
+    expect(screen.queryByTestId('page-header-title')).toBeNull()
+    expect(screen.getByRole('heading', { level: 1, name: 'Diagnostic Report' })).toBeInTheDocument()
+    expect(screen.getByRole('table')).toBeInTheDocument()
   })
 })

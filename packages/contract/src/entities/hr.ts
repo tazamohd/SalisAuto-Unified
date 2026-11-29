@@ -118,7 +118,7 @@ export const employeeCreate = z.object({
   hireDate: isoDate.optional(),
   status: employmentStatus.optional(),
   salaryHalalas: halalas,
-  /* KSA HR master data (audit H7, `drizzle/0169_employee_ksa_fields.sql`). All optional — rows that
+  /* KSA HR master data (audit H7, `drizzle/0174_employee_ksa_fields.sql`). All optional — rows that
    * predate the columns stay valid — and all nullable so an edit can clear a
    * value that was entered wrongly. Shapes only; no authority is called. */
   nationality: z.string().max(80).nullable().optional(),

@@ -54,6 +54,7 @@ const STATUS_LABEL: Record<PurchaseOrder['status'], string> = {
 
 export function PurchaseOrdersList() {
   const { t } = usePreferences()
+  const navigate = useNavigate()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const { can } = useSession()
@@ -97,6 +98,10 @@ export function PurchaseOrdersList() {
       columns={columns}
       rows={orders}
       rowKey={(po) => po.id}
+      /* The row opens the order: an order is a thing you go and read, not a
+       * thing you read a row of. The PO number keeps its own link to the
+       * goods receipt, which is the other thing you do with an order. */
+      onRowClick={(po) => navigate(`/purchase-order-detail?id=${encodeURIComponent(po.id)}`)}
       empty={<p className="py-8 text-center text-sm text-muted">{t('No purchase orders found')}</p>}
       mobileCard={(po) => (
         <>

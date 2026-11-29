@@ -75,6 +75,7 @@ import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import { customers, parts, vehicles } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
+import { env } from '../env'
 import { ApiError, badRequest, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { importOdooAccounts } from '../odoo-import/accounts'
@@ -191,6 +192,21 @@ export function registerDataImportRoutes(app: FastifyInstance, deps: DataImportD
        * stay opt-in per request (`applyRenames`), not per role. */
       if (granted(spec.module, 'c', principal.role, principal.permissionMatrix)) requirePermission(principal, spec.module, 'c')
       else requirePermission(principal, 'admin', 'c')
+      /* P0-1 (O1): the destructive half of a chart import — renaming rows that
+       * already exist — is now opt-in per request (`applyRenames`) and the
+       * type checks judge against the tenant's own chart, but committing
+       * stays behind the operational switch until the owner turns it on. The
+       * dry run stays open: it writes nothing and reports `commitAvailable`
+       * so the screen can say so. The refusal is bilingual so the screen can
+       * show either language as-is. */
+      if (!dryRun && !env().ODOO_IMPORT_ENABLED) {
+        throw new ApiError('forbidden', 'Import is temporarily disabled while we improve it.', {
+          messages: {
+            en: 'Import is temporarily disabled while we improve it.',
+            ar: 'الاستيراد معطّل مؤقتًا أثناء تحسينه.',
+          },
+        })
+      }
     } else {
       requirePermission(principal, spec.module, 'c')
       if (!dryRun) requirePermission(principal, 'admin', 'c')

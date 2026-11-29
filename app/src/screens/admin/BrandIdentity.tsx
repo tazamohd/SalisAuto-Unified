@@ -33,6 +33,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { ApiRequiredNotice } from '../marketing/crm-loyalty-ui'
 import { BrandedDocumentModal } from './BrandedDocumentModal'
+import { zodIssueMessage } from '@/lib/errorMessage'
 
 const KEY = ['brand-profile'] as const
 const KINDS: readonly BrandedKind[] = ['invoice', 'estimate', 'job-card']
@@ -454,7 +455,7 @@ function BranchCard({ branch, disabled }: { branch: BrandBranchView; disabled: b
  *  Reading is `admin:v`; saving is `admin:e` and an organization-wide role.
  */
 export function BrandIdentity() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const qc = useQueryClient()
@@ -512,7 +513,7 @@ export function BrandIdentity() {
     const parsed = brandProfileUpsert.safeParse(upsert)
     if (!parsed.success) {
       const issue = parsed.error.issues[0]
-      setProblem(`${issue?.path.join('.') ?? ''}: ${issue?.message ?? t('Invalid')}`)
+      setProblem(`${issue?.path.join('.') ?? ''}: ${zodIssueMessage(issue, language) || t('Invalid')}`)
       return
     }
     setProblem(null)

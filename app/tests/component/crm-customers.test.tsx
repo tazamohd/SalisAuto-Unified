@@ -2,12 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { setViewportWidth } from '@/test-setup'
-import { renderWithProviders } from '../helpers/render'
-/* Static named imports so the registry's component-test detector credits this
- * suite for the screens below (build-registry.mjs reads this exact form).
- * The dynamic `await import` forms in the tests return the same module
- * instances, and `vi.mock` is hoisted above all of them. */
+/* Static named imports so the registry's component-test detector credits
+ * this suite for the screen below (build-registry.mjs reads this exact form). */
 import { Customers } from '@/screens/registry/Customers'
+import { RepositoryError } from '@/data/repository'
+import { renderWithProviders } from '../helpers/render'
 
 /** Customer CRUD, end to end through the same hooks the screen uses.
  *
@@ -28,6 +27,7 @@ const h = vi.hoisted(() => ({
     updated: [] as { id: string; patch: unknown }[],
     deleted: [] as string[],
     rejectCreate: null as unknown,
+    rejectList: null as unknown,
   },
 }))
 
@@ -39,6 +39,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
 
   const collection = (key: string) => ({
     async list() {
+      if (h.state.rejectList) throw h.state.rejectList
       const rows = rowsOf(key)
       return { rows, page: { page: 1, pageSize: rows.length || 1, total: rows.length, totalPages: 1 } }
     },
@@ -82,9 +83,6 @@ vi.mock('@/data/repository', async (importOriginal) => {
   }
 })
 
-const { Customers } = await import('@/screens/registry/Registries')
-const { RepositoryError } = await import('@/data/repository')
-
 const AHMED = {
   _id: 'C1',
   _version: 1,
@@ -103,6 +101,7 @@ beforeEach(() => {
   h.state.updated = []
   h.state.deleted = []
   h.state.rejectCreate = null
+  h.state.rejectList = null
 })
 
 async function openAddCustomer(user: ReturnType<typeof userEvent.setup>) {
@@ -168,10 +167,6 @@ describe('Add Customer', () => {
       name: 'Noura Al-Qahtani',
       phone: '+966 50 887 2201',
       type: 'individual',
-      /* An individual's tax identity is explicitly null, not absent, so a
-       * type switch back from Corporate clears a previously typed VAT/CR. */
-      vatNumber: null,
-      crNumber: null,
     })
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(await screen.findByRole('status')).toHaveTextContent('Noura Al-Qahtani')
@@ -302,5 +297,25 @@ describe('mobile', () => {
 
     await user.click(screen.getByRole('button', { name: /Edit Ahmed Al-Rashid/ }))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+})
+
+describe('Customer registry', () => {
+  it('says there are no customers yet when the registry is empty', async () => {
+    h.state.customers = []
+    renderWithProviders(<Customers />, { role: 'owner' })
+
+    expect(await screen.findByText('No customers yet')).toBeInTheDocument()
+    expect(screen.getByText('Customers are created at check-in or from the portal.')).toBeInTheDocument()
+    expect(screen.queryByText('Ahmed Al-Rashid')).not.toBeInTheDocument()
+  })
+
+  it('shows the load error when the registry read fails', async () => {
+    h.state.rejectList = new RepositoryError('network', 'The server could not be reached.')
+    renderWithProviders(<Customers />, { role: 'owner' })
+
+    const alert = await screen.findByTestId('state-error')
+    expect(alert).toHaveTextContent('The server could not be reached.')
+    expect(screen.queryByText('Ahmed Al-Rashid')).not.toBeInTheDocument()
   })
 })

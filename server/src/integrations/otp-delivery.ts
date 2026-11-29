@@ -3,7 +3,8 @@
  *
  *  | channel  | provider                | message                          |
  *  |----------|-------------------------|----------------------------------|
- *  | `sms`    | Unifonic SMS / WhatsApp | the code, AR/EN template         |
+ *  | `sms`    | Unifonic SMS / WhatsApp, or Twilio SMS | the code, AR/EN template; `via` |
+ *  |          |                         | picks SMS or WhatsApp per send   |
  *  | `email`  | SMTP                    | the code                         |
  *  | `reset`  | SMTP                    | a link to `/reset-password`      |
  *  | `invite` | SMTP                    | a link to `/invite-acceptance`   |
@@ -16,7 +17,7 @@
 import { TransportUnavailable, type OtpTransport } from '../auth/otp'
 import type { AuthConfig } from '../auth/config'
 import { ApiError } from '../http/errors'
-import { EMAIL_KEYS, MESSAGING_KEYS, type IntegrationConfig } from './config'
+import { EMAIL_KEYS, MESSAGING_KEYS, TWILIO_KEYS, WHATSAPP_KEYS, type IntegrationConfig } from './config'
 import type { EmailSender } from './email'
 import type { SmsSender } from './messaging'
 
@@ -28,6 +29,11 @@ export function liveOtpTransport(input: {
 }): OtpTransport {
   const { sms, email, integration, auth } = input
   const base = integration.APP_PUBLIC_URL.replace(/\/+$/, '')
+  /* Refusals name the provider actually selected: `MESSAGING_TRANSPORT=twilio`
+   * must not be told to set `unifonic`. */
+  const twilio = integration.MESSAGING_TRANSPORT === 'twilio'
+  const smsProvider = twilio ? 'twilio' : 'unifonic'
+  const smsKeys = (integration.missing.messaging.length ? integration.missing.messaging : twilio ? TWILIO_KEYS : MESSAGING_KEYS).join(', ')
 
   const needEmail = (): EmailSender => {
     if (!email || (!email.configured && email.name !== 'mock')) {
@@ -52,14 +58,28 @@ export function liveOtpTransport(input: {
     configured: Boolean(sms) || Boolean(email?.configured),
     /* Mirrors the refusals in `send`: phone codes need the SMS sender, every
      * other channel goes by email and needs `needEmail` to pass. */
-    canSend: (channel) =>
-      channel === 'sms' ? Boolean(sms) : Boolean(email && (email.configured || email.name === 'mock')),
+    canSend: (channel, via) =>
+      channel === 'sms'
+        ? Boolean(sms) && (via !== 'whatsapp' || Boolean(sms?.whatsapp))
+        : Boolean(email && (email.configured || email.name === 'mock')),
     async send(message) {
       const locale = message.locale ?? integration.MESSAGING_DEFAULT_LOCALE
       if (message.channel === 'sms') {
         if (!sms) {
           throw new TransportUnavailable(
-            `Phone codes need MESSAGING_TRANSPORT=unifonic and ${(integration.missing.messaging.length ? integration.missing.messaging : MESSAGING_KEYS).join(', ')}.`,
+            `Phone codes need MESSAGING_TRANSPORT=${smsProvider} and ${smsKeys}.`,
+          )
+        }
+        if (message.via === 'whatsapp' && !sms.whatsapp) {
+          if (twilio) {
+            throw new TransportUnavailable(
+              'WhatsApp codes are not available through the Twilio SMS adapter. Pick a text message, ' +
+                `or use MESSAGING_TRANSPORT=unifonic with ${WHATSAPP_KEYS.join(', ')} and an approved WHATSAPP_OTP_TEMPLATE.`,
+            )
+          }
+          throw new TransportUnavailable(
+            `WhatsApp codes need ${(integration.missing.whatsapp.length ? integration.missing.whatsapp : WHATSAPP_KEYS).join(', ')} ` +
+              'and an approved WhatsApp OTP template (WHATSAPP_OTP_TEMPLATE).',
           )
         }
         await sms
@@ -69,6 +89,7 @@ export function liveOtpTransport(input: {
             purpose: message.purpose ?? 'verification',
             locale,
             ttlMinutes: auth.OTP_TTL_MINUTES,
+            ...(message.via ? { via: message.via } : {}),
           })
           .catch(asTransportFailure)
         return
@@ -102,7 +123,7 @@ export function liveOtpTransport(input: {
       }
       if (!sms) {
         throw new TransportUnavailable(
-          `Reminders need MESSAGING_TRANSPORT=unifonic and ${(integration.missing.messaging.length ? integration.missing.messaging : MESSAGING_KEYS).join(', ')}.`,
+          `Reminders need MESSAGING_TRANSPORT=${smsProvider} and ${smsKeys}.`,
         )
       }
       await sms.sendText({ to: message.destination, body: message.body, purpose: 'approval_reminder' }).catch(asTransportFailure)

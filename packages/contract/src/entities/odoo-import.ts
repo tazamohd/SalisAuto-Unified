@@ -732,6 +732,12 @@ export function odooIban(raw: string): string | null {
 export const odooImportResult = z.object({
   entity: z.enum(ODOO_IMPORT_ENTITIES),
   dryRun: z.boolean(),
+  /** P0-1 (O1): whether the server will commit a real run right now. Renames
+   *  of existing rows are gated behind `applyRenames` and the type checks run
+   *  against the tenant's own chart, but committing stays behind the
+   *  operational switch `ODOO_IMPORT_ENABLED` until the owner turns it on; a
+   *  dry run reports this so the screen can say so before Import is clicked. */
+  commitAvailable: z.boolean(),
   /** Data rows read from the file. */
   rows: z.number().int().min(0),
   /** New accounts (or contacts) that are not archived. */

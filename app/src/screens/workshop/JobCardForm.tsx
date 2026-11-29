@@ -390,11 +390,11 @@ export function JobCardForm({
       onClose={() => void close()}
       variant="crud"
       icon={editing ? 'Pencil' : 'ClipboardList'}
-      title={editing ? 'Edit Job Card' : 'New Job Card'}
+      title={t(editing ? 'Edit Job Card' : 'New Job Card')}
       description={
         editing
-          ? 'Stage and status are not editable here — they move through the workflow.'
-          : 'Opens the card at Check-In. The stage moves as the work does.'
+          ? t('Stage and status are not editable here — they move through the workflow.')
+          : t('Opens the card at Check-In. The stage moves as the work does.')
       }
       dismissible={!busy}
       footer={

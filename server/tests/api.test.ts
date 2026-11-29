@@ -93,7 +93,7 @@ describe('authorization is re-checked on the server', () => {
     // this router. The refusal is now at the module gate — the field rule
     // remains as defence-in-depth should a hidden role ever regain view.
     const [tech, owner] = await Promise.all([
-      harness.token('technician'),
+      harness.token('technician', { sub: SEED.techUserId }),
       harness.token('owner'),
     ])
     const asTech = await harness.app.inject({

@@ -305,6 +305,37 @@ export const users = pgTable(
   }),
 )
 
+/** Each login's interface preferences (0168, F-226): the language and theme
+ *  the account chose, stored server-side so they follow it across devices.
+ *  Null is "not stated on the server" — the client keeps its local resolution,
+ *  which is also what an anonymous or offline session sees. The row is its
+ *  user's own under every scope: `r_self` in 0168 narrows to
+ *  `user_id = app_user()` unconditionally, so even a manager reaches only
+ *  their own row here. Name and email stay on `users` — this table repeats
+ *  neither, so there is one owner of each fact. */
+export const userPrefs = pgTable(
+  'user_prefs',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    /** `ar` · `en`, or null for "not stated". */
+    language: varchar('language', { length: 2 }),
+    /** `light` · `dark`, or null for "not stated". There is no "system": the
+     *  app's theme is one of the two (`PreferencesProvider`). */
+    theme: varchar('theme', { length: 8 }),
+  },
+  (t) => ({
+    userPerOrg: uniqueIndex('user_prefs_org_user_idx').on(t.orgId, t.userId),
+    /* ADR-009 Tier 2 (0138): the preferences belong to one of this
+     *  organization's users. */
+    user: foreignKey({
+      name: 'user_prefs_user_id_users_id_fk',
+      columns: [t.orgId, t.userId],
+      foreignColumns: [users.orgId, users.id],
+    }).onDelete('restrict'),
+  }),
+)
+
 export const userSessions = pgTable(
   'user_sessions',
   {
@@ -4493,7 +4524,7 @@ export const employees = pgTable(
     hireDate: date('hire_date'),
     status: varchar('status', { length: 16 }).notNull().default('active'),
     salaryHalalas: money('salary_halalas').notNull().default(0),
-    /* KSA HR master data (audit H7, `drizzle/0169_employee_ksa_fields.sql`). `national_id` and `iban`
+    /* KSA HR master data (audit H7, `drizzle/0174_employee_ksa_fields.sql`). `national_id` and `iban`
      * are **sealed at rest** (OC-02, `security/encrypted-fields.ts`), hence
      * `text` — ciphertext outgrows a varchar ceiling; the caller-facing limit
      * lives in `packages/contract`. Shape-validated master data only: no GOSI,
