@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, within } from '@testing-library/react'
 import { useLocation } from 'react-router'
 import { renderScreen } from './helpers/render'
+import { setViewportWidth } from '@/test-setup'
 /* Static named imports so the registry's component-test detector credits this
  * suite for the screens below (build-registry.mjs reads this exact form).
  * The dynamic `await import` forms in the tests return the same module
@@ -164,5 +165,19 @@ describe('ClientPortalApprovals', () => {
   it('states the approval modes the portal does not offer', () => {
     renderScreen(ClientPortalApprovals, { role: 'customer' })
     expect(screen.getByText(/Approving line by line, automatic approval under a limit and a credit limit are not offered/)).toBeInTheDocument()
+  })
+})
+
+describe('ClientPortalApprovals — phone', () => {
+  beforeEach(() => setViewportWidth(390))
+  afterEach(() => setViewportWidth(1280))
+
+  it('lists each estimate as a card with its action across the foot', async () => {
+    renderScreen(ClientPortalApprovals, { role: 'customer' })
+    expect(screen.getByRole('heading', { level: 1, name: 'Estimate approvals' })).toBeInTheDocument()
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(screen.getAllByText('EST-0001').length).toBeGreaterThan(0)
+    const review = screen.getByRole('button', { name: 'Review and approve EST-0001' })
+    expect(review.className).toContain('w-full')
   })
 })
