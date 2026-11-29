@@ -27,7 +27,6 @@ let manager: string
 let accountant: string
 
 const API = '/api/v1'
-const SUFFIX = ulid().slice(-5)
 
 const PHOTOS = ['front', 'rear', 'right', 'left', 'dashboard', 'existing_damage'].map((slot) => ({ slot, mediaId: ulid() }))
 const LINES = [
