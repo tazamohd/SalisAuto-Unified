@@ -4,10 +4,13 @@ import { Money, formatSar } from '@/components/ui/Money'
 import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column, EmptyState } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
   MobileCardHeader,
   MobileCardRow,
+  MobilePageHeader,
+  MobileTotals,
 } from '@/components/shell/MobileShell'
 import { financeReports } from '@/data/repository'
 import { fromHalalas } from '@/screens/finance/money'
@@ -36,6 +39,7 @@ interface LiabilityRow {
 
 export function LiabilitiesManagement() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const trialBalance = useTrialBalance()
 
   const rows: readonly LiabilityRow[] = useMemo(
@@ -60,10 +64,19 @@ export function LiabilitiesManagement() {
     { header: 'Balance', cell: (l) => <Money sar={fromHalalas(l.balanceHalalas)} className="font-semibold" />, className: 'text-end' },
   ]
 
+  /* The phone header is the compact 24/32 one, not the 34/40 desktop
+   * title, so this screen's figures are reachable without scrolling
+   * past a title the width of the viewport. */
+  const header = isMobile ? (
+    <MobilePageHeader icon="Scale" title="Liabilities Management" subtitle={t('Liability accounts and their balances')} />
+  ) : (
+    <FeatureHeader icon="Scale" title={t('Liabilities Management')} subtitle={t('Liability accounts and their balances')} />
+  )
+
   if (financeReports === null) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <FeatureHeader icon="Scale" title={t('Liabilities Management')} subtitle={t('Liability accounts and their balances')} />
+        {header}
         <ReportGap
           icon="Scale"
           title={t('Liabilities Management')}
@@ -85,12 +98,15 @@ export function LiabilitiesManagement() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <FeatureHeader
-        icon="Scale"
-        title={t('Liabilities Management')}
-        subtitle={t('Liability accounts and their balances')}
-      />
-      <StatRow stats={stats} />
+      {header}
+      {isMobile ? (
+        <MobileTotals
+          label="Totals"
+          items={stats.map((stat) => ({ label: stat.label, value: stat.value, attention: stat.tone === 'warning' }))}
+        />
+      ) : (
+        <StatRow stats={stats} />
+      )}
       <ServerTotalsNote endpoint="GET /accounting/reports/trial-balance" />
 
       <DataTable
