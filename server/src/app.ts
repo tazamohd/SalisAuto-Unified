@@ -1189,7 +1189,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerFleetRoutes(api, { db: deps.db })
       registerFleetPortalRoutes(api, { db: deps.db })
       registerFleetFlowRoutes(api, { db: deps.db })
-      registerInsuranceFlowRoutes(api, { db: deps.db })
+      registerInsuranceFlowRoutes(api, { db: deps.db, mediaStore })
       registerInsuranceClaimRoutes(api, { db: deps.db })
       /* ── NS7 insurance cases ── */
       registerInsuranceCaseRoutes(api, { db: deps.db })

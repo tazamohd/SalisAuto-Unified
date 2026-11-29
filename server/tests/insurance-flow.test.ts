@@ -5,12 +5,19 @@
  *  the deductible) split to the halala, settlement and remittances (I3), and
  *  the policyholder's tracker (I4). Staff never decide; another insurer's
  *  claim is 404; unconfigured rails and Najm never pretend. */
+import { randomBytes } from 'node:crypto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import postgres from 'postgres'
 import { ulid } from 'ulid'
 import { QC_ITEM_KEYS, type EstimateVersion } from '@salis/contract'
 import { insertUser, presetOrgDecisions, principalId, startHarness, SEED, type Harness } from './harness'
 import { withTenant, type Principal } from '../src/db/tenant'
+import { loadIntegrationConfig } from '../src/integrations/config'
+import { MockFatoora } from '../src/zatca/mock/fatoora'
+import { draftResubmission } from '../src/services/billing'
+import { createLocalMediaStore } from '../src/storage/media'
+
+const mock = new MockFatoora()
 
 let harness: Harness
 let admin: ReturnType<typeof postgres>
@@ -121,14 +128,36 @@ const qcRound = (fail?: string, rework?: object[]) => ({
   ...(rework ? { rework } : {}),
 })
 
-const clear = (invoiceId: string) =>
-  platformSql((q) => q`update invoices set status = 'unpaid', issued_at = now(), zatca_status = 'cleared', signed_xml = '<Invoice/>',
-                         zatca_uuid = gen_random_uuid(), hash_scheme = 'zatca', hash_self = repeat('b', 64) where id = ${invoiceId}`)
+type InvoiceState = { status: string; zatca_status: string | null; paid_halalas: string }
+const invoiceState = async (id: string): Promise<InvoiceState> =>
+  (await platformSql((q) => q`select status, zatca_status, paid_halalas from invoices where id = ${id}`))[0] as unknown as InvoiceState
+
+/** Runs the reporting queue until the B2C invoice is reported (reporting is
+ *  asynchronous, clearance is not). */
+async function drainUntilReported(id: string): Promise<InvoiceState> {
+  let state = await invoiceState(id)
+  for (let i = 0; i < 20 && state.zatca_status !== 'reported'; i += 1) {
+    await platformSql((q) => q`update zatca_submissions set next_attempt_at = now() where document_id = ${id} and status = 'pending'`)
+    expect((await send('POST', '/zatca/submissions/drain', owner, {})).statusCode).toBe(200)
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    state = await invoiceState(id)
+  }
+  return state
+}
 
 beforeAll(async () => {
-  harness = await startHarness()
+  const base = await mock.start()
+  const integrationConfig = loadIntegrationConfig({
+    ...process.env,
+    ZATCA_MODE: 'mock',
+    ZATCA_API_BASE: base,
+    ZATCA_KEY_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
+    ZATCA_HTTP_TIMEOUT_MS: '5000',
+  })
+  harness = await startHarness({ integrationConfig })
   admin = postgres(harness.env.DATABASE_ADMIN_URL ?? harness.env.DATABASE_URL, { max: 1, onnotice: () => {} })
-  await presetOrgDecisions(harness.env, { 'workshop.gateCustomerApproval': false })
+  /* The insurer's B2B invoice goes on account: release does not wait for it. */
+  await presetOrgDecisions(harness.env, { 'workshop.gateCustomerApproval': false, 'workshop.gatePassRequiresPayment': false })
   await withTenant(harness.handle.db, { userId: SEED.systemUserId, orgId: SEED.orgId, branchId: null, role: 'owner', scope: 'platform' } as Principal, async (tx) => {
     for (const role of ['owner', 'manager', 'accountant'] as const) await insertUser(tx, { id: principalId(role), role })
   })
@@ -159,11 +188,30 @@ beforeAll(async () => {
   assessor2 = await harness.token('insurer_assessor', { sub: ids.assessor2, branchId: null, name: 'Assessor Two' })
   policyholder = await harness.token('customer', { customerId: ids.holder })
   stranger = await harness.token('customer', { customerId: ids.other })
+  /* Onboard the seeded org against the mock authority, as billing-core does. */
+  const csr = await send('POST', '/zatca/onboarding/csr', owner, {
+    commonName: 'SalisAuto-EGS-1',
+    organizationalUnit: 'Riyadh Main',
+    egsSerialNumber: '1-SalisAuto|2-Server|3-ins0001',
+    location: 'Riyadh',
+    industry: 'Automotive',
+    seller: {
+      name: 'Salis Auto Workshop',
+      vatNumber: '300123456700003',
+      crNumber: '1010010000',
+      address: { street: 'King Fahd Road', buildingNumber: '1234', district: 'Olaya', city: 'Riyadh', postalCode: '12345' },
+    },
+  })
+  expect(csr.statusCode, csr.body).toBe(201)
+  expect((await send('POST', '/zatca/onboarding/compliance-csid', owner, { otp: '123345' })).statusCode).toBe(200)
+  expect((await send('POST', '/zatca/onboarding/compliance-checks', owner, {})).statusCode).toBe(200)
+  expect((await send('POST', '/zatca/onboarding/production-csid', owner, {})).statusCode).toBe(200)
 }, 180_000)
 
 afterAll(async () => {
   await admin?.end({ timeout: 5 })
   await harness?.close()
+  await mock.stop()
 })
 
 describe('the claim, the insurer, release and settlement', () => {
@@ -174,8 +222,19 @@ describe('the claim, the insurer, release and settlement', () => {
   let insurerInvoiceId: string
   let customerInvoiceId: string
 
+  let photoId: string
+
   it('I1: refuses an unreachable deductible, an insurer with no assessor, and edits after submission', async () => {
     ;({ jobId, estimateId, version } = await insuranceCard())
+    /* A damage photo already on the card (inspection evidence). */
+    photoId = ulid()
+    const saved = await createLocalMediaStore(harness.env.MEDIA_STORAGE_DIR).save({
+      orgId: SEED.orgId,
+      mimeType: 'image/jpeg',
+      bytes: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0xff, 0xd9]),
+    })
+    await platformSql((q) => q`insert into inspection_media (id, org_id, branch_id, finding_id, job_card_id, kind, stage, storage_key, mime_type, size_bytes)
+                               values (${photoId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${ulid()}, ${jobId}, 'photo', 'before', ${saved.storageKey}, 'image/jpeg', ${saved.sizeBytes})`)
     const odd = await send('PUT', `/jobs/${jobId}/insurance-claim`, accountant, claimBody(partners.i1, 311_500))
     expect(odd.statusCode).toBe(422)
     expect(bilingual(odd).field).toBe('deductibleHalalas')
@@ -241,6 +300,19 @@ describe('the claim, the insurer, release and settlement', () => {
     expect(review.statusCode, review.body).toBe(200)
     const r = review.json() as { validation: { najmMatched: string; linesWithoutPhoto: string[] }; totals: { requestedTotalHalalas: number } }
     expect(r.validation.najmMatched).toBe('unverified')
+    /* Gap C: the card's damage photos, by reference. */
+    expect((review.json() as { lines: { photoMediaIds: string[] }[] }).lines.every((l) => l.photoMediaIds.includes(photoId))).toBe(true)
+    /* The assessor reads the photo through the claim; nobody else does. */
+    const own = await send('GET', `/portal/insurer/claims/${claimId}/photos/${photoId}`, assessor1)
+    expect(own.statusCode, own.body).toBe(200)
+    expect(own.headers['content-type']).toBe('image/jpeg')
+    const otherInsurer = await send('GET', `/portal/insurer/claims/${claimId}/photos/${photoId}`, assessor2)
+    expect(otherInsurer.statusCode).toBe(404)
+    bilingual(otherInsurer)
+    const foreign = await send('GET', `/portal/insurer/claims/${claimId}/photos/${ulid()}`, assessor1)
+    expect(foreign.statusCode).toBe(404)
+    expect(bilingual(foreign).field).toBe('mediaId')
+    expect((await send('GET', `/portal/insurer/claims/${claimId}/photos/${photoId}`, owner)).statusCode).toBe(403)
     expect(r.validation.linesWithoutPhoto).toEqual([version.lines[2]!.id])
     expect(r.totals.requestedTotalHalalas).toBe(103_500)
     expect(review.body).not.toMatch(/cost/i)
@@ -365,11 +437,40 @@ describe('the claim, the insurer, release and settlement', () => {
     expect(raised).toMatchObject({ deductibleInvoiceId: b2c.id, deductibleTotals: { subtotalHalalas: 43_478, vatHalalas: 6_522, totalHalalas: 50_000 } })
     insurerInvoiceId = String(b2b.id)
     customerInvoiceId = String(b2c.id)
+
+    /* Item 2: a draft never reaches the insurer's settlement board. */
+    const drafts = (await send('GET', `/insurance/settlement?insurerPartnerId=${partners.i1}`, accountant)).json() as { invoices: unknown[] }
+    expect(drafts.invoices).toEqual([])
+
+    /* Item 1: a rejected insurer invoice rebuilt from the card keeps the
+     * deductible's discount (run in a transaction that is rolled back). */
+    const rollback = new Error('rollback')
+    const ownerPrincipal = { userId: principalId('owner'), orgId: SEED.orgId, branchId: SEED.mainBranchId, role: 'owner', scope: 'org' } as Principal
+    await withTenant(harness.handle.db, ownerPrincipal, async (tx) => {
+      const { invoices } = await import('../src/db/schema')
+      const { eq } = await import('drizzle-orm')
+      const [row] = await tx.select().from(invoices).where(eq(invoices.id, insurerInvoiceId))
+      const rebuilt = await draftResubmission(tx, ownerPrincipal, row!, { rebuildLines: true }, {})
+      expect(rebuilt).toMatchObject({ subtotalHalalas: 80_000, discountHalalas: 43_478, taxHalalas: 5_478, totalHalalas: 42_000 })
+      throw rollback
+    }).catch((e: unknown) => {
+      if (e !== rollback) throw e
+    })
+  })
+
+  it('gap A/B: the gate pass queues both invoices for ZATCA; the reported deductible invoice is paid from the desk payment', async () => {
+    const pass = await send('POST', `/job-cards/${jobId}/gate-pass`, owner, {})
+    expect(pass.statusCode, pass.body).toBe(201)
+    expect(await invoiceState(insurerInvoiceId)).toMatchObject({ status: 'unpaid', zatca_status: 'cleared' })
+    const b2c = await drainUntilReported(customerInvoiceId)
+    expect(b2c).toMatchObject({ zatca_status: 'reported', status: 'paid', paid_halalas: '50000' })
+    const allocations = await platformSql((q) => q`select a.amount_halalas from payment_allocations a
+                                                     join insurance_claims c on c.deductible_payment_id = a.payment_id
+                                                    where c.id = ${claimId} and a.invoice_id = ${customerInvoiceId}`)
+    expect(allocations.map((a) => Number(a.amount_halalas))).toEqual([50_000])
   })
 
   it('I3: settlement lists the insurer invoice; a remittance allocates through billing', async () => {
-    await clear(insurerInvoiceId)
-    await clear(customerInvoiceId)
     const board = await send('GET', `/insurance/settlement?insurerPartnerId=${partners.i1}`, accountant)
     expect(board.statusCode, board.body).toBe(200)
     const view = board.json() as { invoices: { invoiceId: string; paymentStatus: string; totalHalalas: number }[]; kpis: { outstandingHalalas: number } }

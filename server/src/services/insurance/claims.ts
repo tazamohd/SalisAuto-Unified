@@ -535,6 +535,25 @@ async function najmState(claim: ClaimRow, plate: string): Promise<'ok' | 'warn' 
   }
 }
 
+/** `GET /portal/insurer/claims/:id/photos/:mediaId`: one of the claim's
+ *  damage photos, for the insurer of that claim only. Another insurer's
+ *  claim, or a media id that is not a photo of this claim's card: 404. */
+export async function insurerClaimPhoto(
+  tx: Tx,
+  insurerPartnerId: string,
+  claimId: string,
+  mediaId: string,
+): Promise<{ storageKey: string; orgId: string; mimeType: string }> {
+  const { job } = await claimOfInsurer(tx, insurerPartnerId, claimId)
+  const [row] = await tx
+    .select({ storageKey: inspectionMedia.storageKey, orgId: inspectionMedia.orgId, mimeType: inspectionMedia.mimeType })
+    .from(inspectionMedia)
+    .where(and(eq(inspectionMedia.id, mediaId), eq(inspectionMedia.jobCardId, job.id), eq(inspectionMedia.kind, 'photo'), isNull(inspectionMedia.deletedAt)))
+    .limit(1)
+  if (!row) throw insuranceError('not_found', 'claimPhotoNotFound', 'mediaId')
+  return row
+}
+
 export async function insurerReview(tx: Tx, insurerPartnerId: string, claimId: string): Promise<InsurerReviewView> {
   const { claim, job } = await claimOfInsurer(tx, insurerPartnerId, claimId)
   const version = claim.reviewVersionId ? await loadVersion(tx, claim.reviewVersionId) : null

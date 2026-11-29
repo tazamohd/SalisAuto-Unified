@@ -447,6 +447,10 @@ export const INSURANCE_FLOW_MESSAGES = {
     en: 'This deductible cannot be invoiced to the halala with 15% VAT. Adjust it by one halala.',
     ar: 'لا يمكن فوترة نسبة التحمل هذه بدقة الهللة مع ضريبة ١٥٪. عدّلها بهللة واحدة.',
   },
+  claimPhotoNotFound: {
+    en: 'This photo is not part of the claim.',
+    ar: 'هذه الصورة ليست من مستندات المطالبة.',
+  },
   deductibleAlreadyPaid: {
     en: 'The deductible has already been paid.',
     ar: 'تم سداد نسبة التحمل مسبقًا.',

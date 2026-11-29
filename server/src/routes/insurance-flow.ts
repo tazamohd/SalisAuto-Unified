@@ -24,6 +24,7 @@ import { requirePermission } from '../security/permissions'
 import { asSystem } from '../services/fleet/common'
 import * as claims from '../services/insurance/claims'
 import type { RouteDeps } from './collections'
+import type { MediaStore } from '../storage/media'
 import { govRefusal } from './fleet-flow'
 import { CUSTOMER, requirePersona } from './portal'
 
@@ -48,7 +49,7 @@ const idOf = (request: FastifyRequest) => (request.params as { id: string }).id
  *  and the amount, which are the claim's. */
 const deductiblePaymentBody = billingPaymentCreate.omit({ partnerId: true, amountHalalas: true }).strict()
 
-export function registerInsuranceFlowRoutes(app: FastifyInstance, deps: RouteDeps): void {
+export function registerInsuranceFlowRoutes(app: FastifyInstance, deps: RouteDeps & { mediaStore?: MediaStore }): void {
   /* ── I1: the garage ── */
 
   app.get('/jobs/:id/insurance-claim', (request) => {
@@ -97,6 +98,19 @@ export function registerInsuranceFlowRoutes(app: FastifyInstance, deps: RouteDep
   })
 
   app.get('/portal/insurer/claims/:id', (request) => asInsurer(request, 'v', (tx, insurer) => claims.insurerReview(tx, insurer, idOf(request))))
+
+  /* The claim's damage photos for its own insurer (Gap C): the inspection
+   *  bytes route needs `jobcards:v`, which an assessor never holds. */
+  app.get('/portal/insurer/claims/:id/photos/:mediaId', async (request, reply) => {
+    const { mediaId } = request.params as { mediaId: string }
+    const photo = await asInsurer(request, 'v', (tx, insurer) => claims.insurerClaimPhoto(tx, insurer, idOf(request), mediaId))
+    if (!deps.mediaStore) throw claims.insuranceError('not_found', 'claimPhotoNotFound', 'mediaId')
+    const stream = await deps.mediaStore.read(photo.storageKey, photo.orgId)
+    reply.header('content-type', photo.mimeType)
+    reply.header('content-disposition', 'inline')
+    reply.header('cache-control', 'private, max-age=3600')
+    return reply.send(stream)
+  })
 
   app.post('/portal/insurer/claims/:id/decision', (request) => {
     const body = parse(insurerDecision, request.body)
