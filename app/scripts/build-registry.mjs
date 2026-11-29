@@ -30,6 +30,9 @@ import { arabicStateFrom, layoutFacts } from './lib/screen-facts.mjs'
 import { routedShells } from './lib/route-shells.mjs'
 import { computeI18nCoverage, renderI18nCoverage } from './lib/i18n-coverage.mjs'
 import { passesScreenFrameQuery, passesTableLoading } from './lib/jsx-props.mjs'
+import {
+  contentOnlyLadder, contentOnlyLoadState, fetchesData, mayCarryContentOnly,
+} from './lib/content-only.mjs'
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = path.resolve(APP, '..')
@@ -788,6 +791,42 @@ const localFunctionBodies = (src) => {
   })
   return bodies
 }
+
+/** Screens whose own body, or a file-local helper it calls, makes a data call
+ *  (`useList`/`useGet`/`useCreate`/`useCollection`/`Collection<T>`/`fetch(`).
+ *  The CONTENT_ONLY guard: such a screen can never carry that flag, whatever
+ *  surface it sits on. Helpers are top-level `function` declarations and
+ *  `const x = (…) =>` arrows, so `postAuth()` in PasswordScreens counts. */
+const screensFetchingData = (() => {
+  const names = new Set()
+  const screensDir = path.join(APP, 'src/screens')
+  if (!fs.existsSync(screensDir)) return names
+  const helpersOf = (src) => {
+    const starts = [...src.matchAll(/(?:^|\n)(?:async\s+)?function\s+(\w+)|(?:^|\n)const\s+(\w+)\s*=\s*(?:async\s*)?\(/g)]
+    const bodies = new Map()
+    starts.forEach((m, i) => {
+      bodies.set(m[1] ?? m[2], src.slice(m.index, i + 1 < starts.length ? starts[i + 1].index : src.length))
+    })
+    return bodies
+  }
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) { walk(full); continue }
+      if (!entry.name.endsWith('.tsx')) continue
+      const src = fs.readFileSync(full, 'utf8')
+      const helpers = helpersOf(src)
+      for (const [name, body] of exportBodies(src)) {
+        if (fetchesData(body, helpers)) names.add(name)
+      }
+    }
+  }
+  walk(screensDir)
+  for (const [screenName, componentName] of BARREL_ALIASES) {
+    if (names.has(componentName)) names.add(screenName)
+  }
+  return names
+})()
 
 /** Every marker a screen renders itself, cross-file: `GapCard` (this bucket's
  *  own component), `hr/bits.tsx`'s `ConnectApi` (used across HR),
@@ -2381,7 +2420,24 @@ for (const e of entries) {
     e.surface === 'auth' || e.surface === 'public' || staticMatrixContent || verifiedBuildContent || guideContent
   const noBackend = isHonestGap(e.name, e.route)
   if (product && rendered && !e.dataBacked && !contentSurface && !noBackend) f.push('MOCK_ONLY')
-  if (product && rendered && !e.dataBacked && contentSurface) f.push('CONTENT_ONLY')
+  /* The guard (`lib/content-only.mjs`): the label is earned by the source, not
+   * the surface. An auth/public screen that calls `fetch` or a collection hook
+   * itself is not content-only; it carries DIRECT_FETCH instead, so the
+   * registry says why, and its load states stay owed. */
+  const fetches = screensFetchingData.has(e.name)
+  if (product && rendered && !e.dataBacked && contentSurface && !mayCarryContentOnly({ contentSurface, fetches })) {
+    f.push('DIRECT_FETCH')
+  }
+  if (product && rendered && !e.dataBacked && mayCarryContentOnly({ contentSurface, fetches })) {
+    f.push('CONTENT_ONLY')
+    /* The ladder rule: a content-only auth page has no read, so loading,
+     * empty and error are 'N/A' (one it genuinely renders stays 'DONE'). */
+    if (contentOnlyLadder(e)) {
+      e.loadingState = contentOnlyLoadState(e.loadingState)
+      e.emptyState = contentOnlyLoadState(e.emptyState)
+      e.errorState = contentOnlyLoadState(e.errorState)
+    }
+  }
   if (product && rendered && !e.dataBacked && !contentSurface && noBackend) f.push('NO_BACKEND')
   if (product && e.surface !== 'auth' && e.surface !== 'public' && !e.module) f.push('NO_RBAC_MODULE')
 }
@@ -2578,7 +2634,10 @@ const ladderRungOf = (e) => {
   if (e.blockers.length) return 'BLOCKED'
   if (e.category !== 'PRODUCT') return 'IMPLEMENTED'
 
-  if (!e.dataBacked) return 'IMPLEMENTED'
+  /* CONTENT_ONLY auth pages read nothing by design, so the data rung is
+   * satisfied for them; every rung above it still applies (DECISIONS.md,
+   * 2026-11-29). The flag itself is guarded in `lib/content-only.mjs`. */
+  if (!e.dataBacked && !contentOnlyLadder(e)) return 'IMPLEMENTED'
   if (!(e.e2eContent && e.tests.component)) return 'DATA_BACKED'
   if (!(e.desktop === 'DONE' && e.tablet === 'DONE' && e.mobile === 'DONE')) return 'TESTED'
   if (!(e.arabic === 'VERIFIED' && e.rtl === 'VERIFIED' &&
@@ -3104,6 +3163,7 @@ const FLAG_MEANINGS = {
   MOCK_ONLY: 'renders, but from fixtures rather than an API',
   NO_BACKEND: 'shows the honest gap state: no collection exists yet for it to read',
   CONTENT_ONLY: 'auth or public surface: renders content, reads no collection by design',
+  DIRECT_FETCH: 'auth or public surface that calls fetch or a collection hook itself, so it is not content-only and its load states are owed',
   UNTESTED: 'no route check in the smoke suite',
   TABLET_MISSING: 'no md:/lg: layout in the source — nothing written for 768–1024',
   ARABIC_MISSING: 'Arabic not certified: outside the CI Arabic audit, with an untranslated or dynamic key',
