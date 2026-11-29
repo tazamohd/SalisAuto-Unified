@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 /* Static named imports so the registry's component-test detector credits this
  * suite for the screens below (build-registry.mjs reads this exact form).
@@ -284,5 +285,58 @@ describe('PartsMarketplace', () => {
     expect(await screen.findByText('No pending offers')).toBeInTheDocument()
     expect(screen.getByText(/Nothing here is a listing someone typed in/)).toBeInTheDocument()
     expect(container.textContent).not.toMatch(/\d SAR/)
+  })
+})
+
+describe('on a phone (390 × 844)', () => {
+  it.each([
+    ['PurchaseAgentTasks', '@/screens/portals/purchase/PurchaseAgentTasks', 'Tasks'],
+    ['PurchaseAgentDelivery', '@/screens/portals/purchase/PurchaseAgentDelivery', 'Delivery'],
+    ['PurchaseAgentTracking', '@/screens/portals/purchase/PurchaseAgentTracking', 'Tracking'],
+    ['PurchaseAgentPriceCompare', '@/screens/portals/purchase/PurchaseAgentPriceCompare', 'Price Compare'],
+    ['PurchaseAgentReports', '@/screens/portals/purchase/PurchaseAgentReports', 'Procurement Reports'],
+  ])('%s uses the compact phone title', async (name, path, title) => {
+    const mod = (await import(path)) as Record<string, () => JSX.Element>
+    const Screen = mod[name]!
+    setViewportWidth(390)
+    renderWithProviders(<Screen />, { role: 'procurement' })
+    const heading = await screen.findByRole('heading', { level: 1, name: title })
+    expect(heading).toHaveClass('text-2xl', 'truncate')
+  })
+
+  it('shows one supplier per card with the cheapest and the fastest marked', async () => {
+    live.api = {
+      priceCompare: async () => ({
+        lastPurchasePriceIncluded: false,
+        totals: { requests: 1, quotations: 3, pending: 3 },
+        truncated: false,
+        requests: [
+          {
+            _id: 'r1', code: 'NRQ-0001', partName: 'Brake Pads (Front)', partSku: null, partNumber: null, qty: 4, status: 'quoted', urgency: 'normal', neededBy: null,
+            lastPurchasePriceHalalas: null, lowestPendingHalalas: 8500, highestPendingHalalas: 9900, spreadHalalas: 1400,
+            quotations: [
+              { _id: 'q1', code: 'NQT-0001', memberName: 'Al Jazira Auto Parts', unitPriceHalalas: 8500, qtyAvailable: 4, leadTimeDays: 3, condition: 'new', warrantyMonths: null, status: 'pending', coversQty: true, lowest: true },
+              { _id: 'q2', code: 'NQT-0002', memberName: 'Gulf Spare Co.', unitPriceHalalas: 9100, qtyAvailable: 2, leadTimeDays: 1, condition: 'oem', warrantyMonths: null, status: 'pending', coversQty: false, lowest: false },
+              { _id: 'q3', code: 'NQT-0003', memberName: 'Riyadh Motors', unitPriceHalalas: 9900, qtyAvailable: 9, leadTimeDays: null, condition: 'used', warrantyMonths: null, status: 'pending', coversQty: true, lowest: false },
+            ],
+          },
+        ],
+      }),
+    }
+    setViewportWidth(390)
+    renderWithProviders(<PurchaseAgentPriceCompare />, { role: 'procurement' })
+
+    const cheapest = await screen.findByText('Al Jazira Auto Parts')
+    // No table on a phone: each supplier's offer is its own card.
+    expect(screen.queryByRole('table')).toBeNull()
+    const card = (el: HTMLElement) => el.closest('.rounded-lg.border') as HTMLElement
+    expect(within(card(cheapest)).getByText('Lowest')).toBeInTheDocument()
+    expect(within(card(cheapest)).queryByText('Fastest')).toBeNull()
+    const fastest = card(screen.getByText('Gulf Spare Co.'))
+    expect(within(fastest).getByText('Fastest')).toBeInTheDocument()
+    expect(within(fastest).getByText('Short')).toBeInTheDocument()
+    const neither = card(screen.getByText('Riyadh Motors'))
+    expect(within(neither).queryByText('Lowest')).toBeNull()
+    expect(within(neither).queryByText('Fastest')).toBeNull()
   })
 })

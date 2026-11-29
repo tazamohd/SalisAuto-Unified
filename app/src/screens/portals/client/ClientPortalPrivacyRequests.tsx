@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { EmptyState, Loading } from '@/components/ui/States'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
   customerPrivacyRequestsApi,
@@ -70,6 +71,7 @@ const LIVE_STATUSES: readonly DataSubjectRequestStatus[] = ['received', 'verifyi
 
 export function ClientPortalPrivacyRequests() {
   const { t, language } = usePreferences()
+  const isMobile = useIsMobile()
   const client = useQueryClient()
 
   const [type, setType] = useState<DataSubjectRequestType>('access')
@@ -126,12 +128,16 @@ export function ClientPortalPrivacyRequests() {
   const data = requests.data
   const dateOf = (value: string) => new Date(value).toLocaleDateString(language === 'en' ? 'en' : 'ar')
   const canSend = detail.trim().length > 0 && !submit.isPending
+  const erasureNote = t(
+    'An erasure is handled separately, because the workshop has to establish that the request came from you before it removes anything. Ask the workshop directly — by phone, by email or in person — and they will record it and come back to you. Invoices and the accounting records the law requires them to keep are not deleted.',
+  )
+  const pad = isMobile ? 'p-4' : 'p-6'
 
   return (
     <PortalPage icon="ShieldCheck" title={title} subtitle={subtitle}>
-      <div className="grid grid-cols-1 gap-6">
+      <div className={isMobile ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 gap-6'}>
         {/* ─────────────────────────────────────────────────── make a request */}
-        <Card className="p-6">
+        <Card className={pad}>
           <div className="mb-1 flex items-center gap-2">
             <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden>
               <Icon name="FilePlus" size={16} />
@@ -163,19 +169,28 @@ export function ClientPortalPrivacyRequests() {
             {/* Erasure is not one of the options, so the screen says where it
                 goes rather than leaving the person to wonder why. Filing it as
                 an access request would be worse than not offering it. */}
-            <div className="flex items-start gap-3 rounded-lg border border-border bg-inset px-4 py-3 text-[13px]">
-              <span className="flex flex-shrink-0 rounded-lg bg-tint-blue p-2 text-salis-blue" aria-hidden>
-                <Icon name="Info" size={16} />
-              </span>
-              <div className="min-w-0">
-                <p className="font-semibold text-heading">{t('Asking to be erased')}</p>
-                <p className="mt-0.5 text-muted">
-                  {t(
-                    'An erasure is handled separately, because the workshop has to establish that the request came from you before it removes anything. Ask the workshop directly — by phone, by email or in person — and they will record it and come back to you. Invoices and the accounting records the law requires them to keep are not deleted.',
-                  )}
-                </p>
+            {isMobile ? (
+              /* On a phone the paragraph would push the form below the fold,
+               * so it folds into a disclosure the person opens if erasure is
+               * what they came for. Same words, same place. */
+              <details className="rounded-lg border border-border bg-inset px-4 py-3 text-[13px]">
+                <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-heading">
+                  <Icon name="Info" size={16} className="flex-shrink-0 text-salis-blue" />
+                  {t('Asking to be erased')}
+                </summary>
+                <p className="mb-0 mt-1 text-muted">{erasureNote}</p>
+              </details>
+            ) : (
+              <div className="flex items-start gap-3 rounded-lg border border-border bg-inset px-4 py-3 text-[13px]">
+                <span className="flex flex-shrink-0 rounded-lg bg-tint-blue p-2 text-salis-blue" aria-hidden>
+                  <Icon name="Info" size={16} />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-semibold text-heading">{t('Asking to be erased')}</p>
+                  <p className="mt-0.5 text-muted">{erasureNote}</p>
+                </div>
               </div>
-            </div>
+            )}
 
             <label className="flex flex-col gap-1">
               <span className="text-xs font-medium text-muted">{t('In your own words')}</span>
@@ -192,8 +207,8 @@ export function ClientPortalPrivacyRequests() {
               />
             </label>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <Button size="md" onClick={() => submit.mutate()} disabled={!canSend}>
+            <div className={isMobile ? 'flex flex-col items-stretch gap-2' : 'flex flex-wrap items-center gap-3'}>
+              <Button size="md" className={isMobile ? 'w-full' : undefined} onClick={() => submit.mutate()} disabled={!canSend}>
                 {submit.isPending ? t('Sending...') : t('Send Request')}
               </Button>
               <span className="text-[13px] text-muted">
@@ -217,7 +232,7 @@ export function ClientPortalPrivacyRequests() {
         </Card>
 
         {/* ──────────────────────────────────────────────── follow a request */}
-        <Card className="p-6">
+        <Card className={pad}>
           <div className="mb-1 flex items-center gap-2">
             <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden>
               <Icon name="ListChecks" size={16} />
@@ -260,9 +275,9 @@ export function ClientPortalPrivacyRequests() {
                       changed their mind had no way to say so. */}
                   {LIVE_STATUSES.includes(row.status) ? (
                     <Button
-                      size="sm"
+                      size={isMobile ? 'md' : 'sm'}
                       variant="subtle"
-                      className="mt-2"
+                      className={isMobile ? 'mt-2 w-full' : 'mt-2'}
                       disabled={withdraw.isPending}
                       onClick={() => withdraw.mutate(row._id)}
                       aria-label={`${t('Withdraw this request')}: ${t(TYPE_LABEL[row.type])}`}

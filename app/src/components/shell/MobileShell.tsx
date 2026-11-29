@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
+import { Drawer } from '@/components/ui/Drawer'
 import { Icon } from '@/components/ui/Icon'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -275,5 +276,89 @@ export function MobileActionBar({ primary, secondary }: { primary: ReactNode; se
       {secondary}
       <div className="flex min-w-0 flex-1 flex-col">{primary}</div>
     </div>
+  )
+}
+
+/* ── Section 4 · accounting & finance phone pieces ────────────────────────
+ * Two shapes every accounting screen in the section needs: the figures it
+ * leads with, pinned above its ledger, and the period/scope controls moved
+ * off the content and into a drawer. A desktop filter row is three or four
+ * selects side by side; at 390px it either wraps into a wall or pushes the
+ * table sideways, which is exactly the overflow `scripts/mobile-audit.mjs`
+ * fails on. */
+
+/** One figure in `MobileTotals`. `attention` carries the orange ink the
+ *  palette uses for anything needing action (there is no red or green). */
+export interface MobileTotal {
+  /** English source string; translated here. */
+  label: string
+  /** Already formatted — these screens format halalas into SAR themselves. */
+  value: string | number
+  attention?: boolean
+}
+
+/** The totals a finance screen leads with, pinned to the top of the phone
+ *  scroll: a two-column grid of compact tiles rather than the four
+ *  full-height `StatCard`s of the desktop row, which would push the ledger a
+ *  whole screen down. Values are mono and LTR so a SAR figure reads the same
+ *  in Arabic. */
+export function MobileTotals({ items, label }: { items: readonly MobileTotal[]; label: string }) {
+  const { t } = usePreferences()
+  if (items.length === 0) return null
+  return (
+    <div
+      role="group"
+      aria-label={t(label)}
+      className="sticky top-0 z-10 grid grid-cols-2 gap-2 rounded-lg border border-border bg-card p-3"
+    >
+      {items.map((item) => (
+        <div key={item.label} className="min-w-0">
+          <p className="m-0 truncate text-[11px] font-medium text-muted">{t(item.label)}</p>
+          <p className="m-0 mt-0.5 text-start">
+            <span
+              dir="ltr"
+              className={cn(
+                'block truncate font-mono text-[15px] font-semibold leading-tight',
+                item.attention ? 'text-orange-ink' : 'text-heading',
+              )}
+            >
+              {item.value}
+            </span>
+          </p>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** The phone home for a screen's filters: a 44px trigger that belongs in a
+ *  `MobilePageHeader`'s `actions`, opening the screen's own controls in an end
+ *  drawer. The screen passes the same control markup it draws inline on
+ *  desktop, so there is one set of controls and one piece of state. */
+export function MobileFilterDrawer({
+  label,
+  children,
+}: {
+  /** Names the trigger and the drawer — an English source string. */
+  label: string
+  children: ReactNode
+}) {
+  const { t } = usePreferences()
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={t(label)}
+        aria-expanded={open}
+        className="flex h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-body hover:bg-row-hover focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
+      >
+        <Icon name="SlidersHorizontal" size={18} />
+      </button>
+      <Drawer open={open} onClose={() => setOpen(false)} title={t(label)} width="w-full max-w-sm">
+        <div className="flex flex-col gap-4">{children}</div>
+      </Drawer>
+    </>
   )
 }

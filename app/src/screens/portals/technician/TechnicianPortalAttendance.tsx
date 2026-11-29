@@ -6,7 +6,8 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { KpiCard, TONES } from '@/components/ui/KpiCard'
 import { EmptyState, ErrorState, Loading, TableSkeleton } from '@/components/ui/States'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardRow, MobileFilterPills, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
@@ -40,6 +41,7 @@ import {
 export function TechnicianPortalAttendance() {
   const { t } = usePreferences()
   const { can } = useSession()
+  const isMobile = useIsMobile()
   const live = timeClockApi !== null
   const showTechnician = can('timeclock', 'e')
   const [period, setPeriod] = useState<'week' | 'month'>('month')
@@ -89,40 +91,64 @@ export function TechnicianPortalAttendance() {
       ]
     : []
 
+  /* The day's standing — in progress, late, on time, or simply present when
+   * the org has not set a shift start to be late against. Shared by the wide
+   * column and the phone card, so the two cannot drift apart. */
+  const dayStatus = (d: TimeClockSummaryDay) => (
+    <span className="inline-flex flex-wrap gap-1.5 text-[12.5px] font-medium">
+      {d.openShift ? <span className="text-salis-blue">{t('In progress')}</span> : null}
+      {d.late === true ? <span className="text-salis-orange-ink">{t('Late')}</span> : null}
+      {d.late === false ? <span className="text-salis-blue">{t('On time')}</span> : null}
+      {d.late === null && !d.openShift ? <span className="text-muted">{t('Present')}</span> : null}
+    </span>
+  )
+
   const dayColumns: Column<TimeClockSummaryDay>[] = [
     ...(showTechnician ? [{ header: 'Technician', cell: (d: TimeClockSummaryDay) => d.technicianName }] : []),
     { header: 'Date', cell: (d) => fmt.day(d.date) },
     { header: 'Clock In', cell: (d) => <span dir="ltr" className="font-mono">{fmt.time(d.firstInAt)}</span> },
     { header: 'Clock Out', cell: (d) => <span dir="ltr" className="font-mono">{fmt.time(d.lastOutAt)}</span> },
     { header: 'Hours', cell: (d) => <span dir="ltr" className="font-mono">{formatHm(d.workedMinutes)}</span> },
-    {
-      header: 'Status',
-      cell: (d) => (
-        <span className="inline-flex flex-wrap gap-1.5 text-[12.5px] font-medium">
-          {d.openShift ? <span className="text-salis-blue">{t('In progress')}</span> : null}
-          {d.late === true ? <span className="text-salis-orange-ink">{t('Late')}</span> : null}
-          {d.late === false ? <span className="text-salis-blue">{t('On time')}</span> : null}
-          {d.late === null && !d.openShift ? <span className="text-muted">{t('Present')}</span> : null}
-        </span>
-      ),
-    },
+    { header: 'Status', cell: dayStatus },
   ]
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="CalendarCheck" title={t('Attendance')} subtitle={t('Monthly attendance records')} />
+    <div
+      className={
+        'flex animate-fade-up flex-col motion-reduce:animate-none ' + (isMobile ? 'gap-4' : 'gap-6')
+      }
+    >
+      {isMobile ? (
+        <MobilePageHeader icon="CalendarCheck" title={t('Attendance')} subtitle={t('Monthly attendance records')} />
+      ) : (
+        <PageHeader icon="CalendarCheck" title={t('Attendance')} subtitle={t('Monthly attendance records')} />
+      )}
 
       {!live ? <DemoClockNotice /> : null}
 
       {live ? (
-        <div className="flex flex-wrap gap-2" role="group" aria-label={t('Period')}>
-          <Button variant={period === 'week' ? 'primary' : 'outline'} size="sm" onClick={() => setPeriod('week')}>
-            {t('This Week')}
-          </Button>
-          <Button variant={period === 'month' ? 'primary' : 'outline'} size="sm" onClick={() => setPeriod('month')}>
-            {t('This Month')}
-          </Button>
-        </div>
+        isMobile ? (
+          /* 40px pills that scroll rather than wrap — the rail every phone
+           * list screen in the design uses to narrow what it shows. */
+          <MobileFilterPills
+            label="Period"
+            active={period}
+            onPick={(id) => setPeriod(id as 'week' | 'month')}
+            pills={[
+              { id: 'week', label: 'This Week' },
+              { id: 'month', label: 'This Month' },
+            ]}
+          />
+        ) : (
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t('Period')}>
+            <Button variant={period === 'week' ? 'primary' : 'outline'} size="sm" onClick={() => setPeriod('week')}>
+              {t('This Week')}
+            </Button>
+            <Button variant={period === 'month' ? 'primary' : 'outline'} size="sm" onClick={() => setPeriod('month')}>
+              {t('This Month')}
+            </Button>
+          </div>
+        )
       ) : null}
 
       {live && (current.isLoading || summary.isLoading) ? <Loading /> : null}
@@ -146,7 +172,7 @@ export function TechnicianPortalAttendance() {
       ) : null}
 
       {summary.data ? (
-        <Card className="p-4 md:p-5">
+        <Card className={isMobile ? 'p-4' : 'p-4 md:p-5'}>
           <h2 className="mb-3 text-sm font-semibold text-heading">{t('Daily attendance')}</h2>
           <DataTable
             caption="Daily attendance"
@@ -160,13 +186,14 @@ export function TechnicianPortalAttendance() {
                 <MobileCardRow label={t('Clock In')} value={fmt.time(d.firstInAt)} />
                 <MobileCardRow label={t('Clock Out')} value={fmt.time(d.lastOutAt)} />
                 <MobileCardRow label={t('Hours')} value={formatHm(d.workedMinutes)} />
+                <div className="pt-1">{dayStatus(d)}</div>
               </>
             )}
           />
         </Card>
       ) : null}
 
-      <Card className="p-4 md:p-5">
+      <Card className={isMobile ? 'p-4' : 'p-4 md:p-5'}>
         <h2 className="mb-3 text-sm font-semibold text-heading">{t('Time Entries')}</h2>
         {entries.isLoading ? (
           <TableSkeleton rows={4} cols={6} />

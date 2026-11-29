@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { screen, within } from '@testing-library/react'
-import { PublicBookDemo } from '@/screens/public/BookDemo'
-import { forEachLanguage, headingText } from '../_helpers/renderScreen'
+import { fireEvent, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { PublicBookDemo, validateBookDemo } from '@/screens/public/BookDemo'
+import { normalizeLeadPhone, PHONE_ERROR } from '@/screens/public/sections/PhoneLeadForm'
+import { setViewportWidth } from '@/test-setup'
+import { arabic } from '../../helpers/render'
+import { forEachLanguage, headingText, renderScreen } from '../_helpers/renderScreen'
 
 /** Public portal · Book a Demo (/public-portal/book-demo). A Tier C
  *  lead-capture page: it submits to the real `POST /public/leads` (F-025) and,
@@ -40,5 +44,92 @@ describe('PublicBookDemo', () => {
       expect(screen.queryByRole('alert'), label).toBeNull()
       expect(screen.queryByRole('button', { name: new RegExp(t('Try again'), 'i') }), label).toBeNull()
     })
+  })
+})
+
+describe('PublicBookDemo on a phone (390px)', () => {
+  it('renders one column with phone keyboards and a pinned submit bar, in English and Arabic', async () => {
+    setViewportWidth(390)
+    await forEachLanguage(PublicBookDemo, async ({ dir, t, label, result }) => {
+      expect(document.documentElement.dir, label).toBe(dir)
+      expect(headingText(), label).toContain(t('Book a Demo'))
+      expect(result.container.querySelector('[data-layout="phone"]'), label).not.toBeNull()
+
+      const form = screen.getByRole('form', { name: t('Book a demo form') })
+      const phone = form.querySelector('input[type="tel"]')
+      expect(phone, label).toHaveAttribute('inputmode', 'tel')
+      expect(phone, label).toHaveAttribute('autocomplete', 'tel')
+      expect(phone, label).toHaveClass('h-12', 'text-base')
+      expect(form.querySelector('input[type="email"]'), label).toHaveClass('h-12', 'text-base')
+      expect(within(form).getByRole('combobox'), label).toHaveClass('h-12', 'text-base')
+
+      const bar = form.querySelector('[data-lead-submit-bar]') as HTMLElement
+      expect(bar, label).toHaveClass('sticky', 'bottom-0')
+      expect(within(bar).getByRole('button', { name: t('Book Demo') }), label).toBeInTheDocument()
+    })
+  })
+
+  it('shows every validation message in Arabic', () => {
+    setViewportWidth(390)
+    renderScreen(PublicBookDemo, { language: 'ar' })
+    fireEvent.submit(screen.getByRole('form', { name: arabic('Book a demo form') }))
+    for (const source of Object.values(validateBookDemo({ name: '', email: '', company: '', date: '', time: '' }))) {
+      expect(arabic(source)).not.toBe(source)
+      expect(screen.getAllByText(arabic(source)).length).toBeGreaterThan(0)
+    }
+  })
+
+  it('has no pinned bar at desktop width', () => {
+    const { container } = renderScreen(PublicBookDemo)
+    expect(container.querySelector('[data-layout="desktop"]')).not.toBeNull()
+    expect(container.querySelector('[data-lead-submit-bar]')).toBeNull()
+  })
+
+  it('moves focus to the first invalid field, then shows the fixture outcome', async () => {
+    setViewportWidth(390)
+    const user = userEvent.setup()
+    renderScreen(PublicBookDemo)
+    await user.click(screen.getByRole('button', { name: 'Book Demo' }))
+    expect(screen.getByLabelText('Name *')).toHaveFocus()
+
+    await user.type(screen.getByLabelText('Name *'), 'Ahmed')
+    await user.type(screen.getByLabelText('Email *'), 'ahmed@example.sa')
+    await user.type(screen.getByLabelText('Phone'), '12345')
+    await user.type(screen.getByLabelText('Company Name *'), 'Al-Rashid Motors')
+    await user.type(screen.getByLabelText('Preferred Date *'), '2026-12-01')
+    await user.selectOptions(screen.getByLabelText('Preferred Time *'), 'Morning')
+    await user.click(screen.getByRole('button', { name: 'Book Demo' }))
+    expect(screen.getByLabelText('Phone')).toHaveFocus()
+    expect(screen.getByLabelText('Phone')).toHaveAccessibleDescription(PHONE_ERROR)
+
+    await user.clear(screen.getByLabelText('Phone'))
+    await user.type(screen.getByLabelText('Phone'), '055 210 4471')
+    await user.click(screen.getByRole('button', { name: 'Book Demo' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('We could not send your request.')
+  })
+})
+
+describe('Saudi phone format', () => {
+  it.each([
+    ['0552104471', '+966552104471'],
+    ['55 210 4471', '+966552104471'],
+    ['+966 55 210 4471', '+966552104471'],
+    ['966552104471', '+966552104471'],
+    ['00966552104471', '+966552104471'],
+    ['011 234 5678', '+966112345678'],
+    ['٠٥٥٢١٠٤٤٧١', '+966552104471'],
+    ['+971 50 123 4567', '+971501234567'],
+  ])('accepts %s', (typed, expected) => {
+    expect(normalizeLeadPhone(typed)).toBe(expected)
+  })
+
+  it.each(['12345', '055210447', '+966 12', '+96655210447100', 'call me'])('rejects %s', (typed) => {
+    expect(normalizeLeadPhone(typed)).toBeNull()
+  })
+
+  it('stays optional on the form', () => {
+    expect(
+      validateBookDemo({ name: 'A', email: 'a@b.co', company: 'Acme', date: '2026-12-01', time: 'Morning', phone: '' })
+    ).toEqual({})
   })
 })

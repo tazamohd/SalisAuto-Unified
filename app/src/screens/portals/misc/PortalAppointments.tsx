@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { Icon } from '@/components/ui/Icon'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobileFilterPills, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { usePagedCollection, type RowOf } from '@/data/useCollection'
@@ -55,6 +57,8 @@ function StatusPill({ value }: { value: string }) {
 
 export function PortalAppointments() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
+  const [status, setStatus] = useState('all')
   const { data, isLoading, isError, error, refetch } = usePagedCollection('appointments')
   const rows = (data?.rows ?? []) as readonly Appointment[]
   const total = data?.page.total
@@ -82,9 +86,23 @@ export function PortalAppointments() {
     { header: t('Status'), cell: (a) => <StatusPill value={a.status} /> },
   ]
 
+  /* On a phone the status filter is the pill rail above the cards; the wide
+   * table shows every row with its status column instead. */
+  const pills = [
+    { id: 'all', label: 'All', count: rows.length },
+    { id: 'confirmed', label: 'Confirmed', count: countOf('confirmed') },
+    { id: 'awaiting', label: 'Awaiting', count: countOf('awaiting') },
+    { id: 'no-show', label: 'No-show', count: countOf('no-show') },
+  ]
+  const shown = isMobile && status !== 'all' ? rows.filter((a) => a.status === status) : rows
+
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Calendar" title={t('Appointments')} subtitle={t('View and manage service bookings')} />
+    <div className={`flex animate-fade-up flex-col motion-reduce:animate-none ${isMobile ? 'gap-4' : 'gap-6'}`}>
+      {isMobile ? (
+        <MobilePageHeader icon="Calendar" title={t('Appointments')} subtitle={t('View and manage service bookings')} />
+      ) : (
+        <PageHeader icon="Calendar" title={t('Appointments')} subtitle={t('View and manage service bookings')} />
+      )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {kpis.map((k) => (
@@ -97,13 +115,19 @@ export function PortalAppointments() {
         <span dir="ltr" translate="no" className="font-mono text-body">GET /appointments/summary</span>
       </p>
 
+      {isMobile && !isError && rows.length > 0 ? (
+        <div className="-mx-4">
+          <MobileFilterPills pills={pills} active={status} onPick={setStatus} label="Filter by status" />
+        </div>
+      ) : null}
+
       {isError ? (
         <ErrorState description={error?.message} onRetry={() => void refetch()} />
       ) : (
         <DataTable
           caption="Portal appointments"
           columns={columns}
-          rows={rows}
+          rows={shown}
           rowKey={(a, index) => a._id ?? `${a.plate}-${index}`}
           loading={isLoading}
           empty={

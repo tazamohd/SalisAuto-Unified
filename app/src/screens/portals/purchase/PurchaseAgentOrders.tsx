@@ -2,7 +2,8 @@ import { KpiCard } from '@/components/ui/KpiCard'
 import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Loading, ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { Money } from '@/components/ui/Money'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -41,6 +42,7 @@ const STATUS_STYLES: Record<PurchaseOrder['status'], { bg: string; fg: string }>
  * collection, so that column is dropped rather than invented. */
 export function PurchaseAgentOrders() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const { data: orders = [], isLoading, isError, error, refetch } = useCollection('purchaseOrders')
 
   const kpis = [
@@ -63,7 +65,11 @@ export function PurchaseAgentOrders() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="ShoppingCart" title={t('Orders')} subtitle={t('Purchase agent order management')} />
+      {isMobile ? (
+        <MobilePageHeader icon="ShoppingCart" title="Orders" subtitle="Purchase agent order management" />
+      ) : (
+        <PageHeader icon="ShoppingCart" title={t('Orders')} subtitle={t('Purchase agent order management')} />
+      )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {kpis.map((k) => (

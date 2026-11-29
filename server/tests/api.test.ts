@@ -90,8 +90,10 @@ describe('authorization is re-checked on the server', () => {
     // FIELD_RULES hides "Customer contact details" from that role. The client
     // hid the column; the API used to ship phone and email in the row anyway.
     // §36: the wire is the boundary, so the value must be gone here.
+    // P0-2: a technician lists only the customers of jobs assigned to them, so
+    // sign as the seeded technician, who holds job A3F8B2C1.
     const [tech, owner] = await Promise.all([
-      harness.token('technician'),
+      harness.token('technician', { sub: SEED.techUserId }),
       harness.token('owner'),
     ])
     const asTech = await harness.app.inject({
