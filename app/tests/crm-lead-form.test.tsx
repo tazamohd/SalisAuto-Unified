@@ -52,7 +52,7 @@ describe('the new-lead form', () => {
     fireEvent.change(screen.getByLabelText(/Phone/), { target: { value: 'call me maybe' } })
     fireEvent.click(screen.getByRole('button', { name: 'Add Lead' }))
     await waitFor(() =>
-      expect(screen.getAllByText('not a phone number').length).toBeGreaterThan(0),
+      expect(screen.getAllByText('Not a phone number').length).toBeGreaterThan(0),
     )
     expect(createMutate).not.toHaveBeenCalled()
   })

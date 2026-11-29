@@ -202,32 +202,26 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
    * module rather than gating it behind a narrower one. `supplier`/
    * `customer` stay blank: neither role has a notification feed. */
   'dashboard': { 'owner': 'vedx', 'superadmin': 'vedx', 'manager': 'vedx', 'advisor': 'ved', 'technician': 'ved', 'qc': 'ved', 'parts': 'ved', 'accountant': 'vedx', 'hr': 'ved', 'frontdesk': 'ved', 'callcenter': 'ved', 'procurement': 'ved', 'supplier': '', 'customer': '', 'test': 'vcedax' },
-  /* Role-handoff audit (23 Nov 2026), four cells moved, mirrored into
-   * `project/gms-data.js` and `app/src/data/generated/rbac.ts`:
+  /* Role-handoff audit (23 Nov 2026), reconciled with main's P0/P1 pass,
+   * mirrored into `project/gms-data.js` and `app/src/data/generated/rbac.ts`:
    *
-   *  - `jobcards.frontdesk` `vc` → `vce`: reception opens the card (`c`) but
-   *    completing check-in is `POST /jobs/:id/transition` (checkin →
-   *    inspection), which needs `jobcards:e` — without it the desk opened a
-   *    job it could never hand to the workshop. `e` also admits the other
-   *    `jobcards:e` writes (bulk update, towing registers, assignment); the
-   *    suites that pinned frontdesk as the "no e" case now pin accountant
-   *    (`vx`) or callcenter (`v`) instead.
-   *  - `procurement.parts` `vc` → `vce`: receiving stock
-   *    (`POST .../purchase-orders/:id/receive`) is `procurement:e`, and the
-   *    warehouse role is the one at the dock — the audit found purchasing
-   *    could receive while the warehouse could not. `a` stays withheld:
-   *    parts still may not approve or reject an order it raised.
-   *  - `customers.technician` `v` → `''` and `estimates.technician` `v` →
-   *    `''`: the technician portal fetches jobs, appointments, its own time
-   *    clock, invoices by job card, KB procedures and parts — never the
-   *    customer book or the estimate list — yet `v` let a technician read
-   *    every customer in the branch (spend totals included; only phone/email
-   *    were redacted) and every estimate with amounts through the generic
-   *    collections router. Nothing the role's screens call needs either. */
-  'jobcards': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'vcea', 'technician': 've', 'qc': 'va', 'parts': 'v', 'accountant': 'vx', 'hr': '', 'frontdesk': 'vce', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'v', 'test': 'vcedax' },
+   *  - `procurement.parts` `vc` → `vce` (both fixes agreed; see the P1-5
+   *    comment above the procurement row below): receiving stock at the dock
+   *    is `procurement:e` and the warehouse is the role standing there.
+   *  - `jobcards.frontdesk` stays `vc`: reception completes the check-in it
+   *    opened through the `checkin → inspection` carve-out in
+   *    `server/src/routes/workshop.ts` (P1-5), which `jobcards:c` carries, so
+   *    the desk never needed the whole of `e` (bulk update, towing,
+   *    assignment).
+   *  - `customers.technician` and `estimates.technician` stay `v`: the
+   *    technician's reads are scoped to their assigned jobs and redacted on
+   *    the wire (P0-2 — no contact details, no spend, prices nulled;
+   *    `server/tests/technician-scope.test.ts` pins it), which keeps the
+   *    portal's screens working without exposing the books. */
+  'jobcards': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'vcea', 'technician': 've', 'qc': 'va', 'parts': 'v', 'accountant': 'vx', 'hr': '', 'frontdesk': 'vc', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'v', 'test': 'vcedax' },
   'appointments': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'vced', 'technician': 'v', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'vced', 'callcenter': 'vced', 'procurement': '', 'supplier': '', 'customer': 'vc', 'test': 'vcedax' },
-  'estimates': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vceax', 'advisor': 'vce', 'technician': '', 'qc': '', 'parts': 'v', 'accountant': 'vx', 'hr': '', 'frontdesk': 'v', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'v', 'test': 'vcedax' },
-  'customers': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': 'vce', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': '', 'frontdesk': 'vce', 'callcenter': 'vce', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'estimates': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vceax', 'advisor': 'vce', 'technician': 'v', 'qc': '', 'parts': 'v', 'accountant': 'vx', 'hr': '', 'frontdesk': 'v', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'v', 'test': 'vcedax' },
+  'customers': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': 'vce', 'technician': 'v', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': '', 'frontdesk': 'vce', 'callcenter': 'vce', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   /* `customer: vc` — a customer adds their own car from the portal. The row
    * is theirs by construction: `selfColumns` writes `customerId` from the
    * principal and `r_self`'s WITH CHECK refuses anything else, so `c` here

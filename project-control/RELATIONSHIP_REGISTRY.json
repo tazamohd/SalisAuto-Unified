@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22",
+  "generatedAt": "2026-11-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,7 +11,7 @@
     "relationships": 860,
     "declared": 416,
     "inferred": 444,
-    "orphanReferenceColumns": 123
+    "orphanReferenceColumns": 124
   },
   "orphanReferences": [
     {

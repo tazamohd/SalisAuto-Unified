@@ -4855,10 +4855,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "employeeNumber": "الرقم الوظيفي",
   // (b) The unsaved-changes guard (useZodForm's confirmDiscard) and the
   // form system's own form-level fallbacks.
-  "Discard your changes?": "أتريد تجاهل تعديلاتك؟",
-  "This form has edits that have not been saved. Leaving now loses them.":
-    "في هذا النموذج تعديلات لم تُحفظ بعد، والمغادرة الآن تعني فقدانها.",
-  "Keep Editing": "متابعة التحرير",
   "The server rejected this submission.": "رفض الخادم هذا الإرسال.",
   // (c) Customers — the save toasts and the edit title reach t() through a
   // ternary, which the literal scan cannot vouch for; the VAT and amount
@@ -4895,9 +4891,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // (f) Inventory and purchase orders — the approve confirmation and the
   // refusal toast titles reach t() by variable.
   "OEM": "أصلي (OEM)",
-  "Approve this purchase order?": "اعتماد أمر الشراء هذا؟",
-  "Approval commits the order total against the budget and releases it to the supplier.":
-    "الاعتماد يقيّد إجمالي الأمر على الميزانية ويطلقه إلى المورّد.",
   "Above the approval ceiling": "أعلى من سقف الاعتماد",
   "Approval refused": "رُفض الاعتماد",
   "Edit Item": "تعديل الصنف",
@@ -4932,10 +4925,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // cancel confirmation, the control tracker's tabs and KPI labels, and the
   // canned-jobs toasts.
   "Edit Job Card": "تعديل بطاقة العمل",
-  "Opens the card at Check-In. The stage moves as the work does.":
-    "تُفتح البطاقة عند الاستقبال، وتتقدم المرحلة مع تقدم العمل.",
-  "Stage and status are not editable here — they move through the workflow.":
-    "المرحلة والحالة لا تُعدَّلان هنا — بل تتقدمان عبر سير العمل.",
   "Job card updated": "حُدّثت بطاقة العمل",
   "Cancel this job card?": "إلغاء بطاقة العمل هذه؟",
   "The job card will be removed from the active workshop queue.":

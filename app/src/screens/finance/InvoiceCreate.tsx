@@ -1,12 +1,10 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { StatusChip } from '@/components/ui/StatusChip'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Money, SummaryRow } from '@/components/ui/Money'
@@ -21,15 +19,15 @@ import {
 } from '@/components/ui/Form'
 import { EmptyState, ErrorState, Loading, PermissionDenied } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { riyadhDateInDays } from '@/lib/riyadhDate'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useServerSearch } from '@/data/useServerSearch'
 import { useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
-import { zatcaAdminApi } from '@/data/repository/apis-zatca'
+import { ZatcaReadyChip } from './ZatcaReadyChip'
 import { InvoiceFromJob, type JobPrefill } from './InvoiceCreateJob'
+import { customerIdFor, drift, dueInDays, toLineInput } from './invoice-draft'
 import {
   createInvoice,
   issueInvoice,
@@ -143,30 +141,6 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
     [accountRows],
   )
   const mayChooseIncome = can('accounting', 'v')
-  /* The «ZATCA Ready» badge (live audit, M9): it used to be printed
-   * unconditionally, so a deployment with ZATCA off — or no seller VAT/CR
-   * registered — still claimed readiness over every new invoice. Now it is
-   * drawn only when `GET /zatca/status` says onboarding is actually complete:
-   * the mode is on, the deployment's configuration is whole, and the EGS unit
-   * is `active` (it holds a production CSID, and its seller record carries the
-   * VAT and CR numbers a signed document needs). The read needs `admin:v` —
-   * the same grant the route enforces — so for any other role, a fixture
-   * build, or an incomplete onboarding the badge is simply absent; a chip
-   * saying "not ready" would be noise on a screen about raising one invoice. */
-  const mayReadZatca = can('admin', 'v')
-  const zatcaStatus = useQuery({
-    queryKey: ['zatca', 'status'],
-    queryFn: () => zatcaAdminApi!.status(),
-    enabled: zatcaAdminApi !== null && mayReadZatca,
-    staleTime: 5 * 60_000,
-  })
-  const zatcaReady =
-    zatcaStatus.data !== undefined &&
-    zatcaStatus.data.mode !== 'off' &&
-    zatcaStatus.data.configured &&
-    zatcaStatus.data.unit?.status === 'active' &&
-    zatcaStatus.data.unit.seller.vatNumber.trim() !== '' &&
-    zatcaStatus.data.unit.seller.crNumber.trim() !== ''
   /* The customer field is a combobox searched on the server (DEF-008): the
    * typed name goes out as `q` against `/customers`, which searches name, phone
    * and email across every customer. It used to offer — and resolve the
@@ -406,11 +380,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
           </span>
         }
       >
-        {zatcaReady ? (
-          <StatusChip tone="progress" icon={<Icon name="ShieldCheck" size={14} />}>
-            {t('ZATCA Ready')}
-          </StatusChip>
-        ) : null}
+        <ZatcaReadyChip />
       </PageHeader>
 
       {/* Where the draft's lines came from, when the screen was opened from a
@@ -987,51 +957,3 @@ function LineAccounting({
   )
 }
 
-function toLineInput(line: DraftLine, defaultTaxId: string): InvoiceLineInput {
-  const taxId = line.taxId || defaultTaxId
-  return {
-    description: line.desc.trim(),
-    kind: line.kind,
-    qty: Number(line.qty),
-    unitPriceHalalas: Math.max(0, toHalalas(line.unit) ?? 0),
-    ...(line.partSku.trim() ? { partSku: line.partSku.trim() } : {}),
-    ...(taxId ? { taxId } : {}),
-    ...(line.incomeAccountId ? { incomeAccountId: line.incomeAccountId } : {}),
-  }
-}
-
-/** ISO date `days` from today on the workshop's calendar (Asia/Riyadh), for
- *  the default payment term. The UTC date lags Riyadh's until 03:00, so the
- *  old UTC arithmetic put the due date a day early in that window. */
-function dueInDays(days: number): string {
-  return riyadhDateInDays(days)
-}
-
-/** The customer's server id, when the register knows one. Without it the API
- *  still takes the name — an invoice to a walk-in is a real invoice.
- *
- *  The suggestion the user chose wins, as long as the field still carries that
- *  customer's name; otherwise an exact name match among the server's current
- *  matches for the typed name. */
-function customerIdFor(
-  picked: { name: string; id: string } | null,
-  customers: readonly { name: string; _id?: string }[],
-  name: string
-): { customerId?: string } {
-  if (picked && picked.name === name.trim()) return { customerId: picked.id }
-  const match = customers.find((customer) => customer.name === name.trim())
-  return match?._id ? { customerId: match._id } : {}
-}
-
-/** True when the server's pricing differs from the preview's. */
-function drift(
-  saved: InvoiceResult,
-  provisional: { subtotalHalalas: number; taxHalalas: number; totalHalalas: number }
-): boolean {
-  return (
-    typeof saved.totalHalalas === 'number' &&
-    (saved.subtotalHalalas !== provisional.subtotalHalalas ||
-      saved.taxHalalas !== provisional.taxHalalas ||
-      saved.totalHalalas !== provisional.totalHalalas)
-  )
-}

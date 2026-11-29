@@ -56,7 +56,6 @@ export function PurchaseOrdersList() {
   const { t } = usePreferences()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
-  const navigate = useNavigate()
   const { can } = useSession()
   const { data: orders = [], isLoading, isError, error, refetch } = useCollection('purchaseOrders')
 

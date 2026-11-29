@@ -39,7 +39,7 @@
 | GET | `/api/v1/estimate-videos/:id/file` | estimates:v | token | — | — | 1 | `server/src/routes/estimate-videos.ts` |
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/estimate-videos/export` | estimates:? | token | `estimateVideos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/estimates` | estimates:? | token | `estimates` | — | 12 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/estimates` | estimates:? | token | `estimates` | — | 13 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/estimates` | estimates:c | token | — | — | 30 | `server/src/routes/estimates.ts` |
 | GET | `/api/v1/estimates/:id` | estimates:? | token | `estimates` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | token | — | — | 18 | `server/src/routes/estimates.ts` |
@@ -48,7 +48,7 @@
 | POST | `/api/v1/estimates/:id/approve` | estimates:a | token | — | — | 17 | `server/src/routes/estimates.ts` |
 | GET | `/api/v1/estimates/:id/history` | estimates:v | token | — | — | 3 | `server/src/routes/history.ts` |
 | POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | token | — | — | 8 | `server/src/routes/approval-links.ts` |
-| GET | `/api/v1/estimates/:id/lines` | estimates:v | token | — | — | 6 | `server/src/routes/estimates.ts` |
+| GET | `/api/v1/estimates/:id/lines` | estimates:v | token | — | — | 7 | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/lines/:lineId/decline` | estimates:a | token | — | — | 5 | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/reject` | estimates:a | token | — | — | 5 | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | token | — | — | 6 | `server/src/routes/estimate-otp.ts` |

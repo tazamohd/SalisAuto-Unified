@@ -473,7 +473,11 @@ export function WorkshopEstimate() {
         *  inventory, failed inspection items raised as lines. The moment it is
         *  sent or approved the tables above are the read-only record, and the
         *  server holds the same line. */}
-      {estimate && estimate.status === 'draft' && isLive && can('estimates', 'e') ? (
+      {/* Mounted only on a successful lines fetch (finding 4): seeded from a
+        *  failed or pending read, a save from this editor would silently drop
+        *  the server's own lines. The gated editor above already shows the
+        *  loading and error states for this section. */}
+      {estimate && estimate.status === 'draft' && isLive && can('estimates', 'e') && lines.isSuccess ? (
         <Panel icon="ListChecks" title={t('Edit draft lines')}>
           <DraftLinesEditor
             estimateRef={ref as string}

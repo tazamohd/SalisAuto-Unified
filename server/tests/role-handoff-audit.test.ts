@@ -1,18 +1,22 @@
 /** The role-handoff journey the 23 Nov 2026 audit walked, pinned over HTTP.
  *
  *  The audit followed one car through the roles that actually touch it and
- *  found the matrix refusing two hand-offs and over-serving a third:
+ *  found the matrix refusing two hand-offs and over-serving a third. How each
+ *  finding resolved (reconciled with main's parallel P0/P1 pass):
  *
  *   - reception (`frontdesk`) opened the card (`jobcards:c`) but could not
- *     complete check-in — `POST /jobs/:id/transition` needs `jobcards:e` for
- *     checkin → inspection. `frontdesk` now holds `vce`.
+ *     complete check-in. `frontdesk` keeps `vc`: the checkin → inspection
+ *     transition in `routes/workshop.ts` now accepts `jobcards:c` as well as
+ *     `e` (the P1-5 carve-out), so the desk finishes the hand-off it started
+ *     without gaining bulk edit, towing or assignment.
  *   - the warehouse (`parts`) could raise a purchase order (`procurement:c`)
  *     but not receive it — the receive route needs `procurement:e`, which only
  *     purchasing held. The audit called that reversed; `parts` now holds `vce`.
- *   - the technician's portal fetches no customers and no estimates, yet
- *     `customers:v` and `estimates:v` let the role read every customer in the
- *     branch (spend totals included) and every estimate with amounts through
- *     the generic collections router. Both grants are revoked.
+ *   - the technician's `customers:v` and `estimates:v` read every customer in
+ *     the branch (spend totals included) through the generic collections
+ *     router. The grants stay `v` but the reads are scoped to the role's
+ *     assigned jobs and redacted on the wire (P0-2);
+ *     `technician-scope.test.ts` pins that behaviour.
  *
  *  It also asked for proof that a `sent` estimate reaches the approval inbox
  *  and that the QC hand-off works once a job gets there; both are pinned here.
@@ -73,14 +77,14 @@ async function frontdeskOpensCard(stamp: string): Promise<string> {
   return job._id
 }
 
-describe('reception completes check-in (frontdesk jobcards: vce)', () => {
+describe('reception completes check-in (frontdesk jobcards: vc + the checkin → inspection carve-out)', () => {
   it('moves the card checkin → inspection with a frontdesk token, 200', async () => {
     const jobId = await frontdeskOpensCard(ulid())
     const moved = await api('frontdesk').post('/api/v1/jobs/:id/transition', { id: jobId }, { to: 'inspection' })
     expect(expectStatus(moved, 200).stage).toBe('inspection')
   })
 
-  it('still refuses reception the QC gate: e is not approve authority', async () => {
+  it('still refuses reception the QC gate: the carve-out is not approve authority', async () => {
     const jobId = await frontdeskOpensCard(ulid())
     const refused = await api('frontdesk').post('/api/v1/jobs/:id/transition', { id: jobId }, { to: 'closed' })
     expect(refused.status, refused.text).toBe(403)
@@ -140,21 +144,10 @@ describe('the warehouse receives stock (parts procurement: vce)', () => {
   })
 })
 
-describe('the technician reads neither the customer book nor the estimate list', () => {
-  it('GET /customers is 403 for a technician and still 200 for an advisor', async () => {
-    const refused = await api('technician').get('/api/v1/customers')
-    expect(refused.status, refused.text).toBe(403)
-    expect(refused.body.error.code).toBe('forbidden')
-    expectStatus(await api('advisor').get('/api/v1/customers'), 200)
-  })
-
-  it('GET /estimates is 403 for a technician and still 200 for an advisor', async () => {
-    const refused = await api('technician').get('/api/v1/estimates')
-    expect(refused.status, refused.text).toBe(403)
-    expect(refused.body.error.code).toBe('forbidden')
-    expectStatus(await api('advisor').get('/api/v1/estimates'), 200)
-  })
-})
+/* The audit's third finding — the technician's branch-wide reads through the
+ * generic collections router — resolved as scoped-and-redacted `v` rather than
+ * revocation; `technician-scope.test.ts` pins every side of that behaviour, so
+ * this file does not restate it. */
 
 describe('the QC hand-off, end to end from a fresh card', () => {
   it('qc records the pass and releases the car: qc → delivery is 200', async () => {

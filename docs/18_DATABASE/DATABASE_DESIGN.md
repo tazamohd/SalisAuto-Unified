@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Sources as of:** 2026-11-29
 
-PostgreSQL, accessed through Drizzle ORM. 287 tables, 5259 columns, 171 migrations.
+PostgreSQL, accessed through Drizzle ORM. 287 tables, 5273 columns, 178 migrations.
 
 ## Migrations
 
@@ -187,15 +187,22 @@ PostgreSQL, accessed through Drizzle ORM. 287 tables, 5259 columns, 171 migratio
 | `server/drizzle/0168_user_prefs.sql` | — |
 | `server/drizzle/0169_erasure_requests_self_file.sql` | — |
 | `server/drizzle/0170_customer_branch_name.sql` | — |
+| `server/drizzle/0171_appointment_bay_slots.sql` | — |
+| `server/drizzle/0172_rls_auth_challenge_tables.sql` | — |
+| `server/drizzle/0173_identity_normalized_uniqueness.sql` | — |
+| `server/drizzle/0174_employee_ksa_fields.sql` | — |
+| `server/drizzle/0175_lead_contact.sql` | — |
+| `server/drizzle/0176_customer_supplier_tax_ids.sql` | — |
+| `server/drizzle/0177_job_card_sequence.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 316 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 316 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 317 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 317 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 36 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 316 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 317 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |

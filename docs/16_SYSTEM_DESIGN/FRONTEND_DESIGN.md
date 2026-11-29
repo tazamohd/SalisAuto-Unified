@@ -8,7 +8,7 @@
 
 # Frontend design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Sources as of:** 2026-11-29
 
 Covers: the repository seam, screen states, navigation, Arabic and RTL, the mobile shell.
 
@@ -22,10 +22,10 @@ Screens never call HTTP. They call `app/src/data/repository.ts`, which is backed
 
 | Measure | Count | Of |
 | --- | --- | --- |
-| Screens reading the live API | 354 | 471 |
-| Screens reading design fixtures | 0 | 471 |
-| Rendering | 471 | 471 |
-| Content-asserted end to end | 471 | 471 |
+| Screens reading the live API | 359 | 473 |
+| Screens reading design fixtures | 0 | 473 |
+| Rendering | 473 | 473 |
+| Content-asserted end to end | 473 | 473 |
 
 ## Screen states
 
@@ -33,9 +33,9 @@ Four states a data-backed screen needs, and the counts that have them:
 
 | State | Screens with it | Why it matters |
 | --- | --- | --- |
-| Loading | 346 of 471 | A screen that renders empty while fetching reads as "no data" and is indistinguishable from a real empty result |
-| Error | 340 of 471 | A failed fetch with no error state is a blank screen the user cannot act on |
-| Empty | 350 of 471 | Zero rows is a normal state and needs its own design, not a table with no rows |
+| Loading | 349 of 473 | A screen that renders empty while fetching reads as "no data" and is indistinguishable from a real empty result |
+| Error | 343 of 473 | A failed fetch with no error state is a blank screen the user cannot act on |
+| Empty | 353 of 473 | Zero rows is a normal state and needs its own design, not a table with no rows |
 | Permission | enforced by `RequireAccess` | A screen a role may not see must not render and then fail; it must not be reachable |
 
 The gap is real: a fixture-backed screen has no fetch to fail, so it needs no loading or error state — which is exactly why those counts will have to rise as the remaining screens are connected.

@@ -269,6 +269,20 @@
       ]
     },
     {
+      "field": "Customer spend",
+      "fieldAr": "إجمالي إنفاق العميل",
+      "hiddenFrom": [
+        "technician"
+      ]
+    },
+    {
+      "field": "Estimate prices",
+      "fieldAr": "أسعار عرض السعر",
+      "hiddenFrom": [
+        "technician"
+      ]
+    },
+    {
       "field": "Bank account details",
       "fieldAr": "بيانات الحساب البنكي",
       "hiddenFrom": [

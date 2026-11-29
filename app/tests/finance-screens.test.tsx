@@ -531,7 +531,7 @@ describe('creating an invoice', () => {
       description: 'Front brake pads',
       kind: 'part',
       qty: 1,
-      unitPriceHalalas: 184_000,
+      unitPriceHalalas: 31_000,
     })
     expect(input).not.toHaveProperty('totalHalalas')
     expect(typeof options.idempotencyKey).toBe('string')

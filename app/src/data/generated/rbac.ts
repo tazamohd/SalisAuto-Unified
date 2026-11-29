@@ -663,8 +663,9 @@ export const ROLES = [
 /** module → role → granted actions, e.g. "vcex". "" means hidden from nav. */
 // Role-handoff audit (23 Nov 2026), hand-applied here and in project/gms-data.js,
 // mirrored from packages/contract/src/rbac.ts (which carries the reasoning):
-// jobcards.frontdesk vc->vce, procurement.parts vc->vce,
-// customers.technician and estimates.technician v->"".
+// procurement.parts vc->vce; frontdesk keeps jobcards vc (the checkin ->
+// inspection carve-out carries the handoff) and the technician keeps scoped,
+// redacted v on customers and estimates (P0-2).
 export const PERMS: PermissionMatrix = {
   "dashboard": {
     "owner": "vedx",
@@ -689,7 +690,7 @@ export const PERMS: PermissionMatrix = {
     "qc": "va",
     "parts": "v",
     "accountant": "vx",
-    "frontdesk": "vce",
+    "frontdesk": "vc",
     "callcenter": "v",
     "customer": "v",
     "superadmin": "v",
@@ -715,7 +716,7 @@ export const PERMS: PermissionMatrix = {
     "owner": "vcedax",
     "manager": "vceax",
     "advisor": "vce",
-    "technician": "",
+    "technician": "v",
     "qc": "",
     "parts": "v",
     "accountant": "vx",
@@ -729,7 +730,7 @@ export const PERMS: PermissionMatrix = {
     "owner": "vcedax",
     "manager": "vcedx",
     "advisor": "vce",
-    "technician": "",
+    "technician": "v",
     "qc": "",
     "parts": "",
     "accountant": "vx",

@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-29
 
 ## Purpose and scope
 
@@ -232,8 +232,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/organization` | — | explicit | — | 5 |
 | PATCH | `/api/v1/organization` | admin:e | explicit | — | 1 |
 | PUT | `/api/v1/part-warranty-settings` | settings:e | explicit | — | 1 |
-| GET | `/api/v1/parts-network/members` | network:? | generated | — | 3 |
-| POST | `/api/v1/parts-network/members` | network:? | generated | — | 4 |
+| GET | `/api/v1/parts-network/members` | network:? | generated | — | 4 |
+| POST | `/api/v1/parts-network/members` | network:? | generated | — | 5 |
 | DELETE | `/api/v1/parts-network/members/:id` | network:? | generated | — | 3 |
 | GET | `/api/v1/parts-network/members/:id` | network:? | generated | — | 3 |
 | PATCH | `/api/v1/parts-network/members/:id` | network:? | generated | — | 4 |
@@ -241,8 +241,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/members/bulk-delete` | network:? | generated | — | 2 |
 | POST | `/api/v1/parts-network/members/bulk-update` | network:? | generated | — | 2 |
 | GET | `/api/v1/parts-network/members/export` | network:? | generated | — | 3 |
-| GET | `/api/v1/parts-network/orders` | network:? | generated | — | 8 |
-| POST | `/api/v1/parts-network/orders` | network:? | generated | — | 9 |
+| GET | `/api/v1/parts-network/orders` | network:? | generated | — | 9 |
+| POST | `/api/v1/parts-network/orders` | network:? | generated | — | 10 |
 | DELETE | `/api/v1/parts-network/orders/:id` | network:? | generated | — | 3 |
 | GET | `/api/v1/parts-network/orders/:id` | network:? | generated | — | 4 |
 | PATCH | `/api/v1/parts-network/orders/:id` | network:? | generated | — | 5 |

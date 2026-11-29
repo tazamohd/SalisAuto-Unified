@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22",
+  "generatedAt": "2026-11-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -48,10 +48,10 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 471,
-    "screensTotal": 471,
-    "endpointsMapped": 1561,
-    "endpointsTotal": 1561
+    "screensMapped": 473,
+    "screensTotal": 473,
+    "endpointsMapped": 1564,
+    "endpointsTotal": 1564
   },
   "capabilities": [
     {
@@ -2672,7 +2672,7 @@
         "D-Welcome",
         "D-WorkspaceSelection"
       ],
-      "dataBackedScreens": 8,
+      "dataBackedScreens": 11,
       "entities": [],
       "rules": [],
       "roles": [],
