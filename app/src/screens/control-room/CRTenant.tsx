@@ -428,6 +428,10 @@ function TenantBody({ data }: { data: CrTenantDetail }) {
   const also = [
     crHref('billing') ? { to: crHref('billing') as string, title: t('Billing'), caption: t('Every platform invoice') } : null,
     crHref('tickets') ? { to: crHref('tickets') as string, title: t('Tickets'), caption: t('Every ticket on the platform') } : null,
+    crHref('support')
+      ? { to: `${crHref('support') as string}?tenant=${encodeURIComponent(tenant.id)}`, title: t('Start a support session'), caption: t('With a ticket, a reason and a time limit') }
+      : null,
+    crHref('audit') ? { to: crHref('audit') as string, title: t('Audit log'), caption: t('Every platform action, with its reason') } : null,
   ].filter((x): x is { to: string; title: string; caption: string } => x !== null)
 
   return (
