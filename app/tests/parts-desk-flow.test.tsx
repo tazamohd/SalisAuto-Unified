@@ -327,7 +327,7 @@ describe('P3 · Receive, issue & returns', () => {
 
     const damaged = await screen.findByRole('textbox', { name: /Damaged on arrival · Front brake disc/ })
     fireEvent.change(damaged, { target: { value: '1' } })
-    expect(await screen.findByText(/1 good · 1 damaged/)).toBeInTheDocument()
+    await waitFor(() => expect(document.body.textContent).toMatch(/1 good · 1 damaged/))
     fireEvent.change(screen.getByRole('textbox', { name: /Bin location · Front brake disc/ }), { target: { value: 'B-11-1' } })
 
     fireEvent.click(screen.getByRole('button', { name: /Confirm receipt/ }))

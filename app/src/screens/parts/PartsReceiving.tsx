@@ -27,7 +27,7 @@ import {
 import type { PurchaseOrderLineRow } from '@/data/repository/rows'
 import { useCollection, useEntity, usePagedCollection } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { LineChip, PartsFlowUnavailable, ReadError, RefusalAlert, partsRefusal } from './partsFlowBits'
+import { LineChip, PartsFlowUnavailable, ReadError, RefusalAlert, partsRefusal, useErrorText, useTemplate } from './partsFlowBits'
 
 /** P3 · Receive, issue & returns (`/parts-receiving?po=&request=`) — the
  *  storekeeper's side of goods arriving (HANDOFF §7,
@@ -229,6 +229,8 @@ function ReceiveCard({
   onLines: (lines: readonly PurchaseOrderLineRow[]) => void
 }) {
   const { t } = usePreferences()
+  const errorText = useErrorText()
+  const template = useTemplate()
   const toast = useToast()
   const client = useQueryClient()
   const linesQuery = useQuery({
@@ -264,6 +266,8 @@ function ReceiveCard({
   const allValid = parsed.every((row) => row.valid)
   const receivedValue = arriving.reduce((sum, row) => sum + row.qty * row.line.unitPriceHalalas, 0)
 
+  const [receivedReceipt, setReceivedReceipt] = useState<GoodsReceipt | null>(null)
+  const showServerValue = receivedReceipt !== null && arriving.length === 0
   const receive = useMutation({
     mutationFn: () => {
       keyRef.current ??= partsReceiptIdempotencyKey()
@@ -287,6 +291,7 @@ function ReceiveCard({
       setError(null)
       setPhotos([])
       setEntries({})
+      setReceivedReceipt(result.goodsReceipt)
       onReceived(result.goodsReceipt)
       toast.show({ title: t('Goods receipt recorded') })
       void client.invalidateQueries({ queryKey: ['parts-po-lines', poId] })
@@ -369,7 +374,7 @@ function ReceiveCard({
           <StatusChip variant="attention" icon={<Icon name="AlertTriangle" size={12} />}>{t('Check the quantities')}</StatusChip>
         ) : row.damaged > 0 ? (
           <StatusChip variant="attention" icon={<Icon name="AlertTriangle" size={12} />}>
-            {row.qty - row.damaged} {t('good')} · {row.damaged} {t('damaged')}
+            {template('{good} good · {damaged} damaged', { good: row.qty - row.damaged, damaged: row.damaged })}
           </StatusChip>
         ) : row.qty > 0 ? (
           <StatusChip variant="positive">{t('Intact')}</StatusChip>
@@ -416,7 +421,7 @@ function ReceiveCard({
       {error ? (
         <div className="px-6 pt-3">
           <Alert variant="error" title={t("Couldn't record the receipt")}>
-            {error instanceof RepositoryError ? error.message : t('The request failed.')}
+            {errorText(error)}
           </Alert>
         </div>
       ) : null}
@@ -463,13 +468,22 @@ function ReceiveCard({
             {uploadError instanceof RepositoryError && uploadError.status === 403
               ? t('Your role cannot upload files. Ask an administrator to attach the photos.')
               : uploadError instanceof RepositoryError
-                ? uploadError.message
+                ? errorText(uploadError)
                 : t('The request failed.')}
           </Alert>
         ) : null}
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <BiLabel label="Value received" size="sm" />
-          <Money halalas={receivedValue} className="text-base font-bold text-heading" />
+          {showServerValue ? (
+            <>
+              <BiLabel label="Value received" size="sm" />
+              <Money halalas={receivedReceipt.receivedValueHalalas} className="text-base font-bold text-heading" />
+            </>
+          ) : (
+            <>
+              <BiLabel label="Estimated value received (before you confirm)" size="sm" />
+              <Money halalas={receivedValue} className="text-base font-bold text-heading" />
+            </>
+          )}
         </div>
       </div>
     </Card>
@@ -480,6 +494,7 @@ function ReceiveCard({
 
 function ReturnCard({ receipt, descriptionOf }: { receipt: GoodsReceipt; descriptionOf: ReadonlyMap<string, string> }) {
   const { t } = usePreferences()
+  const errorText = useErrorText()
   const toast = useToast()
   const damagedLines = receipt.lines.filter((line) => line.damagedQty > 0)
   const [returns, setReturns] = useState<Readonly<Record<string, SupplierReturn>>>({})
@@ -501,7 +516,7 @@ function ReturnCard({ receipt, descriptionOf }: { receipt: GoodsReceipt; descrip
       </h2>
       {error ? (
         <Alert variant="error" title={t("Couldn't create the return")}>
-          {error instanceof RepositoryError ? error.message : t('The request failed.')}
+          {errorText(error)}
         </Alert>
       ) : null}
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
@@ -657,6 +672,7 @@ const SOURCE_LABEL: Record<PartsIssueSource, string> = {
 
 function IssueCard({ requestId }: { requestId: string }) {
   const { t } = usePreferences()
+  const errorText = useErrorText()
   const toast = useToast()
   const client = useQueryClient()
   const key = ['parts-request', requestId] as const
@@ -708,7 +724,7 @@ function IssueCard({ requestId }: { requestId: string }) {
           {refusal ? <RefusalAlert kind={refusal.kind} messages={refusal.messages} /> : null}
           {error && !refusal ? (
             <Alert variant="error" title={t("Couldn't issue the part")}>
-              {error instanceof RepositoryError ? error.message : t('The request failed.')}
+              {errorText(error)}
             </Alert>
           ) : null}
           <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label={t('Parts to issue')}>
@@ -763,6 +779,7 @@ function IssueCard({ requestId }: { requestId: string }) {
 
 function ReturnUnused({ line, onDone }: { line: PartsRequestLine; onDone: () => void }) {
   const { t } = usePreferences()
+  const errorText = useErrorText()
   const toast = useToast()
   const [open, setOpen] = useState(false)
   const [destination, setDestination] = useState<'stock' | 'supplier'>('stock')
@@ -799,7 +816,7 @@ function ReturnUnused({ line, onDone }: { line: PartsRequestLine; onDone: () => 
       </label>
       {error ? (
         <Alert variant="error" title={t("Couldn't return the part")}>
-          {error instanceof RepositoryError ? error.message : t('The request failed.')}
+          {errorText(error)}
         </Alert>
       ) : null}
       <div className="flex flex-wrap gap-2">

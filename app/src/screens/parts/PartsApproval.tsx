@@ -15,7 +15,7 @@ import { Textarea } from '@/components/ui/Textarea'
 import { partsFlowApi, RepositoryError } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { AppScreenTitle } from '@/screens/customer-app/bits'
-import { PartsFlowUnavailable, ReadError, RefusalAlert, partsRefusal, useMessageText } from './partsFlowBits'
+import { PartsFlowUnavailable, ReadError, RefusalAlert, partsRefusal, useMessageText, useErrorText } from './partsFlowBits'
 
 /** P2 · Customer approves parts (`/customer-app/parts-approval?id=`) — the
  *  customer's side of one parts request (HANDOFF §7,
@@ -34,8 +34,6 @@ import { PartsFlowUnavailable, ReadError, RefusalAlert, partsRefusal, useMessage
  *  declined) or reject them all, with a reason the workshop reads. Rework is
  *  never billed and extra work needs its own approval, so this screen only
  *  ever answers the parts the workshop listed. */
-
-const ADVISOR_LINE = 'tel:+966112345678'
 
 export function PartsApproval() {
   const [params] = useSearchParams()
@@ -69,6 +67,7 @@ function sourceLine(line: PartsCustomerOfferLine, t: (key: string) => string): s
 
 function Offer({ requestId }: { requestId: string }) {
   const { t } = usePreferences()
+  const errorText = useErrorText()
   const message = useMessageText()
   const client = useQueryClient()
   const key = ['parts-offer', requestId] as const
@@ -187,9 +186,7 @@ function Offer({ requestId }: { requestId: string }) {
         <Alert variant="error" title={t("Couldn't send your answer")}>
           {error instanceof RepositoryError && error.status === 409
             ? t('These parts were already answered.')
-            : error instanceof RepositoryError
-              ? error.message
-              : t('The request failed.')}
+            : errorText(error)}
         </Alert>
       ) : null}
 
@@ -309,18 +306,13 @@ function Offer({ requestId }: { requestId: string }) {
   )
 }
 
-/** Opens the dialler on the workshop's line. The offer carries no advisor
- *  number, so this is the product's one support line, as `Support.tsx` uses. */
+/** The offer carries no workshop number yet, so this only tells the customer
+ *  to get in touch; it does not dial. */
 function AdvisorCall() {
-  const label = useBiLabel('Call the advisor')
   return (
-    <a
-      href={ADVISOR_LINE}
-      aria-label={label.both}
-      className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-border bg-card px-4 text-sm font-semibold text-link no-underline hover:bg-row-hover focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
-    >
+    <p className="m-0 inline-flex min-h-11 items-center gap-2 text-sm text-muted">
       <Icon name="Phone" size={16} />
-      <BiLabel label="Call the advisor" size="sm" inline />
-    </a>
+      <BiLabel label="Contact your workshop" size="sm" inline />
+    </p>
   )
 }

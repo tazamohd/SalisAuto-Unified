@@ -2032,4 +2032,8 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Receiving & returns": "الاستلام والمرتجعات",
   "Receive and issue": "استلام وصرف",
   "Parts for rework · never billed": "قطع لإعادة العمل · لا تُفوتَر أبدًا",
+  "Contact your workshop": "تواصل مع الورشة",
+  "Estimated value received (before you confirm)": "القيمة المقدّرة للمستلم (قبل التأكيد)",
+  "Quote request sent to {n} suppliers": "أُرسل طلب العرض إلى {n} موردين",
+  "{good} good · {damaged} damaged": "{good} سليمة · {damaged} تالفة",
 }

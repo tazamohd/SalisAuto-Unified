@@ -31,6 +31,8 @@ import {
   ReadError,
   RefusalAlert,
   partsRefusal,
+  useErrorText,
+  useTemplate,
 } from './partsFlowBits'
 
 /** P1 · Parts desk (`/parts-desk`) — the storekeeper's side of one parts
@@ -142,6 +144,7 @@ interface DraftLine {
 
 function NewRequest({ jobCardId }: { jobCardId: string }) {
   const { t } = usePreferences()
+  const errorText = useErrorText()
   const toast = useToast()
   const client = useQueryClient()
   const [reason, setReason] = useState('')
@@ -192,7 +195,7 @@ function NewRequest({ jobCardId }: { jobCardId: string }) {
           {refusal ? <RefusalAlert kind={refusal.kind} messages={refusal.messages} /> : null}
           {error && !refusal ? (
             <Alert variant="error" title={t("Couldn't raise the request")}>
-              {error instanceof RepositoryError ? error.message : t('The request failed.')}
+              {errorText(error)}
             </Alert>
           ) : null}
           <label className="flex flex-col gap-1">
@@ -444,6 +447,8 @@ function LinesCard({
 
 function QuotesCard({ request, line }: { request: PartsRequest; line: PartsRequestLine }) {
   const { t } = usePreferences()
+  const errorText = useErrorText()
+  const template = useTemplate()
   const toast = useToast()
   const client = useQueryClient()
   const key = ['parts-request', request.id] as const
@@ -482,7 +487,7 @@ function QuotesCard({ request, line }: { request: PartsRequest; line: PartsReque
         </h2>
         {rfq ? (
           <p className="m-0 flex flex-wrap items-center gap-2 text-sm text-muted">
-            {t('Quote request sent to')} <span dir="ltr">{rfq.supplierIds.length}</span> {t('suppliers')} ·
+            {template('Quote request sent to {n} suppliers', { n: rfq.supplierIds.length })} ·
             <MonoId id={rfq.code} />
           </p>
         ) : null}
@@ -490,7 +495,7 @@ function QuotesCard({ request, line }: { request: PartsRequest; line: PartsReque
 
       {error ? (
         <Alert variant="error" title={t("Couldn't save")}>
-          {error instanceof RepositoryError ? error.message : t('The request failed.')}
+          {errorText(error)}
         </Alert>
       ) : null}
 
@@ -583,6 +588,7 @@ function QuoteCard({
 
 function AskSuppliers({ line, requestId }: { line: PartsRequestLine; requestId: string }) {
   const { t } = usePreferences()
+  const errorText = useErrorText()
   const toast = useToast()
   const client = useQueryClient()
   const suppliers = useCollection('suppliers', { pageSize: 200 })
@@ -631,7 +637,7 @@ function AskSuppliers({ line, requestId }: { line: PartsRequestLine; requestId: 
       )}
       {error ? (
         <Alert variant="error" title={t("Couldn't send the quote request")}>
-          {error instanceof RepositoryError ? error.message : t('The request failed.')}
+          {errorText(error)}
         </Alert>
       ) : null}
       <div>
@@ -653,6 +659,7 @@ function RecordQuote({
   nameOf: ReadonlyMap<string, string>
 }) {
   const { t } = usePreferences()
+  const errorText = useErrorText()
   const toast = useToast()
   const client = useQueryClient()
   const rfq = line.rfq!
@@ -733,7 +740,7 @@ function RecordQuote({
       </label>
       {error ? (
         <Alert variant="error" title={t("Couldn't record the quote")}>
-          {error instanceof RepositoryError ? error.message : t('The request failed.')}
+          {errorText(error)}
         </Alert>
       ) : null}
       <div>

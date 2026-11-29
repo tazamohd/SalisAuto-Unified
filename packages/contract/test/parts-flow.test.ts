@@ -144,6 +144,7 @@ describe('bodies', () => {
       keepOldParts: false,
       lines: [],
       totals: { subtotalHalalas: 0, vatHalalas: 0, totalHalalas: 0 },
+      workshopPhone: null,
     }
     expect(partsCustomerOffer.safeParse(offer).success).toBe(true)
     expect(partsCustomerOffer.safeParse({ ...offer, markupBps: 2_500 }).success).toBe(false)

@@ -288,6 +288,10 @@ export const partsCustomerOffer = z
     keepOldParts: z.boolean(),
     lines: z.array(partsCustomerOfferLine),
     totals: moneyTriple,
+    /** Whom the customer calls about this offer: the job branch's stored
+     *  phone, else the organization's contact phone, else null. Never a
+     *  constant. */
+    workshopPhone: z.string().nullable(),
   })
   .strict()
 export type PartsCustomerOffer = z.infer<typeof partsCustomerOffer>
@@ -321,9 +325,12 @@ export const expectedCreditNote = z.object({
   id: ulid,
   supplierReturnId: ulid,
   supplierId: ulid.nullable(),
-  /** The credit before VAT (the order price of the units returned). */
+  /** The credit before VAT (the order price of the units returned); the
+   *  same figure as `subtotalHalalas`, kept for existing readers. */
   amountHalalas: halalas,
-  /** VAT 15% on it, shown separately, and the total the supplier credits. */
+  /** The expected credit as a document's totals: before VAT, VAT 15% shown
+   *  separately, and the total the supplier credits. */
+  subtotalHalalas: halalas,
   vatHalalas: halalas,
   totalHalalas: halalas,
   status: z.enum(['expected', 'received']),

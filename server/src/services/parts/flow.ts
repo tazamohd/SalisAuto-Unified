@@ -57,6 +57,7 @@ import { writeAudit } from '../../audit/audit'
 import { nextDocumentCode } from '../../db/document-sequences'
 import { orgTimeZone } from '../../db/org-timezone'
 import {
+  branches,
   estimateLines,
   estimates,
   goodsReceiptLines,
@@ -664,7 +665,23 @@ async function presentOffer(tx: Tx, row: RequestRow): Promise<PartsCustomerOffer
       vatHalalas: Number(row.vatHalalas ?? 0),
       totalHalalas: Number(row.totalHalalas ?? 0),
     },
+    workshopPhone: await workshopPhoneOf(tx, row),
   }
+}
+
+/** The job branch's stored phone, else the organization's contact phone
+ *  (its org-level settings row), else null. */
+async function workshopPhoneOf(tx: Tx, row: RequestRow): Promise<string | null> {
+  if (row.branchId) {
+    const [branch] = await tx.select({ phone: branches.phone }).from(branches).where(eq(branches.id, row.branchId)).limit(1)
+    if (branch?.phone?.trim()) return branch.phone.trim()
+  }
+  const [org] = await tx
+    .select({ phone: orgSettings.contactPhone })
+    .from(orgSettings)
+    .where(and(isNull(orgSettings.branchId), isNull(orgSettings.deletedAt)))
+    .limit(1)
+  return org?.phone?.trim() || null
 }
 
 /** A self-scoped customer reads only requests on their own jobs: resolved
@@ -1400,6 +1417,7 @@ async function openReturn(
       supplierReturnId: id,
       supplierId: input.supplierId,
       amountHalalas: credit.subtotalHalalas,
+      subtotalHalalas: credit.subtotalHalalas,
       vatHalalas: credit.vatHalalas,
       totalHalalas: credit.totalHalalas,
       status: 'expected',

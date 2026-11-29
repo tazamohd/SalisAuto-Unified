@@ -366,7 +366,7 @@ describe('parts flow — request to issue', () => {
     const ret = res.json() as SupplierReturn
     expect(ret).toMatchObject({ reason: 'damaged_on_arrival', qty: 1, status: 'requested' })
     expect(ret.code).toMatch(/^RTN-\d{4}-\d{4}$/)
-    expect(ret.expectedCreditNote).toMatchObject({ amountHalalas: 18_000, vatHalalas: 2_700, totalHalalas: 20_700, status: 'expected', supplierId: SUPPLIER.s1 })
+    expect(ret.expectedCreditNote).toMatchObject({ amountHalalas: 18_000, subtotalHalalas: 18_000, vatHalalas: 2_700, totalHalalas: 20_700, status: 'expected', supplierId: SUPPLIER.s1 })
     expect((await send('POST', `/parts/goods-receipt-lines/${b.id}/return`, parts, { qty: 1 })).statusCode).toBe(422)
   })
 
@@ -607,6 +607,36 @@ describe('parts flow — the customer’s other answers', () => {
     expect(line).toMatchObject({ type: 'part', unitHalalas: 0, totalHalalas: 0, rework: true })
     const issued = await send('POST', '/parts/issue', parts, { lineId: request.lines[0]!.id, source: 'reserved', technicianId })
     expect(issued.statusCode, issued.body).toBe(200)
+  })
+})
+
+describe('parts flow — the workshop phone on the offer', () => {
+  it('is the job branch’s stored phone, else the organization’s contact phone, else null', async () => {
+    const jobId = await newJob()
+    const request = await newRequest(jobId, [{ partSku: SKU.stock, qty: 1 }])
+    expect((await send('POST', `/parts/requests/${request.id}/send`, parts)).statusCode).toBe(200)
+    const offerPhone = async () => ((await send('GET', `/parts/requests/${request.id}/offer`, customer)).json() as PartsCustomerOffer).workshopPhone
+    const [saved] = await platformSql((q) => q`select b.phone, (select contact_phone from org_settings s where s.org_id = b.org_id and s.branch_id is null and s.deleted_at is null limit 1) as org_phone
+                                               from branches b join job_cards j on j.branch_id = b.id where j.id = ${jobId}`)
+    const [job] = await platformSql((q) => q`select branch_id, org_id from job_cards where id = ${jobId}`)
+    try {
+      await platformSql((q) => q`update branches set phone = '+966112345678' where id = ${job!.branch_id}`)
+      expect(await offerPhone()).toBe('+966112345678')
+      await platformSql((q) => q`update branches set phone = null where id = ${job!.branch_id}`)
+      await platformSql(async (q) => {
+        const [row] = await q`select id from org_settings where org_id = ${job!.org_id} and branch_id is null and deleted_at is null`
+        if (row) await q`update org_settings set contact_phone = '+966118765432' where id = ${row.id}`
+        else await q`insert into org_settings (id, org_id, contact_phone) values (${ulid()}, ${job!.org_id}, '+966118765432')`
+      })
+      expect(await offerPhone()).toBe('+966118765432')
+      await platformSql((q) => q`update org_settings set contact_phone = null where org_id = ${job!.org_id} and branch_id is null and deleted_at is null`)
+      expect(await offerPhone()).toBeNull()
+    } finally {
+      await platformSql(async (q) => {
+        await q`update branches set phone = ${saved!.phone ?? null} where id = ${job!.branch_id}`
+        await q`update org_settings set contact_phone = ${saved!.org_phone ?? null} where org_id = ${job!.org_id} and branch_id is null and deleted_at is null`
+      })
+    }
   })
 })
 

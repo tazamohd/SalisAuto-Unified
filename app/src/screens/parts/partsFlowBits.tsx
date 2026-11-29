@@ -73,6 +73,33 @@ export function useRefusalText(): (messages: { en: string; ar: string }) => stri
   return (messages) => (rtl ? messages.ar : messages.en)
 }
 
+/** The text for any failed call: the server's own localized messages when it
+ *  sent them, else one translated line. Never the server's English `message`. */
+export function useErrorText(): (error: unknown) => string {
+  const text = useRefusalText()
+  const { t } = usePreferences()
+  return (error) => (error instanceof RepositoryError && error.messages ? text(error.messages) : t('The request failed.'))
+}
+
+/** One translated sentence with its numbers set in LTR mono spans, so a
+ *  figure never splits or reorders inside Arabic text. `{name}` marks a slot. */
+export function useTemplate(): (key: string, values: Record<string, number | string>) => ReactNode {
+  const { t } = usePreferences()
+  return (key, values) =>
+    t(key)
+      .split(/(\{\w+\})/)
+      .map((part, index) => {
+        const slot = /^\{(\w+)\}$/.exec(part)
+        return slot && slot[1] in values ? (
+          <span key={index} dir="ltr" className="font-mono">
+            {values[slot[1]]}
+          </span>
+        ) : (
+          part
+        )
+      })
+}
+
 /** The contract's wording for a refusal kind, in the session's language. Used
  *  where the screen knows the rule (the price has expired) without a server
  *  answer in hand. */
