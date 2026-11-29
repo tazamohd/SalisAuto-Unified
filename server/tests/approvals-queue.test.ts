@@ -258,16 +258,26 @@ describe('GET /approvals carries every source with a ceiling-gated approve route
 
   it('withholds a source the caller cannot view, without withholding the queue', async () => {
     const raised = await raisePending()
-    /* advisor: approvals `va`, estimates `vce`, procurement `''`, insurance
-     * `''`. They see the queue and its estimates, and no procurement or
-     * insurance row leaks through the `approvals:v` gate. */
+    /* advisor: approvals `va`, estimates `vce`, procurement `''`. They see
+     * the queue and its estimates, and no procurement row leaks through the
+     * `approvals:v` gate. */
     const queue = await queueFor('advisor')
     expect(queue.rows.some((row) => row.reference === 'EST-0230')).toBe(true)
     expect(queue.rows.some((row) => row.reference === raised.requisition)).toBe(false)
     expect(queue.rows.some((row) => row.reference === raised.purchaseOrder)).toBe(false)
-    expect(queue.rows.some((row) => row.reference === raised.claim)).toBe(false)
     expect(queue.summary.byModule.procurement).toBeUndefined()
-    expect(queue.summary.byModule.insurance).toBeUndefined()
+    /* Wave 3: advisor holds insurance `vce` to raise claims, so a claim is
+     * visible, but never actionable: approving needs insurance `a`. */
+    const claimRow = queue.rows.find((row) => row.reference === raised.claim)
+    expect(claimRow?.approval.canApprove).toBe(false)
+    const advisor = await harness.token('advisor')
+    expect((await post(`/${claimRow!.approvePath}`, advisor, {})).statusCode).toBe(403)
+    expect((await post(`/${claimRow!.rejectPath}`, advisor, { reason: 'no' })).statusCode).toBe(403)
+
+    /* hr: approvals `va`, insurance `''`: no insurance row leaks through. */
+    const hrQueue = await queueFor('hr')
+    expect(hrQueue.rows.some((row) => row.reference === raised.claim)).toBe(false)
+    expect(hrQueue.summary.byModule.insurance).toBeUndefined()
   })
 
   it("answers the caller's standing per module, not per queue", async () => {

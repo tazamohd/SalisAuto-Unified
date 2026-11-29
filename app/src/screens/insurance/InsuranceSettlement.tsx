@@ -69,6 +69,7 @@ function Settlement() {
   const query = useQuery({
     queryKey: ['insurance-settlement', insurer],
     queryFn: () => insuranceFlowApi!.settlement(insurer || undefined),
+    retry: retryUnlessAnswered,
   })
 
   return (

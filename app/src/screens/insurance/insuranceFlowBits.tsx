@@ -7,6 +7,7 @@ import {
   type InsurerReviewState,
   type ValidationState,
 } from '@contract'
+import { RepositoryError } from '@/data/repository'
 import { BiLabel } from '@/components/ui/BiLabel'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -282,3 +283,9 @@ function ClaimPhoto({ id, label, insurerClaimId }: { id: string; label: string; 
     </div>
   )
 }
+
+/** A read that the server has answered (404, 403, 422) is final: retrying it
+ *  only keeps the skeleton on screen for the whole back-off. Only a failure
+ *  with no answer (network, 5xx) is tried again, and then once. */
+export const retryUnlessAnswered = (failures: number, error: unknown): boolean =>
+  failures < 1 && !(error instanceof RepositoryError && error.status !== undefined && error.status >= 400 && error.status < 500)

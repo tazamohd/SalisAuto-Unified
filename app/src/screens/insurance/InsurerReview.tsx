@@ -25,7 +25,7 @@ import { MonoId } from '@/components/ui/MonoId'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, Loading } from '@/components/ui/States'
 import { StatusChip } from '@/components/ui/StatusChip'
-import { FilterChips } from '@/components/ui/Tabs'
+import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Textarea } from '@/components/ui/Textarea'
 import { insuranceFlowApi, RepositoryError } from '@/data/repository'
 import { cn } from '@/lib/cn'
@@ -36,6 +36,7 @@ import {
   FactRow,
   InsuranceFlowUnavailable,
   InvoiceSplit,
+  retryUnlessAnswered,
   ReviewStateChip,
   SlaChip,
   Stamp,
@@ -103,7 +104,7 @@ function Queue({
   onSelect: (claimId: string) => void
 }) {
   const { t } = usePreferences()
-  const query = useQuery({ queryKey: ['insurer-queue', filter], queryFn: () => insuranceFlowApi!.insurerQueue(filter) })
+  const query = useQuery({ queryKey: ['insurer-queue', filter], queryFn: () => insuranceFlowApi!.insurerQueue(filter), retry: retryUnlessAnswered })
   return (
     <Card padded className="flex min-w-0 flex-col gap-3 self-start" data-testid="insurer-queue">
       <div className="flex items-center justify-between gap-2">
@@ -114,12 +115,17 @@ function Queue({
           </StatusChip>
         ) : null}
       </div>
-      <FilterChips
-        label="Queue filter"
-        value={filter}
-        onChange={(id) => onFilter(id as InsurerQueueFilter)}
-        options={FILTERS.map((entry) => ({ id: entry.id, label: entry.label }))}
-      />
+      <ChipGroup label={t('Queue filter')} className="flex-nowrap overflow-x-auto pb-1">
+        {FILTERS.map((entry) => (
+          <Chip
+            key={entry.id}
+            label={t(entry.label)}
+            selected={entry.id === filter}
+            onToggle={() => onFilter(entry.id)}
+            className="h-11 min-w-11 flex-shrink-0 whitespace-nowrap"
+          />
+        ))}
+      </ChipGroup>
       {query.isLoading ? (
         <Loading label="Loading the approval queue" />
       ) : query.isError ? (
@@ -188,7 +194,7 @@ function toDecisionLine(line: InsurerReviewView['lines'][number]): DecisionLine 
 
 function Review({ claimId }: { claimId: string }) {
   const key = ['insurer-review', claimId] as const
-  const query = useQuery({ queryKey: key, queryFn: () => insuranceFlowApi!.insurerReview(claimId) })
+  const query = useQuery({ queryKey: key, queryFn: () => insuranceFlowApi!.insurerReview(claimId), retry: retryUnlessAnswered })
   if (query.isLoading) return <Loading label="Loading the estimate" />
   if (query.isError || !query.data) {
     return <ReadError error={query.error} onRetry={() => void query.refetch()} title="Couldn't load the estimate" />
@@ -398,14 +404,14 @@ function ReviewBody({ view, queryKey }: { view: InsurerReviewView; queryKey: rea
             </p>
           ) : null}
           <p className="m-0 text-xs text-muted">{t('The authorization number (AUTH-YYYY-NNNN) is issued when you approve.')}</p>
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <Button variant="outline" loading={decide.isPending} onClick={() => withReason('request_surveyor')}>
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+            <Button variant="outline" className="h-auto min-h-11 w-full whitespace-normal py-2 sm:w-auto" loading={decide.isPending} onClick={() => withReason('request_surveyor')}>
               <BiLabel label="Request a surveyor" size="sm" inline />
             </Button>
-            <Button variant="outline" className="border-salis-orange text-orange-ink" loading={decide.isPending} onClick={() => withReason('reject')}>
+            <Button variant="outline" className="h-auto min-h-11 w-full whitespace-normal border-salis-orange py-2 text-orange-ink sm:w-auto" loading={decide.isPending} onClick={() => withReason('reject')}>
               <BiLabel label="Reject the claim" size="sm" inline />
             </Button>
-            <Button icon="ShieldCheck" loading={decide.isPending} onClick={approve}>
+            <Button icon="ShieldCheck" className="h-auto min-h-11 w-full whitespace-normal py-2 sm:w-auto" loading={decide.isPending} onClick={approve}>
               <BiLabel
                 label={partial ? 'Approve partially and issue the authorization' : 'Approve and issue the authorization'}
                 size="sm"

@@ -37,7 +37,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { fromHalalas, toHalalas } from '@/screens/finance/money'
 import { ReadError, useErrorText } from '@/screens/parts/partsFlowBits'
 import { DeductibleDesk } from './DeductibleDesk'
-import { ClaimPhotos, FactRow, InsuranceFlowUnavailable, Stamp, useInsuranceMessage, useLocalized } from './insuranceFlowBits'
+import { ClaimPhotos, retryUnlessAnswered, FactRow, InsuranceFlowUnavailable, Stamp, useInsuranceMessage, useLocalized } from './insuranceFlowBits'
 
 /** I1 · Garage claim on the job card (`/insurance-claim?job=`) — HANDOFF §6,
  *  `screens/insurance/Garage-Claim.html`.
@@ -164,11 +164,12 @@ function bodyOf(draft: Draft, insurerPartnerId: string): { body: InsuranceJobCla
 
 function JobClaim({ jobId }: { jobId: string }) {
   const key = ['insurance-job-claim', jobId] as const
-  const view = useQuery({ queryKey: key, queryFn: () => insuranceFlowApi!.getJobClaim(jobId) })
+  const view = useQuery({ queryKey: key, queryFn: () => insuranceFlowApi!.getJobClaim(jobId), retry: retryUnlessAnswered })
   /* The insurer is the job card's payer; once a claim exists it carries its own. */
   const payer = useQuery({
     queryKey: ['job-payer', jobId],
     queryFn: () => insuranceFlowApi!.jobPayer(jobId),
+    retry: retryUnlessAnswered,
     enabled: view.isSuccess && view.data.claim === null,
   })
   if (view.isLoading) return <Loading label="Loading the insurance claim" />

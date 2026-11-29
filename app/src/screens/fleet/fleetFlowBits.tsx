@@ -1,4 +1,7 @@
 import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
+import { EmptyState } from '@/components/ui/States'
+import { ReadError as SharedReadError } from '@/screens/parts/partsFlowBits'
 import { FLEET_FLOW_MESSAGES, rules, type FleetFlowMessageKey, type LineType } from '@contract'
 import { Alert } from '@/components/ui/Alert'
 import { BiLabel } from '@/components/ui/BiLabel'
@@ -18,7 +21,54 @@ import { fromHalalas, toHalalas } from '@/screens/finance/money'
  *  when there is no server or a read fails, a table's stacked card for narrow
  *  screens, and the line editor a revision and an extra-work request use. */
 
-export { ReadError, useErrorText, useRefusalText } from '@/screens/parts/partsFlowBits'
+export { useErrorText, useRefusalText } from '@/screens/parts/partsFlowBits'
+
+/** Retry a failed read only when the server could not have answered otherwise:
+ *  a 404, 403 or other 4xx is the answer, and retrying it only keeps the
+ *  skeleton on screen. */
+export function fleetRetry(count: number, error: unknown): boolean {
+  if (error instanceof RepositoryError && error.status !== undefined && error.status >= 400 && error.status < 500) return false
+  return count < 2
+}
+
+/** A failed read. A 404 on a record the person opened is "not found" with a way
+ *  back to its list, in both languages; every other failure is the shared
+ *  retry state. */
+export function ReadError({
+  error,
+  onRetry,
+  title,
+  backTo,
+  backLabel = 'Back to the list',
+}: {
+  error: unknown
+  onRetry: () => void
+  title: string
+  backTo?: string
+  backLabel?: string
+}) {
+  const { t } = usePreferences()
+  if (backTo && error instanceof RepositoryError && error.status === 404) {
+    return (
+      <div data-testid="fleet-not-found">
+        <EmptyState
+          icon="SearchX"
+          title="This record was not found"
+          description="This record does not exist, or it belongs to another workshop."
+          action={
+            <Link
+              to={backTo}
+              className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg border border-border-strong bg-card px-5 text-sm font-semibold text-heading no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue"
+            >
+              {t(backLabel)}
+            </Link>
+          }
+        />
+      </div>
+    )
+  }
+  return <SharedReadError error={error} onRetry={onRetry} title={title} />
+}
 
 /** The contract's wording for a named refusal, in the session's language. Used
  *  where the screen knows the rule without a server answer in hand. */
