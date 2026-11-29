@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SALIS AUTO Handoff</title>
+<link rel="stylesheet" href="design-system/tokens.css">
+<style>
+body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:24px}
+header{background:var(--navy);color:#fff;padding:24px 40px}
+header b{font-family:var(--font-display);font-size:22px}header b span{color:var(--blue-bright)}
+main{max-width:1200px;margin:0 auto;padding:32px 16px 64px;display:flex;flex-direction:column;gap:32px}
+h2{margin:0 0 12px;font-family:var(--font-display);font-size:20px;line-height:28px;color:var(--navy)}
+@media (prefers-color-scheme: dark){h2{color:var(--ink)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+a.card{display:flex;flex-direction:column;gap:4px;min-height:44px;padding:16px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-raised);color:var(--ink);text-decoration:none}
+a.card:hover{border-color:var(--blue)}
+.id{font-family:var(--font-mono);font-weight:600;font-size:13px;color:var(--blue-ink)}
+.sub{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><b>SALIS <span>AUTO</span></b> · Design handoff — Fleet, Insurance &amp; Spare Parts<div class="sub" style="color:#C9D6E8">15 screens · 3 flow maps + scenario coverage · read HANDOFF.md first</div></header>
+<main>
+<section><h2>Flow maps</h2><div class="grid">
+<a class="card" href="flows/fleet-flow.html"><span class="id">FLOW-F</span>Fleet workflow, end to end<span class="sub">request → on-account release → ZATCA → statement</span></a>
+<a class="card" href="flows/fleet-scenario-coverage.html"><span class="id">COV-F</span>Fleet scenario coverage<span class="sub">19 scenarios mapped to screens</span></a>
+<a class="card" href="flows/insurance-flow.html"><span class="id">FLOW-I</span>Insurance claim, end to end<span class="sub">Najm → authorization → repair → settlement</span></a>
+<a class="card" href="flows/parts-flow.html"><span class="id">FLOW-P</span>Spare parts, end to end<span class="sub">request → RFQ → PO → GRN → issue → returns</span></a>
+</div></section>
+<section><h2>Fleet module</h2><div class="grid">
+<a class="card" href="screens/fleet/Fleet-Portal.html"><span class="id">F1</span>Fleet portal — vehicles &amp; requests<span class="sub">Fleet manager · web</span></a>
+<a class="card" href="screens/fleet/Fleet-Approval.html"><span class="id">F2</span>Fleet approval — estimate review<span class="sub">Fleet manager · web</span></a>
+<a class="card" href="screens/fleet/Fleet-Statement.html"><span class="id">F3</span>Fleet statement &amp; payment<span class="sub">Fleet manager · web</span></a>
+<a class="card" href="screens/fleet/Garage-CheckIn.html"><span class="id">G1</span>Fleet vehicle check-in<span class="sub">Reception · GMS</span></a>
+<a class="card" href="screens/fleet/Garage-Estimate.html"><span class="id">G2</span>Estimate &amp; fleet approval tracking<span class="sub">Service advisor · GMS</span></a>
+<a class="card" href="screens/fleet/Garage-Repair-QC.html"><span class="id">G3</span>Repair, parts &amp; quality check<span class="sub">Workshop · GMS</span></a>
+<a class="card" href="screens/fleet/Garage-Release.html"><span class="id">G4</span>On-account release<span class="sub">Reception · GMS</span></a>
+<a class="card" href="screens/fleet/Finance-Billing.html"><span class="id">X1</span>Fleet billing, ZATCA &amp; collections<span class="sub">Finance · GMS</span></a>
+</div></section>
+<section><h2>Insurance module</h2><div class="grid">
+<a class="card" href="screens/insurance/Garage-Claim.html"><span class="id">I1</span>Garage insurance job card &amp; estimate<span class="sub">Service advisor · GMS</span></a>
+<a class="card" href="screens/insurance/Insurer-Review.html"><span class="id">I2</span>Insurer portal — estimate review<span class="sub">Insurer assessor · web</span></a>
+<a class="card" href="screens/insurance/Settlement.html"><span class="id">I3</span>Insurer settlement<span class="sub">Garage finance · GMS</span></a>
+<a class="card" href="screens/insurance/Customer-App.html"><span class="id">I4</span>Customer app — claim tracker<span class="sub">Customer · mobile</span></a>
+</div></section>
+<section><h2>Spare parts module</h2><div class="grid">
+<a class="card" href="screens/parts/PartsDesk.html"><span class="id">P1</span>Parts desk — request, stock &amp; quotes<span class="sub">Storekeeper · GMS</span></a>
+<a class="card" href="screens/parts/CustomerApproval.html"><span class="id">P2</span>Customer app — approve parts<span class="sub">Customer · mobile</span></a>
+<a class="card" href="screens/parts/Receiving.html"><span class="id">P3</span>Receive, issue &amp; returns<span class="sub">Storekeeper · GMS</span></a>
+</div></section>
+</main>
+</body>
+</html>

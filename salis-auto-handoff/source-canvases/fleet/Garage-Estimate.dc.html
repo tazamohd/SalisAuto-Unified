@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Fleet estimate and approval tracking</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@600&amp;family=Montserrat:wght@700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+.side{flex:1 1 240px;background:#0B1F3B;color:#FFFFFF;padding:24px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.main{flex:999 1 560px;min-width:0;padding:24px 40px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}
+.nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:#C9D6E8;text-decoration:none;font-size:14px;font-weight:600;box-sizing:border-box}
+.nav:hover{color:#FFFFFF}
+.nav.on{background:#16325A;color:#FFFFFF;border-inline-start:3px solid #0BB3FF}
+.grp{padding:16px 12px 4px;font-size:12px;line-height:16px;color:#97A6B8;font-weight:600}
+.card{background:#FFFFFF;border:1px solid #DCE3EC;border-radius:12px;padding:24px;box-sizing:border-box;min-width:0}
+.h2{margin:0;font-family:'Montserrat','Noto Sans Arabic',system-ui,sans-serif;font-size:20px;line-height:28px;color:#0B1F3B}
+.sub{display:block;font-size:12px;line-height:16px;color:#5B6878;font-weight:400}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:600;font-size:14px}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.c-n{background:#E8EEF6;color:#16202E}.c-b{background:#E3EEFD;color:#0A4FB8}.c-bs{background:#0A5ED7;color:#FFFFFF}.c-o{background:#FFF0E4;color:#A84A0C}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;font:600 14px/20px 'Inter','Noto Sans Arabic',system-ui,sans-serif;border:1px solid #DCE3EC;background:#FFFFFF;color:#16202E;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn-p{background:#F97316;border-color:#F97316;color:#1E0D00}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.tbl th{text-align:right;font-size:12px;line-height:16px;color:#5B6878;font-weight:600;padding:10px 12px;border-bottom:1px solid #DCE3EC;white-space:nowrap}
+.tbl td{padding:12px;border-bottom:1px solid #DCE3EC;vertical-align:middle}
+.num{text-align:left;font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:600;white-space:nowrap}
+.stp{display:flex;flex-direction:column;gap:4px;flex:1 1 120px;padding-top:10px;border-top:4px solid #0A5ED7;font-size:13px;line-height:18px;font-weight:600}
+.stp.now{border-top-color:#F97316;color:#A84A0C}
+.stp.todo{border-top-color:#E8EEF6;color:#5B6878}
+.rule{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #DCE3EC;font-size:14px;line-height:20px}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif; font-size: 15px; line-height: 24px">
+
+<nav class="side" aria-label="Garage">
+<div style="padding: 4px 12px 16px; font-family: 'Montserrat', 'Noto Sans Arabic', system-ui, sans-serif; font-weight: 700; font-size: 20px; line-height: 28px"><span style="color: #FFFFFF">SALIS</span> <span style="color: #0BB3FF">AUTO</span><span style="display: block; font-size: 13px; line-height: 20px; color: #C9D6E8; font-weight: 600">سلس اوتو · ورشة الملز</span></div>
+<span class="grp">الورشة · Workshop</span>
+<a class="nav" href="Garage-CheckIn.dc.html">الاستقبال · Reception</a>
+<a class="nav on" href="Garage-Estimate.dc.html">التقديرات · Estimates</a>
+<a class="nav" href="Garage-Repair-QC.dc.html">أوامر العمل · Job cards</a>
+<a class="nav" href="Garage-Release.dc.html">التسليم · Release</a>
+<span class="grp">العملاء · Customers</span>
+<a class="nav" href="#">العملاء والأساطيل · Customers &amp; fleets</a>
+<span class="grp">المالية · Finance</span>
+<a class="nav" href="Finance-Billing.dc.html">فوترة الأساطيل · Fleet billing</a>
+</nav>
+
+<main class="main">
+<header style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+<div>
+<h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', system-ui, sans-serif; font-size: 34px; line-height: 44px; color: #0B1F3B">تقدير أسطول · <span class="mono" style="font-size: 28px">JC-26-0418</span></h1>
+<p style="margin: 0; color: #5B6878; font-size: 14px">Fleet estimate · RST 4821 · Toyota Hilux 2023 · Demo Fleet Co. · PO <span class="mono">PO-88104</span></p>
+</div>
+<span class="chip c-o" style="height: 32px">اعتماد جزئي · Partly approved 3 of 4</span>
+</header>
+
+<section class="card" aria-label="Approval route">
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<div class="stp">مسودة<span class="sub">Draft · 28 Nov 13:50</span></div>
+<div class="stp">أُرسلت v1<span class="sub">Sent · above limit</span></div>
+<div class="stp">طلب تعديل<span class="sub">Revision asked · OEM pads</span></div>
+<div class="stp">أُرسلت v2<span class="sub">Sent · 29 Nov 10:42</span></div>
+<div class="stp now">رد الأسطول<span class="sub" style="color: #A84A0C">3 approved · 1 declined</span></div>
+<div class="stp todo">بدء العمل<span class="sub">Start work</span></div>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section class="card" style="flex: 999 1 560px; padding: 0" aria-label="Estimate lines">
+<div style="padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center">
+<h2 class="h2">بنود التقدير<span class="sub">Estimate lines · <span class="mono">EST-26-0418-R2</span></span></h2>
+<span style="font-size: 13px; color: #5B6878">اعتمدها: سارة القحطاني، مدير الأسطول · Approved by the fleet manager · 29 Nov 11:06</span>
+</div>
+<div style="overflow-x: auto">
+<table class="tbl">
+<thead><tr><th>البند<span class="sub">Line</span></th><th class="num">قطع<span class="sub">Parts</span></th><th class="num">عمالة<span class="sub">Labour</span></th><th class="num">المجموع<span class="sub">Total</span></th><th>قرار الأسطول<span class="sub">Fleet decision</span></th></tr></thead>
+<tbody>
+<tr><td>تبديل فحمات الفرامل الأمامية<span class="sub">Front brake pads · Bosch OEM</span></td><td class="num">420.00</td><td class="num">180.00</td><td class="num">600.00</td><td><span class="chip c-bs">معتمد · Approved</span></td></tr>
+<tr><td>خراطة أقراص الفرامل<span class="sub">Skim front discs</span></td><td class="num">0.00</td><td class="num">240.00</td><td class="num">240.00</td><td><span class="chip c-bs">معتمد · Approved</span></td></tr>
+<tr><td>تغيير زيت المحرك والفلتر<span class="sub">Engine oil &amp; filter</span></td><td class="num">310.00</td><td class="num">90.00</td><td class="num">400.00</td><td><span class="chip c-bs">معتمد · Approved</span></td></tr>
+<tr style="background: #F3F6FA"><td>استبدال المساعدات الأمامية<span class="sub">Front shock absorbers · saved as recommendation for next visit</span></td><td class="num">1,480.00</td><td class="num">360.00</td><td class="num" style="text-decoration: line-through; color: #5B6878">1,840.00</td><td><span class="chip c-n">مرفوض · Declined</span></td></tr>
+</tbody>
+</table>
+</div>
+<div style="padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center">
+<span style="font-size: 14px">المعتمد · Approved: 1,240.00 + VAT 186.00 = <b class="mono">SAR 1,426.00</b></span>
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<a class="btn btn-p" href="Garage-Repair-QC.dc.html">بدء العمل على المعتمد · Start approved work</a>
+<button class="btn" type="button">نسخة جديدة · New revision</button>
+</div>
+</div>
+<div style="margin: 0 24px 24px; padding: 12px 16px; border-radius: 8px; background: #F3F6FA; font-size: 13px; line-height: 20px; color: #5B6878">ملاحظة الأسطول: «المساعدات في الزيارة القادمة بعد عرض سعر ثانٍ» · Fleet note: "Shocks next visit, after a second quote."</div>
+</section>
+
+<aside style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 24px">
+<section class="card" aria-label="Approval rules">
+<h2 class="h2">قواعد الاعتماد<span class="sub">How this fleet approves</span></h2>
+<div class="rule"><span class="chip c-b">≤ 2,000</span><span>يُعتمد تلقائياً ويُسجل باسم الأسطول.<span class="sub">Auto-approved, logged as fleet approval</span></span></div>
+<div class="rule"><span class="chip c-o">&gt; 2,000</span><span>يُرسل لمدير الأسطول؛ يمكنه اعتماد بنود منفردة.<span class="sub">Sent to the fleet manager, line by line</span></span></div>
+<div class="rule" style="border-bottom: 0"><span class="chip c-o">إضافي</span><span>أي عمل إضافي أثناء الإصلاح يحتاج اعتماداً جديداً مهما كان المبلغ.<span class="sub">Extra work always needs a new approval</span></span></div>
+</section>
+
+<section class="card" style="display: flex; flex-direction: column; gap: 8px" aria-label="Auto-approved example">
+<span class="chip c-b" style="align-self: flex-start">اعتماد تلقائي · Auto-approved</span>
+<b class="mono">JC-26-0425 · TRB 3306</b>
+<span style="font-size: 14px; line-height: 20px">صيانة دورية — <span class="mono">SAR 1,380.00</span> شامل الضريبة<span class="sub">Periodic service, within limit · work started at once</span></span>
+</section>
+
+<section class="card" style="display: flex; flex-direction: column; gap: 8px; border-color: #F97316" aria-label="Waiting on fleet">
+<span class="chip c-o" style="align-self: flex-start">بانتظار الأسطول · Waiting 2 h 10 m</span>
+<b class="mono">JC-26-0397 · ANB 7302</b>
+<span style="font-size: 14px; line-height: 20px">تقدير إضافي: أسطوانة الكلتش — <span class="mono">SAR 862.50</span><span class="sub">Supplement sent from the bay · reminder goes out after 4 h</span></span>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Fleet statement and payment</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@600&amp;family=Montserrat:wght@700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+.side{flex:1 1 240px;background:#0B1F3B;color:#FFFFFF;padding:24px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.main{flex:999 1 560px;min-width:0;padding:24px 40px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}
+.nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:#C9D6E8;text-decoration:none;font-size:14px;font-weight:600;box-sizing:border-box}
+.nav:hover{color:#FFFFFF}
+.nav.on{background:#16325A;color:#FFFFFF;border-inline-start:3px solid #0BB3FF}
+.card{background:#FFFFFF;border:1px solid #DCE3EC;border-radius:12px;padding:24px;box-sizing:border-box;min-width:0}
+.h2{margin:0;font-family:'Montserrat','Noto Sans Arabic',system-ui,sans-serif;font-size:20px;line-height:28px;color:#0B1F3B}
+.sub{display:block;font-size:12px;line-height:16px;color:#5B6878;font-weight:400}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:600;font-size:14px}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.c-n{background:#E8EEF6;color:#16202E}.c-b{background:#E3EEFD;color:#0A4FB8}.c-bs{background:#0A5ED7;color:#FFFFFF}.c-o{background:#FFF0E4;color:#A84A0C}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;font:600 14px/20px 'Inter','Noto Sans Arabic',system-ui,sans-serif;border:1px solid #DCE3EC;background:#FFFFFF;color:#16202E;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn-p{background:#F97316;border-color:#F97316;color:#1E0D00}
+.btn-s{padding:0 12px;font-size:13px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}
+.tbl th{text-align:right;font-size:12px;line-height:16px;color:#5B6878;font-weight:600;padding:10px 12px;border-bottom:1px solid #DCE3EC;white-space:nowrap}
+.tbl td{padding:12px;border-bottom:1px solid #DCE3EC;vertical-align:middle}
+.num{text-align:left;font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:600;white-space:nowrap}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:20px;font-weight:600}
+.fld input,.fld select,.fld textarea{min-height:44px;border:1px solid #DCE3EC;border-radius:8px;padding:10px 12px;font:400 14px/20px 'Inter','Noto Sans Arabic',system-ui,sans-serif;color:#16202E;background:#FFFFFF;box-sizing:border-box;width:100%}
+.rad{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid #DCE3EC;border-radius:8px;font-size:14px;cursor:pointer}
+.rad input{width:18px;height:18px;accent-color:#0A5ED7}
+.kpi{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:18px}
+.kpi b{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:20px;line-height:28px;color:#0B1F3B}
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+
+
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif; font-size: 15px; line-height: 24px">
+
+<nav class="side" aria-label="Fleet portal">
+<div style="padding: 4px 12px 24px; font-family: 'Montserrat', 'Noto Sans Arabic', system-ui, sans-serif; font-weight: 700; font-size: 20px; line-height: 28px"><span style="color: #FFFFFF">SALIS</span> <span style="color: #0BB3FF">AUTO</span><span style="display: block; font-size: 13px; line-height: 20px; color: #C9D6E8; font-weight: 600">سلس اوتو · بوابة الأسطول</span></div>
+<a class="nav" href="Fleet-Portal.html">لوحة الأسطول · Dashboard</a>
+<a class="nav" href="#">المركبات · Vehicles</a>
+<a class="nav" href="#">طلبات الخدمة · Requests</a>
+<a class="nav" href="Fleet-Approval.html">الموافقات · Approvals <span class="chip c-o" style="margin-inline-start: auto">٣</span></a>
+<a class="nav on" href="Fleet-Statement.html">كشوف الحساب · Statements</a>
+<a class="nav" href="#">الورش المعتمدة · Garages</a>
+<a class="nav" href="#">المستخدمون والصلاحيات · Users</a>
+</nav>
+
+<main class="main">
+<header style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+<div>
+<h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', system-ui, sans-serif; font-size: 34px; line-height: 44px; color: #0B1F3B">كشف حساب نوفمبر</h1>
+<p style="margin: 0; color: #5B6878; font-size: 14px">November statement · <span class="mono">STM-26-11</span> · جمادى الأولى – جمادى الآخرة ١٤٤٨ · 1–30 Nov 2026 · due 24 Dec 2026</p>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button class="btn" type="button">تنزيل PDF · Download</button><button class="btn" type="button">الكشوف السابقة · Past statements</button></div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 12px; background: #FFF0E4; border: 1px solid #F97316; color: #A84A0C; font-size: 14px; line-height: 20px">
+<span><b>كشف أكتوبر متأخر ٥ أيام — المتبقي SAR 6,120.00 بعد سداد جزئي.</b><br>October statement <span class="mono">STM-26-10</span> is 5 days overdue: SAR 12,300.00 of 18,420.00 paid. New fleet bookings stay open; release on account may be paused if the credit limit is reached.</span>
+<a class="btn btn-p" href="#pay">سداد المتأخر · Pay overdue</a>
+</div>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px" aria-label="Statement totals">
+<div class="card kpi" style="padding: 16px">رصيد افتتاحي<span class="sub">Opening balance</span><b>6,120.00</b></div>
+<div class="card kpi" style="padding: 16px">فواتير الشهر<span class="sub">Invoiced · 5</span><b>44,856.25</b></div>
+<div class="card kpi" style="padding: 16px">إشعارات دائنة<span class="sub">Credit notes · 1</span><b>−2,726.25</b></div>
+<div class="card kpi" style="padding: 16px">مدفوعات<span class="sub">Payments</span><b>0.00</b></div>
+<div class="card kpi" style="padding: 16px; background: #0B1F3B; border-color: #0B1F3B; color: #FFFFFF">الرصيد المستحق<span class="sub" style="color: #C9D6E8">Balance due · SAR</span><b style="color: #FFFFFF">48,250.00</b></div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section class="card" style="flex: 999 1 560px; padding: 0" aria-label="Invoices">
+<div style="padding: 20px 24px"><h2 class="h2">الفواتير<span class="sub">Invoices · all cleared with ZATCA (B2B)</span></h2></div>
+<div style="overflow-x: auto">
+<table class="tbl">
+<thead><tr><th>الفاتورة<span class="sub">Invoice</span></th><th>المركبة والورشة<span class="sub">Vehicle · garage</span></th><th>زاتكا<span class="sub">ZATCA</span></th><th class="num">المبلغ<span class="sub">SAR incl. VAT</span></th><th>الحالة<span class="sub">Status</span></th><th></th></tr></thead>
+<tbody>
+<tr><td class="mono">INV-26-1182<span class="sub">03 Nov</span></td><td class="mono">TRB 3306<span class="sub">ورشة الدمام · JC-26-0371</span></td><td><span class="chip c-b">معتمدة · Cleared</span></td><td class="num">4,140.00</td><td><span class="chip c-n">غير مسددة · Unpaid</span></td><td><a href="#">اعتراض · Dispute</a></td></tr>
+<tr><td class="mono">INV-26-1207<span class="sub">09 Nov</span></td><td class="mono">FRT 2290<span class="sub">ورشة السلي · JC-26-0352</span></td><td><span class="chip c-b">معتمدة · Cleared</span></td><td class="num">12,075.00</td><td><span class="chip c-n">غير مسددة · Unpaid</span></td><td><a href="#">اعتراض · Dispute</a></td></tr>
+<tr><td class="mono">INV-26-1231<span class="sub">14 Nov</span></td><td class="mono">HDF 5518<span class="sub">ورشة الملز · JC-26-0402</span></td><td><span class="chip c-b">معتمدة · Cleared</span></td><td class="num">2,726.25</td><td><span class="chip c-bs">أُلغيت بإشعار دائن · Credited</span><span class="sub"><span class="mono">CN-26-0041</span> · billed twice</span></td><td></td></tr>
+<tr style="background: #FFF0E4"><td class="mono">INV-26-1260<span class="sub">21 Nov</span></td><td class="mono">KLM 1190<span class="sub">ورشة السلي · JC-26-0431</span></td><td><span class="chip c-b">معتمدة · Cleared</span></td><td class="num">8,050.00</td><td><span class="chip c-o">اعتراض قيد المراجعة · Dispute open</span><span class="sub">Line 3: labour hours</span></td><td><a href="#dispute">عرض · View</a></td></tr>
+<tr><td class="mono">INV-26-1288<span class="sub">26 Nov</span></td><td class="mono">ANB 7302<span class="sub">ورشة الملز · JC-26-0397</span></td><td><span class="chip c-b">معتمدة · Cleared</span></td><td class="num">17,865.00</td><td><span class="chip c-n">غير مسددة · Unpaid</span></td><td><a href="#">اعتراض · Dispute</a></td></tr>
+</tbody>
+</table>
+</div>
+<div id="dispute" style="margin: 20px 24px 24px; padding: 16px; border: 1px solid #DCE3EC; border-radius: 12px; display: flex; flex-direction: column; gap: 12px">
+<b>اعتراض على <span class="mono">INV-26-1260</span> · Dispute</b>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+<label class="fld">البند · Line<select><option>٣ · عمالة كهرباء ٤ ساعات · Electrical labour 4 h</option></select></label>
+<label class="fld">السبب · Reason<select><option>ساعات أكثر من المعتمد · More hours than approved</option><option>مكرر · Billed twice</option><option>لم يُنفذ · Not done</option></select></label>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 20px; color: #5B6878">الفاتورة المعتمدة من زاتكا لا تُعدل؛ إن قُبل الاعتراض تصدر الورشة إشعاراً دائناً. باقي الفاتورة يبقى مستحقاً. · A cleared invoice is never edited: if the garage accepts, it issues a credit note. The rest of the invoice stays due.</p>
+</div>
+</section>
+
+<aside id="pay" class="card" style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 14px" aria-label="Pay">
+<h2 class="h2">السداد<span class="sub">Make a payment</span></h2>
+<label class="rad"><input type="radio" name="amt" checked> <span>المتأخر فقط · Overdue only <span class="mono">6,120.00</span></span></label>
+<label class="rad"><input type="radio" name="amt"> <span>الرصيد كاملاً · Full balance <span class="mono">48,250.00</span></span></label>
+<label class="rad"><input type="radio" name="amt"> <span>مبلغ آخر · Other amount</span></label>
+<label class="fld">طريقة الدفع · Method<select><option>تحويل بنكي · Bank transfer</option><option>سداد · SADAD</option><option>مدى · mada</option></select></label>
+<label class="fld">رقم المرجع · Transfer reference<input type="text" value="TRF-55120931" style="font-family: 'JetBrains Mono', ui-monospace, monospace"></label>
+<label class="fld">إيصال التحويل · Receipt<input type="file"></label>
+<button class="btn btn-p" type="button">تأكيد السداد · Confirm payment</button>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: #5B6878">يُخصص المبلغ على أقدم الفواتير أولاً ما لم تحدد غير ذلك. · Applied to the oldest invoices first unless you choose.</p>
+</aside>
+</div>
+</main>
+</div>
+
+
+</body>
+</html>

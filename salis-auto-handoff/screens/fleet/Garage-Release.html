@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>On-account release</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@600&amp;family=Montserrat:wght@700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A5ED7}a:hover{color:#0A4FB8}
+.side{flex:1 1 240px;background:#0B1F3B;color:#FFFFFF;padding:24px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px}
+.main{flex:999 1 560px;min-width:0;padding:24px 40px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px}
+.nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:#C9D6E8;text-decoration:none;font-size:14px;font-weight:600;box-sizing:border-box}
+.nav:hover{color:#FFFFFF}
+.nav.on{background:#16325A;color:#FFFFFF;border-inline-start:3px solid #0BB3FF}
+.grp{padding:16px 12px 4px;font-size:12px;line-height:16px;color:#97A6B8;font-weight:600}
+.card{background:#FFFFFF;border:1px solid #DCE3EC;border-radius:12px;padding:24px;box-sizing:border-box;min-width:0}
+.h2{margin:0;font-family:'Montserrat','Noto Sans Arabic',system-ui,sans-serif;font-size:20px;line-height:28px;color:#0B1F3B}
+.sub{display:block;font-size:12px;line-height:16px;color:#5B6878;font-weight:400}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:600;font-size:14px}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.c-n{background:#E8EEF6;color:#16202E}.c-b{background:#E3EEFD;color:#0A4FB8}.c-bs{background:#0A5ED7;color:#FFFFFF}.c-o{background:#FFF0E4;color:#A84A0C}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;font:600 14px/20px 'Inter','Noto Sans Arabic',system-ui,sans-serif;border:1px solid #DCE3EC;background:#FFFFFF;color:#16202E;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.btn-p{background:#F97316;border-color:#F97316;color:#1E0D00}
+.btn-b{background:#0A5ED7;border-color:#0A5ED7;color:#FFFFFF}
+.gate{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #DCE3EC;font-size:14px;line-height:20px}
+.ok,.no{flex:0 0 24px;height:24px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.ok{background:#0A5ED7;color:#FFFFFF}
+.no{background:#F97316;color:#1E0D00}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:20px;font-weight:600}
+.fld input,.fld select,.fld textarea{min-height:44px;border:1px solid #DCE3EC;border-radius:8px;padding:10px 12px;font:400 14px/20px 'Inter','Noto Sans Arabic',system-ui,sans-serif;color:#16202E;background:#FFFFFF;box-sizing:border-box;width:100%}
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+
+
+<div dir="rtl" style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F3F6FA; color: #16202E; font-family: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif; font-size: 15px; line-height: 24px">
+
+<nav class="side" aria-label="Garage">
+<div style="padding: 4px 12px 16px; font-family: 'Montserrat', 'Noto Sans Arabic', system-ui, sans-serif; font-weight: 700; font-size: 20px; line-height: 28px"><span style="color: #FFFFFF">SALIS</span> <span style="color: #0BB3FF">AUTO</span><span style="display: block; font-size: 13px; line-height: 20px; color: #C9D6E8; font-weight: 600">سلس اوتو · ورشة السلي</span></div>
+<span class="grp">الورشة · Workshop</span>
+<a class="nav" href="Garage-CheckIn.html">الاستقبال · Reception</a>
+<a class="nav" href="Garage-Estimate.html">التقديرات · Estimates</a>
+<a class="nav" href="Garage-Repair-QC.html">أوامر العمل · Job cards</a>
+<a class="nav on" href="Garage-Release.html">التسليم · Release</a>
+<span class="grp">العملاء · Customers</span>
+<a class="nav" href="#">العملاء والأساطيل · Customers &amp; fleets</a>
+<span class="grp">المالية · Finance</span>
+<a class="nav" href="Finance-Billing.html">فوترة الأساطيل · Fleet billing</a>
+</nav>
+
+<main class="main">
+<header>
+<h1 style="margin: 0; font-family: 'Montserrat', 'Noto Sans Arabic', system-ui, sans-serif; font-size: 34px; line-height: 44px; color: #0B1F3B">تسليم مركبات الأسطول</h1>
+<p style="margin: 0; color: #5B6878; font-size: 14px">Fleet release · fleet job cards leave on account (D-221); every stage gate must be green first</p>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section class="card" style="flex: 1 1 480px; display: flex; flex-direction: column; gap: 16px" aria-label="Release allowed">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center">
+<h2 class="h2"><span class="mono" style="font-size: 18px">JC-26-0388 · GHK 8840</span><span class="sub">Ford Transit 2022 · Demo Fleet Co.</span></h2>
+<span class="chip c-bs">يمكن التسليم · Can release</span>
+</div>
+<div>
+<div class="gate"><span class="ok" aria-label="passed">✓</span><span>كل البنود معتمدة من الأسطول<span class="sub">All lines approved by the fleet · incl. 1 supplement</span></span></div>
+<div class="gate"><span class="ok" aria-label="passed">✓</span><span>فحص الجودة ٦ من ٦<span class="sub">QC 6 of 6 passed · round 2</span></span></div>
+<div class="gate"><span class="ok" aria-label="passed">✓</span><span>القطع مصروفة ومطابقة<span class="sub">All parts issued and matched to the job card</span></span></div>
+<div class="gate"><span class="ok" aria-label="passed">✓</span><span>الائتمان متاح: <span class="mono">60,325 / 150,000</span> بعد هذه الفاتورة<span class="sub">Credit available after this invoice of SAR 12,075.00</span></span></div>
+<div class="gate" style="border-bottom: 0"><span class="ok" aria-label="passed">✓</span><span>الحساب غير موقوف<span class="sub">Account not on hold</span></span></div>
+</div>
+
+<div style="padding: 16px; border-radius: 12px; background: #F3F6FA; display: flex; flex-direction: column; gap: 12px">
+<b style="font-size: 14px">التحقق من المستلم · Who is collecting</b>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px">
+<label class="fld">اسم السائق · Driver<input type="text" value="فهد الدوسري"></label>
+<label class="fld">رمز الاستلام من الأسطول · Fleet pickup code<input type="text" value="4417" style="font-family: 'JetBrains Mono', ui-monospace, monospace"></label>
+</div>
+<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><span class="chip c-o">سائق مختلف عن المسلِّم · Not the drop-off driver</span><span class="chip c-b">الرمز صحيح · Code matches</span></div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<button class="btn btn-p" type="button">إصدار تصريح خروج على الحساب · Issue gate pass on account</button>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 20px; color: #5B6878">عند الإصدار: تُنشأ فاتورة B2B وتُرسل لزاتكا للاعتماد، وتُضاف لكشف الأسطول، ويُبلغ الأسطول. · On issue: a B2B invoice is created and sent to ZATCA for clearance, added to the fleet statement, and the fleet is notified.</p>
+</section>
+
+<section class="card" style="flex: 1 1 480px; display: flex; flex-direction: column; gap: 16px; border-color: #F97316" aria-label="Release blocked">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center">
+<h2 class="h2"><span class="mono" style="font-size: 18px">JC-26-0409 · SDK 6631</span><span class="sub">Toyota Land Cruiser 2021 · Demo Fleet B</span></h2>
+<span class="chip c-o">التسليم موقوف · Release blocked</span>
+</div>
+<div>
+<div class="gate"><span class="ok" aria-label="passed">✓</span><span>كل البنود معتمدة<span class="sub">All lines approved</span></span></div>
+<div class="gate"><span class="ok" aria-label="passed">✓</span><span>فحص الجودة ٦ من ٦<span class="sub">QC 6 of 6 passed</span></span></div>
+<div class="gate"><span class="no" aria-label="failed">!</span><span><b style="color: #A84A0C">تجاوز حد الائتمان</b>: <span class="mono">83,900 / 80,000</span> بعد هذه الفاتورة<span class="sub">Credit limit exceeded by SAR 3,900.00 with this invoice of 7,245.00</span></span></div>
+<div class="gate" style="border-bottom: 0"><span class="no" aria-label="failed">!</span><span><b style="color: #A84A0C">كشف متأخر ٣٢ يوماً</b><span class="sub">A statement is 32 days overdue</span></span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<b style="font-size: 14px">ما يمكن فعله · What you can do</b>
+<button class="btn btn-b" type="button" style="justify-content: flex-start">طلب استثناء من المالية · Ask finance to approve this release</button>
+<button class="btn" type="button" style="justify-content: flex-start">تحصيل المبلغ الآن · Take payment now and release as paid</button>
+<button class="btn" type="button" style="justify-content: flex-start">إبقاء المركبة وإبلاغ الأسطول · Keep the vehicle and notify the fleet</button>
+</div>
+
+<div style="padding: 12px 16px; border-radius: 8px; background: #FFF0E4; color: #A84A0C; font-size: 13px; line-height: 20px">طلب الاستثناء أُرسل لـ «المالية» · Override request sent to finance · 29 Nov 16:12 · بانتظار الرد · waiting</div>
+<p style="margin: 0; font-size: 13px; line-height: 20px; color: #5B6878">لا يُصدر تصريح خروج حتى يُعتمد الاستثناء أو يُدفع المبلغ. · No gate pass until the override is approved or the amount is paid.</p>
+</section>
+</div>
+</main>
+</div>
+
+
+</body>
+</html>
