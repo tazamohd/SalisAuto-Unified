@@ -884,7 +884,17 @@ export async function customerTracker(tx: Tx, customerId: string | null | undefi
   const [deductibleInvoice] = await tx
     .select({ id: invoices.id, subtotalHalalas: invoices.subtotalHalalas, discountHalalas: invoices.discountHalalas, taxHalalas: invoices.taxHalalas, totalHalalas: invoices.totalHalalas })
     .from(invoices)
-    .where(and(eq(invoices.jobCardId, job.id), eq(invoices.customerId, job.customerId as string), isNull(invoices.deletedAt), sql`${invoices.status} <> 'cancelled'`))
+    .where(
+      and(
+        eq(invoices.jobCardId, job.id),
+        eq(invoices.customerId, job.customerId as string),
+        isNull(invoices.deletedAt),
+        sql`${invoices.status} <> 'cancelled'`,
+        /* The policyholder sees an invoice only once ZATCA has it; before
+         * that, the rule's split below (never a draft's totals). */
+        payerVisibleInvoice(),
+      ),
+    )
     .limit(1)
   const at: Record<string, string | null> = {
     checked_in: iso(job.createdAt),

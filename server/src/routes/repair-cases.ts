@@ -1452,6 +1452,9 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
   app.post('/repair-cases/:id/payments', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'e')
+    /* Recording money is a payments edit, not a claim edit: advisor holds
+     * insurance:e and payments:vc, so payments:e is what keeps it out. */
+    requirePermission(principal, 'payments', 'e')
     const parsed = repairCasePaymentBody.safeParse(request.body)
     if (!parsed.success) throw badRequest("Expected { kind: 'insurer' | 'deductible' }.", 'kind')
     const { id } = request.params as { id: string }

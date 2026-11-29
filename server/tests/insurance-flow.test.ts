@@ -223,12 +223,13 @@ describe('the claim, the insurer, release and settlement', () => {
   let customerInvoiceId: string
 
   let photoId: string
+  let saved: { storageKey: string; sizeBytes: number }
 
   it('I1: refuses an unreachable deductible, an insurer with no assessor, and edits after submission', async () => {
     ;({ jobId, estimateId, version } = await insuranceCard())
     /* A damage photo already on the card (inspection evidence). */
     photoId = ulid()
-    const saved = await createLocalMediaStore(harness.env.MEDIA_STORAGE_DIR).save({
+    saved = await createLocalMediaStore(harness.env.MEDIA_STORAGE_DIR).save({
       orgId: SEED.orgId,
       mimeType: 'image/jpeg',
       bytes: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0xff, 0xd9]),
@@ -309,7 +310,12 @@ describe('the claim, the insurer, release and settlement', () => {
     const otherInsurer = await send('GET', `/portal/insurer/claims/${claimId}/photos/${photoId}`, assessor2)
     expect(otherInsurer.statusCode).toBe(404)
     bilingual(otherInsurer)
-    const foreign = await send('GET', `/portal/insurer/claims/${claimId}/photos/${ulid()}`, assessor1)
+    /* A real photo, but of another job card. */
+    const elsewhere = await insuranceCard()
+    const foreignId = ulid()
+    await platformSql((q) => q`insert into inspection_media (id, org_id, branch_id, finding_id, job_card_id, kind, stage, storage_key, mime_type, size_bytes)
+                               values (${foreignId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${ulid()}, ${elsewhere.jobId}, 'photo', 'before', ${saved.storageKey}, 'image/jpeg', ${saved.sizeBytes})`)
+    const foreign = await send('GET', `/portal/insurer/claims/${claimId}/photos/${foreignId}`, assessor1)
     expect(foreign.statusCode).toBe(404)
     expect(bilingual(foreign).field).toBe('mediaId')
     expect((await send('GET', `/portal/insurer/claims/${claimId}/photos/${photoId}`, owner)).statusCode).toBe(403)
@@ -434,7 +440,8 @@ describe('the claim, the insurer, release and settlement', () => {
     const lines = await platformSql((q) => q`select description from invoice_lines where invoice_id = ${b2b.id}`)
     expect(lines.map((l) => l.description)).not.toContain('Re-align bumper')
     const raised = (await send('GET', `/portal/customer/claims/${claimId}`, policyholder)).json() as { deductibleInvoiceId: string; deductibleTotals: object }
-    expect(raised).toMatchObject({ deductibleInvoiceId: b2c.id, deductibleTotals: { subtotalHalalas: 43_478, vatHalalas: 6_522, totalHalalas: 50_000 } })
+    /* A draft is never shown to the policyholder: the rule's split stands in. */
+    expect(raised).toMatchObject({ deductibleInvoiceId: null, deductibleTotals: { subtotalHalalas: 43_478, vatHalalas: 6_522, totalHalalas: 50_000 } })
     insurerInvoiceId = String(b2b.id)
     customerInvoiceId = String(b2c.id)
 
@@ -468,6 +475,8 @@ describe('the claim, the insurer, release and settlement', () => {
                                                      join insurance_claims c on c.deductible_payment_id = a.payment_id
                                                     where c.id = ${claimId} and a.invoice_id = ${customerInvoiceId}`)
     expect(allocations.map((a) => Number(a.amount_halalas))).toEqual([50_000])
+    const tracker = (await send('GET', `/portal/customer/claims/${claimId}`, policyholder)).json() as { deductibleInvoiceId: string | null; deductibleTotals: object }
+    expect(tracker).toMatchObject({ deductibleInvoiceId: customerInvoiceId, deductibleTotals: { subtotalHalalas: 43_478, vatHalalas: 6_522, totalHalalas: 50_000 } })
   })
 
   it('I3: settlement lists the insurer invoice; a remittance allocates through billing', async () => {
@@ -507,6 +516,11 @@ describe('supplements and the surveyor', () => {
     expect(put.statusCode, put.body).toBe(200)
     const submitted = await send('POST', `/jobs/${jobId}/insurance-claim/submit`, advisor, {})
     expect(submitted.statusCode, submitted.body).toBe(200)
+    /* Fix loop 2: working claims is not taking money — both pay routes need payments:c. */
+    const pay = await send('POST', `/insurance-claims/${ulid()}/pay`, advisor, {})
+    expect(pay.statusCode, pay.body).toBe(403)
+    const repairPay = await send('POST', `/repair-cases/${ulid()}/payments`, advisor, { kind: 'insurer' })
+    expect(repairPay.statusCode, repairPay.body).toBe(403)
     const claimId = (submitted.json() as { claim: { claimId: string } }).claim.claimId
     const review = (await send('GET', `/portal/insurer/claims/${claimId}`, assessor1)).json() as { lines: { lineId: string }[] }
     const surveyor = await send('POST', `/portal/insurer/claims/${claimId}/decision`, assessor1, { action: 'request_surveyor', reason: 'Check the frame' })

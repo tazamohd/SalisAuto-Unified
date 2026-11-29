@@ -302,6 +302,9 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
      * the control; settlement follows it. `insurance:e`, which the accountant
      * holds. */
     requirePermission(principal, CLAIM_MODULE, 'e')
+    /* Marking money received is a payment: `insurance:e` alone (an advisor
+     * holds it to work claims) is not enough, and payments:c is held by advisor too, so payments:e. */
+    requirePermission(principal, 'payments', 'e')
     const { id } = request.params as { id: string }
 
     return withTenant(deps.db, principal, async (tx) => {
