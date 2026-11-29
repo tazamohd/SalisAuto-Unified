@@ -463,13 +463,17 @@ export const ROLES=[
 // module -> allowed actions per role. "" = no access (nav item hidden entirely)
 export const PERMS={
  dashboard:      {owner:"vx",manager:"vx",advisor:"v",technician:"v",qc:"v",parts:"v",accountant:"vx",hr:"v",frontdesk:"v",callcenter:"v",procurement:"v",superadmin:"vx",test:"vcedax"},
- jobcards:       {owner:"vcedax",manager:"vcedax",advisor:"vcea",technician:"ve",qc:"va",parts:"v",accountant:"vx",frontdesk:"vc",callcenter:"v",customer:"v",superadmin:"v",test:"vcedax"},
+ // Role-handoff audit (23 Nov 2026), mirrored from packages/contract/src/rbac.ts,
+ // which carries the reasoning: frontdesk jobcards vc->vce (completing check-in
+ // is a jobcards:e transition), parts procurement vc->vce (receiving stock is
+ // procurement:e), technician customers/estimates v->'' (its portal reads neither).
+ jobcards:       {owner:"vcedax",manager:"vcedax",advisor:"vcea",technician:"ve",qc:"va",parts:"v",accountant:"vx",frontdesk:"vce",callcenter:"v",customer:"v",superadmin:"v",test:"vcedax"},
  appointments:   {owner:"vcedax",manager:"vcedax",advisor:"vced",technician:"v",qc:"",parts:"",accountant:"",hr:"",frontdesk:"vced",callcenter:"vced",procurement:"",customer:"vc",superadmin:"v",test:"vcedax"},
- estimates:      {owner:"vcedax",manager:"vceax",advisor:"vce",technician:"v",qc:"",parts:"v",accountant:"vx",frontdesk:"v",callcenter:"v",customer:"v",superadmin:"v",test:"vcedax"},
- customers:      {owner:"vcedax",manager:"vcedx",advisor:"vce",technician:"v",qc:"",parts:"",accountant:"vx",hr:"",frontdesk:"vce",callcenter:"vce",procurement:"",superadmin:"v",test:"vcedax"},
+ estimates:      {owner:"vcedax",manager:"vceax",advisor:"vce",technician:"",qc:"",parts:"v",accountant:"vx",frontdesk:"v",callcenter:"v",customer:"v",superadmin:"v",test:"vcedax"},
+ customers:      {owner:"vcedax",manager:"vcedx",advisor:"vce",technician:"",qc:"",parts:"",accountant:"vx",hr:"",frontdesk:"vce",callcenter:"vce",procurement:"",superadmin:"v",test:"vcedax"},
  vehicles:       {owner:"vcedax",manager:"vcedx",advisor:"vce",technician:"v",qc:"v",parts:"",accountant:"v",frontdesk:"vce",callcenter:"v",customer:"v",superadmin:"v",test:"vcedax"},
  inventory:      {owner:"vcedax",manager:"vcedax",advisor:"v",technician:"v",qc:"",parts:"vcedax",accountant:"vx",procurement:"vcex",superadmin:"v",test:"vcedax"},
- procurement:    {owner:"vcedax",manager:"vcax",advisor:"",technician:"",qc:"",parts:"vc",accountant:"vax",procurement:"vcedax",supplier:"v",superadmin:"v",test:"vcedax"},
+ procurement:    {owner:"vcedax",manager:"vcax",advisor:"",technician:"",qc:"",parts:"vce",accountant:"vax",procurement:"vcedax",supplier:"v",superadmin:"v",test:"vcedax"},
  invoices:       {owner:"vcedax",manager:"vceax",advisor:"vc",technician:"",qc:"",parts:"",accountant:"vcedax",frontdesk:"vc",callcenter:"v",customer:"v",superadmin:"v",test:"vcedax"},
  payments:       {owner:"vcedax",manager:"vcax",advisor:"vc",technician:"",qc:"",parts:"",accountant:"vcedax",frontdesk:"vc",callcenter:"",superadmin:"v",test:"vcedax"},
  accounting:     {owner:"vax",manager:"vx",accountant:"vcedax",superadmin:"v",test:"vcedax"},

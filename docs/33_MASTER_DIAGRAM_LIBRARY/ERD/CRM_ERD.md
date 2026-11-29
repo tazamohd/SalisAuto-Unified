@@ -8,7 +8,7 @@
 
 # CRM ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-11-29 · 5 tables
 
 ### CRM
 
@@ -17,6 +17,8 @@ erDiagram
   leads {
     varchar id PK
     varchar name
+    varchar phone
+    varchar email
     varchar company
     bigint value_halalas
     varchar source

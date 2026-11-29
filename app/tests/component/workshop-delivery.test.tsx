@@ -70,10 +70,12 @@ describe('WorkshopDelivery (fixture build)', () => {
   })
 
   it('will not claim a delivery it cannot persist', async () => {
-    /* Frontdesk, not advisor: the advisor holds `jobcards:e` and may deliver,
+    /* Callcenter, not advisor: the advisor holds `jobcards:e` and may deliver,
      *  so the refusal this test pins belongs to a role the matrix actually
-     *  withholds the action from — frontdesk reads and creates, never edits. */
-    renderWithProviders(<WorkshopDelivery />, { role: 'frontdesk', route: '/x?id=A3F8B2C1' })
+     *  withholds the action from — callcenter reads job cards, never edits.
+     *  (frontdesk was this case until the role-handoff audit of 23 Nov 2026
+     *  granted it `e` so reception can complete check-in.) */
+    renderWithProviders(<WorkshopDelivery />, { role: 'callcenter', route: '/x?id=A3F8B2C1' })
     await screen.findByRole('heading', { name: /Vehicle Delivery/ })
     expect(
       await screen.findByText(/does not hold edit on job cards, or no API is configured/)

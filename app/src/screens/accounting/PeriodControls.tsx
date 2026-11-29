@@ -4,6 +4,7 @@ import { Select } from '@/components/ui/Select'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import type { PeriodQuery, StatementPeriod } from '@/data/repository'
+import { riyadhYear } from '@/lib/riyadhDate'
 
 /** Period selection shared by the pack-AA finance and BI screens.
  *
@@ -33,7 +34,9 @@ export function PeriodPicker({
   currentYear?: number
 }) {
   const { t } = usePreferences()
-  const latest = currentYear ?? new Date().getUTCFullYear()
+  /* Riyadh's year, not UTC's — on New Year's Eve the two disagree for three
+   * hours, and the picker would be missing the year the workshop is in. */
+  const latest = currentYear ?? riyadhYear()
   const years = [0, 1, 2, 3, 4].map((back) => latest - back)
   return (
     <label className="inline-flex items-center gap-2">

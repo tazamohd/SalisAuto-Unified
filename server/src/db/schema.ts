@@ -4493,7 +4493,7 @@ export const employees = pgTable(
     hireDate: date('hire_date'),
     status: varchar('status', { length: 16 }).notNull().default('active'),
     salaryHalalas: money('salary_halalas').notNull().default(0),
-    /* KSA HR master data (audit H7, `drizzle/0174`). `national_id` and `iban`
+    /* KSA HR master data (audit H7, `drizzle/0169_employee_ksa_fields.sql`). `national_id` and `iban`
      * are **sealed at rest** (OC-02, `security/encrypted-fields.ts`), hence
      * `text` — ciphertext outgrows a varchar ceiling; the caller-facing limit
      * lives in `packages/contract`. Shape-validated master data only: no GOSI,

@@ -5001,4 +5001,50 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The sell price is below the cost price, so every sale of this part loses money. You can still save it if that is intended.": "سعر البيع أقل من سعر التكلفة، لذا كل عملية بيع لهذا الصنف تخسر مالًا. لا يزال بإمكانك الحفظ إذا كان ذلك مقصودًا.",
   "This price is below the part’s cost": "هذا السعر أقل من تكلفة الصنف",
   "every sale at it loses money. You can still save it if that is intended.": "كل عملية بيع به تخسر مالًا. لا يزال بإمكانك الحفظ إذا كان ذلك مقصودًا.",
+
+  // ── Audit O1–O4 (2026-11): the Odoo import screen ──────────────────────────
+  // Opt-in renames of existing groups and accounts, and the accountant's commit.
+  "The file renames groups or accounts that already exist. They keep their current names unless you apply the renames below.":
+    "يعيد الملف تسمية مجموعات أو حسابات موجودة بالفعل. تبقى بأسمائها الحالية ما لم تطبّق إعادة التسمية أدناه.",
+  "Apply the renames listed above": "تطبيق إعادة التسمية المذكورة أعلاه",
+  "You can check a file, but importing needs the accounting or admin create permission.":
+    "يمكنك فحص ملف، لكن الاستيراد يتطلب صلاحية الإنشاء في المحاسبة أو الإدارة.",
+
+  // ── Live audit · HR/payroll row (2026-11) ───────────────────────────────────
+  // Month-range validation on the payroll period, generated payroll lines, the
+  // draft run's running total, the leave-request form, the technician clock
+  // records on the Timesheets screen, and the staff↔login link.
+  "The month must be between 01 and 12.": "يجب أن يكون الشهر بين 01 و12.",
+  "Net of lines so far": "صافي البنود حتى الآن",
+  "Generate lines": "توليد البنود",
+  "Generating...": "جارٍ التوليد...",
+  "Lines generated": "تم توليد البنود",
+  "added": "أُضيفت",
+  "already on the run": "موجودون في المسيّر مسبقًا",
+  "Cannot generate lines for this run": "تعذّر توليد البنود لهذا المسيّر",
+  "Generating lines failed": "فشل توليد البنود",
+  "Your role cannot add payroll lines": "لا يسمح دورك بإضافة بنود رواتب",
+  "New request": "طلب جديد",
+  "Your role cannot submit a leave request": "لا يسمح دورك بتقديم طلب إجازة",
+  "New leave request": "طلب إجازة جديد",
+  "Submit request": "تقديم الطلب",
+  "Submitting...": "جارٍ التقديم...",
+  "Leave type": "نوع الإجازة",
+  "First day": "أول يوم",
+  "Last day": "آخر يوم",
+  "The leave ends before it starts. Swap the dates.": "تنتهي الإجازة قبل أن تبدأ. بدّل التاريخين.",
+  "— counted from the dates, both days included.": "— محسوبة من التاريخين، واليومان مشمولان.",
+  "No employees are loaded to request leave for.": "لا يوجد موظفون محمّلون لطلب إجازة لهم.",
+  "Leave request submitted": "تم تقديم طلب الإجازة",
+  // "Could not submit the request" already lives in the overrides shard.
+  "Technician clock records": "سجلات ساعة دوام الفنيين",
+  "Punches from the technician time clock, matched to the staff directory through the linked login account.": "تسجيلات من ساعة دوام الفنيين، مطابقة مع دليل الموظفين عبر حساب الدخول المرتبط.",
+  "Loading clock records...": "جارٍ تحميل سجلات الدوام...",
+  "No clock records here": "لا توجد سجلات دوام هنا",
+  "No linked technician has punched the clock in this window.": "لم يسجّل أي فني مرتبط دوامه في هذه الفترة.",
+  "punches in this window belong to logins no employee record carries. Link the account on the staff directory to attribute them.": "تسجيلات في هذه الفترة تعود لحسابات دخول لا يحملها أي سجل موظف. اربط الحساب في دليل الموظفين لنسبتها.",
+  "Login account": "حساب الدخول",
+  "No login account": "بدون حساب دخول",
+  "Optional. Linking the login attributes technician clock punches to this employee.": "اختياري. ربط حساب الدخول ينسب تسجيلات دوام الفني إلى هذا الموظف.",
+  "The accounts list could not be loaded. The employee can be added without a login and linked later.": "تعذّر تحميل قائمة الحسابات. يمكن إضافة الموظف بدون حساب دخول وربطه لاحقًا.",
 }

@@ -2554,7 +2554,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       salaryHalalas: count(row.salaryHalalas),
       /* BLK-013 pack U: the linked login, if any. */
       userId: row.userId ?? null,
-      /* KSA HR master data (audit H7, drizzle/0174). National ID and IBAN are
+      /* KSA HR master data (audit H7, drizzle/0169_employee_ksa_fields.sql). National ID and IBAN are
        * sealed at rest (OC-02) and opened here; the IBAN additionally stays
        * nullable because the `Bank account details` REDACTIONS entry nulls it
        * on the wire for the roles that rule names (hr among them). */
@@ -4428,7 +4428,7 @@ export const REDACTIONS: Readonly<Record<string, readonly { ruleField: string; r
    * redacting one without the other would leak the value in the string. */
   employees: [
     { ruleField: 'Employee salary', rowKeys: ['salary'] },
-    /* Audit H7 (drizzle/0174): the WPS salary IBAN. Nulled on the wire even
+    /* Audit H7 (drizzle/0169_employee_ksa_fields.sql): the WPS salary IBAN. Nulled on the wire even
      * for hr, per the authorization matrix — hr enters it, finance reads it. */
     { ruleField: 'Bank account details', rowKeys: ['iban'] },
   ],

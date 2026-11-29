@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-21",
+  "generatedAt": "2026-11-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -48,10 +48,10 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 471,
-    "screensTotal": 471,
-    "endpointsMapped": 1558,
-    "endpointsTotal": 1558
+    "screensMapped": 473,
+    "screensTotal": 473,
+    "endpointsMapped": 1561,
+    "endpointsTotal": 1561
   },
   "capabilities": [
     {
@@ -464,7 +464,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 34,
+      "endpointCount": 35,
       "endpoints": [
         "API-CUSTOMERS-GET-LIST",
         "API-CUSTOMERS-POST-LIST",
@@ -476,6 +476,7 @@
         "API-CUSTOMERS-POSTBULK-DELETE",
         "API-CUSTOMERS-POSTBULK-UPDATE",
         "API-CUSTOMERS-GETEXPORT",
+        "API-GET-CUSTOMERS-REPORTS-SUMMARY",
         "API-FLEETS-GET-LIST",
         "API-FLEETS-POST-LIST",
         "API-FLEETS-DELETEID",
@@ -521,7 +522,6 @@
         "superadmin",
         "manager",
         "advisor",
-        "technician",
         "accountant",
         "frontdesk",
         "callcenter",
@@ -1441,7 +1441,7 @@
       ],
       "objective": "OBJ-CAPACITY",
       "objectiveName": "Use technician capacity well",
-      "endpointCount": 130,
+      "endpointCount": 132,
       "endpoints": [
         "API-GET-COMMISSIONS-RULES",
         "API-POST-COMMISSIONS-RULES",
@@ -1456,6 +1456,7 @@
         "API-EMPLOYEES-POSTBULK-DELETE",
         "API-EMPLOYEES-POSTBULK-UPDATE",
         "API-EMPLOYEES-GETEXPORT",
+        "API-GET-HR-REPORTS-TECHNICIAN-CLOCK",
         "API-GET-HR-REPORTS-TIMESHEET-SUMMARY",
         "API-GET-JOB-TIMER-CURRENT",
         "API-POST-JOB-TIMER-PAUSE",
@@ -1492,6 +1493,7 @@
         "API-PAYROLLRUNS-DELETEID",
         "API-PAYROLLRUNS-GETID",
         "API-PAYROLLRUNS-PATCHID",
+        "API-POST-PAYROLL-RUNS-ID-GENERATE-LINES",
         "API-GET-PAYROLL-RUNS-ID-HISTORY",
         "API-POST-PAYROLL-RUNS-ID-POST",
         "API-PAYROLLRUNS-POSTBULK-DELETE",
@@ -1574,13 +1576,15 @@
         "API-TRAININGENROLMENTS-POSTBULK-UPDATE",
         "API-TRAININGENROLMENTS-GETEXPORT"
       ],
-      "screenCount": 22,
+      "screenCount": 24,
       "screens": [
         "D-Departments",
         "D-HRPayroll",
         "D-TechnicianKB",
         "D-Technicians",
         "D-TechnicianSchedule",
+        "D-Technician-Portal-Job-Timer",
+        "D-Supervisor-Job-Timer-Approvals",
         "F-092",
         "F-096",
         "F-099",
@@ -1599,7 +1603,7 @@
         "F-144",
         "F-208"
       ],
-      "dataBackedScreens": 20,
+      "dataBackedScreens": 22,
       "entities": [
         "employees",
         "leaveRequests",

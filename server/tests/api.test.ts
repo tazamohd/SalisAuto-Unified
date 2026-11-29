@@ -85,11 +85,13 @@ describe('authorization is re-checked on the server', () => {
     expect(response.json().error.code).toBe('forbidden')
   })
 
-  it('redacts customer contact details from a technician on the wire, not just in the client', async () => {
-    // A technician holds `v` on customers, so the read is allowed — but
-    // FIELD_RULES hides "Customer contact details" from that role. The client
-    // hid the column; the API used to ship phone and email in the row anyway.
-    // §36: the wire is the boundary, so the value must be gone here.
+  it('refuses a technician the customer book outright, and ships the contact to the owner', async () => {
+    // A technician used to hold `v` on customers, with FIELD_RULES hiding
+    // "Customer contact details" on the wire. The role-handoff audit (23 Nov
+    // 2026) revoked the grant entirely: the technician portal fetches no
+    // customers, and `v` still exposed every customer's spend totals through
+    // this router. The refusal is now at the module gate — the field rule
+    // remains as defence-in-depth should a hidden role ever regain view.
     const [tech, owner] = await Promise.all([
       harness.token('technician'),
       harness.token('owner'),
@@ -99,13 +101,8 @@ describe('authorization is re-checked on the server', () => {
       url: '/api/v1/customers?pageSize=5',
       headers: { authorization: `Bearer ${tech}` },
     })
-    expect(asTech.statusCode, asTech.body).toBe(200)
-    const techRows = asTech.json().rows as Array<Record<string, unknown>>
-    expect(techRows.length).toBeGreaterThan(0)
-    for (const row of techRows) {
-      expect(row.phone, 'phone leaked to a technician').toBeNull()
-      expect(row.email, 'email leaked to a technician').toBeNull()
-    }
+    expect(asTech.statusCode, asTech.body).toBe(403)
+    expect(asTech.json().error.code).toBe('forbidden')
     // The owner, who is not in the rule's hidden list, still sees the contact.
     const asOwner = await harness.app.inject({
       method: 'GET',

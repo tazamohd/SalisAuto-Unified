@@ -9,7 +9,7 @@ import { StatusChip } from '@/components/ui/StatusChip'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { callCenterApi, RepositoryError, type CallLogFollowUps } from '@/data/repository'
-import { localIsoDate } from '../call-log'
+import { riyadhToday } from '@/lib/riyadhDate'
 import { KEYS } from './shared'
 
 /** Today's follow-up queue from the call log, read-only here: resolving and
@@ -17,7 +17,9 @@ import { KEYS } from './shared'
 export function FollowUps() {
   const { t } = usePreferences()
   const { can } = useSession()
-  const [today] = useState(() => localIsoDate())
+  /* The workshop's calendar date (Asia/Riyadh), as on the Agent Console — a
+   * device west of Riyadh would otherwise ask the queue for yesterday. */
+  const [today] = useState(() => riyadhToday())
   const queue = useQuery<CallLogFollowUps, RepositoryError>({
     queryKey: [...KEYS.followUps, today],
     queryFn: () => callCenterApi!.followUps(today),

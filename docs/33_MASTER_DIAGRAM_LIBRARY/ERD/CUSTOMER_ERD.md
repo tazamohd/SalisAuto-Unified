@@ -8,7 +8,7 @@
 
 # CUSTOMER ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-19 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-11-29 · 5 tables
 
 ### CUSTOMER
 
@@ -34,6 +34,7 @@ erDiagram
     varchar id PK
     varchar name
     varchar phone
+    varchar phone_normalized
     varchar email
     varchar type
     varchar fleet_id FK
@@ -42,11 +43,13 @@ erDiagram
     bigint total_spent_halalas
     timestamptz last_visit_at
     varchar last_visit_label
-    text notes
+    varchar vat_number
+    varchar cr_number
   }
   vehicles {
     varchar id PK
     varchar plate
+    varchar plate_normalized
     varchar make_model
     varchar vehicle_brand
     varchar vehicle_series
@@ -58,7 +61,6 @@ erDiagram
     integer mileage_km
     numeric tank_capacity_litres
     timestamptz last_service_at
-    varchar last_service_label
   }
   public_leads {
     varchar id PK

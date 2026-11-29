@@ -8,7 +8,7 @@
 
 # State machines
 
-**Status:** GENERATED · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Sources as of:** 2026-11-29
 
 ## What is and is not declared
 
@@ -2015,7 +2015,7 @@ States: `active` · `paused`
 
 Money or stock: UNASSESSED — classify this lifecycle before claiming PR-14 progress on it.
 
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+Guarded by: `checkDiscountEntry` (packages/contract/src/rules/money.ts).
 
 ### retention — `retentionRunStatus`
 

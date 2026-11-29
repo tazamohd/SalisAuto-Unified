@@ -14,7 +14,7 @@
 
 # Data access design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Sources as of:** 2026-11-29
 
 Covers: the collection registry, the generic router, query contract, presentation, soft delete, the repository seam.
 
@@ -98,7 +98,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | warehouseZones | `/warehouse-zones` | inventory | yes | 3 | 5 | 2 |
 | technicians | `/technicians` | technicians | read-only | 2 | 4 | 0 |
 | departments | `/admin/departments` | departments | yes | 3 | 3 | 0 |
-| leads | `/crm/leads` | crm | yes | 3 | 5 | 2 |
+| leads | `/crm/leads` | crm | yes | 5 | 5 | 2 |
 | opportunities | `/crm/opportunities` | crm | yes | 3 | 5 | 1 |
 | campaigns | `/crm/campaigns` | crm | yes | 1 | 4 | 2 |
 | segments | `/crm/segments` | crm | read-only | 2 | 3 | 0 |

@@ -94,10 +94,11 @@ export function formatDuration(seconds: number | null | undefined): string {
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-/** The device's own calendar date, `YYYY-MM-DD`, from the local getters. The
- *  follow-up queue is asked for "due on or before today", and today is the
- *  agent's — `toISOString()` would give the UTC date, three hours behind a
- *  workshop in Riyadh at midnight. */
+/** The device's own calendar date, `YYYY-MM-DD`, from the local getters —
+ *  never `toISOString()`, which gives the UTC date. The follow-up queues now
+ *  ask for the *workshop's* date (`riyadhToday` in `@/lib/riyadhDate`), since
+ *  a device clock west of Riyadh made them ask for yesterday; this stays for
+ *  the customer app, where "today" really is the device holder's. */
 export function localIsoDate(date: Date = new Date()): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }

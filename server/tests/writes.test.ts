@@ -101,7 +101,7 @@ describe('write RBAC — gated by action, not just module', () => {
     expect(res.body.error.code).toBe('forbidden')
   })
 
-  it('a technician cannot delete a customer (403 — only view on customers)', async () => {
+  it('a technician cannot delete a customer (403 — no grant at all on customers)', async () => {
     const res = await api
       .delete('/api/v1/customers/01JDOESNOTEXISTXXXXXXXXXXX')
       .set(auth(techToken))

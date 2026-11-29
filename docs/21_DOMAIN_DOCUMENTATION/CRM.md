@@ -12,7 +12,7 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-11-21
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-11-29
 
 ## Purpose and scope
 
@@ -37,7 +37,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
-| `leads` | 17 | yes | yes | yes | yes | `value_halalas` |
+| `leads` | 19 | yes | yes | yes | yes | `value_halalas` |
 | `opportunities` | 16 | yes | yes | yes | yes | `value_halalas` |
 | `campaigns` | 22 | yes | yes | yes | yes | `budget_halalas`, `spent_halalas` |
 | `segments` | 15 | yes | yes | yes | yes | — |
@@ -97,15 +97,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/customer-segments/:id/refresh` | crm:e | explicit | — | 1 |
 | POST | `/api/v1/crm/customer-segments/preview` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/leads` | crm:? | generated | — | 3 |
-| POST | `/api/v1/crm/leads` | crm:? | generated | — | 7 |
+| POST | `/api/v1/crm/leads` | crm:? | generated | — | 8 |
 | DELETE | `/api/v1/crm/leads/:id` | crm:? | generated | — | 2 |
-| GET | `/api/v1/crm/leads/:id` | crm:? | generated | — | 4 |
+| GET | `/api/v1/crm/leads/:id` | crm:? | generated | — | 5 |
 | PATCH | `/api/v1/crm/leads/:id` | crm:? | generated | — | 3 |
 | POST | `/api/v1/crm/leads/:id/convert` | crm:c | explicit | — | 4 |
 | GET | `/api/v1/crm/leads/:id/history` | crm:v | explicit | — | 1 |
 | POST | `/api/v1/crm/leads/bulk-delete` | crm:? | generated | — | 2 |
 | POST | `/api/v1/crm/leads/bulk-update` | crm:? | generated | — | 2 |
-| GET | `/api/v1/crm/leads/export` | crm:? | generated | — | 4 |
+| GET | `/api/v1/crm/leads/export` | crm:? | generated | — | 5 |
 | GET | `/api/v1/crm/loyalty/customers/:customerId` | crm:v | explicit | — | 2 |
 | POST | `/api/v1/crm/loyalty/customers/:customerId/entries` | crm:c | explicit | — | 1 |
 | POST | `/api/v1/crm/loyalty/entries/:entryId/reverse` | crm:e | explicit | — | 2 |
@@ -135,7 +135,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/crm/segments/:id` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/segments/:id/history` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/segments/export` | crm:? | generated | — | 2 |
-| GET | `/api/v1/crm/tasks` | crm:? | generated | — | 4 |
+| GET | `/api/v1/crm/tasks` | crm:? | generated | — | 5 |
 | POST | `/api/v1/crm/tasks` | crm:? | generated | — | 5 |
 | DELETE | `/api/v1/crm/tasks/:id` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/tasks/:id` | crm:? | generated | — | 2 |

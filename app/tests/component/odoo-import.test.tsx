@@ -10,8 +10,10 @@ import { OdooImport } from '@/screens/accounting/OdooImport'
 
 /** Import from Odoo (finance F1-08, screen 09). The properties pinned: the five
  *  steps, the fixed column map, that Import stays disabled until a clean dry run
- *  of the same file, the findings with their action, and a tie-out that adds up
- *  to the rows read. */
+ *  of the same file, the findings with their action, a tie-out that adds up
+ *  to the rows read, that an Excel upload is refused before it reaches the
+ *  server (audit O2), and that renames of existing rows are opt-in through an
+ *  unchecked-by-default checkbox (audit O1). */
 
 const live = vi.hoisted(() => ({
   api: null as { importOdoo: ReturnType<typeof vi.fn> } | null,
@@ -64,10 +66,10 @@ async function mount() {
   return renderWithProviders(<OdooImport />, { role: 'owner' })
 }
 
-async function pick(csv = CSV) {
+async function pick(csv = CSV, name = 'chart.csv') {
   const input = screen.getByLabelText('CSV file') as HTMLInputElement
-  fireEvent.change(input, { target: { files: [new File([csv], 'chart.csv', { type: 'text/csv' })] } })
-  await screen.findByText('chart.csv')
+  fireEvent.change(input, { target: { files: [new File([csv], name, { type: 'text/csv' })] } })
+  await screen.findByText(name)
 }
 
 describe('OdooImport', () => {
@@ -124,8 +126,86 @@ describe('OdooImport', () => {
     await userEvent.click(screen.getByRole('button', { name: /Check file/ }))
     await screen.findByText(/nothing was written/)
     await userEvent.click(screen.getByRole('button', { name: /^Import$/ }))
-    await waitFor(() => expect(importOdoo).toHaveBeenLastCalledWith('odoo-accounts', CSV, false))
+    await waitFor(() => expect(importOdoo).toHaveBeenLastCalledWith('odoo-accounts', CSV, false, { applyRenames: false }))
     const tie = (await screen.findByText('Every row in the file is accounted for.')).closest('[role="status"]') as HTMLElement
     expect(within(tie).getByText('10 / 10')).toBeInTheDocument()
+  })
+
+  it('refuses an Excel file by its name without calling the server, and says to export CSV (audit O2)', async () => {
+    const importOdoo = vi.fn().mockResolvedValue(RESULT)
+    live.api = { importOdoo }
+    await mount()
+    await pick('PK\u0003\u0004zip-bytes', 'chart.xlsx')
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Excel workbook, not CSV/)
+    expect(screen.getByRole('button', { name: /Check file/ })).toBeDisabled()
+    expect(importOdoo).not.toHaveBeenCalled()
+  })
+
+  it('refuses an Excel file renamed to .csv by its ZIP magic bytes (audit O2)', async () => {
+    live.api = { importOdoo: vi.fn().mockResolvedValue(RESULT) }
+    await mount()
+    await pick('PK\u0003\u0004zip-bytes', 'chart.csv')
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Excel workbook, not CSV/)
+    expect(screen.getByRole('button', { name: /Check file/ })).toBeDisabled()
+  })
+
+  it('renames of existing rows are opt-in: the checkbox is unchecked by default and drives applyRenames (audit O1)', async () => {
+    const renamed = {
+      ...RESULT,
+      findings: [
+        {
+          line: 2,
+          ref: '10',
+          kind: 'group_renamed',
+          action: 'review',
+          message: { en: 'The file renames an existing group (name "Cash and Bank" → "Operating Costs").', ar: 'يعيد الملف تسمية مجموعة موجودة.' },
+        },
+      ],
+    }
+    const importOdoo = vi
+      .fn()
+      .mockResolvedValue({ ...renamed, dryRun: false })
+      .mockResolvedValueOnce(renamed)
+    live.api = { importOdoo }
+    await mount()
+    await pick()
+    await userEvent.click(screen.getByRole('button', { name: /Check file/ }))
+    await screen.findByText(/nothing was written/)
+
+    const checkbox = screen.getByRole('checkbox', { name: 'Apply the renames listed above' })
+    expect(checkbox).not.toBeChecked()
+    expect(screen.getByText(/keep their current names/)).toBeInTheDocument()
+    /* Once in the findings table, once in the rename warning above Import. */
+    expect(screen.getAllByText(/"Cash and Bank" → "Operating Costs"/).length).toBeGreaterThanOrEqual(2)
+
+    await userEvent.click(screen.getByRole('button', { name: /^Import$/ }))
+    await waitFor(() => expect(importOdoo).toHaveBeenLastCalledWith('odoo-accounts', CSV, false, { applyRenames: false }))
+  })
+
+  it('ticking the rename checkbox sends applyRenames: true (audit O1)', async () => {
+    const renamed = {
+      ...RESULT,
+      findings: [
+        {
+          line: 2,
+          ref: '10',
+          kind: 'group_renamed',
+          action: 'review',
+          message: { en: 'The file renames an existing group.', ar: 'يعيد الملف تسمية مجموعة موجودة.' },
+        },
+      ],
+    }
+    const importOdoo = vi
+      .fn()
+      .mockResolvedValue({ ...renamed, dryRun: false })
+      .mockResolvedValueOnce(renamed)
+    live.api = { importOdoo }
+    await mount()
+    await pick()
+    await userEvent.click(screen.getByRole('button', { name: /Check file/ }))
+    await screen.findByText(/nothing was written/)
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Apply the renames listed above' }))
+    await userEvent.click(screen.getByRole('button', { name: /^Import$/ }))
+    await waitFor(() => expect(importOdoo).toHaveBeenLastCalledWith('odoo-accounts', CSV, false, { applyRenames: true }))
   })
 })

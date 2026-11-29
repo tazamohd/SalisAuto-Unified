@@ -193,9 +193,28 @@ export function mapOdooAccountType(label: string): OdooMappedType | null {
   return accountType ? { kind: 'account', accountType } : null
 }
 
+/** An upload that is an Excel workbook, not CSV: an `.xlsx` is a ZIP (the
+ *  `PK\x03\x04` magic), and a legacy `.xls` read as text carries NUL bytes. A
+ *  CSV can contain neither, so either one means the user exported the default
+ *  XLSX from Odoo instead of choosing CSV. */
+export const looksLikeExcelUpload = (text: string): boolean =>
+  text.startsWith('PK\u0003\u0004') || text.includes('\u0000')
+
+/** The refusal an Excel upload gets, in both languages: the fix is in Odoo
+ *  (export as CSV), not here, so the message says exactly that. */
+export const EXCEL_UPLOAD_REFUSAL: Readonly<{ en: string; ar: string }> = {
+  en: 'This file is an Excel workbook, not CSV. Odoo exports Excel (.xlsx) by default — in Odoo choose Export, pick CSV, and upload that file instead.',
+  ar: 'هذا الملف مصنّف إكسل وليس CSV. يصدّر أودو ملفات إكسل (xlsx.) افتراضياً — في أودو اختر «تصدير» ثم صيغة CSV، وارفع ذلك الملف بدلاً منه.',
+}
+
 /** The class a code's first digit stands for in a chart laid out the way Odoo's
  *  Saudi localisation is: 1 assets, 2 liabilities, 3 equity, 4 income, 5 and 6
- *  cost and expenses. Any other first character gives no opinion. */
+ *  cost and expenses. Any other first character gives no opinion. This is the
+ *  *fallback* opinion, used only when the organization has no chart of its own
+ *  to derive one from (`deriveTenantCodeClasses`): real Saudi charts routinely
+ *  lay the digits out differently (2 = liabilities *and* equity, 3 = expenses,
+ *  4 = revenue), and judging them by this map buries the one real mismatch
+ *  under dozens of false ones. */
 export function classOfCodeDigit(code: string): AccountClass | null {
   switch (code.charAt(0)) {
     case '1':
@@ -211,6 +230,44 @@ export function classOfCodeDigit(code: string): AccountClass | null {
       return 'Expense'
     default:
       return null
+  }
+}
+
+/** The classes a code is expected to have, read from the organization's *own*
+ *  chart rather than from Odoo's digit conventions: each existing account
+ *  group's range is given the set of classes of the live accounts whose codes
+ *  it covers, and a code is judged by the narrowest covering group that has an
+ *  opinion. A range that holds both liabilities and equity (the common Saudi
+ *  `2`) expects either, so neither is a mismatch; a code no populated group
+ *  covers gets `null` — no opinion, not the generic map's guess. */
+export function deriveTenantCodeClasses(
+  groups: readonly { codePrefixStart: string; codePrefixEnd: string }[],
+  accounts: readonly { code: string; accountType: AccountType }[],
+): (code: string) => AccountClass[] | null {
+  const populated = groups
+    .map((group) => {
+      const classes = new Set<AccountClass>()
+      for (const account of accounts) {
+        /* Odoo keeps off-balance accounts out of the layout; they say nothing
+         * about what class a range holds. */
+        if (account.accountType === 'off_balance') continue
+        if (codeInGroupRange(account.code, group.codePrefixStart, group.codePrefixEnd)) {
+          classes.add(accountClassOf(account.accountType))
+        }
+      }
+      return { group, classes: [...classes].sort() }
+    })
+    .filter((entry) => entry.classes.length > 0)
+  return (code) => {
+    const covering = populated
+      .filter((entry) => codeInGroupRange(code, entry.group.codePrefixStart, entry.group.codePrefixEnd))
+      .sort(
+        (a, b) =>
+          b.group.codePrefixStart.length - a.group.codePrefixStart.length ||
+          a.group.codePrefixEnd.localeCompare(b.group.codePrefixEnd) ||
+          b.group.codePrefixStart.localeCompare(a.group.codePrefixStart),
+      )
+    return covering[0]?.classes ?? null
   }
 }
 
@@ -233,6 +290,8 @@ export const ODOO_FINDING_KINDS = [
   'parent_mismatch',
   'duplicate',
   'group_level',
+  'group_renamed',
+  'account_renamed',
   'code_locked',
   'type_locked',
   'code_taken',
@@ -256,6 +315,8 @@ export const ODOO_FINDING_KIND_LABELS: Readonly<Record<OdooFindingKind, { en: st
   parent_mismatch: { en: 'Outside its group', ar: 'خارج مجموعته' },
   duplicate: { en: 'Duplicate code in the file', ar: 'رمز مكرر في الملف' },
   group_level: { en: 'Posting account at group level', ar: 'حساب قيد على مستوى المجموعة' },
+  group_renamed: { en: 'The file renames an existing group', ar: 'الملف يعيد تسمية مجموعة قائمة' },
+  account_renamed: { en: 'The file renames an existing account', ar: 'الملف يعيد تسمية حساب قائم' },
   code_locked: { en: 'Code kept (account has entries)', ar: 'الرمز محفوظ (للحساب قيود)' },
   type_locked: { en: 'Type kept (account has entries)', ar: 'النوع محفوظ (للحساب قيود)' },
   code_taken: { en: 'Code belongs to another account', ar: 'الرمز لحساب آخر' },
@@ -378,6 +439,11 @@ export function parseOdooAccountRow(
 export interface OdooAccountClassifyContext {
   /** The prefix ranges of every group that exists or comes in this file. */
   groups: readonly { codePrefixStart: string; codePrefixEnd: string }[]
+  /** The classes a code is expected to have, derived from the organization's
+   *  own chart (`deriveTenantCodeClasses`); `null` is no opinion. Absent when
+   *  the organization has no chart yet — then, and only then, the generic
+   *  Odoo digit map (`classOfCodeDigit`) judges the code. */
+  expectedClasses?: (code: string) => AccountClass[] | null
   /** The line this code first appeared on in the file, when an earlier row
    *  already used it. */
   firstLine?: number
@@ -421,14 +487,17 @@ export function classifyOdooAccountRow(row: OdooAccountRow, context: OdooAccount
   }
 
   if (row.kind === 'account' && row.accountType) {
-    const expected = classOfCodeDigit(row.code)
-    if (expected && row.accountType !== 'off_balance' && accountClassOf(row.accountType) !== expected) {
+    const digit = classOfCodeDigit(row.code)
+    const expected = context.expectedClasses ? context.expectedClasses(row.code) : digit ? [digit] : null
+    if (expected && row.accountType !== 'off_balance' && !expected.includes(accountClassOf(row.accountType))) {
+      const rangeEn = expected.join(' / ')
+      const rangeAr = expected.map((c) => CLASS_AR[c]).join(' / ')
       out.push(
         finding(
           'type_mismatch',
           'review',
-          `Code ${row.code} sits in the ${expected} range but the type is ${typeLabel(row.accountType).en}; imported as the file says.`,
-          `الرمز ${row.code} ضمن نطاق ${CLASS_AR[expected]} لكن النوع ${typeLabel(row.accountType).ar}؛ يُستورد كما في الملف.`,
+          `Code ${row.code} sits in the ${rangeEn} range but the type is ${typeLabel(row.accountType).en}; imported as the file says.`,
+          `الرمز ${row.code} ضمن نطاق ${rangeAr} لكن النوع ${typeLabel(row.accountType).ar}؛ يُستورد كما في الملف.`,
         ),
       )
     }

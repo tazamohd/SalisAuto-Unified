@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-15",
+  "generatedAt": "2026-11-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -312,8 +312,8 @@
     "modules": 38,
     "roles": 15,
     "cells": 570,
-    "granted": 260,
-    "denied": 310
+    "granted": 258,
+    "denied": 312
   },
   "matrix": {
     "dashboard": {
@@ -343,7 +343,7 @@
       "parts": "v",
       "accountant": "vx",
       "hr": "",
-      "frontdesk": "vc",
+      "frontdesk": "vce",
       "callcenter": "v",
       "procurement": "",
       "supplier": "",
@@ -372,7 +372,7 @@
       "superadmin": "v",
       "manager": "vceax",
       "advisor": "vce",
-      "technician": "v",
+      "technician": "",
       "qc": "",
       "parts": "v",
       "accountant": "vx",
@@ -389,7 +389,7 @@
       "superadmin": "v",
       "manager": "vcedx",
       "advisor": "vce",
-      "technician": "v",
+      "technician": "",
       "qc": "",
       "parts": "",
       "accountant": "vx",
@@ -442,7 +442,7 @@
       "advisor": "",
       "technician": "",
       "qc": "",
-      "parts": "vc",
+      "parts": "vce",
       "accountant": "vax",
       "hr": "",
       "frontdesk": "",
@@ -1226,10 +1226,11 @@
     {
       "module": "jobcards",
       "role": "frontdesk",
-      "grant": "vc",
+      "grant": "vce",
       "actions": [
         "view",
-        "create"
+        "create",
+        "edit"
       ],
       "denied": false
     },
@@ -1477,11 +1478,9 @@
     {
       "module": "estimates",
       "role": "technician",
-      "grant": "v",
-      "actions": [
-        "view"
-      ],
-      "denied": false
+      "grant": "",
+      "actions": [],
+      "denied": true
     },
     {
       "module": "estimates",
@@ -1621,11 +1620,9 @@
     {
       "module": "customers",
       "role": "technician",
-      "grant": "v",
-      "actions": [
-        "view"
-      ],
-      "denied": false
+      "grant": "",
+      "actions": [],
+      "denied": true
     },
     {
       "module": "customers",
@@ -2067,10 +2064,11 @@
     {
       "module": "procurement",
       "role": "parts",
-      "grant": "vc",
+      "grant": "vce",
       "actions": [
         "view",
-        "create"
+        "create",
+        "edit"
       ],
       "denied": false
     },

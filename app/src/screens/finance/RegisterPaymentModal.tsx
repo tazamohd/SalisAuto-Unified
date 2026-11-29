@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/Form'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { riyadhToday } from '@/lib/riyadhDate'
 import { queryKeys, useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { PAYMENT_METHODS, registerPayment, writeFailureMessage, type PaymentMethod } from './api'
@@ -96,7 +97,8 @@ export function RegisterPaymentModal({ open, onClose }: { open: boolean; onClose
       invoiceId: ON_ACCOUNT,
       amount: '',
       method: 'Cash',
-      paymentDate: new Date().toISOString().slice(0, 10),
+      /* Riyadh's calendar date, not UTC's, which lags it until 03:00. */
+      paymentDate: riyadhToday(),
       reference: '',
       memo: '',
     },

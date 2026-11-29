@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-20",
+  "generatedAt": "2026-11-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11976,7 +11976,12 @@
       "server/drizzle/0164_fleet_portal_terms.sql",
       "server/drizzle/0165_fleet_estimate_decisions.sql",
       "server/drizzle/0166_fleet_portal_scope.sql",
-      "server/drizzle/0167_user_login_phones.sql"
+      "server/drizzle/0167_user_login_phones.sql",
+      "server/drizzle/0168_identity_normalized_uniqueness.sql",
+      "server/drizzle/0169_employee_ksa_fields.sql",
+      "server/drizzle/0170_lead_contact.sql",
+      "server/drizzle/0171_customer_supplier_tax_ids.sql",
+      "server/drizzle/0172_job_card_sequence.sql"
     ]
   },
   "authenticationSurface": [

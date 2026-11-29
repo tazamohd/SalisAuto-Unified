@@ -8,7 +8,7 @@
 
 # PROCUREMENT ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15 · 6 tables
+**Status:** GENERATED · **Sources as of:** 2026-11-29 · 6 tables
 
 ### PROCUREMENT
 
@@ -23,6 +23,8 @@ erDiagram
     varchar contact_phone
     varchar contact_email
     varchar status
+    varchar vat_number
+    varchar cr_number
     text notes
   }
   requisitions {

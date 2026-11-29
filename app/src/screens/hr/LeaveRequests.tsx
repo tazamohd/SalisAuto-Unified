@@ -19,6 +19,7 @@ import { actionFailureMessage, approveLeave, isRefusal } from './api'
 import { StatusPill } from './bits'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { LeaveDetail } from './leave-detail'
+import { CreateLeaveRequest } from './leave-create'
 
 /** Leave Requests (`Leave-Requests`, `/leave-requests`), ported from the
  *  workshop-flow board `LeaveRequests{,.Mobile}.dc.html` ("Leave & timesheets").
@@ -56,6 +57,7 @@ export function LeaveRequests() {
   const isMobile = useIsMobile()
   const [filter, setFilter] = useState<'all' | LeaveRequestRow['status']>('all')
   const [selected, setSelected] = useState<LeaveRequestRow | null>(null)
+  const [creating, setCreating] = useState(false)
 
   const leave = useCollection('leaveRequests', { sort: 'startDate:desc' })
   const rows = (leave.data ?? []) as readonly LeaveRequestRow[]
@@ -65,6 +67,10 @@ export function LeaveRequests() {
   )
   const pending = rows.filter((r) => r.status === 'submitted').length
   const mayDecide = can('hr', 'a', role)
+  /* Live audit, HR row: the generic `POST /leave-requests` existed with no
+   * screen that called it — leave could be decided but never asked for. The
+   * button is gated the way the server gates the create. */
+  const mayCreate = can('hr', 'c', role)
 
   const subtitle =
     isLive && pending > 0 ? `${pending} ${t('awaiting a decision')}` : t('Annual, sick and unpaid leave')
@@ -117,24 +123,39 @@ export function LeaveRequests() {
 
   const section = (
     <Card className={cn('flex flex-col gap-2.5', isMobile ? 'p-3.5' : 'px-5 py-4')}>
-      <h2 className="m-0 text-base font-bold text-heading">
-        {t('Leave Requests')}
-        {isLive && !leave.isLoading && !leave.isError ? (
-          <span className="ms-2 text-label font-normal text-muted">
-            <span dir="ltr">{rows.length}</span>
-          </span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="m-0 text-base font-bold text-heading">
+          {t('Leave Requests')}
+          {isLive && !leave.isLoading && !leave.isError ? (
+            <span className="ms-2 text-label font-normal text-muted">
+              <span dir="ltr">{rows.length}</span>
+            </span>
+          ) : null}
+        </h2>
+        {isLive ? (
+          <Button
+            size="sm"
+            onClick={() => setCreating(true)}
+            disabled={!mayCreate}
+            title={mayCreate ? undefined : t('Your role cannot submit a leave request')}
+          >
+            <Icon name="Plus" size={13} />
+            {t('New request')}
+          </Button>
         ) : null}
-      </h2>
+      </div>
       {body}
     </Card>
   )
 
   const detail = selected ? <LeaveDetail request={selected} onClose={() => setSelected(null)} /> : null
+  const creator = creating ? <CreateLeaveRequest onClose={() => setCreating(false)} /> : null
 
   return isMobile ? (
     <MobileLayout subtitle={subtitle}>
       {section}
       {detail}
+      {creator}
     </MobileLayout>
   ) : (
     <div className="flex w-full max-w-[1240px] animate-fade-up flex-col gap-6 motion-reduce:animate-none">
@@ -153,6 +174,7 @@ export function LeaveRequests() {
       </div>
       {section}
       {detail}
+      {creator}
     </div>
   )
 }

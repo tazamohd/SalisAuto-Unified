@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
@@ -11,6 +12,7 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection } from '@/data/useCollection'
 import { isLive, type TimesheetRow } from '@/data/repository'
+import { technicianClockReport, type TechnicianClockRow } from './api'
 import { ConnectApi, StatCard, StatusPill } from './bits'
 
 /** Timesheets (`Timesheet-Management` and `Timeclock-Payroll`).
@@ -165,8 +167,99 @@ export function Timesheets() {
               ))}
             </div>
           )}
+
+          <TechnicianClockSection />
         </>
       )}
     </div>
+  )
+}
+
+/** Technician punches beside the typed sheets (live audit, HR row: clock-ins
+ *  were stored against technicians and never reached any HR view). The server
+ *  joins `time_clock_entries` to `employees` through the login both carry
+ *  (`GET /hr/reports/technician-clock`); this section only renders what came
+ *  back — including the count of punches no employee record could be matched
+ *  to, which is HR's cue to link the account in the staff directory. */
+function TechnicianClockSection() {
+  const { t } = usePreferences()
+  const report = useQuery({
+    queryKey: ['hr', 'technician-clock'],
+    queryFn: technicianClockReport,
+    enabled: isLive,
+  })
+
+  const clockColumns: Column<TechnicianClockRow>[] = [
+    { header: 'Employee', cell: (r) => r.employeeName },
+    { header: 'Date', cell: (r) => r.workDate, code: true },
+    { header: 'Clock in', cell: (r) => r.clockIn, code: true },
+    { header: 'Clock out', cell: (r) => r.clockOut ?? '—', code: true },
+    /* Worked minutes are computed at clock-out; a running shift has none yet,
+     * and showing 0.00 would read as "worked nothing". */
+    { header: 'Hours', cell: (r) => (r.status === 'closed' ? (r.minutes / 60).toFixed(2) : '—'), code: true },
+    { header: 'Status', cell: (r) => <StatusPill value={r.status} /> },
+  ]
+
+  if (!isLive) return null
+
+  return (
+    <section className="flex min-w-0 flex-col gap-2">
+      <div className="flex items-center gap-2">
+        <Icon name="Timer" size={14} className="text-salis-blue" />
+        <h2 className="m-0 text-base font-bold text-heading">{t('Technician clock records')}</h2>
+      </div>
+      <p className="m-0 text-[12px] text-muted">
+        {t('Punches from the technician time clock, matched to the staff directory through the linked login account.')}{' '}
+        {report.data ? (
+          <>
+            {t('Last')} <span dir="ltr">{report.data.windowDays}</span> {t('days')}.
+          </>
+        ) : null}
+      </p>
+      {report.isLoading ? (
+        <Loading label="Loading clock records..." />
+      ) : report.isError ? (
+        <ErrorState
+          description={report.error instanceof Error ? report.error.message : undefined}
+          onRetry={() => void report.refetch()}
+        />
+      ) : (
+        <>
+          <DataTable
+            caption="Technician clock records"
+            columns={clockColumns}
+            rows={[...(report.data?.rows ?? [])]}
+            rowKey={(r) => r.entryId}
+            empty={
+              <EmptyState
+                icon="Timer"
+                title={t('No clock records here')}
+                description={t('No linked technician has punched the clock in this window.')}
+              />
+            }
+            mobileCard={(r) => (
+              <>
+                <MobileCardHeader
+                  leading={<span className="text-[13px] font-medium text-body">{r.employeeName}</span>}
+                  trailing={<StatusPill value={r.status} />}
+                />
+                <MobileCardRow label={t('Date')} value={<span className="font-mono" dir="ltr">{r.workDate}</span>} />
+                <MobileCardRow label={t('Clock in')} value={<span className="font-mono" dir="ltr">{r.clockIn}</span>} />
+                <MobileCardRow
+                  label={t('Clock out')}
+                  value={<span className="font-mono" dir="ltr">{r.clockOut ?? '—'}</span>}
+                />
+              </>
+            )}
+          />
+          {report.data && report.data.unlinkedEntries > 0 ? (
+            <p className="m-0 text-[12px] text-salis-orange-ink">
+              <span dir="ltr">{report.data.unlinkedEntries}</span>{' '}
+              {t('punches in this window belong to logins no employee record carries. Link the account on the staff directory to attribute them.')}
+            </p>
+          ) : null}
+        </>
+      )}
+    </section>
   )
 }

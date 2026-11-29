@@ -655,6 +655,10 @@ export const ROLES = [
 ] as const satisfies readonly Role[]
 
 /** module → role → granted actions, e.g. "vcex". "" means hidden from nav. */
+// Role-handoff audit (23 Nov 2026), hand-applied here and in project/gms-data.js,
+// mirrored from packages/contract/src/rbac.ts (which carries the reasoning):
+// jobcards.frontdesk vc->vce, procurement.parts vc->vce,
+// customers.technician and estimates.technician v->"".
 export const PERMS: PermissionMatrix = {
   "dashboard": {
     "owner": "vedx",
@@ -679,7 +683,7 @@ export const PERMS: PermissionMatrix = {
     "qc": "va",
     "parts": "v",
     "accountant": "vx",
-    "frontdesk": "vc",
+    "frontdesk": "vce",
     "callcenter": "v",
     "customer": "v",
     "superadmin": "v",
@@ -705,7 +709,7 @@ export const PERMS: PermissionMatrix = {
     "owner": "vcedax",
     "manager": "vceax",
     "advisor": "vce",
-    "technician": "v",
+    "technician": "",
     "qc": "",
     "parts": "v",
     "accountant": "vx",
@@ -719,7 +723,7 @@ export const PERMS: PermissionMatrix = {
     "owner": "vcedax",
     "manager": "vcedx",
     "advisor": "vce",
-    "technician": "v",
+    "technician": "",
     "qc": "",
     "parts": "",
     "accountant": "vx",
@@ -762,7 +766,7 @@ export const PERMS: PermissionMatrix = {
     "advisor": "",
     "technician": "",
     "qc": "",
-    "parts": "vc",
+    "parts": "vce",
     "accountant": "vax",
     "procurement": "vcedax",
     "supplier": "v",

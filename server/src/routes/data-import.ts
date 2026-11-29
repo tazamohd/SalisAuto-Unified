@@ -37,8 +37,15 @@
  *  **Odoo files (finance F1-08).** `odoo-accounts` and `odoo-partners` are the
  *  same route with a bespoke judge (`odoo-import/`): Odoo's own headers, rows
  *  matched to what an earlier run made through `odoo_external_ids`, so a second
- *  run updates and never duplicates. A dry run needs `accounting:c` or
- *  `admin:c`; a real run needs `admin:c` (no role holds both letters).
+ *  run updates and never duplicates. Both the dry run and the real run need
+ *  `accounting:c` (or `admin:c` for a role without it): a chart migration is
+ *  the accountant's job, and the destructive part — renaming rows that already
+ *  exist — is opt-in per request (`applyRenames`, audit O1/O4) rather than
+ *  gated behind a role no accountant holds.
+ *
+ *  **Excel uploads (audit O2).** Odoo exports XLSX by default; an `.xlsx` body
+ *  (the ZIP `PK` magic, or NUL bytes) is refused outright with a bilingual
+ *  message saying to export CSV, instead of a misleading "unknown column".
  *
  *  **Limits.** 1,000 rows and 1,000,000 characters per file
  *  (`IMPORT_MAX_ROWS`/`IMPORT_MAX_CHARS`); a larger migration is several files.
@@ -49,6 +56,7 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import {
   CsvParseError,
+  EXCEL_UPLOAD_REFUSAL,
   IMPORT_MAX_CHARS,
   IMPORT_MAX_ROWS,
   IMPORT_SPECS,
@@ -56,6 +64,7 @@ import {
   importEntity,
   importRequest,
   isOdooImportEntity,
+  looksLikeExcelUpload,
   parseCsv,
   validateImportRow,
   type GenericImportEntity,
@@ -174,12 +183,13 @@ export function registerDataImportRoutes(app: FastifyInstance, deps: DataImportD
     const dryRun = String((request.query as { dryRun?: string }).dryRun ?? 'false') === 'true'
 
     if (isOdooImportEntity(entity)) {
-      /* Odoo files (finance F1-08). The accountant holds `accounting:c` but not
-       * `admin:c`; the owner the reverse. So the check is the accountant's, or
-       * the owner's, and committing is the owner's alone: no role holds both
-       * letters, and requiring both would make a real run impossible. */
-      if (!dryRun) requirePermission(principal, 'admin', 'c')
-      else if (granted(spec.module, 'c', principal.role, principal.permissionMatrix)) requirePermission(principal, spec.module, 'c')
+      /* Odoo files (finance F1-08, audit O4). The accountant holds
+       * `accounting:c` but not `admin:c`; the owner the reverse. Checking a
+       * file and committing it are both the migration's work, so either grant
+       * opens both — requiring `admin:c` to commit left the accountant unable
+       * to finish a migration they alone could judge. Renames of existing rows
+       * stay opt-in per request (`applyRenames`), not per role. */
+      if (granted(spec.module, 'c', principal.role, principal.permissionMatrix)) requirePermission(principal, spec.module, 'c')
       else requirePermission(principal, 'admin', 'c')
     } else {
       requirePermission(principal, spec.module, 'c')
@@ -192,14 +202,25 @@ export function registerDataImportRoutes(app: FastifyInstance, deps: DataImportD
       throw badRequest(issue?.message ?? 'Invalid import.', issue?.path.join('.'))
     }
 
+    /* Audit O2: an Excel workbook pasted where the CSV goes (Odoo's default
+     * export is XLSX) is refused by what it is, with the fix in both languages,
+     * before the CSV parser turns its ZIP bytes into "unknown column". */
+    if (looksLikeExcelUpload(body.data.csv)) {
+      throw new ApiError('bad_request', EXCEL_UPLOAD_REFUSAL.en, { field: 'csv', messages: EXCEL_UPLOAD_REFUSAL })
+    }
+
     /* Finance F1-08: Odoo's own export files, judged by a bespoke importer
      * (`odoo-import/`) that matches rows to what an earlier run made, so a
      * second run updates and never duplicates. Same switch, same grants, same
      * all-or-nothing real run. */
     if (isOdooImportEntity(entity)) {
       return withTenant(deps.db, principal, async (tx) => {
-        const run = entity === 'odoo-accounts' ? importOdooAccounts : importOdooPartners
-        const result = await run(tx, principal, metaOf(request), body.data.csv, dryRun)
+        const result =
+          entity === 'odoo-accounts'
+            ? await importOdooAccounts(tx, principal, metaOf(request), body.data.csv, dryRun, {
+                applyRenames: body.data.applyRenames === true,
+              })
+            : await importOdooPartners(tx, principal, metaOf(request), body.data.csv, dryRun)
         if (!dryRun && result.errors.length > 0) {
           throw new ApiError(
             'validation_failed',

@@ -8,7 +8,7 @@
 
 # HR ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-11-29 · 5 tables
 
 ### HR
 
@@ -24,7 +24,11 @@ erDiagram
     date hire_date
     varchar status
     bigint salary_halalas
-    varchar user_id FK
+    varchar nationality
+    text national_id FK
+    varchar gosi_number
+    text iban
+    varchar phone
   }
   payroll_runs {
     varchar id PK

@@ -24,6 +24,8 @@ import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { RoleId } from '@salis/contract'
 import { systemPrincipal, withTenant } from '../src/db/tenant'
+import { dateUS } from '../src/present'
+import { riyadhToday } from '../src/routes/payables'
 import { SEED, startHarness, type Harness } from './harness'
 
 let h: Harness
@@ -702,6 +704,93 @@ describe('GET /call-center/follow-ups', () => {
     expect(row.code).toMatch(/^CALL-/)
     expect(row.customerName).toBe(customerA.name)
     expect(typeof row._version).toBe('number')
+  })
+})
+
+/* ------------------------------------------------- derived CRM follow-up task */
+
+describe('call logs · a follow-up is a CRM task too', () => {
+  interface TaskRow {
+    _id: string
+    title: string
+    assigned: string
+    due: string
+    status: string
+    type: string
+  }
+
+  /** The derived tasks for one call, read through the CRM collection by the
+   *  owner (the callcenter role holds no `crm` permission). */
+  async function tasksFor(code: string): Promise<TaskRow[]> {
+    const list = await req('GET', `/crm/tasks?q=${encodeURIComponent(code)}&pageSize=200`, await h.token('owner'))
+    expect(list.statusCode, list.body).toBe(200)
+    return (list.json() as { rows: TaskRow[] }).rows.filter(
+      (row) => row.type === 'call_follow_up' && row.title.endsWith(` · ${code}`),
+    )
+  }
+
+  it('creates one task, linked by customer name and due date, when a follow-up is requested', async () => {
+    const row = await logCall(await agent(), {
+      customerId: customerA.id,
+      status: 'follow_up_required',
+      followUpDue: '2033-01-10',
+    })
+    const tasks = await tasksFor(row.code)
+    expect(tasks).toHaveLength(1)
+    expect(tasks[0]!.title).toBe(`Follow up ${customerA.name} · ${row.code}`)
+    /* The collection presents `due` as its display string (`dateUS`). */
+    expect(tasks[0]!.due).toBe(dateUS('2033-01-10'))
+    expect(tasks[0]!.status).toBe('todo')
+    expect(tasks[0]!.assigned).toBe('Noura Agent')
+  })
+
+  it('creates no task for a call that owes no follow-up', async () => {
+    const row = await logCall(await agent(), { status: 'resolved' })
+    expect(await tasksFor(row.code)).toHaveLength(0)
+  })
+
+  it('does not duplicate the task when the call log is re-saved, and reschedules it in place', async () => {
+    const bearer = await agent()
+    const row = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-02-01' })
+    expect(await tasksFor(row.code)).toHaveLength(1)
+
+    /* An edit that does not touch the follow-up — new notes — is a no-op. */
+    const notes = await req('PATCH', `/call-logs/${row._id}`, bearer, { notes: 'called, no answer yet' })
+    expect(notes.statusCode, notes.body).toBe(200)
+    let tasks = await tasksFor(row.code)
+    expect(tasks).toHaveLength(1)
+    expect(tasks[0]!.due).toBe(dateUS('2033-02-01'))
+
+    /* A reschedule moves the one task's due date, never adds a second. */
+    const moved = await req('PATCH', `/call-logs/${row._id}`, bearer, { followUpDue: '2033-02-15' })
+    expect(moved.statusCode, moved.body).toBe(200)
+    tasks = await tasksFor(row.code)
+    expect(tasks).toHaveLength(1)
+    expect(tasks[0]!.due).toBe(dateUS('2033-02-15'))
+  })
+
+  it('marks the task done when the follow-up is resolved', async () => {
+    const bearer = await agent()
+    const row = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-03-01' })
+    const resolved = await req('PATCH', `/call-logs/${row._id}`, bearer, { status: 'resolved' })
+    expect(resolved.statusCode, resolved.body).toBe(200)
+    const tasks = await tasksFor(row.code)
+    expect(tasks).toHaveLength(1)
+    expect(tasks[0]!.status).toBe('done')
+  })
+
+  it("lands on today's queue when due today on the workshop's calendar (Asia/Riyadh)", async () => {
+    const today = riyadhToday()
+    const bearer = await agent()
+    const before = (await req('GET', `/call-center/follow-ups?on=${today}`, bearer)).json() as FollowUps
+    const row = await logCall(bearer, { status: 'follow_up_required', followUpDue: today })
+
+    const response = await req('GET', `/call-center/follow-ups?on=${today}`, bearer)
+    expect(response.statusCode, response.body).toBe(200)
+    const body = response.json() as FollowUps
+    expect(body.dueToday - before.dueToday).toBe(1)
+    expect(body.rows.map((r) => r._id)).toContain(row._id)
+    expect((await tasksFor(row.code))[0]!.due).toBe(dateUS(today))
   })
 })
 

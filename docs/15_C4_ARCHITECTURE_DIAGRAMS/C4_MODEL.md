@@ -10,7 +10,7 @@
 
 # C4 model
 
-**Status:** GENERATED · **Sources as of:** 2026-11-21 · **Scope:** CURRENT implementation
+**Status:** GENERATED · **Sources as of:** 2026-11-29 · **Scope:** CURRENT implementation
 
 Everything on these diagrams exists in the repository today. Nothing planned is drawn.
 
@@ -43,7 +43,7 @@ flowchart TB
 flowchart TB
   browser["Web browser / Capacitor shell<br/>iOS + Android"]
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
-  api["<b>API</b><br/>Fastify 5 on Node<br/>1558 endpoints under /api/v1<br/>server/"]
+  api["<b>API</b><br/>Fastify 5 on Node<br/>1561 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
   db[("<b>PostgreSQL</b><br/>286 tables<br/>Row-level security on 315<br/>Drizzle ORM")]
   browser --> spa
@@ -66,7 +66,7 @@ flowchart TB
   end
   subgraph routing[Routing]
     generic["collections.ts<br/>758 generated routes<br/>from registry.ts"]
-    explicit["800 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
+    explicit["803 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
   end
   subgraph guards[Guards]
     perms["security/permissions.ts<br/>module + action"]
@@ -130,12 +130,12 @@ sequenceDiagram
 | callcenter | 20 | CAP-CRM |
 | compliance | 25 | CAP-GOVERNANCE |
 | crm | 92 | CAP-CRM |
-| customers | 34 | CAP-CUSTOMERS |
+| customers | 35 | CAP-CUSTOMERS |
 | dashboard | 22 | CAP-PLATFORM |
 | departments | 9 | CAP-PLATFORM |
 | estimates | 46 | CAP-WORKSHOP |
 | execreports | 5 | CAP-REPORTING |
-| hr | 81 | CAP-HR |
+| hr | 83 | CAP-HR |
 | insurance | 102 | CAP-ACCOUNTING |
 | inventory | 75 | CAP-INVENTORY |
 | invoices | 37 | CAP-BILLING |

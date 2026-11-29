@@ -474,8 +474,10 @@ export interface DataTransferApi {
   importCsv(entity: ImportEntityKey, csv: string, dryRun: boolean): Promise<ImportResultView>
   /** The same route for Odoo's own export files (finance F1-08). A dry run
    *  reports the plan; a real run is all-or-nothing and refuses (422) if any
-   *  row has an error. */
-  importOdoo(entity: OdooImportEntityKey, csv: string, dryRun: boolean): Promise<OdooImportResult>
+   *  row has an error. `applyRenames` opts the real run in to the file's
+   *  renames of groups and accounts that already exist (audit O1); without it
+   *  they keep their current names and the run reports the difference. */
+  importOdoo(entity: OdooImportEntityKey, csv: string, dryRun: boolean, opts?: { applyRenames?: boolean }): Promise<OdooImportResult>
   /** The CSV text of an existing export, for the browser to save. */
   exportCsv(entity: ImportEntityKey): Promise<string>
 }
@@ -489,10 +491,10 @@ export function createDataTransferApi(baseUrl: string): DataTransferApi {
         { method: 'POST', body: JSON.stringify({ csv }) },
       )
     },
-    async importOdoo(entity, csv, dryRun) {
+    async importOdoo(entity, csv, dryRun, opts) {
       return request<OdooImportResult>(
         `${root}/data-import/${encodeURIComponent(entity)}?dryRun=${dryRun ? 'true' : 'false'}`,
-        { method: 'POST', body: JSON.stringify({ csv }) },
+        { method: 'POST', body: JSON.stringify({ csv, ...(opts?.applyRenames === undefined ? {} : { applyRenames: opts.applyRenames }) }) },
       )
     },
     async exportCsv(entity) {

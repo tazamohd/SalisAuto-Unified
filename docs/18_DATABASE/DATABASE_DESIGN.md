@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Sources as of:** 2026-11-29
 
-PostgreSQL, accessed through Drizzle ORM. 286 tables, 5247 columns, 168 migrations.
+PostgreSQL, accessed through Drizzle ORM. 286 tables, 5261 columns, 173 migrations.
 
 ## Migrations
 
@@ -184,6 +184,11 @@ PostgreSQL, accessed through Drizzle ORM. 286 tables, 5247 columns, 168 migratio
 | `server/drizzle/0165_fleet_estimate_decisions.sql` | — |
 | `server/drizzle/0166_fleet_portal_scope.sql` | — |
 | `server/drizzle/0167_user_login_phones.sql` | — |
+| `server/drizzle/0168_identity_normalized_uniqueness.sql` | — |
+| `server/drizzle/0169_employee_ksa_fields.sql` | — |
+| `server/drizzle/0170_lead_contact.sql` | — |
+| `server/drizzle/0171_customer_supplier_tax_ids.sql` | — |
+| `server/drizzle/0172_job_card_sequence.sql` | — |
 
 ## Structural guarantees
 
@@ -237,9 +242,11 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `fleet_contract_version_decisions` | `fleet_contract_version_decisions_fleet_idx` | no | orgId, fleetId, decidedAt |
 | `customers` | `customers_org_idx` | no | orgId, branchId |
 | `customers` | `customers_org_phone_idx` | yes | orgId, phone |
+| `customers` | `customers_norm_org_phone_idx` | yes | orgId, phoneNormalized |
 | `customers` | `customers_org_id_key` | yes | orgId, id |
 | `vehicles` | `vehicles_org_idx` | no | orgId, branchId |
 | `vehicles` | `vehicles_org_plate_idx` | yes | orgId, plate |
+| `vehicles` | `vehicles_norm_org_plate_idx` | yes | orgId, plateNormalized |
 | `vehicles` | `vehicles_org_vin_idx` | yes | orgId, vin |
 | `vehicles` | `vehicles_org_id_key` | yes | orgId, id |
 | `vehicle_parties` | `vehicle_parties_org_idx` | no | orgId, branchId |
@@ -342,6 +349,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `debit_note_lines` | `debit_note_lines_org_id_id_idx` | yes | orgId, id |
 | `debit_note_payments` | `debit_note_payments_note_idx` | no | orgId, debitNoteId |
 | `parts` | `parts_org_sku_idx` | yes | orgId, sku |
+| `parts` | `parts_norm_org_sku_idx` | yes | orgId, skuNormalized |
 | `parts` | `parts_org_idx` | no | orgId, branchId |
 | `parts` | `parts_org_zone_idx` | no | orgId, zoneCode |
 | `parts` | `parts_org_id_key` | yes | orgId, id |

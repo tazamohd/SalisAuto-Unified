@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-11-21'
+export const REGISTRY_GENERATED_AT = '2026-11-29'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -4779,6 +4779,44 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "TESTED",
     "flags": [],
     "inNav": true,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Technician-Portal-Job-Timer",
+    "name": "Technician-Portal-Job-Timer",
+    "title": "Technician-Portal-Job-Timer",
+    "route": "/technician-portal-job-timer",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "timeclock",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Supervisor-Job-Timer-Approvals",
+    "name": "Supervisor-Job-Timer-Approvals",
+    "title": "Supervisor-Job-Timer-Approvals",
+    "route": "/supervisor-job-timer-approvals",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "timeclock",
+    "category": "PRODUCT",
+    "domain": "workshop",
+    "owner": "08",
+    "mobileType": "B-responsive",
+    "status": "DATA_BACKED",
+    "flags": [],
+    "inNav": false,
     "designSource": null,
     "designMobileSource": null,
     "featureMapSource": null

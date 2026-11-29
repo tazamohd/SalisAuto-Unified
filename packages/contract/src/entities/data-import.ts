@@ -138,6 +138,11 @@ export const IMPORT_MAX_CHARS = 1_000_000
 export const importRequest = z
   .object({
     csv: z.string().min(1, 'the CSV is empty').max(IMPORT_MAX_CHARS, 'the CSV is larger than the import limit'),
+    /** Odoo imports only (ignored elsewhere): apply the file's renames to
+     *  groups and accounts that already exist. Off by default — without it a
+     *  real run keeps every existing name, code and type and only reports the
+     *  difference (`group_renamed` / `account_renamed` findings). */
+    applyRenames: z.boolean().optional(),
   })
   .strict()
 export type ImportRequest = z.infer<typeof importRequest>

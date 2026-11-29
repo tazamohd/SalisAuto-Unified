@@ -7,9 +7,9 @@
 
 # RBAC matrix
 
-**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-11-15
+**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-11-29
 
-38 modules × 15 roles = 570 cells, of which 260 carry at least one grant.
+38 modules × 15 roles = 570 cells, of which 258 carry at least one grant.
 
 ## Grant alphabet
 
@@ -31,13 +31,13 @@ This is not a naming quibble. A router that checked `x` on `DELETE` under the fi
 | Module | owner | superadmin | manager | advisor | technician | qc | parts | accountant | hr | frontdesk | callcenter | procurement | supplier | customer | test |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | dashboard | vedx | vedx | vedx | ved | ved | ved | ved | vedx | ved | ved | ved | ved | · | · | vcedax |
-| jobcards | vcedax | v | vcedax | vcea | ve | va | v | vx | · | vc | v | · | · | v | vcedax |
+| jobcards | vcedax | v | vcedax | vcea | ve | va | v | vx | · | vce | v | · | · | v | vcedax |
 | appointments | vcedax | v | vcedax | vced | v | · | · | · | · | vced | vced | · | · | vc | vcedax |
-| estimates | vcedax | v | vceax | vce | v | · | v | vx | · | v | v | · | · | v | vcedax |
-| customers | vcedax | v | vcedx | vce | v | · | · | vx | · | vce | vce | · | · | · | vcedax |
+| estimates | vcedax | v | vceax | vce | · | · | v | vx | · | v | v | · | · | v | vcedax |
+| customers | vcedax | v | vcedx | vce | · | · | · | vx | · | vce | vce | · | · | · | vcedax |
 | vehicles | vcedax | v | vcedx | vce | v | v | · | v | · | vce | v | · | · | vc | vcedax |
 | inventory | vcedax | v | vcedax | v | v | · | vcedax | vx | · | · | · | vcex | · | · | vcedax |
-| procurement | vcedax | v | vcax | · | · | · | vc | vax | · | · | · | vcedax | v | · | vcedax |
+| procurement | vcedax | v | vcax | · | · | · | vce | vax | · | · | · | vcedax | v | · | vcedax |
 | invoices | vcedax | v | vceax | vc | · | · | · | vcedax | · | vc | v | · | · | v | vcedax |
 | payments | vcedax | v | vcax | vc | · | · | · | vcedax | · | vc | · | · | · | · | vcedax |
 | accounting | vax | v | vx | · | · | · | · | vcedax | · | · | · | · | · | · | vcedax |

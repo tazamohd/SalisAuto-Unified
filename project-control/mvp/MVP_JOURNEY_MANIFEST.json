@@ -7,13 +7,13 @@
     "steps": 33,
     "screensOnJourneys": 51,
     "screenCalls": 105,
-    "screensInScopeLedger": 471,
-    "endpointsInRegistry": 1558,
+    "screensInScopeLedger": 473,
+    "endpointsInRegistry": 1561,
     "excludedScreens": 78,
     "supportingMvpScreens": 252,
     "notOnJourneys": {
       "mvpScreensNotOnAJourney": 252,
-      "full": 140,
+      "full": 142,
       "reference": 28
     }
   },

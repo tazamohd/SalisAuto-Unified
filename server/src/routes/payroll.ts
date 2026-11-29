@@ -5,6 +5,15 @@
  *  transition that is not a plain edit lives here:
  *
  *   - post — POST /payroll/runs/:id/post   draft → posted
+ *   - generate-lines — POST /payroll/runs/:id/generate-lines
+ *     one line per active employee with their base salary as gross, skipping
+ *     employees already on the run (idempotent, so a second call adds nothing)
+ *
+ *  Generate-lines exists because the live audit found runs posted at 0.00 SAR
+ *  while a salaried employee was on file: every line had to be typed by hand,
+ *  so most runs had none. The base salary is a *starting figure* the HR user
+ *  edits per line (allowances, deductions); it is read from `employees` inside
+ *  the transaction, never sent by the client.
  *
  *  Posting sums the run's lines (gross, allowances, deductions, net — every
  *  figure integer halalas, the sums computed in SQL over the tenant), writes
@@ -27,9 +36,11 @@
  */
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
+import { ulid } from 'ulid'
+import { payrollLineNetHalalas } from '@salis/contract/rules'
 import { payrollEntryDate, postOnce } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
-import { payrollLines, payrollRuns } from '../db/schema'
+import { employees, payrollLines, payrollRuns } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -46,7 +57,108 @@ function runDef() {
   return found
 }
 
+function lineDef() {
+  const found = collectionByKey('payrollLines')
+  if (!found) throw new Error('collection "payrollLines" is not registered')
+  return found
+}
+
 export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps): void {
+  /* One line per active employee, base salary as gross — the bulk counterpart
+   * of the generic `POST /payroll/lines` and gated the same way (`hr:c`, the
+   * create grant the line writer answers to; posting stays `hr:e`). Idempotent:
+   * an employee already on the run is skipped, so a second call creates
+   * nothing. Salaries are read inside the transaction; the request body is
+   * empty and nothing client-supplied reaches a figure. */
+  app.post('/payroll/runs/:id/generate-lines', async (request, reply) => {
+    const principal = principalOf(request)
+    requirePermission(principal, PAYROLL_MODULE, 'c')
+    const { id } = request.params as { id: string }
+
+    const result = await withTenant(deps.db, principal, async (tx) => {
+      const run = await loadRun(tx, id, { forUpdate: true })
+      /* The §5b invariant, same answer the line writer gives: a posted run
+       * cannot gain lines. */
+      if (run.status === 'posted') {
+        throw conflict('A posted payroll run cannot have its lines changed.')
+      }
+
+      /* The roster to line up: active employees not already on the run. The
+       * NOT EXISTS makes the skip transactional — two concurrent calls cannot
+       * both line up the same employee, since the run row is locked above. */
+      const roster = await tx
+        .select({ id: employees.id, name: employees.name, salaryHalalas: employees.salaryHalalas })
+        .from(employees)
+        .where(
+          and(
+            isNull(employees.deletedAt),
+            eq(employees.status, 'active'),
+            sql`not exists (
+              select 1 from ${payrollLines}
+              where ${payrollLines.payrollRunId} = ${run.id}
+                and ${payrollLines.employeeId} = ${employees.id}
+                and ${payrollLines.deletedAt} is null
+            )`,
+          ),
+        )
+        .orderBy(employees.name)
+
+      const [{ existing }] = (await tx.execute(sql`
+        select count(*)::int as existing from ${payrollLines}
+        where ${payrollLines.payrollRunId} = ${run.id} and ${payrollLines.deletedAt} is null
+      `)) as unknown as [{ existing: number | string }]
+
+      const created: Record<string, unknown>[] = []
+      for (const employee of roster) {
+        const gross = Number(employee.salaryHalalas ?? 0)
+        const [row] = await tx
+          .insert(payrollLines)
+          .values({
+            id: ulid(),
+            orgId: principal.orgId,
+            branchId: principal.branchId,
+            payrollRunId: run.id,
+            employeeId: employee.id,
+            employeeName: employee.name,
+            grossHalalas: gross,
+            allowancesHalalas: 0,
+            deductionsHalalas: 0,
+            /* The same arithmetic the line writer uses, so a generated line
+             * and a typed one can never disagree about what net means. */
+            netHalalas: payrollLineNetHalalas(gross, 0, 0),
+            createdBy: principal.userId,
+            updatedBy: principal.userId,
+          } as never)
+          .returning()
+        if (!row) throw notFound('Payroll line')
+        created.push(row as Record<string, unknown>)
+      }
+
+      if (created.length > 0) {
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'update',
+          entity: 'payroll_run',
+          entityId: run.id,
+          after: { payrollRunId: run.id, generated: created.length, skipped: Number(existing) },
+          reason: `payroll ${run.period}: generated ${created.length} lines from active employees`,
+          ...metaOf(request),
+        })
+      }
+
+      const def = lineDef()
+      return {
+        created: created.length,
+        /* Employees already on the run before this call — what the idempotent
+         * re-run reports instead of silently doing nothing. */
+        skippedExisting: Number(existing),
+        lines: created.map((row) => presentRow(def, principal, row)),
+      }
+    })
+    reply.code(result.created > 0 ? 201 : 200)
+    return result
+  })
+
   app.post('/payroll/runs/:id/post', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, PAYROLL_MODULE, 'e')

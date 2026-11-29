@@ -8,7 +8,7 @@
  *
  *  Also pinned here: the pass cannot be created or edited through the
  *  generic collection router (there is no such route), a role that holds
- *  create but not edit on job cards cannot issue or spend one, a job card
+ *  view but not edit on job cards cannot issue or spend one, a job card
  *  that is not ready for collection cannot have one, and RLS narrows both
  *  the issue and the scan to the caller's own work.
  */
@@ -30,7 +30,10 @@ let env: Env
 const ADVISOR = '01JSGATEPASSADVISOR000001'
 const OTHER_ADVISOR = '01JSGATEPASSADVISOR000002'
 const TECH = '01JSGATEPASS TECH00000001'
-const FRONTDESK = '01JSGATEPASSDESK000000001'
+/* callcenter is this file's "view but not edit" role — frontdesk held that
+ * spot until the role-handoff audit of 23 Nov 2026 granted it `jobcards:e`
+ * so reception can complete check-in. */
+const CALLCENTER = '01JSGATEPASSDESK000000001'
 
 async function token(role: string, sub: string, extra: Record<string, unknown> = {}): Promise<string> {
   const { SignJWT } = await import('jose')
@@ -155,13 +158,13 @@ describe('issuing a gate pass', () => {
     expect(issued.statusCode).toBe(409)
   })
 
-  it('refuses a role that holds create but not edit on job cards', async () => {
-    /* frontdesk is `vc` on jobcards — it opens a job card at check-in, it does
-     * not edit one — so it must not be able to issue a pass either. */
+  it('refuses a role that reads job cards but holds no edit', async () => {
+    /* callcenter is `v` on jobcards — it reads a card, it never edits one —
+     * so it must not be able to issue a pass either. */
     const jobId = await freshJob('GATE-ISSUE-4')
-    const frontdesk = await token('frontdesk', FRONTDESK)
+    const callcenter = await token('callcenter', CALLCENTER)
 
-    const issued = await post(`/job-cards/${jobId}/gate-pass`, frontdesk, {})
+    const issued = await post(`/job-cards/${jobId}/gate-pass`, callcenter, {})
     expect(issued.statusCode).toBe(403)
   })
 
@@ -221,14 +224,14 @@ describe('spending a gate pass at the barrier', () => {
     expect(scanned.statusCode).toBe(400)
   })
 
-  it('refuses a role that holds create but not edit on job cards', async () => {
+  it('refuses a role that reads job cards but holds no edit', async () => {
     const jobId = await freshJob('GATE-SCAN-3')
     const advisor = await token('advisor', ADVISOR)
     const issued = await post(`/job-cards/${jobId}/gate-pass`, advisor, {})
     const code = (issued.json() as PassRow).code
 
-    const frontdesk = await token('frontdesk', FRONTDESK)
-    const scanned = await post('/gate-passes/scan', frontdesk, { code })
+    const callcenter = await token('callcenter', CALLCENTER)
+    const scanned = await post('/gate-passes/scan', callcenter, { code })
     expect(scanned.statusCode).toBe(403)
   })
 })

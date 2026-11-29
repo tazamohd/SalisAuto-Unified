@@ -18,7 +18,7 @@
  *  - `customers`, `employees` and `suppliers` carried **no** national
  *    identifier and **no** bank details as of `drizzle/0102` — there was
  *    nothing on them to encrypt. That changed for `employees` with
- *    `drizzle/0174` (audit H7): `national_id` and `iban` now exist and are
+ *    `drizzle/0169_employee_ksa_fields.sql` (audit H7): `national_id` and `iban` now exist and are
  *    sealed, listed below. `customers` and `suppliers` are still bare.
  *  - There is **no IBAN column anywhere in the schema**.
  *    `bank_statements.bank_account` is the nearest thing and is *not* one: it
@@ -90,7 +90,7 @@ export const SEALED_FIELDS: readonly SealedField[] = [
     column: 'reference_number',
     property: 'referenceNumber',
   },
-  /* KSA HR master data (`drizzle/0174`, audit H7): the employee's national ID
+  /* KSA HR master data (`drizzle/0169_employee_ksa_fields.sql`, audit H7): the employee's national ID
    * or iqama number, and the WPS salary IBAN. Both are identifiers their
    * holder cannot rotate — exactly the class the two driver columns are sealed
    * for. No blind index on either: the staff directory searches number, name

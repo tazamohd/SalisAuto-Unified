@@ -11,10 +11,10 @@
     }
   },
   "totals": {
-    "screens": 471,
-    "endpoints": 1558,
+    "screens": 473,
+    "endpoints": 1561,
     "byDeliveryClass": {
-      "DONE": 358,
+      "DONE": 360,
       "NEEDS OWNERSHIP FIX": 50,
       "MVP GAP": 4,
       "POST-MVP": 28,
@@ -23,7 +23,7 @@
     },
     "byScopeClass": {
       "MVP": 303,
-      "FULL": 140,
+      "FULL": 142,
       "REFERENCE": 28
     },
     "byCapability": {
@@ -39,7 +39,7 @@
       "CAP-CUSTOMERAPP": 11,
       "CAP-CUSTOMERS": 5,
       "CAP-PORTALS": 42,
-      "CAP-HR": 22,
+      "CAP-HR": 24,
       "CAP-VEHICLES": 19,
       "CAP-DESIGNSYSTEM": 28,
       "CAP-BILLING": 13,
@@ -48,7 +48,7 @@
     },
     "bySurface": {
       "auth": 30,
-      "app": 345,
+      "app": 347,
       "call-center": 2,
       "customer-app": 11,
       "portal": 9,
@@ -60,13 +60,13 @@
   },
   "reconciliation": {
     "screens": {
-      "total": 471,
-      "attributed": 471,
+      "total": 473,
+      "attributed": 473,
       "ok": true
     },
     "endpoints": {
-      "total": 1558,
-      "attributed": 1558,
+      "total": 1561,
+      "attributed": 1561,
       "ok": true
     },
     "surfaces": [
@@ -7791,6 +7791,38 @@
       "scopeClass": "MVP",
       "slice": "ALL",
       "sliceScope": "MVP_REQUIRED",
+      "journeys": []
+    },
+    {
+      "screenId": "D-Technician-Portal-Job-Timer",
+      "capability": "CAP-HR",
+      "surface": "app",
+      "module": "timeclock",
+      "route": "/technician-portal-job-timer",
+      "domain": "workshop",
+      "accountAbilityOwner": "08",
+      "repoStatus": "TESTED",
+      "dataBacked": true,
+      "deliveryClassification": "DONE",
+      "scopeClass": "FULL",
+      "slice": "HR_ADMIN",
+      "sliceScope": "NOT_FROZEN",
+      "journeys": []
+    },
+    {
+      "screenId": "D-Supervisor-Job-Timer-Approvals",
+      "capability": "CAP-HR",
+      "surface": "app",
+      "module": "timeclock",
+      "route": "/supervisor-job-timer-approvals",
+      "domain": "workshop",
+      "accountAbilityOwner": "08",
+      "repoStatus": "TESTED",
+      "dataBacked": true,
+      "deliveryClassification": "DONE",
+      "scopeClass": "FULL",
+      "slice": "HR_ADMIN",
+      "sliceScope": "NOT_FROZEN",
       "journeys": []
     }
   ]

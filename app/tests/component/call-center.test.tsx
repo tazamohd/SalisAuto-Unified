@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { repository, type CallLogFollowUps, type CallLogRow } from '@/data/repository'
+import { riyadhToday } from '@/lib/riyadhDate'
 import { renderWithProviders } from '../helpers/render'
 import { expectNoDeveloperText } from '../helpers/server-gap'
 
@@ -127,8 +128,10 @@ describe('CallCenter — live build', () => {
     expect(screen.getByText('Call back with the brake quote')).toBeInTheDocument()
     /* The KPI is the endpoint's count over every follow-up, not the one row. */
     expect(screen.getByText('2 / 4')).toBeInTheDocument()
-    /* Asked for the agent's own calendar date. */
-    expect(live.api.followUps).toHaveBeenCalledWith(expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/))
+    /* Asked for the workshop's calendar date (Asia/Riyadh) — a device clock
+     * west of Riyadh used to make it ask for yesterday, hiding a follow-up
+     * due today. */
+    expect(live.api.followUps).toHaveBeenCalledWith(riyadhToday())
   })
 
   it('submits the facts of the call as ISO timestamps and nothing server-owned', async () => {
@@ -164,6 +167,75 @@ describe('CallCenter — live build', () => {
       expect(input, serverOwned).not.toHaveProperty(serverOwned)
     }
     expect(await screen.findByText('Call logged')).toBeInTheDocument()
+  })
+
+  /* ── audit: "call not linked to the customer it matched" ── */
+
+  const CUSTOMER = {
+    _id: '01JCUSTMATCH00000000000001',
+    _version: 1,
+    id: 'CUST-0101',
+    name: 'Huda Al-Qahtani',
+    phone: '0551112222',
+  }
+  const paged = <TRow,>(rows: TRow[]) => ({
+    rows,
+    page: { page: 1, pageSize: 5, total: rows.length, totalPages: 1 },
+  })
+
+  it('auto-links the sole customer matching the number, and the saved call carries customerId', async () => {
+    live.isLive = true
+    live.api = { followUps: vi.fn().mockResolvedValue(queue([], { overdue: 0, total: 0 })) }
+    vi.spyOn(repository.customers, 'list').mockResolvedValue(paged([CUSTOMER]) as never)
+    const create = vi.spyOn(repository.callLogs, 'create').mockResolvedValue(followUpRow({}))
+    const user = userEvent.setup()
+    const { CallCenter } = await import('@/screens/call-center/CallCenter')
+    renderWithProviders(<CallCenter />, { role: 'callcenter' })
+
+    await user.type(screen.getByLabelText('Phone'), '0551112222')
+    /* Linked without a click: the chip and its Unlink affordance, no Link
+     * button left to press. */
+    expect(await screen.findByRole('button', { name: 'Unlink' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Link customer/ })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Log call' }))
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1))
+    expect(create.mock.calls[0]![0]).toMatchObject({ customerId: CUSTOMER._id })
+  })
+
+  it('unlinking the sole match sticks, and the call is saved without a customer', async () => {
+    live.isLive = true
+    live.api = { followUps: vi.fn().mockResolvedValue(queue([], { overdue: 0, total: 0 })) }
+    vi.spyOn(repository.customers, 'list').mockResolvedValue(paged([CUSTOMER]) as never)
+    const create = vi.spyOn(repository.callLogs, 'create').mockResolvedValue(followUpRow({}))
+    const user = userEvent.setup()
+    const { CallCenter } = await import('@/screens/call-center/CallCenter')
+    renderWithProviders(<CallCenter />, { role: 'callcenter' })
+
+    await user.type(screen.getByLabelText('Phone'), '0551112222')
+    await user.click(await screen.findByRole('button', { name: 'Unlink' }))
+    /* The rejected match does not re-link itself on the next render. */
+    expect(screen.queryByRole('button', { name: 'Unlink' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Log call' }))
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1))
+    expect(create.mock.calls[0]![0]).not.toHaveProperty('customerId')
+  })
+
+  it('two customers sharing the number stay a manual choice', async () => {
+    live.isLive = true
+    live.api = { followUps: vi.fn().mockResolvedValue(queue([], { overdue: 0, total: 0 })) }
+    vi.spyOn(repository.customers, 'list').mockResolvedValue(
+      paged([CUSTOMER, { ...CUSTOMER, _id: '01JCUSTMATCH00000000000002', id: 'CUST-0102', name: 'Faisal Al-Qahtani' }]) as never,
+    )
+    const user = userEvent.setup()
+    const { CallCenter } = await import('@/screens/call-center/CallCenter')
+    renderWithProviders(<CallCenter />, { role: 'callcenter' })
+
+    await user.type(screen.getByLabelText('Phone'), '0551112222')
+    expect(await screen.findByRole('button', { name: 'Link customer: Huda Al-Qahtani' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Link customer: Faisal Al-Qahtani' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Unlink' })).not.toBeInTheDocument()
   })
 
   it('shows a server field refusal inline, next to the field', async () => {

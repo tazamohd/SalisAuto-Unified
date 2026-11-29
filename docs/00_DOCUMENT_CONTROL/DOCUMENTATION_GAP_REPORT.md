@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-11-21
+**Sources as of:** 2026-11-29
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -22,16 +22,16 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 286 of 286 |
 | Relationships documented | 857 (414 FK-backed, 443 convention only) |
-| Endpoints documented | 1558 of 1558 |
-| Endpoints with a linked test | 1363 of 1558 |
-| Business rules documented | 138, each naming its enforcing function |
+| Endpoints documented | 1561 of 1561 |
+| Endpoints with a linked test | 1366 of 1561 |
+| Business rules documented | 139, each naming its enforcing function |
 | Lifecycles with a declared transition table | 60 of 106 |
-| Screens registered and mapped to a capability | 471 of 471 |
-| Screens wired to the live API | 352 of 471 |
-| Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 998 containing 9941 cases |
+| Screens registered and mapped to a capability | 473 of 473 |
+| Screens wired to the live API | 354 of 473 |
+| Product screens still to connect (no backend collection, or reading fixtures) | 0 of 473 |
+| Test suites catalogued | 1025 containing 10111 cases |
 | Capabilities with no linked test suite | 1 |
-| Canonical registers at least 3 days behind the newest | 4 of 9 |
+| Canonical registers at least 3 days behind the newest | 7 of 9 |
 | Direct contradictions between registers | 0 |
 
 ## What is not verified
@@ -104,9 +104,9 @@ The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `req
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
-### 5. 119 of 471 screens are not wired to the live API
+### 5. 119 of 473 screens are not wired to the live API
 
-Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 0 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 119 are unwired by design: 62 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 471 of 471 have a content assertion.
+Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 0 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 119 are unwired by design: 62 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 473 of 473 have a content assertion.
 
 ## Implementation findings surfaced by documenting the system
 
@@ -141,14 +141,17 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-11-21; 4 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-11-29; 7 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 60 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 57 |
-| `project-control/BASELINE.json` | 2026-09-26 | 56 |
-| `project-control/RISK_REGISTER.json` | 2026-10-05 | 47 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 68 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 65 |
+| `project-control/BASELINE.json` | 2026-09-26 | 64 |
+| `project-control/RISK_REGISTER.json` | 2026-10-05 | 55 |
+| `project-control/GOLDEN_PATHS.json` | 2026-11-21 | 8 |
+| `project-control/RELEASE_GATES.json` | 2026-11-21 | 8 |
+| `project-control/BLOCKERS.json` | 2026-11-23 | 6 |
 
 _No cross-register contradictions detected._
 
@@ -181,7 +184,7 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/17_API_INTEGRATION/endpoints/spec-module.md` | 821 |
 | `docs/17_API_INTEGRATION/endpoints/superadmin.md` | 923 |
 | `docs/32_METRICS_KPI_REPORTING/README.md` | 1190 |
-| `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 1017 |
+| `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 1044 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/DECISION_AUTHORITY.md` | 836 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/GOVERNANCE_MODEL.md` | 805 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/SUCCESS_CRITERIA.md` | 1100 |

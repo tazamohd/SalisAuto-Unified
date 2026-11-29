@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { gosiNumber, phone as phoneShape, saudiIban, saudiNationalId } from '@contract'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
@@ -11,7 +11,11 @@ import { Modal } from '@/components/ui/Modal'
 import { toHalalas } from '@/screens/finance/money'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useCreate, queryKeys } from '@/data/useCollection'
+import { can } from '@/data/rbac'
+import { listStaff } from '@/screens/admin/api'
+import { isLive } from '@/data/repository'
 import type { EmployeeRow } from '@/data/repository'
 import type { RowOf } from '@/data/useCollection'
 import { actionFailureMessage } from './api'
@@ -44,6 +48,7 @@ export function EmployeeDetail({
   department: string | null
   onClose: () => void
 }) {
+  const { t } = usePreferences()
   return (
     <Modal
       open
@@ -90,6 +95,12 @@ export function EmployeeDetail({
           </Row>
           <Row label="Salary">
             <Pay halalas={employee.salaryHalalas} className="font-bold" />
+          </Row>
+          {/* BLK-013 pack U: whether this record is tied to a login. The link
+            * is what lets technician clock punches reach the timesheet view,
+            * so its absence is worth a word, not a silent dash. */}
+          <Row label="Login account">
+            {employee.userId ? t('Linked') : t('Not linked')}
           </Row>
         </div>
       </div>
@@ -156,6 +167,16 @@ export function CreateEmployee({ onClose }: { onClose: () => void }) {
   const client = useQueryClient()
   const create = useCreate('employees')
   const departments = useCollection('departments')
+  const { role } = useSession()
+
+  /* The login picker (live audit, HR row: `employees.userId` existed in the
+   * contract and the presenter, but no screen ever set it, so the directory
+   * never linked to accounts and clock punches stayed unattributed). The org's
+   * accounts come from `GET /admin/staff`, which is gated on `admin:v` — a
+   * role without it (hr among them today) simply does not see the picker;
+   * guessing a ULID into a text field would be worse than omitting it. */
+  const mayPickAccount = isLive && can('admin', 'v', role)
+  const accounts = useQuery({ queryKey: ['admin', 'staff', 'employee-link'], queryFn: listStaff, enabled: mayPickAccount })
 
   const [name, setName] = useState('')
   const [title, setTitle] = useState('')
@@ -170,6 +191,7 @@ export function CreateEmployee({ onClose }: { onClose: () => void }) {
   const [iban, setIban] = useState('')
   const [phone, setPhone] = useState('')
   const [hireDate, setHireDate] = useState('')
+  const [userId, setUserId] = useState('')
   const [busy, setBusy] = useState(false)
 
   const deptRows = (departments.data ?? []) as Dept[]
@@ -224,6 +246,7 @@ export function CreateEmployee({ onClose }: { onClose: () => void }) {
           ...(iban.trim() ? { iban: iban.replace(/\s/g, '').toUpperCase() } : {}),
           ...(phone.trim() ? { phone: phone.trim() } : {}),
           ...(hireDate ? { hireDate } : {}),
+          ...(userId ? { userId } : {}),
         } as Partial<EmployeeRow>,
       })
       void client.invalidateQueries({ queryKey: queryKeys.all('employees') })
@@ -321,6 +344,33 @@ export function CreateEmployee({ onClose }: { onClose: () => void }) {
       <CreateField id="emp-national-id" label="National ID / Iqama" ltr value={nationalId} onChange={setNationalId} disabled={busy} error={idError} placeholder="1xxxxxxxxx" />
       <CreateField id="emp-gosi" label="GOSI number" ltr value={gosi} onChange={setGosi} disabled={busy} error={gosiError} />
       <CreateField id="emp-iban" label="IBAN (WPS)" ltr value={iban} onChange={setIban} disabled={busy} error={ibanError} placeholder="SAxx xxxx xxxx xxxx xxxx xxxx" />
+      {mayPickAccount ? (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="emp-user" className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+            {t('Login account')}
+          </label>
+          <Select
+            id="emp-user"
+            value={userId}
+            disabled={busy || accounts.isLoading || Boolean(accounts.isError)}
+            onChange={(e) => setUserId(e.target.value)}
+            aria-label={t('Login account')}
+            className="h-11 w-full bg-inset px-3.5 font-action text-sm transition-all duration-200 focus:bg-card disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <option value="">{t('No login account')}</option>
+            {(accounts.data ?? []).map((user) => (
+              <option key={user.id} value={user.id}>
+                {user.name} — {user.email}
+              </option>
+            ))}
+          </Select>
+          <span className="text-[11px] text-muted">
+            {accounts.isError
+              ? t('The accounts list could not be loaded. The employee can be added without a login and linked later.')
+              : t('Optional. Linking the login attributes technician clock punches to this employee.')}
+          </span>
+        </div>
+      ) : null}
     </Modal>
   )
 }

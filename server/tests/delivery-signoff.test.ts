@@ -30,7 +30,7 @@ let env: Env
 const TECH_USER = '01JSIGNOFFTECH00000000001'
 const OTHER_TECH_USER = '01JSIGNOFFTECH00000000002'
 const ADVISOR = '01JSIGNOFFADVISOR0000001'
-const FRONTDESK = '01JSIGNOFFDESK000000001'
+const CALLCENTER = '01JSIGNOFFDESK000000001'
 
 let ahmedCustomerId = ''
 let ahmedUserId = ''
@@ -246,14 +246,16 @@ describe('capturing the signature', () => {
     expect(uploaded.statusCode).toBe(400)
   })
 
-  it('refuses a role that holds create but not edit on job cards', async () => {
-    /* frontdesk is `vc` on jobcards — creates a job card at check-in, cannot
-     * edit one — so it must not be able to capture a sign-off either. */
+  it('refuses a role that reads job cards but holds no edit', async () => {
+    /* callcenter is `v` on jobcards — it reads a card, it never edits one —
+     * so it must not be able to capture a sign-off. (frontdesk was this
+     * file's no-edit case until the role-handoff audit of 23 Nov 2026 granted
+     * it `jobcards:e` so reception can complete check-in.) */
     const jobId = await freshJobForTech('SIGNOFF-CREATE-5', TECH_USER)
-    const frontdesk = await token('frontdesk', FRONTDESK)
+    const callcenter = await token('callcenter', CALLCENTER)
     const uploaded = await uploadSignature(
       `/job-cards/${jobId}/delivery-signoff`,
-      frontdesk,
+      callcenter,
       SIGNATURE_BYTES,
       'signature.png',
       'image/png',

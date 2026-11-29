@@ -197,8 +197,10 @@ describe('GoodsReceipt', () => {
   })
 
   it('tells a role that may view but not receive why it cannot', async () => {
-    // `parts` holds `vc` on procurement: it reads the order but cannot book a receipt.
-    mountReceipt({ api: fakeProcurement([poLine()]), loadOrder: async () => poRow(), partRequests: fakeRequests([]) }, 'parts')
+    // `accountant` holds `vax` on procurement: it reads the order but cannot
+    // book a receipt. (`parts` was this case until the role-handoff audit of
+    // 23 Nov 2026 gave the warehouse `e` so it can receive at the dock.)
+    mountReceipt({ api: fakeProcurement([poLine()]), loadOrder: async () => poRow(), partRequests: fakeRequests([]) }, 'accountant')
 
     const input = await screen.findByRole('textbox', { name: /Receiving now/ })
     expect(input).toBeDisabled()

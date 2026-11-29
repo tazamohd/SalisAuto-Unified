@@ -296,12 +296,17 @@ describe('User A → Branch B', () => {
   })
 
   it('holds a technician out of the other branch as well', async () => {
+    /* On jobs, not customers: the role-handoff audit (23 Nov 2026) revoked the
+     * technician's `customers:v`, so a customer URL now answers 403 at the
+     * module gate — the same for every id, real or invented, which discloses
+     * nothing. The isolation fact this test pins — the other branch's record
+     * is a 404, never a 403 — needs a module the role can still read. */
     const bearer = await token({
       role: 'technician',
       branchId: SEED.secondBranchId,
       sub: '01JISOTECHOTHERBRANCH0001',
     })
-    expect((await get(`/customers/${home.customerId}`, bearer)).statusCode).toBe(404)
+    expect((await get(`/jobs/${home.jobId}`, bearer)).statusCode).toBe(404)
   })
 
   it('ignores a widened scope claim in the token', async () => {

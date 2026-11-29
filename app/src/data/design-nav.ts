@@ -235,7 +235,17 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
     en: 'Parts & purchasing',
     ar: 'القطع والمشتريات',
     items: [
-      { key: 'inventory', en: 'Inventory', ar: 'المخزون', icon: 'Package', route: '/inventory', screen: 'Inventory' },
+      {
+        /* The second tab is Inventory Management, where PartRequestsPanel
+         * (GL-05) approves and issues technicians' part requests. The screen
+         * existed but no sidebar link or tab reached it, so for the parts role
+         * a technician's request appeared on no screen they could open. */
+        key: 'inventory', en: 'Inventory', ar: 'المخزون', icon: 'Package', route: '/inventory', screen: 'Inventory',
+        tabs: [
+          tab('Stock', 'المخزون', '/inventory', 'Inventory'),
+          tab('Part requests', 'طلبات القطع', '/inventory-management', 'Inventory-Management'),
+        ],
+      },
       {
         /* The sidebar lands on the PO register (live audit, M10): it used to
          * open `/purchase-order`, the new-order form, so following the one

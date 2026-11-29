@@ -175,7 +175,7 @@ import { AH2_WRITERS } from './writers-admin'
 import { insuranceProviderCreate, insuranceProviderUpdate } from '@salis/contract'
 /* ── BLK-013 pack R: call center ── */
 import { callLogCreate, callLogUpdate } from '@salis/contract'
-import { customers, jobCards, vehicles } from './db/schema'
+import { crmTasks, customers, jobCards, vehicles } from './db/schema'
 /* ── end pack R ── */
 /* Vehicle party roles (V5-05). */
 import { organizations } from './db/schema'
@@ -945,7 +945,7 @@ const RAW_WRITERS: Record<string, Writer> = {
       if (!existing && !value.employeeNumber) {
         value.employeeNumber = await nextEmployeeNumber(ctx.tx)
       }
-      /* OC-02 (`drizzle/0174`): national ID and IBAN are sealed at rest, so
+      /* OC-02 (`drizzle/0169_employee_ksa_fields.sql`): national ID and IBAN are sealed at rest, so
        * the plaintext the contract validated is replaced here and never
        * reaches the insert. `in` rather than truthiness because `update` is
        * partial: a body that does not mention a column must leave the stored
@@ -1777,6 +1777,10 @@ const RAW_WRITERS: Record<string, Writer> = {
     update: callLogUpdate,
     lifecycle: 'callLog',
     toColumns: callLogWrite,
+    /* The derived CRM task (audit: a follow-up call created no task). After
+     * the row is written, same transaction, every path — create, PATCH and
+     * bulk-update — so Mark-resolved closes the task too. */
+    afterWrite: (ctx, row) => syncCallFollowUpTask(ctx, row),
   },
   /* ── end pack R ── */
   /* ── BLK-013 pack S: accounts payable & refunds ──
@@ -2524,6 +2528,91 @@ async function callLogWrite(
     value.resolvedBy = resolved ? ctx.principal.userId : null
   }
   return value
+}
+
+/** The task `type` that marks a row as derived from a call log. */
+const CALL_FOLLOW_UP_TASK_TYPE = 'call_follow_up'
+
+/** The derived CRM task's title. The call's code is its tail, which is how the
+ *  task is found again — `crm_tasks` carries no link columns, and widening it
+ *  is a migration this fix does not make. The code is unique per org. */
+function callFollowUpTitle(code: string, who: string): string {
+  return `Follow up ${who} · ${code}`.slice(0, 300)
+}
+
+/** Keeps the CRM task board in step with a call's follow-up (audit: a call
+ *  saved as `follow_up_required` created no task, so it never reached the CRM
+ *  "today's follow-ups"). Runs as the call-log writer's `afterWrite`, in the
+ *  same transaction as the call-log row, so neither can exist without the
+ *  other's state.
+ *
+ *  Idempotent by lookup, not by insert: the one open derived task for this
+ *  call (found by its `type` and the CALL code in the title) is updated in
+ *  place, so a re-save of the call log — new notes, a reschedule — never
+ *  spawns a second task. Resolving the call marks the task done; a task the
+ *  CRM side already ticked done stays done unless the follow-up is re-dated,
+ *  which reopens it with the new date. */
+async function syncCallFollowUpTask(
+  ctx: WriteContext,
+  row: Record<string, unknown>,
+): Promise<void> {
+  const code = String(row.code ?? '')
+  if (!code) return
+  const status = String(row.status ?? '')
+  const [task] = await ctx.tx
+    .select({ id: crmTasks.id, title: crmTasks.title, dueDate: crmTasks.dueDate, status: crmTasks.status })
+    .from(crmTasks)
+    .where(
+      and(
+        eq(crmTasks.type, CALL_FOLLOW_UP_TASK_TYPE),
+        sql`${crmTasks.title} like ${`% · ${code}`}`,
+        isNull(crmTasks.deletedAt),
+      ),
+    )
+    .limit(1)
+
+  if (status === 'follow_up_required') {
+    /* The writer already refused a follow-up with no date (step 5). */
+    const due = row.followUpDue == null ? null : String(row.followUpDue)
+    const who = (typeof row.customerName === 'string' && row.customerName) || String(row.phone ?? '')
+    const title = callFollowUpTitle(code, who)
+    if (task) {
+      if (task.dueDate !== due || task.title !== title || task.status === 'done') {
+        await ctx.tx
+          .update(crmTasks)
+          .set({
+            dueDate: due,
+            title,
+            ...(task.status === 'done' ? { status: 'todo' as const } : {}),
+            updatedBy: ctx.principal.userId,
+          })
+          .where(eq(crmTasks.id, task.id))
+      }
+      return
+    }
+    await ctx.tx.insert(crmTasks).values({
+      id: ulid(),
+      orgId: ctx.principal.orgId,
+      branchId: ctx.principal.branchId,
+      title,
+      assignedTo: (typeof row.agentName === 'string' && row.agentName) || null,
+      dueDate: due,
+      priority: 'medium',
+      status: 'todo',
+      type: CALL_FOLLOW_UP_TASK_TYPE,
+      createdBy: ctx.principal.userId,
+      updatedBy: ctx.principal.userId,
+    } as never)
+    return
+  }
+
+  /* The call no longer owes a follow-up: a derived task still open is done. */
+  if (status === 'resolved' && task && task.status !== 'done') {
+    await ctx.tx
+      .update(crmTasks)
+      .set({ status: 'done', updatedBy: ctx.principal.userId })
+      .where(eq(crmTasks.id, task.id))
+  }
 }
 
 /* ── end pack R ── */

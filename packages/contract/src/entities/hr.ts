@@ -81,8 +81,19 @@ export const LEAVE_STATUS_TRANSITIONS: Readonly<Record<LeaveStatus, readonly Lea
   rejected: [],
 }
 
-/** `YYYY-MM` — a payroll period is a calendar month. */
-export const payrollPeriod = z.string().regex(/^\d{4}-\d{2}$/, 'expected YYYY-MM')
+/** `YYYY-MM` — a payroll period is a calendar month, so the month part must be
+ *  01–12. The shape and the range are separate checks so a caller is told which
+ *  one failed: `2026-3` is the wrong form, `2026-13` is not a month. */
+export const payrollPeriod = z
+  .string()
+  .regex(/^\d{4}-\d{2}$/, 'expected YYYY-MM')
+  .refine(
+    (period) => {
+      const month = Number(period.slice(5))
+      return month >= 1 && month <= 12
+    },
+    { message: 'The month must be between 01 and 12.' },
+  )
 
 /** A Saudi national ID or iqama number: ten digits, the first a `1` (citizen)
  *  or `2` (resident). Validated by shape only — nothing here calls Absher or
@@ -107,7 +118,7 @@ export const employeeCreate = z.object({
   hireDate: isoDate.optional(),
   status: employmentStatus.optional(),
   salaryHalalas: halalas,
-  /* KSA HR master data (audit H7, `drizzle/0174`). All optional — rows that
+  /* KSA HR master data (audit H7, `drizzle/0169_employee_ksa_fields.sql`). All optional — rows that
    * predate the columns stay valid — and all nullable so an edit can clear a
    * value that was entered wrongly. Shapes only; no authority is called. */
   nationality: z.string().max(80).nullable().optional(),

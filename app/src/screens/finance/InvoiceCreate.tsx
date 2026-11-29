@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/Form'
 import { EmptyState, ErrorState, Loading, PermissionDenied } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { riyadhDateInDays } from '@/lib/riyadhDate'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -959,11 +960,11 @@ function toLineInput(line: DraftLine, defaultTaxId: string): InvoiceLineInput {
   }
 }
 
-/** ISO date `days` from today, for the default payment term. */
+/** ISO date `days` from today on the workshop's calendar (Asia/Riyadh), for
+ *  the default payment term. The UTC date lags Riyadh's until 03:00, so the
+ *  old UTC arithmetic put the due date a day early in that window. */
 function dueInDays(days: number): string {
-  const date = new Date()
-  date.setDate(date.getDate() + days)
-  return date.toISOString().slice(0, 10)
+  return riyadhDateInDays(days)
 }
 
 /** The customer's server id, when the register knows one. Without it the API

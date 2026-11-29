@@ -17,6 +17,7 @@ import {
 import { useToast } from '@/components/ui/Toast'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { refusalText } from '@/lib/refusal-text'
+import { riyadhToday } from '@/lib/riyadhDate'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { queryKeys } from '@/data/useCollection'
 import { PAYMENT_METHOD_LABELS } from '@contract'
@@ -143,7 +144,10 @@ export function useRecordPayment(invoice: PayableInvoice, initialMethod: Payment
           : '',
       method: initialMethod,
       reference: '',
-      paidOn: new Date().toISOString().slice(0, 10),
+      /* Riyadh's calendar date, not UTC's: the server bounds `paidOn` by
+       * Riyadh's today (`routes/payables.ts`), and the UTC date is still
+       * yesterday until 03:00 in Riyadh. */
+      paidOn: riyadhToday(),
       note: '',
     },
     async onSubmit(values) {

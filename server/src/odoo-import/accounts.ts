@@ -18,6 +18,20 @@
  *  does not un-archive or archive an existing account, move it to another group
  *  or touch the role mapping of F1-03.
  *
+ *  **Renames are opt-in (audit O1).** A file whose names differ from an
+ *  existing group's or account's never renames it silently: every such row gets
+ *  a `group_renamed`/`account_renamed` finding, and a real run keeps the
+ *  existing name, Arabic name, code and type — while still linking the Odoo
+ *  external id so later runs match — unless the request carries
+ *  `applyRenames: true`. New rows are unaffected.
+ *
+ *  **The code↔type check is the tenant's (audit O3).** When the organization
+ *  already has a chart, a row's type is judged against what *its own* group
+ *  ranges hold (`deriveTenantCodeClasses`), not against Odoo's generic digit
+ *  conventions — a Saudi chart with equity under 2 and expenses under 3 is not
+ *  66 false warnings. The generic digit map judges only a first import into an
+ *  empty chart.
+ *
  *  **Account groups.** An Odoo ≤ 12 `View` row becomes a group whose prefix
  *  range is its own code, nested under the narrowest group whose range covers
  *  it. Groups are written before accounts so an account lands in the group the
@@ -35,6 +49,7 @@ import {
   ODOO_ACCOUNT_COLUMNS,
   accountClassOf,
   classifyOdooAccountRow,
+  deriveTenantCodeClasses,
   isArabicOnly,
   makeOdooFinding,
   narrowestCoveringGroup,
@@ -95,14 +110,82 @@ function namesFor(
 const differs = (patch: Record<string, unknown>, before: Record<string, unknown>) =>
   Object.fromEntries(Object.entries(patch).filter(([key, value]) => (before[key] ?? null) !== (value ?? null)))
 
+/* ── renames of existing rows (audit O1) ─────────────────────────────────────
+ * The fields whose overwrite is a *rename* — never applied silently. */
+const GROUP_RENAME_FIELDS = ['name', 'nameAr'] as const
+const ACCOUNT_RENAME_FIELDS = ['name', 'nameAr', 'code', 'accountType'] as const
+type RenameField = (typeof ACCOUNT_RENAME_FIELDS)[number]
+
+const RENAME_FIELD_LABELS: Readonly<Record<RenameField, { en: string; ar: string }>> = {
+  name: { en: 'name', ar: 'الاسم' },
+  nameAr: { en: 'Arabic name', ar: 'الاسم بالعربية' },
+  code: { en: 'code', ar: 'الرمز' },
+  accountType: { en: 'type', ar: 'النوع' },
+}
+
+const renameValue = (field: RenameField, value: unknown): string => {
+  if (value === null || value === undefined || value === '') return '—'
+  if (field === 'accountType') {
+    const type = ACCOUNT_TYPES.find((t) => t.value === value)
+    return type ? `${type.en} / ${type.ar}` : String(value)
+  }
+  return String(value)
+}
+
+/** The finding a rename of an existing group or account gets: current →
+ *  incoming per field, with what the run did (kept them, or applied them). */
+function renameFinding(
+  kind: 'group_renamed' | 'account_renamed',
+  before: Record<string, unknown>,
+  patch: Record<string, unknown>,
+  fields: readonly RenameField[],
+  applied: boolean,
+): OdooFindingDraft {
+  const en = fields.map((f) => `${RENAME_FIELD_LABELS[f].en} "${renameValue(f, before[f])}" → "${renameValue(f, patch[f])}"`).join(', ')
+  const ar = fields.map((f) => `${RENAME_FIELD_LABELS[f].ar}: «${renameValue(f, before[f])}» ← «${renameValue(f, patch[f])}»`).join('؛ ')
+  const what = kind === 'group_renamed' ? { en: 'group', ar: 'مجموعة' } : { en: 'account', ar: 'حساب' }
+  return {
+    kind,
+    action: 'review',
+    message: applied
+      ? {
+          en: `An existing ${what.en} is renamed by the file: ${en}.`,
+          ar: `يعيد الملف تسمية ${what.ar} موجودة لدينا: ${ar}.`,
+        }
+      : {
+          en: `The file renames an existing ${what.en} (${en}); the current values are kept. Import with "Apply renames" to accept the file's.`,
+          ar: `يعيد الملف تسمية ${what.ar} موجودة لدينا (${ar})؛ تبقى القيم الحالية. أعد الاستيراد مع «تطبيق إعادة التسمية» لقبول قيم الملف.`,
+        },
+  }
+}
+
+/** Reports the rename (if any) among `fields` and, unless `applyRenames`,
+ *  strips those fields from the patch so the existing row keeps them. The
+ *  external-id link and every non-rename field still apply. */
+function gateRenames(
+  kind: 'group_renamed' | 'account_renamed',
+  before: Record<string, unknown>,
+  patch: Record<string, unknown>,
+  fields: readonly RenameField[],
+  applyRenames: boolean,
+): OdooFindingDraft | null {
+  const renamed = fields.filter((f) => f in patch)
+  if (renamed.length === 0) return null
+  const draft = renameFinding(kind, before, patch, renamed, applyRenames)
+  if (!applyRenames) for (const f of renamed) delete patch[f]
+  return draft
+}
+
 export async function importOdooAccounts(
   tx: Tx,
   principal: Principal,
   meta: RequestMeta,
   csv: string,
   dryRun: boolean,
+  options: { applyRenames?: boolean } = {},
 ): Promise<OdooImportResult> {
   const orgId = principal.orgId
+  const applyRenames = options.applyRenames === true
   const file = readOdooFile(csv, ODOO_ACCOUNT_COLUMNS)
 
   const errors: ImportRowError[] = []
@@ -141,6 +224,19 @@ export async function importOdooAccounts(
   }))
 
   const fileGroupRanges = rows.filter((r) => r.kind === 'group').map((r) => ({ codePrefixStart: r.code, codePrefixEnd: r.code }))
+
+  /* Audit O3: when this organization already has a chart, a row's type is
+   * judged against what the tenant's own group ranges hold, not against Odoo's
+   * generic digit conventions. Only an empty chart falls back to the digit map
+   * (expectedClasses stays undefined). */
+  const liveAccounts = accounts.filter((a) => a.deletedAt === null)
+  const expectedClasses =
+    liveGroups.length > 0 && liveAccounts.length > 0
+      ? deriveTenantCodeClasses(
+          liveGroups,
+          liveAccounts.map((a) => ({ code: a.code, accountType: a.accountType as AccountType })),
+        )
+      : undefined
 
   /* ── which matched accounts are locked: journal lines, or a live budget ── */
   const matchedIds = new Set<string>()
@@ -227,7 +323,7 @@ export async function importOdooAccounts(
         (row.externalId && (groupById.get(groupIds.byXml.get(row.externalId) ?? '') ?? groupByColumn.get(row.externalId))) ||
         groups.find((g) => g.codePrefixStart === row.code && g.codePrefixEnd === row.code) ||
         null
-      const findings = classifyOdooAccountRow(row, { groups: [...fileGroupRanges, ...liveGroups] })
+      const findings = classifyOdooAccountRow(row, { groups: [...fileGroupRanges, ...liveGroups], expectedClasses })
       if (match && !claimedGroups.has(match.id)) {
         claimedGroups.add(match.id)
         const names = namesFor(row.name, match, undefined)
@@ -235,6 +331,10 @@ export async function importOdooAccounts(
           { name: names.name, nameAr: names.nameAr, odooExternalId: row.externalId ?? match.odooExternalId },
           match as unknown as Record<string, unknown>,
         )
+        /* Audit O1: a name the file would overwrite on a group that already
+         * exists is reported, and applied only when the run opted in. */
+        const rename = gateRenames('group_renamed', match as unknown as Record<string, unknown>, patch, GROUP_RENAME_FIELDS, applyRenames)
+        if (rename) findings.push(rename)
         if (match.codePrefixStart !== row.code || match.codePrefixEnd !== row.code) {
           findings.push({
             kind: 'code_locked',
@@ -307,7 +407,7 @@ export async function importOdooAccounts(
     const byExternal = row.externalId ? (accountById.get(accountIds.byXml.get(row.externalId) ?? '') ?? accountByColumn.get(row.externalId)) : undefined
     const byCode = accountByCode.get(row.code)
     const match = byExternal ?? byCode ?? null
-    const context = { groups: [...fileGroupRanges, ...coverageGroups()] }
+    const context = { groups: [...fileGroupRanges, ...coverageGroups()], expectedClasses }
 
     if (match && (match.deletedAt || claimedAccounts.has(match.id))) {
       planned.push({
@@ -447,6 +547,11 @@ export async function importOdooAccounts(
       },
       match as unknown as Record<string, unknown>,
     )
+    /* Audit O1: a name, Arabic name, code or type the file would overwrite on
+     * an account that already exists is reported, and applied only when the
+     * run opted in. The external-id link and the other fields still apply. */
+    const rename = gateRenames('account_renamed', match as unknown as Record<string, unknown>, patch, ACCOUNT_RENAME_FIELDS, applyRenames)
+    if (rename) drafts.push(rename)
     const changed = Object.keys(patch).length > 0
     planned.push({
       row,

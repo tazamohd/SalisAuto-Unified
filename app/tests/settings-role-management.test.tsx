@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
 
 /** `RoleManagement` (settings/RoleManagement.tsx).
@@ -48,9 +48,13 @@ describe('RoleManagement — live', () => {
     await waitFor(() => expect(listStaff).toHaveBeenCalled())
     const technicianRow = (await screen.findByText('Technician')).closest('tr')
     expect(technicianRow).not.toBeNull()
-    // Not the old fixture's hardcoded "8".
-    expect(technicianRow!.textContent).toContain('2')
-    expect(technicianRow!.textContent).not.toContain('8')
+    /* The Users cell specifically (column 3: Role, Scope, Users, Permissions) —
+     * not the row's whole text, which also carries the real permission count
+     * from PERMS (8 modules for technician since the 23 Nov role-handoff audit
+     * revoked customers/estimates) and must be free to collide with the old
+     * fixture's hardcoded "8" staff figure this test guards against. */
+    const usersCell = within(technicianRow!).getAllByRole('cell')[2]
+    expect(usersCell?.textContent).toBe('2')
   })
 
   it('says the staff counts are loading while the list is pending, and keeps the roles visible', async () => {

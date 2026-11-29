@@ -257,9 +257,11 @@ describe('part lines on a job card', () => {
 
   it('refuses a role without jobcards:e, and another tenant’s job card is a 404', async () => {
     const job = await freshJob(await freshVehicle())
-    /* frontdesk holds `vc` on jobcards — it opens job cards, it does not fit parts. */
-    const frontdesk = await token('frontdesk', '01JWPWFRONTDESK0000000001')
-    expect((await post(`/job-cards/${job.id}/part-warranties`, frontdesk, { partNumber: 'P', partName: 'N', ...WINDOW })).status).toBe(403)
+    /* callcenter holds `v` on jobcards — it reads job cards, it does not fit
+     * parts. (frontdesk was this case until the role-handoff audit of 23 Nov
+     * 2026 granted it `jobcards:e` to complete check-in.) */
+    const callcenter = await token('callcenter', '01JWPWCALLCENTER000000001')
+    expect((await post(`/job-cards/${job.id}/part-warranties`, callcenter, { partNumber: 'P', partName: 'N', ...WINDOW })).status).toBe(403)
 
     const foreign = await token('owner', U.foreign, { orgId: SEED.otherOrgId })
     expect((await post(`/job-cards/${job.id}/part-warranties`, foreign, { partNumber: 'P', partName: 'N', ...WINDOW })).status).toBe(404)

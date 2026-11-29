@@ -2,10 +2,12 @@ import { useState, type ChangeEvent } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import {
   ACCOUNT_TYPES,
+  EXCEL_UPLOAD_REFUSAL,
   ODOO_ACCOUNT_COLUMNS,
   ODOO_FINDING_ACTION_LABELS,
   ODOO_FINDING_KIND_LABELS,
   ODOO_PARTNER_COLUMNS,
+  looksLikeExcelUpload,
   odooTieOut,
   type OdooImportFinding,
 } from '@contract'
@@ -21,7 +23,7 @@ import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { dataTransferApi, IMPORT_ROW_LIMIT, type OdooImportEntityKey, type OdooImportResult } from '@/data/repository'
+import { dataTransferApi, IMPORT_ROW_LIMIT, RepositoryError, type OdooImportEntityKey, type OdooImportResult } from '@/data/repository'
 
 /** Import from Odoo (finance F1-08, screen 09).
  *
@@ -40,9 +42,16 @@ import { dataTransferApi, IMPORT_ROW_LIMIT, type OdooImportEntityKey, type OdooI
  *  same file, and a real run is all-or-nothing. Re-importing the same file
  *  updates what the first run made and creates nothing new.
  *
- *  **Who.** A dry run needs the accounting `c` grant (or admin `c`); the real
- *  run needs admin `c`, so an accountant can check a file and only the owner
- *  commits it. */
+ *  **Who.** Checking a file and importing it both need the accounting `c`
+ *  grant (or admin `c`), so the accountant completes the migration end to end
+ *  (audit O4). The destructive part — the file renaming groups or accounts
+ *  that already exist — is opt-in per import instead: the dry run lists each
+ *  rename (audit O1), and only the "Apply renames" checkbox, unchecked by
+ *  default, lets a real run apply them.
+ *
+ *  **Excel files.** Odoo exports XLSX by default; an Excel file is refused
+ *  here by its name or its ZIP magic bytes, with the export-as-CSV fix, before
+ *  it could reach the server as garbled "CSV" (audit O2). */
 
 const TABS: readonly { id: OdooImportEntityKey; label: string }[] = [
   { id: 'odoo-accounts', label: 'Accounts' },
@@ -213,21 +222,29 @@ function ImportPanel({ entity }: { entity: OdooImportEntityKey }) {
   const { t, rtl } = usePreferences()
   const lang: 'en' | 'ar' = rtl ? 'ar' : 'en'
   const { can } = useSession()
-  const mayCommit = can('admin', 'c')
+  /* Audit O4: committing takes the same grants as checking — the accountant
+   * (accounting:c) completes the migration; admin:c also opens it. */
+  const mayCommit = can('accounting', 'c') || can('admin', 'c')
   const [fileName, setFileName] = useState<string | null>(null)
+  const [fileProblem, setFileProblem] = useState<string | null>(null)
   const [csv, setCsv] = useState<string | null>(null)
   const [checked, setChecked] = useState<Checked | null>(null)
   const [committed, setCommitted] = useState<OdooImportResult | null>(null)
+  /* Audit O1: whether the real run may rename groups and accounts that already
+   * exist. Off for every new file; the dry run lists what it would rename. */
+  const [applyRenames, setApplyRenames] = useState(false)
 
   const dryRun = useMutation({
     mutationFn: (input: { csv: string }) => dataTransferApi!.importOdoo(entity, input.csv, true),
     onSuccess: (result, input) => {
       setChecked({ entity, csv: input.csv, result })
       setCommitted(null)
+      setApplyRenames(false)
     },
   })
   const commit = useMutation({
-    mutationFn: (input: { csv: string }) => dataTransferApi!.importOdoo(entity, input.csv, false),
+    mutationFn: (input: { csv: string; applyRenames: boolean }) =>
+      dataTransferApi!.importOdoo(entity, input.csv, false, { applyRenames: input.applyRenames }),
     onSuccess: (result) => {
       setCommitted(result)
       setChecked(null)
@@ -236,19 +253,38 @@ function ImportPanel({ entity }: { entity: OdooImportEntityKey }) {
 
   const live = dataTransferApi !== null
   const clean = checked !== null && checked.csv === csv && checked.result.errors.length === 0
+  const renameFindings = clean
+    ? checked.result.findings.filter((f) => f.kind === 'group_renamed' || f.kind === 'account_renamed')
+    : []
   const stage = committed ? 'Tie-out' : clean ? 'Import' : checked ? 'Dry run' : csv !== null ? 'Map columns' : 'Upload'
+
+  /** The server's bilingual pair when it sent one (the Excel refusal does). */
+  const failureText = (error: Error): string =>
+    error instanceof RepositoryError && error.messages ? (rtl ? error.messages.ar : error.messages.en) : error.message
 
   function pickFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     setChecked(null)
     setCommitted(null)
+    setApplyRenames(false)
+    setFileProblem(null)
     if (!file) {
       setFileName(null)
       setCsv(null)
       return
     }
     setFileName(file.name)
-    void file.text().then(setCsv)
+    setCsv(null)
+    /* Audit O2: Odoo exports XLSX by default. An Excel file — by its name, or
+     * by its ZIP magic / NUL bytes once read — never becomes the "CSV". */
+    if (/\.xlsx?$/i.test(file.name)) {
+      setFileProblem(rtl ? EXCEL_UPLOAD_REFUSAL.ar : EXCEL_UPLOAD_REFUSAL.en)
+      return
+    }
+    void file.text().then((text) => {
+      if (looksLikeExcelUpload(text)) setFileProblem(rtl ? EXCEL_UPLOAD_REFUSAL.ar : EXCEL_UPLOAD_REFUSAL.en)
+      else setCsv(text)
+    })
   }
 
   return (
@@ -267,7 +303,7 @@ function ImportPanel({ entity }: { entity: OdooImportEntityKey }) {
           {t('CSV file')}
           <input
             type="file"
-            accept=".csv,text/csv"
+            accept=".csv"
             onChange={pickFile}
             className="text-[12.5px] text-body file:me-3 file:cursor-pointer file:rounded file:border file:border-border file:bg-card file:px-3 file:py-1.5 file:text-heading"
           />
@@ -275,6 +311,12 @@ function ImportPanel({ entity }: { entity: OdooImportEntityKey }) {
         {fileName ? (
           <p className="m-0 text-[12px] text-muted">
             {t('Selected file:')} <span dir="ltr" className="font-mono text-body">{fileName}</span>
+          </p>
+        ) : null}
+        {fileProblem ? (
+          <p className="m-0 flex items-start gap-1.5 text-[12.5px] text-salis-orange-ink" role="alert">
+            <Icon name="CircleAlert" size={14} className="mt-0.5 flex-shrink-0" />
+            {fileProblem}
           </p>
         ) : null}
       </Card>
@@ -304,7 +346,7 @@ function ImportPanel({ entity }: { entity: OdooImportEntityKey }) {
         ) : dryRun.error ? (
           <ErrorState
             title={t('Import failed')}
-            description={dryRun.error.message}
+            description={failureText(dryRun.error)}
             onRetry={() => csv !== null && dryRun.mutate({ csv })}
           />
         ) : checked ? (
@@ -325,10 +367,34 @@ function ImportPanel({ entity }: { entity: OdooImportEntityKey }) {
 
       <Card className="flex flex-col gap-3 p-4">
         <p className="m-0 font-display text-sm font-bold text-heading">{t('4 · Import')}</p>
+        {renameFindings.length > 0 ? (
+          <div className="flex flex-col gap-2 rounded-lg border border-salis-orange p-3">
+            <p className="m-0 flex items-start gap-1.5 text-[12.5px] font-semibold text-salis-orange-ink">
+              <Icon name="CircleAlert" size={14} className="mt-0.5 flex-shrink-0" />
+              {t('The file renames groups or accounts that already exist. They keep their current names unless you apply the renames below.')}
+            </p>
+            <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[12px] text-body">
+              {renameFindings.map((finding, index) => (
+                <li key={`${finding.line}-${index}`} className="flex items-start gap-2">
+                  <span dir="ltr" className="font-mono text-muted">{finding.ref}</span>
+                  <span>{finding.message[lang]}</span>
+                </li>
+              ))}
+            </ul>
+            <label className="flex items-center gap-2 text-[12.5px] text-heading">
+              <input
+                type="checkbox"
+                checked={applyRenames}
+                onChange={(event) => setApplyRenames(event.target.checked)}
+              />
+              {t('Apply the renames listed above')}
+            </label>
+          </div>
+        ) : null}
         <div className="flex flex-wrap gap-2">
           <Button
             disabled={!live || !clean || !mayCommit || commit.isPending}
-            onClick={() => csv !== null && commit.mutate({ csv })}
+            onClick={() => csv !== null && commit.mutate({ csv, applyRenames })}
           >
             <Icon name="Upload" size={15} />
             {t('Import')}
@@ -337,7 +403,7 @@ function ImportPanel({ entity }: { entity: OdooImportEntityKey }) {
         <p className="m-0 text-[12px] text-muted">
           {mayCommit
             ? t('Import is enabled only after a dry run of the same file finds no problems. It is all-or-nothing: if any row fails, nothing is imported.')
-            : t('You can check a file, but only the owner can import it.')}{' '}
+            : t('You can check a file, but importing needs the accounting or admin create permission.')}{' '}
           {t('Importing the same file again updates what the first run made and creates nothing new.')}
         </p>
         {commit.isPending ? (
@@ -345,8 +411,8 @@ function ImportPanel({ entity }: { entity: OdooImportEntityKey }) {
         ) : commit.error ? (
           <ErrorState
             title={t('Import failed')}
-            description={commit.error.message}
-            onRetry={() => csv !== null && commit.mutate({ csv })}
+            description={failureText(commit.error)}
+            onRetry={() => csv !== null && commit.mutate({ csv, applyRenames })}
           />
         ) : null}
       </Card>

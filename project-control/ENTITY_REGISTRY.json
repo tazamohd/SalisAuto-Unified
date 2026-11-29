@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-21",
+  "generatedAt": "2026-11-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -15,7 +15,7 @@
     "audited": 264,
     "withMoneyColumns": 83,
     "rlsEnabled": 283,
-    "columns": 5247
+    "columns": 5261
   },
   "entities": [
     {
@@ -5084,6 +5084,21 @@
           "presentational": false
         },
         {
+          "property": "phoneNormalized",
+          "column": "phone_normalized",
+          "type": "varchar",
+          "via": null,
+          "length": "20",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "email",
           "column": "email",
           "type": "varchar",
@@ -5204,6 +5219,36 @@
           "presentational": true
         },
         {
+          "property": "vatNumber",
+          "column": "vat_number",
+          "type": "varchar",
+          "via": null,
+          "length": "15",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "crNumber",
+          "column": "cr_number",
+          "type": "varchar",
+          "via": null,
+          "length": "10",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "notes",
           "column": "notes",
           "type": "text",
@@ -5234,6 +5279,14 @@
           "columns": [
             "orgId",
             "phone"
+          ]
+        },
+        {
+          "name": "customers_norm_org_phone_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "phoneNormalized"
           ]
         },
         {
@@ -5361,6 +5414,7 @@
         "TS-APP-E2E-QUADRANTS-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-ACTION-GATING-RBAC-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CALL-CENTER-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-LEAD-FLEET-DETAIL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
@@ -5371,12 +5425,14 @@
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-BRANCH-STOCK-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SEGMENTS-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMERS-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
         "TS-SERVER-TESTS-LOYALTY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-TERMS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-RETENTION-TEST-TS",
+        "TS-SERVER-TESTS-ROLE-HANDOFF-AUDIT-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
     },
@@ -5531,6 +5587,21 @@
           "via": null,
           "length": "16",
           "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "plateNormalized",
+          "column": "plate_normalized",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": false,
           "primaryKey": false,
           "unique": false,
           "hasDefault": false,
@@ -5765,6 +5836,14 @@
           "columns": [
             "orgId",
             "plate"
+          ]
+        },
+        {
+          "name": "vehicles_norm_org_plate_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "plateNormalized"
           ]
         },
         {
@@ -11726,6 +11805,7 @@
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-PUBLIC-PRINCIPAL-TEST-TS",
+        "TS-SERVER-TESTS-ROLE-HANDOFF-AUDIT-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS"
       ]
@@ -22008,6 +22088,21 @@
           "presentational": false
         },
         {
+          "property": "skuNormalized",
+          "column": "sku_normalized",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "priceHalalas",
           "column": "price_halalas",
           "type": "bigint",
@@ -22138,6 +22233,14 @@
           ]
         },
         {
+          "name": "parts_norm_org_sku_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "skuNormalized"
+          ]
+        },
+        {
           "name": "parts_org_idx",
           "unique": false,
           "columns": [
@@ -22239,6 +22342,7 @@
         "TS-APP-TESTS-INVENTORY-SCREEN-TEST-TSX",
         "TS-APP-TESTS-INVENTORY-SEARCH-TEST-TSX",
         "TS-APP-TESTS-INVENTORY-VALUATION-TEST-TSX",
+        "TS-APP-TESTS-PART-REQUESTS-APPROVER-REACH-TEST-TSX",
         "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
         "TS-APP-TESTS-PROCUREMENT-RULES-TEST-TS",
         "TS-APP-TESTS-PROCUREMENT-SCREENS-TEST-TSX",
@@ -22270,6 +22374,7 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
         "TS-SERVER-TESTS-REPAIR-CASES-TEST-TS",
+        "TS-SERVER-TESTS-ROLE-HANDOFF-AUDIT-TEST-TS",
         "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS",
@@ -23026,6 +23131,36 @@
           "unique": false,
           "hasDefault": true,
           "default": "'active'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "vatNumber",
+          "column": "vat_number",
+          "type": "varchar",
+          "via": null,
+          "length": "15",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "crNumber",
+          "column": "cr_number",
+          "type": "varchar",
+          "via": null,
+          "length": "10",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
           "references": null,
           "money": false,
           "presentational": false
@@ -25738,6 +25873,36 @@
           "presentational": false
         },
         {
+          "property": "phone",
+          "column": "phone",
+          "type": "varchar",
+          "via": null,
+          "length": "32",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "email",
+          "column": "email",
+          "type": "varchar",
+          "via": null,
+          "length": "254",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "company",
           "column": "company",
           "type": "varchar",
@@ -25897,7 +26062,6 @@
         "TS-APP-TESTS-COMPONENT-BILABEL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CRM-DETAIL-SCREENS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
-        "TS-APP-TESTS-COMPONENT-SIDEBAR-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-MANAGEMENT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKFLOWSTEPPER-TEST-TSX",
         "TS-APP-TESTS-CRM-GAPS-TEST-TS",
@@ -42465,6 +42629,81 @@
           "presentational": false
         },
         {
+          "property": "nationality",
+          "column": "nationality",
+          "type": "varchar",
+          "via": null,
+          "length": "80",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "nationalId",
+          "column": "national_id",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "gosiNumber",
+          "column": "gosi_number",
+          "type": "varchar",
+          "via": null,
+          "length": "20",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "iban",
+          "column": "iban",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "phone",
+          "column": "phone",
+          "type": "varchar",
+          "via": null,
+          "length": "32",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "userId",
           "column": "user_id",
           "type": "varchar",
@@ -42570,6 +42809,7 @@
       "tests": [
         "TS-APP-TESTS-HR-FIXTURE-TEST-TSX",
         "TS-APP-TESTS-HR-ROSTER-WEEK-TEST-TS",
+        "TS-APP-TESTS-HR-TIMESHEETS-CLOCK-TEST-TSX",
         "TS-APP-TESTS-READ-EMPTY-STATES-TEST-TSX",
         "TS-SERVER-TESTS-HR-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
