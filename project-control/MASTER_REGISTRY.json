@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28",
+  "generatedAt": "2026-11-29",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -13,13 +13,13 @@
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 354,
+    "dataBacked": 357,
     "e2eCovered": 471,
     "contentAsserted": 471,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 346,
-    "hasErrorState": 340,
-    "hasEmptyState": 350,
+    "hasLoadingState": 347,
+    "hasErrorState": 341,
+    "hasEmptyState": 351,
     "hasSuccessState": 93,
     "axeSwept": 471,
     "successStateOwed": 0,
@@ -37,7 +37,7 @@
     "crudDelete": 47,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 235
+    "productionReady": 238
   },
   "unregisteredDesigns": [],
   "orphanScreenFiles": [],
@@ -4940,13 +4940,15 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/forgot-password"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -4960,7 +4962,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -4970,13 +4972,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "DIRECT_FETCH"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-GlobalSearch",
@@ -5510,13 +5510,15 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/invite"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -5530,7 +5532,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -5540,13 +5542,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "DIRECT_FETCH"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-InvoiceCreate",
@@ -11930,13 +11930,15 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "N/A",
+      "emptyState": "N/A",
+      "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/reset-password"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -11950,7 +11952,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -11960,13 +11962,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "PRODUCTION_READY",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "DIRECT_FETCH"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-RoleSelection",
