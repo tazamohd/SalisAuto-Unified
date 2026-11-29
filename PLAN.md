@@ -1,6 +1,6 @@
 # PLAN — Fleet · Insurance · Spare Parts (live task board)
 
-Status: **Phase 1 — Wave 1 in progress.** Plan and §7 decisions approved 2026-11-29.
+Status: **Phase 1 — Wave 1 in final fix loop; Wave 2 in progress (C4 parts server done, C3 billing and U2 parts screens running).** Plan and §7 decisions approved 2026-11-29.
 Sources: `salis-auto-handoff/HANDOFF.md` (behaviour), `salis-auto-handoff/design-system/tokens.json` (look), `AGENTS.md` (repo rules, win on conflict — see §6).
 
 ## 0. Key finding: this is an extension, not a greenfield build
@@ -99,14 +99,14 @@ Each wave: reviewer ─> fix loop (max 2) ─> tester ─> lead integrates.
 
 | ID | Task | Owner | Model | Depends | Status |
 |---|---|---|---|---|---|
-| S0 | Scout: resolve every *(verify)* above; mockup → states/copy checklists (15 screens) | scout | haiku | — | todo |
-| C1 | Contracts + migrations 0171–0179 | core-architect | opus | S0 | todo |
-| C2 | Job-card core services + routes | core-architect | opus | C1 | todo |
-| U1 | Token gap-fill, unified RTL sidebar, kit additions | ui-builder | sonnet | — | todo |
-| C3 | Billing: B2B/B2C issue, ZATCA status, credit notes, allocation, exposure, short-pay | core-architect | opus | C1 | todo |
-| C4 | Parts server: RFQ, quotes, GRN, 3-way match, returns | core-architect | opus | C1 | todo |
-| U2 | Parts screens P1–P3 | ui-builder | sonnet | C2, C4, U1 | todo |
-| T1 | Core tests (mockup totals as fixtures, every §11 state) | tester | sonnet | C2 | todo |
+| S0 | Scout: resolve every *(verify)* above; mockup → states/copy checklists (15 screens) | scout | haiku | — | done |
+| C1 | Contracts + migrations 0171–0179 | core-architect | opus | S0 | done (0171) |
+| C2 | Job-card core services + routes | core-architect | opus | C1 | fix loop 2 (retail QC ruling) |
+| U1 | Token gap-fill, unified RTL sidebar, kit additions | ui-builder | sonnet | — | done, reviewed |
+| C3 | Billing: B2B/B2C issue, ZATCA status, credit notes, allocation, exposure, short-pay | core-architect | opus | C1 | in progress |
+| C4 | Parts server: RFQ, quotes, GRN, 3-way match, returns | core-architect | opus | C1 | done (0172), review pending |
+| U2 | Parts screens P1–P3 | ui-builder | sonnet | C2, C4, U1 | in progress |
+| T1 | Core tests (mockup totals as fixtures, every §11 state) | tester | sonnet | C2 | done (131 tests); final full run owed |
 | C5 / C6 | Fleet / Insurance payer strategies + routes | core-architect | opus | C3 | todo |
 | U3 / U4 | Fleet screens / Insurance screens (separate worktrees) | ui-builder ×2 | sonnet | C5 / C6 | todo |
 | T2–T4 | Module tests + screenshots at 1440 and 390 | tester | sonnet | per wave | todo |
@@ -142,3 +142,6 @@ Approved by the owner on 2026-11-29 ("plan approved, go with your recommendation
 | 9.8 | Release | One release-gate component with payer-specific checks. |
 | #06 | Auto-approval limit | Per-fleet setting, off (null) by default. Compared against total incl. VAT. Logged as channel `auto` against the user who set the limit. Supplementary versions never auto-approve. |
 | #15 | Different driver | Per-fleet option. One-time pickup code generated when the vehicle is ready, shown in the fleet portal. Reception enters code + new driver name + ID last 4. Wrong code blocks release and notifies the fleet. |
+| QC-retail | Retail QC at release | Owner chose "keep retail as today" (2026-11-29): for retail cards the second-person QC→delivery move counts as the pass unless the garage's recorded-QC gate is on. Fleet and insurance cards always need the six-item round at 6/6, non-switchable. No existing test changes. |
+| Payer-only | Who may decide fleet/insurer lines | Only the payer's own portal user; the version's creator can never approve it. Insurer decisions are refused until Wave 3 adds an insurer user. No "on behalf of" path for garage staff. |
+| Codes | New document codes | Use the repo's existing helper format `PREFIX-YYYY-NNNN` (4 digits) instead of 5, to stay consistent with existing documents. |
