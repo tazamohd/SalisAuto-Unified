@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   INSURANCE_CUSTOMER_STEP_LABELS,
-  rules,
   type CustomerClaimTracker as ClaimTracker,
   type DeductiblePaymentRail,
 } from '@contract'
@@ -12,7 +11,6 @@ import { BiLabel, useBiLabel } from '@/components/ui/BiLabel'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
-import { MoneySummary } from '@/components/ui/MoneySummary'
 import { EmptyState, Loading } from '@/components/ui/States'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { insuranceFlowApi, RepositoryError } from '@/data/repository'
@@ -155,7 +153,6 @@ function PaymentCard({ claim, queryKey }: { claim: ClaimTracker; queryKey: reado
     )
   }
 
-  const net = rules.creditFromGross(claim.deductibleHalalas)
   const unavailable = error instanceof RepositoryError && error.status === 503
   return (
     <section aria-label={t('Your deductible')} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4" data-testid="deductible-card">
@@ -163,12 +160,7 @@ function PaymentCard({ claim, queryKey }: { claim: ClaimTracker; queryKey: reado
         <BiLabel label="Your deductible" size="md" />
         <Money halalas={claim.deductibleHalalas} className="text-lg font-bold text-heading" />
       </div>
-      {net ? (
-        <MoneySummary
-          lines={[]}
-          serverTotals={{ subtotalHalalas: net.netHalalas, vatHalalas: net.vatHalalas, totalHalalas: claim.deductibleHalalas }}
-        />
-      ) : null}
+      <p className="m-0 text-xs text-muted">{t('Incl. VAT 15%')}</p>
       <AppNote>{t('The insurer covers the rest of the approved repair.')}</AppNote>
 
       {claim.deductiblePaid ? (

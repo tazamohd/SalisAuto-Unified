@@ -368,7 +368,7 @@ function ReviewBody({ view, queryKey }: { view: InsurerReviewView; queryKey: rea
           </FactRow>
           <FactRow label="Insurer pays"><Money halalas={totals.insurerPaysHalalas} className="text-base font-bold text-heading" /></FactRow>
         </dl>
-        <InvoiceSplit approvedAmounts={approvedAmounts} deductibleHalalas={view.claim.deductibleHalalas} />
+        <InvoiceSplit approvedAmounts={approvedAmounts} deductibleHalalas={view.claim.deductibleHalalas} decided={editable ? undefined : totals} />
       </Card>
 
       {editable ? (

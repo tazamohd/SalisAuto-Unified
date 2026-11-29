@@ -10,6 +10,7 @@ import {
 import { BiLabel } from '@/components/ui/BiLabel'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
+import { Money } from '@/components/ui/Money'
 import { MoneySummary } from '@/components/ui/MoneySummary'
 import { StatusChip, type StatusVariant } from '@/components/ui/StatusChip'
 import { formatDualDate } from '@/lib/format'
@@ -137,13 +138,52 @@ export function Stamp({ at, className }: { at: string | null; className?: string
  *  invoice with the deductible's net as a discount, and the policyholder's
  *  deductible as a separate B2C invoice. Subtotal, VAT 15% and total are never
  *  typed. A deductible that cannot be invoiced to the halala says so. */
-export function InvoiceSplit({ approvedAmounts, deductibleHalalas }: { approvedAmounts: readonly number[]; deductibleHalalas: number }) {
+export function InvoiceSplit({
+  approvedAmounts,
+  deductibleHalalas,
+  decided,
+}: {
+  approvedAmounts: readonly number[]
+  deductibleHalalas: number
+  /** Once the claim is decided the server's figures are shown as given and
+   *  nothing is recomputed in the browser. */
+  decided?: { approvedSubtotalHalalas: number; approvedVatHalalas: number; approvedTotalHalalas: number; deductibleHalalas: number; insurerPaysHalalas: number }
+}) {
   const { t } = usePreferences()
   const message = useInsuranceMessage()
   const split = rules.insuranceInvoiceSplit(
     approvedAmounts.map((unitPriceHalalas) => ({ qty: 1, unitPriceHalalas })),
     deductibleHalalas,
   )
+  if (decided) {
+    return (
+      <div className="grid gap-3 md:grid-cols-2" data-testid="invoice-split">
+        <section aria-label={t('Insurer invoice (B2B)')} className="flex min-w-0 flex-col gap-2" data-testid="invoice-b2b">
+          <BiLabel label="Insurer invoice (B2B)" size="md" />
+          <dl className="m-0">
+            <FactRow label="Approved subtotal"><Money halalas={decided.approvedSubtotalHalalas} /></FactRow>
+            <FactRow label="VAT 15%"><Money halalas={decided.approvedVatHalalas} /></FactRow>
+            <FactRow label="Insurer pays"><Money halalas={decided.insurerPaysHalalas} className="font-bold text-heading" /></FactRow>
+          </dl>
+        </section>
+        <section aria-label={t('Deductible invoice (B2C)')} className="flex min-w-0 flex-col gap-2" data-testid="invoice-b2c">
+          <BiLabel label="Deductible invoice (B2C)" size="md" />
+          {decided.deductibleHalalas > 0 ? (
+            <>
+              <dl className="m-0">
+                <FactRow label="Deductible (paid by the policyholder)">
+                  <Money halalas={decided.deductibleHalalas} className="font-bold text-heading" />
+                </FactRow>
+              </dl>
+              <p className="m-0 text-xs text-muted">{t('Incl. VAT 15%')}</p>
+            </>
+          ) : (
+            <p className="m-0 text-sm text-muted">{t('No deductible: the policyholder is not invoiced.')}</p>
+          )}
+        </section>
+      </div>
+    )
+  }
   if (split === null) {
     return (
       <p role="alert" className="m-0 flex items-start gap-2 text-sm text-orange-ink">
@@ -157,7 +197,14 @@ export function InvoiceSplit({ approvedAmounts, deductibleHalalas }: { approvedA
       <section aria-label={t('Insurer invoice (B2B)')} className="flex min-w-0 flex-col gap-2" data-testid="invoice-b2b">
         <BiLabel label="Insurer invoice (B2B)" size="md" />
         {split.insurer ? (
-          <MoneySummary lines={approvedAmounts} discountHalalas={split.customer?.subtotalHalalas ?? 0} />
+          <MoneySummary
+            lines={[]}
+            serverTotals={{
+              subtotalHalalas: split.insurer.subtotalHalalas,
+              vatHalalas: split.insurer.vatHalalas,
+              totalHalalas: split.insurer.totalHalalas,
+            }}
+          />
         ) : (
           <p className="m-0 text-sm text-muted">{t('Nothing is left for the insurer to pay.')}</p>
         )}

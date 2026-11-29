@@ -673,9 +673,9 @@ describe('I4 · Customer claim tracker', () => {
     renderScreen(CustomerClaimTracker, { role: 'customer', route: `/customer-app/claim?id=${ID(1)}` })
     const card = await screen.findByTestId('deductible-card')
     expect(within(card).getAllByText('500.00 SAR').length).toBeGreaterThan(0)
-    /* VAT 15% is shown apart: 434.78 + 65.22 = 500.00. */
-    expect(within(card).getByText('434.78 SAR')).toBeInTheDocument()
-    expect(within(card).getByText('65.22 SAR')).toBeInTheDocument()
+    /* The amount is the server's, labelled as VAT-inclusive; no net/VAT is derived here. */
+    expect(within(card).getByText('Incl. VAT 15%')).toBeInTheDocument()
+    expect(within(card).queryByText('434.78 SAR')).not.toBeInTheDocument()
     const items = screen.getAllByRole('listitem').filter((li) => li.hasAttribute('aria-current'))
     expect(items).toHaveLength(1)
     expect(items[0]).toHaveTextContent('Pay your deductible')

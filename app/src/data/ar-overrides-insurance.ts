@@ -155,4 +155,5 @@ export const AR_OVERRIDES_INSURANCE: Record<string, string> = {
   "Collect your car and tell us how the service was.": "استلم سيارتك وأخبرنا برأيك في الخدمة.",
   "Your claim is in progress": "مطالبتك قيد المعالجة",
   "The workshop will update you at each step.": "ستوافيك الورشة بكل خطوة.",
+  "Incl. VAT 15%": "شامل ضريبة القيمة المضافة 15%",
 }
