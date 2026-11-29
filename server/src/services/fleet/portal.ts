@@ -69,7 +69,7 @@ import { notFound } from '../../http/errors'
 import type { RequestMeta } from '../../http/context'
 import { paymentRail } from '../../gov/ports/payment-rails'
 import { decideLines, loadVersion, requestRevision } from '../jobcore/versions'
-import { fleetError, hashPickupCode, iso, today, type FleetRow } from './common'
+import { fleetError, hashPickupCode, iso, payerVisibleInvoice, today, type FleetRow } from './common'
 
 type Meta = Partial<RequestMeta>
 type JobRow = typeof jobCards.$inferSelect
@@ -147,6 +147,7 @@ async function owedOf(tx: Tx, partner: { customerId: string | null } | null): Pr
         isNull(invoices.deletedAt),
         sql`${invoices.issuedAt} is not null`,
         sql`${invoices.status} <> 'cancelled'`,
+        payerVisibleInvoice(),
       ),
     )
   return Number(row?.owed ?? 0)
@@ -705,7 +706,7 @@ function paymentStatusOf(inv: typeof invoices.$inferSelect, todayIso: string): F
 export async function statementInvoices(tx: Tx, row: StatementRow): Promise<FleetStatementInvoice[]> {
   const ids = (row.invoiceIds as string[]) ?? []
   if (ids.length === 0) return []
-  const rows = await tx.select().from(invoices).where(inArray(invoices.id, ids)).orderBy(asc(invoices.issuedAt))
+  const rows = await tx.select().from(invoices).where(and(inArray(invoices.id, ids), payerVisibleInvoice())).orderBy(asc(invoices.issuedAt))
   const jobIds = rows.map((r) => r.jobCardId).filter((j): j is string => Boolean(j))
   const jobs = jobIds.length ? await tx.select().from(jobCards).where(inArray(jobCards.id, jobIds)) : []
   const jobOf = new Map(jobs.map((j) => [j.id, j]))
@@ -801,7 +802,7 @@ export async function disputeInvoice(
     ? await tx
         .select()
         .from(invoices)
-        .where(and(eq(invoices.id, invoiceId), eq(invoices.customerId, partner.customerId), isNull(invoices.deletedAt)))
+        .where(and(eq(invoices.id, invoiceId), eq(invoices.customerId, partner.customerId), isNull(invoices.deletedAt), payerVisibleInvoice()))
         .limit(1)
         .for('update')
     : []

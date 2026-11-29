@@ -72,7 +72,7 @@ import { accidentReportSource } from '../../gov/ports/najm-report'
 import { GovAccessNotConfigured } from '../../gov/ports/document-verifier'
 import { paymentRail, type PaymentRailId } from '../../gov/ports/payment-rails'
 import { allocatePayment, paymentView, recordPartnerPayment } from '../billing'
-import { asSystem, iso, refusal, today } from '../fleet/common'
+import { asSystem, iso, payerVisibleInvoice, refusal, today } from '../fleet/common'
 import { decideLines, loadVersion, sendVersion } from '../jobcore/versions'
 import { claimOfJob, type ClaimRow } from './strategy'
 
@@ -680,6 +680,7 @@ async function insurerInvoices(tx: Tx, insurerPartnerId: string | null): Promise
         isNull(invoices.deletedAt),
         sql`${invoices.status} <> 'cancelled'`,
         sql`${invoices.issuedAt} is not null`,
+        payerVisibleInvoice(),
       ),
     )
     .orderBy(asc(invoices.issuedAt))

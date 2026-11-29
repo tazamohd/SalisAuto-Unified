@@ -3,16 +3,20 @@
  *  notified" log. No billing import here: the payer strategy imports this
  *  module and billing imports the strategy registry. */
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
-import { and, eq, isNull, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { FLEET_FLOW_MESSAGES, type ErrorCode, type FleetFlowMessageKey } from '@salis/contract'
 import { writeAudit } from '../../audit/audit'
-import { customers, fleetEvents, fleets, partners } from '../../db/schema'
+import { customers, fleetEvents, fleets, invoices, partners } from '../../db/schema'
 import { applyTenantContext, systemPrincipal, type Principal, type Tx } from '../../db/tenant'
 import { ApiError, notFound } from '../../http/errors'
 import type { RequestMeta } from '../../http/context'
 
 export type FleetRow = typeof fleets.$inferSelect
+
+/** The only invoices a payer (fleet or insurer) ever sees: ZATCA cleared or
+ *  reported. Drafts, pending, sending and rejected stay inside the garage. */
+export const payerVisibleInvoice = () => inArray(invoices.zatcaStatus, ['cleared', 'reported'])
 
 /** A fleet refusal: the named message in both languages. */
 export function fleetError(code: ErrorCode, key: FleetFlowMessageKey, field?: string): ApiError {

@@ -78,6 +78,7 @@ import {
   iso,
   loadFleet,
   notifyFleet,
+  payerVisibleInvoice,
   pickupCodeMatches,
   refusal,
   today,
@@ -731,7 +732,7 @@ export async function issueStatements(tx: Tx, principal: Principal, month: strin
     const periodInvoices = await tx
       .select()
       .from(invoices)
-      .where(and(eq(invoices.customerId, customerId), isNull(invoices.deletedAt), sql`${invoices.status} <> 'cancelled'`, inPeriod(invoices.issuedAt)))
+      .where(and(eq(invoices.customerId, customerId), isNull(invoices.deletedAt), sql`${invoices.status} <> 'cancelled'`, payerVisibleInvoice(), inPeriod(invoices.issuedAt)))
       .orderBy(asc(invoices.issuedAt))
     const periodCredits = await tx
       .select({ totalHalalas: creditNotes.totalHalalas })
@@ -753,7 +754,7 @@ export async function issueStatements(tx: Tx, principal: Principal, month: strin
       const [inv] = await tx
         .select({ s: sql<string>`coalesce(sum(${invoices.totalHalalas}), 0)` })
         .from(invoices)
-        .where(and(eq(invoices.customerId, customerId), isNull(invoices.deletedAt), sql`${invoices.status} <> 'cancelled'`, lt(invoices.issuedAt, sql`${start}::date`)))
+        .where(and(eq(invoices.customerId, customerId), isNull(invoices.deletedAt), sql`${invoices.status} <> 'cancelled'`, payerVisibleInvoice(), lt(invoices.issuedAt, sql`${start}::date`)))
       const [cn] = await tx
         .select({ s: sql<string>`coalesce(sum(${creditNotes.totalHalalas}), 0)` })
         .from(creditNotes)
