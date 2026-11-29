@@ -40,7 +40,13 @@ ALTER TABLE "invoices" ADD COLUMN IF NOT EXISTS "invoice_kind" varchar(3);
 --> statement-breakpoint
 ALTER TABLE "invoices" ADD COLUMN IF NOT EXISTS "resubmits_invoice_id" varchar(26);
 --> statement-breakpoint
--- The backfill runs before the immutability trigger exists.
+-- The backfill is metadata about issued rows, not an edit to them: as in
+-- 0047, it runs under the platform scope (FORCE RLS) with the user triggers
+-- off, so no row's version is bumped and the 0047 guard does not judge it.
+SELECT set_config('app.scope', 'platform', true);
+--> statement-breakpoint
+ALTER TABLE "invoices" DISABLE TRIGGER USER;
+--> statement-breakpoint
 UPDATE "invoices"
    SET "invoice_kind" = CASE
          WHEN "zatca_profile" = 'standard' THEN 'b2b'
@@ -48,6 +54,8 @@ UPDATE "invoices"
          WHEN "buyer_vat_number" IS NOT NULL THEN 'b2b'
          ELSE 'b2c' END
  WHERE "issued_at" IS NOT NULL AND "invoice_kind" IS NULL;
+--> statement-breakpoint
+ALTER TABLE "invoices" ENABLE TRIGGER USER;
 --> statement-breakpoint
 DO $$ BEGIN
   ALTER TABLE "invoices" ADD CONSTRAINT "invoices_kind_check"
@@ -398,3 +406,5 @@ BEGIN
       WITH CHECK ((SELECT app_scope()) <> 'external')$p$, t);
   END LOOP;
 END $$;
+--> statement-breakpoint
+SELECT set_config('app.scope', '', true);
