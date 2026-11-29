@@ -11,6 +11,8 @@ import { ClientPortalVehicles } from '@/screens/portals/client/ClientPortalVehic
 import { PortalAppointments } from '@/screens/portals/misc/PortalAppointments'
 import { PortalVehicles } from '@/screens/portals/misc/PortalVehicles'
 import { isDone } from '@/screens/portals/portal-data'
+import { CustomerAppPayments } from '@/screens/customer-app/CustomerAppPayments'
+import { CustomerPortal } from '@/screens/portals/CustomerPortal'
 
 /** Section 1 — the customer portal at phone width (390 px).
  *
@@ -134,5 +136,27 @@ describe('ClientPortalDashboard — phone', () => {
     expect(vehicles).toHaveAttribute('href', '/client-portal-vehicles')
     expect(screen.getByRole('link', { name: /Appointments/ })).toHaveAttribute('href', '/client-portal-appointments')
     expect(screen.getByRole('link', { name: /Open Invoices/ })).toHaveAttribute('href', '/client-portal-invoices')
+  })
+})
+
+describe('CustomerAppPayments — phone', () => {
+  it('keeps the compact header and lists each invoice as its own card', async () => {
+    renderScreen(CustomerAppPayments, { role: 'customer' })
+    expect((await screen.findAllByText(INVOICES[0]!.id)).length).toBeGreaterThan(0)
+    expectPhoneHeader('Payments')
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(screen.getByText('Payment Methods')).toBeInTheDocument()
+  })
+})
+
+describe('CustomerPortal — phone', () => {
+  it('greets the customer in the phone header and keeps the quick actions in reach', async () => {
+    renderScreen(CustomerPortal, { role: 'customer' })
+    expect(screen.getByRole('heading', { level: 1, name: /^Hi, / })).toBeInTheDocument()
+    expect(screen.queryByTestId('page-header')).toBeNull()
+    const actions = screen.getByRole('navigation', { name: 'Quick Actions' })
+    expect(actions).toBeInTheDocument()
+    expect((await screen.findAllByText(VEHICLES[0]!.make)).length).toBeGreaterThan(0)
+    expect(screen.getByRole('list', { name: 'My Vehicles' }).className).toContain('overflow-x-auto')
   })
 })
