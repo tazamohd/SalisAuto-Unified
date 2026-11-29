@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
+import { setViewportWidth } from '@/test-setup'
 import { RepositoryError } from '@/data/repository'
 /* Static named imports so the registry's component-test detector credits this
  * suite for the screens below (build-registry.mjs reads this exact form).
@@ -236,6 +237,28 @@ describe('supplier screen', () => {
     expect((await screen.findAllByText('PO-0001')).length).toBeGreaterThan(0)
     expect(screen.getAllByText('NQT-0001').length).toBeGreaterThan(0)
     expect(screen.getAllByText('6,819.50 SAR').length).toBeGreaterThan(0)
+  })
+
+  it('Vendor Portal on a phone: the phone title, rows as cards in bare sections', async () => {
+    live.api = {
+      supplierOverview: async () => ({
+        supplier: { id: 's1', code: 'SUP-0001', name: 'Al Jazira Auto Parts', nameAr: null, status: 'active' },
+        purchaseOrders: [{ id: 'p1', code: 'PO-0001', status: 'receiving', totalHalalas: 681950, orderedAt: null, expectedAt: '2026-08-20T00:00:00.000Z', lines: 2, qty: 100, receivedQty: 40 }],
+        ordersByStatus: [{ status: 'receiving', orders: 1, totalHalalas: 681950 }],
+        openRequests: [{ id: 'r1', code: 'NRQ-0003', partName: 'Air Filter (Universal)', partNumber: null, qty: 30, urgency: 'normal', status: 'open', neededBy: '2026-08-25', addressedToYou: true }],
+        quotations: [],
+      }),
+    }
+    setViewportWidth(390)
+    const { VendorSupplierPortal } = await import('@/screens/portals/vendor/VendorSupplierPortal')
+    renderWithProviders(<VendorSupplierPortal />, { role: 'supplier' })
+    expect(await screen.findByText('PO-0001')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Vendor Portal' })).toHaveClass('text-2xl', 'truncate')
+    expect(screen.queryByRole('table')).toBeNull()
+    // The expected date and the request's addressee now travel on the cards.
+    expect(screen.getByText('2026-08-20')).toBeInTheDocument()
+    expect(screen.getByText('You')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Open parts requests' }).closest('section')).not.toBeNull()
   })
 })
 
