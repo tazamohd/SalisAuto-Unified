@@ -7,6 +7,8 @@ import { DatePill } from '@/components/ui/DatePill'
 import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
@@ -427,16 +429,32 @@ function MonthCloseCard() {
 
 export function AccountingDashboard() {
   const { canScreen } = useSession()
+  const { t } = usePreferences()
+  const isMobile = useIsMobile()
   return (
-    <div className="flex flex-col gap-6">
+    <div className={`flex flex-col ${isMobile ? 'gap-4' : 'gap-6'}`}>
       <AccountingMenu active="dashboard" />
-      <PageHeader
-        title="Accounting dashboard"
-        titleEn="Accounting dashboard"
-        subtitle="One card per journal"
-      >
-        <DatePill />
-      </PageHeader>
+      {/* The date pill is the header's trailing content on desktop; at 390px
+          it would take half the title line, so on a phone it sits on its own
+          line under the compact title and the journal cards follow. */}
+      {isMobile ? (
+        <>
+          <MobilePageHeader
+            icon="Calculator"
+            title="Accounting dashboard"
+            subtitle={t('One card per journal')}
+          />
+          <DatePill />
+        </>
+      ) : (
+        <PageHeader
+          title="Accounting dashboard"
+          titleEn="Accounting dashboard"
+          subtitle="One card per journal"
+        >
+          <DatePill />
+        </PageHeader>
+      )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {canScreen('Invoices') ? <CustomerInvoicesCard /> : null}
         {canScreen('Accounts-Payable') ? <VendorBillsCard /> : null}
