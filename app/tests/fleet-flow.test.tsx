@@ -585,7 +585,7 @@ describe('Fleet live fixes', () => {
     for (const radio of within(panel).getAllByRole('radio')) {
       expect(radio).not.toBeDisabled()
       expect(radio).not.toHaveAttribute('tabindex', '-1')
-      expect(radio.closest('label')!.className).toContain('focus-within:outline-salis-blue')
+      expect(radio.closest('label')!.className).toContain('has-[:focus-visible]:outline-salis-blue')
     }
   })
 })
