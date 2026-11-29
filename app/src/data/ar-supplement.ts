@@ -4892,4 +4892,9 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Choose a job card to check in": "اختر بطاقة عمل للاستلام",
   "No other job cards are waiting at check-in.": "لا توجد بطاقات عمل أخرى في انتظار الاستلام.",
   "No job cards are waiting at check-in. Raise one to begin.": "لا توجد بطاقات عمل في انتظار الاستلام. أنشئ بطاقة للبدء.",
+  // ── Section 2 · technician phone layouts ────────────────────────────────────
+  "Parts sections": "أقسام القطع",
+  "Yours": "طلباتك",
+  "On your jobs": "على مهامك",
+  "Network": "الشبكة",
 }
