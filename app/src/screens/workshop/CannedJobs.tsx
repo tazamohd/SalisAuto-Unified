@@ -9,6 +9,11 @@ import { Select } from '@/components/ui/Select'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { Money } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { Search } from '@/components/ui/Search'
+import { Modal } from '@/components/ui/Modal'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
+import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import {
@@ -92,14 +97,26 @@ function linesFromJob(job: CannedJob | null): DraftLine[] {
  *  estimate happens from `WorkshopEstimate.tsx`, which copies these lines
  *  into the estimate's own `PATCH` rather than referencing this row live —
  *  so a later catalog price change never moves an estimate someone already
- *  priced from it. */
+ *  priced from it.
+ *
+ *  Below 860px the search comes first (the server's own `q`, so it reaches
+ *  every package), each package is one card, and the editor opens as a
+ *  full-screen sheet rather than above a list the advisor has scrolled past. */
 export function CannedJobs() {
   const { t } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
   const invalidate = () => void client.invalidateQueries({ queryKey: queryKeys.all('cannedJobs') })
-  const jobs = useCollection('cannedJobs', { pageSize: 200, sort: 'name:asc' })
+  const isMobile = useIsMobile()
+  const [search, setSearch] = useState('')
+  const debounced = useDebouncedValue(search.trim())
+  const needle = isMobile ? debounced : ''
+  const jobs = useCollection(
+    'cannedJobs',
+    { pageSize: 200, sort: 'name:asc', ...(needle ? { q: needle } : {}) },
+    { keepPrevious: true },
+  )
   const rows = (jobs.data ?? []) as readonly CannedJob[]
 
   const [editing, setEditing] = useState<CannedJob | null | 'new'>(null)
@@ -110,6 +127,114 @@ export function CannedJobs() {
     return <ErrorState title={t("Couldn't load this")} description={jobs.error?.message} onRetry={() => void jobs.refetch()} />
   }
 
+  const closeEditor = () => setEditing(null)
+
+  const newPackage =
+    mayWrite && (isMobile || editing === null) ? (
+      <Button variant="primary" className={isMobile ? 'w-full' : undefined} onClick={() => setEditing('new')}>
+        <Icon name="Plus" size={16} />
+        {t('New Package')}
+      </Button>
+    ) : null
+
+  const editor =
+    editing !== null ? (
+      <CannedJobEditor
+        key={editing === 'new' ? 'new' : editing._id}
+        job={editing === 'new' ? null : editing}
+        onDone={() => {
+          closeEditor()
+          invalidate()
+        }}
+        onCancel={closeEditor}
+      />
+    ) : null
+
+  const notice = !isLive ? (
+    <div role="note" className="flex items-start gap-3 rounded-lg border border-border bg-chip p-3.5">
+      <Icon name="Info" size={15} className="mt-0.5 flex-shrink-0 text-muted" />
+      <p className="text-xs leading-relaxed text-body">
+        {t('This build has no API configured, so the catalog cannot be saved. Set VITE_API_URL to see it.')}
+      </p>
+    </div>
+  ) : null
+
+  const catalog =
+    rows.length === 0 ? (
+      <Card className="p-4">
+        {needle ? (
+          <EmptyState icon="PackageSearch" title={t('No packages match the search')} />
+        ) : (
+          <EmptyState
+            icon="PackageSearch"
+            title={t('No canned jobs yet')}
+            description={t('Bundle a standard visit into a named, priced package advisors can reuse.')}
+          />
+        )}
+      </Card>
+    ) : (
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {rows.map((job) => (
+          <Card key={job._id} padded dense className="flex min-w-0 flex-col gap-2.5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="m-0 truncate text-[15px] font-semibold text-heading">{job.name}</p>
+                {job.category ? <p className="m-0 text-xs text-muted">{job.category}</p> : null}
+              </div>
+              {job.active ? null : (
+                <StatusChip tone="neutral">{t('Inactive')}</StatusChip>
+              )}
+            </div>
+            <Money sar={job.priceHalalas / 100} className="text-lg font-semibold text-heading" />
+            <p className="m-0 text-xs text-muted">
+              {job.lineCount} {t(job.lineCount === 1 ? 'line item' : 'line items')}
+            </p>
+            {mayWrite ? (
+              <div className={isMobile ? 'mt-1 grid grid-cols-2 gap-2' : 'mt-1 flex gap-2'}>
+                <Button variant="secondary" size={isMobile ? 'md' : 'sm'} onClick={() => setEditing(job)}>
+                  <Icon name="Pencil" size={12} />
+                  {t('Edit')}
+                </Button>
+                <Button
+                  variant="secondary"
+                  size={isMobile ? 'md' : 'sm'}
+                  onClick={() => void toggleActive(job, toast, t, invalidate)}
+                >
+                  <Icon name={job.active ? 'EyeOff' : 'Eye'} size={12} />
+                  {t(job.active ? 'Retire' : 'Reactivate')}
+                </Button>
+              </div>
+            ) : null}
+          </Card>
+        ))}
+      </div>
+    )
+
+  if (isMobile) {
+    return (
+      <div className="flex min-w-0 flex-col gap-4">
+        <MobilePageHeader
+          icon="PackageSearch"
+          title="Canned Jobs"
+          subtitle="Predefined, priced service packages an advisor can drop onto an estimate"
+        />
+        <Search value={search} onChange={setSearch} placeholder={t('Search packages...')} className="w-full" />
+        {newPackage}
+        {notice}
+        {catalog}
+        <Modal
+          open={editing !== null}
+          onClose={closeEditor}
+          title={editing === 'new' ? 'New Package' : 'Edit'}
+          icon="PackageSearch"
+          sheet="full"
+        >
+          {editor}
+        </Modal>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-6">
       {/* One orange action at a time (InspectionTemplates.dc.html): New
@@ -118,82 +243,11 @@ export function CannedJobs() {
         title="Canned Jobs"
         titleEn="Canned Jobs"
         subtitle="Predefined, priced service packages an advisor can drop onto an estimate"
-        primaryAction={
-          mayWrite && editing === null ? (
-            <Button variant="primary" onClick={() => setEditing('new')}>
-              <Icon name="Plus" size={16} />
-              {t('New Package')}
-            </Button>
-          ) : null
-        }
+        primaryAction={newPackage}
       />
-
-      {!isLive ? (
-        <div role="note" className="flex items-start gap-3 rounded-lg border border-border bg-chip p-3.5">
-          <Icon name="Info" size={15} className="mt-0.5 flex-shrink-0 text-muted" />
-          <p className="text-xs leading-relaxed text-body">
-            {t('This build has no API configured, so the catalog cannot be saved. Set VITE_API_URL to see it.')}
-          </p>
-        </div>
-      ) : null}
-
-      {editing !== null ? (
-        <CannedJobEditor
-          key={editing === 'new' ? 'new' : editing._id}
-          job={editing === 'new' ? null : editing}
-          onDone={() => {
-            setEditing(null)
-            invalidate()
-          }}
-          onCancel={() => setEditing(null)}
-        />
-      ) : null}
-
-      {rows.length === 0 ? (
-        <Card className="p-4">
-          <EmptyState
-            icon="PackageSearch"
-            title={t('No canned jobs yet')}
-            description={t('Bundle a standard visit into a named, priced package advisors can reuse.')}
-          />
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {rows.map((job) => (
-            <Card key={job._id} padded dense className="flex flex-col gap-2.5">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="m-0 truncate text-[15px] font-semibold text-heading">{job.name}</p>
-                  {job.category ? <p className="m-0 text-xs text-muted">{job.category}</p> : null}
-                </div>
-                {job.active ? null : (
-                  <StatusChip tone="neutral">{t('Inactive')}</StatusChip>
-                )}
-              </div>
-              <Money sar={job.priceHalalas / 100} className="text-lg font-semibold text-heading" />
-              <p className="m-0 text-xs text-muted">
-                {job.lineCount} {t(job.lineCount === 1 ? 'line item' : 'line items')}
-              </p>
-              {mayWrite ? (
-                <div className="mt-1 flex gap-2">
-                  <Button variant="secondary" size="sm" onClick={() => setEditing(job)}>
-                    <Icon name="Pencil" size={12} />
-                    {t('Edit')}
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => void toggleActive(job, toast, t, invalidate)}
-                  >
-                    <Icon name={job.active ? 'EyeOff' : 'Eye'} size={12} />
-                    {t(job.active ? 'Retire' : 'Reactivate')}
-                  </Button>
-                </div>
-              ) : null}
-            </Card>
-          ))}
-        </div>
-      )}
+      {notice}
+      {editor}
+      {catalog}
     </div>
   )
 }
@@ -328,6 +382,7 @@ function CannedJobForm({
     },
   })
 
+  const isMobile = useIsMobile()
   const lines = form.values.lines as DraftLine[]
   function setLines(next: DraftLine[]) {
     form.setValue('lines', next)
@@ -339,7 +394,7 @@ function CannedJobForm({
   const price = lines.reduce((sum, line) => sum + (Number(line.qty) || 0) * ((toHalalas(line.unit) ?? 0) / 100), 0)
 
   return (
-    <Card className="flex flex-col gap-4 p-5">
+    <Card className={isMobile ? 'flex min-w-0 flex-col gap-4 p-3' : 'flex flex-col gap-4 p-5'}>
       <Form form={form} className="gap-4">
         <FormErrorSummary />
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -355,7 +410,7 @@ function CannedJobForm({
             <Button
               type="button"
               variant="secondary"
-              size="sm"
+              size={isMobile ? 'md' : 'sm'}
               onClick={() => setLines([...lines, blankLine(Math.max(0, ...lines.map((l) => l.key)) + 1)])}
             >
               <Icon name="Plus" size={12} />
@@ -371,14 +426,14 @@ function CannedJobForm({
                   onChange={(e) => patchLine(index, { desc: e.target.value })}
                   aria-label={t('Description')}
                   placeholder={t('Description')}
-                  inputSize="sm"
-                  className="min-w-[160px] flex-1"
+                  inputSize={isMobile ? 'md' : 'sm'}
+                  className={isMobile ? 'w-full' : 'min-w-[160px] flex-1'}
                 />
                 <Select
                   value={line.kind}
                   onChange={(e) => patchLine(index, { kind: e.target.value as DraftLine['kind'] })}
                   aria-label={t('Kind')}
-                  className="w-[104px] flex-shrink-0"
+                  className={isMobile ? 'min-w-0 flex-1' : 'w-[104px] flex-shrink-0'}
                 >
                   {KINDS.map((k) => (
                     <option key={k.value} value={k.value}>
@@ -394,7 +449,7 @@ function CannedJobForm({
                   onChange={(e) => patchLine(index, { qty: e.target.value })}
                   aria-label={t('Qty')}
                   dir="ltr"
-                  inputSize="sm"
+                  inputSize={isMobile ? 'md' : 'sm'}
                   className="w-[70px] flex-shrink-0 text-center font-mono"
                 />
                 <Input
@@ -404,14 +459,14 @@ function CannedJobForm({
                   aria-label={t('Unit Price')}
                   placeholder="0.00"
                   dir="ltr"
-                  inputSize="sm"
-                  className="w-[100px] flex-shrink-0 text-end font-mono"
+                  inputSize={isMobile ? 'md' : 'sm'}
+                  className="w-[88px] flex-shrink-0 text-end font-mono desktop:w-[100px]"
                 />
                 <button
                   type="button"
                   onClick={() => setLines(lines.filter((_, i) => i !== index))}
                   aria-label={`${t('Remove')}: ${line.desc || t('Description')}`}
-                  className="flex flex-shrink-0 cursor-pointer items-center justify-center rounded border-none bg-transparent p-1.5 text-muted hover:text-salis-orange focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+                  className="flex min-h-9 min-w-9 flex-shrink-0 cursor-pointer items-center justify-center rounded border-none bg-transparent p-1.5 text-muted hover:text-salis-orange focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
                 >
                   <Icon name="Trash2" size={14} />
                 </button>
@@ -425,12 +480,18 @@ function CannedJobForm({
           ) : null}
         </div>
 
-        <div className="flex items-center justify-between border-t border-border pt-3">
+        <div
+          className={
+            isMobile
+              ? 'flex flex-col gap-3 border-t border-border pt-3'
+              : 'flex items-center justify-between border-t border-border pt-3'
+          }
+        >
           <div>
             <span className="text-xs text-muted">{t('List Price')}</span>
             <Money sar={price} className="ms-2 text-base font-semibold text-heading" />
           </div>
-          <div className="flex gap-2">
+          <div className={isMobile ? 'grid grid-cols-2 gap-2' : 'flex gap-2'}>
             <Button type="button" variant="secondary" onClick={onCancel}>
               {t('Cancel')}
             </Button>
