@@ -466,7 +466,8 @@ describe('who decides a fleet version', () => {
     const staff = await send('POST', `/estimate-versions/${v.id}/decisions`, manager, body)
     expect(staff.statusCode, staff.body).toBe(403)
     const other = await harness.token('customer', { customerId: otherManagerCustomer, sub: otherManagerUser })
-    expect((await send('POST', `/estimate-versions/${v.id}/decisions`, other, body)).statusCode).toBe(403)
+    /* Another payer never learns the version exists: 404, not 403. */
+    expect((await send('POST', `/estimate-versions/${v.id}/decisions`, other, body)).statusCode).toBe(404)
 
     const own = await harness.token('customer', { customerId: managerCustomer, sub: managerUser })
     const decided = await send('POST', `/estimate-versions/${v.id}/decisions`, own, body)

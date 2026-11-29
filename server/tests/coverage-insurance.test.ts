@@ -2,8 +2,8 @@
  *  register's record and bulk routes, and the two timeline writes.
  *
  *  Grants (packages/contract/src/rbac.ts, `insurance`): accountant `vcedax`,
- *  owner `vax`, manager `vx`, advisor nothing. So the owner is the natural
- *  "views and exports but may not edit or delete" refusal, and the advisor the
+ *  owner `vax`, manager `vx`, technician nothing. So the owner is the natural
+ *  "views and exports but may not edit or delete" refusal, and the technician the
  *  "no grant at all" one.
  *
  *  None of these routes posts to the ledger — a timeline entry, a provider
@@ -109,7 +109,7 @@ describe('insurance-case-events (read-only)', () => {
     const types = listed.rows.map((row) => row.eventType)
     expect(types).toContain('repair_authorized')
     expect(types).toContain('supplement_submitted')
-    expectStatus(await api('advisor').get('/api/v1/insurance-case-events'), 403)
+    expectStatus(await api('technician').get('/api/v1/insurance-case-events'), 403)
   })
 
   it('reads one event; 403 without the grant; another tenant 404s', async () => {
@@ -117,7 +117,7 @@ describe('insurance-case-events (read-only)', () => {
     const first = listed.rows[0]!
     const one = expectStatus(await api('owner').get('/api/v1/insurance-case-events/:id', { id: first._id }), 200)
     expect(one).toEqual(first)
-    expectStatus(await api('advisor').get('/api/v1/insurance-case-events/:id', { id: first._id }), 403)
+    expectStatus(await api('technician').get('/api/v1/insurance-case-events/:id', { id: first._id }), 403)
     expectStatus(await api('accountant', OTHER).get('/api/v1/insurance-case-events/:id', { id: first._id }), 404)
     expectStatus(await api('accountant').get('/api/v1/insurance-case-events/:id', { id: ulid() }), 404)
   })
@@ -128,7 +128,7 @@ describe('insurance-case-events (read-only)', () => {
     const lines = csvRows(await api('owner').get('/api/v1/insurance-case-events/export'))
     expect(lines[0]).toContain('eventType')
     expect(lines.length - 1).toBe(total)
-    expectStatus(await api('advisor').get('/api/v1/insurance-case-events/export'), 403)
+    expectStatus(await api('technician').get('/api/v1/insurance-case-events/export'), 403)
     /* Another tenant's export carries none of ours. */
     const theirs = csvRows(await api('accountant', OTHER).get('/api/v1/insurance-case-events/export'))
     expect(theirs.join('\n')).not.toContain('supplement_submitted')
@@ -149,7 +149,7 @@ describe('insurance-claim-supplements (read-only)', () => {
       amountHalalas: 125_050,
       authorizationId,
     })
-    expectStatus(await api('advisor').get('/api/v1/insurance-claim-supplements'), 403)
+    expectStatus(await api('technician').get('/api/v1/insurance-claim-supplements'), 403)
   })
 
   it('reads one by id and by its code; another tenant 404s', async () => {
@@ -164,7 +164,7 @@ describe('insurance-claim-supplements (read-only)', () => {
       200,
     ) as Row
     expect(byCode._id).toBe(supplementId)
-    expectStatus(await api('advisor').get('/api/v1/insurance-claim-supplements/:id', { id: supplementId }), 403)
+    expectStatus(await api('technician').get('/api/v1/insurance-claim-supplements/:id', { id: supplementId }), 403)
     expectStatus(await api('accountant', OTHER).get('/api/v1/insurance-claim-supplements/:id', { id: supplementId }), 404)
   })
 
@@ -172,7 +172,7 @@ describe('insurance-claim-supplements (read-only)', () => {
     const lines = csvRows(await api('manager').get('/api/v1/insurance-claim-supplements/export'))
     expect(lines.length - 1).toBe(1)
     expect(lines[1]).toContain(supplementNumber)
-    expectStatus(await api('advisor').get('/api/v1/insurance-claim-supplements/export'), 403)
+    expectStatus(await api('technician').get('/api/v1/insurance-claim-supplements/export'), 403)
   })
 })
 
@@ -189,7 +189,7 @@ describe('insurance-repair-authorizations (read-only)', () => {
       authorizedHalalas: 640_000,
       customerContributionHalalas: 50_000,
     })
-    expectStatus(await api('advisor').get('/api/v1/insurance-repair-authorizations'), 403)
+    expectStatus(await api('technician').get('/api/v1/insurance-repair-authorizations'), 403)
   })
 
   it('reads one; 403 without the grant; another tenant 404s', async () => {
@@ -199,7 +199,7 @@ describe('insurance-repair-authorizations (read-only)', () => {
     ) as Row
     expect(one.authorizationNumber).toBe(authorizationNumber)
     expect(one.authorizedRepairer).toBe('Coverage Body Shop')
-    expectStatus(await api('advisor').get('/api/v1/insurance-repair-authorizations/:id', { id: authorizationId }), 403)
+    expectStatus(await api('technician').get('/api/v1/insurance-repair-authorizations/:id', { id: authorizationId }), 403)
     expectStatus(
       await api('accountant', OTHER).get('/api/v1/insurance-repair-authorizations/:id', { id: authorizationId }),
       404,
@@ -210,7 +210,7 @@ describe('insurance-repair-authorizations (read-only)', () => {
     const lines = csvRows(await api('accountant').get('/api/v1/insurance-repair-authorizations/export'))
     expect(lines.length - 1).toBe(1)
     expect(lines[1]).toContain(authorizationNumber)
-    expectStatus(await api('advisor').get('/api/v1/insurance-repair-authorizations/export'), 403)
+    expectStatus(await api('technician').get('/api/v1/insurance-repair-authorizations/export'), 403)
   })
 })
 
@@ -227,7 +227,7 @@ describe('insurance-incidents and insurance-incident-parties (read-only)', () =>
       200,
     ) as Row
     expect(byCode._id).toBe(incident._id)
-    expectStatus(await api('advisor').get('/api/v1/insurance-incidents/:id', { id: incident._id }), 403)
+    expectStatus(await api('technician').get('/api/v1/insurance-incidents/:id', { id: incident._id }), 403)
     expectStatus(await api('accountant', OTHER).get('/api/v1/insurance-incidents/:id', { id: incident._id }), 404)
   })
 
@@ -237,7 +237,7 @@ describe('insurance-incidents and insurance-incident-parties (read-only)', () =>
     const lines = csvRows(await api('owner').get('/api/v1/insurance-incidents/export'))
     expect(lines[0]).toContain('incidentNumber')
     expect(lines.length - 1).toBe(total)
-    expectStatus(await api('advisor').get('/api/v1/insurance-incidents/export'), 403)
+    expectStatus(await api('technician').get('/api/v1/insurance-incidents/export'), 403)
   })
 
   it('reads one party; 403 without the grant; another tenant 404s', async () => {
@@ -248,7 +248,7 @@ describe('insurance-incidents and insurance-incident-parties (read-only)', () =>
     const party = listed.rows[0]!
     const one = expectStatus(await api('owner').get('/api/v1/insurance-incident-parties/:id', { id: party._id }), 200)
     expect(one).toEqual(party)
-    expectStatus(await api('advisor').get('/api/v1/insurance-incident-parties/:id', { id: party._id }), 403)
+    expectStatus(await api('technician').get('/api/v1/insurance-incident-parties/:id', { id: party._id }), 403)
     expectStatus(await api('accountant', OTHER).get('/api/v1/insurance-incident-parties/:id', { id: party._id }), 404)
   })
 
@@ -259,7 +259,7 @@ describe('insurance-incidents and insurance-incident-parties (read-only)', () =>
     const lines = csvRows(await api('manager').get('/api/v1/insurance-incident-parties/export'))
     expect(lines[0]).toContain('partyRole')
     expect(lines.length - 1).toBe(total)
-    expectStatus(await api('advisor').get('/api/v1/insurance-incident-parties/export'), 403)
+    expectStatus(await api('technician').get('/api/v1/insurance-incident-parties/export'), 403)
   })
 })
 
@@ -307,9 +307,9 @@ describe('POST /insurance-incidents/:id/events', () => {
       403,
     )
     expectStatus(
-      await api('advisor').post('/api/v1/insurance-incidents/:id/events', { id: incident._id }, {
+      await api('technician').post('/api/v1/insurance-incidents/:id/events', { id: incident._id }, {
         eventType: 'note',
-        summary: 'Advisor tries to write.',
+        summary: 'Technician tries to write.',
       }),
       403,
     )
@@ -394,9 +394,9 @@ describe('POST /insurance-claims/:id/events', () => {
     expect(await journalCount()).toBe(journalsBefore)
   })
 
-  it('refuses owner and advisor (no insurance:c) with 403', async () => {
+  it('refuses owner and technician (no insurance:c) with 403', async () => {
     const id = await claimId('INS-CLM-0001')
-    for (const role of ['owner', 'advisor'] as const) {
+    for (const role of ['owner', 'technician'] as const) {
       expectStatus(
         await api(role).post('/api/v1/insurance-claims/:id/events', { id }, { eventType: 'note', summary: role }),
         403,
@@ -444,7 +444,7 @@ describe('insurance-providers (writable register)', () => {
       200,
     ) as Row
     expect(byCode._id).toBe(first._id)
-    expectStatus(await api('advisor').get('/api/v1/insurance-providers/:id', { id: first._id }), 403)
+    expectStatus(await api('technician').get('/api/v1/insurance-providers/:id', { id: first._id }), 403)
     expectStatus(await api('accountant', OTHER).get('/api/v1/insurance-providers/:id', { id: first._id }), 404)
   })
 
@@ -452,7 +452,7 @@ describe('insurance-providers (writable register)', () => {
     const lines = csvRows(await api('manager').get('/api/v1/insurance-providers/export'))
     expect(lines[0]).toContain('readiness')
     expect(lines.length - 1).toBe(4)
-    expectStatus(await api('advisor').get('/api/v1/insurance-providers/export'), 403)
+    expectStatus(await api('technician').get('/api/v1/insurance-providers/export'), 403)
   })
 
   it('bulk-updates owner and blocker on two providers: persisted, versioned, audited', async () => {
