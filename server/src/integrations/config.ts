@@ -228,6 +228,16 @@ const schema = z.object({
    *  The adapter that does not exist yet adds the keys it needs; none are
    *  declared for it in advance. */
   TECDOC_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
+  /** The external VIN service (`integrations/vin-service.ts`) that adds
+   *  model, body and engine to the offline decode. `unconfigured` (default)
+   *  sends no VIN anywhere; `mock` looks nothing up and flags itself;
+   *  `nhtsa` is the live NHTSA vPIC adapter, which needs no credential. */
+  VIN_SERVICE_TRANSPORT: z.enum(['unconfigured', 'mock', 'nhtsa']).default('unconfigured'),
+  /** vPIC's API root. Not a secret, and it has no default: like
+   *  `ZATCA_API_BASE`, a government endpoint is named by the deployment that
+   *  decided to call it, never assumed. `nhtsa` with this empty stays
+   *  unconfigured. The value is in docs/17_API_INTEGRATION/PROVIDERS.md §9. */
+  NHTSA_VPIC_API_BASE: z.string().default(''),
 })
 
 /** How one integration answers "is it live, and what does it need to be".
@@ -291,6 +301,9 @@ export interface IntegrationConfig extends z.infer<typeof schema> {
   /** Same honest-false again, for the TecDoc parts catalogue: no live
    *  adapter ships, so no transport value can make this true. */
   tecdocConfigured: boolean
+  /** True when `VIN_SERVICE_TRANSPORT=nhtsa` and the vPIC base URL is set.
+   *  The adapter ships and needs no credential, so this is computed. */
+  vinServiceConfigured: boolean
   /** True when WhatsApp credentials are also present. */
   whatsappConfigured: boolean
   /** True when `PAYMENT_GATEWAY=moyasar` and every credential is present. */
@@ -414,5 +427,6 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
     visionConfigured: false,
     /* No live TecDoc adapter exists, so this is false whatever the transport. */
     tecdocConfigured: false,
+    vinServiceConfigured: value.VIN_SERVICE_TRANSPORT === 'nhtsa' && Boolean(value.NHTSA_VPIC_API_BASE.trim()),
   }
 }

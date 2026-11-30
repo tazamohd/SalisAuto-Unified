@@ -1955,4 +1955,18 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "No support sessions yet": "لا توجد جلسات دعم بعد",
   "A session started above appears here, with both people named.": "تظهر هنا الجلسة التي تبدؤها أعلاه، مع اسمَي الطرفين.",
   "Support sessions, most recent first": "جلسات الدعم، الأحدث أولًا",
+  // ── VIN service details (vin-service-details.tsx) ──
+  "Vehicle details": "تفاصيل المركبة",
+  "Vehicle details from the VIN service": "تفاصيل المركبة من خدمة رقم الهيكل",
+  "No external VIN service is set up for this deployment, so the model, body and engine are not looked up.": "لا توجد خدمة خارجية لرقم الهيكل مفعّلة في هذا النظام، لذلك لا يُستعلم عن الطراز ونوع الهيكل والمحرك.",
+  "The VIN service could not be reached, so the model, body and engine are missing. The decode above does not depend on it.": "تعذّر الوصول إلى خدمة رقم الهيكل، لذلك الطراز ونوع الهيكل والمحرك غير متوفرة. نتيجة الفك أعلاه لا تعتمد عليها.",
+  "Mock VIN service: nothing was looked up, so there are no vehicle details.": "خدمة رقم هيكل تجريبية: لم يُجرَ أي استعلام، لذلك لا توجد تفاصيل للمركبة.",
+  "The VIN service holds no details for this VIN.": "لا تملك خدمة رقم الهيكل أي تفاصيل لهذا الرقم.",
+  "The service flagged this decode, so these details may be incomplete or wrong. Its records cover vehicles sold in the United States; check them against the car.": "وضعت الخدمة ملاحظة على هذه النتيجة، لذلك قد تكون التفاصيل ناقصة أو غير صحيحة. سجلاتها تخص المركبات المبيعة في الولايات المتحدة؛ طابقها مع السيارة.",
+  "Vehicle type": "نوع المركبة",
+  "Doors": "الأبواب",
+  "Engine size": "سعة المحرك",
+  "Cylinders": "الأسطوانات",
+  "Transmission": "ناقل الحركة",
+  "Built in": "بلد الصنع",
 }

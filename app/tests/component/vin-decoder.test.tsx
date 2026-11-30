@@ -116,6 +116,101 @@ describe('VinDecoder', () => {
     expect(container.textContent).not.toContain('Legend')
   })
 
+  /** Decodes ACURA with `service` on the response and returns the container. */
+  async function decodeWithService(service: unknown) {
+    live.api = {
+      summary: async () => SUMMARY,
+      decode: async () => ({ log: { _id: '01JLOG0000000000000000000A', vin: ACURA.vin }, decode: ACURA, service }),
+      saveToVehicle: vi.fn(),
+    }
+    const { VinDecoder } = await import('@/screens/workshop/VinDecoder')
+    const { container } = renderWithProviders(<VinDecoder />, { role: 'advisor' })
+    fireEvent.change(await screen.findByLabelText('Vehicle identification number'), { target: { value: ACURA.vin } })
+    fireEvent.click(screen.getByRole('button', { name: /Decode VIN/ }))
+    await screen.findByText('KA7561')
+    return container
+  }
+
+  const DETAILS = {
+    make: 'ACURA',
+    model: 'Legend',
+    series: null,
+    trim: 'L',
+    modelYear: 1993,
+    bodyClass: 'Sedan/Saloon',
+    vehicleType: 'PASSENGER CAR',
+    doors: 4,
+    engineModel: null,
+    engineCylinders: 6,
+    displacementLitres: 3.2,
+    fuelType: 'Gasoline',
+    driveType: null,
+    transmission: null,
+    plantCountry: 'JAPAN',
+  }
+
+  it('shows the VIN service’s details under its own name, and no row for what it does not hold', async () => {
+    const container = await decodeWithService({
+      state: 'answered',
+      source: 'nhtsa_vpic',
+      mock: false,
+      fetchedAt: '2026-11-30T06:00:00.000Z',
+      clean: true,
+      note: null,
+      details: DETAILS,
+    })
+    const section = screen.getByRole('region', { name: 'Vehicle details from the VIN service' })
+    expect(section).toHaveTextContent('NHTSA vPIC')
+    expect(section).toHaveTextContent('Legend')
+    expect(section).toHaveTextContent('3.2 L')
+    /* Null fields have no row, rather than a dash that reads like an answer. */
+    expect(section).not.toHaveTextContent('Transmission')
+    expect(section).not.toHaveTextContent('Drivetrain')
+    /* The offline VDS is still shown raw beside it. */
+    expect(container.textContent).toContain('KA7561')
+    expect(container.textContent).not.toContain('The service flagged this decode')
+  })
+
+  it('warns, in the service’s own words, when the service flagged the decode', async () => {
+    await decodeWithService({
+      state: 'answered',
+      source: 'nhtsa_vpic',
+      mock: false,
+      fetchedAt: '2026-11-30T06:00:00.000Z',
+      clean: false,
+      note: '14 - Unable to provide information for some of the characters in the VIN.',
+      details: { ...DETAILS, model: 'Legend', engineCylinders: null, displacementLitres: null },
+    })
+    expect(screen.getByText(/The service flagged this decode/)).toBeInTheDocument()
+    expect(screen.getByText(/Unable to provide information for some of the characters/)).toBeInTheDocument()
+    expect(screen.getByText('Legend')).toBeInTheDocument()
+  })
+
+  it('says so when the service could not be reached, and shows no details section', async () => {
+    const down = await decodeWithService({ state: 'unavailable' })
+    expect(down.textContent).toContain('The VIN service could not be reached')
+    expect(screen.queryByRole('region', { name: 'Vehicle details from the VIN service' })).not.toBeInTheDocument()
+  })
+
+  it('says no VIN service is set up when the deployment has none', async () => {
+    const container = await decodeWithService({ state: 'unconfigured' })
+    expect(container.textContent).toContain('No external VIN service is set up for this deployment')
+  })
+
+  it('does not present a mock or an empty answer as vehicle details', async () => {
+    const container = await decodeWithService({
+      state: 'answered',
+      source: 'mock',
+      mock: true,
+      fetchedAt: '2026-11-30T06:00:00.000Z',
+      clean: true,
+      note: null,
+      details: null,
+    })
+    expect(container.textContent).toContain('Mock VIN service: nothing was looked up')
+    expect(screen.queryByRole('region', { name: 'Vehicle details from the VIN service' })).not.toBeInTheDocument()
+  })
+
   it('shows an error with a retry when the summary fails', async () => {
     live.api = {
       summary: async () => {

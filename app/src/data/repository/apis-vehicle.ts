@@ -3,6 +3,7 @@ import { type EntityMeta, RepositoryError, type RepositoryErrorCode } from './ty
 import type { WithMeta } from './rows'
 import { accessToken, apiUrl, type ErrorBody, request } from './http'
 import { API_URL } from './active'
+import type { VinServiceLookup } from '@contract'
 
 /* One slice of `../repository.ts`, the module every importer uses. BLK-013
  * wave 2 packs AD and AH2: VIN, appointments, public plane, towing, vehicle
@@ -75,7 +76,9 @@ export interface VinDecodeResult {
 }
 
 export interface VinApi {
-  decode(vin: string): Promise<{ log: VinDecodeRow; decode: VinDecodeResult }>
+  /** `service` is what the deployment's VIN service added (model, body,
+   *  engine); absent from an API that predates it. */
+  decode(vin: string): Promise<{ log: VinDecodeRow; decode: VinDecodeResult; service?: VinServiceLookup }>
   summary(): Promise<VinDecodeSummary>
   saveToVehicle(decodeId: string, vehicleId: string): Promise<{ log: VinDecodeRow }>
 }
