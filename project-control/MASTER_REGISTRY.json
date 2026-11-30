@@ -20,7 +20,7 @@
     "hasLoadingState": 347,
     "hasErrorState": 341,
     "hasEmptyState": 351,
-    "hasSuccessState": 93,
+    "hasSuccessState": 95,
     "axeSwept": 471,
     "successStateOwed": 0,
     "tabletVerified": 471,
@@ -32,8 +32,8 @@
     "goldenPathsFailing": 3,
     "goldenPathsUnwritten": 0,
     "crudCreate": 74,
-    "crudRead": 236,
-    "crudUpdate": 73,
+    "crudRead": 234,
+    "crudUpdate": 75,
     "crudDelete": 47,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
@@ -2300,7 +2300,7 @@
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -3856,20 +3856,14 @@
       "dataSource": [
         "appointments",
         "customers",
-        "declinedJobs",
-        "departments",
         "employees",
         "estimates",
         "invoices",
         "jobs",
         "leads",
         "leaveRequests",
-        "opportunities",
         "parts",
-        "purchaseOrders",
-        "requisitions",
-        "suppliers",
-        "technicians"
+        "requisitions"
       ],
       "crud": {
         "create": false,
@@ -24477,7 +24471,7 @@
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -27382,7 +27376,7 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
@@ -27391,7 +27385,7 @@
       "crud": {
         "create": false,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,
@@ -27453,7 +27447,7 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
@@ -27462,7 +27456,7 @@
       "crud": {
         "create": false,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,

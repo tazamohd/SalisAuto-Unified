@@ -2,9 +2,18 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "vercel-live",
+      "url": "https://www.salisauto.app"
+    },
+    {
       "name": "app",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "app", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "app",
+        "run",
+        "dev"
+      ],
       "port": 5173
     },
     {
@@ -20,7 +29,12 @@
     {
       "name": "api",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "server", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "server",
+        "run",
+        "dev"
+      ],
       "port": 3001
     },
     {
@@ -28,7 +42,7 @@
       "runtimeExecutable": "node",
       "runtimeArgs": [
         "-e",
-        "const {spawn}=require('child_process');const env={...process.env,PORT:'3012',JWT_SECRET:require('crypto').randomBytes(32).toString('hex'),CORS_ORIGINS:'http://localhost:5182',OTP_TRANSPORT:process.env.E2E_OTP_TRANSPORT||'log'};spawn('npm',['--prefix','server','run','dev'],{stdio:'inherit',shell:true,env}).on('exit',c=>process.exit(c??0))"
+        "const {spawn}=require('child_process');const env={...process.env,PORT:'3012',JWT_SECRET:require('crypto').randomBytes(32).toString('hex'),AUTH_ENCRYPTION_KEY:process.env.AUTH_ENCRYPTION_KEY||require('crypto').randomBytes(32).toString('hex'),CORS_ORIGINS:'http://localhost:5182',OTP_TRANSPORT:process.env.E2E_OTP_TRANSPORT||'log'};spawn('npm',['--prefix','server','run','dev'],{stdio:'inherit',shell:true,env}).on('exit',c=>process.exit(c??0))"
       ],
       "port": 3012,
       "autoPort": false
@@ -41,6 +55,16 @@
         "cd app && set VITE_API_URL=http://localhost:3012/api/v1&& node node_modules/vite/bin/vite.js --port 5182 --strictPort"
       ],
       "port": 5182,
+      "autoPort": false
+    },
+    {
+      "name": "app-fixtures",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd app && node node_modules/vite/bin/vite.js --mode fixtures --port 5190 --strictPort"
+      ],
+      "port": 5190,
       "autoPort": false
     }
   ]
