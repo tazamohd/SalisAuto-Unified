@@ -3061,3 +3061,37 @@ No new keys. The inbound notice's existing key was reworded in place, in both la
 email alongside WhatsApp and SMS; `Last visit` and `Lifetime` were already in the catalog.
 
 The design-port ledger falls 24 → 23: 49 of 72 screens ported and swept.
+
+## Correction — main's parallel port won, 2026-11-22
+
+The three entries above (InspectionTemplates, SettingsRoles and Inbox, all dated 2026-11-21) were
+written on `feat/eight-lane-verification-2026-11-16` while this branch was finishing the same port
+on its own. Main's port landed first — #292 on 2026-11-17 — and assigns those three boards to
+different screens; the branch was then merged main-wins (#286), so the entries describe screens and
+compositions that are not what ships. The read-backs in them are still true about the data, which is
+why they are kept rather than deleted. What holds now, read from this tree:
+
+- **InspectionTemplates** → `Vehicle-Checklist` at `/vehicle-checklist`, PRODUCTION_READY, carrying
+  `InspectionTemplates.dc.html`. The screen the branch built at `/inspection-templates` is gone with
+  the merge, along with its route and its registration; there is no `InspectionTemplates` row.
+- **SettingsRoles** → `RolesPermissions` at `/roles-permissions`, PRODUCTION_READY, carrying
+  `SettingsRoles.dc.html`. `RolesPermissions.tsx` is main's file, so the rail-and-matrix composition
+  described above is not what ships and the component test that asserted it is gone. Both findings
+  that entry recorded are unaffected and still want an owner's answer: no per-role discount authority
+  exists anywhere in the discount write path, and `PERMS` does not make the owner a superset of the
+  other roles — 77 grants are held by other roles and not by the owner, among them the accountant's
+  create, edit and delete on `accounting`, the call-centre agent's on `callcenter`, and the
+  receptionist's create, edit and export on `kiosk`. The boards' «المالك يملك كل الصلاحيات» line
+  stays declined for that reason.
+- **Inbox** → `Chat` at `/chat`, DATA_BACKED, carrying both `Inbox.dc.html` and
+  `Inbox.Mobile.dc.html`, and that is the row `PORTED.json`'s `Inbox` credits. The call-centre inbox
+  (`screens/call-center/Inbox.tsx`) still ships and is still routed, at `/inbox` and
+  `/inbox/:conversation` through `INBOX_ROUTES`; what survives from the entry above is the content
+  its read-back fixed — the inbound notice now naming email alongside WhatsApp and SMS in both
+  languages, and the context card carrying the last visit and the lifetime spend. *Owner question:
+  that screen carries no registry row of its own — no entry has a `/inbox` route — so nothing in the
+  registry describes, counts or sweeps it. Register it, or fold it into `Chat`?*
+
+The ledger line closing those three entries (24 → 23, 49 of 72) was true of the branch before the
+merge and is not true here: `COVERAGE.json` is at 72 of 72 with nothing owed, and the port is
+finished.

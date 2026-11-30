@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { AuthLayout } from '@/components/shell/AuthLayout'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -62,6 +63,11 @@ export function InviteAcceptance() {
   const [preview, setPreview] = useState<InvitePreview | null>(null)
   const [loading, setLoading] = useState(isLive && Boolean(token))
   const [invalid, setInvalid] = useState(!token)
+  /* The invite could not be fetched at all (network down, unreadable answer).
+   * Distinct from `invalid`: the server never said the link was bad, so the
+   * honest offer is to try again, not to ask for a new invite. */
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -78,7 +84,7 @@ export function InviteAcceptance() {
         else setPreview(result)
       })
       .catch(() => {
-        if (!cancelled) setInvalid(true)
+        if (!cancelled) setLoadFailed(true)
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -86,7 +92,7 @@ export function InviteAcceptance() {
     return () => {
       cancelled = true
     }
-  }, [token])
+  }, [token, attempt])
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -170,29 +176,49 @@ export function InviteAcceptance() {
     return (
       <AuthLayout className={isMobile ? 'mx-auto max-w-full' : 'mx-auto max-w-[420px]'}>
         <div className={cardClass}>
-          <p className="font-action text-sm text-muted">{t('Loading invitation...')}</p>
+          <Loading label={t('Loading invitation...')} rows={2} />
+        </div>
+      </AuthLayout>
+    )
+  }
+
+  if (loadFailed) {
+    return (
+      <AuthLayout className={isMobile ? 'mx-auto max-w-full' : 'mx-auto max-w-[420px]'}>
+        <div className={cardClass}>
+          <ErrorState
+            title={t("Couldn't load this invitation")}
+            description={t('The server could not be reached. Your invite is unchanged — try again in a moment.')}
+            onRetry={() => {
+              setLoadFailed(false)
+              setLoading(true)
+              setAttempt((n) => n + 1)
+            }}
+          />
         </div>
       </AuthLayout>
     )
   }
 
   if (invalid || !preview) {
+    /* The empty answer of this read: the server knows no live invite for the
+     * token (or there is no token at all). */
     return (
       <AuthLayout className={isMobile ? 'mx-auto max-w-full' : 'mx-auto max-w-[420px]'}>
         <div className={cardClass}>
-          <span className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-full bg-tint-orange text-salis-orange-ink">
-            <Icon name="AlertTriangle" size={22} />
-          </span>
-          <h2 className="font-display text-lg font-bold text-heading">{t('Invalid invitation')}</h2>
-          <p className="mt-2 mb-5 font-action text-sm text-muted">
-            {t('That invite link is invalid or has expired. Ask whoever invited you to send a new one.')}
-          </p>
-          <Link
-            to="/login"
-            className="inline-flex h-11 w-full items-center justify-center rounded border border-border bg-transparent font-action text-sm font-medium text-body no-underline hover:no-underline"
-          >
-            {t('Back to Sign In')}
-          </Link>
+          <EmptyState
+            icon="AlertTriangle"
+            title={t('Invalid invitation')}
+            description={t('That invite link is invalid or has expired. Ask whoever invited you to send a new one.')}
+            action={
+              <Link
+                to="/login"
+                className="inline-flex h-11 w-full items-center justify-center rounded border border-border bg-transparent px-4 font-action text-sm font-medium text-body no-underline hover:no-underline"
+              >
+                {t('Back to Sign In')}
+              </Link>
+            }
+          />
         </div>
       </AuthLayout>
     )

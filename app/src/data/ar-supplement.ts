@@ -3937,6 +3937,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
 
   // ── OC-07 console and account-expiry controls (2026-10) ──
   "Support Impersonation": "انتحال هوية للدعم",
+  "Goods Receiving": "استلام البضائع",
   "No platform API in this build": "لا توجد واجهة منصة في هذه النسخة",
   "Acting as a tenant user needs the live API. This build has no server to ask, and nothing is simulated here.":
     "يتطلب العمل بهوية مستخدم المنشأة الواجهة الحقيقية. لا يوجد خادم في هذه النسخة، ولا نحاكي شيئًا هنا.",
@@ -4910,4 +4911,30 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Send rating": "إرسال التقييم",
   "Thank you for your rating.": "شكرًا لتقييمك.",
   "Review the work below. Nothing is done until you approve the estimate.": "راجع الأعمال أدناه. لن يُنفَّذ أي عمل قبل موافقتك على التقدير.",
+  // ── Section 2 · technician phone layouts ────────────────────────────────────
+  "Parts sections": "أقسام القطع",
+  "Yours": "طلباتك",
+  "On your jobs": "على مهامك",
+  "Network": "الشبكة",
+  "Tools for your jobs": "أدوات مهامك",
+  "Other workshop tools": "أدوات الورشة الأخرى",
+  "All diagnostic tools": "جميع أدوات التشخيص",
+  "Licence expires": "انتهاء الترخيص",
+  "Every recorded tool covers a job of yours.": "كل أداة مسجّلة تغطي إحدى مهامك.",
+  "Filter by stock": "تصفية حسب المخزون",
+  "Back to the library": "رجوع إلى المكتبة",
+  "Figures": "الأرقام",
+  "Ranking": "الترتيب",
+  "Computed KPIs": "المؤشرات المحسوبة",
+  // ── Section 5: core & admin phone layouts ───────────────────────────────────
+  "Search packages...": "البحث عن باقات...",
+  "No packages match the search": "لا توجد باقات تطابق البحث",
+  "Search declined jobs...": "البحث في المهام المرفوضة...",
+  "No roles match the search": "لا توجد أدوار تطابق البحث",
+  // ── Section 6: public lead-capture phone layouts ───────────────────────────
+  "Enter a Saudi number such as 05X XXX XXXX, or an international number starting with +.": "أدخل رقمًا سعوديًا مثل 05X XXX XXXX، أو رقمًا دوليًا يبدأ بعلامة +.",
+  "Please enter your name.": "يُرجى إدخال اسمك.",
+  "Please enter a message.": "يُرجى كتابة رسالة.",
+  "Please choose a preferred date.": "يُرجى اختيار التاريخ المفضل.",
+  "Please choose a preferred time.": "يُرجى اختيار الوقت المفضل.",
 }

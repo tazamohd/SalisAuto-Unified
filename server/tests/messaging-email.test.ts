@@ -235,6 +235,54 @@ describe('Unifonic OTP delivery (OTP_TRANSPORT=live)', () => {
   })
 })
 
+describe('code delivery by the channel the person picks (POST /auth/request-otp)', () => {
+  it('sends a WhatsApp code when WhatsApp is picked, and that code verifies like an SMS code', async () => {
+    const number = mobile()
+    const smsBefore = unifonic.sms.length
+    const response = await call(live, 'POST', '/auth/request-otp', { channel: 'whatsapp', destination: number })
+    expect(response.statusCode, response.body).toBe(202)
+    expect(unifonic.sms.length).toBe(smsBefore)
+
+    const sent = unifonic.whatsapp.at(-1)
+    expect(sent).toMatchObject({ recipient: `+966${number.slice(1)}`, template: 'salis_otp', language: 'ar' })
+    const code = sent?.params[0]
+    expect(code).toMatch(/^\d{6}$/)
+
+    /* The row is a phone (`sms`) challenge, so the existing verify path takes it. */
+    const verified = await call(live, 'POST', '/auth/verify-otp', { destination: number, otp: code })
+    expect(verified.statusCode, verified.body).toBe(200)
+    const [row] = await rows<{ channel: string; status: string }>(
+      sql`select channel, status from message_deliveries
+           where recipient_hash = ${recipientHash(`966${number.slice(1)}`)}`,
+    )
+    expect(row).toEqual({ channel: 'whatsapp', status: 'sent' })
+  })
+
+  it('sends an SMS when SMS is picked', async () => {
+    const number = mobile()
+    const response = await call(live, 'POST', '/auth/request-otp', { channel: 'sms', destination: number })
+    expect(response.statusCode, response.body).toBe(202)
+    expect(unifonic.sms.at(-1)?.recipient).toBe(`966${number.slice(1)}`)
+  })
+
+  it('emails a code when email is picked, and that code verifies', async () => {
+    const address = `otp-${Date.now()}@example.sa`
+    const response = await call(live, 'POST', '/auth/request-otp', { channel: 'email', destination: address, locale: 'en' })
+    expect(response.statusCode, response.body).toBe(202)
+    const mail = lastMailTo(address)
+    const code = /verification code is: (\d{6})/.exec(mail.decoded)?.[1]
+    expect(code).toMatch(/^\d{6}$/)
+    const verified = await call(live, 'POST', '/auth/verify-otp', { destination: address, otp: code })
+    expect(verified.statusCode, verified.body).toBe(200)
+  })
+
+  it('tells the picker every channel is available on a fully configured deployment', async () => {
+    const response = await call(live, 'GET', '/auth/providers')
+    expect(response.statusCode).toBe(200)
+    expect(response.json().otpChannels).toEqual({ sms: true, whatsapp: true, email: true })
+  })
+})
+
 describe('Unifonic campaigns and delivery reports', () => {
   it('dispatches a WhatsApp campaign as a template and counts deliveries from signed reports', async () => {
     const manager = await harness.token('manager')
@@ -390,6 +438,9 @@ describe('unconfigured (the default)', () => {
 
     const otp = await call(harness.app, 'POST', '/auth/request-otp', { channel: 'sms', destination: mobile() })
     expect(otp.statusCode).toBe(503)
+    const whatsapp = await call(harness.app, 'POST', '/auth/request-otp', { channel: 'whatsapp', destination: mobile() })
+    expect(whatsapp.statusCode).toBe(503)
+    expect(whatsapp.json().error.code).toBe('external_dependency_unavailable')
   })
 
   it('reports email and messaging in diagnostics', async () => {

@@ -142,6 +142,17 @@ export const moduleId = z.enum([
    *  left in place for `superadmin: vcedax` on `owner` and `test`. */
   'impersonation',
   /* ── end OC-07 ── */
+  /* ── Receiving goods against a purchase order ── */
+  /* Booking a receipt (`POST /procurement/purchase-orders/:id/receive`) on
+   * its own module. P1-5 gave the storekeeper (`parts`) `procurement:e` so
+   * it could receive, and that grant also opened every other procurement
+   * edit: rewriting a purchase order's lines and supplier, editing and
+   * submitting requisitions, editing suppliers, moving part-warranty claims.
+   * Receiving is the storekeeper's job; ordering is not. `receiving:e` books
+   * a receipt and nothing else; the route also still accepts
+   * `procurement:e`, so the roles that already received keep doing so. */
+  'receiving',
+  /* ── end receiving ── */
 ])
 export type ModuleId = z.infer<typeof moduleId>
 
@@ -220,7 +231,7 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
      procurement role keeps its full grant: that an ordering agent may also
      receive is the matrix's existing rule, and narrowing it here would be a
      new restriction with a wider blast radius than the fix (DECISIONS.md). */
-  'procurement': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcax', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'vce', 'accountant': 'vax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcedax', 'supplier': 'v', 'customer': '', 'test': 'vcedax' },
+  'procurement': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcax', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'vc', 'accountant': 'vax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcedax', 'supplier': 'v', 'customer': '', 'test': 'vcedax' },
   'invoices': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vceax', 'advisor': 'vc', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': 'vc', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'v', 'test': 'vcedax' },
   'payments': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcax', 'advisor': 'vc', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': 'vc', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   'accounting': { 'owner': 'vax', 'superadmin': 'v', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
@@ -285,6 +296,13 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
    * note in `moduleId` above for why `owner` and `test` are empty here. */
   'impersonation': { 'owner': '', 'superadmin': 'vcd', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   /* ── end OC-07 ── */
+  /* ── Receiving goods against a purchase order ── */
+  /* Every role that could receive before (`procurement:e`: owner, the
+   * ordering agent, test) keeps the same letters it holds on `procurement`;
+   * the storekeeper gets `ve` here and drops to `vc` on `procurement`. The
+   * manager approves purchase orders and does not receive them, as before. */
+  'receiving': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': 've', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcedax', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  /* ── end receiving ── */
 }
 
 export interface RoleMeta {

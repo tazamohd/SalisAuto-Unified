@@ -1,0 +1,244 @@
+/** Twilio as the SMS provider (`MESSAGING_TRANSPORT=twilio`), with Twilio's
+ *  REST API faked at the fetch boundary so no account, database or network is
+ *  needed.
+ *
+ *  What is pinned:
+ *
+ *   - the exact request Twilio's Messages API expects: the account-scoped URL,
+ *     HTTP Basic auth, and form-encoded `To` (E.164 with the plus) / `From` /
+ *     `Body`;
+ *   - a phone code goes out through Twilio with the code in the body, and the
+ *     ledger row is attributed to `twilio`;
+ *   - a Twilio refusal (for example, a trial account texting an unverified
+ *     number) is a 503-class `TransportUnavailable`, never a recorded send;
+ *   - WhatsApp is not offered on Twilio, and the refusal says why;
+ *   - a half-configured Twilio deployment names the TWILIO_* keys, not
+ *     Unifonic's.
+ */
+import { describe, expect, it } from 'vitest'
+import { loadAuthConfig } from '../src/auth/config'
+import { TransportUnavailable, deliverableChannels } from '../src/auth/otp'
+import { loadIntegrationConfig } from '../src/integrations/config'
+import type { EmailSender } from '../src/integrations/email'
+import { ApiError } from '../src/http/errors'
+import {
+  MessagingUnavailable,
+  createSmsSender,
+  messagingStatus,
+  messagingTransportFor,
+  twilioClient,
+  type MessageLedger,
+} from '../src/integrations/messaging'
+import { liveOtpTransport } from '../src/integrations/otp-delivery'
+
+const TWILIO_ENV = {
+  MESSAGING_TRANSPORT: 'twilio',
+  TWILIO_ACCOUNT_SID: 'AC0000000000000000000000000000test',
+  TWILIO_AUTH_TOKEN: 'test-auth-token',
+  TWILIO_FROM: '+15005550006',
+  TWILIO_API_BASE: 'https://twilio.invalid/',
+}
+
+interface Captured {
+  url: string
+  method: string | undefined
+  headers: Record<string, string>
+  form: URLSearchParams
+}
+
+function fakeTwilio(answer: () => Response = () => json({ sid: 'SM0001', status: 'queued' }, 201)) {
+  const calls: Captured[] = []
+  const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
+    calls.push({
+      url: String(url),
+      method: init?.method,
+      headers: init?.headers as Record<string, string>,
+      form: new URLSearchParams(String(init?.body ?? '')),
+    })
+    return answer()
+  }) as typeof fetch
+  return { fetchImpl, calls }
+}
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+}
+
+function fakeLedger() {
+  const rows: { channel: string; recipient: string; provider: string; status: string; messageId?: string | null }[] = []
+  const ledger: MessageLedger = {
+    async reserve(input) {
+      rows.push({ channel: input.channel, recipient: input.recipient, provider: input.provider, status: 'queued' })
+      return String(rows.length - 1)
+    },
+    async markSent(id, messageId) {
+      Object.assign(rows[Number(id)]!, { status: 'sent', messageId })
+    },
+    async markFailed(id) {
+      Object.assign(rows[Number(id)]!, { status: 'failed' })
+    },
+    async applyReport() {
+      return false
+    },
+  }
+  return { ledger, rows }
+}
+
+const NO_EMAIL: EmailSender = {
+  name: 'unconfigured',
+  configured: false,
+  async send() {
+    throw new Error('email must not be used in these tests')
+  },
+}
+
+function build(env: Record<string, string>, twilio = fakeTwilio()) {
+  const integration = loadIntegrationConfig(env)
+  const { ledger, rows } = fakeLedger()
+  const sms = integration.messagingConfigured
+    ? createSmsSender(integration, twilioClient(integration, twilio.fetchImpl), ledger)
+    : null
+  const transport = liveOtpTransport({ sms, email: NO_EMAIL, integration, auth: loadAuthConfig({}) })
+  return { integration, transport, rows, calls: twilio.calls }
+}
+
+describe('Twilio configuration', () => {
+  it('is configured by its three keys alone, and never claims WhatsApp', () => {
+    const config = loadIntegrationConfig(TWILIO_ENV)
+    expect(config.messagingConfigured).toBe(true)
+    expect(config.whatsappConfigured).toBe(false)
+    expect(config.missing.messaging).toEqual([])
+  })
+
+  it('names the missing TWILIO_* keys, not the Unifonic ones', () => {
+    const config = loadIntegrationConfig({ MESSAGING_TRANSPORT: 'twilio', TWILIO_ACCOUNT_SID: 'AC1' })
+    expect(config.messagingConfigured).toBe(false)
+    expect(config.missing.messaging).toEqual(['TWILIO_AUTH_TOKEN', 'TWILIO_FROM'])
+  })
+})
+
+describe('twilioClient', () => {
+  it("sends exactly the request Twilio's Messages API expects", async () => {
+    const twilio = fakeTwilio()
+    const client = twilioClient(loadIntegrationConfig(TWILIO_ENV), twilio.fetchImpl)
+    expect(client.provider).toBe('twilio')
+    expect(client.whatsapp).toBe(false)
+
+    const sent = await client.sendSms('966551234567', 'Your code is 123456')
+    expect(sent).toEqual({ messageId: 'SM0001' })
+    expect(twilio.calls).toHaveLength(1)
+    const [call] = twilio.calls
+    expect(call?.method).toBe('POST')
+    expect(call?.url).toBe('https://twilio.invalid/2010-04-01/Accounts/AC0000000000000000000000000000test/Messages.json')
+    expect(call?.headers.authorization).toBe(
+      `Basic ${Buffer.from('AC0000000000000000000000000000test:test-auth-token').toString('base64')}`,
+    )
+    expect(call?.headers['content-type']).toBe('application/x-www-form-urlencoded')
+    expect(Object.fromEntries(call!.form)).toEqual({
+      To: '+966551234567',
+      From: '+15005550006',
+      Body: 'Your code is 123456',
+    })
+  })
+
+  it("turns Twilio's refusal into a 503-class error with Twilio's reason kept for the log", async () => {
+    const refusing = fakeTwilio(() =>
+      json({ code: 21608, message: 'The number is unverified. Trial accounts cannot send messages to unverified numbers.' }, 400),
+    )
+    const client = twilioClient(loadIntegrationConfig(TWILIO_ENV), refusing.fetchImpl)
+    const refusal = await client.sendSms('966551234567', 'x').catch((error: unknown) => error)
+    expect(refusal).toBeInstanceOf(ApiError)
+    expect(refusal).toMatchObject({
+      code: 'external_dependency_unavailable',
+      detail: { provider: 'Twilio', upstreamStatus: 400, upstream: { code: 21608 } },
+    })
+  })
+
+  it('records nothing as sent when Twilio answers without a message SID', async () => {
+    const odd = fakeTwilio(() => json({ status: 'queued' }, 201))
+    const client = twilioClient(loadIntegrationConfig(TWILIO_ENV), odd.fetchImpl)
+    await expect(client.sendSms('966551234567', 'x')).rejects.toMatchObject({ code: 'external_dependency_unavailable' })
+  })
+
+  it('refuses a WhatsApp template send rather than pretending to deliver one', async () => {
+    const client = twilioClient(loadIntegrationConfig(TWILIO_ENV), fakeTwilio().fetchImpl)
+    await expect(client.sendWhatsAppTemplate('966551234567', 'salis_otp', 'ar', ['1'])).rejects.toThrow(MessagingUnavailable)
+  })
+})
+
+describe('one-time codes through Twilio (OTP_TRANSPORT=live)', () => {
+  it('texts the code through Twilio and attributes the ledger row to twilio', async () => {
+    const { transport, rows, calls } = build(TWILIO_ENV)
+    await transport.send({ channel: 'sms', destination: '+966551234567', code: '482910', purpose: 'login', via: 'sms', locale: 'en' })
+    expect(calls).toHaveLength(1)
+    expect(calls[0]?.form.get('To')).toBe('+966551234567')
+    expect(calls[0]?.form.get('Body')).toContain('482910')
+    expect(rows).toEqual([{ channel: 'sms', recipient: '966551234567', provider: 'twilio', status: 'sent', messageId: 'SM0001' }])
+  })
+
+  it('reports SMS and only SMS to the channel picker', () => {
+    expect(deliverableChannels(build(TWILIO_ENV).transport)).toEqual({ sms: true, whatsapp: false, email: false })
+  })
+
+  it('refuses a WhatsApp pick with a reason that names Twilio, and sends nothing', async () => {
+    const { transport, calls, rows } = build(TWILIO_ENV)
+    const refusal = await transport
+      .send({ channel: 'sms', destination: '+966551234567', code: '1', via: 'whatsapp' })
+      .catch((error: unknown) => error)
+    expect(refusal).toBeInstanceOf(TransportUnavailable)
+    expect((refusal as TransportUnavailable).detail).toContain('Twilio SMS adapter')
+    expect(calls).toHaveLength(0)
+    expect(rows).toHaveLength(0)
+  })
+
+  it('marks the ledger row failed and refuses with TransportUnavailable when Twilio refuses', async () => {
+    const { transport, rows } = build(TWILIO_ENV, fakeTwilio(() => json({ code: 21608, message: 'unverified' }, 400)))
+    await expect(
+      transport.send({ channel: 'sms', destination: '+966551234567', code: '1', via: 'sms' }),
+    ).rejects.toThrow(TransportUnavailable)
+    expect(rows.map((row) => row.status)).toEqual(['failed'])
+  })
+
+  it('tells a half-configured Twilio deployment exactly what to set', async () => {
+    const { transport } = build({ MESSAGING_TRANSPORT: 'twilio', TWILIO_ACCOUNT_SID: 'AC1' })
+    await expect(
+      transport.send({ channel: 'sms', destination: '+966551234567', code: '1', via: 'sms' }),
+    ).rejects.toMatchObject({
+      detail: 'Phone codes need MESSAGING_TRANSPORT=twilio and TWILIO_AUTH_TOKEN, TWILIO_FROM.',
+    })
+  })
+})
+
+describe('campaigns and status on Twilio', () => {
+  it('dispatches an SMS campaign through Twilio', async () => {
+    const twilio = fakeTwilio()
+    const config = loadIntegrationConfig(TWILIO_ENV)
+    const { ledger, rows } = fakeLedger()
+    const transport = messagingTransportFor(config, { client: twilioClient(config, twilio.fetchImpl), ledger })
+    expect(transport.name).toBe('twilio')
+    const result = await transport.dispatch({
+      kind: 'campaign',
+      campaignId: '00000000-0000-0000-0000-000000000001',
+      campaignName: 'Winter service',
+      channel: 'sms',
+      message: 'Book your winter service',
+      recipients: ['0551234567'],
+    } as Parameters<typeof transport.dispatch>[0])
+    expect(result).toMatchObject({ mock: false, accepted: 1, refused: 0 })
+    expect(rows[0]?.provider).toBe('twilio')
+    expect(messagingStatus(config, transport)).toMatchObject({
+      configured: true,
+      requires: ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM'],
+      dependency: 'SMS provider (Twilio)',
+    })
+  })
+
+  it('refuses dispatch on a half-configured Twilio deployment, telling the owner to set twilio keys', async () => {
+    const config = loadIntegrationConfig({ MESSAGING_TRANSPORT: 'twilio' })
+    const transport = messagingTransportFor(config)
+    const refusal = await transport.dispatch({} as Parameters<typeof transport.dispatch>[0]).catch((error: unknown) => error)
+    expect(refusal).toBeInstanceOf(MessagingUnavailable)
+    expect((refusal as MessagingUnavailable).requires).toEqual(['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM'])
+    expect((refusal as MessagingUnavailable).detail).toContain('MESSAGING_TRANSPORT=twilio')
+  })
+})

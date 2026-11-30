@@ -58,10 +58,22 @@ const LOGIN_CHANNELS: readonly OtpChannel[] = ['email', 'sms']
  *  security of the code. */
 export type OtpMessagePurpose = 'login' | 'registration' | 'approval' | 'verification'
 
+/** How a code to a *phone* travels. The row channel stays `sms` whichever is
+ *  used — a phone code is a phone code, and `verifyChallenge`'s login-channel
+ *  restriction (DEF-004) is unchanged — so this is a delivery preference only,
+ *  never something a code is checked against. */
+export type PhoneDelivery = 'sms' | 'whatsapp'
+
+/** The delivery channels a person can pick between for a code. */
+export type OtpDeliveryChannel = 'email' | PhoneDelivery
+
 export interface OtpMessage {
   channel: OtpChannel
   destination: string
   code: string
+  /** Phone codes only: SMS or WhatsApp. Absent, the deployment's default
+   *  (`OTP_SMS_CHANNEL`) applies. Ignored for every non-phone channel. */
+  via?: PhoneDelivery
   purpose?: OtpMessagePurpose
   /** The language the message goes out in; the transport's default when
    *  absent (`MESSAGING_DEFAULT_LOCALE`). */
@@ -83,7 +95,7 @@ export interface OtpTransport {
   /** Whether `send` on this channel has a provider to try. `false` means `send`
    *  would throw `TransportUnavailable` without attempting anything; omitted
    *  means the transport carries every channel it is configured for. */
-  canSend?(channel: OtpChannel): boolean
+  canSend?(channel: OtpChannel, via?: PhoneDelivery): boolean
 }
 
 export class TransportUnavailable extends Error {
@@ -101,12 +113,30 @@ export class TransportUnavailable extends Error {
  *  transaction on the pool — use this so a deployment with no provider does not
  *  leave behind a challenge whose `created_at` starts the resend cooldown for a
  *  code that was never sent. */
-export function assertCanDeliver(transport: OtpTransport, channel: OtpChannel): void {
-  if (transport.configured && transport.canSend?.(channel) !== false) return
+export function assertCanDeliver(transport: OtpTransport, channel: OtpChannel, via?: PhoneDelivery): void {
+  if (canDeliver(transport, channel, via)) return
+  const what = channel === 'sms' && via ? via : channel
   throw new TransportUnavailable(
-    `No messaging provider on this deployment can deliver ${channel} codes. ` +
+    `No messaging provider on this deployment can deliver ${what} codes. ` +
       'Set OTP_TRANSPORT and the provider credentials for that channel.',
   )
+}
+
+/** Whether `transport` has a provider to try for `channel` (and, for a phone,
+ *  `via`). The same test `assertCanDeliver` refuses on, as a boolean. */
+export function canDeliver(transport: OtpTransport, channel: OtpChannel, via?: PhoneDelivery): boolean {
+  return transport.configured && transport.canSend?.(channel, via) !== false
+}
+
+/** Which delivery channels this deployment can carry a sign-in or
+ *  verification code on right now — what the app's channel picker offers.
+ *  Names a channel, never a credential. */
+export function deliverableChannels(transport: OtpTransport): Record<OtpDeliveryChannel, boolean> {
+  return {
+    sms: canDeliver(transport, 'sms', 'sms'),
+    whatsapp: canDeliver(transport, 'sms', 'whatsapp'),
+    email: canDeliver(transport, 'email'),
+  }
 }
 
 /** The default. Refuses rather than pretending. */
@@ -126,10 +156,11 @@ export function logTransport(log: (line: string) => void): OtpTransport {
   return {
     name: 'log',
     configured: true,
-    async send({ channel, destination, code }) {
+    async send({ channel, destination, code, via }) {
+      const route = channel === 'sms' && via ? `${channel}/${via}` : channel
       log(
         `[development OTP transport] no messaging provider is configured; ` +
-          `code ${code} for ${channel}:${destination} was written to this log and sent nowhere else`,
+          `code ${code} for ${route}:${destination} was written to this log and sent nowhere else`,
       )
     },
     async notify({ channel, destination, body }) {
@@ -145,6 +176,9 @@ export function logTransport(log: (line: string) => void): OtpTransport {
  *  the flow without reading a log. */
 export interface MemoryTransport extends OtpTransport {
   codeFor(destination: string): string | undefined
+  /** How the last code to `destination` was asked to travel (`sms`,
+   *  `whatsapp`), or undefined when no preference was given. */
+  viaFor(destination: string): PhoneDelivery | undefined
   /** Every informational message (`notify`) to `destination`, oldest first. */
   messagesFor(destination: string): string[]
   clear(): void
@@ -152,20 +186,24 @@ export interface MemoryTransport extends OtpTransport {
 
 export function memoryTransport(): MemoryTransport {
   const sent = new Map<string, string>()
+  const routes = new Map<string, PhoneDelivery | undefined>()
   const notes = new Map<string, string[]>()
   return {
     name: 'memory',
     configured: true,
-    async send({ destination, code }) {
+    async send({ destination, code, via }) {
       sent.set(destination, code)
+      routes.set(destination, via)
     },
     async notify({ destination, body }) {
       notes.set(destination, [...(notes.get(destination) ?? []), body])
     },
     codeFor: (destination) => sent.get(destination),
+    viaFor: (destination) => routes.get(destination),
     messagesFor: (destination) => notes.get(destination) ?? [],
     clear: () => {
       sent.clear()
+      routes.clear()
       notes.clear()
     },
   }

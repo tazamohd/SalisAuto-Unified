@@ -1,6 +1,6 @@
 <title>SAHEL Command Deck</title>
 <!--
-  The SAHEL Command Deck, v5 — the radial constellation design, wired to truth.
+  The SAHEL Command Deck, v6 — the two-direction redesign, wired to truth.
 
   Six datasets are injected by build-deck.mjs (tokens live only in the
   script below — naming them here verbatim would eat the replacement):
@@ -12,201 +12,340 @@
                           branch that does not carry it
     design-port/PORTED.json   — which screens the port claims, never a count
 
-  Two deliberate departures from the uploaded design, same as every revision:
+  The look is the "SAHEL Command Deck — Redesign" canvas, both of its
+  directions, behind one switch in the header:
+    A · Mission Control — the dark control-room page: swarm, six-wave hub
+        around the release score, what is waiting on you, golden paths, domains.
+    B · Operator Board  — the light page: what needs you first, the wave
+        strip, release score / golden paths / domains, the 24-agent table.
+  Both read the same datasets; the switch changes the composition, never a
+  number. Agents, Tests, Plan and Notes are the detail behind either view.
 
-  1. Statuses are READ, not clicked. A capability shows done because the
-     repository renders it, not because somebody tapped it. Clicking only
-     layers in-progress / blocked on top of repo truth, and the next rebuild
-     clears anything the repository has since settled.
-  2. The original's voice-assistant theatre (random LISTENING/THINKING cycle,
-     random agent pulses) is replaced by the real thing: the core shows
-     ORCHESTRATING when agents are actually running per AGENTS_LIVE, each
-     running agent pulses, done agents sit solid, queued agents stay dim.
+  Deliberate departures from the canvas, same as every revision:
+
+  1. The canvas is drawn with sample data and says so on its face. Nothing
+     here is sample: every figure is read from the six datasets, and where the
+     canvas shows a figure the repository does not hold (a per-wave percentage,
+     a 0–100 release score) the deck shows the nearest thing it does hold —
+     agents landed per wave from the ledger, your 0–10 category average — and
+     labels it as that.
+  2. Statuses are READ, not clicked. A capability shows done because the
+     repository renders it. Clicking only layers in-progress / blocked on top
+     of repo truth.
+  3. The canvas has "Run wave" and "Pause swarm" buttons. A published page
+     cannot start or stop an agent, so the primary action copies the command
+     that refreshes this deck and the secondary one opens the architect.
      A deck that pretends activity is the same failure as a screen that
      renders a total it did not compute.
+  4. "Needs your decision" is not a hand-kept list. It is derived: a ledger
+     nobody has closed, a golden path that failed or was never measured, an
+     open dependency gate, screens the design port still owes, anything you
+     marked blocked. Empty means none of those is true, and it says so.
 
-  Palette: the upload used green, purple and red, all three forbidden by
-  handoff/README.md §7. Done/success is blue, warnings and blocked are orange,
-  command amber, cross-cutting slate. This file lives outside app/ but must
-  never seed forbidden hues into it — not even in a comment, which is why the
-  original hex values are not named here.
-
-  Single committed dark look — a control-room screen — so every surface and
-  colour is painted explicitly; nothing borrows the host page's theme.
+  Palette: the app's own tokens (app/src/styles/tokens/colors.css), declared
+  under the same names for light and `.dark`. Blue and orange are the only
+  hues — done/success is blue, attention and blocked are orange. This file
+  lives outside app/ but must never seed a forbidden hue or a physical CSS
+  property into it.
 -->
-<div id="deck"></div>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&amp;family=Inter:wght@400;500;600&amp;family=Noto+Sans+Arabic:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap">
+<div id="deck" dir="rtl" lang="ar"></div>
 <style id="sahel-css">
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
-  body { background: #060810; }
+  :root {
+    --salis-blue: #0A5ED7; --salis-blue-bright: #0BB3FF; --salis-navy: #0B1F3B;
+    --salis-orange: #F97316; --on-orange: #1E0D00; --on-blue: #FFFFFF;
+    --navy-line: #22344B; --on-navy: #FFFFFF; --on-navy-idle: #E6EDF6; --on-navy-muted: #97A6B8;
+    --bg-page: #F3F6FA; --surface-card: #FFFFFF;
+    --border-default: #DCE3EC; --text-primary: #16202E; --text-heading: #0B1F3B; --text-muted: #5B6878;
+    --chip: #E8EEF6; --blue-tint: #E3EEFD; --blue-ink: #0A4FB8;
+    --orange-tint: #FFF0E4; --orange-ink: #A84A0C; --orange-tint-border: #F7C9A4;
+    --blue-wash: #E3EEFD; --link: #0A5ED7; --ring: #0A5ED7;
+    --font-ui: 'Inter', 'Noto Sans Arabic', system-ui, sans-serif;
+    --font-display: 'Montserrat', 'Noto Sans Arabic', sans-serif;
+    --font-arabic: 'Noto Sans Arabic', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+    --pad: 40px;
+  }
+  .dark {
+    --bg-page: #08121F; --surface-card: #0F1C2E;
+    --border-default: #22344B; --text-primary: #E6EDF6; --text-heading: #E6EDF6; --text-muted: #97A6B8;
+    --chip: #172A42; --blue-tint: #0E2D57; --blue-ink: #8CC2FF;
+    --orange-tint: #3A1F0B; --orange-ink: #FFB27A; --orange-tint-border: #5A3418;
+    --blue-wash: #E3EEFD; --link: #8CC2FF; --ring: #0BB3FF;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg-page); }
   #deck {
-    width: 100%; height: 100vh; background: #060810; color: #f5f5f7;
-    font-family: -apple-system, "Segoe UI", sans-serif;
-    display: flex; overflow: hidden;
+    min-block-size: 100vh; background: var(--bg-page); color: var(--text-primary);
+    font-family: var(--font-ui); font-size: 14px; line-height: 1.45;
+    display: flex; flex-direction: column;
   }
-  .rail {
-    width: 340px; flex-shrink: 0; background: #080b12;
-    border-inline-end: 1px solid #151a24; display: flex; flex-direction: column;
+  #deck h1, #deck h2, #deck h3, #deck p, #deck ul, #deck ol { margin: 0; padding: 0; }
+  #deck ul, #deck ol { list-style: none; }
+  #deck button, #deck input { font-family: var(--font-ui); }
+  #deck :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .mono { font-family: var(--font-mono); font-weight: 600; }
+  .sub { font-size: 12px; color: var(--text-muted); }
+  .grow { flex-grow: 1; }
+  .stack { display: flex; flex-direction: column; min-inline-size: 0; }
+  /* An English sub-label under an Arabic one keeps the Arabic line's edge. */
+  .stack > [dir="ltr"], .wv .en, .dombtn [dir="ltr"].sub { text-align: end; }
+
+  /* Header — navy in both views, as the app's sidebar is navy in both themes. */
+  .top {
+    background: var(--salis-navy); border-block-end: 1px solid var(--navy-line);
+    padding: 14px var(--pad); display: flex; flex-wrap: wrap; align-items: center; gap: 20px;
+    color: var(--on-navy);
   }
-  .stage { flex: 1; position: relative; min-width: 0; }
-  .hdr { padding: 10px 14px; border-bottom: 1px solid #151a24; display: flex; justify-content: space-between; align-items: center; }
-  .clock { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .sub { font-size: 9px; color: #444; letter-spacing: 1px; }
-  .pct { font-size: 16px; font-weight: 700; color: #4A9EFF; text-align: end; }
-  .stats { padding: 5px 14px; border-bottom: 1px solid #151a24; display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
-  .stat { background: #0c0f18; border-radius: 4px; padding: 3px 0; text-align: center; }
-  .stat .l { font-size: 6.5px; color: #3a3e4a; letter-spacing: 1px; }
-  .stat .v { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .tabs { display: flex; border-bottom: 1px solid #151a24; }
-  .tabs button {
-    flex: 1; padding: 8px 0; border: none; background: transparent; cursor: pointer;
-    color: #444; font-size: 9px; font-weight: 600; text-transform: capitalize;
-    border-bottom: 2px solid transparent; font-family: inherit;
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .wm { font-family: var(--font-display); font-weight: 800; font-size: 24px; letter-spacing: 0.04em; color: var(--on-navy); }
+  .wm-ar { font-family: var(--font-arabic); font-weight: 700; font-size: 20px; color: var(--salis-blue-bright); }
+  .ttl .t1 { font-size: 15px; font-weight: 600; }
+  .ttl .t2, .date .g { font-size: 12px; color: var(--on-navy-muted); }
+  .date .h { font-size: 14px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tab {
+    min-block-size: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: 8px;
+    border: 0; background: transparent; color: var(--on-navy-idle); font-size: 14px; cursor: pointer;
   }
-  .tabs button:focus-visible { outline: 1px solid #E8A838; outline-offset: -1px; }
-  .tabs button.on { color: #E8A838; border-bottom-color: #E8A838; }
-  .body { flex: 1; overflow-y: auto; padding: 6px 8px; }
-  .dom { margin-bottom: 4px; }
-  .domhead {
-    padding: 6px 8px; border-radius: 5px; background: #0a0d14; border: 1px solid #151a24;
-    cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  .tab.on { background: var(--salis-blue); color: var(--on-blue); font-weight: 600; }
+  .seg { display: flex; border: 1px solid var(--navy-line); border-radius: 8px; overflow: hidden; }
+  .seg button {
+    min-block-size: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--on-navy-idle);
+    font-size: 13px; cursor: pointer;
   }
-  .domhead .bar { width: 3px; height: 20px; border-radius: 2px; flex-shrink: 0; }
-  .domhead .nm { font-size: 11px; font-weight: 600; }
-  .domhead .agid { color: #333; font-size: 8px; }
-  .domhead .counts { font-size: 8px; color: #444; }
-  .meter { width: 40px; height: 3px; background: #151a24; border-radius: 2px; overflow: hidden; }
-  .meter div { height: 100%; border-radius: 2px; }
-  .dompct { font-size: 10px; font-weight: 700; min-width: 26px; text-align: end; font-variant-numeric: tabular-nums; }
-  .items { padding: 4px 4px 4px 14px; display: flex; flex-wrap: wrap; gap: 3px; }
+  .seg button[aria-pressed="true"] { background: var(--on-navy); color: var(--salis-navy); font-weight: 600; }
+
+  /* Controls */
+  .btn {
+    min-block-size: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--border-default);
+    background: var(--surface-card); color: var(--text-primary); font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .btn.primary { border-color: var(--salis-orange); background: var(--salis-orange); color: var(--on-orange); }
+  .btn.quiet { font-weight: 500; }
+  .linkbtn {
+    min-block-size: 44px; display: flex; align-items: center; padding: 0; border: 0; background: none;
+    color: var(--link); font-size: 14px; font-weight: 600; cursor: pointer; text-align: start;
+  }
+  .field {
+    min-block-size: 44px; inline-size: 220px; max-inline-size: 100%; padding: 0 12px; border-radius: 8px;
+    border: 1px solid var(--border-default); background: var(--surface-card); color: var(--text-primary); font-size: 14px;
+  }
+
+  /* Chips — status is always fill + words, never hue alone. */
   .chip {
-    padding: 3px 6px; border-radius: 3px; background: #0c0f18; font-size: 9px;
-    display: inline-flex; gap: 3px; align-items: center; border: 1px solid #282c36;
-    color: #777; cursor: default;
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+    border-radius: 999px; padding: 3px 10px; white-space: nowrap;
+    background: var(--chip); color: var(--text-primary);
   }
-  .chip.togglable { cursor: pointer; }
-  .chip .m { font-weight: 700; }
-  .row {
-    padding: 5px 8px; margin-bottom: 2px; border-radius: 4px; background: #0a0d14;
-    border: 1px solid #151a24; display: flex; align-items: center; gap: 6px; font-size: 10px; cursor: pointer;
+  .chip.solid { background: var(--salis-blue); color: var(--on-blue); }
+  .chip.blue { background: var(--blue-tint); color: var(--blue-ink); }
+  .chip.orange { background: var(--orange-tint); color: var(--orange-ink); }
+  .chip.cta { background: var(--salis-orange); color: var(--on-orange); }
+  .bar { display: block; block-size: 6px; border-radius: 999px; background: var(--chip); overflow: hidden; }
+  .bar i { display: block; block-size: 6px; border-radius: 999px; background: var(--salis-blue); }
+  .bar.orange i { background: var(--salis-orange); }
+
+  /* Cards */
+  .card {
+    background: var(--surface-card); border: 1px solid var(--border-default); border-radius: 12px;
+    padding: 24px; display: flex; flex-direction: column; gap: 16px; min-inline-size: 0;
   }
-  .hint { font-size: 9px; color: #444; margin-bottom: 6px; line-height: 1.5; }
-  .scorerow { padding: 3px 8px; margin-bottom: 2px; border-radius: 4px; background: #0a0d14; border: 1px solid #151a24; display: flex; align-items: center; gap: 6px; }
-  .scorerow .cat { font-size: 9px; color: #ccc; min-width: 82px; }
-  .cells { flex: 1; display: flex; gap: 2px; }
-  .cell { width: 16px; height: 16px; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 7px; cursor: pointer; background: #0e1119; border: 1px solid #1a1e28; color: #333; }
-  .wavecard { margin-bottom: 4px; }
-  .wavehead { padding: 7px 10px; border-radius: 5px; background: #0a0d14; border: 1px solid #151a24; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-  .agchips { padding: 4px 14px; display: flex; flex-wrap: wrap; gap: 3px; }
-  .notesin { display: flex; gap: 4px; margin-bottom: 8px; }
-  .notesin input { flex: 1; padding: 7px 8px; border-radius: 5px; border: 1px solid #1a1e28; background: #0a0d14; color: #f5f5f7; font-size: 11px; outline: none; font-family: inherit; }
-  .notesin input:focus-visible { border-color: #E8A838; }
-  .notesin button { padding: 7px 12px; border-radius: 5px; border: none; background: #E8A838; color: #060810; font-weight: 700; cursor: pointer; font-size: 10px; }
-  .note { padding: 5px 8px; margin-bottom: 3px; border-radius: 4px; background: #0a0d14; border: 1px solid #151a24; display: flex; justify-content: space-between; gap: 6px; }
-  .note .ts { font-size: 7px; color: #282c36; font-family: ui-monospace, monospace; margin-top: 2px; }
-  .note button { background: none; border: none; color: #444; cursor: pointer; font-size: 13px; }
-  .livecard { padding: 6px 8px; margin-bottom: 4px; border-radius: 5px; background: #0a0d14; border: 1px solid #151a24; }
-  .livecard .top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .livecard .nm { font-size: 11px; font-weight: 600; }
-  .pill { font-size: 8px; font-weight: 700; padding: 2px 7px; border-radius: 8px; letter-spacing: 1px; }
-  .livecard .scope { font-size: 9px; color: #667; margin-top: 3px; line-height: 1.5; }
-  .cmd { display: flex; align-items: center; gap: 5px; padding: 5px 8px; margin-bottom: 3px; border-radius: 4px; background: #0c0f18; border: 1px solid #151a24; }
-  .cmd code { flex: 1; font-size: 9px; color: #8fa3b8; font-family: ui-monospace, monospace; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
-  .cmd button { border: 1px solid #E8A83855; background: #E8A83815; color: #E8A838; font-size: 8px; font-weight: 700; border-radius: 3px; padding: 3px 8px; cursor: pointer; flex-shrink: 0; }
-  .stagehdr { position: absolute; inset-block-start: 0; inset-inline: 0; z-index: 10; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-  .status { border-radius: 20px; padding: 4px 14px; display: flex; align-items: center; gap: 6px; }
-  .status .dot { width: 5px; height: 5px; border-radius: 50%; animation: bl 1.2s infinite; }
-  .status .txt { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; font-weight: 600; }
-  .stagefoot { position: absolute; inset-block-end: 14px; inset-inline-start: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .wavebar { display: flex; align-items: flex-end; gap: 2px; height: 24px; }
-  .wavebar i { display: block; width: 2px; border-radius: 2px; transition: height 0.12s; }
-  .footlbl { font-size: 9px; letter-spacing: 4px; font-weight: 600; font-family: ui-monospace, monospace; }
-  .agdetail {
-    position: absolute; inset-block-end: 14px; inset-inline-start: 14px; max-width: 300px; z-index: 11;
-    background: #0a0d14ee; border: 1px solid #1a1e28; border-radius: 8px; padding: 10px 12px; font-size: 10px;
+  .dark .card { padding: 20px; }
+  .card h2, .sec h2 { font-family: var(--font-display); font-size: 20px; line-height: 28px; font-weight: 700; color: var(--text-heading); }
+  .dark .card h2 { font-size: 18px; }
+  .card.alert { background: var(--orange-tint); border-color: var(--salis-orange); }
+  .card.alert h2, .card.alert .sub.hd { color: var(--orange-ink); }
+  .cardhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+  .rule { border-block-start: 1px solid var(--border-default); }
+  .note { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+  .note b { color: var(--text-primary); font-weight: 600; }
+  .note.warn { color: var(--orange-ink); }
+
+  /* A · Mission Control */
+  .cols { display: flex; flex-wrap: wrap; gap: 24px; padding: 24px var(--pad) 0; align-items: flex-start; }
+  .cols > aside { flex: 1 1 300px; min-inline-size: 0; display: flex; flex-direction: column; gap: 16px; }
+  .cols > .mid { flex: 2 1 600px; min-inline-size: 0; display: flex; flex-direction: column; gap: 16px; }
+  .wide { margin: 24px var(--pad) 40px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .tile { border-radius: 8px; padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; background: var(--chip); }
+  .tile .n { font-family: var(--font-mono); font-size: 20px; font-weight: 600; }
+  .tile .l { font-size: 12px; }
+  .tile.solid { background: var(--salis-blue); color: var(--on-blue); }
+  .tile.blue { background: var(--blue-tint); color: var(--blue-ink); }
+  .tile.orange { background: var(--orange-tint); color: var(--orange-ink); }
+  .tile.neutral .l { color: var(--text-muted); }
+  .rows > li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-block-start: 1px solid var(--border-default); }
+  .dot { inline-size: 8px; block-size: 8px; border-radius: 999px; flex-shrink: 0; background: var(--text-muted); }
+  .dot.solid { background: var(--salis-blue); }
+  .dot.blue { background: var(--salis-blue-bright); }
+  .dot.orange { background: var(--salis-orange); }
+  .aid { font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
+  .legend { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+  .legend i { display: block; inline-size: 16px; block-size: 3px; background: var(--salis-blue); }
+  .legend i.now { background: var(--salis-orange); }
+  .legend i.next { block-size: 1px; background: var(--text-muted); }
+  .scroll { overflow-x: auto; }
+  .hub { position: relative; inline-size: 600px; block-size: 600px; margin: 0 auto; }
+  .hub svg { position: absolute; inset: 0; inline-size: 600px; block-size: 600px; }
+  .hub .ring { fill: none; stroke: var(--border-default); stroke-dasharray: 4 4; }
+  .hub line { stroke: var(--text-muted); stroke-width: 1; opacity: 0.5; }
+  .hub line.done { stroke: var(--salis-blue); stroke-width: 3; opacity: 1; }
+  .hub line.active { stroke: var(--salis-orange); stroke-width: 3; opacity: 1; }
+  .core {
+    position: absolute; inset-inline-start: 200px; inset-block-start: 200px; inline-size: 200px; block-size: 200px;
+    border-radius: 50%; background: var(--salis-navy); border: 2px solid var(--salis-blue-bright);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center;
+    color: var(--on-navy);
   }
-  .agdetail .nm { font-weight: 700; font-size: 12px; }
-  .agdetail .txt { color: #778; margin-top: 4px; line-height: 1.55; }
-  .agdetail button { position: absolute; inset-block-start: 4px; inset-inline-end: 8px; background: none; border: none; color: #445; cursor: pointer; font-size: 13px; }
-  svg text { user-select: none; }
-  .node { cursor: pointer; }
-  ::-webkit-scrollbar { width: 3px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #151a24; border-radius: 3px; }
-  @keyframes bl { 0%,100% { opacity: 1; } 50% { opacity: .15; } }
-  @media (max-width: 900px) {
-    #deck { flex-direction: column; overflow-y: auto; }
-    .rail { width: 100%; border-inline-end: none; border-bottom: 1px solid #151a24; max-height: 55vh; }
-    .stage { min-height: 480px; }
+  .core .sub { color: var(--on-navy-muted); }
+  .core .big { font-family: var(--font-mono); font-size: 48px; font-weight: 600; line-height: 1; }
+  .core .chip { margin-block-start: 6px; }
+  .wv {
+    position: absolute; inline-size: 150px; block-size: 92px; border-radius: 12px; padding: 10px 12px;
+    display: block; cursor: pointer;
+    background: var(--surface-card); border: 1px solid var(--border-default); color: var(--text-primary);
+    font-size: 12px; overflow: hidden;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .status .dot { animation: none; }
-    svg animate { display: none; }
+  .wvin { display: flex; flex-direction: column; gap: 2px; text-align: start; inline-size: 100%; block-size: 100%; }
+  .wv .en { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-inline-size: 100%; }
+  .wv .fig { font-family: var(--font-mono); font-size: 18px; font-weight: 600; color: var(--text-muted); }
+  .wv.done { background: var(--salis-blue); border-color: var(--salis-blue); color: var(--on-blue); }
+  .wv.done .en { color: var(--blue-wash); }
+  .wv.done .fig { color: var(--on-blue); }
+  .wv.active { border: 2px solid var(--salis-orange); padding: 9px 11px; }
+  .wv.active .ar { font-weight: 600; color: var(--orange-ink); }
+  .wv.active .fig { color: var(--text-primary); }
+  .dec { display: flex; flex-direction: column; gap: 4px; padding-block-start: 12px; border-block-start: 1px solid var(--orange-tint-border); }
+  .dec .t { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .dec .b { font-size: 12px; color: var(--orange-ink); }
+  .segbar { display: grid; gap: 4px; }
+  .segbar i { display: block; block-size: 8px; border-radius: 2px; background: var(--border-default); }
+  .segbar i.solid { background: var(--salis-blue); }
+  .segbar i.orange { background: var(--salis-orange); }
+  .plain > li { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .plain { display: flex; flex-direction: column; gap: 8px; }
+  .domgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+  .dombtn {
+    display: flex; flex-direction: column; gap: 6px; padding: 0; border: 0; background: none; color: inherit;
+    text-align: start; cursor: pointer; min-block-size: 44px; inline-size: 100%; font-size: 14px;
   }
+  .dombtn .hd { display: flex; align-items: baseline; gap: 8px; }
+  .dombtn .nm { font-weight: 600; }
+  .dombtn .pct { font-family: var(--font-mono); font-weight: 600; color: var(--blue-ink); }
+  .dombtn[aria-expanded="true"] .nm { color: var(--link); }
+  .items { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cap {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; border-radius: 8px; padding: 4px 10px;
+    background: var(--chip); color: var(--text-primary); border: 1px solid transparent; font-family: var(--font-ui);
+  }
+  .cap.built { background: var(--blue-tint); color: var(--blue-ink); }
+  button.cap { min-block-size: 44px; cursor: pointer; border-color: var(--border-default); background: var(--surface-card); }
+  button.cap.prog { background: var(--blue-tint); color: var(--blue-ink); border-color: var(--blue-tint); }
+  button.cap.blocked { background: var(--orange-tint); color: var(--orange-ink); border-color: var(--orange-tint-border); }
+
+  /* B · Operator Board and the detail tabs */
+  .wrap {
+    inline-size: 100%; max-inline-size: 1360px; margin: 0 auto; padding: 32px var(--pad) 48px;
+    display: flex; flex-direction: column; gap: 24px;
+  }
+  .titlerow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+  .titlerow h1 { font-family: var(--font-display); font-size: 34px; line-height: 40px; font-weight: 700; color: var(--text-heading); }
+  .titlerow .lead { font-size: 15px; color: var(--text-muted); }
+  .sec { display: flex; flex-direction: column; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; align-items: start; }
+  .need { gap: 10px; padding: 20px; }
+  .need .t { font-size: 16px; font-weight: 600; }
+  .need .d { font-size: 13px; color: var(--text-muted); }
+  .need .d b { font-family: var(--font-mono); font-weight: 600; color: var(--text-primary); }
+  .need .acts { display: flex; gap: 8px; margin-block-start: 4px; }
+  .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .wstep {
+    display: flex; flex-direction: column; gap: 8px; padding: 0; border: 0; background: none; color: inherit;
+    text-align: start; cursor: pointer; inline-size: 100%; min-block-size: 44px;
+  }
+  .wstep .who { display: flex; align-items: center; gap: 8px; }
+  .wstep .nm { font-size: 14px; font-weight: 600; }
+  .badge {
+    inline-size: 28px; block-size: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600; flex-shrink: 0;
+    background: var(--chip); color: var(--text-primary);
+  }
+  .badge.done { background: var(--salis-blue); color: var(--on-blue); }
+  .badge.active { background: var(--salis-orange); color: var(--on-orange); }
+  .scorebig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+  .scorebig .big { font-family: var(--font-mono); font-size: 56px; line-height: 1; font-weight: 600; color: var(--text-heading); }
+  .scorebig .of { font-size: 15px; color: var(--text-muted); }
+  .meters { display: flex; flex-direction: column; gap: 12px; }
+  .meters > li { display: flex; flex-direction: column; gap: 6px; }
+  .meters .hd { display: flex; align-items: baseline; gap: 8px; }
+  .meters .nm { font-size: 14px; font-weight: 600; }
+  .meters .v { font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
+  .gpid { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); inline-size: 48px; flex-shrink: 0; }
+  .tbl { inline-size: 100%; min-inline-size: 760px; border-collapse: collapse; font-size: 14px; }
+  .tbl th { text-align: start; font-weight: 600; font-size: 12px; color: var(--text-muted); padding: 8px 12px; border-block-end: 1px solid var(--border-default); }
+  .tbl td { padding: 10px 12px; border-block-end: 1px solid var(--border-default); vertical-align: top; }
+  .tbl .task { color: var(--text-primary); max-inline-size: 520px; }
+  .tbl .w { color: var(--text-muted); white-space: nowrap; }
+  .clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .detail { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-block-start: 1px solid var(--border-default); }
+  .detail .hd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .detail .hd .nm { font-weight: 600; }
+  .detail .tx { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+  .detail .err { font-size: 12px; color: var(--orange-ink); white-space: pre-wrap; font-family: var(--font-mono); font-weight: 500; }
+  .cmd { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-block-start: 1px solid var(--border-default); }
+  .cmd code { flex: 1; font-family: var(--font-mono); font-size: 12px; font-weight: 500; overflow-wrap: anywhere; }
+  .scorerow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-block-start: 1px solid var(--border-default); }
+  .scorerow .cat { font-size: 14px; font-weight: 600; inline-size: 130px; }
+  .cells { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
+  .cell {
+    inline-size: 44px; block-size: 44px; border-radius: 8px; border: 1px solid var(--border-default);
+    background: var(--surface-card); color: var(--text-muted); font-family: var(--font-mono); font-size: 13px; cursor: pointer;
+  }
+  .cell.on { background: var(--blue-tint); border-color: var(--blue-tint); color: var(--blue-ink); font-weight: 600; }
+  .cell.on.low { background: var(--orange-tint); border-color: var(--orange-tint-border); color: var(--orange-ink); }
+  .waverow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 44px;
+    padding: 8px 0; border: 0; background: none; color: inherit; text-align: start; cursor: pointer; font-size: 14px; }
+  .notesin { display: flex; gap: 8px; }
+  .notesin .field { flex: 1; inline-size: auto; }
+  .empty { text-align: center; color: var(--text-muted); padding: 24px 0; }
+
+  /* The architect */
+  .fab {
+    position: fixed; inset-block-end: 24px; inset-inline-end: 24px; inline-size: 52px; block-size: 52px;
+    border-radius: 999px; border: 0; background: var(--salis-blue); color: var(--on-blue); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; z-index: 5;
+  }
+  .fab svg, .icon svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .chatpanel {
-    position: absolute; inset-block: 0; inset-inline-end: 0;
-    width: 380px; background: #080b12ee; border-inline-start: 1px solid #1a1e28;
-    display: flex; flex-direction: column; z-index: 20;
-    transform: translateX(100%); transition: transform 0.22s ease;
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    position: fixed; inset-block-end: 88px; inset-inline-end: 24px; inline-size: 380px; max-inline-size: calc(100vw - 32px);
+    block-size: 520px; max-block-size: calc(100vh - 120px); z-index: 6;
+    background: var(--surface-card); border: 1px solid var(--border-default); border-radius: 12px;
+    display: none; flex-direction: column; overflow: hidden;
   }
-  .chatpanel.open { transform: translateX(0); }
-  .chathdr {
-    padding: 10px 14px; border-bottom: 1px solid #151a24;
-    display: flex; justify-content: space-between; align-items: center;
+  .chatpanel.open { display: flex; }
+  .chathdr { background: var(--salis-navy); color: var(--on-navy); padding: 12px 16px; display: flex; align-items: center; gap: 8px; }
+  .chathdr .sub { color: var(--on-navy-muted); }
+  .icon {
+    inline-size: 44px; block-size: 44px; border-radius: 8px; border: 1px solid var(--border-default);
+    background: var(--surface-card); color: var(--text-primary); cursor: pointer; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
   }
-  .chathdr .chtitle { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: #E8A838; }
-  .chathdr .chsub { font-size: 7px; color: #333; letter-spacing: 1px; margin-top: 2px; }
-  .chathdr button { background: none; border: none; color: #445; cursor: pointer; font-size: 16px; }
-  .chatmsgs {
-    flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px;
-  }
-  .msg {
-    max-width: 90%; padding: 8px 11px; border-radius: 8px; font-size: 11px; line-height: 1.6;
-    animation: msgIn 0.15s ease; white-space: pre-wrap; word-break: break-word;
-  }
-  .msg.bot {
-    align-self: flex-start; background: #0c0f18; border: 1px solid #1a1e28; color: #9aa8b8;
-  }
-  .msg.usr {
-    align-self: flex-end; background: #E8A83815; border: 1px solid #E8A83830; color: #d4a84a;
-  }
-  .msg .mts { font-size: 7px; color: #282c36; margin-top: 4px; font-family: ui-monospace, monospace; }
-  .chatbar {
-    padding: 8px 10px; border-top: 1px solid #151a24; display: flex; gap: 6px; align-items: center;
-  }
-  .chatbar input {
-    flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid #1a1e28;
-    background: #0a0d14; color: #f5f5f7; font-size: 11px; outline: none; font-family: inherit;
-  }
-  .chatbar input:focus { border-color: #E8A838; }
-  .cbtn {
-    width: 30px; height: 30px; border-radius: 50%; border: 1px solid #1a1e28;
-    background: #0c0f18; color: #556; cursor: pointer; display: flex; align-items: center;
-    justify-content: center; font-size: 13px; flex-shrink: 0; transition: all 0.12s;
-  }
-  .cbtn:hover { border-color: #E8A838; color: #E8A838; }
-  .cbtn.listening { background: #E8A83825; border-color: #E8A838; color: #E8A838; animation: bl 0.8s infinite; }
-  .chattoggle {
-    position: absolute; inset-block-end: 58px; inset-inline-end: 16px; z-index: 15;
-    width: 42px; height: 42px; border-radius: 50%; border: 2px solid #E8A83844;
-    background: #0a0d14; color: #E8A838; cursor: pointer; display: flex; align-items: center;
-    justify-content: center; font-size: 17px; box-shadow: 0 4px 20px #00000066;
-    transition: all 0.15s;
-  }
-  .chattoggle:hover { background: #E8A83818; border-color: #E8A838; }
-  .chattoggle:focus-visible { outline: 1px solid #E8A838; outline-offset: 2px; }
-  .voicetip {
-    position: absolute; inset-block-start: -28px; inset-inline-start: 50%;
-    transform: translateX(-50%); white-space: nowrap; padding: 3px 8px;
-    background: #E8A838; color: #060810; font-size: 8px; font-weight: 700;
-    border-radius: 4px; letter-spacing: 1px; pointer-events: none; opacity: 0;
-    transition: opacity 0.15s;
-  }
-  .chatbar:has(.listening) .voicetip { opacity: 1; }
-  @keyframes msgIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-  @media (max-width: 900px) {
-    .chatpanel { width: 100%; }
+  .chathdr .icon { border-color: var(--navy-line); background: transparent; color: var(--on-navy); }
+  .icon.listening { background: var(--salis-orange); border-color: var(--salis-orange); color: var(--on-orange); }
+  .chatmsgs { flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-inline-size: 88%; border-radius: 12px; padding: 8px 12px; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--chip); align-self: flex-start; }
+  .msg.usr { background: var(--blue-tint); color: var(--blue-ink); align-self: flex-end; }
+  .msg .mts { font-size: 11px; color: var(--text-muted); margin-block-start: 4px; }
+  .chatbar { display: flex; gap: 8px; padding: 12px; border-block-start: 1px solid var(--border-default); }
+  .chatbar .field { flex: 1; inline-size: auto; min-inline-size: 0; }
+
+  @media (max-width: 700px) {
+    :root { --pad: 16px; }
+    .titlerow h1 { font-size: 26px; line-height: 32px; }
+    .tabs { order: 9; inline-size: 100%; }
   }
 </style>
 <script id="d-pipe" type="application/json">{"requests":[]}</script>
@@ -227,7 +366,8 @@ const PORTED = __PORTED__
 let PIPELINE = { requests: [] }
 try { const pp = document.getElementById('d-pipe'); if (pp) PIPELINE = JSON.parse(pp.textContent) } catch(e) {}
 /* __LOGIC_MARKER__ */
-/* Presentation geometry from the uploaded design: 24 agents on the ring.
+/* The 24 agents. `a` and `r` are the earlier constellation's ring geometry and
+ * are no longer drawn; the ids, short names and teams are what the deck reads.
  * State comes from AGENTS_LIVE by id; an agent absent there is queued. */
 const RING = [
   { id: '01', n: 'Architect', t: 'cmd', a: 260, r: 175 }, { id: '02', n: 'Auditor', t: 'cmd', a: 270, r: 190 },
@@ -243,12 +383,6 @@ const RING = [
   { id: '21', n: 'SecAudit', t: 'xc', a: 244, r: 210 },   { id: '22', n: 'Perf', t: 'xc', a: 295, r: 190 },
   { id: '23', n: 'QA', t: 'xc', a: 240, r: 185 },         { id: '24', n: 'Docs', t: 'xc', a: 252, r: 195 },
 ]
-/* Brand-corrected: blue is done/success, amber pending/command, orange blocked/warning, slate cross-cutting. */
-const TEAM = { cmd: '#E8A838', fnd: '#5AB0FF', prd: '#4A9EFF', xc: '#94A3B8' }
-const C = { done: '#4A9EFF', prog: '#E8A838', blocked: '#FF8C42', dim: '#282c36', ink: '#f5f5f7', mut: '#444' }
-const DOMCOL = { workshop: '#4A9EFF', crm: '#94A3B8', parts: '#5AB0FF', procurement: '#5AB0FF',
-  accounting: '#6BA4D9', insurance: '#6BA4D9', hr: '#FF8C6B', ai: '#E8A838', admin: '#FF8C6B',
-  portals: '#94A3B8', auth: '#FF8C6B', website: '#E8A838', featuremap: '#6BA4D9', legacy: '#6BA4D9' }
 const CMDS = [
   { l: 'Rebuild registry + both gates', c: 'cd app && npm run gates' },
   { l: 'Full app verification', c: 'cd app && npm run typecheck && npm run test && npm run build' },
@@ -266,7 +400,12 @@ let ov = { items: {}, gp: {}, score: {}, notes: [] }
 try { const s = localStorage.getItem(KEY); if (s) ov = Object.assign(ov, JSON.parse(s)) } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ov)) } catch (e) {} }
 
-let panel = 'track', expDom = null, expWave = null, selAgent = null
+/* Which composition of the canvas is showing. A choice of layout, kept per
+ * browser; it changes no number. */
+const VIEW_KEY = 'sahel-view'
+let view = 'mission'
+try { const v = localStorage.getItem(VIEW_KEY); if (v === 'board' || v === 'mission') view = v } catch (e) {}
+let panel = 'home', expDom = null, expWave = null
 let chatOpen = false
 const CHAT_KEY = 'sahel-chat'
 let chatMsgs = []
@@ -406,7 +545,6 @@ const stateOf = (id) => {
 const running = RING.filter(g => stateOf(g.id) === 'running')
 const staleAgents = RING.filter(g => stateOf(g.id) === 'stale')
 const doneAgents = RING.filter(g => stateOf(g.id) === 'done')
-const STATE_COL = { running: C.prog, done: C.done, stale: '#6b5a33', queued: '#556' }
 const STATE_MARK = { running: '◷', done: '✓', stale: '⧗', queued: '·' }
 /* Which wave each ledger team belongs to, so a wave card can show its own
  * agents. `cmd` maps to no wave on purpose — 01/02/03 span all of them, and
@@ -445,15 +583,11 @@ const gpPassing = () => gpCount('PASSING')
 const gpStat = () => gpMeasured()
   ? gpPassing() + '/' + PLAN.goldenPaths.length
   : '—/' + PLAN.goldenPaths.length
-const gpStatCol = () => !gpMeasured() ? '#333'
-  : gpCount('FAILING') ? C.blocked
-  : gpPassing() === PLAN.goldenPaths.length ? C.done
-  : C.prog
 const GP_STYLE = {
-  PASSING:    { mark: '✓', col: C.done,    label: 'PASSING' },
-  FAILING:    { mark: '✕', col: C.blocked, label: 'FAILING' },
-  UNWRITTEN:  { mark: '·', col: '#667',    label: 'UNWRITTEN' },
-  UNMEASURED: { mark: '?', col: '#556',    label: 'UNMEASURED' },
+  PASSING:    { mark: '✓', tone: 'solid',   label: 'PASSING',    ar: 'ناجح' },
+  FAILING:    { mark: '✕', tone: 'orange',  label: 'FAILING',    ar: 'فشل' },
+  UNWRITTEN:  { mark: '·', tone: 'neutral', label: 'UNWRITTEN',  ar: 'لم يُكتب' },
+  UNMEASURED: { mark: '?', tone: 'neutral', label: 'UNMEASURED', ar: 'لم يُقَس' },
 }
 /* The design port, read and never judged. app/scripts/check-design-coverage.mjs
  * writes COVERAGE.json from the registry, so a screen clears because the
@@ -469,7 +603,6 @@ const portPct = () => portTotal() ? Math.round(portDone() / portTotal() * 100) :
 /* `—` where this branch carries no ledger: an absent ledger is not a port that
  * has moved nothing. */
 const portStat = () => portLedger() ? portDone() + '/' + portTotal() : '—'
-const portStatCol = () => !portLedger() ? '#333' : portOwed() === 0 ? C.done : C.prog
 const PORT_CLAIMED = PORTED && Array.isArray(PORTED.screens) ? PORTED.screens : []
 
 const avgScore = () => { const cats = PLAN.releaseCategories
@@ -478,397 +611,596 @@ const avgScore = () => { const cats = PLAN.releaseCategories
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 const el = (id) => document.getElementById(id)
 
+/* ── Presentation ────────────────────────────────────────────────────────────
+ * Everything below draws; nothing below computes a status. Tones are class
+ * names (solid / blue / orange / neutral) resolved by the stylesheet's tokens,
+ * so no colour is ever written here. */
+const arn = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d])
+const ltr = (s) => `<bdi dir="ltr">${s}</bdi>`
+const chip = (tone, html) => `<span class="chip ${tone}">${html}</span>`
+const bar = (pct, tone) => `<span class="bar ${tone || ''}" aria-hidden="true"><i style="inline-size:${Math.max(0, Math.min(100, pct))}%"></i></span>`
+const ICON = {
+  chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+  close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  send: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  bin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>',
+}
+
+const STATE_TONE = { running: 'blue', done: 'solid', stale: 'orange', queued: 'neutral' }
+const STATE_AR = { running: 'يعمل', done: 'منجز', stale: 'غير مؤكد', queued: 'بالانتظار' }
+const STATE_EN = { running: 'Running', done: 'Done', stale: 'Unconfirmed', queued: 'Queued' }
+const stateChip = (st) => chip(STATE_TONE[st] || 'neutral', `${STATE_AR[st] || esc(st)} · ${ltr(STATE_EN[st] || esc(st))}`)
+
+/* Arabic names for the fixed vocabulary this file owns: the six waves and the
+ * registry's domain ids. Anything outside these tables — agent names, golden
+ * paths, capability names — is repository data and is shown as the repository
+ * spells it. */
+const WAVE_AR = { W0: 'الاستطلاع', W1: 'الأساس', W2: 'المنتج', W3: 'التحصين', W4: 'التكامل', W5: 'الاعتماد' }
+const WAVE_STATE = { done: 'منجزة', active: 'الحالية', queued: 'قادمة' }
+const DOM_AR = { workshop: 'الورشة', crm: 'العملاء والمركبات', parts: 'قطع الغيار', procurement: 'المشتريات',
+  accounting: 'المحاسبة والتقارير', insurance: 'التأمين', hr: 'الموارد البشرية', ai: 'الذكاء والأتمتة',
+  admin: 'الإدارة', auth: 'الدخول والتهيئة', portals: 'البوابات', customerapp: 'تطبيق العميل',
+  website: 'الموقع العام', ui: 'الواجهة المشتركة', featuremap: 'خريطة الميزات', legacy: 'النظام السابق' }
+
+const curWave = PLAN.waves.findIndex(w => w.id === (LIVE.wave || 'W2'))
+const rosterOf = (w) => (w.agents || '').match(/\d{2}/g) || []
+/* A wave's figure is agents landed out of its own roster, read from the
+ * ledger through `stateOf`. It is not a percentage of work: the repository
+ * holds no such number, and the hub does not invent one. */
+function waveInfo(w, i) {
+  const state = i < curWave ? 'done' : i === curWave ? 'active' : 'queued'
+  const roster = new Set(rosterOf(w))
+  const mine = (LIVE.agents || []).filter(a =>
+    roster.has(a.id) || TEAM_WAVE[a.team] === w.id || (a.team === 'cmd' && state === 'active'))
+  const landed = [...roster].filter(id => stateOf(id) === 'done').length
+  return { state, mine, landed, size: roster.size, pct: roster.size ? Math.round(landed / roster.size * 100) : 0,
+    ar: WAVE_AR[w.id] || w.name, en: String(w.name).split(' — ')[0] }
+}
+const agentWave = (id) => { const w = PLAN.waves.find(v => rosterOf(v).includes(id)); return w ? w.id : '' }
+const AGENTS = RING.map(g => { const live = liveById[g.id]
+  return { id: g.id, name: live ? live.name : g.n, st: stateOf(g.id), scope: live ? live.scope : '', wave: agentWave(g.id) } })
+const countSt = (st) => AGENTS.filter(a => a.st === st).length
+const ST_ORDER = { running: 0, stale: 1, done: 2, queued: 3 }
+
+/* What is waiting on a person. Derived, never kept by hand: each entry exists
+ * because a dataset says so, and it disappears when the dataset stops saying
+ * it. `tab` is where the evidence is. */
+function attention() {
+  const out = []
+  if (staleAgents.length) out.push({ kind: 'سجل مفتوح', age: ago(staleAge),
+    ar: `وكلاء بلا تأكيد: ${arn(staleAgents.length)}`,
+    en: `${staleAgents.length} agent${staleAgents.length === 1 ? '' : 's'} left mid-run — ledger not written for ${ago(staleAge)}`,
+    blocks: staleAgents.map(a => a.id).join(' · '), tab: 'agents', cta: 'افتح السجل · Open ledger' })
+  if (!gpMeasured()) out.push({ kind: 'لم يُقَس', age: '',
+    ar: 'المسارات الذهبية لم تُقَس', en: 'Golden paths never measured — run npm run golden',
+    blocks: 'release', tab: 'tests', cta: 'التفاصيل · Details' })
+  const gpAge = GOLDEN && Number.isFinite(Date.parse(GOLDEN.generatedAt || '')) ? ago(Date.now() - Date.parse(GOLDEN.generatedAt)) : ''
+  for (const g of PLAN.goldenPaths) if (gpStatus(g) === 'FAILING') out.push({ kind: 'مسار فاشل', age: gpAge,
+    ar: 'مسار ذهبي فشل في آخر تشغيل', en: g, blocks: (GP_BY_PATH.get(g) || {}).id || 'release', tab: 'tests', cta: 'عرض الخطأ · See error' })
+  for (const g of ((PLAN.dependencyWave || {}).gates || [])) if (g.status !== 'resolved' && g.status !== 'done') out.push({
+    kind: 'بوابة مفتوحة', age: '', ar: 'بوابة اعتماد لم تُغلق', en: `${g.id} · ${g.title}`,
+    blocks: (g.blocks || []).join(' · ') || g.id, tab: 'plan', cta: 'افتح الخطة · Open plan' })
+  if (portLedger() && portOwed() > 0) out.push({ kind: 'نقل التصميم', age: '',
+    ar: `شاشات لم تُنقل بعد: ${arn(portOwed())}`, en: `${portOwed()} screens owed by the design port`,
+    blocks: 'design port', tab: 'tests', cta: 'التفاصيل · Details' })
+  if (totals.blocked > 0) out.push({ kind: 'تعليمك', age: '',
+    ar: `قدرات علَّمتها متوقفة: ${arn(totals.blocked)}`, en: `${totals.blocked} capabilit${totals.blocked === 1 ? 'y' : 'ies'} you marked blocked in this browser`,
+    blocks: 'registry overlay', tab: 'home', cta: 'المجالات · Domains' })
+  return out
+}
+
+const gpTone = (st) => (GP_STYLE[st] || GP_STYLE.UNMEASURED).tone
+const gpChip = (st) => chip(gpTone(st), `${GP_STYLE[st].ar} · ${ltr(GP_STYLE[st].label)}`)
+const gpId = (i) => 'GP-' + String(i + 1).padStart(2, '0')
+/* Non-passing first: the rows worth reading are the ones that are not blue. */
+const GP_RANK = { FAILING: 0, UNMEASURED: 1, UNWRITTEN: 2, PASSING: 3 }
+const gpSorted = () => PLAN.goldenPaths.map((g, i) => ({ g, i, st: gpStatus(g) })).sort((a, b) => GP_RANK[a.st] - GP_RANK[b.st] || a.i - b.i)
+const scoreText = () => { const a = avgScore(); return a > 0 ? a.toFixed(1) : '—' }
+const capPct = () => totals.total ? Math.round(totals.done / totals.total * 100) : 0
+
 function render() {
-  const pct = totals.total ? Math.round(totals.done / totals.total * 100) : 0
-  const avg = avgScore()
-  const orches = running.length > 0
-  const coreCol = orches ? '#E8A838' : '#333'
-  document.getElementById('deck').innerHTML = `
-  <div class="rail">
-    <div class="hdr">
-      <div><div class="clock" id="clock"></div><div class="sub">SALIS AUTO · MASTER REBUILD · ${esc(LIVE.wave || '')} ${esc(LIVE.waveName || '')}</div></div>
-      <div><div class="pct">${pct}%</div><div class="sub" style="text-align:end">RENDERING</div></div>
-    </div>
-    <div class="stats">
-      ${[['DONE', totals.done, C.done], ['TOTAL', totals.total, '#888'],
-         ['BLOCK', totals.blocked, totals.blocked ? C.blocked : '#333'],
-         ['GP', gpStat(), gpStatCol()],
-         ['PORT', portStat(), portStatCol()],
-         ['SCORE', avg > 0 ? avg.toFixed(1) : '—', avg >= 9.5 ? C.done : avg > 0 ? C.prog : '#333']]
-        .map(k => `<div class="stat"><div class="l">${k[0]}</div><div class="v" style="color:${k[2]}">${k[1]}</div></div>`).join('')}
-    </div>
-    <div class="tabs">${['track', 'port', 'deps', 'golden', 'waves', 'score', 'live', 'notes']
-      .map(t => `<button class="${panel === t ? 'on' : ''}" data-tab="${t}">${t}</button>`).join('')}</div>
-    <div class="body" id="tabbody">${renderPanel()}</div>
-  </div>
-  <div class="stage">
-    <div class="stagehdr">
-      ${orches ? `<div class="status" style="background:${coreCol}18;border:1px solid ${coreCol}33">
-        <div class="dot" style="background:${coreCol}"></div>
-        <span class="txt" style="color:${coreCol}">ORCHESTRATING · ${running.length}</span></div>`
-        : staleAgents.length ? `<div class="status" style="background:${STATE_COL.stale}18;border:1px solid ${STATE_COL.stale}33">
-        <div class="dot" style="background:${STATE_COL.stale};animation:none"></div>
-        <span class="txt" style="color:${STATE_COL.stale}">LAST SEEN ${ago(staleAge)} AGO · ${staleAgents.length} UNCONFIRMED</span></div>` : '<div></div>'}
-      <div style="font-size:8px;color:#1a1e28;font-family:ui-monospace,monospace">24 AGENTS · ${totals.done}/${totals.total} · as of ${esc(LIVE.asOf || '')}</div>
-    </div>
-    ${renderConstellation(orches)}
-    <div class="stagefoot">
-      <div class="wavebar" id="wavebar"></div>
-      <div class="footlbl" style="color:${coreCol}">${orches ? 'ORCHESTRATING' : 'STANDBY'}</div>
-    </div>
-    ${selAgent ? renderAgentDetail() : ''}
-    <button class="chattoggle" id="chattoggle" aria-label="Open architect chat" title="Chat with SAHEL Architect">⌘</button>
-    <div class="chatpanel${chatOpen ? ' open' : ''}" id="chatpanel">
-      <div class="chathdr">
-        <div><div class="chtitle">SAHEL ARCHITECT</div><div class="chsub">QUERY · VOICE · COMMAND</div></div>
-        <button id="chatclose" aria-label="Close chat">×</button>
-      </div>
-      <div class="chatmsgs" id="chatmsgs">${renderChat()}</div>
-      <div class="chatbar">
-        <input id="chatin" placeholder="Ask the architect…" maxlength="500" autocomplete="off">
-        <div style="position:relative">
-          <button class="cbtn${isListening?' listening':''}" id="micbtn" aria-label="Voice input" title="Speak">🎙</button>
-          <div class="voicetip">LISTENING…</div>
-        </div>
-        <button class="cbtn" id="chatsend" aria-label="Send" title="Send">→</button>
-      </div>
-    </div>
-  </div>`
+  document.documentElement.className = view === 'mission' ? 'dark' : ''
+  el('deck').innerHTML = renderHeader() +
+    (panel === 'home' ? (view === 'mission' ? `<main>${renderMission()}</main>` : renderBoard()) : renderTab()) +
+    renderChatShell()
   bind()
-  tickClock()
-  drawWave(orches)
 }
 
-function renderConstellation(orches) {
-  const cx = 440, cy = 310
-  const pos = (g) => { const rad = g.a * Math.PI / 180
-    return { x: cx + Math.cos(rad) * g.r, y: cy + Math.sin(rad) * g.r } }
-  const rays = [0, 45, 90, 135, 180, 225, 270, 315].map((ang, i) => { const rad = ang * Math.PI / 180
-    return `<line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(rad) * 300}" y2="${cy + Math.sin(rad) * 300}"
-      stroke="#5AB0FF" stroke-width="0.25" opacity="0.05" stroke-dasharray="2 16">
-      <animate attributeName="stroke-dashoffset" from="0" to="-36" dur="${3 + i * 0.3}s" repeatCount="indefinite"/></line>` }).join('')
-  const links = RING.map(g => { const p = pos(g); const st = stateOf(g.id)
-    const on = st === 'running'
-    return `<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="${TEAM[g.t]}"
-      stroke-width="${on ? 2.2 : 0.4}" opacity="${on ? 0.85 : st === 'done' ? 0.22 : 0.08}" ${on ? '' : 'stroke-dasharray="3 10"'}>
-      ${on ? '<animate attributeName="opacity" values="0.45;0.95;0.45" dur="1.6s" repeatCount="indefinite"/>' : ''}</line>` }).join('')
-  const nodes = RING.map(g => { const p = pos(g); const st = stateOf(g.id)
-    const on = st === 'running', done = st === 'done'
-    const col = TEAM[g.t]
-    return `<g class="node" data-ag="${g.id}" tabindex="0" role="button" aria-label="Agent ${g.id} ${esc(g.n)}: ${st}">
-      ${on ? `<circle cx="${p.x}" cy="${p.y}" r="22" fill="${col}" opacity="0.08">
-        <animate attributeName="r" values="16;24;16" dur="1.4s" repeatCount="indefinite"/></circle>` : ''}
-      <circle cx="${p.x}" cy="${p.y}" r="${on ? 11 : done ? 7 : 6}" fill="${on ? col + '22' : done ? col : '#0a0d14'}"
-        stroke="${col}" stroke-width="${on ? 2 : done ? 1.2 : 0.6}" opacity="${on || done ? 1 : 0.35}"/>
-      ${done ? `<text x="${p.x}" y="${p.y + 2.6}" text-anchor="middle" fill="#060810" font-size="7" font-weight="800">✓</text>` : ''}
-      <text x="${p.x + (p.x > cx ? 15 : -15)}" y="${p.y + 3}" text-anchor="${p.x > cx ? 'start' : 'end'}"
-        fill="${on ? '#f5f5f7' : done ? '#9ab' : '#445'}" font-size="${on ? 10 : 9}" font-weight="${on ? 700 : 400}">${esc(g.n)}</text>
-    </g>` }).join('')
-  const sparks = Array.from({ length: 30 }).map((_, i) => { const ang = i / 30 * Math.PI * 2
-    const rd = 8 + (i * 37 % 32)
-    return `<circle cx="${cx + Math.cos(ang) * rd}" cy="${cy + Math.sin(ang) * rd}" r="${0.6 + (i % 3) * 0.5}" fill="#5AB0FF" opacity="0.3">
-      <animate attributeName="opacity" values="0.1;0.7;0.1" dur="${1.5 + (i % 5) * 0.6}s" begin="${(i % 7) * 0.3}s" repeatCount="indefinite"/></circle>` }).join('')
-  return `<svg viewBox="0 0 880 620" style="width:100%;height:100%;position:absolute;inset:0" aria-label="Agent constellation">
-    <defs><radialGradient id="cg"><stop offset="0%" stop-color="#5AB0FF" stop-opacity="0.1"/><stop offset="100%" stop-color="#5AB0FF" stop-opacity="0"/></radialGradient>
-    <filter id="gl"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-    ${rays}${links}
-    <circle cx="${cx}" cy="${cy}" r="120" fill="url(#cg)"><animate attributeName="r" values="110;130;110" dur="4s" repeatCount="indefinite"/></circle>
-    <circle cx="${cx}" cy="${cy}" r="55" fill="none" stroke="#E8A838" stroke-width="2.5">
-      <animate attributeName="r" values="52;58;52" dur="3s" repeatCount="indefinite"/>
-      <animate attributeName="opacity" values="0.8;0.35;0.8" dur="3s" repeatCount="indefinite"/></circle>
-    <circle cx="${cx}" cy="${cy}" r="45" fill="#060810" stroke="#5AB0FF" stroke-width="0.4" opacity="0.25"/>
-    ${sparks}
-    ${nodes}
-    <text x="${cx}" y="${cy + 75}" text-anchor="middle" fill="#E8A838" font-size="12" font-weight="700" font-family="ui-monospace,monospace" letter-spacing="5">SAHEL</text>
-    <text x="${cx}" y="${cy + 90}" text-anchor="middle" fill="#334" font-size="8">${totals.done}/${totals.total} · ${gpStat()} GP · ${isStale ? staleAgents.length + ' unconfirmed' : running.length + ' running'} · ${doneAgents.length} landed</text>
-  </svg>`
+function renderHeader() {
+  const tabs = [['home', view === 'mission' ? 'القيادة · Mission' : 'اللوحة · Board'], ['agents', 'الوكلاء · Agents'],
+    ['tests', 'الاختبارات · Tests'], ['plan', 'الخطة · Plan'], ['notes', 'الملاحظات · Notes']]
+  const now = new Date()
+  let hijri = ''
+  try { hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(now) } catch (e) {}
+  const greg = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+  /* The honesty line, where the canvas says "sample data": how old the agent
+   * ledger is. Orange once it has expired — see STALE_AFTER_MS. */
+  const stamp = isStale
+    ? chip('orange', `السجل قديم · ${ltr('ledger ' + ago(staleAge) + ' old')}`)
+    : chip('blue', `السجل محدَّث · ${ltr('ledger ' + ago(staleAge) + ' ago')}`)
+  return `<header class="top">
+    <div class="brand"><span class="wm" dir="ltr">SAHEL</span><span class="wm-ar">سهل</span></div>
+    ${view === 'mission' ? `<div class="stack ttl"><span class="t1">مركز القيادة — إعادة البناء الشاملة</span>
+      <span class="t2" dir="ltr">Mission Control · Master Rebuild × Ruflo</span></div>` : ''}
+    <nav class="tabs" aria-label="الأقسام · Sections">${tabs.map(t =>
+      `<button type="button" class="tab${panel === t[0] ? ' on' : ''}" data-tab="${t[0]}"${panel === t[0] ? ' aria-current="page"' : ''}>${t[1]}</button>`).join('')}</nav>
+    <div class="grow"></div>
+    <span title="${esc(LIVE.asOf || '')}">${stamp}</span>
+    <div class="stack date"><span class="h">${esc(hijri)}</span><span class="g" dir="ltr">${esc(greg)}</span></div>
+    <div class="seg" role="group" aria-label="طريقة العرض · View">
+      <button type="button" data-view="mission" aria-pressed="${view === 'mission'}">A · القيادة</button>
+      <button type="button" data-view="board" aria-pressed="${view === 'board'}">B · المشغّل</button>
+    </div>
+    ${view === 'mission' ? refreshButton() : ''}
+  </header>`
+}
+const REFRESH = 3
+const refreshButton = () => `<button type="button" class="btn primary" data-copy="${REFRESH}" title="${esc(CMDS[REFRESH].c)}">تحديث اللوحة · Copy refresh command</button>`
+
+/* ── A · Mission Control ─────────────────────────────────────────────────── */
+function renderMission() {
+  const need = attention()
+  const top = AGENTS.slice().sort((a, b) => ST_ORDER[a.st] - ST_ORDER[b.st] || a.id.localeCompare(b.id)).slice(0, 8)
+  const gps = gpSorted()
+  return `<div class="cols">
+    <aside>
+      <section class="card" style="gap:14px" aria-labelledby="m-swarm">
+        <div class="cardhead" style="justify-content:space-between">
+          <div class="stack"><h2 id="m-swarm">السرب الآن</h2><span class="sub" dir="ltr">Swarm · as of ${esc((LIVE.asOf || '').slice(0, 10))}</span></div>
+          <span class="mono" dir="ltr" style="color:var(--blue-ink)">${running.length} / ${RING.length} running</span>
+        </div>
+        <div class="tiles">
+          ${[['done', 'solid'], ['running', 'blue'], ['stale', 'orange'], ['queued', 'neutral']].map(t =>
+            `<div class="tile ${t[1]}"><span class="n">${countSt(t[0])}</span><span class="l">${STATE_AR[t[0]]}</span></div>`).join('')}
+        </div>
+        <ul class="rows">${top.map(a => `<li>
+          <span class="dot ${STATE_TONE[a.st]}" aria-hidden="true"></span>
+          <div class="stack grow"><span class="aid" dir="ltr">${esc(a.id)} · ${esc(a.name)}</span>
+            <span class="sub" dir="ltr">${a.wave ? esc(a.wave) + ' · ' : ''}${esc(WAVE_AR[a.wave] || '')}</span></div>
+          ${chip(STATE_TONE[a.st], STATE_AR[a.st])}</li>`).join('')}</ul>
+        <button type="button" class="linkbtn" data-tab="agents">عرض الوكلاء الـ${arn(RING.length)} · All ${RING.length} agents</button>
+      </section>
+    </aside>
+
+    <div class="mid">
+      <section class="card" style="gap:8px" aria-labelledby="m-waves">
+        <div class="cardhead">
+          <h2 id="m-waves" style="font-size:22px">الموجات الست</h2>
+          <span class="sub" dir="ltr">Six waves · agents landed per wave</span>
+          <div class="grow"></div>
+          <span class="legend"><i></i>منجزة</span><span class="legend"><i class="now"></i>الحالية</span><span class="legend"><i class="next"></i>قادمة</span>
+        </div>
+        <div class="scroll">${renderHub()}</div>
+      </section>
+    </div>
+
+    <aside>
+      ${need.length ? `<section class="card alert" style="gap:12px" aria-labelledby="m-need">
+        <div class="stack"><h2 id="m-need">بانتظار قرارك · ${arn(need.length)}</h2><span class="sub hd" dir="ltr">Needs your decision</span></div>
+        ${need.slice(0, 3).map(d => `<div class="dec"><span class="t">${esc(d.ar)}</span><span class="sub" dir="ltr">${esc(d.en)}</span>
+          <span class="b">يوقف: <span class="mono" dir="ltr" style="font-weight:500">${esc(d.blocks)}</span></span></div>`).join('')}
+        ${need.length > 3 ? `<span class="sub hd">و${arn(need.length - 3)} أخرى · ${ltr('+' + (need.length - 3) + ' more')}</span>` : ''}
+        <button type="button" class="btn primary" data-view="board">مراجعة القرارات · Review</button>
+      </section>` : `<section class="card" style="gap:12px" aria-labelledby="m-need">
+        <div class="stack"><h2 id="m-need">بانتظار قرارك</h2><span class="sub" dir="ltr">Needs your decision</span></div>
+        <div>${chip('blue', `لا شيء ينتظرك · ${ltr('Nothing is waiting on you')}`)}</div>
+        <p class="note">لا سجل مفتوح، ولا مسار فاشل، ولا بوابة معلّقة. <span dir="ltr">No open ledger, failing path, open gate or owed screen.</span></p>
+      </section>`}
+
+      <section class="card" style="gap:12px" aria-labelledby="m-gp">
+        <div class="cardhead" style="justify-content:space-between">
+          <div class="stack"><h2 id="m-gp">المسارات الذهبية</h2><span class="sub" dir="ltr">Golden path tests${gpMeasured() ? '' : ' · never measured'}</span></div>
+          <span class="mono" dir="ltr" style="color:var(--blue-ink)">${gpStat().replace('/', ' / ')}</span>
+        </div>
+        <div class="segbar" aria-hidden="true" style="grid-template-columns:repeat(${PLAN.goldenPaths.length}, minmax(0, 1fr))">
+          ${PLAN.goldenPaths.map(g => `<i class="${gpTone(gpStatus(g))}"></i>`).join('')}</div>
+        <ul class="plain">${gps.slice(0, 8).map(p => `<li><span class="grow" dir="ltr" style="text-align:end">${esc(p.g)}</span>
+          ${chip(gpTone(p.st), GP_STYLE[p.st].ar)}</li>`).join('')}</ul>
+        <button type="button" class="linkbtn" data-tab="tests">كل المسارات الـ${arn(gps.length)} · All ${gps.length} paths</button>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card wide" aria-labelledby="m-dom">
+    <div class="cardhead"><h2 id="m-dom">تقدّم المجالات</h2>
+      <span class="sub" dir="ltr">Domain tracking · ${totals.done}/${totals.total} capabilities rendering, read from the registry</span></div>
+    <div class="domgrid">${DATA.domains.map(d => domButton(d, false)).join('')}</div>
+    ${renderDomItems()}
+  </section>`
 }
 
-function renderAgentDetail() {
-  const g = RING.find(x => x.id === selAgent); if (!g) return ''
-  const live = liveById[g.id]
-  const st = stateOf(g.id)
-  const col = STATE_COL[st] || '#556'
-  return `<div class="agdetail">
-    <button data-close="1" aria-label="Close">×</button>
-    <div class="nm" style="color:${TEAM[g.t]}">${g.id} · ${esc(live ? live.name : g.n)}
-      <span class="pill" style="background:${col}22;color:${col};margin-inline-start:6px">${st.toUpperCase()}</span></div>
-    <div class="txt">${esc(live ? live.scope : 'Not yet launched. Scope defined in OWNERSHIP.json; joins its wave when the orchestrator opens it.')}</div>
-    ${live && live.notes ? `<div class="txt" style="color:#556;border-top:1px solid #151a24;margin-top:6px;padding-top:6px">${esc(live.notes)}</div>` : ''}
+/* The hub is geometry, not reading order, so it is laid out in a fixed
+ * left-to-right box whichever way the page runs. A logical inset resolves
+ * against the positioned element's own direction, so each wave button stays
+ * LTR to share the SVG's origin and only its inner text runs RTL. */
+function renderHub() {
+  const n = PLAN.waves.length, cx = 300, cy = 300, R = 220
+  const pts = PLAN.waves.map((w, i) => { const a = (-90 + i * 360 / n) * Math.PI / 180
+    return { w, i, x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R, info: waveInfo(w, i) } })
+  return `<div class="hub" dir="ltr">
+    <svg viewBox="0 0 600 600" aria-hidden="true"><circle class="ring" cx="${cx}" cy="${cy}" r="${R}"/>
+      ${pts.map(p => `<line class="${p.info.state}" x1="${cx}" y1="${cy}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}"/>`).join('')}</svg>
+    <div class="core" dir="rtl" title="متوسط تقييمك لفئات الإصدار — حكم بشري لا قياس · Your average across the release categories: a judgement, not a measurement">
+      <span class="sub">درجة الإصدار</span>
+      <span class="big" dir="ltr">${scoreText()}</span>
+      <span class="sub" dir="ltr">Release score / 10 · yours</span>
+      ${chip('cta', `الهدف ٩٫٥ · ${ltr('Gate 9.5')}`)}
+    </div>
+    ${pts.map(p => `<button type="button" class="wv ${p.info.state}" dir="ltr" data-go="plan" data-wave="${p.i}"
+      style="inset-inline-start:${Math.round(p.x - 75)}px;inset-block-start:${Math.round(p.y - 46)}px"
+      aria-label="${esc(p.w.id)} ${esc(p.info.ar)} · ${esc(p.info.en)} · ${WAVE_STATE[p.info.state]} · ${p.info.landed}/${p.info.size}">
+      <span class="wvin" dir="rtl"><span class="ar">${ltr(esc(p.w.id))} · ${esc(p.info.ar)}${p.info.state === 'active' ? ' — الآن' : ''}</span>
+      <span class="en" dir="ltr">${esc(p.info.en)}</span>
+      <span class="fig" dir="ltr">${p.info.landed}/${p.info.size} <span style="font-size:12px;font-weight:500">landed</span></span></span>
+    </button>`).join('')}
   </div>`
 }
 
-function renderChat() {
-  if (!chatMsgs.length) return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;opacity:0.25">
-    <div style="font-size:28px">⌘</div>
-    <div style="font-size:9px;letter-spacing:2px;font-weight:600">SAHEL ARCHITECT</div>
-    <div style="font-size:8px;color:#445;max-width:200px;text-align:center;line-height:1.5">Type or speak to query project status, agents, domains, waves, and capabilities.</div></div>`
-  return chatMsgs.map(m => `<div class="msg ${m.role}"><div>${esc(m.text)}</div>
-    <div class="mts">${new Date(m.ts).toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit',hour12:false})}</div></div>`).join('')
+function domButton(d, withNote) {
+  const s = domStat(d), open = expDom === d.id
+  return `<button type="button" class="dombtn" data-dom="${esc(d.id)}" aria-expanded="${open}">
+    <span class="hd"><span class="nm">${esc(DOM_AR[d.id] || d.label)}</span>
+      ${withNote ? `<span class="sub grow" dir="ltr">${esc(d.label)}</span>` : '<span class="grow"></span>'}
+      <span class="pct" dir="ltr">${s.pct}%</span></span>
+    ${withNote ? '' : `<span class="sub" dir="ltr">${esc(d.label)}</span>`}
+    ${bar(s.pct, s.blocked ? 'orange' : '')}
+    ${withNote ? `<span class="sub" dir="ltr">${s.done}/${s.total} rendering · agent ${esc(d.agent)}${s.prog ? ` · ${s.prog} in progress` : ''}${s.blocked ? ` · ${s.blocked} blocked` : ''}</span>` : ''}
+  </button>`
+}
+/* The capability chips of the open domain. Built is read from the registry and
+ * is not a control; only a pending capability can be clicked, and the click is
+ * an overlay in this browser that never outranks the repository. */
+function renderDomItems(bare) {
+  const d = DATA.domains.find(x => x.id === expDom); if (!d) return ''
+  return `<div class="stack${bare ? '' : ' rule'}" style="gap:12px${bare ? '' : ';padding-block-start:16px'}">
+    <div class="cardhead"><h3 style="font-size:14px">${esc(DOM_AR[d.id] || d.label)}</h3><span class="sub" dir="ltr">${esc(d.label)} · agent ${esc(d.agent)}</span></div>
+    <div class="items" dir="ltr">${d.items.map(it => {
+      const built = it.status === 'built' || it.status === 'kit', o = ov.items[d.id + ':' + it.name]
+      const tip = esc(it.route) + (built ? ' — rendering (from the registry)' : ' — pending') + (it.status === 'kit' ? ' · feature-kit rendering' : '')
+      if (built) return `<span class="cap built" title="${tip}"><span aria-hidden="true">✓</span>${esc(it.name)}${it.status === 'kit' ? ' · kit' : ''}</span>`
+      const lab = o === 'prog' ? 'in progress' : o === 'blocked' ? 'blocked' : 'pending'
+      return `<button type="button" class="cap ${o || ''}" data-it="${esc(d.id)}:${esc(it.name)}" title="${tip}"
+        aria-label="${esc(it.name)}: ${lab}"><span aria-hidden="true">${o === 'prog' ? '◷' : o === 'blocked' ? '✕' : '○'}</span>${esc(it.name)}</button>` }).join('')}</div>
+    <p class="note">✓ يُقرأ من السجل — المستودع يعرضه ولم ينقره أحد. <span dir="ltr">✓ is read from the registry. Clicking a pending
+      capability cycles in progress → blocked → clear, in this browser only; the overlay never outranks the repository.</span></p>
+  </div>`
 }
 
-function renderPanel() {
-  if (panel === 'track') return DATA.domains.map(d => {
-    const s = domStat(d); const col = DOMCOL[d.id] || '#5AB0FF'; const open = expDom === d.id
-    return `<div class="dom"><div class="domhead" data-dom="${d.id}" style="${open ? 'border-color:' + col + '44' : ''}">
-      <div style="display:flex;align-items:center;gap:6px"><div class="bar" style="background:${col}"></div>
-        <div><div class="nm">${esc(d.label)} <span class="agid">· agent ${esc(d.agent)}</span></div>
-        <div class="counts"><span style="color:${C.done}">${s.done}✓</span>${s.prog ? ` <span style="color:${C.prog}">${s.prog}◷</span>` : ''}${s.blocked ? ` <span style="color:${C.blocked}">${s.blocked}✕</span>` : ''}</div></div></div>
-      <div style="display:flex;align-items:center;gap:6px"><div class="meter"><div style="width:${s.pct}%;background:${s.pct === 100 ? C.done : col}"></div></div>
-        <span class="dompct" style="color:${s.pct === 100 ? C.done : col}">${s.pct}%</span></div></div>
-      ${open ? `<div class="items">${d.items.map(it => {
-        const built = it.status === 'built' || it.status === 'kit'
-        const o = ov.items[d.id + ':' + it.name]
-        const mark = built ? '✓' : o === 'prog' ? '◷' : o === 'blocked' ? '✕' : '○'
-        const mcol = built ? C.done : o === 'prog' ? C.prog : o === 'blocked' ? C.blocked : C.dim
-        const kit = it.status === 'kit'
-        return `<span class="chip ${built ? '' : 'togglable'}" ${built ? '' : `data-it="${d.id}:${esc(it.name)}"`}
-          style="border-color:${mcol}44;color:${built ? C.done : o === 'blocked' ? C.blocked : '#778'}"
-          title="${esc(it.route)}${built ? ' — rendering (from the registry)' : ' — pending'}${kit ? ' · feature-kit rendering' : ''}">
-          <span class="m" style="color:${mcol}">${mark}</span>${esc(it.name)}${kit ? '<span style="color:#556">·kit</span>' : ''}</span>` }).join('')}</div>` : ''}
-    </div>` }).join('') +
-    `<div class="hint" style="margin-top:8px">✓ is read from the registry — the repository renders it, nobody clicked it.
-     Clicking a pending chip cycles in-progress ◷ → blocked ✕ → clear; the overlay never outranks the repo.</div>`
+/* ── B · Operator Board ──────────────────────────────────────────────────── */
+function renderBoard() {
+  const need = attention()
+  const blockedAgents = new Set(need.map(d => d.blocks)).size
+  const a = avgScore(), toGate = a > 0 ? Math.max(0, 9.5 - a) : null
+  /* The gate is every category at 9.5, not the mean: one weak category holds it. */
+  const below = PLAN.releaseCategories.filter(c => !(Number(ov.score[c]) >= 9.5)).length
+  const scored = PLAN.releaseCategories.filter(c => ov.score[c]).length
+  const meters = [
+    ['المسارات الذهبية', gpMeasured() ? `Golden paths passing · ${gpCount('FAILING')} failing · ${gpCount('UNWRITTEN')} unwritten` : 'Golden paths — never measured',
+      gpStat(), gpMeasured() ? Math.round(gpPassing() / PLAN.goldenPaths.length * 100) : 0, !gpMeasured() || gpCount('FAILING') ? 'orange' : ''],
+    ['تغطية المجالات', 'Capabilities rendering, from the registry', totals.done + '/' + totals.total, capPct(), ''],
+    ['نقل التصميم', portLedger() ? `Design port · ${portOwed()} owed` : 'Design port — no ledger on this branch', portStat(), portPct(), portLedger() && portOwed() ? 'orange' : ''],
+    ['الفئات المقيَّمة', 'Release categories you have scored', scored + '/' + PLAN.releaseCategories.length,
+      Math.round(scored / PLAN.releaseCategories.length * 100), ''],
+  ]
+  return `<main class="wrap">
+    <div class="titlerow">
+      <div class="stack grow" style="gap:4px"><h1>إعادة البناء الشاملة</h1>
+        <span class="lead" dir="ltr">Master Rebuild · ${RING.length} agents · ${PLAN.waves.length} waves · orchestrated by Ruflo</span></div>
+      <button type="button" class="btn" data-chat="1">اسأل المهندس · Ask the architect</button>
+      ${refreshButton()}
+    </div>
 
-  if (panel === 'port') {
-    if (!portLedger()) return `<div class="hint" style="color:${C.prog}">No
-      <b>project-control/design-port/COVERAGE.json</b> on this branch, so the design port reads ABSENT —
-      "this branch carries no ledger", not "nothing is ported". The ledger lives on the port branch;
-      rebuild the deck there to read it.</div>`
+    <section class="sec" aria-labelledby="b-need">
+      <div class="cardhead"><h2 id="b-need">يحتاجك الآن</h2>
+        <span class="sub" dir="ltr">Needs you · ${need.length ? `${need.length} item${need.length === 1 ? '' : 's'}, read from the datasets` : 'nothing open'}</span></div>
+      ${need.length ? `<div class="grid3">${need.map(d => `<article class="card need">
+        <div class="cardhead" style="align-items:center">${chip('orange', esc(d.kind))}${d.age ? `<span class="sub">منذ ${ltr(esc(d.age))}</span>` : ''}</div>
+        <span class="t">${esc(d.ar)}</span>
+        <span class="d" dir="ltr">${esc(d.en)}</span>
+        <span class="d">يوقف <b dir="ltr">${esc(d.blocks)}</b></span>
+        <div class="acts"><button type="button" class="btn primary" data-go="${d.tab}">${d.cta}</button></div>
+      </article>`).join('')}</div>` : `<div class="card need"><div>${chip('blue', `لا شيء ينتظرك · ${ltr('Nothing is waiting on you')}`)}</div>
+        <p class="note">لا سجل مفتوح، ولا مسار فاشل، ولا بوابة معلّقة، ولا شاشة لم تُنقل. <span dir="ltr">No open ledger, failing or unmeasured path, open gate or owed screen.</span></p></div>`}
+    </section>
+
+    <section class="card" style="gap:20px" aria-labelledby="b-waves">
+      <div class="cardhead"><h2 id="b-waves">الموجات</h2>
+        <span class="sub" dir="ltr">Wave progress · current ${esc(LIVE.wave || '—')} ${esc(LIVE.waveName || '')} · bar is agents landed</span></div>
+      <ol class="strip">${PLAN.waves.map((w, i) => { const f = waveInfo(w, i)
+        return `<li><button type="button" class="wstep" data-go="plan" data-wave="${i}">
+          ${bar(f.pct, f.state === 'active' ? 'orange' : '')}
+          <span class="who"><span class="badge ${f.state}" dir="ltr">${esc(w.id)}</span>
+            <span class="stack"><span class="nm">${esc(f.ar)}</span><span class="sub" dir="ltr">${esc(f.en)}</span></span></span>
+          <span class="sub"><span class="mono" dir="ltr" style="color:var(--text-primary)">${f.landed}/${f.size}</span> وكلاء · ${WAVE_STATE[f.state]}</span>
+        </button></li>` }).join('')}</ol>
+    </section>
+
+    <div class="grid3" style="grid-template-columns:repeat(auto-fit, minmax(min(320px, 100%), 1fr))">
+      <section class="card" aria-labelledby="b-score">
+        <div class="stack"><h2 id="b-score">جاهزية الإصدار</h2><span class="sub" dir="ltr">Release score · your judgement, not a measurement</span></div>
+        <div class="scorebig"><span class="big" dir="ltr">${scoreText()}</span><span class="of" dir="ltr">/ 10</span><div class="grow"></div>
+          ${toGate === null ? chip('neutral', `لم تُقيَّم بعد · ${ltr('Not scored yet')}`)
+            : toGate > 0 ? chip('orange', `ينقص ${ltr(toGate.toFixed(1))} عن الهدف · ${ltr(toGate.toFixed(1) + ' to gate')}`)
+            : below > 0 ? chip('orange', `${ltr(below)} فئات دون الهدف · ${ltr(below + ' below 9.5')}`)
+            : chip('solid', `بلغت الهدف · ${ltr('At the 9.5 gate')}`)}</div>
+        <ul class="meters">${meters.map(m => `<li><div class="hd"><span class="nm grow">${m[0]}</span><span class="v" dir="ltr">${esc(m[2])}</span></div>
+          ${bar(m[3], m[4])}<span class="sub" dir="ltr">${esc(m[1])}</span></li>`).join('')}</ul>
+        <button type="button" class="linkbtn" data-tab="tests">قيّم الفئات · Score the categories</button>
+      </section>
+
+      <section class="card" style="gap:12px" aria-labelledby="b-gp">
+        <div class="cardhead"><div class="stack grow"><h2 id="b-gp">المسارات الذهبية</h2>
+          <span class="sub" dir="ltr">Golden path tests · ${gpMeasured() && GOLDEN.generatedAt ? 'last run ' + esc(String(GOLDEN.generatedAt).slice(0, 16).replace('T', ' ')) : 'never measured'}</span></div>
+          <span class="mono" dir="ltr" style="font-size:15px;color:var(--blue-ink)">${gpStat()}</span></div>
+        <ul class="rows">${PLAN.goldenPaths.map((g, i) => { const st = gpStatus(g), rec = GP_BY_PATH.get(g) || {}
+          return `<li><span class="gpid" dir="ltr">${gpId(i)}</span>
+            <div class="stack grow"><span dir="ltr" style="text-align:end">${esc(g)}</span>
+              ${rec.id ? `<span class="sub" dir="ltr" style="overflow-wrap:anywhere">${esc(rec.id)}</span>` : ''}</div>
+            ${chip(gpTone(st), GP_STYLE[st].ar)}</li>` }).join('')}</ul>
+      </section>
+
+      <section class="card" style="gap:12px" aria-labelledby="b-dom">
+        <div class="stack"><h2 id="b-dom">المجالات</h2><span class="sub" dir="ltr">Domain tracking · read from the registry</span></div>
+        <ul class="stack" style="gap:14px">${DATA.domains.map(d => `<li>${domButton(d, true)}</li>`).join('')}</ul>
+      </section>
+    </div>
+
+    ${expDom ? `<section class="card" aria-label="القدرات · Capabilities">${renderDomItems(true)}</section>` : ''}
+
+    ${agentsCard()}
+  </main>`
+}
+
+function agentsCard() {
+  return `<section class="card" aria-labelledby="b-ag">
+    <div class="cardhead" style="align-items:center">
+      <div class="stack grow"><h2 id="b-ag">الوكلاء الـ${arn(RING.length)}</h2>
+        <span class="sub" dir="ltr">Swarm · ${countSt('done')} done · ${countSt('running')} running · ${countSt('stale')} unconfirmed · ${countSt('queued')} queued</span></div>
+      <label for="agq" class="sub" style="font-size:13px">بحث · Search</label>
+      <input id="agq" class="field" type="search" placeholder="اسم الوكيل…" autocomplete="off">
+    </div>
+    <div class="scroll"><table class="tbl">
+      <thead><tr><th scope="col">الوكيل · Agent</th><th scope="col">الموجة · Wave</th>
+        <th scope="col">النطاق · Scope</th><th scope="col">الحالة · Status</th></tr></thead>
+      <tbody>${AGENTS.map(a => `<tr data-q="${esc((a.id + ' ' + a.name + ' ' + a.wave + ' ' + STATE_EN[a.st] + ' ' + STATE_AR[a.st]).toLowerCase())}">
+        <td class="mono" dir="ltr" style="font-size:13px;text-align:end;white-space:nowrap">${esc(a.id)} · ${esc(a.name)}</td>
+        <td class="w">${a.wave ? `${ltr(esc(a.wave))} ${esc(WAVE_AR[a.wave] || '')}` : '—'}</td>
+        <td class="task"><span class="clamp" dir="ltr" style="text-align:end" title="${esc(a.scope)}">${a.scope ? esc(a.scope) : '—'}</span></td>
+        <td>${stateChip(a.st)}</td></tr>`).join('')}</tbody>
+    </table></div>
+    <p class="note" id="agnone" hidden>لا وكيل بهذا الاسم. <span dir="ltr">No agent matches.</span></p>
+  </section>`
+}
+
+/* ── The detail tabs, shared by both views ───────────────────────────────── */
+function renderTab() {
+  const body = panel === 'agents' ? tabAgents() : panel === 'tests' ? tabTests() : panel === 'plan' ? tabPlan() : tabNotes()
+  return `<main class="wrap">${body}</main>`
+}
+
+function tabAgents() {
+  return agentsCard() + `<section class="card" style="gap:0" aria-labelledby="t-live">
+    <div class="stack" style="gap:8px;padding-block-end:16px"><h2 id="t-live">السجل الحي</h2>
+      <p class="note${isStale ? ' warn' : ''}" dir="ltr">State as of <b>${esc(LIVE.asOf || '')}</b> — written by the orchestrator when agents launch and land, and by
+        <b>node project-control/tracker/stamp-agents-live.mjs</b>, which stamps it from ruflo's agent registry. A published page cannot see the session;
+        this stamp is the honesty line.${isStale ? ` Nothing has written it for <b>${ago(staleAge)}</b>, so anything left mid-run reads UNCONFIRMED rather
+        than running: the record says it started and never says it finished, which is not the same as knowing it is still going.` : ''}</p></div>
+    ${(LIVE.agents || []).map(a => `<div class="detail"><div class="hd"><span class="nm mono" dir="ltr">${esc(a.id)} · ${esc(a.name)}</span>${stateChip(stateOf(a.id))}</div>
+      <div class="tx" dir="ltr">${esc(a.scope || '')}</div>
+      ${a.notes ? `<div class="tx" dir="ltr">${esc(a.notes)}</div>` : ''}</div>`).join('')}
+  </section>
+  <section class="card" style="gap:0" aria-labelledby="t-cmd">
+    <div class="stack" style="padding-block-end:16px"><h2 id="t-cmd">الأوامر</h2><span class="sub" dir="ltr">Suggested commands — copy, run in the repo root</span></div>
+    ${CMDS.map((c, i) => `<div class="cmd"><div class="stack grow"><span class="sub" dir="ltr">${esc(c.l)}</span><code dir="ltr">${esc(c.c)}</code></div>
+      <button type="button" class="btn quiet" data-copy="${i}" aria-label="نسخ · Copy: ${esc(c.l)}">نسخ · Copy</button></div>`).join('')}
+  </section>`
+}
+
+function tabTests() {
+  const measured = gpMeasured()
+  const golden = `<section class="card" style="gap:0" aria-labelledby="t-gp">
+    <div class="stack" style="gap:8px;padding-block-end:16px">
+      <div class="cardhead"><h2 id="t-gp" class="grow">المسارات الذهبية</h2><span class="mono" dir="ltr" style="color:var(--blue-ink)">${gpStat()}</span></div>
+      ${measured ? `<p class="note" dir="ltr">Measured by <b>app/scripts/golden-paths.mjs</b> — a journey walked the product and its assertions held, or they did not.
+        <b>${gpPassing()} passing</b> · <b>${gpCount('FAILING')} failing</b> · <b>${gpCount('UNWRITTEN')} unwritten</b> of ${PLAN.goldenPaths.length}.
+        UNWRITTEN is "nobody has written a journey", not a pass and not a failure. Run <b>npm run golden</b> to refresh, then rebuild this deck.
+        ${GOLDEN.generatedAt ? `Last run <b>${esc(GOLDEN.generatedAt)}</b>.` : ''}</p>`
+      : `<p class="note warn" dir="ltr">Never measured — no <b>project-control/GOLDEN_PATHS.json</b>. All ${PLAN.goldenPaths.length} read UNMEASURED, which is
+        "nobody has checked": not passing, not failing. Run <b>npm run golden</b>, then rebuild this deck. Nothing on this page will call a path
+        passing until a journey does.</p>`}</div>
+    ${PLAN.goldenPaths.map((g, i) => { const st = gpStatus(g), rec = GP_BY_PATH.get(g) || {}, noted = ov.gp[i]
+      return `<div class="detail"><div class="hd"><span class="gpid" dir="ltr">${gpId(i)}</span>
+        <span class="nm grow" dir="ltr" style="text-align:end">${esc(g)}</span>${gpChip(st)}
+        <button type="button" class="btn quiet" data-gp="${i}" aria-pressed="${Boolean(noted)}"
+          aria-label="ملاحظة · Note: ${esc(g)}">${noted ? 'مُعلَّم · Noted' : 'علّم · Note'}</button></div>
+        ${rec.id ? `<div class="sub" dir="ltr">${esc(rec.id)}</div>` : ''}
+        ${rec.error ? `<div class="err" dir="ltr">${esc(rec.error)}</div>` : ''}
+        ${noted ? `<div class="sub">علّمته أنت — ملاحظة لا قياس. <span dir="ltr">Annotated by you: a note, not a measurement; it changes no count above.</span></div>` : ''}
+      </div>` }).join('')}
+  </section>`
+
+  let port
+  if (!portLedger()) port = `<section class="card" aria-labelledby="t-port"><h2 id="t-port">نقل التصميم</h2>
+    <p class="note warn" dir="ltr">No <b>project-control/design-port/COVERAGE.json</b> on this branch, so the design port reads ABSENT —
+      "this branch carries no ledger", not "nothing is ported". The ledger lives on the port branch; rebuild the deck there to read it.</p></section>`
+  else {
     const owed = Array.isArray(PORT.incomplete) ? PORT.incomplete : []
-    const col = portOwed() === 0 ? C.done : C.prog
     /* The two files can disagree: PORTED.json is hand-edited in the porting
      * commit, COVERAGE.json is generated. Saying so beats quietly drawing the
      * shorter list, because the disagreement is the interesting fact. */
     const mismatch = PORT_CLAIMED.length !== portDone()
-    return `<div class="hint">Measured by <b>app/scripts/check-design-coverage.mjs</b> — a screen clears
-      when the registry says the repository renders both its compositions, never because somebody listed it.
-      <b style="color:${C.done}">${portDone()} ported</b> · <b style="color:${col}">${portOwed()} owed</b>
-      of ${portTotal()}. <b>screensIncomplete</b> may fall and never rise; the port is finished at 0.
-      Refresh with <b>npm run check-design-coverage -- --update</b>, then rebuild this deck.
-      Ledger stamped <b>${esc(PORT.updatedAt || '')}</b>.</div>
-      <div style="display:flex;align-items:center;gap:6px;padding:0 8px 6px">
-        <div class="meter" style="flex:1"><div style="width:${portPct()}%;background:${col}"></div></div>
-        <span class="dompct" style="color:${col}">${portPct()}%</span></div>
-      ${mismatch ? `<div class="hint" style="color:${C.blocked}">PORTED.json claims
-        ${PORT_CLAIMED.length} screen${PORT_CLAIMED.length === 1 ? '' : 's'} while the gate clears
-        ${portDone()}. The count above is the gate's; the list below is only what the port claims.</div>` : ''}
-      <div class="items">${PORT_CLAIMED.map(n => `<span class="chip" style="border-color:${C.done}44;color:${C.done}"
-        title="${esc(n)} — ported; the registry renders both compositions"><span class="m"
-        style="color:${C.done}">✓</span>${esc(n)}</span>`).join('')}</div>
-      <div class="items">${owed.map(n => `<span class="chip"
-        title="${esc(n)} — owed; the gate does not clear it yet"><span class="m"
-        style="color:${C.dim}">○</span>${esc(n)}</span>`).join('')}</div>
-      <div class="hint" style="margin-top:8px">Read-only: the port's truth is the gate's, and no click here
-      can move it. How the ${portOwed()} owed screens group, and in what order they are taken, is judgement
-      rather than measurement — it lives in <b>project-control/design-port/PLAN.md</b>, which says its own
-      class A mappings must be confirmed per screen at port time.</div>`
+    port = `<section class="card" aria-labelledby="t-port">
+      <div class="cardhead"><h2 id="t-port" class="grow">نقل التصميم</h2><span class="mono" dir="ltr" style="color:var(--blue-ink)">${portStat()}</span></div>
+      <p class="note" dir="ltr">Measured by <b>app/scripts/check-design-coverage.mjs</b> — a screen clears when the registry says the repository renders
+        both its compositions, never because somebody listed it. <b>${portDone()} ported</b> · <b>${portOwed()} owed</b> of ${portTotal()}.
+        <b>screensIncomplete</b> may fall and never rise; the port is finished at 0. Refresh with <b>npm run check-design-coverage -- --update</b>,
+        then rebuild this deck. Ledger stamped <b>${esc(PORT.updatedAt || '')}</b>.</p>
+      ${bar(portPct(), portOwed() ? 'orange' : '')}
+      ${mismatch ? `<p class="note warn" dir="ltr">PORTED.json claims ${PORT_CLAIMED.length} screen${PORT_CLAIMED.length === 1 ? '' : 's'} while the gate clears
+        ${portDone()}. The count above is the gate's; the list below is only what the port claims.</p>` : ''}
+      <div class="items" dir="ltr">${PORT_CLAIMED.map(n => `<span class="cap built" title="${esc(n)} — ported; the registry renders both compositions"><span aria-hidden="true">✓</span>${esc(n)}</span>`).join('')}
+        ${owed.map(n => `<span class="cap" title="${esc(n)} — owed; the gate does not clear it yet"><span aria-hidden="true">○</span>${esc(n)}</span>`).join('')}</div>
+      <p class="note" dir="ltr">Read-only: the port's truth is the gate's, and no click here can move it. How the ${portOwed()} owed screens group, and in what
+        order they are taken, is judgement rather than measurement — it lives in <b>project-control/design-port/PLAN.md</b>.</p>
+    </section>`
   }
 
-  if (panel === 'golden') {
-    const measured = gpMeasured()
-    const head = measured
-      ? `<div class="hint">Measured by <b>app/scripts/golden-paths.mjs</b> — a journey walked the product and its
-         assertions held, or they did not. <b style="color:${C.done}">${gpPassing()} passing</b> ·
-         <b style="color:${C.blocked}">${gpCount('FAILING')} failing</b> ·
-         <b style="color:#667">${gpCount('UNWRITTEN')} unwritten</b> of ${PLAN.goldenPaths.length}.
-         UNWRITTEN is "nobody has written a journey", not a pass and not a failure.
-         Run <b>npm run golden</b> to refresh, then rebuild this deck.
-         ${GOLDEN.generatedAt ? `Last run <b>${esc(GOLDEN.generatedAt)}</b>.` : ''}</div>`
-      : `<div class="hint" style="border-color:${C.prog}44;color:${C.prog}">Never measured — no
-         <b>project-control/GOLDEN_PATHS.json</b>. All ${PLAN.goldenPaths.length} read UNMEASURED, which is
-         "nobody has checked": not passing, not failing. Run <b>npm run golden</b>, then rebuild this deck.
-         Nothing on this page will call a path green until a journey does.</div>`
-    return head + PLAN.goldenPaths.map((g, i) => {
-      const st = gpStatus(g), sty = GP_STYLE[st], rec = GP_BY_PATH.get(g) || {}
-      const noted = ov.gp[i]
-      return `<div class="row" style="align-items:flex-start;${st === 'PASSING' ? 'border-color:' + C.done + '22' : ''}">
-      <span title="${sty.label}" style="color:${sty.col};font-weight:700;font-size:12px;min-width:10px">${sty.mark}</span>
-      <span style="flex:1">
-        <span style="color:${st === 'PASSING' ? '#8aa' : '#bbb'}">${esc(g)}</span>
-        <span style="font-size:8px;letter-spacing:.08em;color:${sty.col};margin-inline-start:6px">${sty.label}</span>
-        ${rec.id ? `<span style="font-size:8px;color:#556;margin-inline-start:6px">${esc(rec.id)}</span>` : ''}
-        ${rec.error ? `<div style="font-size:9px;color:${C.blocked};margin-top:3px;white-space:pre-wrap">${esc(rec.error)}</div>` : ''}
-        ${noted ? `<div style="font-size:9px;color:${C.prog};margin-top:3px">✎ annotated by you — a note, not a measurement; it changes no count above</div>` : ''}
-      </span>
-      <button data-gp="${i}" style="background:none;border:1px solid ${noted ? C.prog + '66' : '#222'};color:${noted ? C.prog : '#445'};
-        font:inherit;font-size:8px;letter-spacing:.08em;padding:2px 5px;border-radius:3px;cursor:pointer">${noted ? 'NOTED' : 'NOTE'}</button>
-      </div>` }).join('')
-  }
-
-  if (panel === 'deps') {
-    const W = PLAN.dependencyWave
-    if (!W) return `<div class="hint">No dependency wave is recorded in plan-structure.json.</div>`
-    /* Every status in this panel is read, never judged. The mark comes from the
-     * status string the source artifact already carries, so the deck cannot
-     * show a state the repository does not hold. A status outside the table
-     * below renders as UNKNOWN rather than being quietly folded into a
-     * neighbour. */
-    const DEPS_ST = {
-      done:          { mark: '✓', col: C.done,    label: 'DONE' },
-      'in-progress': { mark: '◷', col: C.prog,    label: 'IN PROGRESS' },
-      partial:       { mark: '◐', col: C.prog,    label: 'PARTIAL' },
-      queued:        { mark: '○', col: '#556',     label: 'QUEUED' },
-      blocked:       { mark: '✕', col: C.blocked, label: 'BLOCKED' },
-      resolved:      { mark: '✓', col: C.done,    label: 'RESOLVED' },
-      unverified:    { mark: '?', col: C.mut,     label: 'UNVERIFIED' }
-    }
-    const st = (s) => DEPS_ST[s] || { mark: '·', col: '#556', label: String(s || 'UNKNOWN').toUpperCase() }
-    const depList = (t) => (t.dependsOn && t.dependsOn.length) ? t.dependsOn.join(', ') : '—'
-    const gateCard = (g) => {
-      const s = st(g.status)
-      return `<div class="row" style="align-items:flex-start">
-        <span style="color:${s.col};font-weight:700;font-size:12px;min-width:10px">${s.mark}</span>
-        <span style="flex:1">
-          <span style="font-weight:600">${esc(g.id)} · ${esc(g.title)}</span>
-          <span style="font-size:8px;letter-spacing:.08em;color:${s.col};margin-inline-start:6px">${s.label}</span>
-          ${g.resolvedOn ? `<span style="font-size:8px;color:#556;margin-inline-start:6px">closed ${esc(g.resolvedOn)}</span>` : ''}
-          ${g.why ? `<div style="font-size:9px;color:#778;margin-top:3px">${esc(g.why)}</div>` : ''}
-          ${g.evidence ? `<div style="font-size:9px;color:#556;margin-top:3px">${esc(g.evidence)}</div>` : ''}
-          ${g.note ? `<div style="font-size:9px;color:#556;margin-top:3px">${esc(g.note)}</div>` : ''}
-          ${g.blocks && g.blocks.length ? `<div style="font-size:8px;color:#445;margin-top:3px">gates ${g.blocks.length} task(s): ${esc(g.blocks.join(', '))}</div>` : ''}
-        </span></div>`
-    }
-    const taskRow = (t) => {
-      const s = st(t.status)
-      return `<div class="row" style="align-items:flex-start">
-        <span style="color:${s.col};font-weight:700;font-size:12px;min-width:10px">${s.mark}</span>
-        <span style="min-width:46px;font-weight:600;font-size:10px">${esc(t.id)}</span>
-        <span style="flex:1">
-          <span style="color:#bbb">${esc(t.title)}</span>
-          <span style="font-size:8px;letter-spacing:.08em;color:${s.col};margin-inline-start:6px">${s.label}</span>
-          ${t.next ? `<span style="font-size:8px;color:${C.prog};margin-inline-start:6px">← NEXT</span>` : ''}
-          <div style="font-size:8px;color:#445;margin-top:2px">depends on: ${esc(depList(t))}${t.owner ? ` · ${esc(t.owner)}` : ''}${t.fileCount > 0 ? ` · ${t.fileCount} files` : ''}</div>
-          ${t.evidence ? `<div style="font-size:9px;color:#556;margin-top:3px">${esc(t.evidence)}</div>` : ''}
-          ${t.note ? `<div style="font-size:9px;color:#556;margin-top:3px">${esc(t.note)}</div>` : ''}
-        </span></div>`
-    }
-    const laneCard = (L) => `
-      <div class="hint" style="margin-top:10px;font-weight:600;color:#8aa">${esc(L.title)}</div>
-      ${L.ordering ? `<div class="hint">${esc(L.ordering)}</div>` : ''}
-      ${L.statusSource ? `<div class="hint">Status source: <b>${esc(L.statusSource)}</b></div>` : ''}
-      ${L.statusNote ? `<div class="hint">${esc(L.statusNote)}</div>` : ''}
-      ${L.tasks.map(taskRow).join('')}
-      ${L.outOfSequenceDone && L.outOfSequenceDone.length
-        ? `<div class="hint" style="margin-top:8px;font-weight:600;color:#8aa">Done out of sequence</div>` +
-          L.outOfSequenceDone.map(taskRow).join('')
-        : ''}`
-    const src = (W.sources || []).map(s => `<div style="font-size:8px;color:#445">${esc(s.lane)} · ${esc(s.file)} — ${esc(s.what)}</div>`).join('')
-    return `<div class="hint">Dependency wave as of <b>${esc(W.asOf || '')}</b>. ${esc(W.note || '')}</div>` +
-      ((W.gates || []).length
-        ? `<div class="hint" style="margin-top:8px;font-weight:600;color:#8aa">Gates</div>` + W.gates.map(gateCard).join('')
-        : '') +
-      (W.lanes || []).map(laneCard).join('') +
-      (src ? `<div class="hint" style="margin-top:10px;font-weight:600;color:#8aa">Sources</div>${src}` : '')
-  }
-
-  if (panel === 'waves') {
-    const order = ['W0', 'W1', 'W2', 'W3', 'W4', 'W5']
-    const cur = order.indexOf(LIVE.wave || 'W2')
-    return PLAN.waves.map((w, i) => {
-      const state = i < cur ? 'done' : i === cur ? 'active' : 'queued'
-      const col = state === 'done' ? C.done : state === 'active' ? C.prog : '#445'
-      const open = expWave === i
-      /* The wave's own agents, not every agent in the ledger. This card used to
-       * chip every entry in LIVE.agents onto whichever wave was active, so W3
-       * — a five-agent hardening sweep — listed the four W1 foundation agents
-       * and the ten W2 product agents as if they were its own, and the wave
-       * read as though it had been running since the first of them started.
-       *
-       * And it drew each chip from `a.state` raw, which is the one thing the
-       * rest of the page is careful never to do: `stateOf` is the single
-       * reader, and it expires a `running` claim after a day. Bypassing it
-       * left agent 03 pulsing ◷ RUNNING on this tab while the stage header
-       * above it said LAST SEEN 36d AGO · 1 UNCONFIRMED. A deck that
-       * contradicts itself has already stopped being evidence. */
-      const roster = new Set((w.agents || '').match(/\d{2}/g) || [])
-      const mine = (LIVE.agents || []).filter(a =>
-        roster.has(a.id) || TEAM_WAVE[a.team] === w.id || (a.team === 'cmd' && state === 'active'))
-      const chips = state === 'active' ? mine.map(a => { const st = stateOf(a.id), c = STATE_COL[st] || '#556'
-        return `<span class="chip" style="border-color:${c}44;color:${c}">
-         ${STATE_MARK[st] || '·'} ${esc(a.id)} ${esc(a.name)}</span>` }).join('') : ''
-      /* How long this wave has been open, and how long since anything said so
-       * — the two facts a reader wanting "why is it still going" needs, and
-       * which nothing on this tab used to show. */
-      const startMs = mine.map(a => Date.parse(a.startedAt || '')).filter(Number.isFinite)
-      /* The wave's own opening date when the ledger records one; otherwise the
-       * earliest of its agents, which is the best this file can know. */
-      const wStart = Number.isFinite(Date.parse(LIVE.waveStartedAt || '')) ? Date.parse(LIVE.waveStartedAt)
-        : startMs.length ? Math.min(...startMs) : NaN
-      const age = state === 'active' && Number.isFinite(wStart)
-        ? `<div class="hint" style="margin:4px 0 0;${isStale ? 'border-color:' + STATE_COL.stale + '44;color:' + STATE_COL.stale : ''}">
-           Open <b>${ago(Date.now() - wStart)}</b>, since ${esc(new Date(wStart).toISOString().slice(0, 10))}.
-           ${isStale ? `The ledger has not been written for <b>${ago(staleAge)}</b>, so that is the age of the record, not measured work:
-             anything above reading STALE started and never said it finished.` : ''}</div>`
-        : ''
-      return `<div class="wavecard"><div class="wavehead" data-wave="${i}" style="${open ? 'border-color:' + col + '44' : ''}">
-        <div><div style="font-size:11px;font-weight:700;color:${col}">${esc(w.id)} — ${esc(w.name)}</div>
-        <div style="font-size:8px;color:#444">${esc(w.agents)}</div></div>
-        <span class="pill" style="background:${col}22;color:${col}">${state.toUpperCase()}</span></div>
-        ${open ? `<div class="agchips">${chips}${age}<div class="hint" style="margin:4px 0 0">${esc(w.exit)}</div></div>` : ''}</div>` }).join('') +
-      `<div class="hint" style="margin-top:6px">${esc(LIVE.waveNote || '')}</div>`
-  }
-
-  if (panel === 'score') { const avg = avgScore()
-    return `<div class="hint" style="border-color:${C.prog}33">
-      <b style="color:${C.prog}">HUMAN JUDGEMENT — not a measurement.</b>
-      These 22 numbers are yours: you read the CI artefacts and score each category out of 10. They are stored in this
-      browser only, nothing in the repository produces them, and no gate reads them. Unlike the Golden panel, a high
-      number here is an opinion. Category gate: every one ≥ 9.5 before release · avg
-      <b style="color:${avg >= 9.5 ? C.done : C.prog}">${avg > 0 ? avg.toFixed(1) : '—'}</b></div>` +
-      PLAN.releaseCategories.map(cat => { const v = ov.score[cat] || 0
-        const vcol = v >= 9.5 ? C.done : v >= 7 ? C.prog : C.blocked
-        return `<div class="scorerow"><span class="cat">${esc(cat)}</span><div class="cells">
-          ${[1,2,3,4,5,6,7,8,9,10].map(n => `<span class="cell" data-score="${esc(cat)}" data-v="${n}"
-            style="${n <= v ? `background:${vcol}33;border-color:${vcol};color:#f5f5f7` : ''}">${n}</span>`).join('')}</div>
-          <span style="font-size:11px;font-weight:700;min-width:18px;text-align:end;color:${v ? vcol : '#282c36'}">${v || '—'}</span></div>` }).join('')
-  }
-
-  if (panel === 'live') return `<div class="hint">State as of <b>${esc(LIVE.asOf || '')}</b> — written by the orchestrator when agents launch and land, and by <b>node project-control/tracker/stamp-agents-live.mjs</b>, which stamps it from ruflo's agent registry.
-      A published page cannot see the session; this stamp is the honesty line.${isStale
-        ? ` Nothing has written it for <b>${ago(staleAge)}</b>, so anything left mid-run reads STALE rather than running: the record says it started and never says it finished, which is not the same as knowing it is still going.`
-        : ''}</div>` +
-    (LIVE.agents || []).map(a => { const st = stateOf(a.id); const col = STATE_COL[st] || '#556'
-      return `<div class="livecard"><div class="top"><span class="nm">${esc(a.id)} · ${esc(a.name)}</span>
-        <span class="pill" style="background:${col}22;color:${col}">${esc(st).toUpperCase()}</span></div>
-        <div class="scope">${esc(a.scope)}</div></div>` }).join('') +
-    `<div class="hint" style="margin-top:10px">Suggested commands — copy, run in the repo root:</div>` +
-    CMDS.map((c, i) => `<div class="cmd"><code>${esc(c.c)}</code><button data-copy="${i}" title="${esc(c.l)}">COPY</button></div>`).join('')
-
-  if (panel === 'notes') return `<div class="notesin"><input id="notein" placeholder="Blocker, follow-up…" maxlength="500">
-      <button id="noteadd">+</button></div>` +
-    (ov.notes.length ? ov.notes.map(n => `<div class="note"><div>
-      <div style="font-size:11px;color:#aaa;line-height:1.4">${esc(n.text)}</div>
-      <div class="ts">${esc(new Date(n.ts).toLocaleString())}</div></div>
-      <button data-note="${n.id}" aria-label="Delete note">×</button></div>`).join('')
-      : '<div style="text-align:center;color:#1a1e28;padding:20px;font-size:10px">No notes yet</div>')
-  return ''
+  const avg = avgScore()
+  const score = `<section class="card" style="gap:0" aria-labelledby="t-score">
+    <div class="stack" style="gap:8px;padding-block-end:16px">
+      <div class="cardhead"><h2 id="t-score" class="grow">تقييم الفئات</h2><span class="mono" dir="ltr" style="color:var(--blue-ink)">${scoreText()} / 10</span></div>
+      <p class="note" dir="ltr"><b>Human judgement — not a measurement.</b> These ${PLAN.releaseCategories.length} numbers are yours: you read the CI artefacts and
+        score each category out of 10. They are stored in this browser only, nothing in the repository produces them, and no gate reads them.
+        Category gate: every one ≥ 9.5 before release · average <b>${avg > 0 ? avg.toFixed(1) : '—'}</b>.</p></div>
+    ${PLAN.releaseCategories.map(cat => { const v = ov.score[cat] || 0
+      return `<div class="scorerow"><span class="cat" dir="ltr" style="text-align:end">${esc(cat)}</span>
+        <div class="cells" dir="ltr" role="group" aria-label="${esc(cat)}">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n =>
+          `<button type="button" class="cell${n <= v ? ' on' + (v < 7 ? ' low' : '') : ''}" data-score="${esc(cat)}" data-v="${n}"
+            aria-pressed="${n === v}" aria-label="${esc(cat)}: ${n}">${n}</button>`).join('')}</div>
+        <span class="mono" dir="ltr">${v || '—'}</span></div>` }).join('')}
+  </section>`
+  return golden + port + score
 }
 
+function tabPlan() {
+  const waves = `<section class="card" style="gap:0" aria-labelledby="t-waves">
+    <div class="stack" style="padding-block-end:16px"><h2 id="t-waves">الموجات</h2>
+      <span class="sub" dir="ltr">Waves · current ${esc(LIVE.wave || '—')} ${esc(LIVE.waveName || '')}</span></div>
+    ${PLAN.waves.map((w, i) => { const f = waveInfo(w, i), open = expWave === i
+      /* How long this wave has been open, and how long since anything said so. */
+      const startMs = f.mine.map(a => Date.parse(a.startedAt || '')).filter(Number.isFinite)
+      const wStart = Number.isFinite(Date.parse(LIVE.waveStartedAt || '')) ? Date.parse(LIVE.waveStartedAt)
+        : startMs.length ? Math.min(...startMs) : NaN
+      const age = f.state === 'active' && Number.isFinite(wStart)
+        ? `<p class="note${isStale ? ' warn' : ''}" dir="ltr">Open <b>${ago(Date.now() - wStart)}</b>, since ${esc(new Date(wStart).toISOString().slice(0, 10))}.
+           ${isStale ? `The ledger has not been written for <b>${ago(staleAge)}</b>, so that is the age of the record, not measured work:
+           anything above reading UNCONFIRMED started and never said it finished.` : ''}</p>` : ''
+      return `<div class="rule"><button type="button" class="waverow" data-wave="${i}" aria-expanded="${open}">
+          <span class="badge ${f.state}" dir="ltr">${esc(w.id)}</span>
+          <span class="stack grow"><span style="font-weight:600">${esc(f.ar)} · ${ltr(esc(w.name))}</span><span class="sub" dir="ltr">${esc(w.agents)}</span></span>
+          <span class="mono" dir="ltr">${f.landed}/${f.size}</span>
+          ${chip(f.state === 'done' ? 'solid' : f.state === 'active' ? 'cta' : 'neutral', WAVE_STATE[f.state])}</button>
+        ${open ? `<div class="stack" style="gap:10px;padding-block-end:16px">
+          ${f.state === 'active' && f.mine.length ? `<div class="items" dir="ltr">${f.mine.map(a => { const st = stateOf(a.id)
+            return chip(STATE_TONE[st] || 'neutral', `<span aria-hidden="true">${STATE_MARK[st] || '·'}</span>${esc(a.id)} ${esc(a.name)}`) }).join('')}</div>` : ''}
+          ${age}<p class="note" dir="ltr"><b>Exit:</b> ${esc(w.exit || '')}</p></div>` : ''}</div>` }).join('')}
+    <p class="note rule" dir="ltr" style="padding-block-start:16px">${esc(LIVE.waveNote || '')}</p>
+  </section>`
+
+  const blockers = `<section class="card" aria-labelledby="t-rel"><div class="stack"><h2 id="t-rel">بوابات الإصدار</h2>
+    <span class="sub" dir="ltr">Release gates — the list a release must clear; this page does not judge them</span></div>
+    <ol class="plain" dir="ltr">${PLAN.releaseBlockers.map((b, i) => `<li><span class="gpid">${String(i + 1).padStart(2, '0')}</span><span>${esc(b)}</span></li>`).join('')}</ol>
+  </section>`
+  return waves + tabDeps() + blockers
+}
+
+function tabDeps() {
+  const W = PLAN.dependencyWave
+  if (!W) return `<section class="card"><h2>موجة الاعتماديات</h2><p class="note" dir="ltr">No dependency wave is recorded in plan-structure.json.</p></section>`
+  /* Every status here is read, never judged. The chip comes from the status
+   * string the source artifact already carries; a status outside this table
+   * renders as itself rather than being folded into a neighbour. */
+  const DEPS_ST = {
+    done: ['solid', 'DONE'], 'in-progress': ['blue', 'IN PROGRESS'], partial: ['blue', 'PARTIAL'], queued: ['neutral', 'QUEUED'],
+    blocked: ['orange', 'BLOCKED'], resolved: ['solid', 'RESOLVED'], unverified: ['orange', 'UNVERIFIED'],
+  }
+  const st = (s) => { const d = DEPS_ST[s] || ['neutral', String(s || 'UNKNOWN').toUpperCase()]; return chip(d[0], ltr(esc(d[1]))) }
+  const gate = (g) => `<div class="detail" dir="ltr"><div class="hd"><span class="nm grow">${esc(g.id)} · ${esc(g.title)}</span>
+      ${g.resolvedOn ? `<span class="sub">closed ${esc(g.resolvedOn)}</span>` : ''}${st(g.status)}</div>
+    ${g.why ? `<div class="tx">${esc(g.why)}</div>` : ''}${g.evidence ? `<div class="tx">${esc(g.evidence)}</div>` : ''}${g.note ? `<div class="tx">${esc(g.note)}</div>` : ''}
+    ${g.blocks && g.blocks.length ? `<div class="sub">gates ${g.blocks.length} task(s): ${esc(g.blocks.join(', '))}</div>` : ''}</div>`
+  const task = (t) => `<div class="detail" dir="ltr"><div class="hd"><span class="gpid" style="inline-size:auto">${esc(t.id)}</span><span class="nm grow">${esc(t.title)}</span>
+      ${t.next ? chip('cta', 'NEXT') : ''}${st(t.status)}</div>
+    <div class="sub">depends on: ${esc(t.dependsOn && t.dependsOn.length ? t.dependsOn.join(', ') : '—')}${t.owner ? ` · ${esc(t.owner)}` : ''}${t.fileCount > 0 ? ` · ${t.fileCount} files` : ''}</div>
+    ${t.evidence ? `<div class="tx">${esc(t.evidence)}</div>` : ''}${t.note ? `<div class="tx">${esc(t.note)}</div>` : ''}</div>`
+  const lane = (L) => `<div class="stack" style="gap:8px;padding-block-start:16px"><h3 dir="ltr" style="font-size:15px">${esc(L.title)}</h3>
+    ${L.ordering ? `<p class="note" dir="ltr">${esc(L.ordering)}</p>` : ''}
+    ${L.statusSource ? `<p class="note" dir="ltr">Status source: <b>${esc(L.statusSource)}</b></p>` : ''}
+    ${L.statusNote ? `<p class="note" dir="ltr">${esc(L.statusNote)}</p>` : ''}
+    <div>${L.tasks.map(task).join('')}</div>
+    ${L.outOfSequenceDone && L.outOfSequenceDone.length ? `<h3 dir="ltr" style="font-size:14px">Done out of sequence</h3><div>${L.outOfSequenceDone.map(task).join('')}</div>` : ''}</div>`
+  return `<section class="card" style="gap:0" aria-labelledby="t-deps">
+    <div class="stack" style="gap:8px;padding-block-end:16px"><h2 id="t-deps">موجة الاعتماديات</h2>
+      <p class="note" dir="ltr">Dependency wave as of <b>${esc(W.asOf || '')}</b>. ${esc(W.note || '')}</p></div>
+    ${(W.gates || []).length ? `<h3 dir="ltr" style="font-size:15px">Gates</h3>` + W.gates.map(gate).join('') : ''}
+    ${(W.lanes || []).map(lane).join('')}
+    ${(W.sources || []).length ? `<div class="stack" style="gap:4px;padding-block-start:16px"><h3 dir="ltr" style="font-size:14px">Sources</h3>
+      ${W.sources.map(s => `<span class="sub" dir="ltr">${esc(s.lane)} · ${esc(s.file)} — ${esc(s.what)}</span>`).join('')}</div>` : ''}
+  </section>`
+}
+
+function tabNotes() {
+  return `<section class="card" aria-labelledby="t-notes">
+    <div class="stack"><h2 id="t-notes">الملاحظات</h2><span class="sub" dir="ltr">Notes · kept in this browser only</span></div>
+    <div class="notesin"><label for="notein" class="sub" style="align-self:center">ملاحظة · Note</label>
+      <input id="notein" class="field" placeholder="عائق، متابعة…" maxlength="500" autocomplete="off">
+      <button type="button" class="btn primary" id="noteadd">أضف · Add</button></div>
+    ${ov.notes.length ? `<div>${ov.notes.map(n => `<div class="cmd"><div class="stack grow"><span dir="auto">${esc(n.text)}</span>
+        <span class="sub" dir="ltr">${esc(new Date(n.ts).toLocaleString())}</span></div>
+      <button type="button" class="icon" data-note="${n.id}" aria-label="حذف الملاحظة · Delete note">${ICON.bin}</button></div>`).join('')}</div>`
+      : `<p class="empty">لا ملاحظات بعد · <span dir="ltr">No notes yet</span></p>`}
+  </section>`
+}
+
+/* ── The architect ───────────────────────────────────────────────────────── */
+function renderChat() {
+  if (!chatMsgs.length) return `<p class="empty" dir="ltr">Type or speak to query project status, agents, domains, waves, and capabilities.</p>`
+  return chatMsgs.map(m => `<div class="msg ${m.role}" dir="ltr"><div>${esc(m.text)}</div>
+    <div class="mts">${new Date(m.ts).toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit', hour12: false })}</div></div>`).join('')
+}
+function renderChatShell() {
+  return `<button type="button" class="fab" id="chattoggle" aria-expanded="${chatOpen}" aria-label="محادثة المهندس · Architect chat">${ICON.chat}</button>
+  <div class="chatpanel${chatOpen ? ' open' : ''}" id="chatpanel" role="dialog" aria-label="مهندس سهل · SAHEL Architect">
+    <div class="chathdr"><div class="stack grow"><span style="font-weight:600">مهندس سهل · <span dir="ltr">SAHEL Architect</span></span>
+      <span class="sub" dir="ltr">Query · voice · command</span></div>
+      <button type="button" class="icon" id="chatclose" aria-label="إغلاق المحادثة · Close chat">${ICON.close}</button></div>
+    <div class="chatmsgs" id="chatmsgs" aria-live="polite">${renderChat()}</div>
+    <div class="chatbar">
+      <input id="chatin" class="field" dir="auto" placeholder="اسأل المهندس…" aria-label="اسأل المهندس · Ask the architect" maxlength="500" autocomplete="off">
+      <button type="button" class="icon${isListening ? ' listening' : ''}" id="micbtn" aria-pressed="${isListening}" aria-label="إدخال صوتي · Voice input">${ICON.mic}</button>
+      <button type="button" class="icon" id="chatsend" aria-label="إرسال · Send">${ICON.send}</button>
+    </div>
+  </div>`
+}
+
+function openChat(open) { chatOpen = open; render(); if (chatOpen) { scrollChat(); const ci = el('chatin'); if (ci) ci.focus() } }
+
 function bind() {
-  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { panel = b.dataset.tab; render() })
-  document.querySelectorAll('[data-dom]').forEach(b => b.onclick = () => { expDom = expDom === b.dataset.dom ? null : b.dataset.dom; render() })
-  document.querySelectorAll('[data-wave]').forEach(b => b.onclick = () => { const i = +b.dataset.wave; expWave = expWave === i ? null : i; render() })
-  document.querySelectorAll('[data-it]').forEach(b => b.onclick = () => { const k = b.dataset.it
+  const all = (sel, fn) => document.querySelectorAll(sel).forEach(fn)
+  all('[data-tab]', b => b.onclick = () => { panel = b.dataset.tab; render(); window.scrollTo(0, 0) })
+  all('[data-view]', b => b.onclick = () => { view = b.dataset.view; panel = 'home'
+    try { localStorage.setItem(VIEW_KEY, view) } catch (e) {}
+    render(); window.scrollTo(0, 0) })
+  /* A jump to the evidence: a tab, and optionally the wave to open there. */
+  all('[data-go]', b => b.onclick = () => { panel = b.dataset.go
+    if (b.dataset.wave !== undefined) expWave = +b.dataset.wave
+    render(); window.scrollTo(0, 0) })
+  all('[data-dom]', b => b.onclick = () => { expDom = expDom === b.dataset.dom ? null : b.dataset.dom; render() })
+  all('.waverow[data-wave]', b => b.onclick = () => { const i = +b.dataset.wave; expWave = expWave === i ? null : i; render() })
+  all('[data-it]', b => b.onclick = () => { const k = b.dataset.it
     const cur = ov.items[k]
     if (!cur) ov.items[k] = 'prog'; else if (cur === 'prog') ov.items[k] = 'blocked'; else delete ov.items[k]
     save(); render() })
   /* An annotation, never a status. `ov.gp[i]` used to BE the golden-path
    * status; it is now a personal note beside the measured one, drawn
    * differently, and deliberately absent from every count on the page. */
-  document.querySelectorAll('[data-gp]').forEach(b => b.onclick = () => { const i = +b.dataset.gp; ov.gp[i] = !ov.gp[i]; save(); render() })
-  document.querySelectorAll('[data-score]').forEach(b => b.onclick = () => { ov.score[b.dataset.score] = +b.dataset.v; save(); render() })
-  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => {
-    navigator.clipboard.writeText(CMDS[+b.dataset.copy].c).then(() => { b.textContent = 'COPIED'; setTimeout(() => { b.textContent = 'COPY' }, 1200) }, () => { b.textContent = 'FAILED' }) })
-  document.querySelectorAll('.node').forEach(n => {
-    const act = () => { selAgent = selAgent === n.dataset.ag ? null : n.dataset.ag; render() }
-    n.onclick = act
-    n.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act() } } })
-  const close = document.querySelector('[data-close]'); if (close) close.onclick = () => { selAgent = null; render() }
+  all('[data-gp]', b => b.onclick = () => { const i = +b.dataset.gp; ov.gp[i] = !ov.gp[i]; save(); render() })
+  all('[data-score]', b => b.onclick = () => { const c = b.dataset.score, v = +b.dataset.v
+    if (ov.score[c] === v) delete ov.score[c]; else ov.score[c] = v
+    save(); render() })
+  all('[data-copy]', b => b.onclick = () => { const was = b.textContent
+    const say = (t) => { b.textContent = t; setTimeout(() => { b.textContent = was }, 1400) }
+    navigator.clipboard.writeText(CMDS[+b.dataset.copy].c).then(() => say('نُسخ · Copied'), () => say('تعذّر النسخ · Copy failed')) })
+  all('[data-chat]', b => b.onclick = () => openChat(true))
+  /* The search filters rows in place — a re-render would take the caret. */
+  const q = el('agq'); if (q) q.oninput = () => { const t = q.value.trim().toLowerCase(); let shown = 0
+    document.querySelectorAll('tr[data-q]').forEach(r => { const hit = !t || r.dataset.q.includes(t); r.hidden = !hit; if (hit) shown++ })
+    const none = el('agnone'); if (none) none.hidden = shown > 0 }
   const na = el('noteadd'); if (na) na.onclick = addNote
   const ni = el('notein'); if (ni) ni.onkeydown = (e) => { if (e.key === 'Enter') addNote() }
-  const ct = el('chattoggle'); if (ct) ct.onclick = () => { chatOpen = !chatOpen; render(); if (chatOpen) { scrollChat(); const ci = el('chatin'); if (ci) ci.focus() } }
-  const cc = el('chatclose'); if (cc) cc.onclick = () => { chatOpen = false; render() }
+  const ct = el('chattoggle'); if (ct) ct.onclick = () => openChat(!chatOpen)
+  const cc = el('chatclose'); if (cc) cc.onclick = () => openChat(false)
   const cs = el('chatsend'); if (cs) cs.onclick = () => { const ci = el('chatin'); if (ci) { sendChat(ci.value); ci.value = '' } }
   const ci = el('chatin'); if (ci) ci.onkeydown = (e) => { if (e.key === 'Enter') { sendChat(ci.value); ci.value = '' } }
   const mb = el('micbtn'); if (mb) mb.onclick = toggleVoice
@@ -880,45 +1212,33 @@ function addNote() { const inp = el('notein'); if (!inp || !inp.value.trim()) re
 document.addEventListener('click', (e) => { const del = e.target.closest('[data-note]')
   if (del) { ov.notes = ov.notes.filter(n => n.id !== +del.dataset.note); save(); render() } })
 
-let clockTimer = null
-function tickClock() { const c = el('clock'); if (!c) return
-  c.textContent = new Date().toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
-  if (!clockTimer) clockTimer = setInterval(tickClock, 1000) }
-
-let waveTimer = null
-function drawWave(orches) {
-  const bar = el('wavebar'); if (!bar) return
-  const coreCol = orches ? '#E8A838' : '#333'
-  const paint = () => { if (!document.getElementById('wavebar')) return
-    let html = ''
-    for (let i = 0; i < 20; i++) html += `<i style="height:${orches ? 3 + Math.random() * 18 : 3}px;background:${coreCol};opacity:${orches ? 0.8 : 0.12}"></i>`
-    html += `<span style="width:24px;height:24px;border-radius:50%;border:2px solid ${coreCol};display:flex;align-items:center;justify-content:center;margin:0 4px;background:${coreCol}15"><i style="width:4px;height:4px;border-radius:50%;background:${coreCol}"></i></span>`
-    for (let i = 0; i < 20; i++) html += `<i style="height:${orches ? 3 + Math.random() * 18 : 3}px;background:${coreCol};opacity:${orches ? 0.8 : 0.12}"></i>`
-    document.getElementById('wavebar').innerHTML = html }
-  if (waveTimer) { clearInterval(waveTimer); waveTimer = null }
-  paint()
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (orches && !reduce) waveTimer = setInterval(paint, 140)
-}
-
 function buildPage(pipeline) {
   var css = document.getElementById('sahel-css').textContent
   var fullScript = document.getElementById('d-logic').textContent
   var marker = '/* __LOGIC_MARKER__ */'
   var mi = fullScript.indexOf(marker)
   var logic = mi >= 0 ? fullScript.substring(mi) : fullScript
+  var lit = function (v) { return JSON.stringify(v === undefined ? null : v).replace(/<\//g, '<\\/') }
+  var fonts = Array.prototype.map.call(document.querySelectorAll('link[href*="fonts.googleapis.com"]'),
+    function (l) { return l.outerHTML }).join('\n')
+  /* Every dataset the logic below the marker reads has to be re-declared here.
+   * GOLDEN, PORT and PORTED were missing, so a republished deck threw on its
+   * first line and drew nothing. */
   return '<!doctype html><html><head><meta charset=utf8>' +
     '<meta name=viewport content="width=device-width,initial-scale=1">' +
     '<\/head><body>\n' +
-    '<title>SAHEL Command Deck<\/title>\n' +
-    '<div id="deck"><\/div>\n' +
+    '<title>SAHEL Command Deck<\/title>\n' + fonts + '\n' +
+    '<div id="deck" dir="rtl" lang="ar"><\/div>\n' +
     '<style id="sahel-css">' + css + '<\/style>\n' +
-    '<script id="d-pipe" type="application/json">' + JSON.stringify(pipeline).replace(/<\//g,'<\\/') + '<\/script>\n' +
+    '<script id="d-pipe" type="application/json">' + lit(pipeline) + '<\/script>\n' +
     '<script id="d-logic">\n' +
     '"use strict";\n' +
-    'const DATA = ' + JSON.stringify(DATA).replace(/<\//g,'<\\/') + ';\n' +
-    'const PLAN = ' + JSON.stringify(PLAN).replace(/<\//g,'<\\/') + ';\n' +
-    'const LIVE = ' + JSON.stringify(LIVE).replace(/<\//g,'<\\/') + ';\n' +
+    'const DATA = ' + lit(DATA) + ';\n' +
+    'const PLAN = ' + lit(PLAN) + ';\n' +
+    'const LIVE = ' + lit(LIVE) + ';\n' +
+    'const GOLDEN = ' + lit(GOLDEN) + ';\n' +
+    'const PORT = ' + lit(PORT) + ';\n' +
+    'const PORTED = ' + lit(PORTED) + ';\n' +
     'let PIPELINE = {requests:[]};\n' +
     'try{var pp=document.getElementById("d-pipe");if(pp)PIPELINE=JSON.parse(pp.textContent)}catch(e){}\n' +
     marker + '\n' +
@@ -970,9 +1290,3 @@ if (chatMsgs.length === 0) {
   addChatMsg('bot', 'SAHEL Architect online. ' + totals.done + '/' + totals.total + ' capabilities rendering. ' + running.length + ' agents active, ' + staleAgents.length + ' unconfirmed.\n\nLocal queries: type naturally (status, agents, help)\nPipeline requests: start with > to dispatch to the watching session\n  > analyze app/src/screens/workshop/\n  > read app/src/routes.tsx\n  > suggest improvements for CRM screens')
 }
 </script>
-
-
-
-
-
-

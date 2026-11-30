@@ -10,9 +10,16 @@ import { StatusChip } from '@/components/ui/StatusChip'
 import { DataTable, type Column, EmptyState } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import {
+  MobileCardHeader,
+  MobileCardRow,
+  MobileFilterDrawer,
+  MobilePageHeader,
+  MobileTotals,
+} from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { cn } from '@/lib/cn'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { formatDate } from '@/lib/format'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
@@ -103,6 +110,7 @@ function oldestBucket(row: AgingPartnerRow): AgingBucket | null {
 
 export function AccountsReceivable() {
   const { t, language } = usePreferences()
+  const isMobile = useIsMobile()
   /* On a phone the shell's navy app bar is the only header, and it names
    * the page as the board's mobile canvas does; without this it fell back
    * to the wordmark or the nav section's label. */
@@ -161,23 +169,52 @@ export function AccountsReceivable() {
     ) },
   ]
 
+  /* The three status chips. Beside the invoice heading on desktop; on a
+   * phone they are the body of the header's filter drawer, so the heading
+   * row does not wrap into two lines above the cards. */
+  const statusFilter = (
+    <ChipGroup label={t('Status')}>
+      {(['all', 'current', 'overdue'] as const).map((f) => (
+        <Chip
+          key={f}
+          label={t(f === 'all' ? 'All' : f === 'current' ? 'Current' : 'Overdue')}
+          selected={filter === f}
+          onToggle={() => setFilter(f)}
+        />
+      ))}
+    </ChipGroup>
+  )
+
   if (isLoading) return <Loading label={t('Loading receivables…')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader
-        title="Receivables"
-        titleEn="Receivables"
-        subtitle="Customer credit accounts and aging"
-        breadcrumb={[{ label: 'Invoices', to: '/invoices' }, { label: 'Receivables' }]}
-      />
-
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        {kpis.map((k) => (
-          <KpiCard key={k.label} {...k} mono />
-        ))}
-      </div>
+      {isMobile ? (
+        <>
+          <MobilePageHeader
+            icon="DollarSign"
+            title="Receivables"
+            subtitle={t('Customer credit accounts and aging')}
+            actions={<MobileFilterDrawer label="Filters">{statusFilter}</MobileFilterDrawer>}
+          />
+          <MobileTotals label="Totals" items={kpis.map((k) => ({ label: k.label, value: k.value }))} />
+        </>
+      ) : (
+        <>
+          <PageHeader
+            title="Receivables"
+            titleEn="Receivables"
+            subtitle="Customer credit accounts and aging"
+            breadcrumb={[{ label: 'Invoices', to: '/invoices' }, { label: 'Receivables' }]}
+          />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            {kpis.map((k) => (
+              <KpiCard key={k.label} {...k} mono />
+            ))}
+          </div>
+        </>
+      )}
 
       <AgingBuckets
         data={aging.data}
@@ -194,16 +231,7 @@ export function AccountsReceivable() {
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-bold text-heading">{t('Outstanding Invoices')}</h2>
-        <ChipGroup label={t('Status')}>
-          {(['all', 'current', 'overdue'] as const).map((f) => (
-            <Chip
-              key={f}
-              label={t(f === 'all' ? 'All' : f === 'current' ? 'Current' : 'Overdue')}
-              selected={filter === f}
-              onToggle={() => setFilter(f)}
-            />
-          ))}
-        </ChipGroup>
+        {isMobile ? null : statusFilter}
       </div>
 
       <DataTable

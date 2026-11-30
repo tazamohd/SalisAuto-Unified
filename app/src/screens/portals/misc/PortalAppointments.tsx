@@ -6,8 +6,9 @@ import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { Icon } from '@/components/ui/Icon'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobileFilterPills, MobilePageHeader } from '@/components/shell/MobileShell'
 import { Pagination } from '@/components/ui/Pagination'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -86,6 +87,7 @@ function StatusPill({ value }: { value: string }) {
 export function PortalAppointments() {
   const { t } = usePreferences()
   const { canScreen } = useSession()
+  const isMobile = useIsMobile()
   const [page, setPage] = useState(1)
   const [status, setStatus] = useState<StatusFilter>('all')
 
@@ -139,9 +141,32 @@ export function PortalAppointments() {
     { header: t('Status'), cell: (a) => <StatusPill value={a.status} /> },
   ]
 
+  /* The status filter is the server's at every width — chips on the wide
+   * screen, the pill rail on a phone — so a filtered page is a page of that
+   * status, not the matching rows of whatever page was loaded. A pill shows
+   * a count only where the server gave one: counting the page in hand would
+   * stop at row 25. */
+  const pickStatus = (next: StatusFilter) => {
+    setStatus(next)
+    setPage(1)
+  }
+  const pills = [
+    { id: 'all', label: 'All' },
+    ...STATUS_FILTERS.map((key) => ({
+      id: key,
+      label: statusLabel(key),
+      ...(key === 'awaiting' && awaiting.data?.page.total !== undefined ? { count: awaiting.data.page.total } : {}),
+    })),
+  ]
+  const shown = rows
+
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Calendar" title={t('Appointments')} subtitle={t('View and manage service bookings')} />
+    <div className={`flex animate-fade-up flex-col motion-reduce:animate-none ${isMobile ? 'gap-4' : 'gap-6'}`}>
+      {isMobile ? (
+        <MobilePageHeader icon="Calendar" title={t('Appointments')} subtitle={t('View and manage service bookings')} />
+      ) : (
+        <PageHeader icon="Calendar" title={t('Appointments')} subtitle={t('View and manage service bookings')} />
+      )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {kpis.map((k) => (
@@ -154,27 +179,18 @@ export function PortalAppointments() {
         <span dir="ltr" translate="no" className="font-mono text-body">GET /appointments/summary</span>
       </p>
 
-      <ChipGroup label={t('Filter by status')}>
-        <Chip
-          label={t('All')}
-          selected={status === 'all'}
-          onToggle={() => {
-            setStatus('all')
-            setPage(1)
-          }}
-        />
-        {STATUS_FILTERS.map((key) => (
-          <Chip
-            key={key}
-            label={t(statusLabel(key))}
-            selected={status === key}
-            onToggle={() => {
-              setStatus(key)
-              setPage(1)
-            }}
-          />
-        ))}
-      </ChipGroup>
+      {isMobile ? (
+        <div className="-mx-4">
+          <MobileFilterPills pills={pills} active={status} onPick={(id) => pickStatus(id as StatusFilter)} label="Filter by status" />
+        </div>
+      ) : (
+        <ChipGroup label={t('Filter by status')}>
+          <Chip label={t('All')} selected={status === 'all'} onToggle={() => pickStatus('all')} />
+          {STATUS_FILTERS.map((key) => (
+            <Chip key={key} label={t(statusLabel(key))} selected={status === key} onToggle={() => pickStatus(key)} />
+          ))}
+        </ChipGroup>
+      )}
 
       {isError ? (
         <ErrorState description={error?.message} onRetry={() => void refetch()} />
@@ -182,7 +198,7 @@ export function PortalAppointments() {
         <DataTable
           caption="Portal appointments"
           columns={columns}
-          rows={rows}
+          rows={shown}
           rowKey={(a, index) => a._id ?? `${a.plate}-${index}`}
           loading={isLoading}
           empty={
