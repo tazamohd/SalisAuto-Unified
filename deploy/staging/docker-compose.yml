@@ -33,6 +33,14 @@ services:
     init: true
     restart: unless-stopped
     env_file: ${SALIS_ENV_FILE:-/opt/salis/staging/.env}
+    extra_hosts:
+      # Gives the VPS host a NAME inside the container. When PostgreSQL runs on
+      # the VPS itself, the database URLs in .env use `host.docker.internal`
+      # instead of the Docker bridge's IP: that IP is chosen when the Docker
+      # daemon starts and can move across a reboot, which leaves a hard-coded
+      # address pointing at nothing (the api then crash-loops and Caddy answers
+      # 502). Unused, and harmless, when the database is truly external.
+      - "host.docker.internal:host-gateway"
     environment:
       # Fixed by the topology, not by the operator, so they cannot be mis-set
       # in .env. Caddy is the only thing that reaches the api (no host port is
