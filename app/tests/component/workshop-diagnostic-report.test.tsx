@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { DiagnosticReport } from '@/screens/workshop/DiagnosticReport'
 import {
   removeFixtureRows,
@@ -98,6 +98,20 @@ describe('DiagnosticReport — the report is scoped to the job card the URL name
     expect(await screen.findByText('Finding for JOB-A')).toBeInTheDocument()
     expect(screen.queryByText('Finding for JOB-B')).not.toBeInTheDocument()
     expect(screen.queryByText('Unlinked finding from before the migration')).not.toBeInTheDocument()
+  })
+
+  it('sends no job-card filter, which the API would refuse with a 400', async () => {
+    const list = vi.spyOn(repository.diagFindings, 'list')
+
+    renderWithProviders(<DiagnosticReport />, {
+      role: 'advisor',
+      route: '/diagnostic-report?jobCardId=JOB-A',
+    })
+
+    await waitFor(() => expect(list).toHaveBeenCalled())
+    for (const [query] of list.mock.calls) {
+      expect((query as { filter?: Record<string, unknown> } | undefined)?.filter?.jobCardId).toBeUndefined()
+    }
   })
 
   it('says so when no card is named, rather than reading as one job\'s report', async () => {

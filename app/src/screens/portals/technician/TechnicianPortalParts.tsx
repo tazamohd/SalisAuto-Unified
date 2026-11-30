@@ -15,7 +15,7 @@ import { MobileCardHeader, MobileCardRow, MobileFilterPills } from '@/components
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { EmptyState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCollection } from '@/data/useCollection'
+import { useWholeCollection } from '@/data/useCollection'
 import { portalApi, type PartRequest, type TechnicianParts } from '@/data/repository'
 import { LiveOnlyNotice, PortalLoadError, PortalPage, writeErrorMessage } from '../portal-live'
 import { PART_REQUEST_BADGE, PART_REQUEST_LABEL } from './part-request-status'
@@ -63,7 +63,10 @@ export function TechnicianPortalParts() {
   const wanted = searchParams.get('job')
   const isMobile = useIsMobile()
   const [section, setSection] = useState<PartsSection>('request')
-  const jobs = useCollection('jobs')
+  /* Every job the technician holds, not the first page: the portal's queue
+   * reads the whole set, so the job it links here may sit past row 25, and
+   * the row-level scope keeps this to the technician's own jobs. */
+  const jobs = useWholeCollection('jobs')
   const openJobs = useMemo(() => {
     const rows = (jobs.data ?? []) as unknown as Array<{ _id: string; id: string; veh: string; st: string }>
     return rows.filter((row) => row.st === 'pending' || row.st === 'in_progress')

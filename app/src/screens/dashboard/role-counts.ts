@@ -53,6 +53,12 @@ export function useServerCount<K extends CollectionKey>(key: K, query?: Query): 
   return paged.data?.page.total
 }
 
+/** Cache key of `GET /reports/workshop`. It sits under the `jobs` prefix, so
+ *  every job write (each invalidates `['jobs']`) re-reads the counts with the
+ *  rows, and a dashboard never shows a moved card beside its old total. The
+ *  optimistic list patch skips it: it only rewrites entries carrying `rows`. */
+export const WORKSHOP_REPORT_KEY = ['jobs', 'workshop-report'] as const
+
 /** The server's job-card counts. */
 export interface JobStatusCounts {
   /** Every job card the caller can see. */
@@ -76,7 +82,7 @@ export interface JobStatusCounts {
  */
 export function useJobStatusCounts(): JobStatusCounts | null {
   const report = useQuery<WorkshopReport, RepositoryError>({
-    queryKey: ['workshop-report'],
+    queryKey: WORKSHOP_REPORT_KEY,
     queryFn: () => workshopReports!.workshop(),
     enabled: workshopReports !== null,
   })

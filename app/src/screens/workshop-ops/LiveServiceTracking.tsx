@@ -8,6 +8,7 @@ import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { isDone } from '@/screens/portals/portal-data'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
+import { WORKSHOP_REPORT_KEY } from '@/screens/dashboard/role-counts'
 import { AbsentNote, KpiGrid, OpsPage, ServerTotalsNote, when } from './OpsKit'
 
 /** Live Service Tracking (BLK-013 wave 2 · pack AC). Was a zero-stat kit.
@@ -34,7 +35,7 @@ export function LiveServiceTracking() {
    * above are the server's counts over every job. */
   const jobs = useCollection('jobs', { pageSize: MAX_PAGE_SIZE })
   const report = useQuery<WorkshopReport, RepositoryError>({
-    queryKey: ['workshop-report'],
+    queryKey: WORKSHOP_REPORT_KEY,
     queryFn: () => workshopReports!.workshop(),
     enabled: workshopReports !== null,
   })

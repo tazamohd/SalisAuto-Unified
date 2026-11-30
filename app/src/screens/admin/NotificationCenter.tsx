@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useClampedPage } from '@/lib/useClampedPage'
 import { StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { ListPageHeader } from '@/components/shell/ListPage'
 import { Badge } from '@/components/ui/Badge'
@@ -103,6 +104,8 @@ export function NotificationCenter() {
   )
   const { isLoading, isError, error, refetch } = list
   const notifications = list.data?.rows ?? []
+  /* Dismissing the last row on the last page steps back a page. */
+  useClampedPage(list, page, PAGE_SIZE, setPage)
 
   /* The server's own count of every notification, whatever the search says. */
   const counted = usePagedCollection('notifications', { pageSize: 1 })
