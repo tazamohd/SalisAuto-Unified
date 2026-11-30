@@ -286,6 +286,12 @@ continue" rule. Each is also stated in a code comment or test header where it li
 - **Warehouse (`parts`)**: granted `procurement:e` so the storekeeper can receive goods (the
   receive route's own gate). Receiving *is* an edit of the PO's lifecycle; the stock it moves
   is inventory, where parts already holds the full grant.
+  *Superseded 2026-11-29:* `procurement:e` also opened every other procurement edit
+  (purchase-order lines and supplier, requisitions and their submission, suppliers,
+  part-warranty claims). Receiving moved to its own module, `receiving`: `parts` holds `ve`
+  there and is back to `vc` on `procurement`. The receive route accepts `procurement:e` or
+  `receiving:e`, so owner, procurement and test receive as before; the manager approves and
+  does not receive, as before.
 - **Purchasing (`procurement`) keeps its full grant** — that an ordering agent may also
   receive is the matrix's *existing* business rule (the brief: keep it only if it is the
   existing rule — it is; removing it would be a new restriction with a wider blast radius

@@ -11,6 +11,7 @@ import { ulid } from 'ulid'
 import { and, eq, isNull, ne, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { nextDocumentCode } from './db/document-sequences'
+import { lockBayDates, lockBaySlots, type BaySlot } from './db/bay-lock'
 import { assertActivatable } from './workflow/runner'
 import {
   canWorkflowTransition,
@@ -223,6 +224,17 @@ export interface Writer {
    *  enforced only there (a posted payroll run is frozen) is bypassed by
    *  deleting instead of editing unless it is restated here. */
   beforeDelete?(ctx: WriteContext, existing: Record<string, unknown>): Promise<void>
+  /** Runs once in a bulk update, after every row is read and before the
+   *  first is written, with the parsed patch and the rows as they stand. A
+   *  writer whose `toColumns` takes locks takes all of them here, in one fixed
+   *  order: the bulk route writes the rows in the caller's order, and taking
+   *  each row's lock as it goes could deadlock against another transaction
+   *  taking the same locks in another order. */
+  beforeBulkUpdate?(
+    ctx: WriteContext,
+    input: Record<string, unknown>,
+    rows: readonly Record<string, unknown>[],
+  ): Promise<void>
   /** Writes the row's child rows, in the same transaction, once the row
    *  itself is written — the one thing `toColumns` cannot do, because on a
    *  create the row a child's foreign key names does not exist yet. Runs after
@@ -530,6 +542,18 @@ const RAW_WRITERS: Record<string, Writer> = {
     create: appointmentCreate,
     update: appointmentUpdate,
     lifecycle: 'appointment',
+    /* The bay and date each row will have once the patch is applied: the
+     * slots `toColumns` locks row by row, taken here first in bay-then-date
+     * order, the order `POST /appointment-series` uses. */
+    async beforeBulkUpdate(ctx, input, rows) {
+      const slots: BaySlot[] = []
+      for (const row of rows) {
+        const bay = (input.bay ?? row.bay) as string | null | undefined
+        const date = (input.scheduledDate ?? row.scheduledDate) as string | null | undefined
+        if (bay && date) slots.push({ bay, date })
+      }
+      await lockBaySlots(ctx.tx, ctx.principal.orgId, slots)
+    },
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (typeof value.timeLabel === 'string' && value.startMinute === undefined) {
@@ -557,6 +581,9 @@ const RAW_WRITERS: Record<string, Writer> = {
        * taken times through `appointment_bay_slots` (0171), which returns the
        * times and nothing about who holds them. */
       if (bay && scheduledDate && startMinute !== undefined && durationMins !== undefined) {
+        /* Held to the end of the transaction, so a concurrent booking of the
+         * same bay and date reads this one before it runs the rule. */
+        await lockBayDates(ctx.tx, ctx.principal.orgId, bay, [scheduledDate])
         const conditions = [
           eq(appointments.scheduledDate, scheduledDate),
           eq(appointments.bay, bay),
