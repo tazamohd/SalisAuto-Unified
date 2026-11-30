@@ -34,7 +34,7 @@ A provider that fails at runtime (timeout, refusal, bad credentials) also answer
 | Y | WebAuthn / passkeys | `WEBAUTHN_*` set | `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGIN` | — |
 | Y | OIDC SSO | IdP configured | `SSO_REDIRECT_URIS`, plus either `SSO_ISSUER_URL`/`SSO_CLIENT_ID`/`SSO_CLIENT_SECRET`/`SSO_ORG_SLUG`, or `AUTH_ENCRYPTION_KEY` for per-organization IdPs | — |
 | — | On-prem OBD bridge (§40, F-029; live adapter MVP-16 §5.1) | `OBD_TRANSPORT=live` | `OBD_BRIDGE_URL`, `OBD_BRIDGE_TOKEN` | — |
-| — | VIN service, NHTSA vPIC (§9) | `VIN_SERVICE_TRANSPORT=nhtsa` | none — a public API; `NHTSA_VPIC_API_BASE` has a default | — |
+| — | VIN service, NHTSA vPIC (§9) | `VIN_SERVICE_TRANSPORT=nhtsa` | no credential — a public API; `NHTSA_VPIC_API_BASE` must be set | — |
 
 **Deferred, not built:** BNPL (buy-now-pay-later) providers. Social sign-in (`/auth/social/:provider`) is also still unconfigured-only. The live OBD bridge adapter shipped (see §5.4).
 **Deferred, not built:** a live OBD bridge (`OBD_TRANSPORT` has no live value; device commands keep refusing), a live TecDoc parts-catalogue adapter (`TECDOC_TRANSPORT` has no live value; lookups keep refusing — §8) and BNPL (buy-now-pay-later) providers. Social sign-in (`/auth/social/:provider`) is also still unconfigured-only.
@@ -357,11 +357,11 @@ Rules the adapter keeps:
 | Key | Meaning |
 | --- | --- |
 | `VIN_SERVICE_TRANSPORT` | `unconfigured` (default) \| `mock` \| `nhtsa` |
-| `NHTSA_VPIC_API_BASE` | vPIC's API root; defaults to `https://vpic.nhtsa.dot.gov/api` |
+| `NHTSA_VPIC_API_BASE` | vPIC's API root, `https://vpic.nhtsa.dot.gov/api`. No default: with it empty, `nhtsa` stays unconfigured |
 
 ### 9.3 Go-live
 
 1. Decide that sending VINs to a U.S. government service is acceptable for this deployment: with `nhtsa` selected, each decoded VIN — and nothing else — goes to vPIC.
 2. Allow outbound HTTPS from the API host to `vpic.nhtsa.dot.gov`.
-3. Set `VIN_SERVICE_TRANSPORT=nhtsa` and restart the API.
+3. Set `VIN_SERVICE_TRANSPORT=nhtsa` and `NHTSA_VPIC_API_BASE=https://vpic.nhtsa.dot.gov/api`, then restart the API.
 4. `GET /api/v1/diagnostics/integrations` lists `vin_service` as configured; decode a known VIN on the VIN Decoder screen and check the service section.

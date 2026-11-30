@@ -233,9 +233,11 @@ const schema = z.object({
    *  sends no VIN anywhere; `mock` looks nothing up and flags itself;
    *  `nhtsa` is the live NHTSA vPIC adapter, which needs no credential. */
   VIN_SERVICE_TRANSPORT: z.enum(['unconfigured', 'mock', 'nhtsa']).default('unconfigured'),
-  /** vPIC's API root. Not a secret; overridable so the contract tests can
-   *  point the live adapter at a local fake, like every provider base URL. */
-  NHTSA_VPIC_API_BASE: z.string().default('https://vpic.nhtsa.dot.gov/api'),
+  /** vPIC's API root. Not a secret, and it has no default: like
+   *  `ZATCA_API_BASE`, a government endpoint is named by the deployment that
+   *  decided to call it, never assumed. `nhtsa` with this empty stays
+   *  unconfigured. The value is in docs/17_API_INTEGRATION/PROVIDERS.md §9. */
+  NHTSA_VPIC_API_BASE: z.string().default(''),
 })
 
 /** How one integration answers "is it live, and what does it need to be".

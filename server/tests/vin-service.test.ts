@@ -134,7 +134,10 @@ describe('choosing the VIN service', () => {
     expect(live.configured).toBe(true)
   })
 
-  it('stays unconfigured when nhtsa is selected with its base URL blanked out', () => {
+  it('stays unconfigured when nhtsa is selected without a base URL: no endpoint is assumed', () => {
+    const unset = loadIntegrationConfig({ VIN_SERVICE_TRANSPORT: 'nhtsa' } as NodeJS.ProcessEnv)
+    expect(unset.NHTSA_VPIC_API_BASE).toBe('')
+    expect(vinServiceFor(unset)).toBe(unconfiguredVinService)
     const blank = loadIntegrationConfig({ VIN_SERVICE_TRANSPORT: 'nhtsa', NHTSA_VPIC_API_BASE: ' ' } as NodeJS.ProcessEnv)
     expect(blank.vinServiceConfigured).toBe(false)
     expect(vinServiceFor(blank)).toBe(unconfiguredVinService)
@@ -223,7 +226,14 @@ describe('the live NHTSA vPIC adapter', () => {
     await expect(liveNhtsaVinService(NHTSA_CONFIG, offline.fetchImpl).lookup(HONDA)).rejects.toBeInstanceOf(ProviderFailure)
     /* Headers arrived, then the body stalled or the connection dropped. */
     const cutOff = fakeFetch({ status: 200, brokenBody: new DOMException('The operation timed out.', 'TimeoutError') })
-    await expect(liveNhtsaVinService(NHTSA_CONFIG, cutOff.fetchImpl).lookup(HONDA)).rejects.toBeInstanceOf(ProviderFailure)
+    const interrupted = await liveNhtsaVinService(NHTSA_CONFIG, cutOff.fetchImpl)
+      .lookup(HONDA)
+      .catch((error: unknown) => error)
+    expect(interrupted).toBeInstanceOf(ProviderFailure)
+    /* The request reached the provider, so the shared helper may not claim
+     * that nothing happened — it also carries payment and refund POSTs. */
+    expect((interrupted as ProviderFailure).message).toContain('outcome of the request is unknown')
+    expect((interrupted as ProviderFailure).message).not.toContain('Nothing was charged')
   })
 })
 
