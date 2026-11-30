@@ -42,7 +42,7 @@
       "runtimeExecutable": "node",
       "runtimeArgs": [
         "-e",
-        "const {spawn}=require('child_process');const env={...process.env,PORT:'3012',JWT_SECRET:require('crypto').randomBytes(32).toString('hex'),CORS_ORIGINS:'http://localhost:5182',OTP_TRANSPORT:process.env.E2E_OTP_TRANSPORT||'log'};spawn('npm',['--prefix','server','run','dev'],{stdio:'inherit',shell:true,env}).on('exit',c=>process.exit(c??0))"
+        "const {spawn}=require('child_process');const env={...process.env,PORT:'3012',JWT_SECRET:require('crypto').randomBytes(32).toString('hex'),AUTH_ENCRYPTION_KEY:process.env.AUTH_ENCRYPTION_KEY||require('crypto').randomBytes(32).toString('hex'),CORS_ORIGINS:'http://localhost:5182',OTP_TRANSPORT:process.env.E2E_OTP_TRANSPORT||'log'};spawn('npm',['--prefix','server','run','dev'],{stdio:'inherit',shell:true,env}).on('exit',c=>process.exit(c??0))"
       ],
       "port": 3012,
       "autoPort": false

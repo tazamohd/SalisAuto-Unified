@@ -447,6 +447,17 @@ jobs:
       - name: Point API_LOG_PATH at the API log
         run: echo "API_LOG_PATH=$RUNNER_TEMP/api.log" >> "$GITHUB_ENV"
 
+      # e2e/live/two-factor.spec.ts enrols an authenticator, and the API seals
+      # its secret with AUTH_ENCRYPTION_KEY: with no key every 2fa route
+      # answers 503 (server/src/auth/factor-routes.ts). The key is made here,
+      # 32 random bytes as 64 hex characters, lives for this run only and
+      # protects nothing but this job's throwaway database.
+      - name: Make a one-run encryption key for second factors
+        run: |
+          key="$(openssl rand -hex 32)"
+          echo "::add-mask::$key"
+          echo "AUTH_ENCRYPTION_KEY=$key" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v5
