@@ -310,9 +310,11 @@ export function KioskCheckIn() {
             >
               {t('Self Check-In')}
             </h1>
-            {/* The workshop's name is the wider screen's luxury: on a phone the
-                title and the language switch are what the width is for. */}
-            {isMobile ? null : <p className="text-xs text-muted">{t('SALIS AUTO Workshop')}</p>}
+            {/* The workshop's name at every width. It used to be dropped on a
+                phone to save room, which left the terminal with no brand on it
+                at all. The line fits under the title without growing the
+                header, whose height the 48px language switch already sets. */}
+            <p className="text-xs text-muted">{t('SALIS AUTO Workshop')}</p>
           </div>
         </div>
         <LanguageToggle />

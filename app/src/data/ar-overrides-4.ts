@@ -1040,6 +1040,14 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   //  same `unauthenticated` code as a wrong code, so `otpRefusal.ts` shows this
   //  sentence as written and nothing else of the server's.
   "That sign-in has expired. Enter your password again.": "انتهت صلاحية محاولة تسجيل الدخول. أدخل كلمة المرور مرة أخرى.",
+  //  The second factor's recovery entry (`TwoFactorVerification`). The server
+  //  issues `xxxxx-xxxxx` codes when a factor is enrolled, and this is the
+  //  way in for someone without their authenticator.
+  "Use a recovery code": "استخدم رمز استرداد",
+  "Use an authenticator code": "استخدم رمز تطبيق المصادقة",
+  "Recovery code": "رمز الاسترداد",
+  "Enter a recovery code you saved when you turned on two-factor authentication.": "أدخل رمز استرداد حفظته عند تفعيل المصادقة الثنائية.",
+  "Enter the 10 characters of your recovery code.": "أدخل الأحرف العشرة لرمز الاسترداد.",
   "The workshop overview does not send the plate.": "لا ترسل نظرة الورشة العامة رقم اللوحة.",
   /* acceptance-fix: plain not-available wording in place of the connect-the-API gap cards on the HR, insurance, report and settings boards. */
   "Adding an employee needs the workshop's server, which this build is not connected to.": "تتطلب إضافة موظف خادم الورشة، وهذه النسخة غير متصلة به.",

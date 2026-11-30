@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { seedRole, gotoReady, bodyText } from './helpers'
+import { seedRole, gotoReady, bodyText, onMobile, shownReference } from './helpers'
 
 test.describe('Customer Portal (Golden Path 19)', () => {
   test.describe('customer views', () => {
@@ -107,7 +107,7 @@ test.describe('Customer Portal (Golden Path 19)', () => {
     })
   })
 
-  test('customer approval page loads with real approval lines', async ({ browser }) => {
+  test('customer approval page loads with real approval lines', async ({ browser }, info) => {
     const ctx = await browser.newContext()
     await seedRole(ctx, 'owner')
     const page = await ctx.newPage()
@@ -116,8 +116,45 @@ test.describe('Customer Portal (Golden Path 19)', () => {
     await gotoReady(page, '/customer-approval?estimate=EST-0231')
     const text = await bodyText(page)
     expect(text).toContain('EST-0231')
-    expect(text).toContain('What we found')
+    // The phone composition has no "What we found" heading — its line items
+    // are a stack of cards — so there the panel is recognised by the state it
+    // renders, which with no API in this build is the empty state.
+    expect(text).toContain(onMobile(info) ? 'No line items to show' : 'What we found')
     expect(text).toContain('Authorise the work')
+    // Which estimate this is, as its own element on either layout.
+    await expect(shownReference(page, 'EST-0231')).toBeVisible()
+    await ctx.close()
+  })
+
+  /* The portal's own way in. "Estimate approvals" lists the estimates the
+   * workshop has sent, and each one's button opens the approval for that
+   * record. The fixture's sent estimate is EST-0230 — not EST-0231, which the
+   * direct link in the test above names — so the portal path is also the proof
+   * that the reference follows the record rather than being a fixed value.
+   *
+   * Seeded as `owner`, like that test: `/customer-approval` is a workshop
+   * screen, and a `customer` session is sent to /unauthorized from it. */
+  test('portal → estimate approvals → the approval names the estimate the portal listed', async ({
+    browser,
+  }) => {
+    const ctx = await browser.newContext()
+    await seedRole(ctx, 'owner')
+    const page = await ctx.newPage()
+    await gotoReady(page, '/client-portal-approvals')
+    // The button carries the reference of the estimate it opens, so the test
+    // fails here, loudly, if the fixture's sent estimate ever changes.
+    const open = page.getByRole('button', { name: 'Review and approve EST-0230' })
+    await expect(open).toBeVisible()
+    await open.click()
+    await expect(page).toHaveURL(/\/customer-approval\?estimate=/)
+    // The approval screen is a lazy chunk. Until it has replaced the list, the
+    // list's own reference would satisfy everything asserted below.
+    await expect(open).toHaveCount(0)
+    await expect(page.getByRole('heading', { level: 1, name: 'Estimate Approval' })).toHaveCount(1)
+    await expect(shownReference(page, 'EST-0230')).toBeVisible()
+    // The estimate the direct link names is not the one opened here.
+    await expect(shownReference(page, 'EST-0231')).toHaveCount(0)
+    await expect(page.getByText('Authorise the work')).toBeVisible()
     await ctx.close()
   })
 })

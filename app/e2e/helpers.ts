@@ -62,6 +62,16 @@ export async function bodyText(page: Page): Promise<string> {
   return page.locator('body').innerText()
 }
 
+/** The reference the customer estimate approval page shows for the estimate it
+ *  loaded. It is the record's own `id`, drawn by `MonoId` — pinned `dir="ltr"`
+ *  so an Arabic page cannot reorder its segments — so exact text inside an LTR
+ *  element singles it out on both layouts: under "What we found" on the wide
+ *  screen, directly under the heading on the phone. */
+export function shownReference(page: Page, reference: string) {
+  const literal = reference.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return page.locator('[dir="ltr"]').filter({ hasText: new RegExp(`^${literal}$`) })
+}
+
 /** Whether this test is running in the suite's `mobile` project (390px), for
  *  the few assertions where the phone layout deliberately shows less. */
 export function onMobile(info: TestInfo): boolean {

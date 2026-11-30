@@ -37,6 +37,7 @@ import {
   portalReviewCreate,
   portalStaffReply,
   type DataScope,
+  type PortalCustomerSummaryCounts,
   type PortalProfileUpdate,
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
@@ -439,6 +440,9 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
         estimates_awaiting_halalas: string | number
         invoices_outstanding: number
         outstanding_halalas: string | number
+        invoices_total: number
+        invoices_settled: number
+        paid_halalas: string | number
         upcoming_appointments: number
       }>(
         tx,
@@ -452,6 +456,17 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
               -- balance the invoice, payment and finance-report routes all use;
               -- applied credit reduced the receivable just as a payment did.
               (select coalesce(sum(total_halalas - paid_halalas - credit_applied_halalas), 0)::bigint from invoices where deleted_at is null and status in ('unpaid','partial','overdue')) as outstanding_halalas,
+              -- The customer app's Payments tiles (F-120). Each is one aggregate
+              -- over every invoice the customer's own scope lets them see, so a
+              -- total reaches past the first page of the invoice list, and none
+              -- names the caller. Settled is paid or credited: closed, with
+              -- nothing left to pay. A draft, a document awaiting or refused by
+              -- ZATCA and a cancelled draft are neither outstanding nor settled.
+              (select count(*)::int from invoices where deleted_at is null) as invoices_total,
+              (select count(*)::int from invoices where deleted_at is null and status in ('paid','credited')) as invoices_settled,
+              -- What the customer has actually paid, on settled and part-paid
+              -- invoices alike. An applied credit note is not a payment.
+              (select coalesce(sum(paid_halalas), 0)::bigint from invoices where deleted_at is null) as paid_halalas,
               (select count(*)::int from appointments where deleted_at is null and scheduled_date >= current_date and status in ('confirmed','awaiting')) as upcoming_appointments`,
       )
 
@@ -489,8 +504,11 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
           estimatesAwaitingHalalas: num(counts?.estimates_awaiting_halalas),
           invoicesOutstanding: num(counts?.invoices_outstanding),
           outstandingHalalas: num(counts?.outstanding_halalas),
+          invoicesTotal: num(counts?.invoices_total),
+          invoicesSettled: num(counts?.invoices_settled),
+          paidHalalas: num(counts?.paid_halalas),
           upcomingAppointments: num(counts?.upcoming_appointments),
-        },
+        } satisfies PortalCustomerSummaryCounts,
         jobs: jobs.map((j) => ({
           id: j.id,
           code: j.code,

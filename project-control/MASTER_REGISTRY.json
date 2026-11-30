@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22",
+  "generatedAt": "2026-11-25",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -20,7 +20,7 @@
     "hasLoadingState": 346,
     "hasErrorState": 340,
     "hasEmptyState": 350,
-    "hasSuccessState": 93,
+    "hasSuccessState": 95,
     "axeSwept": 471,
     "successStateOwed": 0,
     "tabletVerified": 471,
@@ -32,8 +32,8 @@
     "goldenPathsFailing": 3,
     "goldenPathsUnwritten": 0,
     "crudCreate": 74,
-    "crudRead": 236,
-    "crudUpdate": 73,
+    "crudRead": 235,
+    "crudUpdate": 75,
     "crudDelete": 47,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
@@ -2300,7 +2300,7 @@
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -3856,20 +3856,14 @@
       "dataSource": [
         "appointments",
         "customers",
-        "declinedJobs",
-        "departments",
         "employees",
         "estimates",
         "invoices",
         "jobs",
         "leads",
         "leaveRequests",
-        "opportunities",
         "parts",
-        "purchaseOrders",
-        "requisitions",
-        "suppliers",
-        "technicians"
+        "requisitions"
       ],
       "crud": {
         "create": false,
@@ -4168,7 +4162,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -4960,7 +4954,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -6753,7 +6747,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -7689,7 +7683,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -11950,7 +11944,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -12014,7 +12008,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -15244,7 +15238,7 @@
       "audit": false,
       "tests": {
         "unit": false,
-        "component": false,
+        "component": true,
         "integration": false,
         "e2e": true
       },
@@ -26228,7 +26222,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "invoices"
+        "invoices",
+        "portal/customer/summary"
       ],
       "crud": {
         "create": false,
@@ -27381,7 +27376,7 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
@@ -27390,7 +27385,7 @@
       "crud": {
         "create": false,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,
@@ -27452,7 +27447,7 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
@@ -27461,7 +27456,7 @@
       "crud": {
         "create": false,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,
@@ -29376,6 +29371,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "equipment-warranties/summary",
         "equipmentWarranties"
       ],
       "crud": {
