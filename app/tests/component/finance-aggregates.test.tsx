@@ -278,6 +278,20 @@ describe('WarrantyManagement (live aggregate)', () => {
     await waitFor(() => expect(warranties.mock.calls.length).toBeGreaterThan(before))
   })
 
+  it('refetches the server totals after a warranty write, not only after Claim', async () => {
+    const api = liveApi()
+    state.api = api
+    const user = userEvent.setup()
+    renderWithProviders(<WarrantyManagement />, { role: 'accountant' })
+
+    await screen.findAllByText('Hydraulic Lift')
+    expect(api.warranties).toHaveBeenCalledTimes(1)
+    // Any write to the collection invalidates the `equipmentWarranties`
+    // prefix, which the summary query sits under.
+    await user.click(screen.getAllByRole('button', { name: /Mark as Claimed/ })[0]!)
+    await vi.waitFor(() => expect(api.warranties).toHaveBeenCalledTimes(2))
+  })
+
   it('carries Claim and Edit onto the phone card, labelled bilingually', async () => {
     setViewportWidth(390)
     state.api = liveApi()
@@ -419,9 +433,10 @@ describe('WarrantyManagement (phone card actions)', () => {
     expect(within(card).queryByText(arabic('Claimed'))).toBeNull()
     expect(within(card).getByRole('button', { name: CLAIM })).toBeEnabled()
     expect(screen.queryByText(arabic('Warranty marked as claimed'))).toBeNull()
-    // Nothing reached the server, so the board was not asked again.
+    // A settled write re-reads the board whatever the outcome, and the
+    // server's figure is unchanged.
+    await waitFor(() => expect(state.api!.warranties).toHaveBeenCalledTimes(2))
     expect(tileValue(arabic('Claimed'))).toBe('1')
-    expect(state.api!.warranties).toHaveBeenCalledTimes(1)
   })
 
   it('re-reads the row and the summary once the server accepts a claim', async () => {

@@ -596,6 +596,11 @@ export interface CustomerSummary {
     invoicesOutstanding: number
     outstandingHalalas: number
     upcomingAppointments: number
+    /** Every invoice the customer holds, what they have paid over all of
+     *  them, and how many are paid in full (the Payments screen's tiles). */
+    invoicesTotal: number
+    paidHalalas: number
+    invoicesSettled: number
   }
   jobs: Array<{ id: string; code: string; vehicle: string; status: string; stage: string; updatedAt: string | null }>
   nextAppointment: { date: string; time: string; service: string | null } | null
