@@ -19,6 +19,10 @@
  *    `[30]` days, `[1,000]` km — so what to edit is visible at a glance and a
  *    bracket left in a printed document is an obvious omission, not a quiet
  *    promise nobody made. Square brackets are not placeholder syntax.
+ *  - It states only what its placeholders mean. `invoice.total` is the
+ *    invoice's whole total, not what is still owed after payments and
+ *    credits, so the invoice starters call it the total and never the amount
+ *    due — a part-paid invoice would otherwise ask for money already paid.
  *  - It uses only placeholders its kind allows (`TEMPLATE_PLACEHOLDERS`);
  *    `tests/` hold every starter to `templateCreate`, the schema the server
  *    validates a create with, so a starter can never be one the server refuses.
@@ -42,7 +46,7 @@ const INVOICE_EN = `Thank you, {{customer.name}}, for choosing {{org.name}}.
 
 Payment
 - Invoice {{invoice.number}} is due on {{invoice.dueDate}}.
-- Amount due: {{invoice.total}}, including VAT of {{invoice.vat}}.
+- Invoice total: {{invoice.total}}, including VAT of {{invoice.vat}}.
 - We accept [cash, card and bank transfer]. Bank: [bank name], IBAN: [SA00 0000 0000 0000 0000 0000].
 
 Warranty
@@ -58,7 +62,7 @@ const INVOICE_AR = `شكرًا لك {{customer.name}} على اختيارك {{or
 
 السداد
 - الفاتورة رقم {{invoice.number}} مستحقة بتاريخ {{invoice.dueDate}}.
-- المبلغ المستحق: {{invoice.total}} شاملًا ضريبة القيمة المضافة وقدرها {{invoice.vat}}.
+- إجمالي الفاتورة: {{invoice.total}} شاملًا ضريبة القيمة المضافة وقدرها {{invoice.vat}}.
 - نقبل السداد [نقدًا وبالبطاقة وبالتحويل البنكي]. البنك: [اسم البنك]، الآيبان: [SA00 0000 0000 0000 0000 0000].
 
 الضمان

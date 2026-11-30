@@ -28,10 +28,24 @@ const KIND_LABEL: Record<StarterTemplate['kind'], string> = {
  *  the organization edits into its own terms. Nothing is added automatically,
  *  and a starter already on the list is marked rather than offered twice.
  *
+ *  `existing` must be every template the organization has, not one page of
+ *  them: the server keeps a name unique within a kind and language, so a
+ *  starter sitting past the first page would be offered and then refused.
+ *  While that full list is still being read (`ready` false) nothing can be
+ *  added.
+ *
  *  The starters carry no identity: the logo, colours, stamp and signature come
  *  from Brand Identity, and the registered name and VAT number are printed by
  *  the document's locked blocks. */
-export function StarterTemplates({ existing, onAdded }: { existing: readonly Template[]; onAdded?: (name: string) => void }) {
+interface StarterTemplatesProps {
+  existing: readonly Template[]
+  /** False while `existing` is not yet the whole list. */
+  ready?: boolean
+  /** Called with the row the server stored. */
+  onAdded?: (created: Template) => void
+}
+
+export function StarterTemplates({ existing, ready = true, onAdded }: StarterTemplatesProps) {
   const { t, rtl } = usePreferences()
   const toast = useToast()
   const create = useCreate('documentTemplates')
@@ -44,7 +58,7 @@ export function StarterTemplates({ existing, onAdded }: { existing: readonly Tem
     setAdding(starter.key)
     try {
       refuseDemoWrite(t)
-      await create.mutateAsync({
+      const created = await create.mutateAsync({
         input: asPatch<Template>({
           name: starter.name,
           kind: starter.kind,
@@ -54,7 +68,7 @@ export function StarterTemplates({ existing, onAdded }: { existing: readonly Tem
         }),
       })
       toast.show({ title: t('Template added as a draft'), description: starter.name })
-      onAdded?.(starter.name)
+      onAdded?.(created)
     } catch (cause) {
       const message = repositoryMessage(cause, t, rtl) ?? (cause instanceof Error ? cause.message : undefined)
       toast.show({ title: t('The template could not be added'), description: message, error: true })
@@ -87,7 +101,7 @@ export function StarterTemplates({ existing, onAdded }: { existing: readonly Tem
                   size="sm"
                   variant="subtle"
                   loading={adding === starter.key}
-                  disabled={adding !== null}
+                  disabled={adding !== null || !ready}
                   aria-label={`${t('Add')}: ${label}`}
                   onClick={() => void add(starter)}
                 >

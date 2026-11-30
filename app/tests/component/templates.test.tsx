@@ -75,6 +75,31 @@ describe('Templates', () => {
     expect(screen.getByRole('note')).toHaveTextContent(/Parts in square brackets still to replace with your own terms: 8$/)
   })
 
+  it('finds a starter stored past the first page of templates, so it is not offered twice', async () => {
+    const { STARTER_TEMPLATES } = await import('@contract')
+    const starter = STARTER_TEMPLATES.find((s) => s.key === 'estimate-en')!
+    const first = { id: 't-1', name: 'A first-page template', kind: 'sms', locale: 'en', body: 'Hello', status: 'draft', placeholders: [] }
+    const later = { id: 't-2', name: starter.name, kind: starter.kind, locale: starter.locale, body: starter.body, status: 'draft', placeholders: [] }
+    /* Page 1 as the list asks for it holds only `first`; the whole-collection
+     * read (which names its page) also returns the starter. */
+    const list = vi
+      .spyOn((repository as unknown as Writable).documentTemplates, 'list')
+      .mockImplementation(async (query) =>
+        (query as { page?: number } | undefined)?.page === undefined
+          ? { rows: [first], page: { page: 1, pageSize: 200, total: 201, totalPages: 2 } }
+          : { rows: [first, later], page: { page: 1, pageSize: 200, total: 201, totalPages: 2 } },
+      )
+    try {
+      const { Templates } = await import('@/screens/admin/Templates')
+      renderWithProviders(<Templates />, { role: 'owner' })
+      expect(await screen.findByText('Added')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Add: Estimate · English' })).toBeNull()
+      expect(screen.getAllByRole('button', { name: /^Add: / })).toHaveLength(5)
+    } finally {
+      list.mockRestore()
+    }
+  })
+
   it('does not offer ready-made templates to a role that may not create one', async () => {
     const { Templates } = await import('@/screens/admin/Templates')
     renderWithProviders(<Templates />, { role: 'manager' })

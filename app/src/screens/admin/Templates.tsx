@@ -13,7 +13,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { adminRemainderApi } from '@/data/repository'
 import { cn } from '@/lib/cn'
-import { usePagedCollection, type RowOf } from '@/data/useCollection'
+import { usePagedCollection, useWholeCollection, type RowOf } from '@/data/useCollection'
 import { MAX_PAGE_SIZE } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -87,12 +87,21 @@ export function Templates() {
     return rows.filter((r) => r.name.toLowerCase().includes(needle) || r.body.toLowerCase().includes(needle))
   }, [rows, query])
 
+  /* The list above is one page. Whether a starter is already stored has to be
+   * answered from every template, so past one page the whole collection is
+   * read for that check alone. */
+  const hasMorePages = (data?.page.totalPages ?? 1) > 1
+  const whole = useWholeCollection('documentTemplates', undefined, { enabled: mayWrite && hasMorePages })
+
   const keyOf = (r: Template, i: number) => rowId(r) ?? `${r.name}-${i}`
+  /* A name is unique only within a kind and a language, so a row with no id
+   * yet is told apart by all three. */
+  const identityOf = (r: Template) => `new:${r.kind}:${r.locale}:${r.name}`
   /* The board always has one template open. With nothing picked yet, the
    * first row the search leaves is the open one. */
   const selected =
     filtered.find((r, i) => keyOf(r, i) === picked) ??
-    filtered.find((r) => `name:${r.name}` === picked) ??
+    filtered.find((r) => identityOf(r) === picked) ??
     filtered[0] ??
     null
 
@@ -188,10 +197,11 @@ export function Templates() {
   /* Opens the template a starter just became, once the list has it. */
   const starters = mayWrite ? (
     <StarterTemplates
-      existing={rows}
-      onAdded={(name) => {
+      existing={hasMorePages ? whole.data ?? rows : rows}
+      ready={!hasMorePages || whole.isSuccess}
+      onAdded={(created) => {
         setQuery('')
-        setPicked(`name:${name}`)
+        setPicked(rowId(created) ?? identityOf(created))
       }}
     />
   ) : null

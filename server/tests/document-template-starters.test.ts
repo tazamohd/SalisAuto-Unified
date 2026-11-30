@@ -70,6 +70,16 @@ describe('starter templates', () => {
     }
   })
 
+  it('calls the invoice total a total, never the amount still due', () => {
+    /* `invoice.total` is the whole invoice, not the balance after payments and
+     * credits, so a part-paid invoice must not be told the total is owed. */
+    for (const starter of STARTER_TEMPLATES.filter((s) => s.kind === 'invoice')) {
+      const line = starter.body.split('\n').find((l) => l.includes('{{invoice.total}}')) ?? ''
+      expect(line, starter.key).toMatch(starter.locale === 'ar' ? /^- إجمالي الفاتورة:/ : /^- Invoice total:/)
+      expect(line, starter.key).not.toMatch(/Amount due|المبلغ المستحق/)
+    }
+  })
+
   it('lists the blanks still to fill in, once each, and none when they are gone', () => {
     expect(starterBlanks('Guaranteed for [30] days or [1,000] km; kept [30] days.')).toEqual(['[30]', '[1,000]'])
     expect(starterBlanks('Guaranteed for 30 days. {{customer.name}}')).toEqual([])
