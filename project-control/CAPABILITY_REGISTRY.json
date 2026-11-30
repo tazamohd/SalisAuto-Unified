@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22",
+  "generatedAt": "2026-11-30",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -2668,7 +2668,7 @@
         "D-Welcome",
         "D-WorkspaceSelection"
       ],
-      "dataBackedScreens": 8,
+      "dataBackedScreens": 11,
       "entities": [],
       "rules": [],
       "roles": [],

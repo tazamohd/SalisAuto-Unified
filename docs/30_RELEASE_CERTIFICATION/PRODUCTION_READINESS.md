@@ -9,7 +9,7 @@
 
 # Production readiness
 
-**Sources as of:** 2026-11-22 · **11 of 15 criteria met**
+**Sources as of:** 2026-11-30 · **11 of 15 criteria met**
 
 Each criterion names the evidence that decided it. No criterion is marked met on judgement alone.
 
@@ -18,8 +18,8 @@ Each criterion names the evidence that decided it. No criterion is marked met on
 | PR-01 | Every registered screen renders | yes | project-control/STATUS.json — placeholder: 0 |
 | PR-02 | Every screen has an end-to-end assertion on its content | yes | contentAsserted: 471 of 471 |
 | PR-03 | Golden paths pass | **no** | 20 passing, 3 failing, 0 unwritten |
-| PR-04 | Screens are wired to the live API rather than design fixtures | yes | 354 of 471 wired; 0 no backend, 0 mock-only |
-| PR-05 | Tenant isolation covers every tenant-scoped table | yes | 316 tables with RLS, all FORCEd; 0 uncovered |
+| PR-04 | Screens are wired to the live API rather than design fixtures | yes | 357 of 471 wired; 0 no backend, 0 mock-only |
+| PR-05 | Tenant isolation covers every tenant-scoped table | yes | 317 tables with RLS, all FORCEd; 0 uncovered |
 | PR-06 | The permission matrix is enforced server-side and the two copies are asserted identical | yes | server/tests/rbac-parity.test.ts |
 | PR-07 | Segregation of duties is enforced, not advisory | yes | server/tests/authz-sod.test.ts |
 | PR-08 | The audit log is append-only at the database level | yes | server/drizzle/0011_audit_log_statement_immutability.sql |

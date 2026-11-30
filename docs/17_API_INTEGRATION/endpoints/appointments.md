@@ -10,7 +10,7 @@
 
 # API — appointments
 
-**Status:** GENERATED · **Sources as of:** 2026-11-21 · 29 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-30 · 29 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -35,7 +35,7 @@
 | GET | `/api/v1/appointments/:id/history` | appointments:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/appointments/:id/reminders` | appointments:c | token | — | — | 1 | `server/src/routes/appointment-reminders.ts` |
 | POST | `/api/v1/appointments/bulk-delete` | appointments:? | token | `appointments` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/appointments/bulk-update` | appointments:? | token | `appointments` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/appointments/bulk-update` | appointments:? | token | `appointments` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/appointments/export` | appointments:? | token | `appointments` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/reception/queue` | appointments:v | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
 | POST | `/api/v1/reception/queue` | appointments:c | token | — | — | 1 | `server/src/routes/workshop-floor.ts` |
