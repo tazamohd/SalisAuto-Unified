@@ -472,6 +472,25 @@ describe('summary (Portal Dashboard)', () => {
     expect(hers.jobs.map((j) => j.id)).not.toContain(ahmed.openJobId)
   })
 
+  /* F-120: the Payments screen's tiles (invoices held, paid to date, settled)
+   * are counted over the customer's whole ledger in SQL, not over a page. */
+  it('counts the caller’s invoices, paid total and settled invoices on the server', async () => {
+    const expected = (await asPlatform((tx) =>
+      tx.execute(sql`select count(*)::int as total,
+                            coalesce(sum(paid_halalas), 0)::bigint as paid,
+                            count(*) filter (where status in ('paid','credited'))::int as settled
+                       from invoices
+                      where customer_id = ${ahmed.customerId} and deleted_at is null`),
+    )) as unknown as { total: number; paid: string; settled: number }[]
+    const body = (await call('GET', '/portal/customer/summary', await asAhmed())).json() as {
+      counts: { invoicesTotal: number; paidHalalas: number; invoicesSettled: number }
+    }
+    expect(body.counts.invoicesTotal).toBe(Number(expected[0]!.total))
+    expect(body.counts.paidHalalas).toBe(Number(expected[0]!.paid))
+    expect(body.counts.invoicesSettled).toBe(Number(expected[0]!.settled))
+    expect(body.counts.invoicesTotal).toBeGreaterThan(0)
+  })
+
   /* Codex review: the dashboard summed `total − paid` while every invoice and
    * payment surface owes `total − paid − credit_applied` (drizzle/0032). An
    * invoice partly settled by an issued credit note overstated the balance. */

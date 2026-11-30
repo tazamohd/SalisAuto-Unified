@@ -9,7 +9,8 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Search } from '@/components/ui/Search'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobileFilterPills, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, MAX_PAGE_SIZE, type RowOf } from '@/data/useCollection'
 import { fromHalalas } from '@/screens/finance/money'
@@ -204,7 +205,14 @@ const KPI_NOTES: Record<string, string> = {
 
 export function TechnicianLeaderboards() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const [search, setSearch] = useState('')
+  /* Eleven columns are eleven labelled rows on a phone card, so one
+   * technician fills the screen and the ranking stops being readable as a
+   * ranking. The reader picks which half of the board they are reading: the
+   * ranking (what was finished, what it was rated, what it invoiced) or the
+   * five computed KPIs. Both halves are the same rows in the same order. */
+  const [figures, setFigures] = useState<'ranking' | 'kpis'>('ranking')
 
   /* The server aggregate: every figure summed in SQL over the whole tenant
    * scope. Live only — the accessor is null on the fixtures, the query never
@@ -393,11 +401,27 @@ export function TechnicianLeaderboards() {
   const formulas: readonly TechnicianKpiFormula[] = serverRows?.formulas ?? rules.KPI_FORMULAS
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <PageHeader icon="Trophy" title={t('Leaderboards')} subtitle={t('Technician Rankings')} />
-        <Search value={search} onChange={setSearch} placeholder={t('Search technicians...')} className="w-full sm:w-[260px]" compact />
-      </div>
+    <div
+      className={
+        'flex animate-fade-up flex-col motion-reduce:animate-none ' + (isMobile ? 'gap-4' : 'gap-6')
+      }
+    >
+      {isMobile ? (
+        <>
+          <MobilePageHeader icon="Trophy" title={t('Leaderboards')} subtitle={t('Technician Rankings')} />
+          <Search
+            value={search}
+            onChange={setSearch}
+            placeholder={t('Search technicians...')}
+            className="h-12 w-full"
+          />
+        </>
+      ) : (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <PageHeader icon="Trophy" title={t('Leaderboards')} subtitle={t('Technician Rankings')} />
+          <Search value={search} onChange={setSearch} placeholder={t('Search technicians...')} className="w-full sm:w-[260px]" compact />
+        </div>
+      )}
 
       {loading ? (
         <Card>
@@ -423,6 +447,17 @@ export function TechnicianLeaderboards() {
         </Card>
       ) : (
         <>
+          {isMobile ? (
+            <MobileFilterPills
+              label="Figures"
+              active={figures}
+              onPick={(id) => setFigures(id as 'ranking' | 'kpis')}
+              pills={[
+                { id: 'ranking', label: 'Ranking' },
+                { id: 'kpis', label: 'Computed KPIs' },
+              ]}
+            />
+          ) : null}
           <DataTable
             caption="Technician leaderboard"
             columns={columns}
@@ -431,38 +466,50 @@ export function TechnicianLeaderboards() {
             mobileCard={(r) => (
               <>
                 <MobileCardHeader title={r.entry.name} trailing={<RankBadge rank={r.rank} />} />
-                <MobileCardRow label={t('Jobs Completed')}>{String(r.entry.jobsCompleted)}</MobileCardRow>
-                <MobileCardRow label={t('Jobs Assigned')}>{String(r.entry.jobsAssigned)}</MobileCardRow>
-                <MobileCardRow label={t('Job Feedback')}>
-                  {`${ratingLabel(r.entry)} (${r.entry.ratedJobs})`}
-                </MobileCardRow>
-                <MobileCardRow label={t('Invoiced')}>
-                  {r.entry.invoicedHalalas === null ? (
-                    '—'
-                  ) : (
-                    <Money sar={fromHalalas(r.entry.invoicedHalalas)} />
-                  )}
-                </MobileCardRow>
-                <MobileCardRow label={t(KPI_LABELS.productivity!)}>
-                  {percentLabel(r.entry.productivityBps)}
-                </MobileCardRow>
-                <MobileCardRow label={t(KPI_LABELS.efficiency!)}>
-                  {percentLabel(r.entry.efficiencyBps)}
-                </MobileCardRow>
-                <MobileCardRow label={t(KPI_LABELS.rework!)}>
-                  {percentLabel(r.entry.reworkBps)}
-                </MobileCardRow>
-                <MobileCardRow label={t(KPI_LABELS.quality!)}>
-                  {percentLabel(r.entry.qualityBps)}
-                </MobileCardRow>
-                <MobileCardRow label={t(KPI_LABELS.attendance!)}>
-                  {percentLabel(r.entry.attendanceBps)}
-                </MobileCardRow>
+                {figures === 'ranking' ? (
+                  <>
+                    <MobileCardRow label={t('Jobs Completed')}>{String(r.entry.jobsCompleted)}</MobileCardRow>
+                    <MobileCardRow label={t('Jobs Assigned')}>{String(r.entry.jobsAssigned)}</MobileCardRow>
+                    <MobileCardRow label={t('Job Feedback')}>
+                      {`${ratingLabel(r.entry)} (${r.entry.ratedJobs})`}
+                    </MobileCardRow>
+                    <MobileCardRow label={t('Invoiced')}>
+                      {r.entry.invoicedHalalas === null ? (
+                        '—'
+                      ) : (
+                        <Money sar={fromHalalas(r.entry.invoicedHalalas)} />
+                      )}
+                    </MobileCardRow>
+                  </>
+                ) : (
+                  <>
+                    <MobileCardRow label={t(KPI_LABELS.productivity!)}>
+                      {percentLabel(r.entry.productivityBps)}
+                    </MobileCardRow>
+                    <MobileCardRow label={t(KPI_LABELS.efficiency!)}>
+                      {percentLabel(r.entry.efficiencyBps)}
+                    </MobileCardRow>
+                    <MobileCardRow label={t(KPI_LABELS.rework!)}>
+                      {percentLabel(r.entry.reworkBps)}
+                    </MobileCardRow>
+                    <MobileCardRow label={t(KPI_LABELS.quality!)}>
+                      {percentLabel(r.entry.qualityBps)}
+                    </MobileCardRow>
+                    <MobileCardRow label={t(KPI_LABELS.attendance!)}>
+                      {percentLabel(r.entry.attendanceBps)}
+                    </MobileCardRow>
+                  </>
+                )}
               </>
             )}
           />
 
-          <div className="flex items-start gap-3 rounded-lg border border-border bg-salis-blue/[.05] px-4 py-3">
+          <div
+            className={
+              'flex items-start gap-3 rounded-lg border border-border bg-salis-blue/[.05] ' +
+              (isMobile ? 'px-3 py-3' : 'px-4 py-3')
+            }
+          >
             <span className="flex flex-shrink-0 rounded-lg bg-tint-blue p-2 text-salis-blue">
               <Icon name="Info" size={16} />
             </span>

@@ -440,10 +440,10 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
         estimates_awaiting_halalas: string | number
         invoices_outstanding: number
         outstanding_halalas: string | number
-        invoices_total: number
-        invoices_settled: number
-        paid_halalas: string | number
         upcoming_appointments: number
+        invoices_total: number
+        paid_halalas: string | number
+        invoices_settled: number
       }>(
         tx,
         sql`select
@@ -456,18 +456,18 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
               -- balance the invoice, payment and finance-report routes all use;
               -- applied credit reduced the receivable just as a payment did.
               (select coalesce(sum(total_halalas - paid_halalas - credit_applied_halalas), 0)::bigint from invoices where deleted_at is null and status in ('unpaid','partial','overdue')) as outstanding_halalas,
-              -- The customer app's Payments tiles (F-120). Each is one aggregate
-              -- over every invoice the customer's own scope lets them see, so a
-              -- total reaches past the first page of the invoice list, and none
-              -- names the caller. Settled is paid or credited: closed, with
-              -- nothing left to pay. A draft, a document awaiting or refused by
-              -- ZATCA and a cancelled draft are neither outstanding nor settled.
+              (select count(*)::int from appointments where deleted_at is null and scheduled_date >= current_date and status in ('confirmed','awaiting')) as upcoming_appointments,
+              -- The Payments screen's tiles: every invoice the customer holds,
+              -- what they have paid across all of them, and how many are paid
+              -- in full. Summed here, not over the page of cards the screen
+              -- shows (F-120). Settled is paid or credited: closed, with nothing
+              -- left to pay, so a fully credited invoice is not dropped from both
+              -- the outstanding and the settled tile. A draft, a ZATCA-pending or
+              -- refused document and a cancelled draft are neither. Paid is what
+              -- the customer actually paid; an applied credit note is not in it.
               (select count(*)::int from invoices where deleted_at is null) as invoices_total,
-              (select count(*)::int from invoices where deleted_at is null and status in ('paid','credited')) as invoices_settled,
-              -- What the customer has actually paid, on settled and part-paid
-              -- invoices alike. An applied credit note is not a payment.
               (select coalesce(sum(paid_halalas), 0)::bigint from invoices where deleted_at is null) as paid_halalas,
-              (select count(*)::int from appointments where deleted_at is null and scheduled_date >= current_date and status in ('confirmed','awaiting')) as upcoming_appointments`,
+              (select count(*)::int from invoices where deleted_at is null and status in ('paid','credited')) as invoices_settled`,
       )
 
       const jobs = await rows<{ id: string; code: string; vehicle_label: string; status: string; stage: string; updated_at: Date }>(
@@ -504,10 +504,10 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
           estimatesAwaitingHalalas: num(counts?.estimates_awaiting_halalas),
           invoicesOutstanding: num(counts?.invoices_outstanding),
           outstandingHalalas: num(counts?.outstanding_halalas),
-          invoicesTotal: num(counts?.invoices_total),
-          invoicesSettled: num(counts?.invoices_settled),
-          paidHalalas: num(counts?.paid_halalas),
           upcomingAppointments: num(counts?.upcoming_appointments),
+          invoicesTotal: num(counts?.invoices_total),
+          paidHalalas: num(counts?.paid_halalas),
+          invoicesSettled: num(counts?.invoices_settled),
         } satisfies PortalCustomerSummaryCounts,
         jobs: jobs.map((j) => ({
           id: j.id,

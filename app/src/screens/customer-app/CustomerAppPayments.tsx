@@ -1,17 +1,20 @@
 import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Bilingual } from '@/components/ui/Bilingual'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { MonoId } from '@/components/ui/MonoId'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Money, VatLine } from '@/components/ui/Money'
 import { usePagedCollection, type RowOf } from '@/data/useCollection'
-import { RepositoryError, portalApi, type CustomerSummary } from '@/data/repository'
 import { InvoiceStatusBadge } from '@/screens/registry/badges'
 import { derived, UNKNOWN } from '@/screens/registry/writes'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
-import { AppNotice } from './bits'
+import { AGGREGATE_GAP } from '@/screens/accounting/reporting'
+import { portalApi, type CustomerSummary } from '@/data/repository'
 
 /** The customer's payment history, read through the repository seam.
  *
@@ -22,16 +25,6 @@ import { AppNotice } from './bits'
  *  computed; a customer's *own* payment history was not the concept it
  *  showed.
  *
- *  The four tiles are not read off the cards. The cards are one page of
- *  `GET /invoices`; Total Paid and the invoice counts come from
- *  `GET /portal/customer/summary`, where the server counts and sums in SQL
- *  over every invoice the signed-in customer can see (F-120). They used to
- *  be added up in the browser from the page on screen, so a customer with
- *  more than one page of invoices was shown a total that quietly stopped at
- *  row 25. The two reads stay independent: when the summary fails the cards
- *  stay, the tiles say the totals are unavailable, and nothing is added up
- *  from the page.
- *
  *  This is invoice-level, not payment-transaction-level. `payments` (the
  *  individual charges an invoice can carry more than one of) is not scoped
  *  to a customer anywhere in this system yet — no `customer_id` column, no
@@ -41,6 +34,14 @@ import { AppNotice } from './bits'
  *  what a customer needs to answer "what have I paid, what do I still owe" —
  *  server-computed, per record — so that is what this shows instead of a
  *  fabricated one.
+ *
+ *  The four tiles come from `GET /portal/customer/summary` (F-120), summed in
+ *  SQL over the customer's whole ledger, never added up from the page of
+ *  cards below: a customer with more invoices than one page holds would
+ *  otherwise see a Total Paid short by every invoice past the first page.
+ *  The read shares the Portal Dashboard's query key. Until it answers, and
+ *  in a build with no API, the tiles show the "not known" mark rather than a
+ *  figure the browser made up.
  *
  *  Saved payment methods (cards) are a card-vaulting integration this system
  *  does not have — `/stripe-payment-processing` is its own, separately
@@ -55,90 +56,14 @@ type Invoice = RowOf<'invoices'> & {
   svc?: string | null
 }
 
-/** The read the tiles come from: one SQL aggregate over every invoice the
- *  signed-in customer can see, so it reaches past the page of cards below. A
- *  build with no API cannot make it, and says so by name. */
-const SUMMARY_READ = 'GET /portal/customer/summary'
-
 function AggregateNote() {
   const { t } = usePreferences()
   return (
     <p className="flex items-start gap-1.5 text-xs text-muted">
       <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
       {t('Server aggregate:')}{' '}
-      <span dir="ltr" translate="no" className="font-mono text-body">{SUMMARY_READ}</span>
+      <span dir="ltr" translate="no" className="font-mono text-body">{AGGREGATE_GAP.sales}</span>
     </p>
-  )
-}
-
-/** What the summary answers about the customer's invoices. The money stays
- *  integer halalas here — the one division is `<Money>`'s, at display. */
-interface InvoiceTotals {
-  paidHalalas: number
-  invoicesTotal: number
-  invoicesOutstanding: number
-  invoicesSettled: number
-}
-
-/** A figure the server sent as a whole number — a halala amount or a count. */
-function whole(n: number | undefined): n is number {
-  return typeof n === 'number' && Number.isSafeInteger(n)
-}
-
-/** The four figures of a summary's `counts`, or `undefined` when they are not
- *  all there as whole numbers.
- *
- *  `undefined` means *not known*: the read has not answered, or failed. A
- *  real 0 is kept — a customer with no invoices has paid nothing and owns no
- *  invoice, and that is an answer, not a gap. The shape is checked rather
- *  than trusted because a field that is simply missing must never reach
- *  `<Money>`: `BigInt(undefined)` throws, and that would take the invoice
- *  cards down with the tiles. */
-function invoiceTotals(counts: Partial<InvoiceTotals> | undefined): InvoiceTotals | undefined {
-  if (
-    !counts ||
-    !whole(counts.paidHalalas) ||
-    !whole(counts.invoicesTotal) ||
-    !whole(counts.invoicesOutstanding) ||
-    !whole(counts.invoicesSettled)
-  ) {
-    return undefined
-  }
-  return {
-    paidHalalas: counts.paidHalalas,
-    invoicesTotal: counts.invoicesTotal,
-    invoicesOutstanding: counts.invoicesOutstanding,
-    invoicesSettled: counts.invoicesSettled,
-  }
-}
-
-/** The four tiles. Each value is the server's figure for *every* invoice the
- *  customer can see, or the em dash while it is not known; a figure is pinned
- *  LTR so an Arabic session reads `24,500.00` and `31` left to right.
- *
- *  Each tile is a named group, as `KpiCard`'s are, so a figure is announced
- *  with the label it belongs to. */
-function TotalsTiles({ totals, pending }: { totals: InvoiceTotals | undefined; pending: boolean }) {
-  const { t } = usePreferences()
-  const count = (n: number | undefined) => <span dir="ltr">{n === undefined ? UNKNOWN : n}</span>
-  const tiles = [
-    { label: t('Total Paid'), value: totals ? <Money halalas={totals.paidHalalas} /> : UNKNOWN, icon: 'DollarSign', attention: false },
-    { label: t('Invoices'), value: count(totals?.invoicesTotal), icon: 'Receipt', attention: false },
-    { label: t('Outstanding'), value: count(totals?.invoicesOutstanding), icon: 'Clock', attention: (totals?.invoicesOutstanding ?? 0) > 0 },
-    { label: t('Settled'), value: count(totals?.invoicesSettled), icon: 'CheckCircle', attention: false },
-  ]
-  return (
-    <div className="grid grid-cols-2 gap-3" aria-busy={pending}>
-      {tiles.map((tile) => (
-        <Card key={tile.label} role="group" aria-label={tile.label} dense tint={tile.attention ? 'orange' : undefined}>
-          <div className="flex items-center gap-2 text-muted">
-            <Icon name={tile.icon} size={14} aria-hidden />
-            <span className="text-xs font-medium">{tile.label}</span>
-          </div>
-          <p className="m-0 mt-1.5 font-mono text-lg font-bold text-heading">{tile.value}</p>
-        </Card>
-      ))}
-    </div>
   )
 }
 
@@ -219,48 +144,55 @@ function InvoiceCard({ invoice }: { invoice: Invoice }) {
 
 export function CustomerAppPayments() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const { data, isLoading, isError, error, refetch } = usePagedCollection('invoices')
   const rows = (data?.rows ?? []) as readonly Invoice[]
-
-  /* The tiles' own read. It shares the portal dashboard's cache key, so those
-   * screens read one answer — and it is not tied to the cards' read above:
-   * either can load, fail or retry without the other. */
   const summary = useQuery<CustomerSummary>({
     queryKey: ['portal', 'customer', 'summary'],
     queryFn: () => portalApi!.customerSummary(),
     enabled: portalApi !== null,
+    retry: false,
   })
-  const totals = invoiceTotals(summary.data?.counts)
-  /* A summary that answered without the figures (an older server, say) is as
-   * unreadable as one that failed. A failed refetch keeps the last good
-   * figures on screen rather than wiping them. */
-  const unreadable = summary.isError || (summary.data !== undefined && totals === undefined)
-  const pending = portalApi !== null && totals === undefined && !unreadable
+  const counts = summary.data?.counts
 
-  const totalsNote =
-    portalApi === null ? (
-      <AggregateNote />
-    ) : totals ? (
-      <AppNotice>{t('Totals are summed by the server over every invoice on your account.')}</AppNotice>
-    ) : unreadable ? (
-      /* Said outright, because the em dashes alone read as "nothing to show":
-       * the tiles are unknown, not zero, and the cards below are unaffected. */
-      <ErrorState
-        title={t('Totals unavailable')}
-        description={
-          summary.error instanceof RepositoryError && summary.error.status === 403
-            ? t('This is only visible to the customer account it belongs to.')
-            : t('The invoice totals could not be read.')
-        }
-        onRetry={() => void summary.refetch()}
-      />
-    ) : null
+  const kpis = [
+    {
+      label: t('Total Paid'),
+      value: counts ? <Money halalas={counts.paidHalalas} /> : UNKNOWN,
+      icon: 'DollarSign',
+    },
+    { label: t('Invoices'), value: counts ? String(counts.invoicesTotal) : UNKNOWN, icon: 'Receipt' },
+    {
+      label: t('Outstanding'),
+      value: counts ? String(counts.invoicesOutstanding) : UNKNOWN,
+      icon: 'Clock',
+      attention: (counts?.invoicesOutstanding ?? 0) > 0,
+    },
+    { label: t('Settled'), value: counts ? String(counts.invoicesSettled) : UNKNOWN, icon: 'CheckCircle' },
+  ]
 
   return (
-    <div className="flex animate-fade-up flex-col gap-3 motion-reduce:animate-none">
-      <Bilingual en="Payments" as="h1" size="md" className="block font-display text-lg" />
-      <TotalsTiles totals={totals} pending={pending} />
-      {totalsNote}
+    <div className={`flex animate-fade-up flex-col motion-reduce:animate-none ${isMobile ? 'gap-3' : 'gap-6'}`}>
+      {/* A phone gets the compact header and a 2-up tile grid with one invoice
+       * card per row; a wide screen gets the page header, the four tiles in a
+       * row and the invoice cards side by side. Same reads, same cards. */}
+      {isMobile ? (
+        <MobilePageHeader icon="CreditCard" title={t('Payments')} subtitle={t('Payment History')} />
+      ) : (
+        <PageHeader icon="CreditCard" title={t('Payments')} titleEn="Payments" subtitle={t('Payment History')} />
+      )}
+      <div className={isMobile ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-2 gap-4 xl:grid-cols-4'}>
+        {kpis.map((k) => (
+          <Card key={k.label} dense tint={k.attention ? 'orange' : undefined}>
+            <div className="flex items-center gap-2 text-muted">
+              <Icon name={k.icon} size={14} aria-hidden />
+              <span className="text-xs font-medium">{k.label}</span>
+            </div>
+            <p className="m-0 mt-1.5 font-mono text-lg font-bold text-heading">{k.value}</p>
+          </Card>
+        ))}
+      </div>
+      <AggregateNote />
       <PaymentMethodsGap />
 
       <Bilingual en="Payment History" as="h2" className="mt-1 block" />
@@ -277,7 +209,9 @@ export function CustomerAppPayments() {
           />
         </Card>
       ) : (
-        rows.map((inv, index) => <InvoiceCard key={inv._id ?? `${inv.id}-${index}`} invoice={inv} />)
+        <div className={isMobile ? 'flex flex-col gap-3' : 'grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'}>
+          {rows.map((inv, index) => <InvoiceCard key={inv._id ?? `${inv.id}-${index}`} invoice={inv} />)}
+        </div>
       )}
     </div>
   )

@@ -72,18 +72,18 @@ export function DiagnosticReport() {
    *  rather than reading as one job's diagnostics. */
   const [params] = useSearchParams()
   const scope = params.get('jobCardId') ?? params.get('id') ?? ''
-  /* The read is scoped server-side when a card is named, so the scoping is
-   *  the server's work and not a page of a tenant's whole diagnostic set.
-   *  The guard below is the second half: a row that names another card, or
-   *  names none, is never presented as this card's finding — which is what
-   *  keeps the report honest on a build whose server has not been migrated
-   *  yet and ignores the filter. */
-  const scoped = scope ? { filter: { jobCardId: scope } } : undefined
-  const stages = useCollection('diagStages', scoped)
-  const findings = useCollection('diagFindings', scoped)
-  const parts = useCollection('diagParts', scoped)
-  const labour = useCollection('diagLabour', scoped)
-  const copies = useCollection('diagCopies', scoped)
+  /* No `filter[jobCardId]` goes to the server: no diagnostic collection
+   *  carries a job-card link in the contract or the registry yet, and the
+   *  API answers a filter it does not know with a 400, which would fail all
+   *  five reads. The scoping is the guard below: a row that names another
+   *  card, or names none, is never presented as this card's finding. The
+   *  server-side filter waits on `job_card_id` reaching the contract, the
+   *  schema and the registry's `filterable` fields. */
+  const stages = useCollection('diagStages')
+  const findings = useCollection('diagFindings')
+  const parts = useCollection('diagParts')
+  const labour = useCollection('diagLabour')
+  const copies = useCollection('diagCopies')
 
   const anyError =
     stages.isError || findings.isError || parts.isError || labour.isError || copies.isError

@@ -4,7 +4,8 @@ import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { procurementInsights, type PriceCompareQuotation, type PriceCompareRequest } from '@/data/repository'
@@ -25,6 +26,13 @@ import { DateCell, Halalas, LiveOnlyNotice, SourceNote } from './insights'
  *  because nothing records what the price would otherwise have been. */
 function RequestCard({ request, lastPriceIncluded }: { request: PriceCompareRequest; lastPriceIncluded: boolean }) {
   const { t } = usePreferences()
+  /* The shortest lead time any member quoted — marked beside the server's own
+   * `lowest` flag so the cheapest and the fastest offer both stand out. */
+  const leadTimes = request.quotations.flatMap((q) => (q.leadTimeDays == null ? [] : [q.leadTimeDays]))
+  const fastestDays = leadTimes.length > 0 ? Math.min(...leadTimes) : null
+  const isFastest = (q: PriceCompareQuotation) => fastestDays !== null && q.leadTimeDays === fastestDays
+  const lowestBadge = <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t('Lowest')}</Badge>
+  const fastestBadge = <Badge background="var(--tint-bright)" color="var(--salis-bright-ink)">{t('Fastest')}</Badge>
 
   const columns: Column<PriceCompareQuotation>[] = [
     { header: t('Quotation'), cell: (q) => q.code, code: true },
@@ -34,7 +42,7 @@ function RequestCard({ request, lastPriceIncluded }: { request: PriceCompareRequ
       cell: (q) => (
         <span className="inline-flex items-center gap-2">
           <Halalas value={q.unitPriceHalalas} />
-          {q.lowest ? <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t('Lowest')}</Badge> : null}
+          {q.lowest ? lowestBadge : null}
         </span>
       ),
     },
@@ -47,7 +55,15 @@ function RequestCard({ request, lastPriceIncluded }: { request: PriceCompareRequ
         </span>
       ),
     },
-    { header: t('Lead Time'), cell: (q) => (q.leadTimeDays == null ? '—' : `${q.leadTimeDays} ${t('days')}`) },
+    {
+      header: t('Lead Time'),
+      cell: (q) => (
+        <span className="inline-flex items-center gap-2">
+          {q.leadTimeDays == null ? '—' : `${q.leadTimeDays} ${t('days')}`}
+          {isFastest(q) ? fastestBadge : null}
+        </span>
+      ),
+    },
     { header: t('Condition'), cell: (q) => <NetworkBadge dictionary="condition" value={q.condition} /> },
     { header: t('Warranty'), cell: (q) => (q.warrantyMonths == null ? '—' : `${q.warrantyMonths} ${t('months')}`) },
     { header: t('Status'), cell: (q) => <NetworkBadge dictionary="quotationStatus" value={q.status} /> },
@@ -91,11 +107,25 @@ function RequestCard({ request, lastPriceIncluded }: { request: PriceCompareRequ
         mobileCard={(q) => (
           <>
             <MobileCardHeader title={q.memberName} trailing={<NetworkBadge dictionary="quotationStatus" value={q.status} />} />
+            {q.lowest || isFastest(q) ? (
+              <div className="flex flex-wrap gap-2">
+                {q.lowest ? lowestBadge : null}
+                {isFastest(q) ? fastestBadge : null}
+              </div>
+            ) : null}
             <MobileCardRow label={t('Unit Price')}>
-              <Halalas value={q.unitPriceHalalas} /> {q.lowest ? t('Lowest') : ''}
+              <Halalas value={q.unitPriceHalalas} />
             </MobileCardRow>
-            <MobileCardRow label={t('Available')}>{q.qtyAvailable}</MobileCardRow>
+            <MobileCardRow label={t('Available')}>
+              <span className="inline-flex items-center gap-2">
+                {q.qtyAvailable}
+                {!q.coversQty ? <Badge background="var(--tint-orange)" color="var(--salis-orange)">{t('Short')}</Badge> : null}
+              </span>
+            </MobileCardRow>
             <MobileCardRow label={t('Lead Time')}>{q.leadTimeDays == null ? '—' : `${q.leadTimeDays} ${t('days')}`}</MobileCardRow>
+            <MobileCardRow label={t('Condition')}>
+              <NetworkBadge dictionary="condition" value={q.condition} />
+            </MobileCardRow>
           </>
         )}
       />
@@ -105,13 +135,18 @@ function RequestCard({ request, lastPriceIncluded }: { request: PriceCompareRequ
 
 export function PurchaseAgentPriceCompare() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const compare = useQuery({
     queryKey: ['procurement', 'price-compare'],
     queryFn: () => procurementInsights!.priceCompare(),
     enabled: procurementInsights !== null,
   })
 
-  const header = <PageHeader icon="Scale" title={t('Price Compare')} subtitle={t('Quotations side by side, per request')} />
+  const header = isMobile ? (
+    <MobilePageHeader icon="Scale" title="Price Compare" subtitle="Quotations side by side, per request" />
+  ) : (
+    <PageHeader icon="Scale" title={t('Price Compare')} subtitle={t('Quotations side by side, per request')} />
+  )
 
   if (procurementInsights === null) {
     return (

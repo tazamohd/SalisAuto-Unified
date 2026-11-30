@@ -5,10 +5,14 @@ import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { DataTable, type Column, EmptyState } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { Input } from '@/components/ui/Input'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
   MobileCardHeader,
   MobileCardRow,
+  MobileFilterDrawer,
+  MobilePageHeader,
+  MobileTotals,
 } from '@/components/shell/MobileShell'
 import { usePagedCollection, type RowOf } from '@/data/useCollection'
 import { fromHalalas } from '@/screens/finance/money'
@@ -56,6 +60,7 @@ const EXPENSE_TONE: Record<string, StatusTone> = {
 
 export function ExpenseTracking() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const [query, setQuery] = useState('')
   const expenses = usePagedCollection('expenses')
 
@@ -98,31 +103,53 @@ export function ExpenseTracking() {
     } },
   ]
 
+  /* The search box: inline on desktop, in the header's filter drawer on a
+   * phone, so the expense cards start at the top of the scroll. */
+  const controls = (
+    <div className="flex flex-wrap items-end gap-3">
+      <label className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-muted">{t('Search')}</span>
+        <Input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t('ID, category or vendor')}
+          aria-label={t('Search expenses')}
+          inputSize="sm"
+        />
+      </label>
+    </div>
+  )
+
   if (expenses.isLoading) return <Loading label={t('Loading expenses…')} />
   if (expenses.isError) return <ErrorState description={expenses.error?.message} onRetry={() => void expenses.refetch()} />
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <FeatureHeader
-        icon="Receipt"
-        title={t('Expense Tracking')}
-        subtitle={t('Track and approve expense submissions')}
-      />
-      <StatRow stats={stats} />
-
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1">
-          <span className="text-xs font-medium text-muted">{t('Search')}</span>
-          <Input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('ID, category or vendor')}
-            aria-label={t('Search expenses')}
-            inputSize="sm"
+      {isMobile ? (
+        <>
+          <MobilePageHeader
+            icon="Receipt"
+            title="Expense Tracking"
+            subtitle={t('Track and approve expense submissions')}
+            actions={<MobileFilterDrawer label="Filters">{controls}</MobileFilterDrawer>}
           />
-        </label>
-      </div>
+          <MobileTotals
+            label="Totals"
+            items={stats.map((stat) => ({ label: stat.label, value: stat.value, attention: stat.tone === 'warning' }))}
+          />
+        </>
+      ) : (
+        <>
+          <FeatureHeader
+            icon="Receipt"
+            title={t('Expense Tracking')}
+            subtitle={t('Track and approve expense submissions')}
+          />
+          <StatRow stats={stats} />
+          {controls}
+        </>
+      )}
 
       <DataTable
         caption="Expense submissions"

@@ -587,29 +587,20 @@ export interface PortalMessage {
   createdAt: string | null
 }
 
-/** `GET /portal/customer/summary`, live only. `counts` is transcribed from
- *  packages/contract/src/entities/portal.ts (portalCustomerSummaryCounts):
- *  every figure is one SQL aggregate over the signed-in customer's own rows,
- *  so it reaches every invoice they can see and never another customer's. */
 export interface CustomerSummary {
   counts: {
     activeJobs: number
     readyJobs: number
     estimatesAwaiting: number
     estimatesAwaitingHalalas: number
-    /** Every one of the customer's invoices that is not deleted, any status
-     *  — the ones past the first page of the invoice list included. */
-    invoicesTotal: number
-    /** The invoices that can still be paid: `unpaid`, `partial` or `overdue`. */
     invoicesOutstanding: number
-    /** `total − paid − credit_applied` over those, in integer halalas. */
     outstandingHalalas: number
-    /** The invoices closed with nothing left to pay: `paid` or `credited`. */
-    invoicesSettled: number
-    /** What the customer has actually paid, in integer halalas, summed over
-     *  every one of their invoices. An applied credit note is not in it. */
-    paidHalalas: number
     upcomingAppointments: number
+    /** Every invoice the customer holds, what they have paid over all of
+     *  them, and how many are paid in full (the Payments screen's tiles). */
+    invoicesTotal: number
+    paidHalalas: number
+    invoicesSettled: number
   }
   jobs: Array<{ id: string; code: string; vehicle: string; status: string; stage: string; updatedAt: string | null }>
   nextAppointment: { date: string; time: string; service: string | null } | null

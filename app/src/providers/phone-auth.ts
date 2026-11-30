@@ -1,4 +1,4 @@
-import { normalizeLoginPhone } from '@contract/auth'
+import { normalizeLoginPhone, type OtpChannelAvailability } from '@contract/auth'
 import { API_URL } from '@/data/repository'
 import { authFetch, errorCode, errorMessage } from './auth-fetch'
 
@@ -11,6 +11,7 @@ export type RequestPhoneCodeResult =
 export async function requestPhoneSignInCode(
   phone: string,
   locale: 'ar' | 'en',
+  via: 'sms' | 'whatsapp' = 'sms',
 ): Promise<RequestPhoneCodeResult> {
   const destination = normalizeLoginPhone(phone)
   if (!destination) {
@@ -25,7 +26,7 @@ export async function requestPhoneSignInCode(
   }
   const result = await authFetch('/request-otp', {
     method: 'POST',
-    body: JSON.stringify({ channel: 'sms', destination, locale, purpose: 'login' }),
+    body: JSON.stringify({ channel: via, destination, locale, purpose: 'login' }),
   })
   if (!result.ok) {
     return {
@@ -40,4 +41,17 @@ export async function requestPhoneSignInCode(
   }
   const body = result.body as { resendAfterSeconds?: number }
   return { ok: true, resendAfterSeconds: body.resendAfterSeconds ?? 0 }
+}
+
+/** Which delivery channels the server can carry a code on right now
+ *  (`GET /auth/providers` → `otpChannels`). Null when there is no API, the
+ *  server could not be reached, or it predates the field — the picker then
+ *  offers every channel and the server's own refusal says which one failed. */
+export async function fetchOtpChannels(): Promise<OtpChannelAvailability | null> {
+  if (API_URL === '') return null
+  const result = await authFetch('/providers', { method: 'GET' })
+  if (!result.ok) return null
+  const channels = (result.body as { otpChannels?: Partial<OtpChannelAvailability> } | null)?.otpChannels
+  if (!channels) return null
+  return { sms: channels.sms === true, whatsapp: channels.whatsapp === true, email: channels.email === true }
 }

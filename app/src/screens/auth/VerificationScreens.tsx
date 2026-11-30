@@ -19,6 +19,10 @@ import { AuthBrandPanel } from './AuthBrandPanel'
 import { EnglishPair } from './EnglishPair'
 import { formatCountdown } from './firstRun'
 import { OneTimeCodeInput } from './OneTimeCodeInput'
+import { OtpChannelPicker, firstOffered, useOtpChannels } from './OtpChannelPicker'
+
+/** The ways a code can reach a phone; an email address has only one. */
+const PHONE_CHANNELS = ['sms', 'whatsapp'] as const
 import { resendRefusal, secondFactorRefusal, verifyRefusal, type CodeRefusal } from './otpRefusal'
 
 const CODE_LENGTH = 6
@@ -115,9 +119,10 @@ const postJson = (path: string, body: unknown) =>
  *  the account. The second state keeps the board's heading and shows the
  *  branch region as not available, then continues where it always did.
  *
- *  The board's "Send via WhatsApp" and "last sign-in" panels are drawn the
- *  same way: no WhatsApp provider is configured, and the last sign-in is read
- *  from a session this visitor does not have. */
+ *  The board's "Send via WhatsApp" is the shared channel picker on the
+ *  resend: a phone destination can be re-sent by SMS or WhatsApp, offered as
+ *  the server reports each one configured. The "last sign-in" panel is drawn
+ *  as not available: it is read from a session this visitor does not have. */
 export function OTPVerification() {
   const { t, rtl } = usePreferences()
   const toast = useToast()
@@ -133,6 +138,10 @@ export function OTPVerification() {
   const [verified, setVerified] = useState(false)
   const [localCode, setLocalCode] = useState(() => (live ? null : issueLocalCode()))
   const inFlight = useRef(false)
+  const toEmail = destination?.includes('@') ?? false
+  const otpChannels = useOtpChannels(live && !toEmail)
+  const [phoneChannel, setPhoneChannel] = useState<(typeof PHONE_CHANNELS)[number]>('sms')
+  const resendChannel = firstOffered(PHONE_CHANNELS, otpChannels, phoneChannel)
 
   useEffect(() => {
     if (cooldown <= 0) return
@@ -200,7 +209,7 @@ export function OTPVerification() {
       return
     }
     const response = await postJson('auth/request-otp', {
-      channel: destination.includes('@') ? 'email' : 'sms',
+      channel: toEmail ? 'email' : resendChannel,
       destination,
     }).catch(() => null)
     if (!response || !response.ok) {
@@ -215,7 +224,7 @@ export function OTPVerification() {
     }
     setCooldown(RESEND_SECONDS)
     toast.show({ title: t('Resend Code'), description: t('A new code is on its way.') })
-  }, [destination, live, t, toast])
+  }, [destination, live, resendChannel, t, toast, toEmail])
 
   const back = (
     <Link to="/login" className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold">
@@ -340,10 +349,16 @@ export function OTPVerification() {
                 {cooldown > 0 ? t('A new code can be requested when the timer ends.') : t('You can request a new code now.')}
               </span>
 
-              <NotAvailable
-                title="Send via WhatsApp"
-                reason="No WhatsApp provider is configured, so the code cannot be sent by WhatsApp."
-              />
+              {live && destination && !toEmail ? (
+                <OtpChannelPicker
+                  name="resend-code-channel"
+                  options={PHONE_CHANNELS}
+                  value={resendChannel}
+                  onChange={setPhoneChannel}
+                  availability={otpChannels}
+                  disabled={cooldown > 0}
+                />
+              ) : null}
 
               <p className="m-0 text-xs text-muted">{t('We never ask for this code by phone.')}</p>
             </>

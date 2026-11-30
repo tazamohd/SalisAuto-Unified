@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState, ReadOnlyNotice } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -25,6 +26,7 @@ export function PartsNetworkOrders() {
   const update = useUpdate('partsNetworkOrders')
   const [page, setPage] = useState(1)
   const [busyId, setBusyId] = useState<string | null>(null)
+  const isMobile = useIsMobile()
 
   const mayEdit = can('network', 'e')
 
@@ -93,6 +95,49 @@ export function PartsNetworkOrders() {
     }
   }
 
+  /* The status moves an order allows. Small, in a row, in the desktop table;
+   * full width at thumb height, stacked, on a phone card. */
+  const orderActions = (o: NetworkOrder, size: 'sm' | 'lg') => (
+    <>
+      {o.status === 'placed' ? (
+        <Button
+          size={size}
+          variant="subtle"
+          className={size === 'lg' ? 'w-full' : undefined}
+          onClick={() => void move(o, 'shipped', 'Order marked as shipped')}
+          disabled={busyId === rowId(o)}
+        >
+          <Icon name="Truck" size={13} />
+          {t('Mark Shipped')}
+        </Button>
+      ) : null}
+      {o.status === 'shipped' ? (
+        <Button
+          size={size}
+          variant="subtle"
+          className={size === 'lg' ? 'w-full' : undefined}
+          onClick={() => void move(o, 'received', 'Order marked as received')}
+          disabled={busyId === rowId(o)}
+        >
+          <Icon name="Check" size={13} />
+          {t('Mark Received')}
+        </Button>
+      ) : null}
+      {o.status === 'placed' || o.status === 'shipped' ? (
+        <Button
+          size={size}
+          variant="subtle"
+          className={size === 'lg' ? 'w-full' : undefined}
+          onClick={() => void move(o, 'cancelled', 'Order cancelled')}
+          disabled={busyId === rowId(o)}
+        >
+          <Icon name="X" size={13} />
+          {t('Cancel')}
+        </Button>
+      ) : null}
+    </>
+  )
+
   const columns: Column<NetworkOrder>[] = [
     { header: 'Order', cell: (o) => <span dir="ltr">{o.code}</span> },
     { header: 'Member', cell: (o) => o.memberName },
@@ -126,41 +171,7 @@ export function PartsNetworkOrders() {
           {
             header: 'Actions',
             cell: (o: NetworkOrder) => (
-              <div className="flex items-center gap-2">
-                {o.status === 'placed' ? (
-                  <Button
-                    size="sm"
-                    variant="subtle"
-                    onClick={() => void move(o, 'shipped', 'Order marked as shipped')}
-                    disabled={busyId === rowId(o)}
-                  >
-                    <Icon name="Truck" size={13} />
-                    {t('Mark Shipped')}
-                  </Button>
-                ) : null}
-                {o.status === 'shipped' ? (
-                  <Button
-                    size="sm"
-                    variant="subtle"
-                    onClick={() => void move(o, 'received', 'Order marked as received')}
-                    disabled={busyId === rowId(o)}
-                  >
-                    <Icon name="Check" size={13} />
-                    {t('Mark Received')}
-                  </Button>
-                ) : null}
-                {o.status === 'placed' || o.status === 'shipped' ? (
-                  <Button
-                    size="sm"
-                    variant="subtle"
-                    onClick={() => void move(o, 'cancelled', 'Order cancelled')}
-                    disabled={busyId === rowId(o)}
-                  >
-                    <Icon name="X" size={13} />
-                    {t('Cancel')}
-                  </Button>
-                ) : null}
-              </div>
+              <div className="flex items-center gap-2">{orderActions(o, 'sm')}</div>
             ),
           },
         ]
@@ -173,11 +184,15 @@ export function PartsNetworkOrders() {
 
   return (
     <>
-      <FeatureHeader
-        icon="ShoppingCart"
-        title={t('Orders')}
-        subtitle={t('Parts ordered through the network')}
-      />
+      {isMobile ? (
+        <MobilePageHeader icon="ShoppingCart" title="Orders" subtitle="Parts ordered through the network" />
+      ) : (
+        <FeatureHeader
+          icon="ShoppingCart"
+          title={t('Orders')}
+          subtitle={t('Parts ordered through the network')}
+        />
+      )}
 
       <StatRow stats={stats} />
 
@@ -206,8 +221,27 @@ export function PartsNetworkOrders() {
               title={orderPartsLabel(o, t)}
               trailing={<NetworkBadge dictionary="orderStatus" value={o.status} />}
             />
+            <MobileCardRow label={t('Order')}>
+              <span dir="ltr" className="font-mono text-[12px]">
+                {o.code}
+              </span>
+            </MobileCardRow>
             <MobileCardRow label={t('Member')}>{o.memberName}</MobileCardRow>
-            <MobileCardRow label={t('Total')}>{o.total}</MobileCardRow>
+            <MobileCardRow label={t('Direction')}>{t(o.direction === 'outbound' ? 'We buy' : 'We fulfil')}</MobileCardRow>
+            <MobileCardRow label={t('Total')}>
+              <span dir="ltr">{o.total}</span>
+            </MobileCardRow>
+            <MobileCardRow label={t('Expected')}>{o.expectedAt ?? '—'}</MobileCardRow>
+            {o.trackingRef ? (
+              <MobileCardRow label={t('Tracking')}>
+                <span dir="ltr" className="font-mono text-[12px]">
+                  {o.trackingRef}
+                </span>
+              </MobileCardRow>
+            ) : null}
+            {mayEdit && (o.status === 'placed' || o.status === 'shipped') ? (
+              <div className="flex flex-col gap-2">{orderActions(o, 'lg')}</div>
+            ) : null}
           </>
         )}
         empty={

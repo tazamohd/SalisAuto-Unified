@@ -576,8 +576,10 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
 
     return withTenant(deps.db, principal, async (tx) => {
       const rows: Record<string, unknown>[] = []
-      for (const id of body.data.ids) {
-        const before = await findOne(tx, def, id)
+      const befores: Record<string, unknown>[] = []
+      for (const id of body.data.ids) befores.push(await findOne(tx, def, id))
+      await writer.beforeBulkUpdate?.({ tx, principal }, parsed, befores)
+      for (const before of befores) {
         const columns = await writer.toColumns(parsed, { tx, principal }, before)
         const after = await applyUpdate(tx, def, {
           id: String(before.id),

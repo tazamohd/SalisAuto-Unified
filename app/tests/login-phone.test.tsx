@@ -105,7 +105,54 @@ describe('Login — mobile OTP', () => {
     await user.click(screen.getByRole('button', { name: 'Send code' }))
 
     expect(await screen.findByText('Enter a valid mobile number, including the country code.')).toBeInTheDocument()
-    expect(fetchMock).not.toHaveBeenCalled()
+    /* The picker reads channel availability on mount; no code may be asked for. */
+    expect(requestCall('/auth/request-otp')).toBeUndefined()
+  })
+
+  it('sends the login code by WhatsApp when the reader picks it', async () => {
+    const base = fetchMock.getMockImplementation()!
+    fetchMock.mockImplementation((url: unknown, init?: RequestInit) =>
+      String(url).endsWith('/auth/providers')
+        ? json({ providers: [], otpChannels: { sms: true, whatsapp: true, email: true } })
+        : base(url, init),
+    )
+    const user = userEvent.setup()
+    mount()
+    await user.click(screen.getByRole('tab', { name: 'Mobile number' }))
+    await user.type(screen.getByRole('textbox', { name: 'Mobile number' }), '0551234567')
+    await user.click(await screen.findByRole('radio', { name: 'WhatsApp' }))
+    await user.click(screen.getByRole('button', { name: 'Send code' }))
+
+    expect(await screen.findByText(/sent to your WhatsApp on/)).toBeInTheDocument()
+    const request = requestCall('/auth/request-otp')
+    expect(JSON.parse((request?.[1] as RequestInit).body as string)).toEqual({
+      channel: 'whatsapp',
+      destination: '+966551234567',
+      locale: 'en',
+      purpose: 'login',
+    })
+  })
+
+  it('greys out a channel the server cannot carry and opens on one it can', async () => {
+    const base = fetchMock.getMockImplementation()!
+    fetchMock.mockImplementation((url: unknown, init?: RequestInit) =>
+      String(url).endsWith('/auth/providers')
+        ? json({ providers: [], otpChannels: { sms: false, whatsapp: true, email: false } })
+        : base(url, init),
+    )
+    const user = userEvent.setup()
+    mount()
+    await user.click(screen.getByRole('tab', { name: 'Mobile number' }))
+    const sms = await screen.findByRole('radio', { name: 'Text message (SMS)' })
+    await vi.waitFor(() => expect(sms).toBeDisabled())
+    expect(screen.getByRole('radio', { name: 'WhatsApp' })).toBeChecked()
+    expect(screen.getByText('Channels that are greyed out are not set up on this server yet.')).toBeInTheDocument()
+
+    await user.type(screen.getByRole('textbox', { name: 'Mobile number' }), '0551234567')
+    await user.click(screen.getByRole('button', { name: 'Send code' }))
+    await screen.findByLabelText('One-time code')
+    const request = requestCall('/auth/request-otp')
+    expect(JSON.parse((request?.[1] as RequestInit).body as string).channel).toBe('whatsapp')
   })
 
   it('explains an unconfigured SMS provider and keeps the number editable', async () => {

@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TechnicianKB } from '@/screens/workshop/TechnicianKB'
+import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 
 /** The knowledge base is entirely real `kbProcedures` data — search, category
@@ -49,5 +50,54 @@ describe('TechnicianKB', () => {
     const detail = await screen.findByRole('region', { name: 'Repair guide' })
     expect(within(detail).getByText('9')).toBeInTheDocument()
     expect(detail.textContent).not.toContain('undefined')
+  })
+})
+
+/** Section 2 — the knowledge base on a phone (390x844).
+ *
+ *  The wide layout is guide-then-library, and with nothing chosen the guide
+ *  panel is an empty state. Stacked on a phone that empty panel sits between
+ *  the technician and the list, so the phone shows the library until a guide
+ *  is picked and then the guide alone, with a way back. */
+describe('TechnicianKB — the phone composition', () => {
+  afterEach(() => setViewportWidth(1280))
+
+  it('shows the library first, then one guide with a way back', async () => {
+    const user = userEvent.setup()
+    setViewportWidth(390)
+    renderWithProviders(<TechnicianKB />, { role: 'technician' })
+
+    /* The library is the screen: no «Choose a guide» panel above it. */
+    const row = await screen.findByText(/Front brake pad & rotor replacement/)
+    expect(screen.getByRole('radiogroup', { name: 'Repair guides' })).toBeInTheDocument()
+    expect(screen.queryByText('Choose a guide')).not.toBeInTheDocument()
+    /* A 48px search field, not the desktop's 44px one. */
+    expect(screen.getByPlaceholderText(/Search by procedure/).className).toMatch(/h-12/)
+
+    await user.click(row)
+    const detail = await screen.findByRole('region', { name: 'Repair guide' })
+    expect(within(detail).getByText('Torque specification')).toBeInTheDocument()
+    /* The guide replaces the library rather than sitting beside it. */
+    expect(screen.queryByRole('radiogroup', { name: 'Repair guides' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /Back to the library/ }))
+    expect(await screen.findByRole('radiogroup', { name: 'Repair guides' })).toBeInTheDocument()
+  })
+
+  it('keeps both panels and the 44px field on a desktop', async () => {
+    renderWithProviders(<TechnicianKB />, { role: 'technician' })
+    await screen.findByText(/Front brake pad & rotor replacement/)
+    expect(screen.getByText('Choose a guide')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Back to the library/ })).not.toBeInTheDocument()
+    expect(screen.getByPlaceholderText(/Search by procedure/).className).toMatch(/h-11/)
+  })
+
+  it('still shows the empty state on the phone library', async () => {
+    const user = userEvent.setup()
+    setViewportWidth(390)
+    renderWithProviders(<TechnicianKB />, { role: 'technician' })
+    await screen.findByText(/Front brake pad & rotor replacement/)
+    await user.type(screen.getByPlaceholderText(/Search by procedure/), 'zzz-no-such-procedure')
+    expect(await screen.findByText('Nothing matches')).toBeInTheDocument()
   })
 })

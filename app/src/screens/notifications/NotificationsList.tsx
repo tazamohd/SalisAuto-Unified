@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useClampedPage } from '@/lib/useClampedPage'
 import { formatDate } from '@/lib/format'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -106,6 +107,8 @@ export function NotificationsList() {
   const list = usePagedCollection('notifications', { pageSize: PAGE_SIZE, page }, { keepPrevious: true })
   const { isLoading, isError, error, refetch } = list
   const notifications = list.data?.rows ?? []
+  /* Dismissing the last row on the last page steps back a page. */
+  useClampedPage(list, page, PAGE_SIZE, setPage)
 
   /* The unread badge counts every notification, not the ones on this page —
    * and the same whole set "mark all read" has to touch, so the badge and

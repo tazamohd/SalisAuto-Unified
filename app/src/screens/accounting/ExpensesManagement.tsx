@@ -14,7 +14,13 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { usePagedCollection, RepositoryError, type RowOf } from '@/data/useCollection'
 import { financeTotalsApi } from '@/data/repository'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import {
+  MobileCardHeader,
+  MobileCardRow,
+  MobilePageHeader,
+  MobileTotals,
+} from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 
 /** Expenses Management (`/expenses-management`) — the expense ledger, read from
  *  `expenses` (`GET /accounting/expenses`) through the repository seam.
@@ -79,6 +85,7 @@ function countByCategory(rows: readonly { category: string; count: number }[]): 
 
 export function ExpensesManagement() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const { can } = useSession()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -210,14 +217,26 @@ export function ExpensesManagement() {
       : ([] as Column<Expense>[])),
   ]
 
+  /* The phone header is the compact 24/32 one, so the status counts are on
+   * screen without scrolling past a title the width of the viewport. */
+  const header = isMobile ? (
+    <MobilePageHeader
+      icon="CreditCard"
+      title="Expenses Management"
+      subtitle={t('All expense submissions with approval status')}
+    />
+  ) : (
+    <FeatureHeader
+      icon="CreditCard"
+      title={t('Expenses Management')}
+      subtitle={t('All expense submissions with approval status')}
+    />
+  )
+
   if (isError) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        <FeatureHeader
-          icon="CreditCard"
-          title={t('Expenses Management')}
-          subtitle={t('All expense submissions with approval status')}
-        />
+        {header}
         <Card className="p-6">
           <ErrorState description={error?.message} onRetry={() => void refetch()} />
         </Card>
@@ -227,12 +246,15 @@ export function ExpensesManagement() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <FeatureHeader
-        icon="CreditCard"
-        title={t('Expenses Management')}
-        subtitle={t('All expense submissions with approval status')}
-      />
-      <StatRow stats={stats} />
+      {header}
+      {isMobile ? (
+        <MobileTotals
+          label="Totals"
+          items={stats.map((stat) => ({ label: stat.label, value: stat.value, attention: stat.tone === 'warning' }))}
+        />
+      ) : (
+        <StatRow stats={stats} />
+      )}
       <BudgetGap />
 
       <Section title={t('Expenses by category')} subtitle={t('Count of expense claims')}>

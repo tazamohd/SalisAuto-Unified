@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { ListPageHeader } from '@/components/shell/ListPage'
 import { Badge } from '@/components/ui/Badge'
@@ -14,7 +14,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { financeTotalsApi } from '@/data/repository'
-import { queryKeys, useCollection, useUpdate, type RowOf } from '@/data/useCollection'
+import { useCollection, useUpdate, type RowOf } from '@/data/useCollection'
 import {
   MobileCardHeader,
   MobileCardRow,
@@ -40,9 +40,12 @@ type Warranty = RowOf<'equipmentWarranties'>
 /** The four tiles, each answered by the summary route. */
 type BoardCount = 'total' | 'active' | 'expiring' | 'claimed'
 
-/** Cache key of the server summary. A claim invalidates it, so the board is
- *  re-read from the server rather than nudged by one on the client. */
-const SUMMARY_KEY = ['warranties-summary'] as const
+/** Cache key of the server summary. It sits under the collection's own
+ *  prefix, so every create, edit, delete and claim — each of which invalidates
+ *  `equipmentWarranties` — re-reads the board from the server rather than
+ *  nudging it on the client. The optimistic patch in `useUpdate` skips it:
+ *  it only rewrites entries that carry `rows`. */
+const SUMMARY_KEY = ['equipmentWarranties', 'summary'] as const
 
 const STATUS_PALETTE: Record<string, readonly [string, string]> = {
   active: ['var(--tint-blue)', 'var(--salis-blue)'],
@@ -75,7 +78,6 @@ export function WarrantyManagement() {
   const { can } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
-  const queryClient = useQueryClient()
   const update = useUpdate('equipmentWarranties')
   const { data: warranties = [], isLoading, isError, error, refetch } = useCollection('equipmentWarranties')
   const [query, setQuery] = useState('')
@@ -173,10 +175,9 @@ export function WarrantyManagement() {
       // meanwhile is still in flight.
       setClaiming((current) => (current?.id === id ? null : current))
     }
+    // No refresh here: `useUpdate` settles by invalidating the collection
+    // prefix, which re-reads the row and the board from the server.
     toast.show({ title: t('Warranty marked as claimed'), description: t(warranty.itemName) })
-    // The server is the authority on the row and on the board: read both back.
-    await queryClient.invalidateQueries({ queryKey: queryKeys.all('equipmentWarranties') })
-    await queryClient.invalidateQueries({ queryKey: SUMMARY_KEY })
   }
 
   // A finger needs the 44px size; a table row keeps the compact one.
@@ -245,18 +246,14 @@ export function WarrantyManagement() {
     <StatRow stats={stats} />
   )
 
-  /** A create, edit or delete changes the whole-scope figures too: the
-   *  collection hooks refresh the rows, and this re-reads the board. */
-  const refreshBoard = () => void queryClient.invalidateQueries({ queryKey: SUMMARY_KEY })
-
   /* Mounted only while open. A form takes its values when it mounts, so a
    * modal kept alive between openings would show an edit with blank fields
    * and a second "New Warranty" carrying the last one's values. */
   const modals = (
     <>
-      {creating ? <WarrantyFormModal open onClose={() => setCreating(false)} onSaved={refreshBoard} /> : null}
+      {creating ? <WarrantyFormModal open onClose={() => setCreating(false)} /> : null}
       {editing ? (
-        <WarrantyFormModal open onClose={() => setEditing(null)} existingRecord={editing} onSaved={refreshBoard} />
+        <WarrantyFormModal open onClose={() => setEditing(null)} existingRecord={editing} />
       ) : null}
     </>
   )

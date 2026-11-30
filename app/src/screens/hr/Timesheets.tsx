@@ -5,16 +5,20 @@ import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { Search } from '@/components/ui/Search'
 import { Input } from '@/components/ui/Input'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { FilterSheet } from '@/components/shell/FilterSheet'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { usePagedCollection, useUpdate, useWholeCollection } from '@/data/useCollection'
 import { isLive, RepositoryError, type TimesheetRow } from '@/data/repository'
-import { ConnectApi, StatCard, StatusPill } from './bits'
+import { KpiCard } from '@/components/ui/KpiCard'
+import { ConnectApi, StatusPill } from './bits'
 
 /** Timesheets (`Timesheet-Management` and `Timeclock-Payroll`).
  *
@@ -42,6 +46,9 @@ import { ConnectApi, StatCard, StatusPill } from './bits'
  *
  *  Provenance: feature-map spec + screenshot, no `.dc.html` — design-system
  *  layout. See `./bits`.
+ *
+ *  Below 860px the search comes first, the status filter moves into a sheet,
+ *  the figures sit two to a row and each record is one card.
  */
 
 const STATUSES: readonly TimesheetRow['status'][] = ['submitted', 'approved', 'rejected']
@@ -68,10 +75,20 @@ const DECISION_NOTE: Readonly<Record<TimesheetRow['status'], string>> = {
   submitted: 'Timesheet sent back for correction',
 }
 
+/** The two HR screens this one links on to. */
+const LINKS = [
+  { to: '/leave-requests', label: 'Leave Requests' },
+  { to: '/payroll-management', label: 'Payroll Management' },
+] as const
+
+const LINK_BUTTON =
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-center text-sm font-semibold text-body no-underline hover:border-salis-blue hover:no-underline'
+
 export function Timesheets() {
   const { t } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
+  const isMobile = useIsMobile()
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState<'all' | TimesheetRow['status']>('all')
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -172,9 +189,34 @@ export function Timesheets() {
     ...(mayDecide ? [{ header: 'Decision', cell: decisionCell }] : []),
   ]
 
+  const links = LINKS.map((link) => (
+    <Link key={link.to} to={link.to} className={LINK_BUTTON}>
+      {t(link.label)}
+    </Link>
+  ))
+  const filterOptions = (['all', ...STATUSES] as const).map((key) => ({
+    value: key,
+    label: key === 'all' ? t('All') : t(key),
+  }))
+  // The fixture build and the two server states have nothing to search.
+  const searchable = isLive && !sheets.isLoading && !sheets.isError
+
   return (
-    <div className="flex min-w-0 flex-col gap-6">
-      <PageHeader secondaryActions={<><Link to="/leave-requests" className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-body no-underline hover:border-salis-blue hover:no-underline">{t('Leave Requests')}</Link><Link to="/payroll-management" className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-body no-underline hover:border-salis-blue hover:no-underline">{t('Payroll Management')}</Link></>} title="Timesheets" titleEn="Timesheets" subtitle="Clock records and worked hours" />
+    <div className={isMobile ? 'flex min-w-0 flex-col gap-4' : 'flex min-w-0 flex-col gap-6'}>
+      {isMobile ? (
+        <>
+          <MobilePageHeader icon="Clock" title="Timesheets" subtitle="Clock records and worked hours" />
+          {searchable ? (
+            <>
+              <Search value={q} onChange={setQ} label="Search timesheets" placeholder={t('Search employee')} className="w-full" />
+              <FilterSheet options={filterOptions} value={filter} onChange={setFilter} />
+            </>
+          ) : null}
+          <div className="grid grid-cols-2 gap-2">{links}</div>
+        </>
+      ) : (
+        <PageHeader secondaryActions={<>{links}</>} title="Timesheets" titleEn="Timesheets" subtitle="Clock records and worked hours" />
+      )}
 
       {!isLive ? (
         <ConnectApi
@@ -189,28 +231,34 @@ export function Timesheets() {
         <ErrorState description={sheets.error?.message} onRetry={() => void sheets.refetch()} />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            <StatCard icon="FileText" value={String(shown.length)} label="Records shown" />
-            <StatCard icon="Clock" value={`${(totalMinutes / 60).toFixed(1)}`} label="Hours shown" />
-            <StatCard icon="Hourglass" value={String(pending)} label="Awaiting review" />
+          <div className={isMobile ? 'grid grid-cols-2 gap-2.5 [&>*:last-child]:col-span-2' : 'grid grid-cols-1 gap-2.5 sm:grid-cols-3'}>
+            {[
+              { icon: 'FileText', value: String(shown.length), label: 'Records shown' },
+              { icon: 'Clock', value: (totalMinutes / 60).toFixed(1), label: 'Hours shown' },
+              { icon: 'Hourglass', value: String(pending), label: 'Awaiting review' },
+            ].map((stat) => (
+              <KpiCard key={stat.label} dense={isMobile} icon={stat.icon} value={stat.value} label={t(stat.label)} labelEn={stat.label} />
+            ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <ChipGroup label={t('Filter by status')}>
-              {(['all', ...STATUSES] as const).map((key) => (
-                <Chip key={key} label={key === 'all' ? t('All') : t(key)} selected={filter === key} onToggle={() => setFilter(key)} />
-              ))}
-            </ChipGroup>
-            <Input
-              icon="Search"
-              inputSize="sm"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={t('Search employee')}
-              className="w-full sm:w-56"
-              aria-label={t('Search timesheets')}
-            />
-          </div>
+          {isMobile ? null : (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <ChipGroup label={t('Filter by status')}>
+                {filterOptions.map((option) => (
+                  <Chip key={option.value} label={option.label} selected={filter === option.value} onToggle={() => setFilter(option.value)} />
+                ))}
+              </ChipGroup>
+              <Input
+                icon="Search"
+                inputSize="sm"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder={t('Search employee')}
+                className="w-full sm:w-56"
+                aria-label={t('Search timesheets')}
+              />
+            </div>
+          )}
 
           {grouped.length === 0 ? (
             <Card className="p-4">

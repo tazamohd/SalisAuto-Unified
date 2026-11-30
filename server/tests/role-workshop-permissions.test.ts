@@ -9,9 +9,10 @@
  *      `e` (or `a`), so the receptionist who tried to complete intake was told
  *      "your role may not edit job cards" for the one move that is theirs;
  *
- *    the storekeeper (`parts`) receives goods against a purchase order — the
- *      receive route's own `procurement:e` gate, granted for exactly the
- *      receipt lifecycle (the ordering agent keeps the full grant it already
+ *    the storekeeper (`parts`) receives goods against a purchase order —
+ *      through `receiving:e`, which books a receipt and nothing else; the
+ *      storekeeper holds `vc` on `procurement`, so it cannot rewrite the order
+ *      it receives against (the ordering agent keeps the full grant it already
  *      held; DECISIONS.md records why it stays);
  *
  *    the accountant raises an invoice against a job card the moment the law
@@ -74,10 +75,21 @@ describe('reception completes the check-in it opened', () => {
     expect(res.statusCode).toBe(403)
     expect((res.json() as { error: { message: string } }).error.message).toContain('frontdesk role may not edit jobcards')
   })
+
+  it('the carve-out is check-in only — sending a quote back (estimate → inspection) still needs jobcards:e', async () => {
+    const moved = await api('POST', `/jobs/${jobId}/transition`, await harness.token('owner'), { to: 'estimate' })
+    expect(moved.statusCode, moved.body).toBe(200)
+
+    const res = await api('POST', `/jobs/${jobId}/transition`, await harness.token('frontdesk'), {
+      to: 'inspection',
+    })
+    expect(res.statusCode, res.body).toBe(403)
+    expect((res.json() as { error: { message: string } }).error.message).toContain('frontdesk role may not edit jobcards')
+  })
 })
 
 describe('the storekeeper receives goods', () => {
-  it('parts (procurement vce) books a receipt against an approved purchase order', async () => {
+  it('parts (receiving ve) books a receipt against an approved purchase order, and cannot edit the order', async () => {
     const raiser = await harness.token('procurement')
     const created = await api('POST', '/procurement/purchase-orders', raiser, {
       supplierName: 'Role Fixtures Supplier',
@@ -105,6 +117,13 @@ describe('the storekeeper receives goods', () => {
       { 'idempotency-key': 'role-fixtures-receipt-1' },
     )
     expect(received.statusCode, received.body).toBe(200)
+
+    /* The receipt grant is not an order edit: the storekeeper may not rewrite
+     * the purchase order it just received against. */
+    const edited = await api('PATCH', `/procurement/purchase-orders/${order._id}`, await harness.token('parts'), {
+      notes: 'storekeeper edit',
+    })
+    expect(edited.statusCode, edited.body).toBe(403)
   })
 })
 

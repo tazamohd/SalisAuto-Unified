@@ -26,11 +26,13 @@ export type CrKey =
   | 'comms'
   | 'help'
   | 'whatsapp'
+  | 'support'
   | 'health'
   | 'incident'
   | 'releases'
   | 'security'
   | 'analytics'
+  | 'audit'
   | 'tenants'
   | 'tenant'
   | 'billing'
@@ -88,11 +90,13 @@ export const CR_DESTINATIONS: readonly CrDestination[] = [
   { key: 'comms', group: 'support', screen: 'Control-Room-Comms', route: `${CR_BASE}/comms`, icon: 'Phone', en: 'Communication centre', ar: 'مركز التواصل', railEn: 'Comms', railAr: 'مركز' },
   { key: 'help', group: 'support', screen: 'Control-Room-Help', route: `${CR_BASE}/help`, icon: 'LifeBuoy', en: 'Help centre', ar: 'مركز المساعدة', railEn: 'Help', railAr: 'المساعدة' },
   { key: 'whatsapp', group: 'support', screen: 'Control-Room-WhatsApp', route: `${CR_BASE}/whatsapp-templates`, icon: 'MessageSquareText', en: 'WhatsApp templates', ar: 'قوالب واتساب', railEn: 'WhatsApp', railAr: 'واتساب' },
+  { key: 'support', group: 'support', screen: 'Control-Room-Support', route: `${CR_BASE}/support`, icon: 'Headset', en: 'Support sessions', ar: 'جلسات الدعم', railEn: 'Sessions', railAr: 'الجلسات' },
   { key: 'health', group: 'health', screen: 'Control-Room-Health', route: `${CR_BASE}/health`, icon: 'BarChart2', en: 'Platform health', ar: 'صحة المنصة', railEn: 'Health', railAr: 'صحة' },
   { key: 'incident', group: 'health', screen: 'Control-Room-Incident', route: `${CR_BASE}/incidents/:id`, icon: 'AlertTriangle', en: 'Incident', ar: 'الحادثة', railEn: 'Incident', railAr: 'حادثة', detail: { parent: 'health' } },
   { key: 'releases', group: 'health', screen: 'Control-Room-Releases', route: `${CR_BASE}/releases`, icon: 'Rocket', en: 'Releases & features', ar: 'الإصدارات والميزات', railEn: 'Releases', railAr: 'الإصدارات' },
   { key: 'security', group: 'health', screen: 'Control-Room-Security', route: `${CR_BASE}/security`, icon: 'ShieldCheck', en: 'Security', ar: 'الأمان', railEn: 'Security', railAr: 'الأمان' },
   { key: 'analytics', group: 'health', screen: 'Control-Room-Analytics', route: `${CR_BASE}/analytics`, icon: 'LineChart', en: 'Platform analytics', ar: 'تحليلات المنصة', railEn: 'Analytics', railAr: 'تحليلات' },
+  { key: 'audit', group: 'health', screen: 'Control-Room-Audit', route: `${CR_BASE}/audit`, icon: 'ScrollText', en: 'Audit log', ar: 'سجل التدقيق', railEn: 'Audit', railAr: 'التدقيق' },
   { key: 'tenants', group: 'business', screen: 'Control-Room-Tenants', route: `${CR_BASE}/tenants`, icon: 'Building2', en: 'Tenants', ar: 'المنشآت', railEn: 'Tenants', railAr: 'المنشآت' },
   { key: 'tenant', group: 'business', screen: 'Control-Room-Tenant', route: `${CR_BASE}/tenants/:id`, icon: 'Store', en: 'Tenant', ar: 'المنشأة', railEn: 'Tenant', railAr: 'منشأة', detail: { parent: 'tenants' } },
   { key: 'billing', group: 'business', screen: 'Control-Room-Billing', route: `${CR_BASE}/billing`, icon: 'ReceiptText', en: 'Subscriptions & billing', ar: 'الاشتراكات والفوترة', railEn: 'Billing', railAr: 'الاشتراكات' },
@@ -142,6 +146,9 @@ export const CONTROL_ROOM_ROUTED: ReadonlySet<CrKey> = new Set<CrKey>([
   'incident',
   'releases',
   'analytics',
+  // Control Room · support sessions and audit log (Control Center E2E canvas)
+  'support',
+  'audit',
 ])
 
 const BY_KEY = new Map(CR_DESTINATIONS.map((d) => [d.key, d]))

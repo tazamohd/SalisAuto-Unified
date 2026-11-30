@@ -1,6 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
+import { TechnicianPortalParts } from '@/screens/portals/technician/TechnicianPortalParts'
 
 /** GL-05: a technician requests more parts from the job; an approver the
  *  organization names (D-096) decides; the storekeeper issues from stock.
@@ -183,5 +185,100 @@ describe('staff: approving and issuing', () => {
     const { PartRequestsPanel } = await import('@/screens/inventory/PartRequestsPanel')
     renderWithProviders(<PartRequestsPanel />, { role: 'manager' })
     expect(screen.getByText('Part requests need a live server')).toBeInTheDocument()
+  })
+})
+
+/** Section 2 — Parts on a phone (390x844).
+ *
+ *  Four stacked card lists is a page a technician has to scroll through to
+ *  reach the one thing they came for, so the phone shows one section at a
+ *  time on the design's pill rail, with the count of each on its pill. The
+ *  request form stacks to one field per row and its primary action is a
+ *  full-width 52px control. The wide layout keeps all four sections.
+ */
+describe('TechnicianPortalParts — the phone composition', () => {
+  afterEach(() => setViewportWidth(1280))
+
+  const parts = {
+    lines: [
+      {
+        source: 'estimate',
+        jobCode: 'A3F8B2C1',
+        vehicle: 'Toyota Camry 2022',
+        description: 'Brake pads — rear',
+        partSku: 'BP-RR-220',
+        qty: 2,
+        documentCode: 'EST-1',
+        documentStatus: 'approved',
+      },
+    ],
+    networkRequests: [
+      { code: 'PN-1', jobCode: 'A3F8B2C1', partName: 'Alternator', qty: 1, status: 'open' },
+    ],
+    partRequests: [request()],
+  }
+
+  it('shows one section at a time on a pill rail, with counts', async () => {
+    live.portal = { technicianParts: async () => parts, createPartRequest: async () => request() }
+    setViewportWidth(390)
+    renderWithProviders(<TechnicianPortalParts />, { role: 'technician' })
+
+    const rail = await screen.findByRole('tablist', { name: 'Parts sections' })
+    expect(within(rail).getByRole('tab', { name: /Request/ })).toHaveAttribute('aria-selected', 'true')
+
+    /* The request form is what the rail opens on, stacked and full width. */
+    const send = screen.getByRole('button', { name: /Send request/ })
+    expect(send.className).toMatch(/w-full/)
+    /* The other sections are not on the page until their pill is pressed. */
+    expect(screen.queryByText('Brake pads — rear')).not.toBeInTheDocument()
+
+    fireEvent.click(within(rail).getByRole('tab', { name: /On your jobs/ }))
+    expect((await screen.findAllByText('Brake pads — rear')).length).toBe(1)
+    /* As a labelled card, not a table row. */
+    expect(screen.getAllByText('Job Card').length).toBeGreaterThan(0)
+
+    fireEvent.click(within(rail).getByRole('tab', { name: /Network/ }))
+    expect(await screen.findByText('Alternator')).toBeInTheDocument()
+  })
+
+  it('keeps all four sections and the two-column form on a desktop', async () => {
+    live.portal = { technicianParts: async () => parts, createPartRequest: async () => request() }
+    renderWithProviders(<TechnicianPortalParts />, { role: 'technician' })
+
+    /* Twice over: once as the technician's own request, once as the line on
+     * the job — both sections are on the page at the same time. */
+    expect((await screen.findAllByText('Brake pads — rear')).length).toBe(2)
+    expect(screen.getByText('Alternator')).toBeInTheDocument()
+    expect(screen.queryByRole('tablist', { name: 'Parts sections' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Send request/ }).className).not.toMatch(/w-full/)
+  })
+
+  it('keeps the loading, empty and no-API states on a phone', async () => {
+    setViewportWidth(390)
+    /* No API: the portal reads live records only, and says so. */
+    const demo = renderWithProviders(<TechnicianPortalParts />, { role: 'technician' })
+    expect(await screen.findByText('This portal reads live records only')).toBeInTheDocument()
+    demo.unmount()
+
+    live.portal = {
+      technicianParts: async () => ({ lines: [], networkRequests: [], partRequests: [] }),
+      createPartRequest: async () => request(),
+    }
+    renderWithProviders(<TechnicianPortalParts />, { role: 'technician' })
+    const rail = await screen.findByRole('tablist', { name: 'Parts sections' })
+    fireEvent.click(within(rail).getByRole('tab', { name: /Yours/ }))
+    expect(await screen.findByText('No part requests yet')).toBeInTheDocument()
+  })
+
+  it('says so on a phone when the read fails', async () => {
+    live.portal = {
+      technicianParts: async () => {
+        throw new Error('The parts service is unreachable.')
+      },
+      createPartRequest: async () => request(),
+    }
+    setViewportWidth(390)
+    renderWithProviders(<TechnicianPortalParts />, { role: 'technician' })
+    expect(await screen.findByText(/The parts service is unreachable/)).toBeInTheDocument()
   })
 })

@@ -231,12 +231,7 @@ describe('CustomerAppPayments reads invoices', () => {
     // No card-vaulting integration exists; the screen says so.
     expect(screen.getByText('Payment Methods')).toBeInTheDocument()
     expect(screen.getByText(/card-vaulting integration/)).toBeInTheDocument()
-    // The tiles are the server's summary of every invoice the customer owns
-    // (F-120), which a build with no API cannot read: the note names that
-    // read, and the tiles stay the em dash rather than a sum of the page.
-    expect(screen.getByText(/GET \/portal\/customer\/summary/)).toBeInTheDocument()
-    expect(screen.getByText('Total Paid')).toBeInTheDocument()
-    expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(4)
+    expect(screen.getByText(/GET \/invoices\/summary/)).toBeInTheDocument()
   })
 })
 

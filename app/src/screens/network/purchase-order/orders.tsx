@@ -217,7 +217,7 @@ export function OrdersPanel({ api }: { api: ProcurementApi }) {
   const { t } = usePreferences()
   const { can } = useSession()
   const mayApprove = can('procurement', 'a')
-  const mayReceive = can('procurement', 'e')
+  const mayReceive = can('procurement', 'e') || can('receiving', 'e')
 
   const {
     data: orders = [],
