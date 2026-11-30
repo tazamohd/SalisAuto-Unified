@@ -2163,11 +2163,22 @@ async function nextCourseCode(tx: Tx): Promise<string> {
   return `TRN-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
 }
 
-/** The next `EMP-0001` within the tenant. Counted, not a placeholder, so two
- *  employees never collide on the unique `(org_id, employee_number)` index. */
+/** The next free `EMP-0001` within the tenant. Starts from the head count and
+ *  steps past any number already taken — a tenant whose staff were numbered by
+ *  hand or by an import can hold `EMP-0007` with six employees — so an assigned
+ *  number never collides on the unique `(org_id, employee_number)` index. */
 async function nextEmployeeNumber(tx: Tx): Promise<string> {
   const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(employees)
-  return `EMP-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
+  const taken = new Set(
+    (await tx.select({ value: employees.employeeNumber }).from(employees)).map((r) => r.value),
+  )
+  let next = (row?.value ?? 0) + 1
+  let candidate = `EMP-${String(next).padStart(4, '0')}`
+  while (taken.has(candidate)) {
+    next += 1
+    candidate = `EMP-${String(next).padStart(4, '0')}`
+  }
+  return candidate
 }
 
 /** Loads a payroll run the caller may see and refuses a line write against one

@@ -13,7 +13,7 @@
  *  schema `POST /{collection}` uses** — an import can never accept a row a
  *  single create would refuse. Rows are also checked against each other and
  *  against existing records on the entity's unique keys (a customer's phone, a
- *  vehicle's plate and VIN, a part's SKU), so a duplicate is reported as a
+ *  vehicle's plate and VIN, a part's SKU, an employee's number), so a duplicate is reported as a
  *  per-row error rather than discovered as a constraint failure half-way in.
  *
  *  **Dry run.** `?dryRun=true` does all of the above and writes nothing: the
@@ -40,6 +40,11 @@
  *  run updates and never duplicates. A dry run needs `accounting:c` or
  *  `admin:c`; a real run needs `admin:c` (no role holds both letters).
  *
+ *  **Service packages.** `canned-jobs` is the same route with its own judge
+ *  (`data-import/canned-jobs.ts`): one row is one line of a package, and the
+ *  rows sharing a name are written as one canned job with its lines. Same
+ *  grants (`estimates:c`, plus `admin:c` to commit), same all-or-nothing run.
+ *
  *  **Limits.** 1,000 rows and 1,000,000 characters per file
  *  (`IMPORT_MAX_ROWS`/`IMPORT_MAX_CHARS`); a larger migration is several files.
  */
@@ -48,15 +53,12 @@ import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import {
-  CsvParseError,
+  CANNED_JOB_IMPORT_ENTITY,
   IMPORT_MAX_CHARS,
-  IMPORT_MAX_ROWS,
   IMPORT_SPECS,
-  checkImportHeaders,
   importEntity,
   importRequest,
   isOdooImportEntity,
-  parseCsv,
   validateImportRow,
   type GenericImportEntity,
   type ImportResult,
@@ -64,7 +66,9 @@ import {
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
-import { customers, parts, vehicles } from '../db/schema'
+import { importCannedJobs } from '../data-import/canned-jobs'
+import { readImportFile } from '../data-import/read'
+import { customers, employees, parts, vehicles } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { env } from '../env'
 import { ApiError, badRequest, notFound } from '../http/errors'
@@ -87,6 +91,7 @@ const UNIQUE_KEYS: Record<GenericImportEntity, { field: string; column: PgColumn
     { field: 'vin', column: vehicles.vin, table: vehicles },
   ],
   parts: [{ field: 'sku', column: parts.sku, table: parts }],
+  employees: [{ field: 'employeeNumber', column: employees.employeeNumber, table: employees }],
 }
 
 interface ValidRow {
@@ -100,20 +105,7 @@ async function judge(
   csv: string,
 ): Promise<{ result: Omit<ImportResult, 'dryRun' | 'created'>; valid: ValidRow[] }> {
   const spec = IMPORT_SPECS[entity]
-  let doc
-  try {
-    doc = parseCsv(csv, { maxRows: IMPORT_MAX_ROWS, maxChars: IMPORT_MAX_CHARS })
-  } catch (error) {
-    if (error instanceof CsvParseError) throw badRequest(error.message, 'csv')
-    throw error
-  }
-  const headerProblems = checkImportHeaders(spec, doc.headers)
-  if (headerProblems.length > 0) {
-    throw badRequest(
-      `${headerProblems.join('; ')}. Accepted columns: ${spec.columns.map((c) => c.name).join(', ')}.`,
-      'csv',
-    )
-  }
+  const doc = readImportFile(spec, csv)
 
   const errors: ImportRowError[] = []
   const valid: ValidRow[] = []
@@ -237,6 +229,21 @@ export function registerDataImportRoutes(app: FastifyInstance, deps: DataImportD
       })
     }
 
+    /* Service packages: one row per line, written as canned jobs with their
+     * lines by the writer `POST /canned-jobs` uses. */
+    if (entity === CANNED_JOB_IMPORT_ENTITY) {
+      return withTenant(deps.db, principal, async (tx) => {
+        const result = await importCannedJobs(tx, principal, metaOf(request), body.data.csv, dryRun)
+        if (!dryRun && result.errors.length > 0) {
+          throw new ApiError(
+            'validation_failed',
+            `${result.errors.length} problem(s) in ${result.rows} row(s); nothing was imported. Run a dry run to see each one.`,
+          )
+        }
+        return result
+      })
+    }
+
     const def = collectionByKey(entity)
     const writer = WRITERS[entity]
     if (!def || !writer) throw new Error(`import entity "${entity}" has no collection or writer`)
@@ -251,7 +258,13 @@ export function registerDataImportRoutes(app: FastifyInstance, deps: DataImportD
         )
       }
 
-      for (const row of valid) {
+      /* Rows that state their own unique key are written first, so a number
+       * the writer assigns to a blank one (an employee number) can never take
+       * a value a later row of the same file has claimed. */
+      const statesKeys = (input: unknown) =>
+        UNIQUE_KEYS[entity].every((key) => Boolean((input as Record<string, unknown>)[key.field]))
+      const ordered = [...valid.filter((row) => statesKeys(row.input)), ...valid.filter((row) => !statesKeys(row.input))]
+      for (const row of ordered) {
         const columns = await writer.toColumns(row.input, { tx, principal }, null)
         const [inserted] = (await tx
           .insert(def.table)

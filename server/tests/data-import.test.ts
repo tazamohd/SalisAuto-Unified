@@ -39,7 +39,10 @@ async function importCsv(entity: string, csv: string, opts: { role?: RoleId; dry
   })
 }
 
-async function count(table: 'customers' | 'vehicles' | 'parts', where: string): Promise<number> {
+async function count(
+  table: 'customers' | 'vehicles' | 'parts' | 'employees' | 'canned_jobs',
+  where: string,
+): Promise<number> {
   const rows = (await withAuthPlane(admin.db, (tx) =>
     tx.execute(sql`select count(*)::int as n from ${sql.identifier(table)} where ${sql.raw(where)}`),
   )) as unknown as { n: number }[]
@@ -201,6 +204,193 @@ describe('who may import', () => {
     expect((await importCsv('customers', csv, { role: 'manager', dryRun: false })).statusCode).toBe(403)
     expect(await count('customers', `name like '%${tag}%'`)).toBe(0)
     expect((await importCsv('customers', csv, { role: 'customer' })).statusCode).toBe(403)
+  })
+})
+
+describe('staff (employees)', () => {
+  it('imports employees through the HR writer, numbering the ones the file left blank', async () => {
+    const tag = ulid().slice(-8)
+    const csv = [
+      'employeeNumber,name,nameAr,title,hireDate,status,salaryHalalas',
+      `IMP-${tag},Staff A ${tag},موظف,Technician,2024-03-17,active,550000`,
+      `,Staff B ${tag},,Driver,,,400000`,
+    ].join('\n')
+    const dry = await importCsv('employees', csv)
+    expect(dry.statusCode, dry.body).toBe(200)
+    expect(dry.json()).toMatchObject({ entity: 'employees', dryRun: true, rows: 2, valid: 2, created: 0, errors: [] })
+    expect(await count('employees', `name like '%${tag}%'`)).toBe(0)
+
+    const res = await importCsv('employees', csv, { dryRun: false })
+    expect(res.statusCode, res.body).toBe(200)
+    expect(res.json()).toMatchObject({ dryRun: false, created: 2, errors: [] })
+    const rows = (await withAuthPlane(admin.db, (tx) =>
+      tx.execute(sql`
+        select employee_number, status, salary_halalas from employees
+         where name like ${`%${tag}%`} and org_id = ${SEED.orgId} order by name
+      `),
+    )) as unknown as { employee_number: string; status: string; salary_halalas: string | number }[]
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toMatchObject({ employee_number: `IMP-${tag}`, status: 'active' })
+    expect(Number(rows[0]?.salary_halalas)).toBe(550000)
+    /* The writer assigns the number a single create would. */
+    expect(rows[1]?.employee_number).toMatch(/^EMP-\d{4,}$/)
+  })
+
+  it('reports a bad salary, a bad date and a repeated employee number as row errors', async () => {
+    const tag = ulid().slice(-8)
+    const csv = [
+      'employeeNumber,name,hireDate,salaryHalalas',
+      `DUP-${tag},First,2024-01-01,500000`,
+      `DUP-${tag},Second,2024-01-01,500000`,
+      `,Decimal pay,2024-01-01,5000.50`,
+      `,Bad date,17/03/2024,500000`,
+    ].join('\n')
+    const body = (await importCsv('employees', csv)).json() as Result
+    expect(body.valid).toBe(1)
+    expect(body.errors.map((e) => [e.line, e.column])).toEqual([
+      [3, 'employeeNumber'],
+      [4, 'salaryHalalas'],
+      [5, 'hireDate'],
+    ])
+  })
+
+  it('never assigns a blank row a number a later row of the file states', async () => {
+    const tag = ulid().slice(-8)
+    const headcount = await count('employees', 'true')
+    /* The numbers the writer would reach for next, claimed by later rows. */
+    const claimed = [1, 2].map((step) => `EMP-${String(headcount + step).padStart(4, '0')}`)
+    const csv = [
+      'employeeNumber,name,salaryHalalas',
+      `,Auto ${tag},300000`,
+      `${claimed[0]},Stated A ${tag},300000`,
+      `${claimed[1]},Stated B ${tag},300000`,
+    ].join('\n')
+    const dry = (await importCsv('employees', csv)).json() as Result
+    /* A tenant whose numbers already run ahead of its head count reports the
+     * stated ones as taken; either way the real run must agree with the check. */
+    const res = await importCsv('employees', csv, { dryRun: false })
+    expect(res.statusCode, res.body).toBe(dry.errors.length === 0 ? 200 : 422)
+    if (dry.errors.length === 0) {
+      const rows = (await withAuthPlane(admin.db, (tx) =>
+        tx.execute(sql`select employee_number from employees where name like ${`%${tag}%`} and org_id = ${SEED.orgId}`),
+      )) as unknown as { employee_number: string }[]
+      expect(new Set(rows.map((r) => r.employee_number)).size).toBe(3)
+    }
+  })
+
+  it('needs hr:c to check a file and admin:c to commit it', async () => {
+    const csv = 'name,salaryHalalas\nGate check,100000\n'
+    expect((await importCsv('employees', csv, { role: 'manager' })).statusCode).toBe(403)
+    expect((await importCsv('employees', csv, { role: 'hr' })).statusCode).toBe(200)
+    expect((await importCsv('employees', csv, { role: 'hr', dryRun: false })).statusCode).toBe(403)
+    expect(await count('employees', `name = 'Gate check'`)).toBe(0)
+  })
+})
+
+describe('service packages (canned-jobs)', () => {
+  const HEADER = 'name,nameAr,category,description,lineDescription,lineKind,qty,unitPriceHalalas,partSku'
+
+  it('writes the rows of one name as one package, priced from its lines', async () => {
+    const tag = ulid().slice(-8)
+    const csv = [
+      HEADER,
+      `Major service ${tag},صيانة,Maintenance,"Oil, filters, plugs",Labour - major service,labour,3,12000,`,
+      `Major service ${tag},,,,Labour - spark plugs,,1,15000,`,
+      `Major service ${tag},,,,Oil filter,part,1,4500,FLT-${tag}`,
+      `Scan ${tag},,Diagnostics,,Labour - scan,labour,0.75,20000,`,
+    ].join('\n')
+    const dry = await importCsv('canned-jobs', csv)
+    expect(dry.statusCode, dry.body).toBe(200)
+    expect(dry.json()).toMatchObject({ entity: 'canned-jobs', dryRun: true, rows: 4, valid: 2, created: 0, errors: [] })
+    expect(await count('canned_jobs', `name like '%${tag}%'`)).toBe(0)
+
+    const res = await importCsv('canned-jobs', csv, { dryRun: false })
+    expect(res.statusCode, res.body).toBe(200)
+    expect(res.json()).toMatchObject({ dryRun: false, rows: 4, valid: 2, created: 2, errors: [] })
+
+    const jobs = (await withAuthPlane(admin.db, (tx) =>
+      tx.execute(sql`
+        select j.name, j.category, j.price_halalas, j.line_count,
+               (select count(*)::int from canned_job_lines l where l.canned_job_id = j.id) as lines,
+               (select count(*)::int from audit_log a
+                 where a.entity = 'canned_job' and a.entity_id = j.id and a.source = 'import') as audited
+          from canned_jobs j where j.name like ${`%${tag}%`} and j.org_id = ${SEED.orgId} order by j.name
+      `),
+    )) as unknown as { name: string; category: string; price_halalas: string | number; line_count: number; lines: number; audited: number }[]
+    expect(jobs).toHaveLength(2)
+    /* 3 × 12000 + 1 × 15000 + 1 × 4500 — summed by the server, never read from the file. */
+    expect(jobs[0]).toMatchObject({ category: 'Maintenance', line_count: 3, lines: 3, audited: 1 })
+    expect(Number(jobs[0]?.price_halalas)).toBe(55500)
+    expect(Number(jobs[1]?.price_halalas)).toBe(15000)
+  })
+
+  it('reports a row that contradicts its package, and a rate that is not in halalas', async () => {
+    const tag = ulid().slice(-8)
+    const csv = [
+      HEADER,
+      `Brakes ${tag},,Brakes,,Labour - pads,labour,1,15000,`,
+      `Brakes ${tag},,Tyres,,Labour - discs,labour,1,15000,`,
+      `Wash ${tag},,,,Labour - wash,labour,0.5,120.50,`,
+    ].join('\n')
+    const body = (await importCsv('canned-jobs', csv)).json() as Result
+    expect(body.valid).toBe(0)
+    expect(body.errors).toEqual([
+      expect.objectContaining({ line: 3, column: 'category', message: expect.stringContaining('differs from line 2') }),
+      expect.objectContaining({ line: 4, column: 'unitPriceHalalas', message: expect.stringContaining('halalas') }),
+    ])
+  })
+
+  it('refuses a name already in the catalog and a second claim on a standard job time, and writes nothing', async () => {
+    const tag = ulid().slice(-8)
+    const header = 'name,service,standardMinutes,lineDescription,qty,unitPriceHalalas'
+    const first = await importCsv('canned-jobs', `${header}\nExisting ${tag},,,Labour,1,10000\n`, { dryRun: false })
+    expect(first.statusCode, first.body).toBe(200)
+
+    const csv = [
+      header,
+      `Existing ${tag},,,Labour,1,10000`,
+      `Paint A ${tag},body_paint,480,Labour,5,18000`,
+      `Paint B ${tag},body_paint,300,Labour,3,18000`,
+    ].join('\n')
+    const body = (await importCsv('canned-jobs', csv)).json() as Result
+    const clash = body.errors.filter((e) => e.column === 'standardMinutes')
+    expect(body.errors).toContainEqual(
+      expect.objectContaining({ line: 2, column: 'name', message: expect.stringContaining('already exists') }),
+    )
+    /* Either the seed already claims body_paint (both rows clash) or the
+     * second row loses to the first — the file never gets two claims in. */
+    expect(clash.map((e) => e.line)).toContain(4)
+
+    const real = await importCsv('canned-jobs', csv, { dryRun: false })
+    expect(real.statusCode, real.body).toBe(422)
+    expect(await count('canned_jobs', `name like 'Paint _ ${tag}'`)).toBe(0)
+    expect(await count('canned_jobs', `name = 'Existing ${tag}'`)).toBe(1)
+  })
+
+  it('treats a name as the same service whatever its letter case, and counts no half-read service as valid', async () => {
+    const tag = ulid().slice(-8)
+    const header = 'name,lineDescription,qty,unitPriceHalalas'
+    const first = await importCsv('canned-jobs', `${header}\nTyre Fit ${tag},Labour,1,10000\ntyre fit ${tag},Balancing,0.5,10000\n`, {
+      dryRun: false,
+    })
+    expect(first.statusCode, first.body).toBe(200)
+    expect(first.json()).toMatchObject({ rows: 2, created: 1 })
+
+    const again = (await importCsv('canned-jobs', `${header}\nTYRE FIT ${tag},Labour,1,10000\n`)).json() as Result
+    expect(again.errors).toEqual([expect.objectContaining({ line: 2, column: 'name' })])
+
+    const half = (await importCsv('canned-jobs', `${header}\nHalf ${tag},Labour,1,10000\nHalf ${tag},Parts,x,10000\n`)).json() as Result
+    expect(half.valid).toBe(0)
+    expect(half.errors.map((e) => [e.line, e.column])).toEqual([[3, 'qty']])
+  })
+
+  it('needs estimates:c to check a file and admin:c to commit it', async () => {
+    const tag = ulid().slice(-8)
+    const csv = `name,lineDescription,qty,unitPriceHalalas\nGate ${tag},Labour,1,10000\n`
+    expect((await importCsv('canned-jobs', csv, { role: 'technician' })).statusCode).toBe(403)
+    expect((await importCsv('canned-jobs', csv, { role: 'advisor' })).statusCode).toBe(200)
+    expect((await importCsv('canned-jobs', csv, { role: 'advisor', dryRun: false })).statusCode).toBe(403)
+    expect(await count('canned_jobs', `name = 'Gate ${tag}'`)).toBe(0)
   })
 })
 

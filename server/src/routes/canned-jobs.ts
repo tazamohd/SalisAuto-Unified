@@ -5,9 +5,10 @@
  *  either: a canned job's `lines` are a full-replace write with a price
  *  recomputed from them, never a partial column update.
  *
- *  - **Create.** `computeInvoiceTotals` (the same function
- *    `POST /estimates` uses) prices the bundle from its lines; nothing about
- *    the price is accepted from the client.
+ *  - **Create.** `createCannedJob` (`../canned-job-writer`, shared with the
+ *    bulk import) prices the bundle from its lines with `computeInvoiceTotals`
+ *    — the same function `POST /estimates` uses; nothing about the price is
+ *    accepted from the client.
  *  - **Update.** A `lines` array replaces every existing line and reprices
  *    the job, the same delete-then-insert `PATCH /estimates/:id` runs.
  *    Other fields (`name`, `category`, `active`, …) may be sent alone.
@@ -21,6 +22,7 @@ import { ulid } from 'ulid'
 import { cannedJobCreate, cannedJobUpdate } from '@salis/contract'
 import { computeInvoiceTotals } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
+import { createCannedJob } from '../canned-job-writer'
 import { cannedJobLines, cannedJobs } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
@@ -57,62 +59,18 @@ export function registerCannedJobRoutes(app: FastifyInstance, deps: RouteDeps): 
     const input = parsed.data
 
     const created = await withTenant(deps.db, principal, async (tx) => {
-      const { subtotalHalalas } = computeInvoiceTotals(
-        input.lines.map((line) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas })),
-      )
-      const id = ulid()
-      const [row] = await tx
-        .insert(cannedJobs)
-        .values({
-          id,
-          orgId: principal.orgId,
-          branchId: null,
-          name: input.name,
-          nameAr: input.nameAr ?? null,
-          category: input.category ?? null,
-          description: input.description ?? null,
-          active: true,
-          priceHalalas: subtotalHalalas,
-          lineCount: input.lines.length,
-          /* CC-02: the standard job time, when this package claims to be the
-           * garage's standard bundle for a service. A second package claiming
-           * the same service loses to `canned_jobs_standard_service_idx`
-           * rather than to a check in this route. */
-          service: input.service ?? null,
-          standardMinutes: input.standardMinutes ?? null,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        } as never)
-        .returning()
-      if (!row) throw notFound('Canned job')
-
-      await tx.insert(cannedJobLines).values(
-        input.lines.map((line, index) => ({
-          id: ulid(),
-          orgId: principal.orgId,
-          branchId: null,
-          cannedJobId: id,
-          description: line.description,
-          descriptionAr: line.descriptionAr ?? null,
-          kind: line.kind,
-          qty: line.qty,
-          unitPriceHalalas: line.unitPriceHalalas,
-          partSku: line.partSku ?? null,
-          sort: index,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        })) as never,
-      )
+      const row = await createCannedJob(tx, principal, input)
+      const id = String(row.id)
 
       await writeAudit(tx, {
         actor: principal,
         action: 'create',
         entity: 'canned_job',
         entityId: id,
-        after: row as Record<string, unknown>,
+        after: row,
         ...metaOf(request),
       })
-      return presentRow(def(), principal, row as Record<string, unknown>)
+      return presentRow(def(), principal, row)
     })
 
     reply.code(201)

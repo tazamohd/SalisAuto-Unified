@@ -2,9 +2,17 @@
  *  imported, the columns each accepts, and how a CSV string becomes the input
  *  the entity's own create schema validates.
  *
- *  **Which entities, and why only these three.** Customers, vehicles and parts
- *  are flat records whose create path is the generic router's — one schema, one
- *  writer, no derived money, no line items, no lifecycle. Everything else was
+ *  **Which entities, and why only these.** Customers, vehicles, parts and
+ *  employees are flat records whose create path is the generic router's — one
+ *  schema, one writer, no derived money, no line items. Service packages
+ *  (`canned-jobs`) are the one entity with lines: a canned job is a catalog
+ *  entry, not a transaction — no VAT, no balance, no lifecycle — and its price
+ *  is the sum of its lines, which the server computes on import exactly as
+ *  `POST /canned-jobs` does. Its file is one row per line (a labour fee or a
+ *  part), the rows sharing a `name` are one package
+ *  (`groupCannedJobImportRows`), and it has a bespoke judge on the server
+ *  (`server/src/data-import/canned-jobs.ts`) because the generic router cannot
+ *  write a record with child rows. Everything else was
  *  left out on purpose: an invoice or an estimate carries VAT and totals the
  *  server computes, a payment moves a balance, a journal entry must balance, and
  *  a job card has a stage machine. Importing any of those from a spreadsheet
@@ -24,7 +32,11 @@
  *  float (`docs/BACKUP_RESTORE.md` §3.4) and a silent `* 100` would be a guess.
  */
 import { z } from 'zod'
+import { halalas, lineQuantity, nonEmpty } from '../primitives'
+import { cannedJobCreate, type CannedJobCreate } from './cannedJob'
 import { customerCreate } from './customer'
+import { employeeCreate } from './hr'
+import { expectedMinutes, jobService } from './jobCard'
 import { ODOO_ACCOUNT_COLUMNS, ODOO_PARTNER_COLUMNS, odooAccountRow, odooPartnerRowSchema } from './odoo-import'
 import { partCreate } from './part'
 import { vehicleCreate } from './vehicle'
@@ -32,9 +44,16 @@ import { vehicleCreate } from './vehicle'
 /** The entities the generic importer writes through the generic router's own
  *  writer, and the two Odoo imports (finance F1-08), which read Odoo's own
  *  export headers and have a bespoke judge (`server/src/odoo-import/`). */
-export const GENERIC_IMPORT_ENTITIES = ['customers', 'vehicles', 'parts'] as const
+export const GENERIC_IMPORT_ENTITIES = ['customers', 'vehicles', 'parts', 'employees'] as const
 export type GenericImportEntity = (typeof GENERIC_IMPORT_ENTITIES)[number]
-export const importEntity = z.enum([...GENERIC_IMPORT_ENTITIES, 'odoo-accounts', 'odoo-partners'])
+/** Service packages: one row per line, grouped by `name` (see the header). */
+export const CANNED_JOB_IMPORT_ENTITY = 'canned-jobs'
+export const importEntity = z.enum([
+  ...GENERIC_IMPORT_ENTITIES,
+  CANNED_JOB_IMPORT_ENTITY,
+  'odoo-accounts',
+  'odoo-partners',
+])
 export type ImportEntity = z.infer<typeof importEntity>
 
 /** How one CSV cell becomes a value. `text` is passed through; `int` and `bool`
@@ -62,13 +81,39 @@ export interface ImportSpec {
    *  helpers are shared; the route is not. */
   entity: ImportEntity | string
   /** The RBAC module whose `c` grant creating one such record already needs. */
-  module: 'customers' | 'vehicles' | 'inventory' | 'accounting'
+  module: 'customers' | 'vehicles' | 'inventory' | 'accounting' | 'hr' | 'estimates'
   columns: readonly ImportColumn[]
   /** The contract schema a row must pass — the same one `POST /{collection}`
    *  validates against, so an import can never accept what a single create would
    *  refuse. */
   schema: z.ZodTypeAny
 }
+
+/** One row of a service-package file, after its cells are coerced: the
+ *  package's own fields and one line of its bundle.
+ *
+ *  The line columns carry a `line` prefix because a package and a line both
+ *  have a description, and a file with two `description` columns is one a
+ *  spreadsheet silently renames. `lineKind` defaults to `labour`: the file is
+ *  most often a list of labour fees, where `qty` is hours and
+ *  `unitPriceHalalas` is the hourly rate. */
+export const cannedJobImportRow = z
+  .object({
+    name: nonEmpty.max(160),
+    nameAr: z.string().max(160).optional(),
+    category: z.string().max(64).optional(),
+    description: z.string().max(2000).optional(),
+    service: jobService.optional(),
+    standardMinutes: expectedMinutes.optional(),
+    lineDescription: nonEmpty.max(300),
+    lineDescriptionAr: z.string().max(300).optional(),
+    lineKind: z.enum(['part', 'labour']).default('labour'),
+    qty: lineQuantity,
+    unitPriceHalalas: halalas,
+    partSku: z.string().max(64).optional(),
+  })
+  .strict()
+export type CannedJobImportRow = z.infer<typeof cannedJobImportRow>
 
 export const IMPORT_SPECS: Readonly<Record<ImportEntity, ImportSpec>> = {
   customers: {
@@ -111,6 +156,48 @@ export const IMPORT_SPECS: Readonly<Record<ImportEntity, ImportSpec>> = {
       { name: 'openingStock', kind: 'int' },
     ],
     schema: partCreate.strict(),
+  },
+  /* Staff. `departmentId` and `userId` are left out: a department is named by
+   * an id no spreadsheet knows, and linking a login in bulk is an access
+   * decision, not a data-entry one — both are set on the employee afterwards.
+   * `salaryHalalas` is the sensitive column the `Employee salary` field rule
+   * guards; the import is gated on `hr:c`, the grant that already lets its
+   * holder type that figure one employee at a time. */
+  employees: {
+    entity: 'employees',
+    module: 'hr',
+    columns: [
+      { name: 'employeeNumber', kind: 'text' },
+      { name: 'name', kind: 'text' },
+      { name: 'nameAr', kind: 'text' },
+      { name: 'title', kind: 'text' },
+      { name: 'hireDate', kind: 'text' },
+      { name: 'status', kind: 'text' },
+      { name: 'salaryHalalas', kind: 'int' },
+    ],
+    schema: employeeCreate.strict(),
+  },
+  /* Service packages. The schema is one *row*; the package the rows of one
+   * name add up to is checked against `cannedJobCreate` by
+   * `groupCannedJobImportRows`. */
+  [CANNED_JOB_IMPORT_ENTITY]: {
+    entity: CANNED_JOB_IMPORT_ENTITY,
+    module: 'estimates',
+    columns: [
+      { name: 'name', kind: 'text' },
+      { name: 'nameAr', kind: 'text' },
+      { name: 'category', kind: 'text' },
+      { name: 'description', kind: 'text' },
+      { name: 'service', kind: 'text' },
+      { name: 'standardMinutes', kind: 'int' },
+      { name: 'lineDescription', kind: 'text' },
+      { name: 'lineDescriptionAr', kind: 'text' },
+      { name: 'lineKind', kind: 'text' },
+      { name: 'qty', kind: 'decimal' },
+      { name: 'unitPriceHalalas', kind: 'int' },
+      { name: 'partSku', kind: 'text' },
+    ],
+    schema: cannedJobImportRow,
   },
   /* Finance F1-08. The columns are Odoo's own export headers, matched case-
    * and whitespace-insensitively (`checkOdooHeaders`); the schema is the typed
@@ -156,9 +243,11 @@ export interface ImportResult {
   dryRun: boolean
   /** Data rows read from the file. */
   rows: number
-  /** Rows that passed validation. On a dry run this is what *would* be created. */
+  /** Records that passed validation. On a dry run this is what *would* be
+   *  created. One per row, except for service packages, where several rows
+   *  (the lines) make one record. */
   valid: number
-  /** Rows actually written — always 0 on a dry run, and 0 on a real run with
+  /** Records actually written — always 0 on a dry run, and 0 on a real run with
    *  any error, because a real run is all-or-nothing. */
   created: number
   errors: ImportRowError[]
@@ -245,4 +334,114 @@ export function validateImportRow(
     }
   }
   return { input: parsed.data as Record<string, unknown>, errors: [] }
+}
+
+/* ───────────────────────────────────────────── service packages (canned jobs) */
+
+/** One validated row of a service-package file and the line it started on. */
+export interface CannedJobImportLine {
+  line: number
+  row: CannedJobImportRow
+}
+
+/** One package the file describes: the create input, and the line its first
+ *  row is on — where a problem with the package as a whole is reported. */
+export interface CannedJobImportGroup {
+  line: number
+  input: CannedJobCreate
+}
+
+/** The package's own columns. They are read from the first row of a name; a
+ *  later row may leave them empty or repeat them, and is refused if it says
+ *  something different — two rows disagreeing about a package's category is a
+ *  mistake to report, not a choice for the importer to make. */
+const PACKAGE_FIELDS = ['nameAr', 'category', 'description', 'service', 'standardMinutes'] as const
+
+/** `cannedJobCreate`'s line field names, as this file's columns. */
+const LINE_COLUMN: Readonly<Record<string, string>> = {
+  description: 'lineDescription',
+  descriptionAr: 'lineDescriptionAr',
+  kind: 'lineKind',
+  qty: 'qty',
+  unitPriceHalalas: 'unitPriceHalalas',
+  partSku: 'partSku',
+}
+
+function packageFieldConflicts(name: string, rows: readonly CannedJobImportLine[]): ImportRowError[] {
+  const head = rows[0]
+  if (!head) return []
+  return rows.slice(1).flatMap((later) =>
+    PACKAGE_FIELDS.filter((field) => later.row[field] !== undefined && later.row[field] !== head.row[field]).map(
+      (field) => ({
+        line: later.line,
+        column: field,
+        message: `differs from line ${head.line} for the same service ("${name}")`,
+      }),
+    ),
+  )
+}
+
+/** Rows → packages. Rows sharing a `name` are one package, in file order; each
+ *  package is then checked against `cannedJobCreate`, the schema
+ *  `POST /canned-jobs` validates against, so an import can never accept a
+ *  package a single create would refuse. A package with any problem is left
+ *  out of `groups` and its problems are in `errors`. */
+export function groupCannedJobImportRows(lines: readonly CannedJobImportLine[]): {
+  groups: CannedJobImportGroup[]
+  errors: ImportRowError[]
+} {
+  /* Keyed without regard to letter case: "Oil change" and "oil change" are one
+   * service, named as its first row spells it. */
+  const byKey = new Map<string, CannedJobImportLine[]>()
+  for (const entry of lines) {
+    const key = entry.row.name.toLowerCase()
+    byKey.set(key, [...(byKey.get(key) ?? []), entry])
+  }
+  const byName = new Map<string, CannedJobImportLine[]>()
+  for (const rows of byKey.values()) {
+    const first = rows[0]
+    if (first) byName.set(first.row.name, rows)
+  }
+
+  const groups: CannedJobImportGroup[] = []
+  const errors: ImportRowError[] = []
+  for (const [name, rows] of byName) {
+    const head = rows[0]
+    if (!head) continue
+    const problems = packageFieldConflicts(name, rows)
+    const parsed = cannedJobCreate.safeParse({
+      name,
+      nameAr: head.row.nameAr,
+      category: head.row.category,
+      description: head.row.description,
+      service: head.row.service,
+      standardMinutes: head.row.standardMinutes,
+      lines: rows.map(({ row }) => ({
+        description: row.lineDescription,
+        descriptionAr: row.lineDescriptionAr,
+        kind: row.lineKind,
+        qty: row.qty,
+        unitPriceHalalas: row.unitPriceHalalas,
+        partSku: row.partSku,
+      })),
+    })
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        const [first, index, field] = issue.path
+        const lineRow = first === 'lines' && typeof index === 'number' ? rows[index] : undefined
+        problems.push(
+          lineRow
+            ? { line: lineRow.line, column: LINE_COLUMN[String(field)] ?? null, message: issue.message }
+            : {
+                line: head.line,
+                column: first === undefined || first === 'lines' ? null : String(first),
+                message: issue.message,
+              },
+        )
+      }
+    }
+    if (parsed.success && problems.length === 0) groups.push({ line: head.line, input: parsed.data })
+    else errors.push(...problems)
+  }
+  return { groups, errors: [...errors].sort((a, b) => a.line - b.line) }
 }
