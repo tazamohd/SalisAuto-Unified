@@ -153,3 +153,46 @@ describe('POST /appointments · two counters at the same moment', () => {
     expect((await liveRows(bay)).length).toBe(1)
   })
 })
+
+describe('POST /appointments/bulk-update · takes its bay locks in one order', () => {
+  it('does not deadlock with a transaction holding the same bay-date locks in bay-then-date order', async () => {
+    const advisor = await tok('advisor')
+    const bay = 'MVP Order Bay'
+    const early = '2032-03-12'
+    const late = '2032-03-13'
+    const later = await call('POST', '/appointments', advisor, {
+      scheduledDate: late, timeLabel: '9:00 AM', startMinute: 540, durationMins: 60,
+      customerName: 'Clash Fixture Customer', vehicleLabel: 'Toyota Hilux 2021',
+      plate: 'ORD 5001', serviceLabel: 'Oil change', bay,
+    })
+    const earlier = await call('POST', '/appointments', advisor, {
+      scheduledDate: early, timeLabel: '9:00 AM', startMinute: 540, durationMins: 60,
+      customerName: 'Clash Fixture Customer', vehicleLabel: 'Toyota Hilux 2021',
+      plate: 'ORD 5002', serviceLabel: 'Oil change', bay,
+    })
+    expect(later.statusCode, later.body).toBe(201)
+    expect(earlier.statusCode, earlier.body).toBe(201)
+    const ids = [String(later.json()._id), String(earlier.json()._id)]
+    const orgId = ((await withAuthPlane(h.handle.db, async (tx) =>
+      (await tx.execute(sql`select org_id as "orgId" from appointments where id = ${ids[0]!}`)) as unknown as { orgId: string }[],
+    )) as { orgId: string }[])[0]!.orgId
+    const key = (date: string) => `appointment-bay:${orgId}:${bay}:${date}`
+
+    /* This transaction stands in for a series booking both dates: it takes
+     * the early date, then the late one, the order `lockBaySlots` uses. The
+     * bulk edit names the late row first. Taking each row's lock as it went,
+     * the edit would hold the late date while waiting for the early one, this
+     * transaction would wait for the late one, and PostgreSQL would abort one
+     * of the two as a deadlock. Locking up front in the same order, the edit
+     * waits for the early date holding nothing, and both finish. */
+    let pending: ReturnType<typeof call> | undefined
+    await withAuthPlane(h.handle.db, async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${key(early)}, 0))`)
+      pending = call('POST', '/appointments/bulk-update', advisor, { ids, patch: { serviceLabel: 'Brake check' } })
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${key(late)}, 0))`)
+    })
+    const res = await pending!
+    expect(res.statusCode, res.body).toBe(200)
+  })
+})
