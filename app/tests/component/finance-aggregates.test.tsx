@@ -258,6 +258,26 @@ describe('WarrantyManagement (live aggregate)', () => {
     expect(screen.getByText('Warranty claims filed')).toBeInTheDocument()
   })
 
+  it('reads the board again once an edit is saved, so the tiles follow the write', async () => {
+    acceptFixtureWrites('equipmentWarranties')
+    const warranties = vi.fn().mockResolvedValue({
+      total: 5, active: 2, expiring: 1, claimed: 1, expired: 2, windowDays: 90, asOf: '2026-11-19',
+    } as WarrantySummaryView)
+    state.api = liveApi({ warranties })
+    const user = userEvent.setup()
+    renderWithProviders(<WarrantyManagement />, { role: 'accountant' })
+
+    expect((await screen.findAllByText('Hydraulic Lift')).length).toBeGreaterThan(0)
+    await waitFor(() => expect(warranties).toHaveBeenCalled())
+    const before = warranties.mock.calls.length
+
+    await user.click(screen.getAllByRole('button', { name: /Edit/ })[0]!)
+    await user.click(await screen.findByRole('button', { name: 'Save Changes' }))
+
+    /* The edit's own refresh, not a refocus or a timer, is what re-reads it. */
+    await waitFor(() => expect(warranties.mock.calls.length).toBeGreaterThan(before))
+  })
+
   it('carries Claim and Edit onto the phone card, labelled bilingually', async () => {
     setViewportWidth(390)
     state.api = liveApi()

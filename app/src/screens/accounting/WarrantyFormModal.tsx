@@ -62,10 +62,14 @@ export function WarrantyFormModal({
   open,
   onClose,
   existingRecord,
+  onSaved,
 }: {
   open: boolean
   onClose: () => void
   existingRecord?: Warranty
+  /** Called once the server has taken a create, edit or delete — so a screen
+   *  that shows figures summed on the server can read them again. */
+  onSaved?: () => void
 }) {
   const { t } = usePreferences()
   const toast = useToast()
@@ -105,6 +109,7 @@ export function WarrantyFormModal({
         title: t(editing ? 'Warranty updated' : 'Warranty created'),
         description: values.itemName,
       })
+      onSaved?.()
       onClose()
     },
   })
@@ -140,6 +145,7 @@ export function WarrantyFormModal({
       return
     }
     toast.show({ title: t('Warranty deleted'), description: existingRecord?.itemName ?? '' })
+    onSaved?.()
     onClose()
   }
 
