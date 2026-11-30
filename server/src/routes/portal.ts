@@ -37,6 +37,7 @@ import {
   portalReviewCreate,
   portalStaffReply,
   type DataScope,
+  type PortalCustomerSummaryCounts,
   type PortalProfileUpdate,
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
@@ -459,10 +460,14 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
               -- The Payments screen's tiles: every invoice the customer holds,
               -- what they have paid across all of them, and how many are paid
               -- in full. Summed here, not over the page of cards the screen
-              -- shows (F-120).
+              -- shows (F-120). Settled is paid or credited: closed, with nothing
+              -- left to pay, so a fully credited invoice is not dropped from both
+              -- the outstanding and the settled tile. A draft, a ZATCA-pending or
+              -- refused document and a cancelled draft are neither. Paid is what
+              -- the customer actually paid; an applied credit note is not in it.
               (select count(*)::int from invoices where deleted_at is null) as invoices_total,
               (select coalesce(sum(paid_halalas), 0)::bigint from invoices where deleted_at is null) as paid_halalas,
-              (select count(*)::int from invoices where deleted_at is null and status = 'paid') as invoices_settled`,
+              (select count(*)::int from invoices where deleted_at is null and status in ('paid','credited')) as invoices_settled`,
       )
 
       const jobs = await rows<{ id: string; code: string; vehicle_label: string; status: string; stage: string; updated_at: Date }>(
@@ -503,7 +508,7 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
           invoicesTotal: num(counts?.invoices_total),
           paidHalalas: num(counts?.paid_halalas),
           invoicesSettled: num(counts?.invoices_settled),
-        },
+        } satisfies PortalCustomerSummaryCounts,
         jobs: jobs.map((j) => ({
           id: j.id,
           code: j.code,

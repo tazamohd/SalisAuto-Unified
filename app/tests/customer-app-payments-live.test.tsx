@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
-import type { CustomerSummary } from '@/data/repository'
-import { renderScreen } from './helpers/render'
+import { screen, within } from '@testing-library/react'
+import { RepositoryError, repository, type CustomerSummary } from '@/data/repository'
+import { arabic, renderScreen } from './helpers/render'
 import { setViewportWidth } from '@/test-setup'
+import { INVOICES } from '@/data/generated/tables'
 import { CustomerAppPayments } from '@/screens/customer-app/CustomerAppPayments'
 
 /** Customer App Payments (F-120): Total Paid and the invoice counts come from
@@ -60,5 +61,70 @@ describe('CustomerAppPayments (server aggregate)', () => {
      * the page invented. */
     expect(await screen.findByText('Payments')).toBeInTheDocument()
     expect(customerSummary).toHaveBeenCalledTimes(1)
+  })
+
+  /* What the summary's figures must never be confused with: a zero, the page
+   * of cards, and a missing answer. */
+  const TILES = ['Total Paid', 'Invoices', 'Outstanding', 'Settled'] as const
+
+  /** One KPI tile, found by its label: the label's row and the figure under
+   *  it share a parent, so a figure is looked for in its own tile only. */
+  function tile(label: string): HTMLElement {
+    return screen.getByText(label).parentElement!.parentElement!
+  }
+
+  it('keeps a real zero: a customer with no invoices has paid nothing and owns none', async () => {
+    customerSummary.mockResolvedValue(
+      summary({ invoicesOutstanding: 0, outstandingHalalas: 0, invoicesTotal: 0, paidHalalas: 0, invoicesSettled: 0 }),
+    )
+    renderScreen(CustomerAppPayments, { role: 'customer' })
+
+    expect(await within(tile('Total Paid')).findByText('0.00 SAR')).toBeInTheDocument()
+    for (const label of TILES) {
+      expect(within(tile(label)).queryByText('—'), label).toBeNull()
+    }
+    for (const label of ['Invoices', 'Outstanding', 'Settled']) {
+      expect(within(tile(label)).getByText('0'), label).toBeInTheDocument()
+    }
+  })
+
+  it('shows every tile as unknown when the summary fails, and still lists the invoice cards', async () => {
+    customerSummary.mockRejectedValueOnce(new Error('Service unavailable'))
+    renderScreen(CustomerAppPayments, { role: 'customer' })
+
+    /* The cards are another read, and did not fail with the summary. */
+    expect(await screen.findByText(INVOICES[0]!.id)).toBeInTheDocument()
+    /* Unknown, not zero, and not a sum of the page of cards on screen. */
+    for (const label of TILES) {
+      expect(within(tile(label)).getByText('—'), label).toBeInTheDocument()
+    }
+    expect(screen.queryByText('24,500.00 SAR')).toBeNull()
+  })
+
+  it('keeps the tiles when it is the invoice list that fails', async () => {
+    vi.spyOn(repository.invoices, 'list').mockRejectedValue(
+      new RepositoryError('internal', 'Service unavailable', { status: 500 }),
+    )
+    renderScreen(CustomerAppPayments, { role: 'customer' })
+
+    expect(await screen.findByText("Couldn't load this")).toBeInTheDocument()
+    expect(within(tile('Total Paid')).getByText('24,500.00 SAR')).toBeInTheDocument()
+    expect(within(tile('Invoices')).getByText('31')).toBeInTheDocument()
+    expect(within(tile('Settled')).getByText('29')).toBeInTheDocument()
+  })
+
+  it('names every tile in Arabic, keeps money left to right and tints only Outstanding', async () => {
+    renderScreen(CustomerAppPayments, { role: 'customer', language: 'ar' })
+    await screen.findByText('24,500.00 SAR')
+
+    const figures = { 'Total Paid': '24,500.00 SAR', Invoices: '31', Outstanding: '2', Settled: '29' }
+    for (const [english, figure] of Object.entries(figures)) {
+      expect(within(tile(arabic(english))).getByText(figure), english).toBeInTheDocument()
+      expect(screen.queryByText(english), english).toBeNull()
+    }
+    expect(screen.getByText('24,500.00 SAR')).toHaveAttribute('dir', 'ltr')
+    /* Two invoices still to pay: the Outstanding tile carries the attention tint. */
+    expect(tile(arabic('Outstanding')).closest('.bg-orange-tint')).not.toBeNull()
+    expect(tile(arabic('Settled')).closest('.bg-orange-tint')).toBeNull()
   })
 })
