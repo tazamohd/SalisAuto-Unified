@@ -1,4 +1,5 @@
 // Design: project/workshop-flow/CustomerHome.dc.html (Home) · CustomerJob.dc.html (Service tracking)
+import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
   AppListRow,
@@ -15,26 +16,24 @@ import {
 import { Avatar } from '@/components/ui/Avatar'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
+import { Modal } from '@/components/ui/Modal'
 import { MonoId } from '@/components/ui/MonoId'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
-import { Timeline, type TimelineStep } from '@/components/ui/Timeline'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { EmptyState } from '@/components/ui/DataTable'
 import { Loading, ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection } from '@/data/useCollection'
+import { useCollection, useWholeCollection, type RowOf } from '@/data/useCollection'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import { isDone, isInProgress } from '@/screens/portals/portal-data'
 import { localIsoDate } from '@/screens/call-center/call-log'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { formatDualDate, formatTime } from '@/lib/format'
-import type { CustomerWorkCard } from '@/data/repository'
-import { AppNote, AppScreenTitle, failureText } from './bits'
+import { AppNavyBand, AppScreenTitle, failureText } from './bits'
 import { ApprovalPrompt, cardAwaitingApproval, useCustomerWork, useOpenApproval } from './work'
 import { CustomerAppAccount, ProfileErasure } from './CustomerAppProfile'
 
@@ -64,78 +63,64 @@ export function nextAppointment<T extends { status: string; scheduledDate?: stri
 const TERMINAL_APPOINTMENT: ReadonlySet<string> = new Set(['completed', 'cancelled', 'no-show'])
 
 // ── Home ────────────────────────────────────────────────────────────────────
-/** `CustomerHome{,.Dark}.dc.html` — the customer's first screen.
+/** `C02-Home` in the customer-flow canvas — the customer's first screen.
  *
- *  Top to bottom, as the board draws it: the greeting with today in both
- *  calendars, the car in the workshop with its stage rail, the orange
- *  approval card when the server says an estimate waits on this customer,
- *  three shortcuts, the vehicles list, and the next booking.
+ *  Top to bottom, as the board draws it: the navy greeting band, the car card
+ *  riding over its lower edge (plate, odometer, last visit), the car in the
+ *  workshop with its stage rail and the orange approval card when the server
+ *  says an estimate waits on this customer, the four quick actions, the next
+ *  booking, and the orange "book a service" bar pinned at the foot.
  *
  *  Where the board and the data part ways, the data wins:
  *  - **Ready-by time** is the job card's own `etaAt` (CC-08), shown only while
  *    it is set and not paused. Nothing is estimated here.
- *  - **The third shortcut** is the garage, not the board's "workshop chat":
- *    there is no customer-to-workshop chat channel (G-18), and a tile that
- *    opens nothing is a control over a capability the system lacks. The
- *    garage lost its tab to the board's Invoices tab, so this keeps it one
- *    tap from home.
- *  - **The maintenance suggestion** card is left out: nothing predicts a
- *    customer's next service. The next booking, which is real, takes its
- *    place at the foot of the screen. */
+ *  - **The "service due" banner** is left out: nothing predicts a customer's
+ *    next service, and a mileage the system did not compute would be invented.
+ *    The bar's label is "Book service", not the board's "book the 50,000 km
+ *    service", for the same reason.
+ *  - **Service history** is the bookings screen, whose "Past" list is that
+ *    history; there is no separate history screen in the customer app. */
+
+/** How many of the customer's other cars the home card lists under the one
+ *  in service; "View All" opens the garage for the rest. */
+const OTHER_VEHICLES_SHOWN = 2
 
 export function CustomerAppHome() {
   const { t, rtl, language } = usePreferences()
   const { userName } = useSession()
   const navigate = useNavigate()
-  const isMobile = useIsMobile()
   const vehicles = useCollection('vehicles')
   const jobs = useCollection('jobs')
-  const appointments = useCollection('appointments')
+  /* The whole booking history, not the API's default page: the next visit a
+   * customer is waiting for can sit past row 25, and the home card would then
+   * say "no upcoming appointment" for a booking that exists. */
+  const appointments = useWholeCollection('appointments')
   const work = useCustomerWork()
 
   /* The greeting is the session's, not a collection's, so it never waits on a
    * fetch: it draws on the first pass, with the loading or error state under it. */
   const today = formatDualDate(new Date())
   const greeting = (
-    <div className="flex items-center gap-3">
-      <Avatar name={userName} size={44} />
-      <div className="min-w-0">
-        <Bilingual en="Welcome back" className="block" size="sm" />
-        <h1 className="m-0 truncate font-display text-[22px] font-bold text-heading">{userName}</h1>
-        {today ? (
-          <p className="m-0 truncate text-xs text-muted">
-            {today.hijri} · <span dir="ltr" lang="en">{today.gregorian}</span>
-          </p>
-        ) : null}
-      </div>
-    </div>
-  )
-
-  /** The phone header: `MobilePageHeader` owns the page's one `h1`, and the
-   *  greeting the app opens with sits under it as the avatar row — the same
-   *  welcome line, the same name, the same date, composed for a phone. */
-  const phoneHeader = (
-    <>
-      <MobilePageHeader icon="Home" title="Home" />
-      <div className="flex items-center gap-3">
+    <AppNavyBand className="pb-14">
+      <div className="flex items-center gap-3 ps-2">
         <Avatar name={userName} size={44} />
         <div className="min-w-0">
-          <Bilingual en="Welcome back" className="block" size="sm" />
-          <p className="m-0 truncate text-[15px] font-semibold text-heading">{userName}</p>
+          <Bilingual en="Welcome back" className="text-on-navy-muted" subClassName="text-on-navy-muted" size="sm" />
+          <h1 className="m-0 truncate font-display text-[22px] font-bold leading-[30px] text-on-navy">{userName}</h1>
           {today ? (
-            <p className="m-0 truncate text-xs text-muted">
+            <p className="m-0 truncate text-xs text-on-navy-muted">
               {today.hijri} · <span dir="ltr" lang="en">{today.gregorian}</span>
             </p>
           ) : null}
         </div>
       </div>
-    </>
+    </AppNavyBand>
   )
 
   if (vehicles.isLoading || jobs.isLoading || appointments.isLoading) {
     return (
       <>
-        {isMobile ? phoneHeader : greeting}
+        {greeting}
         <Loading label="Loading..." />
       </>
     )
@@ -144,7 +129,7 @@ export function CustomerAppHome() {
   if (failed) {
     return (
       <>
-        {isMobile ? phoneHeader : greeting}
+        {greeting}
         <ErrorState
           description={failed.error?.message}
           onRetry={() => {
@@ -168,140 +153,83 @@ export function CustomerAppHome() {
   const reached = activeJob ? railIndexFor(activeJob.stage) : -1
   const eta = activeJob && !activeJob.etaPaused && activeJob.etaAt ? formatTime(activeJob.etaAt, language) : null
 
-  /* The phone composition. The customer app is a 430px frame on every
-   * viewport, so this is the layout that actually fits: the active job is one
-   * card of labelled lines rather than a wide row, the three shortcuts are
-   * full-width rows the finger lands on rather than three tiles across, and
-   * the vehicles are cards instead of a list inside a section. */
-  if (isMobile) {
-    return (
-      <div className="flex flex-col gap-3.5">
-        {phoneHeader}
-
-        {activeJob ? (
-          <MobileCard>
-            <MobileCardHeader
-              title="Active Service"
-              trailing={<StatusChip tone="progress">{t('In Service')}</StatusChip>}
-            />
-            <MonoId id={activeJob.id} className="text-xs font-normal text-muted" />
-            <MobileCardRow label="Vehicle" value={activeJob.veh} />
-            {serviced && serviced.make === activeJob.veh ? (
-              <MobileCardRow label="Plate" value={<span dir="ltr">{serviced.plate}</span>} />
-            ) : null}
-            {eta ? (
-              <MobileCardRow label="Expected ready" value={<span dir="ltr">{eta}</span>} />
-            ) : null}
-            <ol aria-label={t('Service stages')} className="m-0 grid list-none grid-cols-6 gap-1 p-0">
-              {WORKSHOP_STAGES.map((stage, index) => (
-                <li key={stage} className="flex min-w-0 flex-col items-center gap-1 text-center">
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      'h-1.5 w-full rounded-full',
-                      index < reached ? 'bg-salis-blue' : index === reached ? 'bg-salis-orange' : 'bg-border'
-                    )}
-                  />
-                  <span
-                    aria-current={index === reached ? 'step' : undefined}
-                    className={cn(
-                      'truncate text-[11px] leading-tight',
-                      index <= reached ? 'font-semibold text-heading' : 'text-muted'
-                    )}
-                  >
-                    {t(stage)}
-                  </span>
-                </li>
-              ))}
-            </ol>
-            <Button
-              variant="secondary"
-              size="lg"
-              className="w-full"
-              onClick={() => navigate('/customer-app/service-tracking')}
-            >
-              <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={16} />
-              {t('Track service')}
-            </Button>
-          </MobileCard>
-        ) : null}
-
-        {waiting ? <ApprovalPrompt card={waiting} /> : null}
-
-        <nav aria-label={t('Shortcuts')}>
-          <MobileList>
-            <HomeShortcut icon="CalendarPlus" label="Book Service" to="/customer-portal/booking" />
-            <HomeShortcut icon="Receipt" label="Invoices" to="/customer-app/orders" />
-            <HomeShortcut icon="Car" label="My Garage" to="/customer-app/garage" />
-          </MobileList>
-        </nav>
-
-        <div className="flex flex-col gap-2">
-          <AppSection
-            title={t('My Vehicles')}
-            action={
-              vehicleRows.length > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => navigate('/customer-app/garage')}
-                  className="min-h-[44px] cursor-pointer border-none bg-transparent px-2 font-action text-xs font-semibold text-link focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
-                >
-                  {t('View All')}
-                </button>
-              ) : null
-            }
-          />
-          {vehicleRows.length === 0 ? (
-            <EmptyState
-              icon="Car"
-              title={t('No vehicles yet')}
-              description={t('Vehicles are registered by the workshop. Ask them to add one and it appears here.')}
-            />
-          ) : (
-            <MobileList>
-              {vehicleRows.slice(0, 3).map((v) => (
-                <MobileCard key={v.plate}>
-                  <MobileCardHeader
-                    title={v.make}
-                    trailing={
-                      v.status === 'service' ? <StatusChip tone="progress">{t('In Service')}</StatusChip> : undefined
-                    }
-                  />
-                  <MobileCardRow label="Plate" value={<span dir="ltr">{v.plate}</span>} />
-                  {v.mileage ? (
-                    <MobileCardRow label="Mileage" value={<span dir="ltr">{v.mileage}</span>} />
-                  ) : null}
-                </MobileCard>
-              ))}
-            </MobileList>
-          )}
-        </div>
-
-        <MobileCard>
-          <MobileCardHeader title="Next appointment" />
-          {next ? (
-            <>
-              <MobileCardRow label="Service" value={next.svc} />
-              <MobileCardRow label="Time" value={next.time} />
-              <MobileCardRow label="Vehicle" value={next.veh} />
-              <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
-                <span className="text-[13px] text-muted">{t('Status')}</span>
-                <StatusChip tone={toneOf(next.status)}>
-                  {t(next.status[0].toUpperCase() + next.status.slice(1))}
-                </StatusChip>
-              </div>
-            </>
-          ) : (
-            <p className="m-0 text-[13px] text-body">{t('No upcoming appointment')}</p>
-          )}
-        </MobileCard>
-      </div>
-    )
-  }
-
   return (
     <>
       {greeting}
+
+      {/* The car card rides over the band's lower edge, as the board draws it. */}
+      <section
+        aria-labelledby="home-vehicles"
+        className="relative -mt-[3.75rem] flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h2 id="home-vehicles" className="m-0 text-xs font-semibold text-muted">
+            {t('My Vehicles')}
+          </h2>
+          {vehicleRows.length > 1 ? (
+            <button
+              type="button"
+              onClick={() => navigate('/customer-app/garage')}
+              className="min-h-[44px] cursor-pointer border-none bg-transparent px-2 font-action text-xs font-semibold text-link focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
+            >
+              {t('View All')}
+            </button>
+          ) : null}
+        </div>
+        {!serviced ? (
+          <EmptyState
+            icon="Car"
+            title={t('No vehicles yet')}
+            description={t('Add your car once, and every booking starts from it.')}
+          />
+        ) : (
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
+            <li className="flex flex-col gap-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="m-0 truncate text-lg font-bold text-heading">{t(serviced.make)}</p>
+                  {serviced.status === 'service' ? (
+                    <StatusChip tone="progress">{t('In Service')}</StatusChip>
+                  ) : null}
+                </div>
+                <PlateTag plate={serviced.plate} className="flex-shrink-0 rounded-md border-2 border-heading px-2 py-1 text-[13px]" />
+              </div>
+              <dl className="m-0 grid grid-cols-2 gap-2">
+                <div className="rounded-lg bg-page p-2.5">
+                  <dt className="text-xs text-muted">{t('Mileage')}</dt>
+                  <dd className="m-0 font-mono text-sm font-semibold text-heading" dir="ltr">
+                    {serviced.mileage || '—'}
+                  </dd>
+                </div>
+                <div className="rounded-lg bg-page p-2.5">
+                  <dt className="text-xs text-muted">{t('Last visit')}</dt>
+                  <dd className="m-0 text-sm font-semibold text-heading">{serviced.last ? t(serviced.last) : '—'}</dd>
+                </div>
+              </dl>
+            </li>
+            {/* The customer's other cars, one line each; the garage has the rest. */}
+            {vehicleRows
+              .filter((vehicle) => vehicle !== serviced)
+              .slice(0, OTHER_VEHICLES_SHOWN)
+              .map((vehicle, index) => (
+                <li
+                  key={vehicle._id ?? `${vehicle.plate}-${index}`}
+                  className="flex items-center justify-between gap-3 border-t border-border pt-3"
+                >
+                  <span className="min-w-0 truncate text-sm font-semibold text-heading">{t(vehicle.make)}</span>
+                  <PlateTag plate={vehicle.plate} className="flex-shrink-0" />
+                </li>
+              ))}
+          </ul>
+        )}
+        <Link
+          to="/customer-portal/vehicles"
+          className="flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-link no-underline hover:underline"
+        >
+          <Icon name="Plus" size={16} />
+          {t('Add Vehicle')}
+        </Link>
+      </section>
 
       {activeJob ? (
         <section aria-labelledby="home-active" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
@@ -319,7 +247,7 @@ export function CustomerAppHome() {
               <Icon name="Car" size={22} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="m-0 truncate text-[15px] font-semibold text-heading">{t(activeJob.veh)}</p>
+              <p className="m-0 truncate text-[15px] font-semibold text-heading">{activeJob.veh}</p>
               {/* A job card carries the vehicle's label, not its plate, so the plate
                 * shows only when the customer's car in service is that one. */}
               {serviced && serviced.make === activeJob.veh ? <PlateTag plate={serviced.plate} /> : null}
@@ -333,25 +261,33 @@ export function CustomerAppHome() {
               </div>
             ) : null}
           </div>
-          <ol aria-label={t('Service stages')} className="m-0 grid list-none grid-cols-6 gap-1 p-0">
-            {WORKSHOP_STAGES.map((stage, index) => (
-              <li key={stage} className="flex min-w-0 flex-col items-center gap-1 text-center">
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'h-1.5 w-full rounded-full',
-                    index < reached ? 'bg-salis-blue' : index === reached ? 'bg-salis-orange' : 'bg-border'
-                  )}
-                />
-                <span
-                  aria-current={index === reached ? 'step' : undefined}
-                  className={cn('truncate text-[11px] leading-tight', index <= reached ? 'font-semibold text-heading' : 'text-muted')}
-                >
-                  {t(stage)}
+          {/* Six labels do not fit six columns at 390px, so the bars carry the
+            * rail and only the stage the car is in is written out under it; the
+            * others stay readable to a screen reader. */}
+          <div className="flex flex-col gap-1.5">
+            <ol aria-label={t('Service stages')} className="m-0 grid list-none grid-cols-6 gap-1 p-0">
+              {WORKSHOP_STAGES.map((stage, index) => (
+                <li key={stage} aria-current={index === reached ? 'step' : undefined} className="flex min-w-0 flex-col">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'h-1.5 w-full rounded-full',
+                      index < reached ? 'bg-salis-blue' : index === reached ? 'bg-salis-orange' : 'bg-border'
+                    )}
+                  />
+                  <span className="sr-only">{t(stage)}</span>
+                </li>
+              ))}
+            </ol>
+            {reached >= 0 ? (
+              <p aria-hidden="true" className="m-0 flex items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-heading">{t(WORKSHOP_STAGES[reached])}</span>
+                <span dir="ltr" className="font-mono text-muted">
+                  {reached + 1} / {WORKSHOP_STAGES.length}
                 </span>
-              </li>
-            ))}
-          </ol>
+              </p>
+            ) : null}
+          </div>
           <button
             type="button"
             onClick={() => navigate('/customer-app/service-tracking')}
@@ -366,55 +302,17 @@ export function CustomerAppHome() {
 
       {waiting ? <ApprovalPrompt card={waiting} /> : null}
 
-      <nav aria-label={t('Shortcuts')} className="grid grid-cols-3 gap-2.5">
-        <HomeTile icon="CalendarPlus" label="Book Service" to="/customer-portal/booking" />
-        <HomeTile icon="Receipt" label="Invoices" to="/customer-app/orders" />
-        <HomeTile icon="Car" label="My Garage" to="/customer-app/garage" />
-      </nav>
-
-      <section aria-labelledby="home-vehicles" className="flex flex-col gap-1 rounded-xl border border-border bg-card p-4">
-        <div className="flex items-center justify-between gap-2">
-          <h2 id="home-vehicles" className="m-0 text-[15px] font-bold text-heading">
-            {t('My Vehicles')}
-          </h2>
-          {vehicleRows.length > 0 ? (
-            <button
-              type="button"
-              onClick={() => navigate('/customer-app/garage')}
-              className="min-h-[44px] cursor-pointer border-none bg-transparent px-2 font-action text-xs font-semibold text-link focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
-            >
-              {t('View All')}
-            </button>
-          ) : null}
+      <nav aria-labelledby="home-shortcuts" className="flex flex-col gap-2">
+        <h2 id="home-shortcuts" className="m-0 text-[15px] font-bold text-heading">
+          <Bilingual en="Quick actions" inline />
+        </h2>
+        <div className="grid grid-cols-2 gap-2">
+          <QuickAction icon="CalendarPlus" label="Book Service" to="/customer-portal/booking" />
+          <QuickAction icon="Activity" label="Track my car" to="/customer-app/service-tracking" />
+          <QuickAction icon="Receipt" label="Invoices" to="/customer-app/orders" />
+          <QuickAction icon="History" label="Service history" to="/customer-app/appointments" />
         </div>
-        {vehicleRows.length === 0 ? (
-          <EmptyState
-            icon="Car"
-            title={t('No vehicles yet')}
-            description={t('Vehicles are registered by the workshop. Ask them to add one and it appears here.')}
-          />
-        ) : (
-          <ul className="m-0 flex list-none flex-col p-0">
-            {vehicleRows.slice(0, 3).map((v) => (
-              <li key={v.plate} className="flex min-h-[60px] items-center justify-between gap-2 border-t border-border first:border-t-0">
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-heading">{t(v.make)}</span>
-                  <span className="block truncate text-xs text-muted">
-                    <span dir="ltr">{v.plate}</span>
-                    {v.mileage ? (
-                      <>
-                        {' · '}
-                        <span dir="ltr">{v.mileage}</span>
-                      </>
-                    ) : null}
-                  </span>
-                </span>
-                {v.status === 'service' ? <StatusChip tone="progress">{t('In Service')}</StatusChip> : null}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      </nav>
 
       <section aria-labelledby="home-next" className="flex flex-col gap-1 rounded-xl border border-blue-tint-border bg-blue-tint p-4">
         <h2 id="home-next" className="m-0 text-xs font-semibold text-blue-ink">
@@ -424,7 +322,7 @@ export function CustomerAppHome() {
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="m-0 truncate text-sm text-heading">{t(next.svc)}</p>
-              <p className="m-0 truncate text-xs text-muted">{`${t(next.time)} · ${t(next.veh)}`}</p>
+              <p className="m-0 truncate text-xs text-muted">{`${t(next.time)} · ${next.veh}`}</p>
             </div>
             <StatusChip tone={toneOf(next.status)}>{t(next.status[0].toUpperCase() + next.status.slice(1))}</StatusChip>
           </div>
@@ -432,155 +330,73 @@ export function CustomerAppHome() {
           <p className="m-0 text-sm text-heading">{t('No upcoming appointment')}</p>
         )}
       </section>
+
+      {/* The board's one orange primary, pinned above the tab bar. */}
+      <AppActionBar>
+        <Button variant="primary" size="lg" className="flex-1" onClick={() => navigate('/customer-portal/booking')}>
+          <Icon name="CalendarPlus" size={18} />
+          <Bilingual en="Book Service" inline subClassName="text-on-orange" />
+        </Button>
+      </AppActionBar>
     </>
   )
 }
 
-/** One of the board's three shortcut tiles: 84px, an icon over a label. */
-function HomeTile({ icon, label, to }: { icon: string; label: string; to: string }) {
-  const { t } = usePreferences()
+/** One of the board's four quick-action tiles: an icon over a two-line label,
+ *  88px tall, two across. A real link, so the route is in the markup. */
+function QuickAction({ icon, label, to }: { icon: string; label: string; to: string }) {
   return (
     <Link
       to={to}
-      className="flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card p-2 text-center text-[13px] font-semibold text-heading no-underline hover:bg-row-hover hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
+      className="flex min-h-[88px] flex-col gap-1.5 rounded-xl border border-border bg-card p-3.5 text-heading no-underline hover:bg-row-hover hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
     >
-      <Icon name={icon} size={22} className="text-salis-blue" />
-      {t(label)}
+      <Icon name={icon} size={22} className="text-salis-blue dark:text-salis-bright" />
+      <Bilingual en={label} size="sm" className="flex flex-col font-bold" />
     </Link>
   )
 }
 
-/** The phone's shortcut: the same destination as the tile, as a full-width row
- *  the finger lands on. Three tiles side by side is the board's desktop
- *  shape; on a phone they stack, so the target is a row rather than a third
- *  of the width. It stays a real link, so the route is in the markup. */
-function HomeShortcut({ icon, label, to }: { icon: string; label: string; to: string }) {
-  const { t, rtl } = usePreferences()
-  return (
-    <MobileCard>
-      <Link
-        to={to}
-        className="flex min-h-[44px] items-center gap-3 text-heading no-underline hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
-      >
-        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-blue-tint text-blue-ink">
-          <Icon name={icon} size={18} />
-        </span>
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold">{t(label)}</span>
-        <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={16} className="flex-shrink-0 text-muted" />
-      </Link>
-    </MobileCard>
-  )
-}
-
 // ── Garage ──────────────────────────────────────────────────────────────────
-export function CustomerAppGarage() {
-  const { t } = usePreferences()
-  const { data: vehicles = [], isLoading, isError, error, refetch } = useCollection('vehicles')
-  const isMobile = useIsMobile()
-
-  if (isLoading) return <Loading label="Loading..." />
-  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
-
-  /* The phone composition: the page's own title, then one card per car with
-   * its plate, mileage and last service as labelled lines — the wide row of
-   * the desktop card, laid out as a stack. */
-  if (isMobile) {
-    return (
-      <div className="flex flex-col gap-3.5">
-        <MobilePageHeader icon="Car" title="My Garage" />
-        {vehicles.length === 0 ? (
-          <EmptyState
-            icon="Car"
-            title={t('No vehicles yet')}
-            description={t('Vehicles are registered by the workshop. Ask them to add one and it appears here.')}
-          />
-        ) : (
-          <MobileList>
-            {vehicles.map((vehicle) => (
-              <MobileCard key={vehicle.plate}>
-                <MobileCardHeader
-                  title={vehicle.make}
-                  trailing={
-                    vehicle.status === 'service' ? (
-                      <StatusChip tone="progress">{t('In Service')}</StatusChip>
-                    ) : undefined
-                  }
-                />
-                <MobileCardRow label="Plate" value={<span dir="ltr">{vehicle.plate}</span>} />
-                {vehicle.mileage ? (
-                  <MobileCardRow
-                    label="Mileage"
-                    value={<span dir="ltr" className="font-mono">{vehicle.mileage}</span>}
-                  />
-                ) : null}
-                <MobileCardRow label="Last Service" value={vehicle.last} />
-              </MobileCard>
-            ))}
-          </MobileList>
-        )}
-        <AppNote>
-          {t('Vehicles are registered by the workshop. Ask them to add one and it appears here.')}
-        </AppNote>
-      </div>
-    )
-  }
-
-  return (
-    <>
-      <Bilingual en="My Garage" as="h2" className="block" />
-      {vehicles.length === 0 ? (
-        <EmptyState
-          icon="Car"
-          title={t('No vehicles yet')}
-          description={t('Vehicles are registered by the workshop. Ask them to add one and it appears here.')}
-        />
-      ) : null}
-      {vehicles.map((vehicle) => (
-        <Card key={vehicle.plate} dense className="flex flex-col gap-2">
-          <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-blue-tint text-blue-ink">
-              <Icon name="Car" size={20} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="m-0 truncate text-sm font-semibold text-heading">{t(vehicle.make)}</p>
-              <p className="m-0 mt-1">
-                <PlateTag plate={vehicle.plate} />
-              </p>
-            </div>
-            {vehicle.status === 'service' ? <StatusChip tone="progress">{t('In Service')}</StatusChip> : null}
-          </div>
-          <div className="flex items-center justify-between border-t border-border pt-2 text-xs text-muted">
-            <span dir="ltr" className="font-mono">
-              {vehicle.mileage}
-            </span>
-            <span>
-              {t('Last Service')}: {t(vehicle.last)}
-            </span>
-          </div>
-        </Card>
-      ))}
-      {/* No "Add Vehicle" button. `vehicles` grants `customer` `v` and nothing
-        * else — view, no create — so a customer cannot register a vehicle, and
-        * no customer-facing create surface exists to send them to. The button
-        * that used to sit here navigated to this same route, so it did nothing;
-        * replacing a no-op with a route to a screen that would 403 is not an
-        * improvement. What the customer needs to know is who *can* add one. */}
-      <AppNote>
-        {t('Vehicles are registered by the workshop. Ask them to add one and it appears here.')}
-      </AppNote>
-    </>
-  )
-}
+/* The garage graduated into its own file — the one customer screen the frame
+ * does not draw. It is re-exported here so the route table's lazy import
+ * (`lazyNamed(() => import('@/screens/customer-app/CustomerApp'), 'CustomerAppGarage')`)
+ * still finds the named export it asks for. */
+export { CustomerAppGarage } from './CustomerAppGarage'
 
 // ── Appointments ────────────────────────────────────────────────────────────
+/** The customer's own bookings — all of them, and the ones still to come
+ *  first.
+ *
+ *  The list was the API's default page of 25 rows trimmed to four cards, so a
+ *  customer with more than four bookings saw four of them and had no way to
+ *  reach the rest: the history behind the next visit was invisible. The whole
+ *  collection is read now, split into the visits still to come and the ones
+ *  behind them, and each booking opens its own record — the date, the bay,
+ *  the technician — instead of one line of it.
+ *
+ *  Row scope is the server's, as everywhere in the customer app: the rows a
+ *  customer session gets back are already theirs.
+ */
 export function CustomerAppAppointments() {
   const { t } = usePreferences()
   const navigate = useNavigate()
-  const { data: appointments = [], isLoading, isError, error, refetch } = useCollection('appointments')
+  const { data: appointments = [], isLoading, isError, error, refetch } = useWholeCollection('appointments')
   const isMobile = useIsMobile()
+  const [detail, setDetail] = useState<RowOf<'appointments'> | null>(null)
 
   if (isLoading) return <Loading label="Loading..." />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
+
+  /* A booking with no date cannot be placed in time, so it follows every
+   * dated one — the same rule the home card's "next" uses. */
+  const today = localIsoDate()
+  const dateOf = (a: RowOf<'appointments'>) => a.scheduledDate ?? ''
+  const upcoming = appointments
+    .filter((a) => !TERMINAL_APPOINTMENT.has(a.status) && (a.scheduledDate == null || a.scheduledDate >= today))
+    .sort((a, b) => dateOf(a).localeCompare(dateOf(b)))
+  const past = appointments
+    .filter((a) => TERMINAL_APPOINTMENT.has(a.status) || (a.scheduledDate != null && a.scheduledDate < today))
+    .sort((a, b) => dateOf(b).localeCompare(dateOf(a)))
 
   /* The phone composition: the page's own title, then one card per booking
    * with its time, vehicle and plate as labelled lines. The booking action
@@ -597,23 +413,36 @@ export function CustomerAppAppointments() {
             description={t('Book a service and it appears here.')}
           />
         ) : (
-          <MobileList>
-            {appointments.slice(0, 4).map((appointment, index) => (
-              <MobileCard key={`${appointment.plate}-${index}`}>
-                <MobileCardHeader
-                  title={appointment.svc}
-                  trailing={
-                    <StatusChip tone={toneOf(appointment.status)}>
-                      {t(appointment.status[0].toUpperCase() + appointment.status.slice(1))}
-                    </StatusChip>
-                  }
-                />
-                <MobileCardRow label="Time" value={appointment.time} />
-                <MobileCardRow label="Vehicle" value={appointment.veh} />
-                <MobileCardRow label="Plate" value={<span dir="ltr">{appointment.plate}</span>} />
-              </MobileCard>
-            ))}
-          </MobileList>
+          <>
+            {upcoming.length > 0 ? (
+              <section aria-label={t('Upcoming')} className="flex flex-col gap-2">
+                <h2 className="m-0 text-xs font-semibold text-muted">{t('Upcoming')}</h2>
+                <MobileList>
+                  {upcoming.map((appointment, index) => (
+                    <BookingCard
+                      key={`${appointment.plate}-${index}`}
+                      booking={appointment}
+                      onOpen={() => setDetail(appointment)}
+                    />
+                  ))}
+                </MobileList>
+              </section>
+            ) : null}
+            {past.length > 0 ? (
+              <section aria-label={t('Past')} className="flex flex-col gap-2">
+                <h2 className="m-0 text-xs font-semibold text-muted">{t('Past')}</h2>
+                <MobileList>
+                  {past.map((appointment, index) => (
+                    <BookingCard
+                      key={`${appointment.plate}-${index}`}
+                      booking={appointment}
+                      onOpen={() => setDetail(appointment)}
+                    />
+                  ))}
+                </MobileList>
+              </section>
+            ) : null}
+          </>
         )}
         <AppActionBar>
           <Button
@@ -626,6 +455,7 @@ export function CustomerAppAppointments() {
             {t('Book Service')}
           </Button>
         </AppActionBar>
+        {detail ? <BookingDetails booking={detail} onClose={() => setDetail(null)} /> : null}
       </div>
     )
   }
@@ -640,19 +470,44 @@ export function CustomerAppAppointments() {
           description={t('Book a service and it appears here.')}
         />
       ) : null}
-      {appointments.slice(0, 4).map((appointment, index) => (
-        <AppListRow
-          key={`${appointment.plate}-${index}`}
-          icon="Calendar"
-          title={t(appointment.svc)}
-          subtitle={`${t(appointment.time)} · ${t(appointment.veh)}`}
-          trailing={
-            <StatusChip tone={toneOf(appointment.status)}>
-              {t(appointment.status[0].toUpperCase() + appointment.status.slice(1))}
-            </StatusChip>
-          }
-        />
-      ))}
+      {upcoming.length > 0 ? (
+        <section aria-label={t('Upcoming')} className="flex flex-col gap-2">
+          <h2 className="m-0 text-xs font-semibold text-muted">{t('Upcoming')}</h2>
+          {upcoming.map((appointment, index) => (
+            <AppListRow
+              key={`${appointment.plate}-${index}`}
+              icon="Calendar"
+              title={t(appointment.svc)}
+              subtitle={`${t(appointment.time)} · ${appointment.veh}`}
+              trailing={
+                <StatusChip tone={toneOf(appointment.status)}>
+                  {t(appointment.status[0].toUpperCase() + appointment.status.slice(1))}
+                </StatusChip>
+              }
+              onClick={() => setDetail(appointment)}
+            />
+          ))}
+        </section>
+      ) : null}
+      {past.length > 0 ? (
+        <section aria-label={t('Past')} className="flex flex-col gap-2">
+          <h2 className="m-0 text-xs font-semibold text-muted">{t('Past')}</h2>
+          {past.map((appointment, index) => (
+            <AppListRow
+              key={`${appointment.plate}-${index}`}
+              icon="Calendar"
+              title={t(appointment.svc)}
+              subtitle={`${t(appointment.time)} · ${appointment.veh}`}
+              trailing={
+                <StatusChip tone={toneOf(appointment.status)}>
+                  {t(appointment.status[0].toUpperCase() + appointment.status.slice(1))}
+                </StatusChip>
+              }
+              onClick={() => setDetail(appointment)}
+            />
+          ))}
+        </section>
+      ) : null}
       {/* Goes to the form that actually books: `portals/CustomerPortalBooking.tsx`
         * is the one screen that writes an appointment (real `vehicles` and
         * `services`, taken slots derived from real `appointments`, a real
@@ -664,41 +519,90 @@ export function CustomerAppAppointments() {
           {t('Book Service')}
         </Button>
       </AppActionBar>
+      {detail ? <BookingDetails booking={detail} onClose={() => setDetail(null)} /> : null}
     </>
   )
 }
 
-// ── Service tracking ────────────────────────────────────────────────────────
-/** The six workshop stages as a vertical rail, filled to wherever the job
- *  card's real `stage` is — same helper `JobDetail.tsx` uses server-side.
- *  No timestamps: the audit log holds when each transition happened and no
- *  endpoint exposes it to a client yet, so a stamp here would be invented. */
-const STAGE_ICONS = ['ClipboardCheck', 'SearchCheck', 'Calculator', 'Wrench', 'ShieldCheck', 'Car'] as const
-
-function timelineFor(stage: string | undefined): TimelineStep[] {
-  const reached = railIndexFor(stage)
-  return WORKSHOP_STAGES.map((label, index) => ({
-    icon: STAGE_ICONS[index] ?? 'Circle',
-    label,
-    done: index <= reached,
-  }))
+/** One booking, as a card of labelled lines. The card is the control: it
+ *  opens the booking's own record. */
+function BookingCard({ booking, onOpen }: { booking: RowOf<'appointments'>; onOpen: () => void }) {
+  const { t } = usePreferences()
+  return (
+    <MobileCard>
+      <button type="button" onClick={onOpen} className="flex w-full flex-col gap-2 text-start">
+        <MobileCardHeader
+          title={booking.svc}
+          trailing={
+            <StatusChip tone={toneOf(booking.status)}>
+              {t(booking.status[0].toUpperCase() + booking.status.slice(1))}
+            </StatusChip>
+          }
+        />
+        <MobileCardRow label="Time" value={booking.time} />
+        <MobileCardRow label="Vehicle" value={booking.veh} />
+        <MobileCardRow label="Plate" value={<span dir="ltr">{booking.plate}</span>} />
+      </button>
+    </MobileCard>
+  )
 }
 
-/** `CustomerJob{,.Dark}.dc.html` — one job, tracked from the customer side.
+/** The booking's own record, opened from the list. Every line is a field the
+ *  row carries — nothing the screen made up, and no number it invented. */
+function BookingDetails({ booking, onClose }: { booking: RowOf<'appointments'>; onClose: () => void }) {
+  const { t } = usePreferences()
+  const fields: Array<{ label: string; value: ReactNode }> = [
+    { label: t('Date'), value: booking.scheduledDate || '—' },
+    { label: t('Time'), value: booking.time },
+    { label: t('Service'), value: booking.svc },
+    { label: t('Vehicle'), value: booking.veh },
+    { label: t('Plate'), value: <span dir="ltr">{booking.plate}</span> },
+    { label: t('Technician'), value: booking.tech || '—' },
+    { label: t('Bay'), value: booking.bay || '—' },
+    { label: t('Duration'), value: booking.mins ? `${booking.mins} ${t('min')}` : '—' },
+  ]
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      icon="Calendar"
+      title="Booking details"
+      subject={booking.plate}
+      footer={
+        <Button onClick={onClose}>{t('Close')}</Button>
+      }
+    >
+      <dl className="m-0 grid grid-cols-2 gap-3">
+        {fields.map((field) => (
+          <div key={field.label}>
+            <dt className="text-[11px] text-muted">{field.label}</dt>
+            <dd className="m-0 text-sm font-semibold text-heading">{field.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </Modal>
+  )
+}
+
+// ── Service tracking ────────────────────────────────────────────────────────
+/** `C06-Track` in the customer-flow canvas — one job, tracked from the
+ *  customer side.
  *
- *  The board's title row with the job card number, the car with its
- *  ready-by time, the stage timeline, and the orange "review the added item"
- *  action pinned at the foot when an estimate is waiting on the customer.
+ *  The navy band carries the title, the job card number and the ready-by
+ *  panel; under it the orange "an estimate waits for you" card when the server
+ *  says one does, the six workshop stages as a vertical rail, and what the
+ *  workshop recorded at check-in (`C05-CheckIn`).
  *
- *  Left out, because no field holds them: per-stage times and notes, the
- *  inspection photos on a step, and the service-advisor card with call and
- *  chat. A job card carries an advisor id at most — no name or phone a
- *  customer may see — and there is no customer chat channel (G-18). */
+ *  The rail is filled to the job card's real `stage` — the same helper
+ *  `JobDetail.tsx` uses. Left out, because no field holds them: per-stage
+ *  times (the audit log has them and no endpoint shows them to a customer),
+ *  the technician card with chat (a job card carries an id at most, and there
+ *  is no customer chat channel, G-18), and the intake photos, fuel level and
+ *  signature the check-in board draws — none is readable by a customer. */
 export function CustomerAppServiceTracking() {
-  const { t, language } = usePreferences()
+  const { t, rtl, language } = usePreferences()
   const { data: jobs = [], isLoading, isError, error, refetch } = useCollection('jobs')
   const work = useCustomerWork()
-  const isMobile = useIsMobile()
   const rows = jobs as readonly JobRow[]
   /* Row scope is the server's, same as every other customer-app screen: the
    * jobs a customer session gets back are already theirs. */
@@ -706,68 +610,10 @@ export function CustomerAppServiceTracking() {
   /* The approval belongs to this job, not to any job: matched on the card's
    * code, which is the job card number the jobs collection shows as `id`. */
   const waiting = cardAwaitingApproval(work.data?.cards.filter((card) => card.code === active?.id))
+  const open = useOpenApproval(waiting)
 
   if (isLoading) return <Loading label="Loading..." />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
-
-  const steps = active ? timelineFor(active.stage) : []
-  /* The stage the car is in is reached but not complete: the timeline calls it
-   * "In progress", so only the ones before it count. Counting the steps the
-   * timeline marks done instead would read one stage ahead of the list
-   * underneath the number. */
-  const done = active ? railIndexFor(active.stage) : 0
-  const eta = active && !active.etaPaused && active.etaAt ? formatTime(active.etaAt, language) : null
-
-  /* The phone composition. The back chevron and the two-line heading are the
-   * app's own idiom and stay — this screen is reached from the home card —
-   * but the car and the stage rail become two cards of labelled lines, which
-   * is what a 430px frame carries without a wide row. */
-  if (isMobile) {
-    return (
-      <div className="flex flex-col gap-3.5">
-        <AppScreenTitle
-          back="/customer-app/home"
-          title={t('Service Tracking')}
-          caption={active ? <MonoId id={active.id} className="text-xs font-normal text-muted" /> : undefined}
-        />
-        {!active ? (
-          <EmptyState
-            icon="Radio"
-            title={t('No active service')}
-            description={t('A job in progress on one of your vehicles appears here.')}
-          />
-        ) : (
-          <>
-            <MobileCard>
-              <MobileCardHeader
-                title="Active Service"
-                trailing={active.etaPaused ? <StatusChip tone="neutral">{t('Paused')}</StatusChip> : undefined}
-              />
-              <MobileCardRow label="Vehicle" value={active.veh} />
-              <MobileCardRow
-                label="stages complete"
-                value={
-                  <span dir="ltr" className="font-mono">
-                    {done} / {steps.length}
-                  </span>
-                }
-              />
-              {eta ? (
-                <MobileCardRow label="Expected ready" value={<span dir="ltr">{eta}</span>} />
-              ) : null}
-            </MobileCard>
-
-            <MobileCard>
-              <MobileCardHeader title="Progress" />
-              <Timeline steps={steps} />
-            </MobileCard>
-
-            {waiting ? <ReviewItemBar card={waiting} /> : null}
-          </>
-        )}
-      </div>
-    )
-  }
 
   if (!active) {
     return (
@@ -782,65 +628,151 @@ export function CustomerAppServiceTracking() {
     )
   }
 
+  /* The stage the car is in is reached but not complete, so only the stages
+   * before it count as done. */
+  const reached = railIndexFor(active.stage)
+  const eta = !active.etaPaused && active.etaAt ? formatTime(active.etaAt, language) : null
+  const stageLabel = WORKSHOP_STAGES[reached] ?? WORKSHOP_STAGES[0]
+
   return (
     <>
-      <AppScreenTitle back="/customer-app/home" title={t('Service Tracking')} caption={<MonoId id={active.id} className="text-xs font-normal text-muted" />} />
-
-      <section aria-labelledby="tracking-car" className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
-        <div className="min-w-0">
-          <p className="m-0 text-xs text-muted">{t('Active Service')}</p>
-          <h2 id="tracking-car" className="m-0 truncate text-[15px] font-bold text-heading">
-            {t(active.veh)}
-          </h2>
-          <p className="m-0 mt-0.5 text-xs text-muted">
-            <span dir="ltr" className="font-mono">
-              {done} / {steps.length}
-            </span>{' '}
-            {t('stages complete')}
-          </p>
-        </div>
-        {eta ? (
-          <div className="flex-shrink-0 text-end">
-            <p className="m-0 text-[11px] text-muted">{t('Expected ready')}</p>
-            <p className="m-0 text-lg font-bold text-heading" dir="ltr">
-              {eta}
+      <AppScreenTitle
+        back="/customer-app/home"
+        title={t('Service Tracking')}
+        caption={
+          <span dir="ltr" className="font-mono text-xs text-on-navy-muted">
+            {active.id}
+          </span>
+        }
+      >
+        <section
+          aria-labelledby="tracking-car"
+          className="flex items-center justify-between gap-3 rounded-xl border border-navy-line bg-navy-raised p-3.5"
+        >
+          <div className="min-w-0">
+            <p className="m-0 text-xs text-on-navy-muted">{t('Expected ready')}</p>
+            <p className="m-0 font-display text-xl font-bold text-on-navy" dir={eta ? 'ltr' : undefined}>
+              {eta ?? (active.etaPaused ? t('Paused') : '—')}
             </p>
+            <h2 id="tracking-car" className="m-0 truncate text-xs font-normal text-on-navy-idle">
+              {t(active.veh)}
+            </h2>
           </div>
-        ) : active.etaPaused ? (
-          <StatusChip tone="neutral">{t('Paused')}</StatusChip>
-        ) : null}
-      </section>
+          <StatusChip tone={waiting ? 'attention' : 'progress'}>{waiting ? t('Awaiting your approval') : t(stageLabel)}</StatusChip>
+        </section>
+      </AppScreenTitle>
 
-      <section aria-labelledby="tracking-progress" className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
+      {waiting ? (
+        <div className="flex flex-col gap-1.5">
+          <button
+            type="button"
+            onClick={() => open.mutate()}
+            disabled={open.isPending}
+            aria-busy={open.isPending}
+            aria-label={t('Review and approve')}
+            className="flex w-full cursor-pointer items-center gap-3 rounded-xl border-2 border-salis-orange bg-card p-3.5 text-start text-heading focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
+          >
+            <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-orange-tint text-orange-ink">
+              <Icon name="AlertTriangle" size={20} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-bold">{t('Approval needed')}</span>
+              <span className="block text-xs text-muted">
+                {t('An estimate is waiting for your approval.')}{' '}
+                <span dir="ltr" className="font-mono">
+                  {waiting.approval?.estimateCode}
+                </span>
+              </span>
+            </span>
+            <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={20} className="flex-shrink-0 text-link" />
+          </button>
+          {open.isError ? (
+            <p role="alert" className="m-0 text-xs text-orange-ink">
+              {failureText(open.error, t) ?? t('The approval page could not be opened.')}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      <section aria-labelledby="tracking-progress" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
         <h2 id="tracking-progress" className="m-0 text-[15px] font-bold text-heading">
-          {t('Progress')}
+          <Bilingual en="Progress" inline />
         </h2>
-        <Timeline steps={steps} />
+        <p className="m-0 text-xs text-muted">
+          <span dir="ltr" className="font-mono">
+            {reached} / {WORKSHOP_STAGES.length}
+          </span>{' '}
+          {t('stages complete')}
+        </p>
+        <StageRail reached={reached} waiting={!!waiting} />
       </section>
 
-      {waiting ? <ReviewItemBar card={waiting} /> : null}
+      {active.odometerKm != null ? (
+        <section aria-labelledby="tracking-checkin" className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
+          <h2 id="tracking-checkin" className="m-0 text-[15px] font-bold text-heading">
+            <Bilingual en="Check-in" inline />
+          </h2>
+          <dl className="m-0">
+            <dt className="text-xs text-muted">{t('Odometer')}</dt>
+            <dd className="m-0 font-mono text-[15px] font-semibold text-heading" dir="ltr">
+              {active.odometerKm.toLocaleString('en-US')} km
+            </dd>
+          </dl>
+        </section>
+      ) : null}
     </>
   )
 }
 
-/** The board's pinned orange "Review item": opens the approval page through a
- *  freshly minted link, the same request the Orders work card makes. */
-function ReviewItemBar({ card }: { card: CustomerWorkCard }) {
+/** The board's vertical stage rail: a done stage is a blue dot with a tick,
+ *  the stage the car is in is orange (an exclamation while it waits on the
+ *  customer, its number otherwise), and the stages to come are outlined. */
+function StageRail({ reached, waiting }: { reached: number; waiting: boolean }) {
   const { t } = usePreferences()
-  const open = useOpenApproval(card)
   return (
-    <AppActionBar>
-      <div className="flex flex-1 flex-col gap-1.5">
-        <Button variant="primary" size="lg" className="w-full" onClick={() => open.mutate()} loading={open.isPending} disabled={open.isPending}>
-          {t('Review and approve')}
-        </Button>
-        {open.isError ? (
-          <p role="alert" className="m-0 text-xs text-orange-ink">
-            {failureText(open.error, t) ?? t('The approval page could not be opened.')}
-          </p>
-        ) : null}
-      </div>
-    </AppActionBar>
+    <ol aria-label={t('Progress')} className="m-0 flex list-none flex-col p-0">
+      {WORKSHOP_STAGES.map((stage, index) => {
+        const done = index < reached
+        const now = index === reached
+        const last = index === WORKSHOP_STAGES.length - 1
+        return (
+          <li key={stage} aria-current={now ? 'step' : undefined} className="flex gap-3">
+            <div className="flex w-6 flex-shrink-0 flex-col items-center">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'box-border flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold',
+                  done
+                    ? 'bg-salis-blue text-white'
+                    : now
+                      ? 'bg-salis-orange text-on-orange'
+                      : 'border-2 border-border bg-card text-muted'
+                )}
+              >
+                {done ? <Icon name="Check" size={14} strokeWidth={3} /> : now && waiting ? '!' : <span dir="ltr">{index + 1}</span>}
+              </span>
+              {!last ? (
+                <span aria-hidden="true" className={cn('min-h-5 w-0.5 flex-1', done ? 'bg-salis-blue' : 'bg-border')} />
+              ) : null}
+            </div>
+            <div className="flex-1 pb-4">
+              <span
+                className={cn(
+                  'text-sm',
+                  done ? 'font-semibold text-heading' : now ? 'font-bold text-orange-ink' : 'text-muted'
+                )}
+              >
+                {t(stage)}
+              </span>
+              <span className="sr-only">
+                {' — '}
+                <span>{done ? t('Done') : now ? t('In progress') : t('Pending')}</span>
+              </span>
+            </div>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 

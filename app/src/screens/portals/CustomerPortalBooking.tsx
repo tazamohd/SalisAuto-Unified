@@ -286,7 +286,7 @@ export function CustomerPortalBooking() {
               description={t('The workshop has not listed any bookable services yet. Call the front desk to book.')}
             />
           ) : (
-            <div role="radiogroup" aria-label={t('Select Service')} className="flex flex-col gap-2">
+            <div role="radiogroup" aria-label={t('Select Service')} className="flex flex-wrap gap-2">
               {serviceRows.map(([icon, label]) => {
                 const picked = form.values.service === label
                 return (
@@ -300,23 +300,14 @@ export function CustomerPortalBooking() {
                       form.markTouched('service')
                     }}
                     className={cn(
-                      'flex min-h-[48px] w-full cursor-pointer items-center gap-3 rounded-lg border px-3 text-start font-action text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
+                      'inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-4 font-action text-sm transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
                       picked
-                        ? 'border-salis-blue bg-blue-tint text-blue-ink'
-                        : 'border-border bg-card text-body hover:bg-row-hover'
+                        ? 'border-salis-blue bg-salis-blue font-semibold text-white'
+                        : 'border-border bg-card text-heading hover:bg-row-hover'
                     )}
                   >
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border-2',
-                        picked ? 'border-salis-blue bg-salis-blue text-white' : 'border-border'
-                      )}
-                    >
-                      {picked ? <Icon name="Check" size={12} strokeWidth={3} /> : null}
-                    </span>
-                    <Icon name={icon} size={16} className="flex-shrink-0 text-muted" />
-                    <span className="min-w-0 flex-1">{t(label)}</span>
+                    <Icon name={picked ? 'Check' : icon} size={16} strokeWidth={picked ? 3 : 2} className="flex-shrink-0" />
+                    <span>{t(label)}</span>
                   </button>
                 )
               })}
@@ -330,7 +321,7 @@ export function CustomerPortalBooking() {
           <div
             role="radiogroup"
             aria-label={t('Date & Time')}
-            className="flex gap-1.5 overflow-x-auto pb-1"
+            className="grid grid-cols-7 gap-1.5"
           >
             {days.map((day) => {
               const picked = form.values.date === day.iso
@@ -347,13 +338,13 @@ export function CustomerPortalBooking() {
                     form.setValue('time', '')
                   }}
                   className={cn(
-                    'flex min-w-[48px] flex-shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-xl border-none px-3 py-2 font-action transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
+                    'flex min-h-[60px] min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border px-0.5 py-1.5 font-action transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
                     picked
-                      ? 'bg-salis-blue text-white'
-                      : 'bg-inset text-body hover:bg-salis-blue/[.06]'
+                      ? 'border-salis-navy bg-salis-navy text-on-navy'
+                      : 'border-border bg-card text-heading hover:bg-row-hover'
                   )}
                 >
-                  <span className="text-xs">{day.weekday}</span>
+                  <span className="max-w-full truncate text-[11px]">{day.weekday}</span>
                   <span className="text-base font-bold" dir="ltr">
                     {day.dayOfMonth}
                   </span>
@@ -364,7 +355,7 @@ export function CustomerPortalBooking() {
           <div
             role="radiogroup"
             aria-label={t('Select Time')}
-            className={isMobile ? 'grid grid-cols-2 gap-1.5' : 'grid grid-cols-3 gap-1.5'}
+            className="grid grid-cols-3 gap-2"
           >
             {SLOT_TIMES.map((slot) => {
               const busy = taken.has(slot)
@@ -382,12 +373,12 @@ export function CustomerPortalBooking() {
                   }}
                   dir="ltr"
                   className={cn(
-                    'h-[38px] rounded-lg border-none font-mono text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
+                    'min-h-[44px] rounded-lg border font-mono text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:outline-none',
                     busy
-                      ? 'cursor-default bg-inset text-muted opacity-50'
+                      ? 'cursor-not-allowed border-dashed border-border bg-inset text-muted line-through'
                       : picked
-                        ? 'cursor-pointer bg-salis-blue text-white'
-                        : 'cursor-pointer bg-inset text-body hover:bg-salis-blue/[.06]'
+                        ? 'cursor-pointer border-salis-blue bg-salis-blue text-white'
+                        : 'cursor-pointer border-border bg-card text-heading hover:bg-row-hover'
                   )}
                 >
                   {slot}
@@ -461,57 +452,54 @@ export function CustomerPortalBooking() {
   )
 }
 
-/** The genuine success state: the appointment as the server persisted it. */
+/** The genuine success state: the appointment as the server persisted it
+ *  (`C04-Booked` in the customer-flow canvas — the blue tick, the booking's
+ *  details card, and the way back).
+ *
+ *  The board's arrival QR, branch line, WhatsApp note and calendar / map /
+ *  share tiles are left out: a booking carries no arrival code or branch the
+ *  customer can read, and nothing sends a WhatsApp message on booking. The
+ *  heading says "request sent" because the workshop still confirms it. */
 function BookingConfirmed({ row, onAgain }: { row: AppointmentRow; onAgain: () => void }) {
   const { t } = usePreferences()
   return (
     <div className="flex max-w-[720px] animate-fade-up motion-reduce:animate-none flex-col gap-4">
-      <Card>
-        <SuccessState className="flex flex-col items-center gap-3 p-8 text-center">
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-salis-blue text-white">
-            <Icon name="Check" size={30} strokeWidth={3} />
-          </span>
-          <div>
-            <h1 className="font-display text-xl font-extrabold text-heading">
-              {t('Booking request sent')}
-            </h1>
-            <p className="mt-1 text-sm text-muted">
-              {t('The workshop will confirm your booking.')}
-            </p>
-          </div>
-          <dl className="mt-1 flex w-full max-w-[360px] flex-col gap-2 rounded-xl bg-inset p-4 text-start">
-            <ConfirmRow label={t('Vehicle')} value={t(row.veh)} />
-            <ConfirmRow label={t('Service')} value={row.svc} />
-            <ConfirmRow
-              label={t('Date & Time')}
-              value={
-                <span dir="ltr">{row.scheduledDate ? `${row.scheduledDate} · ${t(row.time)}` : row.time}</span>
-              }
-            />
-            <ConfirmRow label={t('Status')} value={t(row.status.replace(/_/g, ' '))} />
-          </dl>
-          <div className="mt-1 flex flex-wrap items-center justify-center gap-2.5">
-            <Button variant="outline" size="md" onClick={onAgain}>
-              {t('Book another')}
-            </Button>
-            <Link
-              to="/customer-portal"
-              className="inline-flex h-9 items-center gap-2 rounded bg-salis-blue px-3.5 font-action text-[13px] font-semibold text-white no-underline hover:no-underline"
-            >
-              {t('Back to Home')}
-            </Link>
-          </div>
-        </SuccessState>
-      </Card>
+      <SuccessState className="flex flex-col items-center gap-2 px-4 pt-6 text-center">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-salis-blue text-white">
+          <Icon name="Check" size={30} strokeWidth={3} />
+        </span>
+        <h1 className="m-0 font-display text-xl font-bold text-heading">{t('Booking request sent')}</h1>
+        <p className="m-0 text-[13px] text-muted">{t('The workshop will confirm your booking.')}</p>
+      </SuccessState>
+      <dl className="m-0 flex flex-col rounded-xl border border-border bg-card px-4 py-1">
+        <ConfirmRow label={t('Service')} value={t(row.svc)} />
+        <ConfirmRow
+          label={t('Date & Time')}
+          value={<span dir="ltr">{row.scheduledDate ? `${row.scheduledDate} · ${t(row.time)}` : row.time}</span>}
+        />
+        <ConfirmRow label={t('Vehicle')} value={t(row.veh)} />
+        <ConfirmRow label={t('Status')} value={t(row.status.replace(/_/g, ' '))} />
+      </dl>
+      <div className="flex flex-col gap-2.5">
+        <Link
+          to="/customer-portal"
+          className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-lg bg-salis-orange px-4 font-action text-base font-bold text-on-orange no-underline hover:bg-salis-orange-hover hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
+        >
+          {t('Back to Home')}
+        </Link>
+        <Button variant="outline" size="lg" onClick={onAgain}>
+          {t('Book another')}
+        </Button>
+      </div>
     </div>
   )
 }
 
 function ConfirmRow({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 text-[13px]">
-      <dt className="text-muted">{label}</dt>
-      <dd className="m-0 font-semibold text-heading">{value}</dd>
+    <div className="flex items-baseline justify-between gap-3 border-b border-border py-3 last:border-b-0">
+      <dt className="text-[13px] text-muted">{label}</dt>
+      <dd className="m-0 text-end text-sm font-semibold text-heading">{value}</dd>
     </div>
   )
 }

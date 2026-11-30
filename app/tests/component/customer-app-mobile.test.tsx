@@ -139,37 +139,43 @@ beforeEach(() => {
   h.work.payOnline = vi.fn()
 })
 
-describe('CustomerAppHome — phone layout', () => {
-  it('recomposes the screen as cards of labelled lines at 390px', async () => {
+/** The home and tracking screens follow the customer-flow canvas
+ *  (`C02-Home`, `C06-Track`), which draws one composition for the 430px frame:
+ *  the same screen at 390px and at 1280px, opening on the navy band. */
+const QUICK_ACTIONS = [
+  '/customer-portal/booking',
+  '/customer-app/service-tracking',
+  '/customer-app/orders',
+  '/customer-app/appointments',
+]
+
+async function expectHomeComposition() {
+  // The navy greeting band owns the page's one heading: the customer's name.
+  expect(await screen.findByText('Welcome back')).toBeInTheDocument()
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+
+  // The car card carries its odometer and the active job its number.
+  expect(await screen.findByText('A3F8B2C1')).toBeInTheDocument()
+  expect(screen.getByText('Mileage')).toBeInTheDocument()
+
+  // The stage rail still marks exactly one current step.
+  const rail = screen.getByRole('list', { name: 'Service stages' })
+  expect(within(rail).getAllByRole('listitem')).toHaveLength(6)
+  expect(rail.querySelectorAll('[aria-current="step"]')).toHaveLength(1)
+
+  // The board's four quick actions, each a real route.
+  const shortcuts = screen.getByRole('navigation', { name: 'Quick actions' })
+  expect(within(shortcuts).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(QUICK_ACTIONS)
+}
+
+describe('CustomerAppHome — the C02 composition', () => {
+  it('opens on the greeting band, the car card, the rail and the quick actions at 390px', async () => {
     setViewportWidth(390)
     renderWithProviders(<CustomerAppHome />, { role: 'customer', route: '/customer-app/home' })
-
-    // The phone header owns the page's one heading; the desktop composition
-    // has no such heading at all.
-    expect(await screen.findByRole('heading', { level: 1, name: 'Home' })).toBeInTheDocument()
-    // The greeting the app opens with is still there.
-    expect(screen.getByText('Welcome back')).toBeInTheDocument()
-
-    // The active job is a card whose details are labelled lines.
-    expect(await screen.findByText('A3F8B2C1')).toBeInTheDocument()
-    expect(screen.getByText('Mileage')).toBeInTheDocument()
-    expect(screen.getByText('Status')).toBeInTheDocument()
-
-    // The stage rail still marks exactly one current step.
-    const rail = screen.getByRole('list', { name: 'Service stages' })
-    expect(within(rail).getAllByRole('listitem')).toHaveLength(6)
-    expect(rail.querySelectorAll('[aria-current="step"]')).toHaveLength(1)
-
-    // The shortcuts still lead where they always did.
-    const shortcuts = screen.getByRole('navigation', { name: 'Shortcuts' })
-    expect(within(shortcuts).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
-      '/customer-portal/booking',
-      '/customer-app/orders',
-      '/customer-app/garage',
-    ])
+    await expectHomeComposition()
   })
 
-  it('keeps the track-service action on the phone', async () => {
+  it('keeps the track-service action', async () => {
     const user = userEvent.setup()
     setViewportWidth(390)
     renderWithProviders(
@@ -184,17 +190,10 @@ describe('CustomerAppHome — phone layout', () => {
     expect(await screen.findByText('the tracking screen')).toBeInTheDocument()
   })
 
-  it('leaves the wide composition to the desktop', async () => {
+  it('draws the same composition on a wide viewport, since the app is a 430px frame', async () => {
     setViewportWidth(1280)
     renderWithProviders(<CustomerAppHome />, { role: 'customer', route: '/customer-app/home' })
-
-    expect(await screen.findByText('A3F8B2C1')).toBeInTheDocument()
-    // The desktop's heading is the customer's name, not a page title.
-    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { level: 1, name: 'Home' })).not.toBeInTheDocument()
-    // The wide row has no labelled lines.
-    expect(screen.queryByText('Mileage')).not.toBeInTheDocument()
-    expect(screen.queryByText('Status')).not.toBeInTheDocument()
+    await expectHomeComposition()
   })
 })
 
@@ -209,8 +208,14 @@ describe('CustomerAppGarage — phone layout', () => {
     expect(screen.getByText('Plate')).toBeInTheDocument()
     expect(screen.getByText('Mileage')).toBeInTheDocument()
     expect(screen.getByText('Last Service')).toBeInTheDocument()
-    // The note about who registers a car is still on the screen.
-    expect(screen.getByText(/Vehicles are registered by the workshop/i)).toBeInTheDocument()
+    // The customer adds their own car — `vehicles` grants `customer` `vc` —
+    // so the note points at the one place they can add one, and that place is
+    // a real destination rather than a dead end.
+    expect(screen.getByText(/Add a car in My Vehicles and it appears here/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'My Vehicles' })).toHaveAttribute(
+      'href',
+      '/customer-portal/vehicles',
+    )
   })
 
   it('says so when the customer has no car yet', async () => {
@@ -272,22 +277,25 @@ describe('CustomerAppAppointments — phone layout', () => {
   })
 })
 
-describe('CustomerAppServiceTracking — phone layout', () => {
-  it('splits the car and the rail into two cards at 390px, and keeps the back link', async () => {
+async function expectTrackingComposition() {
+  expect(await screen.findByRole('heading', { level: 1, name: /Service Tracking/ })).toBeInTheDocument()
+  expect(screen.getByText('A3F8B2C1')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 2, name: 'Toyota Camry 2022' })).toBeInTheDocument()
+  expect(screen.getByText('stages complete')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/customer-app/home')
+}
+
+describe('CustomerAppServiceTracking — the C06 composition', () => {
+  it('puts the car and its ready-by time on the navy band, and keeps the back link', async () => {
     setViewportWidth(390)
     renderWithProviders(<CustomerAppServiceTracking />, {
       role: 'customer',
       route: '/customer-app/service-tracking',
     })
-
-    expect(await screen.findByRole('heading', { level: 1, name: /Service Tracking/ })).toBeInTheDocument()
-    expect(screen.getByText('A3F8B2C1')).toBeInTheDocument()
-    expect(screen.getByText('Vehicle')).toBeInTheDocument()
-    expect(screen.getByText('stages complete')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/customer-app/home')
+    await expectTrackingComposition()
   })
 
-  it('pins the approval action on the phone when the server says an estimate waits', async () => {
+  it('offers the approval when the server says an estimate waits', async () => {
     h.work.list = vi.fn().mockResolvedValue({ cards: [workCard({ approval: APPROVAL })] })
     setViewportWidth(390)
     renderWithProviders(<CustomerAppServiceTracking />, {
@@ -296,26 +304,21 @@ describe('CustomerAppServiceTracking — phone layout', () => {
     })
 
     expect(await screen.findByRole('button', { name: 'Review and approve' })).toBeInTheDocument()
+    expect(screen.getByText('Awaiting your approval')).toBeInTheDocument()
   })
 
-  it('leaves the wide composition to the desktop', async () => {
+  it('draws the same composition on a wide viewport', async () => {
     setViewportWidth(1280)
     renderWithProviders(<CustomerAppServiceTracking />, {
       role: 'customer',
       route: '/customer-app/service-tracking',
     })
-
-    expect(await screen.findByText('A3F8B2C1')).toBeInTheDocument()
-    // The desktop's own composition: the car is a section headed by the car.
-    expect(screen.getByText('Active Service')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: 'Toyota Camry 2022' })).toBeInTheDocument()
-    // The wide row has no labelled lines.
-    expect(screen.queryByText('Vehicle')).not.toBeInTheDocument()
+    await expectTrackingComposition()
   })
 })
 
 describe('the customer app’s phone layouts keep their states', () => {
-  it('shows the loading state under the phone header', async () => {
+  it('shows the loading state under the greeting', async () => {
     h.rows.vehicles = []
     h.rows.jobs = []
     h.rows.appointments = []
@@ -323,16 +326,16 @@ describe('the customer app’s phone layouts keep their states', () => {
     renderWithProviders(<CustomerAppHome />, { role: 'customer', route: '/customer-app/home' })
 
     expect(screen.getByRole('status')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1, name: 'Home' })).toBeInTheDocument()
+    expect(screen.getByText('Welcome back')).toBeInTheDocument()
   })
 
-  it('shows the error state under the phone header, with a way back', async () => {
+  it('shows the error state under the greeting, with a retry', async () => {
     h.fail.jobs = new Error('jobs down')
     setViewportWidth(390)
     renderWithProviders(<CustomerAppHome />, { role: 'customer', route: '/customer-app/home' })
 
     expect(await screen.findByText('jobs down')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Retry/ })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1, name: 'Home' })).toBeInTheDocument()
+    expect(screen.getByText('Welcome back')).toBeInTheDocument()
   })
 })

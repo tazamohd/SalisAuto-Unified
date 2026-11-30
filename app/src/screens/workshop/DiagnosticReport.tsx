@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
@@ -38,9 +39,46 @@ const SEVERITY_TINT: Record<string, { bg: string; fg: string; icon: string; labe
  *  and the grand total is named as a gap rather than fabricated. The desk
  *  routing is shown as recorded; advancing a stage is a server action with no
  *  endpoint yet. Both gaps are pinned in `workshop-approval-gaps.test.ts`. */
+/** The job card a diagnostic row belongs to, or null when it names none.
+ *
+ *  The column does not exist in the schema yet — the server migration that
+ *  adds `job_card_id` to the five `diag_*` tables is the open item — so a
+ *  row may carry no scope at all. Such a row is an older one that no card
+ *  links it to, and it is never presented as a card's finding. */
+function scopeOf(row: unknown): string | null {
+  const value = (row as { jobCardId?: unknown } | null | undefined)?.jobCardId
+  return typeof value === 'string' && value.length > 0 ? value : null
+}
+
+/** The rows that belong to the selected job card.
+ *
+ *  A row scoped to another card is not this report's. A row with no scope at
+ *  all is an older row no card links it to: with no card selected it is
+ *  still on file and still shown, but with a card selected it is left out
+ *  rather than presented as that card's finding. */
+function inScope<T>(rows: readonly T[], scope: string): readonly T[] {
+  if (!scope) return rows
+  return rows.filter((row) => scopeOf(row) === scope)
+}
+
 export function DiagnosticReport() {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
+  /* The job card this report is about. The URL names it — `?jobCardId=`,
+   *  the same key every job-scoped collection in the workshop uses
+   *  (`inspectionFindings`, `estimates`), with the workshop's own `?id=`
+   *  accepted as well so a link from the stage rail lands on the card it
+   *  came from. Without one the report is not scoped to a card, and says so
+   *  rather than reading as one job's diagnostics. */
+  const [params] = useSearchParams()
+  const scope = params.get('jobCardId') ?? params.get('id') ?? ''
+  /* No `filter[jobCardId]` goes to the server: no diagnostic collection
+   *  carries a job-card link in the contract or the registry yet, and the
+   *  API answers a filter it does not know with a 400, which would fail all
+   *  five reads. The scoping is the guard below: a row that names another
+   *  card, or names none, is never presented as this card's finding. The
+   *  server-side filter waits on `job_card_id` reaching the contract, the
+   *  schema and the registry's `filterable` fields. */
   const stages = useCollection('diagStages')
   const findings = useCollection('diagFindings')
   const parts = useCollection('diagParts')
@@ -71,13 +109,39 @@ export function DiagnosticReport() {
     return <Loading label="Loading diagnostic report..." />
   }
 
-  const stageRows = (stages.data ?? []) as readonly Stage[]
-  const findingRows = (findings.data ?? []) as readonly Finding[]
-  const partRows = (parts.data ?? []) as readonly Part[]
-  const labourRows = (labour.data ?? []) as readonly Labour[]
-  const copyRows = (copies.data ?? []) as readonly Copy[]
+  const stageRows = inScope((stages.data ?? []) as readonly Stage[], scope)
+  const findingRows = inScope((findings.data ?? []) as readonly Finding[], scope)
+  const partRows = inScope((parts.data ?? []) as readonly Part[], scope)
+  const labourRows = inScope((labour.data ?? []) as readonly Labour[], scope)
+  const copyRows = inScope((copies.data ?? []) as readonly Copy[], scope)
 
   const criticalCount = findingRows.filter((f) => f.severity === 'critical').length
+
+  /** What this report is scoped to. A report about one card names it; a
+   *  report that is not scoped to a card says so too, rather than reading as
+   *  one job's diagnostics. */
+  const scopeNotice = (
+    <Card className="p-4">
+      <div className="flex items-start gap-2.5">
+        <Icon name="Info" size={16} className="mt-0.5 flex-shrink-0 text-salis-blue" aria-hidden />
+        <div className="flex min-w-0 flex-col gap-1">
+          {scope ? (
+            <p className="m-0 text-xs text-muted">
+              <span className="font-semibold text-heading">{t('Job card')}:</span>{' '}
+              <span dir="ltr" className="font-mono">{scope}</span>
+            </p>
+          ) : (
+            <p className="m-0 text-xs text-muted">{t('This report is not scoped to a job card.')}</p>
+          )}
+          {scope ? (
+            <p className="m-0 text-xs text-muted">
+              {t('Only records linked to the selected job card are shown in this report.')}
+            </p>
+          ) : null}
+        </div>
+      </div>
+    </Card>
+  )
 
   const partsColumns: Column<Part>[] = [
     {
@@ -158,6 +222,7 @@ export function DiagnosticReport() {
         title="Diagnostic Report"
         subtitle="From OBD scan to customer approval"
       >
+        {scopeNotice}
         <Card className="p-4">
           <p className="mb-3 font-action text-[10.5px] font-bold uppercase tracking-wide text-muted">
             {t('Routing chain')}
@@ -326,6 +391,8 @@ export function DiagnosticReport() {
           <p className="mt-0.5 text-sm text-muted">{t('From OBD scan to customer approval')}</p>
         </div>
       </div>
+
+      {scopeNotice}
 
       {/* Routing chain — recorded desks, read-only. */}
       <Card className="p-4">

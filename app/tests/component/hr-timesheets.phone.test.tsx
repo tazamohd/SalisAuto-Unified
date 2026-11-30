@@ -9,9 +9,10 @@ vi.mock('@/data/repository', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/data/repository')>()),
   isLive: true,
 }))
+/* The screen reads the whole period (`useWholeCollection`), not page one. */
 vi.mock('@/data/useCollection', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/data/useCollection')>()),
-  useCollection: () => ({
+  useWholeCollection: () => ({
     data: [
       {
         _id: 't1',

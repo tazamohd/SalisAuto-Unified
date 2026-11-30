@@ -101,6 +101,14 @@ const ORDER_STATUS: Record<string, { label: string; tint: Tint }> = {
   cancelled: { label: 'Cancelled', tint: 'neutral' },
 }
 
+/** The request statuses a list may be filtered by — the same words the
+ *  badge renders, so a filter and a row can never disagree about what
+ *  "quoted" means. */
+export const REQUEST_STATUS_OPTIONS = Object.entries(REQUEST_STATUS).map(([value, meta]) => ({
+  value,
+  label: meta.label,
+}))
+
 const DICTIONARIES = {
   memberKind: MEMBER_KIND,
   memberStatus: MEMBER_STATUS,
@@ -241,14 +249,17 @@ const memberForm = z
   })
   .pipe(partsNetworkMemberCreate as unknown as z.ZodType<z.output<typeof partsNetworkMemberCreate>, any>)
 
-const MEMBER_KIND_OPTIONS = [
+/** The partner kinds a list may be filtered by — the same words the badge
+ *  renders, so a filter and a row can never disagree. */
+export const MEMBER_KIND_OPTIONS = [
   { value: 'garage', label: 'Garage' },
   { value: 'dealer', label: 'Dealer' },
   { value: 'store', label: 'Store' },
   { value: 'supplier', label: 'Supplier' },
 ] as const
 
-const MEMBER_STATUS_OPTIONS = [
+/** The partner statuses a list may be filtered by. */
+export const MEMBER_STATUS_OPTIONS = [
   { value: 'active', label: 'Active' },
   { value: 'pending', label: 'Pending' },
   { value: 'suspended', label: 'Suspended' },

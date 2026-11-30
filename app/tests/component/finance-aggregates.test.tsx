@@ -1,10 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { FinanceTotalsApi, WarrantySummaryView } from '@/data/repository/apis-finance'
-import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
+import {
+  removeFixtureRows,
+  RepositoryError,
+  repository,
+  seedFixtureRows,
+  type Collection,
+  type CollectionKey,
+} from '@/data/repository'
 import { setViewportWidth } from '@/test-setup'
-import { renderWithProviders } from '../helpers/render'
+import { acceptFixtureWrites } from '../helpers/fixture-writes'
+import { arabic, renderWithProviders } from '../helpers/render'
 
 /** The finance aggregates' screen halves (F-165 · F-169): the expense board
  *  reads its counts from the server summary and reaches the named
@@ -58,12 +66,14 @@ beforeEach(() => {
 })
 
 /** The warranty fixture collection ships empty; seed rows the screen can
- *  list, the way the fixture-write tests arrange theirs. */
-function seedWarranty(patch: Record<string, unknown>): void {
-  seedFixtureRows(
+ *  list, the way the fixture-write tests arrange theirs. Returns the row as
+ *  stored, `_id` included, so a test can follow a write to exactly that row. */
+function seedWarranty(patch: Record<string, unknown>): Record<string, unknown> {
+  const [row] = seedFixtureRows(
     (repository as unknown as Record<CollectionKey, Collection<Record<string, unknown>>>).equipmentWarranties,
     [patch],
   )
+  return row!
 }
 
 describe('ExpensesManagement (live aggregate)', () => {
@@ -112,6 +122,98 @@ describe('ExpensesManagement (live aggregate)', () => {
   })
 })
 
+/** The expense lifecycle the server owns (F-165 · BLK-013).
+ *
+ *  A claim is a pending row until an accountant approves it and then pays
+ *  it; each step is a named server operation, and the row the screen draws
+ *  is the row the server now holds. This suite walks that chain and pins the
+ *  two properties that make it safe: a refused step changes nothing, and a
+ *  paid claim offers no payment action again. */
+describe('ExpensesManagement — the lifecycle the server owns', () => {
+  const PENDING = {
+    id: 'EXP-9001',
+    date: '2026-11-20',
+    category: 'Parts',
+    vendor: 'Jarir Bookstore',
+    amount: '450.00',
+    status: 'pending',
+  }
+  const APPROVED = { ...PENDING, status: 'approved' }
+  const PAID = { ...PENDING, status: 'paid' }
+
+  /** What the server holds for this claim, as the screen's next read sees it. */
+  let held: 'pending' | 'approved' | 'paid' = 'pending'
+
+  beforeEach(() => {
+    setViewportWidth(1280)
+    state.api = liveApi()
+    held = 'pending'
+    vi.spyOn(repository.expenses, 'list').mockImplementation(async () => {
+      const row = held === 'pending' ? PENDING : held === 'approved' ? APPROVED : PAID
+      return {
+        rows: [row],
+        page: { page: 1, pageSize: 25, total: 1, totalPages: 1 },
+      } as never
+    })
+    state.approve.mockImplementation(async () => {
+      held = 'approved'
+    })
+    state.pay.mockImplementation(async () => {
+      held = 'paid'
+    })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('approves a pending claim, then pays the approved one — once', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<ExpensesManagement />, { role: 'accountant' })
+
+    await user.click(await screen.findByRole('button', { name: /^approve$/i }))
+    expect(state.approve).toHaveBeenCalledTimes(1)
+    expect(state.approve).toHaveBeenCalledWith('EXP-9001')
+
+    const pay = await screen.findByRole('button', { name: /^pay$/i })
+    await user.click(pay)
+    expect(state.pay).toHaveBeenCalledTimes(1)
+    expect(state.pay).toHaveBeenCalledWith('EXP-9001')
+
+    /* Paid: the server's own row is what the screen draws, and it offers no
+     * second payment for the same claim. */
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /^pay$/i })).not.toBeInTheDocument(),
+    )
+    expect(state.pay).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports a refused step in the server\'s words and leaves the claim where it was', async () => {
+    state.pay.mockRejectedValue(
+      new RepositoryError('forbidden', 'This expense is not approved.'),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(<ExpensesManagement />, { role: 'accountant' })
+
+    await user.click(await screen.findByRole('button', { name: /^approve$/i }))
+    await user.click(await screen.findByRole('button', { name: /^pay$/i }))
+
+    expect(await screen.findByText('This expense is not approved.')).toBeInTheDocument()
+    /* The claim is still approved, so it can still be paid — and was not. */
+    expect(state.pay).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: /^pay$/i })).toBeInTheDocument()
+  })
+
+  it('keeps the board\'s counts on the server\'s whole-scope summary', async () => {
+    renderWithProviders(<ExpensesManagement />, { role: 'accountant' })
+
+    /* The page holds one row; the server counted 31 over the caller's whole
+     * scope, and that is the figure the board shows. */
+    expect(await screen.findByText('31')).toBeInTheDocument()
+    expect(screen.getByText('records on the server')).toBeInTheDocument()
+  })
+})
+
 describe('WarrantyManagement (live aggregate)', () => {
   beforeEach(() => {
     seedWarranty({
@@ -156,6 +258,26 @@ describe('WarrantyManagement (live aggregate)', () => {
     expect(screen.getByText('Warranty claims filed')).toBeInTheDocument()
   })
 
+  it('reads the board again once an edit is saved, so the tiles follow the write', async () => {
+    acceptFixtureWrites('equipmentWarranties')
+    const warranties = vi.fn().mockResolvedValue({
+      total: 5, active: 2, expiring: 1, claimed: 1, expired: 2, windowDays: 90, asOf: '2026-11-19',
+    } as WarrantySummaryView)
+    state.api = liveApi({ warranties })
+    const user = userEvent.setup()
+    renderWithProviders(<WarrantyManagement />, { role: 'accountant' })
+
+    expect((await screen.findAllByText('Hydraulic Lift')).length).toBeGreaterThan(0)
+    await waitFor(() => expect(warranties).toHaveBeenCalled())
+    const before = warranties.mock.calls.length
+
+    await user.click(screen.getAllByRole('button', { name: /Edit/ })[0]!)
+    await user.click(await screen.findByRole('button', { name: 'Save Changes' }))
+
+    /* The edit's own refresh, not a refocus or a timer, is what re-reads it. */
+    await waitFor(() => expect(warranties.mock.calls.length).toBeGreaterThan(before))
+  })
+
   it('refetches the server totals after a warranty write, not only after Claim', async () => {
     const api = liveApi()
     state.api = api
@@ -179,5 +301,238 @@ describe('WarrantyManagement (live aggregate)', () => {
     expect(claim.length).toBeGreaterThan(0)
     const edit = screen.getAllByRole('button', { name: /تعديل/ })
     expect(edit.length).toBeGreaterThan(0)
+  })
+})
+
+/** The warranty board's actions on the phone card (F-169). Each case seeds
+ *  rows of its own, under names no other case uses, and removes them again:
+ *  the fixture store is shared by the whole file, and a case has to be able
+ *  to name the one card it acts on. */
+describe('WarrantyManagement (phone card actions)', () => {
+  const CLAIM = 'تسجيل المطالبة'
+  const EDIT = 'تعديل'
+  const seeded: Record<string, unknown>[] = []
+
+  /** An active warranty, unless the patch says otherwise. */
+  const warranty = (patch: Record<string, unknown>) => ({
+    id: patch.warrantyNumber,
+    provider: 'LiftMaster Co',
+    coverage: 'full',
+    start: '2026-01-01',
+    end: '2028-01-01',
+    status: 'active',
+    claimedAt: null,
+    claimNotes: null,
+    notes: null,
+    ...patch,
+  })
+
+  const seed = (patch: Record<string, unknown>) => {
+    const row = seedWarranty(warranty(patch))
+    seeded.push(row)
+    return row
+  }
+
+  /** The phone card listing `item`, once the list has rendered. */
+  const cardOf = async (item: string) => {
+    const card = (await screen.findByText(item)).closest('.flex-col')
+    if (!(card instanceof HTMLElement)) throw new Error(`expected a phone card listing ${item}`)
+    return card
+  }
+
+  /** The figure a tile shows, found by the tile's label. */
+  const tileValue = (label: string) =>
+    within(screen.getByRole('group', { name: label })).getByText(/^\d+$/).textContent
+
+  beforeEach(() => {
+    setViewportWidth(390)
+    state.api = liveApi()
+  })
+
+  afterEach(() => {
+    removeFixtureRows(repository.equipmentWarranties, (row) => seeded.some((own) => own._id === row._id))
+    seeded.length = 0
+  })
+
+  it('carries the same two names onto the card in English', async () => {
+    seed({ warrantyNumber: 'WRN-9701', itemName: 'Nitrogen Tank' })
+    renderWithProviders(<WarrantyManagement />, { role: 'accountant' })
+
+    const card = await cardOf('Nitrogen Tank')
+    expect(await within(card).findByRole('button', { name: 'Mark as Claimed' })).toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: 'Edit' })).toBeInTheDocument()
+  })
+
+  it('claims the warranty whose card was tapped, not the first one that is eligible', async () => {
+    const tank = seed({ warrantyNumber: 'WRN-9101', itemName: 'Nitrogen Tank' })
+    const wrench = seed({ warrantyNumber: 'WRN-9102', itemName: 'Torque Wrench Set' })
+    // The fixture refusal stands where the server stands; what matters here
+    // is what the screen sent, and for which row.
+    const update = vi.spyOn(repository.equipmentWarranties, 'update')
+    const user = userEvent.setup()
+    renderWithProviders(<WarrantyManagement />, { role: 'accountant', language: 'ar' })
+
+    await user.click(within(await cardOf('Torque Wrench Set')).getByRole('button', { name: CLAIM }))
+    await screen.findByText(arabic('Could not update warranty'))
+
+    expect(update).toHaveBeenCalledTimes(1)
+    expect(update.mock.calls[0]?.[0]).toBe(wrench._id)
+    expect(update.mock.calls[0]?.[0]).not.toBe(tank._id)
+    expect(update.mock.calls[0]?.[1]).toEqual({ status: 'claimed' })
+  })
+
+  it('opens Edit on the warranty whose card it is on', async () => {
+    seed({ warrantyNumber: 'WRN-9601', itemName: 'Nitrogen Tank' })
+    seed({ warrantyNumber: 'WRN-9602', itemName: 'Torque Wrench Set' })
+    const user = userEvent.setup()
+    renderWithProviders(<WarrantyManagement />, { role: 'accountant', language: 'ar' })
+
+    await user.click(within(await cardOf('Torque Wrench Set')).getByRole('button', { name: EDIT }))
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByDisplayValue('Torque Wrench Set')).toBeInTheDocument()
+    expect(within(dialog).queryByDisplayValue('Nitrogen Tank')).toBeNull()
+  })
+
+  it('shows the status the server still holds while a claim is in flight', async () => {
+    seed({ warrantyNumber: 'WRN-9201', itemName: 'Nitrogen Tank' })
+    let answer: ((reason: Error) => void) | undefined
+    vi.spyOn(repository.equipmentWarranties, 'update').mockImplementation(
+      () => new Promise((_, reject) => { answer = reject }),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(<WarrantyManagement />, { role: 'accountant', language: 'ar' })
+
+    const card = await cardOf('Nitrogen Tank')
+    await user.click(within(card).getByRole('button', { name: CLAIM }))
+
+    // Only the button says work is under way; the card does not read as claimed.
+    expect(within(card).getByRole('button', { name: arabic('Updating...') })).toHaveAttribute('aria-busy', 'true')
+    expect(within(card).getByText(arabic('Active'))).toBeInTheDocument()
+    expect(within(card).queryByText(arabic('Claimed'))).toBeNull()
+    expect(within(card).getByRole('button', { name: EDIT })).toBeDisabled()
+
+    // Settle the write so nothing is left in flight behind the case.
+    answer?.(new RepositoryError('network', 'Connection lost.'))
+    await screen.findByText(arabic('Could not update warranty'))
+  })
+
+  it('keeps a refused claim at its original status, says why in Arabic, and offers the claim again', async () => {
+    seed({ warrantyNumber: 'WRN-9202', itemName: 'Nitrogen Tank' })
+    const user = userEvent.setup()
+    renderWithProviders(<WarrantyManagement />, { role: 'accountant', language: 'ar' })
+
+    const card = await cardOf('Nitrogen Tank')
+    await waitFor(() => expect(tileValue(arabic('Claimed'))).toBe('1'))
+    await user.click(within(card).getByRole('button', { name: CLAIM }))
+
+    // The refusal is the fixture build's own, and it is bilingual.
+    expect(await screen.findByText(arabic('Could not update warranty'))).toBeInTheDocument()
+    expect(screen.getByText(/تعرض هذه النسخة بيانات تجريبية/)).toBeInTheDocument()
+    expect(within(card).getByText(arabic('Active'))).toBeInTheDocument()
+    expect(within(card).queryByText(arabic('Claimed'))).toBeNull()
+    expect(within(card).getByRole('button', { name: CLAIM })).toBeEnabled()
+    expect(screen.queryByText(arabic('Warranty marked as claimed'))).toBeNull()
+    // A settled write re-reads the board whatever the outcome, and the
+    // server's figure is unchanged.
+    await waitFor(() => expect(state.api!.warranties).toHaveBeenCalledTimes(2))
+    expect(tileValue(arabic('Claimed'))).toBe('1')
+  })
+
+  it('re-reads the row and the summary once the server accepts a claim', async () => {
+    seed({ warrantyNumber: 'WRN-9301', itemName: 'Nitrogen Tank' })
+    const serverSummary = {
+      total: 5, active: 2, expiring: 1, claimed: 1, expired: 2, windowDays: 90, asOf: '2026-11-19',
+    } as WarrantySummaryView
+    const warranties = vi.fn()
+      .mockResolvedValueOnce(serverSummary)
+      .mockResolvedValueOnce({ ...serverSummary, active: 1, claimed: 2 })
+    state.api = liveApi({ warranties })
+    acceptFixtureWrites('equipmentWarranties')
+    const user = userEvent.setup()
+    renderWithProviders(<WarrantyManagement />, { role: 'accountant', language: 'ar' })
+
+    await waitFor(() => expect(tileValue(arabic('Claimed'))).toBe('1'))
+    const card = await cardOf('Nitrogen Tank')
+    await user.click(within(card).getByRole('button', { name: CLAIM }))
+
+    // The row as the server now holds it: claimed, and no longer offered.
+    await waitFor(() => expect(within(card).getByText(arabic('Claimed'))).toBeInTheDocument())
+    expect(within(card).queryByRole('button', { name: CLAIM })).toBeNull()
+    expect(screen.getByText(arabic('Warranty marked as claimed'))).toBeInTheDocument()
+    // The board was asked of the server again, not nudged by one on the client.
+    await waitFor(() => expect(tileValue(arabic('Claimed'))).toBe('2'))
+    expect(tileValue(arabic('Active'))).toBe('1')
+    expect(warranties).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps the board on the server figures while the search narrows the list', async () => {
+    seed({ warrantyNumber: 'WRN-9801', itemName: 'Nitrogen Tank' })
+    seed({ warrantyNumber: 'WRN-9802', itemName: 'Bead Blender' })
+    renderWithProviders(<WarrantyManagement />, { role: 'accountant', language: 'ar' })
+
+    await waitFor(() => expect(tileValue(arabic('Total Warranties'))).toBe('5'))
+
+    fireEvent.change(screen.getByRole('searchbox', { name: arabic('Search warranties') }), {
+      target: { value: 'Bead' },
+    })
+
+    // One of the two cards is left on screen; the board still answers for all five.
+    await waitFor(() => expect(screen.queryByText('Nitrogen Tank')).not.toBeInTheDocument())
+    expect(screen.getByText('Bead Blender')).toBeInTheDocument()
+    expect(tileValue(arabic('Total Warranties'))).toBe('5')
+    expect(state.api!.warranties).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers no action on the card to a role that holds no edit grant', async () => {
+    seed({ warrantyNumber: 'WRN-9401', itemName: 'Nitrogen Tank' })
+    renderWithProviders(<WarrantyManagement />, { role: 'manager', language: 'ar' })
+
+    const card = await cardOf('Nitrogen Tank')
+    expect(within(card).queryByRole('button')).toBeNull()
+    // The board is a read: the role still gets the server's figures.
+    await waitFor(() => expect(tileValue(arabic('Total Warranties'))).toBe('5'))
+  })
+
+  it('offers no claim where the server would refuse it', async () => {
+    seed({
+      warrantyNumber: 'WRN-9501',
+      itemName: 'Bead Blender',
+      coverage: 'limited',
+      status: 'claimed',
+      claimedAt: '2026-02-01T10:00:00.000Z',
+    })
+    seed({ warrantyNumber: 'WRN-9502', itemName: 'Air Dryer', status: 'expired', end: '2025-01-01' })
+    renderWithProviders(<WarrantyManagement />, { role: 'accountant', language: 'ar' })
+
+    for (const item of ['Bead Blender', 'Air Dryer']) {
+      const card = await cardOf(item)
+      expect(within(card).queryByRole('button', { name: CLAIM })).toBeNull()
+      expect(within(card).getByRole('button', { name: EDIT })).toBeInTheDocument()
+    }
+    // The coverage reads in Arabic too; "Limited" had no entry of its own.
+    expect(within(await cardOf('Bead Blender')).getByText('محدود')).toBeInTheDocument()
+  })
+
+  it('names a summary that cannot be read, and retries it', async () => {
+    seed({ warrantyNumber: 'WRN-9901', itemName: 'Nitrogen Tank' })
+    const warranties = vi.fn()
+      .mockRejectedValueOnce(new Error('Network Error'))
+      .mockResolvedValueOnce({
+        total: 5, active: 2, expiring: 1, claimed: 1, expired: 2, windowDays: 90, asOf: '2026-11-19',
+      } as WarrantySummaryView)
+    state.api = liveApi({ warranties })
+    const user = userEvent.setup()
+    renderWithProviders(<WarrantyManagement />, { role: 'accountant' })
+
+    // No figure is invented for a summary that did not arrive.
+    const alert = await screen.findByRole('alert')
+    expect(within(alert).getByText('Network Error')).toBeInTheDocument()
+    expect(screen.queryByText('5')).not.toBeInTheDocument()
+
+    await user.click(within(alert).getByRole('button', { name: 'Retry' }))
+
+    await waitFor(() => expect(tileValue('Total Warranties')).toBe('5'))
+    expect(warranties).toHaveBeenCalledTimes(2)
   })
 })

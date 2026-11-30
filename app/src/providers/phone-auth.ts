@@ -1,20 +1,10 @@
 import { normalizeLoginPhone, type OtpChannelAvailability } from '@contract/auth'
 import { API_URL } from '@/data/repository'
-import { authFetch } from './auth-fetch'
+import { authFetch, errorCode, errorMessage } from './auth-fetch'
 
 export type RequestPhoneCodeResult =
   | { ok: true; resendAfterSeconds: number }
   | { ok: false; message: string; code: string; lockedForSeconds?: number }
-
-function errorCode(body: unknown, fallback: string): string {
-  const envelope = body as { error?: { code?: string } } | null
-  return envelope?.error?.code ?? fallback
-}
-
-function errorMessage(body: unknown, fallback: string): string {
-  const envelope = body as { error?: { message?: string } } | null
-  return envelope?.error?.message ?? fallback
-}
 
 /** Request a code only from the real auth API. The server's response decides
  * whether delivery was accepted; this helper never manufactures a sent state. */

@@ -1414,11 +1414,20 @@ const RAW_WRITERS: Record<string, Writer> = {
          * against the half-up rule every other money path follows. */
         value.totalHalalas = lineAmountHalalas({ qty, unitPriceHalalas: unit })
       }
-      if ('status' in value) {
+      /* Each move stamps its own date, once. Re-sending the status the order
+       * already holds is not a move (the lifecycle guard allows it as a no-op),
+       * so it must not re-stamp: a second `shipped` used to move the ship date.
+       * Receiving keeps the date the order shipped on; only an order received
+       * straight from `placed` (a counter collection) takes the receipt time as
+       * its ship date. */
+      if ('status' in value && value.status !== existing?.status) {
         const status = value.status
-        value.shippedAt = status === 'shipped' || status === 'received' ? new Date() : null
-        value.receivedAt = status === 'received' ? new Date() : null
-        value.cancelledAt = status === 'cancelled' ? new Date() : null
+        const now = new Date()
+        const shippedBefore = (existing?.shippedAt as Date | null | undefined) ?? null
+        value.shippedAt =
+          status === 'shipped' ? now : status === 'received' ? (shippedBefore ?? now) : null
+        value.receivedAt = status === 'received' ? now : null
+        value.cancelledAt = status === 'cancelled' ? now : null
       }
       return value
     },

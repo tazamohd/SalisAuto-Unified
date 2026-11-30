@@ -120,6 +120,33 @@ describe('BankAccountManagement (live)', () => {
     expect(screen.queryByText('Net Balance')).not.toBeInTheDocument()
   })
 
+  it('takes the movement from the server\'s whole-scope total, not from the rows it was given', async () => {
+    const server = summary()
+    // The two accounts on the page add up to 5,950.00; the server's
+    // whole-scope total is 7,000.00, because an account the page does not
+    // carry is in the ledger too.
+    server.totals.netMovementHalalas = 700000
+    state.api = liveApi(vi.fn().mockResolvedValue(server))
+    renderWithProviders(<BankAccountManagement />, { role: 'owner' })
+    await screen.findByText('Al Rajhi Reserve')
+
+    expect(screen.getAllByText('7,000.00 SAR').length).toBeGreaterThan(0)
+    expect(screen.queryByText('5,950.00 SAR')).not.toBeInTheDocument()
+  })
+
+  it('never names the movement a balance the screen does not hold', async () => {
+    state.api = liveApi(vi.fn().mockResolvedValue(summary()))
+    renderWithProviders(<BankAccountManagement />, { role: 'owner' })
+    await screen.findByText('Al Rajhi Reserve')
+
+    expect(screen.queryByText('Available Balance')).not.toBeInTheDocument()
+    expect(screen.queryByText('Bank Balance')).not.toBeInTheDocument()
+    expect(screen.queryByText('Current Balance')).not.toBeInTheDocument()
+    expect(
+      screen.getByText('Imported statement movement — not a verified bank available balance.'),
+    ).toBeInTheDocument()
+  })
+
   it('shows the read failure with a retry', async () => {
     state.api = liveApi(vi.fn().mockRejectedValue(new Error('Network error')))
     renderWithProviders(<BankAccountManagement />, { role: 'owner' })
