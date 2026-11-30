@@ -29,10 +29,10 @@ describe('Login', () => {
   it('shows the colour logo artwork, not a text wordmark', () => {
     const { container } = mount()
     const logos = [...container.querySelectorAll('img[alt="SALIS AUTO"]')].map((img) => img.getAttribute('src'))
-    // The navy brand panel always carries the blue-orange artwork; the form
-    // side follows the theme between the two colour files.
+    // The navy brand panel carries the blue-orange artwork; the form side
+    // shows no second logo since the duplicate form-header mark was removed.
     expect(logos).toContain('/assets/logo-blue-orange.png')
-    expect(logos).toContain('/assets/logo-full-colour.png')
+    expect(logos).not.toContain('/assets/logo-full-colour.png')
     expect(logos).not.toContain('/assets/logo-reversed-white.png')
   })
 
