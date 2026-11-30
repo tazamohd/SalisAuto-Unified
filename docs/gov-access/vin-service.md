@@ -26,9 +26,12 @@ decode, one flagged decode). It was not guessed.
    The rule there is that government integrations stop at an unconfigured
    boundary and live under `server/src/gov/`. This adapter is opt-in but real.
    The owner asked for the VIN decoder integration and chose vPIC; the automated
-   review of the PR flagged it as a violation. The decision is the owner's:
-   keep the live adapter, or cut it back to the port and the `unconfigured`
-   and `mock` transports.
+   review of the PR flagged it as a violation.
+   **Decided 2026-11-30: the owner keeps the live adapter.** It is an
+   owner-approved exception to that rule for this one public, key-less API. It
+   stays off until a deployment sets both `VIN_SERVICE_TRANSPORT=nhtsa` and
+   `NHTSA_VPIC_API_BASE`. The exception covers vPIC only; it is not a precedent
+   for any other government endpoint.
 2. **If it stays, should it move under `server/src/gov/`** and refuse with
    `GovAccessNotConfigured`? Today it follows G-29 (OBD) and G-32 (TecDoc) in
    `server/src/integrations/` and reports `{ state: 'unconfigured' }`, because
