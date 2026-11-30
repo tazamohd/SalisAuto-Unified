@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-11-21T08:48:41.105Z",
+  "generatedAt": "2026-11-30T04:48:19.505Z",
   "generator": "app/scripts/golden-paths.mjs",
   "note": "A run record, not a plan. Classified from a run of the Playwright suite (npx playwright test --reporter=json) over desktop and mobile. PASSING means a spec declares this path and every one of its tests passed in every project it ran in; FAILING means one ran and did not; UNWRITTEN means no spec declares that path yet. Never hand-edit — re-run the runner.",
-  "base": "http://localhost:4174",
-  "releaseSha": "5a0b59d3884fa674cecaaf8767518a4900c6b041",
+  "base": "http://localhost:4173",
+  "releaseSha": "e79419cea9e86a2dd051c6327a1fb39151135768",
   "releaseShaSource": "git rev-parse HEAD",
-  "releaseDirty": true,
+  "releaseDirty": false,
   "lane": "fixture",
   "mode": "fixture",
-  "evidenceTimestamp": "2026-11-21T08:48:41.106Z",
+  "evidenceTimestamp": "2026-11-30T04:48:19.505Z",
   "dataset": {
     "reset": "per browser context",
     "policy": "In-memory fixture repository: the build has no VITE_API_URL. Every Playwright context starts from the seeded fixture, and a reload discards writes.",
@@ -21,8 +21,8 @@
   ],
   "totals": {
     "paths": 23,
-    "passing": 20,
-    "failing": 3,
+    "passing": 23,
+    "failing": 0,
     "unwritten": 0,
     "journeys": 23,
     "modules": 23,
@@ -57,8 +57,8 @@
     {
       "path": "Customer estimate approval",
       "id": "e2e/customer-estimate-approval.spec.ts",
-      "status": "FAILING",
-      "error": "[mobile] e2e/customer-estimate-approval.spec.ts:59 › Customer Estimate Approval (Golden Path 5) › customer approval with an estimate shows that estimate and its total — failed: Error: expect(received).toContain(expected) // indexOf · Expected substring: \"EST-0231\"\n[mobile] e2e/customer-estimate-approval.spec.ts:74 › Customer estimate approval lifecycle › advisor raises estimate → customer reviews real lines → approve is refused honestly — failed: Error: expect(received).toContain(expected) // indexOf · Expected substring: \"EST-0231\""
+      "status": "PASSING",
+      "error": null
     },
     {
       "path": "Parts procurement",
@@ -141,8 +141,8 @@
     {
       "path": "Customer portal",
       "id": "e2e/customer-portal.spec.ts",
-      "status": "FAILING",
-      "error": "[mobile] e2e/customer-portal.spec.ts:110 › Customer Portal (Golden Path 19) › customer approval page loads with real approval lines — failed: Error: expect(received).toContain(expected) // indexOf · Expected substring: \"EST-0231\""
+      "status": "PASSING",
+      "error": null
     },
     {
       "path": "Technician portal",
@@ -165,8 +165,8 @@
     {
       "path": "Kiosk",
       "id": "e2e/kiosk.spec.ts",
-      "status": "FAILING",
-      "error": "[mobile] e2e/kiosk.spec.ts:21 › Kiosk (Golden Path 23) › kiosk identify step loads with branding and both identify fields — failed: Error: expect(received).toContain(expected) // indexOf · Expected substring: \"SALIS AUTO\"\n[mobile] e2e/kiosk.spec.ts:49 › Kiosk lifecycle › walk-up customer identifies by plate, and the flow honestly stops there — failed: Error: expect(received).toContain(expected) // indexOf · Expected substring: \"SALIS AUTO\""
+      "status": "PASSING",
+      "error": null
     }
   ]
 }
