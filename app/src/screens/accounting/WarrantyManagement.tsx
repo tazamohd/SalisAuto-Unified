@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { ListPageHeader } from '@/components/shell/ListPage'
 import { Badge } from '@/components/ui/Badge'
@@ -17,6 +18,7 @@ import {
   MobileCardRow,
   MobilePageHeader,
 } from '@/components/shell/MobileShell'
+import { financeTotalsApi } from '@/data/repository'
 import { rowId } from '../registry/writes'
 import { WarrantyFormModal } from './WarrantyFormModal'
 
@@ -24,7 +26,12 @@ import { WarrantyFormModal } from './WarrantyFormModal'
  *  assets, never a customer's vehicle. Reads and writes `equipmentWarranties`
  *  (`GET/POST/PATCH/DELETE /equipment-warranties`), a flat generic collection
  *  with no bespoke router behind it, so create, edit, delete and the one
- *  lifecycle move — `active` to `claimed` — are all real against a live API. */
+ *  lifecycle move — `active` to `claimed` — are all real against a live API.
+ *
+ *  The KPI tiles come from `GET /equipment-warranties/summary` (F-169):
+ *  status totals counted in SQL over the whole scope against the server's
+ *  calendar day and each row's coverage end, never a count of the page in
+ *  hand. On a fixture build, with no API, the tiles count the rows shown. */
 
 type Warranty = RowOf<'equipmentWarranties'>
 
@@ -67,6 +74,12 @@ export function WarrantyManagement() {
   const [claimingId, setClaimingId] = useState<string | null>(null)
 
   const mayWrite = can('accounting', 'e')
+  const live = financeTotalsApi !== null
+  const summary = useQuery({
+    queryKey: ['equipment-warranties-summary'],
+    queryFn: () => financeTotalsApi!.warranties(),
+    enabled: live,
+  })
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -102,6 +115,7 @@ export function WarrantyManagement() {
     setClaimingId(id)
     try {
       await update.mutateAsync({ id, patch: { status: 'claimed' } as Partial<Warranty> })
+      if (live) void summary.refetch()
       toast.show({ title: t('Warranty marked as claimed'), description: t(warranty.itemName) })
     } catch (cause) {
       toast.show({
@@ -114,12 +128,38 @@ export function WarrantyManagement() {
     }
   }
 
+  const figures = live
+    ? summary.data
+      ? { total: summary.data.total, active: summary.data.active, expiringSoon: summary.data.expiring, claimed: summary.data.claimed }
+      : { total: '…', active: '…', expiringSoon: '…', claimed: '…' }
+    : totals
+
   const stats: Stat[] = [
-    { label: 'Total Warranties', value: totals.total, caption: 'All records', highlight: true },
-    { label: 'Active', value: totals.active, caption: 'Currently valid', tone: 'info' },
-    { label: 'Expiring Soon', value: totals.expiringSoon, caption: 'Within 90 days', tone: 'warning' },
-    { label: 'Claimed', value: totals.claimed, caption: 'Warranty claims filed' },
+    { label: 'Total Warranties', value: figures.total, caption: 'All records', highlight: true },
+    { label: 'Active', value: figures.active, caption: 'Currently valid', tone: 'info' },
+    { label: 'Expiring Soon', value: figures.expiringSoon, caption: 'Within 90 days', tone: 'warning' },
+    { label: 'Claimed', value: figures.claimed, caption: 'Warranty claims filed' },
   ]
+
+  const rowActions = (w: Warranty) => (
+    <div className="flex items-center gap-2">
+      {w.status === 'active' ? (
+        <Button
+          size="sm"
+          variant="subtle"
+          onClick={() => void handleClaim(w)}
+          disabled={claimingId === rowId(w)}
+        >
+          <Icon name="ShieldAlert" size={13} />
+          {claimingId === rowId(w) ? t('Updating...') : t('Mark as Claimed')}
+        </Button>
+      ) : null}
+      <Button size="sm" variant="subtle" onClick={() => setEditing(w)}>
+        <Icon name="Pencil" size={13} />
+        {t('Edit')}
+      </Button>
+    </div>
+  )
 
   const columns: Column<Warranty>[] = [
     { header: 'Warranty ID', cell: (w) => w.warrantyNumber, code: true },
@@ -145,25 +185,7 @@ export function WarrantyManagement() {
       ? [
           {
             header: 'Actions',
-            cell: (w: Warranty) => (
-              <div className="flex items-center gap-2">
-                {w.status === 'active' ? (
-                  <Button
-                    size="sm"
-                    variant="subtle"
-                    onClick={() => void handleClaim(w)}
-                    disabled={claimingId === rowId(w)}
-                  >
-                    <Icon name="ShieldAlert" size={13} />
-                    {claimingId === rowId(w) ? t('Updating...') : t('Mark as Claimed')}
-                  </Button>
-                ) : null}
-                <Button size="sm" variant="subtle" onClick={() => setEditing(w)}>
-                  <Icon name="Pencil" size={13} />
-                  {t('Edit')}
-                </Button>
-              </div>
-            ),
+            cell: rowActions,
           },
         ]
       : []),
@@ -186,6 +208,7 @@ export function WarrantyManagement() {
             <MobileCardHeader title={w.warrantyNumber} code trailing={<Badge background={bg} color={fg}>{t(STATUS_LABEL[w.status] ?? w.status)}</Badge>} />
             <MobileCardRow>{w.itemName}</MobileCardRow>
             <MobileCardRow label={t('Coverage')}><Badge background={covBg} color={covFg}>{t(COVERAGE_LABEL[w.coverage] ?? w.coverage)}</Badge></MobileCardRow>
+            {mayWrite ? <MobileCardRow>{rowActions(w)}</MobileCardRow> : null}
           </>
         )
       }}

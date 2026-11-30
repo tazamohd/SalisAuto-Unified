@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -13,6 +14,7 @@ import { InvoiceStatusBadge } from '@/screens/registry/badges'
 import { derived, UNKNOWN } from '@/screens/registry/writes'
 import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import { AGGREGATE_GAP } from '@/screens/accounting/reporting'
+import { portalApi, type CustomerSummary } from '@/data/repository'
 
 /** The customer's payment history, read through the repository seam.
  *
@@ -32,6 +34,14 @@ import { AGGREGATE_GAP } from '@/screens/accounting/reporting'
  *  what a customer needs to answer "what have I paid, what do I still owe" —
  *  server-computed, per record — so that is what this shows instead of a
  *  fabricated one.
+ *
+ *  The four tiles come from `GET /portal/customer/summary` (F-120), summed in
+ *  SQL over the customer's whole ledger, never added up from the page of
+ *  cards below: a customer with more invoices than one page holds would
+ *  otherwise see a Total Paid short by every invoice past the first page.
+ *  The read shares the Portal Dashboard's query key. Until it answers, and
+ *  in a build with no API, the tiles show the "not known" mark rather than a
+ *  figure the browser made up.
  *
  *  Saved payment methods (cards) are a card-vaulting integration this system
  *  does not have — `/stripe-payment-processing` is its own, separately
@@ -137,22 +147,28 @@ export function CustomerAppPayments() {
   const isMobile = useIsMobile()
   const { data, isLoading, isError, error, refetch } = usePagedCollection('invoices')
   const rows = (data?.rows ?? []) as readonly Invoice[]
-  const total = data?.page.total
-
-  const settled = rows.filter((inv) => invoiceMoney(inv).fromServer && invoiceMoney(inv).balanceHalalas <= 0)
-  const outstanding = rows.filter((inv) => invoiceMoney(inv).fromServer && invoiceMoney(inv).balanceHalalas > 0)
-  const anyServerMoney = rows.some((inv) => invoiceMoney(inv).fromServer)
-  const paidHalalas = rows.reduce((sum, inv) => sum + (invoiceMoney(inv).fromServer ? invoiceMoney(inv).paidHalalas : 0), 0)
+  const summary = useQuery<CustomerSummary>({
+    queryKey: ['portal', 'customer', 'summary'],
+    queryFn: () => portalApi!.customerSummary(),
+    enabled: portalApi !== null,
+    retry: false,
+  })
+  const counts = summary.data?.counts
 
   const kpis = [
     {
       label: t('Total Paid'),
-      value: anyServerMoney ? <Money halalas={paidHalalas} /> : UNKNOWN,
+      value: counts ? <Money halalas={counts.paidHalalas} /> : UNKNOWN,
       icon: 'DollarSign',
     },
-    { label: t('Invoices'), value: total === undefined ? UNKNOWN : String(total), icon: 'Receipt' },
-    { label: t('Outstanding'), value: String(outstanding.length), icon: 'Clock', attention: outstanding.length > 0 },
-    { label: t('Settled'), value: String(settled.length), icon: 'CheckCircle' },
+    { label: t('Invoices'), value: counts ? String(counts.invoicesTotal) : UNKNOWN, icon: 'Receipt' },
+    {
+      label: t('Outstanding'),
+      value: counts ? String(counts.invoicesOutstanding) : UNKNOWN,
+      icon: 'Clock',
+      attention: (counts?.invoicesOutstanding ?? 0) > 0,
+    },
+    { label: t('Settled'), value: counts ? String(counts.invoicesSettled) : UNKNOWN, icon: 'CheckCircle' },
   ]
 
   return (
