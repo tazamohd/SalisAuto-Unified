@@ -156,6 +156,20 @@ describe('WarrantyManagement (live aggregate)', () => {
     expect(screen.getByText('Warranty claims filed')).toBeInTheDocument()
   })
 
+  it('refetches the server totals after a warranty write, not only after Claim', async () => {
+    const api = liveApi()
+    state.api = api
+    const user = userEvent.setup()
+    renderWithProviders(<WarrantyManagement />, { role: 'accountant' })
+
+    await screen.findAllByText('Hydraulic Lift')
+    expect(api.warranties).toHaveBeenCalledTimes(1)
+    // Any write to the collection invalidates the `equipmentWarranties`
+    // prefix, which the summary query sits under.
+    await user.click(screen.getAllByRole('button', { name: /Mark as Claimed/ })[0]!)
+    await vi.waitFor(() => expect(api.warranties).toHaveBeenCalledTimes(2))
+  })
+
   it('carries Claim and Edit onto the phone card, labelled bilingually', async () => {
     setViewportWidth(390)
     state.api = liveApi()

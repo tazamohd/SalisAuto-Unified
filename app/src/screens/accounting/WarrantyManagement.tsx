@@ -76,7 +76,7 @@ export function WarrantyManagement() {
   const mayWrite = can('accounting', 'e')
   const live = financeTotalsApi !== null
   const summary = useQuery({
-    queryKey: ['equipment-warranties-summary'],
+    queryKey: ['equipmentWarranties', 'summary'],
     queryFn: () => financeTotalsApi!.warranties(),
     enabled: live,
   })
@@ -115,7 +115,6 @@ export function WarrantyManagement() {
     setClaimingId(id)
     try {
       await update.mutateAsync({ id, patch: { status: 'claimed' } as Partial<Warranty> })
-      if (live) void summary.refetch()
       toast.show({ title: t('Warranty marked as claimed'), description: t(warranty.itemName) })
     } catch (cause) {
       toast.show({
