@@ -51,6 +51,39 @@ describe('Templates', () => {
     }
   })
 
+  it('offers ready-made invoice, quotation and job-order wording in both languages to a role that may create', async () => {
+    const { STARTER_TEMPLATES } = await import('@contract')
+    const { Templates } = await import('@/screens/admin/Templates')
+    renderWithProviders(<Templates />, { role: 'owner' })
+    const card = (await screen.findByRole('heading', { name: 'Ready-made templates' })).closest('div')!.parentElement!
+    for (const starter of STARTER_TEMPLATES) expect(within(card).getByText(starter.name)).toBeInTheDocument()
+    expect(within(card).getAllByRole('button', { name: /^Add: / })).toHaveLength(6)
+    expect(within(card).getByRole('button', { name: 'Add: Invoice · English' })).toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: 'Add: Estimate · Arabic' })).toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: 'Add: Job Card · English' })).toBeInTheDocument()
+  })
+
+  it('marks a starter already on the list as added, and says how many bracketed parts are left to fill in', async () => {
+    const { STARTER_TEMPLATES } = await import('@contract')
+    const starter = STARTER_TEMPLATES.find((s) => s.key === 'invoice-en')!
+    seed({ name: starter.name, kind: starter.kind, locale: starter.locale, body: starter.body, status: 'draft', placeholders: [] })
+    const { Templates } = await import('@/screens/admin/Templates')
+    renderWithProviders(<Templates />, { role: 'owner' })
+    expect(await screen.findByText('Added')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add: Invoice · English' })).toBeNull()
+    expect(screen.getAllByRole('button', { name: /^Add: / })).toHaveLength(5)
+    expect(screen.getByRole('note')).toHaveTextContent(/Parts in square brackets still to replace with your own terms: 8$/)
+  })
+
+  it('does not offer ready-made templates to a role that may not create one', async () => {
+    const { Templates } = await import('@/screens/admin/Templates')
+    renderWithProviders(<Templates />, { role: 'manager' })
+    /* The list has loaded once its count is on screen. */
+    expect(await screen.findByText('Templates on record:', { exact: false })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /New template/ })).toBeNull()
+    expect(screen.queryByText('Ready-made templates')).toBeNull()
+  })
+
   it('lists a real template with the placeholders it uses', async () => {
     seed({
       name: 'Ready for pickup',
