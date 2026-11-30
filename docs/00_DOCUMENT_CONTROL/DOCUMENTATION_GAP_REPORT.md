@@ -17,7 +17,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Measure | Value |
 | --- | --- |
 | Required documents | 37 present of 37 |
-| Documents generated from source | 148 |
+| Documents generated from source | 137 |
 | Documents authored by hand | 723 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 287 of 287 |
@@ -176,19 +176,15 @@ Market sizing, competitor positioning, pricing and financial projections are bus
 
 ZATCA, VAT and privacy material states *system requirements* — what the software does and must do. Where the question is whether that satisfies a legal obligation, it is marked `LEGAL_REVIEW_REQUIRED` rather than answered.
 
-### 119 documents are thin
+### 115 documents are thin
 
 Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an index, an ADR with a one-line decision); others are placeholders. They are listed so the difference can be judged rather than assumed.
 
 | Document | Bytes |
 | --- | --- |
 | `docs/15_C4_ARCHITECTURE_DIAGRAMS/README.md` | 1093 |
-| `docs/17_API_INTEGRATION/endpoints/-dynamic-MODULE-FOR-KIND-input-kind-.md` | 1032 |
 | `docs/17_API_INTEGRATION/endpoints/audit.md` | 998 |
-| `docs/17_API_INTEGRATION/endpoints/def-module.md` | 820 |
-| `docs/17_API_INTEGRATION/endpoints/module.md` | 956 |
 | `docs/17_API_INTEGRATION/endpoints/portalsupplier.md` | 826 |
-| `docs/17_API_INTEGRATION/endpoints/spec-module.md` | 821 |
 | `docs/17_API_INTEGRATION/endpoints/superadmin.md` | 923 |
 | `docs/32_METRICS_KPI_REPORTING/README.md` | 1190 |
 | `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 1017 |
@@ -232,8 +228,12 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/project-management/pmp/New folder/04_WORKSTREAMS/WEBSITE.md` | 751 |
 | `docs/project-management/pmp/New folder/04_WORKSTREAMS/WORKSHOP_MINI_ERP.md` | 857 |
 | `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/ACTIVE_TASKS.md` | 399 |
+| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/BLOCKED_TASKS.md` | 439 |
+| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/COMPLETED_TASKS.md` | 404 |
+| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/MASTER_TASK_REGISTER.md` | 460 |
+| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/READY_QUEUE.md` | 404 |
 
-_…and 69 more, in `DOCUMENTATION_REGISTRY.json` where `substantive` is false._
+_…and 65 more, in `DOCUMENTATION_REGISTRY.json` where `substantive` is false._
 
 ## Missing required documents
 

@@ -14,13 +14,13 @@
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 2150 |
-| In the numbered architecture | 285 |
+| Documents in `docs/` | 2139 |
+| In the numbered architecture | 274 |
 | In the pre-existing folders (classified, not yet migrated) | 1865 |
-| Machine-generated from source | 148 |
+| Machine-generated from source | 137 |
 | Authored | 723 |
-| Substantive (> 1.2 kB) | 2011 |
-| Thin — placeholder or stub | 139 |
+| Substantive (> 1.2 kB) | 2004 |
+| Thin — placeholder or stub | 135 |
 | Required documents present | 37 of 37 |
 
 ## What is generated, and therefore cannot go stale silently

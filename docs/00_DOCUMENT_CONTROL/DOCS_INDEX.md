@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-11-30 · 2150 documents, 285 in the numbered architecture
+**Sources as of:** 2026-11-30 · 2139 documents, 274 in the numbered architecture
 
 ## Start here
 
@@ -47,7 +47,7 @@ An executive or an agent should be able to understand the state of this project 
 | `14_SOLUTION_ARCHITECTURE/` | Master architecture, principles, constraints, risks — current versus target. | 3 |
 | `15_C4_ARCHITECTURE_DIAGRAMS/` | Context, container and component views, and dynamic views. | 2 |
 | `16_SYSTEM_DESIGN/` | High- and low-level design of each cross-cutting mechanism. | 5 |
-| `17_API_INTEGRATION/` | The API surface, per domain, generated from the routers. | 52 |
+| `17_API_INTEGRATION/` | The API surface, per domain, generated from the routers. | 41 |
 | `18_DATABASE/` | Physical model, migrations, RLS, backup, retention. | 2 |
 | `19_SECURITY/` | Authentication, authorization, isolation, audit, threat model. | 8 |
 | `20_UI_UX_EXPERIENCE/` | Information architecture, screen registry, states, accessibility, Arabic and RTL. | 2 |
