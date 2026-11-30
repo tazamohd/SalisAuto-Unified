@@ -27,7 +27,7 @@ function SettingsBody({ data, subtitle }: { data: InsSettings; subtitle: string 
   const [drawerOpen, setDrawerOpen] = useState(false)
   const tabs = [
     { id: 't0', label: t('Team') },
-    { id: 't1', label: t('Approval limits') },
+    { id: 't1', label: t('Authorization limits') },
     { id: 't2', label: t('Connections') },
   ]
   const rows = data.rows.filter((r) => r.tags.includes(view))
