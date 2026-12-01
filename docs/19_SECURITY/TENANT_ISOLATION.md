@@ -8,13 +8,13 @@
 
 # Tenant and branch isolation
 
-**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Source of truth:** the migrations · **Sources as of:** 2026-11-30
 
 ## Position
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**316 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 276 tenant-scoped tables, **0 lack a policy**.
+**317 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 276 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -1063,6 +1063,12 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_self_insert` | `branches` | RESTRICTIVE | INSERT | — |
 | `r_self_update` | `branches` | RESTRICTIVE | UPDATE | `(SELECT app_scope()) <> 'self'` |
 | `r_self_delete` | `branches` | RESTRICTIVE | DELETE | `(SELECT app_scope()) <> 'self'` |
+| `platform_only` | `otp_challenges` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform'` |
+| `r_self` | `otp_challenges` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `otp_challenges` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
+| `platform_only` | `auth_challenges` | PERMISSIVE | ALL | `(SELECT app_scope()) = 'platform'` |
+| `r_self` | `auth_challenges` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'self'` |
+| `r_external` | `auth_challenges` | RESTRICTIVE | ALL | `(SELECT app_scope()) <> 'external'` |
 
 ## Triggers
 

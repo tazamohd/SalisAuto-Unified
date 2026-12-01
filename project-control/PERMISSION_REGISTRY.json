@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-15",
+  "generatedAt": "2026-11-30",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -70,7 +70,8 @@
     "safety",
     "timeclock",
     "performance",
-    "impersonation"
+    "impersonation",
+    "receiving"
   ],
   "dataScopes": [
     "platform",
@@ -269,6 +270,20 @@
       ]
     },
     {
+      "field": "Customer spend",
+      "fieldAr": "إجمالي إنفاق العميل",
+      "hiddenFrom": [
+        "technician"
+      ]
+    },
+    {
+      "field": "Estimate prices",
+      "fieldAr": "أسعار عرض السعر",
+      "hiddenFrom": [
+        "technician"
+      ]
+    },
+    {
       "field": "Bank account details",
       "fieldAr": "بيانات الحساب البنكي",
       "hiddenFrom": [
@@ -309,11 +324,11 @@
     }
   ],
   "totals": {
-    "modules": 38,
+    "modules": 39,
     "roles": 15,
-    "cells": 570,
-    "granted": 260,
-    "denied": 310
+    "cells": 585,
+    "granted": 265,
+    "denied": 320
   },
   "matrix": {
     "dashboard": {
@@ -958,6 +973,23 @@
       "frontdesk": "",
       "callcenter": "",
       "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax"
+    },
+    "receiving": {
+      "owner": "vcedax",
+      "superadmin": "v",
+      "manager": "",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "ve",
+      "accountant": "",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "vcedax",
       "supplier": "",
       "customer": "",
       "test": "vcedax"
@@ -6055,6 +6087,137 @@
     },
     {
       "module": "impersonation",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "receiving",
+      "role": "owner",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "receiving",
+      "role": "superadmin",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "receiving",
+      "role": "manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "parts",
+      "grant": "ve",
+      "actions": [
+        "view",
+        "edit"
+      ],
+      "denied": false
+    },
+    {
+      "module": "receiving",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "procurement",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "receiving",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
       "role": "test",
       "grant": "vcedax",
       "actions": [
