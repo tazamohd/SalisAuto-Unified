@@ -1,6 +1,6 @@
 # Security architecture
 
-**Status:** NORMATIVE · **Owner:** Security architect · **Scope:** CURRENT · **Last reviewed:** 2026-11-30 against `origin/main` 662a8192c5 (approval ceilings re-checked against `ROLE_META`; threat-model rows for references and transitions updated)
+**Status:** NORMATIVE · **Owner:** Security architect · **Scope:** CURRENT · **Last reviewed:** 2026-12-03 against `origin/main` 4bb887113 (approval ceilings re-checked against `ROLE_META`; threat-model rows for references and transitions updated)
 
 What protects this system today, which layer each control lives in, and what is not protected. Generated companions to this document — the [RBAC matrix](RBAC_MATRIX.md) and [tenant isolation](TENANT_ISOLATION.md) — carry the data; this one carries the reasoning.
 

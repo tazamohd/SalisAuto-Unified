@@ -8,15 +8,15 @@
 
 # Migration ledger
 
-**Status:** GENERATED · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Sources as of:** 2026-12-01
 
-Every one of the 1865 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
+Every one of the 1866 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
 ## Totals
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
-| `KEEP` | 309 | Accurate and correctly placed. Stays; indexed from its numbered section. |
+| `KEEP` | 310 | Accurate and correctly placed. Stays; indexed from its numbered section. |
 | `MOVE` | 276 | Accurate, wrong place. Relocate into the target section unchanged. |
 | `MERGE` | 11 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
@@ -1558,6 +1558,7 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 | [`gov-access/tool-calibration.md`](../gov-access/tool-calibration.md) | Tool calibration and metrology — open questions (G-08) | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/transactional-email.md`](../gov-access/transactional-email.md) | Transactional email relay — open questions | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/vehicle-driver-documents.md`](../gov-access/vehicle-driver-documents.md) | Vehicle and driver documents — open questions for an official source | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
+| [`gov-access/vin-service.md`](../gov-access/vin-service.md) | The external VIN service (NHTSA vPIC) — open questions | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/whatsapp-template-review.md`](../gov-access/whatsapp-template-review.md) | WhatsApp template review, announcements and ticket conversations (Control Room) | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/workshop-floor-pdpl.md`](../gov-access/workshop-floor-pdpl.md) | Workshop floor (CC-10): open PDPL questions | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |
 | [`gov-access/workshop-vehicle-external-dependencies.md`](../gov-access/workshop-vehicle-external-dependencies.md) | Workshop & vehicle external dependencies — the seven future/external screens | `KEEP` | `17_API_INTEGRATION` | The live register of every government dependency and the per-authority open questions, written at the boundary where our code stops (AGENTS.md requires an agent to update it). Living operational record, correctly placed; indexed from the integration section. |

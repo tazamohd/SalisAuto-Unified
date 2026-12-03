@@ -10,7 +10,7 @@
 
 # API — vehicles
 
-**Status:** GENERATED · **Sources as of:** 2026-11-30 · 135 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-01 · 135 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -142,13 +142,13 @@
 | POST | `/api/v1/vehicles/bulk-update` | vehicles:? | token | `vehicles` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/vehicles/export` | vehicles:? | token | `vehicles` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/vehicles/tyres/summary` | vehicles:v | token | — | — | 1 | `server/src/routes/workshop-ops/tyres.ts` |
-| POST | `/api/v1/vin/decode` | vehicles:c | token | — | — | 1 | `server/src/routes/vin.ts` |
+| POST | `/api/v1/vin/decode` | vehicles:c | token | — | — | 2 | `server/src/routes/vin.ts` |
 | GET | `/api/v1/vin/decodes` | vehicles:? | token | `vinDecodes` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/vin/decodes/:id` | vehicles:? | token | `vinDecodes` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/vin/decodes/:id` | vehicles:? | token | `vinDecodes` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/vin/decodes/:id/history` | vehicles:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/vin/decodes/:id/save-to-vehicle` | vehicles:e | token | — | — | 1 | `server/src/routes/vin.ts` |
-| GET | `/api/v1/vin/decodes/export` | vehicles:? | token | `vinDecodes` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/vin/decodes/summary` | vehicles:v | token | — | — | 1 | `server/src/routes/vin.ts` |
+| GET | `/api/v1/vin/decodes/export` | vehicles:? | token | `vinDecodes` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/vin/decodes/summary` | vehicles:v | token | — | — | 2 | `server/src/routes/vin.ts` |
 
 ## Query contract for generated collection routes
 
