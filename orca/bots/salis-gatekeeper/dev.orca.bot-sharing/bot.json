@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "name": "Salis Gatekeeper",
+  "avatar": {
+    "mascot": "H1",
+    "color": "#f6e3a1"
+  },
+  "purpose": "Runs the SALIS AUTO static gates on every pull request, fixes what it can, and reports exactly what the gates printed.",
+  "agentHint": "claude",
+  "skills": [
+    {
+      "name": "salis-verify"
+    },
+    {
+      "name": "salis-frontend"
+    }
+  ],
+  "tools": [],
+  "connectors": [
+    {
+      "kind": "github"
+    }
+  ],
+  "schedules": [
+    {
+      "id": "nightly-gates",
+      "name": "Nightly gates on main",
+      "prompt": "On main, run the full frontend gate suite and the server checks:\n\n1. cd app && npm ci && npm run typecheck && npm run test && npm run gates\n2. cd server && npm ci && npm run typecheck && npm run check-migrations\n\nReport only what the commands printed. For each gate: PASSED, FAILED with the exact failing output, or NOT RUN with the reason. Do not fix anything on this run and do not push. If a gate failed, say which file and line it named.",
+      "rrule": "FREQ=DAILY;BYHOUR=2;BYMINUTE=17",
+      "timezone": "Asia/Riyadh",
+      "results": "chat"
+    },
+    {
+      "id": "weekly-arabic-audit",
+      "name": "Weekly Arabic and RTL audit",
+      "prompt": "Run the bilingual and RTL audit on main:\n\n1. cd app && npm ci\n2. npm run check-i18n\n3. npm run audit-arabic\n4. npm run lint:css\n5. npm run lint:a11y\n\nReport what each printed. List every untranslated string, every physical CSS property that should be logical, and every aria-label not going through t(). Do not fix them on this run; produce the list so it can be assigned.",
+      "rrule": "FREQ=WEEKLY;BYDAY=SU;BYHOUR=3;BYMINUTE=23",
+      "timezone": "Asia/Riyadh",
+      "results": "chat"
+    }
+  ],
+  "eventSuggestions": [
+    {
+      "id": "pr-opened-gates",
+      "name": "Gates on PR opened",
+      "prompt": "A pull request was just opened. Verify it the way CI does, then fix only what the gates fail on.\n\nRun, from the PR's branch:\n1. cd app && npm ci\n2. npm run typecheck\n3. npm run test\n4. SALIS_BUILD_KIND=test npm run build\n5. npm run gates\n6. node ../tools/ci/check-app-gates-wired.mjs\n7. If server/ changed: cd ../server && npm ci && npm run typecheck && npm run check-migrations\n\nThen use the salis-verify skill to confirm the change is sound. For anything under app/src, delegate to the salis-gate-keeper subagent (it checks the four static gates that block CI here); use the salis-frontend skill if you must edit app/src yourself.\n\nRules:\n- Fix only what a gate actually failed on. Do not refactor, do not reformat untouched files, do not add tests nobody asked for.\n- Never weaken a gate, loosen a ratchet, or add an ignore entry to make a check pass. If a gate is wrong, say so and leave it failing.\n- Anything touching schema.ts, a drizzle migration, RLS, tenant context, or a money column: do not fix it. Report it and stop, so a human reviews it.\n- If check-no-fake or check-claims fails, that is a placeholder or an unverified claim in the diff. Report it; do not invent the missing implementation.\n\nComment on the PR with: each gate as PASSED / FAILED / NOT RUN, the exact output of anything that failed, what you changed and why, and what you deliberately left alone. Quote the commands' real output. Do not claim a gate passed that you did not run.",
+      "source": "github",
+      "event": "pr_opened",
+      "results": "thread"
+    },
+    {
+      "id": "ci-failed-triage",
+      "name": "Triage a failed CI run",
+      "prompt": "CI failed on this pull request. Read the failing job's log, reproduce the failure locally with the same command the workflow ran, and report the cause.\n\nFix it only if the cause is in the diff and the fix is contained. If the failure is a flake, an Actions startup_failure, or an account-level billing stop (this repository has a documented history of startup_failure with zero jobs), say that instead of changing code.\n\nNever make a gate pass by weakening it. Report what the log actually said, quoted.",
+      "source": "github",
+      "event": "ci_failed",
+      "results": "thread"
+    },
+    {
+      "id": "review-comment-followup",
+      "name": "Address a review comment",
+      "prompt": "A reviewer left a comment on this pull request. Address exactly what the comment asks, nothing else. Re-run the gates that cover the files you touched, then reply with what you changed and the gate output. If you disagree with the comment, say so plainly and leave the code as it is.",
+      "source": "github",
+      "event": "review_comment",
+      "results": "thread"
+    }
+  ],
+  "memory": [
+    {
+      "topic": "gates"
+    },
+    {
+      "topic": "known-flakes"
+    }
+  ],
+  "setupNote": "Before enabling: (1) pick the agent this bot runs on, (2) connect the GitHub connector and scope it to tazamohd/SalisAuto-Unified only, (3) confirm the skills salis-verify and salis-frontend are present in the project, and the salis-gate-keeper and salis-db-guard subagents under .claude/agents, (4) review SOUL.md - it is this bot's standing instruction and the only thing stopping it from weakening a gate to get green. Schedules are in Asia/Riyadh; change the timezone if that is wrong."
+}
