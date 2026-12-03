@@ -1969,4 +1969,9 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Cylinders": "الأسطوانات",
   "Transmission": "ناقل الحركة",
   "Built in": "بلد الصنع",
+  // Customer approval — sending the approval link from the workshop screen (#350).
+  "Could not send the approval link.": "تعذّر إرسال رابط الاعتماد.",
+  "Approval link copied.": "تم نسخ رابط الاعتماد.",
+  "Send the customer a secure link to review and approve on their own phone. They complete the OTP there, so you do not need to wait with them.": "أرسل للعميل رابطًا آمنًا ليراجع ويعتمد من هاتفه. يُدخل الرمز لمرة واحدة هناك، فلا حاجة لانتظاره.",
+  "The message could not be sent. Copy the link and send it yourself.": "تعذّر إرسال الرسالة. انسخ الرابط وأرسله بنفسك.",
 }
