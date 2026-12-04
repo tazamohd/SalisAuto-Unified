@@ -1,7 +1,7 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { Route, Routes } from 'react-router'
-import { PortalShell, surfaceFor } from '@/components/shell/PortalShell'
+import { RoutedPortalFrame as PortalShell, surfaceFor } from '@/components/shell/PortalFrame'
 import { TechnicianPortal } from '@/screens/portals/TechnicianPortal'
 import { TechnicianPortalMyJobs } from '@/screens/portals/technician/TechnicianPortalMyJobs'
 import { PurchaseAgentDashboard } from '@/screens/portals/purchase/PurchaseAgentDashboard'

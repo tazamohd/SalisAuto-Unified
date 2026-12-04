@@ -15,7 +15,7 @@ import { seedRole, gotoReady, bodyText, onMobile } from './helpers'
  *  notice naming that read instead of a name the page would have to invent.
  *  The signed-in account still names itself in the portal header, which keeps
  *  the name for the wide layout: below it the header gives that width to the
- *  brand and controls (`PortalShell.tsx`), so on the phone it is absent. */
+ *  brand and controls (`PortalFrame.tsx`), so on the phone it is absent. */
 async function expectSupplierPortal(text: string, info: TestInfo): Promise<void> {
   expect(text).toContain('Supplier Portal')
   expect(text).toContain('portal/supplier/overview')

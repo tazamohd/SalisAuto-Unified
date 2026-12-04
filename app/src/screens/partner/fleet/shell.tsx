@@ -6,7 +6,7 @@
  *  Nav items name no registry `screen`: this portal's screens are not in the
  *  role matrix yet, and an item that names one the matrix does not know is
  *  filtered out of everyone's nav. */
-import { portalShellFor, type PortalConfig } from '@/components/shell/PortalShell'
+import { portalShellFor, type PortalConfig } from '@/components/shell/PortalFrame'
 
 export const FLEET_PARTNER_BASE = '/fleet-partner'
 

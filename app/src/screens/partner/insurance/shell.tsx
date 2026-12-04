@@ -6,7 +6,7 @@
  *  Every destination is a built screen; none names a registry `screen`, so the
  *  portal's own sign-in decides who reaches it rather than the workshop role
  *  table, which knows nothing of an insurer's staff. */
-import { portalShellFor, type PortalConfig } from '@/components/shell/PortalShell'
+import { portalShellFor, type PortalConfig } from '@/components/shell/PortalFrame'
 
 export const INSURER_PORTAL_BASE = '/insurer-portal'
 

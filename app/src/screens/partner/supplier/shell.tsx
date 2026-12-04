@@ -5,7 +5,7 @@
  *  No item names a registry `screen`: the role filter would otherwise ask
  *  `canScreen` about names the operational permission table does not carry,
  *  and remove every tab. The partner portal's own sign-in is the gate. */
-import { portalShellFor, type PortalConfig } from '@/components/shell/PortalShell'
+import { portalShellFor, type PortalConfig } from '@/components/shell/PortalFrame'
 
 export const SUPPLIER_BASE = '/supplier-partner'
 
