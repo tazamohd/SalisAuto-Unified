@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-01
 
 ## Purpose and scope
 
@@ -194,13 +194,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicles/bulk-update` | vehicles:? | generated | — | 4 |
 | GET | `/api/v1/vehicles/export` | vehicles:? | generated | — | 9 |
 | GET | `/api/v1/vehicles/tyres/summary` | vehicles:v | explicit | — | 1 |
-| POST | `/api/v1/vin/decode` | vehicles:c | explicit | — | 1 |
+| POST | `/api/v1/vin/decode` | vehicles:c | explicit | — | 2 |
 | GET | `/api/v1/vin/decodes` | vehicles:? | generated | — | 1 |
-| GET | `/api/v1/vin/decodes/:id` | vehicles:? | generated | — | 1 |
+| GET | `/api/v1/vin/decodes/:id` | vehicles:? | generated | — | 2 |
 | GET | `/api/v1/vin/decodes/:id/history` | vehicles:v | explicit | — | **0** |
 | POST | `/api/v1/vin/decodes/:id/save-to-vehicle` | vehicles:e | explicit | — | 1 |
-| GET | `/api/v1/vin/decodes/export` | vehicles:? | generated | — | 1 |
-| GET | `/api/v1/vin/decodes/summary` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/vin/decodes/export` | vehicles:? | generated | — | 2 |
+| GET | `/api/v1/vin/decodes/summary` | vehicles:v | explicit | — | 2 |
 
 ## Business rules
 

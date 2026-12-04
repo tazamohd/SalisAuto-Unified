@@ -14,7 +14,7 @@
 
 # Project dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Sources as of:** 2026-12-01
 
 A view over the canonical registers. Nothing here is entered by hand; if a number looks wrong, the register is wrong.
 
@@ -29,13 +29,13 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Product screens still to connect | 0 of 471 | `MASTER_REGISTRY.json` |
 | Screens with no backend collection (BLK-013) | 0 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
 | End-to-end covered | 471 of 471 | `STATUS.json` |
-| Golden paths passing | 20 of 23 | `GOLDEN_PATHS.json` |
+| Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
 | Arabic verified | 471 of 471 | `STATUS.json` |
 | Tablet verified | 471 of 471 | `STATUS.json` |
 | API endpoints | 1561 | the route files |
-| Test cases | 10523 | the spec files |
+| Test cases | 10556 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
-| Open blockers | 1 | `BLOCKERS.json` |
+| Open blockers | 0 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
 | Release gates passing | 11 of 14 (measured 2026-11-21) | `RELEASE_GATES.json` |
 
@@ -45,15 +45,7 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 ## Open blockers
 
-| ID | Severity | Title | What to do | Owner |
-| --- | --- | --- | --- | --- |
-| BLK-013 | BLOCKER | 3 golden paths fail | A journey walked the path and the product could not complete it. "No critical golden-path failure" is a release blocker. | 23 |
-
-## BLK-013 — per-screen inventory
-
-**0 product screens** still have no backend collection. Inventory source: `project-control/MASTER_REGISTRY.json flags:NO_BACKEND`. The same list is on `project-control/BLOCKERS.json` under `BLK-013.screens` and in `docs/MASTER_GAP_REPORT.md`.
-
-_Inventory not attached to the blocker object; the count is 0. Re-run `npm run registry` in `app/`._
+_None open._
 
 ## Open risks
 

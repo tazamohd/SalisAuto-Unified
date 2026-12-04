@@ -561,7 +561,14 @@ async function emitIconRegistry() {
   // and renders null in production, which is why nobody saw it.
   // `icon-registry.test.ts` now reads the expression form too and is what will
   // catch the next one; the fix, as here, is to name it in this list.
-  for (const extra of ['Menu', 'Hammer', 'Construction', 'ArrowLeft', 'ArrowRight', 'ChevronUp'])
+  // `Rows3` is the same blind spot as `ChevronUp`: the only two places that ask
+  // for it write it as a ternary — `name={compact ? 'Rows3' : 'LayoutList'}` in
+  // `DataTable.tsx` and `icon: density === 'compact' ? 'Rows3' : 'LayoutList'`
+  // in `shell/commands.ts` — so neither pattern above sees it. It was in the
+  // committed registry without being in this list, which meant the next run of
+  // this generator silently dropped it and the compact-density toggle drew
+  // nothing. Named here so regenerating keeps it.
+  for (const extra of ['Menu', 'Hammer', 'Construction', 'ArrowLeft', 'ArrowRight', 'ChevronUp', 'Rows3'])
     definite.add(extra)
 
   /** name as referenced -> lucide export that actually exists. */
