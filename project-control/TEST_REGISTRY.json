@@ -576,7 +576,7 @@
         "customer portal dashboard loads with the active job and the garage",
         "customer portal booking page loads",
         "customer app home loads with welcome and quick actions",
-        "customer app garage loads and says who registers a vehicle",
+        "customer app garage loads and says where a car is added",
         "customer app appointments loads",
         "customer app service tracking loads",
         "customer app wallet names the missing balance instead of inventing one",
@@ -608,6 +608,11 @@
           "method": null,
           "path": "/customer-app/garage",
           "norm": "customer-app/garage"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal/vehicles",
+          "norm": "customer-portal/vehicles"
         },
         {
           "method": null,
