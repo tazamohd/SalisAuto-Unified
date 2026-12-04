@@ -183,6 +183,28 @@ const STALE_NUMBERS = [
   '٣٤',
   '٣٧',
   '٣٨',
+  /* The Arabic copy spells the figure out as often as it writes it in digits,
+   * and only the digits were listed here. That is how `ar-overrides-4.ts`
+   * came to publish "ثمانٍ وثلاثين وحدة صلاحيات" under an English key that had
+   * already been renamed to thirty-nine: `PreferencesProvider` merges the
+   * override into the runtime dictionary, so the Arabic landing page served the
+   * outgrown count while this gate reported zero violations. The site's own
+   * `sites/salisauto/check.mjs` parses Arabic numerals and would have caught it;
+   * this scanner could not see it at all.
+   *
+   * A counted feminine noun (وحدة) takes the feminine unit with an oblique ten
+   * — "ثمانٍ وثلاثين" after a preposition, "ثمان وثلاثون" in a nominative
+   * phrase, "الثماني والثلاثون" when definite — so all three shapes are listed.
+   * `(?:ال)?` and not `ال?`, which would make the alif mandatory and match
+   * nothing; the alternation is anchored on the module noun by the two
+   * detectors below, exactly as the digits are. Measured against `main`, where
+   * every figure is still 38: these catch all seven spelled-out instances and
+   * nothing else across 197 dictionary and public files. */
+  'ثمان(?:ية|ي)?ٍ?\\s+و?(?:ال)?ثلاث(?:ين|ون)',
+  'سبع(?:ة)?\\s+و?(?:ال)?ثلاث(?:ين|ون)',
+  'أربع(?:ة)?\\s+و?(?:ال)?ثلاث(?:ين|ون)',
+  'ثمان(?:ية|ي)?ٍ?\\s+و?(?:ال)?عشر(?:ين|ون)',
+  'ال(?:ثماني|ثمان|سبع|أربع)\\s+وال?ثلاث(?:ين|ون)',
 ]
 const staleModuleRe = new RegExp(
   `(?:${STALE_NUMBERS.join('|')})[^\\n]{0,80}(?:permission|وحدة صلاحيات|وحدة)` +
