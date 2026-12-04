@@ -35,16 +35,26 @@ test.describe('Customer Portal (Golden Path 19)', () => {
       expect(text).toContain('My Vehicles')
     })
 
-    /* "Add Vehicle" is deliberately gone: `vehicles` grants `customer` `v` and
-     * no create, so the button could only ever navigate to the route it was
-     * already on — which is exactly what it did. The screen now names who
-     * registers a vehicle instead, and this asserts that sentence rather than
-     * the label of a control that did nothing. */
-    test('customer app garage loads and says who registers a vehicle', async ({ page }) => {
+    /* "Add Vehicle" is deliberately gone from this screen: the button could
+     * only ever navigate to the route it was already on — which is exactly what
+     * it did — so the screen points at where a car is actually added instead,
+     * and that is what is asserted here rather than the label of a control that
+     * did nothing.
+     *
+     * The sentence asserted used to be "Vehicles are registered by the
+     * workshop", and the screen deliberately stopped saying it, because it was
+     * not true: `vehicles` grants `customer` `vc` and the server's
+     * `selfColumns` writes `customerId` from the principal, so a customer may
+     * add their own car and the row is theirs by construction
+     * (`CustomerAppGarage.tsx`: "The note used to say the workshop registers
+     * every car, which was not true: it refused the one action the customer may
+     * take"). The note now names the destination, and so does this. */
+    test('customer app garage loads and points at where a car is added', async ({ page }) => {
       await gotoReady(page, '/customer-app/garage')
       const text = await bodyText(page)
       expect(text).toContain('My Garage')
-      expect(text).toContain('Vehicles are registered by the workshop')
+      expect(text).toContain('Add a car in My Vehicles and it appears here.')
+      await expect(page.getByRole('link', { name: 'My Vehicles' }).first()).toBeVisible()
       await expect(page.getByRole('button', { name: 'Add Vehicle' })).toHaveCount(0)
     })
 
@@ -58,7 +68,12 @@ test.describe('Customer Portal (Golden Path 19)', () => {
     test('customer app service tracking loads', async ({ page }) => {
       await gotoReady(page, '/customer-app/service-tracking')
       const text = await bodyText(page)
-      expect(text).toContain('Active Service')
+      /* "Service Tracking", the screen's own title. It used to assert "Active
+       * Service", which is the heading of the home screen's section about the
+       * job in progress (`CustomerApp.tsx`, `CustomerAppHome`) and has never
+       * been rendered by this screen — so the assertion could only pass while
+       * the two screens shared wording. */
+      expect(text).toContain('Service Tracking')
       expect(text).toContain('Progress')
       /* The timeline is wired to the real job stage (BLK-004): it renders
        * all six real workshop stages from WorkflowStepper.ts, not the old
@@ -137,7 +152,9 @@ test.describe('Customer portal lifecycle', () => {
     expect(await bodyText(page)).toContain('Welcome back')
 
     await gotoReady(page, '/customer-app/service-tracking')
-    expect(await bodyText(page)).toContain('Active Service')
+    // The tracking screen's own title; "Active Service" belongs to the home
+    // screen's in-progress section, which the step above already walked.
+    expect(await bodyText(page)).toContain('Service Tracking')
 
     // The wallet names its missing balance and orders read the customer's
     // own records (BLK-013) — not the old fixture's invented balance and
