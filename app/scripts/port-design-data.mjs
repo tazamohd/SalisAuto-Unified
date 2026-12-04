@@ -325,6 +325,30 @@ const rbacBody =
 
 guardedEmit('rbac.ts', rbacBody, rbacRegressions)
 
+// ── Platform figures ────────────────────────────────────────────────────────
+// The role and permission-module counts the public pages publish, as two
+// scalars rather than a read of the matrix at runtime.
+//
+// They used to be typed into each page, and drifted 28 -> 34 -> 37 -> 38
+// behind the registry until `check-verified-claims` caught it. Emitting them
+// here keeps one source of truth -- this generator, from project/gms-data.js --
+// without the public pages importing `generated/rbac` for two integers. That
+// module is already in the entry chunk through SessionProvider, so this is
+// about decoupling rather than bundle size; it measures the same either way.
+//
+// `test` is excluded from the role count the same way the public pages and
+// `tests/public-pages.test.tsx` exclude it: it is a fixture, not an
+// operational role.
+const operationalRoles = D.ROLES.filter((role) => role.id !== 'test').length
+const permissionModules = Object.keys(D.PERMS).length
+emit(
+  'platform-figures.ts',
+  `\n/** Roles the product ships, excluding the \`test\` fixture role. */\n` +
+    `export const OPERATIONAL_ROLES = ${operationalRoles}\n\n` +
+    `/** Modules in the permission matrix. */\n` +
+    `export const PERMISSION_MODULES = ${permissionModules}\n`
+)
+
 // ── Navigation ───────────────────────────────────────────────────────────────
 /** Screens retired from the product. Batch 8 (AI4) folded three chatbot
  *  screens into the one assistant surface (`AIAssistant`); their routes now
