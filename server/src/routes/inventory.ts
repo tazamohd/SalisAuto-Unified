@@ -31,7 +31,7 @@
  */
 import { and, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
+import { monotonicFactory, ulid } from 'ulid'
 import {
   branchStockQuery,
   branchStockResponse,
@@ -533,6 +533,22 @@ interface NetworkRow {
   total_count: string | number
 }
 
+/** Movement ids, in the order the movements were written.
+ *
+ *  `createdAt` defaults to `now()`, which in PostgreSQL is the transaction's
+ *  start time: every movement written by one request carries the *same*
+ *  timestamp, so `order by created_at, id` falls through to the id. A plain
+ *  `ulid()` only orders to the millisecond and randomises within it, which
+ *  left a transfer's two legs — the withdrawal from the source shelf and the
+ *  deposit on the destination's, inserted microseconds apart — in either
+ *  order from one run to the next.
+ *
+ *  A monotonic factory makes the second id sort strictly after the first when
+ *  both land in the same millisecond, so the ledger reads in the order stock
+ *  actually moved: out, then in. The ids stay ULIDs and stay unique; only the
+ *  tie is now broken by insertion order rather than by chance. */
+const movementUlid = monotonicFactory()
+
 async function lockPart(tx: Tx, ref: string): Promise<PartRow> {
   const [row] = await tx
     .select()
@@ -701,7 +717,7 @@ export async function bookMovement(
     updatedBy: principal.userId,
   }
   const transferId = isTransfer ? ulid() : null
-  const movementId = ulid()
+  const movementId = movementUlid()
   await tx.insert(inventoryMovements).values({
     id: movementId,
     ...common,
@@ -712,7 +728,7 @@ export async function bookMovement(
   })
   if (isTransfer) {
     await tx.insert(inventoryMovements).values({
-      id: ulid(),
+      id: movementUlid(),
       ...common,
       type: 'transfer',
       delta: input.qty,
