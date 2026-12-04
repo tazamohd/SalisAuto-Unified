@@ -137,7 +137,7 @@ export function CommandDeck({ t }: { t: T }) {
         {t('functional domains')} <b dir="ltr">13</b>
       </span>,
       <span>
-        {t('roles × permission modules')} <b dir="ltr">14 × 38</b>
+        {t('roles × permission modules')} <b dir="ltr">14 × 39</b>
       </span>,
       <span>
         {t('separation-of-duty pairs, server-enforced')} <b dir="ltr">6</b>

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30",
+  "generatedAt": "2026-12-04",
   "totals": {
     "capabilities": 471,
     "product": 410,
@@ -26,8 +26,8 @@
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
-    "goldenPathsPassing": 20,
-    "goldenPathsFailing": 3,
+    "goldenPathsPassing": 23,
+    "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 74,
     "crudRead": 234,
