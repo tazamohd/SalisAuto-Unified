@@ -35,16 +35,16 @@ test.describe('Customer Portal (Golden Path 19)', () => {
       expect(text).toContain('My Vehicles')
     })
 
-    /* "Add Vehicle" is deliberately gone: `vehicles` grants `customer` `v` and
-     * no create, so the button could only ever navigate to the route it was
-     * already on — which is exactly what it did. The screen now names who
-     * registers a vehicle instead, and this asserts that sentence rather than
-     * the label of a control that did nothing. */
-    test('customer app garage loads and says who registers a vehicle', async ({ page }) => {
+    /* `vehicles` grants `customer` `vc`: the customer adds their own car, in
+     * the customer portal's My Vehicles, which holds the Add Vehicle form. The
+     * garage says so and links there; it has no Add Vehicle button of its own
+     * that would only navigate to the route it is already on. */
+    test('customer app garage loads and says where a car is added', async ({ page }) => {
       await gotoReady(page, '/customer-app/garage')
       const text = await bodyText(page)
       expect(text).toContain('My Garage')
-      expect(text).toContain('Vehicles are registered by the workshop')
+      expect(text).toContain('Add a car in My Vehicles and it appears here.')
+      await expect(page.getByRole('link', { name: 'My Vehicles' })).toHaveAttribute('href', '/customer-portal/vehicles')
       await expect(page.getByRole('button', { name: 'Add Vehicle' })).toHaveCount(0)
     })
 
@@ -58,7 +58,10 @@ test.describe('Customer Portal (Golden Path 19)', () => {
     test('customer app service tracking loads', async ({ page }) => {
       await gotoReady(page, '/customer-app/service-tracking')
       const text = await bodyText(page)
-      expect(text).toContain('Active Service')
+      // The seeded job is in progress, so this is the tracker, not the
+      // "No active service" empty state.
+      expect(text).toContain('Service Tracking')
+      expect(text).toContain('Expected ready')
       expect(text).toContain('Progress')
       /* The timeline is wired to the real job stage (BLK-004): it renders
        * all six real workshop stages from WorkflowStepper.ts, not the old
@@ -137,7 +140,7 @@ test.describe('Customer portal lifecycle', () => {
     expect(await bodyText(page)).toContain('Welcome back')
 
     await gotoReady(page, '/customer-app/service-tracking')
-    expect(await bodyText(page)).toContain('Active Service')
+    expect(await bodyText(page)).toContain('Expected ready')
 
     // The wallet names its missing balance and orders read the customer's
     // own records (BLK-013) — not the old fixture's invented balance and
