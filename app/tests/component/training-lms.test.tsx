@@ -2,13 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TrainingLMS } from '@/screens/hr/TrainingLMS'
-import {
-  removeFixtureRows,
-  repository,
-  seedFixtureRows,
-  type EmployeeRow,
-  type TrainingEnrolmentRow,
-} from '@/data/repository'
+import { repository, type EmployeeRow, type TrainingEnrolmentRow } from '@/data/repository'
+import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 
 /** Training LMS (BLK-004) — the screen no longer renders the hardcoded

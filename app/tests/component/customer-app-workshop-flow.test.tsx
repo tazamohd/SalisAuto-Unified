@@ -74,7 +74,13 @@ describe('CustomerHome', () => {
     live.api!.list.mockResolvedValue({ cards: [] })
     await home()
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
-    const rail = screen.getByRole('list', { name: 'Service stages' })
+    /* `find`, not `get`: the rail renders inside `activeJob`, which comes from
+     * `useCollection('jobs')` — so it has always waited on a resolved read,
+     * while the heading is there on the first paint. The fixtures now arrive
+     * through a dynamic import (`data/repository/deferred-fixtures.ts`), one
+     * microtask later than they used to, which is enough to lose a race this
+     * assertion was only ever winning by luck. */
+    const rail = await screen.findByRole('list', { name: 'Service stages' })
     expect(within(rail).getAllByRole('listitem')).toHaveLength(6)
     expect(rail.querySelectorAll('[aria-current="step"]')).toHaveLength(1)
 
