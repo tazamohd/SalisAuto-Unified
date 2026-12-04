@@ -1847,7 +1847,7 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "A ceiling no role can cross": "سقف لا يتجاوزه أي دور",
   "Estimates and additional work on a job card": "العروض والأعمال الإضافية على بطاقة العمل",
   "Four of the fourteen roles. Type": "أربعة من أصل أربعة عشر دوراً. اكتب",
-  "Fourteen roles across thirty-eight permission modules, and an approval ceiling in SAR on each one. The ceiling is checked on the server, against the role on the session — not hidden in the interface and hoped for. A role that may approve nothing is not a lesser role; it is a boundary.": "أربعة عشر دوراً على ثمانٍ وثلاثين وحدة صلاحيات، ولكل دور سقف اعتماد بالريال. يُتحقق من السقف على الخادم مقابل الدور في الجلسة — لا يُخفى في الواجهة ويُرجى الالتزام به. والدور الذي لا يعتمد شيئاً ليس دوراً أدنى؛ إنه حد.",
+  "Fourteen roles across thirty-nine permission modules, and an approval ceiling in SAR on each one. The ceiling is checked on the server, against the role on the session — not hidden in the interface and hoped for. A role that may approve nothing is not a lesser role; it is a boundary.": "أربعة عشر دوراً على ثمانٍ وثلاثين وحدة صلاحيات، ولكل دور سقف اعتماد بالريال. يُتحقق من السقف على الخادم مقابل الدور في الجلسة — لا يُخفى في الواجهة ويُرجى الالتزام به. والدور الذي لا يعتمد شيئاً ليس دوراً أدنى؛ إنه حد.",
   "Payments, receipts and journal entries": "المدفوعات والسندات وقيود اليومية",
   "Purchase orders and expenses for one branch": "أوامر الشراء والمصروفات لفرع واحد",
   "Records findings and work done; approves no spend": "يسجل الملاحظات والعمل المنجز؛ ولا يعتمد أي إنفاق",

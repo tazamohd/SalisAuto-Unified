@@ -6,7 +6,7 @@ import type { EraRow } from '../landingData'
  *
  *  Two corrections the study's own rail did not have, both already made on
  *  the homepage this page replaces and kept here: the permission-module count
- *  is thirty-eight (the registry's figure, not the study's twenty-eight), and
+ *  is thirty-nine (the registry's figure, not the study's twenty-eight), and
  *  `0.8.0` says the ZATCA Phase 2 pipeline is implemented with production
  *  onboarding in progress — the study claimed certification against
  *  production, which has not happened. The study's `2025 → 2030` heading is
@@ -17,7 +17,7 @@ function releases(t: T): readonly EraRow[] {
       year: '0.1.0',
       status: t('Alpha'),
       headline: t('Foundations'),
-      body: t('Authentication, the fourteen roles and the thirty-eight permission modules, and the Arabic and English language packs with right-to-left layout built in rather than bolted on.'),
+      body: t('Authentication, the fourteen roles and the thirty-nine permission modules, and the Arabic and English language packs with right-to-left layout built in rather than bolted on.'),
     },
     {
       year: '0.2.0',

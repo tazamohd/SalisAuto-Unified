@@ -155,18 +155,27 @@ function locate(raw, index) {
  * "no published figure may disagree with the registry", but the detector is a
  * ban list, so a figure only becomes catchable once it is added here — which
  * is why 37 shipped across the site, the courses and seven screens after main
- * added the 38th module (`impersonation`) and regenerated nothing. Adding a
- * number here is the step that turns the stated rule into an enforced one. */
+ * added the 38th module (`impersonation`) and regenerated nothing, and why 38
+ * then shipped the same way once `receiving` made the count 39. Adding a
+ * number here is the step that turns the stated rule into an enforced one.
+ *
+ * 38 is listed as a bare `\b38\b` like the rest, which is safe only because
+ * the two detectors below require the number to sit on the module noun: a
+ * price (`2,380`), a row count (`38 rows have no part number`) and a card
+ * count on SupplyChain all carry 38 legitimately and must keep doing so. */
 const STALE_NUMBERS = [
   'twenty-eight',
   'thirty-four',
   'thirty-seven',
+  'thirty-eight',
   '\\b28\\b',
   '\\b34\\b',
   '\\b37\\b',
+  '\\b38\\b',
   '٢٨',
   '٣٤',
   '٣٧',
+  '٣٨',
 ]
 const staleModuleRe = new RegExp(
   `(?:${STALE_NUMBERS.join('|')})[^\\n]{0,80}(?:permission|وحدة صلاحيات|وحدة)` +
