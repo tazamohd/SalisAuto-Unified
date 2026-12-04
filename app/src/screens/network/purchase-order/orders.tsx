@@ -86,10 +86,10 @@ function OrderCard({
 
   async function approve() {
     const ok = await confirm({
-      title: 'Approve this purchase order?',
-      description: 'Approval commits the order total against the budget and releases it to the supplier.',
+      title: t('Approve this purchase order?'),
+      description: t('Approval commits the order total against the budget and releases it to the supplier.'),
       icon: 'CheckCircle2',
-      confirmLabel: 'Approve',
+      confirmLabel: t('Approve'),
     })
     if (!ok) return
     try {
@@ -217,7 +217,7 @@ export function OrdersPanel({ api }: { api: ProcurementApi }) {
   const { t } = usePreferences()
   const { can } = useSession()
   const mayApprove = can('procurement', 'a')
-  const mayReceive = can('procurement', 'e')
+  const mayReceive = can('procurement', 'e') || can('receiving', 'e')
 
   const {
     data: orders = [],

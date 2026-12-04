@@ -9,9 +9,10 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { usePagedCollection, useWholeCollection, type RowOf } from '@/data/useCollection'
 
 type Procedure = RowOf<'kbProcedures'> & { _id?: string }
 
@@ -48,8 +49,20 @@ function recorded(value: number | null | undefined): value is number {
  *  absent for the same reason: the row carries one free-text torque value. */
 export function TechnicianKB() {
   const { t, rtl } = usePreferences()
+  const isMobile = useIsMobile()
   const { canScreen } = useSession()
-  const procedures = useCollection('kbProcedures')
+  /* The whole library, not page one. `useCollection` reads the API's default
+   * page of 25 rows, and a procedure past row 25 was in the file but not on
+   * the screen — a technician searching for a guide by its title was told
+   * "nothing matches" for a guide that existed. `useWholeCollection` reads the
+   * pages until one comes back short, so the search runs over every guide the
+   * workshop has, in both languages (the Arabic title is a column the server's
+   * `q` filter does not search, so the filter stays in the browser). */
+  const procedures = useWholeCollection('kbProcedures')
+  /* The library's own count is the server's total for a one-row page: it stays
+   * right even past the whole-list read's page cap, and says nothing the
+   * server did not say. */
+  const counted = usePagedCollection('kbProcedures', { pageSize: 1 })
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All')
   const [openKey, setOpenKey] = useState<string | null>(null)
@@ -74,10 +87,10 @@ export function TechnicianKB() {
   const titleOf = (p: Procedure) => (rtl ? p.ar || p.title : p.title)
 
   const library = (
-    <Card className="flex flex-col gap-3 p-5">
+    <Card className={'flex flex-col gap-3 ' + (isMobile ? 'p-4' : 'p-5')}>
       <h2 className="m-0 flex flex-wrap items-baseline justify-between gap-2 text-base font-bold text-heading">
         {t('Library')}
-        <span className="text-xs font-normal text-muted">{`${rows.length} ${t('Procedures')}`}</span>
+        <span className="text-xs font-normal text-muted">{`${counted.data?.page.total ?? rows.length} ${t('Procedures')}`}</span>
       </h2>
       <label className="block">
         <span className="sr-only">{t('Search by procedure, code, or vehicle...')}</span>
@@ -86,7 +99,7 @@ export function TechnicianKB() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t('Search by procedure, code, or vehicle...')}
-          inputSize="md"
+          inputSize={isMobile ? 'lg' : 'md'}
         />
       </label>
       <ChipGroup label={t('Category')}>
@@ -217,10 +230,31 @@ export function TechnicianKB() {
       backTo={crumbs[0].to}
       ownsChrome={false}
     >
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-4">{detail}</div>
-        <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">{library}</div>
-      </div>
+      {isMobile ? (
+        /* A phone is the library OR one guide, never both: side by side they
+         * stack, and the wide layout's first panel is the guide — which, with
+         * nothing chosen yet, is an empty panel a technician has to scroll
+         * past to reach the list. So the list is the screen until a guide is
+         * picked, and the guide then replaces it with a way back. */
+        <div className="flex flex-col gap-4">
+          {open ? (
+            <>
+              <Button variant="outline" size="lg" onClick={() => setOpenKey(null)}>
+                <Icon name="ArrowLeft" size={16} className="rtl:rotate-180" />
+                {t('Back to the library')}
+              </Button>
+              {detail}
+            </>
+          ) : (
+            library
+          )}
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-start gap-6">
+          <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-4">{detail}</div>
+          <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">{library}</div>
+        </div>
+      )}
     </BoardPage>
   )
 }

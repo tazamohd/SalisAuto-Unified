@@ -191,6 +191,25 @@ describe('ProcurementRequisitions — the design fixture on a build with no API'
       renderWithProviders(<ProcurementRequisitions api={null} />, { role: 'procurement' })
       await waitFor(() => expect(screen.getByText('REQ-0518')).toBeInTheDocument())
       expect(screen.queryByRole('table')).not.toBeInTheDocument()
+
+      /* The portal's own header is the top of the viewport on a phone, so the
+       * page keeps one heading of its own and draws no second shell header. */
+      expect(screen.getByTestId('page-header-title')).toHaveTextContent('Requisitions')
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+
+      /* The status tabs become the phone's filter rail, with the same counts. */
+      const rail = screen.getByRole('tablist')
+      expect(within(rail).getByRole('tab', { name: /Pending/ })).toHaveTextContent('4')
+      expect(within(rail).getByRole('tab', { name: /PO Raised/ })).toBeInTheDocument()
+      expect(within(rail).getByRole('tab', { name: /All/ })).toHaveTextContent('7')
+
+      /* The row is a card: the same requisition, and the selection the wide
+       * screen offers, so a phone can still put one up for approval. */
+      expect(screen.getByText('REQ-0518')).toBeInTheDocument()
+      expect(screen.getByRole('checkbox', { name: /Select REQ-0518/ })).toBeInTheDocument()
+
+      /* The primary action sits at the foot of the content, not in a header. */
+      expect(screen.getByRole('button', { name: /New Requisition/ })).toBeInTheDocument()
     } finally {
       setViewportWidth(1280)
     }

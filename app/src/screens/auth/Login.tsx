@@ -15,10 +15,15 @@ import { ValidationSummary } from '@/components/ui/ValidationSummary'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { destinationFor } from '@/data/rbac'
-import { BrandLogo, BrandLogoOnNavy } from '@/components/shell/BrandLogo'
+import { BrandLogoOnNavy } from '@/components/shell/BrandLogo'
 import { AuthBrandPanel, BrandFeature } from './AuthBrandPanel'
 import { EnglishPair } from './EnglishPair'
-import { emailFromState, storedRegion } from './firstRun'
+import { emailFromState, returnPathFromState, storedRegion } from './firstRun'
+import { OtpChannelPicker, firstOffered, useOtpChannels } from './OtpChannelPicker'
+
+/** The ways a sign-in code can reach a phone. */
+const PHONE_CHANNELS = ['sms', 'whatsapp'] as const
+type PhoneChannel = (typeof PHONE_CHANNELS)[number]
 
 /** English lines the board draws under its Arabic labels. Shown in an Arabic
  *  session only (`EnglishPair`), so they are not translation keys. */
@@ -104,6 +109,11 @@ export function Login() {
 
   const [method, setMethod] = useState<Method>('email')
   const [email, setEmail] = useState(() => emailFromState(location.state) ?? '')
+  /* Where the reader was before they were asked to sign in — the page a
+   * session expired on, or the protected page they were refused. Read once,
+   * because it is decided by the route that sent them here and does not
+   * change while this screen is open. Only an internal route is carried. */
+  const [returnTo] = useState(() => returnPathFromState(location.state))
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [remember, setRemember] = useState(true)
@@ -113,6 +123,11 @@ export function Login() {
   const [phone, setPhone] = useState('')
   const [otp, setOtp] = useState('')
   const [phoneStep, setPhoneStep] = useState<'enter' | 'verify'>('enter')
+  const [phoneChannel, setPhoneChannel] = useState<PhoneChannel>('sms')
+  const otpChannels = useOtpChannels(live && method === 'phone')
+  /* Never start on a channel the server cannot carry: with SMS unconfigured
+   * and WhatsApp set up, the picker opens on WhatsApp. */
+  const deliveryChannel = firstOffered(PHONE_CHANNELS, otpChannels, phoneChannel)
   const [phoneTouched, setPhoneTouched] = useState(false)
   const [phoneSubmitted, setPhoneSubmitted] = useState(false)
   const [resendAfter, setResendAfter] = useState(0)
@@ -155,7 +170,9 @@ export function Login() {
       unauthenticated: 'That phone number or code is not correct.',
       rate_limited: 'Too many attempts. Wait a minute and try again.',
       external_dependency_unavailable:
-        'SMS delivery is not configured on this server. Ask your administrator to configure messaging, or use email and password.',
+        deliveryChannel === 'whatsapp'
+          ? 'WhatsApp delivery is not configured on this server. Choose a text message, or use email and password.'
+          : 'SMS delivery is not configured on this server. Ask your administrator to configure messaging, or use email and password.',
     }
     return messages[result.code] ?? REFUSAL_FALLBACK
   }
@@ -173,6 +190,12 @@ export function Login() {
     setBusy(true)
     const result = await signInWithPassword(normalized, password)
     setBusy(false)
+    if ('mfaRequired' in result) {
+      /* The password was right and an authenticator is enrolled: the server
+       * opened no session, only a five-minute ticket for the code screen. */
+      navigate('/two-factor-verification', { state: { mfaToken: result.mfaToken } })
+      return
+    }
     if (!result.ok && result.lockedForSeconds) {
       navigate('/account-locked', {
         state: { retryAfterSeconds: result.lockedForSeconds, email: normalized },
@@ -187,7 +210,7 @@ export function Login() {
       navigate('/force-password-change', { replace: true })
       return
     }
-    navigate(destinationFor(result.role), { replace: true })
+    navigate(returnTo ?? destinationFor(result.role), { replace: true })
   }
 
   async function sendPhoneCode() {
@@ -198,7 +221,7 @@ export function Login() {
       return
     }
     setBusy(true)
-    const result = await requestPhoneSignInCode(normalizedPhone, rtl ? 'ar' : 'en')
+    const result = await requestPhoneSignInCode(normalizedPhone, rtl ? 'ar' : 'en', deliveryChannel)
     setBusy(false)
     if (!result.ok) {
       if (result.lockedForSeconds) setResendAfter(result.lockedForSeconds)
@@ -237,7 +260,7 @@ export function Login() {
       navigate('/force-password-change', { replace: true })
       return
     }
-    navigate(destinationFor(result.role), { replace: true })
+    navigate(returnTo ?? destinationFor(result.role), { replace: true })
   }
 
   /** Arrow keys move between the two tabs (WAI-ARIA tabs pattern). */
@@ -254,7 +277,7 @@ export function Login() {
   return (
     <div className="flex min-h-viewport flex-wrap bg-page font-ui text-body">
       {isMobile ? (
-        <header className="flex w-full flex-col gap-4 bg-sidebar px-4 pb-6 pt-[calc(1rem+var(--safe-top))] text-on-navy">
+        <header className="flex w-full flex-col gap-4 bg-salis-navy px-4 pb-16 pt-[calc(1rem+var(--safe-top))] text-on-navy">
           <div className="flex items-center justify-between gap-3">
             <BrandLogoOnNavy className="h-auto w-[112px]" />
             <span className="flex gap-2">
@@ -280,18 +303,28 @@ export function Login() {
           <span className="flex flex-col gap-0.5">
             <h1 className="m-0 font-display text-2xl font-bold leading-8 text-on-navy">{t('Sign In')}</h1>
             <EnglishPair text={EN.title} className="text-[13px] leading-5 text-on-navy-muted" />
-            </span>
+          </span>
         </header>
       ) : null}
 
       <main
         id="main-content"
-        className="flex flex-[1_1_560px] flex-col items-center justify-center px-4 pb-[calc(2rem+var(--safe-bottom))] pt-[calc(2rem+var(--safe-top))] desktop:px-6 desktop:py-12"
+        className={cn(
+          'flex flex-[1_1_560px] flex-col items-center px-4 pb-[calc(2rem+var(--safe-bottom))] desktop:px-6 desktop:py-12',
+          isMobile ? 'justify-start' : 'justify-center pt-[calc(2rem+var(--safe-top))]'
+        )}
       >
-        <div className="flex w-full max-w-[440px] flex-col gap-6">
+        {/* `C01-SignIn` in the customer-flow canvas: on a phone the form is a
+            card riding over the navy hero's lower edge. */}
+        <div
+          className={cn(
+            'flex w-full max-w-[440px] flex-col gap-6',
+            isMobile && '-mt-10 rounded-2xl border border-border bg-card p-5 shadow-lg'
+          )}
+        >
           {isMobile ? null : (
-          <div className="flex flex-col gap-2">
-            <span className="flex justify-end gap-2">
+          <div className="flex items-center justify-end gap-3">
+            <span className="flex gap-2">
               <button
                 type="button"
                 onClick={toggleLanguage}
@@ -310,7 +343,6 @@ export function Login() {
                 <Icon name={theme === 'dark' ? 'Sun' : 'Moon'} size={16} aria-hidden />
               </button>
             </span>
-            <BrandLogo className="h-auto w-[176px] self-center" />
           </div>
           )}
 
@@ -412,11 +444,24 @@ export function Login() {
                       {t(shownPhoneError)}
                     </span>
                   ) : null}
+                  <div className="mt-2">
+                    <OtpChannelPicker
+                      name="signin-code-channel"
+                      options={PHONE_CHANNELS}
+                      value={deliveryChannel}
+                      onChange={setPhoneChannel}
+                      availability={otpChannels}
+                      disabled={busy}
+                    />
+                  </div>
                 </div>
               ) : (
                 <>
                   <p id="otp-note" className="m-0 text-sm leading-6 text-muted">
-                    {t('Enter the six-digit code sent to your mobile number.')} <span dir="ltr">{normalizedPhone}</span>
+                    {deliveryChannel === 'whatsapp'
+                      ? t('Enter the six-digit code sent to your WhatsApp on')
+                      : t('Enter the six-digit code sent to your mobile number.')}{' '}
+                    <span dir="ltr">{normalizedPhone}</span>
                   </p>
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor="otp" className="text-sm font-semibold leading-5 text-heading">
@@ -435,6 +480,7 @@ export function Login() {
                       onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))}
                       onBlur={() => setPhoneTouched(true)}
                       icon={<Icon name="KeyRound" size={20} />}
+                      className="text-center font-mono text-xl font-semibold tracking-[0.5em]"
                       dir="ltr"
                     />
                     {shownPhoneError ? (

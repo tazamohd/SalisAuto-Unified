@@ -8,6 +8,8 @@ import { Modal } from '@/components/ui/Modal'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { MobileFilterPills, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { useCollection, type RowOf } from '@/data/useCollection'
 
 /** Repair Guides (BLK-013). Previously an honest GAP state (BLK-004 bucket C)
@@ -24,19 +26,32 @@ type Procedure = RowOf<'kbProcedures'> & { _id?: string }
 
 export function TechnicianPortalGuides() {
   const { t, rtl } = usePreferences()
+  const isMobile = useIsMobile()
   const procedures = useCollection('kbProcedures')
   const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('all')
   const [open, setOpen] = useState<Procedure | null>(null)
 
   const rows = (procedures.data ?? []) as readonly Procedure[]
 
+  /* The categories the library actually holds, with how many procedures are
+   * in each. A phone has no room for a search box the technician has to type
+   * a category into with gloves on, so the same narrowing is one tap on the
+   * design's pill rail. */
+  const categories = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const p of rows) if (p.cat) counts.set(p.cat, (counts.get(p.cat) ?? 0) + 1)
+    return [...counts].sort((a, b) => b[1] - a[1])
+  }, [rows])
+
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    if (!needle) return rows
-    return rows.filter((p) =>
+    const byCategory = category === 'all' ? rows : rows.filter((p) => p.cat === category)
+    if (!needle) return byCategory
+    return byCategory.filter((p) =>
       [p.title, p.ar, p.id, p.make, p.cat].filter(Boolean).some((field) => String(field).toLowerCase().includes(needle)),
     )
-  }, [rows, query])
+  }, [rows, query, category])
 
   const columns: Column<Procedure>[] = [
     { header: t('Procedure'), cell: (p) => (rtl ? p.ar || p.title : p.title) },
@@ -47,8 +62,16 @@ export function TechnicianPortalGuides() {
   ]
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader title={t('Repair Guides')} titleEn="Repair Guides" subtitle={t('Step-by-step repair procedures')} />
+    <div
+      className={
+        'flex animate-fade-up flex-col motion-reduce:animate-none ' + (isMobile ? 'gap-4' : 'gap-6')
+      }
+    >
+      {isMobile ? (
+        <MobilePageHeader icon="BookMarked" title={t('Repair Guides')} subtitle={t('Step-by-step repair procedures')} />
+      ) : (
+        <PageHeader title={t('Repair Guides')} titleEn="Repair Guides" subtitle={t('Step-by-step repair procedures')} />
+      )}
 
       <label className="block">
         <span className="sr-only">{t('Search by procedure, code, or vehicle...')}</span>
@@ -57,9 +80,21 @@ export function TechnicianPortalGuides() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t('Search by procedure, code, or vehicle...')}
-          inputSize="md"
+          inputSize={isMobile ? 'lg' : 'md'}
         />
       </label>
+
+      {isMobile && categories.length > 1 ? (
+        <MobileFilterPills
+          label="Filter by category"
+          active={category}
+          onPick={setCategory}
+          pills={[
+            { id: 'all', label: 'All', count: rows.length },
+            ...categories.map(([cat, count]) => ({ id: cat, label: cat, count })),
+          ]}
+        />
+      ) : null}
 
       {procedures.isError ? (
         <ErrorState

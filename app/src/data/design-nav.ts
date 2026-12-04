@@ -237,9 +237,9 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
     items: [
       { key: 'inventory', en: 'Inventory', ar: 'المخزون', icon: 'Package', route: '/inventory', screen: 'Inventory' },
       {
-        key: 'purchasing', en: 'Purchasing & suppliers', ar: 'المشتريات والموردون', icon: 'ShoppingCart', route: '/purchase-order', screen: 'PurchaseOrder',
+        key: 'purchasing', en: 'Purchasing & suppliers', ar: 'المشتريات والموردون', icon: 'ShoppingCart', route: '/purchase-orders', screen: 'Purchase-Orders',
         tabs: [
-          tab('Purchase orders', 'أوامر الشراء', '/purchase-order', 'PurchaseOrder'),
+          tab('Purchase orders', 'أوامر الشراء', '/purchase-orders', 'Purchase-Orders'),
           tab('Suppliers', 'الموردون', '/suppliers', 'Suppliers'),
         ],
       },
@@ -375,12 +375,12 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
 /** Links whose route is the nearest existing screen rather than the one the
  *  design draws. Each still opens a real, working screen.
  *
- *  - `purchasing` — `/purchase-order` stands in for a purchasing home over
+ *  - `purchasing` — `/purchase-orders` stands in for a purchasing home over
  *    requisitions, orders and suppliers.
  *  - `fleet` — `/fleet-management` is the fleet vehicle list; per-account
  *    terms and billing are its Contracts tab. */
 export const PENDING_ROUTES: readonly { key: DesignNavKey; route: string; wants: string }[] = [
-  { key: 'purchasing', route: '/purchase-order', wants: 'Purchasing home over requisitions, orders and suppliers' },
+  { key: 'purchasing', route: '/purchase-orders', wants: 'Purchasing home over requisitions, orders and suppliers' },
   { key: 'fleet', route: '/fleet-management', wants: 'Fleet accounts: one row per fleet customer' },
 ]
 

@@ -1,8 +1,10 @@
 // Design: project/workshop-flow/CustomerPay.dc.html
 import { useNavigate } from 'react-router'
 import { AppListRow, AppSection } from '@/components/shell/CustomerAppShell'
+import { MobileCard, MobileCardHeader, MobileCardRow, MobileList } from '@/components/shell/MobileShell'
 import { Money, moneyText } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { usePagedCollection } from '@/data/useCollection'
 import { MonoId } from '@/components/ui/MonoId'
@@ -12,6 +14,7 @@ import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import type { JobRow } from '@/screens/workshop/stages'
 import { AppNotice, AppScreenTitle } from './bits'
 import { CustomerWorkCards } from './CustomerWorkCards'
+import { RateVisit } from './RateVisit'
 
 /** Customer app · My Orders (BLK-013) — the Invoices tab, and the screen the
  *  workshop-flow `CustomerPay` board is ported onto (PLAN.md class C, decided
@@ -64,6 +67,7 @@ function Section({ title, total }: { title: string; total: number | undefined })
 export function CustomerAppOrders() {
   const { t } = usePreferences()
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
   const jobs = usePagedCollection('jobs')
   const estimates = usePagedCollection('estimates')
   const invoices = usePagedCollection('invoices')
@@ -88,6 +92,19 @@ export function CustomerAppOrders() {
   const invoiceRows = (invoices.data?.rows ?? []) as unknown as readonly Invoice[]
 
   if (jobRows.length === 0 && estimateRows.length === 0 && invoiceRows.length === 0) {
+    if (isMobile) {
+      return (
+        <div className="flex flex-col gap-3.5">
+          <AppScreenTitle back="/customer-app/home" title={t('My Orders')} caption={t('Invoices and payment')} />
+          <EmptyState
+            icon="Package"
+            title="No orders yet"
+            description="Work booked on your vehicles, its estimates and its invoices appear here."
+          />
+          <AppNotice>{t('Parts are not sold through this app, so there are no shop orders to list.')}</AppNotice>
+        </div>
+      )
+    }
     return (
       <>
         <AppScreenTitle back="/customer-app/home" title={t('My Orders')} caption={t('Invoices and payment')} />
@@ -101,11 +118,101 @@ export function CustomerAppOrders() {
     )
   }
 
+  /* The phone composition. The back chevron and the two-line heading are the
+   * app's own idiom and stay; the three sections become one card per record
+   * with its identifier and money as labelled lines, which is what a 430px
+   * frame carries without a wide row. */
+  if (isMobile) {
+    return (
+      <div className="flex flex-col gap-3.5">
+        <AppScreenTitle back="/customer-app/home" title={t('My Orders')} caption={t('Invoices and payment')} />
+
+        <CustomerWorkCards />
+      <RateVisit />
+
+        <Section title="Service jobs" total={jobs.data?.page.total} />
+        {jobRows.length === 0 ? (
+          <p className="m-0 text-xs text-muted">{t('No service jobs yet')}</p>
+        ) : (
+          <MobileList>
+            {jobRows.map((job, index) => (
+              <MobileCard
+                key={job._id ?? `${job.id}-${index}`}
+                onClick={() => navigate('/customer-app/service-tracking')}
+              >
+                <MobileCardHeader
+                  title={job.veh}
+                  trailing={<StatusChip tone={toneOf(job.stage ?? job.st)}>{t(job.stage ?? job.st)}</StatusChip>}
+                />
+                <MonoId id={job.id} className="text-xs font-normal text-muted" />
+              </MobileCard>
+            ))}
+          </MobileList>
+        )}
+
+        <Section title="Estimates" total={estimates.data?.page.total} />
+        {estimateRows.length === 0 ? (
+          <p className="m-0 text-xs text-muted">{t('No estimates yet')}</p>
+        ) : (
+          <MobileList>
+            {estimateRows.map((estimate, index) => (
+              <MobileCard key={estimate._id ?? `${estimate.id}-${index}`}>
+                <MobileCardHeader
+                  leading={<MonoId id={estimate.id} className="text-[13px]" />}
+                  trailing={<EstimateStatusBadge value={estimate.status} />}
+                />
+                <MobileCardRow
+                  label="Total"
+                  value={
+                    typeof estimate.totalHalalas === 'number' ? (
+                      <Money sar={fromHalalas(estimate.totalHalalas)} />
+                    ) : (
+                      moneyText(estimate.amount ?? '')
+                    )
+                  }
+                />
+              </MobileCard>
+            ))}
+          </MobileList>
+        )}
+
+        <Section title="Invoices" total={invoices.data?.page.total} />
+        {invoiceRows.length === 0 ? (
+          <p className="m-0 text-xs text-muted">{t('No invoices yet')}</p>
+        ) : (
+          <MobileList>
+            {invoiceRows.map((invoice, index) => {
+              const money = invoiceMoney(invoice)
+              return (
+                <MobileCard key={invoice._id ?? `${invoice.id}-${index}`}>
+                  <MobileCardHeader
+                    leading={<MonoId id={invoice.id} className="text-[13px]" />}
+                    trailing={<InvoiceStatusBadge value={invoice.status} />}
+                  />
+                  <MobileCardRow label="Total" value={<Money sar={fromHalalas(money.totalHalalas)} />} />
+                  {money.fromServer && money.balanceHalalas > 0 ? (
+                    <MobileCardRow
+                      label="Balance"
+                      value={<Money sar={fromHalalas(money.balanceHalalas)} />}
+                    />
+                  ) : null}
+                </MobileCard>
+              )
+            })}
+          </MobileList>
+        )}
+
+        <AppNotice>{t('Parts are not sold through this app, so there are no shop orders to list.')}</AppNotice>
+      </div>
+    )
+  }
+
   return (
     <>
       <AppScreenTitle back="/customer-app/home" title={t('My Orders')} caption={t('Invoices and payment')} />
 
       <CustomerWorkCards />
+      <RateVisit />
 
       <Section title="Service jobs" total={jobs.data?.page.total} />
       {jobRows.length === 0 ? (

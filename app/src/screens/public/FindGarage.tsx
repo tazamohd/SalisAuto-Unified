@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { MobileCard, MobileCardHeader, MobileCardRow, MobileList, MobilePageHeader } from '@/components/shell/MobileShell'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { GarageMap } from '@/components/ui/GarageMap'
@@ -10,6 +11,7 @@ import { publicApi, RepositoryError, type PublicGarage } from '@/data/repository
 import { cn } from '@/lib/cn'
 import { STORAGE_KEYS, writeStored } from '@/lib/storage'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { SectionIntro } from './sections/SectionIntro'
 import { usePageMeta } from './usePageMeta'
@@ -40,6 +42,7 @@ type Origin = { lat: number; lng: number; kind: 'city' | 'here' }
 export function FindGarage() {
   const { t, rtl } = usePreferences()
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
   usePageMeta({
     title: t('Find a Garage') + ' · SALIS AUTO',
     description: t('Search the workshops on SALIS AUTO, pick the one near you, and register to book online.'),
@@ -116,6 +119,161 @@ export function FindGarage() {
       JSON.stringify({ id: garage.garageId, name: garage.name, nameAr: garage.nameAr, branch: garage.branchName })
     )
     navigate(`/customer-register?garage=${encodeURIComponent(garage.garageId)}`)
+  }
+
+  /* The phone composition: the same search, the same city filters and the
+   * same garage results, laid out as a stack of cards under a compact page
+   * header. The map stays, below the results, because a garage is a place
+   * and the pin is how it is found. */
+  if (isMobile) {
+    return (
+      <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-4 py-6">
+        <MobilePageHeader icon="MapPin" title="Find a Garage" subtitle={t('For car owners')} />
+        <p className="m-0 text-[13px] text-muted">
+          {t('Search the workshops on SALIS AUTO, pick the one near you, and register to book online.')}
+        </p>
+
+        {!publicApi ? (
+          <ReadOnlyNotice
+            message={t('This build has no API configured, so the directory cannot be searched. Set VITE_API_URL to find a garage.')}
+          />
+        ) : null}
+
+        <div className="flex flex-col gap-2">
+          <Input
+            icon="Search"
+            value={q}
+            onChange={(event) => setQ(event.target.value)}
+            placeholder={t('Search by garage, branch or city')}
+            aria-label={t('Search garages')}
+            className="w-full"
+          />
+          <Button variant="subtle" className="w-full" onClick={locate} disabled={locating || !publicApi}>
+            <Icon name="Locate" size={16} />
+            {locating ? t('Locating...') : t('Garages near me')}
+          </Button>
+        </div>
+
+        {locationRefused ? (
+          <p className="flex items-center gap-1.5 text-xs text-muted">
+            <Icon name="Info" size={12} />
+            {t('Your position was not shared. Pick a city instead.')}
+          </p>
+        ) : null}
+
+        <div role="group" aria-label={t('City')} className="flex gap-2 overflow-x-auto pb-1">
+          {CITIES.map((city) => {
+            const active = origin.kind === 'city' && origin.lat === city.lat && origin.lng === city.lng
+            return (
+              <button
+                key={city.name}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setOrigin({ ...city, kind: 'city' })}
+                className={cn(
+                  'h-9 flex-shrink-0 cursor-pointer rounded-full border px-4 font-action text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2',
+                  active
+                    ? 'border-salis-blue bg-salis-blue text-white'
+                    : 'border-border bg-card text-body hover:border-salis-blue hover:text-salis-blue'
+                )}
+              >
+                {t(city.name)}
+              </button>
+            )
+          })}
+        </div>
+
+        {error ? (
+          <ErrorState description={error} onRetry={() => setOrigin({ ...origin })} />
+        ) : loading && !garages ? (
+          <Card className="p-6">
+            <Loading label="Loading garages..." />
+          </Card>
+        ) : garages && garages.length === 0 ? (
+          <Card className="p-5">
+            <EmptyState
+              icon="MapPin"
+              title={t('No garages listed here yet')}
+              description={t('Try another city or a wider search. A workshop appears once it has pinned its branch on the map.')}
+            />
+          </Card>
+        ) : (
+          <div aria-busy={loading || undefined}>
+            <MobileList>
+              {(garages ?? []).map((garage) => {
+              const picked = garage.branchId === selected
+              return (
+                <MobileCard key={garage.branchId}>
+                  <MobileCardHeader
+                    leading={
+                      <button
+                        type="button"
+                        onClick={() => setSelected(garage.branchId)}
+                        aria-pressed={picked}
+                        className="flex min-w-0 flex-1 items-center gap-2 border-none bg-transparent p-0 text-start focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
+                      >
+                        <span
+                          className={cn(
+                            'flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg',
+                            picked ? 'bg-orange-tint text-orange-ink' : 'bg-blue-tint text-blue-ink'
+                          )}
+                        >
+                          <Icon name="MapPin" size={16} />
+                        </span>
+                        <span className="truncate text-[13px] font-semibold text-heading">
+                          {rtl && garage.nameAr ? garage.nameAr : garage.name}
+                        </span>
+                      </button>
+                    }
+                    trailing={
+                      garage.distanceKm !== null ? (
+                        <span dir="ltr" className="flex-shrink-0 font-mono text-xs text-muted">
+                          {garage.distanceKm} km
+                        </span>
+                      ) : undefined
+                    }
+                  />
+                  <MobileCardRow
+                    label="Branch"
+                    value={rtl && garage.branchNameAr ? garage.branchNameAr : garage.branchName}
+                  />
+                  {garage.city ? <MobileCardRow label="City" value={garage.city} /> : null}
+                  {garage.address ? <MobileCardRow label="Address" value={garage.address} /> : null}
+                  {garage.phone ? (
+                    <MobileCardRow
+                      label="Phone"
+                      value={
+                        <a
+                          href={`tel:${garage.phone.replace(/\s/g, '')}`}
+                          dir="ltr"
+                          className="font-mono text-xs text-link no-underline hover:underline"
+                        >
+                          {garage.phone}
+                        </a>
+                      }
+                    />
+                  ) : null}
+                  <Button size="sm" onClick={() => chooseGarage(garage)}>
+                    {t('Register here')}
+                    <Icon name={rtl ? 'ArrowLeft' : 'ArrowRight'} size={14} />
+                  </Button>
+                </MobileCard>
+              )
+              })}
+            </MobileList>
+          </div>
+        )}
+
+        <GarageMap
+          pins={pins}
+          center={{ lat: origin.lat, lng: origin.lng }}
+          here={origin.kind === 'here' ? { lat: origin.lat, lng: origin.lng } : null}
+          selectedId={selected}
+          onSelect={setSelected}
+          className="h-[260px]"
+        />
+      </div>
+    )
   }
 
   return (

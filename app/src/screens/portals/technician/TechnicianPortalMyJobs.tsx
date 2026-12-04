@@ -17,6 +17,7 @@ import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { jobTimerApi } from '@/data/repository'
 import { cn } from '@/lib/cn'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { jobStatusFor, railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import { isDone } from '../portal-data'
 import { formatHm, useServerClock } from './time-clock-parts'
@@ -64,6 +65,7 @@ const progressOf = (job: Job) => Math.round(((railIndexFor(job.stage) + 1) / WOR
 export function TechnicianPortalMyJobs() {
   const { t } = usePreferences()
   const { userName, roleMeta, can } = useSession()
+  const isMobile = useIsMobile()
   /* RLS (`r_own`) narrows this to the caller's jobs; the page ceiling keeps
    * open jobs from being pushed off a 25-row default page by finished ones. */
   const { data, isLoading, isError, error, refetch } = useCollection('jobs', { pageSize: MAX_PAGE_SIZE })
@@ -111,10 +113,19 @@ export function TechnicianPortalMyJobs() {
       ownsChrome={false}
     >
       {!isError && !isLoading ? (
-        <dl className="m-0 flex flex-wrap gap-6" aria-label={t('Key figures')}>
+        <dl
+          className={cn('m-0', isMobile ? 'grid grid-cols-3 gap-2' : 'flex flex-wrap gap-6')}
+          aria-label={t('Key figures')}
+        >
           {counts.map((c) => (
-            <div key={c.label} className="flex flex-col-reverse items-start">
-              <dt className="text-xs text-muted">{t(c.label)}</dt>
+            <div
+              key={c.label}
+              className={cn(
+                'flex flex-col-reverse items-start',
+                isMobile && 'min-w-0 rounded-lg border border-border bg-card px-3 py-2',
+              )}
+            >
+              <dt className={cn('text-muted', isMobile ? 'text-[11px] leading-tight' : 'text-xs')}>{t(c.label)}</dt>
               <dd dir="ltr" className="m-0 font-mono text-2xl font-bold text-heading">
                 {c.value}
               </dd>
@@ -142,7 +153,12 @@ export function TechnicianPortalMyJobs() {
       ) : (
         <div className="flex flex-col gap-6">
           {focus ? (
-            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div
+              className={cn(
+                'grid grid-cols-1 items-start gap-6',
+                !isMobile && 'lg:grid-cols-[minmax(0,1fr)_320px]',
+              )}
+            >
               <div className="flex min-w-0 flex-col gap-4">
                 <JobSection title="Now" jobs={[focus]} emphasis>
                   {() =>
@@ -161,16 +177,26 @@ export function TechnicianPortalMyJobs() {
                 {focus.stage === 'repair' ? <TechnicianRepairPanel job={focus} mayEdit={mayEdit} /> : null}
               </div>
               <div className="flex min-w-0 flex-col gap-4">
-                <NotAvailable
-                  title="Pause with a reason"
-                  reason="Pausing the timer with a reason is not offered on this screen yet. Use the job timer screen."
-                />
+                {isMobile ? null : (
+                  <NotAvailable
+                    title="Pause with a reason"
+                    reason="Pausing the timer with a reason is not offered on this screen yet. Use the job timer screen."
+                  />
+                )}
                 <JobSection title="Next" jobs={next} />
                 <JobSection title="Waiting" jobs={waiting} />
+                {isMobile ? (
+                  <NotAvailable
+                    title="Pause with a reason"
+                    reason="Pausing the timer with a reason is not offered on this screen yet. Use the job timer screen."
+                  />
+                ) : null}
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
+            <div
+              className={cn('grid grid-cols-1 items-start gap-6', !isMobile && 'md:grid-cols-2')}
+            >
               <JobSection title="Next" jobs={next} />
               <JobSection title="Waiting" jobs={waiting} />
             </div>
@@ -264,11 +290,17 @@ function JobCardLink({ job, emphasis, extra }: { job: Job; emphasis: boolean; ex
   )
 }
 
-/** Position on the six-stage rail as a short bar and its figure. */
+/** Position on the six-stage rail as a short bar and its figure. The rail is
+ *  a fixed 96px on a wide card; on a phone it takes the room the row has, so
+ *  the figure keeps its end edge instead of being pushed off it. */
 function Progress({ pct }: { pct: number }) {
+  const isMobile = useIsMobile()
   return (
-    <span className="inline-flex items-center gap-2">
-      <span aria-hidden="true" className="block h-1.5 w-24 overflow-hidden rounded-full bg-chip">
+    <span className={cn('inline-flex items-center gap-2', isMobile && 'min-w-0 flex-1')}>
+      <span
+        aria-hidden="true"
+        className={cn('block h-1.5 overflow-hidden rounded-full bg-chip', isMobile ? 'min-w-0 flex-1' : 'w-24')}
+      >
         <span className="block h-full rounded-full bg-salis-blue" style={{ width: `${pct}%` }} />
       </span>
       <span dir="ltr" className="font-mono text-xs font-semibold text-heading">{`${pct}%`}</span>

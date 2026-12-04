@@ -14,7 +14,7 @@
 
 # PRINCE2 register views
 
-**Status:** GENERATED · **Sources as of:** 2026-11-21
+**Status:** GENERATED · **Sources as of:** 2026-11-22
 
 ## How PRINCE2 is applied here
 
@@ -103,7 +103,7 @@ _9 further findings in `project-control/FINDINGS.json`._
 | --- | --- | --- |
 | Every capability renders | Registry build + e2e | 471 of 471 |
 | Content asserted, not just routed | e2e content assertions | 471 of 471 |
-| Golden paths pass | Playwright | 23 of 23 |
+| Golden paths pass | Playwright | 20 of 23 |
 | Permission matrix enforced server-side | `server/tests/authz-matrix.test.ts` | suite present |
 | Frontend and server matrices identical | `server/tests/rbac-parity.test.ts` | suite present |
 | Tenant isolation | `server/tests/isolation.test.ts` + RLS | suite present |

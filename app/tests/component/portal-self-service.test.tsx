@@ -1,6 +1,8 @@
-import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
+import { setViewportWidth } from '@/test-setup'
 import { RepositoryError } from '@/data/repository'
 /* Static named imports so the registry's component-test detector credits this
  * suite for the screens below (build-registry.mjs reads this exact form).
@@ -237,6 +239,28 @@ describe('supplier screen', () => {
     expect(screen.getAllByText('NQT-0001').length).toBeGreaterThan(0)
     expect(screen.getAllByText('6,819.50 SAR').length).toBeGreaterThan(0)
   })
+
+  it('Vendor Portal on a phone: the phone title, rows as cards in bare sections', async () => {
+    live.api = {
+      supplierOverview: async () => ({
+        supplier: { id: 's1', code: 'SUP-0001', name: 'Al Jazira Auto Parts', nameAr: null, status: 'active' },
+        purchaseOrders: [{ id: 'p1', code: 'PO-0001', status: 'receiving', totalHalalas: 681950, orderedAt: null, expectedAt: '2026-08-20T00:00:00.000Z', lines: 2, qty: 100, receivedQty: 40 }],
+        ordersByStatus: [{ status: 'receiving', orders: 1, totalHalalas: 681950 }],
+        openRequests: [{ id: 'r1', code: 'NRQ-0003', partName: 'Air Filter (Universal)', partNumber: null, qty: 30, urgency: 'normal', status: 'open', neededBy: '2026-08-25', addressedToYou: true }],
+        quotations: [],
+      }),
+    }
+    setViewportWidth(390)
+    const { VendorSupplierPortal } = await import('@/screens/portals/vendor/VendorSupplierPortal')
+    renderWithProviders(<VendorSupplierPortal />, { role: 'supplier' })
+    expect(await screen.findByText('PO-0001')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Vendor Portal' })).toHaveClass('text-2xl', 'truncate')
+    expect(screen.queryByRole('table')).toBeNull()
+    // The expected date and the request's addressee now travel on the cards.
+    expect(screen.getByText('2026-08-20')).toBeInTheDocument()
+    expect(screen.getByText('You')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Open parts requests' }).closest('section')).not.toBeNull()
+  })
 })
 
 /** The supplier's own home and orders screens. Both used to read the staff
@@ -368,5 +392,140 @@ describe('technician screens', () => {
     renderWithProviders(<TechnicianPortalSoftware />, { role: 'technician' })
     expect((await screen.findAllByText('Techstream')).length).toBeGreaterThan(0)
     expect(screen.getAllByText('A3F8B2C1').length).toBeGreaterThan(0)
+  })
+})
+
+/** Section 2 — the technician's Diagnostic Software on a phone (390x844).
+ *
+ *  A wide table lets the eye run down the «Your jobs» column; a phone shows
+ *  about three cards at a time, so the tools that cover a job of the
+ *  technician's own are lifted into their own section ahead of the shared
+ *  equipment list, and each card now carries the licence expiry that is a
+ *  column on the wide table. */
+describe('TechnicianPortalSoftware — the phone composition', () => {
+  afterEach(() => setViewportWidth(1280))
+
+  const TOOLS = {
+    tools: [
+      { id: 'o1', brand: 'Toyota / Lexus', tool: 'Techstream', status: 'connected', protocol: 'J2534', licence: 'Active', expiresOn: '2027-03-14', expired: false, forMyJobs: ['A3F8B2C1'] },
+      { id: 'o2', brand: 'Nissan', brandAr: null, tool: 'Consult III+', status: 'connected', protocol: 'J2534', licence: 'Active', expiresOn: '2026-01-02', expired: true, forMyJobs: [] },
+    ],
+  }
+
+  it('lifts the tools that cover the technician’s jobs into their own section', async () => {
+    live.api = { technicianSoftware: async () => TOOLS }
+    setViewportWidth(390)
+    renderWithProviders(<TechnicianPortalSoftware />, { role: 'technician' })
+
+    const mine = await screen.findByRole('region', { name: 'Tools for your jobs' })
+    expect(within(mine).getByText('Techstream')).toBeInTheDocument()
+    expect(within(mine).queryByText('Consult III+')).not.toBeInTheDocument()
+
+    const others = screen.getByRole('region', { name: 'Other workshop tools' })
+    expect(within(others).getByText('Consult III+')).toBeInTheDocument()
+
+    /* The licence expiry is on the card, not only in the wide table. */
+    expect(screen.getAllByText('Licence expires').length).toBeGreaterThan(0)
+    expect(screen.getByText('2027-03-14')).toBeInTheDocument()
+  })
+
+  it('keeps one table and no sections on a desktop', async () => {
+    live.api = { technicianSoftware: async () => TOOLS }
+    renderWithProviders(<TechnicianPortalSoftware />, { role: 'technician' })
+
+    expect((await screen.findAllByText('Techstream')).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('region', { name: 'Tools for your jobs' })).not.toBeInTheDocument()
+    expect(screen.getByText('Consult III+')).toBeInTheDocument()
+  })
+
+  it('keeps the empty, no-API and error states on a phone', async () => {
+    setViewportWidth(390)
+    const demo = renderWithProviders(<TechnicianPortalSoftware />, { role: 'technician' })
+    expect(await screen.findByText('This portal reads live records only')).toBeInTheDocument()
+    demo.unmount()
+
+    live.api = { technicianSoftware: async () => ({ tools: [] }) }
+    const none = renderWithProviders(<TechnicianPortalSoftware />, { role: 'technician' })
+    expect(await screen.findByText('No diagnostic tools recorded')).toBeInTheDocument()
+    none.unmount()
+
+    live.api = {
+      technicianSoftware: async () => {
+        throw new Error('The tool register is unreachable.')
+      },
+    }
+    renderWithProviders(<TechnicianPortalSoftware />, { role: 'technician' })
+    expect(await screen.findByText(/The tool register is unreachable/)).toBeInTheDocument()
+  })
+})
+
+/** Section 2 — the technician's Documentation on a phone (390x844).
+ *
+ *  The service bulletin is the one thing on this screen a technician must not
+ *  miss, and on a phone a chip at the end of a wrapping row lands under the
+ *  title where it reads as an afterthought. So on a phone it leads the
+ *  procedure, and the job's code becomes a labelled row of the card. */
+describe('TechnicianPortalDocumentation — the phone composition', () => {
+  afterEach(() => setViewportWidth(1280))
+
+  const DOCS = {
+    jobs: [
+      {
+        id: 'j1',
+        code: 'A3F8B2C1',
+        vehicle: 'Toyota Camry 2022',
+        service: 'maintenance',
+        status: 'in_progress',
+        procedures: [
+          { id: 'k1', code: 'TSB-2411', title: 'Front brake pad & rotor replacement', titleAr: null, category: 'Brakes', make: 'Toyota Camry 2018-2024', mins: 75, steps: 9, tsb: true, media: 'diagram' },
+        ],
+      },
+    ],
+    procedureCount: 6,
+  }
+
+  /** True when `first` comes before `second` in document order. */
+  const precedes = (first: Element, second: Element) =>
+    (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+
+  it('leads the procedure with its service bulletin and labels the job code', async () => {
+    live.api = { technicianDocumentation: async () => DOCS }
+    setViewportWidth(390)
+    renderWithProviders(<TechnicianPortalDocumentation />, { role: 'technician' })
+
+    const title = await screen.findByText('Front brake pad & rotor replacement')
+    const bulletin = screen.getByText('Service bulletin')
+    expect(precedes(bulletin, title)).toBe(true)
+    expect(screen.getByText('Job Card')).toBeInTheDocument()
+  })
+
+  it('keeps the bulletin at the end of the wide row on a desktop', async () => {
+    live.api = { technicianDocumentation: async () => DOCS }
+    renderWithProviders(<TechnicianPortalDocumentation />, { role: 'technician' })
+
+    const title = await screen.findByText('Front brake pad & rotor replacement')
+    const bulletin = screen.getByText('Service bulletin')
+    expect(precedes(title, bulletin)).toBe(true)
+    expect(screen.queryByText('Job Card')).not.toBeInTheDocument()
+  })
+
+  it('keeps the empty, no-API and error states on a phone', async () => {
+    setViewportWidth(390)
+    const demo = renderWithProviders(<TechnicianPortalDocumentation />, { role: 'technician' })
+    expect(await screen.findByText('This portal reads live records only')).toBeInTheDocument()
+    demo.unmount()
+
+    live.api = { technicianDocumentation: async () => ({ jobs: [], procedureCount: 0 }) }
+    const none = renderWithProviders(<TechnicianPortalDocumentation />, { role: 'technician' })
+    expect(await screen.findByText('No open jobs assigned to you')).toBeInTheDocument()
+    none.unmount()
+
+    live.api = {
+      technicianDocumentation: async () => {
+        throw new Error('The knowledge base is unreachable.')
+      },
+    }
+    renderWithProviders(<TechnicianPortalDocumentation />, { role: 'technician' })
+    expect(await screen.findByText(/The knowledge base is unreachable/)).toBeInTheDocument()
   })
 })

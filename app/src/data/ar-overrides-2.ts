@@ -1935,6 +1935,8 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Go to Sign In": "الانتقال إلى تسجيل الدخول",
   "Invalid invitation": "دعوة غير صالحة",
   "Loading invitation...": "جارٍ تحميل الدعوة...",
+  "Couldn't load this invitation": "تعذّر تحميل هذه الدعوة",
+  "The server could not be reached. Your invite is unchanged — try again in a moment.": "تعذّر الوصول إلى الخادم. دعوتك لم تتغير — حاول مرة أخرى بعد قليل.",
   "New password": "كلمة مرور جديدة",
   "Password set": "تم ضبط كلمة المرور",
   "Passwords do not match.": "كلمتا المرور غير متطابقتين.",

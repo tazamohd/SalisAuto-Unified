@@ -70,7 +70,7 @@ async function tracking() {
 }
 
 describe('CustomerHome', () => {
-  it('greets the customer, shows the stage rail with exactly one current step, and three real shortcuts', async () => {
+  it('greets the customer, shows the stage rail with exactly one current step, and the four quick actions', async () => {
     live.api!.list.mockResolvedValue({ cards: [] })
     await home()
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
@@ -78,11 +78,12 @@ describe('CustomerHome', () => {
     expect(within(rail).getAllByRole('listitem')).toHaveLength(6)
     expect(rail.querySelectorAll('[aria-current="step"]')).toHaveLength(1)
 
-    const shortcuts = screen.getByRole('navigation', { name: 'Shortcuts' })
+    const shortcuts = screen.getByRole('navigation', { name: 'Quick actions' })
     expect(within(shortcuts).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
       '/customer-portal/booking',
+      '/customer-app/service-tracking',
       '/customer-app/orders',
-      '/customer-app/garage',
+      '/customer-app/appointments',
     ])
   })
 
@@ -105,7 +106,7 @@ describe('CustomerHome', () => {
 })
 
 describe('CustomerJob (service tracking)', () => {
-  it('pins "Review and approve" when this job has an estimate waiting', async () => {
+  it('offers "Review and approve" when this job has an estimate waiting', async () => {
     live.api!.list.mockResolvedValue({ cards: [card({ approval: APPROVAL })] })
     await tracking()
     expect(await screen.findByRole('button', { name: 'Review and approve' })).toBeInTheDocument()

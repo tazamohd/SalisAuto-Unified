@@ -2,7 +2,8 @@ import { KpiCard } from '@/components/ui/KpiCard'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { Icon } from '@/components/ui/Icon'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { formatSar, Money } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -69,6 +70,7 @@ function BalanceCell({ invoice }: { invoice: Invoice }) {
 
 export function ClientPortalInvoices() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const { data, isLoading, isError, error, refetch } = usePagedCollection('invoices')
   const rows = (data?.rows ?? []) as readonly Invoice[]
   const total = data?.page.total
@@ -95,16 +97,20 @@ export function ClientPortalInvoices() {
   ]
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="FileText" title={t('Invoices')} titleEn="Invoices" subtitle={t('Invoice and payment history')} />
+    <div className={`flex animate-fade-up flex-col motion-reduce:animate-none ${isMobile ? 'gap-4' : 'gap-6'}`}>
+      {isMobile ? (
+        <MobilePageHeader icon="FileText" title={t('Invoices')} subtitle={t('Invoice and payment history')} />
+      ) : (
+        <PageHeader icon="FileText" title={t('Invoices')} titleEn="Invoices" subtitle={t('Invoice and payment history')} />
+      )}
 
       <Tabs defaultTab="invoices" variant="pill">
         <TabList label="Invoice views">
           <Tab id="invoices">{t('Invoices')}</Tab>
           <Tab id="statement">{t('Monthly statement')}</Tab>
         </TabList>
-        <TabPanel id="invoices" className="mt-6 flex flex-col gap-6 outline-none">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <TabPanel id="invoices" className={`flex flex-col outline-none ${isMobile ? 'mt-4 gap-4' : 'mt-6 gap-6'}`}>
+      <div className={isMobile ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4'}>
         {kpis.map((k) => (
           <KpiCard key={k.label} {...k} />
         ))}
@@ -147,7 +153,7 @@ export function ClientPortalInvoices() {
         />
       )}
         </TabPanel>
-        <TabPanel id="statement" className="mt-6 outline-none">
+        <TabPanel id="statement" className={`outline-none ${isMobile ? 'mt-4' : 'mt-6'}`}>
           <ClientPortalStatement />
         </TabPanel>
       </Tabs>

@@ -45,7 +45,8 @@ export interface AiTemplate {
   locale: AiLocale
   version: number
   title: string
-  body: string
+  /** Omitted by the server for a role without `aiadmin:v` (L5/P0-4). */
+  body?: string
   builtin: boolean
   active: boolean
   createdAt: string | null

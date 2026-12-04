@@ -106,9 +106,10 @@ describe('PATCH /procurement/requisitions/:id', () => {
 
   it('refuses a role without edit (403) and another tenant (404)', async () => {
     const draft = await draftRequisition([{ description: 'Bulbs', qty: 1, estUnitPriceHalalas: 900 }])
-    /* parts holds v+c on procurement, not e. */
+    /* manager holds v+c+a+x on procurement, not e. (parts gained e in P1-5 so
+     * the storekeeper can receive goods; see DECISIONS.md.) */
     expectStatus(
-      await api('parts').patch('/api/v1/procurement/requisitions/:id', { id: draft.code }, { notes: 'x' }),
+      await api('manager').patch('/api/v1/procurement/requisitions/:id', { id: draft.code }, { notes: 'x' }),
       403,
     )
     expectStatus(
@@ -226,9 +227,9 @@ describe('PATCH /procurement/purchase-orders/:id', () => {
     expect(expectStatus(reread, 200).totalHalalas).toBe(3_450)
   })
 
-  it('refuses parts (403) and another tenant (404)', async () => {
+  it('refuses a role without edit (403) and another tenant (404)', async () => {
     const po = await draftPurchaseOrder([{ description: 'Clips', qty: 1, unitPriceHalalas: 100 }])
-    expectStatus(await api('parts').patch('/api/v1/procurement/purchase-orders/:id', { id: po.code }, { notes: 'x' }), 403)
+    expectStatus(await api('manager').patch('/api/v1/procurement/purchase-orders/:id', { id: po.code }, { notes: 'x' }), 403)
     expectStatus(
       await api('owner', OTHER).patch('/api/v1/procurement/purchase-orders/:id', { id: po._id }, { notes: 'x' }),
       404,

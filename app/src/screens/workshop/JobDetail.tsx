@@ -310,6 +310,17 @@ export function JobDetail() {
                   icon="Receipt"
                   title={t('Not invoiced yet')}
                   description={t('Totals appear once this job card is invoiced.')}
+                  /* P0-3: the honest way off this empty state is the draft
+                   * that starts from this card's approved estimate — offered
+                   * only to a role the server will accept, and refused with
+                   * the DF-002 message until the card reaches delivery. */
+                  action={
+                    can('invoices', 'c') && job ? (
+                      <Button size="sm" onClick={() => navigate(`/invoice-create?job=${encodeURIComponent(job.id ?? job._id ?? '')}`)}>
+                        {t('Create invoice')}
+                      </Button>
+                    ) : undefined
+                  }
                 />
               )}
             </Card>

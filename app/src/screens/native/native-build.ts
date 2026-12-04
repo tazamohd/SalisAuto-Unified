@@ -11,8 +11,10 @@
  *  everything here is checked against the thing it describes by
  *  `scripts/check-native-claims.mjs`: the version against the native project
  *  files, each capability against the plugin in `package.json` that provides
- *  it, each gap against the *absence* of a plugin, and the deep-link scheme
- *  against its registration in `AndroidManifest.xml` and `Info.plist`.
+ *  it, each gap against the *absence* of a plugin, the deep-link scheme
+ *  against its registration in `AndroidManifest.xml` and `Info.plist`, the
+ *  store-listing lines against the `fastlane/metadata` directory they name,
+ *  and the CI-build block against the workflow that stamps it.
  *
  *  That last pair is the direction that matters. A capability list is easy to
  *  keep honest while you are writing it and impossible to keep honest a year
@@ -211,8 +213,57 @@ export const GAPS: readonly Gap[] = [
 ]
 
 /** How to get the app. There is no store listing, so saying "download on the
- *  App Store" would be the same kind of invention this file replaced. */
+ *  App Store" would be the same kind of invention this file replaced.
+ *
+ *  Every line here is the store boundary stated rather than implied: nothing
+ *  is published, submission waits on the developer accounts and signing keys
+ *  (the unconfigured state, not a silent omission — the open questions are in
+ *  `docs/gov-access/native-store-release.md`), and the one thing that *does*
+ *  exist — listing text in both languages for both stores — is claimed only
+ *  because `check-native-claims.mjs` finds it in `fastlane/metadata`. */
 export const DISTRIBUTION = {
   status: 'Not published to Google Play or the App Store yet.',
+  submission:
+    'Publishing needs the store developer accounts and the signing keys, which are not configured yet.',
+  listing: 'The listing text for both stores, in Arabic and English, is prepared and checked in the repository.',
   build: 'Built from the repository: npm run build, npx cap sync, then open the platform project.',
 } as const
+
+/* Read through a widened `import.meta` the same way
+ * `src/data/repository/active.ts` reads `VITE_API_URL`, so this module imports
+ * cleanly outside Vite (the check-native gate parses this file as text, and no
+ * test should need a bundler to import it). */
+const viteEnv = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env
+
+export interface CiBuild {
+  /** The workflow run that produced this artifact — what the link opens. */
+  runUrl: string
+  /** The version and build number the run stamped into the native projects
+   *  (`scripts/mobile-version.mjs`): the same values gradle and xcodebuild
+   *  were given, so this is what the artifact's own manifest carries. */
+  version: string
+  code: string
+  /** Whether the run had signing secrets. `false` is the unsigned debug APK /
+   *  simulator app the workflow builds before anyone enrols in the stores. */
+  signed: boolean
+}
+
+/** What CI recorded about this artifact, or `null` outside CI.
+ *
+ *  Only `.github/workflows/mobile.yml` passes `VITE_MOBILE_BUILD_*` into the
+ *  web build it syncs into the native projects, so a bundle built anywhere
+ *  else — a dev server, a local `npm run build`, a test — has `CI_BUILD`
+ *  `null` and the pages render nothing about CI. That is the point of the
+ *  null default: the pages can claim a CI result only inside an artifact CI
+ *  actually produced, carrying the run's own numbers. The gate cannot verify
+ *  an env-injected value (it is not in the source), so it verifies the
+ *  mechanism instead: the workflow passes these exact names, from the same
+ *  step outputs that stamp the native projects, and this file reads them. */
+export const CI_BUILD: CiBuild | null = viteEnv?.VITE_MOBILE_BUILD_URL
+  ? {
+      runUrl: viteEnv.VITE_MOBILE_BUILD_URL,
+      version: viteEnv.VITE_MOBILE_BUILD_VERSION ?? '',
+      code: viteEnv.VITE_MOBILE_BUILD_CODE ?? '',
+      signed: viteEnv.VITE_MOBILE_BUILD_SIGNED === 'true',
+    }
+  : null

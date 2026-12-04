@@ -53,10 +53,15 @@ export { STATUS_FOR_STAGE }
 export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.post('/jobs/:id/transition', async (request) => {
     const principal = principalOf(request)
-    /* A caller with neither edit nor approve authority is refused before the
+    /* A caller with no authority over job cards at all is refused before the
      * body is even read, so an outsider probing this route still sees the
-     * plain 403 and learns nothing about the transition schema. */
-    if (!hasPermission(principal, 'jobcards', 'e') && !hasPermission(principal, 'jobcards', 'a')) {
+     * plain 403 and learns nothing about the transition schema. `c` counts:
+     * the front desk holds it for the one transition it may make (below). */
+    if (
+      !hasPermission(principal, 'jobcards', 'e') &&
+      !hasPermission(principal, 'jobcards', 'a') &&
+      !hasPermission(principal, 'jobcards', 'c')
+    ) {
       requirePermission(principal, 'jobcards', 'e')
     }
     const parsed = jobTransitionBody.safeParse(request.body)
@@ -73,8 +78,28 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
      * Workshop flow phase 6: closing a card by hand is the same kind of act —
      * a manager signing the job off past the automatic close — so it needs
      * `jobcards:a` too. The automatic close (`autoAdvanceJob`) runs as the
-     * system and is not a person's grant. */
-    requirePermission(principal, 'jobcards', parsed.data.to === 'delivery' || parsed.data.to === 'closed' ? 'a' : 'e')
+     * system and is not a person's grant.
+     *
+     * P1-5: completing the check-in the front desk opened (`checkin →
+     * inspection`) is the intake act itself — odometer, fuel, belongings,
+     * CC-09's fields — priced by no one, so `jobcards:c` carries it and the
+     * receptionist is no longer told "your role may not edit job cards" for
+     * the one move that is theirs. The stage graph also allows `inspection`
+     * from `estimate` (sending a quote back for another look), which is not
+     * intake, so once the card is loaded that move is held to `e` below.
+     * Every other transition still needs `e` (or `a` for the approvals).
+     * `a` alone does not open it: F-014 gives the qc role `a` for the QC
+     * gate's approvals only, never for a workflow move. */
+    if (parsed.data.to === 'inspection') {
+      if (
+        !hasPermission(principal, 'jobcards', 'c') &&
+        !hasPermission(principal, 'jobcards', 'e')
+      ) {
+        requirePermission(principal, 'jobcards', 'e')
+      }
+    } else {
+      requirePermission(principal, 'jobcards', parsed.data.to === 'delivery' || parsed.data.to === 'closed' ? 'a' : 'e')
+    }
     /* And only advisors and managers (and the owner) close by hand: the QC
      * inspector holds `a` to pass QC, not to sign the job off. */
     if (parsed.data.to === 'closed' && !mayCloseJobByHand(principal.role)) {
@@ -84,6 +109,10 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
 
     const moved = await withTenant(deps.db, principal, async (tx) => {
       const before = await loadJob(tx, id, { forUpdate: true })
+      /* The P1-5 carve-out above is for completing check-in only. */
+      if (parsed.data.to === 'inspection' && before.stage !== 'checkin') {
+        requirePermission(principal, 'jobcards', 'e')
+      }
       const failure = checkStageTransition(before.stage as JobStage, parsed.data.to)
       if (failure) throw ruleViolated(failure.message, failure.field)
       /* The board status is a projection of the stage; the stage check above

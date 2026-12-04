@@ -6,10 +6,12 @@ import { Bilingual } from '@/components/ui/Bilingual'
 import { Icon } from '@/components/ui/Icon'
 import { IntegrationStatusBadge } from '@/components/ui/IntegrationStatusBadge'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { integrationCenterApi } from '@/data/repository'
 import { systemStatusApi, type SystemStatus } from '@/data/repository/apis-system-status'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { ApiRequiredNotice } from '@/screens/marketing/crm-loyalty-ui'
 
@@ -69,9 +71,17 @@ function Tile({
  *  source has never recorded anything — no health sample, no retention run, no
  *  restore drill — the tile says exactly that rather than showing a healthy
  *  default. The jobs section lists which background jobs have a status source
- *  and which do not. */
+ *  and which do not.
+ *
+ *  Below 860px: the phone header with Refresh full width under it, one tile to
+ *  a row and the two lists stacked. */
 export function SystemStatus() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
+  const head = isMobile ? 'border-b border-border px-4 py-3' : 'border-b border-border px-6 py-4'
+  const line =
+    'flex min-h-[56px] items-center justify-between gap-3 border-b border-border py-3 last:border-b-0 ' +
+    (isMobile ? 'flex-wrap px-4' : 'px-6')
 
   const status = useQuery({
     queryKey: SYSTEM_STATUS_KEY,
@@ -85,12 +95,17 @@ export function SystemStatus() {
   })
 
   const refresh = (
-    <Button variant="secondary" onClick={() => void Promise.all([status.refetch(), integrations.refetch()])}>
+    <Button variant="secondary" className={isMobile ? 'min-h-11 w-full' : undefined} onClick={() => void Promise.all([status.refetch(), integrations.refetch()])}>
       <Icon name="RefreshCw" size={16} aria-hidden />
       {t('Refresh')}
     </Button>
   )
-  const header = (
+  const header = isMobile ? (
+    <>
+      <MobilePageHeader icon="Activity" title="System status" subtitle="Database, background jobs and integrations." />
+      {systemStatusApi ? refresh : null}
+    </>
+  ) : (
     <PageHeader
       title="System status"
       titleEn="System status"
@@ -225,7 +240,7 @@ export function SystemStatus() {
       </div>
 
       <Card>
-        <div className="border-b border-border px-6 py-4">
+        <div className={head}>
           <Bilingual as="h2" inline en="Background jobs" ar="المهام الخلفية" className="m-0 text-[20px] font-bold leading-7 text-heading" />
           <p className="m-0 mt-1 text-sm text-muted">
             {t('Only data retention records each run. The other jobs leave no status to read.')}
@@ -233,7 +248,7 @@ export function SystemStatus() {
         </div>
         <ul className="m-0 list-none p-0">
           {JOBS.map((job) => (
-            <li key={job.en} className="flex min-h-[56px] items-center justify-between gap-3 border-b border-border px-6 py-3 last:border-b-0">
+            <li key={job.en} className={line}>
               <Bilingual en={job.en} ar={job.ar} />
               {job.tracked ? (
                 <StatusChip tone="progress">{t('Status in the retention tile')}</StatusChip>
@@ -246,7 +261,7 @@ export function SystemStatus() {
       </Card>
 
       <Card>
-        <div className="border-b border-border px-6 py-4">
+        <div className={head}>
           <Bilingual as="h2" inline en="Integrations" ar="التكاملات" className="m-0 text-[20px] font-bold leading-7 text-heading" />
         </div>
         {integrations.isLoading ? (
@@ -258,7 +273,7 @@ export function SystemStatus() {
         ) : (
           <ul className="m-0 list-none p-0">
             {list.integrations.map((row) => (
-              <li key={row.providerKey} className="flex min-h-[56px] items-center justify-between gap-3 border-b border-border px-6 py-3 last:border-b-0">
+              <li key={row.providerKey} className={line}>
                 <Bilingual en={row.nameEn} ar={row.nameAr} />
                 <IntegrationStatusBadge status={row.status} />
               </li>

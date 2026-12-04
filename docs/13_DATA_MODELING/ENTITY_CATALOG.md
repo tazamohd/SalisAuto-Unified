@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-30
 
-286 tables. 275 are tenant-scoped (carry `org_id`) and 283 have row-level security enabled and forced.
+287 tables. 276 are tenant-scoped (carry `org_id`) and 285 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -29,6 +29,7 @@
 | ENT-TENANT-FEATURE-FLAGS | `tenant_feature_flags` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-BRANCHES | `branches` | 30 | yes | yes | yes | yes | yes | yes | — | 6 |
 | ENT-USERS | `users` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-USER-PREFS | `user_prefs` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-SESSIONS | `user_sessions` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-IMPERSONATION-SESSIONS | `impersonation_sessions` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-LOGIN-DEVICES | `user_login_devices` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -194,7 +195,7 @@
 | ENT-MESSAGE-DELIVERIES | `message_deliveries` | 13 | no | no | no | no | no | **no** | — | 0 |
 | ENT-USER-MFA | `user_mfa` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-WEBAUTHN-CREDENTIALS | `webauthn_credentials` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-AUTH-CHALLENGES | `auth_challenges` | 8 | no | no | no | no | no | **no** | — | 0 |
+| ENT-AUTH-CHALLENGES | `auth_challenges` | 8 | no | no | no | no | no | yes | — | 0 |
 | ENT-ORG-IDENTITY-PROVIDERS | `org_identity_providers` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-IDENTITIES | `user_identities` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-LOGIN-THROTTLE | `login_throttle` | 6 | no | no | no | no | no | yes | — | 0 |

@@ -116,6 +116,14 @@ describe('invoice recompute', () => {
     const { container } = renderScreen(InvoiceCreate, { role: 'accountant' })
     const summary = screen.getByText('Invoice Summary').parentElement as HTMLElement
 
+    /* P0-3 (C1): the draft starts empty, so the two lines this recompute is
+     *  measured on are typed — the arithmetic under test is unchanged. */
+    await user.type(screen.getByLabelText('Description'), 'Front brake pads')
+    await user.type(screen.getByLabelText('Unit Price'), '310')
+    await user.click(screen.getByRole('button', { name: 'Add Line' }))
+    await user.type(screen.getAllByLabelText('Description')[1]!, 'Fitting')
+    await user.type(screen.getAllByLabelText('Unit Price')[1]!, '150')
+
     const table = container.querySelector('table') as HTMLTableElement
     const before = lineTotals(table, 3)
     const subtotalBefore = summaryAmount(summary, 'Subtotal')

@@ -16,6 +16,7 @@ import { Money, formatSar, parseSar } from '@/components/ui/Money'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { APPROVALS_POLL_MS } from '@/components/shell/Topbar'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, queryKeys, type RowOf } from '@/data/useCollection'
 import { canApprove, approvalLimit, canScreen } from '@/data/rbac'
@@ -162,6 +163,11 @@ export function ApprovalInbox() {
     queryFn: () => approvals!.list(),
     enabled: Boolean(approvals),
     retry: false,
+    /* The same key the shell's badge polls, on the same interval: one read
+     * serves the badge and this inbox, and neither screen adds a poll of its
+     * own. A decision here invalidates the key, so the queue is fresh the
+     * moment it matters. */
+    refetchInterval: APPROVALS_POLL_MS,
   })
   const estimates = useCollection('estimates')
 

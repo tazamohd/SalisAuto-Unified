@@ -19,6 +19,19 @@ export function AppNotice({ children, icon = 'Info' }: { children: ReactNode; ic
   )
 }
 
+/** A plain statement inside the app frame — what this surface cannot do, or
+ *  what a figure is and is not, in the customer's own words.
+ *
+ *  Lives here rather than in `CustomerApp.tsx` so the screens that graduate
+ *  into their own files can carry it with them. */
+export function AppNote({ children }: { children: ReactNode }) {
+  return (
+    <p className="m-0 rounded-xl border border-border bg-inset px-3.5 py-3 text-xs leading-relaxed text-muted">
+      {children}
+    </p>
+  )
+}
+
 /** On a build with no API the live-only accessors are null. Rather than show a
  *  substitute, the screen names the endpoint it would read. */
 export function LiveOnlyNotice({ endpoint }: { endpoint: string }) {
@@ -40,35 +53,60 @@ export function failureText(error: unknown, t: (s: string) => string): string | 
   return (error as { message?: string } | null)?.message
 }
 
-/** The workshop-flow customer boards' screen title: a back chevron and a
- *  two-line heading, the second line a muted caption (a job card number, or
- *  the English of the title). It sits under the shell's own header rather than
- *  replacing it, because `CustomerAppShell` owns the brand, theme and
- *  notifications row every customer screen shares. The chevron is swapped by
- *  name in Arabic, never rotated: there is no `rtl:` variant to rotate with. */
+/** The navy band a customer screen opens with (`C02-Home` … `C10-Rate` in the
+ *  customer-flow canvas). It continues the shell's own navy header, so the
+ *  brand row and the screen's title read as one block: the band bleeds to the
+ *  frame's edges through the shell's padding (safe areas included) and sits
+ *  flush under the header. Navy in both themes, like the sidebar. */
+export function AppNavyBand({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div
+      className={
+        '-mt-4 -ms-[calc(1rem+var(--safe-start))] -me-[calc(1rem+var(--safe-end))] flex flex-col gap-3 bg-salis-navy pb-4 pt-1 text-on-navy ps-[calc(0.5rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))] ' +
+        (className ?? '')
+      }
+    >
+      {children}
+    </div>
+  )
+}
+
+/** The customer-flow canvas's screen title: a back chevron and a two-line
+ *  heading on the navy band, the second line a muted caption (a job card
+ *  number, or the English of the title). It sits under the shell's own header
+ *  rather than replacing it, because `CustomerAppShell` owns the brand, theme
+ *  and notifications row every customer screen shares — the two navy blocks
+ *  meet edge to edge. The chevron is swapped by name in Arabic, never rotated:
+ *  there is no `rtl:` variant to rotate with. `children` go under the title,
+ *  still on the band (the tracking screen's ready-by panel). */
 export function AppScreenTitle({
   back,
   title,
   caption,
+  children,
 }: {
   back: string
   title: string
   caption?: ReactNode
+  children?: ReactNode
 }) {
   const { t, rtl } = usePreferences()
   return (
-    <div className="flex items-center gap-2">
-      <Link
-        to={back}
-        aria-label={t('Back')}
-        className="-ms-2 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-heading no-underline hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
-      >
-        <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={20} />
-      </Link>
-      <h1 className="m-0 flex min-w-0 flex-col font-display text-[17px] font-bold text-heading">
-        <span className="truncate">{title}</span>
-        {caption ? <span className="truncate font-ui text-xs font-normal text-muted">{caption}</span> : null}
-      </h1>
-    </div>
+    <AppNavyBand>
+      <div className="flex items-center gap-1">
+        <Link
+          to={back}
+          aria-label={t('Back')}
+          className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-on-navy no-underline hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-bright"
+        >
+          <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={22} />
+        </Link>
+        <h1 className="m-0 flex min-w-0 flex-col text-lg font-bold leading-6 text-on-navy">
+          <span className="truncate">{title}</span>
+          {caption ? <span className="truncate font-ui text-xs font-normal text-on-navy-muted">{caption}</span> : null}
+        </h1>
+      </div>
+      {children ? <div className="ps-2">{children}</div> : null}
+    </AppNavyBand>
   )
 }

@@ -1,6 +1,15 @@
 import { useState } from 'react'
 import { PlateTag } from '@/components/ui/PlateTag'
 import { Link } from 'react-router'
+import { useIsMobile } from '@/lib/useMediaQuery'
+import { BottomActionBar } from '@/components/shell/BottomActionBar'
+import {
+  MobileCard,
+  MobileCardHeader,
+  MobileCardRow,
+  MobileList,
+  MobilePageHeader,
+} from '@/components/shell/MobileShell'
 import { z } from 'zod'
 import { BrandMark } from '@/components/ui/BrandMark'
 import { Button } from '@/components/ui/Button'
@@ -38,7 +47,11 @@ import type { VehicleRow } from './portal-data'
  *  The same brand / series / model / year fields and the same VIN autofill
  *  the counter uses, so the garage and the customer describe a car the same
  *  way. No edit or delete here: the garage corrects a plate or a VIN, since
- *  its job cards and invoices hang off them. */
+ *  its job cards and invoices hang off them.
+ *
+ *  Phone: the compact title block, the garage as a stack of cards, and
+ *  «Add Vehicle» in the action bar at the foot — the same cars, the same
+ *  states and the same actions as the wide page. */
 const vehicleForm = z.object({
   plate: z.string().trim().min(3, 'Enter the plate.').max(16),
   vin: z
@@ -69,10 +82,93 @@ type VehicleRecord = VehicleRow & {
 export function CustomerPortalVehicles() {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
+  const isMobile = useIsMobile()
   const vehicles = useCollection('vehicles')
   const [adding, setAdding] = useState(false)
   const rows = (vehicles.data ?? []) as readonly VehicleRecord[]
   const mayAdd = isLive && can('vehicles', 'c')
+
+  /* The phone composition: the same garage, the same states and the same
+   * actions, laid out for a thumb rather than a column — the page header
+   * becomes the compact title block, the list becomes a stack of cards, and
+   * «Add Vehicle» moves out of the header into the action bar at the foot.
+   * The read-only notice, the loading card, the empty card and the error
+   * state are the desktop ones, unchanged. */
+  if (isMobile) {
+    return (
+      <>
+        <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+          <Link
+            to="/customer-portal"
+            aria-label={t('Back to Home')}
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-heading no-underline hover:no-underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright"
+          >
+            <Icon name={rtl ? 'ChevronRight' : 'ChevronLeft'} size={20} />
+          </Link>
+
+          <MobilePageHeader icon="Car" title="My Vehicles" />
+
+          {!isLive ? (
+            <ReadOnlyNotice
+              message={t('This build has no API configured, so a vehicle cannot be saved. Set VITE_API_URL to add one.')}
+            />
+          ) : null}
+
+          {vehicles.isLoading ? (
+            <Card className="p-6">
+              <Loading label="Loading vehicles..." />
+            </Card>
+          ) : vehicles.isError ? (
+            <ErrorState description={vehicles.error?.message} onRetry={() => void vehicles.refetch()} />
+          ) : rows.length === 0 ? (
+            <Card className="p-5">
+              <EmptyState
+                icon="Car"
+                title={t('No vehicles on file')}
+                description={t('Add your car once, and every booking starts from it.')}
+              />
+            </Card>
+          ) : (
+            <MobileList>
+              {rows.map((vehicle, index) => (
+                <MobileCard key={vehicle._id ?? `${vehicle.plate}-${index}`}>
+                  <MobileCardHeader
+                    title={vehicle.make}
+                    trailing={<VehicleStatusBadge value={vehicle.status} />}
+                  />
+                  <MobileCardRow label="Plate">
+                    <PlateTag plate={vehicle.plate} />
+                  </MobileCardRow>
+                  {vehicle.mileage ? (
+                    <MobileCardRow label="Odometer">
+                      <span dir="ltr">{vehicle.mileage}</span>
+                    </MobileCardRow>
+                  ) : null}
+                </MobileCard>
+              ))}
+            </MobileList>
+          )}
+
+          {rows.length > 0 ? (
+            <Link to="/customer-portal/booking" className="font-action text-[13px] font-medium">
+              {t('Book Appointment')}
+            </Link>
+          ) : null}
+        </div>
+
+        {mayAdd ? (
+          <BottomActionBar>
+            <Button size="lg" className="flex-1" onClick={() => setAdding(true)}>
+              <Icon name="Plus" size={16} />
+              {t('Add Vehicle')}
+            </Button>
+          </BottomActionBar>
+        ) : null}
+
+        {adding ? <AddVehicleModal open onClose={() => setAdding(false)} /> : null}
+      </>
+    )
+  }
 
   return (
     <div className="flex max-w-[720px] animate-fade-up motion-reduce:animate-none flex-col gap-4">

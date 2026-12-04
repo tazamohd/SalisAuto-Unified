@@ -66,6 +66,7 @@ import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import { customers, parts, vehicles } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
+import { env } from '../env'
 import { ApiError, badRequest, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { importOdooAccounts } from '../odoo-import/accounts'
@@ -178,8 +179,23 @@ export function registerDataImportRoutes(app: FastifyInstance, deps: DataImportD
        * `admin:c`; the owner the reverse. So the check is the accountant's, or
        * the owner's, and committing is the owner's alone: no role holds both
        * letters, and requiring both would make a real run impossible. */
-      if (!dryRun) requirePermission(principal, 'admin', 'c')
-      else if (granted(spec.module, 'c', principal.role, principal.permissionMatrix)) requirePermission(principal, spec.module, 'c')
+      if (!dryRun) {
+        requirePermission(principal, 'admin', 'c')
+        /* P0-1 (O1): the importer matches account groups by code prefix and
+         * renames the group it lands on, which has renamed real groups
+         * (Equity → "Expenses"). Until the matching is reworked, a real run
+         * needs ODOO_IMPORT_ENABLED=true; the dry run stays open because it
+         * writes nothing and is how the rework is being judged. The refusal
+         * is bilingual so the screen can show either language as-is. */
+        if (!env().ODOO_IMPORT_ENABLED) {
+          throw new ApiError('forbidden', 'Import is temporarily disabled while we improve it.', {
+            messages: {
+              en: 'Import is temporarily disabled while we improve it.',
+              ar: 'الاستيراد معطّل مؤقتًا أثناء تحسينه.',
+            },
+          })
+        }
+      } else if (granted(spec.module, 'c', principal.role, principal.permissionMatrix)) requirePermission(principal, spec.module, 'c')
       else requirePermission(principal, 'admin', 'c')
     } else {
       requirePermission(principal, spec.module, 'c')

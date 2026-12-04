@@ -1,8 +1,10 @@
 /** PDPL consent register and data-subject access/correction requests
  *  (OC-03 · N50) — the client half of `server/src/routes/pdpl.ts`.
  *
- *  **Erasure is not here.** V5-04 owns it, with its own API slice and its own
- *  Data Subject Requests screen.
+ *  **Erasure administration is not here.** V5-04 owns the staff side, with its
+ *  own API slice and its own Data Subject Requests screen. What this slice
+ *  gained is the subject's own way in: `customerErasureRequestsApi` files one
+ *  request from the customer app, and files nothing else.
  *
  *  **Two seams, because there are two audiences.** `/pdpl/*` is the staff half
  *  (gated by the `compliance` module); `/customer-app/privacy-requests` is the
@@ -188,4 +190,43 @@ export function createCustomerPrivacyRequestsApi(baseUrl: string): CustomerPriva
 
 export const customerPrivacyRequestsApi: CustomerPrivacyRequestsApi | null = API_URL
   ? createCustomerPrivacyRequestsApi(API_URL)
+  : null
+
+/* ── the subject files their own erasure request ──
+ *
+ *  The customer app's "Delete account" goes through the existing erasure flow
+ *  (`POST /customer-app/erasure-requests` in `server/src/routes/pdpl.ts`, the
+ *  `erasure_requests` table and V5-04's eraser port behind it) rather than
+ *  hard-deleting rows from the client. Filing is all it does: the subject is
+ *  the authenticated customer, the request starts `identity_pending`, and the
+ *  workshop's queue takes it from there — there is no read beside the POST,
+ *  because who may follow a request mid-flight is the access question 0105
+ *  left open (see `docs/gov-access/identity-verification.md`). The staff-side
+ *  erasure administration stays in its own slice; this is only the subject's
+ *  way in. */
+export interface CustomerErasureRequestView {
+  id: string
+  status: 'received' | 'identity_pending' | 'identity_verified' | 'completed' | 'refused'
+  receivedAt: string
+}
+
+export interface CustomerErasureRequestsApi {
+  /** The subject is the authenticated customer, never a field here. */
+  submit(input: { note?: string }): Promise<CustomerErasureRequestView>
+}
+
+export function createCustomerErasureRequestsApi(baseUrl: string): CustomerErasureRequestsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async submit(input) {
+      return request<CustomerErasureRequestView>(`${root}/customer-app/erasure-requests`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+  }
+}
+
+export const customerErasureRequestsApi: CustomerErasureRequestsApi | null = API_URL
+  ? createCustomerErasureRequestsApi(API_URL)
   : null

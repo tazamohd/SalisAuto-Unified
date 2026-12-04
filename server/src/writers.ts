@@ -11,6 +11,7 @@ import { ulid } from 'ulid'
 import { and, eq, isNull, ne, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { nextDocumentCode } from './db/document-sequences'
+import { lockBayDates, lockBaySlots, type BaySlot } from './db/bay-lock'
 import { assertActivatable } from './workflow/runner'
 import {
   canWorkflowTransition,
@@ -223,6 +224,17 @@ export interface Writer {
    *  enforced only there (a posted payroll run is frozen) is bypassed by
    *  deleting instead of editing unless it is restated here. */
   beforeDelete?(ctx: WriteContext, existing: Record<string, unknown>): Promise<void>
+  /** Runs once in a bulk update, after every row is read and before the
+   *  first is written, with the parsed patch and the rows as they stand. A
+   *  writer whose `toColumns` takes locks takes all of them here, in one fixed
+   *  order: the bulk route writes the rows in the caller's order, and taking
+   *  each row's lock as it goes could deadlock against another transaction
+   *  taking the same locks in another order. */
+  beforeBulkUpdate?(
+    ctx: WriteContext,
+    input: Record<string, unknown>,
+    rows: readonly Record<string, unknown>[],
+  ): Promise<void>
   /** Writes the row's child rows, in the same transaction, once the row
    *  itself is written — the one thing `toColumns` cannot do, because on a
    *  create the row a child's foreign key names does not exist yet. Runs after
@@ -530,12 +542,33 @@ const RAW_WRITERS: Record<string, Writer> = {
     create: appointmentCreate,
     update: appointmentUpdate,
     lifecycle: 'appointment',
+    /* The bay and date each row will have once the patch is applied: the
+     * slots `toColumns` locks row by row, taken here first in bay-then-date
+     * order, the order `POST /appointment-series` uses. */
+    async beforeBulkUpdate(ctx, input, rows) {
+      const slots: BaySlot[] = []
+      for (const row of rows) {
+        const bay = (input.bay ?? row.bay) as string | null | undefined
+        const date = (input.scheduledDate ?? row.scheduledDate) as string | null | undefined
+        if (bay && date) slots.push({ bay, date })
+      }
+      await lockBaySlots(ctx.tx, ctx.principal.orgId, slots)
+    },
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (typeof value.timeLabel === 'string' && value.startMinute === undefined) {
         value.startMinute = minuteOfDay(value.timeLabel)
       }
       fillVehicleLabel(value, 'vehicleLabel')
+      /* A customer's booking is a request: the workshop confirms it and picks
+       * the technician. Overwritten, not defaulted, as `vehicles` does with
+       * the owner's name. Create only — the customer holds no edit on
+       * appointments, so cannot PATCH a booking to confirmed. */
+      if (ctx.principal.scope === 'self' && !existing) {
+        value.status = 'awaiting'
+        value.technicianId = null
+        value.technicianName = null
+      }
       const merged = { ...(existing ?? {}), ...value }
       const bay = merged.bay as string | undefined
       const scheduledDate = merged.scheduledDate as string | undefined
@@ -543,24 +576,38 @@ const RAW_WRITERS: Record<string, Writer> = {
       const durationMins = merged.durationMins as number | undefined
 
       /* A bay cannot be double-booked. Checked inside the request's
-       * transaction against the rows the caller may actually see. */
+       * transaction. Staff read the rows they may see; a customer's own RLS
+       * hides every other customer's booking, so their check reads the bay's
+       * taken times through `appointment_bay_slots` (0171), which returns the
+       * times and nothing about who holds them. */
       if (bay && scheduledDate && startMinute !== undefined && durationMins !== undefined) {
+        /* Held to the end of the transaction, so a concurrent booking of the
+         * same bay and date reads this one before it runs the rule. */
+        await lockBayDates(ctx.tx, ctx.principal.orgId, bay, [scheduledDate])
         const conditions = [
           eq(appointments.scheduledDate, scheduledDate),
           eq(appointments.bay, bay),
           isNull(appointments.deletedAt),
         ]
         if (existing?.id) conditions.push(ne(appointments.id, existing.id as string))
-        const booked = await ctx.tx
-          .select({
-            bay: appointments.bay,
-            scheduledDate: appointments.scheduledDate,
-            startMinute: appointments.startMinute,
-            durationMins: appointments.durationMins,
-            status: appointments.status,
-          })
-          .from(appointments)
-          .where(and(...conditions))
+        const booked =
+          ctx.principal.scope === 'self'
+            ? (
+                (await ctx.tx.execute(sql`
+                  select start_minute as "startMinute", duration_mins as "durationMins"
+                    from appointment_bay_slots(${scheduledDate}::date, ${bay}, ${(existing?.id as string | undefined) ?? null})
+                `)) as unknown as { startMinute: number; durationMins: number }[]
+              ).map((row) => ({ ...row, bay, scheduledDate, status: 'awaiting' }))
+            : await ctx.tx
+                .select({
+                  bay: appointments.bay,
+                  scheduledDate: appointments.scheduledDate,
+                  startMinute: appointments.startMinute,
+                  durationMins: appointments.durationMins,
+                  status: appointments.status,
+                })
+                .from(appointments)
+                .where(and(...conditions))
 
         const failure = checkBayFree(
           { bay, scheduledDate, startMinute, durationMins },
@@ -1367,11 +1414,20 @@ const RAW_WRITERS: Record<string, Writer> = {
          * against the half-up rule every other money path follows. */
         value.totalHalalas = lineAmountHalalas({ qty, unitPriceHalalas: unit })
       }
-      if ('status' in value) {
+      /* Each move stamps its own date, once. Re-sending the status the order
+       * already holds is not a move (the lifecycle guard allows it as a no-op),
+       * so it must not re-stamp: a second `shipped` used to move the ship date.
+       * Receiving keeps the date the order shipped on; only an order received
+       * straight from `placed` (a counter collection) takes the receipt time as
+       * its ship date. */
+      if ('status' in value && value.status !== existing?.status) {
         const status = value.status
-        value.shippedAt = status === 'shipped' || status === 'received' ? new Date() : null
-        value.receivedAt = status === 'received' ? new Date() : null
-        value.cancelledAt = status === 'cancelled' ? new Date() : null
+        const now = new Date()
+        const shippedBefore = (existing?.shippedAt as Date | null | undefined) ?? null
+        value.shippedAt =
+          status === 'shipped' ? now : status === 'received' ? (shippedBefore ?? now) : null
+        value.receivedAt = status === 'received' ? now : null
+        value.cancelledAt = status === 'cancelled' ? now : null
       }
       return value
     },

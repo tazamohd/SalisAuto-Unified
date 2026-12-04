@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { procurementInsights, type DeliveryNetworkOrder, type DeliveryOrder } from '@/data/repository'
@@ -45,13 +46,18 @@ function Progress({ order }: { order: DeliveryOrder }) {
 
 export function PurchaseAgentDelivery() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const deliveries = useQuery({
     queryKey: ['procurement', 'deliveries', 'open'],
     queryFn: () => procurementInsights!.deliveries('open'),
     enabled: procurementInsights !== null,
   })
 
-  const header = <PageHeader icon="Truck" title={t('Delivery')} subtitle={t('Inbound purchase orders and their receipts')} />
+  const header = isMobile ? (
+    <MobilePageHeader icon="Truck" title="Delivery" subtitle="Inbound purchase orders and their receipts" />
+  ) : (
+    <PageHeader icon="Truck" title={t('Delivery')} subtitle={t('Inbound purchase orders and their receipts')} />
+  )
 
   if (procurementInsights === null) {
     return (

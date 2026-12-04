@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-20",
+  "generatedAt": "2026-11-30",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -30,6 +30,7 @@
       "approval_lines",
       "approval_links",
       "audit_log",
+      "auth_challenges",
       "automation_rules",
       "automation_runs",
       "backup_drill_results",
@@ -298,6 +299,7 @@
       "user_identities",
       "user_login_devices",
       "user_mfa",
+      "user_prefs",
       "user_sessions",
       "users",
       "vehicle_checklists",
@@ -347,6 +349,7 @@
       "approval_lines",
       "approval_links",
       "audit_log",
+      "auth_challenges",
       "automation_rules",
       "automation_runs",
       "backup_drill_results",
@@ -615,6 +618,7 @@
       "user_identities",
       "user_login_devices",
       "user_mfa",
+      "user_prefs",
       "user_sessions",
       "users",
       "vehicle_checklists",
@@ -9786,6 +9790,168 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0165_fleet_estimate_decisions.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "user_prefs",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0168_user_prefs.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "user_prefs",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "user_id = (SELECT app_user())",
+        "purpose": null,
+        "file": "server/drizzle/0168_user_prefs.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "user_prefs",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "user_id = (SELECT app_user())",
+        "purpose": null,
+        "file": "server/drizzle/0168_user_prefs.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "user_prefs",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "user_id = (SELECT app_user())",
+        "purpose": null,
+        "file": "server/drizzle/0168_user_prefs.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "erasure_requests",
+        "type": "RESTRICTIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0169_erasure_requests_self_file.sql"
+      },
+      {
+        "name": "r_self_file",
+        "appliesTo": "erasure_requests",
+        "type": "RESTRICTIVE",
+        "command": "INSERT",
+        "predicate": null,
+        "purpose": null,
+        "file": "server/drizzle/0169_erasure_requests_self_file.sql"
+      },
+      {
+        "name": "r_self_update",
+        "appliesTo": "erasure_requests",
+        "type": "RESTRICTIVE",
+        "command": "UPDATE",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0169_erasure_requests_self_file.sql"
+      },
+      {
+        "name": "r_self_delete",
+        "appliesTo": "erasure_requests",
+        "type": "RESTRICTIVE",
+        "command": "DELETE",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0169_erasure_requests_self_file.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "branches",
+        "type": "RESTRICTIVE",
+        "command": "SELECT",
+        "predicate": "(SELECT app_scope()) <> 'self' OR id = (SELECT branch_id FROM customers WHERE id = (SELECT app_customer()))",
+        "purpose": null,
+        "file": "server/drizzle/0170_customer_branch_name.sql"
+      },
+      {
+        "name": "r_self_insert",
+        "appliesTo": "branches",
+        "type": "RESTRICTIVE",
+        "command": "INSERT",
+        "predicate": null,
+        "purpose": null,
+        "file": "server/drizzle/0170_customer_branch_name.sql"
+      },
+      {
+        "name": "r_self_update",
+        "appliesTo": "branches",
+        "type": "RESTRICTIVE",
+        "command": "UPDATE",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0170_customer_branch_name.sql"
+      },
+      {
+        "name": "r_self_delete",
+        "appliesTo": "branches",
+        "type": "RESTRICTIVE",
+        "command": "DELETE",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0170_customer_branch_name.sql"
+      },
+      {
+        "name": "platform_only",
+        "appliesTo": "otp_challenges",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform'",
+        "purpose": null,
+        "file": "server/drizzle/0172_rls_auth_challenge_tables.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "otp_challenges",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0172_rls_auth_challenge_tables.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "otp_challenges",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0172_rls_auth_challenge_tables.sql"
+      },
+      {
+        "name": "platform_only",
+        "appliesTo": "auth_challenges",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform'",
+        "purpose": null,
+        "file": "server/drizzle/0172_rls_auth_challenge_tables.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "auth_challenges",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0172_rls_auth_challenge_tables.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "auth_challenges",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0172_rls_auth_challenge_tables.sql"
       }
     ],
     "triggers": [
@@ -11802,9 +11968,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 275,
-      "rlsEnabled": 315,
-      "forced": 315,
+      "tenantScopedTables": 276,
+      "rlsEnabled": 317,
+      "forced": 317,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -11976,7 +12142,12 @@
       "server/drizzle/0164_fleet_portal_terms.sql",
       "server/drizzle/0165_fleet_estimate_decisions.sql",
       "server/drizzle/0166_fleet_portal_scope.sql",
-      "server/drizzle/0167_user_login_phones.sql"
+      "server/drizzle/0167_user_login_phones.sql",
+      "server/drizzle/0168_user_prefs.sql",
+      "server/drizzle/0169_erasure_requests_self_file.sql",
+      "server/drizzle/0170_customer_branch_name.sql",
+      "server/drizzle/0171_appointment_bay_slots.sql",
+      "server/drizzle/0172_rls_auth_challenge_tables.sql"
     ]
   },
   "authenticationSurface": [

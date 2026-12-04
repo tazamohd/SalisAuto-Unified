@@ -5,9 +5,9 @@ import userEvent from '@testing-library/user-event'
 import {
   CustomerAppAppointments,
   CustomerAppGarage,
-  CustomerAppLoans,
 } from '@/screens/customer-app/CustomerApp'
 import { CustomerAppInsurance } from '@/screens/customer-app/CustomerAppInsurance'
+import { CustomerAppLoans } from '@/screens/customer-app/CustomerAppLoans'
 import { renderWithProviders } from '../helpers/render'
 
 /** The customer-app surface's booking entry point.
@@ -73,22 +73,31 @@ describe('Customer-app booking entry point', () => {
  *
  *  "Add Vehicle", "Apply for Finance", "Policy Documents" and "File a Claim"
  *  all navigated to the route they were already on. Unlike "Book Service" they
- *  could not be re-pointed: `vehicles` grants `customer` `v` with no create,
- *  `insurance` grants it nothing at all, and no `loans` module exists in the
- *  matrix — so every candidate destination would answer 403. They are gone,
- *  replaced by a statement of who performs the action instead.
+ *  could not be re-pointed from here: `insurance` grants a customer nothing
+ *  at all, and no `loans` module exists in the matrix — so every candidate
+ *  destination would answer 403. They are gone, replaced by a statement of
+ *  who performs the action instead.
+ *
+ *  A car is the one that changed: `vehicles` grants `customer` `vc` — the
+ *  customer adds their own car — so the note no longer says the workshop
+ *  registers every vehicle. It points at the customer portal's My Vehicles,
+ *  which holds the form.
  *
  *  Asserted by *role*, not by text: the failure being pinned is a control that
  *  invites a click and does nothing, so what must not come back is a button or
  *  a clickable row — regardless of its label. */
 describe('Customer-app controls for actions a customer cannot perform', () => {
-  it('offers no "Add Vehicle" control, and says who registers a vehicle', async () => {
+  it('offers no "Add Vehicle" control, and points at the screen that adds one', async () => {
     renderWithProviders(<CustomerAppGarage />, { role: 'customer', route: '/customer-app/garage' })
 
     await waitFor(() =>
       expect(
-        screen.getByText(/Vehicles are registered by the workshop/i),
+        screen.getByText(/Add a car in My Vehicles and it appears here/i),
       ).toBeInTheDocument(),
+    )
+    expect(screen.getByRole('link', { name: 'My Vehicles' })).toHaveAttribute(
+      'href',
+      '/customer-portal/vehicles',
     )
     expect(screen.queryByRole('button', { name: /Add Vehicle/i })).not.toBeInTheDocument()
   })

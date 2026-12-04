@@ -1,6 +1,6 @@
 # Executive summary
 
-**Status:** NORMATIVE · **Owner:** Product owner · **Audience:** executives, sponsors, incoming team members, agents
+**Status:** NORMATIVE · **Owner:** Product owner · **Audience:** executives, sponsors, incoming team members, agents · **Last reviewed:** 2026-11-30 against `origin/main` 662a8192c5
 
 If you read one document about SALIS AUTO, read this one. It answers what the product is, what state it is in, and what would have to be true before it ships.
 
@@ -32,7 +32,7 @@ The full mapping of objectives to capabilities to endpoints, screens and tests i
 
 Measured from source, not estimated — and deliberately not repeated as a list of numbers here, because a count written into prose goes stale the next time a route or a table is added.
 
-The live figures are in [the documentation status](../00_DOCUMENT_CONTROL/DOCUMENTATION_STATUS.md), which is regenerated from the schema, the routers, the permission matrix and the spec files on every run of `node tools/docs/generate.mjs`. In shape: tens of tables, hundreds of endpoints, a permission matrix of 28 modules against 15 roles, several hundred screens, and a test suite in the thousands of cases.
+The live figures are in [the documentation status](../00_DOCUMENT_CONTROL/DOCUMENTATION_STATUS.md), which is regenerated from the schema, the routers, the permission matrix and the spec files on every run of `node tools/docs/generate.mjs`. In shape: a few hundred tables, well over a thousand endpoints, a permission matrix of a few dozen modules against fifteen roles, several hundred screens, and a test suite of over ten thousand cases.
 
 ## What is genuinely strong
 
@@ -40,34 +40,37 @@ The live figures are in [the documentation status](../00_DOCUMENT_CONTROL/DOCUME
 
 **Money is structurally protected.** Every money value is an integer count of halalas in a `bigint` column. Totals are computed server-side; a client-supplied total is never trusted. Rounding happens once, not per line.
 
-**The product surface is complete and asserted.** Every registered screen renders, and every one has an end-to-end test asserting its *content* rather than merely that its route resolves. Twenty-three golden paths pass. RTL hazards are at zero.
+**The product surface is complete, asserted and backed.** Every registered screen renders, and every one has an end-to-end test asserting its *content* rather than merely that its route resolves. No screen is left without a backend: the gap of capabilities that could only show an empty state, which stood at 115 in October, is closed. Arabic and tablet layouts are verified on every screen, and RTL hazards are at zero.
 
 ## What is not done
 
-**115 of the 435 capabilities render honest empty states because no backend collection exists for them yet.** Every screen reads real API plumbing or an explicitly named gap — none reads a design fixture — but a third of the product cannot yet persist its own data, and no release decision should be taken without that in view. The exact figure is in [the project dashboard](../04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md), which is generated.
+**Three golden paths fail: customer estimate approval, the customer portal and the kiosk.** This is the one open release blocker (BLK-013 in `project-control/BLOCKERS.json`). The other twenty paths pass end to end. Two of the three are customer-facing, so this is the first thing to fix. This is the result of the last recorded run, on 21 November; the golden-path runner has not been re-run and committed since, so work merged after that date may already have changed it. Re-run it before relying on this line. Live status is in [golden paths](../10_SCENARIOS_USE_CASES/GOLDEN_PATHS.md).
 
-Three other gaps matter:
+Four other gaps matter:
 
-- **Endpoint-to-test matching is not complete.** A small set of endpoints has no spec file naming its path — over-reported by indirect coverage, but still the number to drive to zero before claiming every endpoint is exercised.
-- **Release evidence is not produced yet.** Ten of the fourteen release gates are uncheckable — the server suite has never run in the certification environment, no backup/restore drill has been executed, and staging does not exist. The code is ahead of the proof.
-- **Referential integrity is not in the database.** Most relationships are naming-convention links with no constraint behind them. Orphaned references are possible and nothing cascades. This may be the right trade — deletes are soft, tenancy is enforced by policy — but the foreign-key position is being settled now: constraints, or an ADR recording why not.
+- **Staging has never come up.** The VPS deployment, database setup and backup/restore drill are all written (`deploy/staging/`, `.github/workflows/deploy-api-staging.yml`, `staging-*.yml`), but every run so far has failed at start-up, before any step executed — the GitHub Actions account problem recorded in [DEF-091](../29_OPERATIONS_DEVOPS/GITHUB_ACTIONS_OUTAGE_DEF-091.md). Until one run succeeds there is no evidence that the system deploys, restores or recovers. The code is ahead of the proof.
+- **New lifecycles have not been classified.** The lifecycles reviewed in October that move money or stock all declare their legal transitions and the server enforces them. Since then the code has grown lifecycles that list their states but no transitions, and about twenty of them have not yet been assessed for whether they move money or stock. Until each is either given a transition table or classified as not touching money or stock, readiness criterion PR-14 stays unmet. The list is in [state machines](../12_UML_BPMN_MODELS/STATE_MACHINES.md), each marked `UNASSESSED`.
+- **Endpoint-to-test matching is not complete.** A minority of endpoints has no spec file naming its path — over-reported by indirect coverage, but still the number to drive to zero before claiming every endpoint is exercised.
+- **Three release gates fail:** no critical golden-path failure (the three paths above); no broken critical mobile workflow (the same three fail at phone width while passing on desktop, so the break is phone-specific); and no major data-loss path, which is red because the last recorded full server run had a handful of failing tests rather than because a data-loss path was found. The other gates pass, and none is uncheckable any more. See [release gates](../30_RELEASE_CERTIFICATION/RELEASE_GATES.md).
 
-The full list, with evidence for each, is in [production readiness](../30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md) — **12 of 15 criteria are met**, and the number is generated, not maintained by hand.
+**Settled since the last review:** the foreign-key position. Most relationships are still naming-convention links rather than database constraints, and [ADR-009](../31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md) (accepted) records when a constraint is required and why the rest are not.
+
+The full list, with evidence for each, is in [production readiness](../30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md). Its count of criteria met is generated, not maintained by hand, so it is not repeated here.
 
 ## What this documentation set can and cannot tell you
 
 Every factual document here is generated from the implementation and diffed on every check, so it cannot drift from the code without breaking the build. That makes it reliable about *what the system does*.
 
-It cannot by itself tell you whether the system does what the business asked for — that answer lives in the [requirements baseline](../../project-control/REQUIREMENTS_BASELINE.json), twenty business needs each quoting the workspace document that states them, traced through objectives to capabilities in the [traceability matrix](../09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md). The needs are stated; the product owner's countersignature is still open, and the requirements catalogue remains reverse-engineered from the implementation, saying so on every row.
+It cannot by itself tell you whether the system does what the business asked for — that answer lives in the [requirements baseline](../../project-control/REQUIREMENTS_BASELINE.json) — the stated business need, then functional and non-functional requirement units taken from the approved PRD and SRS — traced through objectives to capabilities in the [traceability matrix](../09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md). The needs are stated; the product owner's countersignature is still open, and the requirements catalogue remains reverse-engineered from the implementation, saying so on every row.
 
 Market sizing, pricing and financial projections are likewise absent rather than estimated. Anything of that kind is marked `RESEARCH_REQUIRED`; nothing in this set fabricates a figure to fill the space.
 
 ## What would have to be true to ship
 
-1. The 115 capabilities still showing honest empty states connected to real collections and exercised against them.
-2. Endpoint test coverage driven to every endpoint, and the server suite producing certification artefacts in CI.
-3. The foreign-key position settled: constraints added, or an ADR recording why not.
-4. Staging provisioned and a backup/restore drill executed, so the recovery claim has evidence.
+1. The three failing golden paths fixed, closing BLK-013, the only open blocker.
+2. One successful staging deployment on the VPS and one successful backup/restore drill against it, so the deploy and recovery claims have evidence. That first needs CI runs to start again (DEF-091; a self-hosted runner on the VPS is the prepared route).
+3. Every `UNASSESSED` lifecycle either given a transition table or classified as not moving money or stock.
+4. Endpoint test coverage driven to every endpoint.
 5. The requirements baseline countersigned by the product owner, so "does it do what was asked" carries a signature.
 
 ## Where to go next

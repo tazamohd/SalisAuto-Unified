@@ -10,10 +10,13 @@ import { Button } from '@/components/ui/Button'
 import { ACTION_BAR_CLEARANCE, BottomActionBar } from '@/components/shell/BottomActionBar'
 import { Money, SummaryRow, parseSar } from '@/components/ui/Money'
 import { EmptyState, Loading } from '@/components/ui/States'
+import { PhoneBoard } from '@/components/shell/BoardPage'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useEntity, type RowOf } from '@/data/useCollection'
 import { useQuery } from '@tanstack/react-query'
-import { estimateOtp, type RepositoryError } from '@/data/repository'
+import { approvalLinks, estimateOtp, RepositoryError, type ApprovalLinkIssued } from '@/data/repository'
+import { useSession } from '@/providers/SessionProvider'
 import {
   fetchEstimateLines,
   isExternalDependency,
@@ -181,12 +184,24 @@ function MissingEstimateLink({ id }: { id?: string }) {
  *  estimate" (nothing to sign). */
 export function CustomerApproval() {
   const { t, rtl, language } = usePreferences()
+  const { can } = useSession()
+  const isMobile = useIsMobile()
   const [params] = useSearchParams()
   const estimateId = params.get('estimate') ?? undefined
 
   const estimateQuery = useEntity('estimates', estimateId)
   const estimate = estimateQuery.data as Estimate | undefined
   const ref = estimate?._id ?? estimate?.id
+
+  /* The estimate's reference, as the customer reads it out to an advisor — the
+   * `id` of the record that loaded, whichever estimate the link named. A link
+   * may carry the record's ULID instead (the portal's approvals list sends
+   * that), so the reference is read from the record, never echoed from the
+   * URL. Until the record arrives — and if its details fail to arrive, which
+   * leaves the one-time code below live — the id the link carried stands in.
+   * Both layouts draw this one value, so the phone cannot drift from the wide
+   * screen again. */
+  const reference = estimate?.id ?? estimateId
 
   /* The server's own verdict on the id the link carried: "no such estimate"
    * is final, and the link has nothing behind it. Any other failure (a
@@ -223,6 +238,32 @@ export function CustomerApproval() {
    * this estimate and returns its id; verification must name it (DEF-004).
    * Held only for as long as that challenge can still be answered. */
   const [challengeId, setChallengeId] = useState<string | null>(null)
+  const [deliveryChannel, setDeliveryChannel] = useState<'sms' | 'whatsapp'>('whatsapp')
+  const [sendingLink, setSendingLink] = useState(false)
+  const [issuedLink, setIssuedLink] = useState<ApprovalLinkIssued | null>(null)
+  const [linkMessage, setLinkMessage] = useState<string | null>(null)
+
+  async function sendApprovalLink() {
+    if (!approvalLinks || !ref) return
+    setSendingLink(true)
+    setLinkMessage(null)
+    try {
+      setIssuedLink(await approvalLinks.issue(ref, { channel: deliveryChannel }))
+    } catch (cause) {
+      setLinkMessage(cause instanceof RepositoryError ? cause.message : t('Could not send the approval link.'))
+    } finally {
+      setSendingLink(false)
+    }
+  }
+
+  async function copyApprovalLink(url: string) {
+    try {
+      await navigator.clipboard.writeText(url)
+      setLinkMessage(t('Approval link copied.'))
+    } catch {
+      setLinkMessage(t('Could not copy the link. Select it and copy it yourself.'))
+    }
+  }
 
   async function requestCode() {
     if (!estimateOtp || !otpTarget) return
@@ -285,6 +326,366 @@ export function CustomerApproval() {
     otp.kind === 'sent' || otp.kind === 'verifying' || (otp.kind === 'rejected' && otp.reason === 'wrong_code')
   const showBar = otpReady && otp.kind !== 'verified'
 
+  /* ── the shared panels ───────────────────────────────────────────────────
+   *
+   * The summary, the approval step, the expiry notice and the one primary
+   * action are the same on both layouts — only the frame around them and the
+   * way the lines are listed change. */
+  const expiredNotice = expired ? (
+    <div
+      role="note"
+      className="flex items-start gap-2.5 rounded-lg border border-orange-tint-border bg-orange-tint p-3"
+    >
+      <Icon name="Clock" size={16} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
+      <div className="min-w-0">
+        <p className="text-xs font-bold text-salis-orange-ink">{t('This estimate has expired')}</p>
+        <p className="mt-0.5 text-xs text-body">
+          {t('It was valid until')}{' '}
+          <span>{formatDate(estimate!.validUntil as string, language)}</span>.{' '}
+          {t('Ask your advisor for a current estimate before approving.')}
+        </p>
+      </div>
+    </div>
+  ) : null
+
+  /* Summary — the real total, computed server-side, when it loaded. */
+  const summaryCard = (
+    <Card className="p-4">
+      <p className="mb-3 font-display text-sm font-bold text-heading">{t('Summary')}</p>
+      {estimate ? (
+        <div className="flex flex-col gap-2">
+          {estimate.subtotalHalalas != null ? (
+            <>
+              <SummaryRow label={t('Subtotal')} halalas={estimate.subtotalHalalas} muted />
+              {estimate.discountHalalas ? (
+                <SummaryRow label={t('Discount')} halalas={-estimate.discountHalalas} muted />
+              ) : null}
+              <SummaryRow label={t('VAT')} halalas={estimate.taxHalalas ?? 0} muted />
+            </>
+          ) : null}
+          <div className="flex items-baseline justify-between border-t border-border pt-2 text-[15px] font-bold text-heading first:border-t-0 first:pt-0">
+            <span>{t('Total due')}</span>
+            <Money sar={amount} className="text-[17px] font-bold" />
+          </div>
+          {estimate.validUntil && !expired ? (
+            <p className="mt-1 text-xs text-muted">
+              {t('Valid until')}{' '}
+              <span>{formatDate(estimate.validUntil, language)}</span>
+            </p>
+          ) : null}
+        </div>
+      ) : (
+        <p className="rounded-lg bg-inset p-3 text-xs leading-relaxed text-muted">
+          {t(
+            "This estimate's details could not be loaded, so no total is shown here. The subtotal, VAT and total due are computed by the estimate the server issues — never in the browser."
+          )}
+        </p>
+      )}
+    </Card>
+  )
+
+  /* Approval — the live OTP e-signature against this exact estimate. */
+  const approvalCard = (
+    <Card className="p-4">
+      <p className="mb-1 font-display text-[13.5px] font-bold text-heading">{t('Authorise the work')}</p>
+
+      {can('estimates', 'e') ? (
+        <div className="mb-3 flex flex-col gap-2.5 rounded-lg bg-inset p-3">
+          <p className="m-0 text-xs leading-relaxed text-body">
+            {t('Send the customer a secure link to review and approve on their own phone. They complete the OTP there, so you do not need to wait with them.')}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="sr-only" htmlFor="approval-link-channel">{t('Send by')}</label>
+            <select
+              id="approval-link-channel"
+              aria-label={t('Send by')}
+              className="h-9 rounded border border-border bg-card px-3 text-[13px] text-heading"
+              value={deliveryChannel}
+              onChange={(event) => setDeliveryChannel(event.target.value === 'sms' ? 'sms' : 'whatsapp')}
+            >
+              <option value="whatsapp">{t('WhatsApp')}</option>
+              <option value="sms">{t('SMS')}</option>
+            </select>
+            <Button size="sm" onClick={() => void sendApprovalLink()} disabled={!approvalLinks || !ref || sendingLink || decided || expired}>
+              <Icon name="Send" size={13} />
+              {t(sendingLink ? 'Sending...' : 'Send approval link')}
+            </Button>
+          </div>
+          {issuedLink ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Input readOnly value={issuedLink.url} dir="ltr" aria-label={t('Approval link')} className="min-w-0 flex-1" />
+              <Button variant="outline" size="sm" onClick={() => void copyApprovalLink(issuedLink.url)}>
+                <Icon name="Copy" size={13} />
+                {t('Copy link')}
+              </Button>
+            </div>
+          ) : null}
+          {!approvalLinks ? (
+            <p className="m-0 text-xs text-muted">{t('Sending an approval link needs the live API.')}</p>
+          ) : null}
+          {issuedLink?.delivery ? (
+            <p role="status" className="m-0 text-xs text-muted">
+              {issuedLink.delivery.outcome === 'accepted'
+                ? t('Sent. The provider accepted the message.')
+                : issuedLink.delivery.outcome === 'sent_mock'
+                  ? t('Sent through the test messaging transport; no real message left the system.')
+                  : t('The message could not be sent. Copy the link and send it yourself.')}
+            </p>
+          ) : null}
+          {linkMessage ? <p role="status" className="m-0 text-xs text-muted">{linkMessage}</p> : null}
+        </div>
+      ) : null}
+
+      {decided ? (
+        <div
+          className={
+            'mt-2 flex items-center gap-2 rounded-lg p-2.5 text-xs font-semibold ' +
+            (estimate?.status === 'approved'
+              ? 'bg-blue-tint text-blue-ink'
+              : 'bg-orange-tint text-orange-ink')
+          }
+        >
+          <Icon name={estimate?.status === 'approved' ? 'CheckCircle' : 'XCircle'} size={14} />
+          {estimate?.status === 'approved'
+            ? t('This estimate has already been approved.')
+            : t('This estimate has already been declined.')}
+        </div>
+      ) : expired ? (
+        <p className="text-xs leading-relaxed text-muted">
+          {t('An expired estimate cannot be signed. Ask your advisor for a current one.')}
+        </p>
+      ) : otpReady ? (
+        <div className="flex flex-col gap-2.5">
+          <p className="text-xs leading-relaxed text-muted">
+            {t('Enter the one-time code we send you to sign off this estimate.')}
+          </p>
+
+          {otp.kind === 'sent' ||
+          otp.kind === 'verifying' ||
+          (otp.kind === 'rejected' && otp.reason === 'wrong_code') ? (
+            <>
+              {otp.kind === 'sent' ? (
+                <p className="text-xs text-muted">
+                  {t('Code sent to')} <span dir="ltr">{otp.destination}</span>
+                </p>
+              ) : null}
+              <Input
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                inputMode="numeric"
+                aria-label={t('One-time code')}
+                placeholder={t('One-time code')}
+                inputSize="sm"
+                className="font-mono"
+                dir="ltr"
+              />
+            </>
+          ) : null}
+
+          {otp.kind === 'rejected' ? (
+            <p role="alert" className="text-xs text-salis-orange-ink">
+              {rejectionCopy(otp, t)}
+            </p>
+          ) : null}
+
+          {otp.kind === 'verified' ? (
+            <div className="flex items-center gap-2 rounded-lg bg-blue-tint p-2.5 text-xs font-semibold text-blue-ink">
+              <Icon name="CheckCircle" size={14} />
+              {t('Signed and authorised')}
+            </div>
+          ) : null}
+
+          {otp.kind === 'unavailable' ? (
+            <div
+              role="note"
+              className="flex items-start gap-2.5 rounded-lg border border-orange-tint-border bg-orange-tint p-2.5"
+            >
+              <Icon name="MessageSquare" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-salis-orange-ink">{t('SMS not connected')}</p>
+                <p className="mt-0.5 text-xs text-body">{otp.message}</p>
+              </div>
+            </div>
+          ) : null}
+
+          {otp.kind === 'error' ? (
+            <p role="alert" className="text-xs text-salis-orange-ink">{otp.message}</p>
+          ) : null}
+        </div>
+      ) : !estimateOtp ? (
+        /* No API in this build: the step is shown, disabled, with the
+         * reason — never a button that pretends to send a code. */
+        <div className="flex flex-col gap-2.5">
+          <Button size="sm" disabled>
+            <Icon name="Smartphone" size={13} />
+            {t('Send one-time code')}
+          </Button>
+          <p role="note" className="text-xs leading-relaxed text-muted">
+            {t(
+              'This build has no API configured, so no one-time code can be sent and nothing can be signed. Set VITE_API_URL to sign for real.'
+            )}
+          </p>
+        </div>
+      ) : (
+        <p className="text-xs leading-relaxed text-muted">
+          {t(
+            'Approving requires a one-time code and a captured e-signature. That step is not connected in this build.'
+          )}
+        </p>
+      )}
+    </Card>
+  )
+
+  /* The screen's one primary action: ask for the code, then verify it. */
+  const primaryAction = answering ? (
+    <Button
+      variant="primary"
+      size="lg"
+      className="flex-1"
+      onClick={() => void verifyCode()}
+      disabled={otp.kind === 'verifying' || code.trim().length < MIN_CODE_LENGTH}
+    >
+      <Icon name="Check" size={18} />
+      {t(otp.kind === 'verifying' ? 'Verifying...' : 'Verify and sign')}
+    </Button>
+  ) : (
+    <Button
+      variant="primary"
+      size="lg"
+      className="flex-1"
+      onClick={() => void requestCode()}
+      disabled={otp.kind === 'requesting'}
+    >
+      <Icon name="Smartphone" size={18} />
+      {t(otp.kind === 'requesting' ? 'Sending...' : 'Send one-time code')}
+    </Button>
+  )
+
+  /* ── the phone composition ───────────────────────────────────────────────
+   *
+   * The shell's app bar is the top of the viewport on a phone, so this screen
+   * hands its title to that bar and keeps one visible heading of its own.
+   * The line items become a stack of cards — a wide list is a wide list at
+   * any width — the summary and the approval step follow, and the primary
+   * action moves into the fixed action bar at the foot. */
+  if (isMobile) {
+    return (
+      <PhoneBoard
+        title="Estimate Approval"
+        /* The reference sits directly under the heading. The phone composition
+         * has no "What we found" block to carry it — the line items are a stack
+         * of cards — and the customer · vehicle line in `Header` truncates at
+         * this width, at its start in Arabic, so a reference appended there is
+         * the part that would be cut off. `MonoId` pins it LTR, so an Arabic
+         * page cannot reorder its segments. The label is read out, not drawn: a
+         * monospaced code under the heading names itself. */
+        subtitle={
+          <>
+            <span className="sr-only">{t('Reference')}</span>
+            <MonoId id={reference ?? ''} />
+          </>
+        }
+        actionBar={showBar ? primaryAction : undefined}
+      >
+        <Header estimate={estimate} />
+        {expiredNotice}
+
+        {/* The estimate's own reference and status, the same block the wide
+         * layout titles its lines with. A customer on a phone is approving a
+         * specific estimate, so its number is on the page, not only in the
+         * link they tapped. */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="m-0 font-display text-[15px] font-bold text-heading">{t('What we found')}</h2>
+            <p className="m-0 mt-0.5"><MonoId id={estimate?.id ?? estimateId ?? ''} /></p>
+            <p className="mt-1 text-xs text-muted">
+              {t('The work your advisor recommends, with the reason for each.')}
+            </p>
+          </div>
+          {estimate ? <StatusChip tone={toneOf(estimate.status)}>{t(estimate.status)}</StatusChip> : null}
+        </div>
+
+        {estimateQuery.isLoading ? (
+          <div className="p-4">
+            <Loading inline label="Loading your estimate..." />
+          </div>
+        ) : !estimate ? (
+          <Card className="p-6">
+            <EmptyState
+              icon="ReceiptText"
+              title={t('Estimate details are not available here')}
+              description={
+                estimateQuery.error?.message ||
+                t(
+                  'The line items and total for this estimate could not be loaded. The one-time code below still verifies against the record on the server.'
+                )
+              }
+            />
+          </Card>
+        ) : lines.isLoading ? (
+          <div className="p-4">
+            <Loading inline label="Loading line items..." />
+          </div>
+        ) : lineRows.length ? (
+          /* `C07-Approve` in the customer-flow canvas: one card per line, the
+           * work on the start side and its price on the end. The board's
+           * per-line approve toggles are left out — the server approves or
+           * declines the estimate as a whole, behind the one-time code below,
+           * so a toggle here would record nothing. */
+          <>
+            <p className="m-0 text-[13px] leading-5 text-muted">
+              {t('Review the work below. Nothing is done until you approve the estimate.')}
+            </p>
+            <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+              {lineRows.map((line) => (
+                <li key={line.id} className="flex items-start gap-3 rounded-xl border border-border bg-card p-3.5">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="text-[15px] font-bold text-heading">
+                      {rtl ? line.descriptionAr || line.description : line.description}
+                    </span>
+                    {line.partSku ? (
+                      <span className="font-mono text-xs text-muted" dir="ltr">
+                        {line.partSku}
+                      </span>
+                    ) : null}
+                    <span className="inline-flex items-center gap-1 self-start rounded-full bg-blue-tint px-2.5 py-0.5 text-[11px] font-semibold text-blue-ink">
+                      <Icon name={line.kind === 'labour' ? 'Clock' : 'Package'} size={12} />
+                      {t(line.kind === 'labour' ? 'Labour' : 'Part')}
+                    </span>
+                  </div>
+                  <div className="flex flex-shrink-0 flex-col items-end gap-1 text-end">
+                    <Money sar={line.unitPriceHalalas / 100} className="font-mono text-sm font-semibold text-heading" />
+                    <span className="text-xs text-muted">
+                      {t('Quantity')}{' '}
+                      <span dir="ltr" className="font-mono">
+                        {line.qty}
+                      </span>
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <Card className="p-6">
+            <EmptyState
+              icon="ReceiptText"
+              title={t('No line items to show')}
+              description={
+                lines.isError
+                  ? t('Line items load from the API. Connect a live server to see them.')
+                  : t('This estimate has no line items yet.')
+              }
+            />
+          </Card>
+        )}
+
+        {summaryCard}
+        {approvalCard}
+      </PhoneBoard>
+    )
+  }
+
   return (
     <div className="mx-auto flex max-w-[1240px] flex-col gap-4">
       {/* A page-level heading was missing entirely — "SALIS AUTO" in `Header`
@@ -297,22 +698,7 @@ export function CustomerApproval() {
       <h1 className="sr-only">{t('Estimate Approval')}</h1>
       <Header estimate={estimate} />
 
-      {expired ? (
-        <div
-          role="note"
-          className="flex items-start gap-2.5 rounded-lg border border-orange-tint-border bg-orange-tint p-3"
-        >
-          <Icon name="Clock" size={16} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
-          <div className="min-w-0">
-            <p className="text-xs font-bold text-salis-orange-ink">{t('This estimate has expired')}</p>
-            <p className="mt-0.5 text-xs text-body">
-              {t('It was valid until')}{' '}
-              <span>{formatDate(estimate!.validUntil as string, language)}</span>.{' '}
-              {t('Ask your advisor for a current estimate before approving.')}
-            </p>
-          </div>
-        </div>
-      ) : null}
+      {expiredNotice}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_minmax(290px,330px)]">
         <div className="flex min-w-0 flex-col gap-4">
@@ -320,7 +706,7 @@ export function CustomerApproval() {
             <div className="flex items-start justify-between gap-3 border-0 border-b border-solid border-border p-3.5">
               <div>
                 <p className="font-display text-[15px] font-bold text-heading">{t('What we found')}</p>
-                <p className="m-0 mt-0.5"><MonoId id={estimate?.id ?? estimateId ?? ''} /></p>
+                <p className="m-0 mt-0.5"><MonoId id={reference ?? ''} /></p>
                 <p className="mt-1 text-xs text-muted">
                   {t('The work your advisor recommends, with the reason for each.')}
                 </p>
@@ -397,173 +783,15 @@ export function CustomerApproval() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-3.5">
-          {/* Summary — the real total, computed server-side, when it loaded. */}
-          <Card className="p-4">
-            <p className="mb-3 font-display text-sm font-bold text-heading">{t('Summary')}</p>
-            {estimate ? (
-              <div className="flex flex-col gap-2">
-                {estimate.subtotalHalalas != null ? (
-                  <>
-                    <SummaryRow label={t('Subtotal')} halalas={estimate.subtotalHalalas} muted />
-                    {estimate.discountHalalas ? (
-                      <SummaryRow label={t('Discount')} halalas={-estimate.discountHalalas} muted />
-                    ) : null}
-                    <SummaryRow label={t('VAT')} halalas={estimate.taxHalalas ?? 0} muted />
-                  </>
-                ) : null}
-                <div className="flex items-baseline justify-between border-t border-border pt-2 text-[15px] font-bold text-heading first:border-t-0 first:pt-0">
-                  <span>{t('Total due')}</span>
-                  <Money sar={amount} className="text-[17px] font-bold" />
-                </div>
-                {estimate.validUntil && !expired ? (
-                  <p className="mt-1 text-xs text-muted">
-                    {t('Valid until')}{' '}
-                    <span>{formatDate(estimate.validUntil, language)}</span>
-                  </p>
-                ) : null}
-              </div>
-            ) : (
-              <p className="rounded-lg bg-inset p-3 text-xs leading-relaxed text-muted">
-                {t(
-                  "This estimate's details could not be loaded, so no total is shown here. The subtotal, VAT and total due are computed by the estimate the server issues — never in the browser."
-                )}
-              </p>
-            )}
-          </Card>
-
-          {/* Approval — the live OTP e-signature against this exact estimate. */}
-          <Card className="p-4">
-            <p className="mb-1 font-display text-[13.5px] font-bold text-heading">{t('Authorise the work')}</p>
-
-            {decided ? (
-              <div
-                className={
-                  'mt-2 flex items-center gap-2 rounded-lg p-2.5 text-xs font-semibold ' +
-                  (estimate?.status === 'approved'
-                    ? 'bg-blue-tint text-blue-ink'
-                    : 'bg-orange-tint text-orange-ink')
-                }
-              >
-                <Icon name={estimate?.status === 'approved' ? 'CheckCircle' : 'XCircle'} size={14} />
-                {estimate?.status === 'approved'
-                  ? t('This estimate has already been approved.')
-                  : t('This estimate has already been declined.')}
-              </div>
-            ) : expired ? (
-              <p className="text-xs leading-relaxed text-muted">
-                {t('An expired estimate cannot be signed. Ask your advisor for a current one.')}
-              </p>
-            ) : otpReady ? (
-              <div className="flex flex-col gap-2.5">
-                <p className="text-xs leading-relaxed text-muted">
-                  {t('Enter the one-time code we send you to sign off this estimate.')}
-                </p>
-
-                {otp.kind === 'sent' ||
-                otp.kind === 'verifying' ||
-                (otp.kind === 'rejected' && otp.reason === 'wrong_code') ? (
-                  <>
-                    {otp.kind === 'sent' ? (
-                      <p className="text-xs text-muted">
-                        {t('Code sent to')} <span dir="ltr">{otp.destination}</span>
-                      </p>
-                    ) : null}
-                    <Input
-                      value={code}
-                      onChange={(e) => setCode(e.target.value)}
-                      inputMode="numeric"
-                      aria-label={t('One-time code')}
-                      placeholder={t('One-time code')}
-                      inputSize="sm"
-                      className="font-mono"
-                      dir="ltr"
-                    />
-                  </>
-                ) : null}
-
-                {otp.kind === 'rejected' ? (
-                  <p role="alert" className="text-xs text-salis-orange-ink">
-                    {rejectionCopy(otp, t)}
-                  </p>
-                ) : null}
-
-                {otp.kind === 'verified' ? (
-                  <div className="flex items-center gap-2 rounded-lg bg-blue-tint p-2.5 text-xs font-semibold text-blue-ink">
-                    <Icon name="CheckCircle" size={14} />
-                    {t('Signed and authorised')}
-                  </div>
-                ) : null}
-
-                {otp.kind === 'unavailable' ? (
-                  <div
-                    role="note"
-                    className="flex items-start gap-2.5 rounded-lg border border-orange-tint-border bg-orange-tint p-2.5"
-                  >
-                    <Icon name="MessageSquare" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-salis-orange-ink">{t('SMS not connected')}</p>
-                      <p className="mt-0.5 text-xs text-body">{otp.message}</p>
-                    </div>
-                  </div>
-                ) : null}
-
-                {otp.kind === 'error' ? (
-                  <p role="alert" className="text-xs text-salis-orange-ink">{otp.message}</p>
-                ) : null}
-              </div>
-            ) : !estimateOtp ? (
-              /* No API in this build: the step is shown, disabled, with the
-               * reason — never a button that pretends to send a code. */
-              <div className="flex flex-col gap-2.5">
-                <Button size="sm" disabled>
-                  <Icon name="Smartphone" size={13} />
-                  {t('Send one-time code')}
-                </Button>
-                <p role="note" className="text-xs leading-relaxed text-muted">
-                  {t(
-                    'This build has no API configured, so no one-time code can be sent and nothing can be signed. Set VITE_API_URL to sign for real.'
-                  )}
-                </p>
-              </div>
-            ) : (
-              <p className="text-xs leading-relaxed text-muted">
-                {t(
-                  'Approving requires a one-time code and a captured e-signature. That step is not connected in this build.'
-                )}
-              </p>
-            )}
-          </Card>
+          {summaryCard}
+          {approvalCard}
         </div>
       </div>
 
       {showBar ? (
         <>
           <div aria-hidden style={{ height: ACTION_BAR_CLEARANCE }} className="desktop:hidden" />
-          <BottomActionBar>
-            {answering ? (
-              <Button
-                variant="primary"
-                size="lg"
-                className="flex-1"
-                onClick={() => void verifyCode()}
-                disabled={otp.kind === 'verifying' || code.trim().length < MIN_CODE_LENGTH}
-              >
-                <Icon name="Check" size={18} />
-                {t(otp.kind === 'verifying' ? 'Verifying...' : 'Verify and sign')}
-              </Button>
-            ) : (
-              <Button
-                variant="primary"
-                size="lg"
-                className="flex-1"
-                onClick={() => void requestCode()}
-                disabled={otp.kind === 'requesting'}
-              >
-                <Icon name="Smartphone" size={18} />
-                {t(otp.kind === 'requesting' ? 'Sending...' : 'Send one-time code')}
-              </Button>
-            )}
-          </BottomActionBar>
+          <BottomActionBar>{primaryAction}</BottomActionBar>
         </>
       ) : null}
     </div>

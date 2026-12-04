@@ -75,7 +75,17 @@ export async function callProvider<T = unknown>(
     throw new ProviderFailure(provider, `${provider} could not be reached. Nothing was charged or sent.`, null, reason)
   }
 
-  const text = await response.text()
+  /* The timeout covers the body too, so a provider that sends its headers and
+   * then stalls, or drops the connection mid-reply, fails here. The request
+   * DID reach it: for a write, whether it took effect is not known, and the
+   * message must not say otherwise. */
+  let text: string
+  try {
+    text = await response.text()
+  } catch (cause) {
+    const reason = cause instanceof Error ? cause.message : String(cause)
+    throw new ProviderFailure(provider, `${provider} did not finish its reply, so the outcome of the request is unknown. Check with the provider before retrying.`, null, reason)
+  }
   let parsed: unknown = text
   try {
     parsed = text ? JSON.parse(text) : null

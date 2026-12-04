@@ -6,12 +6,12 @@
  *  does them in its own order is a route where one of them is missing.
  */
 import type { Notifier } from '../notify/events'
-import { and, eq, getTableColumns, isNull, sql } from 'drizzle-orm'
+import { and, eq, getTableColumns, inArray, isNull, sql } from 'drizzle-orm'
+import type { SQL } from 'drizzle-orm'
 import type { PgColumn } from 'drizzle-orm/pg-core'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
-import {
-  bulkDeleteBody,
+import {  bulkDeleteBody,
   bulkUpdateBody,
   IF_MATCH_VERSION_HEADER,
   SERVER_OWNED_KEYS,
@@ -19,6 +19,7 @@ import {
 import { writeAudit } from '../audit/audit'
 import { markPlatformReadRecorded, notePlatformRead } from '../audit/platform-reads'
 import type { Database } from '../db/client'
+import { customers, estimates, jobCards, vehicles } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import type { MessagingTransport } from '../integrations/messaging'
 import { badRequest, forbidden, notFound, versionConflict } from '../http/errors'
@@ -236,6 +237,45 @@ export function registerCollectionRoutes(app: FastifyInstance, deps: RouteDeps):
   }
 }
 
+/** P0-2: the own-scope technician's narrowing, for the collections whose rows
+ *  hang off job cards — customers, vehicles and estimates.
+ *
+ *  Before this, `job_cards` alone was scoped for them (`r_own`, 0002): a
+ *  technician's token read `GET /customers` or `GET /estimates` and got every
+ *  row in the branch — every car owner with their phone and lifetime spend,
+ *  every estimate with its full price breakdown.
+ *
+ *  The narrowing rides the database's own scoping rather than restating it:
+ *  the subquery reads `job_cards` under the caller's RLS, where `r_own` has
+ *  already left only the jobs assigned to this technician, and each
+ *  collection keeps the rows its own jobs point at. This is the same pattern
+ *  the technician portal's routes use (`/portal/technician/parts`), and it is
+ *  done here rather than as an `r_own` policy on these tables because
+ *  `job_cards.r_self` itself carries `customer_id IN (SELECT id FROM
+ *  customers)` — a customers policy querying job_cards closes an
+ *  infinite-recursion cycle PostgreSQL refuses to plan (FORCE ROW LEVEL
+ *  SECURITY is on, so a SECURITY DEFINER helper cannot break it either).
+ *
+ *  Column-level redaction (FIELD_RULES' "Customer spend" and "Estimate
+ *  prices") still applies on top: the rows that survive name the customer and
+ *  the work without pricing either. */
+function ownScopeNarrow(tx: Tx, def: CollectionDef, principal: Principal): SQL[] | undefined {
+  if (principal.scope !== 'own') return undefined
+  const assignedCustomerIds = tx.select({ id: jobCards.customerId }).from(jobCards)
+  const assignedVehicleIds = tx.select({ id: jobCards.vehicleId }).from(jobCards)
+  const assignedJobIds = tx.select({ id: jobCards.id }).from(jobCards)
+  switch (def.key) {
+    case 'customers':
+      return [inArray(customers.id, assignedCustomerIds)]
+    case 'vehicles':
+      return [inArray(vehicles.id, assignedVehicleIds)]
+    case 'estimates':
+      return [inArray(estimates.jobCardId, assignedJobIds)]
+    default:
+      return undefined
+  }
+}
+
 function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef): void {
   const base = `/${def.path}`
   const writer: Writer | undefined = def.writable ? WRITERS[def.key] : undefined
@@ -249,7 +289,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
     if (query.includeDeleted) requireCollectionPermission(principal, def, 'd')
 
     return withTenant(deps.db, principal, async (tx) => {
-      const result = await listRows(tx, def, query)
+      const result = await listRows(tx, def, query, { extra: ownScopeNarrow(tx, def, principal) })
       /* DEF-010: a platform read is audited per organization it returned. */
       notePlatformRead(request, def.entity, result.rows)
       return {
@@ -301,6 +341,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
     if (query.includeDeleted) requireCollectionPermission(principal, def, 'd')
 
     const { rows, truncated, total, totalIsLowerBound } = await withTenant(deps.db, principal, async (tx) => {
+      const ownNarrow = ownScopeNarrow(tx, def, principal)
       /* Gather the *whole* scoped set, not a single page. `listRows` is paged
        * (its ceiling is the contract's 200), so an export that took only page
        * one would silently ship the first 200 rows and drop the rest — the kind
@@ -314,7 +355,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
       let totalIsLowerBound = false
       let truncated = false
       for (;;) {
-        const result = await listRows(tx, def, { ...query, page, pageSize: EXPORT_PAGE_SIZE })
+        const result = await listRows(tx, def, { ...query, page, pageSize: EXPORT_PAGE_SIZE }, { extra: ownNarrow })
         total = result.page.total
         totalIsLowerBound = result.page.totalIsLowerBound
         for (const row of result.rows) gathered.push(row)
@@ -414,7 +455,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
     requireCollectionPermission(principal, def, 'v')
     const { id } = request.params as { id: string }
     return withTenant(deps.db, principal, async (tx) => {
-      const row = await findOne(tx, def, id)
+      const row = await findOne(tx, def, id, { extra: ownScopeNarrow(tx, def, principal) })
       notePlatformRead(request, def.entity, [row])
       return presentRow(def, principal, row)
     })
@@ -535,8 +576,10 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
 
     return withTenant(deps.db, principal, async (tx) => {
       const rows: Record<string, unknown>[] = []
-      for (const id of body.data.ids) {
-        const before = await findOne(tx, def, id)
+      const befores: Record<string, unknown>[] = []
+      for (const id of body.data.ids) befores.push(await findOne(tx, def, id))
+      await writer.beforeBulkUpdate?.({ tx, principal }, parsed, befores)
+      for (const before of befores) {
         const columns = await writer.toColumns(parsed, { tx, principal }, before)
         const after = await applyUpdate(tx, def, {
           id: String(before.id),

@@ -52,6 +52,7 @@ import {
   DATA_SUBJECT_REQUEST_OPEN_STATUSES,
   REUSED_CONSENT_PURPOSES,
   consentRecordCreate,
+  customerErasureRequestCreate,
   dataSubjectRequestAdvance,
   dataSubjectRequestCreate,
   pdplSettingsPatch,
@@ -70,6 +71,7 @@ import {
   consentRecords,
   customers,
   dataSubjectRequests,
+  erasureRequests,
   marketingConsentRecords,
   organizations,
   pdplRequestSettings,
@@ -818,6 +820,80 @@ export function registerPdplRoutes(app: FastifyInstance, deps: PdplDeps): void {
 
     reply.code(201)
     return presentRequest(row, null, null)
+  })
+
+  /* ── the subject files their own erasure request (customer app) ──
+   *
+   *  "Delete account" in the customer app lands here rather than hard-deleting
+   *  rows from the client: the request enters the same `erasure_requests` flow
+   *  the staff queue works (`routes/erasure-requests.ts`, V5-04's eraser port
+   *  behind it), with the subject stamped from the principal and never from
+   *  the body — the same refusal shape `dataSubjectRequestCreate` encodes.
+   *
+   *  It stops at "request submitted". `r_self_file` (0169) lets the subject
+   *  INSERT a request naming themselves and nothing more — no read mid-flight
+   *  (0105's unanswered access question), no update, no delete — so the
+   *  response carries the received status and no promise about the answer. The
+   *  request starts `identity_pending`, the state a staff-logged request with
+   *  a known customer starts in: the workshop establishes identity through the
+   *  `IdentityVerifier` port before anything is erased, exactly as it would
+   *  have if the person had asked in person. */
+  app.post('/customer-app/erasure-requests', async (request, reply) => {
+    const principal = principalOf(request)
+    const customerId = requireSubject(principal)
+    const input = parse(customerErasureRequestCreate, request.body, 'Invalid erasure request.')
+
+    const row = await withTenant(deps.db, principal, async (tx) => {
+      /* The subject record, read under the caller's own RLS so a foreign
+       * tenant's customer and a missing one give the same 404. The name and
+       * contact are stamped from this row — "the person who wrote in" stays
+       * what the record holds, never something the request body asserts. */
+      const [subject] = await tx
+        .select({ name: customers.name, phone: customers.phone, email: customers.email })
+        .from(customers)
+        .where(and(eq(customers.id, customerId), isNull(customers.deletedAt)))
+        .limit(1)
+      if (!subject) throw notFound('Customer')
+
+      const id = ulid()
+      const receivedAt = new Date()
+      /* Organization-wide, never per branch — the person asked the workshop,
+       * and the erasure crosses every branch's rows (0105). */
+      await tx
+        .insert(erasureRequests)
+        .values({
+          id,
+          orgId: principal.orgId,
+          branchId: null,
+          customerId,
+          requesterName: subject.name,
+          /* One contact, as the column holds one: the email when the record
+           * has one, else the number the workshop calls. The linked
+           * `customers` row carries both either way. */
+          requesterContact: subject.email ?? subject.phone,
+          channel: 'portal',
+          status: 'identity_pending',
+          requestNote: input.note?.trim() ? input.note.trim() : null,
+          receivedAt,
+          createdBy: principal.userId,
+          updatedBy: principal.userId,
+        } as never)
+
+      await writeAudit(tx, {
+        actor: principal,
+        action: 'create',
+        entity: 'erasure_request',
+        entityId: id,
+        after: { channel: 'portal', customerId, status: 'identity_pending' },
+        reason: 'data subject filed an erasure request from the customer app',
+        ...metaOf(request),
+      })
+
+      return { id, status: 'identity_pending' as const, receivedAt: receivedAt.toISOString() }
+    })
+
+    reply.code(201)
+    return row
   })
 }
 

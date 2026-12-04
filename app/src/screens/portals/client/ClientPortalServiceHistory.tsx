@@ -1,7 +1,8 @@
 import { StatusBadge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { EmptyState, Loading, ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection } from '@/data/useCollection'
@@ -22,6 +23,7 @@ import { isDone } from '../portal-data'
  * from a live API, not the design fixtures. */
 export function ClientPortalServiceHistory() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const { data, isLoading, isError, error, refetch } = useCollection('jobs')
   const rows = (data ?? []) as readonly WorkshopJobRow[]
   const completed = rows.filter(isDone)
@@ -34,6 +36,49 @@ export function ClientPortalServiceHistory() {
     { header: t('Status'), cell: (j) => <StatusBadge value={j.st} label={t((j.st ?? '').replace(/_/g, ' '))} /> },
   ]
 
+  const list = (
+    <DataTable
+      caption="Client service history"
+      columns={columns}
+      rows={completed}
+      rowKey={(j) => j.id}
+      empty={
+        <EmptyState
+          icon="History"
+          title={t('No completed service yet')}
+          description={t('Completed and delivered job cards will appear here.')}
+        />
+      }
+      mobileCard={(j) => (
+        <>
+          <MobileCardHeader title={t((j.svc ?? '').replace(/_/g, ' '))} trailing={<StatusBadge value={j.st} label={t((j.st ?? '').replace(/_/g, ' '))} />} />
+          <MobileCardRow label={t('Vehicle')}>{j.veh}</MobileCardRow>
+          <MobileCardRow label={t('Job Card')}>
+            <span dir="ltr" className="font-mono">{j.id}</span>
+          </MobileCardRow>
+          <MobileCardRow label={t('Completed')}>{derived(j._createdAt)}</MobileCardRow>
+        </>
+      )}
+    />
+  )
+
+  /* A phone keeps its header over the loading and error states, so the
+   * customer still sees which page they are on while it loads. */
+  if (isMobile) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        <MobilePageHeader icon="History" title={t('Service History')} subtitle={t('Completed service timeline')} />
+        {isLoading ? (
+          <Loading label={t('Loading service history...')} />
+        ) : isError ? (
+          <ErrorState description={error?.message} onRetry={() => void refetch()} />
+        ) : (
+          list
+        )}
+      </div>
+    )
+  }
+
   if (isLoading) return <Loading label={t('Loading service history...')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
@@ -41,26 +86,7 @@ export function ClientPortalServiceHistory() {
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <PageHeader icon="History" title={t('Service History')} titleEn="Service History" subtitle={t('Completed service timeline')} />
 
-      <DataTable
-        caption="Client service history"
-        columns={columns}
-        rows={completed}
-        rowKey={(j) => j.id}
-        empty={
-          <EmptyState
-            icon="History"
-            title={t('No completed service yet')}
-            description={t('Completed and delivered job cards will appear here.')}
-          />
-        }
-        mobileCard={(j) => (
-          <>
-            <MobileCardHeader title={t((j.svc ?? '').replace(/_/g, ' '))} trailing={<StatusBadge value={j.st} label={t((j.st ?? '').replace(/_/g, ' '))} />} />
-            <MobileCardRow label={t('Vehicle')}>{j.veh}</MobileCardRow>
-            <MobileCardRow label={t('Job Card')}>{j.id}</MobileCardRow>
-          </>
-        )}
-      />
+      {list}
     </div>
   )
 }

@@ -3,6 +3,9 @@ import { Link, useSearchParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
+import { BottomActionBar } from '@/components/shell/BottomActionBar'
+import { MobileCard, MobileCardHeader, MobileList } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
 import { StatusBadge } from '@/components/ui/Badge'
@@ -47,10 +50,15 @@ import { TechnicianRepairPanel } from './TechnicianRepairPanel'
  *    because a control that silently vanishes teaches nobody why. The role
  *    check (`jobcards:a`, which technician does not hold) and the server's
  *    audit-trail check both stand behind it (§36).
+ *
+ *  Phone: the same card, the same rail and the same parts — the rail and the
+ *  parts as a stack of cards — and the quality move in the action bar at the
+ *  foot of the screen.
  */
 export function TechnicianPortalJobDetail() {
   const { t, rtl, language } = usePreferences()
   const { role, can } = useSession()
+  const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
   const [params] = useSearchParams()
@@ -129,11 +137,88 @@ export function TechnicianPortalJobDetail() {
   const atQc = job.stage === 'qc'
   const finished = job.stage === 'delivery' || job.stage === 'invoiced' || job.stage === 'closed'
 
+  /* The record's own stage rail — the task list the design draws — and the
+   * parts billed to the job, shared by the wide panels and the phone cards. */
+  const stageRail = (
+    <>
+      <div
+        role="progressbar"
+        aria-valuenow={doneCount}
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-label={t('Tasks')}
+        className="h-1 rounded-sm bg-inset"
+      >
+        <div
+          className="h-full rounded-sm bg-salis-gradient transition-[width] duration-300"
+          style={{ width: `${Math.round((doneCount / total) * 100)}%` }}
+        />
+      </div>
+      <ul className="m-0 flex list-none flex-col p-0">
+        {WORKSHOP_STAGES.map((label, index) => {
+          const done = index < reached
+          const currentStep = index === reached
+          return (
+            <li
+              key={label}
+              className="flex items-center gap-2.5 border-b border-border py-2 last:border-b-0"
+              aria-current={currentStep ? 'step' : undefined}
+            >
+              <span
+                aria-hidden
+                className={
+                  done
+                    ? 'flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded bg-salis-gradient text-white'
+                    : currentStep
+                      ? 'flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded border-[1.5px] border-salis-blue bg-inset'
+                      : 'flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded border-[1.5px] border-border bg-inset'
+                }
+              >
+                {done ? <Icon name="Check" size={10} strokeWidth={3} /> : null}
+              </span>
+              {done ? <span className="sr-only">{t('Completed')}</span> : null}
+              <span
+                className={
+                  done
+                    ? 'flex-1 text-sm text-muted line-through'
+                    : currentStep
+                      ? 'flex-1 text-sm font-semibold text-heading'
+                      : 'flex-1 text-sm text-body'
+                }
+              >
+                {t(label)}
+              </span>
+              {currentStep ? (
+                <span className="rounded-full bg-tint-blue px-2.5 py-0.5 text-xs font-semibold text-salis-blue">
+                  {t('Current')}
+                </span>
+              ) : null}
+            </li>
+          )
+        })}
+      </ul>
+    </>
+  )
+
+  const partsBody = mayseeBilling ? (
+    <BilledParts jobRef={job._id ?? ''} />
+  ) : (
+    <p className="text-xs text-muted">
+      {t('Billed parts are visible to the office — your role cannot read invoices.')}
+    </p>
+  )
+
   return (
     <div className="flex animate-fade-up motion-reduce:animate-none flex-col gap-4">
       {/* The floor tablet's navy bar (TechJob.dc.html): back, vehicle and
           card, the finish estimate, and the live timer with its pause. */}
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-salis-navy px-4 py-3 text-white">
+      <header
+        className={
+          isMobile
+            ? 'flex flex-col items-stretch gap-3 rounded-xl bg-salis-navy px-4 py-3 text-white'
+            : 'flex flex-wrap items-center justify-between gap-4 rounded-xl bg-salis-navy px-4 py-3 text-white'
+        }
+      >
         <div className="flex min-w-0 items-center gap-3">
           <Link
             to="/technician-portal-my-jobs"
@@ -221,15 +306,17 @@ export function TechnicianPortalJobDetail() {
       {atRepair ? (
         <TechnicianRepairPanel job={job} mayEdit={mayEdit} />
       ) : atQc ? (
-        <Button
-          size="lg"
-          className="min-h-16 w-full text-base"
-          disabled={sodConflict || !mayPassQc || !mayEdit || saving}
-          onClick={() => void advance('delivery', 'quality check passed')}
-        >
-          <Icon name="ShieldCheck" size={16} />
-          {t(saving ? 'Saving...' : 'Pass Quality Check')}
-        </Button>
+        isMobile ? null : (
+          <Button
+            size="lg"
+            className="min-h-16 w-full text-base"
+            disabled={sodConflict || !mayPassQc || !mayEdit || saving}
+            onClick={() => void advance('delivery', 'quality check passed')}
+          >
+            <Icon name="ShieldCheck" size={16} />
+            {t(saving ? 'Saving...' : 'Pass Quality Check')}
+          </Button>
+        )
       ) : finished ? (
         <Card className="flex items-center gap-2.5 p-3.5">
           <Icon name="CheckCircle" size={16} className="flex-shrink-0 text-salis-blue" />
@@ -246,7 +333,39 @@ export function TechnicianPortalJobDetail() {
         </Card>
       )}
       {/* Where the card is on the six-stage rail, and the parts billed to it —
-          reference beneath the work, not in its way. */}
+          reference beneath the work, not in its way. On a phone they are a
+          stack of cards; on a wide screen, the two panels side by side. */}
+      {isMobile ? (
+        <MobileList>
+          <MobileCard>
+            <MobileCardHeader
+              leading={
+                <div className="flex items-center gap-1.5">
+                  <Icon name="ClipboardCheck" size={14} className="text-salis-blue" />
+                  <span className="text-[13px] font-bold text-heading">{t('Tasks')}</span>
+                </div>
+              }
+              trailing={
+                <span className="font-mono text-[11px] text-muted" dir="ltr">
+                  {doneCount}/{total}
+                </span>
+              }
+            />
+            {stageRail}
+          </MobileCard>
+          <MobileCard>
+            <MobileCardHeader
+              leading={
+                <div className="flex items-center gap-1.5">
+                  <Icon name="Package" size={14} className="text-salis-blue" />
+                  <span className="text-[13px] font-bold text-heading">{t('Parts Used')}</span>
+                </div>
+              }
+            />
+            {partsBody}
+          </MobileCard>
+        </MobileList>
+      ) : (
       <div className="flex flex-wrap items-start gap-4">
         {/* Stage checklist — the record's own rail as the design's task list. */}
         <Card className="flex min-w-0 flex-[1_1_320px] flex-col gap-2.5 p-4">
@@ -259,62 +378,7 @@ export function TechnicianPortalJobDetail() {
               {doneCount}/{total}
             </span>
           </div>
-          <div
-            role="progressbar"
-            aria-valuenow={doneCount}
-            aria-valuemin={0}
-            aria-valuemax={total}
-            aria-label={t('Tasks')}
-            className="h-1 rounded-sm bg-inset"
-          >
-            <div
-              className="h-full rounded-sm bg-salis-gradient transition-[width] duration-300"
-              style={{ width: `${Math.round((doneCount / total) * 100)}%` }}
-            />
-          </div>
-          <ul className="m-0 flex list-none flex-col p-0">
-            {WORKSHOP_STAGES.map((label, index) => {
-              const done = index < reached
-              const currentStep = index === reached
-              return (
-                <li
-                  key={label}
-                  className="flex items-center gap-2.5 border-b border-border py-2 last:border-b-0"
-                  aria-current={currentStep ? 'step' : undefined}
-                >
-                  <span
-                    aria-hidden
-                    className={
-                      done
-                        ? 'flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded bg-salis-gradient text-white'
-                        : currentStep
-                          ? 'flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded border-[1.5px] border-salis-blue bg-inset'
-                          : 'flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded border-[1.5px] border-border bg-inset'
-                    }
-                  >
-                    {done ? <Icon name="Check" size={10} strokeWidth={3} /> : null}
-                  </span>
-                  {done ? <span className="sr-only">{t('Completed')}</span> : null}
-                  <span
-                    className={
-                      done
-                        ? 'flex-1 text-sm text-muted line-through'
-                        : currentStep
-                          ? 'flex-1 text-sm font-semibold text-heading'
-                          : 'flex-1 text-sm text-body'
-                    }
-                  >
-                    {t(label)}
-                  </span>
-                  {currentStep ? (
-                    <span className="rounded-full bg-tint-blue px-2.5 py-0.5 text-xs font-semibold text-salis-blue">
-                      {t('Current')}
-                    </span>
-                  ) : null}
-                </li>
-              )
-            })}
-          </ul>
+          {stageRail}
         </Card>
 
         {/* Parts billed to the job — or the honest reason there are none shown. */}
@@ -323,16 +387,27 @@ export function TechnicianPortalJobDetail() {
             <Icon name="Package" size={14} className="text-salis-blue" />
             <h2 className="text-[13px] font-bold text-heading">{t('Parts Used')}</h2>
           </div>
-          {mayseeBilling ? (
-            <BilledParts jobRef={job._id ?? ''} />
-          ) : (
-            <p className="text-xs text-muted">
-              {t('Billed parts are visible to the office — your role cannot read invoices.')}
-            </p>
-          )}
+          {partsBody}
         </Card>
 
       </div>
+      )}
+
+      {/* The one stage action, on a phone in the action bar at the foot of
+          the screen. */}
+      {isMobile && atQc ? (
+        <BottomActionBar>
+          <Button
+            size="lg"
+            className="flex-1"
+            disabled={sodConflict || !mayPassQc || !mayEdit || saving}
+            onClick={() => void advance('delivery', 'quality check passed')}
+          >
+            <Icon name="ShieldCheck" size={16} />
+            {t(saving ? 'Saving...' : 'Pass Quality Check')}
+          </Button>
+        </BottomActionBar>
+      ) : null}
     </div>
   )
 }

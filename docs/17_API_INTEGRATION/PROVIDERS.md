@@ -34,6 +34,7 @@ A provider that fails at runtime (timeout, refusal, bad credentials) also answer
 | Y | WebAuthn / passkeys | `WEBAUTHN_*` set | `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGIN` | — |
 | Y | OIDC SSO | IdP configured | `SSO_REDIRECT_URIS`, plus either `SSO_ISSUER_URL`/`SSO_CLIENT_ID`/`SSO_CLIENT_SECRET`/`SSO_ORG_SLUG`, or `AUTH_ENCRYPTION_KEY` for per-organization IdPs | — |
 | — | On-prem OBD bridge (§40, F-029; live adapter MVP-16 §5.1) | `OBD_TRANSPORT=live` | `OBD_BRIDGE_URL`, `OBD_BRIDGE_TOKEN` | — |
+| — | VIN service, NHTSA vPIC (§9) | `VIN_SERVICE_TRANSPORT=nhtsa` | no credential — a public API; `NHTSA_VPIC_API_BASE` must be set | — |
 
 **Deferred, not built:** BNPL (buy-now-pay-later) providers. Social sign-in (`/auth/social/:provider`) is also still unconfigured-only. The live OBD bridge adapter shipped (see §5.4).
 **Deferred, not built:** a live OBD bridge (`OBD_TRANSPORT` has no live value; device commands keep refusing), a live TecDoc parts-catalogue adapter (`TECDOC_TRANSPORT` has no live value; lookups keep refusing — §8) and BNPL (buy-now-pay-later) providers. Social sign-in (`/auth/social/:provider`) is also still unconfigured-only.
@@ -328,3 +329,39 @@ Unlike every other pack here, the subscription is the **workshop's**, so its cre
 ### 8.3 Go-live
 
 Not possible from configuration alone. The steps, in order, are in `docs/gov-access/tecdoc.md`: settle the licence and account model, confirm the credential fields and environments, write the adapter against the provider's documentation (endpoint, methods, paging, Arabic), decide the vehicle mapping, confirm the caching terms, and add the organization-scoped credential unsealer the adapter needs. Until then the status surfaces keep saying `needs_credentials` or `sandbox`, and never `live`.
+
+---
+
+## 9. VIN service (NHTSA vPIC)
+
+Code: `server/src/integrations/vin-service.ts` (the port, the mock and the live adapter), `server/src/routes/vin.ts` (`POST /vin/decode`), `packages/contract/src/entities/vin-service.ts` (the answer shape).
+
+### 9.1 How it works
+
+`POST /vin/decode` always decodes offline (`decodeVin`: structure, manufacturer, country, check digit, model-year code) and logs the decode. The VIN service adds what the offline decoder cannot read — model, series, trim, body, engine, fuel, drive, transmission — and its answer is returned beside the offline one as `service`:
+
+- `VIN_SERVICE_TRANSPORT=unconfigured` (default) — no VIN leaves the server; `service.state` is `unconfigured`.
+- `VIN_SERVICE_TRANSPORT=mock` — the development/test transport. `service.state` is `answered` with `mock: true` and `details: null`: it looked nothing up.
+- `VIN_SERVICE_TRANSPORT=nhtsa` — the live adapter calls `GET {NHTSA_VPIC_API_BASE}/vehicles/DecodeVinValues/{vin}?format=json` with an 8-second timeout. No credential is involved.
+
+Rules the adapter keeps:
+
+- **A failure never fails the decode.** An unreachable service, an error status or a reply that is not vPIC's shape gives `service.state: 'unavailable'`, a warning in the log, and the offline decode as usual.
+- **Nothing is invented.** An empty vPIC value, or `Not Applicable`, is `null`. A reply for a different VIN than the one asked is refused.
+- **vPIC's own caveat travels with the answer.** vPIC holds what manufacturers file for vehicles sold in the United States. For other markets — Gulf-spec vehicles included — it often decodes partially and says so through its error codes. Then `clean` is `false` and `note` carries vPIC's wording; the screen shows both.
+- **A VIN that is not seventeen legal characters is not sent** (`service.state: 'not_sent'`).
+- The service's answer is returned to the caller only. It is not stored in `vin_decodes` and not written onto a vehicle.
+
+### 9.2 Keys
+
+| Key | Meaning |
+| --- | --- |
+| `VIN_SERVICE_TRANSPORT` | `unconfigured` (default) \| `mock` \| `nhtsa` |
+| `NHTSA_VPIC_API_BASE` | vPIC's API root, `https://vpic.nhtsa.dot.gov/api`. No default: with it empty, `nhtsa` stays unconfigured |
+
+### 9.3 Go-live
+
+1. Decide that sending VINs to a U.S. government service is acceptable for this deployment: with `nhtsa` selected, each decoded VIN — and nothing else — goes to vPIC.
+2. Allow outbound HTTPS from the API host to `vpic.nhtsa.dot.gov`.
+3. Set `VIN_SERVICE_TRANSPORT=nhtsa` and `NHTSA_VPIC_API_BASE=https://vpic.nhtsa.dot.gov/api`, then restart the API.
+4. `GET /api/v1/diagnostics/integrations` lists `vin_service` as configured; decode a known VIN on the VIN Decoder screen and check the service section.

@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { starterBlanks } from '@contract'
 import { Link } from 'react-router'
 import { PhoneBoard } from '@/components/shell/BoardPage'
 import { Badge } from '@/components/ui/Badge'
@@ -12,13 +13,14 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { adminRemainderApi } from '@/data/repository'
 import { cn } from '@/lib/cn'
-import { usePagedCollection, type RowOf } from '@/data/useCollection'
+import { usePagedCollection, useWholeCollection, type RowOf } from '@/data/useCollection'
 import { MAX_PAGE_SIZE } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { rowId } from '../registry/writes'
 import { BrandedDocumentModal } from './BrandedDocumentModal'
+import { StarterTemplates } from './StarterTemplates'
 import { TEMPLATE_KIND_OPTIONS, TemplateFormModal } from './TemplateFormModal'
 
 /** Templates (BLK-013). Was an honest gap naming a `documentTemplates`
@@ -38,6 +40,11 @@ import { TEMPLATE_KIND_OPTIONS, TemplateFormModal } from './TemplateFormModal'
  *  template's to move. SMS, WhatsApp and email templates are wording only and
  *  carry no layout. The text preview in the form still renders the draft with
  *  labelled sample values only.
+ *
+ *  **Ready-made templates.** The list starts empty, so `StarterTemplates`
+ *  offers standard wording for an invoice, a quotation and a job order in both
+ *  languages; one click stores it as a draft to edit. A template that still
+ *  holds a `[bracketed]` part to fill in says so where it is open.
  *
  *  **Design port (T10).** Reskinned to `project/workshop-flow/SettingsTemplates`
  *  — a template list beside one selected template's text, placeholders and a
@@ -80,10 +87,23 @@ export function Templates() {
     return rows.filter((r) => r.name.toLowerCase().includes(needle) || r.body.toLowerCase().includes(needle))
   }, [rows, query])
 
+  /* The list above is one page. Whether a starter is already stored has to be
+   * answered from every template, so past one page the whole collection is
+   * read for that check alone. */
+  const hasMorePages = (data?.page.totalPages ?? 1) > 1
+  const whole = useWholeCollection('documentTemplates', undefined, { enabled: mayWrite && hasMorePages })
+
   const keyOf = (r: Template, i: number) => rowId(r) ?? `${r.name}-${i}`
+  /* A name is unique only within a kind and a language, so a row with no id
+   * yet is told apart by all three. */
+  const identityOf = (r: Template) => `new:${r.kind}:${r.locale}:${r.name}`
   /* The board always has one template open. With nothing picked yet, the
    * first row the search leaves is the open one. */
-  const selected = filtered.find((r, i) => keyOf(r, i) === picked) ?? filtered[0] ?? null
+  const selected =
+    filtered.find((r, i) => keyOf(r, i) === picked) ??
+    filtered.find((r) => identityOf(r) === picked) ??
+    filtered[0] ??
+    null
 
   const statusBadge = (r: Template) => {
     const [bg, fg] = STATUS_PALETTE[r.status] ?? STATUS_PALETTE.draft
@@ -136,7 +156,7 @@ export function Templates() {
         <EmptyState
           icon="FileCode"
           title={rows.length === 0 ? t('No templates yet') : t('No templates match the search')}
-          description={rows.length === 0 ? t('Create the first one to store your own wording.') : undefined}
+          description={rows.length === 0 ? t('Create the first one, or add a ready-made one below.') : undefined}
         />
       ) : (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
@@ -173,6 +193,18 @@ export function Templates() {
       )}
     </Card>
   )
+
+  /* Opens the template a starter just became, once the list has it. */
+  const starters = mayWrite ? (
+    <StarterTemplates
+      existing={hasMorePages ? whole.data ?? rows : rows}
+      ready={!hasMorePages || whole.isSuccess}
+      onAdded={(created) => {
+        setQuery('')
+        setPicked(rowId(created) ?? identityOf(created))
+      }}
+    />
+  ) : null
 
   const editor = selected ? <TemplatePane template={selected} statusBadge={statusBadge(selected)} kindLine={kindLine(selected)} mayEdit={mayEdit} onEdit={() => setEditing(selected)} onBrand={() => setBranding(selected)} /> : null
 
@@ -228,6 +260,7 @@ export function Templates() {
           <>
             {editor}
             {list}
+            {starters}
           </>
         )}
       </PhoneBoard>
@@ -268,7 +301,10 @@ export function Templates() {
               </Card>
             )}
           </div>
-          <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">{list}</aside>
+          <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
+            {list}
+            {starters}
+          </aside>
         </div>
       )}
     </div>
@@ -293,6 +329,7 @@ function TemplatePane({ template, statusBadge, kindLine, mayEdit, onEdit, onBran
   const dir = template.locale === 'ar' ? 'rtl' : 'ltr'
   /* `placeholders` is computed by the server from the stored text, so a row that has not been through the server (the optimistic frame of a create) carries none; reading the array straight through crashed the view (SAL-01). */
   const placeholders = template.placeholders ?? []
+  const blanks = starterBlanks(template.body)
   const preview = useQuery({
     queryKey: ['document-template-preview', rowId(template), template.body, template.subject ?? null],
     queryFn: () =>
@@ -338,6 +375,15 @@ function TemplatePane({ template, statusBadge, kindLine, mayEdit, onEdit, onBran
         <span className="text-[12px] text-muted">
           <span dir="ltr" className="font-mono">{template.body.length}</span> {t('characters')}
         </span>
+        {blanks.length > 0 ? (
+          <p role="note" className="m-0 flex items-start gap-1.5 text-[12.5px] font-semibold text-salis-orange">
+            <Icon name="TriangleAlert" size={14} className="mt-0.5 flex-shrink-0" />
+            <span>
+              {t('Parts in square brackets still to replace with your own terms:')}{' '}
+              <span dir="ltr" className="font-mono">{blanks.length}</span>
+            </span>
+          </p>
+        ) : null}
       </Card>
 
       <Card className="flex flex-col gap-2.5 p-5">

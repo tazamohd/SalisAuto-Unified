@@ -479,6 +479,11 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       id: row.code,
       cust: row.customerName,
       veh: row.vehicleLabel,
+      /* The linked customer and vehicle records, when the card was opened
+       * against them — so a screen fetches the right person and car by id
+       * instead of matching a display name two customers can share. */
+      customerId: row.customerId ?? null,
+      vehicleId: row.vehicleId ?? null,
       /* The label's parts and the check-in odometer (0052). Null on a card
        * that was opened with a label only. */
       vehicleBrand: row.vehicleBrand ?? null,
@@ -4390,7 +4395,22 @@ export function collectionByPath(path: string): CollectionDef | undefined {
  *  designers specified existed only in CSS until this line. */
 export const REDACTIONS: Readonly<Record<string, readonly { ruleField: string; rowKeys: readonly string[] }[]>> = {
   parts: [{ ruleField: 'Part cost / margin', rowKeys: ['costHalalas'] }],
-  customers: [{ ruleField: 'Customer contact details', rowKeys: ['phone', 'email'] }],
+  /* P0-2: contact details (the original gap) and, now, spend — both the
+   * formatted `spent` string and the raw halalas the presenter emits beside
+   * it. A technician's customer list names the cars' owners and nothing
+   * more; what they have spent across the shop is the desk's figure. */
+  customers: [
+    { ruleField: 'Customer contact details', rowKeys: ['phone', 'email'] },
+    { ruleField: 'Customer spend', rowKeys: ['spent', 'totalSpentHalalas'] },
+  ],
+  /* P0-2: the totals on an estimate row — the formatted `amount` and the
+   * halalas breakdown — are prices, hidden from the technician by rule. RLS
+   * (0171) already narrows WHICH estimates the role reads; this narrows WHAT
+   * each row carries. Line unit prices live on the bespoke
+   * `GET /estimates/:id/lines` route, which applies the same rule itself. */
+  estimates: [
+    { ruleField: 'Estimate prices', rowKeys: ['amount', 'subtotalHalalas', 'taxHalalas', 'discountHalalas', 'totalHalalas'] },
+  ],
   /* Finance F1-05: a partner mirrors its customer's phone and e-mail, and
    * carries the vendor's bank details. */
   partners: [

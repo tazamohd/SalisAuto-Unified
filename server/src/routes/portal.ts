@@ -37,11 +37,13 @@ import {
   portalReviewCreate,
   portalStaffReply,
   type DataScope,
+  type PortalCustomerSummaryCounts,
   type PortalProfileUpdate,
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import {
+  branches,
   customerFeedback,
   customers,
   jobCards,
@@ -247,10 +249,33 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
     requirePersona(principal, CUSTOMER, 'v')
     return withTenant(deps.db, principal, async (tx) => {
       const customer = await ownCustomer(tx)
+      /* The branch the customer belongs to, named: the account section the
+       * profile screen renders answers "which garage am I registered with".
+       * Read under the caller's own RLS like everything else — a branch the
+       * policy refuses would simply not resolve, and the screen says the
+       * branch is unstated rather than inventing a name. */
+      const branch = customer?.branch_id
+        ? (
+            await rows<{ name: string }>(
+              tx,
+              sql`select name from ${branches} where id = ${customer.branch_id} and deleted_at is null limit 1`,
+            )
+          )[0]
+        : undefined
       const prefs = await readPrefs(tx)
       return {
         customer: customer
-          ? { id: customer.id, name: customer.name, phone: customer.phone, email: customer.email }
+          ? {
+              id: customer.id,
+              /* The record's own identifier is the customer number: there is
+               * no separate code column, and the documents the workshop
+               * issues cite this id. */
+              customerNumber: customer.id,
+              name: customer.name,
+              phone: customer.phone,
+              email: customer.email,
+              branchName: branch?.name ?? null,
+            }
           : null,
         prefs: {
           recorded: prefs.recorded,
@@ -269,27 +294,48 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
     const body = parse(portalProfileUpdate, request.body)
     return withTenant(deps.db, principal, async (tx) => {
       const customer = await requireOwnCustomer(tx)
-      /* The phone is the customer record's own — the number the workshop
-       * calls — so it is written there, not to the preference row. */
-      if (body.phone !== undefined && body.phone !== customer.phone) {
+      /* The name, phone and email are the customer record's own — the name the
+       * workshop writes on its documents and the number it calls — so they are
+       * written there, not to the preference row. Each only when the body
+       * carried it and it differs from what is stored. */
+      const changes: Record<string, unknown> = {}
+      if (body.name !== undefined && body.name !== customer.name) changes.name = body.name
+      if (body.phone !== undefined && body.phone !== customer.phone) changes.phone = body.phone
+      if (body.email !== undefined && body.email !== customer.email) changes.email = body.email
+      if (Object.keys(changes).length > 0) {
         await tx
           .update(customers)
-          .set({ phone: body.phone, updatedBy: principal.userId, updatedAt: new Date() })
+          .set({ ...changes, updatedBy: principal.userId, updatedAt: new Date() })
           .where(and(eq(customers.id, customer.id), isNull(customers.deletedAt)))
       }
       await writePrefs(tx, principal, customer.branch_id, body, false)
       const prefs = await readPrefs(tx)
+      const branch = customer.branch_id
+        ? (
+            await rows<{ name: string }>(
+              tx,
+              sql`select name from ${branches} where id = ${customer.branch_id} and deleted_at is null limit 1`,
+            )
+          )[0]
+        : undefined
       await writeAudit(tx, {
         actor: principal,
         action: 'update',
         entity: 'portal_profile',
         entityId: customer.id,
-        before: { phone: customer.phone },
+        before: { name: customer.name, phone: customer.phone, email: customer.email },
         after: { ...body },
         ...metaOf(request),
       })
       return {
-        customer: { id: customer.id, name: customer.name, phone: body.phone ?? customer.phone, email: customer.email },
+        customer: {
+          id: customer.id,
+          customerNumber: customer.id,
+          name: body.name ?? customer.name,
+          phone: body.phone ?? customer.phone,
+          email: body.email !== undefined ? body.email : customer.email,
+          branchName: branch?.name ?? null,
+        },
         prefs: {
           recorded: prefs.recorded,
           preferredLanguage: prefs.preferredLanguage,
@@ -395,6 +441,9 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
         invoices_outstanding: number
         outstanding_halalas: string | number
         upcoming_appointments: number
+        invoices_total: number
+        paid_halalas: string | number
+        invoices_settled: number
       }>(
         tx,
         sql`select
@@ -407,7 +456,18 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
               -- balance the invoice, payment and finance-report routes all use;
               -- applied credit reduced the receivable just as a payment did.
               (select coalesce(sum(total_halalas - paid_halalas - credit_applied_halalas), 0)::bigint from invoices where deleted_at is null and status in ('unpaid','partial','overdue')) as outstanding_halalas,
-              (select count(*)::int from appointments where deleted_at is null and scheduled_date >= current_date and status in ('confirmed','awaiting')) as upcoming_appointments`,
+              (select count(*)::int from appointments where deleted_at is null and scheduled_date >= current_date and status in ('confirmed','awaiting')) as upcoming_appointments,
+              -- The Payments screen's tiles: every invoice the customer holds,
+              -- what they have paid across all of them, and how many are paid
+              -- in full. Summed here, not over the page of cards the screen
+              -- shows (F-120). Settled is paid or credited: closed, with nothing
+              -- left to pay, so a fully credited invoice is not dropped from both
+              -- the outstanding and the settled tile. A draft, a ZATCA-pending or
+              -- refused document and a cancelled draft are neither. Paid is what
+              -- the customer actually paid; an applied credit note is not in it.
+              (select count(*)::int from invoices where deleted_at is null) as invoices_total,
+              (select coalesce(sum(paid_halalas), 0)::bigint from invoices where deleted_at is null) as paid_halalas,
+              (select count(*)::int from invoices where deleted_at is null and status in ('paid','credited')) as invoices_settled`,
       )
 
       const jobs = await rows<{ id: string; code: string; vehicle_label: string; status: string; stage: string; updated_at: Date }>(
@@ -445,7 +505,10 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
           invoicesOutstanding: num(counts?.invoices_outstanding),
           outstandingHalalas: num(counts?.outstanding_halalas),
           upcomingAppointments: num(counts?.upcoming_appointments),
-        },
+          invoicesTotal: num(counts?.invoices_total),
+          paidHalalas: num(counts?.paid_halalas),
+          invoicesSettled: num(counts?.invoices_settled),
+        } satisfies PortalCustomerSummaryCounts,
         jobs: jobs.map((j) => ({
           id: j.id,
           code: j.code,

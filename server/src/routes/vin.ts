@@ -3,8 +3,16 @@
  *
  *  The decode itself is `decodeVin` in `@salis/contract`: pure, offline, the
  *  same function the screen runs, so the logged result and the one on screen
- *  cannot disagree. No network call is made — there is no VIN service in this
- *  deployment and none is pretended.
+ *  cannot disagree.
+ *
+ *  Beside it, `POST /vin/decode` reports what the deployment's VIN service
+ *  (`integrations/vin-service.ts`) says about model, body and engine. With no
+ *  service selected — the default — no VIN leaves this server and the answer
+ *  says `service.state: 'unconfigured'`. The lookup runs before the tenant
+ *  transaction opens, so a slow provider never holds one, and its failure
+ *  never fails the decode: the offline result is complete without it. What
+ *  the service says is returned, not logged to `vin_decodes` and not written
+ *  onto a vehicle.
  *
  *    POST /vin/decode                         decode + log (vehicles:c)
  *    GET  /vin/decodes/summary                log totals   (vehicles:v)
@@ -18,9 +26,10 @@
  *  matched/unmatched are counts over every logged decode, and the list caps a
  *  page at 200.
  *
- *  Saving writes only `vehicles.vin`. The VDS is not decoded (see the
- *  contract), so there is no verified model name to write into `make_model`,
- *  and the vehicle's own is left as its owner recorded it. A structurally
+ *  Saving writes only `vehicles.vin`. The offline decoder does not read the
+ *  VDS (see the contract) and the service's model name is not persisted, so
+ *  nothing is written into `make_model`: the vehicle's own is left as its
+ *  owner recorded it. A structurally
  *  invalid VIN, or one whose mandatory check digit fails, is refused; a VIN
  *  another vehicle already carries is a 409 from the unique index, and a
  *  vehicle that already carries a *different* VIN is refused rather than
@@ -31,6 +40,7 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import { decodeVin, vinDecodeBody, vinSaveToVehicleBody } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
+import { lookupVinDetails, unconfiguredVinService, type VinService } from '../integrations/vin-service'
 import { vehicles, vinDecodes } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
@@ -56,7 +66,14 @@ async function rows<T>(tx: Tx, query: ReturnType<typeof sql>): Promise<T[]> {
   return (await tx.execute(query)) as unknown as T[]
 }
 
-export function registerVinRoutes(app: FastifyInstance, deps: RouteDeps): void {
+export interface VinRouteDeps extends RouteDeps {
+  /** The external VIN service. Absent means unconfigured: offline only. */
+  vinService?: VinService
+}
+
+export function registerVinRoutes(app: FastifyInstance, deps: VinRouteDeps): void {
+  const vinService = deps.vinService ?? unconfiguredVinService
+
   app.post('/vin/decode', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'vehicles', 'c')
@@ -67,6 +84,7 @@ export function registerVinRoutes(app: FastifyInstance, deps: RouteDeps): void {
     }
     const decoded = decodeVin(parsed.data.vin)
     if (decoded.vin.length === 0) throw badRequest('Enter a VIN to decode.', 'vin')
+    const service = await lookupVinDetails(vinService, decoded, request.log)
 
     const created = await withTenant(deps.db, principal, async (tx) => {
       const id = ulid()
@@ -99,7 +117,7 @@ export function registerVinRoutes(app: FastifyInstance, deps: RouteDeps): void {
         after: row as unknown as Record<string, unknown>,
         ...metaOf(request),
       })
-      return { log: presentRow(decodesDef(), principal, row as unknown as Record<string, unknown>), decode: decoded }
+      return { log: presentRow(decodesDef(), principal, row as unknown as Record<string, unknown>), decode: decoded, service }
     })
 
     reply.code(201)

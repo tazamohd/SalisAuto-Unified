@@ -3,7 +3,8 @@ import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { Input } from '@/components/ui/Input'
 import { KpiCard } from '@/components/ui/KpiCard'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection } from '@/data/useCollection'
@@ -27,6 +28,7 @@ import { rowId } from '../../registry/writes'
  *  action. */
 export function PurchaseAgentQuotations() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const quotations = useCollection('partsNetworkQuotations')
   const requests = useCollection('partsNetworkRequests')
   const [query, setQuery] = useState('')
@@ -79,7 +81,11 @@ export function PurchaseAgentQuotations() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="FileText" title={t('Quotations')} subtitle={t('Supplier quotation management')} />
+      {isMobile ? (
+        <MobilePageHeader icon="FileText" title="Quotations" subtitle="Supplier quotation management" />
+      ) : (
+        <PageHeader icon="FileText" title={t('Quotations')} subtitle={t('Supplier quotation management')} />
+      )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {kpis.map((k) => (
@@ -93,7 +99,7 @@ export function PurchaseAgentQuotations() {
         onChange={(event) => setQuery(event.target.value)}
         placeholder={t('Search quotations...')}
         aria-label={t('Search quotations')}
-        className="max-w-xs"
+        className={isMobile ? 'w-full' : 'max-w-xs'}
       />
 
       {quotations.isLoading ? (
