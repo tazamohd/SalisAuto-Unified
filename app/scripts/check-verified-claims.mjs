@@ -64,7 +64,8 @@ function walk(dir, out = []) {
 /** Everything a reader can see, and nothing they cannot.
  *
  *  Comments are blanked, `className` attributes are blanked (Tailwind's
- *  `leading-relaxed` is not the word "leading"), and what remains is scanned as
+ *  `leading-relaxed` is not the word "leading"), attribute names are blanked
+ *  while their values are kept, and what remains is scanned as
  *  whole text — a JSX child and a `t('…')` argument are both user-visible, and
  *  catching only the second is how a banned phrase survives in a heading.
  *
@@ -98,6 +99,12 @@ function blankComments(source) {
 const BLANKED = [
   /className\s*=\s*(?:"[^"]*"|'[^']*'|\{[\s\S]*?\})/g,
   /\bcn\(\s*(?:"[^"]*"|'[^']*'|`[^`]*`)/g,
+  /* An attribute *name* is markup, not copy: `leading={…}` is a prop on
+   * `MobileCardHeader`, not the banned word. Only the name is blanked — the
+   * value that follows is still scanned. The `=` must carry no space on either
+   * side, which is how JSX writes an attribute and how prose does not, so copy
+   * like `t('leading = {x}')` keeps being caught. */
+  /[A-Za-z_$][\w$.:-]*(?==(?:"|'|`|\{))/g,
 ]
 
 /** Replace a match with same-length whitespace, preserving newlines. */
@@ -196,7 +203,10 @@ const staleBareModuleRe = new RegExp(
   'gi',
 )
 
-/** §4 ban list. `leading` is safe here because className is already stripped. */
+/** §4 ban list. `leading` is safe here because className is already stripped and
+ *  so is every attribute *name*: `leading={…}` on `MobileCardHeader` is a prop,
+ *  not a word a reader sees. Attribute values are still scanned, so
+ *  `title="Leading platform"` is still caught. */
 const BAN_LIST = [
   'leading',
   'world-class',
