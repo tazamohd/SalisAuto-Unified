@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { seedRole, gotoReady, bodyText } from './helpers'
+import { seedRole, seedLanguage, gotoReady, bodyText } from './helpers'
 
 test.describe('Loan Workflow (Golden Path 13)', () => {
   test('customer loan view loads', async ({ browser }) => {
@@ -19,7 +19,9 @@ test.describe('Loan Workflow (Golden Path 13)', () => {
     expect(text).toContain('Loan Reports')
   })
 
-  test('public loan calculator recomputes the instalment from real input', async ({ page }) => {
+  test('public loan calculator recomputes the instalment from real input', async ({ context, page }) => {
+    // A visitor with no saved language gets Arabic; this test reads English.
+    await seedLanguage(context, 'en')
     await gotoReady(page, '/public-portal/loans')
     const text = await bodyText(page)
     expect(text).toContain('Auto Financing')

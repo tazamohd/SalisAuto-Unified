@@ -39,7 +39,7 @@ test.describe('Mobile booking lifecycle', () => {
     page,
   }) => {
     test.setTimeout(90_000)
-    await context.addInitScript(() => window.localStorage.setItem('salis-role', 'customer'))
+    await seedRole(context, 'customer')
     await page.setViewportSize({ width: 390, height: 844 })
     await gotoReady(page, '/customer-portal/booking')
 

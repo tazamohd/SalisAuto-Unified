@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { seedRole, gotoReady, bodyText } from './helpers'
+import { seedRole, seedLanguage, gotoReady, bodyText } from './helpers'
 
 test.describe('Organization / Branch Setup (Golden Path 15)', () => {
   test('superadmin views organizations', async ({ browser }) => {
@@ -42,13 +42,17 @@ test.describe('Organization / Branch Setup (Golden Path 15)', () => {
     })
   })
 
-  test('organization selection page loads', async ({ page }) => {
+  test('organization selection page loads', async ({ context, page }) => {
+    // A visitor with no saved language gets Arabic; this test reads English.
+    await seedLanguage(context, 'en')
     await gotoReady(page, '/organization-selection')
     const text = await bodyText(page)
     expect(text).toContain('Organization Selection')
   })
 
-  test('workspace selection page loads', async ({ page }) => {
+  test('workspace selection page loads', async ({ context, page }) => {
+    // A visitor with no saved language gets Arabic; this test reads English.
+    await seedLanguage(context, 'en')
     await gotoReady(page, '/workspace-selection')
     const text = await bodyText(page)
     expect(text).toContain('Workspace Selection')

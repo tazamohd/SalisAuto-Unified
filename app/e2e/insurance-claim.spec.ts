@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { seedRole, gotoReady, bodyText } from './helpers'
+import { seedRole, seedLanguage, gotoReady, bodyText } from './helpers'
 
 test.describe('Insurance Claim (Golden Path 11)', () => {
   test.describe('owner views', () => {
@@ -37,7 +37,9 @@ test.describe('Insurance Claim (Golden Path 11)', () => {
     await ctx.close()
   })
 
-  test('public insurance info page loads', async ({ page }) => {
+  test('public insurance info page loads', async ({ context, page }) => {
+    // A visitor with no saved language gets Arabic; this test reads English.
+    await seedLanguage(context, 'en')
     await gotoReady(page, '/public-portal/insurance')
     const text = await bodyText(page)
     expect(text).toContain('Vehicle Insurance')
