@@ -89,14 +89,25 @@ export type {
 export * from './repository/rows-repair-cases'
 export * from './repository/rows-blk013'
 export * from './repository/collections'
-export {
-  PART_ZONE_CODES,
-  TRAINING_COURSE_FIXTURE,
-  WAREHOUSE_ZONE_FIXTURE,
-  mockRepository,
-  removeFixtureRows,
-  seedFixtureRows,
-} from './repository/mock'
+/* `./repository/mock` is deliberately NOT re-exported here.
+ *
+ * It was, and because a re-export makes the module statically reachable from
+ * this one, Rollup kept the whole fixture backend — and `data/generated/tables.ts`
+ * with it — in the entry chunk of every build, live ones included. Measured on
+ * `SALIS_BUILD_KIND=test`, dropping this one block took the entry from 309.1 kB
+ * to 273.5 kB against a 300 kB budget. Nothing in `src/` outside the fixture
+ * module itself reads those tables at runtime; every other importer uses them
+ * in `typeof T.X` positions, which TypeScript erases.
+ *
+ * So the fixtures are reached two ways now, neither of them through this file:
+ * screens get them from `repository`, which is the deferred handle in
+ * `./repository/deferred-fixtures` when `VITE_API_URL` is unset, loading the
+ * rows in their own async chunk on the first collection call; and the tests
+ * that arrange rows import `mockRepository`, `seedFixtureRows` and
+ * `removeFixtureRows` from `@/data/repository/mock` directly. Adding any of
+ * them back to this barrel puts the tables back on first paint and fails
+ * `check-bundle`. */
+export { deferredFixtureRepository } from './repository/deferred-fixtures'
 export { apiUrl, createHttpRepository, getAccessToken, setAccessTokenProvider } from './repository/http'
 export {
   createApprovalLinksApi,
