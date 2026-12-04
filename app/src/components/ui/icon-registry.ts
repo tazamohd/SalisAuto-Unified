@@ -330,8 +330,8 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
-/** The 330 icon names referenced by the design bundle and the app,
- *  mapped to the 324 lucide exports behind them, so data-driven
+/** The 333 icon names referenced by the design bundle and the app,
+ *  mapped to the 326 lucide exports behind them, so data-driven
  *  lookups work without importing all ~1500. Names lucide has since renamed
  *  appear under the name the data uses. */
 export const ICONS: Record<string, LucideIcon> = {
@@ -635,6 +635,10 @@ export const ICONS: Record<string, LucideIcon> = {
   Trash2,
   TrendingDown,
   TrendingUp,
+  /* lucide's canonical name. `AlertTriangle` above is its deprecated
+   * alias and was the only key, so `name="TriangleAlert"` — what the
+   * screens actually write — resolved to nothing and drew nothing. */
+  TriangleAlert,
   Trophy,
   Truck,
   Twitter,

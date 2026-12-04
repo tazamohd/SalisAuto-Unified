@@ -194,7 +194,7 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Transport security": "أمان النقل",
   "HTTPS is enforced with HSTS, a strict Content-Security-Policy, X-Frame-Options and Permissions-Policy headers on every response — checked automatically on every change.": "يُفرض بروتوكول HTTPS مع رؤوس HSTS وسياسة أمان محتوى صارمة (CSP) ورؤوس X-Frame-Options وPermissions-Policy على كل استجابة — ويُتحقق من ذلك تلقائيًا مع كل تغيير.",
   "Role-based permissions": "صلاحيات قائمة على الأدوار",
-  "14 operational roles across 38 permission modules control who can see and act on what — from a technician’s own bay to full administrative access.": "يتحكم 14 دورًا تشغيليًا موزعة على 38 وحدة صلاحيات فيمن يمكنه رؤية كل عنصر والتصرف فيه — من مسار الفني الخاص إلى صلاحية الإدارة الكاملة.",
+  "14 operational roles across 39 permission modules control who can see and act on what — from a technician’s own bay to full administrative access.": "يتحكم 14 دورًا تشغيليًا موزعة على 39 وحدة صلاحيات فيمن يمكنه رؤية كل عنصر والتصرف فيه — من مسار الفني الخاص إلى صلاحية الإدارة الكاملة.",
   "Branch-level access": "الوصول على مستوى الفرع",
   "A multi-branch workshop group scopes data by branch, so a branch user works with that branch’s job cards, inventory and customers, not the whole organisation’s.": "تُحدَّد البيانات حسب الفرع في مجموعات الورش متعددة الفروع، بحيث يعمل مستخدم الفرع مع بطاقات عمل ومخزون وعملاء فرعه فقط، لا مع بيانات المؤسسة بأكملها.",
   "Segregation of duties": "الفصل بين المهام",
@@ -3434,4 +3434,16 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Sign above to send your decision": "وقّع أعلاه لإرسال قرارك",
   "Send decision": "إرسال القرار",
   "Back to tracking": "العودة للتتبع",
+
+  // CustomerApproval — the "send a secure link" panel on the current screen.
+  // The near-twins of these four live in the phase-3 block of shard 3, which
+  // is 0.06 kB under check-bundle's 375 kB chunk budget, so they are appended
+  // here: shard 1 already covers workshop approvals and has room. Terminology
+  // follows those twins — رابط الموافقة, رمز التحقق. (A short hex-shaped
+  // token such as a bare PR reference reads as a colour to check-tokens.)
+  "Approval link copied.": "نُسخ رابط الموافقة.",
+  "Could not send the approval link.": "تعذّر إرسال رابط الموافقة.",
+  "Send the customer a secure link to review and approve on their own phone. They complete the OTP there, so you do not need to wait with them.":
+    "أرسل للعميل رابطًا آمنًا ليراجع ويوافق من جواله. يُكمل رمز التحقق هناك، فلا تحتاج إلى انتظاره معك.",
+  "The message could not be sent. Copy the link and send it yourself.": "تعذّر إرسال الرسالة. انسخ الرابط وأرسله بنفسك.",
 }
