@@ -98,6 +98,10 @@ function blankComments(source) {
 const BLANKED = [
   /className\s*=\s*(?:"[^"]*"|'[^']*'|\{[\s\S]*?\})/g,
   /\bcn\(\s*(?:"[^"]*"|'[^']*'|`[^`]*`)/g,
+  /* A JSX attribute NAME is markup, not copy: `<MobileCardHeader leading={…}>`
+   * names a slot, and no reader ever sees the word. Only the name is blanked —
+   * the attribute's value, and every child, is still scanned. */
+  /(?<=\s)[A-Za-z][\w-]*(?==[{"'])/g,
 ]
 
 /** Replace a match with same-length whitespace, preserving newlines. */
