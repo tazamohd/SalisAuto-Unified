@@ -224,3 +224,21 @@ export async function apiFirstPage(
   const body = (await res.json()) as { rows: { _id: string }[]; page: { total: number; pageSize: number } }
   return { ids: new Set(body.rows.map((row) => row._id)), total: body.page.total, pageSize: body.page.pageSize }
 }
+
+/** How many points the multi-point inspection checklist asks about.
+ *
+ *  The list itself is `CATEGORIES` in `src/screens/workshop/WorkshopInspection.tsx`,
+ *  and the screen derives every count it renders from it — the per-category
+ *  tallies, the "n/m checks recorded" line and the progress badge. So this is
+ *  the one number a spec that walks the whole checklist has to know, and
+ *  naming it here keeps the two live specs that do from each re-typing it.
+ *
+ *  It is 21, not 22: «Coolant» was on the checklist twice, as item 2 under
+ *  Engine & Transmission and again under Fluids & Filters, so the same point
+ *  was asked and answered twice and the board counted it twice. The duplicate
+ *  was removed and the screen followed at once — it reads the list — but these
+ *  specs kept asserting the old total and have failed on it ever since.
+ *  `tests/component/workshop-inspection.test.tsx` pins the composition
+ *  ("0/21 checks recorded"), so a checklist that really does gain or lose a
+ *  point fails there, where the list is the subject, rather than here. */
+export const INSPECTION_CHECK_COUNT = 21
