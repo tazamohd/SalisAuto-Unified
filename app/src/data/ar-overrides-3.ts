@@ -1889,12 +1889,6 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Include line": "تضمين البند",
   "Link expires": "ينتهي الرابط",
   "No approval link": "لا يوجد رابط اعتماد",
-  // Sending the link from the workshop's current-job screen.
-  "Approval link copied.": "تم نسخ رابط الاعتماد.",
-  "Could not send the approval link.": "تعذّر إرسال رابط الاعتماد.",
-  "Send the customer a secure link to review and approve on their own phone. They complete the OTP there, so you do not need to wait with them.":
-    "أرسل إلى العميل رابطًا آمنًا ليراجع ويعتمد من هاتفه. يُدخل رمز التحقق لمرة واحدة هناك، فلا حاجة إلى الانتظار معه.",
-  "The message could not be sent. Copy the link and send it yourself.": "تعذّر إرسال الرسالة. انسخ الرابط وأرسله بنفسك.",
   "No expiry set": "لم يُحدَّد تاريخ انتهاء",
   "No such approval link": "لا يوجد رابط اعتماد بهذا الرمز",
   "Open the link from your SMS or email. The page needs the token in the URL.": "افتح الرابط من الرسالة النصية أو البريد الإلكتروني. تحتاج الصفحة إلى الرمز في الرابط.",
