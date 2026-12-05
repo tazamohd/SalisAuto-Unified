@@ -8,6 +8,13 @@
       "VITE_API_URL": "/api/v1"
     }
   },
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/2030/",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",

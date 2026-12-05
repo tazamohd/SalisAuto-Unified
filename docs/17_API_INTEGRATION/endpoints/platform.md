@@ -10,16 +10,16 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-11-19 · 64 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-30 · 64 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/auth/2fa` | — | token | — | — | 1 | `server/src/auth/factor-routes.ts` |
-| POST | `/api/v1/auth/2fa/confirm` | — | token | — | — | 1 | `server/src/auth/factor-routes.ts` |
-| POST | `/api/v1/auth/2fa/disable` | — | token | — | — | 2 | `server/src/auth/factor-routes.ts` |
-| POST | `/api/v1/auth/2fa/enrol` | — | public | — | — | 2 | `server/src/auth/factor-routes.ts` |
+| GET | `/api/v1/auth/2fa` | — | token | — | — | 2 | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/2fa/confirm` | — | token | — | — | 2 | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/2fa/disable` | — | token | — | — | 3 | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/2fa/enrol` | — | public | — | — | 3 | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/2fa/recovery-codes` | — | token | — | — | — | `server/src/auth/factor-routes.ts` |
-| POST | `/api/v1/auth/2fa/verify` | — | public | — | — | 2 | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/2fa/verify` | — | public | — | — | 3 | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/biometric/challenge` | — | public | — | — | 2 | `server/src/auth/factor-routes.ts` |
 | GET | `/api/v1/auth/biometric/credentials` | — | token | — | — | 1 | `server/src/auth/factor-routes.ts` |
 | DELETE | `/api/v1/auth/biometric/credentials/:id` | — | token | — | — | — | `server/src/auth/factor-routes.ts` |
@@ -40,7 +40,7 @@
 | DELETE | `/api/v1/devices/push-token` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | POST | `/api/v1/devices/push-token` | — | token | — | — | 3 | `server/src/routes/push.ts` |
 | GET | `/api/v1/devices/push-tokens` | — | token | — | — | 1 | `server/src/routes/push.ts` |
-| GET | `/api/v1/feature-flags` | — | token | — | — | 4 | `server/src/routes/feature-flags.ts` |
+| GET | `/api/v1/feature-flags` | — | token | — | — | 6 | `server/src/routes/feature-flags.ts` |
 | GET | `/api/v1/notification-preferences` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | PUT | `/api/v1/notification-preferences/:category` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | DELETE | `/api/v1/org-decisions/:key` | — | token | — | — | 2 | `server/src/routes/org-decisions.ts` |

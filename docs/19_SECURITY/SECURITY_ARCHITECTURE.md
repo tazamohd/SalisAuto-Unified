@@ -1,6 +1,6 @@
 # Security architecture
 
-**Status:** NORMATIVE · **Owner:** Security architect · **Scope:** CURRENT
+**Status:** NORMATIVE · **Owner:** Security architect · **Scope:** CURRENT · **Last reviewed:** 2026-12-03 against `origin/main` 4bb887113 (approval ceilings re-checked against `ROLE_META`; threat-model rows for references and transitions updated)
 
 What protects this system today, which layer each control lives in, and what is not protected. Generated companions to this document — the [RBAC matrix](RBAC_MATRIX.md) and [tenant isolation](TENANT_ISOLATION.md) — carry the data; this one carries the reasoning.
 
@@ -111,13 +111,13 @@ It is also the only role `/auth/switch-role` will act as another one from.
 | Tampering with the audit trail | Database trigger, `UPDATE`/`DELETE` rejected for all roles | Low |
 | Replayed write creating a double effect | Idempotency key with stored response and body hash | Low |
 | Lost update under concurrency | Database-maintained `version` | Low |
-| Orphaned or inconsistent references | Composite, tenant-scoped foreign keys on every money, stock and ownership reference ([ADR-009](../31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md), migrations `0141` and `0142`) | **Medium** — two distinct gaps. (1) 444 of 860 relationships in [`RELATIONSHIP_REGISTRY.json`](../../project-control/RELATIONSHIP_REGISTRY.json) are `INFERRED` and carry no key; the ADR rules most of those out of scope deliberately, but the registry is derived from `schema.ts` alone, so keys that live only in a hand-written migration are under-reported and 416 `DECLARED` is a floor. (2) Every constraint `0141`/`0142` added is `NOT VALID`: new writes are refused from the moment the migration applies, but pre-existing rows were never walked. `VALIDATE CONSTRAINT` is an operator step that has not run on any long-lived database, so the backlog of orphans predating the keys is unmeasured. |
-| Illegal status transition on a financial document | Route-handler checks only, for 17 of 18 lifecycles | **Medium** |
+| Orphaned or inconsistent references | Composite, tenant-scoped foreign keys where [ADR-009](../31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md) requires them (money, stock, ownership); application code elsewhere | **Medium** — about half of all relationships still have no foreign key, including some money, stock and ownership references that predate ADR-009. See the [relationship catalogue](../13_DATA_MODELING/RELATIONSHIP_CATALOG.md). |
+| Illegal status transition on a financial document | Declared `TransitionTable`s enforced server-side (`checkLifecycleTransition`) for every lifecycle reviewed as moving money or stock | **Low** for those; **unassessed** for newer lifecycles with no transition table that have not yet been classified — see [state machines](../12_UML_BPMN_MODELS/STATE_MACHINES.md) |
 | Secret exposure | Secrets by name in `server/.env.example`; no value in the repository or in these documents | Low |
 
 ## 7. What is not covered here
 
-- **Penetration testing.** None has been run against this system, and none is claimed.
-- **Production security monitoring.** No alerting or SIEM integration is configured in this repository.
+- **Penetration testing.** None has been run against this system, and none is claimed. The scope for one is written in [pen-test scope](PENTEST_SCOPE.md); it needs a deployed environment to run against.
+- **Production security monitoring.** Prometheus alert rules, Alertmanager routing and an on-call roster template exist in `deploy/monitoring/` (see [observability](../29_OPERATIONS_DEVOPS/OBSERVABILITY.md) and [on-call](../29_OPERATIONS_DEVOPS/ON_CALL.md)), but nothing is deployed, so no alert can fire today. There is no SIEM integration.
 - **Compliance sufficiency.** This document describes controls. Whether they satisfy a specific regulation is marked `LEGAL_REVIEW_REQUIRED` in `26_LEGAL_COMPLIANCE/`.
 - **Infrastructure and network security.** Documented only as far as `Dockerfile`, `nginx.conf` and the deployment configs show it.

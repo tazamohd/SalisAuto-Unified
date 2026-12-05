@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22",
+  "generatedAt": "2026-12-04",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -2222,10 +2222,7 @@
       ],
       "goldenPaths": [
         "e2e/new-customer-to-paid-invoice.spec.ts",
-        "e2e/customer-estimate-approval.spec.ts",
-        "e2e/insurance-claim.spec.ts",
-        "e2e/customer-portal.spec.ts",
-        "e2e/kiosk.spec.ts"
+        "e2e/insurance-claim.spec.ts"
       ]
     },
     {
@@ -2668,7 +2665,7 @@
         "D-Welcome",
         "D-WorkspaceSelection"
       ],
-      "dataBackedScreens": 8,
+      "dataBackedScreens": 11,
       "entities": [],
       "rules": [],
       "roles": [],

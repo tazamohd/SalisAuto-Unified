@@ -1,6 +1,6 @@
 # Master architecture
 
-**Status:** NORMATIVE · **Owner:** Solution architect · **Scope:** CURRENT unless a section says `TARGET`
+**Status:** NORMATIVE · **Owner:** Solution architect · **Scope:** CURRENT unless a section says `TARGET` · **Last reviewed:** 2026-12-03 against `origin/main` 4bb887113
 
 Everything below describes what is in the repository today. Where an intent differs from the implementation it is in the `TARGET` section at the end and labelled as such. An architecture document that describes an intended component in the present tense is worse than no document, because a reader plans against something that does not exist.
 
@@ -43,7 +43,7 @@ Three properties make it hold:
 - **`FORCE ROW LEVEL SECURITY`.** Without it, the migration role that owns the table silently bypasses every policy.
 - **Narrowing policies are RESTRICTIVE.** Multiple PERMISSIVE policies are OR-ed, so a permissive "branch scope" policy beside a permissive "tenant scope" one would *widen* access — a branch-scoped user would read the whole organization. RESTRICTIVE is AND-ed, which is the behaviour intended.
 
-All 64 tables that need it have RLS enabled and forced. Details in [tenant isolation](../19_SECURITY/TENANT_ISOLATION.md).
+Every tenant-scoped table has RLS enabled and forced, and `node tools/docs/check.mjs` fails if one is added without a policy. The current count and the policy for each table are in [tenant isolation](../19_SECURITY/TENANT_ISOLATION.md).
 
 ### 3.3 Money is an integer
 
@@ -51,9 +51,9 @@ Every money column is `bigint` holding a count of halalas, named `*_halalas`. No
 
 ### 3.4 Describe once, generate the rest
 
-`server/src/registry.ts` describes each of the 52 collections a single time: its table, the permission module that gates it, the columns `?q=` searches, the columns `?sort=` and `?filter[]=` accept, and how a row is presented. `server/src/routes/collections.ts` generates the majority of the API surface from those descriptions — the `GENERATED` rows in `project-control/API_REGISTRY.json`, against the `EXPLICIT` ones written out by hand.
+`server/src/registry.ts` describes each collection a single time: its table, the permission module that gates it, the columns `?q=` searches, the columns `?sort=` and `?filter[]=` accept, and how a row is presented. `server/src/routes/collections.ts` generates the uniform routes from those descriptions — the `GENERATED` rows in `project-control/API_REGISTRY.json`, against the `EXPLICIT` ones written out by hand. The current split is in the [API overview](../17_API_INTEGRATION/API_OVERVIEW.md); today it is roughly half and half.
 
-The reasoning is a claim about people, not about elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. The remaining 131 endpoints are written out because they have behaviour of their own — line items, derived money, idempotency, approval ceilings, OTP.
+The reasoning is a claim about people, not about elegance: a hand-written router per collection guarantees that one of them forgets the soft-delete filter or the permission check. The explicit endpoints are written out because they have behaviour of their own — line items, derived money, idempotency, approval ceilings, OTP, workflow transitions.
 
 ### 3.5 Fail loudly, not quietly
 
@@ -71,29 +71,33 @@ Append-only at the database level: a trigger raises `insufficient_privilege` on 
 | Authorization | Module × action grant, six letters (`v c e d a x`, where `x` is **export**) | `server/src/security/permissions.ts` |
 | Approval | Authority *and* ceiling, not the ceiling alone. Above the ceiling the answer is *escalate*, not *deny* — and the message says so, because "forbidden" sends a user to ask for a permission that would not help. | `server/src/security/approvals.ts` |
 | Segregation of duties | Six enforced pairs: the submitter cannot approve; a technician cannot pass QC on their own repair | `server/src/security/sod.ts`, `packages/contract/src/rules/approvals.ts` |
-| Field redaction | Seven fields hidden from named roles — part cost and margin, labour cost rate, employee salary, supplier purchase price among them | `packages/contract/src/rbac.ts` |
+| Field redaction | Named fields hidden from named roles — part cost and margin, labour cost rate, employee salary, supplier purchase price among them; the full list is in the [RBAC matrix](../19_SECURITY/RBAC_MATRIX.md) | `packages/contract/src/rbac.ts` |
 | Concurrency | Optimistic on `version`, bumped by a database trigger so a hand-written `UPDATE` cannot leave a stale value | `server/drizzle/0001_rls.sql` |
 | Idempotency | Stored response keyed on `(org_id, key, endpoint)`; a replay creates no second business effect | `server/src/http/idempotency.ts` |
 | Validation | Zod schemas from the shared contract, at the boundary | `packages/contract/src/entities/` |
-| Soft delete | `deleted_at`, filtered by the generic router | 63 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | Every table carrying `deleted_at`; see the [data dictionary](../13_DATA_MODELING/DATA_DICTIONARY.md) |
 
 ## 5. Where the architecture is weakest
 
 Stated here rather than left to be discovered.
 
-### 5.1 Referential integrity is not in the database
+### 5.1 Referential integrity is only partly in the database
 
-**103 of 164 relationships have no foreign key.** The 61 that do are almost entirely `org_id`, the tenancy anchor. Every other association between business entities — a job card's customer, an invoice's vehicle, a payment's invoice — is a `varchar(26)` column with no constraint behind it.
+**About half of all relationships have no foreign key.** The exact split is in the [relationship catalogue](../13_DATA_MODELING/RELATIONSHIP_CATALOG.md). Where there is no constraint, the association is a `varchar(26)` column: an orphaned reference is possible and the database will not refuse it, nothing cascades, and a join that assumes a row exists has to handle its absence.
 
-The consequences are real: an orphaned reference is possible and the database will not refuse it; nothing cascades; and a join that assumes a row exists has to handle its absence. This may well be the right trade for a system where deletes are soft and tenancy is enforced by policy, but **it is not recorded as a decision anywhere**. It should be an ADR, and the gap report lists writing one as an action.
+This is now a recorded decision rather than an accident. [ADR-009](../31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md) (accepted) requires a foreign key for any reference that carries **money, stock or ownership**, and requires it to be composite and tenant-scoped — `(org_id, x_id) REFERENCES x (org_id, id)` — so a row can never point at another organization's row. Other references may stay unconstrained, because deletes are soft and tenancy is enforced by policy. What remains is applying the rule to the references it covers that predate it.
 
-### 5.2 Every lifecycle declares its legal transitions
+### 5.2 New lifecycles are not yet classified
 
-All twenty-nine lifecycles that move money or stock — job-card stages, invoices, purchase orders, requisitions, insurance claims, loans, payroll, estimates and the rest — now declare their legal transitions as machine-readable `TransitionTable`s in `packages/contract/src/entities/*.ts`, and the server refuses a move no table declares: `checkLifecycleTransition` (`rules/lifecycles.ts`) governs the generic collection router, and the bespoke transition routes check the same tables. The tables, their statements and their diagrams are generated into `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`. PR-14 is met on this evidence, and the gap report no longer counts it.
+The twenty-nine lifecycles that were reviewed in October as moving money or stock — job-card stages, invoices, purchase orders, requisitions, insurance claims, loans, payroll, estimates and the rest — declare their legal transitions as machine-readable `TransitionTable`s in `packages/contract/src/entities/*.ts`, and the server refuses a move no table declares: `checkLifecycleTransition` (`rules/lifecycles.ts`) governs the generic collection router, and the bespoke transition routes check the same tables.
 
-### 5.3 Most screens are not yet wired to the API
+Since then, new contracts have added lifecycles that list their states but no transitions. Some have been classified as not moving money or stock; about twenty are still `UNASSESSED`. Readiness criterion PR-14 counts every lifecycle without a transition table, so it reads unmet until each one is either given a table or classified. The list, with each lifecycle's classification and guards, is generated into [state machines](../12_UML_BPMN_MODELS/STATE_MACHINES.md).
 
-**About two thirds of the screens read the ported design fixtures rather than the live API.** Every screen renders and every screen has an end-to-end assertion on its content, which is a real achievement — and it is not the same thing as having exchanged a byte with the API under real latency, real errors and real permissions. This is the single largest piece of product work outstanding, and it is measured in `project-control/STATUS.json` rather than asserted here.
+### 5.3 Screens are wired; the proof is not yet in a deployed environment
+
+The screens that read only design fixtures, or showed an honest empty state for lack of a backend, are down to zero (`project-control/STATUS.json`: `mockOnly` and `noBackend` are both 0). About three quarters of all screens are counted as data-backed against the live API. The rest are not mock-only and not missing a backend; they include reference-only pages that hold no records of their own, and screens that depend on hardware or a paid service the project does not yet have (an OBD bridge, a telephony provider and the like — risk R-09 on the [project dashboard](../04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md)). The split is in [production readiness](../30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md) under PR-04.
+
+The weakness has moved from the code to the evidence. Nothing has yet run against a deployed environment: staging on the VPS is written but has never started (see §7), so every claim above rests on the test suites and local runs rather than on a system under real latency, real errors and real permissions.
 
 ## 6. Technology and why
 
@@ -120,8 +124,9 @@ Within this repository's own scope, the open intents are:
 
 | Intent | Status |
 |---|---|
-| Foreign-key constraints, or an ADR recording why there are none | Decision not yet made |
-| Declared transition tables for the financial lifecycles | Done — 29 of 29 declared and enforced (PR-14) |
-| The fixture-backed screens connected to the API | In progress; the bulk of remaining product work |
-| Metrics, tracing and alerting | Not configured in this repository |
+| Foreign-key constraints, or an ADR recording why there are none | Decided — [ADR-009](../31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md); applying it to older money, stock and ownership references is outstanding |
+| Declared transition tables for the financial lifecycles | The 29 reviewed are done and enforced; newer lifecycles await classification (§5.2) |
+| The fixture-backed screens connected to the API | Done — no screen is left without a backend |
+| Staging on the VPS | Written (`deploy/staging/`: Docker Compose, Caddy TLS, deploy, rollback and seeding scripts; `deploy-api-staging.yml`, `staging-db-setup.yml`, `staging-uat-tenant.yml`, `staging-backup-drill.yml`), never successfully run: every dispatch so far has failed at start-up ([DEF-091](../29_OPERATIONS_DEVOPS/GITHUB_ACTIONS_OUTAGE_DEF-091.md)) |
+| Metrics and alerting | Configured, not running: `GET /metrics` serves Prometheus format, and `deploy/monitoring/` holds Prometheus, Alertmanager rules and a Grafana dashboard. See [observability](../29_OPERATIONS_DEVOPS/OBSERVABILITY.md). Distributed tracing is not configured. |
 | Horizontal scaling and a capacity model | No production deployment exists to model against |

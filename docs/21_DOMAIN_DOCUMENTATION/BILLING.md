@@ -12,7 +12,7 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-11-21
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-11-30
 
 ## Purpose and scope
 
@@ -88,9 +88,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | generated | — | 2 |
-| GET | `/api/v1/invoices` | invoices:? | generated | — | 23 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 65 |
-| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 24 |
+| GET | `/api/v1/invoices` | invoices:? | generated | — | 24 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 66 |
+| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 25 |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 9 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | **0** |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 1 |
@@ -105,8 +105,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 6 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 5 |
 | POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 34 |
-| GET | `/api/v1/invoices/export` | invoices:? | generated | — | 20 |
-| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 23 |
+| GET | `/api/v1/invoices/export` | invoices:? | generated | — | 21 |
+| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 24 |
 | GET | `/api/v1/payments` | payments:? | generated | — | 6 |
 | GET | `/api/v1/payments/:id` | payments:? | generated | — | 4 |
 | GET | `/api/v1/payments/:id/history` | payments:v | explicit | — | 1 |
@@ -194,6 +194,14 @@ stateDiagram-v2
 
 **State set only** — states: `open`, `closed`. No transition table is declared; legal moves are whatever the route handlers check.
 
+### `zatcaUnitStatus` (zatca-admin)
+
+**State set only** — states: `csr_generated`, `compliance_issued`, `compliance_checked`, `active`, `revoked`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `zatcaSubmissionStatus` (zatca-admin)
+
+**State set only** — states: `pending`, `done`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -217,7 +225,7 @@ stateDiagram-v2
 
 - **1 of 13 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **1 of 60 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **1 lifecycle (`dailyCloseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **3 lifecycles (`dailyCloseStatus`, `zatcaUnitStatus`, `zatcaSubmissionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **7 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

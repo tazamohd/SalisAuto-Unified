@@ -42,7 +42,7 @@ describe('PublicShell', () => {
     const nav = screen.getAllByRole('navigation', { name: 'Main navigation' })[0]
     const links = Array.from(nav.querySelectorAll('a')).map((a) => a.getAttribute('href'))
     expect(links).toEqual([
-      '/public-portal/landing',
+      '/',
       '/public-portal/about',
       '/public-portal/industries',
       '/public-portal/integrations',

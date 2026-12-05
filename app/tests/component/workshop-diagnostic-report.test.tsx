@@ -1,12 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import { DiagnosticReport } from '@/screens/workshop/DiagnosticReport'
-import {
-  removeFixtureRows,
-  repository,
-  seedFixtureRows,
-  type Collection,
-} from '@/data/repository'
+import { repository, type Collection } from '@/data/repository'
+import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { setViewportWidth } from '@/test-setup'
 import { arabic, renderWithProviders } from '../helpers/render'
 

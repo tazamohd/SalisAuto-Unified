@@ -189,7 +189,7 @@ export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
   purchaseOrders: 1,
   /** Warehouse zones (BLK-004) — **zero extras, deliberately.** Unlike every
    *  other new BLK-004 table, the six zones are a fixture the app itself ships
-   *  (`WAREHOUSE_ZONE_FIXTURE` in `app/src/data/repository.ts`), because
+   *  (`WAREHOUSE_ZONE_FIXTURE` in `app/src/data/repository/mock.ts`), because
    *  Golden Path 7 asserts a real numeric utilisation per zone in a build with
    *  no API at all. The seed below inserts exactly those six rows, in that
    *  order, so `tests/seed-fidelity.test.ts` and
@@ -199,7 +199,7 @@ export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
   /** Training courses (BLK-004) — **zero extras, deliberately**, for the same
    *  reason as the warehouse zones above: the eight courses are a fixture the
    *  app itself ships (`TRAINING_COURSE_FIXTURE` in
-   *  `app/src/data/repository.ts`), because Golden Path 14 asserts the catalogue
+   *  `app/src/data/repository/mock.ts`), because Golden Path 14 asserts the catalogue
    *  contains `Workplace Safety Essentials` in a build with no API at all. The
    *  seed inserts exactly those eight rows, in that order, so
    *  `tests/seed-fidelity.test.ts` and `tests/repository-swap.test.ts` compare
@@ -250,7 +250,7 @@ export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
  *  away yet (`zone_code` null), which `InternalWarehouse.tsx` reports as
  *  unassigned stock rather than dropping from the zone totals.
  *
- *  Mirrored by `PART_ZONE_CODES` in `app/src/data/repository.ts`, whose fixture
+ *  Mirrored by `PART_ZONE_CODES` in `app/src/data/repository/mock.ts`, whose fixture
  *  build must agree with this one row for row; `tests/repository-swap.test.ts`
  *  compares them. */
 const PART_ZONE_CODES: Readonly<Record<string, string>> = {
@@ -612,7 +612,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
    * shop zones, not invented people or customers), and nothing else is.
    *
    * These rows must stay identical, and in this order, to
-   * `WAREHOUSE_ZONE_FIXTURE` in `app/src/data/repository.ts` — the app ships
+   * `WAREHOUSE_ZONE_FIXTURE` in `app/src/data/repository/mock.ts` — the app ships
    * the same six zones as its no-API fixture, because Golden Path 7 asserts a
    * real per-zone utilisation in a build with no API. `tests/
    * seed-fidelity.test.ts` and `tests/repository-swap.test.ts` compare the two
@@ -657,7 +657,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
       /* Where this part is actually racked (BLK-004). This is what makes
        * `InternalWarehouse.tsx`'s item counts and utilisation derived rather
        * than typed in: the zone's count is these rows, counted. Mirrored by
-       * `PART_ZONE_CODES` in `app/src/data/repository.ts`, which
+       * `PART_ZONE_CODES` in `app/src/data/repository/mock.ts`, which
        * `tests/repository-swap.test.ts` compares against this. */
       zoneCode: PART_ZONE_CODES[p.sku] ?? null,
     })
@@ -1349,7 +1349,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
    * record them, because they are counted from the enrolments below.
    *
    * These rows must stay identical, and in this order, to
-   * `TRAINING_COURSE_FIXTURE` in `app/src/data/repository.ts`: the app ships the
+   * `TRAINING_COURSE_FIXTURE` in `app/src/data/repository/mock.ts`: the app ships the
    * same eight courses as its no-API fixture, because Golden Path 14 asserts the
    * catalogue contains `Workplace Safety Essentials` in a build with no API.
    * `tests/seed-fidelity.test.ts` and `tests/repository-swap.test.ts` compare the

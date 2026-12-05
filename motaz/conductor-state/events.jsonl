@@ -18,6 +18,10 @@
 {"head":"1a24fac892faed86aa1301ea2e9c987ccd0132dc","at":"2026-11-18T05:58:01.8725092Z","kind":"snapshot-changed"}
 {"kind":"snapshot-changed","at":"2026-11-19T06:05:15.0545229Z","head":"716b817cd0050455f2695042695a3b4a374e96f6"}
 {"head":"6c44cda6bea16d06f0ce5ae4638e707f8c7df7e9","at":"2026-11-23T05:58:06.3813121Z","kind":"snapshot-changed"}
+{"at":"2026-11-24T18:31:46.2409541Z","kind":"snapshot-changed","head":"be9c86de1029da116a1f0110575b1c0f322960fa"}
+{"head":"97a5dbb05554b412613de468190ab20ed7790c70","at":"2026-11-25T06:01:21.4174409Z","kind":"snapshot-changed"}
+{"head":"97a5dbb05554b412613de468190ab20ed7790c70","at":"2026-11-26T05:58:17.5688038Z","kind":"snapshot-changed"}
+{"head":"97a5dbb05554b412613de468190ab20ed7790c70","kind":"snapshot-changed","at":"2026-11-29T06:04:44.1993994Z"}
 {"at":"2026-12-01T01:46:28.4186254Z","head":"6c5e47deb4c9dfd8e12bd17e0f8acea6cbcd8912","kind":"snapshot-changed"}
 {"kind":"snapshot-changed","head":"6c5e47deb4c9dfd8e12bd17e0f8acea6cbcd8912","at":"2026-12-01T05:55:29.9434044Z"}
 {"head":"6c5e47deb4c9dfd8e12bd17e0f8acea6cbcd8912","at":"2026-12-02T05:59:27.8049666Z","kind":"snapshot-changed"}

@@ -85,6 +85,7 @@ Rules:
 
 ## Always
 - Before finishing, from `app/`: `npm run gates && npm run typecheck && npm test`. From `server/` and `packages/contract/`: `npm run typecheck && npm test`. Fix red; report real output.
+- Then, from the repo root: `node tools/docs/generate.mjs` and `node tools/docs/check.mjs` (must print PASSED). Leave the regenerated `docs/` and `project-control/` files in the working tree with your change. If your change alters something an authored document states (executive summary, master or security architecture, an ADR), update that document and its `**Last reviewed:**` date. Never hand-edit a file whose first line says GENERATED FILE.
 - Do not run `git add`, `git commit` or `git push`. Leave changes in the working tree for the orchestrator.
 - Do not add dependencies. Do not edit `project-control/BASELINE.json`. Do not touch `.env*` or secrets; the only exception is adding variable NAMES (no values) to `.env.example`.
 

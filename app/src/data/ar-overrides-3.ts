@@ -513,6 +513,14 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Rows with problems": "الصفوف التي بها مشكلات",
   "Import from CSV": "استيراد من ملف CSV",
   "What to import": "ما الذي تريد استيراده",
+  "Ready-made templates": "قوالب جاهزة",
+  "Standard wording for an invoice, a quotation and a job order. Add one, then edit it into your own terms.": "صيغة أساسية للفاتورة وعرض السعر وأمر العمل. أضف قالبًا ثم عدّله ليوافق شروطك.",
+  "Each is added as a draft. Replace every part in [square brackets] with your own terms. Your logo, colours, stamp and signature come from Brand Identity, and your registered name and VAT number are printed automatically.": "يُضاف كل قالب كمسودة. استبدل كل ما بين [قوسين مربعين] بشروطك. الشعار والألوان والختم والتوقيع تأتي من هوية العلامة، واسمك المسجّل ورقمك الضريبي يُطبعان تلقائيًا.",
+  "Template added as a draft": "أُضيف القالب كمسودة",
+  "The template could not be added": "تعذّرت إضافة القالب",
+  "Added": "أُضيف",
+  "Create the first one, or add a ready-made one below.": "أنشئ أول قالب، أو أضف قالبًا جاهزًا من الأسفل.",
+  "Parts in square brackets still to replace with your own terms:": "أجزاء بين قوسين مربعين ما زالت بحاجة إلى استبدالها بشروطك:",
   "Accepted columns:": "الأعمدة المقبولة:",
   "Money is in halalas (18.40 SAR is 1840). Up to this many rows per file:": "المبالغ بالهللات (18.40 ريال = 1840). الحد الأقصى للصفوف في الملف:",
   "Check file (dry run)": "فحص الملف (تشغيل تجريبي)",
@@ -3458,6 +3466,14 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Repair starts once the customer signs.": "يبدأ الإصلاح بعد توقيع العميل.",
   "Could not copy the link. Select it and copy it yourself.": "تعذّر نسخ الرابط. حدّده وانسخه يدويًا.",
   "Could not send the approval link": "تعذّر إرسال رابط الموافقة",
+  // CustomerApproval — the send-a-link flow added by PR 350; these four
+  // reached main untranslated, which is why check-i18n was red on main.
+  "Approval link copied.": "نُسخ رابط الموافقة.",
+  "Could not send the approval link.": "تعذّر إرسال رابط الموافقة.",
+  "Send the customer a secure link to review and approve on their own phone. They complete the OTP there, so you do not need to wait with them.":
+    "أرسل إلى العميل رابطًا آمنًا ليراجع ويعتمد من هاتفه. يُكمل رمز التحقق هناك، فلا حاجة لانتظاره معك.",
+  "The message could not be sent. Copy the link and send it yourself.":
+    "تعذّر إرسال الرسالة. انسخ الرابط وأرسله بنفسك.",
   "Link copied": "نُسخ الرابط",
   "Repair starts once the shop has approved the estimate and the customer has signed it.":
     "يبدأ الإصلاح بعد اعتماد الورشة لعرض السعر وتوقيع العميل عليه.",
