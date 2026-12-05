@@ -182,7 +182,12 @@ export function RolesPermissions() {
           {roleName} · {visibleCount} {t('of')} {MODULES.length} {t('modules')}
         </span>
       </h2>
-      <div className="overflow-x-auto">
+      <div
+        role="region"
+        aria-label={t('Permission Matrix')}
+        tabIndex={0}
+        className="overflow-x-auto rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
+      >
         <table className="w-full min-w-[420px] border-collapse text-[13px]">
           <thead>
             <tr>
