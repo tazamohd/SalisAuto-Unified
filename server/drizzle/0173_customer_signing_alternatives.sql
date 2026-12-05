@@ -14,6 +14,13 @@
 --      migration is `sms` (estimate-otp.ts, public-approval.ts).
 --   3. `customer_pins` and `customer_pin_devices`: the customer's hashed PIN
 --      with its lockout state, and the devices trusted for PIN sign-in.
+--      `lock_count` counts fifteen-minute locks since the PIN was last set;
+--      the third sets `reset_required`, after which the PIN does nothing until
+--      it is set again with a fresh code. `locked_attempts` counts tries made
+--      while locked or awaiting reset (each is also audited).
+--   4. An FK from the on-behalf signer to `users`, tenant-composite like
+--      every other user reference (0142), so the signer is a real account of
+--      the same organization.
 --
 -- RLS on the two new tables: `p_tenant` as everywhere, and every restrictive
 -- policy narrows the row to the principal's own account — `user_id =
@@ -28,6 +35,11 @@ ALTER TABLE "estimates" ADD COLUMN IF NOT EXISTS "customer_signed_by_user_id" va
 ALTER TABLE "estimates" ADD COLUMN IF NOT EXISTS "customer_signature_note" varchar(500);
 --> statement-breakpoint
 ALTER TABLE "estimates" ADD COLUMN IF NOT EXISTS "customer_signature_method" varchar(16);
+--> statement-breakpoint
+DO $$ BEGIN
+  ALTER TABLE "estimates" ADD CONSTRAINT "estimates_customer_signed_by_user_fk"
+    FOREIGN KEY ("org_id","customer_signed_by_user_id") REFERENCES "public"."users"("org_id","id") ON DELETE restrict ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
 ALTER TABLE "estimates" ADD CONSTRAINT "estimates_customer_signature_channel_ck" CHECK (
   "customer_signature_channel" IS NULL
@@ -65,7 +77,11 @@ CREATE TABLE IF NOT EXISTS "customer_pins" (
 	"pin_hash" text NOT NULL,
 	"failed_attempts" integer DEFAULT 0 NOT NULL,
 	"locked_until" timestamp with time zone,
+	"lock_count" integer DEFAULT 0 NOT NULL,
+	"locked_attempts" integer DEFAULT 0 NOT NULL,
+	"reset_required" boolean DEFAULT false NOT NULL,
 	CONSTRAINT "customer_pins_failed_attempts_ck" CHECK ("failed_attempts" >= 0),
+	CONSTRAINT "customer_pins_lock_count_ck" CHECK ("lock_count" >= 0 AND "locked_attempts" >= 0),
 	CONSTRAINT "customer_pins_argon2id_ck" CHECK ("pin_hash" LIKE '$argon2id$%')
 );
 --> statement-breakpoint

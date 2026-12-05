@@ -1444,6 +1444,13 @@ export const estimates = pgTable(
     /* ADR-009 (`drizzle/0137`): legal composite FK target for
      *  `invoices.estimate_id`, `estimate_lines` and `declined_jobs`. */
     orgScopedId: uniqueIndex('estimates_org_id_key').on(t.orgId, t.id),
+    /* 0173: the staff member who signed on the customer's behalf is an
+     *  account of this organization. */
+    customerSignedBy: foreignKey({
+      name: 'estimates_customer_signed_by_user_fk',
+      columns: [t.orgId, t.customerSignedByUserId],
+      foreignColumns: [users.orgId, users.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -6075,6 +6082,12 @@ export const customerPins = pgTable(
     pinHash: text('pin_hash').notNull(),
     failedAttempts: integer('failed_attempts').notNull().default(0),
     lockedUntil: timestamp('locked_until', { withTimezone: true }),
+    /** Locks since the PIN was last set; the third sets `resetRequired`. */
+    lockCount: integer('lock_count').notNull().default(0),
+    /** Tries made while locked or awaiting reset — counted and audited. */
+    lockedAttempts: integer('locked_attempts').notNull().default(0),
+    /** After repeated locks the PIN does nothing until set again with a code. */
+    resetRequired: boolean('reset_required').notNull().default(false),
   },
   (t) => ({
     byUser: uniqueIndex('customer_pins_user_idx').on(t.userId),
