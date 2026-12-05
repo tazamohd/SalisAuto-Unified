@@ -251,6 +251,23 @@ describe('setting a PIN', () => {
 })
 
 describe('signing an estimate with the PIN', () => {
+  it('signs with the `_version` and `totalHalalas` the customer’s own estimate read returns', async () => {
+    const bearer = await ahmedToken()
+    const estimate = await cloneEstimate(handle, ahmed.customerId)
+    const read = await call('GET', `/estimates/${estimate.code}`, bearer)
+    expect(read.statusCode, read.body).toBe(200)
+    const row = read.json() as { _version: number; totalHalalas: number; version?: unknown }
+    /* The row metadata is underscore-prefixed (`present.ts` `meta`); there is no bare `version`. */
+    expect(row._version).toBe(estimate.version)
+    expect(row).not.toHaveProperty('version')
+    const signed = await call('POST', `/estimates/${estimate.id}/sign-with-pin`, bearer, {
+      pin: PIN,
+      totalHalalas: row.totalHalalas,
+      version: row._version,
+    })
+    expect(signed.statusCode, signed.body).toBe(200)
+  })
+
   it('signs at the total the customer saw — channel pin, no challenge, status untouched', async () => {
     const jobId = await isolatedJobCard(handle)
     const estimate = await cloneEstimate(handle, ahmed.customerId, { jobCardId: jobId })
