@@ -4,6 +4,10 @@
  *  - An invite link is a bearer secret: a tampered one previews and accepts as
  *    nothing (404 / 400), and the preview discloses only what the invitee
  *    needs to see.
+ *  - The preview and the acceptance name the membership — the organization's
+ *    display name and the assigned role — and nothing else about the
+ *    organization; an acceptance creates exactly one account, and a repeat,
+ *    a race or an expired link creates none.
  *  - Portal access is granted per tenant: another organization's customer id
  *    is 404, and the account an accepted portal invite produces is bound to
  *    exactly that customer.
@@ -12,11 +16,15 @@
  *    minting anything.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { and, eq, isNull, sql } from 'drizzle-orm'
 import { decodeJwt } from 'jose'
 import type { FastifyInstance } from 'fastify'
+import postgres from 'postgres'
 import { buildApp } from '../src/app'
+import { withAuthPlane } from '../src/auth/context'
 import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
 import { createDb, type DbHandle } from '../src/db/client'
+import { auditLog, organizations, users } from '../src/db/schema'
 import type { Env } from '../src/env'
 import { resetDatabase, SEED } from './harness'
 import { fill } from './route-client'
@@ -138,6 +146,177 @@ describe('a staff invitation, end to end', () => {
   })
 })
 
+describe('the membership an invitation creates', () => {
+  /* The seeded primary organization (`scripts/seed.ts`): its display name is
+   * what every preview and acceptance below must say, and its slug, tax
+   * number and plan are what none of them may. */
+  const ORG = { id: SEED.orgId, name: 'SALIS AUTO Riyadh', slug: 'salis-riyadh', vat: '300123456700003' }
+
+  /** The account rows an address has in one tenant, read from the database
+   *  as the application role on the platform scope — never through the API —
+   *  so the count and the state are PostgreSQL's and not a presenter's. */
+  async function accounts(email: string, orgId: string = ORG.id) {
+    return withAuthPlane(handle.db, async (tx) =>
+      tx
+        .select({
+          id: users.id,
+          role: users.role,
+          status: users.status,
+          customerId: users.customerId,
+          hasPassword: sql<boolean>`${users.passwordHash} is not null`,
+        })
+        .from(users)
+        .where(and(eq(users.email, email), eq(users.orgId, orgId), isNull(users.deletedAt))),
+    )
+  }
+
+  /** The `invite_accepted` entries on record for one account. */
+  async function acceptances(userId: string) {
+    const rows = await withAuthPlane(handle.db, async (tx) =>
+      tx
+        .select({ id: auditLog.id })
+        .from(auditLog)
+        .where(
+          and(
+            eq(auditLog.entity, 'user'),
+            eq(auditLog.entityId, userId),
+            sql`${auditLog.after}->>'event' = 'invite_accepted'`,
+          ),
+        ),
+    )
+    return rows.length
+  }
+
+  /** Ages the invite's challenge past its expiry, as time would. On the
+   *  admin connection: the application role holds no UPDATE grant on
+   *  `otp_challenges` (0172), so this is the test moving the clock, not a
+   *  capability anything in the product has. */
+  async function expire(token: string) {
+    const admin = postgres(env.DATABASE_ADMIN_URL ?? env.DATABASE_URL, { max: 1, onnotice: () => {} })
+    try {
+      await admin`update otp_challenges set expires_at = now() - interval '1 minute' where id = ${token.slice(0, token.indexOf('.'))}`
+    } finally {
+      await admin.end({ timeout: 5 })
+    }
+  }
+
+  it('names the organization and the assigned role on the preview, and nothing else about the organization', async () => {
+    const email = `preview-membership-${Date.now()}@salisauto.sa`
+    const token = await inviteStaff(email)
+
+    const preview = await call('GET', '/api/v1/auth/invite/:token', { token })
+    expect(preview.status, preview.text).toBe(200)
+    expect(preview.body).toEqual({
+      name: 'Lifecycle Hire',
+      email,
+      membership: { organizationName: ORG.name, organizationNameAr: null, role: 'advisor' },
+    })
+    /* Not the sign-in slug, the tax number, the plan, or a neighbour. */
+    for (const undisclosed of [ORG.slug, ORG.vat, 'enterprise', 'Neighbouring Garage', SEED.orgId]) {
+      expect(preview.text, undisclosed).not.toContain(undisclosed)
+    }
+    /* A preview consumes nothing: the account is still pending, with no credential. */
+    const [waiting] = await accounts(email)
+    expect(waiting).toMatchObject({ status: 'pending', hasPassword: false, role: 'advisor' })
+  })
+
+  it('accepts into exactly one membership, with the organization and role the database holds', async () => {
+    const email = `one-membership-${Date.now()}@salisauto.sa`
+    const token = await inviteStaff(email)
+
+    const accepted = await call('POST', '/api/v1/auth/invite/:token/accept', { token }, { password: PASSWORD })
+    expect(accepted.status, accepted.text).toBe(200)
+    expect(accepted.body.membership).toEqual({
+      organizationName: ORG.name,
+      organizationNameAr: null,
+      role: 'advisor',
+    })
+
+    /* Exactly one account for that address in that tenant, active, with a
+     * password, holding the role the answer named. */
+    const rows = await accounts(email)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ status: 'active', hasPassword: true, role: 'advisor' })
+
+    /* …and the organization the answer named is the one the row belongs to. */
+    const [organization] = await withAuthPlane(handle.db, async (tx) =>
+      tx
+        .select({ name: organizations.name, nameAr: organizations.nameAr })
+        .from(organizations)
+        .where(eq(organizations.id, ORG.id)),
+    )
+    expect(organization.name).toBe(accepted.body.membership.organizationName)
+    expect(await acceptances(rows[0].id)).toBe(1)
+
+    /* The session the new credential opens carries the same two facts. */
+    const signedIn = await call('POST', '/api/v1/auth/login', {}, { email, password: PASSWORD })
+    expect(signedIn.status, signedIn.text).toBe(200)
+    const claims = decodeJwt(signedIn.body.accessToken) as Record<string, unknown>
+    expect(claims).toMatchObject({ role: 'advisor', org_id: ORG.id })
+  })
+
+  it('a repeat acceptance writes nothing and answers as an invalid link', async () => {
+    const email = `repeat-${Date.now()}@salisauto.sa`
+    const token = await inviteStaff(email)
+    expect((await call('POST', '/api/v1/auth/invite/:token/accept', { token }, { password: PASSWORD })).status).toBe(200)
+    const [before] = await accounts(email)
+    expect(await acceptances(before.id)).toBe(1)
+
+    const again = await call('POST', '/api/v1/auth/invite/:token/accept', { token }, { password: 'a-different-long-password' })
+    expect(again.status, again.text).toBe(400)
+    expect(again.body.error.message).toBe('That invite link is invalid or has expired.')
+    expect(again.text).not.toContain('membership')
+
+    /* Still one account, still the first password, nothing new on record. */
+    const rows = await accounts(email)
+    expect(rows).toHaveLength(1)
+    expect(rows[0].id).toBe(before.id)
+    expect((await call('POST', '/api/v1/auth/login', {}, { email, password: PASSWORD })).status).toBe(200)
+    expect((await call('POST', '/api/v1/auth/login', {}, { email, password: 'a-different-long-password' })).status).toBe(401)
+    expect(await acceptances(before.id)).toBe(1)
+  })
+
+  it('two acceptances of the same link at once leave one membership', async () => {
+    const email = `race-${Date.now()}@salisauto.sa`
+    const token = await inviteStaff(email)
+
+    const [first, second] = await Promise.all([
+      call('POST', '/api/v1/auth/invite/:token/accept', { token }, { password: PASSWORD }),
+      call('POST', '/api/v1/auth/invite/:token/accept', { token }, { password: PASSWORD }),
+    ])
+    const statuses = [first.status, second.status].sort()
+    expect(statuses, `${first.text} ${second.text}`).toEqual([200, 400])
+    expect([first, second].find((r) => r.status === 200)?.body.membership.role).toBe('advisor')
+
+    const rows = await accounts(email)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ status: 'active', role: 'advisor' })
+    expect(await acceptances(rows[0].id)).toBe(1)
+  })
+
+  it('an expired invitation previews and accepts as nothing, and creates no membership', async () => {
+    const email = `expired-${Date.now()}@salisauto.sa`
+    const token = await inviteStaff(email)
+    await expire(token)
+
+    const preview = await call('GET', '/api/v1/auth/invite/:token', { token })
+    expect(preview.status, preview.text).toBe(404)
+    expect(preview.text).not.toContain('membership')
+
+    const accepted = await call('POST', '/api/v1/auth/invite/:token/accept', { token }, { password: PASSWORD })
+    expect(accepted.status, accepted.text).toBe(400)
+    expect(accepted.body.error.message).toBe('That invite link is invalid or has expired.')
+
+    /* The pending account the invitation created is still exactly that:
+     * pending, with no password, so no credential and no membership exist. */
+    const rows = await accounts(email)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ status: 'pending', hasPassword: false })
+    expect(await acceptances(rows[0].id)).toBe(0)
+    expect((await call('POST', '/api/v1/auth/login', {}, { email, password: PASSWORD })).status).toBe(401)
+  })
+})
+
 describe('customer portal access', () => {
   async function customerWithEmail(email: string, token: string) {
     const created = await call(
@@ -169,7 +348,15 @@ describe('customer portal access', () => {
     expect(granted.body.user.role).toBe('customer')
 
     const invite = codes.codeFor(email) as string
-    expect((await call('POST', '/api/v1/auth/invite/:token/accept', { token: invite }, { password: PASSWORD })).status).toBe(200)
+    const accepted = await call('POST', '/api/v1/auth/invite/:token/accept', { token: invite }, { password: PASSWORD })
+    expect(accepted.status, accepted.text).toBe(200)
+    /* The acceptance names the customer membership it wrote: the garage the
+     * customer record belongs to, and `customer` — never a staff role. */
+    expect(accepted.body.membership).toEqual({
+      organizationName: 'SALIS AUTO Riyadh',
+      organizationNameAr: null,
+      role: 'customer',
+    })
     const signedIn = await call('POST', '/api/v1/auth/login', {}, { email, password: PASSWORD })
     expect(signedIn.status, signedIn.text).toBe(200)
     const claims = decodeJwt(signedIn.body.accessToken) as Record<string, unknown>
