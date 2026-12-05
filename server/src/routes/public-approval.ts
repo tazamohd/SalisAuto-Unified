@@ -563,6 +563,12 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
           customerSignedAt: signedAt,
           customerSignatureChannel: 'sms',
           customerSignatureChallengeId: body.data.challengeId,
+          /* The customer's own signature: nothing a staff member recorded on
+           * their behalf survives it (0173's CHECK pairs these with
+           * `staff_on_behalf` only). */
+          customerSignedByUserId: null,
+          customerSignatureNote: null,
+          customerSignatureMethod: null,
           updatedBy: link.createdBy,
         }
 
