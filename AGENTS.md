@@ -2,6 +2,68 @@
 
 You are working in a git worktree of SalisAuto-Unified. Work only on the task you were given.
 
+## If you are a general-purpose agent
+
+The `agency-*` roster and every other non-`salis-*` agent is deep in its craft and knows
+nothing about this repository. That combination is the main way good advice breaks this
+codebase, so read this section before writing anything. The full map of which agency agent
+to use for which SALIS job is `docs/orchestration/AGENCY-AGENTS.md`.
+
+Six rules where the industry default is a CI failure here:
+
+1. **Blue and orange only.** Success is blue, warning and error are orange, plus an icon and
+   text. Green, red, yellow, teal, purple and pink are forbidden brand-wide. Every dashboard
+   and design guide in existence recommends status green and error red; both fail
+   `check-tokens.mjs`, which classifies each hex by hue band.
+2. **Never raise a ratchet.** `project-control/BASELINE.json` pins `inlineTokens` at 3. It may
+   fall, never rise. Raising it to admit new code is always the wrong fix — use the token.
+3. **Logical CSS only.** `ps-`/`pe-`, `ms-`/`me-`, `start-`/`end-`. A physical `pl-` or `left-`
+   silently breaks the mirrored Arabic layout, so a gate fails on it instead.
+4. **Every string goes through `t()`,** `aria-label` included, and every key needs an Arabic
+   translation. Two gates check this.
+5. **Money is `bigint` halalas.** `SAR 18.40` is `1840`. Never `numeric`, never a float, never
+   a currency in a column. Timestamps are `timestamptz`.
+6. **A cross-tenant read is 404, never 403.** RLS is the security boundary; a 403 confirms the
+   record exists, which is the fact isolation protects. A `WHERE` clause never replaces a policy.
+
+Finish by routing through the specialist that owns the gate: `salis-gate-keeper` for anything
+under `app/src`, `salis-db-guard` for schema, migrations, RLS or money, `salis-sweeps` and
+`salis-acceptance` before a screen is called done. Their verdict beats your own.
+
+When a guide, audit or recommendation of yours conflicts with what the code does, investigate
+before complying, and say which you followed. Never weaken a test to get green.
+
+## Goal cascade (`.salis/goals.json`)
+
+This repo's work is organised by a goal cascade kept in `.salis/goals.json`, exported from the
+SALIS Goal Control console. Read it at the start of every task. The prose version, with
+departments, waves and handoffs, is `docs/orchestration/AGENCY-AGENT-PLAN.md`.
+
+Structure: `nodes` is keyed by ID — 147 of them.
+- `G` — the goal: Ship SALIS AUTO.
+- `SC1`…`SC5` — ship conditions: what must be true before release.
+- `O1`…`O7` — business objectives: what the product must do for a workshop.
+- `D1`…`D13` — department goals. `up` lists the SC/O IDs each serves. `D13`
+  (Adjacent & Off-Stack) has an empty `up` on purpose: off-stack work serves no ship
+  condition and no objective. That is correct, not a gap.
+- `A001`…`A121` — agent charters. `up` holds the one department ID.
+
+Each node has `lvl`, `title`, `desc`, `owner`, `status`, `up`.
+Allowed `status` values: `todo`, `active`, `risk`, `done`.
+
+Rules:
+1. Before starting work, name the agent charter (A-ID) it serves. If none fits, say so and
+   stop to ask; don't invent IDs.
+2. When you start work on a charter, set its `status` to `active`.
+3. When its work is merged and verified (tests pass, build green), set it to `done`.
+4. If you hit a blocker, set it to `risk` and append a one-line reason to its `desc`.
+5. Only change `status` and `desc` of charters you worked on. Never edit `lvl`, `up`, titles,
+   or any SC, O, D or G node; those are set in the console.
+6. Mark an SC as met only when the human asks you to, with evidence.
+7. Keep the file valid JSON, 2-space indented, and keep `"format": "salis-goals"`.
+8. Leave the edited `.salis/goals.json` in the working tree alongside the work it describes.
+   You do not commit it — the same rule as every other file here.
+
 ## Layout
 - `app/` React 18 + Vite 6 + Capacitor 8 (own package.json)
 - `server/` Fastify 5 + Drizzle + Postgres 16 (own package.json), migrations in `server/drizzle`

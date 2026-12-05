@@ -22,8 +22,8 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | e2e covered | 471 |
 | content asserted | 471 |
 | rendered without assertion | 0 |
-| has loading state | 347 |
-| has error state | 341 |
+| has loading state | 348 |
+| has error state | 342 |
 | has empty state | 351 |
 | has success state | 95 |
 | axe swept | 471 |
@@ -33,8 +33,8 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | rtl hazards | 0 |
 | golden paths | 23 |
 | golden paths measured | yes |
-| golden paths passing | 20 |
-| golden paths failing | 3 |
+| golden paths passing | 23 |
+| golden paths failing | 0 |
 | golden paths unwritten | 0 |
 | crud create | 74 |
 | crud read | 234 |

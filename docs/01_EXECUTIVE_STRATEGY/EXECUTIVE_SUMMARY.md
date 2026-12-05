@@ -49,7 +49,7 @@ The live figures are in [the documentation status](../00_DOCUMENT_CONTROL/DOCUME
 Three other gaps matter:
 
 - **Endpoint-to-test matching is not complete.** A small set of endpoints has no spec file naming its path — over-reported by indirect coverage, but still the number to drive to zero before claiming every endpoint is exercised.
-- **Release evidence is not produced yet.** Ten of the fourteen release gates are uncheckable — the server suite has never run in the certification environment, no backup/restore drill has been executed, and staging does not exist. The code is ahead of the proof.
+- **Release evidence is not produced yet.** Ten of the fourteen release gates are uncheckable — the server suite has never run in the certification environment, and no backup/restore drill has been executed. The code is ahead of the proof. Staging, however, *does* exist, and an earlier revision of this document was wrong to say otherwise: `https://api.salisauto.app` answered `/health` with `200 {"status":"ok"}` when checked on 2026-12-04, with every other path returning `401`. It runs on our own VPS — Caddy TLS in front of the api container, `/opt/salis/staging` on the box — deployed by the *Deploy API to staging VPS* workflow and first verified on 2026-11-19. What blocks the drill is configuration, not provisioning: `STAGING_DATABASE_ADMIN_URL` and `STAGING_DATABASE_URL` still hold the truncated DEF-092 values from 2026-10-14, so the backup-drill workflow fails at its own guard, and `STAGING_AUTO_DEPLOY` is unset, so the box drifts behind `main`. Secrets are write-only; only the owner can set them.
 - **Referential integrity is not in the database.** Most relationships are naming-convention links with no constraint behind them. Orphaned references are possible and nothing cascades. This may be the right trade — deletes are soft, tenancy is enforced by policy — but the foreign-key position is being settled now: constraints, or an ADR recording why not.
 
 The full list, with evidence for each, is in [production readiness](../30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md) — **12 of 15 criteria are met**, and the number is generated, not maintained by hand.
@@ -67,7 +67,7 @@ Market sizing, pricing and financial projections are likewise absent rather than
 1. The 115 capabilities still showing honest empty states connected to real collections and exercised against them.
 2. Endpoint test coverage driven to every endpoint, and the server suite producing certification artefacts in CI.
 3. The foreign-key position settled: constraints added, or an ADR recording why not.
-4. Staging provisioned and a backup/restore drill executed, so the recovery claim has evidence.
+4. A backup/restore drill executed against the staging VPS, so the recovery claim has evidence. Provisioning is already done; the stale `STAGING_DATABASE_*` secrets are what stand in the way.
 5. The requirements baseline countersigned by the product owner, so "does it do what was asked" carries a signature.
 
 ## Where to go next

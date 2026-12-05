@@ -800,7 +800,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Weighted": "مرجّح",
   "Weighted Forecast": "التوقعات المرجّحة",
   "Workshop Equipment Upgrade": "ترقية معدات الورشة",
-  "This deployment has no organization directory to select from. Nothing is shown here rather than invented organizations.": "لا يتضمن هذا النشر دليل مؤسسات للاختيار منه. لا يُعرض شيء هنا بدلاً من اختلاق مؤسسات.",
   "Draft orders": "مسودات الطلبات",
   "New Rule": "قاعدة جديدة",
   "Parts Auto-Reorder": "إعادة الطلب التلقائي للقطع",
@@ -4937,4 +4936,34 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Please enter a message.": "يُرجى كتابة رسالة.",
   "Please choose a preferred date.": "يُرجى اختيار التاريخ المفضل.",
   "Please choose a preferred time.": "يُرجى اختيار الوقت المفضل.",
+  // ── Invite Acceptance · the membership an accepted invite created (2026-12) ──
+  // The line above the confirmed organization and role
+  // (`InviteAcceptance.tsx`). The organization's own name and the catalogue's
+  // role label follow it; neither is translated here.
+  "You have joined": "انضممت إلى",
+  // ── Workshop Check-In · the card's customer and vehicle by link, not by name
+  // (2026-12). The two notes are for an older card that was never linked: a
+  // shared name matches nobody, and an unlinked car's mileage never moves.
+  "More than one customer record has this name, so none is shown. Link the customer on the job card to show the right one.":
+    "يوجد أكثر من سجل عميل بهذا الاسم، لذلك لا يُعرض أيٌّ منها. اربط العميل في بطاقة العمل لعرض السجل الصحيح.",
+  "More than one vehicle record matches this job card’s name, so none is shown. Link the vehicle on the job card to show the right one.":
+    "يوجد أكثر من سجل مركبة يطابق اسم بطاقة العمل هذه، لذلك لا يُعرض أيٌّ منها. اربط المركبة في بطاقة العمل لعرض السجل الصحيح.",
+  "This job card is not linked to a vehicle record, so the odometer is kept on the job card and no vehicle’s mileage is updated. Link the vehicle on the job card to record the reading against it.":
+    "بطاقة العمل هذه غير مرتبطة بسجل مركبة، لذا يُحفظ قراء العداد على بطاقة العمل ولا يُحدَّث عداد أي مركبة. اربط المركبة في بطاقة العمل لتُسجَّل القراءة عليها.",
+  // ── Organization Selection · an account belongs to one organization (2026-12)
+  // The screen shows the session's own organization and its Continue leads
+  // somewhere real; nothing here offers a choice the product cannot make.
+  "An account belongs to one organization": "ينتمي الحساب إلى منظمة واحدة",
+  "Loading your organization...": "جارٍ تحميل منظمتك...",
+  "Couldn't load your organization": "تعذّر تحميل منظمتك",
+  "This is the only organization your account belongs to. To work in another one, ask it for an invite and sign in from its address.":
+    "هذه هي المنظمة الوحيدة التي ينتمي إليها حسابك. للعمل في منظمة أخرى، اطلب منها دعوة وسجّل الدخول من عنوانها.",
+  "No organization on this account": "لا توجد منظمة على هذا الحساب",
+  "The server named no organization for this account. Continue to your home screen, or sign in again.":
+    "لم يُسمِّ الخادم أي منظمة لهذا الحساب. تابع إلى شاشتك الرئيسية، أو سجّل الدخول مجددًا.",
+  "Your organization is the one you registered, or the one that invited you. Sign in from your email address and you are placed in it.":
+    "منظمتك هي التي سجّلتها، أو التي دعتك. سجّل الدخول ببريدك الإلكتروني وستُوضع فيها.",
+  "Starting a new workshop or company? Register and its organization is created with you as its owner.":
+    "تبدأ ورشة أو شركة جديدة؟ سجّل وستُنشأ منظمتها وتكون مالكًا لها.",
+  "Register a new organization": "تسجيل منظمة جديدة",
 }

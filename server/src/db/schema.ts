@@ -1189,6 +1189,25 @@ export const jobCards = pgTable(
     /** The `own`/`assigned` data scope keys off this column. */
     assignedTechId: varchar('assigned_tech_id', { length: ULID_LENGTH }),
     complaint: text('complaint'),
+    /* ── Check-in intake (0173) ─────────────────────────────────────────────
+     * The structured half of completing a check-in (`checkin → inspection`),
+     * which until now travelled only as the transition's free-text reason.
+     * Each is null until a check-in records it: a blank is never stored as a
+     * zero or an empty list, so "not read" and "read as empty" stay apart.
+     * Written by `POST /jobs/:id/transition` alone, in the same transaction
+     * as the stage move and the odometer reading (`odometer.ts`). */
+    /** The fuel level on arrival, in eighths of a tank — the unit
+     *  `vehicles.fuel_eighths` and the loaner register use (CHECK 0..8). */
+    fuelEighths: integer('fuel_eighths'),
+    /** The personal belongings left in the car, by the contract's stable keys
+     *  (`CHECK_IN_BELONGINGS`; a CHECK holds the set). */
+    belongings: text('belongings').array(),
+    /** The service packages the customer accepted at the counter, by name. */
+    addOnsAccepted: text('addons_accepted').array(),
+    /** The customer's own words about the problem, as typed at the counter.
+     *  Beside `complaint` (what the booking said), never over it. */
+    reportedIssues: text('reported_issues'),
+    /* ── end check-in intake ── */
     qcPassedBy: varchar('qc_passed_by', { length: ULID_LENGTH }),
     /** The appointment this job card was opened from, when it came from one
      *  (DF-007). A partial unique index makes one appointment produce at most
@@ -1241,6 +1260,10 @@ export const jobCards = pgTable(
     etaPaused: boolean('eta_paused').notNull().default(false),
   },
   (t) => ({
+    /* A legal composite FK target for the diagnostic rows that name a card
+     * (0174), the same `(org_id, id)` key users, vehicles and customers carry.
+     * `id` is already the primary key, so this enforces nothing new. */
+    orgScopedId: uniqueIndex('job_cards_org_id_key').on(t.orgId, t.id),
     codePerOrg: uniqueIndex('job_cards_org_code_idx').on(t.orgId, t.code),
     byOrg: index('job_cards_org_idx').on(t.orgId, t.branchId, t.status),
     byTech: index('job_cards_tech_idx').on(t.orgId, t.assignedTechId),
@@ -5251,59 +5274,131 @@ export const approvalLines = pgTable('approval_lines', {
   noteAr: text('note_ar'),
 })
 
-export const diagStages = pgTable('diag_stages', {
-  ...tenant,
-  stageKey: varchar('stage_key', { length: 40 }).notNull(),
-  role: varchar('role', { length: 32 }),
-  label: varchar('label', { length: 160 }).notNull(),
-  labelAr: varchar('label_ar', { length: 160 }),
-  ownerName: varchar('owner_name', { length: 200 }),
-  ownerNameAr: varchar('owner_name_ar', { length: 200 }),
-  atLabel: varchar('at_label', { length: 64 }),
-  action: varchar('action', { length: 160 }),
-  actionAr: varchar('action_ar', { length: 160 }),
-  adds: text('adds'),
-  addsAr: text('adds_ar'),
-})
+/* ── Diagnostic report rows (0174) ───────────────────────────────────────────
+ * Each of the five tables carries the job card it is a record of. Null on a
+ * row from before the link existed: those rows are never back-filled, because
+ * a diagnostic row's job cannot be recovered from a date, a description or a
+ * name without guessing, and a guessed link would put one car's faults on
+ * another's report. The composite foreign key is ADR-009 Tier 2 (the form
+ * 0138/0142 gave the card's own links): the database refuses a row naming
+ * another tenant's card whatever scope the writer runs under. */
+const DIAG_JOB_CARD = {
+  jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+}
 
-export const diagFindings = pgTable('diag_findings', {
-  ...tenant,
-  dtc: varchar('dtc', { length: 16 }),
-  finding: varchar('finding', { length: 300 }).notNull(),
-  findingAr: varchar('finding_ar', { length: 300 }),
-  system: varchar('system', { length: 64 }),
-  systemAr: varchar('system_ar', { length: 64 }),
-  severity: varchar('severity', { length: 16 }),
-  evidence: varchar('evidence', { length: 32 }),
-})
+export const diagStages = pgTable(
+  'diag_stages',
+  {
+    ...tenant,
+    ...DIAG_JOB_CARD,
+    stageKey: varchar('stage_key', { length: 40 }).notNull(),
+    role: varchar('role', { length: 32 }),
+    label: varchar('label', { length: 160 }).notNull(),
+    labelAr: varchar('label_ar', { length: 160 }),
+    ownerName: varchar('owner_name', { length: 200 }),
+    ownerNameAr: varchar('owner_name_ar', { length: 200 }),
+    atLabel: varchar('at_label', { length: 64 }),
+    action: varchar('action', { length: 160 }),
+    actionAr: varchar('action_ar', { length: 160 }),
+    adds: text('adds'),
+    addsAr: text('adds_ar'),
+  },
+  (t) => ({
+    jobCard: foreignKey({
+      name: 'diag_stages_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
+    byJobCard: index('diag_stages_job_card_idx').on(t.orgId, t.jobCardId),
+  }),
+)
 
-export const diagParts = pgTable('diag_parts', {
-  ...tenant,
-  partSku: varchar('part_sku', { length: 64 }).notNull(),
-  description: varchar('description', { length: 300 }).notNull(),
-  descriptionAr: varchar('description_ar', { length: 300 }),
-  qty: doublePrecision('qty').notNull().default(1),
-  priceHalalas: money('price_halalas').notNull().default(0),
-  stock: varchar('stock', { length: 16 }),
-  eta: varchar('eta', { length: 32 }),
-})
+export const diagFindings = pgTable(
+  'diag_findings',
+  {
+    ...tenant,
+    ...DIAG_JOB_CARD,
+    dtc: varchar('dtc', { length: 16 }),
+    finding: varchar('finding', { length: 300 }).notNull(),
+    findingAr: varchar('finding_ar', { length: 300 }),
+    system: varchar('system', { length: 64 }),
+    systemAr: varchar('system_ar', { length: 64 }),
+    severity: varchar('severity', { length: 16 }),
+    evidence: varchar('evidence', { length: 32 }),
+  },
+  (t) => ({
+    jobCard: foreignKey({
+      name: 'diag_findings_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
+    byJobCard: index('diag_findings_job_card_idx').on(t.orgId, t.jobCardId),
+  }),
+)
 
-export const diagLabour = pgTable('diag_labour', {
-  ...tenant,
-  task: varchar('task', { length: 300 }).notNull(),
-  taskAr: varchar('task_ar', { length: 300 }),
-  hours: doublePrecision('hours').notNull().default(0),
-  rateHalalas: money('rate_halalas').notNull().default(0),
-})
+export const diagParts = pgTable(
+  'diag_parts',
+  {
+    ...tenant,
+    ...DIAG_JOB_CARD,
+    partSku: varchar('part_sku', { length: 64 }).notNull(),
+    description: varchar('description', { length: 300 }).notNull(),
+    descriptionAr: varchar('description_ar', { length: 300 }),
+    qty: doublePrecision('qty').notNull().default(1),
+    priceHalalas: money('price_halalas').notNull().default(0),
+    stock: varchar('stock', { length: 16 }),
+    eta: varchar('eta', { length: 32 }),
+  },
+  (t) => ({
+    jobCard: foreignKey({
+      name: 'diag_parts_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
+    byJobCard: index('diag_parts_job_card_idx').on(t.orgId, t.jobCardId),
+  }),
+)
 
-export const diagCopies = pgTable('diag_copies', {
-  ...tenant,
-  recipient: varchar('recipient', { length: 120 }).notNull(),
-  recipientAr: varchar('recipient_ar', { length: 120 }),
-  icon: varchar('icon', { length: 64 }),
-  atLabel: varchar('at_label', { length: 64 }),
-  state: varchar('state', { length: 24 }),
-})
+export const diagLabour = pgTable(
+  'diag_labour',
+  {
+    ...tenant,
+    ...DIAG_JOB_CARD,
+    task: varchar('task', { length: 300 }).notNull(),
+    taskAr: varchar('task_ar', { length: 300 }),
+    hours: doublePrecision('hours').notNull().default(0),
+    rateHalalas: money('rate_halalas').notNull().default(0),
+  },
+  (t) => ({
+    jobCard: foreignKey({
+      name: 'diag_labour_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
+    byJobCard: index('diag_labour_job_card_idx').on(t.orgId, t.jobCardId),
+  }),
+)
+
+export const diagCopies = pgTable(
+  'diag_copies',
+  {
+    ...tenant,
+    ...DIAG_JOB_CARD,
+    recipient: varchar('recipient', { length: 120 }).notNull(),
+    recipientAr: varchar('recipient_ar', { length: 120 }),
+    icon: varchar('icon', { length: 64 }),
+    atLabel: varchar('at_label', { length: 64 }),
+    state: varchar('state', { length: 24 }),
+  },
+  (t) => ({
+    jobCard: foreignKey({
+      name: 'diag_copies_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
+    byJobCard: index('diag_copies_job_card_idx').on(t.orgId, t.jobCardId),
+  }),
+)
 
 /* ---------------------------------------------------------------- AI tables */
 

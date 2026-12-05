@@ -3462,9 +3462,16 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Repair starts once the shop has approved the estimate and the customer has signed it.":
     "يبدأ الإصلاح بعد اعتماد الورشة لعرض السعر وتوقيع العميل عليه.",
   "Send approval link": "إرسال رابط الموافقة",
+  "Send a secure link so the customer can review, verify by one-time code on their own device, and sign.":
+    "أرسل رابطًا آمنًا ليراجع العميل العرض، ويتحقق برمز لمرة واحدة على جهازه، ثم يوقّع.",
   "Send by": "الإرسال عبر",
   "Sending an approval link needs the live API.": "إرسال رابط الموافقة يحتاج الاتصال بالخادم المباشر.",
   "Shop approval": "اعتماد الورشة",
+  "Shop approved": "معتمد من الورشة",
+  "Shop approval is recorded. Customer signature by one-time code is still required.":
+    "اعتماد الورشة مسجّل. لا يزال توقيع العميل برمز لمرة واحدة مطلوبًا.",
+  "This estimate has already been signed by the customer.":
+    "تم توقيع عرض السعر هذا من قِبل العميل بالفعل.",
   "Sign at the counter with an SMS code": "التوقيع في الاستقبال برمز رسالة نصية",
   "Signed": "موقّع",
   "Sent. The provider accepted the message.": "أُرسلت. قبل مزوّد الخدمة الرسالة.",

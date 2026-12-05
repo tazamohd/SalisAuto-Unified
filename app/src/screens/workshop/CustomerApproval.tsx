@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { formatDate } from '@/lib/format'
+import { DATE_TIME, formatDate } from '@/lib/format'
 import { useSearchParams } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -13,9 +13,11 @@ import { EmptyState, Loading } from '@/components/ui/States'
 import { PhoneBoard } from '@/components/shell/BoardPage'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { useEntity, type RowOf } from '@/data/useCollection'
 import { useQuery } from '@tanstack/react-query'
 import { estimateOtp, type RepositoryError } from '@/data/repository'
+import { SendApprovalLinkCard } from './SendApprovalLinkCard'
 import {
   fetchEstimateLines,
   isExternalDependency,
@@ -35,6 +37,8 @@ type Estimate = RowOf<'estimates'> & {
   taxHalalas?: number
   discountHalalas?: number
   validUntil?: string | null
+  customerSignedAt?: string | null
+  customerSignatureChannel?: string | null
 }
 
 /** The one-time-code step's state. `unavailable` is the honest §40 state: SMS is
@@ -183,6 +187,7 @@ function MissingEstimateLink({ id }: { id?: string }) {
  *  estimate" (nothing to sign). */
 export function CustomerApproval() {
   const { t, rtl, language } = usePreferences()
+  const { can } = useSession()
   const isMobile = useIsMobile()
   const [params] = useSearchParams()
   const estimateId = params.get('estimate') ?? undefined
@@ -220,16 +225,24 @@ export function CustomerApproval() {
     return estimate.totalHalalas != null ? estimate.totalHalalas / 100 : parseSar(estimate.amount)
   }, [estimate])
 
-  const decided = estimate?.status === 'approved' || estimate?.status === 'rejected'
+  /* Shop approval (`status === 'approved'`) and customer signature
+   * (`customerSignedAt`) are separate states: the shop may authorize the spend
+   * before the customer has signed, and OTP signing must stay open until
+   * `customerSignedAt` is recorded (unless the estimate is rejected or expired). */
+  const shopApproved = estimate?.status === 'approved'
+  const rejected = estimate?.status === 'rejected'
+  const customerSigned = Boolean(estimate?.customerSignedAt)
   const expired = Boolean(
-    estimate?.validUntil && new Date(estimate.validUntil).getTime() < Date.now(),
+    estimate?.status === 'expired' ||
+    (estimate?.validUntil && new Date(estimate.validUntil).getTime() < Date.now()),
   )
 
   /* The id to sign against: the estimate's own id once resolved, else the id
    * the link carried — the OTP endpoints take either (ULID or code) and
    * resolve it server-side themselves. */
   const otpTarget = ref ?? estimateId
-  const otpReady = Boolean(estimateOtp) && Boolean(otpTarget) && !decided && !expired
+  const otpReady =
+    Boolean(estimateOtp) && Boolean(otpTarget) && !rejected && !expired && !customerSigned
   const [otp, setOtp] = useState<OtpState>({ kind: 'idle' })
   const [code, setCode] = useState('')
   /* The challenge the code answers. The server binds each approval code to
@@ -312,8 +325,12 @@ export function CustomerApproval() {
       <div className="min-w-0">
         <p className="text-xs font-bold text-salis-orange-ink">{t('This estimate has expired')}</p>
         <p className="mt-0.5 text-xs text-body">
-          {t('It was valid until')}{' '}
-          <span>{formatDate(estimate!.validUntil as string, language)}</span>.{' '}
+          {estimate?.validUntil ? (
+            <>
+              {t('It was valid until')}{' '}
+              <span>{formatDate(estimate.validUntil, language)}</span>.{' '}
+            </>
+          ) : null}
           {t('Ask your advisor for a current estimate before approving.')}
         </p>
       </div>
@@ -356,24 +373,72 @@ export function CustomerApproval() {
     </Card>
   )
 
-  /* Approval — the live OTP e-signature against this exact estimate. */
+  /* Approval — the live OTP e-signature against this exact estimate. Shop
+   * approval (`status === 'approved'`) and customer signature
+   * (`customerSignedAt`) are shown and gated separately so a shop-approved,
+   * unsigned estimate still offers OTP signing rather than claiming the
+   * customer already signed. */
   const approvalCard = (
     <Card className="p-4">
       <p className="mb-1 font-display text-[13.5px] font-bold text-heading">{t('Authorise the work')}</p>
 
-      {decided ? (
-        <div
-          className={
-            'mt-2 flex items-center gap-2 rounded-lg p-2.5 text-xs font-semibold ' +
-            (estimate?.status === 'approved'
-              ? 'bg-blue-tint text-blue-ink'
-              : 'bg-orange-tint text-orange-ink')
-          }
-        >
-          <Icon name={estimate?.status === 'approved' ? 'CheckCircle' : 'XCircle'} size={14} />
-          {estimate?.status === 'approved'
-            ? t('This estimate has already been approved.')
-            : t('This estimate has already been declined.')}
+      {estimate && !rejected ? (
+        <ul className="m-0 mb-3 flex list-none flex-col gap-2 border-0 border-b border-solid border-border p-0 pb-3 pt-1">
+          <li className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-heading">{t('Shop approval')}</span>
+            {shopApproved ? (
+              <StatusChip tone="done" icon={<Icon name="Check" size={12} />}>{t('Approved')}</StatusChip>
+            ) : (
+              <StatusChip tone="attention" icon={<Icon name="Clock" size={12} />}>{t('Waiting')}</StatusChip>
+            )}
+          </li>
+          <li className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-heading">{t('Customer signature')}</span>
+            {customerSigned || otp.kind === 'verified' ? (
+              <StatusChip tone="done" icon={<Icon name="Check" size={12} />}>
+                {t('Signed')}
+                {estimate.customerSignedAt ? (
+                  <>
+                    {' · '}
+                    <span dir="ltr">{formatDate(estimate.customerSignedAt, language, DATE_TIME)}</span>
+                  </>
+                ) : null}
+              </StatusChip>
+            ) : (
+              <StatusChip tone="attention" icon={<Icon name="Clock" size={12} />}>{t('Waiting')}</StatusChip>
+            )}
+          </li>
+        </ul>
+      ) : null}
+
+      {rejected ? (
+        <div className="mt-2 flex items-center gap-2 rounded-lg bg-orange-tint p-2.5 text-xs font-semibold text-orange-ink">
+          <Icon name="XCircle" size={14} className="flex-shrink-0" />
+          <span>{t('This estimate has already been declined.')}</span>
+        </div>
+      ) : otp.kind === 'verified' ? (
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2 rounded-lg bg-blue-tint p-2.5 text-xs font-semibold text-blue-ink">
+            <Icon name="CheckCircle" size={14} className="flex-shrink-0" />
+            <span>{t('Signed and authorised')}</span>
+          </div>
+          <p className="m-0 text-xs leading-relaxed text-muted">
+            {shopApproved
+              ? t('Approved and signed. The job card moves to repair.')
+              : t('Repair starts once the shop has approved the estimate and the customer has signed it.')}
+          </p>
+        </div>
+      ) : customerSigned ? (
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2 rounded-lg bg-blue-tint p-2.5 text-xs font-semibold text-blue-ink">
+            <Icon name="CheckCircle" size={14} className="flex-shrink-0" />
+            <span>{t('This estimate has already been signed by the customer.')}</span>
+          </div>
+          <p className="m-0 text-xs leading-relaxed text-muted">
+            {shopApproved
+              ? t('Approved and signed. The job card moves to repair.')
+              : t('Repair starts once the shop has approved the estimate and the customer has signed it.')}
+          </p>
         </div>
       ) : expired ? (
         <p className="text-xs leading-relaxed text-muted">
@@ -381,6 +446,12 @@ export function CustomerApproval() {
         </p>
       ) : otpReady ? (
         <div className="flex flex-col gap-2.5">
+          {shopApproved ? (
+            <p className="m-0 rounded-lg border border-blue-tint-border bg-blue-tint p-2.5 text-xs text-blue-ink">
+              {t('Shop approval is recorded. Customer signature by one-time code is still required.')}
+            </p>
+          ) : null}
+
           <p className="text-xs leading-relaxed text-muted">
             {t('Enter the one-time code we send you to sign off this estimate.')}
           </p>
@@ -413,13 +484,6 @@ export function CustomerApproval() {
             </p>
           ) : null}
 
-          {otp.kind === 'verified' ? (
-            <div className="flex items-center gap-2 rounded-lg bg-blue-tint p-2.5 text-xs font-semibold text-blue-ink">
-              <Icon name="CheckCircle" size={14} />
-              {t('Signed and authorised')}
-            </div>
-          ) : null}
-
           {otp.kind === 'unavailable' ? (
             <div
               role="note"
@@ -441,6 +505,11 @@ export function CustomerApproval() {
         /* No API in this build: the step is shown, disabled, with the
          * reason — never a button that pretends to send a code. */
         <div className="flex flex-col gap-2.5">
+          {shopApproved ? (
+            <p className="m-0 rounded-lg border border-blue-tint-border bg-blue-tint p-2.5 text-xs text-blue-ink">
+              {t('Shop approval is recorded. Customer signature by one-time code is still required.')}
+            </p>
+          ) : null}
           <Button size="sm" disabled>
             <Icon name="Smartphone" size={13} />
             {t('Send one-time code')}
@@ -460,6 +529,25 @@ export function CustomerApproval() {
       )}
     </Card>
   )
+
+  /* Staff with `estimates:e` can send a secure approval link alongside the
+   * in-person OTP flow so the customer verifies OTP and signs on their own
+   * device. The link-issue endpoint refuses already-approved or rejected
+   * estimates, and no link is offered once the estimate is expired or signed. */
+  const sendLinkCard =
+    can('estimates', 'e') &&
+    !shopApproved &&
+    !rejected &&
+    !expired &&
+    !customerSigned &&
+    otp.kind !== 'verified' ? (
+      <SendApprovalLinkCard
+        key={estimateId}
+        targetId={otpTarget}
+        loadingEstimate={estimateQuery.isLoading}
+        onIssued={estimate?.status === 'draft' ? () => void estimateQuery.refetch() : undefined}
+      />
+    ) : null
 
   /* The screen's one primary action: ask for the code, then verify it. */
   const primaryAction = answering ? (
@@ -527,7 +615,11 @@ export function CustomerApproval() {
               {t('The work your advisor recommends, with the reason for each.')}
             </p>
           </div>
-          {estimate ? <StatusChip tone={toneOf(estimate.status)}>{t(estimate.status)}</StatusChip> : null}
+          {estimate ? (
+            <StatusChip tone={toneOf(estimate.status)}>
+              {shopApproved ? t('Shop approved') : t(estimate.status)}
+            </StatusChip>
+          ) : null}
         </div>
 
         {estimateQuery.isLoading ? (
@@ -607,6 +699,7 @@ export function CustomerApproval() {
 
         {summaryCard}
         {approvalCard}
+        {sendLinkCard}
       </PhoneBoard>
     )
   }
@@ -636,7 +729,11 @@ export function CustomerApproval() {
                   {t('The work your advisor recommends, with the reason for each.')}
                 </p>
               </div>
-              {estimate ? <StatusChip tone={toneOf(estimate.status)}>{t(estimate.status)}</StatusChip> : null}
+              {estimate ? (
+            <StatusChip tone={toneOf(estimate.status)}>
+              {shopApproved ? t('Shop approved') : t(estimate.status)}
+            </StatusChip>
+          ) : null}
             </div>
             {estimateQuery.isLoading ? (
               <div className="p-4">
@@ -710,6 +807,7 @@ export function CustomerApproval() {
         <div className="flex min-w-0 flex-col gap-3.5">
           {summaryCard}
           {approvalCard}
+          {sendLinkCard}
         </div>
       </div>
 

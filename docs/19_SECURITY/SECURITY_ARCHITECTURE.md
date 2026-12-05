@@ -111,7 +111,7 @@ It is also the only role `/auth/switch-role` will act as another one from.
 | Tampering with the audit trail | Database trigger, `UPDATE`/`DELETE` rejected for all roles | Low |
 | Replayed write creating a double effect | Idempotency key with stored response and body hash | Low |
 | Lost update under concurrency | Database-maintained `version` | Low |
-| Orphaned or inconsistent references | **None at the database level** | **Medium** — 103 of 164 relationships have no foreign key. Integrity depends entirely on application code. |
+| Orphaned or inconsistent references | Composite, tenant-scoped foreign keys on every money, stock and ownership reference ([ADR-009](../31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md), migrations `0141` and `0142`) | **Medium** — two distinct gaps. (1) 444 of 860 relationships in [`RELATIONSHIP_REGISTRY.json`](../../project-control/RELATIONSHIP_REGISTRY.json) are `INFERRED` and carry no key; the ADR rules most of those out of scope deliberately, but the registry is derived from `schema.ts` alone, so keys that live only in a hand-written migration are under-reported and 416 `DECLARED` is a floor. (2) Every constraint `0141`/`0142` added is `NOT VALID`: new writes are refused from the moment the migration applies, but pre-existing rows were never walked. `VALIDATE CONSTRAINT` is an operator step that has not run on any long-lived database, so the backlog of orphans predating the keys is unmeasured. |
 | Illegal status transition on a financial document | Route-handler checks only, for 17 of 18 lifecycles | **Medium** |
 | Secret exposure | Secrets by name in `server/.env.example`; no value in the repository or in these documents | Low |
 

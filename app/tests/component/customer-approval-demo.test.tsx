@@ -37,8 +37,19 @@ describe('CustomerApproval — demo build refuses to sign', () => {
     expect(screen.queryByRole('button', { name: /Verify and sign/ })).toBeNull()
     const otpCalls = fetchSpy.mock.calls.filter(([url]) => String(url).includes('approval-otp'))
     expect(otpCalls).toEqual([])
+    expect(screen.getByText('Sending an approval link needs the live API.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Send approval link/ })).toBeNull()
   })
 
+  it('hides the approval-link note from roles without estimates:e in the demo build', async () => {
+    renderWithProviders(<CustomerApproval />, {
+      role: 'customer',
+      route: '/customer-approval?estimate=EST-0231',
+    })
+    expect(await screen.findByText('Authorise the work')).toBeInTheDocument()
+    expect(screen.queryByText('Sending an approval link needs the live API.')).toBeNull()
+    expect(screen.queryByRole('button', { name: /Send approval link/ })).toBeNull()
+  })
 })
 
 /** The phone half of the secure approval link. The shell's app bar is the top

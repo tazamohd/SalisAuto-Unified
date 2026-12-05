@@ -8,6 +8,18 @@ import { queryKeys, useRecord } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { isRefusal, transitionFailureMessage, transitionJob } from './api'
 import { railLabelFor, type JobRow, type JobStage } from './stages'
+import type { JobCheckInIntake } from '@contract'
+
+/** What a stage move may carry beside its destination. */
+export interface StageAdvanceOptions {
+  /** The transition's free-text reason, kept on the audit row. */
+  reason?: string
+  /** Where to go once the server has persisted the move. */
+  then?: string
+  /** The check-in's structured fields — read by the server on
+   *  `checkin → inspection` alone, stored on the card with the move. */
+  intake?: JobCheckInIntake
+}
 
 /** What every stage screen in the workshop loop shares.
  *
@@ -45,7 +57,7 @@ export interface JobStageValue {
    *  decides what the screen offers (§36). */
   mayAdvance: boolean
   /** Requests the move. Resolves true only when the server persisted it. */
-  advance: (to: JobStage, options?: { reason?: string; then?: string }) => Promise<boolean>
+  advance: (to: JobStage, options?: StageAdvanceOptions) => Promise<boolean>
   /** Clears a refusal so the user can change something and try again. */
   dismissError: () => void
 }
@@ -79,13 +91,13 @@ export function useJobStage(): JobStageValue {
   const job = jobs.data as JobRow | undefined
 
   const advance = useCallback(
-    async (to: JobStage, options: { reason?: string; then?: string } = {}) => {
+    async (to: JobStage, options: StageAdvanceOptions = {}) => {
       if (!job || !requested) return false
       setStatus('saving')
       setError(null)
       setRefused(false)
       try {
-        await transitionJob(job._id ?? job.id, to, options.reason)
+        await transitionJob(job._id ?? job.id, to, options.reason, options.intake)
       } catch (cause) {
         setStatus('error')
         setRefused(isRefusal(cause))
@@ -95,9 +107,12 @@ export function useJobStage(): JobStageValue {
         return false
       }
 
-      /* The server is the authority on what the record now says — stage,
-       * status, version, who passed QC. Refetch rather than patch a guess in. */
-      await client.invalidateQueries({ queryKey: queryKeys.all('jobs') })
+    /* The server is the authority on what the record now says — stage,
+     * status, version, who passed QC, and the intake a check-in just stored.
+     * Refetch rather than patch a guess in. The vehicle's mileage moved with
+     * the same request, so the vehicle the card links to is refetched too. */
+    await client.invalidateQueries({ queryKey: queryKeys.all('jobs') })
+    if (job.vehicleId) await client.invalidateQueries({ queryKey: queryKeys.entity('vehicles', job.vehicleId) })
       setStatus('idle')
       toast.show({ title: t(railLabelFor(to)), description: job.id })
       if (options.then) {

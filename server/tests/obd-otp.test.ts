@@ -57,6 +57,13 @@ let estimateWithCustomer: string
 let customerPhone: string
 
 beforeAll(async () => {
+  /* §40 asserts the *unconfigured* default's refusals, and the memory lane
+   * must be the only thing sending. Pin the transports so a developer's
+   * server/.env (OTP_TRANSPORT=log) cannot arm the default lane — an armed
+   * lane answers 202 where §40 expects the 503, and its real send starts the
+   * 60s resend cooldown the memory lane then trips over. */
+  process.env.OTP_TRANSPORT = 'unconfigured'
+  process.env.MESSAGING_TRANSPORT = 'unconfigured'
   env = await resetDatabase()
   handle = createDb(env.DATABASE_URL, 5)
   liveApp = await buildApp({ db: handle.db, env })

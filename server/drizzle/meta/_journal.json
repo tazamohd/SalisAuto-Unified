@@ -1210,6 +1210,20 @@
       "when": 1795709004160,
       "tag": "0172_rls_auth_challenge_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 173,
+      "version": "7",
+      "when": 1795709005160,
+      "tag": "0173_job_card_checkin_intake",
+      "breakpoints": true
+    },
+    {
+      "idx": 174,
+      "version": "7",
+      "when": 1795709006160,
+      "tag": "0174_diag_job_card_link",
+      "breakpoints": true
     }
   ]
 }
