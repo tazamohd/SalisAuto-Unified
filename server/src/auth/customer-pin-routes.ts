@@ -90,6 +90,30 @@ export function registerCustomerPinRoutes(
     }
   })
 
+  app.get('/auth/customer/pin/devices', async (request, reply) => {
+    try {
+      return reply.code(200).send(await customerPin.listDevices(principalOf(request)))
+    } catch (error) {
+      return handle(reply, request, error)
+    }
+  })
+
+  app.delete('/auth/customer/pin/devices/:id', async (request, reply) => {
+    const principal = principalOf(request)
+    assertNotImpersonating(principal, 'credentials')
+    const { id } = request.params as { id: string }
+    try {
+      /* Not this account's, already revoked, or unknown: one 404 for all. */
+      const revoked = /^[0-9A-HJKMNP-TV-Z]{26}$/.test(id) && (await customerPin.revokeDevice(principal, id, facts(request)))
+      if (!revoked) {
+        return reply.code(404).send({ error: { code: 'not_found', message: 'No such trusted device.', requestId: request.id } })
+      }
+      return reply.code(204).send()
+    } catch (error) {
+      return handle(reply, request, error)
+    }
+  })
+
   app.delete('/auth/customer/pin', async (request, reply) => {
     const principal = principalOf(request)
     assertNotImpersonating(principal, 'credentials')

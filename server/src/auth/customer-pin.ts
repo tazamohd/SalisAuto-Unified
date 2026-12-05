@@ -42,10 +42,11 @@
  *    cannot read a customer's PIN hash or devices.
  */
 import { createHash, randomBytes } from 'node:crypto'
-import { and, eq, gt, isNull, sql } from 'drizzle-orm'
+import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { Database } from '../db/client'
 import { customerPinDevices, customerPins, customers, users } from '../db/schema'
+import { familyOf } from './devices'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { writeAudit } from '../audit/audit'
 import type { AuthConfig } from './config'
@@ -139,7 +140,7 @@ export function createCustomerPinService(deps: {
     }
   }
 
-  async function issueDevice(tx: Tx, owner: Principal) {
+  async function issueDevice(tx: Tx, owner: Principal, facts: RequestFacts) {
     const token = randomBytes(32).toString('base64url')
     const expiresAt = new Date(Date.now() + DEVICE_TTL_DAYS * 86_400_000)
     await tx.insert(customerPinDevices).values({
@@ -149,6 +150,7 @@ export function createCustomerPinService(deps: {
       userId: owner.userId,
       tokenHash: sha256(token),
       expiresAt,
+      label: familyOf(facts.userAgent),
       createdBy: owner.userId,
       updatedBy: owner.userId,
     })
@@ -202,7 +204,7 @@ export function createCustomerPinService(deps: {
         .update(customerPinDevices)
         .set({ revokedAt: new Date() })
         .where(and(eq(customerPinDevices.userId, owner.userId), isNull(customerPinDevices.revokedAt)))
-      const device = await issueDevice(tx, own)
+      const device = await issueDevice(tx, own, facts)
       await writeAudit(tx, {
         actor: own,
         action: existing ? 'update' : 'create',
@@ -349,7 +351,7 @@ export function createCustomerPinService(deps: {
         /* Trusting a device does not undo the escalation: the PIN itself must
          * be set again. */
         if (pin.resetRequired) throw new PinRefused('reset_required', 'Too many wrong PINs. Set a new PIN to use it again.')
-        const device = await issueDevice(tx, own)
+        const device = await issueDevice(tx, own, facts)
         await writeAudit(tx, { actor: own, action: 'create', entity: 'customer_pin_device', entityId: pin.id, after: { event: 'pin_device_trusted' }, ...facts })
         return device
       })
@@ -381,6 +383,74 @@ export function createCustomerPinService(deps: {
           resetRequired: Boolean(pin?.resetRequired),
           trustedDevices: Number(devices?.n ?? 0),
         }
+      })
+    },
+
+    /** `GET /auth/customer/pin/devices` — the caller's own active trusted
+     *  devices, newest first. RLS already confines the rows to this account;
+     *  the `user_id` predicate says so to the planner and the reader. Never
+     *  the token or its digest. */
+    async listDevices(principal: Principal) {
+      requireCustomer(principal)
+      const rows = await withTenant(db, ownPrincipal(principal), (tx) =>
+        tx
+          .select({
+            id: customerPinDevices.id,
+            label: customerPinDevices.label,
+            createdAt: customerPinDevices.createdAt,
+            lastUsedAt: customerPinDevices.lastUsedAt,
+            expiresAt: customerPinDevices.expiresAt,
+          })
+          .from(customerPinDevices)
+          .where(
+            and(
+              eq(customerPinDevices.userId, principal.userId),
+              isNull(customerPinDevices.revokedAt),
+              gt(customerPinDevices.expiresAt, new Date()),
+            ),
+          )
+          .orderBy(desc(customerPinDevices.createdAt), desc(customerPinDevices.id)),
+      )
+      return {
+        devices: rows.map((row) => ({
+          id: row.id,
+          label: row.label,
+          createdAt: row.createdAt.toISOString(),
+          lastUsedAt: row.lastUsedAt ? row.lastUsedAt.toISOString() : null,
+          expiresAt: row.expiresAt.toISOString(),
+        })),
+      }
+    },
+
+    /** `DELETE /auth/customer/pin/devices/:id` — revoke one of the caller's
+     *  own devices. False when no active device of theirs has that id —
+     *  another account's device included, which the route answers 404 so the
+     *  id's existence is not confirmed. Taking a capability away needs no code. */
+    async revokeDevice(principal: Principal, deviceId: string, facts: RequestFacts): Promise<boolean> {
+      requireCustomer(principal)
+      const own = ownPrincipal(principal)
+      return withTenant(db, own, async (tx) => {
+        const [revoked] = await tx
+          .update(customerPinDevices)
+          .set({ revokedAt: new Date(), updatedBy: principal.userId })
+          .where(
+            and(
+              eq(customerPinDevices.id, deviceId),
+              eq(customerPinDevices.userId, principal.userId),
+              isNull(customerPinDevices.revokedAt),
+            ),
+          )
+          .returning({ id: customerPinDevices.id })
+        if (!revoked) return false
+        await writeAudit(tx, {
+          actor: own,
+          action: 'delete',
+          entity: 'customer_pin_device',
+          entityId: revoked.id,
+          after: { event: 'pin_device_revoked' },
+          ...facts,
+        })
+        return true
       })
     },
 
