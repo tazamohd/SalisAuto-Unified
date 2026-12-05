@@ -41,7 +41,7 @@
 | GET | `/api/v1/estimate-videos/export` | estimates:? | token | `estimateVideos` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/estimates` | estimates:? | token | `estimates` | — | 12 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/estimates` | estimates:c | token | — | — | 29 | `server/src/routes/estimates.ts` |
-| GET | `/api/v1/estimates/:id` | estimates:? | token | `estimates` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/estimates/:id` | estimates:? | token | `estimates` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | token | — | — | 17 | `server/src/routes/estimates.ts` |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | POST | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | token | — | — | 2 | `server/src/routes/promotions.ts` |
@@ -58,7 +58,7 @@
 | POST | `/api/v1/estimates/:id/sign-with-pin` | — | token | — | — | 2 | `server/src/routes/estimate-signing.ts` |
 | POST | `/api/v1/estimates/:id/verify-approval-otp` | estimates:e | token | — | — | 4 | `server/src/routes/estimate-otp.ts` |
 | POST | `/api/v1/estimates/:id/videos` | estimates:e | token | — | — | 1 | `server/src/routes/estimate-videos.ts` |
-| GET | `/api/v1/estimates/export` | estimates:? | token | `estimates` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/estimates/export` | estimates:? | token | `estimates` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inspection-findings/:id/advisor-release` | estimates:e | token | — | — | 3 | `server/src/routes/inspection.ts` |
 | GET | `/api/v1/reports/declined-jobs` | estimates:v | token | — | — | 1 | `server/src/routes/declined-jobs-report.ts` |
 | GET | `/api/v1/video-estimates` | estimates:v | token | — | — | 1 | `server/src/routes/estimate-videos.ts` |

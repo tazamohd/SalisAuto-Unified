@@ -180,7 +180,10 @@ needs a fresh code.
 
 - **Who:** the customer, on their own estimate. Staff get 403.
 - **Body:** `{ "pin": "4826", "totalHalalas": <the total the customer was shown>, "version":
-  <the estimate version the customer was shown> }`. Both are required.
+  <the estimate version the customer was shown> }`. Both are required. Take them from the
+  customer's own estimate read (`GET /estimates` or `GET /estimates/:code`): `totalHalalas`,
+  and `_version` — row metadata is underscore-prefixed, there is no bare `version` field. `:id`
+  accepts the estimate's id or its code.
 - **200:** the signature result, `channel: "pin"`, `challengeId: null`.
 - **PIN refusals** (plain bodies, not the envelope):
   - **422** `{ signed: false, reason: "wrong_pin", attemptsLeft }` — not 401: the session is
