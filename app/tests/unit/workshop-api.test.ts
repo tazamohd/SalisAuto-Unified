@@ -14,6 +14,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
 const {
   transitionJob,
   assignJob,
+  recordDiagnostic,
   setWorkshopAccessTokenProvider,
   transitionFailureMessage,
   isRefusal,
@@ -57,6 +58,31 @@ describe('transitionJob', () => {
     await transitionJob('A3F8B2C1', 'qc')
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
     expect(JSON.parse(String(init.body))).toEqual({ to: 'qc' })
+  })
+
+  it('carries the check-in intake as its own object, beside an optional reason', async () => {
+    const fetchMock = vi.fn(() => respond(200, { id: 'A3F8B2C1', stage: 'inspection' }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await transitionJob('A3F8B2C1', 'inspection', undefined, {
+      odometerKm: 0,
+      fuelLevel: 'empty',
+      belongings: ['documents', 'spare_key'],
+      reportedIssues: 'Grinding when braking',
+    })
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('https://api.test/api/v1/jobs/A3F8B2C1/transition')
+    expect(JSON.parse(String(init.body))).toEqual({
+      to: 'inspection',
+      intake: {
+        odometerKm: 0,
+        fuelLevel: 'empty',
+        belongings: ['documents', 'spare_key'],
+        reportedIssues: 'Grinding when braking',
+      },
+    })
+    expect(new Headers(init.headers).get('authorization')).toBe('Bearer token-abc')
   })
 
   it('surfaces a segregation-of-duties refusal in the server’s own words', async () => {
@@ -140,5 +166,40 @@ describe('assignJob', () => {
     await assignJob('A3F8B2C1', '01JTECH')
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
     expect(Object.keys(JSON.parse(String(init.body)))).toEqual(['techId'])
+  })
+})
+
+/** The Diagnostic Report's write transport. Each kind has its own route under
+ *  the job card; the card is the URL's, and the body is exactly what was
+ *  validated — nothing is added, renamed or dropped on the way. */
+describe('recordDiagnostic', () => {
+  it.each([
+    ['stages', { role: 'technician', label: 'Diagnostic check' }],
+    ['findings', { finding: 'Weak battery', severity: 'advisory' }],
+    ['parts', { partSku: 'BP-1', description: 'Pads', qty: 1, priceHalalas: 42000, stock: 'in' }],
+    ['labour', { task: 'Fit pads', hours: 1.5, rateHalalas: 15000 }],
+    ['copies', { recipient: 'Reception', state: 'saved' }],
+  ] as const)('posts a %s record to the job card’s own diagnostic route, authenticated', async (kind, body) => {
+    const fetchMock = vi.fn(() => respond(201, { id: '01X', ...body }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await recordDiagnostic('JOB/A 1', kind, body)
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe(`https://api.test/api/v1/job-cards/${encodeURIComponent('JOB/A 1')}/diagnostic-${kind}`)
+    expect(init.method).toBe('POST')
+    expect(JSON.parse(String(init.body))).toEqual(body)
+    expect(new Headers(init.headers).get('authorization')).toBe('Bearer token-abc')
+  })
+
+  it('carries the server’s refusal — a card the caller cannot see — as its own words', async () => {
+    const message = 'Job card not found'
+    vi.stubGlobal('fetch', vi.fn(() => respond(404, { error: { code: 'not_found', message } })))
+
+    const failure = await recordDiagnostic('A3F8B2C1', 'findings', { finding: 'x' }).catch((error: unknown) => error)
+
+    expect(failure).toBeInstanceOf(RepositoryError)
+    expect((failure as InstanceType<typeof RepositoryError>).message).toBe(message)
   })
 })

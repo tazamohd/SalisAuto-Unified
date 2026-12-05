@@ -4937,4 +4937,13 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Please enter a message.": "يُرجى كتابة رسالة.",
   "Please choose a preferred date.": "يُرجى اختيار التاريخ المفضل.",
   "Please choose a preferred time.": "يُرجى اختيار الوقت المفضل.",
+  // ── Workshop Check-In · the card's customer and vehicle by link, not by name
+  // (2026-12). The two notes are for an older card that was never linked: a
+  // shared name matches nobody, and an unlinked car's mileage never moves.
+  "More than one customer record has this name, so none is shown. Link the customer on the job card to show the right one.":
+    "يوجد أكثر من سجل عميل بهذا الاسم، لذلك لا يُعرض أيٌّ منها. اربط العميل في بطاقة العمل لعرض السجل الصحيح.",
+  "More than one vehicle record matches this job card’s name, so none is shown. Link the vehicle on the job card to show the right one.":
+    "يوجد أكثر من سجل مركبة يطابق اسم بطاقة العمل هذه، لذلك لا يُعرض أيٌّ منها. اربط المركبة في بطاقة العمل لعرض السجل الصحيح.",
+  "This job card is not linked to a vehicle record, so the odometer is kept on the job card and no vehicle’s mileage is updated. Link the vehicle on the job card to record the reading against it.":
+    "بطاقة العمل هذه غير مرتبطة بسجل مركبة، لذا يُحفظ قراء العداد على بطاقة العمل ولا يُحدَّث عداد أي مركبة. اربط المركبة في بطاقة العمل لتُسجَّل القراءة عليها.",
 }

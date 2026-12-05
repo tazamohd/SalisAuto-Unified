@@ -218,15 +218,37 @@ export async function checkJobStageGates(
   return checkStageGates(from, to, policy, await stageGateFacts(tx, job.id, from, to))
 }
 
+/** The intake columns a check-in writes on the card, already resolved from the
+ *  request: fuel in eighths, belongings by key, add-ons by name, the reported
+ *  issues, and the odometer. Every member is optional so a partial intake
+ *  leaves the untouched columns as they were. */
+export type CheckInIntakeColumns = Partial<
+  Pick<
+    typeof jobCards.$inferInsert,
+    'fuelEighths' | 'belongings' | 'addOnsAccepted' | 'reportedIssues' | 'odometerKm'
+  >
+>
+
 /** Writes one stage move: the stage, its board status, who passed QC, the
  *  delivered accrual, and the audit row. The caller has already decided the
- *  move is allowed (edge, permissions, gates). */
+ *  move is allowed (edge, permissions, gates).
+ *
+ *  `intake` is the check-in's structured fields. They go into the *same*
+ *  UPDATE as the stage, under the same version check, so a card can never
+ *  hold a half-written intake with its stage unmoved, or move with no intake
+ *  when one was sent; and they are repeated on the audit row's `after`, beside
+ *  the stage, as the record of what the counter saw. */
 export async function moveJobStage(
   tx: Tx,
   principal: Principal,
   before: JobRow,
   to: JobStage,
-  options: { reason?: string | null; meta: Partial<RequestMeta>; userId?: string | null },
+  options: {
+    reason?: string | null
+    meta: Partial<RequestMeta>
+    userId?: string | null
+    intake?: CheckInIntakeColumns
+  },
 ): Promise<{ before: JobRow; after: JobRow }> {
   const actorId = options.userId === undefined ? principal.userId : options.userId
   const [after] = await tx
@@ -236,6 +258,7 @@ export async function moveJobStage(
       status: STATUS_FOR_STAGE[to] ?? before.status,
       qcPassedBy: to === 'delivery' ? principal.userId : before.qcPassedBy,
       updatedBy: actorId,
+      ...(options.intake ?? {}),
     })
     .where(and(eq(jobCards.id, before.id), eq(jobCards.version, before.version)))
     .returning()
@@ -260,7 +283,12 @@ export async function moveJobStage(
     entity: 'job_card',
     entityId: after.id,
     before: { stage: before.stage, status: before.status },
-    after: { stage: after.stage, status: after.status },
+    after: {
+      stage: after.stage,
+      status: after.status,
+      /* What the counter recorded, when this move was a check-in. */
+      ...(options.intake ? { intake: options.intake } : {}),
+    },
     reason: options.reason ?? null,
     ...options.meta,
   })

@@ -527,7 +527,8 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
     expect(screen.queryByText(/This link has no estimate attached/)).toBeNull()
   })
 
-  it('refuses to sign an already-decided estimate, regardless of OTP configuration', async () => {
+  it('allows customer OTP signing when shop-approved but not yet customer-signed', async () => {
+    const user = userEvent.setup()
     wire.estimateGet = () =>
       Promise.resolve({
         _id: 'id-EST-9011',
@@ -536,13 +537,78 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
         veh: 'Kia Sportage',
         amount: '500.00 SAR',
         status: 'approved',
+        customerSignedAt: null,
         validUntil: null,
       })
+    const otpRequest = vi.fn(() =>
+      Promise.resolve({ challengeId: 'c-approved', expiresAt: '2026-12-02T20:00:00Z', destination: '••• 4471' }),
+    )
+    const otpVerify = vi.fn(() => Promise.resolve({ verified: true }))
+    wire.otpRequest = otpRequest
+    wire.otpVerify = otpVerify
+
     renderWithProviders(<CustomerApproval />, {
       role: 'customer',
       route: '/customer-approval?estimate=EST-9011',
     })
-    expect(await screen.findByText('This estimate has already been approved.')).toBeInTheDocument()
+
+    expect(
+      await screen.findByText('Shop approval is recorded. Customer signature by one-time code is still required.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Shop approval')).toBeInTheDocument()
+    expect(screen.getByText('Customer signature')).toBeInTheDocument()
+    expect(screen.getByText('Approved')).toBeInTheDocument()
+    expect(screen.getByText('Waiting')).toBeInTheDocument()
+    expect(screen.queryByText('This estimate has already been signed by the customer.')).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: /Send one-time code/ }))
+    expect(otpRequest).toHaveBeenCalledWith('id-EST-9011')
+    await user.type(await screen.findByPlaceholderText('One-time code'), '123456')
+    await user.click(screen.getByRole('button', { name: /Verify and sign/ }))
+    expect(otpVerify).toHaveBeenCalledWith('id-EST-9011', 'c-approved', '123456')
+    expect(await screen.findByText('Signed and authorised')).toBeInTheDocument()
+  })
+
+  it('refuses to sign when customerSignedAt is already recorded', async () => {
+    wire.estimateGet = () =>
+      Promise.resolve({
+        _id: 'id-EST-9013',
+        id: 'EST-9013',
+        cust: 'Test Customer',
+        veh: 'Kia Sportage',
+        amount: '500.00 SAR',
+        status: 'sent',
+        customerSignedAt: '2026-12-01T10:30:00.000Z',
+        validUntil: null,
+      })
+    renderWithProviders(<CustomerApproval />, {
+      role: 'customer',
+      route: '/customer-approval?estimate=EST-9013',
+    })
+    expect(await screen.findByText('This estimate has already been signed by the customer.')).toBeInTheDocument()
+    expect(screen.getByText('Shop approval')).toBeInTheDocument()
+    expect(screen.getByText('Waiting')).toBeInTheDocument()
+    expect(screen.getByText(/Signed/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Send one-time code/ })).toBeNull()
+  })
+
+  it('refuses to sign a rejected estimate, regardless of OTP configuration', async () => {
+    wire.estimateGet = () =>
+      Promise.resolve({
+        _id: 'id-EST-9014',
+        id: 'EST-9014',
+        cust: 'Test Customer',
+        veh: 'Kia Sportage',
+        amount: '500.00 SAR',
+        status: 'rejected',
+        customerSignedAt: null,
+        validUntil: null,
+      })
+    renderWithProviders(<CustomerApproval />, {
+      role: 'customer',
+      route: '/customer-approval?estimate=EST-9014',
+    })
+    expect(await screen.findByText('This estimate has already been declined.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Send one-time code/ })).toBeNull()
   })
 

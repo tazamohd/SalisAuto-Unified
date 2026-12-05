@@ -15,6 +15,10 @@ import {
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
+import { isLive } from '@/data/repository'
+import { useSession } from '@/providers/SessionProvider'
+import { DiagnosticRecordForm } from './DiagnosticRecordForm'
+import type { DiagnosticKind } from './api'
 
 type Stage = RowOf<'diagStages'> & { _id?: string }
 type Finding = RowOf<'diagFindings'> & { _id?: string }
@@ -36,26 +40,33 @@ const SEVERITY_TINT: Record<string, { bg: string; fg: string; icon: string; labe
  *  browser, which Part 5b forbids outright ("the server computes, the client
  *  displays; VAT never client-side"). The report exposes no server total, so
  *  the line figures are shown — unit price, quantity, hours, rate, all stored —
- *  and the grand total is named as a gap rather than fabricated. The desk
- *  routing is shown as recorded; advancing a stage is a server action with no
- *  endpoint yet. Both gaps are pinned in `workshop-approval-gaps.test.ts`. */
+ *  and the grand total is named as a gap rather than fabricated. That gap
+ *  is pinned in `workshop-approval-gaps.test.ts`.
+ *
+ *  Records are written here too: a routing entry, a finding, a part, a
+ *  labour line or a copy, each against the job card the URL names
+ *  (`DiagnosticRecordForm`, `POST /job-cards/:id/diagnostic-…`). The controls
+ *  appear only for a report about one card, in a build with an API, for a
+ *  user who may edit job cards. */
 /** The job card a diagnostic row belongs to, or null when it names none.
  *
- *  The column does not exist in the schema yet — the server migration that
- *  adds `job_card_id` to the five `diag_*` tables is the open item — so a
- *  row may carry no scope at all. Such a row is an older one that no card
- *  links it to, and it is never presented as a card's finding. */
+ *  `jobCardId` is on all five `diag_*` collections since 0174. A row that
+ *  carries none predates the link: no card claims it, and it is never
+ *  presented as a card's finding. */
 function scopeOf(row: unknown): string | null {
   const value = (row as { jobCardId?: unknown } | null | undefined)?.jobCardId
   return typeof value === 'string' && value.length > 0 ? value : null
 }
 
-/** The rows that belong to the selected job card.
+/** The rows that belong to the selected job card — the second line, behind
+ *  the server's own filter.
  *
- *  A row scoped to another card is not this report's. A row with no scope at
- *  all is an older row no card links it to: with no card selected it is
- *  still on file and still shown, but with a card selected it is left out
- *  rather than presented as that card's finding. */
+ *  The server now scopes the read itself (`?filter[jobCardId]=…`, 0174), so
+ *  this normally changes nothing. It is kept because a server that has not
+ *  been migrated answers the filter with everything it has, and a row that
+ *  names another card, or names none at all, must still never be presented
+ *  as the selected card's finding. With no card selected it is not applied:
+ *  an unlinked row is still on file and still shown. */
 function inScope<T>(rows: readonly T[], scope: string): readonly T[] {
   if (!scope) return rows
   return rows.filter((row) => scopeOf(row) === scope)
@@ -64,31 +75,47 @@ function inScope<T>(rows: readonly T[], scope: string): readonly T[] {
 export function DiagnosticReport() {
   const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
+  const { can } = useSession()
   /* The job card this report is about. The URL names it — `?jobCardId=`,
-   *  the same key every job-scoped collection in the workshop uses
-   *  (`inspectionFindings`, `estimates`), with the workshop's own `?id=`
-   *  accepted as well so a link from the stage rail lands on the card it
-   *  came from. Without one the report is not scoped to a card, and says so
-   *  rather than reading as one job's diagnostics. */
+   * the same key every job-scoped collection in the workshop uses
+   * (`inspectionFindings`, `estimates`), with the workshop's own `?id=`
+   * accepted as well so a link from the stage rail lands on the card it
+   * came from. Without one the report is not scoped to a card, and says so
+   * rather than reading as one job's diagnostics. */
   const [params] = useSearchParams()
   const scope = params.get('jobCardId') ?? params.get('id') ?? ''
-  /* No `filter[jobCardId]` goes to the server: no diagnostic collection
-   *  carries a job-card link in the contract or the registry yet, and the
-   *  API answers a filter it does not know with a 400, which would fail all
-   *  five reads. The scoping is the guard below: a row that names another
-   *  card, or names none, is never presented as this card's finding. The
-   *  server-side filter waits on `job_card_id` reaching the contract, the
-   *  schema and the registry's `filterable` fields. */
-  const stages = useCollection('diagStages')
-  const findings = useCollection('diagFindings')
-  const parts = useCollection('diagParts')
-  const labour = useCollection('diagLabour')
-  const copies = useCollection('diagCopies')
+  /* The scope goes to the server. `jobCardId` is a filterable column on all
+   * five collections (0174), so the database returns the named card's rows
+   * alone — every page of them, under the caller's own tenant and grants —
+   * where the browser-side filter this screen used to run could only ever
+   * filter page one of the whole organization. A row that predates the link
+   * matches no card, so an unlinked row is never on a card's report. */
+  const scoped = scope ? { filter: { jobCardId: scope } } : {}
+  const stages = useCollection('diagStages', scoped)
+  const findings = useCollection('diagFindings', scoped)
+  const parts = useCollection('diagParts', scoped)
+  const labour = useCollection('diagLabour', scoped)
+  const copies = useCollection('diagCopies', scoped)
 
   const anyError =
     stages.isError || findings.isError || parts.isError || labour.isError || copies.isError
   const anyLoading =
     stages.isLoading || findings.isLoading || parts.isLoading || labour.isLoading || copies.isLoading
+
+  /* A record can only be written against the card the URL names, by a user
+   * who may edit job cards, in a build that has an API to write to. Without
+   * one of the three the report is read-only and offers no control it cannot
+   * honour. */
+  const mayRecord = isLive && Boolean(scope) && can('jobcards', 'e')
+  const refetch: Record<DiagnosticKind, () => unknown> = {
+    stages: stages.refetch,
+    findings: findings.refetch,
+    parts: parts.refetch,
+    labour: labour.refetch,
+    copies: copies.refetch,
+  }
+  const addRecord = (kind: DiagnosticKind) =>
+    mayRecord ? <DiagnosticRecordForm kind={kind} jobRef={scope} onSaved={() => void refetch[kind]()} /> : null
 
   if (anyError) {
     return (
@@ -224,9 +251,12 @@ export function DiagnosticReport() {
       >
         {scopeNotice}
         <Card className="p-4">
-          <p className="mb-3 font-action text-[10.5px] font-bold uppercase tracking-wide text-muted">
-            {t('Routing chain')}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <p className="m-0 font-action text-[10.5px] font-bold uppercase tracking-wide text-muted">
+              {t('Routing chain')}
+            </p>
+            {addRecord('stages')}
+          </div>
           {stageRows.length === 0 ? (
             <p className="text-[13px] text-muted">{t('No routing recorded.')}</p>
           ) : (
@@ -254,7 +284,7 @@ export function DiagnosticReport() {
         </Card>
 
         <Card className="overflow-hidden p-0">
-          <div className="flex items-center justify-between gap-2.5 border-0 border-b border-solid border-border p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-0 border-b border-solid border-border p-3.5">
             <div>
               <p className="font-display text-[14.5px] font-bold text-heading">
                 {t('Diagnostic findings')}
@@ -268,6 +298,7 @@ export function DiagnosticReport() {
                 {criticalCount} {t('critical')}
               </Badge>
             ) : null}
+            {addRecord('findings')}
           </div>
           {findingRows.length === 0 ? (
             <div className="p-4">
@@ -303,17 +334,21 @@ export function DiagnosticReport() {
         </Card>
 
         <div className="flex flex-col gap-3">
-          <h2 className="m-0 font-display text-[14.5px] font-bold text-heading">
-            {t('Parts required')}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <h2 className="m-0 font-display text-[14.5px] font-bold text-heading">
+              {t('Parts required')}
+            </h2>
+            {addRecord('parts')}
+          </div>
           {partsTable}
         </div>
 
         <Card className="overflow-hidden p-0">
-          <div className="border-0 border-b border-solid border-border p-3.5">
-            <p className="font-display text-[14.5px] font-bold text-heading">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-0 border-b border-solid border-border p-3.5">
+            <p className="m-0 font-display text-[14.5px] font-bold text-heading">
               {t('Labour & time')}
             </p>
+            {addRecord('labour')}
           </div>
           {labourRows.length === 0 ? (
             <div className="p-4">
@@ -334,7 +369,10 @@ export function DiagnosticReport() {
         </Card>
 
         <Card className="p-4">
-          <p className="mb-1 font-display text-[13.5px] font-bold text-heading">{t('Distribution')}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <p className="m-0 font-display text-[13.5px] font-bold text-heading">{t('Distribution')}</p>
+            {addRecord('copies')}
+          </div>
           <p className="mb-3 text-[11.5px] leading-snug text-muted">
             {t('Every desk that holds a copy of this report.')}
           </p>
@@ -396,9 +434,12 @@ export function DiagnosticReport() {
 
       {/* Routing chain — recorded desks, read-only. */}
       <Card className="p-4">
-        <p className="mb-3 font-action text-[10.5px] font-bold uppercase tracking-wide text-muted">
-          {t('Routing chain')}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <p className="m-0 font-action text-[10.5px] font-bold uppercase tracking-wide text-muted">
+            {t('Routing chain')}
+          </p>
+          {addRecord('stages')}
+        </div>
         {stageRows.length === 0 ? (
           <p className="text-[13px] text-muted">{t('No routing recorded.')}</p>
         ) : (
@@ -434,7 +475,7 @@ export function DiagnosticReport() {
         <div className="flex min-w-0 flex-col gap-4">
           {/* Findings */}
           <Card className="overflow-hidden p-0">
-            <div className="flex items-center justify-between gap-2.5 border-0 border-b border-solid border-border p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-0 border-b border-solid border-border p-3.5">
               <div>
                 <p className="font-display text-[14.5px] font-bold text-heading">
                   {t('Diagnostic findings')}
@@ -448,6 +489,7 @@ export function DiagnosticReport() {
                   {criticalCount} {t('critical')}
                 </Badge>
               ) : null}
+              {addRecord('findings')}
             </div>
             {findingRows.length === 0 ? (
               <div className="p-4">
@@ -497,14 +539,18 @@ export function DiagnosticReport() {
           </Card>
 
           {/* Parts */}
-          {partsTable}
+          <div className="flex flex-col gap-3">
+            <div className="flex justify-end">{addRecord('parts')}</div>
+            {partsTable}
+          </div>
 
           {/* Labour */}
           <Card className="overflow-hidden p-0">
-            <div className="border-0 border-b border-solid border-border p-3.5">
-              <p className="font-display text-[14.5px] font-bold text-heading">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-0 border-b border-solid border-border p-3.5">
+              <p className="m-0 font-display text-[14.5px] font-bold text-heading">
                 {t('Labour & time')}
               </p>
+              {addRecord('labour')}
             </div>
             {labourRows.length === 0 ? (
               <div className="p-4">
@@ -552,7 +598,10 @@ export function DiagnosticReport() {
 
           {/* Distribution */}
           <Card className="p-4">
-            <p className="mb-1 font-display text-[13.5px] font-bold text-heading">{t('Distribution')}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <p className="m-0 font-display text-[13.5px] font-bold text-heading">{t('Distribution')}</p>
+              {addRecord('copies')}
+            </div>
             <p className="mb-3 text-[11.5px] leading-snug text-muted">
               {t('Every desk that holds a copy of this report.')}
             </p>

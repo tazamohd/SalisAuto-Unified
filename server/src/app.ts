@@ -66,6 +66,7 @@ import { registerInsuranceClaimRoutes } from './routes/insurance-claims'
 import { registerInsuranceCaseRoutes } from './routes/insurance-incidents'
 import { registerRepairCaseRoutes } from './routes/repair-cases'
 import { registerInspectionRoutes } from './routes/inspection'
+import { registerDiagnosticsRoutes } from './routes/diagnostics'
 import { registerInventoryRoutes } from './routes/inventory'
 import { registerInvoiceRoutes } from './routes/invoices'
 import { registerLeaveRoutes } from './routes/leave'
@@ -1151,6 +1152,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerExpectedDurationRoutes(api, { db: deps.db })
       /* ── end CC-02 ── */
       registerInspectionRoutes(api, { db: deps.db, mediaStore })
+      /* D-DiagnosticReport: records written against the job card the report is about. */
+      registerDiagnosticsRoutes(api, { db: deps.db })
       registerDeliveryRoutes(api, { db: deps.db, mediaStore })
       /* MM-09: the gate pass — issued at the desk, spent at the barrier. */
       registerGatePassRoutes(api, { db: deps.db })

@@ -9,6 +9,7 @@ import { ulid } from 'ulid'
 import { z } from 'zod'
 import {
   checkInPolicy,
+  FUEL_LEVEL_EIGHTHS,
   jobAssignBody,
   jobPriority,
   jobService,
@@ -16,6 +17,7 @@ import {
   type CheckInPolicy,
   type ExpectedSource,
   type JobAssignBody,
+  type JobCheckInIntake,
   type JobStage,
 } from '@salis/contract'
 import { checkCheckInPolicy, checkQcIndependence, checkStageTransition, mayCloseJobByHand } from '@salis/contract/rules'
@@ -37,7 +39,13 @@ import { assertMayAssign, expectedDurationFor } from './expected-duration'
 import { events } from '../notify/events'
 import { announceServiceMove } from '../notifications/service-moves'
 import { offerAssignment } from './job-assignment'
-import { STATUS_FOR_STAGE, checkJobStageGates, moveJobStage } from './stage-gates'
+import {
+  STATUS_FOR_STAGE,
+  checkJobStageGates,
+  moveJobStage,
+  type CheckInIntakeColumns,
+} from './stage-gates'
+import { recordOdometerReading } from '../odometer'
 
 function def() {
   const found = collectionByKey('jobs')
@@ -181,9 +189,33 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
       const gate = await checkJobStageGates(tx, principal.orgId, before, before.stage as JobStage, parsed.data.to)
       if (gate) throw ruleViolated(gate.message, gate.field)
 
+      /* The structured intake belongs to this edge alone (0173). On any other
+       * it is a request to write a check-in onto a card that is past its
+       * counter — refused, never quietly dropped. */
+      const intake = checkInIntakeColumns(parsed.data.intake, before, parsed.data.to)
+      /* The odometer goes through the one writer of `odometer_readings` and the
+       * one mover of `vehicles.mileage_km` (CC-04, `odometer.ts`) — against the
+       * vehicle the *card* is linked to, which the caller never names. A
+       * rollback without a supervisor's override throws here, and takes the
+       * whole transition with it: no stage move, no intake columns, no reading.
+       * A card opened from a label alone has no vehicle to move, so its reading
+       * stays on the card and the audit row says so. */
+      if (typeof parsed.data.intake?.odometerKm === 'number') {
+        if (before.vehicleId) {
+          await recordOdometerReading(tx, principal, {
+            vehicleId: before.vehicleId,
+            jobCardId: before.id,
+            source: 'checkin',
+            km: parsed.data.intake.odometerKm,
+            override: parsed.data.intake.odometerOverride ?? null,
+          })
+        }
+      }
+
       return moveJobStage(tx, principal, before, parsed.data.to, {
         reason: parsed.data.reason ?? null,
         meta: metaOf(request),
+        intake,
       })
     })
 
@@ -597,6 +629,35 @@ async function resolveAssignedExpected(
     return stamp(advice.suggestedMinutes, 'suggested')
   }
   return {}
+}
+
+/** The intake columns one check-in transition writes, from the request.
+ *
+ *  Only the `checkin → inspection` edge carries an intake; a body that sends
+ *  one on any other edge is refused (`badRequest`) rather than dropped, so a
+ *  structured intake can never land on a card that is past its counter.
+ *  Within the intake, a field the caller did not send leaves its column as it
+ *  was, and a blank odometer (`null`) writes nothing — "not read" is not a
+ *  reading of zero. */
+function checkInIntakeColumns(
+  intake: JobCheckInIntake | undefined,
+  before: JobRow,
+  to: JobStage
+): CheckInIntakeColumns {
+  if (!intake) return {}
+  if (to !== 'inspection' || before.stage !== 'checkin') {
+    throw badRequest(
+      'A check-in intake is recorded only when a card at check-in moves on to inspection.',
+      'intake',
+    )
+  }
+  return {
+    ...(typeof intake.odometerKm === 'number' ? { odometerKm: intake.odometerKm } : {}),
+    ...(intake.fuelLevel !== undefined ? { fuelEighths: FUEL_LEVEL_EIGHTHS[intake.fuelLevel] } : {}),
+    ...(intake.belongings !== undefined ? { belongings: [...intake.belongings] } : {}),
+    ...(intake.addOnsAccepted !== undefined ? { addOnsAccepted: [...intake.addOnsAccepted] } : {}),
+    ...(intake.reportedIssues !== undefined ? { reportedIssues: intake.reportedIssues } : {}),
+  }
 }
 
 export async function loadJob(
