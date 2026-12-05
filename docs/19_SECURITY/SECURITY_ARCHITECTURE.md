@@ -77,6 +77,27 @@ Ceilings, from `ROLE_META`:
 
 Six segregation-of-duties pairs are enforced rather than documented as guidance. The two that matter most: **the person who raised a document cannot approve it**, and **a technician cannot pass quality control on a repair they performed**. The first is the pair that lets one person move money on their own say-so; the second is the one that makes quality control meaningless if broken.
 
+### 3.1 The customer's signature and its channels
+
+The customer's signature on an estimate (`customer_signed_at`) and the shop's approval
+(`status = approved`, `approved_by`) are two facts, and the repair gate needs both. Every
+signature path writes only the first:
+
+| Channel | Who | Proof | Bound to |
+|---|---|---|---|
+| `sms` | customer or staff at the counter | texted one-time code | the estimate id (DEF-004) |
+| `passkey` | the signed-in customer | WebAuthn assertion, user verification required | the estimate id, version and total |
+| `pin` | the signed-in customer | 4–6 digit PIN, argon2id, 5 tries then 15-minute lock | the estimate id and the total shown |
+| `staff_on_behalf` | owner, manager, advisor (`signonbehalf:c`) | the staff session plus a written note (10–500 chars) | the estimate id; signer, note and method stored on it |
+
+A database CHECK (0173) holds that a `staff_on_behalf` signature always names its signer and
+note and that no other channel carries either. An alternative never overwrites a standing
+signature (409). PIN sign-in is device-bound: it needs a token issued only to a device that
+has just answered a texted code, so a four-digit PIN is never a sign-in secret on its own.
+Customer PIN rows and devices are readable only by the account itself and the auth plane.
+The segregation-of-duties rule on `/approve` is unchanged: signing for the customer gives no
+approval authority.
+
 ## 4. Attack surface
 
 The unauthenticated surface is short on purpose, and every addition to it is a security decision:

@@ -376,3 +376,40 @@ changes rung, status, data backing, load state or flags.
 
 To reverse: drop the three rows from `AUTH_ENDPOINT_CALLS` and the two labels from
 `AUTH_WRITE_ONLY_SOURCES`, then rerun `npm run registry`.
+
+## Customer passkey/PIN signing and staff on-behalf signing (owner request 2026-12-05)
+
+The owner asked to keep the OTP exactly as planned and add other ways to give the customer's
+signature. What was added, and the choices made:
+
+- **The OTP is untouched.** Same routes, same binding (DEF-004), same 503 with no provider. The
+  only edit on that path clears the three on-behalf columns when a customer's own code restamps
+  a signature, so the new CHECK holds.
+- **Passkey and PIN are for the signed-in customer only.** The public approval link stays
+  OTP-only: it identifies an estimate, not a person, so a PIN there could be guessed by whoever
+  holds the link, and a passkey there needs a credential-to-customer binding and a change to the
+  link's single-consume sign step. Left for a later change if the owner wants it.
+- **PIN sign-in is device-bound.** A 4–6 digit PIN alone is not a sign-in secret for a phone
+  number anyone can type. PIN sign-in needs a device token issued only to a device that has
+  just answered a texted code (sign-up with a PIN, setting the PIN, or trusting a device). One
+  code per new device, then the PIN. Passkey sign-in needs nothing extra.
+- **Setting or changing a PIN needs a fresh code**, so a stolen session cannot plant a PIN and
+  sign with it. At sign-up the code just verified is that proof. Changing the PIN revokes every
+  trusted device.
+- **Sign-up can open the session.** `/public/customers/verify-otp` accepts optional `signIn`
+  and `pin`. Without them the answer is `{ verified: true }` as before; with either, the
+  verified code (the proof `/auth/verify-otp` accepts for sign-in) opens the session in the same
+  answer, so the customer can enrol a passkey without a second code.
+- **Staff on-behalf is a new RBAC module, `signonbehalf`, letter `c`**, held by owner, manager and
+  advisor. The grant alphabet is fixed at six letters, so `estimates:sign_on_behalf` could not
+  be a letter, and `estimates:e` is held by roles the owner did not name. The note (10–500
+  characters, trimmed) is required and is the audit row's reason. It never sets the shop's
+  approval, and the different-approver rule on `/approve` is unchanged. "Passing" the customer
+  approval is this same recorded action; there is no silent skip.
+- **Alternatives refuse a signed estimate (409)**, unlike the OTP path, which restamps. A
+  signature that stands is not overwritten by another channel.
+
+Migration `0173_customer_signing_alternatives.sql`; routes in
+`server/src/routes/estimate-signing.ts` and `server/src/auth/customer-pin*.ts`; contract in
+`packages/contract/src/entities/customer-signature.ts`; API for the app in
+`docs/gov-access/otp-alternatives-api.md`.
