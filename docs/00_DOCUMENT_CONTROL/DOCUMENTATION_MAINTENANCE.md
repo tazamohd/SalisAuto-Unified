@@ -20,11 +20,13 @@ Authored documents never state a count. They link to the generated document that
 
 ## Four safeguards, so no single one is load-bearing
 
-In November the only safeguard was the `docs` CI job. CI stopped starting on 20 November ([DEF-091](../29_OPERATIONS_DEVOPS/GITHUB_ACTIONS_OUTAGE_DEF-091.md)), every merge after that went unchecked, and by 30 November 44 generated files were wrong. Each safeguard below works when the others do not.
+In November the only safeguard was the `docs` CI job. CI stopped starting on 20 November ([DEF-091](../29_OPERATIONS_DEVOPS/GITHUB_ACTIONS_OUTAGE_DEF-091.md)), every merge after that went unchecked, and by 30 November 44 generated files were wrong.
+
+Safeguards 2 and 3 both run on GitHub Actions, so an outage like DEF-091 stops both at once: they are not independent, and nothing here should be read as claiming they are. What they do not share is a trigger — safeguard 2 only fires while a pull request is open, safeguard 3 fires every day against `main` whether or not anyone opened one, which is the gap that let 44 files drift. Safeguards 1 and 4 are the ones that hold when Actions is down, and safeguard 4 is the only one that needs a person.
 
 1. **Every task regenerates before it finishes.** `AGENTS.md` and the `salis-verify` skill require every coding agent to run the sync below and leave the result in its working tree. This is the one that matters most: the docs change in the same PR as the code that changed them.
 2. **The `docs` CI job** re-checks every pull request when GitHub Actions is running.
-3. **A daily scheduled sync** runs in the cloud, independent of GitHub Actions and of any one computer. It regenerates against `main`, and when anything differs it pushes the result to the branch `docs/auto-sync` and opens or updates one pull request for the owner to merge. It also lists authored documents whose review is overdue or behind the evidence. It never merges and never edits an authored document.
+3. **A daily scheduled sync**, [`.github/workflows/docs-daily-sync.yml`](../../.github/workflows/docs-daily-sync.yml). It regenerates against `main` once a day at 03:17 UTC, and on `workflow_dispatch`. When anything differs it rebuilds the branch `docs/auto-sync` from `main`, pushes the regeneration there, and opens one pull request — `docs: daily sync against main` — or comments the new report on the open one. The body carries the check's PASSED/FAILED verdict with any failure lines verbatim, the warnings section verbatim (`authored-never-reviewed`, `authored-review-overdue`, `authored-review-behind-evidence`, `registers-stale`, `registers-contradict`) and the toolchain test counts, so the authored documents owed a review are named in the request itself. It never merges, never pushes to `main`, and never edits an authored document — the run fails before pushing if any file it touched lacks a GENERATED banner, so that is checked rather than asserted. It needs no `npm install`.
 4. **The person who merges runs the check** whenever CI is not running.
 
 ## The sync
