@@ -17,14 +17,19 @@
  *    re-checks version and total under a row lock, so an assertion made on one
  *    set of lines cannot sign an edited one. Single use: a replay is refused.
  *  - **PIN** (`/sign-with-pin`) — the signed-in customer only, with the total
- *    they were shown. Five wrong PINs lock it for fifteen minutes
- *    (`auth/customer-pin.ts`).
+ *    and version they were shown. A wrong PIN is 422 (the session is fine);
+ *    five lock it for fifteen minutes, and the third lock needs the PIN set
+ *    again with a code (`auth/customer-pin.ts`).
  *  - **On the customer's behalf** (`/sign-on-behalf`) — owner, manager or
  *    service advisor (`signonbehalf:c`), with a written note of at least ten
  *    characters saying why. The note, the signer and how the customer said
  *    yes are stored on the estimate (0173's CHECK requires them) and the note
- *    is the audit row's reason. This is how the shop "passes" the customer
- *    approval — recorded and attributed, never a silent skip.
+ *    is the audit row's reason, and the audit row carries the version and
+ *    total signed. A draft cannot be signed for (422), and the shop's
+ *    approver and the on-behalf signer must be two different people, in
+ *    either order (403 here, and on `/approve`). This is how the shop
+ *    "passes" the customer approval — recorded and attributed, never a
+ *    silent skip.
  *
  *  ### Not on the public approval link
  *
@@ -118,6 +123,18 @@ async function writeSignature(
   const [locked] = await tx.select().from(estimates).where(eq(estimates.id, row.id)).limit(1).for('update')
   if (!locked) throw notFound('Estimate')
   assertSignable(locked)
+  if (input.onBehalf) {
+    /* A draft is still being written: the customer cannot have accepted a
+     * price nobody has put to them yet. */
+    if (locked.status === 'draft') {
+      throw ruleViolated("This estimate is still a draft. Submit it before recording the customer's acceptance.")
+    }
+    /* Segregation of duties, mirrored on `/approve`: the shop's approver
+     * cannot also be the one who says the customer agreed. */
+    if (locked.approvedBy && locked.approvedBy === principal.userId) {
+      throw forbidden('You approved this estimate, so someone else must sign for the customer.')
+    }
+  }
   if (
     input.expect &&
     ((input.expect.version !== undefined && input.expect.version !== locked.version) ||
@@ -166,6 +183,10 @@ async function writeSignature(
       channel: input.channel,
       ...(input.challengeId ? { challengeId: input.challengeId } : {}),
       ...input.audit,
+      /* What exactly was signed: the revision and the total, so the trail
+       * holds the figure even after a later revision changes the row. */
+      version: locked.version,
+      totalHalalas: locked.totalHalalas,
       ...(asCustomer ? { via: 'customer_portal' } : {}),
     },
     ...metaOf(request),
@@ -280,10 +301,13 @@ export function registerEstimateSigningRoutes(app: FastifyInstance, deps: RouteD
     const principal = principalOf(request)
     requireCustomerSigner(principal)
     const parsed = estimatePinSignBody.safeParse(request.body ?? {})
-    if (!parsed.success) throw badRequest('Expected { pin, totalHalalas }.', String(parsed.error.issues[0]?.path[0] ?? 'pin'))
+    if (!parsed.success) {
+      throw badRequest('Expected { pin, totalHalalas, version }.', String(parsed.error.issues[0]?.path[0] ?? 'pin'))
+    }
     const { id } = request.params as { id: string }
     const estimate = await loadOwn(deps, principal, id)
-    if (parsed.data.totalHalalas !== estimate.totalHalalas) {
+    /* Before the PIN is tried, so a stale screen does not cost an attempt. */
+    if (parsed.data.totalHalalas !== estimate.totalHalalas || parsed.data.version !== estimate.version) {
       throw conflict('This estimate changed since the customer saw it. Reload it and sign again.')
     }
 
@@ -298,8 +322,11 @@ export function registerEstimateSigningRoutes(app: FastifyInstance, deps: RouteD
         reply.header('retry-after', String(verdict.retryAfterSeconds))
         return reply.code(429).send({ signed: false, reason: 'locked', retryAfterSeconds: verdict.retryAfterSeconds })
       }
-      if (verdict.reason === 'no_pin') return reply.code(409).send({ signed: false, reason: 'no_pin' })
-      return reply.code(401).send({ signed: false, reason: 'wrong_pin', attemptsLeft: verdict.attemptsLeft })
+      /* `no_pin`, or `reset_required` after repeated locks: set a PIN first. */
+      if (verdict.reason !== 'wrong_pin') return reply.code(409).send({ signed: false, reason: verdict.reason })
+      /* 422, not 401: the session is fine — a 401 would send a client's
+       * refresh logic off to re-authenticate, or sign the customer out. */
+      return reply.code(422).send({ signed: false, reason: 'wrong_pin', attemptsLeft: verdict.attemptsLeft })
     }
 
     const written = await withTenant(deps.db, principal, (tx) =>
@@ -310,7 +337,7 @@ export function registerEstimateSigningRoutes(app: FastifyInstance, deps: RouteD
         {
           channel: 'pin',
           challengeId: null,
-          expect: { totalHalalas: parsed.data.totalHalalas },
+          expect: { version: parsed.data.version, totalHalalas: parsed.data.totalHalalas },
           onBehalf: null,
           audit: {},
           reason: 'customer_pin_signature',
