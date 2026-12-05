@@ -55,7 +55,7 @@ export function ProofHud({ t }: { t: T }) {
         <div>
           <div className="k">{t('Roles and permission modules')}</div>
           <div className="v" dir="ltr">
-            14 × 38
+            14 × 39
           </div>
         </div>
         <div>
