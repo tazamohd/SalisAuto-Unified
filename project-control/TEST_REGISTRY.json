@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30",
+  "generatedAt": "2026-12-05",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1077,
-    "cases": 10523,
+    "suites": 1079,
+    "cases": 10559,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7723,
+      "UNIT_OR_API": 7759,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -6302,16 +6302,18 @@
         "mockRepository — fixture writes refuse (D1)"
       ],
       "cases": [
-        "returns the same mockRepository reference when no base URL is set",
+        "returns the deferred fixture handle when no base URL is set",
+        "reads through the deferred handle reach the mock rows",
+        "seedFixtureRows accepts a deferred collection and the mock sees the row",
         "returns an HTTP repository — different reference, same shape — when a base URL is set",
-        "returns the same mockRepository across repeated no-op calls",
+        "returns the same reference across repeated no-op calls",
         "create, update, delete and the bulk variants all refuse",
         "the refusal is bilingual, so an Arabic session is refused in Arabic",
         "reads keep working after a refusal — the demo is still a demo",
         "seedFixtureRows arranges rows with live-shaped metadata, and removeFixtureRows takes them back",
         "seedFixtureRows refuses collections that are not fixtures"
       ],
-      "caseCount": 8,
+      "caseCount": 10,
       "touches": [],
       "touchesRoles": []
     },
@@ -14428,12 +14430,16 @@
       ],
       "cases": [
         "shows the empty state and says messages are not sent from templates yet",
+        "offers ready-made invoice, quotation and job-order wording in both languages to a role that may create",
+        "marks a starter already on the list as added, and says how many bracketed parts are left to fill in",
+        "finds a starter stored past the first page of templates, so it is not offered twice",
+        "does not offer ready-made templates to a role that may not create one",
         "lists a real template with the placeholders it uses",
         "SAL-01-created-template-without-derived-placeholders-renders",
         "offers no create button to a role that may only view",
         "renders the error state when the collection fails"
       ],
-      "caseCount": 5,
+      "caseCount": 9,
       "touches": [],
       "touchesRoles": [
         "owner",
@@ -15014,10 +15020,15 @@
         "shows an empty log honestly",
         "live build: shows the server totals, not a count of the rows on the page",
         "decodes through the server and shows the VDS raw, never a model name",
+        "shows the VIN service’s details under its own name, and no row for what it does not hold",
+        "warns, in the service’s own words, when the service flagged the decode",
+        "says so when the service could not be reached, and shows no details section",
+        "says no VIN service is set up when the deployment has none",
+        "does not present a mock or an empty answer as vehicle details",
         "shows an error with a retry when the summary fails",
         "offers no decode control to a role without vehicles:c"
       ],
-      "caseCount": 6,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
         "advisor",
@@ -20361,6 +20372,7 @@
         "serves a hashed asset from cache without touching the network",
         "fetches and stores a hashed asset it has not seen",
         "goes to the network first for a navigation, so a new deploy is seen",
+        "does not store the static 2030 site as the app shell",
         "falls back to the cached shell when a navigation is offline",
         "reports failure rather than a blank page when offline with nothing cached",
         "answers a font from cache immediately and refreshes it behind",
@@ -20370,7 +20382,7 @@
         "never stores an error response",
         "drops its own stale caches and leaves other apps on the origin alone"
       ],
-      "caseCount": 17,
+      "caseCount": 18,
       "touches": [
         {
           "method": null,
@@ -32625,6 +32637,25 @@
           "norm": "etc/passwd"
         }
       ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-DOCUMENT-TEMPLATE-STARTERS-TEST-TS",
+      "file": "server/tests/document-template-starters.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "starter templates"
+      ],
+      "cases": [
+        "offers an invoice, a quotation and a job order, each in Arabic and English",
+        "writes each language in its own script",
+        "marks what an organization must decide in square brackets, the same count in both languages",
+        "calls the invoice total a total, never the amount still due",
+        "lists the blanks still to fill in, once each, and none when they are gone"
+      ],
+      "caseCount": 5,
+      "touches": [],
       "touchesRoles": []
     },
     {
@@ -50752,6 +50783,62 @@
         "manager",
         "customer",
         "callcenter"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-VIN-SERVICE-TEST-TS",
+      "file": "server/tests/vin-service.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "choosing the VIN service",
+        "the live NHTSA vPIC adapter",
+        "lookupVinDetails",
+        "POST /vin/decode with the live service selected"
+      ],
+      "cases": [
+        "sends no VIN anywhere by default, and selects the live adapter only when asked",
+        "stays unconfigured when nhtsa is selected without a base URL: no endpoint is assumed",
+        "reports its state for the diagnostics list",
+        "asks vPIC for the VIN and returns what it reports",
+        "carries vPIC’s own flag and wording when the decode is not clean",
+        "reads an empty value and \"Not Applicable\" as no data",
+        "refuses a reply it would have to guess from",
+        "raises a provider failure for an error status or an unreachable service",
+        "asks nothing when no service is configured",
+        "does not send a VIN that is not seventeen legal characters",
+        "reports an unusable service as unavailable and logs why, without throwing",
+        "lets a programming error through rather than hiding it as \"unavailable\"",
+        "says the mock looked nothing up",
+        "returns the service’s details beside the offline decode, and still logs the decode",
+        "still decodes and logs when the service cannot be reached",
+        "still decodes and logs when the reply breaks off, and shows the caller nothing the service said",
+        "does not send a malformed VIN to the service",
+        "does not call the service for a role that may not decode",
+        "lists the VIN service among the deployment’s integrations"
+      ],
+      "caseCount": 19,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/vin/decode",
+          "norm": "vin/decode"
+        },
+        {
+          "method": "GET",
+          "path": "/vin/decodes/${body.log._id}",
+          "norm": "vin/decodes/*"
+        },
+        {
+          "method": "GET",
+          "path": "/diagnostics/integrations",
+          "norm": "diagnostics/integrations"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "technician",
+        "owner"
       ]
     },
     {
