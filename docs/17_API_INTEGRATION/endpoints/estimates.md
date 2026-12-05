@@ -10,7 +10,7 @@
 
 # API — estimates
 
-**Status:** GENERATED · **Sources as of:** 2026-11-30 · 46 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-05 · 49 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -45,15 +45,18 @@
 | PATCH | `/api/v1/estimates/:id` | estimates:e | token | — | — | 17 | `server/src/routes/estimates.ts` |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | token | — | — | 1 | `server/src/routes/promotions.ts` |
 | POST | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | token | — | — | 2 | `server/src/routes/promotions.ts` |
-| POST | `/api/v1/estimates/:id/approve` | estimates:a | token | — | — | 17 | `server/src/routes/estimates.ts` |
+| POST | `/api/v1/estimates/:id/approve` | estimates:a | token | — | — | 18 | `server/src/routes/estimates.ts` |
 | GET | `/api/v1/estimates/:id/history` | estimates:v | token | — | — | 3 | `server/src/routes/history.ts` |
 | POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | token | — | — | 8 | `server/src/routes/approval-links.ts` |
 | GET | `/api/v1/estimates/:id/lines` | estimates:v | token | — | — | 7 | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/lines/:lineId/decline` | estimates:a | token | — | — | 5 | `server/src/routes/estimates.ts` |
+| POST | `/api/v1/estimates/:id/passkey-sign` | — | token | — | — | 2 | `server/src/routes/estimate-signing.ts` |
+| POST | `/api/v1/estimates/:id/passkey-sign/options` | — | token | — | — | 1 | `server/src/routes/estimate-signing.ts` |
 | POST | `/api/v1/estimates/:id/reject` | estimates:a | token | — | — | 5 | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | token | — | — | 6 | `server/src/routes/estimate-otp.ts` |
 | POST | `/api/v1/estimates/:id/revoke-approval-link` | estimates:e | token | — | — | 2 | `server/src/routes/approval-links.ts` |
-| POST | `/api/v1/estimates/:id/verify-approval-otp` | estimates:e | token | — | — | 3 | `server/src/routes/estimate-otp.ts` |
+| POST | `/api/v1/estimates/:id/sign-with-pin` | — | token | — | — | 2 | `server/src/routes/estimate-signing.ts` |
+| POST | `/api/v1/estimates/:id/verify-approval-otp` | estimates:e | token | — | — | 4 | `server/src/routes/estimate-otp.ts` |
 | POST | `/api/v1/estimates/:id/videos` | estimates:e | token | — | — | 1 | `server/src/routes/estimate-videos.ts` |
 | GET | `/api/v1/estimates/export` | estimates:? | token | `estimates` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inspection-findings/:id/advisor-release` | estimates:e | token | — | — | 3 | `server/src/routes/inspection.ts` |

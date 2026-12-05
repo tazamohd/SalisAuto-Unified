@@ -10,7 +10,7 @@
 
 # C4 model
 
-**Status:** GENERATED · **Sources as of:** 2026-11-30 · **Scope:** CURRENT implementation
+**Status:** GENERATED · **Sources as of:** 2026-12-05 · **Scope:** CURRENT implementation
 
 Everything on these diagrams exists in the repository today. Nothing planned is drawn.
 
@@ -43,9 +43,9 @@ flowchart TB
 flowchart TB
   browser["Web browser / Capacitor shell<br/>iOS + Android"]
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
-  api["<b>API</b><br/>Fastify 5 on Node<br/>1561 endpoints under /api/v1<br/>server/"]
+  api["<b>API</b><br/>Fastify 5 on Node<br/>1571 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
-  db[("<b>PostgreSQL</b><br/>287 tables<br/>Row-level security on 317<br/>Drizzle ORM")]
+  db[("<b>PostgreSQL</b><br/>289 tables<br/>Row-level security on 319<br/>Drizzle ORM")]
   browser --> spa
   spa -->|"HTTPS, Bearer token"| api
   spa -.->|"types, RBAC, rules"| contract
@@ -66,7 +66,7 @@ flowchart TB
   end
   subgraph routing[Routing]
     generic["collections.ts<br/>758 generated routes<br/>from registry.ts"]
-    explicit["803 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
+    explicit["813 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
   end
   subgraph guards[Guards]
     perms["security/permissions.ts<br/>module + action"]
@@ -126,14 +126,14 @@ sequenceDiagram
 | appointments | 29 | CAP-WORKSHOP |
 | approvals | 5 | CAP-GOVERNANCE |
 | audit | 3 | CAP-GOVERNANCE |
-| auth | 24 | CAP-IDENTITY |
+| auth | 25 | CAP-IDENTITY |
 | callcenter | 20 | CAP-CRM |
 | compliance | 25 | CAP-GOVERNANCE |
 | crm | 92 | CAP-CRM |
 | customers | 34 | CAP-CUSTOMERS |
 | dashboard | 24 | CAP-PLATFORM |
 | departments | 9 | CAP-PLATFORM |
-| estimates | 46 | CAP-WORKSHOP |
+| estimates | 49 | CAP-WORKSHOP |
 | execreports | 5 | CAP-REPORTING |
 | hr | 81 | CAP-HR |
 | insurance | 102 | CAP-ACCOUNTING |
@@ -143,7 +143,7 @@ sequenceDiagram
 | network | 38 | CAP-PLATFORM |
 | payments | 23 | CAP-BILLING |
 | performance | 12 | CAP-HR |
-| platform | 64 | CAP-PLATFORM |
+| platform | 69 | CAP-PLATFORM |
 | portalcustomer | 31 | CAP-PORTALS |
 | portalsupplier | 1 | CAP-PORTALS |
 | portaltech | 5 | CAP-PORTALS |
@@ -151,6 +151,7 @@ sequenceDiagram
 | quality | 29 | CAP-GOVERNANCE |
 | safety | 10 | CAP-GOVERNANCE |
 | settings | 34 | CAP-PLATFORM |
+| signonbehalf | 1 | CAP-WORKSHOP |
 | superadmin | 2 | CAP-PLATFORM |
 | technicians | 13 | CAP-HR |
 | timeclock | 24 | CAP-HR |

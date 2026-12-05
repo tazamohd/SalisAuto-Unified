@@ -12,11 +12,11 @@
 
 # Domain — Identity and access
 
-**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-12-05
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 30 screens, 23 API endpoints and 0 entities, gated by the `auth` permission module.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 30 screens, 24 API endpoints and 0 entities, gated by the `auth` permission module.
 
 
 ## Actors
@@ -36,6 +36,7 @@ _No entity is owned exclusively by this domain._
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | POST | `/api/v1/auth/change-password` | — | explicit | — | 4 |
+| POST | `/api/v1/auth/customer/pin/sign-in` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/delete-account` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/forgot-password` | — | explicit | — | 3 |
 | GET | `/api/v1/auth/invite/:token` | — | explicit | — | 7 |
@@ -55,9 +56,9 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/auth/social/:provider` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/switch-role` | — | explicit | — | 5 |
 | POST | `/api/v1/auth/verify-otp` | — | explicit | — | 7 |
-| POST | `/api/v1/public/customers/register` | — | explicit | — | 2 |
+| POST | `/api/v1/public/customers/register` | — | explicit | — | 3 |
 | POST | `/api/v1/public/customers/resend-otp` | — | explicit | — | 1 |
-| POST | `/api/v1/public/customers/verify-otp` | — | explicit | — | 1 |
+| POST | `/api/v1/public/customers/verify-otp` | — | explicit | — | 2 |
 
 ## Business rules
 

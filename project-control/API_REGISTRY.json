@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04",
+  "generatedAt": "2026-12-05",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1561,
+    "endpoints": 1571,
     "generated": 758,
-    "explicit": 803,
-    "unauthenticated": 35,
-    "withPermissionGuard": 1463,
+    "explicit": 813,
+    "unauthenticated": 36,
+    "withPermissionGuard": 1464,
     "withOtherNamedGuard": 21,
     "idempotent": 20,
-    "withTests": 1366
+    "withTests": 1375
   },
   "collections": [
     {
@@ -955,7 +955,9 @@
       "writable": false,
       "bespoke": false,
       "deletable": true,
-      "contracts": []
+      "contracts": [
+        "customer-signature.customerSignatureChannel"
+      ]
     },
     {
       "key": "cannedJobs",
@@ -12480,6 +12482,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
       ]
     },
@@ -12554,6 +12557,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
       ]
     },
@@ -12579,6 +12583,7 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
       ]
     },
@@ -12627,6 +12632,7 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
       ]
     },
@@ -12660,6 +12666,169 @@
         "TS-SERVER-TESTS-AUTH-PASSWORD-CHANGE-DEVICES-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-DELETE-AUTH-CUSTOMER-PIN",
+      "method": "DELETE",
+      "path": "/api/v1/auth/customer/pin",
+      "source": "server/src/auth/customer-pin-routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "customer-signature.customerPin"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": []
+    },
+    {
+      "id": "API-GET-AUTH-CUSTOMER-PIN",
+      "method": "GET",
+      "path": "/api/v1/auth/customer/pin",
+      "source": "server/src/auth/customer-pin-routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "customer-signature.customerPin"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-AUTH-CUSTOMER-PIN",
+      "method": "PUT",
+      "path": "/api/v1/auth/customer/pin",
+      "source": "server/src/auth/customer-pin-routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-signature.customerPin",
+        "customer-signature.customerPinSetBody"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-AUTH-CUSTOMER-PIN-DEVICES",
+      "method": "POST",
+      "path": "/api/v1/auth/customer/pin/devices",
+      "source": "server/src/auth/customer-pin-routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-signature.customerPin",
+        "customer-signature.customerPinTrustBody"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-AUTH-CUSTOMER-PIN-REQUEST-OTP",
+      "method": "POST",
+      "path": "/api/v1/auth/customer/pin/request-otp",
+      "source": "server/src/auth/customer-pin-routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [
+        "customer-signature.customerPin"
+      ],
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-AUTH-CUSTOMER-PIN-SIGN-IN",
+      "method": "POST",
+      "path": "/api/v1/auth/customer/pin/sign-in",
+      "source": "server/src/auth/routes.ts",
+      "kind": "EXPLICIT",
+      "domain": "auth",
+      "purpose": null,
+      "authentication": "None — listed in PUBLIC_PATHS or isPublicAuthPath (server/src/app.ts)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [],
+      "requiresApproval": false,
+      "tenantScope": "none — unauthenticated surface",
+      "branchScope": "n/a",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-signature.customerPin",
+        "customer-signature.customerPinSignInBody"
+      ],
+      "capability": "CAP-IDENTITY",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS"
       ]
     },
     {
@@ -27766,7 +27935,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "estimates",
-      "contracts": [],
+      "contracts": [
+        "customer-signature.customerSignatureChannel"
+      ],
       "purpose": "List the collection with search, sort, filter and pagination — estimate.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "estimates",
@@ -27881,7 +28052,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "estimates",
-      "contracts": [],
+      "contracts": [
+        "customer-signature.customerSignatureChannel"
+      ],
       "purpose": "Read one row by ULID or business code — estimate.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "estimates",
@@ -28087,6 +28260,7 @@
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-SIGN-ON-BEHALF-TEST-TS",
         "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
@@ -28123,7 +28297,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "customer-signature.customerSignatureChannel"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
@@ -28293,6 +28469,77 @@
       ]
     },
     {
+      "id": "API-POST-ESTIMATES-ID-PASSKEY-SIGN",
+      "method": "POST",
+      "path": "/api/v1/estimates/:id/passkey-sign",
+      "source": "server/src/routes/estimate-signing.ts",
+      "kind": "EXPLICIT",
+      "domain": "estimates",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        },
+        {
+          "kind": "local-guard-helper",
+          "helper": "requireCustomerSigner"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-signature.customerSignatureChannel",
+        "customer-signature.estimatePasskeySignBody",
+        "estimate.estimateStatus"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
+        "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ESTIMATES-ID-PASSKEY-SIGN-OPTIONS",
+      "method": "POST",
+      "path": "/api/v1/estimates/:id/passkey-sign/options",
+      "source": "server/src/routes/estimate-signing.ts",
+      "kind": "EXPLICIT",
+      "domain": "estimates",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        },
+        {
+          "kind": "local-guard-helper",
+          "helper": "requireCustomerSigner"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS"
+      ]
+    },
+    {
       "id": "API-POST-ESTIMATES-ID-REJECT",
       "method": "POST",
       "path": "/api/v1/estimates/:id/reject",
@@ -28398,6 +28645,81 @@
       ]
     },
     {
+      "id": "API-POST-ESTIMATES-ID-SIGN-ON-BEHALF",
+      "method": "POST",
+      "path": "/api/v1/estimates/:id/sign-on-behalf",
+      "source": "server/src/routes/estimate-signing.ts",
+      "kind": "EXPLICIT",
+      "domain": "signonbehalf",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "signonbehalf",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "signonbehalf",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-signature.customerSignatureChannel",
+        "customer-signature.estimateSignOnBehalfBody",
+        "estimate.estimateStatus"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-ESTIMATE-SIGN-ON-BEHALF-TEST-TS",
+        "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ESTIMATES-ID-SIGN-WITH-PIN",
+      "method": "POST",
+      "path": "/api/v1/estimates/:id/sign-with-pin",
+      "source": "server/src/routes/estimate-signing.ts",
+      "kind": "EXPLICIT",
+      "domain": "estimates",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "guards": [
+        {
+          "kind": "tenant-scoped"
+        },
+        {
+          "kind": "local-guard-helper",
+          "helper": "requireCustomerSigner"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "customer-signature.customerPin",
+        "customer-signature.customerSignatureChannel",
+        "customer-signature.estimatePinSignBody",
+        "estimate.estimateStatus"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
+        "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
+      ]
+    },
+    {
       "id": "API-POST-ESTIMATES-ID-VERIFY-APPROVAL-OTP",
       "method": "POST",
       "path": "/api/v1/estimates/:id/verify-approval-otp",
@@ -28423,10 +28745,12 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-signature.customerSignatureChannel",
         "estimate.estimateStatus"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
         "TS-SERVER-TESTS-OBD-OTP-TEST-TS",
         "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
@@ -28474,7 +28798,9 @@
       "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
       "kind": "GENERATED",
       "domain": "estimates",
-      "contracts": [],
+      "contracts": [
+        "customer-signature.customerSignatureChannel"
+      ],
       "purpose": "Export the filtered collection as a file — estimate.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
       "permissionModule": "estimates",
@@ -48482,6 +48808,7 @@
       "capability": "CAP-IDENTITY",
       "tests": [
         "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS"
       ]
     },
@@ -48532,10 +48859,12 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-signature.customerPin",
         "public.publicCustomerVerify"
       ],
       "capability": "CAP-IDENTITY",
       "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS"
       ]
     },
@@ -48664,6 +48993,7 @@
         "approval.approvalLinkSign",
         "approval.signatureShape",
         "approval.signatureSvgPath",
+        "customer-signature.customerSignatureChannel",
         "estimate.estimateStatus"
       ],
       "capability": "CAP-PLATFORM",

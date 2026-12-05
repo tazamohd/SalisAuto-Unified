@@ -12,21 +12,21 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-04
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-05
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 281 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 285 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates`, `signonbehalf` permission modules.
 
 
 ## Actors
 
 | Role | Data scope | Approval ceiling | Grants in this domain |
 | --- | --- | --- | --- |
-| owner | all | unlimited | `jobcards:vcedax` `appointments:vcedax` `estimates:vcedax` |
+| owner | all | unlimited | `jobcards:vcedax` `appointments:vcedax` `estimates:vcedax` `signonbehalf:vc` |
 | superadmin | platform | unlimited | `jobcards:v` `appointments:v` `estimates:v` |
-| manager | branch | SAR 50,000 | `jobcards:vcedax` `appointments:vcedax` `estimates:vceax` |
-| advisor | branch | SAR 5,000 | `jobcards:vcea` `appointments:vced` `estimates:vce` |
+| manager | branch | SAR 50,000 | `jobcards:vcedax` `appointments:vcedax` `estimates:vceax` `signonbehalf:vc` |
+| advisor | branch | SAR 5,000 | `jobcards:vcea` `appointments:vced` `estimates:vce` `signonbehalf:vc` |
 | technician | own | may not approve | `jobcards:ve` `appointments:v` `estimates:v` |
 | qc | branch | may not approve | `jobcards:va` |
 | parts | branch | SAR 10,000 | `jobcards:v` `estimates:v` |
@@ -34,7 +34,7 @@ This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughpu
 | frontdesk | branch | may not approve | `jobcards:vc` `appointments:vced` `estimates:v` |
 | callcenter | all | may not approve | `jobcards:v` `appointments:vced` `estimates:v` |
 | customer | self | may not approve | `jobcards:v` `appointments:vc` `estimates:v` |
-| test | all | unlimited | `jobcards:vcedax` `appointments:vcedax` `estimates:vcedax` |
+| test | all | unlimited | `jobcards:vcedax` `appointments:vcedax` `estimates:vcedax` `signonbehalf:vcedax` |
 
 The grant says *which module*. The data scope says *which rows*, and it is enforced by row-level security rather than by the grant.
 
@@ -44,7 +44,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | --- | --- | --- | --- | --- | --- | --- |
 | `services` | 11 | yes | yes | yes | yes | — |
 | `appointments` | 29 | yes | yes | yes | yes | — |
-| `estimates` | 29 | yes | yes | yes | yes | `subtotal_halalas`, `tax_halalas`, `discount_halalas`, `total_halalas` |
+| `estimates` | 32 | yes | yes | yes | yes | `subtotal_halalas`, `tax_halalas`, `discount_halalas`, `total_halalas` |
 
 ### Relationships
 
@@ -182,15 +182,19 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 17 |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 1 |
 | POST | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 2 |
-| POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 17 |
+| POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 18 |
 | GET | `/api/v1/estimates/:id/history` | estimates:v | explicit | — | 3 |
 | POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | explicit | — | 8 |
 | GET | `/api/v1/estimates/:id/lines` | estimates:v | explicit | — | 7 |
 | POST | `/api/v1/estimates/:id/lines/:lineId/decline` | estimates:a | explicit | — | 5 |
+| POST | `/api/v1/estimates/:id/passkey-sign` | — | explicit | — | 2 |
+| POST | `/api/v1/estimates/:id/passkey-sign/options` | — | explicit | — | 1 |
 | POST | `/api/v1/estimates/:id/reject` | estimates:a | explicit | — | 5 |
 | POST | `/api/v1/estimates/:id/request-approval-otp` | estimates:e | explicit | — | 6 |
 | POST | `/api/v1/estimates/:id/revoke-approval-link` | estimates:e | explicit | — | 2 |
-| POST | `/api/v1/estimates/:id/verify-approval-otp` | estimates:e | explicit | — | 3 |
+| POST | `/api/v1/estimates/:id/sign-on-behalf` | signonbehalf:c | explicit | — | 2 |
+| POST | `/api/v1/estimates/:id/sign-with-pin` | — | explicit | — | 2 |
+| POST | `/api/v1/estimates/:id/verify-approval-otp` | estimates:e | explicit | — | 4 |
 | POST | `/api/v1/estimates/:id/videos` | estimates:e | explicit | — | 1 |
 | GET | `/api/v1/estimates/export` | estimates:? | generated | — | 8 |
 | GET | `/api/v1/gate-passes` | jobcards:? | generated | — | 3 |
@@ -618,7 +622,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 of 51 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **33 of 281 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **33 of 285 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **8 lifecycles (`reminderStatus`, `gatePassStatus`, `partWarrantyStatus`, `discountCodeStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **10 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

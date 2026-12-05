@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04",
+  "generatedAt": "2026-12-05",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1561,
-    "endpointsTotal": 1561
+    "endpointsMapped": 1571,
+    "endpointsTotal": 1571
   },
   "capabilities": [
     {
@@ -60,14 +60,15 @@
       "modules": [
         "jobcards",
         "appointments",
-        "estimates"
+        "estimates",
+        "signonbehalf"
       ],
       "domains": [
         "workshop"
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 281,
+      "endpointCount": 285,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -186,9 +187,13 @@
         "API-POST-ESTIMATES-ID-ISSUE-APPROVAL-LINK",
         "API-GET-ESTIMATES-ID-LINES",
         "API-POST-ESTIMATES-ID-LINES-LINEID-DECLINE",
+        "API-POST-ESTIMATES-ID-PASSKEY-SIGN",
+        "API-POST-ESTIMATES-ID-PASSKEY-SIGN-OPTIONS",
         "API-POST-ESTIMATES-ID-REJECT",
         "API-POST-ESTIMATES-ID-REQUEST-APPROVAL-OTP",
         "API-POST-ESTIMATES-ID-REVOKE-APPROVAL-LINK",
+        "API-POST-ESTIMATES-ID-SIGN-ON-BEHALF",
+        "API-POST-ESTIMATES-ID-SIGN-WITH-PIN",
         "API-POST-ESTIMATES-ID-VERIFY-APPROVAL-OTP",
         "API-POST-ESTIMATES-ID-VIDEOS",
         "API-ESTIMATES-GETEXPORT",
@@ -2243,7 +2248,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 252,
+      "endpointCount": 257,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -2290,6 +2295,11 @@
         "API-POST-AUTH-BIOMETRIC-ENROL-VERIFY",
         "API-POST-AUTH-BIOMETRIC-PUNCH-CHALLENGE",
         "API-POST-AUTH-BIOMETRIC-VERIFY",
+        "API-DELETE-AUTH-CUSTOMER-PIN",
+        "API-GET-AUTH-CUSTOMER-PIN",
+        "API-PUT-AUTH-CUSTOMER-PIN",
+        "API-POST-AUTH-CUSTOMER-PIN-DEVICES",
+        "API-POST-AUTH-CUSTOMER-PIN-REQUEST-OTP",
         "API-POST-AUTH-IMPERSONATION-END",
         "API-POST-AUTH-SSO-CALLBACK",
         "API-POST-AUTH-SSO-START",
@@ -2606,9 +2616,10 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 23,
+      "endpointCount": 24,
       "endpoints": [
         "API-POST-AUTH-CHANGE-PASSWORD",
+        "API-POST-AUTH-CUSTOMER-PIN-SIGN-IN",
         "API-POST-AUTH-DELETE-ACCOUNT",
         "API-POST-AUTH-FORGOT-PASSWORD",
         "API-GET-AUTH-INVITE-TOKEN",

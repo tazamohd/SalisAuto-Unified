@@ -17,19 +17,19 @@ This report exists to be read before anything else in the set is relied on. It i
 | Measure | Value |
 | --- | --- |
 | Required documents | 37 present of 37 |
-| Documents generated from source | 137 |
-| Documents authored by hand | 725 |
+| Documents generated from source | 138 |
+| Documents authored by hand | 726 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 287 of 287 |
-| Relationships documented | 860 (416 FK-backed, 444 convention only) |
-| Endpoints documented | 1561 of 1561 |
-| Endpoints with a linked test | 1366 of 1561 |
+| Entities documented | 289 of 289 |
+| Relationships documented | 867 (418 FK-backed, 449 convention only) |
+| Endpoints documented | 1571 of 1571 |
+| Endpoints with a linked test | 1375 of 1571 |
 | Business rules documented | 138, each naming its enforcing function |
 | Lifecycles with a declared transition table | 60 of 106 |
 | Screens registered and mapped to a capability | 471 of 471 |
 | Screens wired to the live API | 357 of 471 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 1079 containing 10559 cases |
+| Test suites catalogued | 1082 containing 10592 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 1 |
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-444 of 860 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+449 of 867 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 60 of 106 lifecycles declare their legal transitions
 
@@ -54,7 +54,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 3. Authenticated endpoints and their stated gates
 
-**8 state no gate this parser can find** — each needs a human to confirm whether it is deliberate.
+**13 state no gate this parser can find** — each needs a human to confirm whether it is deliberate.
 
 | Method | Path | Declared in |
 | --- | --- | --- |
@@ -66,6 +66,11 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 | DELETE | `/api/v1/auth/biometric/credentials/:id` | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/biometric/enrol/verify` | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/biometric/punch-challenge` | `server/src/auth/factor-routes.ts` |
+| DELETE | `/api/v1/auth/customer/pin` | `server/src/auth/customer-pin-routes.ts` |
+| GET | `/api/v1/auth/customer/pin` | `server/src/auth/customer-pin-routes.ts` |
+| PUT | `/api/v1/auth/customer/pin` | `server/src/auth/customer-pin-routes.ts` |
+| POST | `/api/v1/auth/customer/pin/devices` | `server/src/auth/customer-pin-routes.ts` |
+| POST | `/api/v1/auth/customer/pin/request-otp` | `server/src/auth/customer-pin-routes.ts` |
 
 **8 are deliberate self-service**: non-public routes of the auth plane, which act on the caller's own session or account (profile, password, sessions, role switch) and are gated by holding that session rather than by a module grant.
 
@@ -80,7 +85,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 | POST | `/api/v1/auth/sessions/revoke-all` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/switch-role` | `server/src/auth/routes.ts` |
 
-**13 are tenant- or session-scoped rather than grant-gated**: they open no module gate but run inside `withTenant`, so row-level security narrows every row to the caller's organization (the shell reads: `/organization`, the feature-flag read, the push-token devices); a scope refusal names its audience (`org-settings/effective`); the impersonation banner's end route is gated by the session token naming the impersonation it runs under; and one helper (`assertOwnBranch`, named per row in the parser output) carries a local gate whose module is not statically resolvable.
+**16 are tenant- or session-scoped rather than grant-gated**: they open no module gate but run inside `withTenant`, so row-level security narrows every row to the caller's organization (the shell reads: `/organization`, the feature-flag read, the push-token devices); a scope refusal names its audience (`org-settings/effective`); the impersonation banner's end route is gated by the session token naming the impersonation it runs under; and one helper (`assertOwnBranch`, named per row in the parser output) carries a local gate whose module is not statically resolvable.
 
 | Method | Path | Declared in |
 | --- | --- | --- |
@@ -90,6 +95,9 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 | DELETE | `/api/v1/devices/push-token` | `server/src/routes/push.ts` |
 | POST | `/api/v1/devices/push-token` | `server/src/routes/push.ts` |
 | GET | `/api/v1/devices/push-tokens` | `server/src/routes/push.ts` |
+| POST | `/api/v1/estimates/:id/passkey-sign` | `server/src/routes/estimate-signing.ts` |
+| POST | `/api/v1/estimates/:id/passkey-sign/options` | `server/src/routes/estimate-signing.ts` |
+| POST | `/api/v1/estimates/:id/sign-with-pin` | `server/src/routes/estimate-signing.ts` |
 | GET | `/api/v1/feature-flags` | `server/src/routes/feature-flags.ts` |
 | GET | `/api/v1/notification-preferences` | `server/src/routes/push.ts` |
 | PUT | `/api/v1/notification-preferences/:category` | `server/src/routes/push.ts` |
@@ -100,7 +108,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `requireStaticPermission`, `requirePersona`, `requireImpersonationOperator`, the customer-app helpers, `refuseNonStaff`, the file-local guard wrappers with their resolvable grants, the provider webhooks' HMAC signatures) are recognised and excluded from the first table, so each row there states no gate this parser can find in the handler. An endpoint may still guard through a mechanism the parser does not follow; each needs a human to confirm whether it is deliberate.
 
-### 4. 195 endpoints have no test matched to them
+### 4. 196 endpoints have no test matched to them
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
@@ -173,7 +181,7 @@ Market sizing, competitor positioning, pricing and financial projections are bus
 
 ZATCA, VAT and privacy material states *system requirements* — what the software does and must do. Where the question is whether that satisfies a legal obligation, it is marked `LEGAL_REVIEW_REQUIRED` rather than answered.
 
-### 115 documents are thin
+### 116 documents are thin
 
 Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an index, an ADR with a one-line decision); others are placeholders. They are listed so the difference can be judged rather than assumed.
 
@@ -182,6 +190,7 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/15_C4_ARCHITECTURE_DIAGRAMS/README.md` | 1093 |
 | `docs/17_API_INTEGRATION/endpoints/audit.md` | 998 |
 | `docs/17_API_INTEGRATION/endpoints/portalsupplier.md` | 826 |
+| `docs/17_API_INTEGRATION/endpoints/signonbehalf.md` | 837 |
 | `docs/17_API_INTEGRATION/endpoints/superadmin.md` | 923 |
 | `docs/32_METRICS_KPI_REPORTING/README.md` | 1190 |
 | `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 1017 |
@@ -228,9 +237,8 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/BLOCKED_TASKS.md` | 439 |
 | `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/COMPLETED_TASKS.md` | 404 |
 | `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/MASTER_TASK_REGISTER.md` | 460 |
-| `docs/project-management/pmp/New folder/05_TASK_MANAGEMENT/READY_QUEUE.md` | 404 |
 
-_…and 65 more, in `DOCUMENTATION_REGISTRY.json` where `substantive` is false._
+_…and 66 more, in `DOCUMENTATION_REGISTRY.json` where `substantive` is false._
 
 ## Missing required documents
 
@@ -240,8 +248,8 @@ _None — every required document is present._
 
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 46 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
-3. **Confirm the 29 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 195 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+3. **Confirm the 37 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
+4. **Drive the 196 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Every product screen that reads data is wired to the API.** The 114 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

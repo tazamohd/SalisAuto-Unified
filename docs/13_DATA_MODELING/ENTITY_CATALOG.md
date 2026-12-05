@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-05
 
-287 tables. 276 are tenant-scoped (carry `org_id`) and 285 have row-level security enabled and forced.
+289 tables. 278 are tenant-scoped (carry `org_id`) and 287 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -54,7 +54,7 @@
 | ENT-APPOINTMENTS | `appointments` | 29 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-APPOINTMENT-SERIES | `appointment_series` | 31 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-APPOINTMENT-SERIES-EXCEPTIONS | `appointment_series_exceptions` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-ESTIMATES | `estimates` | 29 | yes | yes | yes | yes | yes | yes | 4 | 3 |
+| ENT-ESTIMATES | `estimates` | 32 | yes | yes | yes | yes | yes | yes | 4 | 3 |
 | ENT-ESTIMATE-LINES | `estimate_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-DECLINED-JOBS | `declined_jobs` | 27 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INSPECTION-FINDINGS | `inspection_findings` | 32 | yes | yes | yes | yes | yes | yes | 1 | 0 |
@@ -195,6 +195,8 @@
 | ENT-MESSAGE-DELIVERIES | `message_deliveries` | 13 | no | no | no | no | no | **no** | — | 0 |
 | ENT-USER-MFA | `user_mfa` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-WEBAUTHN-CREDENTIALS | `webauthn_credentials` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CUSTOMER-PINS | `customer_pins` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CUSTOMER-PIN-DEVICES | `customer_pin_devices` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-AUTH-CHALLENGES | `auth_challenges` | 8 | no | no | no | no | no | yes | — | 0 |
 | ENT-ORG-IDENTITY-PROVIDERS | `org_identity_providers` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-IDENTITIES | `user_identities` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |

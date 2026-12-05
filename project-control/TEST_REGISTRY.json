@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1079,
-    "cases": 10559,
+    "suites": 1082,
+    "cases": 10592,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7759,
+      "UNIT_OR_API": 7792,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -576,7 +576,7 @@
         "customer portal dashboard loads with the active job and the garage",
         "customer portal booking page loads",
         "customer app home loads with welcome and quick actions",
-        "customer app garage loads and says who registers a vehicle",
+        "customer app garage loads and points at where a car is added",
         "customer app appointments loads",
         "customer app service tracking loads",
         "customer app wallet names the missing balance instead of inventing one",
@@ -16025,6 +16025,34 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-STAGE-GRANTS-TEST-TSX",
+      "file": "app/tests/component/workshop-stage-grants.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "completing a check-in"
+      ],
+      "cases": [
+        "is offered to the front desk, whose grant is `c` and nothing more",
+        "is offered to a technician, whose `e` carries it as it always did",
+        "is not offered to the front desk on a card already past check-in",
+        "is not offered to the QC inspector, who holds `a` without `e`"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk",
+        "technician",
+        "qc"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-TECHNICIAN-KB-TEST-TSX",
       "file": "app/tests/component/workshop-technician-kb.test.tsx",
       "kind": "UNIT_OR_API",
@@ -19891,7 +19919,7 @@
       ],
       "cases": [
         "defines exactly 15 roles",
-        "defines exactly 39 modules",
+        "defines exactly 40 modules",
         "ROLES ids match the expected list",
         "PERMS keys match the expected module list",
         "every role has required metadata fields",
@@ -22625,7 +22653,7 @@
         "effective grants override static PERMS in the client checks"
       ],
       "cases": [
-        "is the documented 15 roles × 39 modules × 6 actions",
+        "is the documented 15 roles × 40 modules × 6 actions",
         "grants no action to a role the module never names",
         "denies an unknown module and an unknown role outright",
         "agrees with the matrix for all role × module × action combinations",
@@ -31523,6 +31551,140 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
+      "file": "server/tests/customer-pin-passkey.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "setting a PIN",
+        "signing an estimate with the PIN",
+        "PIN sign-in",
+        "the PIN lockout",
+        "a customer passkey",
+        "sign-up"
+      ],
+      "cases": [
+        "is for customers only",
+        "needs the fresh code: a wrong code and a missing challenge are refused, the right one sets it",
+        "refuses a PIN that is not 4–6 digits",
+        "a PIN-change code cannot sign an estimate (the bindings differ)",
+        "signs at the total the customer saw — channel pin, no challenge, status untouched",
+        "refuses a total that moved (409), another customer’s estimate (404), a signed one (409) and staff (403)",
+        "needs the device token and the PIN together",
+        "trusts another device only with a fresh code",
+        "changing the PIN revokes every old device and trusts the one that changed it",
+        "locks after five wrong tries for fifteen minutes, refuses the right PIN while locked, and audits each failure",
+        "is enrolled by the signed-in customer and signs them in, username-less",
+        "signs an estimate against a challenge bound to it — channel passkey, challenge recorded",
+        "refuses a challenge issued for another estimate, and that challenge is spent",
+        "refuses a replayed assertion",
+        "refuses when the estimate changed after the challenge was issued (409)",
+        "is the customer’s own: staff get 403, another customer’s estimate 404",
+        "answers 503 naming WebAuthn when it is not configured, and writes nothing",
+        "sets the PIN beside the code, opens the session, and the PIN signs in on that device",
+        "opens the session on request, without a PIN",
+        "answers exactly as before without either flag",
+        "stores no PIN when the code is wrong"
+      ],
+      "caseCount": 21,
+      "touches": [
+        {
+          "method": null,
+          "path": "/public/customers/verify-otp",
+          "norm": "public/customers/verify-otp"
+        },
+        {
+          "method": null,
+          "path": "/sign-with-pin",
+          "norm": "sign-with-pin"
+        },
+        {
+          "method": null,
+          "path": "/passkey-sign",
+          "norm": "passkey-sign"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/customer/pin/request-otp",
+          "norm": "auth/customer/pin/request-otp"
+        },
+        {
+          "method": "GET",
+          "path": "/auth/customer/pin",
+          "norm": "auth/customer/pin"
+        },
+        {
+          "method": "PUT",
+          "path": "/auth/customer/pin",
+          "norm": "auth/customer/pin"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate.id}/verify-approval-otp",
+          "norm": "estimates/*/verify-approval-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate.id}/sign-with-pin",
+          "norm": "estimates/*/sign-with-pin"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/customer/pin/sign-in",
+          "norm": "auth/customer/pin/sign-in"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/customer/pin/devices",
+          "norm": "auth/customer/pin/devices"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/passkey-sign/options",
+          "norm": "estimates/*/passkey-sign/options"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/biometric/enrol",
+          "norm": "auth/biometric/enrol"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/biometric/enrol/verify",
+          "norm": "auth/biometric/enrol/verify"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/biometric/challenge",
+          "norm": "auth/biometric/challenge"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/biometric/verify",
+          "norm": "auth/biometric/verify"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate.id}/passkey-sign",
+          "norm": "estimates/*/passkey-sign"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/register",
+          "norm": "public/customers/register"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/verify-otp",
+          "norm": "public/customers/verify-otp"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
       "file": "server/tests/customer-registration.test.ts",
       "kind": "UNIT_OR_API",
@@ -33558,6 +33720,51 @@
         "frontdesk",
         "technician",
         "supplier"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ESTIMATE-SIGN-ON-BEHALF-TEST-TS",
+      "file": "server/tests/estimate-sign-on-behalf.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "who may sign on the customer’s behalf",
+        "the note",
+        "which estimates may be signed",
+        "the repair gate",
+        "the database"
+      ],
+      "cases": [
+        "refuses the customer themselves — they sign with a code, a PIN or a passkey",
+        "audits the note as the reason, with the signer and their role",
+        "refuses one the customer has already signed (409), and keeps the first signature",
+        "refuses an estimate past its valid-until date (422)",
+        "answers 404 for an estimate in another tenant",
+        "passes on an approved estimate signed on the customer’s behalf, and not before approval",
+        "still answers the shop approval with its own permission — an advisor who signed cannot approve",
+        "refuses an on-behalf signature with no note or no signer, and a note on any other channel"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/${estimateId}/sign-on-behalf",
+          "norm": "estimates/*/sign-on-behalf"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/${estimate.id}/approve",
+          "norm": "estimates/*/approve"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "advisor",
+        "technician",
+        "frontdesk",
+        "accountant",
+        "customer"
       ]
     },
     {

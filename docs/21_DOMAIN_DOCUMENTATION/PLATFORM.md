@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-05
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 56 screens, 252 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 56 screens, 257 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -109,13 +109,18 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/auth/2fa/enrol` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/2fa/recovery-codes` | — | explicit | — | **0** |
 | POST | `/api/v1/auth/2fa/verify` | — | explicit | — | 3 |
-| POST | `/api/v1/auth/biometric/challenge` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/biometric/challenge` | — | explicit | — | 3 |
 | GET | `/api/v1/auth/biometric/credentials` | — | explicit | — | 1 |
 | DELETE | `/api/v1/auth/biometric/credentials/:id` | — | explicit | — | **0** |
-| POST | `/api/v1/auth/biometric/enrol` | — | explicit | — | 2 |
-| POST | `/api/v1/auth/biometric/enrol/verify` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/biometric/enrol` | — | explicit | — | 3 |
+| POST | `/api/v1/auth/biometric/enrol/verify` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/biometric/punch-challenge` | — | explicit | — | **0** |
-| POST | `/api/v1/auth/biometric/verify` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/biometric/verify` | — | explicit | — | 2 |
+| DELETE | `/api/v1/auth/customer/pin` | — | explicit | — | **0** |
+| GET | `/api/v1/auth/customer/pin` | — | explicit | — | 1 |
+| PUT | `/api/v1/auth/customer/pin` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/customer/pin/devices` | — | explicit | — | 1 |
+| POST | `/api/v1/auth/customer/pin/request-otp` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/impersonation/end` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/sso/callback` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/sso/start` | — | explicit | — | 4 |
@@ -525,7 +530,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **5 of 56 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **9 of 252 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **10 of 257 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **6 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`, `zatcaUnitStatus`, `zatcaSubmissionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

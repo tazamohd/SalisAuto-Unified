@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Sources as of:** 2026-12-05
 
-PostgreSQL, accessed through Drizzle ORM. 287 tables, 5259 columns, 173 migrations.
+PostgreSQL, accessed through Drizzle ORM. 289 tables, 5290 columns, 174 migrations.
 
 ## Migrations
 
@@ -189,24 +189,25 @@ PostgreSQL, accessed through Drizzle ORM. 287 tables, 5259 columns, 173 migratio
 | `server/drizzle/0170_customer_branch_name.sql` | — |
 | `server/drizzle/0171_appointment_bay_slots.sql` | — |
 | `server/drizzle/0172_rls_auth_challenge_tables.sql` | — |
+| `server/drizzle/0173_customer_signing_alternatives.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 317 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 317 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 36 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 317 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 319 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 319 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 38 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 319 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 267 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 269 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 83 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **416 of 860** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 444 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **418 of 867** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 449 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -532,6 +533,9 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `user_mfa` | `user_mfa_org_user_idx` | yes | orgId, userId |
 | `webauthn_credentials` | `webauthn_credentials_credential_idx` | yes | credentialId |
 | `webauthn_credentials` | `webauthn_credentials_user_idx` | no | orgId, userId |
+| `customer_pins` | `customer_pins_user_idx` | yes | userId |
+| `customer_pin_devices` | `customer_pin_devices_token_idx` | yes | tokenHash |
+| `customer_pin_devices` | `customer_pin_devices_user_idx` | no | orgId, userId |
 | `auth_challenges` | `auth_challenges_challenge_idx` | no | purpose, challenge |
 | `org_identity_providers` | `org_identity_providers_org_idx` | yes | orgId |
 | `user_identities` | `user_identities_org_subject_idx` | yes | orgId, issuer, subject |

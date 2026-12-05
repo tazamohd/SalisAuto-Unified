@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22",
+  "generatedAt": "2026-12-05",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 860,
-    "declared": 416,
-    "inferred": 444,
-    "orphanReferenceColumns": 123
+    "relationships": 867,
+    "declared": 418,
+    "inferred": 449,
+    "orphanReferenceColumns": 124
   },
   "orphanReferences": [
     {
@@ -65,6 +65,10 @@
     {
       "table": "estimates",
       "column": "customer_signature_challenge_id"
+    },
+    {
+      "table": "estimates",
+      "column": "customer_signed_by_user_id"
     },
     {
       "table": "declined_jobs",
@@ -8221,6 +8225,111 @@
     {
       "id": "REL-WEBAUTHN-CREDENTIALS-USER-ID",
       "from": "webauthn_credentials",
+      "fromColumn": "user_id",
+      "to": "users",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-CUSTOMER-PINS-ORG-ID",
+      "from": "customer_pins",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-CUSTOMER-PINS-BRANCH-ID",
+      "from": "customer_pins",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-CUSTOMER-PINS-USER-ID",
+      "from": "customer_pins",
+      "fromColumn": "user_id",
+      "to": "users",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-CUSTOMER-PINS-CUSTOMER-ID",
+      "from": "customer_pins",
+      "fromColumn": "customer_id",
+      "to": "customers",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-CUSTOMER-PIN-DEVICES-ORG-ID",
+      "from": "customer_pin_devices",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-CUSTOMER-PIN-DEVICES-BRANCH-ID",
+      "from": "customer_pin_devices",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-CUSTOMER-PIN-DEVICES-USER-ID",
+      "from": "customer_pin_devices",
       "fromColumn": "user_id",
       "to": "users",
       "toColumn": "id",
