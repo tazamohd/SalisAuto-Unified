@@ -4,6 +4,7 @@ import { useT, usePreferences } from '@/providers/PreferencesProvider'
 import { usePageMeta } from './usePageMeta'
 import { SectionIntro } from './sections/SectionIntro'
 import { StatBand } from './sections/StatBand'
+import { OPERATIONAL_ROLES, PERMISSION_MODULES } from '@/lib/platform-figures'
 
 type T = (source: string) => string
 
@@ -163,8 +164,8 @@ export function PublicPlatformArchitecture() {
       <StatBand
         items={[
           { value: '13', label: t('Functional domains') },
-          { value: '14', label: t('Operational roles') },
-          { value: '38', label: t('Permission modules') },
+          { value: String(OPERATIONAL_ROLES), label: t('Operational roles') },
+          { value: String(PERMISSION_MODULES), label: t('Permission modules') },
           { value: '6', label: t('Separated duty pairs') },
         ]}
       />
@@ -193,7 +194,7 @@ export function PublicPlatformArchitecture() {
 
       <h2 className="mb-1.5 mt-2 font-display text-xl font-bold text-heading">{t('Fourteen roles')}</h2>
       <p className="mb-6 mt-0 text-sm text-muted">
-        {t('A role is not a menu; it is a boundary. Thirty-eight permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.')}
+        {t('A role is not a menu; it is a boundary. Thirty-nine permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.')}
       </p>
       <div className="mb-12 flex flex-col gap-2">
         {roles(t).map((role) => (
