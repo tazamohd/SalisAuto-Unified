@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NotificationCenter } from '@/screens/admin/NotificationCenter'
-import { repository, seedFixtureRows, type NotificationRow } from '@/data/repository'
+import { repository, type NotificationRow } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 
 /** Notifications (BLK-004) — the screen no longer renders an honest GAP
