@@ -17,7 +17,7 @@ function releases(t: T): readonly EraRow[] {
       year: '0.1.0',
       status: t('Alpha'),
       headline: t('Foundations'),
-      body: t('Authentication, the fourteen roles and the thirty-eight permission modules, and the Arabic and English language packs with right-to-left layout built in rather than bolted on.'),
+      body: t('Authentication, the fourteen roles and the thirty-nine permission modules, and the Arabic and English language packs with right-to-left layout built in rather than bolted on.'),
     },
     {
       year: '0.2.0',
