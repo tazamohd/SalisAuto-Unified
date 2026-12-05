@@ -527,7 +527,7 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
     expect(screen.queryByText(/This link has no estimate attached/)).toBeNull()
   })
 
-  it('refuses to sign an already-decided estimate, regardless of OTP configuration', async () => {
+  it('refuses to sign an estimate the customer has already signed, regardless of OTP configuration', async () => {
     wire.estimateGet = () =>
       Promise.resolve({
         _id: 'id-EST-9011',
@@ -537,12 +537,53 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
         amount: '500.00 SAR',
         status: 'approved',
         validUntil: null,
+        customerSignedAt: '2026-12-01T09:00:00.000Z',
+        customerSignatureChannel: 'sms',
       })
     renderWithProviders(<CustomerApproval />, {
       role: 'customer',
       route: '/customer-approval?estimate=EST-9011',
     })
-    expect(await screen.findByText('This estimate has already been approved.')).toBeInTheDocument()
+    expect(await screen.findByText('This estimate has already been signed by the customer.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Send one-time code/ })).toBeNull()
+  })
+
+  it('keeps the signing step open after the shop approved but the customer has not signed', async () => {
+    wire.estimateGet = () =>
+      Promise.resolve({
+        _id: 'id-EST-9013',
+        id: 'EST-9013',
+        cust: 'Test Customer',
+        veh: 'Kia Sportage',
+        amount: '500.00 SAR',
+        status: 'approved',
+        validUntil: null,
+        customerSignedAt: null,
+      })
+    renderWithProviders(<CustomerApproval />, {
+      role: 'customer',
+      route: '/customer-approval?estimate=EST-9013',
+    })
+    expect(await screen.findByText('Shop approval is recorded. The customer signature is still required.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Send one-time code/ })).toBeInTheDocument()
+  })
+
+  it('refuses to sign a declined estimate', async () => {
+    wire.estimateGet = () =>
+      Promise.resolve({
+        _id: 'id-EST-9014',
+        id: 'EST-9014',
+        cust: 'Test Customer',
+        veh: 'Kia Sportage',
+        amount: '500.00 SAR',
+        status: 'rejected',
+        validUntil: null,
+      })
+    renderWithProviders(<CustomerApproval />, {
+      role: 'customer',
+      route: '/customer-approval?estimate=EST-9014',
+    })
+    expect(await screen.findByText('This estimate has already been declined.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Send one-time code/ })).toBeNull()
   })
 
