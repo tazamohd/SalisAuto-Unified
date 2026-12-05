@@ -307,7 +307,9 @@ export interface MfaChallenge {
 }
 
 /** How a session was opened, for the audit row. */
-export type SignInMethod = 'password' | 'otp' | 'totp' | 'recovery_code' | 'passkey' | 'sso'
+/** `pin` is a customer's PIN on a device that has already completed a texted
+ *  code (`auth/customer-pin.ts`) — never a PIN alone. */
+export type SignInMethod = 'password' | 'otp' | 'totp' | 'recovery_code' | 'passkey' | 'sso' | 'pin'
 
 export interface RequestFacts {
   ip?: string
@@ -1444,7 +1446,11 @@ export function createAuthService(deps: AuthDeps) {
      *  Answers the same way whether the number has no pending account or the
      *  code is simply wrong: a caller must not learn which phone numbers have
      *  registered here by watching the error change. */
-    async verifyCustomer(phone: string, code: string, facts: RequestFacts): Promise<void> {
+    async verifyCustomer(
+      phone: string,
+      code: string,
+      facts: RequestFacts,
+    ): Promise<{ userId: string; orgId: string; branchId: string | null; customerId: string }> {
       const destination = normalizeLoginPhone(phone)
       if (!destination) {
         throw new AuthFailure('invalid_credentials', 'That code is not valid. Request a new one.')
@@ -1503,6 +1509,15 @@ export function createAuthService(deps: AuthDeps) {
           ...facts,
         })
       })
+      /* The activated identity, for a caller that opens the session in the
+       * same answer (`signIn` / `pin` on `/public/customers/verify-otp`). The
+       * link is never null here: the update above matched on it. */
+      return {
+        userId: activated.id,
+        orgId: activated.orgId,
+        branchId: activated.branchId,
+        customerId: activated.customerId as string,
+      }
     },
 
     /** Another code to the same number. `issueChallenge` enforces the cooldown,

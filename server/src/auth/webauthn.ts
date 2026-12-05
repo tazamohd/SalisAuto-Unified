@@ -36,6 +36,9 @@ import { AuthFailure, type AuthService, type RequestFacts } from './service'
 
 export const WEBAUTHN_KEYS = ['WEBAUTHN_RP_ID', 'WEBAUTHN_ORIGIN'] as const
 const CHALLENGE_TTL_MS = 5 * 60_000
+/** `auth_challenges.purpose` for a customer's passkey signature on an
+ *  estimate. Its own purpose, so a sign-in or punch challenge cannot sign. */
+const ESTIMATE_SIGN_PURPOSE = 'estimate_passkey_sign'
 
 export class PasskeyRefused extends Error {
   constructor(message: string) {
@@ -293,6 +296,113 @@ export function createWebAuthnService(deps: { db: Database; config: AuthConfig; 
           .where(eq(webauthnCredentials.id, stored.id)),
       )
       return { verified: true, credentialId: stored.credentialId }
+    },
+
+    /* A customer's signature on one estimate (owner request 2026-12-05) — an
+     * alternative to the texted code, never a replacement for it. The
+     * challenge is bound to the signed-in customer, to their own passkeys, and
+     * to the estimate's id, version and total as the route read them; the
+     * route re-checks version and total under a row lock before writing, so
+     * an assertion made against one set of lines cannot sign an edited one.
+     * Single use like every challenge here: a replayed assertion finds it
+     * spent. Never a session, never biometric data. */
+    async estimateSignOptions(
+      principal: Principal,
+      binding: { estimateId: string; version: number; totalHalalas: number },
+    ) {
+      ready()
+      const existing = await withTenant(db, ownPrincipal(principal), (tx) =>
+        tx
+          .select({ credentialId: webauthnCredentials.credentialId, transports: webauthnCredentials.transports })
+          .from(webauthnCredentials)
+          .where(and(eq(webauthnCredentials.userId, principal.userId), isNull(webauthnCredentials.deletedAt))),
+      )
+      if (existing.length === 0) throw new PasskeyRefused('No passkey is registered on this account.')
+      const options = await generateAuthenticationOptions({
+        rpID: config.WEBAUTHN_RP_ID,
+        userVerification: 'required',
+        allowCredentials: existing.map((c) => ({ id: c.credentialId, transports: c.transports })),
+      })
+      const challengeId = ulid()
+      await withAuthPlane(db, (tx) =>
+        tx.insert(authChallenges).values({
+          id: challengeId,
+          purpose: ESTIMATE_SIGN_PURPOSE,
+          userId: principal.userId,
+          payload: { orgId: principal.orgId, ...binding },
+          challenge: options.challenge,
+          expiresAt: new Date(Date.now() + CHALLENGE_TTL_MS),
+        }),
+      )
+      return { challengeId, options }
+    },
+
+    async verifyEstimateSignature(
+      principal: Principal,
+      input: { challengeId: string; response: AuthenticationResponseJSON; estimateId: string },
+    ): Promise<{ challengeId: string; credentialId: string; version: number; totalHalalas: number }> {
+      ready()
+      const found = await withAuthPlane(db, async (tx) => {
+        const challenge = await takeChallenge(tx, input.challengeId, ESTIMATE_SIGN_PURPOSE)
+        const [credential] = await tx
+          .select()
+          .from(webauthnCredentials)
+          .where(
+            and(
+              eq(webauthnCredentials.credentialId, String(input.response?.id ?? '')),
+              eq(webauthnCredentials.userId, principal.userId),
+              isNull(webauthnCredentials.deletedAt),
+            ),
+          )
+          .limit(1)
+        return { challenge, credential }
+      })
+      /* One message for every failure, as at sign-in: which part did not match
+       * (spent challenge, another estimate, another account's key) is not the
+       * caller's business. */
+      const refuse = () => new PasskeyRefused('The passkey signature could not be verified. Start again.')
+      const challenge = found.challenge
+      if (
+        !challenge ||
+        challenge.userId !== principal.userId ||
+        challenge.payload.orgId !== principal.orgId ||
+        challenge.payload.estimateId !== input.estimateId ||
+        !found.credential
+      ) {
+        throw refuse()
+      }
+      const stored = found.credential
+      let verification: Awaited<ReturnType<typeof verifyAuthenticationResponse>>
+      try {
+        verification = await verifyAuthenticationResponse({
+          response: input.response,
+          expectedChallenge: challenge.challenge,
+          expectedOrigin: origins(),
+          expectedRPID: config.WEBAUTHN_RP_ID,
+          requireUserVerification: true,
+          credential: {
+            id: stored.credentialId,
+            publicKey: new Uint8Array(Buffer.from(stored.publicKey, 'base64url')),
+            counter: stored.counter,
+            transports: stored.transports as never,
+          },
+        })
+      } catch {
+        throw refuse()
+      }
+      if (!verification.verified) throw refuse()
+      await withAuthPlane(db, (tx) =>
+        tx
+          .update(webauthnCredentials)
+          .set({ counter: verification.authenticationInfo.newCounter, lastUsedAt: new Date() })
+          .where(eq(webauthnCredentials.id, stored.id)),
+      )
+      return {
+        challengeId: challenge.id,
+        credentialId: stored.credentialId,
+        version: Number(challenge.payload.version),
+        totalHalalas: Number(challenge.payload.totalHalalas),
+      }
     },
 
     list(principal: Principal) {
