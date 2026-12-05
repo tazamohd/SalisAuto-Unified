@@ -122,7 +122,7 @@ describe('CustomerApproval — choosing how to sign', () => {
     await user.type(field, '4')
     expect(submit).toBeEnabled()
     await user.click(submit)
-    await waitFor(() => expect(wire.signWithPin).toHaveBeenCalledWith('id-EST-7001', '1234', 143_750))
+    await waitFor(() => expect(wire.signWithPin).toHaveBeenCalledWith('id-EST-7001', '1234', 143_750, undefined))
   })
 
   it('keeps only digits and at most six of them in the PIN field', async () => {
@@ -144,6 +144,29 @@ describe('CustomerApproval — choosing how to sign', () => {
     await user.click(screen.getByRole('button', { name: 'Sign with PIN' }))
     expect(await screen.findByText(/That PIN is not correct\. Attempts left: 3/)).toBeInTheDocument()
     expect(screen.getByLabelText('PIN')).toHaveValue('')
+  })
+
+  it('treats a 422 wrong PIN as a refusal, not a sign-out, and sends the estimate version', async () => {
+    const user = userEvent.setup()
+    wire.estimate = estimate({ version: 4 })
+    wire.signWithPin.mockResolvedValue({ signed: false, reason: 'wrong_pin', attemptsLeft: 2 })
+    mount()
+    await user.click(await screen.findByRole('radio', { name: 'PIN' }))
+    await user.type(screen.getByLabelText('PIN'), '0000')
+    await user.click(screen.getByRole('button', { name: 'Sign with PIN' }))
+    await waitFor(() => expect(wire.signWithPin).toHaveBeenCalledWith('id-EST-7001', '0000', 143_750, 4))
+    expect(await screen.findByText(/Attempts left: 2/)).toBeInTheDocument()
+  })
+
+  it('points to a reset when the PIN has been switched off', async () => {
+    const user = userEvent.setup()
+    wire.estimate = estimate()
+    wire.signWithPin.mockResolvedValue({ signed: false, reason: 'disabled' })
+    mount()
+    await user.click(await screen.findByRole('radio', { name: 'PIN' }))
+    await user.type(screen.getByLabelText('PIN'), '0000')
+    await user.click(screen.getByRole('button', { name: 'Sign with PIN' }))
+    expect(await screen.findByText(/switched off after too many wrong tries/)).toBeInTheDocument()
   })
 
   it('says when the PIN is locked, in minutes', async () => {
@@ -227,6 +250,7 @@ describe('Sign on the customer’s behalf', () => {
   })
 
   it.each([
+    ['a draft', { status: 'draft' }],
     ['rejected', { status: 'rejected' }],
     ['expired', { status: 'expired' }],
     ['past its date', { validUntil: '2020-01-01T00:00:00.000Z' }],

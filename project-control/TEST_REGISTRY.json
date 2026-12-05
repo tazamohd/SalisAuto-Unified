@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1087,
-    "cases": 10637,
+    "cases": 10641,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7837,
+      "UNIT_OR_API": 7841,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -11831,9 +11831,10 @@
         "shows the trusted-device count and whether this device is one, without inventing a list",
         "offers to forget the device token held here, locally",
         "lists the saved passkeys and removes one after a confirmation",
-        "says so when there are none"
+        "says so when there are none",
+        "asks for a fresh code before the device step"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touches": [],
       "touchesRoles": [
         "customer"
@@ -11944,6 +11945,8 @@
         "keeps Sign with PIN disabled until the PIN is 4 to 6 digits, then signs against the shown total",
         "keeps only digits and at most six of them in the PIN field",
         "says the attempts left after a wrong PIN, and clears the field",
+        "treats a 422 wrong PIN as a refusal, not a sign-out, and sends the estimate version",
+        "points to a reset when the PIN has been switched off",
         "says when the PIN is locked, in minutes",
         "signs with a passkey through the device step and the server",
         "shows a refused passkey as a plain sentence and signs nothing",
@@ -11954,7 +11957,7 @@
         "leaves the method out when none is chosen",
         "keeps the dialog open and shows the server’s refusal"
       ],
-      "caseCount": 15,
+      "caseCount": 17,
       "touches": [
         {
           "method": null,
@@ -11981,6 +11984,7 @@
       ],
       "cases": [
         "is optional: the code alone verifies, with the session asked for and no PIN sent",
+        "refuses a trivial PIN, a repeated digit or a run, before sending anything",
         "refuses a PIN that is not 4 to 6 digits, or not typed twice the same, before sending anything",
         "sends the PIN with the code and keeps the device token it is given",
         "falls back to the old hand-over to sign-in when the server opens no session",
@@ -11991,7 +11995,7 @@
         "is not offered when the browser has no WebAuthn",
         "is not offered when the server says no relying party is configured"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,

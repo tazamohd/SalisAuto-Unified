@@ -35,10 +35,11 @@ export interface SignableEstimate {
 }
 
 /** Rejected, expired and already-signed estimates take no signature from
- *  anyone; the server refuses them with a 422 or 409, and the action is hidden
+ *  anyone, and neither does a draft; the server refuses them and the action is hidden
  *  rather than offered and refused. */
 export function canSignOnBehalf(estimate: SignableEstimate, now = Date.now()): boolean {
   if (estimate.customerSignedAt) return false
+  if (estimate.status === 'draft') return false
   if (estimate.status === 'rejected' || estimate.status === 'expired') return false
   return !(estimate.validUntil && Date.parse(estimate.validUntil) < now)
 }

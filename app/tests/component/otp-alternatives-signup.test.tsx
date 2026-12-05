@@ -36,7 +36,11 @@ vi.mock('@/lib/passkeyEnrolment', async (importOriginal) => {
 
 vi.mock('@/lib/customerSigning', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/customerSigning')>()
-  return { ...actual, passkeyConfigured: () => Promise.resolve(h.configured) }
+  return {
+    ...actual,
+    passkeyConfigured: () => Promise.resolve(h.configured),
+    signingApi: { requestEnrolCode: () => Promise.resolve({ challengeId: '01H', expiresAt: '2026-12-06', destination: '••• 201' }) },
+  }
 })
 
 const { CustomerRegister } = await import('@/screens/auth/CustomerRegister')
@@ -95,6 +99,20 @@ describe('Customer sign-up — the optional PIN', () => {
     expect(await screen.findByRole('heading', { name: 'Customer landed' })).toBeInTheDocument()
   })
 
+  it('refuses a trivial PIN, a repeated digit or a run, before sending anything', async () => {
+    const user = userEvent.setup()
+    mount()
+    await enterCode(user)
+    for (const trivial of ['1111', '1234', '4321', '654321']) {
+      await user.clear(screen.getByLabelText('PIN'))
+      await user.type(screen.getByLabelText('PIN'), trivial)
+      await user.type(screen.getByLabelText('Confirm PIN'), trivial)
+      expect(screen.getByRole('alert')).toHaveTextContent('not all one digit')
+      expect(screen.getByRole('button', { name: 'Verify and finish' })).toBeDisabled()
+      await user.clear(screen.getByLabelText('Confirm PIN'))
+    }
+  })
+
   it('refuses a PIN that is not 4 to 6 digits, or not typed twice the same, before sending anything', async () => {
     const user = userEvent.setup()
     mount()
@@ -105,16 +123,16 @@ describe('Customer sign-up — the optional PIN', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('A PIN is 4 to 6 digits.')
     expect(submit).toBeDisabled()
 
-    await user.type(screen.getByLabelText('PIN'), '34')
+    await user.type(screen.getByLabelText('PIN'), '37')
     expect(screen.getByRole('alert')).toHaveTextContent('Type the PIN again to confirm it.')
     expect(submit).toBeDisabled()
 
-    await user.type(screen.getByLabelText('Confirm PIN'), '1235')
+    await user.type(screen.getByLabelText('Confirm PIN'), '1239')
     expect(screen.getByRole('alert')).toHaveTextContent('The two PINs do not match.')
     expect(submit).toBeDisabled()
 
     await user.clear(screen.getByLabelText('Confirm PIN'))
-    await user.type(screen.getByLabelText('Confirm PIN'), '1234')
+    await user.type(screen.getByLabelText('Confirm PIN'), '1237')
     expect(screen.queryByRole('alert')).toBeNull()
     expect(submit).toBeEnabled()
     expect(h.verify).not.toHaveBeenCalled()
@@ -171,8 +189,10 @@ describe('Customer sign-up — the optional passkey', () => {
     const user = await toPasskeyStep()
     h.enrol.mockResolvedValue({ id: 'cred-1' })
     await user.click(screen.getByRole('button', { name: 'Add a passkey' }))
+    await user.type(await screen.findByLabelText('One-time code'), '482913')
+    await user.click(screen.getByRole('button', { name: 'Verify and add passkey' }))
     expect(await screen.findByText('Passkey saved')).toBeInTheDocument()
-    expect(h.enrol).toHaveBeenCalledTimes(1)
+    expect(h.enrol).toHaveBeenCalledWith(expect.any(String), { challengeId: '01H', code: '482913' })
     await user.click(screen.getByRole('button', { name: 'Continue' }))
     expect(await screen.findByRole('heading', { name: 'Customer landed' })).toBeInTheDocument()
   })
@@ -182,6 +202,8 @@ describe('Customer sign-up — the optional passkey', () => {
     const { PasskeyDeviceError } = await import('@/lib/passkeyEnrolment')
     h.enrol.mockRejectedValue(new PasskeyDeviceError('cancelled'))
     await user.click(screen.getByRole('button', { name: 'Add a passkey' }))
+    await user.type(await screen.findByLabelText('One-time code'), '482913')
+    await user.click(screen.getByRole('button', { name: 'Verify and add passkey' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('The passkey was not saved')
     expect(screen.getByRole('button', { name: 'Skip for now' })).toBeEnabled()
   })
@@ -192,6 +214,8 @@ describe('Customer sign-up — the optional passkey', () => {
       new RepositoryError('external_dependency_unavailable' as never, 'WEBAUTHN_RP_ID is not set', { status: 503 }),
     )
     await user.click(screen.getByRole('button', { name: 'Add a passkey' }))
+    await user.type(await screen.findByLabelText('One-time code'), '482913')
+    await user.click(screen.getByRole('button', { name: 'Verify and add passkey' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Passkeys are not available on this service')
   })
 

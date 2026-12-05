@@ -15,6 +15,7 @@ const api = vi.hoisted(() => ({
   removePin: vi.fn(),
   listPasskeys: vi.fn(),
   removePasskey: vi.fn(),
+  requestEnrolCode: vi.fn(),
 }))
 
 vi.mock('@/lib/customerSigning', async (importOriginal) => {
@@ -63,13 +64,13 @@ describe('SigningSecurityCard — PIN', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('A PIN is 4 to 6 digits.')
     expect(save).toBeDisabled()
 
-    await user.type(screen.getByLabelText('New PIN'), '3456')
-    await user.type(screen.getByLabelText('Confirm PIN'), '123457')
+    await user.type(screen.getByLabelText('New PIN'), '3957')
+    await user.type(screen.getByLabelText('Confirm PIN'), '123958')
     expect(screen.getByRole('alert')).toHaveTextContent('The two PINs do not match.')
     expect(save).toBeDisabled()
 
     await user.clear(screen.getByLabelText('Confirm PIN'))
-    await user.type(screen.getByLabelText('Confirm PIN'), '123456')
+    await user.type(screen.getByLabelText('Confirm PIN'), '123957')
     expect(save).toBeEnabled()
   })
 
@@ -137,5 +138,14 @@ describe('SigningSecurityCard — passkeys', () => {
     mount()
     expect(await screen.findByText('No passkeys saved yet.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add a passkey' })).toBeInTheDocument()
+  })
+
+  it('asks for a fresh code before the device step', async () => {
+    const user = userEvent.setup()
+    api.requestEnrolCode.mockResolvedValue({ challengeId: '01H', expiresAt: '2026-12-06', destination: '••• 201' })
+    mount()
+    await user.click(await screen.findByRole('button', { name: 'Add a passkey' }))
+    expect(await screen.findByLabelText('One-time code')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Verify and add passkey' })).toBeDisabled()
   })
 })

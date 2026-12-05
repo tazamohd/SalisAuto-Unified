@@ -38,6 +38,8 @@ function refusalText(refusal: PinSignRefusal, t: (key: string) => string): strin
         ? `${t('Too many wrong PINs. Try again in')} ${minutes} ${t('min')}.`
         : t('Too many wrong PINs. Try again later.')
     }
+    case 'disabled':
+      return t('Your PIN is switched off after too many wrong tries. Reset it in your profile with a new code.')
     case 'no_pin':
       return t('You have not set a PIN. Set one in your profile, or use a one-time code.')
   }
@@ -111,6 +113,7 @@ export function PasskeySigner({ estimateId, onSigned }: { estimateId: string; on
 export function PinSigner({
   estimateId,
   totalHalalas,
+  version,
   onSigned,
 }: {
   estimateId: string
@@ -118,6 +121,8 @@ export function PinSigner({
    *  against a total that has since changed, so without one there is nothing
    *  to sign against. */
   totalHalalas: number | undefined
+  /** The estimate version the customer is looking at. */
+  version?: number
   onSigned: () => void
 }) {
   const { t } = usePreferences()
@@ -129,7 +134,7 @@ export function PinSigner({
     if (!signingApi || totalHalalas === undefined || !valid) return
     setVerdict({ kind: 'working' })
     try {
-      const result = await signingApi.signWithPin(estimateId, pin, totalHalalas)
+      const result = await signingApi.signWithPin(estimateId, pin, totalHalalas, version)
       setPin('')
       if (isRefusal(result)) {
         setVerdict({ kind: 'refused', text: refusalText(result, t) })

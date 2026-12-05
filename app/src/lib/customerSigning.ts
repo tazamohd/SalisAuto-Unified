@@ -28,6 +28,8 @@ export interface SignatureResult {
 
 export interface PinStatus {
   hasPin: boolean
+  /** Set after repeated lockouts: the PIN is off until reset with a fresh code. */
+  disabled?: boolean
   lockedUntil: string | null
   trustedDevices: number
 }
@@ -57,8 +59,24 @@ export type PinSignRefusal =
   | { signed: false; reason: 'wrong_pin'; attemptsLeft?: number }
   | { signed: false; reason: 'locked'; retryAfterSeconds?: number }
   | { signed: false; reason: 'no_pin' }
+  | { signed: false; reason: 'disabled' }
 
 export const PIN_PATTERN = /^\d{4,6}$/
+
+/** A PIN the server refuses as guessable: one digit repeated, or an ascending
+ *  or descending run such as 1234 or 4321. */
+export function isTrivialPin(pin: string): boolean {
+  if (!PIN_PATTERN.test(pin)) return false
+  if (new Set(pin).size === 1) return true
+  const steps = [...pin].slice(1).map((digit, i) => Number(digit) - Number(pin[i]))
+  return steps.every((step) => step === 1) || steps.every((step) => step === -1)
+}
+
+/** The sentence key for a PIN that cannot be set, or null when it is fine. */
+export function pinProblem(pin: string): string | null {
+  if (!PIN_PATTERN.test(pin)) return 'A PIN is 4 to 6 digits.'
+  return isTrivialPin(pin) ? 'Choose a PIN that is not all one digit or a run like 1234.' : null
+}
 export const ON_BEHALF_NOTE_MIN = 10
 export const ON_BEHALF_NOTE_MAX = 500
 
@@ -91,6 +109,8 @@ export function forgetPinDevice(): void {
 export interface SigningApi {
   pinStatus(): Promise<PinStatus>
   requestPinOtp(): Promise<PinOtpRequested>
+  /** The fresh code a customer must verify before adding a passkey. */
+  requestEnrolCode(): Promise<PinOtpRequested>
   setPin(body: { pin: string; challengeId: string; code: string }): Promise<PinDevice>
   trustDevice(body: { challengeId: string; code: string }): Promise<PinDevice>
   removePin(): Promise<void>
@@ -105,12 +125,13 @@ export interface SigningApi {
     estimateId: string,
     pin: string,
     totalHalalas: number,
+    version?: number,
   ): Promise<SignatureResult | PinSignRefusal>
   signOnBehalf(estimateId: string, body: { note: string; method?: OnBehalfMethod }): Promise<SignatureResult>
 }
 
 const isPinVerdict = (status: number, body: unknown) =>
-  (status === 401 || status === 409 || status === 429) &&
+  (status === 401 || status === 409 || status === 422 || status === 429) &&
   typeof body === 'object' &&
   body !== null &&
   (body as { signed?: unknown }).signed === false
@@ -122,6 +143,7 @@ export function createSigningApi(baseUrl: string): SigningApi {
   return {
     pinStatus: () => request<PinStatus>(`${root}/auth/customer/pin`),
     requestPinOtp: () => request<PinOtpRequested>(`${root}/auth/customer/pin/request-otp`, { method: 'POST' }),
+    requestEnrolCode: () => request<PinOtpRequested>(`${root}/auth/customer/pin/request-otp`, { method: 'POST' }),
     setPin: (body) =>
       request<PinDevice>(`${root}/auth/customer/pin`, { method: 'PUT', body: JSON.stringify(body) }),
     trustDevice: (body) => request<PinDevice>(`${root}/auth/customer/pin/devices`, post(body)),
@@ -137,9 +159,9 @@ export function createSigningApi(baseUrl: string): SigningApi {
       const assertion = await assertPasskey(challenge)
       return request<SignatureResult>(`${estimate(estimateId)}/passkey-sign`, post(assertion))
     },
-    signWithPin(estimateId, pin, totalHalalas) {
+    signWithPin(estimateId, pin, totalHalalas, version) {
       return request<SignatureResult | PinSignRefusal>(`${estimate(estimateId)}/sign-with-pin`, {
-        ...post({ pin, totalHalalas }),
+        ...post({ pin, totalHalalas, ...(version === undefined ? {} : { version }) }),
         acceptBody: isPinVerdict,
       })
     },

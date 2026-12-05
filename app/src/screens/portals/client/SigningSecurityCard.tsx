@@ -8,10 +8,9 @@ import { useModal } from '@/components/ui/Modal'
 import { Loading } from '@/components/ui/States'
 import { RepositoryError } from '@/data/repository'
 import {
-  PIN_PATTERN,
   forgetPinDevice,
-  isPasskeyUnavailable,
   passkeyConfigured,
+  pinProblem,
   readPinDevice,
   rememberPinDevice,
   signingApi,
@@ -19,7 +18,8 @@ import {
   type PinOtpRequested,
   type PinStatus,
 } from '@/lib/customerSigning'
-import { enrolPasskey, PasskeyDeviceError, passkeysSupported } from '@/lib/passkeyEnrolment'
+import { passkeysSupported } from '@/lib/passkeyEnrolment'
+import { PasskeyEnrolForm } from '@/screens/auth/PasskeyEnrolForm'
 import { formatDate, DATE_TIME } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 
@@ -128,15 +128,15 @@ function PinSection() {
     if (ok) remove.mutate()
   }
 
-  const pinProblem =
+  const problem =
     flow?.mode === 'set'
-      ? !PIN_PATTERN.test(pin)
-        ? 'A PIN is 4 to 6 digits.'
+      ? pinProblem(pin)
+        ? pinProblem(pin)
         : pin !== pinAgain
           ? 'The two PINs do not match.'
           : null
       : null
-  const canSave = Boolean(flow) && code.trim().length >= 4 && !pinProblem && !save.isPending
+  const canSave = Boolean(flow) && code.trim().length >= 4 && !problem && !save.isPending
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -151,7 +151,7 @@ function PinSection() {
       </p>
     )
   }
-  const { hasPin, lockedUntil, trustedDevices } = status.data
+  const { hasPin, lockedUntil, trustedDevices, disabled } = status.data
 
   return (
     <div className="flex flex-col gap-3">
@@ -160,6 +160,11 @@ function PinSection() {
           ? t('You have a PIN. It can sign an estimate, and sign you in on a device you trusted.')
           : t('Set a 4 to 6 digit PIN to sign estimates and sign in without waiting for a code.')}
       </p>
+      {disabled ? (
+        <p role="note" className="m-0 text-sm text-orange-ink">
+          {t('Your PIN is switched off after too many wrong tries. Reset it with a new code: choose Change PIN.')}
+        </p>
+      ) : null}
       {lockedUntil ? (
         <p role="note" className="m-0 text-sm text-orange-ink">
           {t('Too many wrong PINs. The PIN is locked until')} <span dir="ltr">{formatDate(lockedUntil, language, DATE_TIME)}</span>.
@@ -205,7 +210,7 @@ function PinSection() {
                 className="font-mono"
                 value={pin}
                 onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 6))}
-                invalid={pin.length > 0 && !PIN_PATTERN.test(pin)}
+                invalid={pin.length > 0 && pinProblem(pin) !== null}
               />
               <label htmlFor="pin-again" className="text-sm font-semibold text-heading">{t('Confirm PIN')}</label>
               <Input
@@ -219,8 +224,8 @@ function PinSection() {
                 onChange={(event) => setPinAgain(event.target.value.replace(/\D/g, '').slice(0, 6))}
                 invalid={pinAgain.length > 0 && pin !== pinAgain}
               />
-              {pinProblem && (pin.length > 0 || pinAgain.length > 0) ? (
-                <p role="alert" className="m-0 text-xs text-orange-ink">{t(pinProblem)}</p>
+              {problem && (pin.length > 0 || pinAgain.length > 0) ? (
+                <p role="alert" className="m-0 text-xs text-orange-ink">{t(problem)}</p>
               ) : null}
             </>
           ) : null}
@@ -285,30 +290,6 @@ function PasskeySection() {
     retry: false,
   })
 
-  const add = useMutation({
-    mutationFn: () => enrolPasskey(t('This device')),
-    onSuccess: () => {
-      setMessage({ text: t('Passkey saved'), error: false })
-      void client.invalidateQueries({ queryKey: PASSKEY_KEY })
-    },
-    onError: (cause) => {
-      if (cause instanceof PasskeyDeviceError) {
-        setMessage({
-          text: t(
-            cause.reason === 'unsupported'
-              ? 'This browser or device cannot use a passkey.'
-              : 'The passkey was not saved. Nothing changed.',
-          ),
-          error: true,
-        })
-      } else if (isPasskeyUnavailable(cause)) {
-        setMessage({ text: t('Passkeys are not available on this service.'), error: true })
-      } else {
-        setMessage({ text: failure(cause, t), error: true })
-      }
-    },
-  })
-
   const remove = useMutation({
     mutationFn: (id: string) => signingApi!.removePasskey(id),
     onSuccess: () => {
@@ -369,10 +350,12 @@ function PasskeySection() {
         <p className="m-0 text-sm text-muted">{t('No passkeys saved yet.')}</p>
       )}
       {canAdd ? (
-        <Button variant="outline" className="self-start" onClick={() => add.mutate()} disabled={add.isPending}>
-          <Icon name="Fingerprint" size={14} />
-          {t(add.isPending ? 'Waiting for your device...' : 'Add a passkey')}
-        </Button>
+        <PasskeyEnrolForm
+          onSaved={() => {
+            setMessage({ text: t('Passkey saved'), error: false })
+            void client.invalidateQueries({ queryKey: PASSKEY_KEY })
+          }}
+        />
       ) : (
         <p role="note" className="m-0 text-xs text-muted">
           {passkeysSupported()

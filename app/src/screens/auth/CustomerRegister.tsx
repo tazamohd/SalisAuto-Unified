@@ -8,7 +8,7 @@ import { ReadOnlyNotice } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { destinationFor, isRoleId } from '@/data/rbac'
 import { publicApi, RepositoryError } from '@/data/repository'
-import { PIN_PATTERN, passkeyConfigured, rememberPinDevice } from '@/lib/customerSigning'
+import { passkeyConfigured, pinProblem, rememberPinDevice } from '@/lib/customerSigning'
 import { passkeysSupported } from '@/lib/passkeyEnrolment'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -120,7 +120,7 @@ export function CustomerRegister() {
   const [pin, setPin] = useState('')
   const [pinAgain, setPinAgain] = useState('')
   const [landing, setLanding] = useState<string | null>(null)
-  const pinError = pin && !PIN_PATTERN.test(pin) ? 'A PIN is 4 to 6 digits.' : pin !== pinAgain && pinAgain ? 'The two PINs do not match.' : pin && !pinAgain ? 'Type the PIN again to confirm it.' : null
+  const pinError = pin && pinProblem(pin) ? pinProblem(pin) : pin !== pinAgain && pinAgain ? 'The two PINs do not match.' : pin && !pinAgain ? 'Type the PIN again to confirm it.' : null
   const [cooldown, setCooldown] = useState(0)
 
   useEffect(() => {

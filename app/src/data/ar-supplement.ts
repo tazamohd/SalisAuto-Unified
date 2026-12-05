@@ -4962,7 +4962,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Passkeys are not available on this service. You can sign in with a code.": "مفاتيح المرور غير متاحة في هذه الخدمة. يمكنك الدخول برمز التحقق.",
   "Skip the code next time": "تخطَّ الرمز في المرة القادمة",
   "The passkey was not saved. You can try again, or skip this and add one later in your profile.": "لم يُحفظ مفتاح المرور. يمكنك المحاولة مجددًا أو التخطي وإضافته لاحقًا من ملفك الشخصي.",
-  "The passkey was not saved. Nothing changed.": "لم يُحفظ مفتاح المرور. لم يتغير شيء.",
   "This browser or device cannot use a passkey.": "لا يستطيع هذا المتصفح أو الجهاز استخدام مفتاح المرور.",
   "This is optional. You can always sign in with a code.": "هذه الخطوة اختيارية. يمكنك دائمًا الدخول برمز التحقق.",
   "Waiting for your device...": "بانتظار جهازك…",
@@ -5033,4 +5032,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Signed with a PIN": "وُقّع برمز PIN",
   "Signed by a staff member on the customer's behalf": "وقّع أحد الموظفين نيابةً عن العميل",
   "This estimate has already been signed by the customer.": "وقّع العميل هذا العرض بالفعل.",
+  "Choose a PIN that is not all one digit or a run like 1234.": "اختر رمز PIN ليس رقمًا واحدًا مكررًا ولا تسلسلًا مثل 1234.",
+  "Your PIN is switched off after too many wrong tries. Reset it in your profile with a new code.": "أُوقف رمز PIN بعد محاولات خاطئة كثيرة. أعد تعيينه من ملفك الشخصي برمز جديد.",
+  "Your PIN is switched off after too many wrong tries. Reset it with a new code: choose Change PIN.": "أُوقف رمز PIN بعد محاولات خاطئة كثيرة. أعد تعيينه برمز جديد: اختر تغيير رمز PIN.",
+  "Verify and add passkey": "تحقّق وأضف مفتاح المرور",
 }
