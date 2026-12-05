@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04",
+  "generatedAt": "2026-12-05",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -310,8 +310,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 25277,
-      "lines": 245,
+      "bytes": 25823,
+      "lines": 248,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -321,8 +321,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_MAINTENANCE.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 3841,
-      "lines": 49,
+      "bytes": 7866,
+      "lines": 74,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -409,7 +409,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/README.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 3291,
+      "bytes": 3287,
       "lines": 56,
       "type": "GENERATED",
       "archived": false,
@@ -442,7 +442,7 @@
     {
       "path": "01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md",
       "section": "01_EXECUTIVE_STRATEGY",
-      "bytes": 9868,
+      "bytes": 9463,
       "lines": 86,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -541,7 +541,7 @@
     {
       "path": "04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md",
       "section": "04_PROJECT_MANAGEMENT",
-      "bytes": 11867,
+      "bytes": 11662,
       "lines": 114,
       "type": "GENERATED",
       "archived": false,
@@ -871,7 +871,7 @@
     {
       "path": "14_SOLUTION_ARCHITECTURE/MASTER_ARCHITECTURE.md",
       "section": "14_SOLUTION_ARCHITECTURE",
-      "bytes": 14303,
+      "bytes": 14302,
       "lines": 133,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -1520,7 +1520,7 @@
     {
       "path": "19_SECURITY/SECURITY_ARCHITECTURE.md",
       "section": "19_SECURITY",
-      "bytes": 10917,
+      "bytes": 10916,
       "lines": 124,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -1905,7 +1905,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 92779,
+      "bytes": 92780,
       "lines": 1125,
       "type": "GENERATED",
       "archived": false,
@@ -2499,7 +2499,7 @@
     {
       "path": "30_RELEASE_CERTIFICATION/RELEASE_GATES.md",
       "section": "30_RELEASE_CERTIFICATION",
-      "bytes": 5747,
+      "bytes": 5669,
       "lines": 36,
       "type": "GENERATED",
       "archived": false,

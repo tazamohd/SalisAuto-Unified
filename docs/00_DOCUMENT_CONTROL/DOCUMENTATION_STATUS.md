@@ -8,7 +8,7 @@
 
 # Documentation status
 
-**Sources as of:** 2026-12-01
+**Sources as of:** 2026-12-04
 
 ## Coverage
 

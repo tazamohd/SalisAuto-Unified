@@ -20,6 +20,7 @@ import type {
   WasteDisposalRow,
 } from '../compliance-types'
 import { type Collection, type EntityMeta, type Query, RepositoryError } from './types'
+import { deferredCollectionKey } from './deferred-fixtures'
 import type {
   BankStatementRow,
   BranchRow,
@@ -116,8 +117,6 @@ import type {
  * fixture backend. */
 
 /* ------------------------------------------------------------ mock backend */
-
-export const DEFAULT_PAGE_SIZE = 25
 
 function matchesSearch(row: unknown, term: string): boolean {
   const needle = term.toLowerCase()
@@ -281,15 +280,30 @@ function fixture<TRow>(
   return collection
 }
 
+/** The fixture collection a caller means.
+ *
+ *  Under the fixtures `repository.customers` is a *deferred* collection (see
+ *  `./deferred-fixtures`), so the row stores below — keyed by collection
+ *  object — would not find it. A test that passes one means the fixture
+ *  collection behind it, and by the time either helper runs this module is
+ *  loaded, so the key lookup is all it takes. Anything that is not a deferred
+ *  collection is already the real one and passes straight through, which is
+ *  what `mockRepository.customers` and a built HTTP collection both do. */
+function fixtureCollection<TRow>(collection: Collection<TRow>): Collection<TRow> {
+  const key = deferredCollectionKey(collection)
+  return key === undefined ? collection : (mockRepository[key] as unknown as Collection<TRow>)
+}
+
 /** Test-only arrange path for fixture collections. The runtime write methods
  *  refuse (see `fixture`); a test that needs rows on screen seeds them through
  *  this instead, and receives the entity metadata a live create would return —
  *  `_id`, `_version`, timestamps — so detail links, version guards and cache
  *  replacement behave as they would against the API. */
 export function seedFixtureRows<TRow>(collection: Collection<TRow>, rows: readonly TRow[]): TRow[] {
-  const data = seedStores.get(collection)
+  const resolved = fixtureCollection(collection)
+  const data = seedStores.get(resolved)
   if (!data) throw new Error('seedFixtureRows: not a fixture collection.')
-  const shape = seedShapes.get(collection) as ((row: TRow) => TRow) | undefined
+  const shape = seedShapes.get(resolved) as ((row: TRow) => TRow) | undefined
   const created = rows.map((row) => applyMeta(shape ? shape(row) : row, generateId(), 1))
   data.unshift(...created)
   return created
@@ -301,7 +315,8 @@ export function removeFixtureRows<TRow>(
   collection: Collection<TRow>,
   match: (row: TRow & EntityMeta) => boolean,
 ): void {
-  const data = seedStores.get(collection)
+  const resolved = fixtureCollection(collection)
+  const data = seedStores.get(resolved)
   if (!data) throw new Error('removeFixtureRows: not a fixture collection.')
   for (let i = data.length - 1; i >= 0; i--) {
     if (match(data[i] as TRow & EntityMeta)) data.splice(i, 1)

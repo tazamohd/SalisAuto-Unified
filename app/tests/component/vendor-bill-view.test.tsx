@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { repository, type CollectionKey, type PayablesSummary, seedFixtureRows, type Collection } from '@/data/repository'
+import { repository, type CollectionKey, type PayablesSummary, type Collection } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 
 /** The vendor bill form (`VendorBillView`, Design: VendorBill.dc.html) opened

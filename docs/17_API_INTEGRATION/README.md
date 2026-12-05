@@ -9,7 +9,7 @@
 
 # API and integration
 
-**Status:** GENERATED · **Sources as of:** 2026-12-01
+**Status:** GENERATED · **Sources as of:** 2026-12-04
 
 The API surface, per domain, generated from the routers.
 

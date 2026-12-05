@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, seedFixtureRows, type CollectionKey } from '@/data/repository'
+import { repository, type CollectionKey } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 
 /** Sales Guide (BLK-013). The org's own playbook (`salesPlaybookEntries`).

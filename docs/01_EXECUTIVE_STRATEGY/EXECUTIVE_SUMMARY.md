@@ -1,6 +1,6 @@
 # Executive summary
 
-**Status:** NORMATIVE · **Owner:** Product owner · **Audience:** executives, sponsors, incoming team members, agents · **Last reviewed:** 2026-12-04 against `fix/main-ci-failures` b9fa5fb566 — the tree the release-gate run measured
+**Status:** NORMATIVE · **Owner:** Product owner · **Audience:** executives, sponsors, incoming team members, agents · **Last reviewed:** 2026-12-03 against `origin/main` 4bb887113
 
 If you read one document about SALIS AUTO, read this one. It answers what the product is, what state it is in, and what would have to be true before it ships.
 
@@ -44,14 +44,14 @@ The live figures are in [the documentation status](../00_DOCUMENT_CONTROL/DOCUME
 
 ## What is not done
 
-**Three golden paths fail: customer estimate approval, the customer portal and the kiosk.** This is the one open release blocker (BLK-013 in `project-control/BLOCKERS.json`). The other twenty paths pass end to end. Two of the three are customer-facing, so this is the first thing to fix. This is the result of the last recorded run, on 21 November; the golden-path runner has not been re-run and committed since, so work merged after that date may already have changed it. Re-run it before relying on this line. Live status is in [golden paths](../10_SCENARIOS_USE_CASES/GOLDEN_PATHS.md).
+**All twenty-three golden paths now pass, on desktop and at phone width, and there is no open release blocker.** The last three failures — customer estimate approval, the customer portal and the kiosk — were fixed and recorded on 30 November, which closed BLK-013. Live status is in [golden paths](../10_SCENARIOS_USE_CASES/GOLDEN_PATHS.md).
 
-Four other gaps matter:
+What remains:
 
 - **Staging has never come up.** The VPS deployment, database setup and backup/restore drill are all written (`deploy/staging/`, `.github/workflows/deploy-api-staging.yml`, `staging-*.yml`), but every run so far has failed at start-up, before any step executed — the GitHub Actions account problem recorded in [DEF-091](../29_OPERATIONS_DEVOPS/GITHUB_ACTIONS_OUTAGE_DEF-091.md). Until one run succeeds there is no evidence that the system deploys, restores or recovers. The code is ahead of the proof.
 - **New lifecycles have not been classified.** The lifecycles reviewed in October that move money or stock all declare their legal transitions and the server enforces them. Since then the code has grown lifecycles that list their states but no transitions, and about twenty of them have not yet been assessed for whether they move money or stock. Until each is either given a transition table or classified as not touching money or stock, readiness criterion PR-14 stays unmet. The list is in [state machines](../12_UML_BPMN_MODELS/STATE_MACHINES.md), each marked `UNASSESSED`.
 - **Endpoint-to-test matching is not complete.** A minority of endpoints has no spec file naming its path — over-reported by indirect coverage, but still the number to drive to zero before claiming every endpoint is exercised.
-- **Release gates:** the only failing gate is *no major data-loss path*, and it is red not because tests fail — the full server suite ran with no failures — but because the schema scan finds foreign keys with `ON DELETE CASCADE`, and the gate requires none. *No critical golden-path failure* reads UNCHECKABLE: `GOLDEN_PATHS.json` was recorded against a different commit, so it is not evidence for this tree, and re-running the golden-path runner settles it. *No broken critical mobile workflow* now passes — the phone- and kiosk-facing paths complete at phone width, where three used to fail. Every other gate passes. See [release gates](../30_RELEASE_CERTIFICATION/RELEASE_GATES.md) for each gate’s current status and evidence.
+- **The release-gate record is out of date.** It was last run on 22 November, before the golden-path fixes, so it still reports three failing gates: two of them (no critical golden-path failure, no broken critical mobile workflow) on golden-path results that have since gone green, and the third (no major data-loss path) on a handful of server tests that failed in that run. The gate runner needs the server suite and a database, so it has to be re-run on a machine that has both before the gate record can be relied on. See [release gates](../30_RELEASE_CERTIFICATION/RELEASE_GATES.md).
 
 **Settled since the last review:** the foreign-key position. Most relationships are still naming-convention links rather than database constraints, and [ADR-009](../31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md) (accepted) records when a constraint is required and why the rest are not.
 
@@ -67,7 +67,7 @@ Market sizing, pricing and financial projections are likewise absent rather than
 
 ## What would have to be true to ship
 
-1. The three failing golden paths fixed, closing BLK-013, the only open blocker.
+1. The release gates re-run on current code, with the server suite green, so the gate record matches the golden-path record.
 2. One successful staging deployment on the VPS and one successful backup/restore drill against it, so the deploy and recovery claims have evidence. That first needs CI runs to start again (DEF-091; a self-hosted runner on the VPS is the prepared route).
 3. Every `UNASSESSED` lifecycle either given a transition table or classified as not moving money or stock.
 4. Endpoint test coverage driven to every endpoint.
