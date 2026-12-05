@@ -43,6 +43,13 @@ export const DIAGNOSTIC_COPY_STATES = ['saved', 'sent'] as const
 export const diagnosticCopyState = z.enum(DIAGNOSTIC_COPY_STATES)
 export type DiagnosticCopyState = z.infer<typeof diagnosticCopyState>
 
+/** SAR 10,000,000 — the most one part's unit price or one hour of labour may
+ *  cost. The bare `halalas` primitive allows `Number.MAX_SAFE_INTEGER`, and at
+ *  that height one otherwise-valid line (`qty`/`hours` reach 10,000) makes
+ *  `SUM(qty * price_halalas)` exceed PostgreSQL's bigint, so a single write
+ *  would leave every aggregate over the table erroring. */
+export const DIAGNOSTIC_UNIT_HALALAS_MAX = 1_000_000_000
+
 /** One link of the routing chain: which desk held the report, who holds it
  *  and what they did with it. The desk's key (`stageKey`) and the time are
  *  the server's to write — the key from the label, the time from its own
@@ -80,7 +87,7 @@ export const diagnosticPartCreateBody = z.object({
   description: nonEmpty.max(300),
   descriptionAr: z.string().max(300).optional(),
   qty: z.number().positive().max(10_000).default(1),
-  priceHalalas: halalas.default(0),
+  priceHalalas: halalas.max(DIAGNOSTIC_UNIT_HALALAS_MAX).default(0),
   stock: diagnosticStock.default('in'),
   /** How long an ordered part takes, in a word (`2 days`). */
   eta: z.string().trim().max(32).optional(),
@@ -92,7 +99,7 @@ export const diagnosticLabourCreateBody = z.object({
   task: nonEmpty.max(300),
   taskAr: z.string().max(300).optional(),
   hours: z.number().positive().max(10_000),
-  rateHalalas: halalas.default(0),
+  rateHalalas: halalas.max(DIAGNOSTIC_UNIT_HALALAS_MAX).default(0),
 })
 export type DiagnosticLabourCreateBody = z.infer<typeof diagnosticLabourCreateBody>
 

@@ -19,7 +19,7 @@ import {  bulkDeleteBody,
 import { writeAudit } from '../audit/audit'
 import { markPlatformReadRecorded, notePlatformRead } from '../audit/platform-reads'
 import type { Database } from '../db/client'
-import { customers, estimates, jobCards, vehicles } from '../db/schema'
+import { customers, diagCopies, diagFindings, diagLabour, diagParts, diagStages, estimates, jobCards, vehicles } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import type { MessagingTransport } from '../integrations/messaging'
 import { badRequest, forbidden, notFound, versionConflict } from '../http/errors'
@@ -271,6 +271,21 @@ function ownScopeNarrow(tx: Tx, def: CollectionDef, principal: Principal): SQL[]
       return [inArray(vehicles.id, assignedVehicleIds)]
     case 'estimates':
       return [inArray(estimates.jobCardId, assignedJobIds)]
+    /* The five diagnostic collections are a job card's record (0174), so an
+     * own-scoped reader sees exactly the rows of cards assigned to them — the
+     * same boundary `GET /jobs/:id` answers with 404. An unlinked historical
+     * row (`job_card_id IS NULL`, never back-filled by 0174) is no card's
+     * record and no assignment can reach it, so it is not theirs to read. */
+    case 'diagStages':
+      return [inArray(diagStages.jobCardId, assignedJobIds)]
+    case 'diagFindings':
+      return [inArray(diagFindings.jobCardId, assignedJobIds)]
+    case 'diagParts':
+      return [inArray(diagParts.jobCardId, assignedJobIds)]
+    case 'diagLabour':
+      return [inArray(diagLabour.jobCardId, assignedJobIds)]
+    case 'diagCopies':
+      return [inArray(diagCopies.jobCardId, assignedJobIds)]
     default:
       return undefined
   }

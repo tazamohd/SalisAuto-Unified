@@ -14,7 +14,7 @@ import {
 } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useWholeCollection, type RowOf } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { useSession } from '@/providers/SessionProvider'
 import { DiagnosticRecordForm } from './DiagnosticRecordForm'
@@ -91,11 +91,11 @@ export function DiagnosticReport() {
    * filter page one of the whole organization. A row that predates the link
    * matches no card, so an unlinked row is never on a card's report. */
   const scoped = scope ? { filter: { jobCardId: scope } } : {}
-  const stages = useCollection('diagStages', scoped)
-  const findings = useCollection('diagFindings', scoped)
-  const parts = useCollection('diagParts', scoped)
-  const labour = useCollection('diagLabour', scoped)
-  const copies = useCollection('diagCopies', scoped)
+  const stages = useWholeCollection('diagStages', scoped)
+  const findings = useWholeCollection('diagFindings', scoped)
+  const parts = useWholeCollection('diagParts', scoped)
+  const labour = useWholeCollection('diagLabour', scoped)
+  const copies = useWholeCollection('diagCopies', scoped)
 
   const anyError =
     stages.isError || findings.isError || parts.isError || labour.isError || copies.isError
