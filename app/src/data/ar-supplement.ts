@@ -3938,6 +3938,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // ── OC-07 console and account-expiry controls (2026-10) ──
   "Support Impersonation": "انتحال هوية للدعم",
   "Goods Receiving": "استلام البضائع",
+  "Sign for the Customer": "التوقيع نيابةً عن العميل",
   "No platform API in this build": "لا توجد واجهة منصة في هذه النسخة",
   "Acting as a tenant user needs the live API. This build has no server to ask, and nothing is simulated here.":
     "يتطلب العمل بهوية مستخدم المنشأة الواجهة الحقيقية. لا يوجد خادم في هذه النسخة، ولا نحاكي شيئًا هنا.",

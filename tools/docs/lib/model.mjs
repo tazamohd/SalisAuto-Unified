@@ -70,6 +70,13 @@ const CAPABILITIES = [
 CAPABILITIES.find((capability) => capability.id === 'CAP-HR').modules.push('timeclock')
 /* ── end pack T ── */
 
+/* ── Customer signature recorded on the customer's behalf (2026-12-05) ── */
+// `signonbehalf` gates `POST /estimates/:id/sign-on-behalf`, staff recording
+// the customer's acceptance of an estimate — workshop operations, beside
+// 'estimates'. Pushed, like pack T, so it merges as an append.
+CAPABILITIES.find((capability) => capability.id === 'CAP-WORKSHOP').modules.push('signonbehalf')
+/* ── end signonbehalf ── */
+
 /* ── Screen and endpoint attribution (GAP-005) ─────────────────────────────
  *
  * A screen is attributed by the most specific fact the registry holds about

@@ -70,7 +70,21 @@ export const publicCustomerRegister = z
 export type PublicCustomerRegister = z.infer<typeof publicCustomerRegister>
 
 /** The code from the SMS, against the number it was sent to. */
-export const publicCustomerVerify = z.object({ phone, code: nonEmpty.max(16) }).strict()
+export const publicCustomerVerify = z
+  .object({
+    phone,
+    code: nonEmpty.max(16),
+    /** Optional, and only acted on when the code verifies: open a session in
+     *  the same answer, so the new customer can enrol a passkey straight away
+     *  without a second code. Omitted, the answer is `{ verified: true }` as
+     *  it always was. */
+    signIn: z.boolean().optional(),
+    /** Optional 4–6 digit PIN, stored (hashed) only when the code verifies.
+     *  Setting it here also trusts this device for PIN sign-in, and implies
+     *  `signIn`. */
+    pin: z.string().regex(/^\d{4,6}$/, 'A PIN is 4 to 6 digits.').optional(),
+  })
+  .strict()
 export type PublicCustomerVerify = z.infer<typeof publicCustomerVerify>
 
 /** Another code to the same number. Throttled server-side. */

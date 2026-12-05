@@ -399,6 +399,16 @@
 // this object body as JSON.
 // ── end receiving ──
 //
+// ── Customer signature recorded on the customer's behalf ──
+// One hand-applied PERMS row, `signonbehalf`, mirrored in project/gms-data.js
+// and packages/contract's PERMS. `c` = record that the customer accepted an
+// estimate, with a written reason (POST /estimates/:id/sign-on-behalf). Owner,
+// manager and advisor hold it; `test` carries the full set like every column.
+// It never sets the shop's approval, which stays on `estimates:a`. The row
+// carries no inline marker because scripts/build-registry.mjs parses this
+// object body as JSON.
+// ── end signonbehalf ──
+//
 // ── S3-1: SCREEN_MODULE backfill for every gated-but-unmapped route ──
 // 142 entries hand-applied here and in project/gms-data.js (wholesale
 // regeneration stays unsafe until the hand exceptions above are reconciled
@@ -1086,6 +1096,12 @@ export const PERMS: PermissionMatrix = {
     "superadmin": "v",
     "parts": "ve",
     "procurement": "vcedax",
+    "test": "vcedax"
+  },
+  "signonbehalf": {
+    "owner": "c",
+    "manager": "c",
+    "advisor": "c",
     "test": "vcedax"
   }
 }
