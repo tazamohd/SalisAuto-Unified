@@ -2,6 +2,8 @@
 # "startup_failure" since 2026-10-20, including files whose content had not changed since they
 # were added and which had run successfully beforehand. The YAML here is valid; GitHub's
 # workflow registry was not. This comment forces each file to be parsed and registered again.
+# Re-touched 2026-11-22: the dispatched run on feat/native-store-boundary-20261122 started
+# with startup_failure against valid YAML — the same registry fault, same remedy.
 # SALIS AUTO — native mobile builds (MB1).
 #
 # Runs on main and on demand only: a native build takes minutes and a macOS
@@ -70,17 +72,8 @@ jobs:
         id: version
         run: node scripts/mobile-version.mjs
 
-      - name: Build the web app
-        # The packaged app ships the fixture demo — there is no API origin in
-        # the bundle — so the build declares that rather than leaving it to
-        # be inferred (scripts/check-api-config.mjs).
-        env:
-          SALIS_BUILD_KIND: demo
-        run: npm run build
-
-      - name: Sync into the Android project
-        run: npx cap sync android
-
+      # Runs before the web build: VITE_MOBILE_BUILD_SIGNED below reads
+      # this step's output, and an output read before its step runs is empty.
       # Decoded to the runner's temp directory, never the workspace, and
       # deleted in the last step whatever happens in between.
       - name: Signing key
@@ -95,6 +88,28 @@ jobs:
           echo "SALIS_ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/salis-release.jks" >> "$GITHUB_ENV"
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
+      - name: Build the web app
+        # The packaged app ships the fixture demo — there is no API origin in
+        # the bundle — so the build declares that rather than leaving it to
+        # be inferred (scripts/check-api-config.mjs).
+        #
+        # VITE_MOBILE_BUILD_* stamps the run's own facts into the bundle the
+        # native shells package, so /native/android and /native/i-os can show
+        # what CI actually produced — run, stamped version, signed or not —
+        # and only inside an artifact CI built (native-build.ts CI_BUILD).
+        # They are the same step outputs the gradle build below receives, so
+        # the page and the manifest cannot disagree.
+        env:
+          SALIS_BUILD_KIND: demo
+          VITE_MOBILE_BUILD_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          VITE_MOBILE_BUILD_VERSION: ${{ steps.version.outputs.name }}
+          VITE_MOBILE_BUILD_CODE: ${{ steps.version.outputs.code }}
+          VITE_MOBILE_BUILD_SIGNED: ${{ steps.signing.outputs.signed }}
+        run: npm run build
+
+      - name: Sync into the Android project
+        run: npx cap sync android
+
       - name: Build
         working-directory: app/android
         env:
@@ -104,7 +119,10 @@ jobs:
           SALIS_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           SALIS_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          # Guard the exec bit: a checkout that lost it failed every Android run with exit 126 before gradle could run.
+          # The exec bit is committed (100755), but a checkout that lost it —
+          # the way this workflow's failed for weeks with exit 126,
+          # "./gradlew: Permission denied", before the bit was repaired —
+          # would still fail here on Linux, where the filesystem enforces it.
           chmod +x gradlew
           if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
             ./gradlew --no-daemon bundleRelease assembleRelease
@@ -166,16 +184,8 @@ jobs:
         id: version
         run: node scripts/mobile-version.mjs
 
-      - name: Build the web app
-        # Same declaration as the Android build: the packaged app ships the
-        # fixture demo, and says so.
-        env:
-          SALIS_BUILD_KIND: demo
-        run: npm run build
-
-      - name: Sync into the iOS project
-        run: npx cap sync ios
-
+      # Runs before the web build, for the same reason as the Android job's
+      # signing step: the bundle stamps this step's `signed` output.
       # A throwaway keychain holding the distribution certificate, and the
       # provisioning profile installed where Xcode looks for it. Both live under
       # the runner's temp directory and are removed in the last step.
@@ -211,6 +221,21 @@ jobs:
           echo "SALIS_KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
           echo "SALIS_PROFILE_UUID=$PROFILE_UUID" >> "$GITHUB_ENV"
           echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build the web app
+        # Same declaration as the Android build: the packaged app ships the
+        # fixture demo, and says so. VITE_MOBILE_BUILD_* is the same run stamp
+        # the Android job passes — see that job's comment.
+        env:
+          SALIS_BUILD_KIND: demo
+          VITE_MOBILE_BUILD_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          VITE_MOBILE_BUILD_VERSION: ${{ steps.version.outputs.name }}
+          VITE_MOBILE_BUILD_CODE: ${{ steps.version.outputs.code }}
+          VITE_MOBILE_BUILD_SIGNED: ${{ steps.signing.outputs.signed }}
+        run: npm run build
+
+      - name: Sync into the iOS project
+        run: npx cap sync ios
 
       - name: Build
         env:

@@ -204,6 +204,39 @@ is why `portal` is a channel value rather than a route). A customer-facing "what
 happened to my request" view is a separate surface with its own access question.
 **Opening these policies is not the way to build it.**
 
+**What changed with 0169 (the customer app's "Delete account", D-CustomerApp.Profile):**
+the subject can now *file* their own request — `POST /customer-app/erasure-requests`
+in `server/src/routes/pdpl.ts` — without anyone reading anything. 0169 rewrote
+`erasure_requests.r_self` from one FOR ALL policy into per-operation policies and
+widened exactly one: INSERT, `WITH CHECK (… OR customer_id = app_customer())`,
+with the subject stamped from the principal and never from the body. SELECT,
+UPDATE and DELETE keep 0014's refusal, so the paragraph above still holds and the
+app's honest answer after filing is "request submitted" and no more. The request
+lands `identity_pending` — the state a staff-logged request with a known customer
+starts in — so the identity question is not prejudged: nothing is erased until
+the manual (or, one day, official) check is recorded, and 0105's CHECK still
+refuses a `completed` request that has no verified identity behind it.
+
+Open, for the same counsel/product conversation this section records:
+
+- **Does filing from an authenticated session contribute anything to identity
+  establishment?** Our default says no: the app proves the person holds the
+  login, not that they are the person in the record, so the verifier step runs
+  in full exactly as it does for a request a staff member logs. If counsel ever
+  rules that an authenticated filing counts toward establishment, that changes
+  the queue's first step, not the database's fence.
+- **May the subject follow their request to an answer?** Still the access
+  question §7 opens with. Filing was built because the subject can ask today
+  (App Store 5.1.1(v) and Google Play's account-deletion policy both expect a
+  self-serve path); reading mid-flight stays unbuilt until someone answers who
+  may see the verification note and the per-class outcomes.
+- **Duplicate filings are accepted, not deduplicated.** The subject cannot read
+  their requests, so the route cannot check "one open request already exists"
+  without widening SELECT — the wrong trade. Two filings from one person land
+  as two queue rows for staff to resolve; if that proves noisy, the honest fix
+  is a partial unique index on open requests per subject, which would also bind
+  staff-filed requests (they have no dedup today either).
+
 ### 8. The callback mechanics — every one of these is the provider's to state
 
 The asynchronous path above is built to our side of the line. None of what

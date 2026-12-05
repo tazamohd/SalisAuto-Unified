@@ -7,7 +7,7 @@
 
 # Screen registry
 
-**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-11-21
+**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-12-01
 
 `project-control/MASTER_REGISTRY.json` is built by `app/scripts/build-registry.mjs` from the screen sources and the design bundle. This document is a reading of it, not a second copy — the numbers below change when that registry is rebuilt, never when someone edits this file.
 
@@ -16,18 +16,18 @@
 | Measure | Count | Of |
 | --- | --- | --- |
 | Registered capabilities | 471 | — |
-| Product screens | 412 | 471 |
+| Product screens | 410 | 471 |
 | Reference-only | 28 | 471 |
 | Rendered | 471 | 471 |
 | Placeholder | 0 | 471 |
-| Data-backed (live API) | 352 | 471 |
+| Data-backed (live API) | 357 | 471 |
 | Mock-only (design fixtures) | 0 | 471 |
 | No backend collection yet | 0 | 471 |
 | End-to-end covered | 471 | 471 |
 | Content-asserted (not just routed) | 471 | 471 |
-| Has a loading state | 345 | 471 |
-| Has an error state | 339 | 471 |
-| Has an empty state | 349 | 471 |
+| Has a loading state | 347 | 471 |
+| Has an error state | 341 | 471 |
+| Has an empty state | 351 | 471 |
 | Arabic verified | 471 | 471 |
 | RTL hazards | 0 | — |
 | Tablet verified | 471 | 471 |
@@ -41,10 +41,10 @@ Every screen renders and every screen has an end-to-end assertion on its content
 
 | Surface | Screens | Data-backed | In navigation |
 | --- | --- | --- | --- |
-| auth | 30 | 8 | 0 |
-| app | 345 | 315 | 93 |
+| auth | 30 | 11 | 0 |
+| app | 345 | 316 | 93 |
 | call-center | 2 | 2 | 2 |
-| customer-app | 11 | 10 | 0 |
+| customer-app | 11 | 11 | 0 |
 | portal | 9 | 9 | 4 |
 | reference | 28 | 0 | 0 |
 | kiosk | 1 | 1 | 1 |
@@ -68,10 +68,10 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-GOVERNANCE | 8 | 8 | 8 | 8 | 8 | 8 |
 | CAP-PORTALS | 42 | 40 | 40 | 40 | 40 | 42 |
 | CAP-AI | 22 | 13 | 13 | 13 | 17 | 22 |
-| CAP-PLATFORM | 56 | 50 | 50 | 50 | 50 | 56 |
-| CAP-IDENTITY | 30 | 8 | 8 | 8 | 9 | 30 |
+| CAP-PLATFORM | 56 | 51 | 51 | 51 | 51 | 56 |
+| CAP-IDENTITY | 30 | 11 | 30 | 30 | 30 | 30 |
 | CAP-WEBSITE | 43 | 7 | 7 | 7 | 7 | 43 |
-| CAP-CUSTOMERAPP | 11 | 10 | 11 | 11 | 11 | 11 |
+| CAP-CUSTOMERAPP | 11 | 11 | 11 | 11 | 11 | 11 |
 | CAP-DESIGNSYSTEM | 28 | 0 | 6 | 0 | 6 | 28 |
 
 ## Full registry

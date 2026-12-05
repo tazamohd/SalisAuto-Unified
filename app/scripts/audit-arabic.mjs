@@ -61,6 +61,14 @@ const registry = loadRegistry()
 const onlyText = flag('--only')
 const MOBILE = args.includes('--mobile')
 const ROLE = flag('--role') ?? 'owner'
+/** The session language to audit in.
+ *
+ *  `ar` (the default) asks the question the Arabic screen must answer: what
+ *  English is on the page? `en` asks the reverse — what Arabic is on an
+ *  English page? The second half of the same question: a hardcoded Arabic
+ *  literal reads as Arabic to an English reader exactly as a hardcoded
+ *  English one reads as English to an Arabic reader. */
+const LANG = flag('--lang') === 'en' ? 'en' : 'ar'
 const routes = [...new Map(registry.filter((e) => !e.route.includes(':')).map((e) => [e.route, e])).values()]
   .filter((e) => !onlyText || e.route.includes(onlyText))
 
@@ -89,13 +97,21 @@ async function audit(page, entry) {
   // a spinner; wait for the screen itself.
   await page.waitForFunction(() => !document.querySelector('[data-route-loader]'), null, { timeout: 20000 }).catch(() => {})
   await page.waitForTimeout(200)
-  const found = await page.evaluate(() => {
+  const found = await page.evaluate((lang) => {
     const LATIN = /[A-Za-z]{2,}/
     const ARABIC = /[؀-ۿ]/
     // `[lang="en"]`: the Workshop Flow design pairs every Arabic label with
     // its English under it (master §3). That line is English on purpose and
-    // declares itself so; it is not a translation gap.
-    const EXEMPT = '[translate="no"],[lang="en"],code,kbd,pre'
+    // declares itself so; it is not a translation gap. `[lang="ar"]` is the
+    // same idea for the reverse scan.
+    const EXEMPT =
+      lang === 'en'
+        ? '[translate="no"],[lang="ar"],code,kbd,pre'
+        : '[translate="no"],[lang="en"],code,kbd,pre'
+    /* What counts as a leak is the script the reader did not ask for: Latin
+     * on an Arabic page, Arabic on an English one. */
+    const FOREIGN = lang === 'en' ? ARABIC : LATIN
+    const OWN = lang === 'en' ? LATIN : ARABIC
     const visible = (el) => {
       if (el.closest('.sr-only')) return true
       if (!el.getClientRects().length) return false
@@ -107,20 +123,20 @@ async function audit(page, entry) {
     for (let node; (node = walker.nextNode()); ) {
       const text = node.nodeValue.replace(/\s+/g, ' ').trim()
       const el = node.parentElement
-      if (!el || !LATIN.test(text) || ARABIC.test(text)) continue
+      if (!el || !FOREIGN.test(text) || OWN.test(text)) continue
       if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(el.tagName) || el.closest(EXEMPT) || !visible(el)) continue
       leaks.push({ kind: 'text', text })
     }
     for (const attr of ['placeholder', 'aria-label', 'title', 'alt']) {
       for (const el of document.body.querySelectorAll(`[${attr}]`)) {
         const text = el.getAttribute(attr).trim()
-        if (!LATIN.test(text) || ARABIC.test(text) || el.closest(EXEMPT)) continue
+        if (!FOREIGN.test(text) || OWN.test(text) || el.closest(EXEMPT)) continue
         leaks.push({ kind: attr, text })
       }
     }
     return { leaks, misses: [...(window.__salisI18nMisses ?? [])] }
-  })
-  const keep = (text) => !isExempt(text)
+  }, LANG)
+  const keep = (text) => (LANG === 'en' ? true : !isExempt(text))
   const leaks = new Map()
   for (const l of found.leaks) if (keep(l.text)) leaks.set(l.kind + '\u0000' + l.text, l)
   return {
@@ -149,11 +165,11 @@ async function openContext() {
   const context = await newContext(await liveBrowser(), {
     viewport: MOBILE ? { width: 390, height: 844 } : { width: 1280, height: 800 },
   })
-  await context.addInitScript((role) => {
+  await context.addInitScript(([role, lang]) => {
     window.localStorage.setItem('salis-role', role)
-    window.localStorage.setItem('salis-lang', 'ar')
+    window.localStorage.setItem('salis-lang', lang)
     window.__salisI18nMisses = new Set()
-  }, ROLE)
+  }, [ROLE, LANG])
   return context
 }
 
@@ -213,11 +229,11 @@ const uniq = (rows, pick) => new Set(rows.flatMap(pick)).size
 const out = flag('--json')
 if (out) fs.writeFileSync(out, JSON.stringify(results, null, 1))
 
-console.log(`Arabic runtime audit — ${MOBILE ? '390px' : '1280px'}, role ${ROLE}\n`)
+console.log(`Runtime language audit — ${LANG === 'en' ? 'English mode' : 'Arabic mode'}, ${MOBILE ? '390px' : '1280px'}, role ${ROLE}\n`)
 console.log(`  routes rendered      : ${results.length}`)
 console.log(`  routes clean         : ${results.length - failing.length}`)
 console.log(`  untranslated t() keys: ${uniq(results, (r) => r.misses)} unique`)
-console.log(`  English in the DOM   : ${uniq(results, (r) => r.leaks.map((l) => l.kind + ':' + l.text))} unique`)
+console.log(`  ${LANG === 'en' ? 'Arabic in the DOM' : 'English in the DOM'}   : ${uniq(results, (r) => r.leaks.map((l) => l.kind + ':' + l.text))} unique`)
 
 if (!failing.length) {
   console.log('\n  OK — every route renders fully in Arabic.')

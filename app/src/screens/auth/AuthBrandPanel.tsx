@@ -32,8 +32,8 @@ export function AuthBrandPanel({ children }: { children: ReactNode }) {
   const { t } = usePreferences()
   return (
     <aside className="hidden flex-[1_1_480px] flex-col justify-between gap-8 bg-sidebar p-14 text-on-navy desktop:flex">
-      <span className="flex flex-col gap-2">
-        <BrandLogoOnNavy className="h-auto w-[200px] self-start" />
+      <span className="flex flex-col items-center gap-2 text-center">
+        <BrandLogoOnNavy className="h-auto w-[240px]" />
         <span className="text-[15px] text-on-navy-muted">{t('SALIS AUTO · Workshop management system')}</span>
       </span>
       <div className="flex max-w-[460px] flex-col gap-6">{children}</div>

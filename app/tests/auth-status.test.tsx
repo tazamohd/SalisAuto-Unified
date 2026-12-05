@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -6,6 +7,8 @@ import { AccountLocked, SessionExpired } from '@/screens/auth/StatusScreens'
 import { Splash, SPLASH_MS } from '@/screens/auth/Splash'
 import { Login } from '@/screens/auth/Login'
 import { REDUCED_MOTION_QUERY } from '@/lib/useReducedMotion'
+import { STORAGE_KEYS } from '@/lib/storage'
+import type { RoleId } from '@/data/types'
 import { renderWithProviders } from './helpers/render'
 
 describe('AccountLocked', () => {
@@ -55,6 +58,9 @@ describe('AccountLocked', () => {
       })
       expect(screen.queryByTestId('lockout-countdown')).not.toBeInTheDocument()
       expect(document.querySelector('[aria-live="polite"]')).toHaveTextContent('You can sign in again now.')
+      /* The way back is the only action that matters once the window has
+       * passed: a link to sign-in, not a number to wait for. */
+      expect(screen.getByRole('link', { name: 'Back to Sign In' })).toHaveAttribute('href', '/login')
     } finally {
       vi.useRealTimers()
     }
@@ -97,12 +103,27 @@ describe('SessionExpired', () => {
   })
 })
 
+/** How many times the boot screen's destination was mounted. A boot screen
+ *  that lands twice leaves two entries in the history, so the reader has to
+ *  press Back once to get anywhere. */
+let landings = 0
+
+function Landing() {
+  useEffect(() => {
+    landings += 1
+  }, [])
+  return <h1>Dashboard landed</h1>
+}
+
 describe('Splash', () => {
   const original = window.matchMedia
 
   afterEach(() => {
     window.matchMedia = original
     vi.useRealTimers()
+    /* The demo session is signed in exactly when a role is stored, so the
+     * stored role has to go before the next anonymous case mounts. */
+    window.localStorage.removeItem(STORAGE_KEYS.role)
   })
 
   function preferReducedMotion() {
@@ -122,13 +143,14 @@ describe('Splash', () => {
         : base(query)
   }
 
-  function mount() {
+  function mount(options: { role?: RoleId } = {}) {
     return renderWithProviders(
       <Routes>
         <Route path="/splash" element={<Splash />} />
         <Route path="/welcome" element={<h1>Welcome landed</h1>} />
+        <Route path="/dashboard" element={<Landing />} />
       </Routes>,
-      { route: '/splash' }
+      { route: '/splash', role: options.role }
     )
   }
 
@@ -151,5 +173,43 @@ describe('Splash', () => {
       vi.advanceTimersByTime(200)
     })
     expect(screen.getByText('Welcome landed')).toBeInTheDocument()
+  })
+
+  it('lands a reader who is already signed in on their own home screen', () => {
+    vi.useFakeTimers()
+    try {
+      mount({ role: 'owner' })
+      act(() => {
+        vi.advanceTimersByTime(SPLASH_MS + 100)
+      })
+      expect(screen.getByText('Dashboard landed')).toBeInTheDocument()
+      expect(screen.queryByText('Welcome landed')).not.toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('lands once, and only once', () => {
+    landings = 0
+    vi.useFakeTimers()
+    try {
+      mount({ role: 'owner' })
+      act(() => {
+        vi.advanceTimersByTime(SPLASH_MS + 100)
+      })
+      act(() => {
+        vi.advanceTimersByTime(SPLASH_MS + 100)
+      })
+      expect(landings).toBe(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('shows nothing but its own loading state, so no protected content leaks while it boots', () => {
+    mount({ role: 'owner' })
+    expect(screen.getByRole('status')).toHaveTextContent('Loading...')
+    expect(screen.queryByText('Dashboard landed')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

@@ -45,7 +45,11 @@ const CATEGORIES = [
     label: 'Electrical & Lighting',
     items: ['Battery', 'Headlights', 'Tail Lights', 'Indicators'],
   },
-  { icon: 'Droplets', label: 'Fluids & Filters', items: ['Coolant', 'Power Steering', 'Air Filter'] },
+  /* «Coolant» was on the checklist twice — item 2 under Engine & Transmission
+   *  and again here as item 16 — so the same point was asked and answered
+   *  twice and the board counted it twice. It is checked once, under the
+   *  system it belongs to. */
+  { icon: 'Droplets', label: 'Fluids & Filters', items: ['Power Steering', 'Air Filter'] },
   {
     icon: 'Car',
     label: 'Body & Interior',

@@ -9,7 +9,8 @@ import { Money } from '@/components/ui/Money'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { ErrorState } from '@/components/ui/States'
 import { StatusChip, type StatusTone } from '@/components/ui/StatusChip'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { MAX_PAGE_SIZE, usePagedCollection, type RowOf } from '@/data/useCollection'
 import { formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -78,6 +79,7 @@ function StandingChip({ standing }: { standing: Standing }) {
 export function ClientPortalApprovals() {
   const { t, language } = usePreferences()
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
   const { data, isLoading, isError, error, refetch } = usePagedCollection('estimates', {
     pageSize: MAX_PAGE_SIZE,
     sort: 'createdAt:desc',
@@ -112,11 +114,14 @@ export function ClientPortalApprovals() {
   const open = (estimate: Estimate) =>
     navigate(`/customer-approval?estimate=${encodeURIComponent(estimate._id ?? estimate.id)}`)
 
-  const action = (estimate: Estimate) =>
+  /* `wide` is the phone card's foot: the one action across the card at the
+   * full touch height, rather than a small button in a table cell. */
+  const action = (estimate: Estimate, wide = false) =>
     standing(estimate) === 'awaiting' ? (
       <Button
         variant="primary"
-        size="sm"
+        size={wide ? 'md' : 'sm'}
+        className={wide ? 'w-full' : undefined}
         aria-label={`${t('Review and approve')} ${estimate.id}`}
         onClick={() => open(estimate)}
       >
@@ -126,7 +131,8 @@ export function ClientPortalApprovals() {
     ) : (
       <Button
         variant="outline"
-        size="sm"
+        size={wide ? 'md' : 'sm'}
+        className={wide ? 'w-full' : undefined}
         aria-label={`${t('View estimate')} ${estimate.id}`}
         onClick={() => open(estimate)}
       >
@@ -141,16 +147,24 @@ export function ClientPortalApprovals() {
     { header: t('Sent'), cell: (estimate) => day(estimate._createdAt) },
     { header: t('Valid until'), cell: (estimate) => day(estimate.validUntil) },
     { header: t('Status'), cell: (estimate) => <StandingChip standing={standing(estimate)} /> },
-    { header: t('Action'), cell: action },
+    { header: t('Action'), cell: (estimate) => action(estimate) },
   ]
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader
-        title={t('Estimate approvals')}
-        titleEn="Estimate approvals"
-        subtitle={t('Estimates the workshop has sent you for approval')}
-      />
+    <div className={`flex animate-fade-up flex-col motion-reduce:animate-none ${isMobile ? 'gap-4' : 'gap-6'}`}>
+      {isMobile ? (
+        <MobilePageHeader
+          icon="ShieldCheck"
+          title={t('Estimate approvals')}
+          subtitle={t('Estimates the workshop has sent you for approval')}
+        />
+      ) : (
+        <PageHeader
+          title={t('Estimate approvals')}
+          titleEn="Estimate approvals"
+          subtitle={t('Estimates the workshop has sent you for approval')}
+        />
+      )}
 
       {isError ? (
         <ErrorState description={error?.message} onRetry={() => void refetch()} />
@@ -163,7 +177,7 @@ export function ClientPortalApprovals() {
             </Card>
           ) : null}
 
-          <KpiGrid label="Approval counts">
+          <KpiGrid label="Approval counts" className={isMobile ? 'grid-cols-2 gap-3' : undefined}>
             <KpiCard
               label={t('Awaiting your decision')}
               labelEn="Awaiting your decision"
@@ -216,7 +230,7 @@ export function ClientPortalApprovals() {
                   {estimate.totalHalalas === undefined ? dash : <Money halalas={estimate.totalHalalas} />}
                 </MobileCardRow>
                 <MobileCardRow label={t('Valid until')}>{day(estimate.validUntil)}</MobileCardRow>
-                <div className="pt-2">{action(estimate)}</div>
+                <div className="pt-2">{action(estimate, true)}</div>
               </>
             )}
           />

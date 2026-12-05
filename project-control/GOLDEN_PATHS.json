@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-11-21T00:35:57.245Z",
+  "generatedAt": "2026-11-30T04:48:19.505Z",
   "generator": "app/scripts/golden-paths.mjs",
   "note": "A run record, not a plan. Classified from a run of the Playwright suite (npx playwright test --reporter=json) over desktop and mobile. PASSING means a spec declares this path and every one of its tests passed in every project it ran in; FAILING means one ran and did not; UNWRITTEN means no spec declares that path yet. Never hand-edit — re-run the runner.",
   "base": "http://localhost:4173",
-  "releaseSha": "ff238dacfcfcfacdcdfcd84848645a8dc75e39d4",
+  "releaseSha": "e79419cea9e86a2dd051c6327a1fb39151135768",
   "releaseShaSource": "git rev-parse HEAD",
-  "releaseDirty": true,
+  "releaseDirty": false,
   "lane": "fixture",
   "mode": "fixture",
-  "evidenceTimestamp": "2026-11-21T00:35:57.246Z",
+  "evidenceTimestamp": "2026-11-30T04:48:19.505Z",
   "dataset": {
     "reset": "per browser context",
     "policy": "In-memory fixture repository: the build has no VITE_API_URL. Every Playwright context starts from the seeded fixture, and a reload discards writes.",

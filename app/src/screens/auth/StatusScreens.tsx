@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { returnPathFromState } from './firstRun'
 
 /** The four terminal-state screens: 403, session timeout, lockout, and the
  *  logout confirmation. They share a centred-card shape, so they live together
@@ -134,6 +135,10 @@ export function SessionExpired() {
   /* The account the session belonged to, when the screen that sent us here
    * knew it. Handed on to Login so it does not have to be retyped. */
   const email = stateString(location.state, 'email')
+  /* The page the reader was on when the session ended. It travels on to
+   * Login so signing in again puts them back there — and it is only carried
+   * when it is a route inside this application. */
+  const returnTo = returnPathFromState(location.state)
   const [at] = useState(() => {
     const now = new Date()
     return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
@@ -183,7 +188,7 @@ export function SessionExpired() {
       ) : null}
       <Link
         to="/login"
-        state={email ? { email } : undefined}
+        state={{ ...(email ? { email } : {}), ...(returnTo ? { from: returnTo } : {}) }}
         className={`mt-2 inline-flex items-center justify-center whitespace-nowrap rounded bg-salis-gradient font-action text-sm font-semibold text-white no-underline shadow-[0_4px_12px_rgba(10,94,215,.25)] hover:text-white hover:no-underline ${isMobile ? 'h-10 px-5' : 'h-11 px-6'}`}
       >
         {t('Sign In')}

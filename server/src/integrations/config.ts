@@ -71,7 +71,7 @@ const schema = z.object({
   /** The SMS/WhatsApp provider for campaign dispatch and — through
    *  `OTP_TRANSPORT=live` in `auth/config.ts` — for one-time codes.
    *  `unifonic` is the live adapter. */
-  MESSAGING_TRANSPORT: z.enum(['unconfigured', 'mock', 'unifonic']).default('unconfigured'),
+  MESSAGING_TRANSPORT: z.enum(['unconfigured', 'mock', 'unifonic', 'twilio']).default('unconfigured'),
   /** Unifonic's REST root for SMS (e.g. `https://el.cloud.unifonic.com`). */
   MESSAGING_PROVIDER_URL: z.string().default(''),
   /** Unifonic `AppSid`. */
@@ -118,6 +118,15 @@ const schema = z.object({
   MESSAGING_SENDER_ID: z.string().default(''),
   /** Shared secret the delivery-report webhook is HMAC-signed with. */
   MESSAGING_WEBHOOK_SECRET: z.string().default(''),
+  /** Twilio Programmable Messaging (`MESSAGING_TRANSPORT=twilio`), SMS only:
+   *  the account SID, its auth token and the sending number in E.164 (on a
+   *  trial account, the trial number; trial sends reach verified numbers only). */
+  TWILIO_ACCOUNT_SID: z.string().default(''),
+  TWILIO_AUTH_TOKEN: z.string().default(''),
+  TWILIO_FROM: z.string().default(''),
+  /** Twilio's API root. Fixed in practice; overridable so tests can point the
+   *  client at a local fake, like every provider base URL. */
+  TWILIO_API_BASE: z.string().default('https://api.twilio.com'),
   /** Unifonic's WhatsApp Business API root and its credentials. WhatsApp is
    *  optional on top of SMS: with these empty, a WhatsApp send refuses and SMS
    *  keeps working. */
@@ -219,6 +228,16 @@ const schema = z.object({
    *  The adapter that does not exist yet adds the keys it needs; none are
    *  declared for it in advance. */
   TECDOC_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
+  /** The external VIN service (`integrations/vin-service.ts`) that adds
+   *  model, body and engine to the offline decode. `unconfigured` (default)
+   *  sends no VIN anywhere; `mock` looks nothing up and flags itself;
+   *  `nhtsa` is the live NHTSA vPIC adapter, which needs no credential. */
+  VIN_SERVICE_TRANSPORT: z.enum(['unconfigured', 'mock', 'nhtsa']).default('unconfigured'),
+  /** vPIC's API root. Not a secret, and it has no default: like
+   *  `ZATCA_API_BASE`, a government endpoint is named by the deployment that
+   *  decided to call it, never assumed. `nhtsa` with this empty stays
+   *  unconfigured. The value is in docs/17_API_INTEGRATION/PROVIDERS.md §9. */
+  NHTSA_VPIC_API_BASE: z.string().default(''),
 })
 
 /** How one integration answers "is it live, and what does it need to be".
@@ -260,7 +279,8 @@ export interface IntegrationConfig extends z.infer<typeof schema> {
    *  credential missing keeps it false: no environment variable combination
    *  makes a half-configured bridge command a device. */
   obdConfigured: boolean
-  /** True when `MESSAGING_TRANSPORT=unifonic` and every SMS credential is set. */
+  /** True when `MESSAGING_TRANSPORT` is `unifonic` or `twilio` and every SMS
+   *  credential that provider needs is set. */
   messagingConfigured: boolean
   /** True when `PUSH_TRANSPORT=live` *and* that platform's credentials are
    *  all present. A live adapter exists, so unlike the two above this can be
@@ -281,6 +301,9 @@ export interface IntegrationConfig extends z.infer<typeof schema> {
   /** Same honest-false again, for the TecDoc parts catalogue: no live
    *  adapter ships, so no transport value can make this true. */
   tecdocConfigured: boolean
+  /** True when `VIN_SERVICE_TRANSPORT=nhtsa` and the vPIC base URL is set.
+   *  The adapter ships and needs no credential, so this is computed. */
+  vinServiceConfigured: boolean
   /** True when WhatsApp credentials are also present. */
   whatsappConfigured: boolean
   /** True when `PAYMENT_GATEWAY=moyasar` and every credential is present. */
@@ -306,6 +329,8 @@ export const MESSAGING_KEYS = [
   'MESSAGING_SENDER_ID',
   'MESSAGING_WEBHOOK_SECRET',
 ] as const
+/** What `MESSAGING_TRANSPORT=twilio` needs to send one SMS. */
+export const TWILIO_KEYS = ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM'] as const
 export const WHATSAPP_KEYS = ['WHATSAPP_PROVIDER_URL', 'WHATSAPP_PUBLIC_ID', 'WHATSAPP_SECRET'] as const
 export const EMAIL_KEYS = ['SMTP_HOST', 'EMAIL_FROM', 'APP_PUBLIC_URL'] as const
 export const S3_KEYS = ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'] as const
@@ -361,7 +386,10 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
     if (!zatcaBaseUrl(value)) zatcaMissing.push('ZATCA_API_BASE')
   }
   const payments = missingOf(value, PAYMENT_KEYS)
-  const messaging = missingOf(value, MESSAGING_KEYS)
+  /* The SMS key list follows the selected provider. WhatsApp stays
+   * Unifonic-only: the Twilio client sends plain SMS. */
+  const smsTransport = value.MESSAGING_TRANSPORT === 'unifonic' || value.MESSAGING_TRANSPORT === 'twilio'
+  const messaging = missingOf(value, value.MESSAGING_TRANSPORT === 'twilio' ? TWILIO_KEYS : MESSAGING_KEYS)
   const whatsapp = missingOf(value, WHATSAPP_KEYS)
   const email = missingOf(value, EMAIL_KEYS)
   const s3 = missingOf(value, S3_KEYS)
@@ -374,7 +402,7 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
      * bridge unconfigured and device commands refusing with 503. */
     obdConfigured:
       value.OBD_TRANSPORT === 'live' && Boolean(value.OBD_BRIDGE_URL.trim() && value.OBD_BRIDGE_TOKEN.trim()),
-    messagingConfigured: value.MESSAGING_TRANSPORT === 'unifonic' && messaging.length === 0,
+    messagingConfigured: smsTransport && messaging.length === 0,
     whatsappConfigured:
       value.MESSAGING_TRANSPORT === 'unifonic' && messaging.length === 0 && whatsapp.length === 0,
     paymentsConfigured: value.PAYMENT_GATEWAY === 'moyasar' && payments.length === 0,
@@ -382,7 +410,7 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
     s3Configured: value.STORAGE_DRIVER === 's3' && s3.length === 0,
     missing: {
       payments: value.PAYMENT_GATEWAY === 'moyasar' ? payments : [],
-      messaging: value.MESSAGING_TRANSPORT === 'unifonic' ? messaging : [],
+      messaging: smsTransport ? messaging : [],
       whatsapp: value.MESSAGING_TRANSPORT === 'unifonic' ? whatsapp : [],
       email: value.EMAIL_TRANSPORT === 'smtp' ? email : [],
       s3: value.STORAGE_DRIVER === 's3' ? s3 : [],
@@ -399,5 +427,6 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
     visionConfigured: false,
     /* No live TecDoc adapter exists, so this is false whatever the transport. */
     tecdocConfigured: false,
+    vinServiceConfigured: value.VIN_SERVICE_TRANSPORT === 'nhtsa' && Boolean(value.NHTSA_VPIC_API_BASE.trim()),
   }
 }

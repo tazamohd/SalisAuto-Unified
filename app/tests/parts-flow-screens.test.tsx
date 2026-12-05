@@ -9,18 +9,8 @@ import { bestQuotation } from '@/screens/network/parts-network/quotations-parts'
 import { PartDetail, suppliersFromLines } from '@/screens/parts/PartDetail'
 import type { ProcurementApi } from '@/screens/network/Procurement'
 import type { MovementApi } from '@/screens/feature/inventory/transport'
-import {
-  repository,
-  RepositoryError,
-  seedFixtureRows,
-  type PartRequest,
-  type PartRequestsApi,
-  type PartsNetworkApi,
-  type PartsNetworkQuotationRow,
-  type PartsNetworkRequestRow,
-  type PurchaseOrderLineRow,
-  type PurchaseOrderRow,
-} from '@/data/repository'
+import { repository, RepositoryError, type PartRequest, type PartRequestsApi, type PartsNetworkApi, type PartsNetworkQuotationRow, type PartsNetworkRequestRow, type PurchaseOrderLineRow, type PurchaseOrderRow } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { shapeQuotation, shapeRequest } from '@/data/repository/parts-network-shape'
 import type { RoleId } from '@/data/types'
 import { renderWithProviders } from './helpers/render'
@@ -197,8 +187,10 @@ describe('GoodsReceipt', () => {
   })
 
   it('tells a role that may view but not receive why it cannot', async () => {
-    // `parts` holds `vc` on procurement: it reads the order but cannot book a receipt.
-    mountReceipt({ api: fakeProcurement([poLine()]), loadOrder: async () => poRow(), partRequests: fakeRequests([]) }, 'parts')
+    /* P1-5: the storekeeper (`parts`) now holds `procurement:e` and books
+     *  receipts — the prober for the honest refusal is a role that still
+     *  reads the order without the edit: `accountant` (`vax`). */
+    mountReceipt({ api: fakeProcurement([poLine()]), loadOrder: async () => poRow(), partRequests: fakeRequests([]) }, 'accountant')
 
     const input = await screen.findByRole('textbox', { name: /Receiving now/ })
     expect(input).toBeDisabled()

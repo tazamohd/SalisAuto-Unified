@@ -24,6 +24,7 @@ import {
 } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { zodIssueMessage } from '@/lib/errorMessage'
 
 const KEY = ['customer-segments'] as const
 const CHANNELS: readonly SegmentChannel[] = ['sms', 'whatsapp', 'email']
@@ -329,7 +330,7 @@ function SegmentEditor({
   onClose: () => void
   onSaved: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const toast = useToast()
   const [draft, setDraft] = useState<Draft>(EMPTY)
   const [problem, setProblem] = useState<string | null>(null)
@@ -353,13 +354,13 @@ function SegmentEditor({
 
   const issue = (): string | null => {
     if (draft.name.trim() === '') return t('Give the segment a name.')
-    if (!checked.success) return checked.error.issues[0]?.message ?? t('Invalid')
+    if (!checked.success) return zodIssueMessage(checked.error.issues[0], language) ?? t('Invalid')
     return null
   }
 
   const runPreview = async () => {
     if (!checked.success) {
-      setProblem(checked.error.issues[0]?.message ?? t('Invalid'))
+      setProblem(zodIssueMessage(checked.error.issues[0], language) ?? t('Invalid'))
       return
     }
     setBusy('preview')

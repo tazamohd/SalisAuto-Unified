@@ -12,7 +12,7 @@
 
 # Domain — Portals and channels
 
-**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-11-19
+**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-11-22
 
 ## Purpose and scope
 
@@ -54,8 +54,8 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/messages` | portalcustomer:v | explicit | — | 1 |
 | POST | `/api/v1/portal/customer/messages` | portalcustomer:c | explicit | — | 1 |
-| GET | `/api/v1/portal/customer/profile` | portalcustomer:v | explicit | — | 1 |
-| PATCH | `/api/v1/portal/customer/profile` | portalcustomer:e | explicit | — | 1 |
+| GET | `/api/v1/portal/customer/profile` | portalcustomer:v | explicit | — | 2 |
+| PATCH | `/api/v1/portal/customer/profile` | portalcustomer:e | explicit | — | 2 |
 | GET | `/api/v1/portal/customer/reminders` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/portal/customer/reviews` | portalcustomer:v | explicit | — | 1 |
 | POST | `/api/v1/portal/customer/reviews` | portalcustomer:c | explicit | — | 1 |

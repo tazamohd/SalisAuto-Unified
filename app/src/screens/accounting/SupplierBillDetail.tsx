@@ -38,6 +38,7 @@ import { DetailPage, type DetailSection, type DetailStat } from '@/components/sh
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useRecord } from '@/data/useCollection'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { isLive, payablesApi, type SupplierBillRow } from '@/data/repository'
 import { JournalItemsPanel } from './journal-items-panel'
 import { billLines, type BillLine } from './ledger-documents-api'
@@ -74,6 +75,7 @@ function useBillPayments(bill: SupplierBillRow | undefined) {
 
 export function SupplierBillDetail() {
   const { t, rtl } = usePreferences()
+  const isMobile = useIsMobile()
   const [params] = useSearchParams()
   const billId = params.get('id')
 
@@ -203,7 +205,15 @@ export function SupplierBillDetail() {
                 rows={orderLines}
                 rowKey={(line, index) => `${line.purchaseOrderCode}-${index}`}
                 footer={
-                  <div className="flex flex-wrap items-center justify-end gap-6">
+                  /* Under the cards on a phone the totals stack, one
+                   * full-width line each, figures at the inline end. */
+                  <div
+                    className={
+                      isMobile
+                        ? 'flex flex-col gap-2 rounded-lg border border-border bg-card p-4'
+                        : 'flex flex-wrap items-center justify-end gap-6'
+                    }
+                  >
                     <div className="flex items-center justify-between gap-3 text-[13px]">
                       <span className="text-muted">{t('Untaxed Amount')}</span>
                       <Money sar={bill.netHalalas / 100} className="font-semibold text-heading" />
@@ -290,13 +300,17 @@ export function SupplierBillDetail() {
                   <span className="font-mono text-sm font-semibold text-heading" dir="ltr">
                     {order.code}
                   </span>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className={isMobile ? 'flex w-full flex-col items-start gap-2' : 'flex flex-wrap items-center gap-2'}>
                     <Badge background="var(--tint-blue)" color="var(--salis-blue)">
                       {t(order.status.replace(/_/g, ' '))}
                     </Badge>
                     <Link
                       to={`/purchase-order-detail?id=${encodeURIComponent(order.code)}`}
-                      className="inline-flex items-center gap-1.5 font-action text-[13px] font-medium text-salis-blue"
+                      className={
+                        isMobile
+                          ? 'inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border font-action text-[13px] font-medium text-salis-blue'
+                          : 'inline-flex items-center gap-1.5 font-action text-[13px] font-medium text-salis-blue'
+                      }
                     >
                       <Icon name="ArrowUpRight" size={14} />
                       {t('Open the purchase order')}
@@ -400,7 +414,7 @@ export function SupplierBillDetail() {
       span: 'full',
       children: (
         <div className="flex flex-col gap-4">
-          <dl className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <dl className={isMobile ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3 md:grid-cols-3'}>
             <Fact label={t('Supplier')} value={bill.supplier} />
             <Fact label={t('Supplier bill no.')} value={bill.supplierBillNumber} code />
             <Fact label={t('Supplier VAT number')} value={bill.supplierVatNumber ?? '—'} code />

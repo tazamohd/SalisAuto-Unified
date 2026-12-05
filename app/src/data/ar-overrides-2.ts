@@ -742,7 +742,7 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "That code is not correct.": "هذا الرمز غير صحيح.",
   "That slot was just taken — pick another time.": "حُجز هذا الموعد للتو — اختر وقتًا آخر.",
   "The": "",
-  "The 14 × 38 permission matrix": "مصفوفة الصلاحيات ١٤ × ٣٨",
+  "The 14 × 39 permission matrix": "مصفوفة الصلاحيات ١٤ × ٣٩",
   "The AI era": "عصر الذكاء الاصطناعي",
   "The HR overview counts employees, payroll runs and leave the server holds. The fixture build has none — connect a live API to see the numbers. The screens below still open.": "نظرة الموارد البشرية العامة تعدّ الموظفين ودورات الرواتب والإجازات الموجودة على الخادم. لا يحتوي البناء التجريبي على أيّ منها — اربط واجهة برمجة تطبيقات حية لعرض الأرقام. الشاشات أدناه لا تزال تعمل.",
   "The HR overview counts employees, payroll runs and leave the server holds. The fixture build has none.": "نظرة الموارد البشرية العامة تعدّ الموظفين ودورات الرواتب والإجازات الموجودة على الخادم. لا يحتوي البناء التجريبي على أيّ منها.",
@@ -1786,8 +1786,8 @@ export const AR_OVERRIDES_2: Record<string, string> = {
     "لا يُقسَّم أبدًا حسب الفئة، لأن نموذج صلاحيات أو مسار امتثال يُباع على أجزاء هو واجهة تسويقية لا حدّ فعلي.",
   "No, and it never has been. Arabic and English are both first-class, right to left included — the same component set, two themes, two reading directions, on every plan.":
     "لا، ولم تكن كذلك يومًا. العربية والإنجليزية كلتاهما من الدرجة الأولى، بما في ذلك الاتجاه من اليمين لليسار — مجموعة المكونات نفسها، وسمتان، واتجاها قراءة، في كل باقة.",
-  "No. The fourteen roles and the thirty-eight permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.":
-    "لا. الأدوار الأربعة عشر ووحدات الصلاحيات الثماني والثلاثون متطابقة في كل باقة. ما يتوسع مع الباقة هو الفروع والمستخدمون واستجابة الدعم — لا الحدود أبدًا.",
+  "No. The fourteen roles and the thirty-nine permission modules are identical on every plan. What scales with the plan is branches, users and support response — never the boundary.":
+    "لا. الأدوار الأربعة عشر ووحدات الصلاحيات التسع والثلاثون متطابقة في كل باقة. ما يتوسع مع الباقة هو الفروع والمستخدمون واستجابة الدعم — لا الحدود أبدًا.",
   "Reminders fire off the vehicle’s own service history, so the returning customer stops being a function of who remembered to call.":
     "تنطلق التذكيرات من سجل صيانة المركبة نفسه، فيتوقف عودة العميل عن كونه رهينًا بمن تذكّر الاتصال.",
   "Signed from the customer’s phone, in the language they read, before the car reaches the gate.": "تُوقَّع من هاتف العميل، باللغة التي يقرأها، قبل أن تصل السيارة إلى البوابة.",
@@ -1822,9 +1822,9 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Where to find a human.": "أين تجد إنسانًا.",
 
   // PlatformArchitecture.tsx
-  "14 roles × 38 modules — the matrix": "١٤ دورًا × ٣٨ وحدة — المصفوفة",
-  "A role is not a menu; it is a boundary. Thirty-eight permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.":
-    "الدور ليس قائمة اختيار؛ إنه حدّ. ثمان وثلاثون وحدة صلاحيات تُفحص في كل شاشة وكل عملية كتابة — ولكل دور سقف اعتماد بالريال لا يجوز أن يلزم الورشة بأي شيء فوقه. يُسجَّل الرفض بالدقة نفسها التي يُسجَّل بها التغيير.",
+  "14 roles × 39 modules — the matrix": "١٤ دورًا × ٣٩ وحدة — المصفوفة",
+  "A role is not a menu; it is a boundary. Thirty-nine permission modules, checked on every screen and every write — and each role carries an approval ceiling in riyals, above which it may not commit the workshop to anything. The refusal is logged as carefully as the change.":
+    "الدور ليس قائمة اختيار؛ إنه حدّ. تسع وثلاثون وحدة صلاحيات تُفحص في كل شاشة وكل عملية كتابة — ولكل دور سقف اعتماد بالريال لا يجوز أن يلزم الورشة بأي شيء فوقه. يُسجَّل الرفض بالدقة نفسها التي يُسجَّل بها التغيير.",
   "AR / AP, bank reconciliation and budgets": "الذمم الدائنة والمدينة، والتسوية البنكية، والموازنات",
   "Assistant — natural language": "المساعد — لغة طبيعية",
   "Audit log — every change, every refusal": "سجل التدقيق — كل تغيير، كل رفض",
@@ -1935,6 +1935,8 @@ export const AR_OVERRIDES_2: Record<string, string> = {
   "Go to Sign In": "الانتقال إلى تسجيل الدخول",
   "Invalid invitation": "دعوة غير صالحة",
   "Loading invitation...": "جارٍ تحميل الدعوة...",
+  "Couldn't load this invitation": "تعذّر تحميل هذه الدعوة",
+  "The server could not be reached. Your invite is unchanged — try again in a moment.": "تعذّر الوصول إلى الخادم. دعوتك لم تتغير — حاول مرة أخرى بعد قليل.",
   "New password": "كلمة مرور جديدة",
   "Password set": "تم ضبط كلمة المرور",
   "Passwords do not match.": "كلمتا المرور غير متطابقتين.",

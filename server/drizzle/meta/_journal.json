@@ -1175,6 +1175,41 @@
       "when": 1795708999160,
       "tag": "0167_user_login_phones",
       "breakpoints": true
+    },
+    {
+      "idx": 168,
+      "version": "7",
+      "when": 1795709000160,
+      "tag": "0168_user_prefs",
+      "breakpoints": true
+    },
+    {
+      "idx": 169,
+      "version": "7",
+      "when": 1795709001160,
+      "tag": "0169_erasure_requests_self_file",
+      "breakpoints": true
+    },
+    {
+      "idx": 170,
+      "version": "7",
+      "when": 1795709002160,
+      "tag": "0170_customer_branch_name",
+      "breakpoints": true
+    },
+    {
+      "idx": 171,
+      "version": "7",
+      "when": 1795709003160,
+      "tag": "0171_appointment_bay_slots",
+      "breakpoints": true
+    },
+    {
+      "idx": 172,
+      "version": "7",
+      "when": 1795709004160,
+      "tag": "0172_rls_auth_challenge_tables",
+      "breakpoints": true
     }
   ]
 }

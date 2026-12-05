@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router'
 import { FeatureHeader, Section, StatRow } from '@/components/shell/FeatureScreen'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
@@ -8,6 +9,7 @@ import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { type RequisitionRow, type PurchaseOrderRow } from '@/data/repository'
 import { sodCounterpart } from '@/data/rbac'
 import { reqFromRow } from './procurement/requisition-data'
@@ -38,6 +40,7 @@ export function ProcurementPortal() {
   const { t } = usePreferences()
   const navigate = useNavigate()
   const { can } = useSession()
+  const isMobile = useIsMobile()
 
   const requisitions = useCollection('requisitions', { filter: { status: 'submitted' } })
   const purchaseOrders = useCollection('purchaseOrders')
@@ -56,25 +59,48 @@ export function ProcurementPortal() {
 
   return (
     <>
-      <FeatureHeader
-        icon="ShoppingCart"
-        title={t('Procurement Portal')}
-        subtitle={t('Requisitions, supplier comparison and purchase orders')}
-        actions={
-          <>
+      {isMobile ? (
+        <div className="flex flex-col gap-3">
+          <MobilePageHeader
+            icon="ShoppingCart"
+            title="Procurement Portal"
+            subtitle="Requisitions, supplier comparison and purchase orders"
+          />
+          {/* Both actions full width at thumb height, under the title. */}
+          <div className={can('procurement', 'c') ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1'}>
             {can('procurement', 'c') ? (
-              <Button variant="outline" size="md" onClick={() => navigate('/purchase-order')}>
+              <Button variant="outline" size="lg" className="w-full" onClick={() => navigate('/purchase-order')}>
                 <Icon name="ShoppingCart" size={16} />
                 {t('Raise PO')}
               </Button>
             ) : null}
-            <Button size="md" onClick={() => navigate('/procurement-portal/requisitions')}>
+            <Button size="lg" className="w-full" onClick={() => navigate('/procurement-portal/requisitions')}>
               <Icon name="ClipboardList" size={16} />
               {t('Requisitions')}
             </Button>
-          </>
-        }
-      />
+          </div>
+        </div>
+      ) : (
+        <FeatureHeader
+          icon="ShoppingCart"
+          title={t('Procurement Portal')}
+          subtitle={t('Requisitions, supplier comparison and purchase orders')}
+          actions={
+            <>
+              {can('procurement', 'c') ? (
+                <Button variant="outline" size="md" onClick={() => navigate('/purchase-order')}>
+                  <Icon name="ShoppingCart" size={16} />
+                  {t('Raise PO')}
+                </Button>
+              ) : null}
+              <Button size="md" onClick={() => navigate('/procurement-portal/requisitions')}>
+                <Icon name="ClipboardList" size={16} />
+                {t('Requisitions')}
+              </Button>
+            </>
+          }
+        />
+      )}
 
       <StatRow
         stats={[

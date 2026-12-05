@@ -2,6 +2,8 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
+import { GatePassQr } from '@/screens/workshop/GatePassQr'
+import { formatDate, formatTime } from '@/lib/format'
 import { AppSection } from '@/components/shell/CustomerAppShell'
 import { MonoId } from '@/components/ui/MonoId'
 import { StageProgressBar } from '@/components/ui/StageProgressBar'
@@ -38,30 +40,92 @@ import { useCustomerWork } from './work'
  *  the action asks the server and shows the refusal it sends back, in the
  *  customer's language (docs/gov-access/online-payment.md). */
 
+/** The pickup half of a work card, as `C08-Pay` and `C09-GatePass` draw it.
+ *
+ *  - **Issued**: the gate pass — a navy panel holding a white pass with the
+ *    QR, the code under it, the vehicle and the time it stays valid. The QR
+ *    encodes the same code the guard types, so the text stays the fallback.
+ *  - **Awaiting payment**: the car is ready and only the invoice stands in the
+ *    way, so the board's blue "ready for pickup" banner carries that sentence.
+ *  - Any other state is a plain statement of why there is no code.
+ *
+ *  Left out, because the work card carries none of them: the pickup bay, the
+ *  warranty line, the "old parts kept for you" note and the "car collected"
+ *  button (the gate records the exit, not the customer). */
 function PickupBlock({ card }: { card: CustomerWorkCard }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const { pickup } = card
   if (pickup.state === 'not_applicable') return null
+
+  if (pickup.state === 'issued' && pickup.code) {
+    const settled = card.invoices.length > 0 && card.invoices.every((invoice) => invoice.balanceHalalas <= 0)
+    const paidHalalas = card.invoices.reduce((sum, invoice) => sum + invoice.paidHalalas, 0)
+    return (
+      <section aria-labelledby={`pickup-${card.jobCardId}`} className="flex flex-col gap-4 rounded-2xl bg-salis-navy p-4 text-on-navy">
+        <div className="flex items-center gap-2.5">
+          <span aria-hidden="true" className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-salis-bright text-salis-navy">
+            <Icon name="Check" size={16} strokeWidth={3} />
+          </span>
+          <div className="min-w-0">
+            <h3 id={`pickup-${card.jobCardId}`} className="m-0 text-[15px] font-bold text-on-navy">
+              {t('Ready for pickup')}
+            </h3>
+            {settled ? (
+              <p className="m-0 text-xs text-on-navy-muted">
+                {t('Paid')}{' '}
+                <span dir="ltr" className="font-mono">
+                  <Money sar={fromHalalas(paidHalalas)} />
+                </span>
+              </p>
+            ) : (
+              <p className="m-0 text-xs text-on-navy-muted">{t('Gate pass')}</p>
+            )}
+          </div>
+        </div>
+        <div className="flex flex-col items-center gap-3.5 rounded-2xl bg-card p-5 text-center text-heading">
+          <GatePassQr code={pickup.code} size={188} />
+          <span dir="ltr" translate="no" className="font-mono text-lg font-semibold tracking-widest">
+            {pickup.code}
+          </span>
+          <span className="text-[13px] leading-5 text-muted">{t('Show this code to the guard at the gate.')}</span>
+          <dl className="m-0 grid w-full grid-cols-2 gap-3 border-t border-dashed border-border pt-3.5 text-start">
+            <div className="min-w-0">
+              <dt className="text-xs text-muted">{t('Vehicle')}</dt>
+              <dd className="m-0 truncate text-sm font-semibold">{card.vehicleLabel}</dd>
+            </div>
+            {pickup.expiresAt ? (
+              <div className="min-w-0">
+                <dt className="text-xs text-muted">{t('Valid until')}</dt>
+                <dd className="m-0 text-sm font-semibold">
+                  {formatDate(pickup.expiresAt, language)} · <span dir="ltr">{formatTime(pickup.expiresAt, language)}</span>
+                </dd>
+              </div>
+            ) : null}
+          </dl>
+        </div>
+      </section>
+    )
+  }
+
+  if (pickup.state === 'not_issued' && pickup.reason === 'awaiting_payment') {
+    return (
+      <div className="flex items-center gap-3 rounded-xl bg-salis-blue p-3.5 text-white">
+        <Icon name="CheckCircle2" size={22} className="flex-shrink-0" />
+        <div className="min-w-0">
+          <p className="m-0 text-[15px] font-bold">{t('Ready for pickup')}</p>
+          <p className="m-0 text-xs">{t('Your pickup code has not been issued yet. It is released once your invoice is paid.')}</p>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-inset p-3">
       <div className="flex items-center gap-2">
         <Icon name="KeyRound" size={14} className="text-salis-blue" />
         <span className="text-[13px] font-semibold text-heading">{t('Ready for pickup')}</span>
       </div>
-      {pickup.state === 'issued' ? (
-        <>
-          <span className="text-xs text-muted">{t('Show this code to the guard at the gate.')}</span>
-          <span dir="ltr" translate="no" className="font-mono text-[22px] font-bold tracking-widest text-heading">
-            {pickup.code}
-          </span>
-        </>
-      ) : null}
-      {pickup.state === 'not_issued' && pickup.reason === 'awaiting_payment' ? (
-        <span className="text-xs text-muted">
-          {t('Your pickup code has not been issued yet. It is released once your invoice is paid.')}
-        </span>
-      ) : null}
-      {pickup.state === 'not_issued' && pickup.reason !== 'awaiting_payment' ? (
+      {pickup.state === 'not_issued' ? (
         <span className="text-xs text-muted">
           {t('Your pickup code has not been issued yet. The workshop will release it when your vehicle is ready.')}
         </span>
@@ -109,8 +173,8 @@ function InvoiceBlock({ invoice, vehicleLabel }: { invoice: CustomerWorkInvoice;
       <section aria-label={t('Tax invoice')} className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="m-0 text-[15px] font-bold text-heading">{t('Tax invoice')}</p>
-            <MonoId id={invoice.code} className="text-[13px] font-normal text-muted" />
+            <p className="m-0 text-[15px] font-bold text-heading">{t('Simplified tax invoice')}</p>
+            <MonoId id={invoice.code} className="text-[13px] font-semibold text-heading" />
           </div>
           <StatusChip tone={toneOf(invoice.status)}>{t(invoice.status)}</StatusChip>
         </div>
@@ -130,7 +194,7 @@ function InvoiceBlock({ invoice, vehicleLabel }: { invoice: CustomerWorkInvoice;
           </div>
           <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
             <dt className="text-[15px] font-bold text-heading">{t('Balance')}</dt>
-            <dd className="m-0 text-xl font-bold text-heading">
+            <dd className="m-0 font-mono text-base font-bold text-heading" dir="ltr">
               <Money sar={fromHalalas(invoice.balanceHalalas)} />
             </dd>
           </div>
@@ -156,8 +220,8 @@ function InvoiceBlock({ invoice, vehicleLabel }: { invoice: CustomerWorkInvoice;
                     pay.reset()
                   }}
                   className={cn(
-                    'flex min-h-[52px] w-full cursor-pointer items-center gap-3 rounded-lg border px-3 text-start transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright',
-                    on ? 'border-salis-blue bg-blue-tint text-blue-ink' : 'border-border bg-card text-body hover:bg-row-hover'
+                    'box-border flex min-h-[52px] w-full cursor-pointer items-center gap-3 rounded-lg bg-card px-3.5 text-start transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue dark:focus-visible:outline-salis-bright',
+                    on ? 'border-2 border-salis-blue text-heading' : 'border border-border text-body hover:bg-row-hover'
                   )}
                 >
                   <span
@@ -200,6 +264,7 @@ function InvoiceBlock({ invoice, vehicleLabel }: { invoice: CustomerWorkInvoice;
             </p>
           ) : null}
           {!chosen ? <p className="m-0 text-xs text-muted">{t('Choose how you will pay.')}</p> : null}
+          <p className="m-0 text-center text-xs text-muted">{t('The gate pass is issued once the invoice is paid.')}</p>
         </section>
       ) : null}
     </div>

@@ -4,8 +4,10 @@ import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { Search } from '@/components/ui/Search'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { isLive } from '@/data/repository'
 import { ROLES, PERMS } from '@/data/rbac'
 import { SCOPE_LABELS } from '@/screens/admin/RolesPermissions'
@@ -37,8 +39,17 @@ const ROLE_ROWS: RoleRow[] = ROLES.map((role) => ({
   permissionCount: permissionCountFor(role.id),
 }))
 
+/** Below 860px: the phone header, a search over the roles, then one card per
+ *  role. The matrix is the whole set and ships with the app, so searching it
+ *  here reaches every role. */
 export function RoleManagement() {
   const { t, rtl } = usePreferences()
+  const isMobile = useIsMobile()
+  const [search, setSearch] = useState('')
+  const needle = isMobile ? search.trim().toLowerCase() : ''
+  const shownRoles = needle
+    ? ROLE_ROWS.filter((role) => `${role.label} ${role.ar}`.toLowerCase().includes(needle))
+    : ROLE_ROWS
 
   /* `userCount` needs the real staff list, which only a live build can load
    * — a fixture build has no account table behind it to count. `null` reads
@@ -94,8 +105,15 @@ export function RoleManagement() {
   ]
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Shield" title={t('Role Management')} subtitle={t('Roles and permission configuration')} />
+    <div className={isMobile ? 'flex min-w-0 flex-col gap-4' : 'flex animate-fade-up flex-col gap-6 motion-reduce:animate-none'}>
+      {isMobile ? (
+        <>
+          <MobilePageHeader icon="Shield" title="Role Management" subtitle="Roles and permission configuration" />
+          <Search value={search} onChange={setSearch} placeholder={t('Search roles...')} className="w-full" />
+        </>
+      ) : (
+        <PageHeader icon="Shield" title={t('Role Management')} subtitle={t('Roles and permission configuration')} />
+      )}
 
       {/* The staff read behind the Users column has its own states (BLK-013
         * pack U): the roles themselves come from the matrix and always render;
@@ -109,9 +127,15 @@ export function RoleManagement() {
       <DataTable
         caption="Roles"
         columns={columns}
-        rows={ROLE_ROWS}
+        rows={shownRoles}
         rowKey={(role) => role.id}
-        empty={<EmptyState icon="Shield" title={t('No roles found')} description={t('The permission matrix defines no roles.')} />}
+        empty={
+          needle ? (
+            <EmptyState icon="Shield" title={t('No roles match the search')} />
+          ) : (
+            <EmptyState icon="Shield" title={t('No roles found')} description={t('The permission matrix defines no roles.')} />
+          )
+        }
         mobileCard={(role) => (
           <>
             <MobileCardHeader

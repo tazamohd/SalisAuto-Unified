@@ -13,6 +13,14 @@ import { useT } from '@/providers/PreferencesProvider'
  *    says so and hands over the channels that work. No success is faked.
  *  - `error`: the server refused (rate limit, validation) or could not be
  *    reached, with the mapped message and the same channels. */
+/* Deliberately unwired, not forgotten: this is a member of the approved public-site
+ * section library (`src/screens/public/sections/`), the same library the public pages
+ * are composed from. It is not composed into a page yet, so no route reaches it and
+ * the release inventory lists it as an orphan screen file. Kept on purpose rather
+ * than deleted, because the library is the site's approved building-block set and
+ * this piece is part of it. Reviewed under BLK-010; the inventory's
+ * `RETAINED_REFERENCE` list in `app/scripts/build-registry.mjs` carries the path. */
+
 export type LeadStatus = 'idle' | 'sending' | 'sent' | 'unavailable' | 'error'
 
 /** The fixture build ships no backend; a set `VITE_API_URL` is the live API. */

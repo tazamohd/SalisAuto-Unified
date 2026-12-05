@@ -42,28 +42,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // was already in the dictionaries and is reused rather than retyped (P6).
   "Last recorded": "آخر قراءة مسجلة",
 
-  // The inspection board's note under its evidence panel, from
-  // `Inspection.dc.html`, which writes it in both scripts. Everything else
-  // that screen needs — the three verdicts, the result and evidence headings,
-  // the estimate call to action, the technician label — was already in the
-  // dictionaries and is reused rather than retyped (P6).
-  "Photos are shared with the customer in the estimate": "تُرسل الصور للعميل مع عرض السعر",
-
-  // The estimate board's print control, from `Estimate.dc.html`, which writes
-  // it in both scripts and keeps the format's name in Latin. Everything else
-  // that screen needs — the group headings and their tags, the summary rows,
-  // the send section, the approval controls — was already in the dictionaries
-  // and is reused rather than retyped (P6).
-  "Preview PDF": "معاينة PDF",
-
-  // The quality-check boards' progress bar label and their open-items chip,
-  // from `QualityCheck.dc.html`, which writes both in both scripts; and the
-  // hint under its notes box, which on this screen is also the reason a
-  // return to repair must give.
-  "QC progress": "تقدم فحص الجودة",
-  "Items remaining": "بنود متبقية",
-  "Required to return the car to repair.": "مطلوبة لإعادة السيارة إلى الإصلاح.",
-
   // ── MVP-04 · Find-a-Garage map tiles (2026-10) ──────────────────────────────
   // The tile host is the page's one piece of external content; behind a
   // firewall or offline every tile request fails and the notice in
@@ -854,6 +832,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Network partners": "شركاء الشبكة",
   "Open Fulfilments": "طلبات توريد مفتوحة",
   "Partners": "الشركاء",
+  "Partner name or code": "اسم الشريك أو الرمز",
+  "Search partners": "ابحث عن الشركاء",
   "Suppliers Linked": "الموردون المرتبطون",
   "Portal appointments": "مواعيد البوابة",
   "Portal invoices": "فواتير البوابة",
@@ -934,7 +914,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Your work directly improves how Saudi workshops operate every day": "عملك يحسّن مباشرةً طريقة عمل الورش السعودية كل يوم",
   "An audit row for every change": "سجل تدقيق لكل تغيير",
   "Arabic and English, right to left throughout": "العربية والإنجليزية، مع دعم كامل للكتابة من اليمين إلى اليسار",
-  "Fourteen roles, thirty-eight permission modules": "أربعة عشر دوراً وثمان وثلاثون وحدة صلاحيات",
+  "Fourteen roles, thirty-nine permission modules": "أربعة عشر دوراً وتسع وثلاثون وحدة صلاحيات",
   "Separation of duties, enforced server-side": "فصل المهام مُطبَّق على مستوى الخادم",
   "Thirteen functional domains": "ثلاثة عشر مجالاً وظيفياً",
   "Al-Olaya District, Riyadh, KSA": "حي العليا، الرياض، المملكة العربية السعودية",
@@ -3957,6 +3937,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
 
   // ── OC-07 console and account-expiry controls (2026-10) ──
   "Support Impersonation": "انتحال هوية للدعم",
+  "Goods Receiving": "استلام البضائع",
   "No platform API in this build": "لا توجد واجهة منصة في هذه النسخة",
   "Acting as a tenant user needs the live API. This build has no server to ask, and nothing is simulated here.":
     "يتطلب العمل بهوية مستخدم المنشأة الواجهة الحقيقية. لا يوجد خادم في هذه النسخة، ولا نحاكي شيئًا هنا.",
@@ -4478,15 +4459,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // draft run would otherwise draw, since its totals are frozen only at post.
   "Payroll runs": "مسيرات الرواتب",
   "payroll runs": "مسيرات رواتب",
-  // ── Workshop delivery (Delivery.dc.html) ────────────────────────────────────
-  // The board writes both scripts; these are its own Arabic.
-  "Amount due incl. VAT": "المبلغ المستحق شامل الضريبة",
-  "Handover checklist": "قائمة التسليم",
-  "Or by": "أو بحلول",
-  "Loading service reminders...": "جارٍ تحميل تذكيرات الصيانة...",
+  // The service-reminder failure text the live screen still asks for.
   "The service reminders could not be loaded": "تعذّر تحميل تذكيرات الصيانة",
-  "No service reminder for this vehicle": "لا يوجد تذكير صيانة لهذه المركبة",
-  "A reminder is added from the vehicle’s service reminders.": "يُضاف التذكير من تذكيرات الصيانة الخاصة بالمركبة.",
   // ── Mini ERP: ProfitLoss boards (section 13), on Profit-Analysis ───────────
   // The boards' own Arabic: "قائمة الدخل", "صافي الربح", "إجمالي الإيرادات",
   // "ملخص إداري وليس قوائم مالية مدققة".
@@ -4831,4 +4805,136 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The fleet register itself is on the Fleet Management screen; vehicles and their service history are real there.":
     "سجلّ الأسطول نفسه في شاشة إدارة الأسطول؛ المركبات وسجلّ صيانتها حقيقي هناك.",
   "Single sign-on did not complete. Start again.": "لم يكتمل تسجيل الدخول الموحّد. ابدأ من جديد.",
+
+  // ── Native app pages (D-Native.Android / D-Native.iOS) ──────────────────────
+  // The store-boundary lines and the CI-build block. The submission line is
+  // the unconfigured state the pages state rather than imply — publishing
+  // waits on the developer accounts and signing keys; the listing line is the
+  // one store thing that exists, checked in fastlane/metadata. "CI" stays
+  // Latin in the Arabic copy, as Google Play and App Store do above.
+  "Publishing needs the store developer accounts and the signing keys, which are not configured yet.":
+    "النشر يحتاج حسابات المطوّر لدى المتجرين ومفاتيح التوقيع، وهي غير مُعدّة بعد.",
+  "The listing text for both stores, in Arabic and English, is prepared and checked in the repository.":
+    "نصّ قائمة المتجرين، بالعربية والإنجليزية، مُعدّ ومُتحقَّق منه داخل المستودع.",
+  "Signed release built by CI": "إصدار موقّع بُني عبر CI",
+  "Unsigned CI build — not a store build": "نسخة غير موقّعة من CI — ليست نسخة متجر",
+  "View the CI run": "عرض تشغيل CI",
+
+  // ── D-CustomerApp.Profile · account section and erasure request (2026-11) ──
+  // The customer's own record (portal/customer/profile), the edit form, and
+  // the "Delete account" section that files an erasure request and stops at
+  // "request submitted" — the flow's own words, not a promise about its outcome.
+  "My account": "حسابي",
+  "Customer number": "رقم العميل",
+  "Edit account": "تعديل الحساب",
+  "Leave empty to remove the email from your record.": "اتركه فارغًا لإزالة البريد الإلكتروني من سجلّك.",
+  "Changes saved.": "تم حفظ التغييرات.",
+  "The workshop sees these on your record.": "ترى الورشة هذه البيانات في سجلّك.",
+  "Your session has expired. Sign in again to see your account.": "انتهت جلستك. سجّل الدخول مجددًا لرؤية حسابك.",
+  "You are offline. Your account shows here when the connection returns.": "أنت غير متصل بالإنترنت. سيظهر حسابك هنا عند عودة الاتصال.",
+  "The workshop links portal logins to customer records. Ask them to link yours, and your account appears here.": "تربط الورشة حسابات البوابة بسجلات العملاء. اطلب منهم ربط حسابك، وسيظهر حسابك هنا.",
+  "Request account deletion": "طلب حذف الحساب",
+  "Anything you want the workshop to know (optional)": "ما تريد إخبار الورشة به (اختياري)",
+  "Submit request": "إرسال الطلب",
+  "Request submitted": "تم إرسال الطلب",
+  "The request could not be submitted.": "تعذّر إرسال الطلب.",
+  "This asks the workshop to erase your account and the personal data it holds. Nothing is deleted from here: the workshop confirms your identity first, and keeps the records the law requires — invoices, your service history.":
+    "يطلب هذا من الورشة محو حسابك والبيانات الشخصية التي تحتفظ بها. لا يُحذف شيء من هذا التطبيق: تتحقق الورشة من هويتك أولًا، وتحتفظ بالسجلات التي يوجبها القانون — الفواتير وسجل خدمتك.",
+  "The workshop has your request to erase your account and personal data. They will confirm your identity before erasing anything, and the records the law requires them to keep stay kept.":
+    "وصلت الورشة طلبك لمحو حسابك وبياناتك الشخصية. سيتحققون من هويتك قبل محو أي شيء، وتبقى السجلات التي يوجب القانون الاحتفاظ بها محفوظة.",
+  "You have been signed out of nothing yet — you may keep using the app while the workshop works on the request.":
+    "لم يتم تسجيل خروجك من أي شيء بعد — يمكنك مواصلة استخدام التطبيق أثناء عمل الورشة على الطلب.",
+  // ── F-226 User Settings · server-side language/theme (2026-11) ─────────────
+  // The account section reads the user's own record; language and theme are
+  // applied locally and persisted per user. Offline and demo states say what
+  // the device keeps rather than implying a server agreed.
+  "Edit name and password": "تعديل الاسم وكلمة المرور",
+  "Related settings": "إعدادات ذات صلة",
+  "Nothing saved yet — your choice here follows your account.": "لم يُحفظ شيء بعد — اختيارك هنا يتبع حسابك.",
+  "Saved to your account.": "محفوظ في حسابك.",
+  "The account holds a different choice; what you pick here replaces it.": "حسابك يحمل اختيارًا مختلفًا؛ ما تختاره هنا يستبدله.",
+  "Your account could not be read": "تعذّرت قراءة حسابك",
+  "Your language and theme stay as they are on this device.": "تبقى لغتك وسمتك كما هما على هذا الجهاز.",
+  "You are offline. Your language and theme stay as they are on this device.": "أنت غير متصل بالإنترنت. تبقى لغتك وسمتك كما هما على هذا الجهاز.",
+  "Not signed in to a server: your language and theme stay as they are on this device.": "غير مسجّل الدخول إلى خادم: تبقى لغتك وسمتك كما هما على هذا الجهاز.",
+  "Your role does not include user settings on the server.": "لا يشمل دورك إعدادات المستخدم على الخادم.",
+  "Your session has expired. Sign in again to save these settings.": "انتهت جلستك. سجّل الدخول مجددًا لحفظ هذه الإعدادات.",
+
+  // ── InvoiceCreate blank start + job-card pull (C1/P0-3) ────────────────────
+  "Loading the job card…": "جارٍ تحميل بطاقة العمل…",
+  "No job card answers this link.": "لا توجد بطاقة عمل تطابق هذا الرابط.",
+  "Pulling the approved estimate…": "جارٍ سحب عرض السعر المعتمد…",
+  "The approved estimate could not be read": "تعذّرت قراءة عرض السعر المعتمد",
+  "Lines pulled from the approved estimate": "البنود مسحوبة من عرض السعر المعتمد",
+  "No approved estimate on this job card. The draft starts empty.": "لا يوجد عرض سعر معتمد على بطاقة العمل هذه. تبدأ الفاتورة فارغة.",
+  "Job card": "بطاقة العمل",
+  "Add at least one line item before sending.": "أضف بندًا واحدًا على الأقل قبل الإرسال.",
+  // ── Prompt library body redaction (L5/P0-4) ─────────────────────────────────
+  "The full prompt text is visible to the Owner only.": "نص الرسالة الكامل مرئي للمالك فقط.",
+  // ── Draft estimate line editor (C2/P1-1) + draft-approve gating (P1-3) ─────
+  "From inventory": "من المخزون",
+  "Non-stock (typed by hand)": "خارج المخزون (يُكتب يدويًا)",
+  "Rate (SAR)": "الأجر (ريال)",
+  "Non-stock": "خارج المخزون",
+  "Add part line": "إضافة بند قطعة",
+  "Add labour line": "إضافة بند عمل",
+  "Add recommended from inspection": "إضافة الموصى به من الفحص",
+  "Save lines": "حفظ البنود",
+  "Add at least one line": "أضف بندًا واحدًا على الأقل",
+  "An estimate with no lines cannot be priced.": "لا يمكن تسعير عرض سعر بلا بنود.",
+  "One line is not ready": "أحد البنود غير مكتمل",
+  "Every line needs a description, a quantity above zero and a unit price of zero or more.": "يحتاج كل بند إلى وصف، وكمية أكبر من صفر، وسعر وحدة صفر فأكثر.",
+  "Could not save the lines": "تعذّر حفظ البنود",
+  "Lines saved": "تم حفظ البنود",
+  "The server re-priced the estimate.": "أعاد الخادم تسعير عرض السعر.",
+  "On the estimate": "على عرض السعر",
+  "Edit draft lines": "تحرير بنود المسودة",
+  "The draft has no lines yet. Add one below, or pull the inspection’s failed items in.": "لا تحتوي المسودة على بنود بعد. أضف بندًا أدناه، أو اسحب بنود الفحص المتعثّرة.",
+  "A draft is not a quote yet. Send it to the customer — issuing the approval link marks it sent — before approving.": "المسودة ليست عرضًا بعد. أرسلها إلى العميل — إصدار رابط الموافقة يجعلها مرسلة — قبل الاعتماد.",
+  // ── Check-in job card picker (H9/P1-4) ──────────────────────────────────────
+  "Choose a job card to check in": "اختر بطاقة عمل للاستلام",
+  "No other job cards are waiting at check-in.": "لا توجد بطاقات عمل أخرى في انتظار الاستلام.",
+  "No job cards are waiting at check-in. Raise one to begin.": "لا توجد بطاقات عمل في انتظار الاستلام. أنشئ بطاقة للبدء.",
+  // ── Diagnostic report scoping (D-DiagnosticReport) ─────────────────────────
+  "This report is not scoped to a job card.": "هذا التقرير غير مرتبط ببطاقة عمل.",
+  "Only records linked to the selected job card are shown in this report.": "يعرض هذا التقرير السجلات المرتبطة ببطاقة العمل المحددة فقط.",
+  // ── Customer flow E2E canvas (C02 Home … C10 Rate) ─────────────────────────
+  "Quick actions": "خدمات سريعة",
+  "Track my car": "متابعة سيارتي",
+  "Simplified tax invoice": "فاتورة ضريبية مبسطة",
+  "The gate pass is issued once the invoice is paid.": "يصدر تصريح الخروج فور سداد الفاتورة.",
+  "Visit to rate": "الزيارة المراد تقييمها",
+  "Poor": "سيئة",
+  "Fair": "مقبولة",
+  "Very good": "جيدة جدًا",
+  "Tap a star to rate": "اضغط على نجمة للتقييم",
+  "Send rating": "إرسال التقييم",
+  "Thank you for your rating.": "شكرًا لتقييمك.",
+  "Review the work below. Nothing is done until you approve the estimate.": "راجع الأعمال أدناه. لن يُنفَّذ أي عمل قبل موافقتك على التقدير.",
+  // ── Section 2 · technician phone layouts ────────────────────────────────────
+  "Parts sections": "أقسام القطع",
+  "Yours": "طلباتك",
+  "On your jobs": "على مهامك",
+  "Network": "الشبكة",
+  "Tools for your jobs": "أدوات مهامك",
+  "Other workshop tools": "أدوات الورشة الأخرى",
+  "All diagnostic tools": "جميع أدوات التشخيص",
+  "Licence expires": "انتهاء الترخيص",
+  "Every recorded tool covers a job of yours.": "كل أداة مسجّلة تغطي إحدى مهامك.",
+  "Filter by stock": "تصفية حسب المخزون",
+  "Back to the library": "رجوع إلى المكتبة",
+  "Figures": "الأرقام",
+  "Ranking": "الترتيب",
+  "Computed KPIs": "المؤشرات المحسوبة",
+  // ── Section 5: core & admin phone layouts ───────────────────────────────────
+  "Search packages...": "البحث عن باقات...",
+  "No packages match the search": "لا توجد باقات تطابق البحث",
+  "Search declined jobs...": "البحث في المهام المرفوضة...",
+  "No roles match the search": "لا توجد أدوار تطابق البحث",
+  // ── Section 6: public lead-capture phone layouts ───────────────────────────
+  "Enter a Saudi number such as 05X XXX XXXX, or an international number starting with +.": "أدخل رقمًا سعوديًا مثل 05X XXX XXXX، أو رقمًا دوليًا يبدأ بعلامة +.",
+  "Please enter your name.": "يُرجى إدخال اسمك.",
+  "Please enter a message.": "يُرجى كتابة رسالة.",
+  "Please choose a preferred date.": "يُرجى اختيار التاريخ المفضل.",
+  "Please choose a preferred time.": "يُرجى اختيار الوقت المفضل.",
 }

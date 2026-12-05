@@ -17,6 +17,7 @@ import { isoDate } from '@/screens/dashboard-metrics'
 import { isDone } from '@/screens/portals/portal-data'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import { useBayBoard } from '@/screens/workshop-ops/useWorkshopOps'
+import { WORKSHOP_REPORT_KEY } from '@/screens/dashboard/role-counts'
 
 /** The data behind `Main.dc.html` and `Dashboard.Mobile.dc.html`.
  *
@@ -65,7 +66,7 @@ export const JOB_CARD_ROUTE = (id: string) => `/job-card-detail?id=${encodeURICo
 export function useMainDashboard() {
   const today = isoDate(new Date())
   const report = useQuery<WorkshopReport, RepositoryError>({
-    queryKey: ['workshop-report'],
+    queryKey: WORKSHOP_REPORT_KEY,
     queryFn: () => workshopReports!.workshop(),
     enabled: workshopReports !== null,
   })

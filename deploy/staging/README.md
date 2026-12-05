@@ -54,6 +54,15 @@ If it fails, the deploy stops before the api is touched.
   otherwise; see `BACKUP_RESTORE_DRILL.md` section 2 for creating `salis_backup`).
   (To run Postgres on this VPS instead, follow the comment block at the bottom
   of `docker-compose.yml`.)
+- **If PostgreSQL is installed on the VPS host itself** (not in this stack):
+  write the host in both database URLs as `host.docker.internal`, never as the
+  Docker bridge's IP (`172.17.0.1` and the like). That IP is picked when the
+  Docker daemon starts and can change across a reboot; the api then cannot
+  reach the database, crash-loops, and Caddy answers 502. The compose file
+  maps the name to the host for the api container, and `deploy.sh` swaps it
+  for `127.0.0.1` for the host-side migrator. PostgreSQL must therefore accept
+  both roles from `127.0.0.1` and from the Docker networks in `pg_hba.conf`,
+  and the firewall must allow port 5432 from the Docker range only.
 
 ## 2. `/opt/salis/staging/.env` (on the VPS, mode 600, never committed)
 

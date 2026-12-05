@@ -3,39 +3,59 @@ import { Link } from 'react-router'
 import { useT } from '@/providers/PreferencesProvider'
 import { usePageMeta } from './usePageMeta'
 import { useRevealMotion } from './landing/useRevealMotion'
-import { Hero } from './landing/homepage/Hero'
-import { ProofBand } from './landing/homepage/ProofBand'
-import { ProductMockups } from './landing/homepage/ProductMockups'
-import { ReleaseTimeline } from './landing/homepage/ReleaseTimeline'
-import './landing/homepage.css'
+import { HeroHud } from './landing/hud/HeroHud'
+import { ProofHud } from './landing/hud/ProofHud'
+import { FloorHud } from './landing/hud/FloorHud'
+import { LedgerHud } from './landing/hud/LedgerHud'
+import { NetworkHud } from './landing/hud/NetworkHud'
+import { ReleaseHud } from './landing/hud/ReleaseHud'
+import { ExploreHud } from './landing/hud/ExploreHud'
+import { CommandDeck } from './landing/CommandDeck'
+import './landing/landing.css'
 
-/** PublicPortal.Landing — the homepage, redesigned onto a restrained,
- *  light-first enterprise-SaaS visual system (Stripe/Linear/Vercel
- *  register) in place of the previous "SALIS AUTO 2030" HUD tour.
+/** PublicPortal.Landing — the homepage, on the "SALIS AUTO" HUD visual
+ *  system restored from the dark sci-fi design artifact in
+ *  `app/public/2030/`: the artifact's own hero, instrument rail, bay board,
+ *  diagnostic orb, branch map, dispatch log, holographic ZATCA invoice,
+ *  release rail and local command deck (`landing.css`, `hud/*`,
+ *  `CommandDeck.tsx`).
  *
- *  That tour — a faithful, section-for-section port of a separate dark
- *  sci-fi design artifact (`app/public/2030/`) with its own canvas/WebGL
- *  scenes already downgraded to static SVG when ported — read as flashy
- *  HUD chrome rather than the clean, data-forward register the product
- *  owner asked for, and never followed the app's own light/dark toggle.
- *  Its content was strong and honest; only the skin was wrong. This
- *  rewrite keeps that discipline (every figure on a mockup panel is
- *  labelled as sample data, exactly as the tour's own panels were) and
- *  re-presents it as a single-scroll homepage: an outcome-first hero, a
- *  credibility section built from real structural facts, three labelled
- *  product-UI mockups, and a real version-numbered release timeline.
+ *  Restored on the product owner's instruction, replacing the light-first
+ *  enterprise-SaaS homepage that had superseded it — with two conditions
+ *  they set, both of which shape what is here:
  *
- *  The tour's six pages (`landing/pages/{System,Grid,Access,Origin,
- *  Channel}Page.tsx`, plus `PageNav`/`CommandDeck`) are left in the
- *  codebase untouched and unlinked from here — by the product owner's
- *  explicit decision, remapping that content onto redesigned pages is a
- *  later cascade-phase task, not part of this homepage rewrite. This
- *  screen introduces no new route/screen name, so the registry's
- *  three-place routing registration does not apply here.
+ *  1. *All of the current website's data comes with it.* Where the artifact
+ *     and the live site disagreed about a fact, the live site wins: thirty-
+ *     eight permission modules rather than the artifact's twenty-eight, the
+ *     ZATCA pipeline described as implemented with production onboarding in
+ *     progress rather than certified, the live site's own sample invoice
+ *     (`2,679.50`), its proof section, its release rail and its CTAs. The
+ *     artifact's `pricing` console command published list prices and a
+ *     "Starter" plan that exist nowhere else in this codebase and contradict
+ *     `Pricing.tsx`'s deliberate no-published-numbers policy; it now answers
+ *     with the real plan names and no numbers.
  *
- *  Still exactly one `<h1>` (in `Hero`) and a clean heading hierarchy —
- *  the same constraint `tests/public-pages.test.tsx` enforces on every
- *  Tier A public page. */
+ *  2. *The "2030" framing goes, and so do the invented KPIs.* Nothing here is
+ *     dated to 2030 and the wordmark is the product line, not `SALIS AUTO
+ *     2030`. The artifact's fabricated headline metrics — bay utilisation,
+ *     job cards today, median turnaround, a throughput spectrum, "98.6% of
+ *     inspection points cleared" — are gone, replaced by figures that are
+ *     real and checkable (13 domains, 14 × 39 roles and permission modules, 6
+ *     separation-of-duty pairs, 6 stages of which 2 are gates). What remains
+ *     with sample figures on it is a picture of a product screen — the bay
+ *     board, the dispatch log, the invoice, the ceiling table — and every one
+ *     of those carries its own `SAMPLE DATA` disclosure, the same discipline
+ *     the previous homepage's mockups used.
+ *
+ *  Unlike the rest of the public site this page does not follow the light/
+ *  dark toggle: it is a permanently dark HUD, a deliberate reading of the
+ *  source artifact, which never had a light mode. See the doc comment at the
+ *  top of `landing.css`.
+ *
+ *  Still exactly one `<h1>` (in `HeroHud`) and a clean h1→h2→h3 hierarchy —
+ *  the same constraint `tests/public-pages.test.tsx` enforces on every Tier A
+ *  public page. This screen introduces no new route or screen name, so the
+ *  registry's three-place routing registration does not apply here. */
 export function PublicLanding() {
   const t = useT()
   const root = useRef<HTMLDivElement>(null)
@@ -64,25 +84,52 @@ export function PublicLanding() {
   })
 
   return (
-    <div className="salis-home" ref={root}>
-      <Hero t={t} />
-      <ProofBand t={t} />
-      <ProductMockups t={t} />
-      <ReleaseTimeline t={t} />
+    <div className="salis-landing" ref={root}>
+      <HeroHud t={t} />
+      <div className="rule" />
+      <ProofHud t={t} />
+      <div className="rule" />
+      <FloorHud t={t} />
+      <div className="rule" />
+      <LedgerHud t={t} />
+      <div className="rule" />
+      <NetworkHud t={t} />
+      <div className="rule" />
+      <ReleaseHud t={t} />
+      <div className="rule" />
+      <ExploreHud t={t} />
+      <div className="rule" />
 
-      <section className="mx-auto max-w-[900px] px-5 py-14 text-center md:px-10 md:py-20">
-        <h2 className="mb-3 font-display text-2xl font-black text-heading md:text-3xl">
-          {t('Talk to sales, not a script')}
-        </h2>
-        <p className="mx-auto mb-6 max-w-[52ch] text-sm text-muted">
-          {t('Every plan is configured to your workshop — modules, branches, users and integrations. A specialist scopes it with you before any commitment.')}
-        </p>
-        <Link
-          to="/public-portal/request-demo"
-          className="inline-flex h-11 items-center rounded-lg bg-salis-gradient px-7 text-sm font-semibold text-white no-underline hover:no-underline"
-        >
-          {t('Request a Demo')}
-        </Link>
+      <section id="deck" aria-labelledby="deck-h">
+        <div className="sec-head rise">
+          <span className="tag">{t('07 — Ask the system')}</span>
+          <h2 id="deck-h">{t('Command deck')}</h2>
+          <p>
+            {t('A console with no backend behind it — it answers from this page alone. Type')}{' '}
+            <span className="mono">help</span> {t('to see what it knows.')}
+          </p>
+        </div>
+        <CommandDeck t={t} />
+      </section>
+
+      <div className="rule" />
+
+      <section id="start" className="cta-end" aria-labelledby="start-h">
+        <div className="sec-head rise">
+          <span className="tag">{t('08 — Start')}</span>
+          <h2 id="start-h">{t('Talk to sales, not a script')}</h2>
+          <p>
+            {t('Every plan is configured to your workshop — modules, branches, users and integrations. A specialist scopes it with you before any commitment.')}
+          </p>
+        </div>
+        <div className="btn-row rise">
+          <Link className="btn" to="/public-portal/request-demo">
+            {t('Request a Demo')}
+          </Link>
+          <Link className="btn ghost" to="/public-portal/contact">
+            {t('Contact Us')}
+          </Link>
+        </div>
       </section>
     </div>
   )

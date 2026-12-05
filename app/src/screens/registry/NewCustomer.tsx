@@ -14,6 +14,7 @@ import { checkVin, normalizeVin } from '@/lib/vin'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { NoWritesNotice, asPatch, derived, rowId } from './writes'
+import { zodIssueMessage } from '@/lib/errorMessage'
 import {
   DecodedPanel,
   DuplicatePanel,
@@ -83,7 +84,7 @@ const PLATE_LETTERS = /^[\p{L}]{1,3}$/u
 const PLATE_DIGITS = /^\d{1,4}$/
 
 export function NewCustomer() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
   const createCustomer = useCreate('customers')
@@ -189,7 +190,7 @@ export function NewCustomer() {
       let target = owner
       if (!target) {
         const body = customerCreate.safeParse({ name: name.trim(), phone: storedMobile(national), type })
-        if (!body.success) throw new Error(body.error.issues[0]?.message ?? t('The customer could not be saved.'))
+        if (!body.success) throw new Error(zodIssueMessage(body.error.issues[0], language) ?? t('The customer could not be saved.'))
         const row = await createCustomer.mutateAsync({ input: asPatch<Customer>(body.data) })
         target = { id: rowId(row), name: row.name ?? body.data.name }
         setCreated(target)
@@ -201,7 +202,7 @@ export function NewCustomer() {
         ...(target.id ? { customerId: target.id } : {}),
         ...(normalVin ? { vin: normalVin } : {}),
       })
-      if (!vehicle.success) throw new Error(vehicle.error.issues[0]?.message ?? t('The vehicle could not be saved.'))
+      if (!vehicle.success) throw new Error(zodIssueMessage(vehicle.error.issues[0], language) ?? t('The vehicle could not be saved.'))
       await createVehicle.mutateAsync({ input: asPatch<Vehicle>(vehicle.data) })
       setSaved({ owner: target, linked: Boolean(linkTo), plate, vin: normalVin })
     } catch (cause) {

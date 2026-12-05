@@ -4,6 +4,8 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { StatusBadge } from '@/components/ui/Badge'
 import { EmptyState, Loading } from '@/components/ui/States'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { portalApi, type TechnicianDocumentation } from '@/data/repository'
 import { LiveOnlyNotice, PortalLoadError, PortalPage } from '../portal-live'
@@ -19,6 +21,7 @@ import { LiveOnlyNotice, PortalLoadError, PortalPage } from '../portal-live'
  * technician's own work is matched. The full library stays on Repair Guides. */
 export function TechnicianPortalDocumentation() {
   const { t, rtl } = usePreferences()
+  const isMobile = useIsMobile()
   const docs = useQuery<TechnicianDocumentation>({
     queryKey: ['portal', 'technician', 'documentation'],
     queryFn: () => portalApi!.technicianDocumentation(),
@@ -40,6 +43,54 @@ export function TechnicianPortalDocumentation() {
       <Card className="p-6">
         <EmptyState icon="BookOpen" title={t('No open jobs assigned to you')} description={t('Procedures for the vehicles on your jobs appear here once a job is assigned to you.')} />
       </Card>,
+    )
+  }
+
+  /* The service bulletin is the one thing on this screen a technician must
+   * not miss, and on a phone a chip at the end of a wrapping row lands under
+   * the title where it reads as an afterthought. So on a phone it leads the
+   * procedure instead, and the procedure's own facts become labelled rows. */
+  const bulletinChip = (
+    <span className="inline-flex items-center gap-1 rounded-full bg-tint-orange px-2 py-0.5 text-[11px] font-semibold text-salis-orange">
+      <Icon name="AlertTriangle" size={12} />
+      {t('Service bulletin')}
+    </span>
+  )
+
+  if (isMobile) {
+    return frame(
+      <div className="flex flex-col gap-3">
+        {docs.data.jobs.map((job) => (
+          <Card key={job.id} className="rounded-lg p-4">
+            <MobileCardHeader
+              title={job.vehicle}
+              trailing={<StatusBadge value={job.status} label={t(job.status)} />}
+            />
+            <MobileCardRow label={t('Job Card')}>
+              <span dir="ltr" className="font-mono text-[12px]">{job.code}</span>
+            </MobileCardRow>
+            {job.procedures.length === 0 ? (
+              <p className="m-0 mt-2 text-[13px] text-muted">
+                {t('No procedure in the knowledge base is written for this vehicle.')}
+              </p>
+            ) : (
+              <ul className="m-0 mt-3 grid list-none gap-2 p-0">
+                {job.procedures.map((p) => (
+                  <li key={p.id} className="flex flex-col gap-1 rounded-lg border border-border p-3">
+                    {p.tsb ? bulletinChip : null}
+                    <p className="m-0 text-[13px] font-semibold text-heading">{rtl && p.titleAr ? p.titleAr : p.title}</p>
+                    <p className="m-0 text-[12px] text-muted">
+                      <span dir="ltr" className="font-mono">{p.code}</span>
+                      {p.category ? <> · {t(p.category)}</> : null}
+                      {p.mins !== null ? <> · <span dir="ltr">{p.mins}</span> {t('min')}</> : null}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        ))}
+      </div>,
     )
   }
 
@@ -68,12 +119,7 @@ export function TechnicianPortalDocumentation() {
                       {p.mins !== null ? <> · <span dir="ltr">{p.mins}</span> {t('min')}</> : null}
                     </p>
                   </div>
-                  {p.tsb ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-tint-orange px-2 py-0.5 text-[11px] font-semibold text-salis-orange">
-                      <Icon name="AlertTriangle" size={12} />
-                      {t('Service bulletin')}
-                    </span>
-                  ) : null}
+                  {p.tsb ? bulletinChip : null}
                 </li>
               ))}
             </ul>

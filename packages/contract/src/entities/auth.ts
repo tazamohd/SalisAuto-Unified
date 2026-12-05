@@ -4,12 +4,27 @@ import { z } from 'zod'
  * unless the caller explicitly names the login purpose. Registration and
  * estimate-approval flows use different endpoints and cannot opt into this. */
 export const authOtpRequest = z.object({
-  channel: z.enum(['email', 'sms']),
+  /** How the code travels. `sms` and `whatsapp` both go to a phone number and
+   *  both store a phone (`sms`) challenge, so either verifies the same way;
+   *  `email` goes to an address. */
+  channel: z.enum(['email', 'sms', 'whatsapp']),
   destination: z.string().trim().min(3).max(254),
   locale: z.enum(['ar', 'en']).optional(),
   purpose: z.literal('login').optional(),
 })
 export type AuthOtpRequest = z.infer<typeof authOtpRequest>
+export type OtpDeliveryChannel = AuthOtpRequest['channel']
+
+/** `GET /auth/providers` → `otpChannels`: which delivery channels this
+ *  deployment can carry a code on right now. A channel is `false` until its
+ *  provider credentials are set on the server; the app's picker offers only
+ *  the `true` ones and says why the others are unavailable. */
+export const otpChannelAvailability = z.object({
+  sms: z.boolean(),
+  whatsapp: z.boolean(),
+  email: z.boolean(),
+})
+export type OtpChannelAvailability = z.infer<typeof otpChannelAvailability>
 
 export const authOtpVerification = z.object({
   destination: z.string().trim().min(3).max(254),

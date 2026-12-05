@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/Badge'
-import { IntegrationStatusBadge, INTEGRATION_STATUS_LABEL } from '@/components/ui/IntegrationStatusBadge'
+import {
+  IntegrationStatusBadge,
+  INTEGRATION_STATUS_LABEL,
+  isIntegrationUsable,
+} from '@/components/ui/IntegrationStatusBadge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -262,7 +266,11 @@ export function SystemIntegrations() {
   /** What an integration's controls do, and when they are off. A disabled
    *  control always carries the server's reason beside it. */
   const controls = (row: IntegrationCenterView) => {
-    const connected = row.status === 'live' || row.status === 'sandbox'
+    /* The shared rule rather than a second copy of it: the two states in
+     *  which an integration can actually be used (`IntegrationStatusBadge`).
+     *  A screen that compares against `live` on its own is how two screens
+     *  come to disagree about the same row. */
+    const connected = isIntegrationUsable(row.status)
     const busy =
       (check.isPending && check.variables === row.providerKey) ||
       (runSync.isPending && runSync.variables === row.providerKey)
@@ -373,10 +381,17 @@ export function SystemIntegrations() {
   }
 
   /** The evidence behind a status, in one line: what the last check
-   *  concluded, and when. */
+   *  concluded, and when.
+   *
+   *  A health line is printed only for an entry this build can actually
+   *  reach. A row left behind by a restore may still carry a successful check
+   *  from a build that had an adapter, and printing it beside "Not connected"
+   *  would read as a working integration that is not there. "No connection
+   *  check has been run" is the wrong answer for an entry no check could ever
+   *  run, too — the server's own reason is printed beside it. */
   const evidence = (row: IntegrationCenterView) => (
     <div className="flex flex-col gap-1 text-xs text-muted">
-      {row.health ? (
+      {!row.hasAdapter ? null : row.health ? (
         <span className="flex items-start gap-1.5">
           <Icon
             name={row.health.ok ? 'CircleCheck' : 'TriangleAlert'}
@@ -496,7 +511,7 @@ export function SystemIntegrations() {
                   {history(row)}
                 </MobileCard>
               ) : (
-                <div key={row.providerKey} className="rounded-lg border border-border p-4">
+                <div key={row.providerKey} data-provider={row.providerKey} className="rounded-lg border border-border p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
                       <span className="flex rounded-lg bg-tint-blue p-2 text-salis-blue" aria-hidden>

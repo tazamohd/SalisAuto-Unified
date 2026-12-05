@@ -98,6 +98,14 @@ function blankComments(source) {
 const BLANKED = [
   /className\s*=\s*(?:"[^"]*"|'[^']*'|\{[\s\S]*?\})/g,
   /\bcn\(\s*(?:"[^"]*"|'[^']*'|`[^`]*`)/g,
+  /* The name of a prop whose value is an expression — `leading={<button …>}`
+   * on `MobileCardHeader`, the slot a list row puts its control in. Blanking
+   * `className` was not enough: §4 bans the word "leading" as marketing copy
+   * ("the leading platform"), and a prop called `leading` is an identifier no
+   * reader ever sees, so FindGarage.tsx reported a violation for naming a slot.
+   * Only the identifier is blanked and only before `={`, so a string prop
+   * (`label="…"`) and every piece of prose are still scanned in full. */
+  /\b[A-Za-z_$][\w$]*(?=\s*=\s*\{)/g,
 ]
 
 /** Replace a match with same-length whitespace, preserving newlines. */
@@ -156,17 +164,27 @@ function locate(raw, index) {
  * ban list, so a figure only becomes catchable once it is added here — which
  * is why 37 shipped across the site, the courses and seven screens after main
  * added the 38th module (`impersonation`) and regenerated nothing. Adding a
- * number here is the step that turns the stated rule into an enforced one. */
+ * number here is the step that turns the stated rule into an enforced one.
+ *
+ * 38 is on the list for exactly that reason: it was the published figure while
+ * the registry already said 39, and because 38 was absent here the gate
+ * reported it clean on seven public surfaces and five dictionary entries. The
+ * two rendered figures now derive the count from the matrix itself
+ * (`src/lib/platform-figures.ts`), so only the copy that spells the number out
+ * in a translated string still needs this list. */
 const STALE_NUMBERS = [
   'twenty-eight',
   'thirty-four',
   'thirty-seven',
+  'thirty-eight',
   '\\b28\\b',
   '\\b34\\b',
   '\\b37\\b',
+  '\\b38\\b',
   '٢٨',
   '٣٤',
   '٣٧',
+  '٣٨',
 ]
 const staleModuleRe = new RegExp(
   `(?:${STALE_NUMBERS.join('|')})[^\\n]{0,80}(?:permission|وحدة صلاحيات|وحدة)` +
@@ -226,7 +244,9 @@ const INTERNAL_DOCS = [/VERIFIED_CLAIMS\.md/g, /LEGAL_REVIEW_REQUIRED\.md/g]
 const SAMPLE_DATA_REQUIRED = [
   { file: 'PartsAccessories.tsx', why: 'renders catalogue prices' },
   { file: path.join('SupplyChain.tsx'), why: 'renders order and branch figures' },
-  { file: path.join('landing', 'homepage', 'ProductMockups.tsx'), why: 'renders invoice and dashboard figures' },
+  { file: path.join('landing', 'hud', 'FloorHud.tsx'), why: 'renders a bay board and inspection findings' },
+  { file: path.join('landing', 'hud', 'LedgerHud.tsx'), why: 'renders invoice lines and approval ceilings' },
+  { file: path.join('landing', 'hud', 'NetworkHud.tsx'), why: 'renders a branch map and a dispatch log' },
 ]
 
 /** Every string in the Arabic dictionaries, merged the way PreferencesProvider

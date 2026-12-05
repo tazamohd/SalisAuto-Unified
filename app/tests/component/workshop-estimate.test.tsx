@@ -25,3 +25,45 @@ describe('WorkshopEstimate — applying a canned job (fixture build)', () => {
     expect(screen.queryByText('Apply a Canned Job')).toBeNull()
   })
 })
+
+/** The estimate board's summary (D-WorkshopEstimate).
+ *
+ *  The recorded finding was a 0.00 fallback: with no server-computed total
+ *  the board showed a subtotal, a VAT line and a grand total of 0.00 — a
+ *  number the browser invented, and one that reads as "this job costs
+ *  nothing" rather than "no total has been computed". The browser may not
+ *  derive them (§5b), so the board shows the server's figures or no summary
+ *  at all. */
+describe('WorkshopEstimate — the board\'s money and the stage it does not move', () => {
+  /** The board has finished its read: one of the honest empty states is up,
+   *  so an assertion about what is absent is about the settled board and not
+   *  about a page that has not loaded yet. */
+  const settled = async () => {
+    await screen.findAllByText(
+      /No estimate is linked to this job card yet\.|Line items are read from the workshop's server|This estimate has no line items yet\./,
+    )
+  }
+
+  it('shows the server\'s labelled figures and no parts or labour subtotal before there are lines', async () => {
+    renderWithProviders(<WorkshopEstimate />, { role: 'advisor' })
+    await settled()
+
+    // A 0.00 beside Parts would mean "no lines loaded", not "no parts". The
+    // panel titles read "Parts · القطع", so an exact match reaches only a
+    // summary row.
+    expect(screen.queryByText('Parts')).not.toBeInTheDocument()
+    expect(screen.queryByText('Labor')).not.toBeInTheDocument()
+    // The server's own figures are still shown, zeroed and labelled.
+    expect(screen.getByText('Subtotal')).toBeInTheDocument()
+    expect(screen.getByText('VAT (15%)')).toBeInTheDocument()
+    expect(screen.getByText('Grand Total')).toBeInTheDocument()
+  })
+
+  it('offers no approval while there is no estimate, and moves no stage of its own', async () => {
+    renderWithProviders(<WorkshopEstimate />, { role: 'advisor' })
+    await settled()
+
+    expect(screen.getByRole('button', { name: /Approve Estimate/i })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Preview Customer Approval/i })).toBeDisabled()
+  })
+})

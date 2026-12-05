@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useModal } from '../Modal'
+import { usePreferences } from '@/providers/PreferencesProvider'
+import { apiMessage, zodErrorsByField, type ErrorLanguage, type ZodIssue } from '@/lib/errorMessage'
 
 /** Thrown by a submit handler to move a server rejection onto the fields that
  *  caused it. Anything else that throws becomes a form-level message, because a
@@ -60,18 +62,20 @@ function sameValue(a: unknown, b: unknown): boolean {
  *  type to its internals, which made every `useZodForm` call site a type
  *  error. The hook only ever needs safeParse and the issues. */
 interface ZodishError {
-  issues: Array<{ message: string; path: PropertyKey[] }>
+  issues: ZodIssue[]
 }
 
-function errorsFromZod(error: ZodishError): { fields: Record<string, string>; form: string | null } {
-  const fields: Record<string, string> = {}
-  let form: string | null = null
-  for (const issue of error.issues) {
-    const name = issue.path.length ? String(issue.path[0]) : ''
-    if (!name) form ??= issue.message
-    else fields[name] ??= issue.message
-  }
-  return { fields, form }
+/** The messages a failed parse leaves behind, in the session's language.
+ *
+ *  A zod issue arrives in English — "Too small: expected string to have >=6
+ *  characters" — and an Arabic session would read that English inside an
+ *  Arabic form. The shape of the issue says which sentence it is, so the
+ *  translation is made from the shape and not from the text. */
+function errorsFromZod(
+  error: ZodishError,
+  language: ErrorLanguage,
+): { fields: Record<string, string>; form: string | null } {
+  return zodErrorsByField(error.issues, language)
 }
 
 export function useZodForm<TIn extends Record<string, unknown>, TOut>(options: {
@@ -81,6 +85,7 @@ export function useZodForm<TIn extends Record<string, unknown>, TOut>(options: {
   onSubmit: (values: TOut) => void | Promise<void>
 }): ZodForm<TIn> {
   const { schema, initial, onSubmit } = options
+  const { language } = usePreferences()
   const id = useId()
   const [values, setValues] = useState<TIn>(initial)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -165,7 +170,7 @@ export function useZodForm<TIn extends Record<string, unknown>, TOut>(options: {
 
       const parsed = schema.safeParse(values)
       if (!parsed.success) {
-        const mapped = errorsFromZod(parsed.error)
+        const mapped = errorsFromZod(parsed.error, language)
         setErrors(mapped.fields)
         setFormError(mapped.form)
         // Only move focus to a name a `Field` actually rendered. Some screens
@@ -206,13 +211,13 @@ export function useZodForm<TIn extends Record<string, unknown>, TOut>(options: {
             focusFirstError(id, Object.keys(error.fields))
             return
           }
-          setFormError(error instanceof Error ? error.message : 'The request failed.')
+          setFormError(apiMessage(error instanceof Error ? error.message : 'The request failed.', language))
         })
         .finally(() => {
           if (alive.current) setPending(false)
         })
     },
-    [id, schema, values]
+    [id, language, schema, values]
   )
 
   useBeforeUnloadGuard(dirty && !pending)
@@ -269,19 +274,20 @@ export function useUnsavedChangesGuard(dirty: boolean): {
   confirmDiscard: () => Promise<boolean>
 } {
   const { confirm } = useModal()
+  const { t } = usePreferences()
   useBeforeUnloadGuard(dirty)
 
   const confirmDiscard = useCallback(async () => {
     if (!dirty) return true
     return confirm({
-      title: 'Discard your changes?',
-      description: 'This form has edits that have not been saved. Leaving now loses them.',
+      title: t('Discard your changes?'),
+      description: t('This form has edits that have not been saved. Leaving now loses them.'),
       icon: 'AlertTriangle',
-      confirmLabel: 'Discard',
-      cancelLabel: 'Keep Editing',
+      confirmLabel: t('Discard'),
+      cancelLabel: t('Keep Editing'),
       destructive: true,
     })
-  }, [confirm, dirty])
+  }, [confirm, dirty, t])
 
   return { confirmDiscard }
 }

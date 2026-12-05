@@ -142,6 +142,17 @@ export const moduleId = z.enum([
    *  left in place for `superadmin: vcedax` on `owner` and `test`. */
   'impersonation',
   /* ── end OC-07 ── */
+  /* ── Receiving goods against a purchase order ── */
+  /* Booking a receipt (`POST /procurement/purchase-orders/:id/receive`) on
+   * its own module. P1-5 gave the storekeeper (`parts`) `procurement:e` so
+   * it could receive, and that grant also opened every other procurement
+   * edit: rewriting a purchase order's lines and supplier, editing and
+   * submitting requisitions, editing suppliers, moving part-warranty claims.
+   * Receiving is the storekeeper's job; ordering is not. `receiving:e` books
+   * a receipt and nothing else; the route also still accepts
+   * `procurement:e`, so the roles that already received keep doing so. */
+  'receiving',
+  /* ── end receiving ── */
 ])
 export type ModuleId = z.infer<typeof moduleId>
 
@@ -213,6 +224,13 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
    * corrects a plate or a VIN, since its records hang off them. */
   'vehicles': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': 'vce', 'technician': 'v', 'qc': 'v', 'parts': '', 'accountant': 'v', 'hr': '', 'frontdesk': 'vce', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'vc', 'test': 'vcedax' },
   'inventory': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'v', 'technician': 'v', 'qc': '', 'parts': 'vcedax', 'accountant': 'vx', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcex', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  /* P1-5: `parts` gains `e` so the storekeeper can RECEIVE goods against a
+     purchase order (the receive route's own gate). Receiving is an edit of
+     the PO's lifecycle — draft → receiving → received — and the stock it
+     moves is inventory, where parts already holds the full grant. The
+     procurement role keeps its full grant: that an ordering agent may also
+     receive is the matrix's existing rule, and narrowing it here would be a
+     new restriction with a wider blast radius than the fix (DECISIONS.md). */
   'procurement': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcax', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'vc', 'accountant': 'vax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcedax', 'supplier': 'v', 'customer': '', 'test': 'vcedax' },
   'invoices': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vceax', 'advisor': 'vc', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': 'vc', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'v', 'test': 'vcedax' },
   'payments': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcax', 'advisor': 'vc', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': 'vc', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
@@ -278,6 +296,13 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
    * note in `moduleId` above for why `owner` and `test` are empty here. */
   'impersonation': { 'owner': '', 'superadmin': 'vcd', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   /* ── end OC-07 ── */
+  /* ── Receiving goods against a purchase order ── */
+  /* Every role that could receive before (`procurement:e`: owner, the
+   * ordering agent, test) keeps the same letters it holds on `procurement`;
+   * the storekeeper gets `ve` here and drops to `vc` on `procurement`. The
+   * manager approves purchase orders and does not receive them, as before. */
+  'receiving': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': 've', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcedax', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  /* ── end receiving ── */
 }
 
 export interface RoleMeta {
@@ -315,6 +340,16 @@ export const FIELD_RULES: readonly { field: string; ar: string; hidden: readonly
   { field: 'Employee salary', ar: 'راتب الموظف', hidden: ['advisor', 'technician', 'qc', 'parts', 'frontdesk', 'callcenter', 'procurement', 'supplier', 'customer'] },
   { field: 'Supplier purchase price', ar: 'سعر الشراء من المورد', hidden: ['advisor', 'technician', 'qc', 'frontdesk', 'callcenter', 'customer'] },
   { field: 'Customer contact details', ar: 'بيانات اتصال العميل', hidden: ['technician', 'qc', 'supplier'] },
+  /* P0-2: a technician's data ends at the cars assigned to them. What a
+   * customer has spent across the shop is a commercial figure for the desk,
+   * not for the bay — the customer list a technician reads carries neither
+   * the `spent` string the presenter formats nor the raw halalas. */
+  { field: 'Customer spend', ar: 'إجمالي إنفاق العميل', hidden: ['technician'] },
+  /* P0-2: prices on an estimate are the desk's side of the conversation. A
+   * technician reads an estimate's lines to know what work was agreed, not
+   * what it costs — the totals and the line unit prices both stop at the
+   * server for this role. */
+  { field: 'Estimate prices', ar: 'أسعار عرض السعر', hidden: ['technician'] },
   { field: 'Bank account details', ar: 'بيانات الحساب البنكي', hidden: ['advisor', 'technician', 'qc', 'parts', 'frontdesk', 'callcenter', 'hr', 'procurement', 'supplier', 'customer'] },
   { field: 'Branch P&L', ar: 'أرباح وخسائر الفرع', hidden: ['advisor', 'technician', 'qc', 'parts', 'frontdesk', 'callcenter', 'procurement', 'supplier', 'customer'] },
   /* DVHC (Sprint 2, P0). RLS lets a customer read their own job's inspection

@@ -5,7 +5,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { CAPABILITIES, DISTRIBUTION, GAPS, type PlatformBuild } from './native-build'
+import { CAPABILITIES, CI_BUILD, DISTRIBUTION, GAPS, type PlatformBuild } from './native-build'
 
 /** The shared body of `/native/android` and `/native/i-os`.
  *
@@ -16,7 +16,10 @@ import { CAPABILITIES, DISTRIBUTION, GAPS, type PlatformBuild } from './native-b
  *  advertised barcode scanning and push, and neither had any of it.
  *
  *  Every claim comes from `native-build.ts`, which `scripts/check-native-claims.mjs`
- *  verifies against the native projects and the installed plugin list.
+ *  verifies against the native projects and the installed plugin list. The one
+ *  section the gate cannot verify from the source — what CI produced — is
+ *  rendered only inside an artifact CI built, from the values the workflow
+ *  itself stamped into it (`CI_BUILD`); anywhere else it renders nothing.
  */
 export function NativeAppPage({
   icon,
@@ -36,8 +39,15 @@ export function NativeAppPage({
   const { t } = usePreferences()
   const isMobile = useIsMobile()
 
+  /* In a CI-produced artifact the workflow stamped its version and build
+   * number into the bundle (`VITE_MOBILE_BUILD_*`), and passed the same values
+   * to gradle and xcodebuild — so this is the version the artifact's own
+   * manifest carries. Without CI there is nothing to stamp, and the page
+   * shows the committed defaults `check-native-claims.mjs` verifies. */
+  const effective = CI_BUILD ? { ...build, version: CI_BUILD.version, build: CI_BUILD.code } : build
+
   const facts: { label: string; value: string }[] = [
-    { label: 'Version', value: `${build.version} (${t('build')} ${build.build})` },
+    { label: 'Version', value: `${effective.version} (${t('build')} ${effective.build})` },
     { label: 'Identifier', value: build.appId },
     { label: 'Requires', value: t(build.minimum) },
     { label: 'Devices', value: t(build.devices) },
@@ -46,7 +56,8 @@ export function NativeAppPage({
 
   /* The one thing a reader most needs to know, and the thing the old pages
    * actively concealed by rendering a star rating for a listing that does not
-   * exist. */
+   * exist. Store submission is the unconfigured boundary: the pages say what
+   * is missing and why, never that a listing exists. */
   const availability = (
     <div className="flex items-start gap-3 rounded-xl border border-border bg-tint-orange p-4">
       <span className="flex flex-shrink-0 text-salis-orange-ink" aria-hidden>
@@ -54,16 +65,48 @@ export function NativeAppPage({
       </span>
       <div>
         <p className="text-sm font-semibold text-heading">{t(DISTRIBUTION.status)}</p>
+        <p className="mt-0.5 text-xs text-muted">{t(DISTRIBUTION.submission)}</p>
+        <p className="mt-0.5 text-xs text-muted">{t(DISTRIBUTION.listing)}</p>
         <p className="mt-0.5 text-xs text-muted">{t(DISTRIBUTION.build)}</p>
       </div>
     </div>
   )
+
+  /* The build's provenance, rendered only when CI produced this artifact.
+   * `CI_BUILD` is `null` in every bundle the workflow did not build, so a dev
+   * server or a local build shows nothing here — the pages cannot claim a CI
+   * result outside an artifact CI actually made. */
+  const ciResult = CI_BUILD ? (
+    <div className="flex items-start gap-3 rounded-xl border border-border bg-tint-blue p-4">
+      <span className="flex flex-shrink-0 text-salis-blue" aria-hidden>
+        <Icon name="ShieldCheck" size={18} />
+      </span>
+      <div>
+        <p className="text-sm font-semibold text-heading">
+          {t(CI_BUILD.signed ? 'Signed release built by CI' : 'Unsigned CI build — not a store build')}
+        </p>
+        <p className="mt-0.5 text-xs text-muted">
+          {t('Version')} {CI_BUILD.version} ({t('build')} {CI_BUILD.code}) ·{' '}
+          <a
+            dir="ltr"
+            href={CI_BUILD.runUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="text-salis-blue underline underline-offset-2"
+          >
+            {t('View the CI run')}
+          </a>
+        </p>
+      </div>
+    </div>
+  ) : null
 
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
         <MobilePageHeader icon={icon} title={t(title)} subtitle={t(subtitle)} />
         {availability}
+        {ciResult}
 
         <p className="text-xs font-bold text-heading">{t('Build')}</p>
         <MobileCard>
@@ -119,7 +162,7 @@ export function NativeAppPage({
           <p className="mt-4 text-lg font-bold text-heading">{t('SALIS AUTO')}</p>
           <p className="mt-1 text-xs text-muted">{t(platformLabel)}</p>
           <Badge background="var(--tint-blue)" color="var(--salis-blue)">
-            {t('Version')} {build.version}
+            {t('Version')} {effective.version}
           </Badge>
           <div className="mt-6 w-full">
             {facts.map((fact) => (
@@ -138,6 +181,7 @@ export function NativeAppPage({
 
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           {availability}
+          {ciResult}
 
           <Card className="rounded-2xl p-6 shadow-sm">
             <p className="mb-4 text-sm font-bold text-heading">{t('What the app does')}</p>

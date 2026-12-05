@@ -2,7 +2,8 @@ import { KpiCard } from '@/components/ui/KpiCard'
 import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { EmptyState, Loading, ErrorState } from '@/components/ui/States'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { Money, formatHalalas, parseSar } from '@/components/ui/Money'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -31,6 +32,7 @@ function priceHalalasOf(part: Part): number {
 
 export function PurchaseAgentInventory() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const { data: parts = [], isLoading, isError, error, refetch } = useCollection('parts')
 
   const statusOf = (p: Part): 'In Stock' | 'Low Stock' | 'Out of Stock' =>
@@ -67,7 +69,11 @@ export function PurchaseAgentInventory() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Package" title={t('Inventory Overview')} subtitle={t('Current stock levels')} />
+      {isMobile ? (
+        <MobilePageHeader icon="Package" title="Inventory Overview" subtitle="Current stock levels" />
+      ) : (
+        <PageHeader icon="Package" title={t('Inventory Overview')} subtitle={t('Current stock levels')} />
+      )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {kpis.map((k) => (

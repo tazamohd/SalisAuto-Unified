@@ -536,7 +536,8 @@ export const PERMS={
  // d = end; nothing reads e/a/x. "test" carries the full set like every other
  // column and still cannot use it — the server also requires the "platform"
  // data scope, which only superadmin has.
- impersonation:  {superadmin:"vcd",test:"vcedax"}
+ impersonation:  {superadmin:"vcd",test:"vcedax"},
+ receiving:      {owner:"vcedax",superadmin:"v",parts:"ve",procurement:"vcedax",test:"vcedax"}
 };
 
 // screen -> module
@@ -607,6 +608,8 @@ export const FIELD_RULES=[
  {field:"Employee salary",         ar:"راتب الموظف",             hidden:["advisor","technician","qc","parts","frontdesk","callcenter","procurement","supplier","customer"]},
  {field:"Supplier purchase price", ar:"سعر الشراء من المورد",    hidden:["advisor","technician","qc","frontdesk","callcenter","customer"]},
  {field:"Customer contact details",ar:"بيانات اتصال العميل",     hidden:["technician","qc","supplier"]},
+ {field:"Customer spend",         ar:"إجمالي إنفاق العميل",      hidden:["technician"]},
+ {field:"Estimate prices",        ar:"أسعار عرض السعر",          hidden:["technician"]},
  {field:"Bank account details",    ar:"بيانات الحساب البنكي",    hidden:["advisor","technician","qc","parts","frontdesk","callcenter","hr","procurement","supplier","customer"]},
  {field:"Branch P&L",              ar:"أرباح وخسائر الفرع",      hidden:["advisor","technician","qc","parts","frontdesk","callcenter","procurement","supplier","customer"]},
  {field:"Inspection internal notes",ar:"ملاحظات الفحص الداخلية",  hidden:["customer","supplier"]}

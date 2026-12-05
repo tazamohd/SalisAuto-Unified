@@ -6,11 +6,19 @@ import { Button } from '@/components/ui/Button'
 import { StatusBadge } from '@/components/ui/Badge'
 import { EmptyState, Loading } from '@/components/ui/States'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { BottomActionBar } from '@/components/shell/BottomActionBar'
+import {
+  MobileCardHeader,
+  MobileCardRow,
+  MobileFilterPills,
+  MobilePageHeader,
+  type MobileFilterPill,
+} from '@/components/shell/MobileShell'
 import { formatSar } from '@/components/ui/Money'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { portalApi, type SupplierOverview } from '@/data/repository'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { downloadCsv, toCsv } from '@/screens/accounting/reporting'
 import { LiveOnlyNotice, PortalLoadError, sarFrom } from './portal-live'
 
@@ -30,10 +38,15 @@ const STATUS_OPTIONS = ['all', 'sent', 'receiving', 'received', 'closed'] as con
  *  does not serve, so the screen crashed for every supplier with an order. Its
  *  status filters (`pending`, `confirmed`, `shipped`, `delivered`) were not
  *  purchase-order statuses either, and its Export button had no handler; the
- *  export is now the rows on screen, as CSV. */
+ *  export is now the rows on screen, as CSV.
+ *
+ *  On a phone the same rows are cards, the status filters are the shell's
+ *  filter rail, and «Export» sits in the action bar at the foot of the
+ *  screen rather than beside the title. */
 export function SupplierPortalOrders() {
   const { t } = usePreferences()
   const toast = useToast()
+  const isMobile = useIsMobile()
   const overview = useQuery<SupplierOverview>({
     queryKey: ['portal', 'supplier', 'overview'],
     queryFn: () => portalApi!.supplierOverview(),
@@ -42,6 +55,13 @@ export function SupplierPortalOrders() {
 
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<(typeof STATUS_OPTIONS)[number]>('all')
+
+  /* The filters as the rail's pills: the phone scrolls them sideways instead
+   * of wrapping them down the screen. */
+  const statusPills: readonly MobileFilterPill[] = STATUS_OPTIONS.map((st) => ({
+    id: st,
+    label: t(st === 'all' ? 'All' : st),
+  }))
 
   const filtered = useMemo(() => {
     let rows = overview.data?.purchaseOrders ?? []
@@ -106,27 +126,38 @@ export function SupplierPortalOrders() {
             className="w-full sm:w-72"
             aria-label={t('Search orders')}
           />
-          {/* Wraps: five status pills are wider than a phone's row, so on a
-              phone the last one would sit off the edge of the screen with
-              nothing to scroll it back into view. */}
-          <div className="flex flex-wrap gap-2" role="group" aria-label={t('Status')}>
-            {STATUS_OPTIONS.map((st) => (
-              <button
-                key={st}
-                type="button"
-                aria-pressed={statusFilter === st}
-                onClick={() => setStatusFilter(st)}
-                className={
-                  'inline-flex h-8 cursor-pointer items-center rounded-full border px-3 font-action text-[12px] font-medium capitalize transition-colors ' +
-                  (statusFilter === st
-                    ? 'border-salis-blue bg-tint-blue text-salis-blue-ink'
-                    : 'border-border bg-card text-muted')
-                }
-              >
-                {st === 'all' ? t('All') : t(st)}
-              </button>
-            ))}
-          </div>
+          {isMobile ? (
+            <div className="w-full">
+              <MobileFilterPills
+                pills={statusPills}
+                active={statusFilter}
+                onPick={(id) => setStatusFilter(id as (typeof STATUS_OPTIONS)[number])}
+                label={t('Filter by status')}
+              />
+            </div>
+          ) : (
+            /* Wraps: five status pills are wider than a phone's row, so on a
+                phone the last one would sit off the edge of the screen with
+                nothing to scroll it back into view. */
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t('Status')}>
+              {STATUS_OPTIONS.map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  aria-pressed={statusFilter === st}
+                  onClick={() => setStatusFilter(st)}
+                  className={
+                    'inline-flex h-8 cursor-pointer items-center rounded-full border px-3 font-action text-[12px] font-medium capitalize transition-colors ' +
+                    (statusFilter === st
+                      ? 'border-salis-blue bg-tint-blue text-salis-blue-ink'
+                      : 'border-border bg-card text-muted')
+                  }
+                >
+                  {st === 'all' ? t('All') : t(st)}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <DataTable
@@ -157,24 +188,42 @@ export function SupplierPortalOrders() {
 
   return (
     <div className="flex max-w-[1240px] animate-fade-up motion-reduce:animate-none flex-col gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
-            <Icon name="ClipboardList" size={24} />
-          </span>
-          <div>
-            <h1 className="font-display text-2xl font-black text-heading">{t('Orders')}</h1>
-            <p className="mt-1 text-sm text-muted">{t('Manage your purchase orders')}</p>
+      {isMobile ? (
+        <MobilePageHeader
+          icon="ClipboardList"
+          title={t('Orders')}
+          subtitle={t('Manage your purchase orders')}
+        />
+      ) : (
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
+              <Icon name="ClipboardList" size={24} />
+            </span>
+            <div>
+              <h1 className="font-display text-2xl font-black text-heading">{t('Orders')}</h1>
+              <p className="mt-1 text-sm text-muted">{t('Manage your purchase orders')}</p>
+            </div>
           </div>
+          {ready ? (
+            <Button onClick={exportCsv} disabled={filtered.length === 0}>
+              <Icon name="Download" size={16} />
+              {t('Export')}
+            </Button>
+          ) : null}
         </div>
-        {ready ? (
-          <Button onClick={exportCsv} disabled={filtered.length === 0}>
+      )}
+      {body}
+      {/* The one action the page has, in the action bar at the foot of a
+          phone rather than beside the title. */}
+      {isMobile && ready ? (
+        <BottomActionBar>
+          <Button size="lg" className="flex-1" onClick={exportCsv} disabled={filtered.length === 0}>
             <Icon name="Download" size={16} />
             {t('Export')}
           </Button>
-        ) : null}
-      </div>
-      {body}
+        </BottomActionBar>
+      ) : null}
     </div>
   )
 }

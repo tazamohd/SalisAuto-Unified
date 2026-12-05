@@ -72,6 +72,7 @@ const MODULE_LABELS: Record<string, string> = {
   /* ── OC-07: support impersonation ── */
   impersonation: 'Support Impersonation',
   /* ── end OC-07 ── */
+  receiving: 'Goods Receiving',
 }
 
 /** Every module the matrix enforces, in the curated reading order above, with

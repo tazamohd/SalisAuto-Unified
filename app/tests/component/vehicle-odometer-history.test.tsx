@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, type CollectionKey, seedFixtureRows, type Collection } from '@/data/repository'
+import { repository, type CollectionKey, type Collection } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 
 /** The vehicle screen's odometer history (CC-04).

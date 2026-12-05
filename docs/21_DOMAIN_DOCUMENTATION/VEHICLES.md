@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-11-21
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-04
 
 ## Purpose and scope
 
@@ -178,8 +178,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | explicit | — | 1 |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 22 |
-| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 31 |
+| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 23 |
+| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 32 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 3 |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 9 |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 7 |
@@ -194,13 +194,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicles/bulk-update` | vehicles:? | generated | — | 4 |
 | GET | `/api/v1/vehicles/export` | vehicles:? | generated | — | 9 |
 | GET | `/api/v1/vehicles/tyres/summary` | vehicles:v | explicit | — | 1 |
-| POST | `/api/v1/vin/decode` | vehicles:c | explicit | — | 1 |
+| POST | `/api/v1/vin/decode` | vehicles:c | explicit | — | 2 |
 | GET | `/api/v1/vin/decodes` | vehicles:? | generated | — | 1 |
-| GET | `/api/v1/vin/decodes/:id` | vehicles:? | generated | — | 1 |
+| GET | `/api/v1/vin/decodes/:id` | vehicles:? | generated | — | 2 |
 | GET | `/api/v1/vin/decodes/:id/history` | vehicles:v | explicit | — | **0** |
 | POST | `/api/v1/vin/decodes/:id/save-to-vehicle` | vehicles:e | explicit | — | 1 |
-| GET | `/api/v1/vin/decodes/export` | vehicles:? | generated | — | 1 |
-| GET | `/api/v1/vin/decodes/summary` | vehicles:v | explicit | — | 1 |
+| GET | `/api/v1/vin/decodes/export` | vehicles:? | generated | — | 2 |
+| GET | `/api/v1/vin/decodes/summary` | vehicles:v | explicit | — | 2 |
 
 ## Business rules
 

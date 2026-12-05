@@ -421,7 +421,18 @@ export function DataTable<TRow>({
                   <tr
                     key={key}
                     data-testid="data-table-row"
-                    onClick={onRowClick ? () => onRowClick(row) : undefined}
+                    /* A click on a control inside the row is that control's
+                     * click: a link in a cell must not also open the row, or
+                     * the row's destination would replace the link's. */
+                    onClick={
+                      onRowClick
+                        ? (event: React.MouseEvent<HTMLTableRowElement>) => {
+                            const target = event.target as HTMLElement | null
+                            if (target?.closest('a, button, input, select, textarea, [role="button"]')) return
+                            onRowClick(row)
+                          }
+                        : undefined
+                    }
                     onKeyDown={
                       onRowClick
                         ? (event: KeyboardEvent<HTMLTableRowElement>) => {

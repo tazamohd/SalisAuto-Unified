@@ -3,9 +3,17 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Search } from '@/components/ui/Search'
 import { StatusChip } from '@/components/ui/StatusChip'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import {
+  MobileCardHeader,
+  MobileCardRow,
+  MobileFilterDrawer,
+  MobilePageHeader,
+  MobileTotals,
+} from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { financeStatements, type AccountActivityLine, type AccountActivityReport } from '@/data/repository'
+import { formatSar } from '@/components/ui/Money'
 import { fromHalalas } from '@/screens/finance/money'
 import { AccountingMenu, ACCOUNTING_DASHBOARD_ROUTE } from './AccountingMenu'
 import { NotTrackedNote, PeriodNote, PeriodPicker, ReportState, usePeriodChoice } from './PeriodControls'
@@ -48,6 +56,7 @@ function matches(line: AccountActivityLine, needle: string): boolean {
 
 export function PartnersCurrentAccount() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
   const { choice, setChoice, query } = usePeriodChoice()
   const report = useAccountActivity('Equity', query)
   const data = report.data
@@ -76,7 +85,24 @@ export function PartnersCurrentAccount() {
     downloadCsv('partners-current-account.csv', csv)
   }
 
-  const header = (
+  const statementActions = financeStatements ? (
+    <>
+      <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} />
+      <ExportPrintActions onExport={exportRows} exportDisabled={!data || lines.length === 0} />
+    </>
+  ) : null
+
+  /* The breadcrumb, the 34/40 title and a period picker beside an export
+   * pair do not fit one 390px line. On a phone the title is the compact
+   * one and the period and export controls live in its filter drawer. */
+  const header = isMobile ? (
+    <MobilePageHeader
+      icon="Users"
+      title="Partners' Current Account"
+      subtitle={t('Statement of account · Equity accounts')}
+      actions={statementActions ? <MobileFilterDrawer label="Filters">{statementActions}</MobileFilterDrawer> : null}
+    />
+  ) : (
     <PageHeader
       title="Partners' Current Account"
       titleEn="Partners' Current Account"
@@ -86,14 +112,7 @@ export function PartnersCurrentAccount() {
         { label: 'Reports' },
         { label: "Partners' Current Account" },
       ]}
-      secondaryActions={
-        financeStatements ? (
-          <>
-            <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} />
-            <ExportPrintActions onExport={exportRows} exportDisabled={!data || lines.length === 0} />
-          </>
-        ) : null
-      }
+      secondaryActions={statementActions}
     />
   )
 
@@ -134,6 +153,17 @@ export function PartnersCurrentAccount() {
       />
       {data ? (
         <>
+          {isMobile ? (
+            <MobileTotals
+              label="Totals"
+              items={[
+                { label: 'Opening Balance', value: formatSar(fromHalalas(data.totals.openingHalalas)) },
+                { label: 'Closing Balance', value: formatSar(fromHalalas(data.totals.closingHalalas)) },
+                { label: 'Debits', value: formatSar(fromHalalas(data.totals.debitHalalas)) },
+                { label: 'Credits', value: formatSar(fromHalalas(data.totals.creditHalalas)) },
+              ]}
+            />
+          ) : null}
           <div className="flex flex-wrap items-center gap-2">
             <Search
               value={search}
@@ -142,8 +172,12 @@ export function PartnersCurrentAccount() {
               placeholder={t('Search journal items')}
               className="min-w-0 flex-[1_1_280px]"
             />
-            <StatusChip tone="progress">{t('Equity accounts')}</StatusChip>
-            <StatusChip tone="progress">{t('Posted entries only')}</StatusChip>
+            {isMobile ? null : (
+              <>
+                <StatusChip tone="progress">{t('Equity accounts')}</StatusChip>
+                <StatusChip tone="progress">{t('Posted entries only')}</StatusChip>
+              </>
+            )}
           </div>
           <PeriodNote period={data.period} />
           {!data.partnerAccountsTracked ? (
