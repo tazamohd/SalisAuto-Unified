@@ -183,6 +183,7 @@ import {
   createMessageLedger,
   createSmsSender,
   messagingTransportFor,
+  smsgateClient,
   twilioClient,
   unifonicClient,
   type MessagingTransport,
@@ -563,13 +564,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const partsCatalog = deps.partsCatalog ?? partsCatalogFor(integrationConfig)
   const vinService = deps.vinService ?? vinServiceFor(integrationConfig)
   const messageLedger = createMessageLedger(deps.db, integrationConfig.MESSAGING_PER_NUMBER_PER_HOUR)
-  /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp)
-   * or Twilio (SMS only). Both are live-only and refuse with 503 when their
-   * credentials are missing, never a simulated send. */
+  /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp),
+   * Twilio (SMS only) or SMSGate (SMS only), the self-hosted test gateway.
+   * All three are live-only and refuse with 503 when their credentials are
+   * missing, never a simulated send. */
   const unifonic = integrationConfig.messagingConfigured
     ? integrationConfig.MESSAGING_TRANSPORT === 'twilio'
       ? twilioClient(integrationConfig)
-      : unifonicClient(integrationConfig)
+      : integrationConfig.MESSAGING_TRANSPORT === 'smsgate'
+        ? smsgateClient(integrationConfig)
+        : unifonicClient(integrationConfig)
     : null
   const messagingTransport =
     deps.messagingTransport ??
@@ -578,9 +582,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const paymentGateway = deps.paymentGateway ?? paymentGatewayFor(integrationConfig)
   const pushTransport = deps.pushTransport ?? pushTransportFor(integrationConfig)
 
-  /* `OTP_TRANSPORT=live` delivers through the providers above — phone codes by
-   * Unifonic, email codes and recovery links by SMTP — each only when its own
-   * provider is configured. */
+  /* `OTP_TRANSPORT=live` delivers through the transports above — phone codes by
+   * the SMS transport, email codes and recovery links by SMTP — each only when
+   * its own provider is configured. */
   const liveTransport = liveOtpTransport({
     sms: unifonic ? createSmsSender(integrationConfig, unifonic, messageLedger) : null,
     email: emailSender,
