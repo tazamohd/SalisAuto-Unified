@@ -94,6 +94,7 @@ export async function cloneEstimate(
       customer_signature_channel: null,
       customer_signature_challenge_id: null,
       customer_signed_by_user_id: null,
+      customer_signed_by_name: null,
       customer_signature_note: null,
       customer_signature_method: null,
       version: 1,
@@ -116,6 +117,7 @@ export interface SignatureState {
   customer_signature_channel: string | null
   customer_signature_challenge_id: string | null
   customer_signed_by_user_id: string | null
+  customer_signed_by_name: string | null
   customer_signature_note: string | null
   customer_signature_method: string | null
 }
@@ -125,7 +127,7 @@ export function signatureState(handle: DbHandle, id: string): Promise<SignatureS
     one<SignatureState>(
       tx,
       sql`select status, approved_by, customer_signed_at, customer_signature_channel, customer_signature_challenge_id,
-                 customer_signed_by_user_id, customer_signature_note, customer_signature_method
+                 customer_signed_by_user_id, customer_signed_by_name, customer_signature_note, customer_signature_method
             from estimates where id = ${id}`,
     ),
   )

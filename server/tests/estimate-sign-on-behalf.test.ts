@@ -5,8 +5,8 @@
  *    - owner, manager and service advisor may record it (`signonbehalf:c`);
  *      technician, front desk, accountant and the customer may not (403);
  *    - the note is required, trimmed and at least ten characters (400);
- *    - the signature names who, why and how, on the estimate and in the
- *      audit row whose reason is the note — and it is never the shop's
+ *    - the signature names who (id and display name, also on the estimate
+ *      read), why and how, on the estimate and in the audit row whose reason is the note — and it is never the shop's
  *      approval: `status` and `approved_by` do not move;
  *    - rejected, expired, draft and already-signed estimates are refused, and
  *      an estimate in another branch is a 404 to a branch-scoped advisor;
@@ -84,7 +84,12 @@ beforeAll(async () => {
   await asOrg(handle, SEED.orgId, async (tx) => {
     for (const [key, id] of Object.entries(STAFF)) {
       const role = (key === 'manager2' ? 'manager' : key === 'advisorElsewhere' ? 'advisor' : key) as RoleId
-      await insertUser(tx, { id, role, branchId: key === 'advisorElsewhere' ? SEED.secondBranchId : SEED.mainBranchId })
+      await insertUser(tx, {
+        id,
+        role,
+        name: `Signer ${key}`,
+        branchId: key === 'advisorElsewhere' ? SEED.secondBranchId : SEED.mainBranchId,
+      })
     }
   })
 }, 120_000)
@@ -106,8 +111,18 @@ describe('who may sign on the customer’s behalf', () => {
     expect(state.customer_signed_at).not.toBeNull()
     expect(state.customer_signature_channel).toBe('staff_on_behalf')
     expect(state.customer_signed_by_user_id).toBe(STAFF[role])
+    expect(state.customer_signed_by_name).toBe(`Signer ${role}`)
     expect(state.customer_signature_note).toBe(NOTE)
     expect(state.customer_signature_method).toBe('in_person')
+
+    /* The estimate read names the signer, for the screen that shows it. */
+    const read = await app.inject({
+      method: 'GET',
+      url: `/api/v1/estimates/${estimate.code}`,
+      headers: { authorization: `Bearer ${await staff('owner')}` },
+    })
+    expect(read.statusCode, read.body).toBe(200)
+    expect(read.json()).toMatchObject({ customerSignedByUserId: STAFF[role], customerSignedByName: `Signer ${role}` })
     /* Never the shop's approval. */
     expect(state.status).toBe('sent')
     expect(state.approved_by).toBeNull()
@@ -292,11 +307,18 @@ describe('the database', () => {
       await attempt(sql`customer_signed_at = now(), customer_signature_channel = 'staff_on_behalf', customer_signature_note = ${NOTE}`),
     ).toBe('23514')
     expect(await attempt(sql`customer_signed_at = now(), customer_signature_channel = 'sms', customer_signature_note = ${NOTE}`)).toBe('23514')
+    /* The name travels with the signer: required on-behalf, absent otherwise. */
+    expect(
+      await attempt(
+        sql`customer_signed_at = now(), customer_signature_channel = 'staff_on_behalf', customer_signed_by_user_id = ${STAFF.owner}, customer_signature_note = ${NOTE}`,
+      ),
+    ).toBe('23514')
+    expect(await attempt(sql`customer_signed_at = now(), customer_signature_channel = 'sms', customer_signed_by_name = 'Someone'`)).toBe('23514')
     expect(await attempt(sql`customer_signature_channel = 'carrier_pigeon'`)).toBe('23514')
     /* A signer who is no account of this organization (0173's FK). */
     expect(
       await attempt(
-        sql`customer_signed_at = now(), customer_signature_channel = 'staff_on_behalf', customer_signed_by_user_id = '01JENOSUCHUSER000000000001', customer_signature_note = ${NOTE}`,
+        sql`customer_signed_at = now(), customer_signature_channel = 'staff_on_behalf', customer_signed_by_user_id = '01JENOSUCHUSER000000000001', customer_signed_by_name = 'Nobody', customer_signature_note = ${NOTE}`,
       ),
     ).toBe('23503')
   })

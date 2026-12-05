@@ -66,12 +66,16 @@ const PIN = '4826'
 let deviceToken = ''
 let phoneSeq = 600
 
-function call(method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, bearer?: string, body?: unknown) {
+const IPHONE_SAFARI =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'
+
+function call(method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, bearer?: string, body?: unknown, userAgent?: string) {
   return app.inject({
     method,
     url: `/api/v1${url}`,
     headers: {
       ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
+      ...(userAgent ? { 'user-agent': userAgent } : {}),
       ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
     },
     ...(body !== undefined ? { payload: JSON.stringify(body) } : {}),
@@ -323,6 +327,58 @@ describe('PIN sign-in', () => {
     expect((await call('POST', '/auth/customer/pin/sign-in', undefined, { deviceToken: fresh, pin: PIN })).statusCode).toBe(401)
     expect((await call('POST', '/auth/customer/pin/sign-in', undefined, { deviceToken: fresh, pin: '135790' })).statusCode).toBe(200)
     deviceToken = fresh
+  })
+})
+
+describe('the trusted-device list', () => {
+  type Listed = { id: string; label: string; createdAt: string; lastUsedAt: string | null; expiresAt: string }
+  const list = async (bearer: string) => {
+    const response = await call('GET', '/auth/customer/pin/devices', bearer)
+    expect(response.statusCode, response.body).toBe(200)
+    return (response.json() as { devices: Listed[] }).devices
+  }
+
+  it('lists the caller’s own active devices — label, dates — and never the token or its digest', async () => {
+    const bearer = await ahmedToken()
+    const { challengeId, code } = await pinCode(bearer)
+    const trusted = await call('POST', '/auth/customer/pin/devices', bearer, { challengeId, code }, IPHONE_SAFARI)
+    expect(trusted.statusCode, trusted.body).toBe(201)
+    const token = (trusted.json() as { deviceToken: string }).deviceToken
+    expect((await call('POST', '/auth/customer/pin/sign-in', undefined, { deviceToken: token, pin: '135790' })).statusCode).toBe(200)
+
+    const response = await call('GET', '/auth/customer/pin/devices', bearer)
+    const devices = (response.json() as { devices: Listed[] }).devices
+    expect(devices.length).toBeGreaterThanOrEqual(2)
+    const newest = devices[0] as Listed
+    expect(Object.keys(newest).sort()).toEqual(['createdAt', 'expiresAt', 'id', 'label', 'lastUsedAt'])
+    expect(newest.label).toBe('Safari on iOS')
+    expect(newest.lastUsedAt).not.toBeNull()
+    expect(response.body).not.toContain(token)
+    expect(response.body).not.toMatch(/[0-9a-f]{64}/)
+  })
+
+  it('revokes one of the caller’s own devices; that token then signs in to nothing', async () => {
+    const bearer = await ahmedToken()
+    const { challengeId, code } = await pinCode(bearer)
+    const token = ((await call('POST', '/auth/customer/pin/devices', bearer, { challengeId, code })).json() as { deviceToken: string }).deviceToken
+    const target = (await list(bearer))[0] as Listed
+
+    expect((await call('DELETE', `/auth/customer/pin/devices/${target.id}`, bearer)).statusCode).toBe(204)
+    expect((await list(bearer)).map((d) => d.id)).not.toContain(target.id)
+    expect((await call('POST', '/auth/customer/pin/sign-in', undefined, { deviceToken: token, pin: '135790' })).statusCode).toBe(401)
+    expect((await call('DELETE', `/auth/customer/pin/devices/${target.id}`, bearer)).statusCode).toBe(404)
+    /* The current device is untouched. */
+    expect((await call('POST', '/auth/customer/pin/sign-in', undefined, { deviceToken, pin: '135790' })).statusCode).toBe(200)
+  })
+
+  it('is the account’s own: another customer sees none and cannot revoke one (404); staff get 403', async () => {
+    const mine = (await list(await ahmedToken()))[0] as Listed
+    expect(await list(await fatimaToken())).toEqual([])
+    expect((await call('DELETE', `/auth/customer/pin/devices/${mine.id}`, await fatimaToken())).statusCode).toBe(404)
+    expect((await list(await ahmedToken())).map((d) => d.id)).toContain(mine.id)
+    expect((await call('DELETE', '/auth/customer/pin/devices/not-a-ulid', await ahmedToken())).statusCode).toBe(404)
+    expect((await call('GET', '/auth/customer/pin/devices', await advisorToken())).statusCode).toBe(403)
+    expect((await call('DELETE', `/auth/customer/pin/devices/${mine.id}`, await advisorToken())).statusCode).toBe(403)
   })
 })
 
