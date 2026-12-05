@@ -1748,7 +1748,9 @@ const EXPECTED_REDIRECTS = {
  *  would be asserting the runner's load time, so the walk skips the landing
  *  check for these and the dedicated check further down does it properly, by
  *  waiting for the URL. */
-const TIMED_REDIRECTS = new Set(['/splash'])
+const TIMED_REDIRECTS = {
+  '/splash': '/welcome',
+}
 
 /** Built screens whose registry shell does not exist yet, so they render inside
  *  the operational shell today. Tracked rather than tolerated: the list may
@@ -1993,7 +1995,7 @@ const recordExternalFailure = (url, error) => {
     }, PENDING_MARKER)
 
     const destination = EXPECTED_REDIRECTS[entry.route] ?? entry.route
-    if (!TIMED_REDIRECTS.has(entry.route) && rendered.route !== destination) {
+    if (!(entry.route in TIMED_REDIRECTS) && rendered.route !== destination) {
       problems.push(`landed on ${rendered.route}, expected ${destination}`)
     }
 
@@ -2459,7 +2461,7 @@ const recordExternalFailure = (url, error) => {
 // address as soon as the route renders and cannot wait on a timer.
 for (const [role, destination] of [
   ['owner', '/dashboard'],
-  [null, '/welcome'],
+  [null, TIMED_REDIRECTS['/splash']],
 ]) {
   const context = await newContext(browser)
   await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
