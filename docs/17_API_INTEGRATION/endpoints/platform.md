@@ -20,13 +20,13 @@
 | POST | `/api/v1/auth/2fa/enrol` | — | public | — | — | 3 | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/2fa/recovery-codes` | — | token | — | — | — | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/2fa/verify` | — | public | — | — | 3 | `server/src/auth/factor-routes.ts` |
-| POST | `/api/v1/auth/biometric/challenge` | — | public | — | — | 3 | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/biometric/challenge` | — | public | — | — | 4 | `server/src/auth/factor-routes.ts` |
 | GET | `/api/v1/auth/biometric/credentials` | — | token | — | — | 1 | `server/src/auth/factor-routes.ts` |
 | DELETE | `/api/v1/auth/biometric/credentials/:id` | — | token | — | — | — | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/biometric/enrol` | — | public | — | — | 3 | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/biometric/enrol/verify` | — | token | — | — | 2 | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/biometric/punch-challenge` | — | token | — | — | — | `server/src/auth/factor-routes.ts` |
-| POST | `/api/v1/auth/biometric/verify` | — | public | — | — | 2 | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/biometric/verify` | — | public | — | — | 3 | `server/src/auth/factor-routes.ts` |
 | DELETE | `/api/v1/auth/customer/pin` | — | token | — | — | — | `server/src/auth/customer-pin-routes.ts` |
 | GET | `/api/v1/auth/customer/pin` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
 | PUT | `/api/v1/auth/customer/pin` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |

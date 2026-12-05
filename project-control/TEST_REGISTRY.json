@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1082,
-    "cases": 10592,
+    "suites": 1087,
+    "cases": 10637,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7792,
+      "UNIT_OR_API": 7837,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -11815,6 +11815,205 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-PROFILE-TEST-TSX",
+      "file": "app/tests/component/otp-alternatives-profile.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SigningSecurityCard — PIN",
+        "SigningSecurityCard — passkeys"
+      ],
+      "cases": [
+        "asks for a fresh code before it shows the PIN form",
+        "keeps Save PIN disabled until the code is in and the PIN is 4 to 6 digits typed twice",
+        "saves with the code and challenge, and keeps the trusted-device token",
+        "shows the server’s refusal of a wrong code and keeps the form",
+        "shows the trusted-device count and whether this device is one, without inventing a list",
+        "offers to forget the device token held here, locally",
+        "lists the saved passkeys and removes one after a confirmation",
+        "says so when there are none"
+      ],
+      "caseCount": 8,
+      "touches": [],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-PUBLIC-LINK-TEST-TSX",
+      "file": "app/tests/component/otp-alternatives-public-link.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "EstimateApproval — the public link signs with a one-time code only"
+      ],
+      "cases": [
+        "offers the code and no passkey, PIN or method choice"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-approval",
+          "norm": "estimate-approval"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-SIGNIN-TEST-TSX",
+      "file": "app/tests/component/otp-alternatives-signin.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Login — passkey",
+        "Login — PIN"
+      ],
+      "cases": [
+        "offers a passkey beside the code and password forms",
+        "does not offer a passkey in a browser that cannot run one",
+        "signs in with the server’s challenge and assertion and lands on the role’s page",
+        "says the check was cancelled and signs nobody in",
+        "says passkeys are unavailable when the deployment has no relying party",
+        "is not offered on a device that was never trusted",
+        "is offered on a trusted device, validates the PIN and sends the device token with it",
+        "refuses with one sentence and clears the PIN",
+        "forgets the device on request, which hides the PIN option"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/auth/providers",
+          "norm": "auth/providers"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal",
+          "norm": "customer-portal"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/auth/biometric/challenge",
+          "norm": "auth/biometric/challenge"
+        },
+        {
+          "method": null,
+          "path": "/auth/biometric/verify",
+          "norm": "auth/biometric/verify"
+        },
+        {
+          "method": null,
+          "path": "/auth/me",
+          "norm": "auth/me"
+        },
+        {
+          "method": null,
+          "path": "/auth/customer/pin/sign-in",
+          "norm": "auth/customer/pin/sign-in"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-SIGNING-TEST-TSX",
+      "file": "app/tests/component/otp-alternatives-signing.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerApproval — choosing how to sign",
+        "CustomerApproval — how it was signed",
+        "Sign on the customer’s behalf"
+      ],
+      "cases": [
+        "offers a code, a passkey and a PIN to a signed-in customer, and the code stays the default",
+        "offers the code only to staff, who are not the customer",
+        "shows shop approval and customer signature as separate states and keeps signing open",
+        "keeps Sign with PIN disabled until the PIN is 4 to 6 digits, then signs against the shown total",
+        "keeps only digits and at most six of them in the PIN field",
+        "says the attempts left after a wrong PIN, and clears the field",
+        "says when the PIN is locked, in minutes",
+        "signs with a passkey through the device step and the server",
+        "shows a refused passkey as a plain sentence and signs nothing",
+        "shows the note and the way the customer agreed for a signature a staff member recorded",
+        "needs a note of 10 to 500 characters, counts live, and says it is not shop approval",
+        "refuses a note over 500 characters",
+        "sends the trimmed note and the chosen method, then closes",
+        "leaves the method out when none is chosen",
+        "keeps the dialog open and shows the server’s refusal"
+      ],
+      "caseCount": 15,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-approval",
+          "norm": "customer-approval"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "advisor",
+        "technician",
+        "owner",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-SIGNUP-TEST-TSX",
+      "file": "app/tests/component/otp-alternatives-signup.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Customer sign-up — the optional PIN",
+        "Customer sign-up — the optional passkey"
+      ],
+      "cases": [
+        "is optional: the code alone verifies, with the session asked for and no PIN sent",
+        "refuses a PIN that is not 4 to 6 digits, or not typed twice the same, before sending anything",
+        "sends the PIN with the code and keeps the device token it is given",
+        "falls back to the old hand-over to sign-in when the server opens no session",
+        "can be skipped, and skipping lands on the portal with nothing enrolled",
+        "can be completed: the passkey is saved, then Continue lands on the portal",
+        "stays on the step with a plain sentence when the device step fails",
+        "says passkeys are unavailable when the server refuses with 503",
+        "is not offered when the browser has no WebAuthn",
+        "is not offered when the server says no relying party is configured"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-register",
+          "norm": "customer-register"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal",
+          "norm": "customer-portal"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-PACK-AA-BI-TEST-TSX",
       "file": "app/tests/component/pack-aa-bi.test.tsx",
       "kind": "UNIT_OR_API",
@@ -15798,12 +15997,14 @@
         "keeps Verify and sign disabled for a code shorter than the server accepts",
         "says the link carries no estimate rather than offering a signature for nothing",
         "shows the real customer, vehicle and server-computed total for the linked estimate",
-        "refuses to sign an already-decided estimate, regardless of OTP configuration",
+        "refuses to sign an estimate the customer has already signed, regardless of OTP configuration",
+        "keeps the signing step open after the shop approved but the customer has not signed",
+        "refuses to sign a declined estimate",
         "refuses to sign an expired estimate",
         "treats an id the server does not have as no estimate at all",
         "still offers the signature step when the details failed to load for another reason"
       ],
-      "caseCount": 23,
+      "caseCount": 25,
       "touches": [
         {
           "method": null,

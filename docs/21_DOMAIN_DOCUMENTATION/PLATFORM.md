@@ -109,13 +109,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/auth/2fa/enrol` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/2fa/recovery-codes` | — | explicit | — | **0** |
 | POST | `/api/v1/auth/2fa/verify` | — | explicit | — | 3 |
-| POST | `/api/v1/auth/biometric/challenge` | — | explicit | — | 3 |
+| POST | `/api/v1/auth/biometric/challenge` | — | explicit | — | 4 |
 | GET | `/api/v1/auth/biometric/credentials` | — | explicit | — | 1 |
 | DELETE | `/api/v1/auth/biometric/credentials/:id` | — | explicit | — | **0** |
 | POST | `/api/v1/auth/biometric/enrol` | — | explicit | — | 3 |
 | POST | `/api/v1/auth/biometric/enrol/verify` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/biometric/punch-challenge` | — | explicit | — | **0** |
-| POST | `/api/v1/auth/biometric/verify` | — | explicit | — | 2 |
+| POST | `/api/v1/auth/biometric/verify` | — | explicit | — | 3 |
 | DELETE | `/api/v1/auth/customer/pin` | — | explicit | — | **0** |
 | GET | `/api/v1/auth/customer/pin` | — | explicit | — | 1 |
 | PUT | `/api/v1/auth/customer/pin` | — | explicit | — | 1 |
