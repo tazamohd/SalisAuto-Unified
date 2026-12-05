@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
 import { TechnicianAppHome } from '@/screens/portals/technician/TechnicianAppHome'
-import { repository, removeFixtureRows, seedFixtureRows, type JobRow } from '@/data/repository'
+import { repository, type JobRow } from '@/data/repository'
+import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 
 /** The technician's phone home, `TechnicianPortal.dc.html`.

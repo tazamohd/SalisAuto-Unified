@@ -9,18 +9,8 @@ import { bestQuotation } from '@/screens/network/parts-network/quotations-parts'
 import { PartDetail, suppliersFromLines } from '@/screens/parts/PartDetail'
 import type { ProcurementApi } from '@/screens/network/Procurement'
 import type { MovementApi } from '@/screens/feature/inventory/transport'
-import {
-  repository,
-  RepositoryError,
-  seedFixtureRows,
-  type PartRequest,
-  type PartRequestsApi,
-  type PartsNetworkApi,
-  type PartsNetworkQuotationRow,
-  type PartsNetworkRequestRow,
-  type PurchaseOrderLineRow,
-  type PurchaseOrderRow,
-} from '@/data/repository'
+import { repository, RepositoryError, type PartRequest, type PartRequestsApi, type PartsNetworkApi, type PartsNetworkQuotationRow, type PartsNetworkRequestRow, type PurchaseOrderLineRow, type PurchaseOrderRow } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { shapeQuotation, shapeRequest } from '@/data/repository/parts-network-shape'
 import type { RoleId } from '@/data/types'
 import { renderWithProviders } from './helpers/render'

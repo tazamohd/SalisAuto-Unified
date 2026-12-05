@@ -377,7 +377,7 @@ function TemplatePane({ template, statusBadge, kindLine, mayEdit, onEdit, onBran
         </span>
         {blanks.length > 0 ? (
           <p role="note" className="m-0 flex items-start gap-1.5 text-[12.5px] font-semibold text-salis-orange">
-            <Icon name="TriangleAlert" size={14} className="mt-0.5 flex-shrink-0" />
+            <Icon name="AlertTriangle" size={14} className="mt-0.5 flex-shrink-0" />
             <span>
               {t('Parts in square brackets still to replace with your own terms:')}{' '}
               <span dir="ltr" className="font-mono">{blanks.length}</span>
