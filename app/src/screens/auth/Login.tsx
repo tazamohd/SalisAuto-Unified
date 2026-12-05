@@ -16,6 +16,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { destinationFor } from '@/data/rbac'
 import { BrandLogoOnNavy } from '@/components/shell/BrandLogo'
+import { AlternativeSignIn } from './AlternativeSignIn'
 import { AuthBrandPanel, BrandFeature } from './AuthBrandPanel'
 import { EnglishPair } from './EnglishPair'
 import { emailFromState, returnPathFromState, storedRegion } from './firstRun'
@@ -662,6 +663,10 @@ export function Login() {
               </p>
             </form>
           )}
+
+          {/* A passkey, and a PIN on a device already trusted for it: beside the
+              code and the password, never in place of them. */}
+          <AlternativeSignIn returnTo={returnTo} />
 
           {/* The board keeps this on a white bar against the page's tinted
               background, centred, below the scrolling form. */}
