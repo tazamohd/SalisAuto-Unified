@@ -13,6 +13,7 @@
  */
 import { z } from 'zod'
 import { email, nonEmpty, phone, ulid } from '../primitives'
+import { newCustomerPin } from './customer-signature'
 
 export const publicLeadCreate = z
   .object({
@@ -75,14 +76,15 @@ export const publicCustomerVerify = z
     phone,
     code: nonEmpty.max(16),
     /** Optional, and only acted on when the code verifies: open a session in
-     *  the same answer, so the new customer can enrol a passkey straight away
-     *  without a second code. Omitted, the answer is `{ verified: true }` as
+     *  the same answer, so the new customer is signed in without a second
+     *  step. (Enrolling a passkey from that session still takes a fresh code
+     *  from `/auth/customer/pin/request-otp`, as every customer enrolment does.) Omitted, the answer is `{ verified: true }` as
      *  it always was. */
     signIn: z.boolean().optional(),
     /** Optional 4–6 digit PIN, stored (hashed) only when the code verifies.
      *  Setting it here also trusts this device for PIN sign-in, and implies
      *  `signIn`. */
-    pin: z.string().regex(/^\d{4,6}$/, 'A PIN is 4 to 6 digits.').optional(),
+    pin: newCustomerPin.optional(),
   })
   .strict()
 export type PublicCustomerVerify = z.infer<typeof publicCustomerVerify>
