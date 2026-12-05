@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { formatDate } from '@/lib/format'
+import { DATE_TIME, formatDate } from '@/lib/format'
 import { useSearchParams } from 'react-router'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -16,6 +16,10 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useEntity, type RowOf } from '@/data/useCollection'
 import { useQuery } from '@tanstack/react-query'
 import { approvalLinks, estimateOtp, RepositoryError, type ApprovalLinkIssued } from '@/data/repository'
+import { signingApi } from '@/lib/customerSigning'
+import { PasskeySigner, PinSigner } from './PasskeyPinSigner'
+import { SignatureRecord, type SignatureFields } from './SignatureRecord'
+import { SignOnBehalfAction } from './SignOnBehalfDialog'
 import { useSession } from '@/providers/SessionProvider'
 import {
   fetchEstimateLines,
@@ -29,7 +33,7 @@ import {
  *  fixture row carries only the pre-formatted `amount`, so every added
  *  field is optional and the totals fall back to the grand total alone —
  *  the same degradation `EstimateDetail` uses for the same record. */
-type Estimate = RowOf<'estimates'> & {
+type Estimate = RowOf<'estimates'> & SignatureFields & {
   _id?: string
   totalHalalas?: number
   subtotalHalalas?: number
@@ -184,7 +188,7 @@ function MissingEstimateLink({ id }: { id?: string }) {
  *  estimate" (nothing to sign). */
 export function CustomerApproval() {
   const { t, rtl, language } = usePreferences()
-  const { can } = useSession()
+  const { can, role } = useSession()
   const isMobile = useIsMobile()
   const [params] = useSearchParams()
   const estimateId = params.get('estimate') ?? undefined
@@ -222,16 +226,30 @@ export function CustomerApproval() {
     return estimate.totalHalalas != null ? estimate.totalHalalas / 100 : parseSar(estimate.amount)
   }, [estimate])
 
-  const decided = estimate?.status === 'approved' || estimate?.status === 'rejected'
+  /* The shop's approval and the customer's signature are two facts, shown and
+   * gated separately: the shop may approve the spend before the customer has
+   * signed, and the signing step stays open until `customerSignedAt` is set
+   * (unless the estimate is rejected or expired). */
+  const shopApproved = estimate?.status === 'approved'
+  const rejected = estimate?.status === 'rejected'
+  const customerSigned = Boolean(estimate?.customerSignedAt)
+  const linkClosed = shopApproved || rejected
   const expired = Boolean(
-    estimate?.validUntil && new Date(estimate.validUntil).getTime() < Date.now(),
+    estimate?.status === 'expired' ||
+      (estimate?.validUntil && new Date(estimate.validUntil).getTime() < Date.now()),
   )
 
   /* The id to sign against: the estimate's own id once resolved, else the id
    * the link carried — the OTP endpoints take either (ULID or code) and
    * resolve it server-side themselves. */
   const otpTarget = ref ?? estimateId
-  const otpReady = Boolean(estimateOtp) && Boolean(otpTarget) && !decided && !expired
+  const signable = !rejected && !expired && !customerSigned
+  const otpReady = Boolean(estimateOtp) && Boolean(otpTarget) && signable
+  /* A signed-in customer may sign with a passkey or PIN as well as a code. The
+   * public approval link is a different screen (`EstimateApproval`) and offers
+   * the code only, which is what the server accepts there. */
+  const [method, setMethod] = useState<'otp' | 'passkey' | 'pin'>('otp')
+  const altMethods = role === 'customer' && signingApi !== null
   const [otp, setOtp] = useState<OtpState>({ kind: 'idle' })
   const [code, setCode] = useState('')
   /* The challenge the code answers. The server binds each approval code to
@@ -324,7 +342,7 @@ export function CustomerApproval() {
    * ask for the code, then verify it. Both act on the same OTP state above. */
   const answering =
     otp.kind === 'sent' || otp.kind === 'verifying' || (otp.kind === 'rejected' && otp.reason === 'wrong_code')
-  const showBar = otpReady && otp.kind !== 'verified'
+  const showBar = otpReady && otp.kind !== 'verified' && method === 'otp'
 
   /* ── the shared panels ───────────────────────────────────────────────────
    *
@@ -406,7 +424,7 @@ export function CustomerApproval() {
               <option value="whatsapp">{t('WhatsApp')}</option>
               <option value="sms">{t('SMS')}</option>
             </select>
-            <Button size="sm" onClick={() => void sendApprovalLink()} disabled={!approvalLinks || !ref || sendingLink || decided || expired}>
+            <Button size="sm" onClick={() => void sendApprovalLink()} disabled={!approvalLinks || !ref || sendingLink || linkClosed || expired}>
               <Icon name="Send" size={13} />
               {t(sendingLink ? 'Sending...' : 'Send approval link')}
             </Button>
@@ -436,19 +454,52 @@ export function CustomerApproval() {
         </div>
       ) : null}
 
-      {decided ? (
-        <div
-          className={
-            'mt-2 flex items-center gap-2 rounded-lg p-2.5 text-xs font-semibold ' +
-            (estimate?.status === 'approved'
-              ? 'bg-blue-tint text-blue-ink'
-              : 'bg-orange-tint text-orange-ink')
-          }
-        >
-          <Icon name={estimate?.status === 'approved' ? 'CheckCircle' : 'XCircle'} size={14} />
-          {estimate?.status === 'approved'
-            ? t('This estimate has already been approved.')
-            : t('This estimate has already been declined.')}
+      {estimate && !rejected ? (
+        <ul className="m-0 mb-3 flex list-none flex-col gap-2 border-0 border-b border-solid border-border p-0 pb-3 pt-1">
+          <li className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-heading">{t('Shop approval')}</span>
+            {shopApproved ? (
+              <StatusChip tone="done" icon={<Icon name="Check" size={12} />}>{t('Approved')}</StatusChip>
+            ) : (
+              <StatusChip tone="attention" icon={<Icon name="Clock" size={12} />}>{t('Waiting')}</StatusChip>
+            )}
+          </li>
+          <li className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-heading">{t('Customer signature')}</span>
+            {customerSigned || otp.kind === 'verified' ? (
+              <StatusChip tone="done" icon={<Icon name="Check" size={12} />}>
+                {t('Signed')}
+                {estimate.customerSignedAt ? (
+                  <>
+                    {' · '}
+                    <span dir="ltr">{formatDate(estimate.customerSignedAt, language, DATE_TIME)}</span>
+                  </>
+                ) : null}
+              </StatusChip>
+            ) : (
+              <StatusChip tone="attention" icon={<Icon name="Clock" size={12} />}>{t('Waiting')}</StatusChip>
+            )}
+          </li>
+        </ul>
+      ) : null}
+
+      {rejected ? (
+        <div className="mt-2 flex items-center gap-2 rounded-lg bg-orange-tint p-2.5 text-xs font-semibold text-orange-ink">
+          <Icon name="XCircle" size={14} className="flex-shrink-0" />
+          <span>{t('This estimate has already been declined.')}</span>
+        </div>
+      ) : customerSigned || otp.kind === 'verified' ? (
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2 rounded-lg bg-blue-tint p-2.5 text-xs font-semibold text-blue-ink">
+            <Icon name="CheckCircle" size={14} className="flex-shrink-0" />
+            <span>{t(customerSigned ? 'This estimate has already been signed by the customer.' : 'Signed and authorised')}</span>
+          </div>
+          <SignatureRecord estimate={estimate ?? {}} className="flex flex-col gap-1 text-xs" />
+          <p className="m-0 text-xs leading-relaxed text-muted">
+            {shopApproved
+              ? t('Approved and signed. The job card moves to repair.')
+              : t('Repair starts once the shop has approved the estimate and the customer has signed it.')}
+          </p>
         </div>
       ) : expired ? (
         <p className="text-xs leading-relaxed text-muted">
@@ -456,61 +507,101 @@ export function CustomerApproval() {
         </p>
       ) : otpReady ? (
         <div className="flex flex-col gap-2.5">
-          <p className="text-xs leading-relaxed text-muted">
-            {t('Enter the one-time code we send you to sign off this estimate.')}
-          </p>
-
-          {otp.kind === 'sent' ||
-          otp.kind === 'verifying' ||
-          (otp.kind === 'rejected' && otp.reason === 'wrong_code') ? (
-            <>
-              {otp.kind === 'sent' ? (
-                <p className="text-xs text-muted">
-                  {t('Code sent to')} <span dir="ltr">{otp.destination}</span>
-                </p>
-              ) : null}
-              <Input
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                inputMode="numeric"
-                aria-label={t('One-time code')}
-                placeholder={t('One-time code')}
-                inputSize="sm"
-                className="font-mono"
-                dir="ltr"
-              />
-            </>
-          ) : null}
-
-          {otp.kind === 'rejected' ? (
-            <p role="alert" className="text-xs text-salis-orange-ink">
-              {rejectionCopy(otp, t)}
+          {shopApproved ? (
+            <p className="m-0 rounded-lg border border-blue-tint-border bg-blue-tint p-2.5 text-xs text-blue-ink">
+              {t('Shop approval is recorded. The customer signature is still required.')}
             </p>
           ) : null}
 
-          {otp.kind === 'verified' ? (
-            <div className="flex items-center gap-2 rounded-lg bg-blue-tint p-2.5 text-xs font-semibold text-blue-ink">
-              <Icon name="CheckCircle" size={14} />
-              {t('Signed and authorised')}
+          {altMethods ? (
+            <div role="radiogroup" aria-label={t('How to sign')} className="flex flex-wrap gap-2">
+              {(
+                [
+                  { key: 'otp', label: 'One-time code', icon: 'Smartphone' },
+                  { key: 'passkey', label: 'Passkey', icon: 'Fingerprint' },
+                  { key: 'pin', label: 'PIN', icon: 'Lock' },
+                ] as const
+              ).map((entry) => (
+                <button
+                  key={entry.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={method === entry.key}
+                  onClick={() => setMethod(entry.key)}
+                  className={
+                    'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-salis-blue ' +
+                    (method === entry.key
+                      ? 'border-salis-blue bg-blue-tint text-blue-ink'
+                      : 'border-border bg-card text-body')
+                  }
+                >
+                  <Icon name={entry.icon} size={13} />
+                  {t(entry.label)}
+                </button>
+              ))}
             </div>
           ) : null}
 
-          {otp.kind === 'unavailable' ? (
-            <div
-              role="note"
-              className="flex items-start gap-2.5 rounded-lg border border-orange-tint-border bg-orange-tint p-2.5"
-            >
-              <Icon name="MessageSquare" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-salis-orange-ink">{t('SMS not connected')}</p>
-                <p className="mt-0.5 text-xs text-body">{otp.message}</p>
-              </div>
-            </div>
-          ) : null}
+          {altMethods && method === 'passkey' && otpTarget ? (
+            <PasskeySigner estimateId={otpTarget} onSigned={() => void estimateQuery.refetch()} />
+          ) : altMethods && method === 'pin' && otpTarget ? (
+            <PinSigner
+              estimateId={otpTarget}
+              totalHalalas={estimate?.totalHalalas}
+              onSigned={() => void estimateQuery.refetch()}
+            />
+          ) : (
+            <>
+              <p className="text-xs leading-relaxed text-muted">
+                {t('Enter the one-time code we send you to sign off this estimate.')}
+              </p>
 
-          {otp.kind === 'error' ? (
-            <p role="alert" className="text-xs text-salis-orange-ink">{otp.message}</p>
-          ) : null}
+              {otp.kind === 'sent' ||
+              otp.kind === 'verifying' ||
+              (otp.kind === 'rejected' && otp.reason === 'wrong_code') ? (
+                <>
+                  {otp.kind === 'sent' ? (
+                    <p className="text-xs text-muted">
+                      {t('Code sent to')} <span dir="ltr">{otp.destination}</span>
+                    </p>
+                  ) : null}
+                  <Input
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    inputMode="numeric"
+                    aria-label={t('One-time code')}
+                    placeholder={t('One-time code')}
+                    inputSize="sm"
+                    className="font-mono"
+                    dir="ltr"
+                  />
+                </>
+              ) : null}
+
+              {otp.kind === 'rejected' ? (
+                <p role="alert" className="text-xs text-salis-orange-ink">
+                  {rejectionCopy(otp, t)}
+                </p>
+              ) : null}
+
+              {otp.kind === 'unavailable' ? (
+                <div
+                  role="note"
+                  className="flex items-start gap-2.5 rounded-lg border border-orange-tint-border bg-orange-tint p-2.5"
+                >
+                  <Icon name="MessageSquare" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-salis-orange-ink">{t('SMS not connected')}</p>
+                    <p className="mt-0.5 text-xs text-body">{otp.message}</p>
+                  </div>
+                </div>
+              ) : null}
+
+              {otp.kind === 'error' ? (
+                <p role="alert" className="text-xs text-salis-orange-ink">{otp.message}</p>
+              ) : null}
+            </>
+          )}
         </div>
       ) : !estimateOtp ? (
         /* No API in this build: the step is shown, disabled, with the
@@ -533,6 +624,12 @@ export function CustomerApproval() {
           )}
         </p>
       )}
+
+      {estimate ? (
+        <div className="mt-3 flex flex-col">
+          <SignOnBehalfAction estimate={estimate} onSigned={() => void estimateQuery.refetch()} />
+        </div>
+      ) : null}
     </Card>
   )
 
