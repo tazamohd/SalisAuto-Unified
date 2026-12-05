@@ -1,6 +1,6 @@
 # Master architecture
 
-**Status:** NORMATIVE · **Owner:** Solution architect · **Scope:** CURRENT unless a section says `TARGET` · **Last reviewed:** 2026-11-30 against `origin/main` 662a8192c5
+**Status:** NORMATIVE · **Owner:** Solution architect · **Scope:** CURRENT unless a section says `TARGET` · **Last reviewed:** 2026-12-03 against `origin/main` 4bb887113
 
 Everything below describes what is in the repository today. Where an intent differs from the implementation it is in the `TARGET` section at the end and labelled as such. An architecture document that describes an intended component in the present tense is worse than no document, because a reader plans against something that does not exist.
 

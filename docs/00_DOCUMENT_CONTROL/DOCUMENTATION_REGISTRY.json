@@ -321,8 +321,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_MAINTENANCE.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 3841,
-      "lines": 49,
+      "bytes": 7866,
+      "lines": 74,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -409,7 +409,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/README.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 3291,
+      "bytes": 3287,
       "lines": 56,
       "type": "GENERATED",
       "archived": false,
@@ -442,7 +442,7 @@
     {
       "path": "01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md",
       "section": "01_EXECUTIVE_STRATEGY",
-      "bytes": 9593,
+      "bytes": 9463,
       "lines": 86,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -871,7 +871,7 @@
     {
       "path": "14_SOLUTION_ARCHITECTURE/MASTER_ARCHITECTURE.md",
       "section": "14_SOLUTION_ARCHITECTURE",
-      "bytes": 14303,
+      "bytes": 14302,
       "lines": 133,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -1520,7 +1520,7 @@
     {
       "path": "19_SECURITY/SECURITY_ARCHITECTURE.md",
       "section": "19_SECURITY",
-      "bytes": 10917,
+      "bytes": 10916,
       "lines": 124,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
