@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
-import { removeFixtureRows, repository, seedFixtureRows } from '@/data/repository'
+import { repository } from '@/data/repository'
+import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { LeadPipeline } from '@/screens/crm/pipeline'
 import { LeadDetail } from '@/screens/crm/LeadDetail'
 import { STAGE_TONE, Tone } from '@/screens/crm/shared'
