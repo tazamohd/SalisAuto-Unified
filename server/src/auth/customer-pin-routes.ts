@@ -22,15 +22,21 @@ import { facts, parse, unavailable } from './routes'
 const STATUS: Record<PinRefused['code'], { status: number; code: string }> = {
   not_customer: { status: 403, code: 'forbidden' },
   no_pin: { status: 409, code: 'conflict' },
+  reset_required: { status: 409, code: 'conflict' },
   no_phone: { status: 400, code: 'bad_request' },
   code_rejected: { status: 401, code: 'unauthenticated' },
+  trivial_pin: { status: 400, code: 'bad_request' },
+}
+
+/** The shared envelope for a `PinRefused`, also used by the passkey
+ *  enrolment route that consumes the same code. */
+export function pinRefusalReply(reply: FastifyReply, request: FastifyRequest, error: PinRefused) {
+  const mapped = STATUS[error.code]
+  return reply.code(mapped.status).send({ error: { code: mapped.code, message: error.message, requestId: request.id } })
 }
 
 function handle(reply: FastifyReply, request: FastifyRequest, error: unknown) {
-  if (error instanceof PinRefused) {
-    const mapped = STATUS[error.code]
-    return reply.code(mapped.status).send({ error: { code: mapped.code, message: error.message, requestId: request.id } })
-  }
+  if (error instanceof PinRefused) return pinRefusalReply(reply, request, error)
   if (error instanceof ResendTooSoon) {
     reply.header('retry-after', String(error.retryAfterSeconds))
     return reply.code(429).send({ error: { code: 'rate_limited', message: error.message, requestId: request.id } })

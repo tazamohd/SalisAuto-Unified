@@ -47,11 +47,19 @@ export class PasskeyRefused extends Error {
   }
 }
 
-async function takeChallenge(tx: Tx, id: string, purpose: string) {
+/** `userId`, when given, is part of the lookup: a challenge issued to someone
+ *  else is not found, so it is not spent by a caller it was never meant for. */
+async function takeChallenge(tx: Tx, id: string, purpose: string, userId?: string) {
   const [row] = await tx
     .select()
     .from(authChallenges)
-    .where(and(eq(authChallenges.id, id), eq(authChallenges.purpose, purpose)))
+    .where(
+      and(
+        eq(authChallenges.id, id),
+        eq(authChallenges.purpose, purpose),
+        userId === undefined ? undefined : eq(authChallenges.userId, userId),
+      ),
+    )
     .limit(1)
     .for('update')
   if (!row || row.usedAt || row.expiresAt.getTime() <= Date.now()) return null
@@ -109,7 +117,7 @@ export function createWebAuthnService(deps: { db: Database; config: AuthConfig; 
       facts: RequestFacts,
     ) {
       ready()
-      const challenge = await withAuthPlane(db, (tx) => takeChallenge(tx, input.challengeId, 'webauthn_register'))
+      const challenge = await withAuthPlane(db, (tx) => takeChallenge(tx, input.challengeId, 'webauthn_register', principal.userId))
       if (!challenge || challenge.userId !== principal.userId || challenge.payload.orgId !== principal.orgId) {
         throw new PasskeyRefused('That registration has expired. Start again.')
       }
@@ -343,7 +351,7 @@ export function createWebAuthnService(deps: { db: Database; config: AuthConfig; 
     ): Promise<{ challengeId: string; credentialId: string; version: number; totalHalalas: number }> {
       ready()
       const found = await withAuthPlane(db, async (tx) => {
-        const challenge = await takeChallenge(tx, input.challengeId, ESTIMATE_SIGN_PURPOSE)
+        const challenge = await takeChallenge(tx, input.challengeId, ESTIMATE_SIGN_PURPOSE, principal.userId)
         const [credential] = await tx
           .select()
           .from(webauthnCredentials)
