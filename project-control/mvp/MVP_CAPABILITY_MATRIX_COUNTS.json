@@ -12,7 +12,7 @@
     "FULL": 140,
     "REFERENCE": 28
   },
-  "generatedAt": "2026-11-22",
+  "generatedAt": "2026-12-01",
   "capabilitySlices": [
     {
       "capability": "CAP-ACCOUNTING",
@@ -163,8 +163,8 @@
       "slice": "AUTH",
       "scope": "MVP_REQUIRED",
       "screens": 30,
-      "dataBacked": 8,
-      "endpoints": 23
+      "dataBacked": 11,
+      "endpoints": 24
     },
     {
       "capability": "CAP-INVENTORY",
@@ -180,7 +180,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 50,
       "dataBacked": 50,
-      "endpoints": 252
+      "endpoints": 257
     },
     {
       "capability": "CAP-PLATFORM",
@@ -276,7 +276,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 49,
       "dataBacked": 49,
-      "endpoints": 281
+      "endpoints": 285
     },
     {
       "capability": "CAP-WORKSHOP",
@@ -302,8 +302,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1561,
-      "attributed": 1561,
+      "total": 1571,
+      "attributed": 1571,
       "ok": true
     },
     "surfaces": [
