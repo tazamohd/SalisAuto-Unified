@@ -6,11 +6,16 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { ReadOnlyNotice } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
+import { destinationFor, isRoleId } from '@/data/rbac'
 import { publicApi, RepositoryError } from '@/data/repository'
+import { PIN_PATTERN, passkeyConfigured, rememberPinDevice } from '@/lib/customerSigning'
+import { passkeysSupported } from '@/lib/passkeyEnrolment'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { clearSession, readSession, readStored, STORAGE_KEYS, writeSession } from '@/lib/storage'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
+import { PasskeyOffer } from './PasskeyOffer'
 import { validateRegister, type FieldErrors } from './Register'
 
 /** A car owner registers with the garage they picked on the map.
@@ -82,6 +87,7 @@ export function CustomerRegister() {
   const isMobile = useIsMobile()
   const toast = useToast()
   const navigate = useNavigate()
+  const { live, adoptSession } = useSession()
   const [params] = useSearchParams()
 
   const stored = storedGarage()
@@ -98,7 +104,7 @@ export function CustomerRegister() {
     const pending = pendingRegistration()
     return pending && garageId && pending.garageId === garageId ? pending : null
   })
-  const [step, setStep] = useState<'details' | 'code'>(resumed ? 'code' : 'details')
+  const [step, setStep] = useState<'details' | 'code' | 'passkey'>(resumed ? 'code' : 'details')
   const [busy, setBusy] = useState(false)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -109,6 +115,12 @@ export function CustomerRegister() {
   const [agreed, setAgreed] = useState(false)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [code, setCode] = useState('')
+  /* An optional PIN, sent with the code so it is stored only when the code
+   * verifies (`verify-otp` takes `pin`). Left empty, nothing is set. */
+  const [pin, setPin] = useState('')
+  const [pinAgain, setPinAgain] = useState('')
+  const [landing, setLanding] = useState<string | null>(null)
+  const pinError = pin && !PIN_PATTERN.test(pin) ? 'A PIN is 4 to 6 digits.' : pin !== pinAgain && pinAgain ? 'The two PINs do not match.' : pin && !pinAgain ? 'Type the PIN again to confirm it.' : null
   const [cooldown, setCooldown] = useState(0)
 
   useEffect(() => {
@@ -147,15 +159,43 @@ export function CustomerRegister() {
   const submitCode = async (event: FormEvent) => {
     event.preventDefault()
     const entered = code.replace(/\s/g, '')
-    if (entered.length < 4 || !publicApi) return
+    if (entered.length < 4 || !publicApi || pinError) return
     setBusy(true)
     try {
-      const result = await publicApi.verifyCustomer({ phone: phone.trim(), code: entered })
+      const result = await publicApi.verifyCustomer({
+        phone: phone.trim(),
+        code: entered,
+        ...(live ? { signIn: true } : {}),
+        ...(pin ? { pin } : {}),
+      })
       if (!result.verified) {
         toast.show({ title: t('Error'), description: t('That code is not correct.'), error: true })
         return
       }
       clearSession(STORAGE_KEYS.pendingRegistration)
+      /* A server that opened the session answers with tokens. Adopt them, keep
+       * the PIN device token (shown once), and offer the passkey. A server that
+       * answered only `verified` leaves the old path: sign in next. */
+      if (result.accessToken && result.user && result.expiresIn) {
+        adoptSession({
+          accessToken: result.accessToken,
+          refreshToken: result.refreshToken,
+          expiresIn: result.expiresIn,
+          user: result.user as Parameters<typeof adoptSession>[0]['user'],
+        })
+        if (result.pinDevice) rememberPinDevice(result.pinDevice)
+        const destination = destinationFor(isRoleId(result.user.role) ? result.user.role : 'customer')
+        toast.show({ title: t('Account created'), description: t('Your account is ready and you are signed in.') })
+        setPin('')
+        setPinAgain('')
+        if (passkeysSupported() && (await passkeyConfigured()) !== false) {
+          setLanding(destination)
+          setStep('passkey')
+        } else {
+          navigate(destination, { replace: true })
+        }
+        return
+      }
       toast.show({ title: t('Account created'), description: t('Your account is ready. Sign in to add your vehicle and book.') })
       navigate('/login', { replace: true })
     } catch (cause) {
@@ -362,6 +402,10 @@ export function CustomerRegister() {
               </Link>
             </p>
           </form>
+        ) : step === 'passkey' ? (
+          <div className={isMobile ? 'p-4' : 'p-6'}>
+            <PasskeyOffer onDone={() => navigate(landing ?? '/login', { replace: true })} />
+          </div>
         ) : (
           <form onSubmit={(event) => void submitCode(event)} className={`flex flex-col gap-3.5 ${isMobile ? 'p-4' : 'p-6'}`}>
             <p className="text-sm text-body">
@@ -382,7 +426,46 @@ export function CustomerRegister() {
                 className="font-mono tracking-[.3em]"
               />
             </div>
-            <Button type="submit" size="lg" className="w-full" disabled={busy || code.replace(/\s/g, '').length < 4}>
+            {live ? (
+              <fieldset className="m-0 flex flex-col gap-2 rounded-lg border border-border p-3">
+                <legend className="px-1 text-xs font-semibold text-heading">{t('Optional: set a PIN')}</legend>
+                <p className="m-0 text-xs text-muted">
+                  {t('A 4 to 6 digit PIN lets you sign in on this device without waiting for a code. You can skip it.')}
+                </p>
+                <Input
+                  id="cr-pin"
+                  type="password"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  aria-label={t('PIN')}
+                  placeholder={t('PIN')}
+                  value={pin}
+                  onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                  dir="ltr"
+                  className="font-mono"
+                  invalid={Boolean(pinError) && pin.length > 0}
+                />
+                <Input
+                  id="cr-pin-again"
+                  type="password"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  aria-label={t('Confirm PIN')}
+                  placeholder={t('Confirm PIN')}
+                  value={pinAgain}
+                  onChange={(event) => setPinAgain(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                  dir="ltr"
+                  className="font-mono"
+                  invalid={Boolean(pinError) && pinAgain.length > 0}
+                />
+                {pinError ? (
+                  <p role="alert" className="m-0 text-xs text-salis-orange">
+                    {t(pinError)}
+                  </p>
+                ) : null}
+              </fieldset>
+            ) : null}
+            <Button type="submit" size="lg" className="w-full" disabled={busy || Boolean(pinError) || code.replace(/\s/g, '').length < 4}>
               {busy ? t('Verifying…') : t('Verify and finish')}
             </Button>
             <div className="flex items-center justify-between font-action text-sm text-muted">
