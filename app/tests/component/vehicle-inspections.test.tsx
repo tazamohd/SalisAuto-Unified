@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { VehicleInspections } from '@/screens/workshop/VehicleInspections'
-import { repository, type CollectionKey, seedFixtureRows, type Collection } from '@/data/repository'
+import { repository, type CollectionKey, type Collection } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 
 /** Vehicle Inspections (BLK-013). Previously an honest GAP state (BLK-004

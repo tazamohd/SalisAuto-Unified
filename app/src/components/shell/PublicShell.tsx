@@ -27,8 +27,15 @@ import { BrandLogo } from '@/components/shell/BrandLogo'
  *  "Request a Demo" is the one persistent commercial CTA — present here in
  *  the desktop bar and the mobile menu, so it never depends on how far a
  *  visitor has scrolled or which page they landed on. */
-const NAV_LINKS = [
-  { label: 'Home', to: '/public-portal/landing' },
+/** Home is the site root. On Vercel the root redirects to the static SALIS
+ *  AUTO 2030 page (`public/2030/`, see `vercel.json`); a client-side route
+ *  change would never reach that redirect, so links home reload the document.
+ *  Where there is no redirect (dev, the native shell) the root still lands on
+ *  the in-app landing screen. */
+const HOME = '/'
+
+const NAV_LINKS: { label: string; to: string; reloadDocument?: boolean }[] = [
+  { label: 'Home', to: HOME, reloadDocument: true },
   { label: 'About', to: '/public-portal/about' },
   { label: 'Industries', to: '/public-portal/industries' },
   { label: 'Integrations', to: '/public-portal/integrations' },
@@ -76,7 +83,8 @@ export function PublicShell({ children }: { children: ReactNode }) {
           rather than losing 16px of its 64px row. */}
       <header className="sticky top-0 z-10 flex h-[calc(4rem+var(--safe-top))] items-center gap-2 border-b border-border bg-card pt-safe-top md:gap-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))] md:ps-[calc(2.5rem+var(--safe-start))] md:pe-[calc(2.5rem+var(--safe-end))]">
         <Link
-          to="/public-portal/landing"
+          to={HOME}
+          reloadDocument
           className="flex flex-shrink-0 items-center gap-2 no-underline hover:no-underline"
           aria-label={t('SALIS AUTO home')}
         >
@@ -99,7 +107,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
             className="flex flex-1 items-center justify-center gap-6"
           >
             {NAV_LINKS.map((link) => (
-              <NavLink key={link.to} to={link.to} className={navLinkClass}>
+              <NavLink key={link.to} to={link.to} reloadDocument={link.reloadDocument} className={navLinkClass}>
                 {t(link.label)}
               </NavLink>
             ))}
@@ -174,6 +182,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
             <NavLink
               key={link.to}
               to={link.to}
+              reloadDocument={link.reloadDocument}
               className={({ isActive }) =>
                 cn(
                   'rounded-lg px-2 py-3 text-[15px] font-medium no-underline hover:no-underline',

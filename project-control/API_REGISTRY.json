@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30",
+  "generatedAt": "2026-12-04",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -23614,7 +23614,8 @@
         "TS-SERVER-TESTS-PAYMENT-ACCEPTANCE-BOUNDARY-TEST-TS",
         "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
         "TS-SERVER-TESTS-PUSH-NOTIFICATIONS-TEST-TS",
-        "TS-SERVER-TESTS-STORAGE-S3-TEST-TS"
+        "TS-SERVER-TESTS-STORAGE-S3-TEST-TS",
+        "TS-SERVER-TESTS-VIN-SERVICE-TEST-TS"
       ]
     },
     {
@@ -62367,7 +62368,8 @@
       ],
       "capability": "CAP-VEHICLES",
       "tests": [
-        "TS-SERVER-TESTS-VIN-DECODER-TEST-TS"
+        "TS-SERVER-TESTS-VIN-DECODER-TEST-TS",
+        "TS-SERVER-TESTS-VIN-SERVICE-TEST-TS"
       ]
     },
     {
@@ -62449,7 +62451,8 @@
       "audited": false,
       "capability": "CAP-VEHICLES",
       "tests": [
-        "TS-SERVER-TESTS-VIN-DECODER-TEST-TS"
+        "TS-SERVER-TESTS-VIN-DECODER-TEST-TS",
+        "TS-SERVER-TESTS-VIN-SERVICE-TEST-TS"
       ]
     },
     {
@@ -62552,7 +62555,8 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
-        "TS-SERVER-TESTS-VIN-DECODER-TEST-TS"
+        "TS-SERVER-TESTS-VIN-DECODER-TEST-TS",
+        "TS-SERVER-TESTS-VIN-SERVICE-TEST-TS"
       ]
     },
     {
@@ -62583,7 +62587,8 @@
       "contracts": [],
       "capability": "CAP-VEHICLES",
       "tests": [
-        "TS-SERVER-TESTS-VIN-DECODER-TEST-TS"
+        "TS-SERVER-TESTS-VIN-DECODER-TEST-TS",
+        "TS-SERVER-TESTS-VIN-SERVICE-TEST-TS"
       ]
     },
     {

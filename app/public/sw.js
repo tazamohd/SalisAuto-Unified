@@ -39,6 +39,20 @@ const CACHE_NAME = `salis-auto-${SW_VERSION}`
 /** The app shell, served for any navigation the network cannot answer. */
 const SHELL_URL = `${SCOPE_PATH}index.html`
 
+/** The static SALIS AUTO 2030 site in `public/2030/`. Its pages are plain HTML,
+ *  not the app: the site root redirects there (`vercel.json`), so a navigation
+ *  to Home ends on one of them. */
+const STATIC_SITE_PATH = `${SCOPE_PATH}2030`
+
+/** Whether a navigation's response is the app shell, and so may stand in for
+ *  it offline. Judged by where the response came from after any redirect: a
+ *  static-site page stored as the shell would be served offline for every app
+ *  route. */
+function isAppShell(request, response) {
+  const { pathname } = new URL(response.url || request.url)
+  return pathname !== STATIC_SITE_PATH && !pathname.startsWith(`${STATIC_SITE_PATH}/`)
+}
+
 /** Same-origin prefixes that must never be cached, however they are requested.
  *
  *  `VITE_API_URL` is normally a different origin, which the cross-origin bypass
@@ -182,7 +196,7 @@ async function store(key, response) {
 async function handleNavigation(request) {
   try {
     const response = await fetch(request)
-    await store(SHELL_URL, response)
+    if (isAppShell(request, response)) await store(SHELL_URL, response)
     return response
   } catch {
     const cached = (await caches.match(SHELL_URL)) || (await caches.match(request))
