@@ -11,14 +11,8 @@ import {
   PartsNetworkSendRequest,
   PartsSupplyNetwork,
 } from '@/screens/network/PartsNetwork'
-import {
-  repository,
-  seedFixtureRows,
-  type PartsNetworkMemberRow,
-  type PartsNetworkOrderRow,
-  type PartsNetworkQuotationRow,
-  type PartsNetworkRequestRow,
-} from '@/data/repository'
+import { repository, type PartsNetworkMemberRow, type PartsNetworkOrderRow, type PartsNetworkQuotationRow, type PartsNetworkRequestRow } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 

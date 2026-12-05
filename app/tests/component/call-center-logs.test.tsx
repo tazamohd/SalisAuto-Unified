@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { repository, removeFixtureRows, seedFixtureRows, type CallLogRow } from '@/data/repository'
+import { repository, type CallLogRow } from '@/data/repository'
+import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 
 /** The call log (BLK-013 pack R): server-searched, server-filtered, paged,

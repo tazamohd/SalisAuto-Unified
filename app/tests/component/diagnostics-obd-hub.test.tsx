@@ -1,11 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import {
-  repository,
-  seedFixtureRows,
-  type Collection,
-  type CollectionKey,
-} from '@/data/repository'
+import { repository, type Collection, type CollectionKey } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 /* Static named import so the registry's component-test detector credits this
  * suite — vi.mock calls are hoisted above imports, so every seam this file
