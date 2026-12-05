@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1087,
-    "cases": 10641,
+    "cases": 10657,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7841,
+      "UNIT_OR_API": 7857,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -31764,6 +31764,7 @@
         "setting a PIN",
         "signing an estimate with the PIN",
         "PIN sign-in",
+        "the trusted-device list",
         "the PIN lockout",
         "a customer passkey",
         "sign-up"
@@ -31771,17 +31772,27 @@
       "cases": [
         "is for customers only",
         "needs the fresh code: a wrong code and a missing challenge are refused, the right one sets it",
+        "is invisible to staff — the owner included — in both tables",
+        "refuses a trivial PIN — one digit repeated or a plain run — before the code is spent",
         "refuses a PIN that is not 4–6 digits",
         "a PIN-change code cannot sign an estimate (the bindings differ)",
         "signs at the total the customer saw — channel pin, no challenge, status untouched",
-        "refuses a total that moved (409), another customer’s estimate (404), a signed one (409) and staff (403)",
+        "refuses a total or version that moved (409), no version (400), another customer’s estimate (404), a signed one (409) and staff (403)",
         "needs the device token and the PIN together",
         "trusts another device only with a fresh code",
         "changing the PIN revokes every old device and trusts the one that changed it",
+        "lists the caller’s own active devices — label, dates — and never the token or its digest",
+        "revokes one of the caller’s own devices; that token then signs in to nothing",
+        "is the account’s own: another customer sees none and cannot revoke one (404); staff get 403",
         "locks after five wrong tries for fifteen minutes, refuses the right PIN while locked, and audits each failure",
-        "is enrolled by the signed-in customer and signs them in, username-less",
+        "holds across every device token, and counts and audits each try made while locked",
+        "after the lock runs out: the right PIN works, and a wrong one starts a fresh count of five",
+        "the third lock ends the PIN: devices revoked, every use refused, until it is set again with a code",
+        "cannot be enrolled from a session alone — so a stolen session cannot passkey-sign",
+        "is enrolled by the signed-in customer with a fresh code, and signs them in, username-less",
         "signs an estimate against a challenge bound to it — channel passkey, challenge recorded",
         "refuses a challenge issued for another estimate, and that challenge is spent",
+        "refuses another customer’s challenge without spending it",
         "refuses a replayed assertion",
         "refuses when the estimate changed after the challenge was issued (409)",
         "is the customer’s own: staff get 403, another customer’s estimate 404",
@@ -31789,9 +31800,10 @@
         "sets the PIN beside the code, opens the session, and the PIN signs in on that device",
         "opens the session on request, without a PIN",
         "answers exactly as before without either flag",
+        "refuses a trivial PIN at sign-up before the code is checked",
         "stores no PIN when the code is wrong"
       ],
-      "caseCount": 21,
+      "caseCount": 32,
       "touches": [
         {
           "method": null,
@@ -31844,6 +31856,21 @@
           "norm": "auth/customer/pin/devices"
         },
         {
+          "method": "GET",
+          "path": "/auth/customer/pin/devices",
+          "norm": "auth/customer/pin/devices"
+        },
+        {
+          "method": "DELETE",
+          "path": "/auth/customer/pin/devices/${target.id}",
+          "norm": "auth/customer/pin/devices/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/auth/customer/pin/devices/not-a-ulid",
+          "norm": "auth/customer/pin/devices/not-a-ulid"
+        },
+        {
           "method": "POST",
           "path": "/estimates/${estimateId}/passkey-sign/options",
           "norm": "estimates/*/passkey-sign/options"
@@ -31886,7 +31913,9 @@
       ],
       "touchesRoles": [
         "customer",
-        "advisor"
+        "advisor",
+        "owner",
+        "manager"
       ]
     },
     {
@@ -33937,6 +33966,7 @@
         "the note",
         "which estimates may be signed",
         "the repair gate",
+        "segregation of duties between signing for the customer and approving",
         "the database"
       ],
       "cases": [
@@ -33944,12 +33974,17 @@
         "audits the note as the reason, with the signer and their role",
         "refuses one the customer has already signed (409), and keeps the first signature",
         "refuses an estimate past its valid-until date (422)",
+        "refuses a draft (422) — nobody has put that price to the customer yet",
+        "answers 404 to an advisor of another branch, and writes nothing",
         "answers 404 for an estimate in another tenant",
         "passes on an approved estimate signed on the customer’s behalf, and not before approval",
+        "refuses an approved estimate that carries no signature at all",
         "still answers the shop approval with its own permission — an advisor who signed cannot approve",
+        "a manager who signed for the customer cannot approve; another manager can",
+        "a manager who approved cannot sign for the customer; another manager can",
         "refuses an on-behalf signature with no note or no signer, and a note on any other channel"
       ],
-      "caseCount": 8,
+      "caseCount": 13,
       "touches": [
         {
           "method": "POST",
@@ -33958,14 +33993,19 @@
         },
         {
           "method": "POST",
-          "path": "/api/v1/estimates/${estimate.id}/approve",
+          "path": "/api/v1/estimates/${estimateId}/approve",
           "norm": "estimates/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates/${estimate.code}",
+          "norm": "estimates/*"
         }
       ],
       "touchesRoles": [
-        "owner",
         "manager",
         "advisor",
+        "owner",
         "technician",
         "frontdesk",
         "accountant",
