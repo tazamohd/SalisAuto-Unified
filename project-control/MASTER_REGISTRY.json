@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30",
+  "generatedAt": "2026-12-01",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -20,7 +20,7 @@
     "hasLoadingState": 347,
     "hasErrorState": 341,
     "hasEmptyState": 351,
-    "hasSuccessState": 93,
+    "hasSuccessState": 95,
     "axeSwept": 471,
     "successStateOwed": 0,
     "tabletVerified": 471,
@@ -28,12 +28,12 @@
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
-    "goldenPathsPassing": 20,
-    "goldenPathsFailing": 3,
+    "goldenPathsPassing": 23,
+    "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 74,
-    "crudRead": 236,
-    "crudUpdate": 73,
+    "crudRead": 234,
+    "crudUpdate": 75,
     "crudDelete": 47,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
@@ -2300,7 +2300,7 @@
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -3111,6 +3111,7 @@
       "dataBacked": true,
       "dataSource": [
         "estimates",
+        "estimates/:id/issue-approval-link",
         "estimates/:id/request-approval-otp",
         "estimates/:id/verify-approval-otp"
       ],
@@ -3856,20 +3857,14 @@
       "dataSource": [
         "appointments",
         "customers",
-        "declinedJobs",
-        "departments",
         "employees",
         "estimates",
         "invoices",
         "jobs",
         "leads",
         "leaveRequests",
-        "opportunities",
         "parts",
-        "purchaseOrders",
-        "requisitions",
-        "suppliers",
-        "technicians"
+        "requisitions"
       ],
       "crud": {
         "create": false,
@@ -24477,7 +24472,7 @@
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -27382,7 +27377,7 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
@@ -27391,7 +27386,7 @@
       "crud": {
         "create": false,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,
@@ -27453,7 +27448,7 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
@@ -27462,7 +27457,7 @@
       "crud": {
         "create": false,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,

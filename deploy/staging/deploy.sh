@@ -60,7 +60,21 @@ npm ci --include=dev --no-audit --no-fund --prefix "$SRC/server" >/dev/null
 # overrides a variable already set in the shell). server/package.json's
 # db:migrate:deploy is `tsx scripts/deploy-migrate.ts`; this is that entry
 # point with the env loaded.
-(cd "$SRC/server" && node --env-file="$ENV_FILE" --import tsx scripts/deploy-migrate.ts) || {
+#
+# `host.docker.internal` (docker-compose.yml's extra_hosts) names the VPS host
+# only INSIDE the api container. This migrator runs on the host itself, where
+# that name does not resolve, so here — and only here — it becomes 127.0.0.1.
+# The value is exported inside the subshell, so it never reaches `compose`.
+host_side_url() {
+  node --env-file="$ENV_FILE" -e 'const u = process.env[process.argv[1]] ?? ""; if (u.includes("@host.docker.internal")) process.stdout.write(u.replace("@host.docker.internal", "@127.0.0.1"))' "$1"
+}
+(
+  for var in DATABASE_URL DATABASE_ADMIN_URL BACKUP_DATABASE_URL; do
+    rewritten="$(host_side_url "$var")"
+    if [ -n "$rewritten" ]; then export "$var=$rewritten"; fi
+  done
+  cd "$SRC/server" && node --env-file="$ENV_FILE" --import tsx scripts/deploy-migrate.ts
+) || {
   echo "deploy FAILED — guarded migration did not complete; the api was NOT restarted." >&2
   echo "The pre-migration backup (if it got that far) is in $DEPLOY_BACKUP_DIR." >&2
   exit 1

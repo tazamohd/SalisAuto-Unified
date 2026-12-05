@@ -84,6 +84,7 @@ export * from './customer-notification-preferences'
 export * from './crm-loyalty'
 // ── BLK-013 wave 2 · pack AD ──
 export * from './vin'
+export * from './vin-service'
 export * from './routing'
 export * from './towing'
 export * from './vehicle-health'
@@ -95,6 +96,7 @@ export * from './estimate-video'
 export * from './oem-subscription'
 // ── BLK-013 wave 2 · pack AH2 ──
 export * from './document-template'
+export * from './document-template-starters'
 export * from './document'
 /* `documentUpdate` is named explicitly rather than left to the star export.
  * `document-expiry` used to declare a second shape by that name — the one

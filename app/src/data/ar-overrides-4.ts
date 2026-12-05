@@ -1040,6 +1040,14 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   //  same `unauthenticated` code as a wrong code, so `otpRefusal.ts` shows this
   //  sentence as written and nothing else of the server's.
   "That sign-in has expired. Enter your password again.": "انتهت صلاحية محاولة تسجيل الدخول. أدخل كلمة المرور مرة أخرى.",
+  //  The second factor's recovery entry (`TwoFactorVerification`). The server
+  //  issues `xxxxx-xxxxx` codes when a factor is enrolled, and this is the
+  //  way in for someone without their authenticator.
+  "Use a recovery code": "استخدم رمز استرداد",
+  "Use an authenticator code": "استخدم رمز تطبيق المصادقة",
+  "Recovery code": "رمز الاسترداد",
+  "Enter a recovery code you saved when you turned on two-factor authentication.": "أدخل رمز استرداد حفظته عند تفعيل المصادقة الثنائية.",
+  "Enter the 10 characters of your recovery code.": "أدخل الأحرف العشرة لرمز الاسترداد.",
   "The workshop overview does not send the plate.": "لا ترسل نظرة الورشة العامة رقم اللوحة.",
   /* acceptance-fix: plain not-available wording in place of the connect-the-API gap cards on the HR, insurance, report and settings boards. */
   "Adding an employee needs the workshop's server, which this build is not connected to.": "تتطلب إضافة موظف خادم الورشة، وهذه النسخة غير متصلة به.",
@@ -1839,7 +1847,7 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "A ceiling no role can cross": "سقف لا يتجاوزه أي دور",
   "Estimates and additional work on a job card": "العروض والأعمال الإضافية على بطاقة العمل",
   "Four of the fourteen roles. Type": "أربعة من أصل أربعة عشر دوراً. اكتب",
-  "Fourteen roles across thirty-eight permission modules, and an approval ceiling in SAR on each one. The ceiling is checked on the server, against the role on the session — not hidden in the interface and hoped for. A role that may approve nothing is not a lesser role; it is a boundary.": "أربعة عشر دوراً على ثمانٍ وثلاثين وحدة صلاحيات، ولكل دور سقف اعتماد بالريال. يُتحقق من السقف على الخادم مقابل الدور في الجلسة — لا يُخفى في الواجهة ويُرجى الالتزام به. والدور الذي لا يعتمد شيئاً ليس دوراً أدنى؛ إنه حد.",
+  "Fourteen roles across thirty-nine permission modules, and an approval ceiling in SAR on each one. The ceiling is checked on the server, against the role on the session — not hidden in the interface and hoped for. A role that may approve nothing is not a lesser role; it is a boundary.": "أربعة عشر دوراً على تسعٍ وثلاثين وحدة صلاحيات، ولكل دور سقف اعتماد بالريال. يُتحقق من السقف على الخادم مقابل الدور في الجلسة — لا يُخفى في الواجهة ويُرجى الالتزام به. والدور الذي لا يعتمد شيئاً ليس دوراً أدنى؛ إنه حد.",
   "Payments, receipts and journal entries": "المدفوعات والسندات وقيود اليومية",
   "Purchase orders and expenses for one branch": "أوامر الشراء والمصروفات لفرع واحد",
   "Records findings and work done; approves no spend": "يسجل الملاحظات والعمل المنجز؛ ولا يعتمد أي إنفاق",
@@ -1947,4 +1955,18 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "No support sessions yet": "لا توجد جلسات دعم بعد",
   "A session started above appears here, with both people named.": "تظهر هنا الجلسة التي تبدؤها أعلاه، مع اسمَي الطرفين.",
   "Support sessions, most recent first": "جلسات الدعم، الأحدث أولًا",
+  // ── VIN service details (vin-service-details.tsx) ──
+  "Vehicle details": "تفاصيل المركبة",
+  "Vehicle details from the VIN service": "تفاصيل المركبة من خدمة رقم الهيكل",
+  "No external VIN service is set up for this deployment, so the model, body and engine are not looked up.": "لا توجد خدمة خارجية لرقم الهيكل مفعّلة في هذا النظام، لذلك لا يُستعلم عن الطراز ونوع الهيكل والمحرك.",
+  "The VIN service could not be reached, so the model, body and engine are missing. The decode above does not depend on it.": "تعذّر الوصول إلى خدمة رقم الهيكل، لذلك الطراز ونوع الهيكل والمحرك غير متوفرة. نتيجة الفك أعلاه لا تعتمد عليها.",
+  "Mock VIN service: nothing was looked up, so there are no vehicle details.": "خدمة رقم هيكل تجريبية: لم يُجرَ أي استعلام، لذلك لا توجد تفاصيل للمركبة.",
+  "The VIN service holds no details for this VIN.": "لا تملك خدمة رقم الهيكل أي تفاصيل لهذا الرقم.",
+  "The service flagged this decode, so these details may be incomplete or wrong. Its records cover vehicles sold in the United States; check them against the car.": "وضعت الخدمة ملاحظة على هذه النتيجة، لذلك قد تكون التفاصيل ناقصة أو غير صحيحة. سجلاتها تخص المركبات المبيعة في الولايات المتحدة؛ طابقها مع السيارة.",
+  "Vehicle type": "نوع المركبة",
+  "Doors": "الأبواب",
+  "Engine size": "سعة المحرك",
+  "Cylinders": "الأسطوانات",
+  "Transmission": "ناقل الحركة",
+  "Built in": "بلد الصنع",
 }

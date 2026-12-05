@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-11-21
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-11-30
 
 ## Purpose and scope
 
@@ -78,7 +78,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/employees/bulk-delete` | hr:? | generated | — | 2 |
 | POST | `/api/v1/employees/bulk-update` | hr:? | generated | — | 2 |
 | GET | `/api/v1/employees/export` | hr:? | generated | — | 2 |
-| GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | explicit | — | 1 |
+| GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | explicit | — | 2 |
 | GET | `/api/v1/job-timer/current` | timeclock:v | explicit | — | 1 |
 | POST | `/api/v1/job-timer/pause` | timeclock:c | explicit | — | 2 |
 | POST | `/api/v1/job-timer/pauses/:id/approve` | timeclock:a | explicit | — | 1 |
@@ -169,14 +169,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/time-clock/policy` | timeclock:v | explicit | — | 1 |
 | GET | `/api/v1/time-clock/summary` | timeclock:v | explicit | — | 1 |
 | GET | `/api/v1/timesheets` | hr:? | generated | — | 4 |
-| POST | `/api/v1/timesheets` | hr:? | generated | — | 5 |
+| POST | `/api/v1/timesheets` | hr:? | generated | — | 6 |
 | DELETE | `/api/v1/timesheets/:id` | hr:? | generated | — | 2 |
-| GET | `/api/v1/timesheets/:id` | hr:? | generated | — | 2 |
-| PATCH | `/api/v1/timesheets/:id` | hr:? | generated | — | 3 |
+| GET | `/api/v1/timesheets/:id` | hr:? | generated | — | 3 |
+| PATCH | `/api/v1/timesheets/:id` | hr:? | generated | — | 4 |
 | GET | `/api/v1/timesheets/:id/history` | hr:v | explicit | — | 1 |
 | POST | `/api/v1/timesheets/bulk-delete` | hr:? | generated | — | 2 |
 | POST | `/api/v1/timesheets/bulk-update` | hr:? | generated | — | 2 |
-| GET | `/api/v1/timesheets/export` | hr:? | generated | — | 2 |
+| GET | `/api/v1/timesheets/export` | hr:? | generated | — | 3 |
 | GET | `/api/v1/training/courses` | hr:? | generated | — | 4 |
 | POST | `/api/v1/training/courses` | hr:? | generated | — | 13 |
 | DELETE | `/api/v1/training/courses/:id` | hr:? | generated | — | 11 |

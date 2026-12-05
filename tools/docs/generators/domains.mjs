@@ -65,13 +65,28 @@ export function lifecycleHomes(model) {
     const best = home(named, usesFile) ?? home(usesFile, usesFile)
     if (best) homes.set(machine.id, [best])
     else {
-      const prefix = machine.entity.toLowerCase().slice(0, 6)
-      homes.set(
-        machine.id,
+      const byPrefix = (prefix) =>
         model.capabilities
           .filter((c) => c.endpoints.some((id) => byId.get(id)?.table?.replace(/_/g, '').startsWith(prefix)))
-          .map((c) => c.id),
-      )
+          .map((c) => c.id)
+      // A kebab-case contract file (`zatca-admin.ts`) keeps its hyphen in the
+      // six-letter prefix, which no table name (underscores stripped) can
+      // start with. Only when that finds nothing, retry with the name's first
+      // segment (`zatca`), so no lifecycle the original rule already placed
+      // moves.
+      let found = byPrefix(machine.entity.toLowerCase().slice(0, 6))
+      if (!found.length && machine.entity.includes('-')) found = byPrefix(machine.entity.toLowerCase().split('-')[0])
+      // Last resort, for a contract only the frontend imports and whose
+      // routes declare no table (`zatca-admin.ts`, served by `routes/zatca.ts`):
+      // the capabilities that own endpoints declared in the route file of the
+      // same name. A lifecycle with no home is dropped from every domain page.
+      if (!found.length) {
+        const stemFile = `server/src/routes/${machine.entity.toLowerCase().split('-')[0]}.ts`
+        found = model.capabilities
+          .filter((c) => c.endpoints.some((id) => byId.get(id)?.source === stemFile))
+          .map((c) => c.id)
+      }
+      homes.set(machine.id, found)
     }
   }
   return homes

@@ -15,7 +15,8 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useEntity, type RowOf } from '@/data/useCollection'
 import { useQuery } from '@tanstack/react-query'
-import { estimateOtp, type RepositoryError } from '@/data/repository'
+import { approvalLinks, estimateOtp, RepositoryError, type ApprovalLinkIssued } from '@/data/repository'
+import { useSession } from '@/providers/SessionProvider'
 import {
   fetchEstimateLines,
   isExternalDependency,
@@ -183,6 +184,7 @@ function MissingEstimateLink({ id }: { id?: string }) {
  *  estimate" (nothing to sign). */
 export function CustomerApproval() {
   const { t, rtl, language } = usePreferences()
+  const { can } = useSession()
   const isMobile = useIsMobile()
   const [params] = useSearchParams()
   const estimateId = params.get('estimate') ?? undefined
@@ -236,6 +238,32 @@ export function CustomerApproval() {
    * this estimate and returns its id; verification must name it (DEF-004).
    * Held only for as long as that challenge can still be answered. */
   const [challengeId, setChallengeId] = useState<string | null>(null)
+  const [deliveryChannel, setDeliveryChannel] = useState<'sms' | 'whatsapp'>('whatsapp')
+  const [sendingLink, setSendingLink] = useState(false)
+  const [issuedLink, setIssuedLink] = useState<ApprovalLinkIssued | null>(null)
+  const [linkMessage, setLinkMessage] = useState<string | null>(null)
+
+  async function sendApprovalLink() {
+    if (!approvalLinks || !ref) return
+    setSendingLink(true)
+    setLinkMessage(null)
+    try {
+      setIssuedLink(await approvalLinks.issue(ref, { channel: deliveryChannel }))
+    } catch (cause) {
+      setLinkMessage(cause instanceof RepositoryError ? cause.message : t('Could not send the approval link.'))
+    } finally {
+      setSendingLink(false)
+    }
+  }
+
+  async function copyApprovalLink(url: string) {
+    try {
+      await navigator.clipboard.writeText(url)
+      setLinkMessage(t('Approval link copied.'))
+    } catch {
+      setLinkMessage(t('Could not copy the link. Select it and copy it yourself.'))
+    }
+  }
 
   async function requestCode() {
     if (!estimateOtp || !otpTarget) return
@@ -360,6 +388,53 @@ export function CustomerApproval() {
   const approvalCard = (
     <Card className="p-4">
       <p className="mb-1 font-display text-[13.5px] font-bold text-heading">{t('Authorise the work')}</p>
+
+      {can('estimates', 'e') ? (
+        <div className="mb-3 flex flex-col gap-2.5 rounded-lg bg-inset p-3">
+          <p className="m-0 text-xs leading-relaxed text-body">
+            {t('Send the customer a secure link to review and approve on their own phone. They complete the OTP there, so you do not need to wait with them.')}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="sr-only" htmlFor="approval-link-channel">{t('Send by')}</label>
+            <select
+              id="approval-link-channel"
+              aria-label={t('Send by')}
+              className="h-9 rounded border border-border bg-card px-3 text-[13px] text-heading"
+              value={deliveryChannel}
+              onChange={(event) => setDeliveryChannel(event.target.value === 'sms' ? 'sms' : 'whatsapp')}
+            >
+              <option value="whatsapp">{t('WhatsApp')}</option>
+              <option value="sms">{t('SMS')}</option>
+            </select>
+            <Button size="sm" onClick={() => void sendApprovalLink()} disabled={!approvalLinks || !ref || sendingLink || decided || expired}>
+              <Icon name="Send" size={13} />
+              {t(sendingLink ? 'Sending...' : 'Send approval link')}
+            </Button>
+          </div>
+          {issuedLink ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Input readOnly value={issuedLink.url} dir="ltr" aria-label={t('Approval link')} className="min-w-0 flex-1" />
+              <Button variant="outline" size="sm" onClick={() => void copyApprovalLink(issuedLink.url)}>
+                <Icon name="Copy" size={13} />
+                {t('Copy link')}
+              </Button>
+            </div>
+          ) : null}
+          {!approvalLinks ? (
+            <p className="m-0 text-xs text-muted">{t('Sending an approval link needs the live API.')}</p>
+          ) : null}
+          {issuedLink?.delivery ? (
+            <p role="status" className="m-0 text-xs text-muted">
+              {issuedLink.delivery.outcome === 'accepted'
+                ? t('Sent. The provider accepted the message.')
+                : issuedLink.delivery.outcome === 'sent_mock'
+                  ? t('Sent through the test messaging transport; no real message left the system.')
+                  : t('The message could not be sent. Copy the link and send it yourself.')}
+            </p>
+          ) : null}
+          {linkMessage ? <p role="status" className="m-0 text-xs text-muted">{linkMessage}</p> : null}
+        </div>
+      ) : null}
 
       {decided ? (
         <div

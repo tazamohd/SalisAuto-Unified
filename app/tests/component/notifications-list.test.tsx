@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NotificationsList } from '@/screens/notifications/NotificationsList'
-import { repository, seedFixtureRows, type NotificationRow } from '@/data/repository'
+import { repository, type NotificationRow } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 
 /** F-181 `/notifications` (BLK-004) — the feed used to render ten

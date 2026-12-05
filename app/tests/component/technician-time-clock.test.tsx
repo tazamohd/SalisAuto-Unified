@@ -1,13 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
-import {
-  removeFixtureRows,
-  repository,
-  seedFixtureRows,
-  RepositoryError,
-  type Collection,
-  type CollectionKey,
-} from '@/data/repository'
+import { repository, RepositoryError, type Collection, type CollectionKey } from '@/data/repository'
+import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 
