@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-12-05 · 69 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-05 · 71 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -30,7 +30,9 @@
 | DELETE | `/api/v1/auth/customer/pin` | — | token | — | — | — | `server/src/auth/customer-pin-routes.ts` |
 | GET | `/api/v1/auth/customer/pin` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
 | PUT | `/api/v1/auth/customer/pin` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
+| GET | `/api/v1/auth/customer/pin/devices` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
 | POST | `/api/v1/auth/customer/pin/devices` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
+| DELETE | `/api/v1/auth/customer/pin/devices/:id` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
 | POST | `/api/v1/auth/customer/pin/request-otp` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
 | POST | `/api/v1/auth/impersonation/end` | — | token | — | — | 1 | `server/src/routes/platform-impersonation.ts` |
 | POST | `/api/v1/auth/sso/callback` | — | public | — | — | 3 | `server/src/auth/factor-routes.ts` |

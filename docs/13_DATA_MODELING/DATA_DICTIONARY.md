@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-05
 
-Every column of every table, 5293 in total.
+Every column of every table, 5295 in total.
 
 ## `organizations`
 
@@ -950,6 +950,7 @@ One date of a series that was not booked, and why. Read by the board to explain 
 | `customer_signed_by_user_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `customer_signature_note` | varchar(500) | nullable | — | — | — |
 | `customer_signature_method` | varchar(16) | nullable | — | — | — |
+| `customer_signed_by_name` | varchar(200) | nullable | — | — | — |
 | `notes` | text | nullable | — | — | — |
 
 | Index | Unique | Columns |
@@ -5043,6 +5044,7 @@ A device trusted for PIN sign-in (0173). Issued only to a device that has just a
 | `expires_at` | timestamptz | NOT NULL | — | — | — |
 | `last_used_at` | timestamptz | nullable | — | — | — |
 | `revoked_at` | timestamptz | nullable | — | — | — |
+| `label` | varchar(80) | NOT NULL | — | 'Unknown device' | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |

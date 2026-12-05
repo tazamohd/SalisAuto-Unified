@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-05
 
-PostgreSQL, accessed through Drizzle ORM. 289 tables, 5293 columns, 174 migrations.
+PostgreSQL, accessed through Drizzle ORM. 289 tables, 5295 columns, 174 migrations.
 
 ## Migrations
 

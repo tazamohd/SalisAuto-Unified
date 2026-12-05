@@ -15,7 +15,7 @@
     "audited": 267,
     "withMoneyColumns": 83,
     "rlsEnabled": 287,
-    "columns": 5293
+    "columns": 5295
   },
   "entities": [
     {
@@ -11916,6 +11916,21 @@
           "type": "varchar",
           "via": null,
           "length": "16",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "customerSignedByName",
+          "column": "customer_signed_by_name",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
           "notNull": false,
           "primaryKey": false,
           "unique": false,
@@ -62154,6 +62169,21 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "label",
+          "column": "label",
+          "type": "varchar",
+          "via": null,
+          "length": "80",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'Unknown device'",
           "references": null,
           "money": false,
           "presentational": false

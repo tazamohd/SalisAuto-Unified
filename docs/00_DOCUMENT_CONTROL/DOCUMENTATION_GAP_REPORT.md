@@ -22,14 +22,14 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 289 of 289 |
 | Relationships documented | 868 (419 FK-backed, 449 convention only) |
-| Endpoints documented | 1571 of 1571 |
-| Endpoints with a linked test | 1375 of 1571 |
+| Endpoints documented | 1573 of 1573 |
+| Endpoints with a linked test | 1377 of 1573 |
 | Business rules documented | 138, each naming its enforcing function |
 | Lifecycles with a declared transition table | 60 of 106 |
 | Screens registered and mapped to a capability | 471 of 471 |
 | Screens wired to the live API | 357 of 471 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 1082 containing 10605 cases |
+| Test suites catalogued | 1082 containing 10608 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 1 |
@@ -54,7 +54,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 3. Authenticated endpoints and their stated gates
 
-**13 state no gate this parser can find** — each needs a human to confirm whether it is deliberate.
+**15 state no gate this parser can find** — each needs a human to confirm whether it is deliberate.
 
 | Method | Path | Declared in |
 | --- | --- | --- |
@@ -69,7 +69,9 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 | DELETE | `/api/v1/auth/customer/pin` | `server/src/auth/customer-pin-routes.ts` |
 | GET | `/api/v1/auth/customer/pin` | `server/src/auth/customer-pin-routes.ts` |
 | PUT | `/api/v1/auth/customer/pin` | `server/src/auth/customer-pin-routes.ts` |
+| GET | `/api/v1/auth/customer/pin/devices` | `server/src/auth/customer-pin-routes.ts` |
 | POST | `/api/v1/auth/customer/pin/devices` | `server/src/auth/customer-pin-routes.ts` |
+| DELETE | `/api/v1/auth/customer/pin/devices/:id` | `server/src/auth/customer-pin-routes.ts` |
 | POST | `/api/v1/auth/customer/pin/request-otp` | `server/src/auth/customer-pin-routes.ts` |
 
 **8 are deliberate self-service**: non-public routes of the auth plane, which act on the caller's own session or account (profile, password, sessions, role switch) and are gated by holding that session rather than by a module grant.
@@ -248,7 +250,7 @@ _None — every required document is present._
 
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 46 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
-3. **Confirm the 37 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
+3. **Confirm the 39 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
 4. **Drive the 196 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Every product screen that reads data is wired to the API.** The 114 unwired screens read no collection by design.

@@ -54,7 +54,7 @@
 | ENT-APPOINTMENTS | `appointments` | 29 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-APPOINTMENT-SERIES | `appointment_series` | 31 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-APPOINTMENT-SERIES-EXCEPTIONS | `appointment_series_exceptions` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-ESTIMATES | `estimates` | 32 | yes | yes | yes | yes | yes | yes | 4 | 3 |
+| ENT-ESTIMATES | `estimates` | 33 | yes | yes | yes | yes | yes | yes | 4 | 3 |
 | ENT-ESTIMATE-LINES | `estimate_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-DECLINED-JOBS | `declined_jobs` | 27 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INSPECTION-FINDINGS | `inspection_findings` | 32 | yes | yes | yes | yes | yes | yes | 1 | 0 |
@@ -196,7 +196,7 @@
 | ENT-USER-MFA | `user_mfa` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-WEBAUTHN-CREDENTIALS | `webauthn_credentials` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CUSTOMER-PINS | `customer_pins` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-CUSTOMER-PIN-DEVICES | `customer_pin_devices` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CUSTOMER-PIN-DEVICES | `customer_pin_devices` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-AUTH-CHALLENGES | `auth_challenges` | 8 | no | no | no | no | no | yes | — | 0 |
 | ENT-ORG-IDENTITY-PROVIDERS | `org_identity_providers` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-IDENTITIES | `user_identities` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |

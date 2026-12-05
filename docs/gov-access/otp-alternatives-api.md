@@ -33,9 +33,11 @@ Refusals shared by every estimate-signing route:
 
 ## Estimate rows
 
-`GET /estimates` rows gain three nullable fields, set only on a `staff_on_behalf` signature:
-`customerSignedByUserId`, `customerSignatureNote`, `customerSignatureMethod`
-(`in_person` · `phone` · `written` · `other`). `customerSignatureChannel` is one of
+`GET /estimates` and `GET /estimates/:code` rows gain four nullable fields, set only on a
+`staff_on_behalf` signature: `customerSignedByUserId`, `customerSignedByName` (the staff
+member's display name as it was when they signed — stored, so a later rename does not change
+it), `customerSignatureNote`, `customerSignatureMethod` (`in_person` · `phone` · `written` ·
+`other`). `customerSignatureChannel` is one of
 `sms` · `passkey` · `pin` · `staff_on_behalf` (`whatsapp` and `email` are reserved).
 
 ## Staff: sign on the customer's behalf
@@ -140,6 +142,25 @@ needs a fresh code.
 - **Who:** the customer. **Body:** `{ "challengeId": ULID, "code": string }` from `request-otp`.
 - **201:** `{ deviceToken, deviceExpiresAt }` — trusts this device for PIN sign-in (90 days).
 - **Errors:** 400, 401 (code), 403, 409 `conflict` (no PIN set, or the PIN awaits a reset).
+
+### `GET /auth/customer/pin/devices`
+
+- **Who:** the customer. **Body:** none.
+- **200:** `{ devices: [{ id, label, createdAt, lastUsedAt: ISO | null, expiresAt }] }` — the
+  caller's own active (not revoked, not expired) trusted devices, newest first. `label` is
+  browser and platform with versions dropped (`"Safari on iOS"`, `"Unknown device"` when the
+  user-agent says nothing), taken when the device was trusted. Never the device token or its
+  digest. Another account's devices are never listed — RLS confines the rows to the account
+  itself, staff and the owner included.
+- **Errors:** 403 `forbidden` (not a customer account).
+
+### `DELETE /auth/customer/pin/devices/:id`
+
+- **Who:** the customer. **204:** that device is revoked; its token no longer signs in. No code
+  needed (it only takes a capability away). Audited as `pin_device_revoked`.
+- **Errors:** 404 `not_found` (unknown id, already revoked, or another account's device — one
+  answer for all, so the id's existence is not confirmed), 403 (not a customer, or
+  impersonating).
 
 ### `DELETE /auth/customer/pin`
 

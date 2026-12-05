@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1082,
-    "cases": 10605,
+    "cases": 10608,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7805,
+      "UNIT_OR_API": 7808,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -31559,6 +31559,7 @@
         "setting a PIN",
         "signing an estimate with the PIN",
         "PIN sign-in",
+        "the trusted-device list",
         "the PIN lockout",
         "a customer passkey",
         "sign-up"
@@ -31575,6 +31576,9 @@
         "needs the device token and the PIN together",
         "trusts another device only with a fresh code",
         "changing the PIN revokes every old device and trusts the one that changed it",
+        "lists the caller’s own active devices — label, dates — and never the token or its digest",
+        "revokes one of the caller’s own devices; that token then signs in to nothing",
+        "is the account’s own: another customer sees none and cannot revoke one (404); staff get 403",
         "locks after five wrong tries for fifteen minutes, refuses the right PIN while locked, and audits each failure",
         "holds across every device token, and counts and audits each try made while locked",
         "after the lock runs out: the right PIN works, and a wrong one starts a fresh count of five",
@@ -31594,7 +31598,7 @@
         "refuses a trivial PIN at sign-up before the code is checked",
         "stores no PIN when the code is wrong"
       ],
-      "caseCount": 29,
+      "caseCount": 32,
       "touches": [
         {
           "method": null,
@@ -31645,6 +31649,21 @@
           "method": "POST",
           "path": "/auth/customer/pin/devices",
           "norm": "auth/customer/pin/devices"
+        },
+        {
+          "method": "GET",
+          "path": "/auth/customer/pin/devices",
+          "norm": "auth/customer/pin/devices"
+        },
+        {
+          "method": "DELETE",
+          "path": "/auth/customer/pin/devices/${target.id}",
+          "norm": "auth/customer/pin/devices/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/auth/customer/pin/devices/not-a-ulid",
+          "norm": "auth/customer/pin/devices/not-a-ulid"
         },
         {
           "method": "POST",
@@ -33771,6 +33790,11 @@
           "method": "POST",
           "path": "/api/v1/estimates/${estimateId}/approve",
           "norm": "estimates/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates/${estimate.code}",
+          "norm": "estimates/*"
         }
       ],
       "touchesRoles": [
