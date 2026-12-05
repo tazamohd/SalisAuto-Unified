@@ -14,12 +14,12 @@ import { seedRole, gotoReady, bodyText } from './helpers'
  *  create/edit on it; walk-up customers never hold a session), so each test
  *  seeds that role — with no session the guard sends the device to /login.
  *
- *  The workshop name sits under the title at every width: it used to be
- *  dropped on a phone, which left the terminal with no brand on it at all
- *  (`KioskCheckIn.tsx`), so both projects check that it is there. */
-function expectWorkshopName(text: string): void {
-  expect(text).toContain('SALIS AUTO Workshop')
-}
+ *  The workshop name under the title is on at every width. It used to be
+ *  dropped on a phone to save room, which left the terminal with no brand on it
+ *  at all; the line fits under the title without growing the header, whose
+ *  height the 48px language switch already sets (`KioskCheckIn.tsx`). So it is
+ *  asserted present on both projects, where the mobile one used to require it
+ *  absent. */
 
 test.describe('Kiosk (Golden Path 23)', () => {
   test.beforeEach(async ({ context }) => {
@@ -29,7 +29,7 @@ test.describe('Kiosk (Golden Path 23)', () => {
   test('kiosk identify step loads with branding and both identify fields', async ({ page }) => {
     await gotoReady(page, '/kiosk-check-in')
     const text = await bodyText(page)
-    expectWorkshopName(text)
+    expect(text).toContain('SALIS AUTO Workshop')
     expect(text).toContain('Self Check-In')
     expect(text).toContain('Identify Yourself')
     expect(text).toContain('License Plate')
@@ -59,7 +59,7 @@ test.describe('Kiosk lifecycle', () => {
 
     await gotoReady(page, '/kiosk-check-in')
     const text = await bodyText(page)
-    expectWorkshopName(text)
+    expect(text).toContain('SALIS AUTO Workshop')
     expect(text).toContain('Self Check-In')
 
     // The progress indicator starts on step 1 of 3.

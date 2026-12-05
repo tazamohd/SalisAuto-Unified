@@ -1,3 +1,4 @@
+import { ROLE_MODULE_MATRIX } from '@/lib/platform-figures'
 import type { T } from '../types'
 
 /** `#home-proof` — the credibility section, carried over from the homepage
@@ -8,7 +9,9 @@ import type { T } from '../types'
  *
  *  The three stat cells are asserted by `tests/public-pages.test.tsx` against
  *  `project-control/PERMISSION_REGISTRY.json`, so the role/module figure
- *  cannot silently drift from the registry that enforces it. The hero
+ *  cannot silently drift from the registry that enforces it — and it is now
+ *  derived from the matrix itself (`lib/platform-figures.ts`) rather than
+ *  typed in, so there is nothing left to drift. The hero
  *  deliberately publishes no bare `13`/`6` of its own, so those assertions
  *  stay unambiguous. */
 export function ProofHud({ t }: { t: T }) {
@@ -55,7 +58,7 @@ export function ProofHud({ t }: { t: T }) {
         <div>
           <div className="k">{t('Roles and permission modules')}</div>
           <div className="v" dir="ltr">
-            14 × 39
+            {ROLE_MODULE_MATRIX}
           </div>
         </div>
         <div>

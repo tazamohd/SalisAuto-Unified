@@ -325,6 +325,30 @@ const rbacBody =
 
 guardedEmit('rbac.ts', rbacBody, rbacRegressions)
 
+// ── Platform figures ────────────────────────────────────────────────────────
+// The role and permission-module counts the public pages publish, as two
+// scalars rather than a read of the matrix at runtime.
+//
+// They used to be typed into each page, and drifted 28 -> 34 -> 37 -> 38
+// behind the registry until `check-verified-claims` caught it. Emitting them
+// here keeps one source of truth -- this generator, from project/gms-data.js --
+// without the public pages importing `generated/rbac` for two integers. That
+// module is already in the entry chunk through SessionProvider, so this is
+// about decoupling rather than bundle size; it measures the same either way.
+//
+// `test` is excluded from the role count the same way the public pages and
+// `tests/public-pages.test.tsx` exclude it: it is a fixture, not an
+// operational role.
+const operationalRoles = D.ROLES.filter((role) => role.id !== 'test').length
+const permissionModules = Object.keys(D.PERMS).length
+emit(
+  'platform-figures.ts',
+  `\n/** Roles the product ships, excluding the \`test\` fixture role. */\n` +
+    `export const OPERATIONAL_ROLES = ${operationalRoles}\n\n` +
+    `/** Modules in the permission matrix. */\n` +
+    `export const PERMISSION_MODULES = ${permissionModules}\n`
+)
+
 // ── Navigation ───────────────────────────────────────────────────────────────
 /** Screens retired from the product. Batch 8 (AI4) folded three chatbot
  *  screens into the one assistant surface (`AIAssistant`); their routes now
@@ -561,7 +585,14 @@ async function emitIconRegistry() {
   // and renders null in production, which is why nobody saw it.
   // `icon-registry.test.ts` now reads the expression form too and is what will
   // catch the next one; the fix, as here, is to name it in this list.
-  for (const extra of ['Menu', 'Hammer', 'Construction', 'ArrowLeft', 'ArrowRight', 'ChevronUp'])
+  // `Rows3` is the same blind spot as `ChevronUp`: the only two places that ask
+  // for it write it as a ternary — `name={compact ? 'Rows3' : 'LayoutList'}` in
+  // `DataTable.tsx` and `icon: density === 'compact' ? 'Rows3' : 'LayoutList'`
+  // in `shell/commands.ts` — so neither pattern above sees it. It was in the
+  // committed registry without being in this list, which meant the next run of
+  // this generator silently dropped it and the compact-density toggle drew
+  // nothing. Named here so regenerating keeps it.
+  for (const extra of ['Menu', 'Hammer', 'Construction', 'ArrowLeft', 'ArrowRight', 'ChevronUp', 'Rows3'])
     definite.add(extra)
 
   /** name as referenced -> lucide export that actually exists. */
