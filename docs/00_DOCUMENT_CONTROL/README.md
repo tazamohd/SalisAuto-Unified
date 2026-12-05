@@ -9,7 +9,7 @@
 
 # Document control
 
-**Status:** GENERATED · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Sources as of:** 2026-12-01
 
 The index, the registry, the standards and the traceability model. Start here.
 
@@ -20,7 +20,7 @@ The index, the registry, the standards and the traceability model. Start here.
 | [`ACRONYMS.md`](ACRONYMS.md) | Acronyms | authored |
 | [`DOCS_INDEX.md`](DOCS_INDEX.md) | SALIS AUTO documentation index | generated |
 | [`DOCUMENTATION_GAP_REPORT.md`](DOCUMENTATION_GAP_REPORT.md) | Documentation gap report | generated |
-| [`DOCUMENTATION_MAINTENANCE.md`](DOCUMENTATION_MAINTENANCE.md) | Keeping the documentation current | authored |
+| [`DOCUMENTATION_MAINTENANCE.md`](DOCUMENTATION_MAINTENANCE.md) | Documentation operating model | authored |
 | [`DOCUMENTATION_MIGRATION_MANIFEST.md`](DOCUMENTATION_MIGRATION_MANIFEST.md) | Documentation migration manifest | authored |
 | [`DOCUMENTATION_REGISTRY.json`](DOCUMENTATION_REGISTRY.json) | DOCUMENTATION_REGISTRY.json | authored |
 | [`DOCUMENTATION_STANDARDS.md`](DOCUMENTATION_STANDARDS.md) | Documentation standards | authored |

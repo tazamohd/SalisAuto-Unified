@@ -4,6 +4,7 @@ import { useT, usePreferences } from '@/providers/PreferencesProvider'
 import { usePageMeta } from './usePageMeta'
 import { SectionIntro } from './sections/SectionIntro'
 import { StatBand } from './sections/StatBand'
+import { OPERATIONAL_ROLES, PERMISSION_MODULES } from '@/lib/platform-figures'
 
 type T = (source: string) => string
 
@@ -163,8 +164,8 @@ export function PublicPlatformArchitecture() {
       <StatBand
         items={[
           { value: '13', label: t('Functional domains') },
-          { value: '14', label: t('Operational roles') },
-          { value: '39', label: t('Permission modules') },
+          { value: String(OPERATIONAL_ROLES), label: t('Operational roles') },
+          { value: String(PERMISSION_MODULES), label: t('Permission modules') },
           { value: '6', label: t('Separated duty pairs') },
         ]}
       />

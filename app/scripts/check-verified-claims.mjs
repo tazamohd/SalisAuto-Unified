@@ -100,10 +100,12 @@ const BLANKED = [
   /className\s*=\s*(?:"[^"]*"|'[^']*'|\{[\s\S]*?\})/g,
   /\bcn\(\s*(?:"[^"]*"|'[^']*'|`[^`]*`)/g,
   /* An attribute *name* is markup, not copy: `leading={…}` is a prop on
-   * `MobileCardHeader`, not the banned word. Only the name is blanked — the
-   * value that follows is still scanned. The `=` must carry no space on either
-   * side, which is how JSX writes an attribute and how prose does not, so copy
-   * like `t('leading = {x}')` keeps being caught. */
+   * `MobileCardHeader`, not the banned word (§4 bans "leading" as marketing
+   * copy, and FindGarage.tsx once reported a violation for naming that slot).
+   * Only the name is blanked — the value that follows is still scanned. The
+   * `=` must carry no space on either side, which is how JSX writes an
+   * attribute and how prose does not, so copy like `t('leading = {x}')` keeps
+   * being caught. */
   /[A-Za-z_$][\w$.:-]*(?==(?:"|'|`|\{))/g,
 ]
 
@@ -169,7 +171,10 @@ function locate(raw, index) {
  * 38 is listed as a bare `\b38\b` like the rest, which is safe only because
  * the two detectors below require the number to sit on the module noun: a
  * price (`2,380`), a row count (`38 rows have no part number`) and a card
- * count on SupplyChain all carry 38 legitimately and must keep doing so. */
+ * count on SupplyChain all carry 38 legitimately and must keep doing so. The
+ * two rendered figures now derive the count from the matrix itself
+ * (`src/lib/platform-figures.ts`), so only the copy that spells the number out
+ * in a translated string still needs this list. */
 const STALE_NUMBERS = [
   'twenty-eight',
   'thirty-four',
