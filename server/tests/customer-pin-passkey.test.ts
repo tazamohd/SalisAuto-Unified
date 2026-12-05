@@ -2,15 +2,20 @@
  *  request 2026-12-05).
  *
  *  What this pins:
- *    - PIN: set only with a fresh code bound to the account; signs one
- *      estimate at the total the customer saw; five wrong tries lock it for
- *      fifteen minutes and every failure is audited; PIN sign-in needs a
- *      device token as well as the PIN; changing the PIN revokes old devices.
- *    - Passkey: a customer enrols one and signs in with it (the existing
- *      username-less `/auth/biometric/*`), and signs an estimate against a
- *      challenge bound to that estimate, its version and total — a challenge
- *      for another estimate, a replayed one and an edited estimate are all
- *      refused; WebAuthn unconfigured is a 503, not a fake success.
+ *    - PIN: set only with a fresh code bound to the account, and never a
+ *      trivial one; signs one estimate at the total and version the customer
+ *      saw; a wrong PIN is 422; five wrong tries lock it for fifteen minutes
+ *      across every device, tries while locked are counted and audited, and
+ *      the third lock revokes every device until the PIN is set again with a
+ *      code; PIN sign-in needs a device token as well as the PIN; changing
+ *      the PIN revokes old devices; staff (the owner included) read no row.
+ *    - Passkey: a customer enrols one only with a fresh code (a session alone
+ *      cannot), signs in with it (the existing username-less
+ *      `/auth/biometric/*`), and signs an estimate against a challenge bound
+ *      to that estimate, its version and total — a challenge for another
+ *      estimate, a replayed one, an edited estimate and another customer's
+ *      challenge are all refused (the last without spending it); WebAuthn
+ *      unconfigured is a 503, not a fake success.
  *    - Sign-up: `/public/customers/verify-otp` may set the PIN and open the
  *      session in the same answer; without those flags it answers as before.
  *    - The repair gate passes with a `pin` and a `passkey` signature.
@@ -25,6 +30,7 @@ import { createDb, type DbHandle } from '../src/db/client'
 import type { Env } from '../src/env'
 import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
 import { withAuthPlane } from '../src/auth/context'
+import { withTenant } from '../src/db/tenant'
 import { stageGateFacts } from '../src/routes/stage-gates'
 import { resetDatabase, SEED } from './harness'
 import {
@@ -53,6 +59,8 @@ let app: FastifyInstance
 let codes: MemoryTransport
 const ahmed = { userId: '', customerId: '', phone: '' }
 let fatimaCustomerId = ''
+/** A customer login for Fatima, made here: the seed gives only Ahmed one. */
+const FATIMA_USER = '01JEPINFAT1MAUSER000000001'
 const ADVISOR = '01JEPINADV1S0R0000000001XX'
 const PIN = '4826'
 let deviceToken = ''
@@ -70,6 +78,30 @@ function call(method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, bearer?: s
   })
 }
 const ahmedToken = () => tokenFor(env, 'customer', { sub: ahmed.userId, customerId: ahmed.customerId })
+const fatimaToken = () => tokenFor(env, 'customer', { sub: FATIMA_USER, customerId: fatimaCustomerId })
+
+/** Ahmed's PIN row as the auth plane sees it (RLS hides it from staff). */
+async function pinRow() {
+  const [row] = (await withAuthPlane(handle.db, (tx) =>
+    tx.execute(sql`select failed_attempts, lock_count, locked_attempts, reset_required, locked_until
+                     from customer_pins where user_id = ${ahmed.userId}`),
+  )) as unknown as { failed_attempts: number; lock_count: number; locked_attempts: number; reset_required: boolean; locked_until: string | null }[]
+  return row
+}
+
+/** Moves the fifteen minutes along: the lock ends now. */
+async function expireLock() {
+  await withAuthPlane(handle.db, (tx) =>
+    tx.execute(sql`update customer_pins set locked_until = now() - interval '1 second' where user_id = ${ahmed.userId}`),
+  )
+}
+
+async function pinEvents(): Promise<string[]> {
+  const rows = (await asOrg(handle, SEED.orgId, (tx) =>
+    tx.execute(sql`select after->>'event' as event from audit_log where entity = 'customer_pin' and actor_id = ${ahmed.userId} order by id`),
+  )) as unknown as { event: string }[]
+  return rows.map((row) => row.event)
+}
 const advisorToken = () => tokenFor(env, 'advisor', { sub: ADVISOR })
 
 /** A fresh number for Ahmed, so a code request is not held by the previous
@@ -107,6 +139,10 @@ beforeAll(async () => {
     ahmed.customerId = a.id
     ahmed.userId = user.id
     fatimaCustomerId = f.id
+    await tx.execute(sql`
+      insert into users (id, org_id, branch_id, email, name, role, customer_id)
+      values (${FATIMA_USER}, ${SEED.orgId}, ${SEED.mainBranchId}, 'fatima.pin@fixture.test', 'Fatima Al-Zahrani', 'customer', ${f.id})
+    `)
   })
 }, 120_000)
 
@@ -140,7 +176,12 @@ describe('setting a PIN', () => {
     const device = set.json() as { deviceToken: string; deviceExpiresAt: string }
     expect(device.deviceToken.length).toBeGreaterThanOrEqual(40)
     deviceToken = device.deviceToken
-    expect((await call('GET', '/auth/customer/pin', bearer)).json()).toEqual({ hasPin: true, lockedUntil: null, trustedDevices: 1 })
+    expect((await call('GET', '/auth/customer/pin', bearer)).json()).toEqual({
+      hasPin: true,
+      lockedUntil: null,
+      resetRequired: false,
+      trustedDevices: 1,
+    })
 
     /* Stored as argon2id, never the digits — read on the auth plane, the
      * only context besides the account itself that RLS lets see the row. */
@@ -154,6 +195,38 @@ describe('setting a PIN', () => {
       tx.execute(sql`select id from customer_pins where user_id = ${ahmed.userId}`),
     )) as unknown as unknown[]
     expect(asStaff).toHaveLength(0)
+  })
+
+  it('is invisible to staff — the owner included — in both tables', async () => {
+    const staff = [
+      { role: 'owner', scope: 'all' },
+      { role: 'manager', scope: 'branch' },
+      { role: 'advisor', scope: 'branch' },
+    ] as const
+    for (const { role, scope } of staff) {
+      const principal = { userId: SEED.systemUserId, orgId: SEED.orgId, branchId: SEED.mainBranchId, role, scope, customerId: null }
+      const counts = await withTenant(handle.db, principal, async (tx) => {
+        const pins = (await tx.execute(sql`select count(*)::int as n from customer_pins`)) as unknown as { n: number }[]
+        const devices = (await tx.execute(sql`select count(*)::int as n from customer_pin_devices`)) as unknown as { n: number }[]
+        return { pins: pins[0]?.n, devices: devices[0]?.n }
+      })
+      expect(counts, role).toEqual({ pins: 0, devices: 0 })
+    }
+    /* …while the rows do exist. */
+    expect(await pinRow()).toBeDefined()
+  })
+
+  it('refuses a trivial PIN — one digit repeated or a plain run — before the code is spent', async () => {
+    const bearer = await ahmedToken()
+    const { challengeId, code } = await pinCode(bearer)
+    for (const pin of ['1111', '000000', '1234', '4321', '123456', '987654', '0123']) {
+      const refused = await call('PUT', '/auth/customer/pin', bearer, { pin, challengeId, code })
+      expect(refused.statusCode, pin).toBe(400)
+    }
+    /* The code was not spent on a refused body: it still sets a real PIN. */
+    const set = await call('PUT', '/auth/customer/pin', bearer, { pin: PIN, challengeId, code })
+    expect(set.statusCode, set.body).toBe(200)
+    deviceToken = (set.json() as { deviceToken: string }).deviceToken
   })
 
   it('refuses a PIN that is not 4–6 digits', async () => {
@@ -177,7 +250,7 @@ describe('signing an estimate with the PIN', () => {
   it('signs at the total the customer saw — channel pin, no challenge, status untouched', async () => {
     const jobId = await isolatedJobCard(handle)
     const estimate = await cloneEstimate(handle, ahmed.customerId, { jobCardId: jobId })
-    const signed = await call('POST', `/estimates/${estimate.id}/sign-with-pin`, await ahmedToken(), { pin: PIN, totalHalalas: estimate.totalHalalas })
+    const signed = await call('POST', `/estimates/${estimate.id}/sign-with-pin`, await ahmedToken(), { pin: PIN, totalHalalas: estimate.totalHalalas, version: estimate.version })
     expect(signed.statusCode, signed.body).toBe(200)
     expect(signed.json()).toMatchObject({ signed: true, channel: 'pin', challengeId: null, estimateStatus: 'sent' })
     const state = await signatureState(handle, estimate.id)
@@ -190,21 +263,28 @@ describe('signing an estimate with the PIN', () => {
     expect((await asOrg(handle, SEED.orgId, (tx) => stageGateFacts(tx, jobId, 'estimate', 'repair'))).approvedAndSigned).toBe(true)
   })
 
-  it('refuses a total that moved (409), another customer’s estimate (404), a signed one (409) and staff (403)', async () => {
+  it('refuses a total or version that moved (409), no version (400), another customer’s estimate (404), a signed one (409) and staff (403)', async () => {
     const bearer = await ahmedToken()
     const estimate = await cloneEstimate(handle, ahmed.customerId)
-    const moved = await call('POST', `/estimates/${estimate.id}/sign-with-pin`, bearer, { pin: PIN, totalHalalas: estimate.totalHalalas + 100 })
+    const moved = await call('POST', `/estimates/${estimate.id}/sign-with-pin`, bearer, { pin: PIN, totalHalalas: estimate.totalHalalas + 100, version: estimate.version })
     expect(moved.statusCode).toBe(409)
+    const revised = await call('POST', `/estimates/${estimate.id}/sign-with-pin`, bearer, {
+      pin: PIN,
+      totalHalalas: estimate.totalHalalas,
+      version: estimate.version + 1,
+    })
+    expect(revised.statusCode).toBe(409)
+    expect((await call('POST', `/estimates/${estimate.id}/sign-with-pin`, bearer, { pin: PIN, totalHalalas: estimate.totalHalalas })).statusCode).toBe(400)
     expect((await signatureState(handle, estimate.id)).customer_signed_at).toBeNull()
 
     const theirs = await cloneEstimate(handle, fatimaCustomerId)
-    expect((await call('POST', `/estimates/${theirs.id}/sign-with-pin`, bearer, { pin: PIN, totalHalalas: theirs.totalHalalas })).statusCode).toBe(404)
+    expect((await call('POST', `/estimates/${theirs.id}/sign-with-pin`, bearer, { pin: PIN, totalHalalas: theirs.totalHalalas, version: theirs.version })).statusCode).toBe(404)
 
-    expect((await call('POST', `/estimates/${estimate.id}/sign-with-pin`, bearer, { pin: PIN, totalHalalas: estimate.totalHalalas })).statusCode).toBe(200)
-    expect((await call('POST', `/estimates/${estimate.id}/sign-with-pin`, bearer, { pin: PIN, totalHalalas: estimate.totalHalalas })).statusCode).toBe(409)
+    expect((await call('POST', `/estimates/${estimate.id}/sign-with-pin`, bearer, { pin: PIN, totalHalalas: estimate.totalHalalas, version: estimate.version })).statusCode).toBe(200)
+    expect((await call('POST', `/estimates/${estimate.id}/sign-with-pin`, bearer, { pin: PIN, totalHalalas: estimate.totalHalalas, version: estimate.version })).statusCode).toBe(409)
 
     const other = await cloneEstimate(handle, ahmed.customerId)
-    expect((await call('POST', `/estimates/${other.id}/sign-with-pin`, await advisorToken(), { pin: PIN, totalHalalas: other.totalHalalas })).statusCode).toBe(403)
+    expect((await call('POST', `/estimates/${other.id}/sign-with-pin`, await advisorToken(), { pin: PIN, totalHalalas: other.totalHalalas, version: other.version })).statusCode).toBe(403)
   })
 })
 
@@ -251,11 +331,12 @@ describe('the PIN lockout', () => {
     const bearer = await ahmedToken()
     const estimate = await cloneEstimate(handle, ahmed.customerId)
     const tryPin = (pin: string) =>
-      call('POST', `/estimates/${estimate.id}/sign-with-pin`, bearer, { pin, totalHalalas: estimate.totalHalalas })
+      call('POST', `/estimates/${estimate.id}/sign-with-pin`, bearer, { pin, totalHalalas: estimate.totalHalalas, version: estimate.version })
 
     for (const left of [4, 3, 2, 1]) {
       const wrong = await tryPin('0000')
-      expect(wrong.statusCode).toBe(401)
+      /* 422, not 401: the session is fine and must not be signed out. */
+      expect(wrong.statusCode).toBe(422)
       expect(wrong.json()).toEqual({ signed: false, reason: 'wrong_pin', attemptsLeft: left })
     }
     const fifth = await tryPin('0000')
@@ -276,6 +357,77 @@ describe('the PIN lockout', () => {
     expect(events.filter((e) => e === 'pin_failed').length).toBeGreaterThanOrEqual(4)
     expect(events).toContain('pin_locked')
   })
+
+  it('holds across every device token, and counts and audits each try made while locked', async () => {
+    const bearer = await ahmedToken()
+    const before = (await pinRow())?.locked_attempts ?? 0
+    /* A second device trusted with a fresh code is locked out all the same. */
+    const { challengeId, code } = await pinCode(bearer)
+    const trusted = await call('POST', '/auth/customer/pin/devices', bearer, { challengeId, code })
+    expect(trusted.statusCode, trusted.body).toBe(201)
+    const second = (trusted.json() as { deviceToken: string }).deviceToken
+    expect((await call('POST', '/auth/customer/pin/sign-in', undefined, { deviceToken: second, pin: '135790' })).statusCode).toBe(429)
+    expect((await call('POST', '/auth/customer/pin/sign-in', undefined, { deviceToken, pin: '135790' })).statusCode).toBe(429)
+
+    const row = await pinRow()
+    expect(row?.locked_attempts).toBe(before + 2)
+    expect(row?.lock_count).toBe(1)
+    expect((await pinEvents()).filter((e) => e === 'pin_attempt_while_locked').length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('after the lock runs out: the right PIN works, and a wrong one starts a fresh count of five', async () => {
+    await expireLock()
+    const estimate = await cloneEstimate(handle, ahmed.customerId)
+    const bearer = await ahmedToken()
+    const wrong = await call('POST', `/estimates/${estimate.id}/sign-with-pin`, bearer, {
+      pin: '0000',
+      totalHalalas: estimate.totalHalalas,
+      version: estimate.version,
+    })
+    expect(wrong.statusCode).toBe(422)
+    expect(wrong.json()).toMatchObject({ reason: 'wrong_pin', attemptsLeft: 4 })
+    expect((await call('POST', '/auth/customer/pin/sign-in', undefined, { deviceToken, pin: '135790' })).statusCode).toBe(200)
+    expect((await pinRow())?.failed_attempts).toBe(0)
+  })
+
+  it('the third lock ends the PIN: devices revoked, every use refused, until it is set again with a code', async () => {
+    const bearer = await ahmedToken()
+    const estimate = await cloneEstimate(handle, ahmed.customerId)
+    const tryPin = (pin: string) =>
+      call('POST', `/estimates/${estimate.id}/sign-with-pin`, bearer, { pin, totalHalalas: estimate.totalHalalas, version: estimate.version })
+
+    /* Second lock. */
+    for (let i = 0; i < 4; i += 1) expect((await tryPin('0000')).statusCode).toBe(422)
+    expect((await tryPin('0000')).statusCode).toBe(429)
+    expect((await pinRow())?.lock_count).toBe(2)
+    await expireLock()
+
+    /* Third: the fifth wrong PIN answers reset_required, not a timed lock. */
+    for (let i = 0; i < 4; i += 1) expect((await tryPin('0000')).statusCode).toBe(422)
+    const third = await tryPin('0000')
+    expect(third.statusCode).toBe(409)
+    expect(third.json()).toEqual({ signed: false, reason: 'reset_required' })
+    const row = await pinRow()
+    expect(row).toMatchObject({ lock_count: 3, reset_required: true, locked_until: null })
+
+    /* The right PIN does nothing now, on any path, and no time unlocks it. */
+    expect((await tryPin('135790')).json()).toEqual({ signed: false, reason: 'reset_required' })
+    expect((await call('POST', '/auth/customer/pin/sign-in', undefined, { deviceToken, pin: '135790' })).statusCode).toBe(401)
+    const status = (await call('GET', '/auth/customer/pin', bearer)).json() as { resetRequired: boolean; trustedDevices: number }
+    expect(status).toMatchObject({ resetRequired: true, trustedDevices: 0 })
+    const trust = await pinCode(bearer)
+    expect((await call('POST', '/auth/customer/pin/devices', bearer, trust)).statusCode).toBe(409)
+    expect((await signatureState(handle, estimate.id)).customer_signed_at).toBeNull()
+    expect(await pinEvents()).toEqual(expect.arrayContaining(['pin_reset_required', 'pin_attempt_reset_required']))
+
+    /* Setting it again with a fresh code clears the escalation. */
+    const reset = await pinCode(bearer)
+    const set = await call('PUT', '/auth/customer/pin', bearer, { pin: '135790', ...reset })
+    expect(set.statusCode, set.body).toBe(200)
+    deviceToken = (set.json() as { deviceToken: string }).deviceToken
+    expect(await pinRow()).toMatchObject({ lock_count: 0, locked_attempts: 0, reset_required: false, failed_attempts: 0 })
+    expect((await tryPin('135790')).statusCode).toBe(200)
+  })
 })
 
 /* -------------------------------------------------------------- passkey */
@@ -289,15 +441,52 @@ describe('a customer passkey', () => {
     return response.json() as { challengeId: string; options: { challenge: string; allowCredentials: unknown[]; userVerification: string } }
   }
 
-  it('is enrolled by the signed-in customer and signs them in, username-less', async () => {
-    const bearer = await ahmedToken()
+  async function enrolOptions(bearer: string) {
     const enrol = await call('POST', '/auth/biometric/enrol', bearer, {})
     expect(enrol.statusCode, enrol.body).toBe(200)
-    const { challengeId, options: creation } = enrol.json() as { challengeId: string; options: { challenge: string } }
+    return enrol.json() as { challengeId: string; options: { challenge: string } }
+  }
+
+  it('cannot be enrolled from a session alone — so a stolen session cannot passkey-sign', async () => {
+    const bearer = await ahmedToken()
+    const thief = new SoftAuthenticator()
+    const bare = await enrolOptions(bearer)
+    const noCode = await call('POST', '/auth/biometric/enrol/verify', bearer, {
+      challengeId: bare.challengeId,
+      response: thief.register(bare.options.challenge),
+    })
+    expect(noCode.statusCode).toBe(401)
+
+    const { challengeId: otpChallengeId, code } = await pinCode(bearer)
+    const guessed = await enrolOptions(bearer)
+    const wrongCode = await call('POST', '/auth/biometric/enrol/verify', bearer, {
+      challengeId: guessed.challengeId,
+      response: thief.register(guessed.options.challenge),
+      otpChallengeId,
+      otpCode: code === '000000' ? '111111' : '000000',
+    })
+    expect(wrongCode.statusCode).toBe(401)
+
+    const [stored] = (await withAuthPlane(handle.db, (tx) =>
+      tx.execute(sql`select count(*)::int as n from webauthn_credentials where user_id = ${ahmed.userId} and deleted_at is null`),
+    )) as unknown as { n: number }[]
+    expect(stored?.n).toBe(0)
+    /* With no passkey, there is nothing to sign with. */
+    const estimate = await cloneEstimate(handle, ahmed.customerId)
+    expect((await call('POST', `/estimates/${estimate.id}/passkey-sign/options`, bearer, {})).statusCode).toBe(400)
+    expect((await signatureState(handle, estimate.id)).customer_signed_at).toBeNull()
+  })
+
+  it('is enrolled by the signed-in customer with a fresh code, and signs them in, username-less', async () => {
+    const bearer = await ahmedToken()
+    const { challengeId, options: creation } = await enrolOptions(bearer)
+    const otp = await pinCode(bearer)
     const registered = await call('POST', '/auth/biometric/enrol/verify', bearer, {
       challengeId,
       response: authenticator.register(creation.challenge),
       name: 'Ahmed phone',
+      otpChallengeId: otp.challengeId,
+      otpCode: otp.code,
     })
     expect(registered.statusCode, registered.body).toBe(201)
 
@@ -345,6 +534,19 @@ describe('a customer passkey', () => {
     const spent = await call('POST', `/estimates/${first.id}/passkey-sign`, bearer, { challengeId: opts.challengeId, response: assertion })
     expect(spent.statusCode).toBe(400)
     expect((await signatureState(handle, first.id)).customer_signed_at).toBeNull()
+  })
+
+  it('refuses another customer’s challenge without spending it', async () => {
+    const estimate = await cloneEstimate(handle, ahmed.customerId)
+    const opts = await options(estimate.id, await ahmedToken())
+    const assertion = authenticator.assert(opts.options.challenge)
+    const hers = await cloneEstimate(handle, fatimaCustomerId)
+    const crossed = await call('POST', `/estimates/${hers.id}/passkey-sign`, await fatimaToken(), { challengeId: opts.challengeId, response: assertion })
+    expect(crossed.statusCode).toBe(400)
+    expect((await signatureState(handle, hers.id)).customer_signed_at).toBeNull()
+    /* Still Ahmed's to use: the lookup is by user, so Fatima never touched it. */
+    const signed = await call('POST', `/estimates/${estimate.id}/passkey-sign`, await ahmedToken(), { challengeId: opts.challengeId, response: assertion })
+    expect(signed.statusCode, signed.body).toBe(200)
   })
 
   it('refuses a replayed assertion', async () => {
@@ -453,6 +655,13 @@ describe('sign-up', () => {
     const verified = await call('POST', '/public/customers/verify-otp', undefined, { phone, code })
     expect(verified.statusCode).toBe(200)
     expect(verified.json()).toEqual({ verified: true })
+  })
+
+  it('refuses a trivial PIN at sign-up before the code is checked', async () => {
+    const phone = '+966557770505'
+    const code = await register(phone, 'layla.trivial@example.sa')
+    expect((await call('POST', '/public/customers/verify-otp', undefined, { phone, code, pin: '1111' })).statusCode).toBe(400)
+    expect((await call('POST', '/public/customers/verify-otp', undefined, { phone, code, pin: '1234' })).statusCode).toBe(400)
   })
 
   it('stores no PIN when the code is wrong', async () => {

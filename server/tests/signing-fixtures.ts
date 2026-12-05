@@ -69,7 +69,7 @@ export async function cloneEstimate(
   handle: DbHandle,
   customerId: string,
   over: { status?: string; jobCardId?: string | null } = {},
-): Promise<{ id: string; code: string; totalHalalas: number }> {
+): Promise<{ id: string; code: string; totalHalalas: number; version: number }> {
   cloneSeq += 1
   const id = ulid()
   const code = `EST-SIGN-${process.pid}-${cloneSeq}`
@@ -103,9 +103,9 @@ export async function cloneEstimate(
     )
   })
   const row = await asOrg(handle, SEED.orgId, (tx) =>
-    one<{ total_halalas: string | number }>(tx, sql`select total_halalas from estimates where id = ${id}`),
+    one<{ total_halalas: string | number; version: number }>(tx, sql`select total_halalas, version from estimates where id = ${id}`),
   )
-  return { id, code, totalHalalas: Number(row.total_halalas) }
+  return { id, code, totalHalalas: Number(row.total_halalas), version: Number(row.version) }
 }
 
 export interface SignatureState {

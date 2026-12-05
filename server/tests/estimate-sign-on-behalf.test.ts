@@ -8,10 +8,16 @@
  *    - the signature names who, why and how, on the estimate and in the
  *      audit row whose reason is the note — and it is never the shop's
  *      approval: `status` and `approved_by` do not move;
- *    - rejected, expired and already-signed estimates are refused;
+ *    - rejected, expired, draft and already-signed estimates are refused, and
+ *      an estimate in another branch is a 404 to a branch-scoped advisor;
+ *    - the audit row carries the version and total that were signed;
+ *    - segregation of duties both ways: whoever signed for the customer cannot
+ *      approve, and whoever approved cannot sign for the customer;
  *    - the repair gate passes on a `staff_on_behalf` signature like any other,
- *      and still waits for the shop's approval;
- *    - the database refuses an on-behalf signature with no note or signer.
+ *      still waits for the shop's approval, and refuses an approved estimate
+ *      with no signature;
+ *    - the database refuses an on-behalf signature with no note or signer, or
+ *      a signer who is not a user of the organization.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
@@ -22,7 +28,7 @@ import { createDb, type DbHandle } from '../src/db/client'
 import type { Env } from '../src/env'
 import { memoryTransport } from '../src/auth/otp'
 import { stageGateFacts } from '../src/routes/stage-gates'
-import { resetDatabase, SEED } from './harness'
+import { insertUser, resetDatabase, SEED } from './harness'
 import { asOrg, cloneEstimate, isolatedJobCard, one, signatureState, tokenFor } from './signing-fixtures'
 
 let handle: DbHandle
@@ -37,6 +43,10 @@ const STAFF: Record<string, string> = {
   technician: '01JEBEHALFTECHN1C1AN00001X',
   frontdesk: '01JEBEHALFFR0NTDESK00001X1',
   accountant: '01JEBEHALFACC0VNTANT00001X',
+  /** A second manager, so each order of the duty split has someone else. */
+  manager2: '01JEBEHALFMANAGER000000002',
+  /** An advisor whose branch is not the estimates' branch. */
+  advisorElsewhere: '01JEBEHALFADV1S0RBR2000001',
 }
 
 const NOTE = 'Customer approved in person at the service desk.'
@@ -50,6 +60,16 @@ function signOnBehalf(estimateId: string, bearer: string, body: unknown) {
   })
 }
 const staff = (role: RoleId) => tokenFor(env, role, { sub: STAFF[role] as string })
+const secondManager = () => tokenFor(env, 'manager', { sub: STAFF.manager2 as string })
+
+function approve(estimateId: string, bearer: string) {
+  return app.inject({
+    method: 'POST',
+    url: `/api/v1/estimates/${estimateId}/approve`,
+    headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json' },
+    payload: '{}',
+  })
+}
 
 beforeAll(async () => {
   env = await resetDatabase()
@@ -60,6 +80,13 @@ beforeAll(async () => {
     one<{ id: string }>(tx, sql`select id from customers where name = 'Ahmed Al-Rashid' limit 1`),
   )
   customerId = row.id
+  /* The signer is a real account of the organization (0173's FK). */
+  await asOrg(handle, SEED.orgId, async (tx) => {
+    for (const [key, id] of Object.entries(STAFF)) {
+      const role = (key === 'manager2' ? 'manager' : key === 'advisorElsewhere' ? 'advisor' : key) as RoleId
+      await insertUser(tx, { id, role, branchId: key === 'advisorElsewhere' ? SEED.secondBranchId : SEED.mainBranchId })
+    }
+  })
 }, 120_000)
 
 afterAll(async () => {
@@ -114,7 +141,15 @@ describe('who may sign on the customer’s behalf', () => {
     )
     expect(row.reason).toBe(NOTE)
     expect(row.actor_id).toBe(STAFF.advisor)
-    expect(row.after).toMatchObject({ signature: 'staff_on_behalf', signedBy: STAFF.advisor, signerRole: 'advisor', method: 'phone' })
+    expect(row.after).toMatchObject({
+      signature: 'staff_on_behalf',
+      signedBy: STAFF.advisor,
+      signerRole: 'advisor',
+      method: 'phone',
+      /* What was signed, so the trail keeps the figure after a revision. */
+      version: 1,
+      totalHalalas: estimate.totalHalalas,
+    })
   })
 })
 
@@ -158,6 +193,19 @@ describe('which estimates may be signed', () => {
     expect((await signOnBehalf(estimate.id, await staff('owner'), { note: NOTE })).statusCode).toBe(422)
   })
 
+  it('refuses a draft (422) — nobody has put that price to the customer yet', async () => {
+    const estimate = await cloneEstimate(handle, customerId, { status: 'draft' })
+    expect((await signOnBehalf(estimate.id, await staff('owner'), { note: NOTE })).statusCode).toBe(422)
+    expect((await signatureState(handle, estimate.id)).customer_signed_at).toBeNull()
+  })
+
+  it('answers 404 to an advisor of another branch, and writes nothing', async () => {
+    const estimate = await cloneEstimate(handle, customerId)
+    const elsewhere = await tokenFor(env, 'advisor', { sub: STAFF.advisorElsewhere as string, branchId: SEED.secondBranchId })
+    expect((await signOnBehalf(estimate.id, elsewhere, { note: NOTE })).statusCode).toBe(404)
+    expect((await signatureState(handle, estimate.id)).customer_signed_at).toBeNull()
+  })
+
   it('answers 404 for an estimate in another tenant', async () => {
     const foreign = await tokenFor(env, 'owner', { sub: STAFF.owner as string, orgId: SEED.otherOrgId, branchId: SEED.otherBranchId })
     const estimate = await cloneEstimate(handle, customerId)
@@ -179,6 +227,14 @@ describe('the repair gate', () => {
     expect(approved.approvedAndSigned).toBe(true)
   })
 
+  it('refuses an approved estimate that carries no signature at all', async () => {
+    const jobId = await isolatedJobCard(handle)
+    const estimate = await cloneEstimate(handle, customerId, { jobCardId: jobId })
+    await asOrg(handle, SEED.orgId, (tx) => tx.execute(sql`update estimates set status = 'approved' where id = ${estimate.id}`))
+    const facts = await asOrg(handle, SEED.orgId, (tx) => stageGateFacts(tx, jobId, 'estimate', 'repair'))
+    expect(facts.approvedAndSigned).toBe(false)
+  })
+
   it('still answers the shop approval with its own permission — an advisor who signed cannot approve', async () => {
     const estimate = await cloneEstimate(handle, customerId)
     const bearer = await staff('advisor')
@@ -191,6 +247,33 @@ describe('the repair gate', () => {
     })
     expect(approve.statusCode).toBe(403)
     expect((await signatureState(handle, estimate.id)).status).toBe('sent')
+  })
+})
+
+describe('segregation of duties between signing for the customer and approving', () => {
+  it('a manager who signed for the customer cannot approve; another manager can', async () => {
+    const estimate = await cloneEstimate(handle, customerId)
+    expect((await signOnBehalf(estimate.id, await staff('manager'), { note: NOTE })).statusCode).toBe(200)
+    const own = await approve(estimate.id, await staff('manager'))
+    expect(own.statusCode, own.body).toBe(403)
+    expect((await signatureState(handle, estimate.id)).status).toBe('sent')
+
+    const other = await approve(estimate.id, await secondManager())
+    expect(other.statusCode, other.body).toBe(200)
+    expect((await signatureState(handle, estimate.id)).approved_by).toBe(STAFF.manager2)
+  })
+
+  it('a manager who approved cannot sign for the customer; another manager can', async () => {
+    const estimate = await cloneEstimate(handle, customerId)
+    const approved = await approve(estimate.id, await staff('manager'))
+    expect(approved.statusCode, approved.body).toBe(200)
+    const own = await signOnBehalf(estimate.id, await staff('manager'), { note: NOTE })
+    expect(own.statusCode).toBe(403)
+    expect((await signatureState(handle, estimate.id)).customer_signed_at).toBeNull()
+
+    const other = await signOnBehalf(estimate.id, await secondManager(), { note: NOTE })
+    expect(other.statusCode, other.body).toBe(200)
+    expect((await signatureState(handle, estimate.id)).customer_signed_by_user_id).toBe(STAFF.manager2)
   })
 })
 
@@ -210,5 +293,11 @@ describe('the database', () => {
     ).toBe('23514')
     expect(await attempt(sql`customer_signed_at = now(), customer_signature_channel = 'sms', customer_signature_note = ${NOTE}`)).toBe('23514')
     expect(await attempt(sql`customer_signature_channel = 'carrier_pigeon'`)).toBe('23514')
+    /* A signer who is no account of this organization (0173's FK). */
+    expect(
+      await attempt(
+        sql`customer_signed_at = now(), customer_signature_channel = 'staff_on_behalf', customer_signed_by_user_id = '01JENOSUCHUSER000000000001', customer_signature_note = ${NOTE}`,
+      ),
+    ).toBe('23503')
   })
 })
