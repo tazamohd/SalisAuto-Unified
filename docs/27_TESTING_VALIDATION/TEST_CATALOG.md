@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-04
+**Status:** GENERATED · **Sources as of:** 2026-12-05
 
-1079 spec files containing 10557 test cases.
+1079 spec files containing 10559 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 813 | 7757 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 813 | 7759 | Handler behaviour, repository seam, presentation |
 | E2E | 125 | 929 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 59 | 653 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 32 | 438 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 373 | 4870 |
-| app | 563 | 4627 |
+| app | 563 | 4629 |
 | browser | 143 | 1060 |
 
 ## Suites
@@ -192,7 +192,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/src/data/ar-def013.test.ts` | UNIT_OR_API | 1 | — |
 | `app/src/data/http/client.test.ts` | UNIT_OR_API | 13 | — |
 | `app/src/data/http/repository.test.ts` | UNIT_OR_API | 19 | — |
-| `app/src/data/repository.test.ts` | UNIT_OR_API | 8 | — |
+| `app/src/data/repository.test.ts` | UNIT_OR_API | 10 | — |
 | `app/src/data/repository/http.test.ts` | UNIT_OR_API | 3 | — |
 | `app/src/lib/punchAttendance.test.ts` | UNIT_OR_API | 11 | — |
 | `app/src/lib/vin.test.ts` | UNIT_OR_API | 26 | — |

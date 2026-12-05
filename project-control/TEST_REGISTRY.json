@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04",
+  "generatedAt": "2026-12-05",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1079,
-    "cases": 10557,
+    "cases": 10559,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7757,
+      "UNIT_OR_API": 7759,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -6302,16 +6302,18 @@
         "mockRepository — fixture writes refuse (D1)"
       ],
       "cases": [
-        "returns the same mockRepository reference when no base URL is set",
+        "returns the deferred fixture handle when no base URL is set",
+        "reads through the deferred handle reach the mock rows",
+        "seedFixtureRows accepts a deferred collection and the mock sees the row",
         "returns an HTTP repository — different reference, same shape — when a base URL is set",
-        "returns the same mockRepository across repeated no-op calls",
+        "returns the same reference across repeated no-op calls",
         "create, update, delete and the bulk variants all refuse",
         "the refusal is bilingual, so an Arabic session is refused in Arabic",
         "reads keep working after a refusal — the demo is still a demo",
         "seedFixtureRows arranges rows with live-shaped metadata, and removeFixtureRows takes them back",
         "seedFixtureRows refuses collections that are not fixtures"
       ],
-      "caseCount": 8,
+      "caseCount": 10,
       "touches": [],
       "touchesRoles": []
     },
