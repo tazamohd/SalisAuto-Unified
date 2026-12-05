@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
+import { ScrollRegion } from '@/components/ui/ScrollRegion'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { BoardPage } from '@/components/shell/BoardPage'
@@ -182,7 +183,7 @@ export function RolesPermissions() {
           {roleName} · {visibleCount} {t('of')} {MODULES.length} {t('modules')}
         </span>
       </h2>
-      <div className="overflow-x-auto">
+      <ScrollRegion label="Permission Matrix">
         <table className="w-full min-w-[420px] border-collapse text-[13px]">
           <thead>
             <tr>
@@ -226,7 +227,7 @@ export function RolesPermissions() {
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       <NotAvailable level={3} title="Editing permissions" reason="Permissions are fixed in the shipped matrix. Changing them per workshop is not available." />
     </section>
   )
