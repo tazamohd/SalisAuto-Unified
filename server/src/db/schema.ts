@@ -1428,6 +1428,14 @@ export const estimates = pgTable(
     customerSignatureChallengeId: varchar('customer_signature_challenge_id', {
       length: ULID_LENGTH,
     }),
+    /** A `staff_on_behalf` signature (0173): the owner, manager or advisor who
+     *  recorded that the customer accepted, the reason they wrote, and how the
+     *  customer said yes (`in_person` · `phone` · `written` · `other`). A
+     *  CHECK holds that the first two are set exactly when the channel is
+     *  `staff_on_behalf`, so a signature by staff always names who and why. */
+    customerSignedByUserId: varchar('customer_signed_by_user_id', { length: ULID_LENGTH }),
+    customerSignatureNote: varchar('customer_signature_note', { length: 500 }),
+    customerSignatureMethod: varchar('customer_signature_method', { length: 16 }),
     notes: text('notes'),
   },
   (t) => ({
@@ -6053,6 +6061,45 @@ export const webauthnCredentials = pgTable(
   }),
 )
 
+/** A customer's PIN (0173) — an alternative to a texted code for signing an
+ *  estimate while signed in, and for signing in on a device that has already
+ *  completed a code. One live row per account. The PIN is argon2id-hashed with
+ *  the password primitive (`auth/password.ts`); five wrong tries lock it for
+ *  fifteen minutes. Setting or changing it always needs a fresh code. */
+export const customerPins = pgTable(
+  'customer_pins',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    pinHash: text('pin_hash').notNull(),
+    failedAttempts: integer('failed_attempts').notNull().default(0),
+    lockedUntil: timestamp('locked_until', { withTimezone: true }),
+  },
+  (t) => ({
+    byUser: uniqueIndex('customer_pins_user_idx').on(t.userId),
+  }),
+)
+
+/** A device trusted for PIN sign-in (0173). Issued only to a device that has
+ *  just answered a texted code; the token is 256 random bits, shown once and
+ *  stored as its SHA-256. Revoked when the PIN changes or is removed. */
+export const customerPinDevices = pgTable(
+  'customer_pin_devices',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    tokenHash: varchar('token_hash', { length: 64 }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  },
+  (t) => ({
+    byToken: uniqueIndex('customer_pin_devices_token_idx').on(t.tokenHash),
+    byUser: index('customer_pin_devices_user_idx').on(t.orgId, t.userId),
+  }),
+)
+
 /** Short-lived, single-use challenges for flows that start before a session
  *  exists — a WebAuthn ceremony, an OIDC authorization request. Auth plane
  *  only (`auth/context.ts`), like `otp_challenges`; not tenant-owned. */
@@ -6060,7 +6107,9 @@ export const authChallenges = pgTable(
   'auth_challenges',
   {
     id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
-    /** `webauthn_register` · `webauthn_login` · `sso`. */
+    /** `webauthn_register` · `webauthn_login` · `webauthn_punch` · `sso` ·
+     *  `estimate_passkey_sign` (a customer's passkey signature on one
+     *  estimate; the payload carries the estimate id, version and total). */
     purpose: varchar('purpose', { length: 24 }).notNull(),
     userId: varchar('user_id', { length: ULID_LENGTH }),
     /** The WebAuthn challenge, or a SHA-256 of the OIDC `state`. */

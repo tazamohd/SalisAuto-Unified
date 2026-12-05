@@ -1210,6 +1210,13 @@
       "when": 1795709004160,
       "tag": "0172_rls_auth_challenge_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 173,
+      "version": "7",
+      "when": 1795709005160,
+      "tag": "0173_customer_signing_alternatives",
+      "breakpoints": true
     }
   ]
 }
