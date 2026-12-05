@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-05
 
-Every column of every table, 5290 in total.
+Every column of every table, 5293 in total.
 
 ## `organizations`
 
@@ -5015,6 +5015,9 @@ A customer's PIN (0173) — an alternative to a texted code for signing an estim
 | `pin_hash` | text | NOT NULL | — | — | — |
 | `failed_attempts` | integer | NOT NULL | — | 0 | — |
 | `locked_until` | timestamptz | nullable | — | — | — |
+| `lock_count` | integer | NOT NULL | — | 0 | — |
+| `locked_attempts` | integer | NOT NULL | — | 0 | — |
+| `reset_required` | boolean | NOT NULL | — | false | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |

@@ -280,7 +280,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-MESSAGE-DELIVERIES | `message_deliveries` holds 13 columns, is not tenant-scoped and has **no row-level-security policy**. |
 | DR-USER-MFA | `user_mfa` holds 14 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-WEBAUTHN-CREDENTIALS | `webauthn_credentials` holds 18 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-CUSTOMER-PINS | `customer_pins` holds 14 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-CUSTOMER-PINS | `customer_pins` holds 17 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-CUSTOMER-PIN-DEVICES | `customer_pin_devices` holds 14 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-AUTH-CHALLENGES | `auth_challenges` holds 8 columns, is not tenant-scoped and is protected by row-level security. |
 | DR-ORG-IDENTITY-PROVIDERS | `org_identity_providers` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |

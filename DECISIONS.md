@@ -399,7 +399,7 @@ signature. What was added, and the choices made:
 - **Sign-up can open the session.** `/public/customers/verify-otp` accepts optional `signIn`
   and `pin`. Without them the answer is `{ verified: true }` as before; with either, the
   verified code (the proof `/auth/verify-otp` accepts for sign-in) opens the session in the same
-  answer, so the customer can enrol a passkey without a second code.
+  answer. Enrolling a passkey from it still takes a fresh code (below).
 - **Staff on-behalf is a new RBAC module, `signonbehalf`, letter `c`**, held by owner, manager and
   advisor. The grant alphabet is fixed at six letters, so `estimates:sign_on_behalf` could not
   be a letter, and `estimates:e` is held by roles the owner did not name. The note (10–500
@@ -408,6 +408,29 @@ signature. What was added, and the choices made:
   approval is this same recorded action; there is no silent skip.
 - **Alternatives refuse a signed estimate (409)**, unlike the OTP path, which restamps. A
   signature that stands is not overwritten by another channel.
+
+Security review follow-up (same day):
+
+- **A customer's passkey enrolment needs a fresh code.** A customer passkey signs estimates, so
+  adding one is a credential change like setting a PIN. `/auth/biometric/enrol/verify` takes
+  `otpChallengeId` and `otpCode` from `/auth/customer/pin/request-otp` (the `customer_pin`
+  purpose, reused rather than a new purpose and endpoint: both are "change how this account
+  proves consent", bound to the same account and phone). Staff enrolment is unchanged.
+- **Segregation of duties both ways.** `/approve` refuses the person who signed on the
+  customer's behalf; `/sign-on-behalf` refuses the person who approved. On-behalf also refuses
+  a `draft`, and its audit row records the `version` and `totalHalalas` signed.
+- **PIN escalation.** `lock_count` counts locks since the PIN was set and is not cleared by a
+  correct PIN, so the owner's next good PIN cannot buy a guesser three more locks. The third
+  lock sets `reset_required`, revokes every device, and the PIN does nothing until set again
+  with a code. Tries while locked never reach the hash; they are counted (`locked_attempts`) and
+  audited. Trivial PINs (one digit repeated, plain ascending or descending runs) are refused
+  when set, in the contract and again at the store.
+- **A wrong PIN on `/sign-with-pin` is 422, not 401.** The session is valid; a 401 would make a
+  client refresh or sign the customer out. The body now also carries `version`.
+- **The estimate passkey challenge is looked up by user**, so another account presenting it
+  neither finds nor spends it.
+- **The on-behalf signer is a tenant-composite FK** to `users(org_id, id)`, as every other user
+  reference since 0142.
 
 Migration `0173_customer_signing_alternatives.sql`; routes in
 `server/src/routes/estimate-signing.ts` and `server/src/auth/customer-pin*.ts`; contract in

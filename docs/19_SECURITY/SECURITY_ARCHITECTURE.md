@@ -86,8 +86,8 @@ signature path writes only the first:
 | Channel | Who | Proof | Bound to |
 |---|---|---|---|
 | `sms` | customer or staff at the counter | texted one-time code | the estimate id (DEF-004) |
-| `passkey` | the signed-in customer | WebAuthn assertion, user verification required | the estimate id, version and total |
-| `pin` | the signed-in customer | 4–6 digit PIN, argon2id, 5 tries then 15-minute lock | the estimate id and the total shown |
+| `passkey` | the signed-in customer, enrolled only with a fresh code | WebAuthn assertion, user verification required | the estimate id, version and total |
+| `pin` | the signed-in customer | 4–6 digit non-trivial PIN, argon2id, 5 tries then 15-minute lock; third lock needs a reset with a code | the estimate id, version and total shown |
 | `staff_on_behalf` | owner, manager, advisor (`signonbehalf:c`) | the staff session plus a written note (10–500 chars) | the estimate id; signer, note and method stored on it |
 
 A database CHECK (0173) holds that a `staff_on_behalf` signature always names its signer and
@@ -95,8 +95,10 @@ note and that no other channel carries either. An alternative never overwrites a
 signature (409). PIN sign-in is device-bound: it needs a token issued only to a device that
 has just answered a texted code, so a four-digit PIN is never a sign-in secret on its own.
 Customer PIN rows and devices are readable only by the account itself and the auth plane.
-The segregation-of-duties rule on `/approve` is unchanged: signing for the customer gives no
-approval authority.
+Signing for the customer gives no approval authority, and the two are kept apart both ways:
+`/approve` refuses (403) the person who signed on the customer's behalf, and `/sign-on-behalf`
+refuses the person who approved; a draft cannot be signed for (422). The signer is an FK to a
+user of the same organization.
 
 ## 4. Attack surface
 

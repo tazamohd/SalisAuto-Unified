@@ -195,7 +195,7 @@
 | ENT-MESSAGE-DELIVERIES | `message_deliveries` | 13 | no | no | no | no | no | **no** | — | 0 |
 | ENT-USER-MFA | `user_mfa` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-WEBAUTHN-CREDENTIALS | `webauthn_credentials` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-CUSTOMER-PINS | `customer_pins` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CUSTOMER-PINS | `customer_pins` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CUSTOMER-PIN-DEVICES | `customer_pin_devices` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-AUTH-CHALLENGES | `auth_challenges` | 8 | no | no | no | no | no | yes | — | 0 |
 | ENT-ORG-IDENTITY-PROVIDERS | `org_identity_providers` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |

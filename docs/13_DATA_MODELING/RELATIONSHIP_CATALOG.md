@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 867 relationships in the model, **418 are backed by a database foreign key** and **449 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 868 relationships in the model, **419 are backed by a database foreign key** and **449 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -109,12 +109,13 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-APPOINTMENT-SERIES-EXCEPTIONS-BRANCH-ID | `appointment_series_exceptions` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-APPOINTMENT-SERIES-EXCEPTIONS-SERIES-ID | `appointment_series_exceptions` | `series_id` | `appointment_series` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-APPOINTMENT-SERIES-EXCEPTIONS-APPOINTMENT-ID | `appointment_series_exceptions` | `appointment_id` | `appointments` | many-to-one | optional | **INFERRED** | no |
-| REL-ESTIMATES-ORG-ID | `estimates` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ESTIMATES-ORG-ID | `estimates` | `org_id` | `users` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-ESTIMATES-BRANCH-ID | `estimates` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-ESTIMATES-JOB-CARD-ID | `estimates` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | no |
 | REL-ESTIMATES-CUSTOMER-ID | `estimates` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
 | REL-ESTIMATES-VEHICLE-ID | `estimates` | `vehicle_id` | `vehicles` | many-to-one | optional | **INFERRED** | no |
 | REL-ESTIMATES-DISCOUNT-CODE-ID | `estimates` | `discount_code_id` | `discount_codes` | many-to-one | optional | **INFERRED** | no |
+| REL-ESTIMATES-CUSTOMER-SIGNED-BY-USER-ID | `estimates` | `customer_signed_by_user_id` | `users` | many-to-one | optional | DECLARED (FK) | no |
 | REL-ESTIMATE-LINES-ORG-ID | `estimate_lines` | `org_id` | `estimates` | one-to-many | mandatory | DECLARED (FK) | yes |
 | REL-ESTIMATE-LINES-BRANCH-ID | `estimate_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-ESTIMATE-LINES-ESTIMATE-ID | `estimate_lines` | `estimate_id` | `estimates` | one-to-many | mandatory | DECLARED (FK) | yes |
@@ -907,7 +908,6 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `appointments` | `series_id` |
 | `appointment_series` | `first_appointment_id` |
 | `estimates` | `customer_signature_challenge_id` |
-| `estimates` | `customer_signed_by_user_id` |
 | `declined_jobs` | `advisor_id` |
 | `inspection_media` | `finding_id` |
 | `job_holds` | `owner_user_id` |

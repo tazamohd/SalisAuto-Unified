@@ -12580,7 +12580,9 @@
       "audited": false,
       "transactional": false,
       "validates": true,
-      "contracts": [],
+      "contracts": [
+        "customer-signature.customerPin"
+      ],
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",

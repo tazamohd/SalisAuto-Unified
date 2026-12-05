@@ -28,7 +28,7 @@
 | Area | Derived from | Count |
 | --- | --- | --- |
 | Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 289 tables |
-| Relationship catalogue | `server/src/db/schema.ts` | 867 relationships |
+| Relationship catalogue | `server/src/db/schema.ts` | 868 relationships |
 | API reference | the route files | 1571 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 600 cells |
 | Business rules | `packages/contract/src/rules/*.ts` | 138 rules |
