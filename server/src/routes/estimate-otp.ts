@@ -290,6 +290,7 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
           customerSignedByUserId: null,
           customerSignatureNote: null,
           customerSignatureMethod: null,
+          customerSignedByName: null,
           updatedBy: principal.userId,
         })
         .where(eq(estimates.id, estimate.id))

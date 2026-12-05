@@ -52,7 +52,7 @@ import type { AuthenticationResponseJSON } from '@simplewebauthn/server'
 import { estimatePasskeySignBody, estimatePinSignBody, estimateSignOnBehalfBody, type CustomerSignatureChannel } from '@salis/contract'
 import { checkEstimateFresh } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
-import { estimateLines, estimates } from '../db/schema'
+import { estimateLines, estimates, users } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -135,6 +135,18 @@ async function writeSignature(
       throw forbidden('You approved this estimate, so someone else must sign for the customer.')
     }
   }
+  /* The signer's name as it is now, from their account rather than the
+   * token's claim, kept on the estimate so a read names who signed (0173). */
+  let signerName: string | null = null
+  if (input.onBehalf) {
+    const [signer] = await tx
+      .select({ name: users.name })
+      .from(users)
+      .where(and(eq(users.id, input.onBehalf.userId), eq(users.orgId, principal.orgId)))
+      .limit(1)
+    signerName = signer?.name ?? principal.name ?? null
+    if (!signerName) throw notFound('User')
+  }
   if (
     input.expect &&
     ((input.expect.version !== undefined && input.expect.version !== locked.version) ||
@@ -150,6 +162,7 @@ async function writeSignature(
       customerSignatureChannel: input.channel,
       customerSignatureChallengeId: input.challengeId,
       customerSignedByUserId: input.onBehalf?.userId ?? null,
+      customerSignedByName: signerName,
       customerSignatureNote: input.onBehalf?.note ?? null,
       customerSignatureMethod: input.onBehalf?.method ?? null,
       updatedBy: principal.userId,

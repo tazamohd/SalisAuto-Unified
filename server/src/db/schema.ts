@@ -1436,6 +1436,8 @@ export const estimates = pgTable(
     customerSignedByUserId: varchar('customer_signed_by_user_id', { length: ULID_LENGTH }),
     customerSignatureNote: varchar('customer_signature_note', { length: 500 }),
     customerSignatureMethod: varchar('customer_signature_method', { length: 16 }),
+    /** The on-behalf signer's display name when they signed (0173). */
+    customerSignedByName: varchar('customer_signed_by_name', { length: 200 }),
     notes: text('notes'),
   },
   (t) => ({
@@ -6106,6 +6108,8 @@ export const customerPinDevices = pgTable(
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
     revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    /** Browser and platform, versions dropped (`familyOf`); never the raw agent. */
+    label: varchar('label', { length: 80 }).notNull().default('Unknown device'),
   },
   (t) => ({
     byToken: uniqueIndex('customer_pin_devices_token_idx').on(t.tokenHash),

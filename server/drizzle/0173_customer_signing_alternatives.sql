@@ -21,6 +21,12 @@
 --   4. An FK from the on-behalf signer to `users`, tenant-composite like
 --      every other user reference (0142), so the signer is a real account of
 --      the same organization.
+--   5. `estimates.customer_signed_by_name`: the signer's display name as it
+--      was when they signed, so a read shows who without a join and a later
+--      rename does not rewrite what the customer was told.
+--   6. `customer_pin_devices.label`: browser and platform with versions
+--      dropped (`auth/devices.ts` `familyOf`), so the customer can tell their
+--      trusted devices apart. Never the raw user-agent.
 --
 -- RLS on the two new tables: `p_tenant` as everywhere, and every restrictive
 -- policy narrows the row to the principal's own account — `user_id =
@@ -36,6 +42,8 @@ ALTER TABLE "estimates" ADD COLUMN IF NOT EXISTS "customer_signature_note" varch
 --> statement-breakpoint
 ALTER TABLE "estimates" ADD COLUMN IF NOT EXISTS "customer_signature_method" varchar(16);
 --> statement-breakpoint
+ALTER TABLE "estimates" ADD COLUMN IF NOT EXISTS "customer_signed_by_name" varchar(200);
+--> statement-breakpoint
 DO $$ BEGIN
   ALTER TABLE "estimates" ADD CONSTRAINT "estimates_customer_signed_by_user_fk"
     FOREIGN KEY ("org_id","customer_signed_by_user_id") REFERENCES "public"."users"("org_id","id") ON DELETE restrict ON UPDATE no action;
@@ -49,9 +57,11 @@ ALTER TABLE "estimates" ADD CONSTRAINT "estimates_customer_signature_channel_ck"
 ALTER TABLE "estimates" ADD CONSTRAINT "estimates_customer_signature_on_behalf_ck" CHECK (
   CASE WHEN "customer_signature_channel" = 'staff_on_behalf'
     THEN "customer_signed_by_user_id" IS NOT NULL
+         AND "customer_signed_by_name" IS NOT NULL
          AND "customer_signature_note" IS NOT NULL
          AND char_length(btrim("customer_signature_note")) >= 10
     ELSE "customer_signed_by_user_id" IS NULL
+         AND "customer_signed_by_name" IS NULL
          AND "customer_signature_note" IS NULL
          AND "customer_signature_method" IS NULL
   END
@@ -117,6 +127,7 @@ CREATE TABLE IF NOT EXISTS "customer_pin_devices" (
 	"expires_at" timestamp with time zone NOT NULL,
 	"last_used_at" timestamp with time zone,
 	"revoked_at" timestamp with time zone,
+	"label" varchar(80) DEFAULT 'Unknown device' NOT NULL,
 	CONSTRAINT "customer_pin_devices_token_hash_ck" CHECK ("token_hash" ~ '^[0-9a-f]{64}$')
 );
 --> statement-breakpoint

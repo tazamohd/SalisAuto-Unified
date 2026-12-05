@@ -11747,6 +11747,13 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
+        },
+        "label": {
+          "name": "label",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Unknown device'"
         }
       },
       "indexes": {
@@ -17903,6 +17910,12 @@
         "customer_signature_method": {
           "name": "customer_signature_method",
           "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "customer_signed_by_name": {
+          "name": "customer_signed_by_name",
+          "type": "varchar(200)",
           "primaryKey": false,
           "notNull": false
         },

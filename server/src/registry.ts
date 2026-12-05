@@ -635,6 +635,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       /* Set only when staff recorded the signature on the customer's behalf
        * (0173): who, why, and how the customer said yes. */
       customerSignedByUserId: row.customerSignedByUserId ?? null,
+      customerSignedByName: row.customerSignedByName ?? null,
       customerSignatureNote: row.customerSignatureNote ?? null,
       customerSignatureMethod: row.customerSignatureMethod ?? null,
       /* The column has been on the schema since the estimate router accepted

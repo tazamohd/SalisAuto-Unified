@@ -569,6 +569,7 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
           customerSignedByUserId: null,
           customerSignatureNote: null,
           customerSignatureMethod: null,
+          customerSignedByName: null,
           updatedBy: link.createdBy,
         }
 

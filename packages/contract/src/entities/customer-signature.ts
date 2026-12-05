@@ -118,6 +118,22 @@ export const customerPinDevice = z.object({
 })
 export type CustomerPinDevice = z.infer<typeof customerPinDevice>
 
+/** One trusted device in `GET /auth/customer/pin/devices`. Never the token
+ *  or its digest: the list identifies a device, it cannot be used as one. */
+export const customerPinTrustedDevice = z.object({
+  id: ulid,
+  /** Browser and platform, versions dropped ("Safari on iOS"). */
+  label: z.string(),
+  createdAt: isoDateTime,
+  lastUsedAt: isoDateTime.nullable(),
+  expiresAt: isoDateTime,
+})
+export type CustomerPinTrustedDevice = z.infer<typeof customerPinTrustedDevice>
+
+/** `GET /auth/customer/pin/devices` — the caller's own active devices, newest first. */
+export const customerPinDeviceList = z.object({ devices: z.array(customerPinTrustedDevice) })
+export type CustomerPinDeviceList = z.infer<typeof customerPinDeviceList>
+
 /** `GET /auth/customer/pin`. */
 export const customerPinStatus = z.object({
   hasPin: z.boolean(),
