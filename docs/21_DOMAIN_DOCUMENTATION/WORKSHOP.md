@@ -44,7 +44,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | --- | --- | --- | --- | --- | --- | --- |
 | `services` | 11 | yes | yes | yes | yes | — |
 | `appointments` | 29 | yes | yes | yes | yes | — |
-| `estimates` | 32 | yes | yes | yes | yes | `subtotal_halalas`, `tax_halalas`, `discount_halalas`, `total_halalas` |
+| `estimates` | 33 | yes | yes | yes | yes | `subtotal_halalas`, `tax_halalas`, `discount_halalas`, `total_halalas` |
 
 ### Relationships
 
@@ -57,12 +57,13 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `appointments` | `customer_id` | `customers` | optional | **convention only** |
 | `appointments` | `vehicle_id` | `vehicles` | optional | **convention only** |
 | `appointments` | `technician_id` | `technicians` | optional | **convention only** |
-| `estimates` | `org_id` | `organizations` | mandatory | FK |
+| `estimates` | `org_id` | `users` | mandatory | FK |
 | `estimates` | `branch_id` | `branches` | optional | **convention only** |
 | `estimates` | `job_card_id` | `job_cards` | optional | **convention only** |
 | `estimates` | `customer_id` | `customers` | optional | **convention only** |
 | `estimates` | `vehicle_id` | `vehicles` | optional | **convention only** |
 | `estimates` | `discount_code_id` | `discount_codes` | optional | **convention only** |
+| `estimates` | `customer_signed_by_user_id` | `users` | optional | FK |
 
 Relationships marked *convention only* have no database constraint: an orphaned reference is possible and nothing cascades.
 
@@ -178,7 +179,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/estimate-videos/export` | estimates:? | generated | — | 1 |
 | GET | `/api/v1/estimates` | estimates:? | generated | — | 12 |
 | POST | `/api/v1/estimates` | estimates:c | explicit | — | 29 |
-| GET | `/api/v1/estimates/:id` | estimates:? | generated | — | 8 |
+| GET | `/api/v1/estimates/:id` | estimates:? | generated | — | 9 |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | 17 |
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 1 |
 | POST | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 2 |
@@ -196,7 +197,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/estimates/:id/sign-with-pin` | — | explicit | — | 2 |
 | POST | `/api/v1/estimates/:id/verify-approval-otp` | estimates:e | explicit | — | 4 |
 | POST | `/api/v1/estimates/:id/videos` | estimates:e | explicit | — | 1 |
-| GET | `/api/v1/estimates/export` | estimates:? | generated | — | 8 |
+| GET | `/api/v1/estimates/export` | estimates:? | generated | — | 9 |
 | GET | `/api/v1/gate-passes` | jobcards:? | generated | — | 3 |
 | GET | `/api/v1/gate-passes/:id` | jobcards:? | generated | — | 1 |
 | GET | `/api/v1/gate-passes/:id/history` | jobcards:v | explicit | — | **0** |
@@ -624,7 +625,7 @@ stateDiagram-v2
 - **1 of 51 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **33 of 285 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **8 lifecycles (`reminderStatus`, `gatePassStatus`, `partWarrantyStatus`, `discountCodeStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
-- **10 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **10 of 14 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 

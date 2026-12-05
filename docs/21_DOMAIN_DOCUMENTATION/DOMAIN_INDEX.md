@@ -31,7 +31,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 8 | 72 | 7 | 8 of 8 |
 | Portals and channels | [CAP-PORTALS](PORTALS.md) | 42 | 17 | 0 | 40 of 42 |
 | AI and automation | [CAP-AI](AI.md) | 22 | 51 | 6 | 13 of 22 |
-| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 56 | 257 | 13 | 51 of 56 |
+| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 56 | 259 | 13 | 51 of 56 |
 | Identity and access | [CAP-IDENTITY](IDENTITY.md) | 30 | 24 | 0 | 11 of 30 |
 | Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 43 | 2 | 0 | 7 of 43 |
 | Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 11 | 23 | 0 | 11 of 11 |

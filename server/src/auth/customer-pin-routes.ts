@@ -22,15 +22,21 @@ import { facts, parse, unavailable } from './routes'
 const STATUS: Record<PinRefused['code'], { status: number; code: string }> = {
   not_customer: { status: 403, code: 'forbidden' },
   no_pin: { status: 409, code: 'conflict' },
+  reset_required: { status: 409, code: 'conflict' },
   no_phone: { status: 400, code: 'bad_request' },
   code_rejected: { status: 401, code: 'unauthenticated' },
+  trivial_pin: { status: 400, code: 'bad_request' },
+}
+
+/** The shared envelope for a `PinRefused`, also used by the passkey
+ *  enrolment route that consumes the same code. */
+export function pinRefusalReply(reply: FastifyReply, request: FastifyRequest, error: PinRefused) {
+  const mapped = STATUS[error.code]
+  return reply.code(mapped.status).send({ error: { code: mapped.code, message: error.message, requestId: request.id } })
 }
 
 function handle(reply: FastifyReply, request: FastifyRequest, error: unknown) {
-  if (error instanceof PinRefused) {
-    const mapped = STATUS[error.code]
-    return reply.code(mapped.status).send({ error: { code: mapped.code, message: error.message, requestId: request.id } })
-  }
+  if (error instanceof PinRefused) return pinRefusalReply(reply, request, error)
   if (error instanceof ResendTooSoon) {
     reply.header('retry-after', String(error.retryAfterSeconds))
     return reply.code(429).send({ error: { code: 'rate_limited', message: error.message, requestId: request.id } })
@@ -79,6 +85,30 @@ export function registerCustomerPinRoutes(
     const body = parse(customerPinTrustBody, request.body)
     try {
       return reply.code(201).send(await customerPin.trustDevice(principal, body, facts(request)))
+    } catch (error) {
+      return handle(reply, request, error)
+    }
+  })
+
+  app.get('/auth/customer/pin/devices', async (request, reply) => {
+    try {
+      return reply.code(200).send(await customerPin.listDevices(principalOf(request)))
+    } catch (error) {
+      return handle(reply, request, error)
+    }
+  })
+
+  app.delete('/auth/customer/pin/devices/:id', async (request, reply) => {
+    const principal = principalOf(request)
+    assertNotImpersonating(principal, 'credentials')
+    const { id } = request.params as { id: string }
+    try {
+      /* Not this account's, already revoked, or unknown: one 404 for all. */
+      const revoked = /^[0-9A-HJKMNP-TV-Z]{26}$/.test(id) && (await customerPin.revokeDevice(principal, id, facts(request)))
+      if (!revoked) {
+        return reply.code(404).send({ error: { code: 'not_found', message: 'No such trusted device.', requestId: request.id } })
+      }
+      return reply.code(204).send()
     } catch (error) {
       return handle(reply, request, error)
     }

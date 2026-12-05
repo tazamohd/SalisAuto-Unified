@@ -23,18 +23,30 @@
  *    the row (so trying from many devices or addresses does not reset it);
  *    every failure and every lock is audited. The routes are rate-limited like
  *    the OTP routes on top.
+ *  - The third lock since the PIN was last set ends it: every trusted device
+ *    is revoked and the PIN does nothing until it is set again with a fresh
+ *    code (`reset_required`). Three locks is fifteen wrong guesses — not a
+ *    customer who forgot, but someone working through the space.
+ *  - A try made while locked or awaiting reset never reaches the hash; it is
+ *    counted on the row (`locked_attempts`) and audited, so a lock that is
+ *    being hammered shows up as such.
+ *  - A PIN that is one digit repeated or a plain run (1234, 4321) is refused
+ *    when set (`isTrivialPin` in the contract).
  *  - Setting or changing the PIN needs a fresh texted code bound to this
  *    account (`customer_pin`), so a stolen session cannot plant a PIN and
- *    then sign estimates with it. Changing it also revokes every trusted
+ *    then sign estimates with it. The same code gates a customer's passkey
+ *    enrolment (`consumeCredentialCode`, used by `/auth/biometric/enrol/verify`)
+ *    for the same reason. Changing it also revokes every trusted
  *    device; the device that changed it is trusted again in the same answer.
  *  - Rows are the account's own under RLS (0173): staff — the owner included —
  *    cannot read a customer's PIN hash or devices.
  */
 import { createHash, randomBytes } from 'node:crypto'
-import { and, eq, gt, isNull, sql } from 'drizzle-orm'
+import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { Database } from '../db/client'
 import { customerPinDevices, customerPins, customers, users } from '../db/schema'
+import { familyOf } from './devices'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { writeAudit } from '../audit/audit'
 import type { AuthConfig } from './config'
@@ -46,18 +58,22 @@ import {
   verifyBoundChallengeOnAuthPlane,
   type OtpTransport,
 } from './otp'
+import { isTrivialPin } from '@salis/contract'
 import { hashPassword, verifyPassword } from './password'
 import { AuthFailure, LockedOut, type AuthService, type RequestFacts } from './service'
 
 export const PIN_MAX_ATTEMPTS = 5
 export const PIN_LOCK_MINUTES = 15
+/** The lock that ends the PIN: after this many, it needs a reset with a code. */
+export const PIN_MAX_LOCKS = 3
 const DEVICE_TTL_DAYS = 90
 
 /** A refusal the route answers with its own status: `not_customer` 403,
- *  `no_pin` 409, `no_phone` 400, `code_rejected` 401. */
+ *  `no_pin` 409, `reset_required` 409, `no_phone` 400, `code_rejected` 401,
+ *  `trivial_pin` 400. */
 export class PinRefused extends Error {
   constructor(
-    readonly code: 'not_customer' | 'no_pin' | 'no_phone' | 'code_rejected',
+    readonly code: 'not_customer' | 'no_pin' | 'reset_required' | 'no_phone' | 'code_rejected' | 'trivial_pin',
     message: string,
   ) {
     super(message)
@@ -70,11 +86,16 @@ export type PinVerdict =
   | { ok: false; reason: 'wrong_pin'; attemptsLeft: number }
   | { ok: false; reason: 'locked'; retryAfterSeconds: number }
   | { ok: false; reason: 'no_pin' }
+  | { ok: false; reason: 'reset_required' }
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex')
 
 /** Only a signed-in customer has a PIN: `self` scope with a customer link.
  *  Keyed on the scope like `signsAsCustomer` in routes/estimate-otp.ts. */
+export function isCustomerPrincipal(principal: Principal): principal is Principal & { customerId: string } {
+  return principal.scope === 'self' && principal.role === 'customer' && Boolean(principal.customerId)
+}
+
 function requireCustomer(principal: Principal): asserts principal is Principal & { customerId: string } {
   if (principal.scope !== 'self' || principal.role !== 'customer' || !principal.customerId) {
     throw new PinRefused('not_customer', 'Only a customer account has a PIN.')
@@ -119,7 +140,7 @@ export function createCustomerPinService(deps: {
     }
   }
 
-  async function issueDevice(tx: Tx, owner: Principal) {
+  async function issueDevice(tx: Tx, owner: Principal, facts: RequestFacts) {
     const token = randomBytes(32).toString('base64url')
     const expiresAt = new Date(Date.now() + DEVICE_TTL_DAYS * 86_400_000)
     await tx.insert(customerPinDevices).values({
@@ -129,6 +150,7 @@ export function createCustomerPinService(deps: {
       userId: owner.userId,
       tokenHash: sha256(token),
       expiresAt,
+      label: familyOf(facts.userAgent),
       createdBy: owner.userId,
       updatedBy: owner.userId,
     })
@@ -138,6 +160,9 @@ export function createCustomerPinService(deps: {
   /** Stores the hash, resets the lock, revokes every device and trusts the
    *  one making the change. One transaction under the account's own scope. */
   async function store(owner: Principal & { customerId: string }, pin: string, facts: RequestFacts, event: string) {
+    /* The contract refuses these already; this is the same rule at the store,
+     * so no caller can set one by going around the body schema. */
+    if (isTrivialPin(pin)) throw new PinRefused('trivial_pin', 'Choose a PIN that is not one digit repeated or a run like 1234.')
     const pinHash = await hashPassword(pin, config)
     const own = ownPrincipal(owner)
     return withTenant(db, own, async (tx) => {
@@ -151,7 +176,17 @@ export function createCustomerPinService(deps: {
       if (existing) {
         await tx
           .update(customerPins)
-          .set({ pinHash, failedAttempts: 0, lockedUntil: null, deletedAt: null, updatedBy: owner.userId, updatedAt: new Date() })
+          .set({
+            pinHash,
+            failedAttempts: 0,
+            lockedUntil: null,
+            lockCount: 0,
+            lockedAttempts: 0,
+            resetRequired: false,
+            deletedAt: null,
+            updatedBy: owner.userId,
+            updatedAt: new Date(),
+          })
           .where(eq(customerPins.id, existing.id))
       } else {
         await tx.insert(customerPins).values({
@@ -169,7 +204,7 @@ export function createCustomerPinService(deps: {
         .update(customerPinDevices)
         .set({ revokedAt: new Date() })
         .where(and(eq(customerPinDevices.userId, owner.userId), isNull(customerPinDevices.revokedAt)))
-      const device = await issueDevice(tx, own)
+      const device = await issueDevice(tx, own, facts)
       await writeAudit(tx, {
         actor: own,
         action: existing ? 'update' : 'create',
@@ -200,10 +235,28 @@ export function createCustomerPinService(deps: {
         return { ok: false, reason: 'no_pin' } as const
       }
       const now = Date.now()
-      if (row.lockedUntil && row.lockedUntil.getTime() > now) {
-        return { ok: false, reason: 'locked', retryAfterSeconds: Math.ceil((row.lockedUntil.getTime() - now) / 1000) } as const
+      const lockedFor = row.lockedUntil ? row.lockedUntil.getTime() - now : 0
+      if (row.resetRequired || lockedFor > 0) {
+        /* Never reaches the hash: a guess made while locked tells the guesser
+         * nothing. Counted and audited so a hammered lock is visible. */
+        const lockedAttempts = row.lockedAttempts + 1
+        await tx.update(customerPins).set({ lockedAttempts }).where(eq(customerPins.id, row.id))
+        await writeAudit(tx, {
+          actor: own,
+          action: 'update',
+          entity: 'customer_pin',
+          entityId: row.id,
+          after: { event: row.resetRequired ? 'pin_attempt_reset_required' : 'pin_attempt_while_locked', use, lockedAttempts },
+          ...facts,
+        })
+        return row.resetRequired
+          ? ({ ok: false, reason: 'reset_required' } as const)
+          : ({ ok: false, reason: 'locked', retryAfterSeconds: Math.ceil(lockedFor / 1000) } as const)
       }
       if (await verifyPassword(pin, row.pinHash, config)) {
+        /* `lock_count` is not cleared by a success: it counts locks since the
+         * PIN was set, so a guesser cannot have the owner's next good PIN
+         * buy them three more locks. Only setting the PIN clears it. */
         if (row.failedAttempts !== 0 || row.lockedUntil) {
           await tx.update(customerPins).set({ failedAttempts: 0, lockedUntil: null }).where(eq(customerPins.id, row.id))
         }
@@ -211,24 +264,35 @@ export function createCustomerPinService(deps: {
       }
       const failures = row.failedAttempts + 1
       const locks = failures >= PIN_MAX_ATTEMPTS
-      const lockedUntil = locks ? new Date(now + PIN_LOCK_MINUTES * 60_000) : null
+      const lockCount = locks ? row.lockCount + 1 : row.lockCount
+      const resetRequired = lockCount >= PIN_MAX_LOCKS
+      const lockedUntil = locks && !resetRequired ? new Date(now + PIN_LOCK_MINUTES * 60_000) : null
       await tx
         .update(customerPins)
-        .set({ failedAttempts: locks ? 0 : failures, lockedUntil })
+        .set({ failedAttempts: locks ? 0 : failures, lockedUntil, lockCount, resetRequired })
         .where(eq(customerPins.id, row.id))
+      if (resetRequired) {
+        /* No device may sign in with this PIN again; a new code re-trusts. */
+        await tx
+          .update(customerPinDevices)
+          .set({ revokedAt: new Date() })
+          .where(and(eq(customerPinDevices.userId, owner.userId), isNull(customerPinDevices.revokedAt)))
+      }
       await writeAudit(tx, {
         actor: own,
         action: 'update',
         entity: 'customer_pin',
         entityId: row.id,
         after: {
-          event: locks ? 'pin_locked' : 'pin_failed',
+          event: resetRequired ? 'pin_reset_required' : locks ? 'pin_locked' : 'pin_failed',
           use,
           attempt: failures,
+          lockCount,
           ...(lockedUntil ? { lockedUntil: lockedUntil.toISOString() } : {}),
         },
         ...facts,
       })
+      if (resetRequired) return { ok: false, reason: 'reset_required' } as const
       return locks
         ? ({ ok: false, reason: 'locked', retryAfterSeconds: PIN_LOCK_MINUTES * 60 } as const)
         : ({ ok: false, reason: 'wrong_pin', attemptsLeft: PIN_MAX_ATTEMPTS - failures } as const)
@@ -236,7 +300,16 @@ export function createCustomerPinService(deps: {
   }
 
   return {
-    /** `POST /auth/customer/pin/request-otp` — the code a PIN change needs. */
+    /** A customer's passkey enrolment needs the same fresh code a PIN change
+     *  does: without it a stolen session could enrol its own authenticator
+     *  and then passkey-sign estimates. Consumes the code or throws. */
+    async consumeCredentialCode(principal: Principal, challengeId: string, code: string) {
+      requireCustomer(principal)
+      await consumeCode(principal, challengeId, code)
+    },
+
+    /** `POST /auth/customer/pin/request-otp` — the code a PIN change (or a
+     *  customer's passkey enrolment) needs. */
     async requestCode(principal: Principal) {
       requireCustomer(principal)
       const phone = await phoneOf(principal)
@@ -270,12 +343,15 @@ export function createCustomerPinService(deps: {
       const own = ownPrincipal(principal)
       return withTenant(db, own, async (tx) => {
         const [pin] = await tx
-          .select({ id: customerPins.id })
+          .select({ id: customerPins.id, resetRequired: customerPins.resetRequired })
           .from(customerPins)
           .where(and(eq(customerPins.userId, principal.userId), isNull(customerPins.deletedAt)))
           .limit(1)
         if (!pin) throw new PinRefused('no_pin', 'Set a PIN first.')
-        const device = await issueDevice(tx, own)
+        /* Trusting a device does not undo the escalation: the PIN itself must
+         * be set again. */
+        if (pin.resetRequired) throw new PinRefused('reset_required', 'Too many wrong PINs. Set a new PIN to use it again.')
+        const device = await issueDevice(tx, own, facts)
         await writeAudit(tx, { actor: own, action: 'create', entity: 'customer_pin_device', entityId: pin.id, after: { event: 'pin_device_trusted' }, ...facts })
         return device
       })
@@ -286,7 +362,7 @@ export function createCustomerPinService(deps: {
       requireCustomer(principal)
       return withTenant(db, ownPrincipal(principal), async (tx) => {
         const [pin] = await tx
-          .select({ lockedUntil: customerPins.lockedUntil })
+          .select({ lockedUntil: customerPins.lockedUntil, resetRequired: customerPins.resetRequired })
           .from(customerPins)
           .where(and(eq(customerPins.userId, principal.userId), isNull(customerPins.deletedAt)))
           .limit(1)
@@ -301,7 +377,80 @@ export function createCustomerPinService(deps: {
             ),
           )
         const lockedUntil = pin?.lockedUntil && pin.lockedUntil.getTime() > Date.now() ? pin.lockedUntil.toISOString() : null
-        return { hasPin: Boolean(pin), lockedUntil, trustedDevices: Number(devices?.n ?? 0) }
+        return {
+          hasPin: Boolean(pin),
+          lockedUntil,
+          resetRequired: Boolean(pin?.resetRequired),
+          trustedDevices: Number(devices?.n ?? 0),
+        }
+      })
+    },
+
+    /** `GET /auth/customer/pin/devices` — the caller's own active trusted
+     *  devices, newest first. RLS already confines the rows to this account;
+     *  the `user_id` predicate says so to the planner and the reader. Never
+     *  the token or its digest. */
+    async listDevices(principal: Principal) {
+      requireCustomer(principal)
+      const rows = await withTenant(db, ownPrincipal(principal), (tx) =>
+        tx
+          .select({
+            id: customerPinDevices.id,
+            label: customerPinDevices.label,
+            createdAt: customerPinDevices.createdAt,
+            lastUsedAt: customerPinDevices.lastUsedAt,
+            expiresAt: customerPinDevices.expiresAt,
+          })
+          .from(customerPinDevices)
+          .where(
+            and(
+              eq(customerPinDevices.userId, principal.userId),
+              isNull(customerPinDevices.revokedAt),
+              gt(customerPinDevices.expiresAt, new Date()),
+            ),
+          )
+          .orderBy(desc(customerPinDevices.createdAt), desc(customerPinDevices.id)),
+      )
+      return {
+        devices: rows.map((row) => ({
+          id: row.id,
+          label: row.label,
+          createdAt: row.createdAt.toISOString(),
+          lastUsedAt: row.lastUsedAt ? row.lastUsedAt.toISOString() : null,
+          expiresAt: row.expiresAt.toISOString(),
+        })),
+      }
+    },
+
+    /** `DELETE /auth/customer/pin/devices/:id` — revoke one of the caller's
+     *  own devices. False when no active device of theirs has that id —
+     *  another account's device included, which the route answers 404 so the
+     *  id's existence is not confirmed. Taking a capability away needs no code. */
+    async revokeDevice(principal: Principal, deviceId: string, facts: RequestFacts): Promise<boolean> {
+      requireCustomer(principal)
+      const own = ownPrincipal(principal)
+      return withTenant(db, own, async (tx) => {
+        const [revoked] = await tx
+          .update(customerPinDevices)
+          .set({ revokedAt: new Date(), updatedBy: principal.userId })
+          .where(
+            and(
+              eq(customerPinDevices.id, deviceId),
+              eq(customerPinDevices.userId, principal.userId),
+              isNull(customerPinDevices.revokedAt),
+            ),
+          )
+          .returning({ id: customerPinDevices.id })
+        if (!revoked) return false
+        await writeAudit(tx, {
+          actor: own,
+          action: 'delete',
+          entity: 'customer_pin_device',
+          entityId: revoked.id,
+          after: { event: 'pin_device_revoked' },
+          ...facts,
+        })
+        return true
       })
     },
 

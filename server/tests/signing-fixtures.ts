@@ -69,7 +69,7 @@ export async function cloneEstimate(
   handle: DbHandle,
   customerId: string,
   over: { status?: string; jobCardId?: string | null } = {},
-): Promise<{ id: string; code: string; totalHalalas: number }> {
+): Promise<{ id: string; code: string; totalHalalas: number; version: number }> {
   cloneSeq += 1
   const id = ulid()
   const code = `EST-SIGN-${process.pid}-${cloneSeq}`
@@ -94,6 +94,7 @@ export async function cloneEstimate(
       customer_signature_channel: null,
       customer_signature_challenge_id: null,
       customer_signed_by_user_id: null,
+      customer_signed_by_name: null,
       customer_signature_note: null,
       customer_signature_method: null,
       version: 1,
@@ -103,9 +104,9 @@ export async function cloneEstimate(
     )
   })
   const row = await asOrg(handle, SEED.orgId, (tx) =>
-    one<{ total_halalas: string | number }>(tx, sql`select total_halalas from estimates where id = ${id}`),
+    one<{ total_halalas: string | number; version: number }>(tx, sql`select total_halalas, version from estimates where id = ${id}`),
   )
-  return { id, code, totalHalalas: Number(row.total_halalas) }
+  return { id, code, totalHalalas: Number(row.total_halalas), version: Number(row.version) }
 }
 
 export interface SignatureState {
@@ -116,6 +117,7 @@ export interface SignatureState {
   customer_signature_channel: string | null
   customer_signature_challenge_id: string | null
   customer_signed_by_user_id: string | null
+  customer_signed_by_name: string | null
   customer_signature_note: string | null
   customer_signature_method: string | null
 }
@@ -125,7 +127,7 @@ export function signatureState(handle: DbHandle, id: string): Promise<SignatureS
     one<SignatureState>(
       tx,
       sql`select status, approved_by, customer_signed_at, customer_signature_channel, customer_signature_challenge_id,
-                 customer_signed_by_user_id, customer_signature_note, customer_signature_method
+                 customer_signed_by_user_id, customer_signed_by_name, customer_signature_note, customer_signature_method
             from estimates where id = ${id}`,
     ),
   )

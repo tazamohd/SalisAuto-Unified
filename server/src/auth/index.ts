@@ -135,6 +135,7 @@ export function registerAuth(app: FastifyInstance, module: AuthModule): void {
     mfa: module.mfa,
     webauthn: module.webauthn,
     sso: module.sso,
+    customerPin: module.customerPin,
     production: module.production,
   })
 }

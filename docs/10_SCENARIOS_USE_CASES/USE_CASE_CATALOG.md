@@ -15,7 +15,7 @@
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-380 behavioural use cases.
+381 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -80,6 +80,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-AUTH-CHANGE-PASSWORD | POST /auth/change-password | — | public / auth | — | — | — | yes | `server/src/auth/routes.ts` |
 | UC-DELETE-AUTH-CUSTOMER-PIN | DELETE /auth/customer/pin | — | public / auth | — | — | — | — | `server/src/auth/customer-pin-routes.ts` |
 | UC-POST-AUTH-CUSTOMER-PIN-DEVICES | POST /auth/customer/pin/devices | — | public / auth | — | — | — | yes | `server/src/auth/customer-pin-routes.ts` |
+| UC-DELETE-AUTH-CUSTOMER-PIN-DEVICES-ID | DELETE /auth/customer/pin/devices/:id | — | public / auth | — | — | — | — | `server/src/auth/customer-pin-routes.ts` |
 | UC-POST-AUTH-CUSTOMER-PIN-REQUEST-OTP | POST /auth/customer/pin/request-otp | — | public / auth | — | — | — | — | `server/src/auth/customer-pin-routes.ts` |
 | UC-POST-AUTH-CUSTOMER-PIN-SIGN-IN | POST /auth/customer/pin/sign-in | — | public / auth | — | — | — | yes | `server/src/auth/routes.ts` |
 | UC-POST-AUTH-DELETE-ACCOUNT | POST /auth/delete-account | — | public / auth | — | — | — | yes | `server/src/auth/routes.ts` |

@@ -139,6 +139,8 @@ export const estimateRow = appRow({
   /** Set only on a `staff_on_behalf` signature: who recorded it, why, and how
    *  the customer said yes. Null for every signature the customer made. */
   customerSignedByUserId: ulid.nullable().optional(),
+  /** That staff member's display name as it was when they signed. */
+  customerSignedByName: z.string().nullable().optional(),
   customerSignatureNote: z.string().nullable().optional(),
   customerSignatureMethod: z.string().nullable().optional(),
 })

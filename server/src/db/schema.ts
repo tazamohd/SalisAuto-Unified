@@ -1436,6 +1436,8 @@ export const estimates = pgTable(
     customerSignedByUserId: varchar('customer_signed_by_user_id', { length: ULID_LENGTH }),
     customerSignatureNote: varchar('customer_signature_note', { length: 500 }),
     customerSignatureMethod: varchar('customer_signature_method', { length: 16 }),
+    /** The on-behalf signer's display name when they signed (0173). */
+    customerSignedByName: varchar('customer_signed_by_name', { length: 200 }),
     notes: text('notes'),
   },
   (t) => ({
@@ -1444,6 +1446,13 @@ export const estimates = pgTable(
     /* ADR-009 (`drizzle/0137`): legal composite FK target for
      *  `invoices.estimate_id`, `estimate_lines` and `declined_jobs`. */
     orgScopedId: uniqueIndex('estimates_org_id_key').on(t.orgId, t.id),
+    /* 0173: the staff member who signed on the customer's behalf is an
+     *  account of this organization. */
+    customerSignedBy: foreignKey({
+      name: 'estimates_customer_signed_by_user_fk',
+      columns: [t.orgId, t.customerSignedByUserId],
+      foreignColumns: [users.orgId, users.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -6075,6 +6084,12 @@ export const customerPins = pgTable(
     pinHash: text('pin_hash').notNull(),
     failedAttempts: integer('failed_attempts').notNull().default(0),
     lockedUntil: timestamp('locked_until', { withTimezone: true }),
+    /** Locks since the PIN was last set; the third sets `resetRequired`. */
+    lockCount: integer('lock_count').notNull().default(0),
+    /** Tries made while locked or awaiting reset — counted and audited. */
+    lockedAttempts: integer('locked_attempts').notNull().default(0),
+    /** After repeated locks the PIN does nothing until set again with a code. */
+    resetRequired: boolean('reset_required').notNull().default(false),
   },
   (t) => ({
     byUser: uniqueIndex('customer_pins_user_idx').on(t.userId),
@@ -6093,6 +6108,8 @@ export const customerPinDevices = pgTable(
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
     revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    /** Browser and platform, versions dropped (`familyOf`); never the raw agent. */
+    label: varchar('label', { length: 80 }).notNull().default('Unknown device'),
   },
   (t) => ({
     byToken: uniqueIndex('customer_pin_devices_token_idx').on(t.tokenHash),

@@ -40,7 +40,8 @@ The OTP flows above are unchanged and always available. Three additions let a cu
 receive fewer codes, and none of them sends one more than it saves:
 
 - **Passkey.** A customer enrols one through the existing `/auth/biometric/enrol` (staff
-  and customers share it) and signs in with `/auth/biometric/challenge` + `/verify`. A
+  and customers share it) — a customer only with a fresh `customer_pin` code, so a stolen
+  session cannot add its own authenticator — and signs in with `/auth/biometric/challenge` + `/verify`. A
   passkey also signs an estimate in the signed-in portal
   (`/estimates/:id/passkey-sign/options` → `/passkey-sign`), against a challenge bound to
   that estimate, its version and its total. Needs `WEBAUTHN_RP_ID` and `WEBAUTHN_ORIGIN`;
@@ -50,12 +51,15 @@ receive fewer codes, and none of them sends one more than it saves:
   (`/auth/customer/pin/request-otp` → `PUT /auth/customer/pin`). Signs an estimate while
   signed in (`/estimates/:id/sign-with-pin`). Signs in **only on a device that has already
   answered a code** (`/auth/customer/pin/sign-in` needs the device token as well as the
-  PIN). Five wrong tries lock it for fifteen minutes.
+  PIN). Five wrong tries lock it for fifteen minutes; the third lock revokes every device
+  and the PIN needs setting again with a code. Trivial PINs (`1111`, `1234`) are refused.
 - **Staff on the customer's behalf.** Owner, manager or advisor records the customer's
-  consent with a written reason (`/estimates/:id/sign-on-behalf`). No message is sent.
+  consent with a written reason (`/estimates/:id/sign-on-behalf`), never on a draft, and
+  never the same person who approves it. No message is sent.
 
 The PIN-change code is one more consumer of the same transport, bound to its own purpose
-(`customer_pin`), so it cannot sign an estimate or log anyone in. The public approval link
+(`customer_pin`), so it cannot sign an estimate or log anyone in. It also authorizes a
+customer's passkey enrolment. The public approval link
 stays OTP-only. The endpoint contract is `docs/gov-access/otp-alternatives-api.md`.
 
 Twilio (`MESSAGING_TRANSPORT=twilio`, `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` /

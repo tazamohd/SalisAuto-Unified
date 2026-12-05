@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1571,
-    "endpointsTotal": 1571
+    "endpointsMapped": 1573,
+    "endpointsTotal": 1573
   },
   "capabilities": [
     {
@@ -2248,7 +2248,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 257,
+      "endpointCount": 259,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -2298,7 +2298,9 @@
         "API-DELETE-AUTH-CUSTOMER-PIN",
         "API-GET-AUTH-CUSTOMER-PIN",
         "API-PUT-AUTH-CUSTOMER-PIN",
+        "API-GET-AUTH-CUSTOMER-PIN-DEVICES",
         "API-POST-AUTH-CUSTOMER-PIN-DEVICES",
+        "API-DELETE-AUTH-CUSTOMER-PIN-DEVICES-ID",
         "API-POST-AUTH-CUSTOMER-PIN-REQUEST-OTP",
         "API-POST-AUTH-IMPERSONATION-END",
         "API-POST-AUTH-SSO-CALLBACK",
