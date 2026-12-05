@@ -7,6 +7,7 @@ export interface SignatureFields {
   customerSignedAt?: string | null
   customerSignatureChannel?: SignatureChannel | string | null
   customerSignedByUserId?: string | null
+  customerSignedByName?: string | null
   customerSignatureNote?: string | null
   customerSignatureMethod?: OnBehalfMethod | string | null
 }
@@ -49,6 +50,11 @@ export function SignatureRecord({ estimate, className }: { estimate: SignatureFi
   return (
     <div className={className ?? 'flex flex-col gap-1 text-sm'}>
       <p className="m-0 font-semibold text-heading">{t(signatureChannelText(estimate.customerSignatureChannel))}</p>
+      {onBehalf && estimate.customerSignedByName ? (
+        <p className="m-0 text-muted">
+          {t('Recorded by')}: {estimate.customerSignedByName}
+        </p>
+      ) : null}
       {onBehalf && method ? (
         <p className="m-0 text-muted">
           {t('How the customer agreed')}: {t(method)}

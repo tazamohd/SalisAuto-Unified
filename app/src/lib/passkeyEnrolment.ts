@@ -139,11 +139,16 @@ const root = () => API_URL.replace(/\/$/, '')
 export async function enrolPasskey(name: string, proof?: EnrolProof): Promise<EnrolledPasskey> {
   const challenge = await request<EnrolChallenge>(`${root()}/auth/biometric/enrol`, {
     method: 'POST',
-    body: JSON.stringify(proof ?? {}),
+    body: '{}',
   })
   const response = await createPasskeyCredential(challenge.options)
   return request<EnrolledPasskey>(`${root()}/auth/biometric/enrol/verify`, {
     method: 'POST',
-    body: JSON.stringify({ challengeId: challenge.challengeId, response, name }),
+    body: JSON.stringify({
+      challengeId: challenge.challengeId,
+      response,
+      name,
+      ...(proof ? { otpChallengeId: proof.challengeId, otpCode: proof.code } : {}),
+    }),
   })
 }

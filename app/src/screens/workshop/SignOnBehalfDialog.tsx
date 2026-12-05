@@ -32,6 +32,7 @@ export interface SignableEstimate {
   status: string
   validUntil?: string | null
   customerSignedAt?: string | null
+  approvedBy?: string | null
 }
 
 /** Rejected, expired and already-signed estimates take no signature from
@@ -55,9 +56,12 @@ export function SignOnBehalfAction({
   onSigned: (result: SignatureResult) => void
 }) {
   const { t } = usePreferences()
-  const { can } = useSession()
+  const { can, user } = useSession()
   const [open, setOpen] = useState(false)
-  if (!can('signonbehalf', 'c') || signingApi === null || !canSignOnBehalf(estimate)) return null
+  /* Two different people, in either order: the one who approved the spend
+   * cannot also sign for the customer, and the server answers 403. */
+  const approver = Boolean(user?.id) && estimate.approvedBy === user?.id
+  if (!can('signonbehalf', 'c') || signingApi === null || approver || !canSignOnBehalf(estimate)) return null
   return (
     <>
       <Button variant="outline" className="self-start" onClick={() => setOpen(true)}>

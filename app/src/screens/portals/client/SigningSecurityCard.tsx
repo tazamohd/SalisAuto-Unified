@@ -15,6 +15,7 @@ import {
   rememberPinDevice,
   signingApi,
   type PasskeyCredential,
+  type PinDeviceRow,
   type PinOtpRequested,
   type PinStatus,
 } from '@/lib/customerSigning'
@@ -28,17 +29,16 @@ import { usePreferences } from '@/providers/PreferencesProvider'
  *  - **PIN.** Setting or changing it always needs a fresh code texted to the
  *    phone on the customer record (`request-otp`); removing it needs none.
  *    Setting it revokes every trusted device and trusts this one.
- *  - **Trusted devices.** The server keeps a count, not a list, and one delete
- *    that revokes them all (`DELETE /auth/customer/pin`). So this card shows
- *    whether *this* browser holds a device token, lets it forget that token
- *    here, and offers the one remove-everything action; it never pretends to a
- *    per-device list the API does not have.
+ *  - **Trusted devices.** Listed from `GET /auth/customer/pin/devices`, each
+ *    revocable on its own; removing the PIN revokes them all. Whether *this*
+ *    browser holds a device token is kept locally and can be forgotten here.
  *  - **Passkeys.** Listed and removable from `/auth/biometric/credentials`, and
  *    added through the same enrolment the staff screens use. */
 
 type Flow = { mode: 'set' | 'trust'; challenge: PinOtpRequested } | null
 
 const PIN_KEY = ['signing', 'pin'] as const
+const DEVICES_KEY = ['signing', 'pin-devices'] as const
 const PASSKEY_KEY = ['signing', 'passkeys'] as const
 
 function failure(cause: unknown, t: (key: string) => string): string {
@@ -49,6 +49,77 @@ function failure(cause: unknown, t: (key: string) => string): string {
     return cause.message
   }
   return t('Something went wrong. Nothing was saved.')
+}
+
+function TrustedDevices({ onRevoked }: { onRevoked: () => void }) {
+  const { t, language } = usePreferences()
+  const client = useQueryClient()
+  const { confirm } = useModal()
+  const [message, setMessage] = useState<string | null>(null)
+  const list = useQuery<PinDeviceRow[], RepositoryError>({
+    queryKey: DEVICES_KEY,
+    queryFn: () => signingApi!.listPinDevices(),
+    retry: false,
+  })
+  const revoke = useMutation({
+    mutationFn: (id: string) => signingApi!.revokePinDevice(id),
+    onSuccess: () => {
+      setMessage(t('Device removed'))
+      void client.invalidateQueries({ queryKey: DEVICES_KEY })
+      onRevoked()
+    },
+    onError: (cause) => setMessage(failure(cause, t)),
+  })
+  async function ask(device: PinDeviceRow) {
+    const ok = await confirm({
+      title: 'Remove this device?',
+      description: 'It will need a code before it can sign in with your PIN again.',
+      confirmLabel: 'Remove device',
+      destructive: true,
+      subject: device.label,
+    })
+    if (ok) revoke.mutate(device.id)
+  }
+  if (list.isLoading) return <Loading inline label="Loading..." />
+  if (list.isError) return <p role="alert" className="m-0 text-sm text-orange-ink">{failure(list.error, t)}</p>
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="m-0 text-sm font-semibold text-heading">{t('Trusted devices')}</p>
+      {list.data && list.data.length > 0 ? (
+        <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          {list.data.map((device) => (
+            <li key={device.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-2.5">
+              <span className="flex min-w-0 flex-col">
+                <span className="text-sm font-semibold text-heading">{device.label}</span>
+                <span className="text-xs text-muted">
+                  {t('Added')} <span dir="ltr">{formatDate(device.createdAt, language)}</span>
+                  {device.lastUsedAt ? (
+                    <>
+                      {' · '}
+                      {t('Last used')} <span dir="ltr">{formatDate(device.lastUsedAt, language)}</span>
+                    </>
+                  ) : null}
+                </span>
+              </span>
+              <Button
+                variant="subtle"
+                size="sm"
+                onClick={() => void ask(device)}
+                disabled={revoke.isPending}
+                aria-label={`${t('Remove device')} ${device.label}`}
+              >
+                <Icon name="Trash2" size={14} />
+                {t('Remove')}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="m-0 text-sm text-muted">{t('No trusted devices.')}</p>
+      )}
+      {message ? <p role="status" className="m-0 text-sm text-body">{message}</p> : null}
+    </div>
+  )
 }
 
 function PinSection() {
@@ -68,7 +139,10 @@ function PinSection() {
     retry: false,
   })
 
-  const refresh = () => client.invalidateQueries({ queryKey: PIN_KEY })
+  const refresh = () => {
+    void client.invalidateQueries({ queryKey: DEVICES_KEY })
+    return client.invalidateQueries({ queryKey: PIN_KEY })
+  }
   const reset = () => {
     setFlow(null)
     setCode('')
@@ -151,7 +225,7 @@ function PinSection() {
       </p>
     )
   }
-  const { hasPin, lockedUntil, trustedDevices, disabled } = status.data
+  const { hasPin, lockedUntil, resetRequired } = status.data
 
   return (
     <div className="flex flex-col gap-3">
@@ -160,7 +234,7 @@ function PinSection() {
           ? t('You have a PIN. It can sign an estimate, and sign you in on a device you trusted.')
           : t('Set a 4 to 6 digit PIN to sign estimates and sign in without waiting for a code.')}
       </p>
-      {disabled ? (
+      {resetRequired ? (
         <p role="note" className="m-0 text-sm text-orange-ink">
           {t('Your PIN is switched off after too many wrong tries. Reset it with a new code: choose Change PIN.')}
         </p>
@@ -173,15 +247,12 @@ function PinSection() {
       {hasPin ? (
         <dl className="m-0 grid gap-2 text-sm">
           <div className="flex items-center justify-between gap-3">
-            <dt className="text-muted">{t('Trusted devices')}</dt>
-            <dd className="m-0 font-semibold text-heading" dir="ltr">{trustedDevices}</dd>
-          </div>
-          <div className="flex items-center justify-between gap-3">
             <dt className="text-muted">{t('This device')}</dt>
             <dd className="m-0 font-semibold text-heading">{device ? t('Trusted for PIN sign-in') : t('Not trusted')}</dd>
           </div>
         </dl>
       ) : null}
+      {hasPin ? <TrustedDevices onRevoked={() => void refresh()} /> : null}
 
       {flow ? (
         <form onSubmit={submit} className="flex flex-col gap-2.5 rounded-lg bg-inset p-3">

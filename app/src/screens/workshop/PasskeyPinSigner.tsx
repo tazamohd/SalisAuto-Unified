@@ -38,7 +38,7 @@ function refusalText(refusal: PinSignRefusal, t: (key: string) => string): strin
         ? `${t('Too many wrong PINs. Try again in')} ${minutes} ${t('min')}.`
         : t('Too many wrong PINs. Try again later.')
     }
-    case 'disabled':
+    case 'reset_required':
       return t('Your PIN is switched off after too many wrong tries. Reset it in your profile with a new code.')
     case 'no_pin':
       return t('You have not set a PIN. Set one in your profile, or use a one-time code.')
@@ -128,7 +128,7 @@ export function PinSigner({
   const { t } = usePreferences()
   const [pin, setPin] = useState('')
   const [verdict, setVerdict] = useState<Verdict>({ kind: 'idle' })
-  const valid = PIN_PATTERN.test(pin)
+  const valid = PIN_PATTERN.test(pin) && version !== undefined
 
   async function sign() {
     if (!signingApi || totalHalalas === undefined || !valid) return
@@ -145,7 +145,7 @@ export function PinSigner({
     } catch (cause) {
       setPin('')
       if (cause instanceof RepositoryError && cause.status === 409) {
-        setVerdict({ kind: 'refused', text: t('The total changed or the estimate is already signed. Reload it and try again.') })
+        setVerdict({ kind: 'refused', text: t('The estimate changed or is already signed. Refresh it and try again.') })
         onSigned()
       } else {
         setVerdict({

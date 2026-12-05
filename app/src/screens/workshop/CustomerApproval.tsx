@@ -548,7 +548,7 @@ export function CustomerApproval() {
             <PinSigner
               estimateId={otpTarget}
               totalHalalas={estimate?.totalHalalas}
-              version={(estimate as { version?: number } | undefined)?.version}
+              version={estimate?._version}
               onSigned={() => void estimateQuery.refetch()}
             />
           ) : (

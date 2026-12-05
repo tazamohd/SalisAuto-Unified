@@ -15,6 +15,8 @@ const api = vi.hoisted(() => ({
   removePin: vi.fn(),
   listPasskeys: vi.fn(),
   removePasskey: vi.fn(),
+  listPinDevices: vi.fn(),
+  revokePinDevice: vi.fn(),
   requestEnrolCode: vi.fn(),
 }))
 
@@ -31,8 +33,9 @@ const { readPinDevice, forgetPinDevice, rememberPinDevice } = await import('@/li
 
 beforeEach(() => {
   forgetPinDevice()
-  api.pinStatus.mockResolvedValue({ hasPin: false, lockedUntil: null, trustedDevices: 0 })
+  api.pinStatus.mockResolvedValue({ hasPin: false, lockedUntil: null, resetRequired: false, trustedDevices: 0 })
   api.listPasskeys.mockResolvedValue([])
+  api.listPinDevices.mockResolvedValue([])
   api.requestPinOtp.mockResolvedValue({ challengeId: '01H', expiresAt: '2026-12-06T10:00:00.000Z', destination: '••• 201' })
 })
 afterEach(() => {
@@ -102,19 +105,34 @@ describe('SigningSecurityCard — PIN', () => {
     expect(screen.getByRole('button', { name: 'Save PIN' })).toBeInTheDocument()
   })
 
-  it('shows the trusted-device count and whether this device is one, without inventing a list', async () => {
-    api.pinStatus.mockResolvedValue({ hasPin: true, lockedUntil: null, trustedDevices: 3 })
+  it('lists each trusted device and revokes one after a confirmation', async () => {
+    const user = userEvent.setup()
+    api.pinStatus.mockResolvedValue({ hasPin: true, lockedUntil: null, resetRequired: false, trustedDevices: 2 })
+    api.listPinDevices.mockResolvedValue([
+      { id: 'd1', label: 'Safari on iOS', createdAt: '2026-11-01T08:00:00.000Z', lastUsedAt: null, expiresAt: '2027-02-01T08:00:00.000Z' },
+      { id: 'd2', label: 'Chrome on Android', createdAt: '2026-11-02T08:00:00.000Z', lastUsedAt: '2026-12-01T08:00:00.000Z', expiresAt: '2027-02-02T08:00:00.000Z' },
+    ])
+    api.revokePinDevice.mockResolvedValue(undefined)
     mount()
-    const count = (await screen.findByText('Trusted devices')).closest('div')!
-    expect(within(count).getByText('3')).toBeInTheDocument()
-    expect(screen.getByText('Not trusted')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Trust this device' })).toBeInTheDocument()
+    expect(await screen.findByText('Safari on iOS')).toBeInTheDocument()
+    expect(screen.getByText('Chrome on Android')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Remove device Safari on iOS' }))
+    await user.click(await screen.findByRole('button', { name: 'Remove device' }))
+    await waitFor(() => expect(api.revokePinDevice).toHaveBeenCalledWith('d1'))
+    expect(api.revokePinDevice).toHaveBeenCalledTimes(1)
+  })
+
+  it('points to a reset when the PIN was switched off', async () => {
+    api.pinStatus.mockResolvedValue({ hasPin: true, lockedUntil: null, resetRequired: true, trustedDevices: 0 })
+    mount()
+    expect(await screen.findByText(/switched off after too many wrong tries/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Change PIN' })).toBeInTheDocument()
   })
 
   it('offers to forget the device token held here, locally', async () => {
     const user = userEvent.setup()
     rememberPinDevice({ deviceToken: 'x'.repeat(48), deviceExpiresAt: '2099-01-01T00:00:00.000Z' })
-    api.pinStatus.mockResolvedValue({ hasPin: true, lockedUntil: null, trustedDevices: 1 })
+    api.pinStatus.mockResolvedValue({ hasPin: true, lockedUntil: null, resetRequired: false, trustedDevices: 1 })
     mount()
     await user.click(await screen.findByRole('button', { name: 'Forget this device here' }))
     expect(readPinDevice()).toBeNull()

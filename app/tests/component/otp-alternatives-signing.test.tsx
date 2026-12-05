@@ -51,6 +51,7 @@ vi.mock('@/lib/customerSigning', async (importOriginal) => {
 
 const estimate = (over: Record<string, unknown> = {}) => ({
   _id: 'id-EST-7001',
+  _version: 2,
   id: 'EST-7001',
   cust: 'Noura Al-Qahtani',
   veh: 'Toyota Camry 2022',
@@ -122,7 +123,7 @@ describe('CustomerApproval — choosing how to sign', () => {
     await user.type(field, '4')
     expect(submit).toBeEnabled()
     await user.click(submit)
-    await waitFor(() => expect(wire.signWithPin).toHaveBeenCalledWith('id-EST-7001', '1234', 143_750, undefined))
+    await waitFor(() => expect(wire.signWithPin).toHaveBeenCalledWith('id-EST-7001', '1234', 143_750, 2))
   })
 
   it('keeps only digits and at most six of them in the PIN field', async () => {
@@ -148,7 +149,7 @@ describe('CustomerApproval — choosing how to sign', () => {
 
   it('treats a 422 wrong PIN as a refusal, not a sign-out, and sends the estimate version', async () => {
     const user = userEvent.setup()
-    wire.estimate = estimate({ version: 4 })
+    wire.estimate = estimate({ _version: 4 })
     wire.signWithPin.mockResolvedValue({ signed: false, reason: 'wrong_pin', attemptsLeft: 2 })
     mount()
     await user.click(await screen.findByRole('radio', { name: 'PIN' }))
@@ -161,7 +162,7 @@ describe('CustomerApproval — choosing how to sign', () => {
   it('points to a reset when the PIN has been switched off', async () => {
     const user = userEvent.setup()
     wire.estimate = estimate()
-    wire.signWithPin.mockResolvedValue({ signed: false, reason: 'disabled' })
+    wire.signWithPin.mockResolvedValue({ signed: false, reason: 'reset_required' })
     mount()
     await user.click(await screen.findByRole('radio', { name: 'PIN' }))
     await user.type(screen.getByLabelText('PIN'), '0000')
@@ -223,11 +224,13 @@ describe('CustomerApproval — how it was signed', () => {
       customerSignedAt: '2026-12-02T09:30:00.000Z',
       customerSignatureChannel: 'staff_on_behalf',
       customerSignedByUserId: 'u1',
+      customerSignedByName: 'Salem Al-Otaibi',
       customerSignatureNote: 'Customer agreed at the counter, ID checked.',
       customerSignatureMethod: 'in_person',
     })
     mount('advisor')
     expect(await screen.findByText('Customer agreed at the counter, ID checked.')).toBeInTheDocument()
+    expect(screen.getByText(/Recorded by: Salem Al-Otaibi/)).toBeInTheDocument()
     expect(screen.getByText(/How the customer agreed: In person/)).toBeInTheDocument()
   })
 })

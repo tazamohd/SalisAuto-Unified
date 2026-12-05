@@ -28,10 +28,18 @@ export interface SignatureResult {
 
 export interface PinStatus {
   hasPin: boolean
-  /** Set after repeated lockouts: the PIN is off until reset with a fresh code. */
-  disabled?: boolean
+  /** After the third lock the PIN answers `reset_required` until it is set again with a fresh code. */
+  resetRequired: boolean
   lockedUntil: string | null
   trustedDevices: number
+}
+
+export interface PinDeviceRow {
+  id: string
+  label: string
+  createdAt: string
+  lastUsedAt: string | null
+  expiresAt: string
 }
 
 export interface PinOtpRequested {
@@ -59,7 +67,7 @@ export type PinSignRefusal =
   | { signed: false; reason: 'wrong_pin'; attemptsLeft?: number }
   | { signed: false; reason: 'locked'; retryAfterSeconds?: number }
   | { signed: false; reason: 'no_pin' }
-  | { signed: false; reason: 'disabled' }
+  | { signed: false; reason: 'reset_required' }
 
 export const PIN_PATTERN = /^\d{4,6}$/
 
@@ -114,6 +122,8 @@ export interface SigningApi {
   setPin(body: { pin: string; challengeId: string; code: string }): Promise<PinDevice>
   trustDevice(body: { challengeId: string; code: string }): Promise<PinDevice>
   removePin(): Promise<void>
+  listPinDevices(): Promise<PinDeviceRow[]>
+  revokePinDevice(id: string): Promise<void>
   listPasskeys(): Promise<PasskeyCredential[]>
   removePasskey(id: string): Promise<void>
   /** `POST /estimates/:id/passkey-sign/options`, the device assertion, then
@@ -147,6 +157,12 @@ export function createSigningApi(baseUrl: string): SigningApi {
     setPin: (body) =>
       request<PinDevice>(`${root}/auth/customer/pin`, { method: 'PUT', body: JSON.stringify(body) }),
     trustDevice: (body) => request<PinDevice>(`${root}/auth/customer/pin/devices`, post(body)),
+    async listPinDevices() {
+      const body = await request<{ devices: PinDeviceRow[] }>(`${root}/auth/customer/pin/devices`)
+      return body.devices
+    },
+    revokePinDevice: (id) =>
+      request<void>(`${root}/auth/customer/pin/devices/${encodeURIComponent(id)}`, { method: 'DELETE' }),
     removePin: () => request<void>(`${root}/auth/customer/pin`, { method: 'DELETE' }),
     async listPasskeys() {
       const body = await request<{ credentials: PasskeyCredential[] }>(`${root}/auth/biometric/credentials`)

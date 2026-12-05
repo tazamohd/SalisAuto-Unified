@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1087,
-    "cases": 10658,
+    "suites": 1088,
+    "cases": 10661,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7858,
+      "UNIT_OR_API": 7861,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -11815,6 +11815,22 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-APPROVER-TEST-TSX",
+      "file": "app/tests/component/otp-alternatives-approver.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SignOnBehalfAction — the approver"
+      ],
+      "cases": [
+        "is hidden from the user who approved the estimate",
+        "is offered to a different user"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-PROFILE-TEST-TSX",
       "file": "app/tests/component/otp-alternatives-profile.test.tsx",
       "kind": "UNIT_OR_API",
@@ -11828,13 +11844,14 @@
         "keeps Save PIN disabled until the code is in and the PIN is 4 to 6 digits typed twice",
         "saves with the code and challenge, and keeps the trusted-device token",
         "shows the server’s refusal of a wrong code and keeps the form",
-        "shows the trusted-device count and whether this device is one, without inventing a list",
+        "lists each trusted device and revokes one after a confirmation",
+        "points to a reset when the PIN was switched off",
         "offers to forget the device token held here, locally",
         "lists the saved passkeys and removes one after a confirmation",
         "says so when there are none",
         "asks for a fresh code before the device step"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [],
       "touchesRoles": [
         "customer"
