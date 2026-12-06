@@ -119,27 +119,52 @@ jobs:
         run: |
           node --input-type=module -e '
           import { readFileSync } from "node:fs"
-          import { execSync } from "node:child_process"
+          import { execSync, execFileSync } from "node:child_process"
 
           /* -uall lists a new directory as each of its files. Without it the
              status line is the directory, readFileSync throws EISDIR, and the
              entry used to be skipped — so an authored file created inside a new
              directory passed the guard and git add -A committed it. */
-          const entries = execSync("git status --porcelain -uall", { encoding: "utf8" })
+          const status = execSync("git -c core.quotePath=false status --porcelain -uall", { encoding: "utf8" })
+
+          /* git wraps a path in double quotes and C-escapes it when the name
+             carries a space or other special character; core.quotePath=false
+             only stops the octal escaping of non-ASCII, which this repository
+             has in plenty. Left quoted, the name never matches a file and the
+             entry became an offender — the safe direction, but a generated
+             document with an Arabic name would have failed the sync every
+             night. JSON unquoting covers what git escapes here; a name it
+             cannot parse is left as read and still fails closed. */
+          const unquote = (raw) => {
+            if (!raw.startsWith(String.fromCharCode(34))) return raw
+            try { return JSON.parse(raw) } catch { return raw }
+          }
+
+          const entries = status
             .split("\n").filter(Boolean)
             .map((line) => ({ code: line.slice(0, 2), path: line.slice(3).trim() }))
             .map((e) => ({ code: e.code, path: e.path.includes(" -> ") ? e.path.split(" -> ")[1] : e.path }))
+            .map((e) => ({ code: e.code, path: unquote(e.path) }))
 
           /* A deletion leaves nothing to read in the working tree, so its
              marker is read from HEAD instead. Deleting an authored file is
              exactly what this guard exists to stop, and readFileSync throwing
              ENOENT used to let it through. Unreadable by either route counts as
-             an offender: the guard fails closed rather than open. */
+             an offender: the guard fails closed rather than open.
+
+             execFileSync, with the path as an argv entry, not execSync with it
+             spliced into a command line. The name comes from git status, so it
+             is attacker-controlled the moment a crafted filename reaches main:
+             a deletion of docs/$(...).md would be handed to a shell, and under
+             JSON.stringify the double quotes stop at quoting — sh still runs
+             command substitutions inside them. This job holds contents: write,
+             so that was arbitrary code with a push token. execFileSync spawns
+             git directly, with no shell to expand anything. */
           const contentOf = (entry) => {
             if (!entry.code.includes("D")) {
               try { return readFileSync(entry.path, "utf8") } catch { return null }
             }
-            try { return execSync("git show HEAD:" + JSON.stringify(entry.path), { encoding: "utf8" }) } catch { return null }
+            try { return execFileSync("git", ["show", "HEAD:" + entry.path], { encoding: "utf8" }) } catch { return null }
           }
 
           const offenders = []
