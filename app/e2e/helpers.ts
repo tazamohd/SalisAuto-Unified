@@ -56,6 +56,12 @@ export function quadrant(info: TestInfo): Quadrant {
 
 export async function gotoReady(page: Page, path: string) {
   await page.goto(path, { waitUntil: 'networkidle' })
+  // `networkidle` can fire while a lazy route chunk is still rendering, so the
+  // body may read "Loading..." (the RouteLoader Suspense fallback) at the
+  // moment a spec grabs it — the page then finishes a beat later, which is why
+  // failure screenshots show the finished screen. Wait for the fallback to be
+  // gone before handing the page to one-shot assertions like bodyText().
+  await page.waitForFunction(() => !document.querySelector('[data-route-loader]'))
 }
 
 export async function bodyText(page: Page): Promise<string> {
