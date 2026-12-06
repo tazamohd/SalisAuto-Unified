@@ -37,19 +37,20 @@ test.describe('Login flow', () => {
     await gotoReady(page, '/login')
     await page.getByRole('link', { name: /Forgot password/ }).click()
     await page.waitForURL('**/forgot-password', { timeout: 5000 })
-    await page.waitForFunction(() => !document.body.textContent?.includes('Loading'), { timeout: 5000 })
-    const text = await bodyText(page)
-    expect(text).toContain('Reset Password')
+    // Auto-retrying assertion: after a click the SPA can briefly keep showing
+    // the old screen once the URL has already changed, so a one-shot bodyText
+    // grab here raced the render (seen on mobile).
+    await expect(page.locator('body')).toContainText('Reset Password', { timeout: 15000 })
   })
 
   test('register link navigates to registration screen', async ({ page }) => {
     await gotoReady(page, '/login')
-    await page.getByRole('link', { name: /Register/ }).click()
+    // The login screen's link copy is "Create account" (bilingual pair), not
+    // "Register" — the old name stopped matching when the copy changed.
+    await page.getByRole('link', { name: /Create account/i }).click()
     await page.waitForURL('**/register', { timeout: 5000 })
-    await page.waitForFunction(() => !document.body.textContent?.includes('Loading'), { timeout: 5000 })
-    const text = await bodyText(page)
-    expect(text).toContain('Create Account')
-    expect(text).toContain('Already have an account?')
+    await expect(page.locator('body')).toContainText('Create Account', { timeout: 15000 })
+    await expect(page.locator('body')).toContainText('Already have an account?')
   })
 })
 
