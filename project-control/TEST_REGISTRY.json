@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1093,
-    "cases": 10672,
+    "cases": 10676,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 943,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7858,
+      "UNIT_OR_API": 7862,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -10374,9 +10374,13 @@
         "shows a disabled send button and the no-API note, and never calls the OTP endpoints",
         "hides the approval-link note from roles without estimates:e in the demo build",
         "shows the visible heading, the summary and the refusal at 390px",
+        "names the estimate once, under the heading, from the record that loaded",
+        "shows the reference of whichever estimate the link names, once",
+        "reads the reference off the record, not the id the link carried",
+        "keeps the reference left-to-right and names it on an Arabic page",
         "keeps the wide composition on a wide viewport"
       ],
-      "caseCount": 4,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,

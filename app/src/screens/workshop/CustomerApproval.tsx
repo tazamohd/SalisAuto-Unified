@@ -603,14 +603,12 @@ export function CustomerApproval() {
         <Header estimate={estimate} />
         {expiredNotice}
 
-        {/* The estimate's own reference and status, the same block the wide
-         * layout titles its lines with. A customer on a phone is approving a
-         * specific estimate, so its number is on the page, not only in the
-         * link they tapped. */}
+        {/* The estimate's status, beside the block the wide layout titles its
+         * lines with. The reference is not repeated here: it is drawn once,
+         * under the heading above. */}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="m-0 font-display text-[15px] font-bold text-heading">{t('What we found')}</h2>
-            <p className="m-0 mt-0.5"><MonoId id={estimate?.id ?? estimateId ?? ''} /></p>
             <p className="mt-1 text-xs text-muted">
               {t('The work your advisor recommends, with the reason for each.')}
             </p>
