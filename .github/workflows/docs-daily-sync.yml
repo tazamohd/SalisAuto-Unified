@@ -121,15 +121,32 @@ jobs:
           import { readFileSync } from "node:fs"
           import { execSync } from "node:child_process"
 
-          const changed = execSync("git status --porcelain", { encoding: "utf8" })
+          /* -uall lists a new directory as each of its files. Without it the
+             status line is the directory, readFileSync throws EISDIR, and the
+             entry used to be skipped — so an authored file created inside a new
+             directory passed the guard and git add -A committed it. */
+          const entries = execSync("git status --porcelain -uall", { encoding: "utf8" })
             .split("\n").filter(Boolean)
-            .map((line) => line.slice(3).trim())
-            .map((p) => (p.includes(" -> ") ? p.split(" -> ")[1] : p))
+            .map((line) => ({ code: line.slice(0, 2), path: line.slice(3).trim() }))
+            .map((e) => ({ code: e.code, path: e.path.includes(" -> ") ? e.path.split(" -> ")[1] : e.path }))
+
+          /* A deletion leaves nothing to read in the working tree, so its
+             marker is read from HEAD instead. Deleting an authored file is
+             exactly what this guard exists to stop, and readFileSync throwing
+             ENOENT used to let it through. Unreadable by either route counts as
+             an offender: the guard fails closed rather than open. */
+          const contentOf = (entry) => {
+            if (!entry.code.includes("D")) {
+              try { return readFileSync(entry.path, "utf8") } catch { return null }
+            }
+            try { return execSync("git show HEAD:" + JSON.stringify(entry.path), { encoding: "utf8" }) } catch { return null }
+          }
 
           const offenders = []
-          for (const file of changed) {
-            let text = ""
-            try { text = readFileSync(file, "utf8") } catch { continue }
+          for (const entry of entries) {
+            const file = entry.path
+            const text = contentOf(entry)
+            if (text === null) { offenders.push(file); continue }
             const banner = text.split("\n", 1)[0] ?? ""
             if (/GENERATED/i.test(banner)) continue
             if (file.endsWith(".json")) {
@@ -147,7 +164,7 @@ jobs:
             for (const file of offenders) console.log("::error file=" + file + "::" + file + " is authored, not generated")
             process.exit(1)
           }
-          console.log("Guard OK — every changed file is generated (" + changed.length + " file(s)).")
+          console.log("Guard OK — every changed file is generated (" + entries.length + " file(s)).")
           '
         shell: bash
 

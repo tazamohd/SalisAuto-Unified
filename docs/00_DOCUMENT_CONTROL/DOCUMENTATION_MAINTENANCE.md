@@ -1,6 +1,6 @@
 # Documentation operating model
 
-**Status:** NORMATIVE · **Owner:** Documentation architect · **Applies to:** every person and agent that changes the repository · **Last reviewed:** 2026-12-03 against `origin/main` 4bb887113
+**Status:** NORMATIVE · **Owner:** Documentation architect · **Applies to:** every person and agent that changes the repository · **Last reviewed:** 2026-12-06 against `origin/main` bbeca8987
 
 How the documentation is kept true for as long as the project runs. It combines what worked across every session that has produced documentation for SALIS AUTO, and drops what did not. The survey it is built on is at the end.
 
