@@ -14,7 +14,7 @@
 
 # Project dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-12-05
+**Status:** GENERATED · **Sources as of:** 2026-12-06
 
 A view over the canonical registers. Nothing here is entered by hand; if a number looks wrong, the register is wrong.
 
@@ -33,11 +33,11 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Arabic verified | 471 of 471 | `STATUS.json` |
 | Tablet verified | 471 of 471 | `STATUS.json` |
 | API endpoints | 1561 | the route files |
-| Test cases | 10559 | the spec files |
+| Test cases | 10672 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
 | Open blockers | 0 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
-| Release gates passing | 11 of 14 (measured 2026-11-21) | `RELEASE_GATES.json` |
+| Release gates passing | 12 of 14 (measured 2026-12-01) | `RELEASE_GATES.json` |
 
 ## The one number that matters most
 
@@ -67,17 +67,17 @@ _None open._
 | --- | --- | --- |
 | RB-01 — No P0 defect open | pass | No open item is graded P0. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades BLOCKER→P0, read across pro |
 | RB-02 — No P1 defect open | pass | No open item is graded P1. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades CRITICAL→P1, read across pr |
-| RB-03 — No critical golden-path failure | **FAIL** | project-control\GOLDEN_PATHS.json (written by the golden-path runner, not by this checker) reports 3 of 23 named paths FAILING: Customer estimate approval, Customer portal, Kiosk. 0 more are UNWRITTEN (), so the gate wou |
+| RB-03 — No critical golden-path failure | pass | project-control\GOLDEN_PATHS.json reports all 23 golden paths PASSING. |
 | RB-04 — No cross-tenant access in the RBAC lab | pass | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 37 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/estimate-money.tes |
 | RB-05 — No unauthorized financial operation | pass | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 59 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/authz-matrix.test. |
 | RB-06 — No financial calculation corruption | pass | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 33 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/estimate-money.test.ts, tests/finance-reports.tes |
 | RB-07 — No inventory corruption | pass | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 38 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/inventory-enforcement.test.ts, tests/procurement. |
 | RB-08 — No authentication bypass | pass | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 58 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/auth.test.ts, tests/isolation.test.ts, tests/secu |
-| RB-09 — No critical security vulnerability | pass | `npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 1 high, 6 moderate, 0 low; server: 0 critical, 1 high, 8 moderate, 1 low; packages/contract: 0 critical, 0 high, 0 moderate, 0 low. No critica |
+| RB-09 — No critical security vulnerability | **FAIL** | `npm audit --json` in app/, server/ and packages/contract/ — app: 1 critical, 2 high, 5 moderate, 0 low; server: 0 critical, 1 high, 8 moderate, 1 low; packages/contract: 0 critical, 0 high, 0 moderate, 0 low. 2 blocking |
 | RB-10 — No exposed secret (three chat-exposed PATs rotated) | pass | gitleaks 8.30.1 over the working tree and git history — 0 finding(s). CI secret scanning is configured in .github/workflows/ci.yml (job: security). Rotation is recorded: BLK-003 is closed and RISK_REGISTER.json R-03 is m |
 | RB-11 — No major data loss path | **FAIL** | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 7 mapped assertion(s) passed across 3 suite file(s) (tests/api.test.ts, tests/authz-matrix.test.ts, tests/writes.test.ts); whole |
-| RB-12 — Backup restore drill passed | pass | Drill record project-control/BACKUP_RESTORE_DRILL.json: ran 2026-11-21T06:10:59.787Z (0 days ago) against salis@127.0.0.1:25440/salis_drill, 326 tables row counts equal, FORCE RLS on every tenant table, app role salis_ap |
-| RB-13 — No broken critical mobile workflow | **FAIL** | 3 of 7 phone- and kiosk-facing golden path(s) fail in the mobile project (390x840) of the Playwright suite, per project-control\GOLDEN_PATHS.json: Customer portal; Kiosk; Customer estimate approval. 3 fail on mobile whil |
+| RB-12 — Backup restore drill passed | pass | Drill record project-control/BACKUP_RESTORE_DRILL.json: ran 2026-11-21T06:10:59.787Z (10 days ago) against salis@127.0.0.1:25440/salis_drill, 326 tables row counts equal, FORCE RLS on every tenant table, app role salis_a |
+| RB-13 — No broken critical mobile workflow | pass | All 6 phone- and kiosk-facing golden path(s) pass in the mobile project (390x840) of the Playwright suite, per project-control\GOLDEN_PATHS.json (projects: desktop, mobile). Note this covers workflow completion at a phon |
 | RB-14 — Invoice and payment workflows intact | pass | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 25 mapped assertion(s) passed across 5 suite file(s) (tests/api.test.ts, tests/collections.test.ts, tests/finance-reports.test.t |
 
 

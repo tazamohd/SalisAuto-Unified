@@ -12,7 +12,7 @@
 
 # Domain — Public website and acquisition
 
-**Status:** GENERATED · **Capability:** CAP-WEBSITE · **Sources as of:** 2026-11-19
+**Status:** GENERATED · **Capability:** CAP-WEBSITE · **Sources as of:** 2026-12-06
 
 ## Purpose and scope
 
@@ -37,7 +37,7 @@ _No entity is owned exclusively by this domain._
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/public/garages` | — | explicit | — | 1 |
-| POST | `/api/v1/public/leads` | — | explicit | — | 3 |
+| POST | `/api/v1/public/leads` | — | explicit | — | 4 |
 
 ## Business rules
 

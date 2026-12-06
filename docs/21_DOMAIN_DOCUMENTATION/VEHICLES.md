@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-04
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-06
 
 ## Purpose and scope
 
@@ -111,7 +111,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/maintenance-templates` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/maintenance-templates` | vehicles:c | explicit | — | 1 |
 | PATCH | `/api/v1/maintenance-templates/:id` | vehicles:e | explicit | — | **0** |
-| GET | `/api/v1/odometer-readings` | vehicles:? | generated | — | 2 |
+| GET | `/api/v1/odometer-readings` | vehicles:? | generated | — | 4 |
 | GET | `/api/v1/odometer-readings/:id` | vehicles:? | generated | — | **0** |
 | GET | `/api/v1/odometer-readings/:id/history` | vehicles:v | explicit | — | **0** |
 | GET | `/api/v1/odometer-readings/export` | vehicles:? | generated | — | **0** |
@@ -179,10 +179,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicles` | vehicles:? | generated | — | 23 |
-| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 32 |
-| DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 3 |
-| GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 9 |
-| PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 7 |
+| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 33 |
+| DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 4 |
+| GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 11 |
+| PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 8 |
 | GET | `/api/v1/vehicles/:id/history` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicles/:id/history-shares` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/:id/history-shares` | vehicles:e | explicit | — | 1 |
@@ -190,9 +190,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/vehicles/:id/maintenance` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/:id/maintenance` | vehicles:c | explicit | — | 1 |
 | PUT | `/api/v1/vehicles/:id/vehicle-type` | vehicles:e | explicit | — | **0** |
-| POST | `/api/v1/vehicles/bulk-delete` | vehicles:? | generated | — | 3 |
-| POST | `/api/v1/vehicles/bulk-update` | vehicles:? | generated | — | 4 |
-| GET | `/api/v1/vehicles/export` | vehicles:? | generated | — | 9 |
+| POST | `/api/v1/vehicles/bulk-delete` | vehicles:? | generated | — | 4 |
+| POST | `/api/v1/vehicles/bulk-update` | vehicles:? | generated | — | 5 |
+| GET | `/api/v1/vehicles/export` | vehicles:? | generated | — | 11 |
 | GET | `/api/v1/vehicles/tyres/summary` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vin/decode` | vehicles:c | explicit | — | 2 |
 | GET | `/api/v1/vin/decodes` | vehicles:? | generated | — | 1 |

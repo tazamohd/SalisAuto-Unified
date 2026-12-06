@@ -8,15 +8,15 @@
 
 # Migration ledger
 
-**Status:** GENERATED · **Sources as of:** 2026-12-04
+**Status:** GENERATED · **Sources as of:** 2026-12-06
 
-Every one of the 1866 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
+Every one of the 1868 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 
 ## Totals
 
 | Action | Documents | Meaning |
 | --- | --- | --- |
-| `KEEP` | 310 | Accurate and correctly placed. Stays; indexed from its numbered section. |
+| `KEEP` | 312 | Accurate and correctly placed. Stays; indexed from its numbered section. |
 | `MOVE` | 276 | Accurate, wrong place. Relocate into the target section unchanged. |
 | `MERGE` | 11 | Overlaps a surviving document. Fold the accurate content in; archive the rest. |
 | `SPLIT` | 1 | Covers several sections. Divide along the section boundaries. |
@@ -1786,6 +1786,8 @@ Already executed and still in the tree as a pointer: 1. Already moved to `99_ARC
 
 | Document | Title | Action | Target | Why |
 | --- | --- | --- | --- | --- |
+| [`orchestration/AGENCY-AGENT-PLAN.md`](../orchestration/AGENCY-AGENT-PLAN.md) | The agent operating plan | `KEEP` | `04_PROJECT_MANAGEMENT` | Execution plan for the remediation backlog: agent guide, lane assignments, decision gates and the append-only run log. A living working record beside tasks/. |
+| [`orchestration/AGENCY-AGENTS.md`](../orchestration/AGENCY-AGENTS.md) | Agency agents in SALIS AUTO | `KEEP` | `04_PROJECT_MANAGEMENT` | Execution plan for the remediation backlog: agent guide, lane assignments, decision gates and the append-only run log. A living working record beside tasks/. |
 | [`orchestration/AGENT-GUIDE.md`](../orchestration/AGENT-GUIDE.md) | Agent guide — read this before you touch a file | `KEEP` | `04_PROJECT_MANAGEMENT` | Execution plan for the remediation backlog: agent guide, lane assignments, decision gates and the append-only run log. A living working record beside tasks/. |
 | [`orchestration/ARCHITECTURE.md`](../orchestration/ARCHITECTURE.md) | SALIS Fleet — architecture | `MOVE` | `29_OPERATIONS_DEVOPS` | Documents how the fleet (tools/orchestrator/) coordinates contributors — an operations mechanism, not product architecture. |
 | [`orchestration/ASSIGNMENTS.md`](../orchestration/ASSIGNMENTS.md) | Assignment matrix — 241 tasks | `KEEP` | `04_PROJECT_MANAGEMENT` | Execution plan for the remediation backlog: agent guide, lane assignments, decision gates and the append-only run log. A living working record beside tasks/. |

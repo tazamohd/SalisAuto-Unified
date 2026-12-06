@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-06
 
-Every column of every table, 5259 in total.
+Every column of every table, 5263 in total.
 
 ## `organizations`
 
@@ -786,6 +786,10 @@ A template attached to one vehicle, with the last service it has seen (MM-03, 01
 | `priority` | varchar(16) | NOT NULL | — | 'medium' | — |
 | `assigned_tech_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `complaint` | text | nullable | — | — | — |
+| `fuel_eighths` | integer | nullable | — | — | — |
+| `belongings` | text | nullable | — | — | — |
+| `addons_accepted` | text | nullable | — | — | — |
+| `reported_issues` | text | nullable | — | — | — |
 | `qc_passed_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `appointment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `booked_start_at` | timestamptz | nullable | — | — | — |
@@ -800,6 +804,7 @@ A template attached to one vehicle, with the last service it has seen (MM-03, 01
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `job_cards_org_id_key` | yes | orgId, id |
 | `job_cards_org_code_idx` | yes | orgId, code |
 | `job_cards_org_idx` | no | orgId, branchId, status |
 | `job_cards_tech_idx` | no | orgId, assignedTechId |
@@ -4159,6 +4164,10 @@ Catalogue references on a stock part (TecDoc, `drizzle/0156`). A brand's article
 | `adds` | text | nullable | — | — | — |
 | `adds_ar` | text | nullable | — | — | — |
 
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `diag_stages_job_card_idx` | no | orgId, jobCardId |
+
 ## `diag_findings`
 
 | Column | Type | Null | Key | Default | Notes |
@@ -4179,6 +4188,10 @@ Catalogue references on a stock part (TecDoc, `drizzle/0156`). A brand's article
 | `system_ar` | varchar(64) | nullable | — | — | — |
 | `severity` | varchar(16) | nullable | — | — | — |
 | `evidence` | varchar(32) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `diag_findings_job_card_idx` | no | orgId, jobCardId |
 
 ## `diag_parts`
 
@@ -4201,6 +4214,10 @@ Catalogue references on a stock part (TecDoc, `drizzle/0156`). A brand's article
 | `stock` | varchar(16) | nullable | — | — | — |
 | `eta` | varchar(32) | nullable | — | — | — |
 
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `diag_parts_job_card_idx` | no | orgId, jobCardId |
+
 ## `diag_labour`
 
 | Column | Type | Null | Key | Default | Notes |
@@ -4218,6 +4235,10 @@ Catalogue references on a stock part (TecDoc, `drizzle/0156`). A brand's article
 | `task_ar` | varchar(300) | nullable | — | — | — |
 | `hours` | double precision | NOT NULL | — | 0 | — |
 | `rate_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `diag_labour_job_card_idx` | no | orgId, jobCardId |
 
 ## `diag_copies`
 
@@ -4237,6 +4258,10 @@ Catalogue references on a stock part (TecDoc, `drizzle/0156`). A brand's article
 | `icon` | varchar(64) | nullable | — | — | — |
 | `at_label` | varchar(64) | nullable | — | — | presentation string from the design bundle |
 | `state` | varchar(24) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `diag_copies_job_card_idx` | no | orgId, jobCardId |
 
 ## `ai_agents`
 

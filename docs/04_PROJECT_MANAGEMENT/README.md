@@ -9,7 +9,7 @@
 
 # Project management
 
-**Status:** GENERATED · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Sources as of:** 2026-12-06
 
 The live control centre: dashboard, plan, risks, blockers, decisions.
 
@@ -39,6 +39,8 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/management/risk-management-plan.md`](../management/risk-management-plan.md) | SALIS AUTO -- Risk Management Plan | `MOVE` |
 | [`docs/MASTER_AGENT_OWNERSHIP.md`](../MASTER_AGENT_OWNERSHIP.md) | SALIS AUTO — Agent Ownership | `MOVE` |
 | [`docs/MASTER_SCOPE_REGISTRY.md`](../MASTER_SCOPE_REGISTRY.md) | SALIS AUTO — Scope Registry | `MOVE` |
+| [`docs/orchestration/AGENCY-AGENT-PLAN.md`](../orchestration/AGENCY-AGENT-PLAN.md) | The agent operating plan | `KEEP` |
+| [`docs/orchestration/AGENCY-AGENTS.md`](../orchestration/AGENCY-AGENTS.md) | Agency agents in SALIS AUTO | `KEEP` |
 | [`docs/orchestration/AGENT-GUIDE.md`](../orchestration/AGENT-GUIDE.md) | Agent guide — read this before you touch a file | `KEEP` |
 | [`docs/orchestration/ASSIGNMENTS.md`](../orchestration/ASSIGNMENTS.md) | Assignment matrix — 241 tasks | `KEEP` |
 | [`docs/orchestration/DECISION-GATES.md`](../orchestration/DECISION-GATES.md) | Decision gates — work no agent can close | `KEEP` |

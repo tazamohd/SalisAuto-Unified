@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04",
+  "generatedAt": "2026-12-06",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -845,7 +845,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ]
     },
     {
@@ -3367,7 +3368,8 @@
         "createdAt"
       ],
       "filterable": [
-        "role"
+        "role",
+        "jobCardId"
       ],
       "codeColumn": null,
       "defaultSort": {
@@ -3395,7 +3397,8 @@
       ],
       "filterable": [
         "severity",
-        "system"
+        "system",
+        "jobCardId"
       ],
       "codeColumn": null,
       "defaultSort": {
@@ -3421,7 +3424,8 @@
         "createdAt"
       ],
       "filterable": [
-        "stock"
+        "stock",
+        "jobCardId"
       ],
       "codeColumn": null,
       "defaultSort": {
@@ -3445,7 +3449,9 @@
       "sortable": [
         "createdAt"
       ],
-      "filterable": [],
+      "filterable": [
+        "jobCardId"
+      ],
       "codeColumn": null,
       "defaultSort": {
         "column": "createdAt",
@@ -3469,7 +3475,8 @@
         "createdAt"
       ],
       "filterable": [
-        "state"
+        "state",
+        "jobCardId"
       ],
       "codeColumn": null,
       "defaultSort": {
@@ -9615,6 +9622,7 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-APP-E2E-LIVE-INVITE-ACCEPTANCE-SPEC-TS",
         "TS-SERVER-TESTS-AUTH-INVITE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-INVITE-PREVIEW-THROTTLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-PASSWORD-CHANGE-DEVICES-TEST-TS",
@@ -12770,6 +12778,7 @@
       "contracts": [],
       "capability": "CAP-IDENTITY",
       "tests": [
+        "TS-APP-E2E-LIVE-INVITE-ACCEPTANCE-SPEC-TS",
         "TS-SERVER-TESTS-AUTH-INVITE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-INVITE-PREVIEW-THROTTLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
@@ -12801,6 +12810,7 @@
       "contracts": [],
       "capability": "CAP-IDENTITY",
       "tests": [
+        "TS-APP-E2E-LIVE-INVITE-ACCEPTANCE-SPEC-TS",
         "TS-SERVER-TESTS-AUTH-INVITE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-INVITE-PREVIEW-THROTTLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
@@ -12830,6 +12840,7 @@
       "contracts": [],
       "capability": "CAP-IDENTITY",
       "tests": [
+        "TS-APP-E2E-LIVE-INVITE-ACCEPTANCE-SPEC-TS",
         "TS-APP-E2E-LIVE-TWO-FACTOR-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-NOTIFICATIONS-LIVE-SEAM-TEST-TSX",
         "TS-APP-TESTS-LOGIN-LIVE-TEST-TSX",
@@ -12911,6 +12922,7 @@
       ],
       "capability": "CAP-IDENTITY",
       "tests": [
+        "TS-APP-E2E-LIVE-INVITE-ACCEPTANCE-SPEC-TS",
         "TS-APP-E2E-LIVE-TWO-FACTOR-SPEC-TS",
         "TS-APP-TESTS-AUTH-LOGOUT-CONFIRMATION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-NOTIFICATIONS-LIVE-SEAM-TEST-TSX",
@@ -12919,6 +12931,7 @@
         "TS-APP-TESTS-REGISTER-LIVE-TEST-TSX",
         "TS-APP-TESTS-SESSION-TWOFACTOR-TEST-TSX",
         "TS-SERVER-TESTS-ACCOUNT-DELETION-TEST-TS",
+        "TS-SERVER-TESTS-AUTH-ME-ORGANIZATION-TEST-TS",
         "TS-SERVER-TESTS-AUTH-PASSWORD-CHANGE-DEVICES-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
@@ -23016,7 +23029,8 @@
         "createdAt"
       ],
       "filterable": [
-        "state"
+        "state",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -23053,7 +23067,8 @@
         "createdAt"
       ],
       "filterable": [
-        "state"
+        "state",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -23121,7 +23136,8 @@
         "createdAt"
       ],
       "filterable": [
-        "state"
+        "state",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -23424,7 +23440,8 @@
       ],
       "filterable": [
         "severity",
-        "system"
+        "system",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -23464,7 +23481,8 @@
       ],
       "filterable": [
         "severity",
-        "system"
+        "system",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -23535,7 +23553,8 @@
       ],
       "filterable": [
         "severity",
-        "system"
+        "system",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -23640,7 +23659,9 @@
       "sortable": [
         "createdAt"
       ],
-      "filterable": [],
+      "filterable": [
+        "jobCardId"
+      ],
       "defaultSort": {
         "column": "createdAt",
         "dir": "asc"
@@ -23675,7 +23696,9 @@
       "sortable": [
         "createdAt"
       ],
-      "filterable": [],
+      "filterable": [
+        "jobCardId"
+      ],
       "defaultSort": {
         "column": "createdAt",
         "dir": "asc"
@@ -23741,7 +23764,9 @@
       "sortable": [
         "createdAt"
       ],
-      "filterable": [],
+      "filterable": [
+        "jobCardId"
+      ],
       "defaultSort": {
         "column": "createdAt",
         "dir": "asc"
@@ -23809,7 +23834,8 @@
         "createdAt"
       ],
       "filterable": [
-        "stock"
+        "stock",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -23847,7 +23873,8 @@
         "createdAt"
       ],
       "filterable": [
-        "stock"
+        "stock",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -23916,7 +23943,8 @@
         "createdAt"
       ],
       "filterable": [
-        "stock"
+        "stock",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -24114,7 +24142,8 @@
         "createdAt"
       ],
       "filterable": [
-        "role"
+        "role",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -24152,7 +24181,8 @@
         "createdAt"
       ],
       "filterable": [
-        "role"
+        "role",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -24221,7 +24251,8 @@
         "createdAt"
       ],
       "filterable": [
-        "role"
+        "role",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -35876,6 +35907,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
@@ -35912,6 +35944,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
         "TS-SERVER-TESTS-DRIVER-GATE-PASS-ENVELOPE-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-AUDIT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
@@ -35950,6 +35983,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
@@ -35988,6 +36022,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
         "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS"
       ]
     },
@@ -36398,7 +36433,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ],
       "purpose": "List the collection with search, sort, filter and pagination — job_card.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -36467,7 +36503,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ],
       "purpose": "Create one row — job_card.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -36505,6 +36542,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
         "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -36513,6 +36551,8 @@
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-DIAGNOSTIC-REPORT-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-ELIGIBILITY-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-VERSIONS-TEST-TS",
@@ -36530,6 +36570,7 @@
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
@@ -36544,7 +36585,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ],
       "purpose": "Soft-delete one row — job_card.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -36582,6 +36624,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
@@ -36602,7 +36645,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ],
       "purpose": "Read one row by ULID or business code — job_card.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -36641,6 +36685,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -36656,6 +36701,7 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
@@ -36672,7 +36718,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ],
       "purpose": "Update one row (optimistic concurrency on version) — job_card.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -36710,12 +36757,14 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
@@ -37035,7 +37084,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -37149,13 +37199,20 @@
       "validates": true,
       "contracts": [
         "jobCard.CheckInPolicy",
+        "jobCard.FUEL_LEVEL_EIGHTHS",
+        "jobCard.JobCheckInIntake",
         "jobCard.JobStage",
         "jobCard.checkInPolicy",
+        "jobCard.fuelLevel",
         "jobCard.jobStatus",
-        "jobCard.jobTransitionBody"
+        "jobCard.jobTransitionBody",
+        "jobCard.odometerKm",
+        "odometer.odometerOverride",
+        "workshop-ops.fuelEighths"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-AUTHZ-SOD-TEST-TS",
         "TS-SERVER-TESTS-CHECK-IN-POLICY-TEST-TS",
@@ -37170,6 +37227,7 @@
         "TS-SERVER-TESTS-ROLE-WORKSHOP-PERMISSIONS-TEST-TS",
         "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS",
@@ -37295,7 +37353,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ],
       "purpose": "Soft-delete many rows — job_card.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -37333,6 +37392,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
@@ -37352,7 +37412,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ],
       "purpose": "Apply one patch to many rows — job_card.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -37390,6 +37451,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
@@ -37409,7 +37471,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ],
       "purpose": "Export the filtered collection as a file — job_card.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -37448,6 +37511,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -37463,6 +37527,7 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
@@ -40145,8 +40210,10 @@
       "audited": false,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-ODOMETER-ROLLBACK-TEST-TS",
-        "TS-SERVER-TESTS-ODOMETER-TEST-TS"
+        "TS-SERVER-TESTS-ODOMETER-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS"
       ]
     },
     {
@@ -48760,6 +48827,7 @@
       ],
       "capability": "CAP-WEBSITE",
       "tests": [
+        "TS-APP-E2E-LIVE-BOOK-DEMO-SPEC-TS",
         "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",
         "TS-SERVER-TESTS-PUBLIC-LEADS-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
@@ -61694,6 +61762,7 @@
         "TS-APP-E2E-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
         "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-STAGE-SPEC-TS",
         "TS-APP-E2E-NATIVE-CAPTURE-SPEC-TS",
@@ -61768,6 +61837,7 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
@@ -61816,6 +61886,7 @@
       "audited": false,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
@@ -61824,6 +61895,7 @@
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-VIN-DECODER-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
@@ -61871,6 +61943,7 @@
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-FUEL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
@@ -62165,6 +62238,7 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
@@ -62213,6 +62287,7 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
@@ -62262,6 +62337,7 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
@@ -62270,6 +62346,7 @@
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-VIN-DECODER-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },

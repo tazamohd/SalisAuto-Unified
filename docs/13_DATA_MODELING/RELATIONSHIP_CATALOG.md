@@ -8,7 +8,7 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-06
 
 ## The one thing to read first
 
@@ -467,15 +467,15 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-KB-PROCEDURES-BRANCH-ID | `kb_procedures` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-APPROVAL-LINES-ORG-ID | `approval_lines` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-APPROVAL-LINES-BRANCH-ID | `approval_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-DIAG-STAGES-ORG-ID | `diag_stages` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-DIAG-STAGES-ORG-ID | `diag_stages` | `org_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DIAG-STAGES-BRANCH-ID | `diag_stages` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-DIAG-FINDINGS-ORG-ID | `diag_findings` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-DIAG-FINDINGS-ORG-ID | `diag_findings` | `org_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DIAG-FINDINGS-BRANCH-ID | `diag_findings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-DIAG-PARTS-ORG-ID | `diag_parts` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-DIAG-PARTS-ORG-ID | `diag_parts` | `org_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DIAG-PARTS-BRANCH-ID | `diag_parts` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-DIAG-LABOUR-ORG-ID | `diag_labour` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-DIAG-LABOUR-ORG-ID | `diag_labour` | `org_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DIAG-LABOUR-BRANCH-ID | `diag_labour` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-DIAG-COPIES-ORG-ID | `diag_copies` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-DIAG-COPIES-ORG-ID | `diag_copies` | `org_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DIAG-COPIES-BRANCH-ID | `diag_copies` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-AI-AGENTS-ORG-ID | `ai_agents` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-AI-AGENTS-BRANCH-ID | `ai_agents` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |

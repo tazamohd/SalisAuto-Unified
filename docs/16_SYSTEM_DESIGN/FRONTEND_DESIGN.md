@@ -8,7 +8,7 @@
 
 # Frontend design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Sources as of:** 2026-12-06
 
 Covers: the repository seam, screen states, navigation, Arabic and RTL, the mobile shell.
 
@@ -33,8 +33,8 @@ Four states a data-backed screen needs, and the counts that have them:
 
 | State | Screens with it | Why it matters |
 | --- | --- | --- |
-| Loading | 347 of 471 | A screen that renders empty while fetching reads as "no data" and is indistinguishable from a real empty result |
-| Error | 341 of 471 | A failed fetch with no error state is a blank screen the user cannot act on |
+| Loading | 348 of 471 | A screen that renders empty while fetching reads as "no data" and is indistinguishable from a real empty result |
+| Error | 342 of 471 | A failed fetch with no error state is a blank screen the user cannot act on |
 | Empty | 351 of 471 | Zero rows is a normal state and needs its own design, not a table with no rows |
 | Permission | enforced by `RequireAccess` | A screen a role may not see must not render and then fail; it must not be reachable |
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04",
+  "generatedAt": "2026-12-06",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -15,7 +15,7 @@
     "audited": 265,
     "withMoneyColumns": 83,
     "rlsEnabled": 285,
-    "columns": 5259
+    "columns": 5263
   },
   "entities": [
     {
@@ -395,11 +395,6 @@
         "REL-INTEGRATION-EVENTS-ORG-ID",
         "REL-KB-PROCEDURES-ORG-ID",
         "REL-APPROVAL-LINES-ORG-ID",
-        "REL-DIAG-STAGES-ORG-ID",
-        "REL-DIAG-FINDINGS-ORG-ID",
-        "REL-DIAG-PARTS-ORG-ID",
-        "REL-DIAG-LABOUR-ORG-ID",
-        "REL-DIAG-COPIES-ORG-ID",
         "REL-AI-AGENTS-ORG-ID",
         "REL-CONVERSATIONS-ORG-ID",
         "REL-AI-ORG-SETTINGS-ORG-ID",
@@ -536,7 +531,6 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
-        "TS-APP-TESTS-COMPONENT-AUTH-CONTENT-PAGES-TEST-TSX",
         "TS-APP-TESTS-UNIT-CONTROL-ROOM-TENANTS-GROUP-TEST-TS"
       ]
     },
@@ -5625,6 +5619,7 @@
         "TS-APP-TESTS-COMPONENT-CRM-LEAD-FLEET-DETAIL-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-WORKSHOP-LIVE-WIRING-TEST-TSX",
         "TS-APP-TESTS-CRM-GAPS-TEST-TS",
         "TS-APP-TESTS-NEW-CUSTOMER-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
@@ -6161,6 +6156,7 @@
         "TS-APP-TESTS-COMPONENT-VEHICLE-EXPIRY-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLE-HEALTH-MONITORING-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VIN-DECODER-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-WORKSHOP-CHECK-IN-INTAKE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-VEHICLES-LIST-PHONE-TEST-TSX",
         "TS-APP-TESTS-CRM-GAPS-TEST-TS",
         "TS-APP-TESTS-FINANCE-QUOTES-BOARD-TEST-TSX",
@@ -9736,6 +9732,66 @@
           "presentational": false
         },
         {
+          "property": "fuelEighths",
+          "column": "fuel_eighths",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "belongings",
+          "column": "belongings",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "addOnsAccepted",
+          "column": "addons_accepted",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "reportedIssues",
+          "column": "reported_issues",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
           "property": "qcPassedBy",
           "column": "qc_passed_by",
           "type": "varchar",
@@ -9903,6 +9959,14 @@
       ],
       "indexes": [
         {
+          "name": "job_cards_org_id_key",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
+        },
+        {
           "name": "job_cards_org_code_idx",
           "unique": true,
           "columns": [
@@ -10040,6 +10104,11 @@
         "REL-INSURANCE-CLAIMS-JOB-CARD-ID",
         "REL-PORTAL-MESSAGES-JOB-CARD-ID",
         "REL-QUALITY-NONCONFORMITIES-JOB-CARD-ID",
+        "REL-DIAG-STAGES-ORG-ID",
+        "REL-DIAG-FINDINGS-ORG-ID",
+        "REL-DIAG-PARTS-ORG-ID",
+        "REL-DIAG-LABOUR-ORG-ID",
+        "REL-DIAG-COPIES-ORG-ID",
         "REL-DAMAGE-ASSESSMENTS-JOB-CARD-ID",
         "REL-WORKSHOP-PHOTOS-JOB-CARD-ID",
         "REL-CUSTOMER-PART-WARRANTIES-JOB-CARD-ID",
@@ -10072,12 +10141,14 @@
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-MANAGEMENT-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-MY-JOBS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-PORTAL-DASHBOARD-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-WORKSHOP-DIAGNOSTIC-WRITE-TEST-TSX",
         "TS-APP-TESTS-PARTS-FLOW-SCREENS-TEST-TSX",
         "TS-APP-TESTS-TECHNICIAN-JOBS-REDIRECT-TEST-TSX",
         "TS-APP-TESTS-WORKSHOP-ASSIGN-TECHNICIAN-TEST-TSX",
         "TS-APP-TESTS-WORKSHOP-DELIVERY-CLOSE-TEST-TSX",
         "TS-SERVER-TESTS-CHECK-IN-POLICY-TEST-TS",
         "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
@@ -11973,6 +12044,8 @@
         "TS-APP-E2E-ESTIMATES-SPEC-TS",
         "TS-APP-TESTS-CLIENT-PORTAL-APPROVALS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-ORDERS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMER-APPROVAL-DEMO-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-CUSTOMER-APPROVAL-SEND-LINK-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-REGISTRY-BOARDS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VIDEO-ESTIMATES-TEST-TSX",
@@ -51964,7 +52037,16 @@
           "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "diag_stages_job_card_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],
@@ -51976,7 +52058,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "diag_stages_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "jobCardId"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -52247,7 +52354,16 @@
           "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "diag_findings_job_card_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],
@@ -52259,7 +52375,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "diag_findings_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "jobCardId"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -52528,7 +52669,16 @@
           "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "diag_parts_job_card_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],
@@ -52540,7 +52690,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "diag_parts_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "jobCardId"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -52766,7 +52941,16 @@
           "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "diag_labour_job_card_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],
@@ -52778,7 +52962,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "diag_labour_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "jobCardId"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,
@@ -53019,7 +53228,16 @@
           "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "diag_copies_job_card_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],
@@ -53031,7 +53249,32 @@
           "referencesTable": "organizations"
         }
       ],
-      "compositeForeignKeys": [],
+      "compositeForeignKeys": [
+        {
+          "name": "diag_copies_job_card_fk",
+          "columns": [
+            "orgId",
+            "jobCardId"
+          ],
+          "foreignColumns": [
+            {
+              "table": "jobCards",
+              "column": "orgId"
+            },
+            {
+              "table": "jobCards",
+              "column": "id"
+            }
+          ],
+          "onDelete": "restrict",
+          "columnsSql": [
+            "org_id",
+            "jobCardId"
+          ],
+          "referencesTable": "job_cards",
+          "referencesColumn": "id"
+        }
+      ],
       "tenantScoped": true,
       "branchScoped": true,
       "softDelete": true,

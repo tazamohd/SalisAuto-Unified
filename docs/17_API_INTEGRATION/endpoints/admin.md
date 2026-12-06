@@ -10,7 +10,7 @@
 
 # API — admin
 
-**Status:** GENERATED · **Sources as of:** 2026-11-16 · 84 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-06 · 84 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -31,7 +31,7 @@
 | GET | `/api/v1/admin/sso` | admin:v | token | — | — | 1 | `server/src/auth/factor-routes.ts` |
 | PUT | `/api/v1/admin/sso` | admin:e | token | — | — | 2 | `server/src/auth/factor-routes.ts` |
 | GET | `/api/v1/admin/staff` | admin:v | token | — | — | 2 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/admin/staff` | admin:c | token | — | — | 8 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/admin/staff` | admin:c | token | — | — | 9 | `server/src/auth/routes.ts` |
 | PATCH | `/api/v1/admin/staff/:id/expiry` | admin:e | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/admin/staff/:id/reset-password` | admin:e | token | — | — | 3 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/admin/user-access-grants` | admin:v | token | — | — | 1 | `server/src/routes/access-policy.ts` |

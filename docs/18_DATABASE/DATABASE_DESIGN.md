@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Sources as of:** 2026-12-06
 
-PostgreSQL, accessed through Drizzle ORM. 287 tables, 5259 columns, 173 migrations.
+PostgreSQL, accessed through Drizzle ORM. 287 tables, 5263 columns, 175 migrations.
 
 ## Migrations
 
@@ -189,6 +189,8 @@ PostgreSQL, accessed through Drizzle ORM. 287 tables, 5259 columns, 173 migratio
 | `server/drizzle/0170_customer_branch_name.sql` | — |
 | `server/drizzle/0171_appointment_bay_slots.sql` | — |
 | `server/drizzle/0172_rls_auth_challenge_tables.sql` | — |
+| `server/drizzle/0173_job_card_checkin_intake.sql` | — |
+| `server/drizzle/0174_diag_job_card_link.sql` | — |
 
 ## Structural guarantees
 
@@ -271,6 +273,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `maintenance_templates` | `maintenance_templates_org_idx` | no | orgId, branchId |
 | `vehicle_maintenance_schedules` | `vehicle_maintenance_schedules_live_idx` | yes | orgId, vehicleId, templateId |
 | `vehicle_maintenance_schedules` | `vehicle_maintenance_schedules_vehicle_idx` | no | orgId, vehicleId |
+| `job_cards` | `job_cards_org_id_key` | yes | orgId, id |
 | `job_cards` | `job_cards_org_code_idx` | yes | orgId, code |
 | `job_cards` | `job_cards_org_idx` | no | orgId, branchId, status |
 | `job_cards` | `job_cards_tech_idx` | no | orgId, assignedTechId |
@@ -497,6 +500,11 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `parts_catalog_lookups` | `parts_catalog_lookups_vehicle_idx` | no | orgId, vehicleId |
 | `part_catalog_references` | `part_catalog_references_part_idx` | no | orgId, partId |
 | `part_catalog_references` | `part_catalog_references_live_idx` | yes | orgId, partId, articleNumberNormalized |
+| `diag_stages` | `diag_stages_job_card_idx` | no | orgId, jobCardId |
+| `diag_findings` | `diag_findings_job_card_idx` | no | orgId, jobCardId |
+| `diag_parts` | `diag_parts_job_card_idx` | no | orgId, jobCardId |
+| `diag_labour` | `diag_labour_job_card_idx` | no | orgId, jobCardId |
+| `diag_copies` | `diag_copies_job_card_idx` | no | orgId, jobCardId |
 | `ai_org_settings` | `ai_org_settings_org_idx` | yes | orgId |
 | `ai_prompt_templates` | `ai_prompt_templates_org_key_locale_version_idx` | yes | orgId, templateKey, locale, templateVersion |
 | `ai_threads` | `ai_threads_user_idx` | no | orgId, userId, updatedAt |

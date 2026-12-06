@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01",
+  "generatedAt": "2026-12-06",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -32,7 +32,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 74,
-    "crudRead": 234,
+    "crudRead": 233,
     "crudUpdate": 75,
     "crudDelete": 47,
     "unregisteredDesigns": 0,
@@ -3111,7 +3111,6 @@
       "dataBacked": true,
       "dataSource": [
         "estimates",
-        "estimates/:id/issue-approval-link",
         "estimates/:id/request-approval-otp",
         "estimates/:id/verify-approval-otp"
       ],
@@ -4019,7 +4018,7 @@
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },

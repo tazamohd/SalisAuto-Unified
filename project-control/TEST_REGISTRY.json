@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05",
+  "generatedAt": "2026-12-06",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1079,
-    "cases": 10559,
+    "suites": 1093,
+    "cases": 10672,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
-      "E2E": 929,
+      "E2E": 943,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7759,
+      "UNIT_OR_API": 7858,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -537,13 +537,15 @@
         "Customer Estimate Approval (Golden Path 5)",
         "estimate detail loads with a real reference number",
         "estimate detail shows the server-computed total, never a client sum",
+        "estimate detail opens the estimate the link names, not the first one",
         "approving an estimate without a live API surfaces a real refusal",
         "customer approval without an estimate says the link is empty",
         "customer approval with an estimate shows that estimate and its total",
+        "customer approval opens the estimate the link names, not the first one",
         "Customer estimate approval lifecycle",
         "advisor raises estimate → customer reviews real lines → approve is refused honestly"
       ],
-      "caseCount": 8,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -576,18 +578,19 @@
         "customer portal dashboard loads with the active job and the garage",
         "customer portal booking page loads",
         "customer app home loads with welcome and quick actions",
-        "customer app garage loads and says who registers a vehicle",
+        "customer app garage shows the customer’s cars and points at where a car is added",
         "customer app appointments loads",
-        "customer app service tracking loads",
+        "customer app service tracking follows the customer’s active job through the real stages",
         "customer app wallet names the missing balance instead of inventing one",
         "customer app orders has no data source yet",
         "customer app notifications has no data source yet",
         "customer app profile loads",
+        "customer app garage and service tracking read in Arabic, right-to-left",
         "customer approval page loads with real approval lines",
         "Customer portal lifecycle",
         "portal → booking → service tracking → wallet → orders"
       ],
-      "caseCount": 15,
+      "caseCount": 16,
       "touches": [
         {
           "method": null,
@@ -603,6 +606,11 @@
           "method": null,
           "path": "/customer-app/home",
           "norm": "customer-app/home"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal/vehicles",
+          "norm": "customer-portal/vehicles"
         },
         {
           "method": null,
@@ -1357,6 +1365,36 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-LIVE-BOOK-DEMO-SPEC-TS",
+      "file": "app/e2e/live/book-demo.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — Book a Demo"
+      ],
+      "cases": [
+        "Live API — Book a Demo",
+        "the page submits, the server accepts, and the lead is on file in the expected organization",
+        "invalid input creates no lead: no request leaves the browser",
+        "an API failure keeps the form recoverable, and the retry then succeeds",
+        "a double click while saving creates one lead"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/public/leads",
+          "norm": "public/leads"
+        },
+        {
+          "method": null,
+          "path": "/public-portal/book-demo",
+          "norm": "public-portal/book-demo"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-E2E-LIVE-CUSTOMER-PERSISTENCE-SPEC-TS",
       "file": "app/e2e/live/customer-persistence.spec.ts",
       "kind": "E2E",
@@ -1417,6 +1455,27 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-E2E-LIVE-DIAGNOSTIC-REPORT-SPEC-TS",
+      "file": "app/e2e/live/diagnostic-report.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "records made against one job card are on that card’s report after a reopen, and on no other card’s"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/diagnostic-report",
+          "norm": "diagnostic-report"
+        }
+      ],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-E2E-LIVE-ESTIMATE-APPROVAL-SPEC-TS",
       "file": "app/e2e/live/estimate-approval.spec.ts",
       "kind": "E2E",
@@ -1442,6 +1501,62 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-INVITE-ACCEPTANCE-SPEC-TS",
+      "file": "app/e2e/live/invite-acceptance.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — invite acceptance"
+      ],
+      "cases": [
+        "Live API — invite acceptance",
+        "the page shows the organization and role, the acceptance joins them, and the database agrees",
+        "a tampered link is an invalid invitation, and nothing is joined"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/staff",
+          "norm": "admin/staff"
+        },
+        {
+          "method": null,
+          "path": "/invite-acceptance",
+          "norm": "invite-acceptance"
+        },
+        {
+          "method": null,
+          "path": "/auth/invite/",
+          "norm": "auth/invite"
+        },
+        {
+          "method": null,
+          "path": "/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/auth/me",
+          "norm": "auth/me"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/invite/${encodeURIComponent(invite)}/accept",
+          "norm": "auth/invite/*/accept"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/auth/invite/${encodeURIComponent(invite)}",
+          "norm": "auth/invite/*"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-INVOICE-PAID-SPEC-TS",
@@ -1752,6 +1867,68 @@
           "method": "POST",
           "path": "/api/v1/auth/2fa/disable",
           "norm": "auth/2fa/disable"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
+      "file": "app/e2e/live/workshop-check-in.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — workshop check-in intake"
+      ],
+      "cases": [
+        "Live API — workshop check-in intake",
+        "completing a check-in stores the intake and moves only the linked vehicle’s mileage"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        },
+        {
+          "method": null,
+          "path": "/transition",
+          "norm": "transition"
+        },
+        {
+          "method": null,
+          "path": "/jobs/${encodeURIComponent(job.id)}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/vehicles/${linked._id}",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": null,
+          "path": "/odometer-readings",
+          "norm": "odometer-readings"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs/${encodeURIComponent(job.id)}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
         }
       ],
       "touchesRoles": []
@@ -5589,7 +5766,7 @@
       ],
       "cases": [
         "Supplier Order (Golden Path 9)",
-        "supplier sees their storefront identity on the portal",
+        "supplier opens their portal, which says what it needs to show their orders",
         "supplier can see their orders list",
         "procurement sees requisitions raised against suppliers",
         "owner holds the purchase order the supplier order is billed against",
@@ -7001,6 +7178,45 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-AUTH-ORGANIZATION-SELECTION-TEST-TSX",
+      "file": "app/tests/auth-organization-selection.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "OrganizationSelection — signed out",
+        "OrganizationSelection — signed in"
+      ],
+      "cases": [
+        "offers no list, because the product has no list to offer",
+        "says where the organization comes from, and its Continue is no dead end",
+        "offers the way to register a new organization, which makes you its owner",
+        "says the same in Arabic, and Continue is enabled there too",
+        "shows the session’s own organization, as the server names it, and continues to the role’s home",
+        "continues to the technician’s portal for a technician",
+        "shows the Arabic name in an Arabic session, and the Latin one when no Arabic name is recorded",
+        "falls back to the Latin name in Arabic when none is recorded",
+        "offers to try again when the organization cannot be read, and recovers on retry",
+        "says so when the server names no organization, and still lets the reader continue"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/organization-selection",
+          "norm": "organization-selection"
+        },
+        {
+          "method": null,
+          "path": "/register",
+          "norm": "register"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-AUTH-PASSWORD-SCREENS-LIVE-TEST-TSX",
       "file": "app/tests/auth-password-screens-live.test.tsx",
       "kind": "UNIT_OR_API",
@@ -7077,8 +7293,7 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "RoleSelection — the role the session holds",
-        "OrganizationSelection — no organization directory to pick from"
+        "RoleSelection — the role the session holds"
       ],
       "cases": [
         "shows the role the session carries and what it is for",
@@ -7086,12 +7301,9 @@
         "says who sets the role",
         "continues to the destination the role belongs to",
         "continues to the dashboard for an owner",
-        "says the same in Arabic",
-        "says so instead of showing an invented list",
-        "keeps Continue disabled, because there is nothing to continue with",
         "says the same in Arabic"
       ],
-      "caseCount": 9,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
@@ -7107,11 +7319,6 @@
           "method": null,
           "path": "/dashboard",
           "norm": "dashboard"
-        },
-        {
-          "method": null,
-          "path": "/organization-selection",
-          "norm": "organization-selection"
         }
       ],
       "touchesRoles": [
@@ -8594,7 +8801,7 @@
         "stacks the actions full width on a phone",
         "states the outage and the estimated return",
         "uses the narrow phone padding at 390px",
-        "shows the honest empty state, not invented organizations, and cannot continue",
+        "invents no organization, says where the real one comes from, and can continue",
         "drops the 440px desktop frame on a phone",
         "explains that roles are assigned, and continues",
         "drops the 560px desktop frame on a phone",
@@ -10165,10 +10372,11 @@
       ],
       "cases": [
         "shows a disabled send button and the no-API note, and never calls the OTP endpoints",
+        "hides the approval-link note from roles without estimates:e in the demo build",
         "shows the visible heading, the summary and the refusal at 390px",
         "keeps the wide composition on a wide viewport"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [
         {
           "method": null,
@@ -10177,7 +10385,40 @@
         }
       ],
       "touchesRoles": [
-        "advisor"
+        "advisor",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APPROVAL-SEND-LINK-TEST-TSX",
+      "file": "app/tests/component/customer-approval-send-link.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerApproval — Send approval link"
+      ],
+      "cases": [
+        "lets staff with estimates:e send via WhatsApp or SMS alongside the in-person OTP flow without bypassing OTP",
+        "copies the link to the clipboard when supported",
+        "falls back to selecting the link and showing a manual-copy alert when clipboard copy fails",
+        "falls back cleanly when navigator.clipboard is unavailable",
+        "shows an error alert if the approval-links API refuses the request",
+        "hides Send approval link for shop-approved, customer-signed, rejected, or expired estimates while keeping OTP open for shop-approved unsigned estimates",
+        "renders the Send approval link option in Arabic/RTL and on mobile viewports"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-approval",
+          "norm": "customer-approval"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "customer",
+        "technician",
+        "owner"
       ]
     },
     {
@@ -15332,6 +15573,45 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-CHECK-IN-INTAKE-TEST-TSX",
+      "file": "app/tests/component/workshop-check-in-intake.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "which customer and vehicle the screen shows",
+        "the intake the screen sends",
+        "who may complete the intake"
+      ],
+      "cases": [
+        "renders through a live load — the loading state first, then the card — without changing its hooks",
+        "fetches the linked records by their ids and never searches by name",
+        "matches an older unlinked card by name only when exactly one vehicle fits",
+        "shows neither of two same-named vehicles, and says why",
+        "says the same in Arabic",
+        "sends every field as structure, with no vehicle and no free-text reason",
+        "tells a blank odometer from a typed zero",
+        "sends a typed zero as a real reading",
+        "refuses a non-numeric odometer before asking the server",
+        "keeps the form and what was typed when the server refuses the reading",
+        "sends once however many times the button is pressed while it saves",
+        "lets the front desk complete it, which is the one move their grant carries",
+        "offers the move to a technician, who holds the edit grant"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "frontdesk",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-DECLINED-JOBS-PHONE-TEST-TSX",
       "file": "app/tests/component/workshop-declined-jobs.phone.test.tsx",
       "kind": "UNIT_OR_API",
@@ -15430,11 +15710,45 @@
       "cases": [
         "shows the selected card\\'s findings and no other card\\'s",
         "keeps another card\\'s finding and an unlinked one out, even when the server ignores the filter",
-        "sends no job-card filter, which the API would refuse with a 400",
+        "sends the job card as a filter on all five reads, so the server scopes the report",
+        "sends no filter when no card is named, and the report says so",
         "says so when no card is named, rather than reading as one job\\'s report",
-        "names the scope in Arabic too"
+        "names the scope in Arabic too",
+        "offers no way to write a record when there is no API behind the build"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/diagnostic-report",
+          "norm": "diagnostic-report"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-DIAGNOSTIC-WRITE-TEST-TSX",
+      "file": "app/tests/component/workshop-diagnostic-write.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "DiagnosticRecordForm",
+        "DiagnosticReport — where a record can be written"
+      ],
+      "cases": [
+        "keeps Save off until the record is one the server will take",
+        "sends what was typed — text trimmed, riyals as halalas — and hands the row back",
+        "leaves out what nobody filled in, so the route’s defaults apply",
+        "shows the server’s refusal in its own words and adds nothing",
+        "says it all in Arabic too",
+        "offers an Add for each of the five kinds on a report about one job card",
+        "offers no way to write when the URL names no job card: a record must name its card",
+        "offers no way to write to a user who may not edit job cards",
+        "refetches that section once a record is saved, so the report shows it"
+      ],
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
@@ -15798,12 +16112,14 @@
         "keeps Verify and sign disabled for a code shorter than the server accepts",
         "says the link carries no estimate rather than offering a signature for nothing",
         "shows the real customer, vehicle and server-computed total for the linked estimate",
-        "refuses to sign an already-decided estimate, regardless of OTP configuration",
+        "allows customer OTP signing when shop-approved but not yet customer-signed",
+        "refuses to sign when customerSignedAt is already recorded",
+        "refuses to sign a rejected estimate, regardless of OTP configuration",
         "refuses to sign an expired estimate",
         "treats an id the server does not have as no estimate at all",
         "still offers the signature step when the details failed to load for another reason"
       ],
-      "caseCount": 23,
+      "caseCount": 25,
       "touches": [
         {
           "method": null,
@@ -16022,6 +16338,34 @@
       "touchesRoles": [
         "owner",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-STAGE-GRANTS-TEST-TSX",
+      "file": "app/tests/component/workshop-stage-grants.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "completing a check-in"
+      ],
+      "cases": [
+        "is offered to the front desk, whose grant is `c` and nothing more",
+        "is offered to a technician, whose `e` carries it as it always did",
+        "is not offered to the front desk on a card already past check-in",
+        "is not offered to the QC inspector, who holds `a` without `e`"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk",
+        "technician",
+        "qc"
       ]
     },
     {
@@ -17851,22 +18195,35 @@
         "InviteAcceptance — a link that has already been used"
       ],
       "cases": [
-        "previews the invite, then accepts it and sets the password",
+        "previews the invite with its organization and role, then accepts it and sets the password",
+        "confirms the organization and role the acceptance wrote, not the preview copy of them",
+        "shows the same organization and role in Arabic, with the Arabic names where they exist",
+        "falls back to the Latin name in Arabic when no Arabic name is recorded",
+        "invents no membership when the server sent none",
         "refuses mismatched passwords without calling the server",
         "shows an invalid-invitation state for an expired or unknown token",
-        "reports the acceptance with what the server sent, and nothing more",
+        "sends no request at all for a link with no token",
         "does not report a second success when the invite is accepted again",
-        "says why when the server refuses the second acceptance"
+        "turns a refusal at accept time into the invalid-invitation state, in the reader language",
+        "keeps a password-policy refusal on the form, in the server words"
       ],
-      "caseCount": 6,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
           "path": "/invite-acceptance",
           "norm": "invite-acceptance"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
         }
       ],
-      "touchesRoles": []
+      "touchesRoles": [
+        "advisor",
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-TESTS-INVOICE-BOARDS-TEST-TSX",
@@ -23128,23 +23485,28 @@
       "surface": "app",
       "describes": [
         "transitionJob",
-        "assignJob"
+        "assignJob",
+        "recordDiagnostic"
       ],
       "cases": [
         "posts the stage to the job’s own transition endpoint, authenticated",
         "omits an absent reason rather than sending an empty one",
+        "carries the check-in intake as its own object, beside an optional reason",
         "surfaces a segregation-of-duties refusal in the server’s own words",
         "reports a skipped gate as a rule violation, not a network problem",
         "turns an unreachable server into a failure that names itself",
         "escapes the reference so a crafted id cannot reshape the path",
         "uses the dedicated route, which checks the technician is in this tenant",
         "sends the expected duration and its source together when one is given",
-        "omits the key entirely rather than sending a null duration"
+        "omits the key entirely rather than sending a null duration",
+        "carries the server’s refusal — a card the caller cannot see — as its own words"
       ],
-      "caseCount": 9,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
-        "qc"
+        "qc",
+        "technician",
+        "parts"
       ]
     },
     {
@@ -25588,17 +25950,23 @@
       "surface": "server",
       "describes": [
         "a staff invitation, end to end",
+        "the membership an invitation creates",
         "customer portal access",
         "sign-in adapters this build does not have"
       ],
       "cases": [
         "previews only what the invitee needs, and a tampered link is nothing",
         "produces an account whose sessions can be revoked one at a time",
+        "names the organization and the assigned role on the preview, and nothing else about the organization",
+        "accepts into exactly one membership, with the organization and role the database holds",
+        "a repeat acceptance writes nothing and answers as an invalid link",
+        "two acceptances of the same link at once leave one membership",
+        "an expired invitation previews and accepts as nothing, and creates no membership",
         "is refused for another tenant's customer (404) and for a role without customer edit (403)",
         "binds the accepted account to exactly that customer",
         "refuses social sign-in with 503 for any provider, and mints no token"
       ],
-      "caseCount": 5,
+      "caseCount": 10,
       "touches": [
         {
           "method": "POST",
@@ -25703,6 +26071,31 @@
       "touchesRoles": [
         "owner",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-AUTH-ME-ORGANIZATION-TEST-TS",
+      "file": "server/tests/auth-me-organization.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /auth/me · the account’s organization"
+      ],
+      "cases": [
+        "names the organization the signed-in account belongs to, in both scripts",
+        "answers a neighbouring tenant’s account with the neighbour’s organization, never this one’s",
+        "answers nothing when the token’s organization and its account disagree"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/auth/me",
+          "norm": "auth/me"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -32430,6 +32823,74 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-DIAGNOSTIC-REPORT-SCOPE-TEST-TS",
+      "file": "server/tests/diagnostic-report-scope.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a job card’s diagnostic report"
+      ],
+      "cases": [
+        "finds a record that sits past the first page of the unfiltered list",
+        "never shows an unlinked historical record as a card’s, however much it resembles one",
+        "holds only this tenant’s records, and another tenant holds only its own",
+        "refuses a diagnostic row that names another tenant’s card, at the database",
+        "is refused to a role without the module grant"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "procurement"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
+      "file": "server/tests/diagnostics-write.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the diagnostic report’s write path"
+      ],
+      "cases": [
+        "returns each record on its own card only, on a fresh read by another user",
+        "carries what the write sent: the code, the system, the riyals, the hours",
+        "records what was not sent honestly: defaults, a key from the label, a time from the server",
+        "refuses a blank record and writes nothing",
+        "answers 404 for another tenant’s card and writes nothing, for either tenant",
+        "refuses a technician who is not assigned the card, before writing",
+        "refuses a role that cannot edit job cards",
+        "audits every create under its own entity"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/job-cards/${id}/diagnostic-${kind}",
+          "norm": "job-cards/*/*"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "parts",
+        "owner",
+        "advisor",
+        "frontdesk",
+        "procurement"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
       "file": "server/tests/document-chain.test.ts",
       "kind": "UNIT_OR_API",
@@ -39087,6 +39548,40 @@
         "parts",
         "accountant"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-MESSAGING-SMSGATE-TEST-TS",
+      "file": "server/tests/messaging-smsgate.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "SMSGate configuration",
+        "smsgateClient",
+        "one-time codes through the gateway (OTP_TRANSPORT=live)",
+        "campaigns and status on the gateway"
+      ],
+      "cases": [
+        "is configured by its three keys alone, and never claims WhatsApp",
+        "names the missing SMSGATE_* keys, not a provider's",
+        "changes nothing for a deployment that names no transport",
+        "sends exactly the request SMSGate's third-party API expects",
+        "turns the gateway's refusal into a 503-class error with its reason kept for the log",
+        "treats a gateway it cannot reach as a refusal, not a send",
+        "records nothing as sent when the gateway answers without a message id",
+        "refuses a WhatsApp template send rather than pretending to deliver one",
+        "texts the code through the gateway and attributes the ledger row to smsgate",
+        "reports SMS and only SMS to the channel picker",
+        "refuses a WhatsApp pick with a reason that names the gateway, and sends nothing",
+        "marks the ledger row failed and refuses with TransportUnavailable when the gateway refuses",
+        "tells a half-configured deployment exactly what to set",
+        "refuses an approval reminder the same way when the gateway is not configured",
+        "dispatches an SMS campaign through the gateway",
+        "calls the gateway a test gateway in diagnostics, never a provider",
+        "refuses dispatch on a half-configured deployment, telling the owner to set the SMSGATE keys"
+      ],
+      "caseCount": 17,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-MESSAGING-TWILIO-TEST-TS",
@@ -51154,6 +51649,65 @@
         "accountant",
         "technician",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
+      "file": "server/tests/workshop-check-in-intake.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "completing a check-in with an intake",
+        "the intake across tenants"
+      ],
+      "cases": [
+        "stores the intake on the card and moves the linked vehicle’s mileage — and only that vehicle",
+        "takes the vehicle from the card, never from the caller",
+        "tells a blank reading from a zero",
+        "refuses a rollback and leaves the card, the vehicle and the intake untouched",
+        "refuses a repeat check-in and writes nothing the second time",
+        "keeps the reading on a card opened from a label alone, and moves no car",
+        "refuses an intake on any edge that is not a check-in, rather than dropping it",
+        "lets the front desk complete the intake, and refuses a role that may not",
+        "cannot be read or changed by another organization"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/vehicles/${twin}",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": "GET",
+          "path": "/odometer-readings",
+          "norm": "odometer-readings"
+        },
+        {
+          "method": "PATCH",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "frontdesk",
+        "customer"
       ]
     },
     {
