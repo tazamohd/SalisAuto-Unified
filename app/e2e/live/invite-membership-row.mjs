@@ -10,7 +10,7 @@
 // exists.
 //
 // Usage: node e2e/live/invite-membership-row.mjs <email>
-// Env:   LIVE_DB_ADMIN_URL (the live lane's database; read-only here)
+// Env:   DATABASE_ADMIN_URL (the live lane's database; read-only here)
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 
@@ -18,13 +18,13 @@ const require = createRequire(fileURLToPath(new URL('../../../server/package.jso
 const postgres = require('postgres')
 
 const email = process.argv[2]
-const url = process.env.LIVE_DB_ADMIN_URL
+const url = process.env.DATABASE_ADMIN_URL ?? process.env.LIVE_DB_ADMIN_URL
 if (!email) {
   console.error('usage: invite-membership-row.mjs <email>')
   process.exit(2)
 }
 if (!url) {
-  console.error('LIVE_DB_ADMIN_URL is not set; the live lane needs its database to assert the membership')
+  console.error('DATABASE_ADMIN_URL is not set; the live lane needs its database to assert the membership')
   process.exit(2)
 }
 
