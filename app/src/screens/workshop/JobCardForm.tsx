@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/Button'
@@ -15,9 +15,10 @@ import {
   useZodForm,
 } from '@/components/ui/Form'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCreate, useEntity, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
+import { refusalText } from '@/lib/refusal-text'
+import { useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { useServerSearch } from '@/data/useServerSearch'
-import { RepositoryError, isLive, type VehicleRow } from '@/data/repository'
+import { RepositoryError, isLive } from '@/data/repository'
 import { rowId } from '../registry/writes'
 import type { JobRow } from './stages'
 import { isOdometerRollback } from './odometer-rollback'
@@ -30,6 +31,7 @@ import {
   vehicleSave,
 } from './VehicleFields'
 import { VehicleReference } from './VehicleReference'
+import { useRegisteredVehiclePicker } from './vehicle-picker'
 
 /** Opening a job card, for real.
  *
@@ -134,7 +136,7 @@ export function JobCardForm({
    *  is reported and does not undo the card. */
   onCreated?: (saved: RowOf<'jobs'>) => Promise<void> | void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { confirm } = useModal()
   const navigate = useNavigate()
@@ -162,17 +164,9 @@ export function JobCardForm({
    * open the card against the wrong account and skip that resolution. An
    * explicit pick in the combobox still sends the id, as it always has. */
   const [derivedOwner, setDerivedOwner] = useState('')
-  /* The register can hold far more vehicles than one page, so the picker asks
-   * the server for what is typed (newest first while the box is empty) rather
-   * than listing a fixed page. */
-  const [vehicleTerm, setVehicleTerm] = useState('')
   /* Set when the server refused a check-in reading lower than the vehicle's
    * highest recorded one. */
   const [rollback, setRollback] = useState(false)
-  /* Every vehicle this form has been offered, by id, so the chosen vehicle
-   * keeps its label — and its record stays readable for autofill — after the
-   * search that found it has been replaced by another. */
-  const knownVehicles = useRef(new Map<string, VehicleRow>())
 
   const legacyVehicle = vehicleIsLegacy(job)
 
@@ -256,26 +250,17 @@ export function JobCardForm({
   const pickedCustomerId =
     pickedCustomer && pickedCustomer.name === typedCustomerName ? pickedCustomer.id : ''
 
-  /* With a registered customer picked, the vehicle picker lists *their*
-   * vehicles (H5): the server narrows by `filter[customerId]`, the same
-   * predicate the kiosk check-in uses, and the typed term searches within
-   * them. With no pick it searches the whole register as before. */
-  const vehicleFilter = useMemo(
-    () => (pickedCustomerId ? { customerId: pickedCustomerId } : undefined),
-    [pickedCustomerId]
-  )
-  const registered = useServerSearch('vehicles', vehicleTerm, {
-    enabled: open && !job,
-    filter: vehicleFilter,
-  })
-  /* A vehicle the counter already chose (the reception hand-off) may not be
-   * among the newest matches; fetch it so the picker can name it. */
-  const prefilled = useEntity('vehicles', open && !job ? prefill?.vehicleId : undefined)
-  for (const row of [...registered.rows, ...(prefilled.data ? [prefilled.data] : [])]) {
-    if (row._id) knownVehicles.current.set(row._id, row)
-  }
-
   const chosenVehicle = typeof form.values.vehicleId === 'string' ? form.values.vehicleId : ''
+
+  /* With a registered customer picked, the picker lists *their* vehicles
+   * (H5); with no pick it searches the whole register. Shared with the
+   * appointment form (B3) — see `vehicle-picker.ts`. */
+  const picker = useRegisteredVehiclePicker({
+    enabled: open && !job,
+    customerId: pickedCustomerId || undefined,
+    chosenVehicleId: chosenVehicle,
+    prefillVehicleId: prefill?.vehicleId,
+  })
 
   /* Picking a registered vehicle fills the card from its record (H5): the
    * brand, series, model and year come from the vehicle's recorded parts (or
@@ -295,7 +280,7 @@ export function JobCardForm({
       return
     }
     if (autofilledFor.current === chosenVehicle) return
-    const row = knownVehicles.current.get(chosenVehicle)
+    const row = picker.rowOf(chosenVehicle)
     if (!row) return
     autofilledFor.current = chosenVehicle
     const parts = vehicleInitialValues({
@@ -329,22 +314,9 @@ export function JobCardForm({
    * with no owner on record stays. */
   useEffect(() => {
     if (job || !pickedCustomerId || !chosenVehicle) return
-    const row = knownVehicles.current.get(chosenVehicle)
+    const row = picker.rowOf(chosenVehicle)
     if (row?.customerId && row.customerId !== pickedCustomerId) form.setValue('vehicleId', '')
   }, [pickedCustomerId, chosenVehicle, job, form])
-
-  const vehicleLabelOf = (row: VehicleRow) => `${row.plate} · ${row.make}`
-  const vehicleOptions = [
-    { value: '', label: 'Not in the vehicle register' },
-    ...registered.rows.flatMap((row) =>
-      row._id ? [{ value: row._id, label: vehicleLabelOf(row) }] : []
-    ),
-    ...(() => {
-      if (!chosenVehicle || registered.rows.some((row) => row._id === chosenVehicle)) return []
-      const known = knownVehicles.current.get(chosenVehicle)
-      return [{ value: chosenVehicle, label: known ? vehicleLabelOf(known) : chosenVehicle }]
-    })(),
-  ]
 
   const { confirmDiscard } = useUnsavedChangesGuard(open && form.dirty)
 
@@ -370,9 +342,13 @@ export function JobCardForm({
     try {
       await remove.mutateAsync({ id })
     } catch (cause) {
+      /* The refusal in the reader's language (live-platform audit follow-up):
+       * the server's bilingual `messages` when it sent them, else the
+       * catalogue line for the error's code — never the raw English
+       * `cause.message` in an Arabic session. */
       toast.show({
         title: t('Delete failed'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
       return
@@ -482,9 +458,9 @@ export function JobCardForm({
             name="vehicleId"
             label="Registered vehicle"
             kind="searchselect"
-            options={vehicleOptions}
-            onSearch={setVehicleTerm}
-            searching={registered.searching}
+            options={picker.options}
+            onSearch={picker.onSearch}
+            searching={picker.searching}
             hint={
               pickedCustomerId
                 ? "Showing this customer's registered vehicles. Picking one fills the fields below."

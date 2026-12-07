@@ -1837,6 +1837,12 @@ const RAW_WRITERS: Record<string, Writer> = {
      * the row is written, same transaction, every path — create, PATCH and
      * bulk-update — so Mark-resolved closes the task too. */
     afterWrite: (ctx, row) => syncCallFollowUpTask(ctx, row),
+    /* Deleting the call closes the task it derived (live-platform audit, PR
+     * #316 follow-up: a soft-deleted call left its task open, so staff chased
+     * a call that no longer existed). Same transaction as the soft delete on
+     * both the single and the bulk route, so a refused delete leaves the task
+     * exactly as it was. */
+    beforeDelete: (ctx, existing) => closeCallFollowUpTasks(ctx, existing),
   },
   /* ── end pack R ── */
   /* ── BLK-013 pack S: accounts payable & refunds ──
@@ -2669,6 +2675,40 @@ async function syncCallFollowUpTask(
       .set({ status: 'done', updatedBy: ctx.principal.userId })
       .where(eq(crmTasks.id, task.id))
   }
+}
+
+/** Closes every still-open task derived from a call when the call log itself
+ *  is deleted — the call-log writer's `beforeDelete`, so it runs inside the
+ *  DELETE route's transaction and a refused delete rolls the close back too.
+ *
+ *  The linkage is the one `syncCallFollowUpTask` writes: the task's `type`
+ *  and the CALL code as the title's tail, scoped to the call's own org (RLS
+ *  confines a tenant already; the predicate keeps a platform-scope principal,
+ *  which `p_tenant` admits to every org, from matching a neighbour's task
+ *  whose code happens to collide). `crmTaskStatus` offers no `cancelled` —
+ *  it is `todo | in_progress | done` — so the honest terminal status is
+ *  `done`, the same one resolving the call uses for "no longer owed". A task
+ *  the CRM side already ticked done records a follow-up that was made and
+ *  stays exactly as the user left it: the `ne` predicate means no write at
+ *  all, not a rewrite to the same value. */
+async function closeCallFollowUpTasks(
+  ctx: WriteContext,
+  existing: Record<string, unknown>,
+): Promise<void> {
+  const code = String(existing.code ?? '')
+  if (!code) return
+  await ctx.tx
+    .update(crmTasks)
+    .set({ status: 'done', updatedBy: ctx.principal.userId })
+    .where(
+      and(
+        eq(crmTasks.orgId, String(existing.orgId)),
+        eq(crmTasks.type, CALL_FOLLOW_UP_TASK_TYPE),
+        sql`${crmTasks.title} like ${`% · ${code}`}`,
+        ne(crmTasks.status, 'done'),
+        isNull(crmTasks.deletedAt),
+      ),
+    )
 }
 
 /* ── end pack R ── */

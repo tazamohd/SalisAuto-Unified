@@ -171,6 +171,9 @@ export function WorkshopEstimate() {
       const { rows: cannedLines } = await fetchCannedJobLines(selectedCannedJobId)
       const merged = [
         ...lines.data.rows.map((row) => ({
+          /* The existing lines keep their ids across the full-replace, so a
+           * released finding's `estimateLineId` link survives the apply. */
+          _id: row.id,
           description: row.description,
           descriptionAr: row.descriptionAr ?? undefined,
           kind: row.kind === 'labour' ? ('labour' as const) : ('part' as const),

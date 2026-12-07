@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30",
+  "generatedAt": "2026-12-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12147,7 +12147,12 @@
       "server/drizzle/0169_erasure_requests_self_file.sql",
       "server/drizzle/0170_customer_branch_name.sql",
       "server/drizzle/0171_appointment_bay_slots.sql",
-      "server/drizzle/0172_rls_auth_challenge_tables.sql"
+      "server/drizzle/0172_rls_auth_challenge_tables.sql",
+      "server/drizzle/0173_identity_normalized_uniqueness.sql",
+      "server/drizzle/0174_employee_ksa_fields.sql",
+      "server/drizzle/0175_lead_contact.sql",
+      "server/drizzle/0176_customer_supplier_tax_ids.sql",
+      "server/drizzle/0177_job_card_sequence.sql"
     ]
   },
   "authenticationSurface": [

@@ -19,7 +19,7 @@ import { RepositoryError } from '@/data/repository'
 import { PARTS } from '@/data/generated/tables'
 import { parseSar } from '@/components/ui/Money'
 import { setViewportWidth } from '@/test-setup'
-import { renderWithProviders } from './helpers/render'
+import { arabic, renderWithProviders } from './helpers/render'
 import { ServerValidationError } from '@/components/ui/Form'
 
 /** The two procurement screens, wired to the live transport (F-022).
@@ -514,6 +514,33 @@ describe('PurchaseOrder — approval, the ceiling and SOD enforced by the server
     await user.click(topDialog().getByRole('button', { name: /^Approve$/ }))
 
     expect(await screen.findByText(/you may not also approve it/)).toBeInTheDocument()
+  })
+
+  it('an Arabic session reads the Arabic half of a bilingual refusal, not the raw English message', async () => {
+    const api = fakeApi({ orders: [poRow({ status: 'draft' })] })
+    api.approvePurchaseOrder = vi.fn(async () => {
+      throw new RepositoryError(
+        'forbidden',
+        'You raised this purchase order, so you may not also approve it.',
+        {
+          messages: {
+            en: 'You raised this purchase order, so you may not also approve it.',
+            ar: 'أنت من أنشأ أمر الشراء هذا، فلا يجوز أن تعتمده أيضًا.',
+          },
+        }
+      )
+    })
+    const user = userEvent.setup()
+    renderWithProviders(<PurchaseOrder api={api} />, { role: 'procurement', language: 'ar' })
+    await waitFor(() => expect(screen.getByText('PO-2026-0090')).toBeInTheDocument())
+
+    await user.click(screen.getByRole('button', { name: arabic('Approve') }))
+    await user.click(topDialog().getByRole('button', { name: arabic('Approve') }))
+
+    expect(
+      await screen.findByText('أنت من أنشأ أمر الشراء هذا، فلا يجوز أن تعتمده أيضًا.')
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/you may not also approve it/)).toBeNull()
   })
 })
 

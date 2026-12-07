@@ -25,8 +25,10 @@ import { replaceEstimateLines, type EstimateLineInput, type EstimateLineRow } fr
  *
  *  - the contract requires at least one line (`estimateUpdate.lines.min(1)`),
  *    so deleting the last line is not offered rather than offered and refused;
- *  - the replace rewrites the line rows (new ids, version bump), so an
- *    approval link already in the customer's hands goes stale by design and
+ *  - the replace rewrites the line rows (version bump; each line's `_id` is
+ *    sent so an existing line keeps its id and a released finding's
+ *    `estimateLineId` link stays live), and the estimate's version bump means
+ *    an approval link already in the customer's hands goes stale by design and
  *    must be reissued — the note below says so instead of letting the advisor
  *    find out from the customer.
  *
@@ -79,6 +81,9 @@ export function EstimateLinesEditor({
 
   function toInput(row: EstimateLineRow): EstimateLineInput {
     return {
+      /* The line keeps its id across the full-replace save, so a released
+       * inspection finding's `estimateLineId` link to it stays live. */
+      _id: row.id,
       description: row.description,
       descriptionAr: row.descriptionAr ?? undefined,
       kind: row.kind === 'labour' ? 'labour' : 'part',
@@ -140,7 +145,7 @@ export function EstimateLinesEditor({
       ...(kind === 'part' && partSku.trim() ? { partSku: partSku.trim() } : {}),
     }
     const next = editingId
-      ? lines.map((row) => (row.id === editingId ? formLine : toInput(row)))
+      ? lines.map((row) => (row.id === editingId ? { ...formLine, _id: editingId } : toInput(row)))
       : [...lines.map(toInput), formLine]
     await replaceWith(next, editingId ? 'Line saved' : 'Line added', 'Could not save the line')
   }

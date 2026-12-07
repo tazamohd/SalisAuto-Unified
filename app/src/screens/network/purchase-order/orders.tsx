@@ -12,6 +12,7 @@ import { ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { RepositoryError, type PurchaseOrderRow } from '@/data/repository'
 import { approvalLimit, canApprove as roleCanApprove } from '@/data/rbac'
+import { refusalMessage } from '@/screens/accounting/AccountFormModal'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { type ProcurementApi } from '../Procurement'
@@ -54,7 +55,7 @@ function OrderCard({
   mayApprove: boolean
   mayReceive: boolean
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { role } = useSession()
   const { confirm } = useModal()
   const toast = useToast()
@@ -98,8 +99,9 @@ function OrderCard({
       refreshOrders()
     } catch (error) {
       // The server names which rule refused — the ceiling, or self-approval.
-      // Surface its words rather than a generic failure.
-      const refusal = error instanceof RepositoryError
+      // Surface its words rather than a generic failure, in the reader's
+      // language when it sent its bilingual `messages` (live-platform audit
+      // follow-up); its English sentence only when it sent nothing else.
       const title =
         error instanceof RepositoryError && error.code === 'approval_required'
           ? 'Above the approval ceiling'
@@ -108,11 +110,12 @@ function OrderCard({
             : 'Error'
       toast.show({
         title: t(title),
-        description: refusal
-          ? (error as RepositoryError).message
-          : error instanceof Error
-            ? error.message
-            : t('The request failed.'),
+        description:
+          error instanceof RepositoryError
+            ? refusalMessage(error, rtl)
+            : error instanceof Error
+              ? error.message
+              : t('The request failed.'),
         error: true,
       })
     }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05",
+  "generatedAt": "2026-12-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1079,
-    "cases": 10559,
+    "suites": 1107,
+    "cases": 10729,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 929,
-      "FINANCIAL_INTEGRITY": 653,
+      "FINANCIAL_INTEGRITY": 658,
       "SECURITY": 343,
-      "UNIT_OR_API": 7759,
+      "UNIT_OR_API": 7924,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -576,7 +576,7 @@
         "customer portal dashboard loads with the active job and the garage",
         "customer portal booking page loads",
         "customer app home loads with welcome and quick actions",
-        "customer app garage loads and says who registers a vehicle",
+        "customer app garage loads and points at where a car is added",
         "customer app appointments loads",
         "customer app service tracking loads",
         "customer app wallet names the missing balance instead of inventing one",
@@ -6131,6 +6131,25 @@
       ]
     },
     {
+      "id": "TS-APP-SRC-COMPONENTS-SHELL-UNHANDLEDERRORTOASTER-TEST-TSX",
+      "file": "app/src/components/shell/UnhandledErrorToaster.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "UnhandledErrorToaster"
+      ],
+      "cases": [
+        "toasts an unhandled RepositoryError in English, with the server’s rule sentence",
+        "toasts in Arabic for an Arabic reader",
+        "shows the server’s own bilingual wording when the refusal carries one",
+        "leaves a non-RepositoryError to the console and the ErrorBoundary",
+        "stops listening once unmounted"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-SRC-COMPONENTS-UI-CHARTS-TEST-TSX",
       "file": "app/src/components/ui/Charts.test.tsx",
       "kind": "UNIT_OR_API",
@@ -6364,6 +6383,29 @@
         "carries no biometric data of any kind"
       ],
       "caseCount": 11,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-SRC-LIB-REFUSAL-TEXT-TEST-TS",
+      "file": "app/src/lib/refusal-text.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "refusalToastContent",
+        "refusalText"
+      ],
+      "cases": [
+        "uses the server-sent bilingual message over everything, in the reader’s language",
+        "maps the common statuses when the code is one this client does not map",
+        "says the server had a problem for a 5xx with no mapped code",
+        "prefers the code’s line over the status’s and carries the server’s rule sentence",
+        "does not repeat the synthesised status line as a description",
+        "keeps the network and session refusals to their one translated line",
+        "falls back for a non-RepositoryError and for an error with no status",
+        "still answers with one sentence, server bilingual text first"
+      ],
+      "caseCount": 8,
       "touches": [],
       "touchesRoles": []
     },
@@ -8525,6 +8567,23 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-APPOINTMENTS-PARTIAL-ROW-TEST-TSX",
+      "file": "app/tests/component/appointments-partial-row.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Appointments with a partial just-created row"
+      ],
+      "cases": [
+        "renders the list without crashing and shows a dash for the missing status"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-APPOINTMENTS-PORT-TEST-TSX",
       "file": "app/tests/component/appointments-port.test.tsx",
       "kind": "UNIT_OR_API",
@@ -8569,6 +8628,36 @@
       "touchesRoles": [
         "advisor",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-AUDIT-INLINE-REASONS-TEST-TSX",
+      "file": "app/tests/component/audit-inline-reasons.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "M7 · estimate line editor says why a number is refused",
+        "M7 · employee form says why the salary is refused",
+        "M5 · a sell price below cost warns without refusing"
+      ],
+      "cases": [
+        "names the negative quantity inline and marks the field invalid",
+        "names the negative unit price inline, and clears the message once fixed",
+        "shows no complaint on an untouched form",
+        "names a negative salary inline instead of only disabling the button",
+        "names unreadable text too — it is no longer silently read as zero",
+        "accepts an ordinary salary with no message, enabling the button once the name is set",
+        "warns on the add-part form when price < cost, and Add Part stays enabled",
+        "stays silent when the price covers the cost",
+        "warns on the price-change modal against the stored cost, Save still enabled"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": [
+        "advisor",
+        "hr",
+        "parts",
+        "manager"
       ]
     },
     {
@@ -8972,12 +9061,15 @@
         "keeps the quick actions as real navigation",
         "renders the server's follow-up queue with its overdue badge and counts",
         "submits the facts of the call as ISO timestamps and nothing server-owned",
+        "auto-links the sole customer matching the number, and the saved call carries customerId",
+        "unlinking the sole match sticks, and the call is saved without a customer",
+        "two customers sharing the number stay a manual choice",
         "shows a server field refusal inline, next to the field",
         "resolves a follow-up through the collection update, claiming its version",
         "an owner views the console read-only, and is told why",
         "a failed queue read is an error state with a retry, never an invented queue"
       ],
-      "caseCount": 8,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
         "callcenter",
@@ -10409,19 +10501,21 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
+        "Customers — one summary read for the figures (live-audit B7)",
         "Customers — type filter and figures",
         "Customers — row actions",
         "Customers — Import",
         "Customers — phone"
       ],
       "cases": [
+        "reads all three counts from the summary endpoint and fires no one-row count reads",
         "narrows by type on the server and counts each type from the server total",
         "marks a figure capped by the server count ceiling as a lower bound",
         "dials the stored number and opens the profile by id",
         "drops Call where contact details are redacted for the role",
         "sits under the shell’s app bar: one h1, no back link of its own, cards, and the new customer in the action bar"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
@@ -10871,6 +10965,35 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-ESTIMATE-LINES-EDITOR-GATING-TEST-TSX",
+      "file": "app/tests/component/estimate-lines-editor-gating.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "EstimateDetail — the line editor waits for the lines fetch (finding 4)",
+        "WorkshopEstimate — the line editor waits for the lines fetch (finding 4)"
+      ],
+      "cases": [
+        "renders no editable form while the lines are still loading",
+        "shows the load-error block — and nothing savable — when the fetch failed",
+        "mounts the editor, seeded with the fetched rows, once the fetch succeeds",
+        "renders no editable form while the lines are still loading",
+        "shows the load-error block — and nothing savable — when the fetch failed",
+        "mounts the editor once the fetch succeeds"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-detail",
+          "norm": "estimate-detail"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-FINANCE-AGGREGATES-TEST-TSX",
       "file": "app/tests/component/finance-aggregates.test.tsx",
       "kind": "FINANCIAL_INTEGRITY",
@@ -11051,9 +11174,10 @@
       ],
       "cases": [
         "offers a technician no supervisor decision on a requested check",
-        "offers nothing once the customer has answered"
+        "offers nothing once the customer has answered",
+        "invalidates the released estimate’s line cache after a successful release (Codex finding 5)"
       ],
-      "caseCount": 2,
+      "caseCount": 3,
       "touches": [],
       "touchesRoles": [
         "technician",
@@ -11438,6 +11562,53 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-INVOICE-CREATE-ZATCA-BADGE-TEST-TSX",
+      "file": "app/tests/component/invoice-create-zatca-badge.test.tsx",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "InvoiceCreate — the ZATCA Ready badge"
+      ],
+      "cases": [
+        "is absent without the live status read (fixture build)",
+        "is absent while the ZATCA mode is off, however configured the rest is",
+        "is absent while onboarding has not reached an active unit",
+        "appears once the status says onboarding is complete"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/invoice-create",
+          "norm": "invoice-create"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-CARD-CUSTOMER-VEHICLE-TEST-TSX",
+      "file": "app/tests/component/job-card-customer-vehicle.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "JobCardForm — customer lookup, filtered vehicles, autofill (audit H5)"
+      ],
+      "cases": [
+        "narrows the vehicle picker to the picked customer and fills the card from the chosen vehicle",
+        "vehicle-first: shows the owner as a hint but sends NO customerId, leaving payer resolution to the server",
+        "vehicle-first then an explicit confirm of the customer sends the customerId again",
+        "drops a chosen vehicle when the customer changes to somebody it does not belong to",
+        "still opens a card for a walk-in typed free, with no customerId and the whole register searchable"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
       "file": "app/tests/component/journal-entry-search.test.tsx",
       "kind": "UNIT_OR_API",
@@ -11730,9 +11901,13 @@
         "dry run: counts, findings with their action, and Import follows only a clean check",
         "a dry run with problems lists them and keeps Import disabled",
         "P0-1: when the server says the commit is disabled, Import stays disabled and the notice shows in both languages",
-        "import then tie-out: every bucket is listed and they add up to the rows read"
+        "import then tie-out: every bucket is listed and they add up to the rows read",
+        "refuses an Excel file by its name without calling the server, and says to export CSV (audit O2)",
+        "refuses an Excel file renamed to .csv by its ZIP magic bytes (audit O2)",
+        "renames of existing rows are opt-in: the checkbox is unchecked by default and drives applyRenames (audit O1)",
+        "ticking the rename checkbox sends applyRenames: true (audit O1)"
       ],
-      "caseCount": 6,
+      "caseCount": 10,
       "touches": [],
       "touchesRoles": [
         "owner"
@@ -12908,6 +13083,36 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-PURCHASE-ORDERS-LIST-ACTION-TEST-TSX",
+      "file": "app/tests/component/purchase-orders-list-action.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PurchaseOrdersList — the register owns the create action"
+      ],
+      "cases": [
+        "offers New purchase order to a role that may raise one",
+        "hides the action from a role that may only view orders"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/purchase-order",
+          "norm": "purchase-order"
+        },
+        {
+          "method": null,
+          "path": "/purchase-orders",
+          "norm": "purchase-orders"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-PURCHASING-DETAIL-PHONE-TEST-TSX",
       "file": "app/tests/component/purchasing-detail-phone.test.tsx",
       "kind": "UNIT_OR_API",
@@ -13572,8 +13777,8 @@
       ],
       "cases": [
         "still hides what a role may not see, rather than disabling it",
-        "carries every item in both languages: English to read, Arabic as its tooltip",
-        "leads with Arabic in an Arabic session, and still carries the English",
+        "reads wholly in English in an English session, tooltips included (live-audit L4)",
+        "reads wholly in Arabic in an Arabic session, tooltips included",
         "names the rail in both languages for assistive tech",
         "heads the rail with the reversed logo, named once for assistive tech",
         "collapses a group and brings it back",
@@ -15391,6 +15596,30 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-DELIVERY-STAGE-GATE-TEST-TSX",
+      "file": "app/tests/component/workshop-delivery-stage-gate.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "WorkshopDelivery stage gating (audit H9)"
+      ],
+      "cases": [
+        "withholds Complete Delivery on a card still at estimate, and says why",
+        "withholds the gate pass until the card reaches delivery"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/x",
+          "norm": "x"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-DELIVERY-TEST-TSX",
       "file": "app/tests/component/workshop-delivery.test.tsx",
       "kind": "UNIT_OR_API",
@@ -15416,7 +15645,7 @@
       ],
       "touchesRoles": [
         "advisor",
-        "frontdesk"
+        "callcenter"
       ]
     },
     {
@@ -15608,9 +15837,10 @@
       "cases": [
         "renders the real seeded job, not a fabricated one",
         "lists every checklist item across all six systems",
-        "is honestly read-only without a live API, not a click that silently does nothing"
+        "is honestly read-only without a live API, not a click that silently does nothing",
+        "names every verdict button after its checklist item, not just the verdict"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [],
       "touchesRoles": [
         "technician"
@@ -15949,12 +16179,13 @@
         "reads the job card from the query string instead of the design’s demo row",
         "will not claim a stage change it cannot persist",
         "opened with no job card, shows the first one but will not save against it",
+        "opened with no job card, offers a picker into this same screen and a new-card path (audit H9)",
         "offers no quality decision on a card that is not at repair or QC",
         "still warns a technician about the duty conflict before any request",
         "shows the record it is judging, not a constant",
         "gives every checklist row the board’s bilingual status chip"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -15965,6 +16196,11 @@
           "method": null,
           "path": "/floor-board",
           "norm": "floor-board"
+        },
+        {
+          "method": null,
+          "path": "/job-cards",
+          "norm": "job-cards"
         }
       ],
       "touchesRoles": [
@@ -16022,6 +16258,34 @@
       "touchesRoles": [
         "owner",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-STAGE-GRANTS-TEST-TSX",
+      "file": "app/tests/component/workshop-stage-grants.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "completing a check-in"
+      ],
+      "cases": [
+        "is offered to the front desk, whose grant is `c` and nothing more",
+        "is offered to a technician, whose `e` carries it as it always did",
+        "is not offered to the front desk on a card already past check-in",
+        "is not offered to the QC inspector, who holds `a` without `e`"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk",
+        "technician",
+        "qc"
       ]
     },
     {
@@ -16385,6 +16649,23 @@
         "LANDED: customers present `fleetId`, so a fleet can be joined to its vehicles client-side — FleetContract can list assigned vehicles"
       ],
       "caseCount": 11,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-CRM-LEAD-FORM-TEST-TSX",
+      "file": "app/tests/crm-lead-form.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the new-lead form"
+      ],
+      "cases": [
+        "requires the phone: an empty one blocks the save with a worded message",
+        "refuses a phone that is not one, with the contract’s own message",
+        "saves a lead with its phone, and the optional email when given"
+      ],
+      "caseCount": 3,
       "touches": [],
       "touchesRoles": []
     },
@@ -17187,6 +17468,28 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-HR-LEAVE-CREATE-TEST-TSX",
+      "file": "app/tests/hr-leave-create.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the day count is derived from the dates",
+        "creating a leave request"
+      ],
+      "cases": [
+        "counts both ends, and reads an empty or backwards range as zero",
+        "submits the contract body — employee, type, dates and the derived days",
+        "refuses a backwards range with a worded reason and a disabled submit",
+        "is gated on hr:c — a decider without the create grant sees a disabled button"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "hr",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-HR-LEAVE-REQUESTS-TEST-TSX",
       "file": "app/tests/hr-leave-requests.test.tsx",
       "kind": "UNIT_OR_API",
@@ -17240,12 +17543,42 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-HR-PAYROLL-DEFECTS-TEST-TSX",
+      "file": "app/tests/hr-payroll-defects.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the period month is validated before the round trip",
+        "the add-line form prefills gross from the base salary",
+        "generate lines on a draft run",
+        "the runs list is honest about a draft total"
+      ],
+      "cases": [
+        "refuses 2026-13 with the month message and a disabled submit",
+        "keeps the shape message for the wrong form, and accepts a real month",
+        "prefills, editable, when the picked employee has a salary on file",
+        "prefills nothing when the salary is redacted or unrecorded (null)",
+        "calls the generate endpoint for the run and reports the counts",
+        "is disabled for a role without the hr create grant",
+        "offers no generate affordance on a posted run",
+        "shows the sum of the draft lines as a running figure, not the stored zero",
+        "keeps the frozen server total for a posted run"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": [
+        "hr",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-HR-PAYROLL-MANAGEMENT-TEST-TSX",
       "file": "app/tests/hr-payroll-management.test.tsx",
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
         "the runs list and lines",
+        "a partial just-created run cannot crash the list",
         "posting a draft run",
         "the posting invariant is reflected in the UI",
         "the role gate is UX, honestly surfaced"
@@ -17253,12 +17586,13 @@
       "cases": [
         "lists a run with its period, status and net pay",
         "opens a run and shows its per-employee lines with server figures",
+        "renders the optimistic create input — a bare period with no status",
         "posts through the action endpoint",
         "cannot post a run with no lines",
         "offers no edit or post affordance once a run is posted, only a read-only notice",
         "disables creating and posting for a view-only role"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": [
         "hr",
@@ -17291,21 +17625,70 @@
       "surface": "app",
       "describes": [
         "the live directory",
+        "the add-employee form carries the KSA master fields",
         "salary redaction is respected",
+        "a partial just-created row cannot crash the directory",
         "the create gate is UX, honestly surfaced"
       ],
       "cases": [
         "lists an employee with number, name, title, department and salary",
         "opens the employee detail with the full record",
+        "shows the KSA master fields on the detail, and a dash for the redacted IBAN",
+        "offers hire date, phone, nationality, national ID, GOSI and IBAN inputs",
+        "refuses a malformed national ID with a worded message and a disabled submit",
+        "refuses an IBAN with broken check digits",
         "renders a null salary as a locked placeholder, never a zero",
+        "renders the optimistic create input — no status, no employee number — beside a full row",
         "enables adding for a role with hr:create",
         "disables adding for a view-only role and says why"
       ],
-      "caseCount": 5,
+      "caseCount": 10,
       "touches": [],
       "touchesRoles": [
         "hr",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-HR-STAFF-USER-LINK-TEST-TSX",
+      "file": "app/tests/hr-staff-user-link.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the login picker on the add-employee form",
+        "the employee detail names the link"
+      ],
+      "cases": [
+        "lists the org accounts for a role holding admin:v and sends the picked userId",
+        "stays optional — nothing picked, no userId sent",
+        "is absent for a role without admin:v, which cannot load the accounts list",
+        "says Linked when a login is on file and Not linked when none is"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "technician",
+        "owner",
+        "hr"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-HR-TIMESHEETS-CLOCK-TEST-TSX",
+      "file": "app/tests/hr-timesheets-clock.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "technician clock records on the Timesheets screen"
+      ],
+      "cases": [
+        "shows the punches attributed to employees, with worked hours only once closed",
+        "counts the punches no employee record carries instead of dropping them silently",
+        "says so when no linked technician has punched in the window"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "hr"
       ]
     },
     {
@@ -17883,9 +18266,10 @@
         "adds no invoice rows up: invoiced today is not available, and the ZATCA tile counts",
         "reads outstanding and its overdue part from the server summary, payable statuses only",
         "says outstanding needs the live server when there is no summary",
-        "says collected today and the credit note are not available, instead of a zero",
+        "sums the server’s daily-close buckets into Collected today when the live read is there",
+        "draws no Collected today tile and no coming-soon note without the live daily close (live audit, M11)",
         "filters by status tab and by period over the loaded register",
-        "carries the not-available note in Arabic",
+        "carries no coming-soon note in Arabic either (live audit, M11)",
         "takes a payment on the routed page, not in a dialog",
         "draws the board’s document: job link, lines tab and the unavailable letterhead",
         "heads the log «Activity» as the board does, naming the method from the contract and the date as recorded",
@@ -17893,7 +18277,7 @@
         "titles the page as the board and counts open invoices from the server, not the loaded page",
         "says ageing is not available when the API gives none, rather than showing zeros"
       ],
-      "caseCount": 13,
+      "caseCount": 14,
       "touches": [
         {
           "method": null,
@@ -17928,6 +18312,37 @@
       "touchesRoles": [
         "accountant",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-JOB-TIMER-ROUTES-TEST-TSX",
+      "file": "app/tests/job-timer-routes.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "job-timer routes"
+      ],
+      "cases": [
+        "both carry a registry entry on the route the portal nav links",
+        "the technician opens the Job Timer screen, not the 404 page",
+        "the supervisor opens Pause Approvals, not the 404 page"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/technician-portal-job-timer",
+          "norm": "technician-portal-job-timer"
+        },
+        {
+          "method": null,
+          "path": "/supervisor-job-timer-approvals",
+          "norm": "supervisor-job-timer-approvals"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "owner"
       ]
     },
     {
@@ -18409,6 +18824,34 @@
       "touches": [],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-PART-REQUESTS-APPROVER-REACH-TEST-TSX",
+      "file": "app/tests/part-requests-approver-reach.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "part-request approver surface is reachable"
+      ],
+      "cases": [
+        "the sidebar offers the parts role a tab to Inventory Management",
+        "a role without inventory access is not offered the tab",
+        "following the tab as the parts role renders the part-requests queue"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/inventory-management",
+          "norm": "inventory-management"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "owner",
+        "manager",
+        "frontdesk"
       ]
     },
     {
@@ -19795,7 +20238,7 @@
         "PurchaseOrder — the phone board"
       ],
       "cases": [
-        "draws the breadcrumb, the title and the parts-flow stepper",
+        "draws the breadcrumb back to the PO register, and no parts-flow trail",
         "an empty order shows its empty state until a line is added",
         "the stepper moves a line’s quantity, its amount and the total, and stops at one",
         "preselects the supplier the Suppliers screen linked with, and shows its contact",
@@ -19804,7 +20247,7 @@
         "while the parts read is in flight it says so, and draws no form",
         "a failed parts read offers a retry instead of an empty order",
         "a role that may not raise orders sees the notice and the approvals panel, no form",
-        "stage bar, one scroller and the action bar’s Raise Order and Save Draft"
+        "no stage trail on a blank form, one scroller and the action bar’s Raise Order and Save Draft"
       ],
       "caseCount": 10,
       "touches": [
@@ -19815,8 +20258,8 @@
         },
         {
           "method": null,
-          "path": "/inventory",
-          "norm": "inventory"
+          "path": "/purchase-orders",
+          "norm": "purchase-orders"
         },
         {
           "method": null,
@@ -21928,6 +22371,11 @@
         },
         {
           "method": null,
+          "path": "/inventory-management",
+          "norm": "inventory-management"
+        },
+        {
+          "method": null,
           "path": "/job-cards",
           "norm": "job-cards"
         },
@@ -22819,6 +23267,27 @@
         "no two collections share an endpoint path"
       ],
       "caseCount": 22,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-RIYADH-DATE-TEST-TS",
+      "file": "app/tests/unit/riyadh-date.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "riyadhToday",
+        "riyadhYear",
+        "riyadhDateInDays"
+      ],
+      "cases": [
+        "is tomorrow relative to UTC between 21:00Z and midnight Z — the audit window",
+        "agrees with UTC during the other 21 hours",
+        "crosses the month and the year on the Riyadh clock, not UTC’s",
+        "turns the year at Riyadh midnight — three hours before UTC does",
+        "counts whole Riyadh days from the Riyadh date, not the UTC one"
+      ],
+      "caseCount": 5,
       "touches": [],
       "touchesRoles": []
     },
@@ -27276,6 +27745,7 @@
         "call logs · the lifecycle",
         "call logs · the tenant boundary",
         "GET /call-center/follow-ups",
+        "call logs · a follow-up is a CRM task too",
         "call_logs · the CHECK constraints are the backstop"
       ],
       "cases": [
@@ -27312,9 +27782,14 @@
         "counts overdue and due-today, excludes future and resolved, and orders by due date",
         "requires an explicit calendar date",
         "serves rows in the list wire shape",
+        "creates one task, linked by customer name and due date, when a follow-up is requested",
+        "creates no task for a call that owes no follow-up",
+        "does not duplicate the task when the call log is re-saved, and reschedules it in place",
+        "marks the task done when the follow-up is resolved",
+        "lands on today's queue when due today on the workshop's calendar (Asia/Riyadh)",
         "accepts a well-formed row"
       ],
-      "caseCount": 34,
+      "caseCount": 39,
       "touches": [
         {
           "method": "POST",
@@ -27380,6 +27855,11 @@
           "method": "POST",
           "path": "/call-logs/bulk-update",
           "norm": "call-logs/bulk-update"
+        },
+        {
+          "method": "GET",
+          "path": "/crm/tasks",
+          "norm": "crm/tasks"
         }
       ],
       "touchesRoles": [
@@ -27599,6 +28079,62 @@
         "customer",
         "owner",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CHECKIN-TRANSITION-ODOMETER-TEST-TS",
+      "file": "server/tests/checkin-transition-odometer.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "completing check-in with an odometer reading (H3/B5)"
+      ],
+      "cases": [
+        "refuses a rollback 422, bilingually, and the card stays at check-in",
+        "persists an accepted reading to the history, the vehicle and the card",
+        "lets a supervisor override a genuine rollback, flagged with the reason",
+        "honours the org tolerance band before calling a lower reading a rollback"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/odometer-readings",
+          "norm": "odometer-readings"
+        },
+        {
+          "method": "GET",
+          "path": "/org-settings",
+          "norm": "org-settings"
+        },
+        {
+          "method": "PATCH",
+          "path": "/org-settings/org",
+          "norm": "org-settings/org"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "GET",
+          "path": "/vehicles/${vehicleId}",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -30044,13 +30580,13 @@
         "refuses any JSON body with 400 for a role that holds jobcards:c, and writes nothing",
         "refuses a server-owned key and a role without c before parsing",
         "GET /towing/providers lists the tenant’s providers only; hr is refused",
-        "PATCH /towing/providers/:id edits; 400 on a bad status; frontdesk (no e) 403; another tenant 404",
+        "PATCH /towing/providers/:id edits; 400 on a bad status; accountant (no e) 403; another tenant 404",
         "DELETE /towing/providers/:id soft-deletes for a manager; advisor 403; another tenant 404",
         "POST /towing/providers/bulk-update patches the set; 400/403/404 refusals",
         "POST /towing/providers/bulk-delete soft-deletes the set for an owner; refusals write nothing",
         "GET /towing/trucks lists the tenant’s trucks, filterable by provider; hr 403",
         "GET /towing/trucks/:id reads one; hr 403; another tenant’s truck 404",
-        "PATCH /towing/trucks/:id edits; 400 on a bad kind; frontdesk 403; another tenant 404",
+        "PATCH /towing/trucks/:id edits; 400 on a bad kind; accountant 403; another tenant 404",
         "DELETE /towing/trucks/:id soft-deletes for a manager; advisor 403; another tenant 404",
         "POST /towing/trucks/bulk-update patches the set; 400/403/404 refusals",
         "POST /towing/trucks/bulk-delete soft-deletes the set for an owner; refusals write nothing",
@@ -30211,11 +30747,11 @@
         "owner",
         "manager",
         "advisor",
-        "frontdesk",
+        "accountant",
         "technician",
         "hr",
-        "accountant",
-        "qc"
+        "qc",
+        "frontdesk"
       ]
     },
     {
@@ -31141,6 +31677,36 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-CRM-LEAD-CONTACT-TEST-TS",
+      "file": "server/tests/crm-lead-contact.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "lead contact details"
+      ],
+      "cases": [
+        "round-trips phone and email through create → get → list",
+        "still accepts a legacy-shaped lead with no contact details, serving empty strings",
+        "refuses a malformed phone and a malformed email"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/leads",
+          "norm": "crm/leads"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/crm/leads/${row._id as string}",
+          "norm": "crm/leads/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-CRM-LOYALTY-RULES-TEST-TS",
       "file": "server/tests/crm-loyalty-rules.test.ts",
       "kind": "CONTRACT",
@@ -31866,6 +32432,62 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-CUSTOMER-SUPPLIER-TAX-IDS-TEST-TS",
+      "file": "server/tests/customer-supplier-tax-ids.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "supplier VAT and CR (M4)",
+        "customer type, VAT and CR (M12)"
+      ],
+      "cases": [
+        "round-trips vatNumber and crNumber through create, read and update",
+        "a supplier created without them reads null, not empty string",
+        "refuses a malformed VAT number, naming the field",
+        "refuses a malformed CR number, naming the field",
+        "round-trips a corporate customer with vatNumber and crNumber",
+        "an individual carries null tax identity by default",
+        "refuses a malformed customer VAT number on create and update",
+        "the list type filter answers from the stored column"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": "GET",
+          "path": "/procurement/suppliers/${id}",
+          "norm": "procurement/suppliers/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/procurement/suppliers/${id}",
+          "norm": "procurement/suppliers/*"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/customers/${id}",
+          "norm": "customers/*"
+        },
+        {
+          "method": "GET",
+          "path": "/customers",
+          "norm": "customers"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-CUSTOMER-WORK-TEST-TS",
       "file": "server/tests/customer-work.test.ts",
       "kind": "UNIT_OR_API",
@@ -31928,6 +32550,49 @@
       "touchesRoles": [
         "customer",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CUSTOMERS-SUMMARY-TEST-TS",
+      "file": "server/tests/customers-summary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "customer registry summary"
+      ],
+      "cases": [
+        "partitions the registry completely: every customer is individual or fleet",
+        "counts a filed customer under its own type, through the production write path",
+        "stops counting a deleted customer",
+        "is tenant-scoped: a neighbour org never sees this org’s customers in its counts",
+        "is refused to a role without customers:v"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "GET",
+          "path": "/customers/reports/summary",
+          "norm": "customers/reports/summary"
+        },
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "DELETE",
+          "path": "/customers/${id}",
+          "norm": "customers/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "qc"
       ]
     },
     {
@@ -32324,7 +32989,7 @@
         "streams the identical signature bytes back",
         "refuses a second signature for the same job card",
         "refuses a file type outside the accepted signature type",
-        "refuses a role that holds create but not edit on job cards",
+        "refuses a role that reads job cards but holds no edit",
         "refuses a technician the sign-off for a job that is not theirs",
         "cannot be created directly through the generic collection route",
         "moves the checklist and odometer through the generic PATCH",
@@ -32361,7 +33026,7 @@
       ],
       "touchesRoles": [
         "advisor",
-        "frontdesk",
+        "callcenter",
         "technician",
         "customer"
       ]
@@ -34949,13 +35614,13 @@
         "lets an advisor issue a pass for a vehicle ready for collection",
         "hands back the same pass when the desk asks again",
         "refuses a pass for a job card that is not ready for collection",
-        "refuses a role that holds create but not edit on job cards",
+        "refuses a role that reads job cards but holds no edit",
         "cannot be created or edited through the generic collection route",
         "marks the vehicle out of the yard when the guard scans the code",
         "refuses the same pass a second time — one pass releases one vehicle",
         "refuses a code that names no pass",
         "refuses an empty code",
-        "refuses a role that holds create but not edit on job cards",
+        "refuses a role that reads job cards but holds no edit",
         "lists the pass on the job card it was issued for",
         "refuses a technician the pass for a job that is not theirs",
         "refuses a pass issued for another advisor’s job card"
@@ -34990,7 +35655,7 @@
       ],
       "touchesRoles": [
         "advisor",
-        "frontdesk",
+        "callcenter",
         "technician"
       ]
     },
@@ -35241,6 +35906,113 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-HR-KSA-FIELDS-TEST-TS",
+      "file": "server/tests/hr-ksa-fields.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the KSA master fields round-trip",
+        "the contract refuses malformed identifiers"
+      ],
+      "cases": [
+        "creates, stores sealed identifiers, and serves them back opened",
+        "an update that does not mention a sealed column leaves it alone; an explicit null clears it",
+        "still accepts a legacy-shaped body with none of the new fields",
+        "refuses ${label}"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/employees",
+          "norm": "employees"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employees/${id}",
+          "norm": "employees/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/employees/${id}",
+          "norm": "employees/*"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-HR-PAYROLL-DEFECTS-TEST-TS",
+      "file": "server/tests/hr-payroll-defects.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a payroll period is a calendar month",
+        "POST /payroll/runs/:id/generate-lines",
+        "GET /hr/reports/technician-clock"
+      ],
+      "cases": [
+        "refuses 2026-13 and 2026-00, with the month message",
+        "accepts a real month",
+        "refuses an invalid month on the draft edit too",
+        "creates one line per active employee with the base salary as gross, skipping those already lined up, and re-runs idempotently",
+        "refuses a role without the hr create grant",
+        "refuses a posted run (§5b) and 404s across the tenant boundary",
+        "attributes a punch to the employee through user_id, and counts the punch it cannot attribute",
+        "is gated on hr:v and sees nothing across the tenant boundary"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/payroll/runs/${id}",
+          "norm": "payroll/runs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/lines",
+          "norm": "payroll/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs/${runId}/generate-lines",
+          "norm": "payroll/runs/*/generate-lines"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/payroll/lines",
+          "norm": "payroll/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs/${runId}/post",
+          "norm": "payroll/runs/*/post"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/time-clock/clock-in",
+          "norm": "time-clock/clock-in"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/hr/reports/technician-clock",
+          "norm": "hr/reports/technician-clock"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "manager",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-HR-TIMESHEET-SUMMARY-TEST-TS",
       "file": "server/tests/hr-timesheet-summary.test.ts",
       "kind": "UNIT_OR_API",
@@ -35386,6 +36158,59 @@
       "caseCount": 17,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-IDENTITY-UNIQUENESS-TEST-TS",
+      "file": "server/tests/identity-uniqueness.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "customer phones are one identity across spellings (H4 pair 1)",
+        "vehicle plates are one identity across case and spacing (H4 pair 2)",
+        "part SKUs are one identity across case (H4 pair 3)"
+      ],
+      "cases": [
+        "refuses +966500000001 after 0500000001, and stores E.164 beside the raw value",
+        "refuses an update that collides and accepts a distinct number",
+        "refuses 'audit 0001' after 'AUDIT 0001', and accepts a distinct plate",
+        "refuses 'audit-bp-01' after 'AUDIT-BP-01', exact repeats, and accepts a distinct SKU"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "PATCH",
+          "path": "/customers/${id}",
+          "norm": "customers/*"
+        },
+        {
+          "method": "POST",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "PATCH",
+          "path": "/vehicles/${String(body(distinct.payload)._id)}",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": "POST",
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "PATCH",
+          "path": "/inventory/${String(body(distinct.payload)._id)}",
+          "norm": "inventory/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-IDENTITY-VERIFIER-PORT-TEST-TS",
@@ -35812,7 +36637,7 @@
         "lets a technician record a finding on their own assigned job",
         "defaults severity to \"ok\" when the checklist point passed",
         "refuses a technician recording a finding on a job that is not theirs",
-        "refuses a role that holds create but not edit on job cards",
+        "refuses a role that reads job cards but holds no edit",
         "rejects a body missing the required fields",
         "cannot be created directly through the generic collection route",
         "moves severity and notes through the generic PATCH",
@@ -35890,7 +36715,7 @@
       ],
       "touchesRoles": [
         "technician",
-        "frontdesk",
+        "callcenter",
         "advisor",
         "manager",
         "customer"
@@ -36950,8 +37775,38 @@
         "owner",
         "qc",
         "accountant",
-        "frontdesk",
         "hr"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOB-CARD-SEQUENCE-TEST-TS",
+      "file": "server/tests/job-card-sequence.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "job-card codes are a per-tenant sequence (M6/B4)"
+      ],
+      "cases": [
+        "starts each tenant at JC-0001 — the series is the organization’s own",
+        "keeps every code distinct and gapless under parallel creates",
+        "continues above a JC code written outside the generator after a resync",
+        "leaves the seeded legacy hex codes exactly as they were"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -37340,7 +38195,6 @@
         "advisor",
         "qc",
         "accountant",
-        "frontdesk",
         "hr"
       ]
     },
@@ -40218,7 +41072,10 @@
         "the findings a dry run reports, each with an action",
         "contacts",
         "odoo_external_ids",
-        "who may check a file and who may commit it"
+        "who may check a file and who may commit it",
+        "audit O1: renaming an existing group or account is never silent",
+        "audit O2: an Excel upload is refused by what it is",
+        "audit O3: the code↔type check follows the tenant’s own chart, not Odoo’s digit conventions"
       ],
       "cases": [
         "the default (off) refuses the owner a real run, with the message in both languages",
@@ -40228,7 +41085,7 @@
         "the real run imports 133 accounts and 48 groups and archives 5, each with its Odoo id on the row and in the index",
         "maps display types to Odoo’s technical types, nests groups, and fills no Arabic name it was not given",
         "a second run changes 0 rows: counts say so, and no row’s updated_at or version moves",
-        "a re-run with a changed name updates that one row and leaves the archive choice alone",
+        "a re-run with a changed name updates that one row (with applyRenames) and leaves the archive choice alone",
         "a thinner file does not reset what the accounts already carry",
         "fills the Arabic name from the template for a code it has, and leaves one it does not have empty",
         "reports a type mismatch, a parent mismatch, a duplicate and a group-level posting account",
@@ -40250,11 +41107,24 @@
         "is invisible to another organization, which can use the same Odoo ids independently",
         "refuses a row for another organization, a branch-level row, a model/table pair that does not match and a repeated id",
         "a dry run needs accounting:c (the accountant) or admin:c (the owner); nobody else",
-        "a real run needs admin:c: the accountant may check a file but only the owner commits it",
-        "writes an audit row per record, tagged as an import, and one for the batch"
+        "a real run takes accounting:c or admin:c: the accountant completes the migration; nobody else commits",
+        "writes an audit row per record, tagged as an import, and one for the batch",
+        "the dry run reports each rename as its own finding, current → incoming, action review",
+        "a real run without the flag keeps every existing name, still links the Odoo ids, and says the names were kept",
+        "a real run with applyRenames applies them — and new rows never needed the flag",
+        "a PK-prefixed body (an .xlsx is a ZIP) gets a 400 with the bilingual export-as-CSV message, for the dry run and the real run",
+        "NUL bytes (a legacy .xls read as text) are refused the same way, on the generic entities too",
+        "rows that follow the tenant’s layout raise no type_mismatch, and the one genuine mismatch still does",
+        "a range that holds two classes (the Saudi 2) expects either, and an empty chart still gets the generic map"
       ],
-      "caseCount": 31,
-      "touches": [],
+      "caseCount": 38,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/data-import/customers",
+          "norm": "data-import/customers"
+        }
+      ],
       "touchesRoles": [
         "owner",
         "customer",
@@ -40689,7 +41559,7 @@
       ],
       "touchesRoles": [
         "owner",
-        "frontdesk",
+        "callcenter",
         "technician",
         "advisor",
         "manager",
@@ -41406,6 +42276,76 @@
         "supplier",
         "technician",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PAST-DATE-AND-DISCOUNT-TEST-TS",
+      "file": "server/tests/past-date-and-discount.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "M2 · POST /appointments refuses a past date",
+        "M2 · purchase-order expected delivery date",
+        "M3 · invoice discount obeys 0 ≤ discount ≤ subtotal"
+      ],
+      "cases": [
+        "refuses yesterday 422, bilingually, naming the field",
+        "accepts today — the boundary case",
+        "lets a supervisor with the approve grant book a past date, with a reason",
+        "refuses the override from a role without approval authority",
+        "refuses an override given on another supervisor’s behalf",
+        "holds an edit to the rule only when the date changes",
+        "refuses a recurring series whose first date is already gone",
+        "refuses a past expectedDate 422, bilingually; accepts today",
+        "lets a supervisor record a past delivery date with a reason, never on another’s behalf",
+        "holds a draft edit to the rule only when the date changes",
+        "accepts discount == subtotal (boundary) and computes a zero-VAT total",
+        "refuses discount > subtotal 422, naming the field, instead of clamping",
+        "holds a draft edit to the same rule against the new subtotal"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointments/${id}",
+          "norm": "appointments/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointment-series",
+          "norm": "appointment-series"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/purchase-orders",
+          "norm": "procurement/purchase-orders"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/purchase-orders/${id}",
+          "norm": "procurement/purchase-orders/*"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/invoices",
+          "norm": "invoices"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/invoices/${id}",
+          "norm": "invoices/*"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "owner",
+        "frontdesk",
+        "accountant"
       ]
     },
     {
@@ -42384,6 +43324,8 @@
         "refuses staff-only roles and the other portals",
         "reads the caller’s own customer record",
         "writes the phone to the caller’s own record and the preferences to their own row",
+        "keeps the canonical phone (H4/B1, drizzle/0168) in step with a portal change",
+        "refuses a number another customer holds in a different spelling, the way the registry path does",
         "refuses a body that tries to name somebody else, and a nonsense phone",
         "narrows the preference table by RLS alone, with no predicate naming anyone",
         "shows another organization’s customer nothing, even claiming Ahmed’s customer id",
@@ -42412,7 +43354,7 @@
         "counts none of another customer’s invoices, in either direction",
         "answers a customer with no invoices with real zeros, not nulls"
       ],
-      "caseCount": 31,
+      "caseCount": 33,
       "touches": [
         {
           "method": null,
@@ -43293,7 +44235,7 @@
         "takes the supplier name from a chosen supplier row",
         "will not point an order at another tenant's supplier (404)",
         "refuses to edit an approved order (409)",
-        "refuses a role without edit (403) and another tenant (404)",
+        "refuses accountant, which holds no edit (403), and another tenant (404)",
         "books the received quantity onto the shelf once, even when retried",
         "refuses a receipt without an Idempotency-Key (400) and moves nothing",
         "reads and edits one supplier by code",
@@ -43434,7 +44376,7 @@
       "touchesRoles": [
         "procurement",
         "owner",
-        "manager",
+        "accountant",
         "parts"
       ]
     },
@@ -47938,6 +48880,107 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-ROLE-HANDOFF-AUDIT-TEST-TS",
+      "file": "server/tests/role-handoff-audit.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "reception completes check-in (frontdesk jobcards: vc + the checkin → inspection carve-out)",
+        "the warehouse receives stock (parts procurement: vce)",
+        "the QC hand-off, end to end from a fresh card",
+        "a sent estimate reaches the approval inbox"
+      ],
+      "cases": [
+        "moves the card checkin → inspection with a frontdesk token, 200",
+        "still refuses reception the QC gate: the carve-out is not approve authority",
+        "books a receipt with a parts token, 200, and the quantity lands on the shelf",
+        "qc records the pass and releases the car: qc → delivery is 200",
+        "shows up in GET /approvals for a manager, with its amount"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/customers",
+          "norm": "customers"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs/:id/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/purchase-orders",
+          "norm": "procurement/purchase-orders"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/purchase-orders/:id/approve",
+          "norm": "procurement/purchase-orders/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/procurement/purchase-orders/:id/lines",
+          "norm": "procurement/purchase-orders/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/procurement/purchase-orders/:id/receive",
+          "norm": "procurement/purchase-orders/*/receive"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/workshop/qc-checklist",
+          "norm": "workshop/qc-checklist"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs/:id/qc-result",
+          "norm": "jobs/*/qc-result"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/estimates/:id",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/approvals",
+          "norm": "approvals"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk",
+        "parts",
+        "procurement",
+        "owner",
+        "qc",
+        "manager",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-ROLE-WORKSHOP-PERMISSIONS-TEST-TS",
       "file": "server/tests/role-workshop-permissions.test.ts",
       "kind": "UNIT_OR_API",
@@ -52070,7 +53113,7 @@
         "PATCH on a missing id is 404 with the error envelope",
         "DELETE on a missing id is 404",
         "a technician cannot create an invoice (403 — no create on invoices)",
-        "a technician cannot delete a customer (403 — only view on customers)",
+        "a technician cannot delete a customer (403 — no grant at all on customers)",
         "an owner CAN create an appointment (has create on appointments)",
         "rejects a missing required field",
         "rejects a wrong type (string where a number is required)",

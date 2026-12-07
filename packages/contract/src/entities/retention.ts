@@ -85,6 +85,11 @@ export const dataClassId = z.enum([
   'gate_pass_contact',
   'reception_queue_contact',
   'stored_item_detail',
+  /* The workshop's own staff, not a customer. Added by the live-platform audit
+   * (PR #316): employees were absent from the taxonomy, so a terminated
+   * employee's national ID/Iqama, IBAN and GOSI number sat under no retention
+   * clock at all. */
+  'employee_record',
   'marketing_consent',
   'audit_trail',
   'tax_invoice',
@@ -381,6 +386,27 @@ export const DATA_CLASSES: readonly DataClass[] = [
     exempt: false,
     exemptReason: null,
     suggestedAction: 'anonymise',
+  },
+  {
+    id: 'employee_record',
+    label: { en: 'Employee record', ar: 'سجل الموظف' },
+    description: {
+      en: 'The personal identifiers on a terminated employee’s record: the name, phone number, nationality, GOSI number, and the national ID/Iqama and IBAN, which are sealed at rest (OC-02). The employment facts — the employee number, title, department, hire date and pay figures — are the workshop’s own record and are kept. How long Saudi labour law and GOSI rules require employment records to be kept is a counsel question: see docs/gov-access/employee-records-retention.md.',
+      ar: 'المعرّفات الشخصية في سجل موظف انتهت خدمته: الاسم ورقم الهاتف والجنسية ورقم التأمينات الاجتماعية (GOSI)، ورقم الهوية/الإقامة ورقم الآيبان المختومان عند التخزين (OC-02). أما وقائع التوظيف — الرقم الوظيفي والمسمى والقسم وتاريخ التعيين وأرقام الأجور — فهي سجل الورشة وتُحفظ. ومدة حفظ سجلات العمل التي يوجبها نظام العمل السعودي ولوائح التأمينات مسألة للمستشار القانوني: راجع docs/gov-access/employee-records-retention.md.',
+    },
+    tables: ['employees'],
+    countedFrom: {
+      en: 'the record’s last change after the employment was terminated',
+      ar: 'آخر تعديل على السجل بعد انتهاء الخدمة',
+    },
+    exempt: false,
+    exemptReason: null,
+    /* `archive`, not `anonymise`, deliberately: whether Saudi labour law or a
+     * GOSI inspection can require the full record after termination is an open
+     * counsel question (docs/gov-access/employee-records-retention.md), so the
+     * default offered keeps the pre-erasure snapshot. The stronger hold is the
+     * one every class already has: no policy acts until counsel confirms it. */
+    suggestedAction: 'archive',
   },
   {
     id: 'marketing_consent',

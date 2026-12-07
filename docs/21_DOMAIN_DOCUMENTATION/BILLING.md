@@ -12,7 +12,7 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-12-07
 
 ## Purpose and scope
 
@@ -88,10 +88,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id` | invoices:? | generated | — | 2 |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/invoice-lines/export` | invoices:? | generated | — | 2 |
-| GET | `/api/v1/invoices` | invoices:? | generated | — | 24 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 66 |
-| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 25 |
-| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 9 |
+| GET | `/api/v1/invoices` | invoices:? | generated | — | 25 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 67 |
+| GET | `/api/v1/invoices/:id` | invoices:? | generated | — | 26 |
+| PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | 10 |
 | DELETE | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | **0** |
 | POST | `/api/v1/invoices/:id/apply-discount-code` | invoices:c | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/checkout` | payments:c | explicit | yes | 4 |
@@ -105,8 +105,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | 6 |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 5 |
 | POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 34 |
-| GET | `/api/v1/invoices/export` | invoices:? | generated | — | 21 |
-| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 24 |
+| GET | `/api/v1/invoices/export` | invoices:? | generated | — | 22 |
+| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 25 |
 | GET | `/api/v1/payments` | payments:? | generated | — | 6 |
 | GET | `/api/v1/payments/:id` | payments:? | generated | — | 4 |
 | GET | `/api/v1/payments/:id/history` | payments:v | explicit | — | 1 |

@@ -87,6 +87,19 @@ export const estimateLine = z.object({
 
 export type EstimateLine = z.infer<typeof estimateLine>
 
+/** A line as submitted on `PATCH /estimates/:id`, whose body replaces the
+ *  whole set. `_id` — the same key the envelope presents row ids under — names
+ *  the existing line this one updates, so that line keeps its id across the
+ *  save. Links into the estimate's lines (`inspectionFindings.estimateLineId`,
+ *  `declinedJobs.estimateLineId`) used to be orphaned by every edit, because
+ *  the replace minted fresh ids for lines that had not changed. Omitted (a row
+ *  the editor just added), or naming a line that is not this estimate's own,
+ *  the server mints a fresh id as before — a client can carry an id forward,
+ *  never choose one. */
+export const estimateLineUpdate = estimateLine.extend({ _id: ulid.optional() })
+
+export type EstimateLineUpdate = z.infer<typeof estimateLineUpdate>
+
 /** No total is accepted from the client — it is summed from the lines by the
  *  server, which is the only place a money value is decided. */
 export const estimateCreate = z.object({
@@ -102,6 +115,8 @@ export const estimateCreate = z.object({
 
 export const estimateUpdate = estimateCreate.partial().extend({
   status: estimateStatus.optional(),
+  /** Same bounds as create; each line may carry the `_id` it updates. */
+  lines: z.array(estimateLineUpdate).min(1).max(200).optional(),
 })
 
 export const estimateApproveBody = z.object({

@@ -34,6 +34,7 @@ import {
   customerFeedback,
   customers,
   declinedJobs,
+  employees,
   estimates,
   gatePasses,
   insuranceIncidentParties,
@@ -1177,6 +1178,111 @@ export const storedItemDetailEraser: DataClassEraser = operationalEraser({
   clear: () => ({ notes: null }),
 })
 
+/* ── employee_record ───────────────────────────────────────────────────────── */
+
+/** A terminated employee's personal identifiers (live-platform audit, PR #316).
+ *
+ *  **Only a terminated employee is ever selectable.** The plan requires
+ *  `status = 'terminated'` on BOTH selectors, and it is load-bearing the way
+ *  `portal_login`'s staff restriction is: `employees` holds current staff too,
+ *  and an age-based sweep without it would anonymise a long-serving colleague
+ *  whose row had simply not been edited for a while. Termination is final in
+ *  this product (`EMPLOYMENT_STATUS_TRANSITIONS`: a rehire is a new record),
+ *  so a row that qualifies once cannot come back to life under the eraser.
+ *
+ *  **Cleared:** `name` (NOT NULL, so it takes a marker), `name_ar`, `phone`,
+ *  `nationality`, `gosi_number`, and the two OC-02 sealed columns —
+ *  `national_id` and `iban`, which hold ciphertext at rest
+ *  (`security/encrypted-fields.ts`); nulling the column destroys the
+ *  ciphertext and with it the sealed value, with no unseal on the way.
+ *  `user_id` goes too: it points at a staff login whose `users.name` no class
+ *  erases (staff accounts are deliberately outside `portal_login`), so keeping
+ *  the link would leave the "anonymised" employee one join away from their own
+ *  name. Its unique index is partial on `user_id IS NOT NULL`, so NULL both
+ *  erases and releases the login for nothing.
+ *
+ *  **Kept:** `employee_number` (the workshop's own key, under a unique index),
+ *  `title`, `department_id`, `hire_date`, `status` and `salary_halalas` — the
+ *  employment facts payroll history, GOSI reconciliation and headcount figures
+ *  are built on, which identify nobody once the columns above are gone.
+ *
+ *  **Counted from** `updated_at`, which `bump_version` (drizzle/0001) stamps
+ *  on every UPDATE, so it reliably means "the row's last change". The table
+ *  carries no termination-date column,
+ *  and `hire_date` means something else — counting from it would make long
+ *  service itself the trigger. A terminated row's `updated_at` is approximately
+ *  when the termination was recorded, and a later edit only pushes erasure
+ *  further out, which is the conservative direction while the KSA labour-law
+ *  retention period is an open counsel question
+ *  (`docs/gov-access/employee-records-retention.md`). Saying so is better than
+ *  counting from a column that means something else (see `job_card_contact`).
+ *
+ *  **Subject:** null. The OC-03 data subject is a `customers` row, and an
+ *  employee is not one; there is no honest way to select "this customer's
+ *  employee record". An employee's own request would be a different feature
+ *  with a different subject — recorded in the doc file, not guessed here. */
+export const employeeRecordEraser: DataClassEraser = {
+  dataClass: 'employee_record',
+  sourceTable: 'employees',
+  subjectColumn: null,
+
+  plan(tx, selector) {
+    return planIds({
+      dataClass: 'employee_record',
+      sourceTable: 'employees',
+      subjectColumn: null,
+      selector,
+      due: (cutoff) =>
+        tx
+          .select({ id: employees.id })
+          .from(employees)
+          .where(
+            and(
+              isNull(employees.deletedAt),
+              sameTenant('employees'),
+              /* Current staff are never due, whatever their age. */
+              sql`${employees.status} = 'terminated'`,
+              olderThan(sql`${employees.updatedAt}`, cutoff),
+              notAlreadyErased('employee_record', 'employees'),
+            ),
+          ),
+      /* Unreachable: `subjectColumn` is null, so `resolveSelector` throws
+       * `SubjectSelectionUnsupported` first. Written as a throw rather than
+       * left off for the reason `lead_contact` gives: the day employees gain
+       * a subject of their own, the compiler points here. */
+      forSubjects: () => {
+        throw new SubjectSelectionUnsupported('employee_record')
+      },
+    })
+  },
+
+  async apply(tx, plan, action, by) {
+    return applyWithColumns(tx, plan, action, by, {
+      /* For `archive` the snapshot captures the row as stored — the sealed
+       * columns as ciphertext, never unsealed on the way into the ledger. */
+      snapshotSelect: () =>
+        tx
+          .select()
+          .from(employees)
+          .where(inArray(employees.id, [...plan.sourceIds])),
+      anonymise: (ids, orgId) =>
+        tx
+          .update(employees)
+          .set({
+            name: 'Erased employee',
+            nameAr: null,
+            phone: null,
+            nationality: null,
+            nationalId: null,
+            gosiNumber: null,
+            iban: null,
+            userId: null,
+          })
+          .where(and(eq(employees.orgId, orgId), inArray(employees.id, ids))),
+    })
+  },
+}
+
 /** Every eraser, in taxonomy order. */
 export const SHIPPED_ERASERS: readonly DataClassEraser[] = [
   customerContactEraser,
@@ -1198,4 +1304,5 @@ export const SHIPPED_ERASERS: readonly DataClassEraser[] = [
   gatePassContactEraser,
   receptionQueueContactEraser,
   storedItemDetailEraser,
+  employeeRecordEraser,
 ]

@@ -381,6 +381,12 @@ export interface EstimateLineRow {
 }
 
 export interface EstimateLineInput {
+  /** The existing line this one updates (`EstimateLineRow.id`), so the server
+   *  keeps that line's id across the full-replace save — a released inspection
+   *  finding's `estimateLineId` link stays live. Omitted on a new row; the
+   *  server mints a fresh id for it (and for any `_id` it does not recognise
+   *  as this estimate's own). */
+  _id?: string
   description: string
   descriptionAr?: string
   kind: 'part' | 'labour'

@@ -779,6 +779,70 @@ describe('call logs · a follow-up is a CRM task too', () => {
     expect(tasks[0]!.status).toBe('done')
   })
 
+  it('closes the open derived task when the call log is soft-deleted', async () => {
+    const bearer = await agent()
+    const row = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-04-01' })
+    expect((await tasksFor(row.code))[0]!.status).toBe('todo')
+
+    const deleted = await req('DELETE', `/call-logs/${row._id}`, bearer)
+    expect(deleted.statusCode, deleted.body).toBe(204)
+
+    const tasks = await tasksFor(row.code)
+    expect(tasks).toHaveLength(1)
+    expect(tasks[0]!.status).toBe('done')
+  })
+
+  it('leaves a task the CRM side already completed exactly as the user left it', async () => {
+    const bearer = await agent()
+    const owner = await h.token('owner')
+    const row = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-04-02' })
+    const [task] = await tasksFor(row.code)
+
+    /* The CRM user ticks the follow-up done before the call is deleted. */
+    const ticked = await req('PATCH', `/crm/tasks/${task!._id}`, owner, { status: 'done' })
+    expect(ticked.statusCode, ticked.body).toBe(200)
+    const doneVersion = (ticked.json() as { _version: number })._version
+
+    const deleted = await req('DELETE', `/call-logs/${row._id}`, bearer)
+    expect(deleted.statusCode, deleted.body).toBe(204)
+
+    /* Still done, and not rewritten: the version did not move. */
+    const after = (await tasksFor(row.code)) as (TaskRow & { _version: number })[]
+    expect(after).toHaveLength(1)
+    expect(after[0]!.status).toBe('done')
+    expect(after[0]!._version).toBe(doneVersion)
+  })
+
+  it("deleting one call leaves another call's task open", async () => {
+    const bearer = await agent()
+    const doomed = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-04-03' })
+    const kept = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-04-03' })
+
+    const deleted = await req('DELETE', `/call-logs/${doomed._id}`, bearer)
+    expect(deleted.statusCode, deleted.body).toBe(204)
+
+    expect((await tasksFor(doomed.code))[0]!.status).toBe('done')
+    expect((await tasksFor(kept.code))[0]!.status).toBe('todo')
+  })
+
+  it('a refused delete leaves the task untouched — the close is in the same transaction', async () => {
+    const bearer = await agent()
+    const row = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-04-04' })
+
+    /* Bulk delete processes ids in order inside one transaction: the real
+     * call is soft-deleted and its task closed, then the unknown id 404s and
+     * everything rolls back — so both the call and its open task survive. */
+    const refused = await req('POST', '/call-logs/bulk-delete', bearer, { ids: [row._id, ulid()] })
+    expect(refused.statusCode, refused.body).toBe(404)
+
+    const still = await req('GET', `/call-logs/${row._id}`, bearer)
+    expect(still.statusCode, still.body).toBe(200)
+    expect((still.json() as CallRow).status).toBe('follow_up_required')
+    const tasks = await tasksFor(row.code)
+    expect(tasks).toHaveLength(1)
+    expect(tasks[0]!.status).toBe('todo')
+  })
+
   it("lands on today's queue when due today on the workshop's calendar (Asia/Riyadh)", async () => {
     const today = riyadhToday()
     const bearer = await agent()

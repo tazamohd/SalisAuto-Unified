@@ -159,7 +159,10 @@ describe('appointment lifecycle', () => {
       'POST',
       '/appointments',
       {
-        scheduledDate: '2026-12-02',
+        /* Tomorrow in the org's (Riyadh, UTC+3) calendar: the M2 rule refuses
+         * past-dated bookings against that calendar, so a hardcoded date here
+         * rots the suite the day after it is written. */
+        scheduledDate: new Date(Date.now() + 86_400_000 + 3 * 3_600_000).toISOString().slice(0, 10),
         timeLabel: '9:00 AM',
         startMinute: 540,
         durationMins: 60,
