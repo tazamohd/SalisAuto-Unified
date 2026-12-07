@@ -287,6 +287,26 @@ describe('recording a payment', () => {
     expect(screen.getByText('999.99 SAR')).toBeInTheDocument()
   })
 
+  /* «Collected today» on this board reads the daily close under
+   * ['daily-close', …]. A recorded payment adds a payments row, so the tile
+   * has to be refetched with the invoices, not left on the old figure until
+   * the cache goes stale (Vercel review, PR 316). */
+  it('drops the cached daily close, so «Collected today» counts the new payment', async () => {
+    const { QueryClient } = await import('@tanstack/react-query')
+    const invalidate = vi.spyOn(QueryClient.prototype, 'invalidateQueries')
+    spies.recordPayment.mockResolvedValue({ payment: { amountHalalas: 134_000 }, invoice: { balanceHalalas: 0 } })
+    const user = await openPaymentDialog()
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: /Record payment/ }))
+
+    await waitFor(() =>
+      expect(
+        invalidate.mock.calls.some(([arg]) => JSON.stringify(arg) === JSON.stringify({ queryKey: ['daily-close'] }))
+      ).toBe(true)
+    )
+    invalidate.mockRestore()
+  })
+
   it('takes a duplicate submission only once, and with the same key', async () => {
     let release: (value: unknown) => void = () => undefined
     spies.recordPayment.mockImplementation(

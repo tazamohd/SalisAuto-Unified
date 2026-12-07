@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-07
 
-1118 spec files containing 10784 test cases.
+1118 spec files containing 10785 test cases.
 
 ## What this document claims, and what it does not
 
@@ -24,7 +24,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- | --- |
 | UNIT_OR_API | 851 | 7978 | Handler behaviour, repository seam, presentation |
 | E2E | 125 | 929 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 60 | 658 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 60 | 659 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 32 | 439 | Stock movement, reservation, procurement receipt arithmetic |
 | CONTRACT | 22 | 397 | The shared rule functions both sides depend on |
 | SECURITY | 20 | 343 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 385 | 4962 |
-| app | 590 | 4762 |
+| app | 590 | 4763 |
 | browser | 143 | 1060 |
 
 ## Suites
@@ -579,7 +579,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/finance-quotes.test.tsx` | FINANCIAL_INTEGRITY | 9 | advisor, frontdesk |
 | `app/tests/finance-report-export.test.tsx` | FINANCIAL_INTEGRITY | 3 | accountant |
 | `app/tests/finance-report-wiring.test.tsx` | FINANCIAL_INTEGRITY | 27 | accountant, owner |
-| `app/tests/finance-screens.test.tsx` | FINANCIAL_INTEGRITY | 43 | accountant, callcenter, technician |
+| `app/tests/finance-screens.test.tsx` | FINANCIAL_INTEGRITY | 44 | accountant, callcenter, technician |
 | `app/tests/finance-shell-f1-09.test.tsx` | FINANCIAL_INTEGRITY | 8 | frontdesk, accountant |
 | `app/tests/finance-transport.test.ts` | FINANCIAL_INTEGRITY | 20 | — |
 | `app/tests/fleet-bulk-maintenance.test.tsx` | UNIT_OR_API | 5 | manager |

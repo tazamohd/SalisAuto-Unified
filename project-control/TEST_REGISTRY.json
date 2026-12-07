@@ -12,12 +12,12 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1118,
-    "cases": 10784,
+    "cases": 10785,
     "byKind": {
       "INVENTORY_INTEGRITY": 439,
       "ACCESSIBILITY": 22,
       "E2E": 929,
-      "FINANCIAL_INTEGRITY": 658,
+      "FINANCIAL_INTEGRITY": 659,
       "SECURITY": 343,
       "UNIT_OR_API": 7978,
       "CONTRACT": 397,
@@ -17359,6 +17359,7 @@
         "refuses zero and refuses nothing at all",
         "sends halalas, the method and the reference — never a total off the page",
         "shows the balance the server returned, not the one the page subtracted",
+        "drops the cached daily close, so «Collected today» counts the new payment",
         "takes a duplicate submission only once, and with the same key",
         "reuses the key when the same payment is retried after a failure",
         "mints a new key when the amount changes, because that is a different payment",
@@ -17389,7 +17390,7 @@
         "leaves a cancelled invoice out of what is owed, keeping what was taken",
         "renders the designed card list at 390px rather than a squeezed table"
       ],
-      "caseCount": 43,
+      "caseCount": 44,
       "touches": [],
       "touchesRoles": [
         "accountant",

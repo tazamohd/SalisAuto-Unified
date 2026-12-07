@@ -16,6 +16,7 @@ import {
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { queryKeys, useCollection } from '@/data/useCollection'
+import { dailyCloseRoot } from '@/data/repository/apis-daily-close'
 import { isLive } from '@/data/repository'
 import { Loading } from '@/components/ui/States'
 import { PAYMENT_METHODS, createReceipt, writeFailureMessage, type PaymentMethod } from './api'
@@ -88,6 +89,9 @@ export function RaiseReceiptModal({ open, onClose }: { open: boolean; onClose: (
           void client.invalidateQueries({ queryKey: queryKeys.all(key) })
         }
         void client.invalidateQueries({ queryKey: ['finance-report'] })
+        /* The payment row moves the day's takings too («Collected today», the
+         * Daily Close). */
+        void client.invalidateQueries({ queryKey: dailyCloseRoot })
         toast.show({
           title: t('Receipt raised'),
           description: t('The full balance was received and the invoice is settled.'),
