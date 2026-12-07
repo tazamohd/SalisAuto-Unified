@@ -877,7 +877,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "With suppliers": "لدى الموردين",
   "Procurement requisitions": "طلبات الشراء",
   "Requested By": "مقدّم الطلب",
-  "This build is reading design fixtures, which hold no procurement records and refuse writes rather than pretending. Set the API URL to run requisitions and purchase orders against the server.": "يقرأ هذا الإصدار بيانات تصميم تجريبية لا تحتوي على سجلات مشتريات وترفض الكتابة بدلاً من التظاهر. اضبط عنوان API لتشغيل طلبات الشراء وأوامر الشراء على الخادم.",
+  "This build is reading design fixtures, which hold no procurement records and refuse writes rather than pretending. Connect this build to the workshop server to run requisitions and purchase orders.": "يقرأ هذا الإصدار بيانات تصميم تجريبية لا تحتوي على سجلات مشتريات وترفض الكتابة بدلاً من التظاهر. اربط هذه النسخة بخادم الورشة لتشغيل طلبات الشراء وأوامر الشراء.",
   "Auto VAT": "ضريبة تلقائية",
   "Automated tax calculation": "احتساب آلي للضريبة",
   "Balance sheets, income statements, and cash-flow reports on demand": "الميزانية العمومية وقائمة الدخل وتقارير التدفقات النقدية عند الطلب",

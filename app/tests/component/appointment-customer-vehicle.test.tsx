@@ -240,6 +240,32 @@ describe('AppointmentForm — customer lookup, filtered vehicles, autofill (audi
     expect(within(reopened).queryByRole('option', { name: /RUH 4821/ })).toBeNull()
   })
 
+  it('a second pick with no VIN on record clears the VIN the first pick filled (Vercel review, PR 316)', async () => {
+    const { user, dialog } = await openForm()
+    await pickCustomer(user, dialog, AHMED.name)
+    const list = await openVehicleList(user, dialog, /Not in the vehicle register/)
+    await user.click(await within(list).findByRole('option', { name: /RUH 4821/ }))
+    await waitFor(() => expect(within(dialog).getByLabelText(/VIN/)).toHaveValue(CAMRY.vin))
+
+    /* Fatima's Accord has no VIN on record: the Camry's must not ride along
+     * onto her booking. */
+    await pickCustomer(user, dialog, FATIMA.name)
+    const reopened = await openVehicleList(user, dialog, /Not in the vehicle register/)
+    await user.click(await within(reopened).findByRole('option', { name: /JED 1234/ }))
+    await waitFor(() => expect(within(dialog).getByLabelText(/^Plate/)).toHaveValue('JED 1234'))
+    expect(within(dialog).getByLabelText(/VIN/)).toHaveValue('')
+  })
+
+  it('a VIN the advisor typed stays when the picked vehicle has none on record', async () => {
+    const { user, dialog } = await openForm()
+    await pickCustomer(user, dialog, FATIMA.name)
+    await user.type(within(dialog).getByLabelText(/VIN/), CAMRY.vin)
+    const list = await openVehicleList(user, dialog, /Not in the vehicle register/)
+    await user.click(await within(list).findByRole('option', { name: /JED 1234/ }))
+    await waitFor(() => expect(within(dialog).getByLabelText(/^Plate/)).toHaveValue('JED 1234'))
+    expect(within(dialog).getByLabelText(/VIN/)).toHaveValue(CAMRY.vin)
+  })
+
   it('still books a walk-in typed free, with no ids and the car entered by hand', async () => {
     const { user, dialog } = await openForm()
     await user.type(within(dialog).getByRole('combobox', { name: /Customer/ }), 'Nobody On Record')

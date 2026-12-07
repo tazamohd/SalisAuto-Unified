@@ -176,7 +176,7 @@ export function procurementApi(): ProcurementApi | null {
 /** Why procurement writes cannot happen from this build: a fixture build has no
  *  API to carry them, and the mock repository holds no procurement records. */
 export function procurementUnavailableReason(): string {
-  return 'This build is reading design fixtures, which hold no procurement records and refuse writes rather than pretending. Set the API URL to run requisitions and purchase orders against the server.'
+  return 'This build is reading design fixtures, which hold no procurement records and refuse writes rather than pretending. Connect this build to the workshop server to run requisitions and purchase orders.'
 }
 
 /** Turns a rejected write into what the form system shows: a named field keeps

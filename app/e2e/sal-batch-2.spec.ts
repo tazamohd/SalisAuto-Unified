@@ -27,7 +27,8 @@ test.describe('SAL-07 — a paid invoice is final', () => {
     /* The list. Only the paid invoice is shown, so no action button may
      * appear anywhere on the page. */
     await gotoReady(page, '/invoices')
-    await page.getByRole('searchbox').fill(PAID_INVOICE)
+    /* Scoped to main: the sidebar has its own «Search the menu» box. */
+    await page.locator('main').getByRole('searchbox').fill(PAID_INVOICE)
     await expect(page.getByText(PAID_INVOICE)).toBeVisible()
     await expect(page.getByRole('button', { name: 'Record payment' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Cancel invoice' })).toHaveCount(0)
@@ -43,7 +44,8 @@ test.describe('SAL-07 — a paid invoice is final', () => {
     /* The rule is not "no actions on any invoice" — an open invoice still
      * takes money, and the screen must still say so. */
     await gotoReady(page, '/invoices')
-    await page.getByRole('searchbox').fill('INV-2026-0142')
+    /* Scoped to main: the sidebar has its own «Search the menu» box. */
+    await page.locator('main').getByRole('searchbox').fill('INV-2026-0142')
     await expect(page.getByText('INV-2026-0142')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Record payment' }).first()).toBeVisible()
   })
@@ -78,9 +80,16 @@ test.describe('SAL-08 — one job card, one status', () => {
      * the services panel on the job card derived a status of its own from
      * the rail position, which contradicted the pill two centimetres above
      * it. */
+    /* The dashboard's active-jobs table draws the board's stage chip, not
+     * the status word, so the same card must sit at the stage its status
+     * projects to (`STAGE_FOR_STATUS`: in progress → Repair) — never at
+     * Check-In beside a job card that says In Progress. */
     await gotoReady(page, '/dashboard')
-    await expect(page.getByText(FIRST_JOB).first()).toBeVisible()
-    await expect(page.getByText('In Progress').first()).toBeVisible()
+    // A table row on desktop, a card in a list on a phone.
+    const dashboardRow = page.locator('main').locator('tr, li').filter({ hasText: FIRST_JOB })
+    await expect(dashboardRow.first()).toBeVisible()
+    await expect(dashboardRow.first()).toContainText('Repair')
+    await expect(dashboardRow.first()).not.toContainText('Check-In')
 
     await gotoReady(page, '/job-cards')
     await expect(page.getByText(FIRST_JOB).first()).toBeVisible()
@@ -118,8 +127,17 @@ test.describe('SAL-09 — a count is not money', () => {
     const text = await bodyText(page)
     expect(text).toContain('Jobs by Service')
     /* The fixture carries five job cards across three services, so the
-     * counts are whole numbers — and never a currency amount. */
-    expect(text).not.toMatch(/SAR\s+[0-9]+\.00/)
+     * counts are whole numbers — and never a currency amount. Read the
+     * donut's own card (climbing from its heading to the first block that
+     * also holds the chart): the page's revenue tiles are money and say so,
+     * in either order («SAR 1.00» or «1.00 SAR»). */
+    const donut = await page.getByRole('heading', { name: 'Jobs by Service' }).evaluate((h) => {
+      let node: HTMLElement | null = h.parentElement
+      while (node && (node.innerText ?? '').trim() === (h as HTMLElement).innerText.trim()) node = node.parentElement
+      return node?.innerText ?? ''
+    })
+    expect(donut).toMatch(/\b[0-9]+\b/)
+    expect(donut).not.toMatch(/SAR|ر\.س/)
   })
 
   test('SAL-09-a-financial-donut-keeps-its-currency', async ({ page }) => {
@@ -128,7 +146,8 @@ test.describe('SAL-09 — a count is not money', () => {
     await gotoReady(page, '/financial-reports')
     const text = await bodyText(page)
     expect(text).toContain('Balance Sheet')
-    expect(text).toMatch(/SAR\s+[0-9,]+\.\d{2}/)
+    // Money reads amount-then-currency («1,284,500.00 SAR»).
+    expect(text).toMatch(/[0-9,]+\.\d{2}\s+SAR/)
   })
 })
 

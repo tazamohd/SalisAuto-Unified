@@ -240,7 +240,7 @@ export function JobCardDetail() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <JobStatusChip status={status.key} />
+            <JobStatusChip status={status} />
             <PriorityBadge value={job.pr} label={`${t(job.pr)} ${t('Priority')}`} />
             <ServiceBadge value={job.svc} label={t(job.svc.replace(/_/g, ' '))} />
             {actions}
@@ -294,10 +294,13 @@ export function JobCardDetail() {
   )
 }
 
-/** A job's status as the design's chip: tone by meaning, text translated. */
-function JobStatusChip({ status }: { status: string }) {
+/** A job's status as the design's chip: tone by meaning, text translated.
+ *  The words are `jobStatusFor`'s own label (SAL-08), the one the dashboard
+ *  and the job queue print — never the raw key with its underscores swapped,
+ *  which read «in progress» here and «In Progress» everywhere else. */
+function JobStatusChip({ status }: { status: JobStatusSummary }) {
   const { t } = usePreferences()
-  return <StatusChip tone={toneOf(status)}>{t(status.replace(/_/g, ' '))}</StatusChip>
+  return <StatusChip tone={toneOf(status.key)}>{t(status.label)}</StatusChip>
 }
 
 /* --------------------------------------------------------------- next step */
@@ -389,7 +392,7 @@ function MobileLayout({
         >
           {job.id}
         </h1>
-        <JobStatusChip status={status.key} />
+        <JobStatusChip status={status} />
         <PriorityBadge value={job.pr} label={t(job.pr)} />
       </div>
       <p className="m-0 px-4 pt-3 text-xs font-semibold text-muted">{t(stageLabel)}</p>
@@ -624,7 +627,7 @@ function ServicesPanel({ job }: { job: JobRow }) {
             <p className="m-0 mt-0.5 text-xs text-muted">{t(railLabelFor(stage))}</p>
           ) : null}
         </div>
-        <JobStatusChip status={status.key} />
+        <JobStatusChip status={status} />
       </div>
     </Panel>
   )

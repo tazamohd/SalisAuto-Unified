@@ -45,17 +45,19 @@ test.describe('PurchaseOrder — desktop', () => {
   test('renders the board’s breadcrumb, title, stepper, supplier, lines and summary', async ({ browser }, info) => {
     const { context, page } = await open(browser, info)
     try {
-      // Inventory, then Purchase orders — a span, not a link, so the
-      // sidebar's own `aria-current` link is not what this finds.
+      // Purchase orders (the register the form opens from), then this page —
+      // a span, not a link, so the sidebar's own `aria-current` link is not
+      // what this finds. Live-audit M10 moved the crumb off /inventory.
       const crumbs = page.locator('nav').filter({ has: page.locator('span[aria-current="page"]') })
       await expect(crumbs.locator('span[aria-current="page"]')).toBeVisible()
       await expect(crumbs.getByRole('link')).toHaveCount(1)
-      await expect(crumbs.locator('a[href="/inventory"]')).toHaveCount(1)
+      await expect(crumbs.locator('a[href="/purchase-orders"]')).toHaveCount(1)
 
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
       const main = page.locator('main')
-      // The parts-flow stepper links its first stage to the requests list.
-      await expect(main.locator('a[href="/parts-network/requests"]').first()).toBeVisible()
+      // No parts-flow stepper (live-audit M10): a blank new-order form has no
+      // flow position, so nothing links back to the requests list.
+      await expect(main.locator('a[href="/parts-network/requests"]')).toHaveCount(0)
       // One supplier picker, disabled with no API to list suppliers from.
       await expect(main.locator('select')).toHaveCount(1)
       await expect(main.locator('select')).toBeDisabled()
@@ -138,8 +140,9 @@ test.describe('PurchaseOrder — mobile', () => {
     const { context, page } = await open(browser, info, PHONE)
     try {
       const main = page.locator('main')
-      // The four-segment stage bar stands in for the stepper.
-      await expect(main.locator('[role="progressbar"]')).toBeVisible()
+      // No four-segment stage bar (live-audit M10): a blank new-order form
+      // has no flow position to report.
+      await expect(main.locator('[role="progressbar"]')).toHaveCount(0)
       await expect(main.locator('select')).toHaveCount(1)
       await expect(main.locator('section[aria-labelledby="po-below-reorder"] li').first()).toBeVisible()
       // An ordered part becomes a row with its stepper.

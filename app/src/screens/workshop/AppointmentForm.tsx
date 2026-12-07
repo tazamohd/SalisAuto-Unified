@@ -428,6 +428,9 @@ export function AppointmentForm({
    * distinct pick, so a value then edited by hand is not fought over;
    * clearing the pick leaves the typed fields alone. */
   const autofilledFor = useRef('')
+  /* The VIN the last pick wrote, so the next pick can tell it from one the
+   * advisor typed (Vercel review, PR 316). */
+  const autofilledVin = useRef('')
   useEffect(() => {
     if (editing) return
     if (!chosenVehicle) {
@@ -450,9 +453,17 @@ export function AppointmentForm({
     form.setValue('vehicleModel', parts.vehicleModel ?? '')
     form.setValue('vehicleYear', parts.vehicleYear)
     form.setValue('plate', row.plate)
-    /* The record's VIN when it has one; a VIN already typed for a record
-     * without one is the advisor's knowledge, and stays. */
-    if (row.vin) form.setValue('vin', row.vin)
+    /* The record's VIN when it has one. A record without one keeps a VIN the
+     * advisor typed — that is their knowledge — but never the VIN the
+     * previous pick filled in: switching from a car with a VIN to one
+     * without used to book the second car under the first car's VIN. */
+    if (row.vin) {
+      form.setValue('vin', row.vin)
+      autofilledVin.current = row.vin
+    } else {
+      if (autofilledVin.current && form.values.vin === autofilledVin.current) form.setValue('vin', '')
+      autofilledVin.current = ''
+    }
   }, [chosenVehicle, editing, form])
 
   /* Switching to another registered customer drops a chosen vehicle that is

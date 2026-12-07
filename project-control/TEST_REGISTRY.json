@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1118,
-    "cases": 10782,
+    "cases": 10784,
     "byKind": {
       "INVENTORY_INTEGRITY": 439,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 658,
       "SECURITY": 343,
-      "UNIT_OR_API": 7976,
+      "UNIT_OR_API": 7978,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -3958,8 +3958,8 @@
         },
         {
           "method": null,
-          "path": "/inventory",
-          "norm": "inventory"
+          "path": "/purchase-orders",
+          "norm": "purchase-orders"
         },
         {
           "method": null,
@@ -8504,10 +8504,12 @@
       "cases": [
         "narrows the vehicle picker to the picked customer and fills the booking from the chosen vehicle",
         "drops a chosen vehicle when the customer changes to somebody it does not belong to",
+        "a second pick with no VIN on record clears the VIN the first pick filled (Vercel review, PR 316)",
+        "a VIN the advisor typed stays when the picked vehicle has none on record",
         "still books a walk-in typed free, with no ids and the car entered by hand",
         "books with the vehicle FK when opened from a vehicle profile (prefill.vehicleId)"
       ],
-      "caseCount": 4,
+      "caseCount": 6,
       "touches": [],
       "touchesRoles": [
         "owner"

@@ -1,7 +1,7 @@
 import { test, expect, type Browser, type Page } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
 import { openAt, sideways } from '../quadrant-open'
-import { expectNoEndpointText, expectNotAvailable } from '../not-available'
+import { expectNoEndpointText } from '../not-available'
 import { expectShellAppBar, say } from '../shell-app-bar'
 
 /** Invoices, in all four theme x direction quadrants.
@@ -54,8 +54,12 @@ test.describe('Invoices - desktop', () => {
   test('says what the API cannot back in a note, not as a zero', async ({ browser }, info) => {
     const { context, page } = await open(browser, info)
     try {
-      // The board regions with no backing data are NotAvailable regions (section role=group).
-      await expect(page.locator('main section[role="group"]').first()).toBeVisible()
+      // «Invoiced today» has no server figure behind it, so it is an
+      // Unavailable value in the summary, never a zero. (The page-level
+      // NotAvailable region went with live-audit M11: «Collected today» is
+      // now the daily close's own figure, and the credit note is no longer
+      // announced — see Invoices.tsx.)
+      await expect(page.locator('main [data-unavailable]').first()).toBeVisible()
       await expectNoEndpointText(page)
     } finally {
       await context.close()
@@ -120,7 +124,6 @@ test.describe('Invoices — board regions', () => {
       const summary = page.getByRole('region', { name: say(lang, 'Invoice summary') })
       await expect(summary).toBeVisible()
       await expect(summary.locator('[data-unavailable]').first()).toBeVisible()
-      await expectNotAvailable(page, lang, 'Collected today and the credit note are not available yet')
       const register = page.locator('main table')
       await expect(register).toBeVisible()
       await expect(register.getByRole('row').filter({ hasText: 'INV-2026-0142' })).toHaveCount(1)

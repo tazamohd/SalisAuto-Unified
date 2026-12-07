@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-07
 
-1118 spec files containing 10782 test cases.
+1118 spec files containing 10784 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 851 | 7976 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 851 | 7978 | Handler behaviour, repository seam, presentation |
 | E2E | 125 | 929 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 60 | 658 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 32 | 439 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 385 | 4962 |
-| app | 590 | 4760 |
+| app | 590 | 4762 |
 | browser | 143 | 1060 |
 
 ## Suites
@@ -258,7 +258,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/ai-analytics.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/component/ai-recommenders.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/app-shell.test.tsx` | UNIT_OR_API | 22 | owner, technician |
-| `app/tests/component/appointment-customer-vehicle.test.tsx` | UNIT_OR_API | 4 | owner |
+| `app/tests/component/appointment-customer-vehicle.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/component/appointment-reminders.test.tsx` | UNIT_OR_API | 5 | frontdesk |
 | `app/tests/component/appointment-series.test.tsx` | UNIT_OR_API | 6 | frontdesk |
 | `app/tests/component/appointments-board.test.tsx` | UNIT_OR_API | 6 | advisor, technician |

@@ -342,7 +342,11 @@ async function main() {
     method: 'POST',
     headers: jsonHeaders(),
     body: JSON.stringify({
-      scheduledDate: new Date().toISOString().slice(0, 10),
+      /* Today on the workshop's own calendar, which is the day the server
+       * judges a past date against (audit M2, `assertDateNotPast`; the seed
+       * org runs on the default Asia/Riyadh). The UTC date is yesterday there
+       * from 21:00 UTC, and the booking was refused 422 as past. */
+      scheduledDate: new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date()),
       timeLabel: '2:00 PM',
       startMinute: 14 * 60,
       durationMins: 60,

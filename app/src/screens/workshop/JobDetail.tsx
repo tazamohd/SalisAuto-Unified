@@ -332,7 +332,7 @@ export function JobDetail() {
               <EmptyState
                 icon="MessageSquare"
                 title={t('Activity')}
-                description={t('Who moved this job card and why is read from the live API; this build has none.')}
+                description={t('Who moved this job card and why is recorded on the workshop server; this build is not connected to it.')}
               />
             </Card>
           ) : activity.length > 0 ? (

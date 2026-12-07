@@ -19,11 +19,17 @@ test.describe('Estimates', () => {
   })
 
   test('workshop estimate shows computed totals', async ({ page }) => {
+    /* The first fixture job card has no estimate behind it, so the totals
+     * are the computed zero of no lines — never the design board's priced
+     * fixture (1,345.00 / 201.75 / 1,546.75), which the no-fake-data rule
+     * took off the screen. */
     await gotoReady(page, '/workshop-estimate')
     const text = await bodyText(page)
-    expect(text).toContain('1,345.00 SAR')
-    expect(text).toContain('201.75 SAR')
-    expect(text).toContain('1,546.75 SAR')
+    expect(text).toContain('No estimate is linked to this job card yet.')
+    expect(text).toContain('Subtotal')
+    expect(text).toContain('VAT (15%)')
+    expect(text).toContain('0.00 SAR')
+    expect(text).not.toMatch(/1,345\.00|201\.75|1,546\.75/)
   })
 
   test('customer approval without an estimate says the link is empty', async ({ page }) => {
@@ -46,6 +52,7 @@ test.describe('Estimates', () => {
   test('approval inbox loads', async ({ page }) => {
     await gotoReady(page, '/approval-inbox')
     const text = await bodyText(page)
-    expect(text).toContain('Approval Inbox')
+    // The inbox is titled «Approvals» on the workshop-flow board.
+    expect(text).toContain('Approvals')
   })
 })

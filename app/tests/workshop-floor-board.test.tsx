@@ -37,7 +37,8 @@ describe('FloorBoard', () => {
     // The KPI card, a group named by its label.
     const onFloor = screen.getByRole('group', { name: 'On the floor' })
     expect(within(onFloor).getByText('4')).toBeInTheDocument()
-    expect(screen.getByText(/read from the live API/)).toBeInTheDocument()
+    // User wording, never «API» (e2e/not-available.ts DEVELOPER_TEXT).
+    expect(screen.getByText(/recorded on the workshop server; this build is not connected to it/)).toBeInTheDocument()
   })
 
   it('links each card to its job card', async () => {
