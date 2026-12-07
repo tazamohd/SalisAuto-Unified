@@ -218,16 +218,19 @@ async function findingSeverity(request: APIRequestContext, token: string, jobUli
 }
 
 async function markRestOk(page: Page, failed: string) {
+  /* 21 checks since audit M8 removed the duplicated «Coolant» item, and each
+   * verdict radio carries its item in its accessible name (audit L3):
+   * «Pass — Brake Discs», never a bare «Pass». */
   const groups = page.getByRole('radiogroup')
-  await expect(groups).toHaveCount(22)
-  for (let index = 0; index < 22; index += 1) {
+  await expect(groups).toHaveCount(21)
+  for (let index = 0; index < 21; index += 1) {
     const group = groups.nth(index)
     if ((await group.getAttribute('aria-label'))?.startsWith(`${failed} — `)) continue
-    const pass = group.getByRole('radio', { name: 'Pass', exact: true })
+    const pass = group.getByRole('radio', { name: /^Pass — / })
     if ((await pass.getAttribute('aria-checked')) !== 'true') await pass.click()
     await expect(pass).toHaveAttribute('aria-checked', 'true')
   }
-  await expect(page.getByText('22/22 checks recorded')).toBeVisible()
+  await expect(page.getByText('21/21 checks recorded')).toBeVisible()
 }
 
 test.describe('Live API — one job card walked from check-in to closed', () => {
@@ -270,13 +273,17 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
       await advisor.getByRole('button', { name: 'Check in a vehicle' }).click()
       const form = advisor.getByRole('dialog')
       await form.locator('[name=customerName]').fill(customerName)
+      /* The registered car FIRST: its owner is the customer the approval code
+       * goes to, and picking it autofills brand/series/model/year from the
+       * record (audit H5) — so the advisor's hand edits come after the pick,
+       * which the form preserves; typed before it, they would be overwritten
+       * by the record's own (model-less) label. */
+      await form.locator('select[name=vehicleId]').selectOption({ label: `${plate} · Toyota Camry 2024` })
       await form.locator('select[name=vehicleBrand]').selectOption('toyota')
       await form.locator('[name=vehicleSeries]').fill('Camry')
       await form.locator('[name=vehicleModel]').fill(model)
       await form.locator('select[name=vehicleYear]').selectOption('2024')
       await form.locator('[name=odometerKm]').fill('48100')
-      // The registered car: its owner is the customer the approval code goes to.
-      await form.locator('select[name=vehicleId]').selectOption({ label: `${plate} · Toyota Camry 2024` })
       await form.locator('[name=odometerKm]').press('Enter')
 
       await expect(advisor).toHaveURL(/\/job-card-detail\?id=/)
@@ -309,7 +316,7 @@ test.describe('Live API — one job card walked from check-in to closed', () => 
        *      severity ladder. */
       await advisor.getByRole('button', { name: 'Continue inspection' }).click()
       await expect(advisor).toHaveURL(/\/workshop-inspection\?id=/)
-      const failed = checkGroup(advisor, failedCheck).getByRole('radio', { name: 'Fail', exact: true })
+      const failed = checkGroup(advisor, failedCheck).getByRole('radio', { name: /^Fail — / })
       await failed.click()
       await expect(failed).toHaveAttribute('aria-checked', 'true')
       await advisor.getByRole('button', { name: 'Urgent', exact: true }).click()

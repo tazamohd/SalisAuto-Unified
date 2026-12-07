@@ -103,7 +103,10 @@ function profileHref(c: Customer): string {
 function useCustomerCounts(): Record<TypeFilter, string | null> {
   const live = customerReports !== null
   const summary = useQuery<CustomersSummary>({
-    queryKey: ['customer-report', 'summary'],
+    /* Under the 'customers' prefix on purpose: the mutation hooks invalidate
+     * `queryKeys.all('customers')`, so a create, delete or type change
+     * refetches these counts along with the list they summarize. */
+    queryKey: ['customers', 'report', 'summary'],
     queryFn: () => customerReports!.summary(),
     enabled: live,
   })

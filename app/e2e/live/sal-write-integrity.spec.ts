@@ -89,6 +89,8 @@ test.describe('Live API — write integrity (Batch 1)', () => {
 
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill(name)
+    /* Required since audit H8 put phone on the lead form. */
+    await dialog.locator('input[name=phone]').fill(uniquePhone(stamp))
     await dialog.getByRole('textbox', { name: 'Company' }).fill('Live Motors')
     await dialog.getByRole('button', { name: 'Add Lead', exact: true }).click()
     await expect(dialog).toBeHidden()

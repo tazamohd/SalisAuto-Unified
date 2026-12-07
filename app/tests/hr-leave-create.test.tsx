@@ -31,6 +31,14 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
       error: null,
       refetch: () => undefined,
     }),
+    /* The form reads the whole staff list (Vercel review, PR 316) — same seam. */
+    useWholeCollection: (key: string) => ({
+      data: rows[key] ?? [],
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: () => undefined,
+    }),
     useCreate: () => ({ mutateAsync }),
   }
 })

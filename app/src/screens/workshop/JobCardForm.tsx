@@ -270,6 +270,13 @@ export function JobCardForm({
    * fact. Filled once per distinct pick, so a value then edited by hand is
    * not fought over; clearing the pick leaves the typed fields alone. */
   const autofilledFor = useRef('')
+  /* The odometer value the LAST pick filled in, '' when the field was typed or
+   * never autofilled. Needed because "only fill an empty field" is the wrong
+   * guard across a switch: vehicle A's autofilled reading is not empty, so
+   * vehicle B would silently keep A's mileage and save it against B. A value
+   * that still equals what the previous pick wrote is the previous vehicle's
+   * fact, not the user's, and is replaced; a hand-edited value is kept. */
+  const autofilledOdometer = useRef('')
   useEffect(() => {
     if (job) return
     if (!chosenVehicle) {
@@ -294,8 +301,18 @@ export function JobCardForm({
     form.setValue('vehicleSeries', parts.vehicleSeries ?? '')
     form.setValue('vehicleModel', parts.vehicleModel ?? '')
     form.setValue('vehicleYear', parts.vehicleYear)
-    if (!form.values.odometerKm && typeof row.mileageKm === 'number' && row.mileageKm > 0) {
-      form.setValue('odometerKm', String(row.mileageKm))
+    const odometerUntouched =
+      !form.values.odometerKm || form.values.odometerKm === autofilledOdometer.current
+    if (odometerUntouched) {
+      if (typeof row.mileageKm === 'number' && row.mileageKm > 0) {
+        autofilledOdometer.current = String(row.mileageKm)
+        form.setValue('odometerKm', autofilledOdometer.current)
+      } else if (form.values.odometerKm) {
+        /* The new vehicle has no reading on record; carrying the previous
+         * vehicle's autofill forward would record its mileage here. */
+        autofilledOdometer.current = ''
+        form.setValue('odometerKm', '')
+      }
     }
     /* A vehicle picked before any customer was named shows its owner's name —
      * but only as a hint, NOT as a pick. See `derivedOwner` above: the card is

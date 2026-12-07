@@ -286,7 +286,7 @@ export function JobCardDetail() {
         </div>
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6" aria-label={t('Customer')}>
           <CustomerPanel job={job} customer={customer} vehicle={vehicle} hideContact={hideContact} />
-          <CostSummary invoice={invoice} heading />
+          <CostSummary invoice={invoice} heading jobRef={job.id ?? job._id} />
           <ActivityCard job={job} rows={workRows} estimate={approvedEstimate} />
         </aside>
       </div>
@@ -446,7 +446,7 @@ function MobileLayout({
         <ServicesPanel job={job} />
         <PartsPanel lines={lines} loading={linesLoading} invoice={invoice} />
         <PartWarrantyPanel jobCardId={job._id} lines={lines} />
-        <CostSummary invoice={invoice} />
+        <CostSummary invoice={invoice} jobRef={job.id ?? job._id} />
 
         {hideContact || !customer ? null : (
           <Card dense className="flex flex-col gap-1">
@@ -695,15 +695,23 @@ function CostSummary({
   invoice,
   className,
   heading,
+  jobRef,
 }: {
   invoice?: InvoiceRow
   className?: string
+  /** The card to raise the invoice from (P0-3): with it, the empty state
+   *  offers «Create invoice» to a role holding `invoices:c` — the honest way
+   *  off this emptiness, exactly as the live journey walks it. The server
+   *  still refuses the draft until the card reaches delivery (DF-002). */
+  jobRef?: string
   /** The desktop board titles this card «الملخص المالي · Totals»; the
    *  heading stays when there is no invoice, so the region says what it is
    *  and that it is empty rather than vanishing. */
   heading?: boolean
 }) {
   const { t } = usePreferences()
+  const { can } = useSession()
+  const navigate = useNavigate()
   const title = heading ? (
     <h2 className="m-0 font-display text-title-md text-heading">{t('Totals')}</h2>
   ) : null
@@ -716,6 +724,13 @@ function CostSummary({
           icon="Receipt"
           title={t('Not invoiced yet')}
           description={t('Totals appear once this job card is invoiced.')}
+          action={
+            jobRef && can('invoices', 'c') ? (
+              <Button size="sm" onClick={() => navigate(`/invoice-create?job=${encodeURIComponent(jobRef)}`)}>
+                {t('Create invoice')}
+              </Button>
+            ) : undefined
+          }
         />
       </Card>
     )

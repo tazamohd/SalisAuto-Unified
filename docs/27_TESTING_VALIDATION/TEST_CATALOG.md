@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-07
 
-1117 spec files containing 10775 test cases.
+1118 spec files containing 10780 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 850 | 7969 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 851 | 7974 | Handler behaviour, repository seam, presentation |
 | E2E | 125 | 929 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 60 | 658 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 32 | 439 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 385 | 4962 |
-| app | 589 | 4753 |
+| app | 590 | 4758 |
 | browser | 143 | 1060 |
 
 ## Suites
@@ -366,9 +366,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/inventory-management.test.tsx` | INVENTORY_INTEGRITY | 2 | owner |
 | `app/tests/component/inventory-procurement-screens.test.tsx` | INVENTORY_INTEGRITY | 53 | — |
 | `app/tests/component/invoice-create-zatca-badge.test.tsx` | FINANCIAL_INTEGRITY | 4 | owner |
-| `app/tests/component/job-card-customer-vehicle.test.tsx` | UNIT_OR_API | 5 | owner |
+| `app/tests/component/job-card-customer-vehicle.test.tsx` | UNIT_OR_API | 7 | owner |
 | `app/tests/component/job-card-delete-refusal.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/journal-entry-search.test.tsx` | UNIT_OR_API | 5 | accountant |
+| `app/tests/component/leave-create-whole-staff.test.tsx` | UNIT_OR_API | 1 | hr |
 | `app/tests/component/live-service-tracking.test.tsx` | UNIT_OR_API | 3 | qc, advisor |
 | `app/tests/component/loaner-vehicles.test.tsx` | UNIT_OR_API | 4 | frontdesk |
 | `app/tests/component/loyalty-program.test.tsx` | UNIT_OR_API | 7 | owner, advisor |
@@ -538,7 +539,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-floor.test.tsx` | UNIT_OR_API | 10 | qc, parts, manager |
 | `app/tests/component/workshop-inspection-result.test.tsx` | UNIT_OR_API | 2 | technician |
 | `app/tests/component/workshop-inspection.test.tsx` | UNIT_OR_API | 4 | technician |
-| `app/tests/component/workshop-job-card-detail.test.tsx` | UNIT_OR_API | 11 | technician, owner |
+| `app/tests/component/workshop-job-card-detail.test.tsx` | UNIT_OR_API | 13 | technician, owner |
 | `app/tests/component/workshop-job-cards-technician.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/component/workshop-job-cards.test.tsx` | UNIT_OR_API | 8 | owner, technician |
 | `app/tests/component/workshop-job-detail.test.tsx` | UNIT_OR_API | 6 | owner, technician, parts |

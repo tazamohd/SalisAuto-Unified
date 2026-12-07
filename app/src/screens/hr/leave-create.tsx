@@ -7,7 +7,7 @@ import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCollection, useCreate, queryKeys } from '@/data/useCollection'
+import { useCreate, useWholeCollection, queryKeys } from '@/data/useCollection'
 import type { EmployeeRow, LeaveRequestRow } from '@/data/repository'
 import { actionFailureMessage } from './api'
 
@@ -40,7 +40,10 @@ export function CreateLeaveRequest({ onClose }: { onClose: () => void }) {
   const toast = useToast()
   const client = useQueryClient()
   const create = useCreate('leaveRequests')
-  const employees = useCollection('employees', { sort: 'name:asc' })
+  /* The whole staff list, not one 25-row page: this select is how HR files a
+   * request for ANY employee, and a name past the server's default page size
+   * would simply not be offered. */
+  const employees = useWholeCollection('employees', { sort: 'name:asc' })
   const empRows = (employees.data ?? []) as readonly EmployeeRow[]
 
   const [employeeId, setEmployeeId] = useState('')

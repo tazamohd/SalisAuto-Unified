@@ -271,3 +271,63 @@ describe('JobCardForm — customer lookup, filtered vehicles, autofill (audit H5
     expect(h.created[0].input).not.toHaveProperty('customerId')
   })
 })
+
+describe('JobCardForm — switching vehicles and the autofilled odometer (Vercel review, PR 316)', () => {
+  /* The guard used to be "fill only an empty field", which is wrong across a
+   * switch: vehicle A's autofilled reading is not empty, so vehicle B kept A's
+   * mileage and the save recorded it against B — permanently, via the CC-04
+   * odometer history. A value still equal to what the previous pick wrote is
+   * replaced; a hand-edited one is kept. */
+  it('replaces an untouched autofilled odometer with the newly picked vehicle’s reading', async () => {
+    const { user, dialog } = await openForm()
+    let list = await openVehicleList(user, dialog, /Not in the vehicle register/)
+    await user.click(await within(list).findByRole('option', { name: /RUH 4821/ }))
+    await waitFor(() => expect(within(dialog).getByLabelText(/Odometer/)).toHaveValue(45200))
+
+    list = await openVehicleList(user, dialog, /RUH 4821/)
+    await user.click(within(list).getByRole('option', { name: /JED 1234/ }))
+    // The Accord's own reading — never the Camry's 45,200 carried over.
+    await waitFor(() => expect(within(dialog).getByLabelText(/Odometer/)).toHaveValue(60100))
+  })
+
+  it('keeps a hand-typed odometer across a switch, and clears a stale autofill when the new vehicle has no reading', async () => {
+    h.rows.vehicles = [...h.rows.vehicles, {
+      _id: '01JVEH00000000000000000003',
+      _version: 1,
+      plate: 'DMM 7777',
+      make: 'GMC Sierra 2020',
+      owner: null,
+      customerId: null,
+      vehicleBrand: 'GMC',
+      vehicleSeries: 'Sierra',
+      vehicleModel: null,
+      vehicleYear: 2020,
+      mileageKm: null,
+      status: 'active',
+    }]
+    const { user, dialog } = await openForm()
+    let list = await openVehicleList(user, dialog, /Not in the vehicle register/)
+    await user.click(await within(list).findByRole('option', { name: /RUH 4821/ }))
+    const odometer = within(dialog).getByLabelText(/Odometer/)
+    await waitFor(() => expect(odometer).toHaveValue(45200))
+
+    /* The advisor reads the dash and corrects the figure by hand. */
+    await user.clear(odometer)
+    await user.type(odometer, '99999')
+    list = await openVehicleList(user, dialog, /RUH 4821/)
+    await user.click(within(list).getByRole('option', { name: /JED 1234/ }))
+    // Their figure is theirs — the switch never overwrites a hand edit.
+    await waitFor(() => expect(within(dialog).getByLabelText(/^Brand/)).toHaveValue('honda'))
+    expect(within(dialog).getByLabelText(/Odometer/)).toHaveValue(99999)
+
+    /* A fresh form: autofill from the Camry, then switch to the Sierra, which
+     * has no reading on record — the Camry's figure must not ride along. */
+    await user.clear(odometer)
+    list = await openVehicleList(user, dialog, /JED 1234/)
+    await user.click(within(list).getByRole('option', { name: /RUH 4821/ }))
+    await waitFor(() => expect(within(dialog).getByLabelText(/Odometer/)).toHaveValue(45200))
+    list = await openVehicleList(user, dialog, /RUH 4821/)
+    await user.click(within(list).getByRole('option', { name: /DMM 7777/ }))
+    await waitFor(() => expect(within(dialog).getByLabelText(/Odometer/)).toHaveValue(null))
+  })
+})
