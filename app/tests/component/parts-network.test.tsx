@@ -11,14 +11,8 @@ import {
   PartsNetworkSendRequest,
   PartsSupplyNetwork,
 } from '@/screens/network/PartsNetwork'
-import {
-  repository,
-  seedFixtureRows,
-  type PartsNetworkMemberRow,
-  type PartsNetworkOrderRow,
-  type PartsNetworkQuotationRow,
-  type PartsNetworkRequestRow,
-} from '@/data/repository'
+import { repository, type PartsNetworkMemberRow, type PartsNetworkOrderRow, type PartsNetworkQuotationRow, type PartsNetworkRequestRow } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 
@@ -142,6 +136,13 @@ function seedOrder(patch: Partial<PartsNetworkOrderRow> & { partName: string; me
   ])[0]
 }
 
+/** The figure on a metric card, read from the card itself. */
+function figure(label: string): number {
+  const card = screen.getByRole('group', { name: label })
+  const match = /(\d[\d,]*)/.exec(card.textContent ?? '')
+  return match ? Number(match[1].replace(/,/g, '')) : 0
+}
+
 /** The row a cell's text belongs to. */
 function rowOf(text: string) {
   const row = screen.getByText(text).closest('tr')
@@ -258,6 +259,171 @@ describe('PartsNetworkRequests (fixture build)', () => {
     await screen.findByText('Not Mine To Send')
     expect(screen.queryByRole('button', { name: /Send Request/ })).toBeNull()
     expect(screen.getByText(/may view network requests but not send one/)).toBeInTheDocument()
+  })
+})
+
+describe('Parts Network — past the first page', () => {
+  /* The figures and the lists used to be computed from the page the screen
+   * happened to hold: 25 rows, filtered in the browser. Every count therefore
+   * stopped being true the moment the collection grew past that page, and a
+   * row that sat on page two was simply not there to find. The server counts
+   * and filters already — `direction` and `status` are filterable columns
+   * and the envelope carries the total — so these cases check that the
+   * screens use that answer. */
+
+  it('reports the count the server holds for each figure, not the rows on screen', async () => {
+    await seedRequest({ partName: 'Counted Outgoing', direction: 'outgoing', status: 'open' })
+    await seedRequest({ partName: 'Counted Incoming', direction: 'incoming', status: 'open' })
+
+    renderWithProviders(<PartsNetworkDashboard />, { role: 'procurement' })
+    await screen.findByRole('group', { name: 'Open Requests' })
+
+    /* The same scoped read the figure is built from. */
+    const openOutgoing = await repository.partsNetworkRequests.list({
+      filter: { direction: 'outgoing', status: 'open' },
+      pageSize: 1,
+    })
+    await waitFor(() => expect(figure('Open Requests')).toBe(openOutgoing.page.total))
+
+    const activeMembers = await repository.partsNetworkMembers.list({
+      filter: { status: 'active' },
+      pageSize: 1,
+    })
+    await waitFor(() => expect(figure('Network Members')).toBe(activeMembers.page.total))
+  })
+
+  it('opens the list the figure counts, with the same filter', async () => {
+    renderWithProviders(<PartsNetworkDashboard />, { role: 'procurement' })
+    await screen.findByRole('group', { name: 'Open Requests' })
+    expect(screen.getByRole('link', { name: 'Open Requests' })).toHaveAttribute(
+      'href',
+      '/parts-network/requests?status=open'
+    )
+    expect(screen.getByRole('link', { name: 'View Requests' })).toHaveAttribute(
+      'href',
+      '/parts-network/incoming?status=open'
+    )
+  })
+
+  it('finds an incoming request that sits after 25 outgoing ones', async () => {
+    /* The outgoing requests come first in the source order, so the incoming
+     * one is on page two of the unfiltered collection — and therefore out of
+     * reach of a screen that filters the page it was handed. */
+    for (let i = 0; i < 26; i += 1) {
+      seedRequest({ partName: `Outgoing Before ${i}`, direction: 'outgoing', status: 'open' })
+    }
+    await seedRequest({ partName: 'The Late Incoming One', direction: 'incoming', status: 'open' })
+
+    renderWithProviders(<PartsNetworkIncoming />, { role: 'procurement' })
+    expect(await screen.findByText('The Late Incoming One')).toBeInTheDocument()
+    expect(screen.queryByText('Outgoing Before 0')).not.toBeInTheDocument()
+  })
+
+  it('pages the outgoing requests by the server\'s total, and page two is not page one', async () => {
+    for (let i = 0; i < 30; i += 1) {
+      seedRequest({ partName: `Paged Request ${i}`, direction: 'outgoing', status: 'open' })
+    }
+    const user = userEvent.setup()
+    renderWithProviders(<PartsNetworkRequests />, { role: 'procurement' })
+
+    const total = await repository.partsNetworkRequests.list({
+      filter: { direction: 'outgoing' },
+      pageSize: 1,
+    })
+
+    const pager = await screen.findByRole('navigation', { name: 'Pagination' })
+    /* The pager reports the server's count of the filtered set, not the
+     * number of rows it was given. */
+    await waitFor(() => expect(pager).toHaveTextContent(new RegExp(`of\\s+${total.page.total}`)))
+
+    const firstPage = pager.textContent ?? ''
+    await user.click(within(pager).getByRole('button', { name: /Next/ }))
+    await waitFor(() => expect(pager.textContent ?? '').not.toBe(firstPage))
+    /* The count does not move when the page does. */
+    expect(pager).toHaveTextContent(new RegExp(`of\\s+${total.page.total}`))
+  })
+})
+
+describe('Parts Network — the order figures are the server\'s', () => {
+  it('reports the count the server holds for each order status', async () => {
+    await seedOrder({ partName: 'Counted Placed', memberName: 'Counted Garage', status: 'placed' })
+    await seedOrder({ partName: 'Counted Shipped', memberName: 'Counted Garage', status: 'shipped' })
+
+    renderWithProviders(<PartsNetworkOrders />, { role: 'procurement' })
+    await screen.findByRole('group', { name: 'Orders' })
+
+    const shipped = await repository.partsNetworkOrders.list({
+      filter: { status: 'shipped' },
+      pageSize: 1,
+    })
+    await waitFor(() => expect(figure('In Transit')).toBe(shipped.page.total))
+
+    const placed = await repository.partsNetworkOrders.list({
+      filter: { status: 'placed' },
+      pageSize: 1,
+    })
+    await waitFor(() => expect(figure('Awaiting Dispatch')).toBe(placed.page.total))
+  })
+
+  it('pages the orders by the server\'s total', async () => {
+    for (let i = 0; i < 30; i += 1) {
+      seedOrder({ partName: `Paged Order ${i}`, memberName: 'Paged Garage', status: 'placed' })
+    }
+    const user = userEvent.setup()
+    renderWithProviders(<PartsNetworkOrders />, { role: 'procurement' })
+
+    const total = await repository.partsNetworkOrders.list({ pageSize: 1 })
+    const pager = await screen.findByRole('navigation', { name: 'Pagination' })
+    await waitFor(() => expect(pager).toHaveTextContent(new RegExp(`of\\s+${total.page.total}`)))
+    const firstPage = pager.textContent ?? ''
+    await user.click(within(pager).getByRole('button', { name: /Next/ }))
+    await waitFor(() => expect(pager.textContent ?? '').not.toBe(firstPage))
+  })
+
+  it('does not offer the same transition twice', async () => {
+    await seedOrder({ partName: 'Already Shipped', memberName: 'Shipped Garage', status: 'shipped' })
+    renderWithProviders(<PartsNetworkOrders />, { role: 'procurement' })
+
+    /* A shipped order can be received, not shipped again: the action for a
+     * transition that no longer applies is not offered at all. The server's
+     * own transition rule (`checkTransition('partsNetworkOrder', …)`) refuses
+     * a second application as well — that one is proved in the server suite,
+     * which needs a database. */
+    const row = await waitFor(() => rowOf('Already Shipped'))
+    expect(within(row).getByRole('button', { name: /Mark Received/ })).toBeInTheDocument()
+    expect(within(row).queryByRole('button', { name: /Mark Shipped/ })).toBeNull()
+  })
+})
+
+describe('Parts Network — the partner list', () => {
+  it('finds a partner that sits past the first page', async () => {
+    /* The search is the server's, over every member of this organization —
+     * so a partner past the first page is still findable, which a search
+     * over the page the screen happened to hold could never be. */
+    for (let i = 0; i < 26; i += 1) {
+      seedMember({ name: `Ordinary Partner ${i}`, kind: 'garage', status: 'active' })
+    }
+    await seedMember({ name: 'The Far Partner', kind: 'dealer', status: 'pending' })
+
+    const user = userEvent.setup()
+    renderWithProviders(<PartsSupplyNetwork />, { role: 'procurement' })
+
+    await user.type(screen.getByLabelText('Search partners'), 'Far Partner')
+    expect(await screen.findByText('The Far Partner')).toBeInTheDocument()
+    expect(screen.queryByText('Ordinary Partner 0')).not.toBeInTheDocument()
+  })
+
+  it('narrows the partners by the status the server filters on', async () => {
+    await seedMember({ name: 'Pending Partner', kind: 'garage', status: 'pending' })
+    await seedMember({ name: 'Active Partner', kind: 'garage', status: 'active' })
+
+    const user = userEvent.setup()
+    renderWithProviders(<PartsSupplyNetwork />, { role: 'procurement' })
+    await screen.findByText('Active Partner')
+
+    await user.selectOptions(screen.getByLabelText('Status'), 'pending')
+    await waitFor(() => expect(screen.queryByText('Active Partner')).toBeNull())
+    expect(await screen.findByText('Pending Partner')).toBeInTheDocument()
   })
 })
 

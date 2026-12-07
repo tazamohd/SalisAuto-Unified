@@ -93,6 +93,7 @@ import {
   requirePermission,
 } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
+import { requireAnyPermission } from './workshop-ops/shared'
 import { assertTransition } from '../writers'
 
 const MODULE = 'procurement'
@@ -666,7 +667,14 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
 
   app.post('/procurement/purchase-orders/:id/receive', async (request, reply) => {
     const principal = principalOf(request)
-    requirePermission(principal, MODULE, 'e')
+    /* A receipt is the storekeeper's act, not an order edit: `receiving:e`
+     * books one without opening the rest of `procurement:e`. Reading the
+     * order still needs `procurement:v`, which every receiving role holds. */
+    requireAnyPermission(principal, [
+      [MODULE, 'e'],
+      ['receiving', 'e'],
+    ])
+    requirePermission(principal, MODULE, 'v')
     const parsed = purchaseOrderReceiveBody.safeParse(request.body)
     if (!parsed.success) {
       const issue = parsed.error.issues[0]

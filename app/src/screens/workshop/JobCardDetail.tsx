@@ -184,7 +184,12 @@ export function JobCardDetail() {
     <JobCardHeaderActions
       job={job}
       next={next}
-      canAdvance={can('jobcards', 'e')}
+      /* Both halves of the same question, asked of the move this card is
+       * actually due: whether to draw the action at all, and whether it is
+       * live. `jobcards:e` alone hid it from the front desk even for
+       * `checkin → inspection`, the one move the matrix and the server do
+       * give them (P1-5). */
+      canAdvance={stageController.mayAdvanceTo(next)}
       mayAdvance={stageController.mayAdvance}
       mayDelete={can('jobcards', 'd')}
       busy={stageController.status === 'saving'}

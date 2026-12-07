@@ -11,17 +11,12 @@ import { ACTION_BAR_CLEARANCE, BottomActionBar } from '@/components/shell/Bottom
 import { Money, SummaryRow, parseSar } from '@/components/ui/Money'
 import { EmptyState, Loading } from '@/components/ui/States'
 import { PhoneBoard } from '@/components/shell/BoardPage'
-import {
-  MobileCard,
-  MobileCardHeader,
-  MobileCardRow,
-  MobileList,
-} from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useEntity, type RowOf } from '@/data/useCollection'
 import { useQuery } from '@tanstack/react-query'
-import { estimateOtp, type RepositoryError } from '@/data/repository'
+import { approvalLinks, estimateOtp, RepositoryError, type ApprovalLinkIssued } from '@/data/repository'
+import { useSession } from '@/providers/SessionProvider'
 import {
   fetchEstimateLines,
   isExternalDependency,
@@ -189,6 +184,7 @@ function MissingEstimateLink({ id }: { id?: string }) {
  *  estimate" (nothing to sign). */
 export function CustomerApproval() {
   const { t, rtl, language } = usePreferences()
+  const { can } = useSession()
   const isMobile = useIsMobile()
   const [params] = useSearchParams()
   const estimateId = params.get('estimate') ?? undefined
@@ -196,6 +192,16 @@ export function CustomerApproval() {
   const estimateQuery = useEntity('estimates', estimateId)
   const estimate = estimateQuery.data as Estimate | undefined
   const ref = estimate?._id ?? estimate?.id
+
+  /* The estimate's reference, as the customer reads it out to an advisor — the
+   * `id` of the record that loaded, whichever estimate the link named. A link
+   * may carry the record's ULID instead (the portal's approvals list sends
+   * that), so the reference is read from the record, never echoed from the
+   * URL. Until the record arrives — and if its details fail to arrive, which
+   * leaves the one-time code below live — the id the link carried stands in.
+   * Both layouts draw this one value, so the phone cannot drift from the wide
+   * screen again. */
+  const reference = estimate?.id ?? estimateId
 
   /* The server's own verdict on the id the link carried: "no such estimate"
    * is final, and the link has nothing behind it. Any other failure (a
@@ -232,6 +238,32 @@ export function CustomerApproval() {
    * this estimate and returns its id; verification must name it (DEF-004).
    * Held only for as long as that challenge can still be answered. */
   const [challengeId, setChallengeId] = useState<string | null>(null)
+  const [deliveryChannel, setDeliveryChannel] = useState<'sms' | 'whatsapp'>('whatsapp')
+  const [sendingLink, setSendingLink] = useState(false)
+  const [issuedLink, setIssuedLink] = useState<ApprovalLinkIssued | null>(null)
+  const [linkMessage, setLinkMessage] = useState<string | null>(null)
+
+  async function sendApprovalLink() {
+    if (!approvalLinks || !ref) return
+    setSendingLink(true)
+    setLinkMessage(null)
+    try {
+      setIssuedLink(await approvalLinks.issue(ref, { channel: deliveryChannel }))
+    } catch (cause) {
+      setLinkMessage(cause instanceof RepositoryError ? cause.message : t('Could not send the approval link.'))
+    } finally {
+      setSendingLink(false)
+    }
+  }
+
+  async function copyApprovalLink(url: string) {
+    try {
+      await navigator.clipboard.writeText(url)
+      setLinkMessage(t('Approval link copied.'))
+    } catch {
+      setLinkMessage(t('Could not copy the link. Select it and copy it yourself.'))
+    }
+  }
 
   async function requestCode() {
     if (!estimateOtp || !otpTarget) return
@@ -356,6 +388,53 @@ export function CustomerApproval() {
   const approvalCard = (
     <Card className="p-4">
       <p className="mb-1 font-display text-[13.5px] font-bold text-heading">{t('Authorise the work')}</p>
+
+      {can('estimates', 'e') ? (
+        <div className="mb-3 flex flex-col gap-2.5 rounded-lg bg-inset p-3">
+          <p className="m-0 text-xs leading-relaxed text-body">
+            {t('Send the customer a secure link to review and approve on their own phone. They complete the OTP there, so you do not need to wait with them.')}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="sr-only" htmlFor="approval-link-channel">{t('Send by')}</label>
+            <select
+              id="approval-link-channel"
+              aria-label={t('Send by')}
+              className="h-9 rounded border border-border bg-card px-3 text-[13px] text-heading"
+              value={deliveryChannel}
+              onChange={(event) => setDeliveryChannel(event.target.value === 'sms' ? 'sms' : 'whatsapp')}
+            >
+              <option value="whatsapp">{t('WhatsApp')}</option>
+              <option value="sms">{t('SMS')}</option>
+            </select>
+            <Button size="sm" onClick={() => void sendApprovalLink()} disabled={!approvalLinks || !ref || sendingLink || decided || expired}>
+              <Icon name="Send" size={13} />
+              {t(sendingLink ? 'Sending...' : 'Send approval link')}
+            </Button>
+          </div>
+          {issuedLink ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Input readOnly value={issuedLink.url} dir="ltr" aria-label={t('Approval link')} className="min-w-0 flex-1" />
+              <Button variant="outline" size="sm" onClick={() => void copyApprovalLink(issuedLink.url)}>
+                <Icon name="Copy" size={13} />
+                {t('Copy link')}
+              </Button>
+            </div>
+          ) : null}
+          {!approvalLinks ? (
+            <p className="m-0 text-xs text-muted">{t('Sending an approval link needs the live API.')}</p>
+          ) : null}
+          {issuedLink?.delivery ? (
+            <p role="status" className="m-0 text-xs text-muted">
+              {issuedLink.delivery.outcome === 'accepted'
+                ? t('Sent. The provider accepted the message.')
+                : issuedLink.delivery.outcome === 'sent_mock'
+                  ? t('Sent through the test messaging transport; no real message left the system.')
+                  : t('The message could not be sent. Copy the link and send it yourself.')}
+            </p>
+          ) : null}
+          {linkMessage ? <p role="status" className="m-0 text-xs text-muted">{linkMessage}</p> : null}
+        </div>
+      ) : null}
 
       {decided ? (
         <div
@@ -493,6 +572,19 @@ export function CustomerApproval() {
     return (
       <PhoneBoard
         title="Estimate Approval"
+        /* The reference sits directly under the heading. The phone composition
+         * has no "What we found" block to carry it — the line items are a stack
+         * of cards — and the customer · vehicle line in `Header` truncates at
+         * this width, at its start in Arabic, so a reference appended there is
+         * the part that would be cut off. `MonoId` pins it LTR, so an Arabic
+         * page cannot reorder its segments. The label is read out, not drawn: a
+         * monospaced code under the heading names itself. */
+        subtitle={
+          <>
+            <span className="sr-only">{t('Reference')}</span>
+            <MonoId id={reference ?? ''} />
+          </>
+        }
         actionBar={showBar ? primaryAction : undefined}
       >
         <Header estimate={estimate} />
@@ -535,39 +627,45 @@ export function CustomerApproval() {
             <Loading inline label="Loading line items..." />
           </div>
         ) : lineRows.length ? (
-          <MobileList>
-            {lineRows.map((line) => (
-              <MobileCard key={line.id}>
-                <MobileCardHeader
-                  leading={
-                    <div className="min-w-0">
-                      <span className="block text-[13.5px] font-semibold text-heading">
-                        {rtl ? line.descriptionAr || line.description : line.description}
-                      </span>
-                      {line.partSku ? (
-                        <span className="block font-mono text-[11px] text-muted" dir="ltr">
-                          {line.partSku}
-                        </span>
-                      ) : null}
-                    </div>
-                  }
-                  trailing={
-                    <span className="flex flex-shrink-0 items-center rounded-lg bg-blue-tint p-1.5 text-blue-ink">
-                      <Icon name={line.kind === 'labour' ? 'Clock' : 'Package'} size={13} />
+          /* `C07-Approve` in the customer-flow canvas: one card per line, the
+           * work on the start side and its price on the end. The board's
+           * per-line approve toggles are left out — the server approves or
+           * declines the estimate as a whole, behind the one-time code below,
+           * so a toggle here would record nothing. */
+          <>
+            <p className="m-0 text-[13px] leading-5 text-muted">
+              {t('Review the work below. Nothing is done until you approve the estimate.')}
+            </p>
+            <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+              {lineRows.map((line) => (
+                <li key={line.id} className="flex items-start gap-3 rounded-xl border border-border bg-card p-3.5">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="text-[15px] font-bold text-heading">
+                      {rtl ? line.descriptionAr || line.description : line.description}
                     </span>
-                  }
-                />
-                <MobileCardRow
-                  label={t('Quantity')}
-                  value={<span className="font-mono">{line.qty}</span>}
-                />
-                <MobileCardRow
-                  label={t('Unit price')}
-                  value={<Money sar={line.unitPriceHalalas / 100} className="text-[12.5px] text-heading" />}
-                />
-              </MobileCard>
-            ))}
-          </MobileList>
+                    {line.partSku ? (
+                      <span className="font-mono text-xs text-muted" dir="ltr">
+                        {line.partSku}
+                      </span>
+                    ) : null}
+                    <span className="inline-flex items-center gap-1 self-start rounded-full bg-blue-tint px-2.5 py-0.5 text-[11px] font-semibold text-blue-ink">
+                      <Icon name={line.kind === 'labour' ? 'Clock' : 'Package'} size={12} />
+                      {t(line.kind === 'labour' ? 'Labour' : 'Part')}
+                    </span>
+                  </div>
+                  <div className="flex flex-shrink-0 flex-col items-end gap-1 text-end">
+                    <Money sar={line.unitPriceHalalas / 100} className="font-mono text-sm font-semibold text-heading" />
+                    <span className="text-xs text-muted">
+                      {t('Quantity')}{' '}
+                      <span dir="ltr" className="font-mono">
+                        {line.qty}
+                      </span>
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
           <Card className="p-6">
             <EmptyState
@@ -608,7 +706,7 @@ export function CustomerApproval() {
             <div className="flex items-start justify-between gap-3 border-0 border-b border-solid border-border p-3.5">
               <div>
                 <p className="font-display text-[15px] font-bold text-heading">{t('What we found')}</p>
-                <p className="m-0 mt-0.5"><MonoId id={estimate?.id ?? estimateId ?? ''} /></p>
+                <p className="m-0 mt-0.5"><MonoId id={reference ?? ''} /></p>
                 <p className="mt-1 text-xs text-muted">
                   {t('The work your advisor recommends, with the reason for each.')}
                 </p>

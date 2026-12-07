@@ -10,11 +10,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import * as T from '../../app/src/data/generated/tables'
 import {
   createHttpRepository,
-  mockRepository,
   setAccessTokenProvider,
   type CollectionKey,
   type Repository,
 } from '../../app/src/data/repository'
+import { mockRepository } from '../../app/src/data/repository/mock'
 import { SEED_COHERENCE_EXTRAS } from '../scripts/seed'
 import { startHarness, type Harness } from './harness'
 

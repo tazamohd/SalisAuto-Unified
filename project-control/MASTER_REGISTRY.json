@@ -1,40 +1,40 @@
 {
-  "generatedAt": "2026-11-29",
+  "generatedAt": "2026-12-01",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 473,
-    "product": 412,
+    "capabilities": 471,
+    "product": 410,
     "referenceOnly": 28,
     "externalDependency": 33,
-    "rendered": 473,
+    "rendered": 471,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 359,
-    "e2eCovered": 473,
-    "contentAsserted": 473,
+    "dataBacked": 357,
+    "e2eCovered": 471,
+    "contentAsserted": 471,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 349,
-    "hasErrorState": 343,
-    "hasEmptyState": 353,
-    "hasSuccessState": 97,
-    "axeSwept": 473,
+    "hasLoadingState": 347,
+    "hasErrorState": 341,
+    "hasEmptyState": 351,
+    "hasSuccessState": 95,
+    "axeSwept": 471,
     "successStateOwed": 0,
-    "tabletVerified": 473,
-    "arabicVerified": 473,
+    "tabletVerified": 471,
+    "arabicVerified": 471,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
-    "goldenPathsPassing": 20,
-    "goldenPathsFailing": 3,
+    "goldenPathsPassing": 23,
+    "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 80,
-    "crudRead": 237,
-    "crudUpdate": 76,
-    "crudDelete": 53,
+    "crudCreate": 74,
+    "crudRead": 234,
+    "crudUpdate": 75,
+    "crudDelete": 47,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
     "productionReady": 321
@@ -2300,7 +2300,7 @@
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -3111,6 +3111,7 @@
       "dataBacked": true,
       "dataSource": [
         "estimates",
+        "estimates/:id/issue-approval-link",
         "estimates/:id/request-approval-otp",
         "estimates/:id/verify-approval-otp"
       ],
@@ -3630,8 +3631,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "customers",
-        "customers/reports/summary"
+        "customers"
       ],
       "crud": {
         "create": true,
@@ -3857,20 +3857,14 @@
       "dataSource": [
         "appointments",
         "customers",
-        "declinedJobs",
-        "departments",
         "employees",
         "estimates",
         "invoices",
         "jobs",
         "leads",
         "leaveRequests",
-        "opportunities",
         "parts",
-        "purchaseOrders",
-        "requisitions",
-        "suppliers",
-        "technicians"
+        "requisitions"
       ],
       "crud": {
         "create": false,
@@ -4227,7 +4221,7 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "DONE",
+      "successState": "N/A",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
@@ -4238,7 +4232,7 @@
       "crud": {
         "create": false,
         "read": true,
-        "update": true,
+        "update": false,
         "delete": false
       },
       "approval": false,
@@ -5817,7 +5811,6 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "daily-close",
         "invoices",
         "invoices/summary",
         "jobs"
@@ -11427,7 +11420,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -15888,10 +15881,10 @@
         "workshop/check-in-policy"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
         "update": true,
-        "delete": true
+        "delete": false
       },
       "approval": false,
       "export": false,
@@ -15968,10 +15961,10 @@
         "invoices"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
         "update": true,
-        "delete": true
+        "delete": false
       },
       "approval": false,
       "export": false,
@@ -16048,7 +16041,7 @@
         "create": true,
         "read": true,
         "update": true,
-        "delete": true
+        "delete": false
       },
       "approval": false,
       "export": false,
@@ -16122,10 +16115,10 @@
         "inspectionMedia"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
         "update": true,
-        "delete": true
+        "delete": false
       },
       "approval": false,
       "export": false,
@@ -16191,7 +16184,7 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "DONE",
+      "successState": "N/A",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
@@ -16201,10 +16194,10 @@
         "technicians"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
-        "update": true,
-        "delete": true
+        "update": false,
+        "delete": false
       },
       "approval": false,
       "export": false,
@@ -16347,17 +16340,17 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "DONE",
+      "successState": "N/A",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "invoices"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
-        "update": true,
-        "delete": true
+        "update": false,
+        "delete": false
       },
       "approval": false,
       "export": false,
@@ -16680,7 +16673,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -17110,156 +17103,6 @@
       "performanceTest": false,
       "inNav": true,
       "status": "PRODUCTION_READY",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": []
-    },
-    {
-      "screenId": "D-Technician-Portal-Job-Timer",
-      "name": "Technician-Portal-Job-Timer",
-      "title": "Technician-Portal-Job-Timer",
-      "route": "/technician-portal-job-timer",
-      "surface": "app",
-      "shell": "AppShell",
-      "module": "timeclock",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcex",
-        "technician:vc",
-        "hr:vex",
-        "superadmin:v",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "workshop",
-      "owner": "08",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
-      "successState": "N/A",
-      "accessibility": "DONE",
-      "dataBacked": true,
-      "dataSource": [
-        "job-timer/current",
-        "job-timer/pause",
-        "job-timer/reasons",
-        "job-timer/resume",
-        "job-timer/start",
-        "job-timer/stop",
-        "jobs"
-      ],
-      "crud": {
-        "create": false,
-        "read": true,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": false,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": true,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": false,
-      "status": "DATA_BACKED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": []
-    },
-    {
-      "screenId": "D-Supervisor-Job-Timer-Approvals",
-      "name": "Supervisor-Job-Timer-Approvals",
-      "title": "Supervisor-Job-Timer-Approvals",
-      "route": "/supervisor-job-timer-approvals",
-      "surface": "app",
-      "shell": "AppShell",
-      "module": "timeclock",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vcex",
-        "technician:vc",
-        "hr:vex",
-        "superadmin:v",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "workshop",
-      "owner": "08",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "Staff screen routed from a `*_ROUTES` table in routes/index.tsx; it has no design or feature-map entry.",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
-      "successState": "N/A",
-      "accessibility": "DONE",
-      "dataBacked": true,
-      "dataSource": [
-        "job-timer/pauses/:id/approve",
-        "job-timer/pauses/:id/reject",
-        "job-timer/pauses/pending"
-      ],
-      "crud": {
-        "create": false,
-        "read": false,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": false,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": true,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": false,
-      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
@@ -18452,7 +18295,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -22222,7 +22065,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -22525,7 +22368,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -23121,7 +22964,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -23194,7 +23037,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -23560,7 +23403,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -23635,7 +23478,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -23708,7 +23551,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -23782,7 +23625,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -23855,7 +23698,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -23928,7 +23771,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -24001,7 +23844,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -24074,7 +23917,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -24219,7 +24062,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -24292,7 +24135,7 @@
       "permissions": [
         "owner:vcedax",
         "manager:vcax",
-        "parts:vce",
+        "parts:vc",
         "accountant:vax",
         "procurement:vcedax",
         "supplier:v",
@@ -24629,7 +24472,7 @@
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -26380,7 +26223,8 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
-        "invoices"
+        "invoices",
+        "portal/customer/summary"
       ],
       "crud": {
         "create": false,
@@ -27533,7 +27377,7 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
@@ -27542,7 +27386,7 @@
       "crud": {
         "create": false,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,
@@ -27604,7 +27448,7 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "N/A",
+      "successState": "DONE",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
@@ -27613,7 +27457,7 @@
       "crud": {
         "create": false,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,
@@ -27748,14 +27592,14 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "DONE",
+      "successState": "N/A",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "leaveRequests"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
         "update": false,
         "delete": false
@@ -29528,6 +29372,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "equipment-warranties/summary",
         "equipmentWarranties"
       ],
       "crud": {

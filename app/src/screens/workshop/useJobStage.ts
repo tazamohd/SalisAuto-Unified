@@ -7,7 +7,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, useRecord } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { RepositoryError, isRefusal, transitionFailureMessage, transitionJob, type TransitionOdometer } from './api'
-import { railLabelFor, type JobRow, type JobStage } from './stages'
+import { nextStageOf, railLabelFor, type JobRow, type JobStage } from './stages'
 
 /** What every stage screen in the workshop loop shares.
  *
@@ -47,9 +47,19 @@ export interface JobStageValue {
   /** False when the screen was opened with no `?id=`: the card shown is only
    *  the first one, so nothing may be saved against it. */
   chosen: boolean
-  /** The client's half of the permission check. The server re-checks; this only
-   *  decides what the screen offers (§36). */
+  /** The client's half of the permission check, for the move this card is
+   *  actually due (`nextStageOf` its stage). The server re-checks; this only
+   *  decides what the screen offers (§36).
+   *
+   *  Per target, because the grant differs per target: see `mayAdvanceTo`,
+   *  whose grant this is, and the two conditions no grant can supply — a card
+   *  named in the URL, and a build with a server behind it. */
   mayAdvance: boolean
+  /** Whether this person's *role* may ask for one named move, by the same rule
+   *  the server applies in `POST /jobs/:id/transition`. The grant alone: a
+   *  screen that draws an action only for the roles that hold it, and relies on
+   *  `mayAdvance` for whether it is live, asks this. */
+  mayAdvanceTo: (to: JobStage | undefined) => boolean
   /** Requests the move. Resolves true only when the server persisted it. */
   advance: (
     to: JobStage,
@@ -133,6 +143,36 @@ export function useJobStage(): JobStageValue {
     [client, job, navigate, requested, rtl, t, toast]
   )
 
+  /** The grant `POST /jobs/:id/transition` requires for one named move.
+   *
+   *  A mirror of the route's own branch, not a guess at it: the moves out of
+   *  QC and to closed are *approvals* (`jobcards:a` — the QC inspector holds
+   *  `a` without `e`), completing the check-in the front desk opened is the
+   *  *intake* act (`jobcards:c`, P1-5), and every other move edits the work
+   *  (`jobcards:e`).
+   *
+   *  The check-in carve-out is held to a card actually sitting at `checkin`,
+   *  exactly as the route holds it (`before.stage !== 'checkin'` →
+   *  `jobcards:e`): the stage graph also allows `estimate → inspection`,
+   *  sending a priced quote back for another look, which is not intake.
+   *
+   *  One boolean per target because the grants differ per target. A single
+   *  `e || a` — what this hook used to return — was wrong in both directions:
+   *  it offered the QC inspector buttons for moves the server refuses, and it
+   *  told the receptionist "your role does not hold edit on job cards" over a
+   *  disabled «Complete Check-In», which is the one move that *is* theirs.
+   *  The matrix gives `frontdesk` `vc` on `jobcards` and the server has
+   *  accepted `c` for this move since P1-5; only the screen had not caught up,
+   *  so a real receptionist could not complete a check-in at all. */
+  const mayAdvanceTo = (to: JobStage | undefined): boolean => {
+    if (!to) return false
+    if (to === 'delivery' || to === 'closed') return can('jobcards', 'a')
+    if (to === 'inspection' && job?.stage === 'checkin') {
+      return can('jobcards', 'c') || can('jobcards', 'e')
+    }
+    return can('jobcards', 'e')
+  }
+
   return {
     job,
     loading: jobs.isLoading,
@@ -143,11 +183,9 @@ export function useJobStage(): JobStageValue {
     error,
     errorField,
     refused,
-    // `POST /jobs/:id/transition` takes `jobcards:e`, or `a` for the moves out
-    // of QC and to closed — the QC inspector holds `a` without `e`. Screens
-    // that edit the card check `e` themselves; the server re-checks each move.
     chosen: Boolean(requested),
-    mayAdvance: (can('jobcards', 'e') || can('jobcards', 'a')) && isLive && Boolean(requested),
+    mayAdvance: mayAdvanceTo(nextStageOf(job?.stage)) && isLive && Boolean(requested),
+    mayAdvanceTo,
     advance,
     dismissError: () => {
       setError(null)

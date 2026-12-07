@@ -12,7 +12,7 @@
 
 # Domain — Identity and access
 
-**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-11-29
+**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-11-30
 
 ## Purpose and scope
 
@@ -40,13 +40,13 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/auth/forgot-password` | — | explicit | — | 3 |
 | GET | `/api/v1/auth/invite/:token` | — | explicit | — | 7 |
 | POST | `/api/v1/auth/invite/:token/accept` | — | explicit | — | 5 |
-| POST | `/api/v1/auth/login` | — | explicit | — | 20 |
-| POST | `/api/v1/auth/logout` | — | explicit | — | 3 |
-| GET | `/api/v1/auth/me` | — | explicit | — | 13 |
-| PATCH | `/api/v1/auth/me` | — | explicit | — | 8 |
+| POST | `/api/v1/auth/login` | — | explicit | — | 23 |
+| POST | `/api/v1/auth/logout` | — | explicit | — | 4 |
+| GET | `/api/v1/auth/me` | — | explicit | — | 17 |
+| PATCH | `/api/v1/auth/me` | — | explicit | — | 11 |
 | GET | `/api/v1/auth/providers` | — | explicit | — | 5 |
-| POST | `/api/v1/auth/refresh` | — | explicit | — | 14 |
-| POST | `/api/v1/auth/register` | — | explicit | — | 4 |
+| POST | `/api/v1/auth/refresh` | — | explicit | — | 16 |
+| POST | `/api/v1/auth/register` | — | explicit | — | 5 |
 | POST | `/api/v1/auth/request-otp` | — | explicit | — | 7 |
 | POST | `/api/v1/auth/reset-password` | — | explicit | — | 4 |
 | GET | `/api/v1/auth/sessions` | — | explicit | — | 3 |

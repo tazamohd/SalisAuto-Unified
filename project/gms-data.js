@@ -474,7 +474,7 @@ export const PERMS={
  customers:      {owner:"vcedax",manager:"vcedx",advisor:"vce",technician:"v",qc:"",parts:"",accountant:"vx",hr:"",frontdesk:"vce",callcenter:"vce",procurement:"",superadmin:"v",test:"vcedax"},
  vehicles:       {owner:"vcedax",manager:"vcedx",advisor:"vce",technician:"v",qc:"v",parts:"",accountant:"v",frontdesk:"vce",callcenter:"v",customer:"v",superadmin:"v",test:"vcedax"},
  inventory:      {owner:"vcedax",manager:"vcedax",advisor:"v",technician:"v",qc:"",parts:"vcedax",accountant:"vx",procurement:"vcex",superadmin:"v",test:"vcedax"},
- procurement:    {owner:"vcedax",manager:"vcax",advisor:"",technician:"",qc:"",parts:"vce",accountant:"vax",procurement:"vcedax",supplier:"v",superadmin:"v",test:"vcedax"},
+ procurement:    {owner:"vcedax",manager:"vcax",advisor:"",technician:"",qc:"",parts:"vc",accountant:"vax",procurement:"vcedax",supplier:"v",superadmin:"v",test:"vcedax"},
  invoices:       {owner:"vcedax",manager:"vceax",advisor:"vc",technician:"",qc:"",parts:"",accountant:"vcedax",frontdesk:"vc",callcenter:"v",customer:"v",superadmin:"v",test:"vcedax"},
  payments:       {owner:"vcedax",manager:"vcax",advisor:"vc",technician:"",qc:"",parts:"",accountant:"vcedax",frontdesk:"vc",callcenter:"",superadmin:"v",test:"vcedax"},
  accounting:     {owner:"vax",manager:"vx",accountant:"vcedax",superadmin:"v",test:"vcedax"},
@@ -541,7 +541,8 @@ export const PERMS={
  // d = end; nothing reads e/a/x. "test" carries the full set like every other
  // column and still cannot use it — the server also requires the "platform"
  // data scope, which only superadmin has.
- impersonation:  {superadmin:"vcd",test:"vcedax"}
+ impersonation:  {superadmin:"vcd",test:"vcedax"},
+ receiving:      {owner:"vcedax",superadmin:"v",parts:"ve",procurement:"vcedax",test:"vcedax"}
 };
 
 // screen -> module

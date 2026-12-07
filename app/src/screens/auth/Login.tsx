@@ -18,7 +18,7 @@ import { destinationFor } from '@/data/rbac'
 import { BrandLogo, BrandLogoOnNavy } from '@/components/shell/BrandLogo'
 import { AuthBrandPanel, BrandFeature } from './AuthBrandPanel'
 import { EnglishPair } from './EnglishPair'
-import { emailFromState, storedRegion } from './firstRun'
+import { emailFromState, returnPathFromState, storedRegion } from './firstRun'
 import { OtpChannelPicker, firstOffered, useOtpChannels } from './OtpChannelPicker'
 
 /** The ways a sign-in code can reach a phone. */
@@ -109,6 +109,11 @@ export function Login() {
 
   const [method, setMethod] = useState<Method>('email')
   const [email, setEmail] = useState(() => emailFromState(location.state) ?? '')
+  /* Where the reader was before they were asked to sign in — the page a
+   * session expired on, or the protected page they were refused. Read once,
+   * because it is decided by the route that sent them here and does not
+   * change while this screen is open. Only an internal route is carried. */
+  const [returnTo] = useState(() => returnPathFromState(location.state))
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [remember, setRemember] = useState(true)
@@ -205,7 +210,7 @@ export function Login() {
       navigate('/force-password-change', { replace: true })
       return
     }
-    navigate(destinationFor(result.role), { replace: true })
+    navigate(returnTo ?? destinationFor(result.role), { replace: true })
   }
 
   async function sendPhoneCode() {
@@ -255,7 +260,7 @@ export function Login() {
       navigate('/force-password-change', { replace: true })
       return
     }
-    navigate(destinationFor(result.role), { replace: true })
+    navigate(returnTo ?? destinationFor(result.role), { replace: true })
   }
 
   /** Arrow keys move between the two tabs (WAI-ARIA tabs pattern). */
@@ -272,7 +277,7 @@ export function Login() {
   return (
     <div className="flex min-h-viewport flex-wrap bg-page font-ui text-body">
       {isMobile ? (
-        <header className="flex w-full flex-col gap-4 bg-sidebar px-4 pb-6 pt-[calc(1rem+var(--safe-top))] text-on-navy">
+        <header className="flex w-full flex-col gap-4 bg-salis-navy px-4 pb-16 pt-[calc(1rem+var(--safe-top))] text-on-navy">
           <div className="flex items-center justify-between gap-3">
             <BrandLogoOnNavy className="h-auto w-[112px]" />
             <span className="flex gap-2">
@@ -304,9 +309,19 @@ export function Login() {
 
       <main
         id="main-content"
-        className="flex flex-[1_1_560px] flex-col items-center justify-center px-4 pb-[calc(2rem+var(--safe-bottom))] pt-[calc(2rem+var(--safe-top))] desktop:px-6 desktop:py-12"
+        className={cn(
+          'flex flex-[1_1_560px] flex-col items-center px-4 pb-[calc(2rem+var(--safe-bottom))] desktop:px-6 desktop:py-12',
+          isMobile ? 'justify-start' : 'justify-center pt-[calc(2rem+var(--safe-top))]'
+        )}
       >
-        <div className="flex w-full max-w-[440px] flex-col gap-6">
+        {/* `C01-SignIn` in the customer-flow canvas: on a phone the form is a
+            card riding over the navy hero's lower edge. */}
+        <div
+          className={cn(
+            'flex w-full max-w-[440px] flex-col gap-6',
+            isMobile && '-mt-10 rounded-2xl border border-border bg-card p-5 shadow-lg'
+          )}
+        >
           {isMobile ? null : (
           <div className="flex items-center justify-between gap-3">
             <BrandLogo className="h-auto w-[128px]" />
@@ -466,6 +481,7 @@ export function Login() {
                       onChange={(event) => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))}
                       onBlur={() => setPhoneTouched(true)}
                       icon={<Icon name="KeyRound" size={20} />}
+                      className="text-center font-mono text-xl font-semibold tracking-[0.5em]"
                       dir="ltr"
                     />
                     {shownPhoneError ? (

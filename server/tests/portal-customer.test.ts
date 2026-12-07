@@ -14,6 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { and, eq, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { FastifyInstance } from 'fastify'
+import { portalCustomerSummaryCounts } from '@salis/contract'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
 import { customers, jobCards, users, vehicles, appointments, invoices } from '../src/db/schema'
@@ -26,6 +27,9 @@ let admin: DbHandle
 
 const ahmed = { customerId: '', userId: '', vehicleId: '', finishedJobId: '', openJobId: '' }
 const fatima = { customerId: '', userId: '', finishedJobId: '' }
+/* A third customer of the same workshop, with a portal login and no invoice
+ * at all — the customer the Payments screen must answer with real zeros. */
+const nour = { customerId: ulid(), userId: ulid() }
 
 async function asPlatform<T>(fn: Parameters<typeof withAuthPlane<T>>[1]): Promise<T> {
   return withAuthPlane(admin.db, fn)
@@ -86,6 +90,27 @@ beforeAll(async () => {
       customerId: fatima.customerId,
     }),
   )
+  await asPlatform((tx) =>
+    tx.insert(customers).values({
+      id: nour.customerId,
+      orgId: SEED.orgId,
+      branchId: SEED.mainBranchId,
+      name: 'Nour Al-Qahtani',
+      phone: '+966590000009',
+      email: 'nour.portal@example.sa',
+    }),
+  )
+  await asPlatform((tx) =>
+    tx.insert(users).values({
+      id: nour.userId,
+      orgId: SEED.orgId,
+      branchId: SEED.mainBranchId,
+      email: 'nour.portal@example.sa',
+      name: 'Nour Al-Qahtani',
+      role: 'customer',
+      customerId: nour.customerId,
+    }),
+  )
 
   const [vehicle] = await asPlatform((tx) =>
     tx.select({ id: vehicles.id }).from(vehicles).where(eq(vehicles.customerId, ahmed.customerId)).limit(1),
@@ -119,6 +144,7 @@ function call(method: 'GET' | 'POST' | 'PATCH' | 'PUT', url: string, bearer: str
 
 const asAhmed = () => harness.token('customer', { customerId: ahmed.customerId, sub: ahmed.userId, name: 'Ahmed Al-Rashid' })
 const asFatima = () => harness.token('customer', { customerId: fatima.customerId, sub: fatima.userId, name: 'Fatima Al-Zahrani' })
+const asNour = () => harness.token('customer', { customerId: nour.customerId, sub: nour.userId, name: 'Nour Al-Qahtani' })
 /** A customer of the neighbouring organization — claiming Ahmed's customer id,
  *  which is the strongest version of the cross-tenant attempt. */
 const asNeighbour = () =>
@@ -481,6 +507,25 @@ describe('summary (Portal Dashboard)', () => {
     expect(hers.jobs.map((j) => j.id)).not.toContain(ahmed.openJobId)
   })
 
+  /* F-120: the Payments screen's tiles (invoices held, paid to date, settled)
+   * are counted over the customer's whole ledger in SQL, not over a page. */
+  it('counts the caller’s invoices, paid total and settled invoices on the server', async () => {
+    const expected = (await asPlatform((tx) =>
+      tx.execute(sql`select count(*)::int as total,
+                            coalesce(sum(paid_halalas), 0)::bigint as paid,
+                            count(*) filter (where status in ('paid','credited'))::int as settled
+                       from invoices
+                      where customer_id = ${ahmed.customerId} and deleted_at is null`),
+    )) as unknown as { total: number; paid: string; settled: number }[]
+    const body = (await call('GET', '/portal/customer/summary', await asAhmed())).json() as {
+      counts: { invoicesTotal: number; paidHalalas: number; invoicesSettled: number }
+    }
+    expect(body.counts.invoicesTotal).toBe(Number(expected[0]!.total))
+    expect(body.counts.paidHalalas).toBe(Number(expected[0]!.paid))
+    expect(body.counts.invoicesSettled).toBe(Number(expected[0]!.settled))
+    expect(body.counts.invoicesTotal).toBeGreaterThan(0)
+  })
+
   /* Codex review: the dashboard summed `total − paid` while every invoice and
    * payment surface owes `total − paid − credit_applied` (drizzle/0032). An
    * invoice partly settled by an issued credit note overstated the balance. */
@@ -523,5 +568,162 @@ describe('summary (Portal Dashboard)', () => {
     )) as unknown as { n: number }[]
     expect(n!.n).toBeLessThanOrEqual(1)
     void invoices
+  })
+})
+
+/* F-120 — the customer app's Payments screen. Its Total Paid and invoice
+ *  counts used to be a browser sum of the page of invoice cards, so a customer
+ *  with more than one page of invoices was shown a total that quietly stopped
+ *  at row 25. The four figures now come from this summary, each one aggregate
+ *  over every invoice `r_self` lets the caller see, and from nothing else. */
+describe('summary (Customer App Payments, F-120)', () => {
+  /** One fixture invoice. `credited` / `applied` are credit-note amounts:
+   *  they lower the balance, but they are not money the customer paid. */
+  interface Spec {
+    status: string
+    total: number
+    paid: number
+    credited?: number
+    applied?: number
+  }
+
+  interface Figures {
+    invoicesTotal: number
+    invoicesSettled: number
+    invoicesOutstanding: number
+    paidHalalas: number
+  }
+
+  const SETTLED = ['paid', 'credited']
+  const OUTSTANDING = ['unpaid', 'partial', 'overdue']
+
+  /* Every status the table knows, so the counts are asked about drafts and
+   * ZATCA states as well as about paid and unpaid ones. */
+  const CYCLE: readonly Spec[] = [
+    { status: 'paid', total: 10_000, paid: 10_000 },
+    { status: 'partial', total: 12_000, paid: 3_000, credited: 2_000, applied: 2_000 },
+    { status: 'unpaid', total: 8_000, paid: 0 },
+    { status: 'overdue', total: 9_000, paid: 0 },
+    { status: 'credited', total: 15_000, paid: 0, credited: 15_000, applied: 15_000 },
+    { status: 'draft', total: 7_000, paid: 0 },
+    { status: 'cancelled', total: 6_000, paid: 0 },
+    { status: 'pending_clearance', total: 11_000, paid: 0 },
+    { status: 'rejected', total: 5_000, paid: 0 },
+  ]
+  /* Ahmed's: sixty, well past the 25 rows one page of `GET /invoices` holds. */
+  const MINE: readonly Spec[] = Array.from({ length: 60 }, (_, i) => ({
+    ...CYCLE[i % CYCLE.length]!,
+    total: CYCLE[i % CYCLE.length]!.total + i,
+  }))
+  /* Fatima's: amounts of their own, so one of hers landing in Ahmed's figures
+   * could not hide inside a total that happened to match. */
+  const HERS: readonly Spec[] = [
+    { status: 'paid', total: 20_000, paid: 20_000 },
+    { status: 'paid', total: 30_000, paid: 30_000 },
+    { status: 'unpaid', total: 40_000, paid: 0 },
+    { status: 'draft', total: 1_000, paid: 0 },
+  ]
+
+  /** What the summary must answer for exactly these invoices and no others. */
+  function figures(specs: readonly Spec[]): Figures {
+    return {
+      invoicesTotal: specs.length,
+      invoicesSettled: specs.filter((s) => SETTLED.includes(s.status)).length,
+      invoicesOutstanding: specs.filter((s) => OUTSTANDING.includes(s.status)).length,
+      paidHalalas: specs.reduce((sum, s) => sum + s.paid, 0),
+    }
+  }
+
+  function plus(a: Figures, b: Figures): Figures {
+    return {
+      invoicesTotal: a.invoicesTotal + b.invoicesTotal,
+      invoicesSettled: a.invoicesSettled + b.invoicesSettled,
+      invoicesOutstanding: a.invoicesOutstanding + b.invoicesOutstanding,
+      paidHalalas: a.paidHalalas + b.paidHalalas,
+    }
+  }
+
+  /** The invoices for one customer, under codes nothing else uses. */
+  async function addInvoices(customerId: string, customerName: string, code: string, specs: readonly Spec[]): Promise<void> {
+    await asPlatform((tx) =>
+      tx.insert(invoices).values(
+        specs.map((spec, index) => ({
+          id: ulid(),
+          orgId: SEED.orgId,
+          branchId: SEED.mainBranchId,
+          code: `${code}-${index}`,
+          customerId,
+          customerName,
+          dueDate: '2030-01-31',
+          status: spec.status,
+          totalHalalas: spec.total,
+          paidHalalas: spec.paid,
+          creditedHalalas: spec.credited ?? 0,
+          creditAppliedHalalas: spec.applied ?? 0,
+          /* `invoices_pending_clearance_is_standard` (drizzle/0047): a
+           * document waiting on, or refused by, ZATCA is a standard one. */
+          ...(spec.status === 'pending_clearance' || spec.status === 'rejected' ? { zatcaProfile: 'standard' } : {}),
+        })),
+      ),
+    )
+  }
+
+  /** The four figures as the server answers them. The whole `counts` object
+   *  is read through the contract first, so a field the route stops sending,
+   *  or sends as something other than a whole number of halalas, fails here
+   *  and not in a screen. */
+  async function figuresOnServer(bearer: string): Promise<Figures> {
+    const response = await call('GET', '/portal/customer/summary', bearer)
+    expect(response.statusCode, response.body).toBe(200)
+    const parsed = portalCustomerSummaryCounts.safeParse((response.json() as { counts: unknown }).counts)
+    if (!parsed.success) throw new Error(JSON.stringify(parsed.error.issues))
+    return {
+      invoicesTotal: parsed.data.invoicesTotal,
+      invoicesSettled: parsed.data.invoicesSettled,
+      invoicesOutstanding: parsed.data.invoicesOutstanding,
+      paidHalalas: parsed.data.paidHalalas,
+    }
+  }
+
+  /* What each customer already had before this block added anything: the
+   * file's earlier tests leave invoices behind, and the figures are asserted
+   * as "the baseline plus these", never as a number picked to fit. */
+  let baseline: { mine: Figures; hers: Figures }
+
+  it('covers every invoice the caller owns, past the first page of the list', async () => {
+    const mine = await asAhmed()
+    const hers = await asFatima()
+    baseline = { mine: await figuresOnServer(mine), hers: await figuresOnServer(hers) }
+    await addInvoices(ahmed.customerId, 'Ahmed Al-Rashid', 'PORTAL-INV-PAGE-A', MINE)
+
+    const after = await figuresOnServer(mine)
+    expect(after).toEqual(plus(baseline.mine, figures(MINE)))
+
+    /* The page of cards the screen lists stops at 25 rows. The totals reach
+     * every row that list would page through, and none that it would not. */
+    const page = (await call('GET', '/invoices', mine)).json() as { rows: unknown[]; page: { total: number } }
+    expect(page.rows).toHaveLength(25)
+    expect(after.invoicesTotal).toBe(page.page.total)
+    expect(after.invoicesTotal).toBeGreaterThan(page.rows.length)
+  })
+
+  it('counts none of another customer’s invoices, in either direction', async () => {
+    const mine = await asAhmed()
+    const hers = await asFatima()
+    await addInvoices(fatima.customerId, 'Fatima Al-Zahrani', 'PORTAL-INV-PAGE-F', HERS)
+
+    /* Ahmed's figures did not move when Fatima's invoices landed, and are his
+     * own sixty and nothing else; Fatima's are her four, and not one of his. */
+    expect(await figuresOnServer(mine)).toEqual(plus(baseline.mine, figures(MINE)))
+    expect(await figuresOnServer(hers)).toEqual(plus(baseline.hers, figures(HERS)))
+  })
+
+  it('answers a customer with no invoices with real zeros, not nulls', async () => {
+    expect(await figuresOnServer(await asNour())).toEqual({
+      invoicesTotal: 0,
+      invoicesSettled: 0,
+      invoicesOutstanding: 0,
+      paidHalalas: 0,
+    })
   })
 })

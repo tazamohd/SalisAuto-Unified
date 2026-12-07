@@ -14,7 +14,6 @@ import type {
 } from './rows'
 import type { Repository } from './collections'
 import { createRepairCasesApi, type RepairCasesApi } from './apis-repair-cases'
-import { DEFAULT_PAGE_SIZE } from './mock'
 import { request } from './http'
 import {
   type ApprovalLinksApi,
@@ -843,5 +842,3 @@ export const isLive: boolean = httpRepository !== null
 export async function createRepository(): Promise<Repository> {
   return repository
 }
-
-export { DEFAULT_PAGE_SIZE }

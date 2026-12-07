@@ -8,7 +8,7 @@ import { StatusBadge, ServiceBadge } from '@/components/ui/Badge'
 import { EmptyState, ErrorState, Loading, Skeleton } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection } from '@/data/useCollection'
+import { useCollection, useWholeCollection } from '@/data/useCollection'
 import type { TimeClockEntryRow } from '@/data/repository'
 import { railIndexFor, railLabelFor, type JobRow } from '@/screens/workshop/stages'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
@@ -34,12 +34,18 @@ export function TechnicianPortal() {
   const { userName, roleLabel, can } = useSession()
   const isMobile = useIsMobile()
 
-  const jobs = useCollection('jobs')
+  /* The technician's whole queue, not the API's default page of 25 rows. The
+   * header counts are the technician's own counts — assigned, in progress,
+   * completed — and a job past row 25 was on the server and missing from
+   * them, so a technician with a busy week was told they had fewer jobs than
+   * they did. `useWholeCollection` reads the pages until one comes back
+   * short, so the counts and the queue are the same set. */
+  const jobs = useWholeCollection('jobs')
   /* The QC inspector holds `portaltech` but not `appointments`, so for them the
    * read would only ever 403 and paint an error over a working portal. Asked
    * only of a role that may read it; otherwise the schedule is left out. */
   const mayReadSchedule = can('appointments', 'v')
-  const appointments = useCollection('appointments', undefined, { enabled: mayReadSchedule })
+  const appointments = useWholeCollection('appointments', undefined, { enabled: mayReadSchedule })
   /* The shift chip's truth: this technician's own punches, newest first. The
    *  live build reads them through the same collection the attendance screen
    *  does; a build with no API holds no punches (the fixture stays empty by
@@ -404,7 +410,7 @@ function CurrentJobCard({ job, isMobile }: { job: JobRow; isMobile: boolean }) {
        *  the photo belongs to the job's own evidence. */}
       <div className={isMobile ? 'flex flex-col gap-2' : 'grid grid-cols-2 gap-2'}>
         <Link
-          to="/technician-portal-parts"
+          to={`/technician-portal-parts?job=${encodeURIComponent(job.id)}`}
           className="flex h-10 items-center justify-center gap-1.5 rounded-lg border border-border bg-card font-action text-[12px] font-semibold text-heading no-underline transition-colors hover:border-salis-blue hover:no-underline"
         >
           <Icon name="Package" size={13} />

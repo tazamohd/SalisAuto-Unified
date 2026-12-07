@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29",
+  "generatedAt": "2026-11-30",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -70,7 +70,8 @@
     "safety",
     "timeclock",
     "performance",
-    "impersonation"
+    "impersonation",
+    "receiving"
   ],
   "dataScopes": [
     "platform",
@@ -323,11 +324,11 @@
     }
   ],
   "totals": {
-    "modules": 38,
+    "modules": 39,
     "roles": 15,
-    "cells": 570,
-    "granted": 258,
-    "denied": 312
+    "cells": 585,
+    "granted": 265,
+    "denied": 320
   },
   "matrix": {
     "dashboard": {
@@ -357,7 +358,7 @@
       "parts": "v",
       "accountant": "vx",
       "hr": "",
-      "frontdesk": "vce",
+      "frontdesk": "vc",
       "callcenter": "v",
       "procurement": "",
       "supplier": "",
@@ -386,7 +387,7 @@
       "superadmin": "v",
       "manager": "vceax",
       "advisor": "vce",
-      "technician": "",
+      "technician": "v",
       "qc": "",
       "parts": "v",
       "accountant": "vx",
@@ -403,7 +404,7 @@
       "superadmin": "v",
       "manager": "vcedx",
       "advisor": "vce",
-      "technician": "",
+      "technician": "v",
       "qc": "",
       "parts": "",
       "accountant": "vx",
@@ -456,7 +457,7 @@
       "advisor": "",
       "technician": "",
       "qc": "",
-      "parts": "vce",
+      "parts": "vc",
       "accountant": "vax",
       "hr": "",
       "frontdesk": "",
@@ -975,6 +976,23 @@
       "supplier": "",
       "customer": "",
       "test": "vcedax"
+    },
+    "receiving": {
+      "owner": "vcedax",
+      "superadmin": "v",
+      "manager": "",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "ve",
+      "accountant": "",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "vcedax",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax"
     }
   },
   "cells": [
@@ -1240,11 +1258,10 @@
     {
       "module": "jobcards",
       "role": "frontdesk",
-      "grant": "vce",
+      "grant": "vc",
       "actions": [
         "view",
-        "create",
-        "edit"
+        "create"
       ],
       "denied": false
     },
@@ -1492,9 +1509,11 @@
     {
       "module": "estimates",
       "role": "technician",
-      "grant": "",
-      "actions": [],
-      "denied": true
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
     },
     {
       "module": "estimates",
@@ -1634,9 +1653,11 @@
     {
       "module": "customers",
       "role": "technician",
-      "grant": "",
-      "actions": [],
-      "denied": true
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
     },
     {
       "module": "customers",
@@ -2078,11 +2099,10 @@
     {
       "module": "procurement",
       "role": "parts",
-      "grant": "vce",
+      "grant": "vc",
       "actions": [
         "view",
-        "create",
-        "edit"
+        "create"
       ],
       "denied": false
     },
@@ -6067,6 +6087,137 @@
     },
     {
       "module": "impersonation",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "receiving",
+      "role": "owner",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "receiving",
+      "role": "superadmin",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "receiving",
+      "role": "manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "parts",
+      "grant": "ve",
+      "actions": [
+        "view",
+        "edit"
+      ],
+      "denied": false
+    },
+    {
+      "module": "receiving",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "procurement",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "receiving",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "receiving",
       "role": "test",
       "grant": "vcedax",
       "actions": [

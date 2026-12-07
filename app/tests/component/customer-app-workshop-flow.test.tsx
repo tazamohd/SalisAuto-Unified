@@ -70,19 +70,26 @@ async function tracking() {
 }
 
 describe('CustomerHome', () => {
-  it('greets the customer, shows the stage rail with exactly one current step, and three real shortcuts', async () => {
+  it('greets the customer, shows the stage rail with exactly one current step, and the four quick actions', async () => {
     live.api!.list.mockResolvedValue({ cards: [] })
     await home()
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
-    const rail = screen.getByRole('list', { name: 'Service stages' })
+    /* `find`, not `get`: the rail renders inside `activeJob`, which comes from
+     * `useCollection('jobs')` — so it has always waited on a resolved read,
+     * while the heading is there on the first paint. The fixtures now arrive
+     * through a dynamic import (`data/repository/deferred-fixtures.ts`), one
+     * microtask later than they used to, which is enough to lose a race this
+     * assertion was only ever winning by luck. */
+    const rail = await screen.findByRole('list', { name: 'Service stages' })
     expect(within(rail).getAllByRole('listitem')).toHaveLength(6)
     expect(rail.querySelectorAll('[aria-current="step"]')).toHaveLength(1)
 
-    const shortcuts = screen.getByRole('navigation', { name: 'Shortcuts' })
+    const shortcuts = screen.getByRole('navigation', { name: 'Quick actions' })
     expect(within(shortcuts).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
       '/customer-portal/booking',
+      '/customer-app/service-tracking',
       '/customer-app/orders',
-      '/customer-app/garage',
+      '/customer-app/appointments',
     ])
   })
 
@@ -105,7 +112,7 @@ describe('CustomerHome', () => {
 })
 
 describe('CustomerJob (service tracking)', () => {
-  it('pins "Review and approve" when this job has an estimate waiting', async () => {
+  it('offers "Review and approve" when this job has an estimate waiting', async () => {
     live.api!.list.mockResolvedValue({ cards: [card({ approval: APPROVAL })] })
     await tracking()
     expect(await screen.findByRole('button', { name: 'Review and approve' })).toBeInTheDocument()

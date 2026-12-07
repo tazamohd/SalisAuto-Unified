@@ -10,7 +10,7 @@
 
 # API — auth
 
-**Status:** GENERATED · **Sources as of:** 2026-11-29 · 24 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-11-30 · 24 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,13 +19,13 @@
 | POST | `/api/v1/auth/forgot-password` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/invite/:token` | — | public | — | — | 7 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/invite/:token/accept` | — | public | — | — | 5 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/login` | — | public | — | — | 20 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/logout` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
-| GET | `/api/v1/auth/me` | — | token | — | — | 13 | `server/src/auth/routes.ts` |
-| PATCH | `/api/v1/auth/me` | — | token | — | — | 8 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/login` | — | public | — | — | 23 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/logout` | — | public | — | — | 4 | `server/src/auth/routes.ts` |
+| GET | `/api/v1/auth/me` | — | token | — | — | 17 | `server/src/auth/routes.ts` |
+| PATCH | `/api/v1/auth/me` | — | token | — | — | 11 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/providers` | — | public | — | — | 5 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/refresh` | — | public | — | — | 14 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/register` | — | public | — | — | 4 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/refresh` | — | public | — | — | 16 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/register` | — | public | — | — | 5 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/request-otp` | — | public | — | — | 7 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/reset-password` | — | public | — | — | 4 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/sessions` | — | token | — | — | 3 | `server/src/auth/routes.ts` |

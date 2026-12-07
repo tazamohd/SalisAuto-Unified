@@ -14,7 +14,7 @@
 
 # Project dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-11-29
+**Status:** GENERATED · **Sources as of:** 2026-12-05
 
 A view over the canonical registers. Nothing here is entered by hand; if a number looks wrong, the register is wrong.
 
@@ -22,38 +22,30 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 | Measure | Value | Source |
 | --- | --- | --- |
-| Registered capabilities | 473 | `STATUS.json` |
-| Rendering | 473 of 473 | `STATUS.json` |
-| Wired to the API | 359 of 473 | `STATUS.json` |
-| Reading design fixtures | 0 of 473 | `STATUS.json` |
-| Product screens still to connect | 0 of 473 | `MASTER_REGISTRY.json` |
+| Registered capabilities | 471 | `STATUS.json` |
+| Rendering | 471 of 471 | `STATUS.json` |
+| Wired to the API | 357 of 471 | `STATUS.json` |
+| Reading design fixtures | 0 of 471 | `STATUS.json` |
+| Product screens still to connect | 0 of 471 | `MASTER_REGISTRY.json` |
 | Screens with no backend collection (BLK-013) | 0 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
-| End-to-end covered | 473 of 473 | `STATUS.json` |
-| Golden paths passing | 20 of 23 | `GOLDEN_PATHS.json` |
-| Arabic verified | 473 of 473 | `STATUS.json` |
-| Tablet verified | 473 of 473 | `STATUS.json` |
-| API endpoints | 1564 | the route files |
-| Test cases | 10484 | the spec files |
+| End-to-end covered | 471 of 471 | `STATUS.json` |
+| Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
+| Arabic verified | 471 of 471 | `STATUS.json` |
+| Tablet verified | 471 of 471 | `STATUS.json` |
+| API endpoints | 1561 | the route files |
+| Test cases | 10559 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
-| Open blockers | 1 | `BLOCKERS.json` |
+| Open blockers | 0 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
 | Release gates passing | 11 of 14 (measured 2026-11-21) | `RELEASE_GATES.json` |
 
 ## The one number that matters most
 
-**0 of 473 product screens are still not connected to the API** (0 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
+**0 of 471 product screens are still not connected to the API** (0 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
 
 ## Open blockers
 
-| ID | Severity | Title | What to do | Owner |
-| --- | --- | --- | --- | --- |
-| BLK-013 | BLOCKER | 3 golden paths fail | A journey walked the path and the product could not complete it. "No critical golden-path failure" is a release blocker. | 23 |
-
-## BLK-013 — per-screen inventory
-
-**0 product screens** still have no backend collection. Inventory source: `project-control/MASTER_REGISTRY.json flags:NO_BACKEND`. The same list is on `project-control/BLOCKERS.json` under `BLK-013.screens` and in `docs/MASTER_GAP_REPORT.md`.
-
-_Inventory not attached to the blocker object; the count is 0. Re-run `npm run registry` in `app/`._
+_None open._
 
 ## Open risks
 

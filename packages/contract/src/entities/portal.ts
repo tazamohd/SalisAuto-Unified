@@ -8,7 +8,7 @@
  *  `0069_portal_scopes.sql`) refuse any row that is not the caller's own. A
  *  body that tried to name somebody else is a 400 before it reaches them. */
 import { z } from 'zod'
-import { email, ulid } from '../primitives'
+import { email, halalas, ulid } from '../primitives'
 
 /** A phone number as a person types it: digits with optional `+`, spaces,
  *  hyphens and parentheses. Seven to twenty digits — the length of any real
@@ -78,6 +78,47 @@ export const portalCustomerProfileView = z
     }),
   })
 export type PortalCustomerProfileView = z.infer<typeof portalCustomerProfileView>
+
+/** A count of the caller's own rows: a whole number, never negative. */
+const count = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER)
+
+/** `GET /portal/customer/summary` — the counts the portal dashboard and the
+ *  customer app's Payments screen (F-120) show.
+ *
+ *  Every figure is one SQL aggregate in `server/src/routes/portal.ts` over
+ *  all of the signed-in customer's own rows: `r_self` narrows each table to
+ *  `customer_id = app_customer()` and the route names nobody, so a total
+ *  reaches every invoice the customer can see — including any past the first
+ *  page of `GET /invoices` — and never another customer's. A customer with no
+ *  invoices gets real zeros here, not nulls: zero is the answer, and a screen
+ *  keeps "nothing to sum" apart from "could not read".
+ *
+ *  The invoice counts split by status, the way `INVOICE_PAYABLE_STATUSES`
+ *  (`entities/invoice.ts`) splits them. The outstanding ones are the statuses
+ *  an invoice can still be paid from; the settled ones are `paid` and
+ *  `credited` — closed, with nothing left to pay. A draft, a document awaiting
+ *  or refused by ZATCA and a cancelled draft are in neither, and are still in
+ *  `invoicesTotal`. Money is integer halalas. */
+export const portalCustomerSummaryCounts = z.object({
+  activeJobs: count,
+  readyJobs: count,
+  estimatesAwaiting: count,
+  estimatesAwaitingHalalas: halalas,
+  upcomingAppointments: count,
+  /** Every one of the customer's invoices that is not deleted, any status. */
+  invoicesTotal: count,
+  invoicesOutstanding: count,
+  /** `total − paid − credit_applied` over the outstanding invoices
+   *  (drizzle/0032): the balance the invoice, payment and finance-report
+   *  routes all use. */
+  outstandingHalalas: halalas,
+  invoicesSettled: count,
+  /** `invoices.paid_halalas` summed over every one of the customer's
+   *  invoices — what they have actually paid, on settled and part-paid ones
+   *  alike. An applied credit note is not a payment and is not in it. */
+  paidHalalas: halalas,
+})
+export type PortalCustomerSummaryCounts = z.infer<typeof portalCustomerSummaryCounts>
 
 /** A message body, trimmed, never empty. */
 const messageBody = z.string().trim().min(1, 'a message cannot be empty').max(2000)

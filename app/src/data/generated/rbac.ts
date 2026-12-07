@@ -386,6 +386,19 @@
 // screen, and the start is a platform console action.
 // ── end OC-07 ──
 //
+// ── Receiving goods against a purchase order ──
+// One hand-applied PERMS row, `receiving`, and one changed cell, mirrored in
+// project/gms-data.js and packages/contract's PERMS. P1-5 gave `parts`
+// `procurement:e` only so the storekeeper could book a receipt, and that
+// grant also opened every other procurement edit (purchase-order lines and
+// supplier, requisitions, suppliers, part-warranty claims). `parts` is back to
+// `vc` on `procurement` and holds `ve` on `receiving`; owner, procurement and
+// test copy their `procurement` letters. The receive route accepts
+// `procurement:e` or `receiving:e`, and the two receive panels ask the same.
+// The row carries no inline marker because scripts/build-registry.mjs parses
+// this object body as JSON.
+// ── end receiving ──
+//
 // ── S3-1: SCREEN_MODULE backfill for every gated-but-unmapped route ──
 // 142 entries hand-applied here and in project/gms-data.js (wholesale
 // regeneration stays unsafe until the hand exceptions above are reconciled
@@ -773,7 +786,7 @@ export const PERMS: PermissionMatrix = {
     "advisor": "",
     "technician": "",
     "qc": "",
-    "parts": "vce",
+    "parts": "vc",
     "accountant": "vax",
     "procurement": "vcedax",
     "supplier": "v",
@@ -1071,6 +1084,13 @@ export const PERMS: PermissionMatrix = {
   },
   "impersonation": {
     "superadmin": "vcd",
+    "test": "vcedax"
+  },
+  "receiving": {
+    "owner": "vcedax",
+    "superadmin": "v",
+    "parts": "ve",
+    "procurement": "vcedax",
     "test": "vcedax"
   }
 }

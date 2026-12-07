@@ -846,6 +846,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Network partners": "شركاء الشبكة",
   "Open Fulfilments": "طلبات توريد مفتوحة",
   "Partners": "الشركاء",
+  "Partner name or code": "اسم الشريك أو الرمز",
+  "Search partners": "ابحث عن الشركاء",
   "Suppliers Linked": "الموردون المرتبطون",
   "Portal appointments": "مواعيد البوابة",
   "Portal invoices": "فواتير البوابة",
@@ -926,7 +928,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Your work directly improves how Saudi workshops operate every day": "عملك يحسّن مباشرةً طريقة عمل الورش السعودية كل يوم",
   "An audit row for every change": "سجل تدقيق لكل تغيير",
   "Arabic and English, right to left throughout": "العربية والإنجليزية، مع دعم كامل للكتابة من اليمين إلى اليسار",
-  "Fourteen roles, thirty-eight permission modules": "أربعة عشر دوراً وثمان وثلاثون وحدة صلاحيات",
+  "Fourteen roles, thirty-nine permission modules": "أربعة عشر دوراً وتسع وثلاثون وحدة صلاحيات",
   "Separation of duties, enforced server-side": "فصل المهام مُطبَّق على مستوى الخادم",
   "Thirteen functional domains": "ثلاثة عشر مجالاً وظيفياً",
   "Al-Olaya District, Riyadh, KSA": "حي العليا، الرياض، المملكة العربية السعودية",
@@ -3949,6 +3951,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
 
   // ── OC-07 console and account-expiry controls (2026-10) ──
   "Support Impersonation": "انتحال هوية للدعم",
+  "Goods Receiving": "استلام البضائع",
   "No platform API in this build": "لا توجد واجهة منصة في هذه النسخة",
   "Acting as a tenant user needs the live API. This build has no server to ask, and nothing is simulated here.":
     "يتطلب العمل بهوية مستخدم المنشأة الواجهة الحقيقية. لا يوجد خادم في هذه النسخة، ولا نحاكي شيئًا هنا.",
@@ -5095,6 +5098,22 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Choose a job card to check in": "اختر بطاقة عمل للاستلام",
   "No other job cards are waiting at check-in.": "لا توجد بطاقات عمل أخرى في انتظار الاستلام.",
   "No job cards are waiting at check-in. Raise one to begin.": "لا توجد بطاقات عمل في انتظار الاستلام. أنشئ بطاقة للبدء.",
+  // ── Diagnostic report scoping (D-DiagnosticReport) ─────────────────────────
+  "This report is not scoped to a job card.": "هذا التقرير غير مرتبط ببطاقة عمل.",
+  "Only records linked to the selected job card are shown in this report.": "يعرض هذا التقرير السجلات المرتبطة ببطاقة العمل المحددة فقط.",
+  // ── Customer flow E2E canvas (C02 Home … C10 Rate) ─────────────────────────
+  "Quick actions": "خدمات سريعة",
+  "Track my car": "متابعة سيارتي",
+  "Simplified tax invoice": "فاتورة ضريبية مبسطة",
+  "The gate pass is issued once the invoice is paid.": "يصدر تصريح الخروج فور سداد الفاتورة.",
+  "Visit to rate": "الزيارة المراد تقييمها",
+  "Poor": "سيئة",
+  "Fair": "مقبولة",
+  "Very good": "جيدة جدًا",
+  "Tap a star to rate": "اضغط على نجمة للتقييم",
+  "Send rating": "إرسال التقييم",
+  "Thank you for your rating.": "شكرًا لتقييمك.",
+  "Review the work below. Nothing is done until you approve the estimate.": "راجع الأعمال أدناه. لن يُنفَّذ أي عمل قبل موافقتك على التقدير.",
   // ── Section 2 · technician phone layouts ────────────────────────────────────
   "Parts sections": "أقسام القطع",
   "Yours": "طلباتك",

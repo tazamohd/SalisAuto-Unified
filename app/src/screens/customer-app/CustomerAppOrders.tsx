@@ -14,6 +14,7 @@ import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import type { JobRow } from '@/screens/workshop/stages'
 import { AppNotice, AppScreenTitle } from './bits'
 import { CustomerWorkCards } from './CustomerWorkCards'
+import { RateVisit } from './RateVisit'
 
 /** Customer app · My Orders (BLK-013) — the Invoices tab, and the screen the
  *  workshop-flow `CustomerPay` board is ported onto (PLAN.md class C, decided
@@ -127,6 +128,7 @@ export function CustomerAppOrders() {
         <AppScreenTitle back="/customer-app/home" title={t('My Orders')} caption={t('Invoices and payment')} />
 
         <CustomerWorkCards />
+      <RateVisit />
 
         <Section title="Service jobs" total={jobs.data?.page.total} />
         {jobRows.length === 0 ? (
@@ -210,6 +212,7 @@ export function CustomerAppOrders() {
       <AppScreenTitle back="/customer-app/home" title={t('My Orders')} caption={t('Invoices and payment')} />
 
       <CustomerWorkCards />
+      <RateVisit />
 
       <Section title="Service jobs" total={jobs.data?.page.total} />
       {jobRows.length === 0 ? (

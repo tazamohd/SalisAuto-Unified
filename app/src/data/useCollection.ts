@@ -15,6 +15,7 @@ import {
   type QueryClient,
   type UseMutationResult,
 } from '@tanstack/react-query'
+import { BULK_MAX_IDS } from '@contract'
 import {
   repository,
   RepositoryError,
@@ -499,7 +500,12 @@ export type BulkAction<K extends CollectionKey> =
  *
  *  Both are optimistic and both roll back as one: a partial rollback would
  *  leave the table showing some rows changed and some not, which is worse than
- *  either outcome. */
+ *  either outcome.
+ *
+ *  The API takes at most `BULK_MAX_IDS` ids a request, so a larger selection
+ *  goes as consecutive batches and succeeds only once every batch has. If one
+ *  fails part-way, the rollback below restores the snapshot and the settle
+ *  re-reads the server, so the batches that did land show as they are. */
 export function useBulk<K extends CollectionKey>(
   key: K,
 ): UseMutationResult<RowOf<K>[] | void, RepositoryError, BulkAction<K>, MutationContext<K>> {
@@ -507,8 +513,16 @@ export function useBulk<K extends CollectionKey>(
   return useMutation({
     async mutationFn(action: BulkAction<K>): Promise<RowOf<K>[] | void> {
       const collection = repository[key] as Collection<RowOf<K>>
-      if (action.kind === 'update') return collection.bulkUpdate(action.ids, action.patch)
-      await collection.bulkDelete(action.ids)
+      const batches: (readonly string[])[] = []
+      for (let start = 0; start < action.ids.length; start += BULK_MAX_IDS) {
+        batches.push(action.ids.slice(start, start + BULK_MAX_IDS))
+      }
+      if (action.kind === 'update') {
+        const updated: RowOf<K>[] = []
+        for (const ids of batches) updated.push(...(await collection.bulkUpdate(ids, action.patch)))
+        return updated
+      }
+      for (const ids of batches) await collection.bulkDelete(ids)
     },
 
     async onMutate(action) {

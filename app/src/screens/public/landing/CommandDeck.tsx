@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ROLE_MODULE_MATRIX } from '@/lib/platform-figures'
 import type { T } from './types'
 
 /** The command deck (`#deck`) — a real controlled component, not a `<pre>`
@@ -137,7 +138,7 @@ export function CommandDeck({ t }: { t: T }) {
         {t('functional domains')} <b dir="ltr">13</b>
       </span>,
       <span>
-        {t('roles × permission modules')} <b dir="ltr">14 × 38</b>
+        {t('roles × permission modules')} <b dir="ltr">{ROLE_MODULE_MATRIX}</b>
       </span>,
       <span>
         {t('separation-of-duty pairs, server-enforced')} <b dir="ltr">6</b>

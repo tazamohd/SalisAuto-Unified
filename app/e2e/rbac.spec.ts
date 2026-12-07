@@ -66,7 +66,7 @@ test.describe('Role-specific landing pages', () => {
     { role: 'owner', path: '/dashboard', expect: 'Dashboard' },
     { role: 'technician', path: '/technician-portal', expect: 'Current Job' },
     { role: 'customer', path: '/customer-portal', expect: 'A3F8B2C1' },
-    { role: 'supplier', path: '/supplier-portal', expect: 'Al-Jazira Parts Co.' },
+    { role: 'supplier', path: '/supplier-portal', expect: 'Supplier Portal' },
     { role: 'superadmin', path: '/super-admin', expect: 'Platform Control' },
   ]
 
