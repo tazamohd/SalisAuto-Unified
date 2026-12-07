@@ -81,7 +81,10 @@ test.describe('Live API — vehicle, job card and stage persist', () => {
     await expect(page.locator('[aria-current="step"]')).toBeVisible()
     await page.reload()
     await expect(page.locator('[aria-current="step"]')).toContainText('Inspection')
-    // STATUS_FOR_STAGE maps inspection to in_progress; the badge spaces it.
-    await expect(page.getByText('in progress', { exact: true }).first()).toBeVisible()
+    /* STATUS_FOR_STAGE maps inspection to in_progress. The chip prints that
+     * status's shared label, «In Progress», as the dashboard and the job queue
+     * do (SAL-08, Sprint 8); it used to print the raw key with the underscore
+     * swapped for a space, «in progress». */
+    await expect(page.getByText('In Progress', { exact: true }).first()).toBeVisible()
   })
 })
