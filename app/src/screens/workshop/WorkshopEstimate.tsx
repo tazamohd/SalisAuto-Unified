@@ -547,13 +547,16 @@ export function WorkshopEstimate() {
         )}
       </Panel>
 
-      {/* C2: the draft's live line editor — add, edit, delete, through the
-        * same full-replace PATCH the canned-job apply below uses. The editor
+      {/* C2: the live line editor — add, edit, delete, through the same
+        * full-replace PATCH the canned-job apply below uses. The editor
         * saves the whole set it was seeded with, so it only mounts once the
         * lines fetch has actually succeeded: seeded from a loading or failed
         * fetch it would silently drop the existing lines on save (Codex
-        * finding 4). */}
-      {linesEditable && ref ? (
+        * finding 4). Sent estimates only: a draft already has the richer
+        * «Edit draft lines» editor above, and two full-replace editors of the
+        * same lines on one screen let a save from one silently delete a line
+        * just added through the other (Vercel review, PR 316). */}
+      {linesEditable && ref && estimate?.status === 'sent' ? (
         <Panel icon="ListChecks" title={t('Edit line items')}>
           {lines.isLoading ? (
             <Loading inline label="Loading line items..." />

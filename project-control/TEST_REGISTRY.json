@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1118,
-    "cases": 10780,
+    "cases": 10782,
     "byKind": {
       "INVENTORY_INTEGRITY": 439,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 658,
       "SECURITY": 343,
-      "UNIT_OR_API": 7974,
+      "UNIT_OR_API": 7976,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -10994,7 +10994,8 @@
       "surface": "app",
       "describes": [
         "EstimateDetail — the line editor waits for the lines fetch (finding 4)",
-        "WorkshopEstimate — the line editor waits for the lines fetch (finding 4)"
+        "WorkshopEstimate — the line editor waits for the lines fetch (finding 4)",
+        "WorkshopEstimate — one line editor per state (Vercel review, PR 316)"
       ],
       "cases": [
         "renders no editable form while the lines are still loading",
@@ -11002,9 +11003,11 @@
         "mounts the editor, seeded with the fetched rows, once the fetch succeeds",
         "renders no editable form while the lines are still loading",
         "shows the load-error block — and nothing savable — when the fetch failed",
-        "mounts the editor once the fetch succeeds"
+        "mounts the editor once the fetch succeeds",
+        "a draft gets «Edit draft lines» alone — never the second full-replace editor",
+        "a sent estimate gets «Edit line items» alone"
       ],
-      "caseCount": 6,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,

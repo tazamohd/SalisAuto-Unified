@@ -239,14 +239,16 @@ export default defineConfig({
         // a fifth and sixth time here under a default they do not describe.
         {
           name: 'desktop',
-          testIgnore: QUADRANT_SPECS,
+          // A project's testIgnore replaces the top-level one, so the live
+          // specs must be re-excluded here or they run without an API.
+          testIgnore: [...QUADRANT_SPECS, '**/live/**'],
           use: {
             viewport: { width: 1280, height: 720 },
           },
         },
         {
           name: 'mobile',
-          testIgnore: QUADRANT_SPECS,
+          testIgnore: [...QUADRANT_SPECS, '**/live/**'],
           use: {
             viewport: { width: 390, height: 844 },
           },

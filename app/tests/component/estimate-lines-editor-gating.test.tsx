@@ -59,6 +59,12 @@ const DRAFT = {
   status: 'draft',
 }
 
+/** WorkshopEstimate shows «Edit line items» only on a sent estimate since the
+ *  Vercel review of PR 316: a draft has the richer «Edit draft lines» editor,
+ *  and two full-replace editors of the same lines on one screen let a save
+ *  from one silently delete a line just added through the other. */
+const SENT = { ...DRAFT, status: 'sent' }
+
 const LINE = {
   id: 'line-1',
   kind: 'labour',
@@ -119,7 +125,7 @@ describe('EstimateDetail — the line editor waits for the lines fetch (finding 
 
 describe('WorkshopEstimate — the line editor waits for the lines fetch (finding 4)', () => {
   it('renders no editable form while the lines are still loading', async () => {
-    wire.estimateRows = [DRAFT]
+    wire.estimateRows = [SENT]
     wire.fetchLines = pending
     renderWithProviders(<WorkshopEstimate />, { role: 'advisor' })
     await screen.findByText('Edit line items')
@@ -128,7 +134,7 @@ describe('WorkshopEstimate — the line editor waits for the lines fetch (findin
   })
 
   it('shows the load-error block — and nothing savable — when the fetch failed', async () => {
-    wire.estimateRows = [DRAFT]
+    wire.estimateRows = [SENT]
     wire.fetchLines = failed
     renderWithProviders(<WorkshopEstimate />, { role: 'advisor' })
     await screen.findByText('Edit line items')
@@ -144,10 +150,28 @@ describe('WorkshopEstimate — the line editor waits for the lines fetch (findin
   })
 
   it('mounts the editor once the fetch succeeds', async () => {
-    wire.estimateRows = [DRAFT]
+    wire.estimateRows = [SENT]
     wire.fetchLines = () => Promise.resolve({ rows: [LINE] })
     renderWithProviders(<WorkshopEstimate />, { role: 'advisor' })
     await screen.findByText('Edit line items')
     expect(await screen.findByRole('button', { name: /Add line/ })).toBeInTheDocument()
+  })
+})
+
+describe('WorkshopEstimate — one line editor per state (Vercel review, PR 316)', () => {
+  it('a draft gets «Edit draft lines» alone — never the second full-replace editor', async () => {
+    wire.estimateRows = [DRAFT]
+    wire.fetchLines = () => Promise.resolve({ rows: [LINE] })
+    renderWithProviders(<WorkshopEstimate />, { role: 'advisor' })
+    expect(await screen.findByText('Edit draft lines')).toBeInTheDocument()
+    expect(screen.queryByText('Edit line items')).toBeNull()
+  })
+
+  it('a sent estimate gets «Edit line items» alone', async () => {
+    wire.estimateRows = [SENT]
+    wire.fetchLines = () => Promise.resolve({ rows: [LINE] })
+    renderWithProviders(<WorkshopEstimate />, { role: 'advisor' })
+    expect(await screen.findByText('Edit line items')).toBeInTheDocument()
+    expect(screen.queryByText('Edit draft lines')).toBeNull()
   })
 })
