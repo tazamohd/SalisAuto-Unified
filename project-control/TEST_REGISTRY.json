@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1079,
-    "cases": 10559,
+    "suites": 1081,
+    "cases": 10567,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7759,
+      "UNIT_OR_API": 7767,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -576,7 +576,7 @@
         "customer portal dashboard loads with the active job and the garage",
         "customer portal booking page loads",
         "customer app home loads with welcome and quick actions",
-        "customer app garage loads and says who registers a vehicle",
+        "customer app garage loads and points at where a car is added",
         "customer app appointments loads",
         "customer app service tracking loads",
         "customer app wallet names the missing balance instead of inventing one",
@@ -16025,6 +16025,34 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-STAGE-GRANTS-TEST-TSX",
+      "file": "app/tests/component/workshop-stage-grants.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "completing a check-in"
+      ],
+      "cases": [
+        "is offered to the front desk, whose grant is `c` and nothing more",
+        "is offered to a technician, whose `e` carries it as it always did",
+        "is not offered to the front desk on a card already past check-in",
+        "is not offered to the QC inspector, who holds `a` without `e`"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk",
+        "technician",
+        "qc"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-TECHNICIAN-KB-TEST-TSX",
       "file": "app/tests/component/workshop-technician-kb.test.tsx",
       "kind": "UNIT_OR_API",
@@ -23537,6 +23565,39 @@
       "touchesRoles": [
         "manager",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-WORKSHOP-STAGE-GATE-TARGETS-TEST-TSX",
+      "file": "app/tests/workshop-stage-gate-targets.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "a stage action is gated by its own target"
+      ],
+      "cases": [
+        "offers «Return to Repair» to the technician the server accepts for it",
+        "still withholds the QC approval from the technician, who holds no `a`",
+        "still lets the advisor complete a delivery on a card sitting at delivery",
+        "still offers «Complete Delivery» once payment and the sign-off have closed the card"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
+        },
+        {
+          "method": null,
+          "path": "/workshop-delivery",
+          "norm": "workshop-delivery"
+        }
+      ],
+      "touchesRoles": [
+        "qc",
+        "technician",
+        "advisor"
       ]
     },
     {
