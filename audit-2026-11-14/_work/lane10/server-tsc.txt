@@ -1,2 +1,0 @@
-tests/ledger-invariants.test.ts(465,7): error TS1109: Expression expected.
-exit=2

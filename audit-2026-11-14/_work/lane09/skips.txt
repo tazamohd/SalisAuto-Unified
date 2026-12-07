@@ -1,3 +1,0 @@
-server/tests/business-rules-section-12.test.ts:20: *  One rule names a feature that is not built yet and is `it.skip`ped with the
-server/tests/business-rules-section-12.test.ts:444:  it.skip('[blocked: V5-26-FOLLOWUP · LABOUR-VALUES] keeps standard, estimated, actual and billed labour as four distinct values', () => {
-server/tests/job-assignment-response.test.ts:313:     * the technician who released it. This case carried `it.fails` until then. */
