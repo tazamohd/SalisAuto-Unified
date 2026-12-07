@@ -94,7 +94,7 @@ export function ContactForm({
   error: unknown
   saved: boolean
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [phone, setPhone] = useState('')
   const [contactName, setContactName] = useState('')
   const [contactPhone, setContactPhone] = useState('')
@@ -106,7 +106,7 @@ export function ContactForm({
   }, [profile])
 
   const editable = live && me?.linked === true
-  const failure = errorText(error)
+  const failure = errorText(error, t, rtl)
   const fieldError = (field: string) => (failure?.field === field ? failure.message : null)
 
   const save = () => {

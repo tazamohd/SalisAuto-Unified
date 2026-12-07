@@ -22,6 +22,7 @@ import { rowId } from '../registry/writes'
 import { BrandedDocumentModal } from './BrandedDocumentModal'
 import { StarterTemplates } from './StarterTemplates'
 import { TEMPLATE_KIND_OPTIONS, TemplateFormModal } from './TemplateFormModal'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Templates (BLK-013). Was an honest gap naming a `documentTemplates`
  *  collection that did not exist; it now reads and writes `documentTemplates`
@@ -325,7 +326,7 @@ interface PaneProps {
  *  sample values (`POST /document-templates/preview`), never with invented
  *  customer data. */
 function TemplatePane({ template, statusBadge, kindLine, mayEdit, onEdit, onBrand }: PaneProps) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const dir = template.locale === 'ar' ? 'rtl' : 'ltr'
   /* `placeholders` is computed by the server from the stored text, so a row that has not been through the server (the optimistic frame of a create) carries none; reading the array straight through crashed the view (SAL-01). */
   const placeholders = template.placeholders ?? []
@@ -408,7 +409,7 @@ function TemplatePane({ template, statusBadge, kindLine, mayEdit, onEdit, onBran
         ) : preview.isLoading ? (
           <Loading label={t('Rendering preview...')} />
         ) : preview.isError ? (
-          <ErrorState description={preview.error instanceof Error ? preview.error.message : undefined} onRetry={() => void preview.refetch()} />
+          <ErrorState description={refusalText(preview.error, t, rtl)} onRetry={() => void preview.refetch()} />
         ) : preview.data ? (
           <section aria-label={t('Template preview')} className="rounded-xl bg-tint-neutral p-3">
             <p dir={dir} className="m-0 max-w-[420px] whitespace-pre-wrap rounded-lg bg-card px-3 py-2.5 text-[14px] leading-relaxed text-body">

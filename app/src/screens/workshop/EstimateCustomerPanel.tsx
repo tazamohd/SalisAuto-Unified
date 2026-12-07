@@ -11,7 +11,6 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import {
   approvalLinks,
-  RepositoryError,
   type ApprovalLinkDeliveryOutcome,
   type ApprovalLinkIssued,
 } from '@/data/repository'
@@ -20,6 +19,7 @@ import { DATE_TIME, formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { StagePanel } from './StageFrame'
+import { refusalText } from '@/lib/refusal-text'
 
 /** What the advisor is told after sending. Never "delivered": the provider's
  *  acceptance is the most this deployment can know. */
@@ -45,7 +45,7 @@ interface EstimateApprovalState {
  *  lands. From here the advisor sends the customer their approval link, or
  *  takes the signature at the counter by SMS code. */
 export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApprovalState }) {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -75,7 +75,7 @@ export function EstimateCustomerPanel({ estimate }: { estimate: EstimateApproval
     } catch (cause) {
       toast.show({
         title: t('Could not send the approval link'),
-        description: cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

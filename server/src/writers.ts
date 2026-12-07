@@ -2639,13 +2639,17 @@ async function syncCallFollowUpTask(
     const who = (typeof row.customerName === 'string' && row.customerName) || String(row.phone ?? '')
     const title = callFollowUpTitle(code, who)
     if (task) {
-      if (task.dueDate !== due || task.title !== title || task.status === 'done') {
+      /* Only a re-dated follow-up reopens a task the CRM side ticked done: a
+       * re-save that changes nothing the task carries (new call notes, say)
+       * must leave their tick exactly as they left it. */
+      const redated = task.dueDate !== due
+      if (redated || task.title !== title) {
         await ctx.tx
           .update(crmTasks)
           .set({
             dueDate: due,
             title,
-            ...(task.status === 'done' ? { status: 'todo' as const } : {}),
+            ...(task.status === 'done' && redated ? { status: 'todo' as const } : {}),
             updatedBy: ctx.principal.userId,
           })
           .where(eq(crmTasks.id, task.id))

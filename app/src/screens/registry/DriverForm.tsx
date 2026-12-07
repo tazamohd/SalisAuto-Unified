@@ -23,6 +23,7 @@ import {
 import { useServerSearch } from '@/data/useServerSearch'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from './writes'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Add / Edit Driver.
  *
@@ -120,7 +121,7 @@ export function DriverFormModal({
   onClose: () => void
   driver?: Driver
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { confirm } = useModal()
   const create = useCreate('drivers')
@@ -198,7 +199,7 @@ export function DriverFormModal({
       } catch (cause) {
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        throw cause instanceof RepositoryError ? new Error(refusalText(cause, t, rtl)) : cause
       }
       toast.show({
         title: t(editing ? 'Driver updated' : 'Driver added'),
@@ -239,7 +240,7 @@ export function DriverFormModal({
     } catch (cause) {
       toast.show({
         title: t('Delete failed'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
       return

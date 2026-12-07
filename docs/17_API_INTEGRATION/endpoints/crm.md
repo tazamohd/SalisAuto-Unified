@@ -10,7 +10,7 @@
 
 # API — crm
 
-**Status:** GENERATED · **Sources as of:** 2026-11-22 · 92 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-07 · 92 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -82,7 +82,7 @@
 | POST | `/api/v1/crm/tasks` | crm:? | token | `crmTasks` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/crm/tasks/:id` | crm:? | token | `crmTasks` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/tasks/:id` | crm:? | token | `crmTasks` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/crm/tasks/:id` | crm:? | token | `crmTasks` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/crm/tasks/:id` | crm:? | token | `crmTasks` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/tasks/:id/history` | crm:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/crm/tasks/bulk-delete` | crm:? | token | `crmTasks` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/crm/tasks/bulk-update` | crm:? | token | `crmTasks` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

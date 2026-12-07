@@ -83,10 +83,10 @@ function Result<T extends object>({
   empty: boolean
   children: (data: T) => ReactNode
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   /* A failed read is also idle with no data, so the failure is checked first:
    * otherwise it would render nothing at all. */
-  if (query.isError) return <Alert variant="warning">{aiErrorMessage(query.error, t)}</Alert>
+  if (query.isError) return <Alert variant="warning">{aiErrorMessage(query.error, t, rtl)}</Alert>
   if (query.fetchStatus === 'idle' && !query.data) return null
   if (query.isLoading) return <Loading />
   if (!query.data) return null

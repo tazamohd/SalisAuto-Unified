@@ -60,7 +60,7 @@ import { ClaimsCrumbs, LINK_BUTTON, claimHref } from './claims-shared'
 const NAJM_REF = /^[A-Z]{2}\d{8}$/
 
 export function ClaimSubmit() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { role } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -139,7 +139,7 @@ export function ClaimSubmit() {
     } catch (cause) {
       toast.show({
         title: t('Could not file the claim'),
-        description: claimActionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: claimActionFailureMessage(cause, t('Something went wrong. Nothing was saved.'), rtl),
         error: true,
       })
     } finally {

@@ -227,6 +227,15 @@ export function WorkshopEstimate() {
    * the server answers with 403 — now that role routes to the approval inbox
    * like any over-ceiling estimate. */
   const mayApprove = can('estimates', 'a') && canApprove(grandTotal)
+  /* C3's draft path has a gate of its own: `approve()` first puts the draft
+   * forward (the PATCH, which needs `estimates:e` and a live API — the fixture
+   * repository cannot PATCH an estimate), then approves or hands off to the
+   * inbox. The button offers the flow exactly when that first step can run —
+   * `estimateMayApprove('draft')` is false by design (SAL-11), so gating the
+   * button on it alone left "Send & approve" permanently disabled
+   * (Vercel review, PR 316). Same rule as `EstimateDetail`'s
+   * `maySendAndApprove`. */
+  const draftSendAndDecide = isLive && estimate?.status === 'draft' && can('estimates', 'e')
   const limit = roleMeta.limit
   const linesLoading = estimates.isLoading || (Boolean(ref) && lines.isLoading)
   const lineItemsEmpty = (
@@ -645,10 +654,11 @@ export function WorkshopEstimate() {
           disabled={
             !estimate ||
             /* SAL-11 (P1-3): a DRAFT is not a quote yet — the server refuses
-             *  the move (422), so the button must not offer it. Issuing the
-             *  approval link in the customer panel above marks the estimate
-             *  sent, and that is the state a decision is made on. */
-            !estimateMayApprove(estimate.status) ||
+             *  a bare approve (422), so the button does not offer one. What a
+             *  draft *can* run is C3's send-then-decide flow in `approve()`,
+             *  which puts the draft forward first — enabled exactly when that
+             *  first step can (`draftSendAndDecide`). */
+            !(estimateMayApprove(estimate.status) || draftSendAndDecide) ||
             approving ||
             !stage.chosen
           }
@@ -666,8 +676,10 @@ export function WorkshopEstimate() {
       </div>
 
       {reviewing ? <FindingReviewModal finding={reviewing} onClose={() => setReviewing(null)} /> : null}
-      {/* Why the button above is not clickable, in the state it is in. */}
-      {estimate && !estimateMayApprove(estimate.status) && estimate.status !== 'approved' && estimate.status !== 'rejected' ? (
+      {/* Why the button above is not clickable, in the state it is in —
+        * absent when the draft flow above IS clickable (`draftSendAndDecide`),
+        * where "send it first" would contradict the working button. */}
+      {estimate && !estimateMayApprove(estimate.status) && !draftSendAndDecide && estimate.status !== 'approved' && estimate.status !== 'rejected' ? (
         <p className="flex items-center justify-end gap-1.5 text-[13px] text-muted">
           <Icon name="Info" size={14} className="text-salis-blue" />
           {t('A draft is not a quote yet. Send it to the customer — issuing the approval link marks it sent — before approving.')}

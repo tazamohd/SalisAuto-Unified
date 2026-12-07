@@ -107,9 +107,14 @@ export const lifecycle = {
  *  the segregation-of-duties check over who submitted the claim — so replacing
  *  "a claim you submitted must be approved by someone else" with a generic
  *  sentence is a downgrade, not a polish. Only the two failures the server has
- *  no sentence for get a client one. */
-export function claimActionFailureMessage(error: unknown, fallback: string): string {
+ *  no sentence for get a client one. When the server said it in both languages
+ *  (`messages`), the reader's half is used (Sprint 6, live-audit M1), so the
+ *  English sentence is only a fallback for a refusal the server did not
+ *  translate. */
+export function claimActionFailureMessage(error: unknown, fallback: string, rtl = false): string {
   if (error instanceof RepositoryError) {
+    const both = error.messages
+    if (both) return rtl ? both.ar : both.en
     if (error.code === 'unauthenticated') return 'Your session has ended. Sign in and try again.'
     if (error.code === 'network') return 'The server could not be reached. Nothing was saved.'
     return error.message || fallback

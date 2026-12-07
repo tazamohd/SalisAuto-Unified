@@ -17,13 +17,13 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, queryKeys } from '@/data/useCollection'
 import {
-  RepositoryError,
   oemSubscriptionsApi,
   type OemSubscriptionSummary,
   type OemSubscriptionTerms,
   type OemToolRow,
 } from '@/data/repository'
 import { EndpointLabel, OpsNote, sarFromHalalas } from '../workshop/ops-notes'
+import { refusalText } from '@/lib/refusal-text'
 
 /** OEM Software Subscriptions (BLK-013). Was a zero-stat page with "Annual
  *  Cost SAR 0.00" and "Seats In Use 0".
@@ -50,7 +50,7 @@ const STATUS_LABEL: Record<NonNullable<OemToolRow['subscriptionStatus']>, string
 const SUMMARY_KEY = ['oem-subscriptions', 'summary'] as const
 
 function TermsEditor({ tool, onSaved }: { tool: OemToolRow; onSaved: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const [seats, setSeats] = useState(tool.seats == null ? '' : String(tool.seats))
   const [inUse, setInUse] = useState(tool.seatsInUse == null ? '' : String(tool.seatsInUse))
@@ -82,7 +82,7 @@ function TermsEditor({ tool, onSaved }: { tool: OemToolRow; onSaved: () => void 
     } catch (cause) {
       toast.show({
         title: t('Could not save the terms'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -121,7 +121,7 @@ function TermsEditor({ tool, onSaved }: { tool: OemToolRow; onSaved: () => void 
 }
 
 export function OemSoftwareSubscriptions() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
@@ -156,7 +156,7 @@ export function OemSoftwareSubscriptions() {
     } catch (cause) {
       toast.show({
         title: t('Could not add the tool'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     }

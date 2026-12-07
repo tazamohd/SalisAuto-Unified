@@ -14,10 +14,12 @@ import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/
 import { FilterSheet } from '@/components/shell/FilterSheet'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { DataTable, type Column } from '@/components/ui/DataTable'
+import { refusalText } from '@/lib/refusal-text'
+import { refusalMessage } from '@/screens/accounting/AccountFormModal'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { usePagedCollection, useUpdate, useWholeCollection } from '@/data/useCollection'
-import { isLive, RepositoryError, type TimesheetRow } from '@/data/repository'
+import { isLive, type TimesheetRow } from '@/data/repository'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { technicianClockReport, type TechnicianClockRow } from './api'
 import { ConnectApi, StatusPill } from './bits'
@@ -87,7 +89,7 @@ const LINK_BUTTON =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-center text-sm font-semibold text-body no-underline hover:border-salis-blue hover:no-underline'
 
 export function Timesheets() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const isMobile = useIsMobile()
@@ -145,7 +147,10 @@ export function Timesheets() {
     } catch (cause) {
       toast.show({
         title: t('Could not update the timesheet'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        /* hr-timesheets.test.tsx pins the server's own sentence for a refused
+         * decision, so this keeps it — through `refusalMessage`, which takes
+         * the Arabic half of a bilingual refusal first (live-audit M1). */
+        description: refusalMessage(cause, rtl),
         error: true,
       })
     } finally {
@@ -341,7 +346,7 @@ export function Timesheets() {
  *  back — including the count of punches no employee record could be matched
  *  to, which is HR's cue to link the account in the staff directory. */
 function TechnicianClockSection() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const report = useQuery({
     queryKey: ['hr', 'technician-clock'],
     queryFn: technicianClockReport,
@@ -379,7 +384,7 @@ function TechnicianClockSection() {
         <Loading label="Loading clock records..." />
       ) : report.isError ? (
         <ErrorState
-          description={report.error instanceof Error ? report.error.message : undefined}
+          description={refusalText(report.error, t, rtl)}
           onRetry={() => void report.refetch()}
         />
       ) : (

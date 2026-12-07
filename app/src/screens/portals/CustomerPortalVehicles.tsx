@@ -30,6 +30,7 @@ import { isLive, RepositoryError } from '@/data/repository'
 import { useCollection, useCreate, type RowOf } from '@/data/useCollection'
 import { vehicleBrandByName } from '@/data/vehicle-catalog'
 import { normalizeVin, vinAcceptable } from '@/lib/vin'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { VehicleFields, vehicleFormFields, vehiclePayload } from '@/screens/workshop/VehicleFields'
@@ -250,7 +251,7 @@ export function CustomerPortalVehicles() {
 }
 
 function AddVehicleModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const create = useCreate('vehicles')
 
@@ -286,7 +287,7 @@ function AddVehicleModal({ open, onClose }: { open: boolean; onClose: () => void
       } catch (cause) {
         if (cause instanceof RepositoryError) {
           if (cause.field) throw new ServerValidationError({ [cause.field]: cause.message })
-          throw new Error(cause.message)
+          throw new Error(refusalText(cause, t, rtl))
         }
         throw cause
       }

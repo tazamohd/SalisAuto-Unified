@@ -17,6 +17,7 @@ import { useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollectio
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { grantCustomerPortalAccess } from './customer-portal-access'
 import { NoWritesNotice, asPatch, refuseDemoWrite, repositoryMessage, rowId, serverFieldError } from './writes'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Add / Edit Customer — the "Add New Customer" panel of
  *  `UI.Modals.CRUD.dc.html` (Full Name, Phone, Email), plus the customer type
@@ -172,7 +173,7 @@ export function CustomerFormModal({
     } catch (cause) {
       toast.show({
         title: t('Delete failed'),
-        description: repositoryMessage(cause, t, rtl) ?? String(cause),
+        description: repositoryMessage(cause, t, rtl) ?? refusalText(cause, t, rtl),
         error: true,
       })
       return
@@ -196,7 +197,7 @@ export function CustomerFormModal({
     } catch (cause) {
       toast.show({
         title: t('Could not grant portal access'),
-        description: repositoryMessage(cause, t, rtl) ?? String(cause),
+        description: repositoryMessage(cause, t, rtl) ?? refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

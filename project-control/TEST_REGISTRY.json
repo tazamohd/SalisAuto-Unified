@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1107,
-    "cases": 10729,
+    "suites": 1117,
+    "cases": 10775,
     "byKind": {
-      "INVENTORY_INTEGRITY": 438,
+      "INVENTORY_INTEGRITY": 439,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 658,
       "SECURITY": 343,
-      "UNIT_OR_API": 7924,
+      "UNIT_OR_API": 7969,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -8494,6 +8494,26 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-APPOINTMENT-CUSTOMER-VEHICLE-TEST-TSX",
+      "file": "app/tests/component/appointment-customer-vehicle.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AppointmentForm — customer lookup, filtered vehicles, autofill (audit B3)"
+      ],
+      "cases": [
+        "narrows the vehicle picker to the picked customer and fills the booking from the chosen vehicle",
+        "drops a chosen vehicle when the customer changes to somebody it does not belong to",
+        "still books a walk-in typed free, with no ids and the car entered by hand",
+        "books with the vehicle FK when opened from a vehicle profile (prefill.vehicleId)"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-APPOINTMENT-REMINDERS-TEST-TSX",
       "file": "app/tests/component/appointment-reminders.test.tsx",
       "kind": "UNIT_OR_API",
@@ -9063,13 +9083,16 @@
         "submits the facts of the call as ISO timestamps and nothing server-owned",
         "auto-links the sole customer matching the number, and the saved call carries customerId",
         "unlinking the sole match sticks, and the call is saved without a customer",
+        "a short prefix the sole match merely contains stays a suggestion, never a link",
+        "an auto-set link comes off when the completed number matches nobody, and the call saves unlinked",
         "two customers sharing the number stay a manual choice",
         "shows a server field refusal inline, next to the field",
+        "a refused log reads in Arabic, never in the server’s English (M1 sweep)",
         "resolves a follow-up through the collection update, claiming its version",
         "an owner views the console read-only, and is told why",
         "a failed queue read is an error state with a retry, never an invented queue"
       ],
-      "caseCount": 11,
+      "caseCount": 14,
       "touches": [],
       "touchesRoles": [
         "callcenter",
@@ -11337,6 +11360,24 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-FRANCHISE-UNIT-DELETE-REFUSAL-TEST-TSX",
+      "file": "app/tests/component/franchise-unit-delete-refusal.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "FranchiseUnitFormModal — a refused delete reads in Arabic, not in the server’s English"
+      ],
+      "cases": [
+        "shows the Arabic half of a bilingual refusal, never the raw cause.message",
+        "falls back to the Arabic catalogue line for the code when the server sent no bilingual messages"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-FUEL-LOG-TEST-TSX",
       "file": "app/tests/component/fuel-log.test.tsx",
       "kind": "UNIT_OR_API",
@@ -11603,6 +11644,24 @@
         "still opens a card for a walk-in typed free, with no customerId and the whole register searchable"
       ],
       "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-CARD-DELETE-REFUSAL-TEST-TSX",
+      "file": "app/tests/component/job-card-delete-refusal.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "JobCardForm — a refused delete reads in Arabic, not in the server’s English"
+      ],
+      "cases": [
+        "shows the Arabic half of a bilingual refusal, never the raw cause.message",
+        "falls back to the Arabic catalogue line for the code when the server sent no bilingual messages"
+      ],
+      "caseCount": 2,
       "touches": [],
       "touchesRoles": [
         "owner"
@@ -11885,6 +11944,24 @@
       ],
       "touchesRoles": [
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-NOTIFICATIONS-REFUSAL-ARABIC-TEST-TSX",
+      "file": "app/tests/component/notifications-refusal-arabic.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "NotificationsList — a refused write reads in Arabic, not in the server’s English"
+      ],
+      "cases": [
+        "shows the Arabic half of a bilingual refusal, never the raw cause.message",
+        "falls back to the Arabic catalogue line for the code when the server sent no bilingual messages"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -12262,6 +12339,23 @@
       "caseCount": 3,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PAYROLL-DRAFT-NET-TEST-TSX",
+      "file": "app/tests/component/payroll-draft-net.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PayrollManagement — a draft run past one page of lines"
+      ],
+      "cases": [
+        "shows the net of every line, not the first page’s sum"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": [
+        "hr"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-PLATFORM-ADMIN-IDENTITY-TEST-TSX",
@@ -13286,6 +13380,48 @@
       "touches": [],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-REFUSAL-ARABIC-SWEEP-TEST-TSX",
+      "file": "app/tests/component/refusal-arabic-sweep.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "a refused delete reads in Arabic, never in the server’s English (M1 sweep)"
+      ],
+      "cases": [
+        "workshop — AppointmentForm shows the Arabic half of a bilingual refusal",
+        "registry — TechnicianFormModal shows the Arabic half of a bilingual refusal",
+        "crm — SegmentFormModal shows the Arabic half of a bilingual refusal",
+        "falls back to the Arabic catalogue line for the code when the server sent no bilingual messages"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-REFUSAL-TEXT-ARABIC-SWEEP-TEST-TSX",
+      "file": "app/tests/component/refusal-text-arabic-sweep.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "accounting/DepartmentFormModal — a refused delete reads in Arabic",
+        "admin/ToolFormModal — a refused delete reads in Arabic",
+        "compliance/ObligationFormModal — a refused save reads in Arabic"
+      ],
+      "cases": [
+        "shows the Arabic half of a bilingual refusal, never the raw cause.message",
+        "falls back to the Arabic catalogue line for the code when the server sent no bilingual messages",
+        "shows the Arabic half of a bilingual refusal, never the raw cause.message",
+        "shows the Arabic half of a bilingual refusal in the form summary, never the raw cause.message"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -15748,6 +15884,33 @@
       "touches": [],
       "touchesRoles": [
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-ESTIMATE-SEND-APPROVE-TEST-TSX",
+      "file": "app/tests/component/workshop-estimate-send-approve.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "WorkshopEstimate — a draft and the Send & approve flow (PR #316)"
+      ],
+      "cases": [
+        "offers an enabled Send & approve to a role that can send and approve",
+        "runs the advisor’s draft handoff: sends the draft on its way to the inbox",
+        "keeps the button disabled, with the explainer, for a role that cannot send"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-estimate",
+          "norm": "workshop-estimate"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "advisor",
+        "technician"
       ]
     },
     {
@@ -19802,6 +19965,7 @@
         "approves someone else's draft order inside the ceiling",
         "surfaces the server ceiling refusal in its own words",
         "surfaces the server self-approval refusal (segregation of duties)",
+        "an Arabic session reads the Arabic half of a bilingual refusal, not the raw English message",
         "books a receipt within the ordered quantity, addressed by line id, with an idempotency key",
         "routes an over-receipt through explicit approval and flags overReceiptApproved",
         "on the phone, booking a receipt never also raises the order being composed",
@@ -19809,7 +19973,7 @@
         "keeps a named field on its control",
         "shows a lifecycle refusal (field 'status') as the form-level line in the server's words"
       ],
-      "caseCount": 30,
+      "caseCount": 31,
       "touches": [
         {
           "method": null,
@@ -27786,10 +27950,15 @@
         "creates no task for a call that owes no follow-up",
         "does not duplicate the task when the call log is re-saved, and reschedules it in place",
         "marks the task done when the follow-up is resolved",
+        "closes the open derived task when the call log is soft-deleted",
+        "leaves a task the CRM side already completed exactly as the user left it",
+        "a notes edit never reopens a completed task; a re-date does",
+        "deleting one call leaves another call's task open",
+        "a refused delete leaves the task untouched — the close is in the same transaction",
         "lands on today's queue when due today on the workshop's calendar (Asia/Riyadh)",
         "accepts a well-formed row"
       ],
-      "caseCount": 39,
+      "caseCount": 44,
       "touches": [
         {
           "method": "POST",
@@ -27860,6 +28029,16 @@
           "method": "GET",
           "path": "/crm/tasks",
           "norm": "crm/tasks"
+        },
+        {
+          "method": "PATCH",
+          "path": "/crm/tasks/${task!._id}",
+          "norm": "crm/tasks/*"
+        },
+        {
+          "method": "POST",
+          "path": "/call-logs/bulk-delete",
+          "norm": "call-logs/bulk-delete"
         }
       ],
       "touchesRoles": [
@@ -32565,9 +32744,10 @@
         "counts a filed customer under its own type, through the production write path",
         "stops counting a deleted customer",
         "is tenant-scoped: a neighbour org never sees this org’s customers in its counts",
-        "is refused to a role without customers:v"
+        "is refused to a role without customers:v",
+        "counts only assigned-job customers for an own-scope technician"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
@@ -32592,7 +32772,8 @@
       ],
       "touchesRoles": [
         "owner",
-        "qc"
+        "qc",
+        "technician"
       ]
     },
     {
@@ -34111,6 +34292,85 @@
         "accountant",
         "owner",
         "technician",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ESTIMATE-LINE-ID-PRESERVE-TEST-TS",
+      "file": "server/tests/estimate-line-id-preserve.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "PATCH keeps the ids of lines resubmitted with their _id",
+        "a released inspection finding survives an unrelated edit",
+        "an _id that is not this estimate’s own is never honoured"
+      ],
+      "cases": [
+        "editing one line’s price keeps every line’s id — its own included — and re-prices",
+        "a removed line disappears, a new line gets a fresh id, kept ones stay",
+        "a duplicated _id keeps the id once and mints a fresh one for the double",
+        "still refuses the whole edit on an approved estimate (409), ids untouched",
+        "the finding’s estimateLineId still resolves to a live line after the edit",
+        "another estimate’s line id (same tenant) gets a fresh id, and the victim line is untouched",
+        "another tenant’s line id gets a fresh id too, through the same RLS-bounded lookup"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/estimates/${estimateId}/lines",
+          "norm": "estimates/*/lines"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "PATCH",
+          "path": "/estimates/${estimateId}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates/${estimateId}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimateId}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inspection-findings/${findingId}/media",
+          "norm": "inspection-findings/*/media"
+        },
+        {
+          "method": "POST",
+          "path": "/job-cards/${jobId}/inspection-findings",
+          "norm": "job-cards/*/inspection-findings"
+        },
+        {
+          "method": "POST",
+          "path": "/inspection-findings/${findingId}/request-check",
+          "norm": "inspection-findings/*/request-check"
+        },
+        {
+          "method": "POST",
+          "path": "/inspection-findings/${findingId}/supervisor-decision",
+          "norm": "inspection-findings/*/supervisor-decision"
+        },
+        {
+          "method": "POST",
+          "path": "/inspection-findings/${findingId}/advisor-release",
+          "norm": "inspection-findings/*/advisor-release"
+        }
+      ],
+      "touchesRoles": [
+        "test",
+        "technician",
+        "advisor",
         "manager"
       ]
     },
@@ -48757,6 +49017,30 @@
       "touches": [],
       "touchesRoles": [
         "customer",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-RETENTION-EMPLOYEES-TEST-TS",
+      "file": "server/tests/retention-employees.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the employee_record data class",
+        "the employee eraser"
+      ],
+      "cases": [
+        "is in the taxonomy, erasable, and says what it holds",
+        "has a registered eraser",
+        "anonymises a terminated employee, sealed fields and login link included",
+        "never touches a current employee, however old the row",
+        "archive keeps the row as stored — sealed ciphertext, never unsealed",
+        "is idempotent: a second run claims nothing and changes nothing",
+        "refuses a subject selection rather than guessing"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
         "technician"
       ]
     },

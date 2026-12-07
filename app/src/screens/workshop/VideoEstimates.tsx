@@ -17,13 +17,13 @@ import { useSession } from '@/providers/SessionProvider'
 import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
 import { useCollection, queryKeys } from '@/data/useCollection'
 import {
-  RepositoryError,
   videoEstimatesApi,
   type EstimateVideoRow,
   type VideoEstimateEntry,
   type VideoEstimatesOverview,
 } from '@/data/repository'
 import { EndpointLabel, OpsNote, sarFromHalalas, shortDateTime } from './ops-notes'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Video Estimates (BLK-013). Was a zero-stat page counting "sent", "viewed by
  *  customer" and "approved after viewing".
@@ -79,7 +79,7 @@ function Clips({ estimateId }: { estimateId: string }) {
 }
 
 export function VideoEstimates() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
@@ -113,7 +113,7 @@ export function VideoEstimates() {
     } catch (cause) {
       toast.show({
         title: t('Could not upload the video'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

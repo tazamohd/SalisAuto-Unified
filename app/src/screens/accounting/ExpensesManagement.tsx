@@ -12,7 +12,7 @@ import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { usePagedCollection, RepositoryError, type RowOf } from '@/data/useCollection'
+import { usePagedCollection, type RowOf } from '@/data/useCollection'
 import { financeTotalsApi } from '@/data/repository'
 import {
   MobileCardHeader,
@@ -21,6 +21,9 @@ import {
   MobileTotals,
 } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { refusalText } from '@/lib/refusal-text'
+import { refusalMessage } from '@/screens/accounting/AccountFormModal'
+import { RepositoryError } from '@/data/repository'
 
 /** Expenses Management (`/expenses-management`) — the expense ledger, read from
  *  `expenses` (`GET /accounting/expenses`) through the repository seam.
@@ -84,7 +87,7 @@ function countByCategory(rows: readonly { category: string; count: number }[]): 
 }
 
 export function ExpensesManagement() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const { can } = useSession()
   const toast = useToast()
@@ -153,7 +156,15 @@ export function ExpensesManagement() {
     } catch (cause) {
       toast.show({
         title: t('Could not update expense'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        // finance-aggregates tests pin the server's own sentence for a refused
+        // transition (it names which rule refused): the bilingual half when the
+        // server sent one, else its words.
+        description:
+          cause instanceof RepositoryError
+            ? refusalMessage(cause, rtl)
+            : cause instanceof Error
+              ? cause.message
+              : refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

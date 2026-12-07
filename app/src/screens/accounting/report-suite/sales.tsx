@@ -25,6 +25,7 @@ import { downloadCsv, inDateRange, rowDateIso, toCsv } from '../reporting'
 import { useInvoicesSummary } from '../useFinanceReports'
 import { RevenueBoardView } from './revenue-board'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
+import { refusalText } from '@/lib/refusal-text'
 
 /* ═══════════════════════════════════════════ SalesReports — revenue ═══════ */
 
@@ -33,7 +34,7 @@ type Invoice = RowOf<'invoices'>
 const SALES_STATUSES = ['all', 'draft', 'unpaid', 'partial', 'paid', 'overdue', 'cancelled'] as const
 
 export function SalesReports() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   /* On a phone the shell's navy app bar is the only header, and it names
    * the page as the board's mobile canvas does; without this it fell back
    * to the wordmark or the nav section's label. */
@@ -144,7 +145,7 @@ export function SalesReports() {
         )}
         <Section title={t('Invoices')} toolbar={salesToolbar}>
           {error ? (
-            <ErrorState description={error.message} onRetry={() => void refetch()} />
+            <ErrorState description={refusalText(error, t, rtl)} onRetry={() => void refetch()} />
           ) : (
             <DataTable
               caption="Invoices in this sales report"
@@ -203,7 +204,7 @@ export function SalesReports() {
         toolbar={salesToolbar}
       >
         {error ? (
-          <ErrorState description={error.message} onRetry={() => void refetch()} />
+          <ErrorState description={refusalText(error, t, rtl)} onRetry={() => void refetch()} />
         ) : (
           <DataTable
             caption="Invoices in this sales report"

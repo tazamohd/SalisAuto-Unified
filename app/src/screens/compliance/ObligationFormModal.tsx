@@ -8,6 +8,7 @@ import type { ComplianceObligationRow } from '@/data/compliance-types'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../registry/writes'
 import { useRefreshReports } from './shared'
+import { refusalText } from '@/lib/refusal-text'
 
 const CATEGORY_OPTIONS = [
   { value: 'licence', label: 'Licence' },
@@ -83,7 +84,7 @@ export function ObligationFormModal({
   onClose: () => void
   existingRecord?: ComplianceObligationRow
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const refreshReports = useRefreshReports()
   const create = useCreate('complianceObligations')
@@ -115,7 +116,7 @@ export function ObligationFormModal({
       } catch (cause) {
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        throw cause instanceof RepositoryError ? new Error(refusalText(cause, t, rtl)) : cause
       }
       await refreshReports()
       toast.show({ title: t(editing ? 'Obligation updated' : 'Obligation recorded'), description: values.title })

@@ -24,6 +24,7 @@ import { Tab, TabList, TabPanel, Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
 import { RepositoryError, type SupplierRow } from '@/data/repository'
 import { usePagedCollection, useRecord, useUpdate } from '@/data/useCollection'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { AccountingMenu } from '../accounting/AccountingMenu'
@@ -153,7 +154,7 @@ function SupplierForm({ supplier, listHref }: { supplier: SupplierRow; listHref:
       } catch (cause) {
         if (cause instanceof RepositoryError) {
           if (cause.field) throw new ServerValidationError({ [cause.field]: cause.message })
-          throw new Error(cause.message)
+          throw new Error(refusalText(cause, t, rtl))
         }
         throw cause
       }

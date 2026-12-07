@@ -3,8 +3,9 @@ import { Icon } from '@/components/ui/Icon'
 import { Select } from '@/components/ui/Select'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import type { PeriodQuery, StatementPeriod } from '@/data/repository'
+import { RepositoryError, type PeriodQuery, type StatementPeriod } from '@/data/repository'
 import { riyadhYear } from '@/lib/riyadhDate'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Period selection shared by the pack-AA finance and BI screens.
  *
@@ -128,8 +129,18 @@ export function ReportState({
   onRetry: () => void
   label: string
 }) {
+  const { t, rtl } = usePreferences()
   if (isLoading) return <Loading label={label} />
-  if (error) return <ErrorState description={error.message} onRetry={onRetry} />
+  /* A refusal localizes; a plain read failure keeps its own already-worded
+   * sentence (pack-aa-bi.test.tsx pins "The leaderboard is unreachable."). */
+  if (error) {
+    return (
+      <ErrorState
+        description={error instanceof RepositoryError ? refusalText(error, t, rtl) : error.message}
+        onRetry={onRetry}
+      />
+    )
+  }
   return null
 }
 

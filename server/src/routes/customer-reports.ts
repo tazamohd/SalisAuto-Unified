@@ -14,10 +14,17 @@
  *  so no cell in the RBAC matrix moves. Tenancy is RLS through `withTenant`;
  *  the explicit `org_id` predicate is for the planner, never in place of the
  *  policy.
+ *
+ *  An own-scope caller (the technician, P0-2) sees the same rows here as in
+ *  `GET /customers`: only the customers their assigned job cards point at.
+ *  The subquery reads `job_cards` under the caller's RLS, where `r_own` has
+ *  already narrowed to their jobs — the same predicate `ownScopeNarrow`
+ *  applies to the list and counts, so the summary can never reveal a figure
+ *  the list would not.
  */
 import { sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { customers } from '../db/schema'
+import { customers, jobCards } from '../db/schema'
 import { withTenant } from '../db/tenant'
 import { principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
@@ -28,6 +35,11 @@ export function registerCustomerReportRoutes(app: FastifyInstance, deps: RouteDe
     const principal = principalOf(request)
     requirePermission(principal, 'customers', 'v')
 
+    const ownNarrow =
+      principal.scope === 'own'
+        ? sql` and ${customers.id} in (select ${jobCards.customerId} from ${jobCards})`
+        : sql``
+
     return withTenant(deps.db, principal, async (tx) => {
       const [row] = (await tx.execute(sql`
         select
@@ -36,7 +48,7 @@ export function registerCustomerReportRoutes(app: FastifyInstance, deps: RouteDe
           count(*) filter (where ${customers.type} = 'fleet')::int      as fleet
         from ${customers}
         where ${customers.orgId} = ${principal.orgId}
-          and ${customers.deletedAt} is null
+          and ${customers.deletedAt} is null${ownNarrow}
       `)) as unknown as { total: number; individual: number; fleet: number }[]
 
       return {

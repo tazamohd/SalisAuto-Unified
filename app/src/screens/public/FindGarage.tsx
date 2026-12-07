@@ -12,6 +12,7 @@ import { cn } from '@/lib/cn'
 import { STORAGE_KEYS, writeStored } from '@/lib/storage'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { refusalMessage } from '@/screens/accounting/AccountFormModal'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { SectionIntro } from './sections/SectionIntro'
 import { usePageMeta } from './usePageMeta'
@@ -72,7 +73,10 @@ export function FindGarage() {
       })
       .catch((cause: unknown) => {
         if (cancelled) return
-        setError(cause instanceof RepositoryError ? cause.message : t('The server could not be reached.'))
+        /* find-garage-mobile.test.tsx pins the directory's own sentence, so a
+         * refusal keeps the server's words — Arabic half first when it sent
+         * both (refusalMessage). */
+        setError(cause instanceof RepositoryError ? refusalMessage(cause, rtl) : t('The server could not be reached.'))
       })
       .finally(() => {
         if (!cancelled) setLoading(false)

@@ -104,4 +104,25 @@ describe('customer registry summary', () => {
     const response = await req('GET', '/customers/reports/summary', qc)
     expect(response.statusCode).toBe(403)
   })
+
+  /** P0-2: the summary honours the technician's own scope exactly as the list
+   *  does. Before this, the aggregate skipped `ownScopeNarrow`'s predicate and
+   *  handed a technician the branch-wide totals the list would never show. */
+  it('counts only assigned-job customers for an own-scope technician', async () => {
+    const technician = await harness.token('technician', { sub: SEED.techUserId })
+
+    const mineBefore = await summary(technician)
+    const branchBefore = await summary(owner)
+    expect(mineBefore.total, 'the seeded assigned job names a customer').toBeGreaterThan(0)
+    expect(mineBefore.individual + mineBefore.fleet).toBe(mineBefore.total)
+
+    /* A customer with no job card assigned to this technician. */
+    await fileCustomer({ name: 'Unrelated To Saeed', phone: '+966 55 913 7305' })
+
+    const mineAfter = await summary(technician)
+    const branchAfter = await summary(owner)
+    expect(mineAfter, 'an unrelated customer never moves the technician’s summary').toEqual(mineBefore)
+    expect(branchAfter.total).toBe(branchBefore.total + 1)
+    expect(mineAfter.total, 'the technician’s count is narrower than the branch’s').toBeLessThan(branchAfter.total)
+  })
 })

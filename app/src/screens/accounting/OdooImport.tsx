@@ -24,7 +24,8 @@ import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { dataTransferApi, IMPORT_ROW_LIMIT, RepositoryError, type OdooImportEntityKey, type OdooImportResult } from '@/data/repository'
+import { dataTransferApi, IMPORT_ROW_LIMIT, type OdooImportEntityKey, type OdooImportResult } from '@/data/repository'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Import from Odoo (finance F1-08, screen 09).
  *
@@ -259,9 +260,9 @@ function ImportPanel({ entity }: { entity: OdooImportEntityKey }) {
     : []
   const stage = committed ? 'Tie-out' : clean ? 'Import' : checked ? 'Dry run' : csv !== null ? 'Map columns' : 'Upload'
 
-  /** The server's bilingual pair when it sent one (the Excel refusal does). */
-  const failureText = (error: Error): string =>
-    error instanceof RepositoryError && error.messages ? (rtl ? error.messages.ar : error.messages.en) : error.message
+  /** The server's bilingual pair when it sent one (the Excel refusal does),
+   *  else the catalogue line for the code — never the raw English sentence. */
+  const failureText = (error: Error): string => refusalText(error, t, rtl)
 
   function pickFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]

@@ -16,6 +16,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { usePagedCollection, useUpdate } from '@/data/useCollection'
 import { API_URL, ENDPOINTS, apiUrl, getAccessToken, isLive, type CallLogRow } from '@/data/repository'
+import { refusalText } from '@/lib/refusal-text'
 import {
   CALL_DIRECTIONS,
   CALL_DIRECTION_LABEL,
@@ -140,7 +141,7 @@ export function CallCenterLogs() {
       {
         onSuccess: () => toast.show({ title: t('Call updated') }),
         onError: (error) =>
-          toast.show({ title: t('Could not update the call'), description: error.message, error: true }),
+          toast.show({ title: t('Could not update the call'), description: refusalText(error, t, rtl), error: true }),
       },
     )
   }
@@ -165,7 +166,7 @@ export function CallCenterLogs() {
     } catch (error) {
       toast.show({
         title: t('Could not export the call log'),
-        description: error instanceof Error ? error.message : String(error),
+        description: refusalText(error, t, rtl),
         error: true,
       })
     } finally {

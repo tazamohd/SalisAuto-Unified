@@ -69,7 +69,7 @@ const SETTLEMENT_STATUSES: readonly InsuranceClaimRow['status'][] = ['approved',
 const SUMMARY_KEY = ['insurance', 'claims', 'summary'] as const
 
 export function ClaimSettlement() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { role } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -148,7 +148,7 @@ export function ClaimSettlement() {
     } catch (cause) {
       toast.show({
         title: t('Settlement failed'),
-        description: claimActionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: claimActionFailureMessage(cause, t('Something went wrong. Nothing was saved.'), rtl),
         error: true,
       })
     } finally {

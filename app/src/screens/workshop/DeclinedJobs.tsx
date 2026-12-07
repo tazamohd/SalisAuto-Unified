@@ -17,8 +17,9 @@ import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useUpdate, type RowOf } from '@/data/useCollection'
-import { isLive, RepositoryError } from '@/data/repository'
+import { isLive } from '@/data/repository'
 import { fetchDeclinedJobsReport } from './api'
+import { refusalText } from '@/lib/refusal-text'
 
 type DeclinedJob = RowOf<'declinedJobs'>
 
@@ -86,7 +87,7 @@ const REASON_LABEL: Record<string, string> = {
  *  is one card with its follow-up controls full width. The figures at the top
  *  never follow the search. */
 export function DeclinedJobs() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   /* Action-level RBAC (S3-3): the follow-up PATCH goes through the generic
    * `declinedJobs` collection route, registered under the `estimates` module
    * (`server/src/registry.ts`), so updating a follow-up is `estimates:e`.
@@ -135,10 +136,7 @@ export function DeclinedJobs() {
     } catch (cause) {
       toast.show({
         title: t('Could not update'),
-        description:
-          cause instanceof RepositoryError
-            ? cause.message
-            : t('Something went wrong. Nothing was saved.'),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     }

@@ -11,12 +11,13 @@ import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { adminRemainderApi } from '@/data/repository'
 import { downloadDocument } from '@/data/linked-documents'
-import { MAX_PAGE_SIZE, RepositoryError, useDelete, usePagedCollection, type RowOf } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useDelete, usePagedCollection, type RowOf } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { rowId } from '../registry/writes'
 import { DOCUMENT_CATEGORY_OPTIONS, DocumentUploadModal, LINK_TYPES } from './DocumentUploadModal'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Document Management (BLK-013). Was an honest gap naming a
  *  `documentManagement` collection that did not exist. It now reads
@@ -45,7 +46,7 @@ function formatSize(bytes: number): string {
 const download = downloadDocument
 
 export function DocumentManagement() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const { confirm } = useModal()
@@ -68,7 +69,7 @@ export function DocumentManagement() {
     try {
       await download(row)
     } catch (cause) {
-      toast.show({ title: t('Download failed'), description: String(cause instanceof Error ? cause.message : cause), error: true })
+      toast.show({ title: t('Download failed'), description: refusalText(cause, t, rtl), error: true })
     }
   }
 
@@ -90,7 +91,7 @@ export function DocumentManagement() {
     } catch (cause) {
       toast.show({
         title: t('Delete failed'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     }

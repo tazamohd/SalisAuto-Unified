@@ -4160,7 +4160,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
 
   "Document recorded": "تم تسجيل المستند",
 
-  "The document was not recorded.": "لم يتم تسجيل المستند.",
 
   "Document not recorded": "لم يُسجَّل المستند",
 
@@ -5140,4 +5139,17 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Please enter a message.": "يُرجى كتابة رسالة.",
   "Please choose a preferred date.": "يُرجى اختيار التاريخ المفضل.",
   "Please choose a preferred time.": "يُرجى اختيار الوقت المفضل.",
+
+  // ── Sprint 6: the AR repair-guide screen (feature definition 208) ──────────
+  // Its stats, captions and empty state pass through t() by variable, so the
+  // runtime Arabic audit, not check-i18n, caught them (/ar-repair-guide).
+  "Guides Available": "الأدلة المتاحة",
+  "Sessions Today": "جلسات اليوم",
+  "AR sessions": "جلسات الواقع المعزز",
+  "Steps finished": "الخطوات المكتملة",
+  "Devices Offline": "أجهزة غير متصلة",
+  "Needs connection": "بحاجة إلى اتصال",
+  "No AR repair guides available": "لا توجد أدلة إصلاح بالواقع المعزز متاحة",
+  "Connect an AR headset and upload repair guides to get started.": "اربط نظارة الواقع المعزز وارفع أدلة الإصلاح للبدء.",
+  "Augmented reality overlays guiding technicians through repairs": "طبقات واقع معزز ترشد الفنيين خلال الإصلاحات",
 }

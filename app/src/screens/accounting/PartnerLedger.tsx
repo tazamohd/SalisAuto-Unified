@@ -12,6 +12,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useWholeCollection } from '@/data/useCollection'
 import type { PartnerLedgerReport } from '@contract'
 import { usePartnerLedger } from './useFinanceReports'
+import { refusalText } from '@/lib/refusal-text'
 
 /** The partner ledger — one counterparty's account statement (finance F2-09).
  *
@@ -47,7 +48,7 @@ function balanceLabel(halalas: number, t: (source: string) => string): string {
 }
 
 export function PartnerLedger() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [partnerId, setPartnerId] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -188,7 +189,7 @@ export function PartnerLedger() {
         <Loading label={t('Loading the account statement…')} />
       ) : ledger.isError ? (
         <ErrorState
-          description={ledger.error instanceof Error ? ledger.error.message : undefined}
+          description={refusalText(ledger.error, t, rtl)}
           onRetry={() => void ledger.refetch()}
         />
       ) : !report ? null : (

@@ -47,6 +47,7 @@ import {
 } from './appointment-form-options'
 import { AppointmentSeriesPanel } from './AppointmentSeriesPanel'
 import { BookingSlots } from './BookingSlots'
+import { refusalText } from '@/lib/refusal-text'
 
 type Appointment = AppointmentRow
 
@@ -171,7 +172,7 @@ export function AppointmentForm({
   existingRecord?: Appointment
   /** A new booking started from a customer's or a vehicle's profile opens
    *  with who and which car already filled in. Ignored when editing. */
-  prefill?: { customerName?: string; customerId?: string; plate?: string }
+  prefill?: { customerName?: string; customerId?: string; plate?: string; vehicleId?: string }
   /** `page` is the booking page (BookAppointment.dc.html): the same form,
    *  laid out as numbered sections beside a summary, with the day strip and
    *  the time grid in place of the date and time inputs. New bookings only —
@@ -184,7 +185,7 @@ export function AppointmentForm({
   /** `page` only: shown above the first section — the page's own notice. */
   notice?: ReactNode
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const { confirm } = useModal()
@@ -239,7 +240,7 @@ export function AppointmentForm({
     schema: legacyVehicle ? appointmentFormLenient : appointmentForm,
     initial: {
       customerName: existingRecord?.cust ?? prefill?.customerName ?? '',
-      vehicleId: '',
+      vehicleId: (!existingRecord && prefill?.vehicleId) || '',
       plate: existingRecord?.plate ?? prefill?.plate ?? '',
       vin: existingRecord?.vin ?? '',
       ...vehicleInitialValues(existingRecord),
@@ -380,7 +381,7 @@ export function AppointmentForm({
       } catch (cause) {
         if (cause instanceof RepositoryError) {
           if (cause.field) throw new ServerValidationError({ [cause.field]: cause.message })
-          throw new Error(cause.message)
+          throw new Error(refusalText(cause, t, rtl))
         }
         throw cause
       }
@@ -418,6 +419,7 @@ export function AppointmentForm({
     enabled: open && !editing,
     customerId: pickedCustomerId || undefined,
     chosenVehicleId: chosenVehicle,
+    prefillVehicleId: prefill?.vehicleId,
   })
 
   /* Picking a registered vehicle fills the booking from its record (B3): the
@@ -489,7 +491,7 @@ export function AppointmentForm({
     } catch (cause) {
       toast.show({
         title: t('Delete failed'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
       return
@@ -525,7 +527,7 @@ export function AppointmentForm({
     } catch (cause) {
       toast.show({
         title: t('Could not open the job card'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

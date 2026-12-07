@@ -7,7 +7,8 @@ import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { RepositoryError, type TowProviderRow, type TowRequestRow, type TowRequestStatus } from '@/data/repository'
+import { type TowProviderRow, type TowRequestRow, type TowRequestStatus } from '@/data/repository'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Shared pieces of the two towing screens (BLK-013): Towing Assistance
  *  (workshop dispatch) and Towing Services (partner operators). Both read the
@@ -83,7 +84,7 @@ export function TowRequestForm({
   providers: readonly TowProviderRow[]
   onCreate: (input: TowRequestInput) => Promise<unknown>
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const [pickup, setPickup] = useState('')
   const [drop, setDrop] = useState('')
@@ -129,7 +130,7 @@ export function TowRequestForm({
     } catch (cause) {
       toast.show({
         title: t('Could not create the tow request'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

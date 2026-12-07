@@ -153,7 +153,7 @@ function JobTimerCard({
   onStop: () => void
 }) {
   const { t, rtl } = usePreferences()
-  const failure = errorText(error)
+  const failure = errorText(error, t, rtl)
   const label = activePause ? (rtl ? activePause.reasonLabelAr : activePause.reasonLabelEn) : null
   return (
     <Card className="rounded-2xl p-6 shadow-sm">
@@ -213,9 +213,9 @@ function StartCard({
   error: unknown
   onStart: (jobCardId: string) => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [selected, setSelected] = useState('')
-  const failure = errorText(error)
+  const failure = errorText(error, t, rtl)
   return (
     <div className="flex flex-col gap-3">
       <label htmlFor="job-timer-job" className="text-[12.5px] font-semibold text-heading">
@@ -257,7 +257,7 @@ function PauseCard({
   const [code, setCode] = useState('')
   const [note, setNote] = useState('')
   const chosen = reasons.find((r) => r.code === code)
-  const failure = errorText(error)
+  const failure = errorText(error, t, rtl)
   return (
     <Card className="p-4">
       <div className="flex flex-col gap-3">

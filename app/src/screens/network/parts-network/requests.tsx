@@ -22,10 +22,11 @@ import { useModal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { RepositoryError, useCollection, useDelete, usePagedCollection, useUpdate } from '@/data/useCollection'
+import { useCollection, useDelete, usePagedCollection, useUpdate } from '@/data/useCollection'
 import { rowId } from '../../registry/writes'
 import { NetworkBadge, QuotationFormModal, REQUEST_STATUS_OPTIONS, type NetworkRequest } from './bits'
 import { PAGE_SIZE, useNetworkErrors } from './shared'
+import { refusalText } from '@/lib/refusal-text'
 
 // ── Dashboard ───────────────────────────────────────────────────────────────
 export function PartsNetworkDashboard() {
@@ -301,7 +302,7 @@ export function PartsNetworkDashboard() {
 
 // ── My requests ─────────────────────────────────────────────────────────────
 export function PartsNetworkRequests() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const { can } = useSession()
   const navigate = useNavigate()
@@ -399,7 +400,7 @@ export function PartsNetworkRequests() {
     } catch (cause) {
       toast.show({
         title: t('Could not update request'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -426,7 +427,7 @@ export function PartsNetworkRequests() {
     } catch (cause) {
       toast.show({
         title: t('Could not delete request'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

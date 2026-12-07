@@ -32,7 +32,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export function LeaveDetail({ request, onClose }: { request: LeaveRequestRow; onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { role } = useSession()
   const toast = useToast()
   const client = useQueryClient()
@@ -52,7 +52,7 @@ export function LeaveDetail({ request, onClose }: { request: LeaveRequestRow; on
   function fail(cause: unknown, title: string) {
     toast.show({
       title: isRefusal(cause) ? t('Cannot decide this request') : t(title),
-      description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+      description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'), rtl),
       error: true,
     })
   }

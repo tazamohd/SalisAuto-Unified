@@ -162,7 +162,7 @@ function CreateField({
 }
 
 export function CreateEmployee({ onClose }: { onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const create = useCreate('employees')
@@ -255,7 +255,7 @@ export function CreateEmployee({ onClose }: { onClose: () => void }) {
     } catch (cause) {
       toast.show({
         title: t('Could not add the employee'),
-        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'), rtl),
         error: true,
       })
     } finally {

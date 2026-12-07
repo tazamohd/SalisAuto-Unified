@@ -28,6 +28,8 @@ import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, useCollection, type RowOf } from '@/data/useCollection'
 import { isLive, RepositoryError } from '@/data/repository'
 import { createCannedJob, fetchCannedJobLines, updateCannedJob } from './canned-job-api'
+import { refusalText } from '@/lib/refusal-text'
+import { refusalMessage } from '@/screens/accounting/AccountFormModal'
 
 type CannedJob = RowOf<'cannedJobs'>
 
@@ -103,7 +105,7 @@ function linesFromJob(job: CannedJob | null): DraftLine[] {
  *  every package), each package is one card, and the editor opens as a
  *  full-screen sheet rather than above a list the advisor has scrolled past. */
 export function CannedJobs() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
@@ -198,7 +200,7 @@ export function CannedJobs() {
                 <Button
                   variant="secondary"
                   size={isMobile ? 'md' : 'sm'}
-                  onClick={() => void toggleActive(job, toast, t, invalidate)}
+                  onClick={() => void toggleActive(job, toast, t, rtl, invalidate)}
                 >
                   <Icon name={job.active ? 'EyeOff' : 'Eye'} size={12} />
                   {t(job.active ? 'Retire' : 'Reactivate')}
@@ -256,6 +258,7 @@ async function toggleActive(
   job: CannedJob,
   toast: ReturnType<typeof useToast>,
   t: (key: string) => string,
+  rtl: boolean,
   onDone: () => void
 ) {
   try {
@@ -265,7 +268,7 @@ async function toggleActive(
   } catch (cause) {
     toast.show({
       title: t('Could not update'),
-      description: cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
+      description: refusalText(cause, t, rtl),
       error: true,
     })
   }
@@ -280,7 +283,7 @@ function CannedJobEditor({
   onDone: () => void
   onCancel: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const [initialLines, setInitialLines] = useState<DraftLine[] | null>(job ? null : linesFromJob(null))
   const [loadingLines, setLoadingLines] = useState(Boolean(job))
@@ -318,6 +321,7 @@ function CannedJobEditor({
       onCancel={onCancel}
       toast={toast}
       t={t}
+      rtl={rtl}
     />
   )
 }
@@ -329,6 +333,7 @@ function CannedJobForm({
   onCancel,
   toast,
   t,
+  rtl,
 }: {
   job: CannedJob | null
   initialLines: DraftLine[]
@@ -336,6 +341,7 @@ function CannedJobForm({
   onCancel: () => void
   toast: ReturnType<typeof useToast>
   t: (key: string) => string
+  rtl: boolean
 }) {
   const form = useZodForm({
     schema: formSchema,
@@ -374,8 +380,10 @@ function CannedJobForm({
         toast.show({ title: t(job ? 'Package updated' : 'Package created'), description: values.name.trim() })
         onDone()
       } catch (error) {
+        /* Field refusals keep the server's own sentence (bilingual when it
+         * sent one) — it names which value was refused. */
         const message =
-          error instanceof RepositoryError ? error.message : t('The canned job could not be saved.')
+          error instanceof RepositoryError ? refusalMessage(error, rtl) : t('The canned job could not be saved.')
         const field = (error as { field?: string } | null)?.field
         throw new ServerValidationError(field && field in values ? { [field]: message } : {}, message)
       }

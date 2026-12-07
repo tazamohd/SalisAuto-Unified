@@ -7,6 +7,7 @@ import { Select } from '@/components/ui/Select'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { Search } from '@/components/ui/Search'
@@ -14,7 +15,6 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import {
   MAX_PAGE_SIZE,
-  RepositoryError,
   useCollection,
   useCreate,
   usePagedCollection,
@@ -217,7 +217,7 @@ export function TrainingLMS() {
     } catch (cause) {
       toast.show({
         title: t('Could not update course'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -238,7 +238,7 @@ export function TrainingLMS() {
     } catch (cause) {
       toast.show({
         title: t('Could not update enrolment'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -258,7 +258,7 @@ export function TrainingLMS() {
     } catch (cause) {
       toast.show({
         title: t('Could not enrol employee'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

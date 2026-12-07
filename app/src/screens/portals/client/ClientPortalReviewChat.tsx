@@ -34,7 +34,7 @@ function Stars({ rating }: { rating: number }) {
 }
 
 function RateJob({ job, onDone }: { job: CustomerReviews['reviewable'][number]; onDone: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
@@ -76,7 +76,7 @@ function RateJob({ job, onDone }: { job: CustomerReviews['reviewable'][number]; 
         maxLength={2000}
       />
       {create.isError ? (
-        <p role="alert" className="m-0 text-[13px] text-salis-orange">{writeErrorMessage(create.error, t('Your review could not be sent.'))}</p>
+        <p role="alert" className="m-0 text-[13px] text-salis-orange">{writeErrorMessage(create.error, t('Your review could not be sent.'), t, rtl)}</p>
       ) : null}
       <div className={isMobile ? 'flex' : 'flex justify-end'}>
         <Button
@@ -94,7 +94,7 @@ function RateJob({ job, onDone }: { job: CustomerReviews['reviewable'][number]; 
 }
 
 function Thread({ messages, feedbackId, onSent }: { messages: PortalMessage[]; feedbackId: string; onSent: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [body, setBody] = useState('')
   const send = useMutation({
     mutationFn: () => portalApi!.sendMessage({ body: body.trim(), feedbackId }),
@@ -138,7 +138,7 @@ function Thread({ messages, feedbackId, onSent }: { messages: PortalMessage[]; f
         </Button>
       </form>
       {send.isError ? (
-        <p role="alert" className="m-0 text-[13px] text-salis-orange">{writeErrorMessage(send.error, t('Your message could not be sent.'))}</p>
+        <p role="alert" className="m-0 text-[13px] text-salis-orange">{writeErrorMessage(send.error, t('Your message could not be sent.'), t, rtl)}</p>
       ) : null}
     </div>
   )

@@ -200,7 +200,7 @@ function RequestRow({
   mayDecide: boolean
   onOpen: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const [busy, setBusy] = useState(false)
@@ -215,7 +215,7 @@ function RequestRow({
     } catch (cause) {
       toast.show({
         title: isRefusal(cause) ? t('Cannot decide this request') : t('Approval failed'),
-        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'), rtl),
         error: true,
       })
     } finally {

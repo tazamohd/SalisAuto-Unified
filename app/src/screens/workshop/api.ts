@@ -440,6 +440,14 @@ export function transitionFailureMessage(error: unknown, fallback: string): stri
   if (error instanceof RepositoryError) {
     if (error.code === 'unauthenticated') return 'Your session has ended. Sign in and try again.'
     if (error.code === 'network') return 'The server could not be reached. Nothing was saved.'
+    /* When the server sent the refusal in both languages, the reader's half is
+     * the API's own wording too (audit M1 — `message` alone is English-only).
+     * The document's direction answers for the session; the callers predate a
+     * `rtl` parameter. */
+    if (error.messages) {
+      const arabic = typeof document !== 'undefined' && document.documentElement.dir === 'rtl'
+      return arabic ? error.messages.ar : error.messages.en
+    }
     return error.message || fallback
   }
   return error instanceof Error && error.message ? error.message : fallback

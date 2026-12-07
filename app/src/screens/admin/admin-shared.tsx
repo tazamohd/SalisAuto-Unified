@@ -73,10 +73,6 @@ export function isForbidden(error: unknown): boolean {
   return error instanceof RepositoryError && (error.code === 'forbidden' || error.status === 403)
 }
 
-export function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
-
 /** `4521000000` → `"4.2 GB"`. Binary units, one decimal. */
 export function formatBytes(bytes: number | null | undefined): string {
   if (bytes == null) return '—'

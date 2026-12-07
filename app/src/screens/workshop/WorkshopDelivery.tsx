@@ -28,6 +28,7 @@ import { useJobStage } from './useJobStage'
 import { issueGatePass } from './gate-pass-api'
 import { GatePassQr } from './GatePassQr'
 import { DeliveryBilling, InvoicePreview, billingState, collectionChip } from './DeliveryBilling'
+import { refusalText } from '@/lib/refusal-text'
 
 /** The board's rail: the six workshop stages with delivery renamed for what
  *  the desk does there, then the two finance stages the card goes on to. Keys
@@ -248,7 +249,7 @@ function DeliveryForJob() {
         }),
       })
     } catch (cause) {
-      const message = cause instanceof RepositoryError ? cause.message : t('The checklist could not be saved.')
+      const message = refusalText(cause, t, rtl)
       toast.show({ title: t('Could not save'), description: message, error: true })
       setCompleting(false)
       return

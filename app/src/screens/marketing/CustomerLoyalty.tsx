@@ -18,13 +18,14 @@ import { useSession } from '@/providers/SessionProvider'
 import { fromHalalas } from '@/screens/finance/money'
 import {
   loyaltyApi,
-  RepositoryError,
   type LoyaltyCustomerLedger,
   type LoyaltyEntryInput,
   type LoyaltyEntryRow,
   type LoyaltyMemberRow,
 } from '@/data/repository'
 import { ApiRequiredNotice, CustomerPicker, Note, Points, StatusPill } from './crm-loyalty-ui'
+import { refusalText } from '@/lib/refusal-text'
+import { RepositoryError } from '@/data/repository'
 
 /** Customer Loyalty (BLK-013 wave 2). Was a declarative feature page whose
  *  four tiles — "Enrolled Members", "Points Issued", "Points Redeemed",
@@ -47,7 +48,7 @@ import { ApiRequiredNotice, CustomerPicker, Note, Points, StatusPill } from './c
  *
  *  **Named as absent:** point expiry — no expiry policy is recorded. */
 export function CustomerLoyalty() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState('')
@@ -93,7 +94,10 @@ export function CustomerLoyalty() {
     <Loading />
   ) : members.error ? (
     <Card className="p-6">
-      <ErrorState description={members.error.message} onRetry={() => void members.refetch()} />
+      <ErrorState
+        description={members.error instanceof RepositoryError ? refusalText(members.error, t, rtl) : members.error.message}
+        onRetry={() => void members.refetch()}
+      />
     </Card>
   ) : (members.data?.rows.length ?? 0) === 0 ? (
     <Card className="p-4">
@@ -149,7 +153,7 @@ export function CustomerLoyalty() {
 }
 
 function CustomerLedger({ customerId, onClose }: { customerId: string; onClose: () => void }) {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
@@ -176,7 +180,7 @@ function CustomerLedger({ customerId, onClose }: { customerId: string; onClose: 
     } catch (cause) {
       toast.show({
         title: t('The ledger refused that entry'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
       return false

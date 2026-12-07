@@ -9,7 +9,7 @@
 
 # API and integration
 
-**Status:** GENERATED · **Sources as of:** 2026-12-04
+**Status:** GENERATED · **Sources as of:** 2026-12-07
 
 The API surface, per domain, generated from the routers.
 
@@ -80,6 +80,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/gov-access/document-expiry.md`](../gov-access/document-expiry.md) | Document expiry alerts (MM-02) — open questions | `KEEP` |
 | [`docs/gov-access/driver-licence-and-iqama.md`](../gov-access/driver-licence-and-iqama.md) | Driver licence and residence permit — open questions | `KEEP` |
 | [`docs/gov-access/employee-performance-kpis.md`](../gov-access/employee-performance-kpis.md) | Employee performance KPIs — open questions | `KEEP` |
+| [`docs/gov-access/employee-records-retention.md`](../gov-access/employee-records-retention.md) | Employee records retention — open questions | `KEEP` |
 | [`docs/gov-access/field-encryption.md`](../gov-access/field-encryption.md) | Field-level encryption — open questions (OC-02) | `KEEP` |
 | [`docs/gov-access/identity-verification.md`](../gov-access/identity-verification.md) | Identity verification — open questions | `KEEP` |
 | [`docs/gov-access/impersonation-audit-retention.md`](../gov-access/impersonation-audit-retention.md) | Impersonation audit rows and PDPL retention — open questions | `KEEP` |

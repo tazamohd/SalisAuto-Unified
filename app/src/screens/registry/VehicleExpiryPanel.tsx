@@ -13,6 +13,7 @@ import { documentExpiryApi, type VehicleExpiryDocumentRow } from '@/data/reposit
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { OpsNote } from '../workshop/ops-notes'
+import { refusalText } from '@/lib/refusal-text'
 
 /** A vehicle's own papers and the day each runs out (MM-02).
  *
@@ -50,7 +51,7 @@ const KIND_LABEL: Record<VehicleExpiryDocumentRow['kind'], string> = {
 const KINDS: VehicleExpiryDocumentRow['kind'][] = ['registration', 'insurance', 'periodic_inspection']
 
 export function VehicleExpiryPanel({ vehicleId }: { vehicleId: string | null | undefined }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -82,8 +83,7 @@ export function VehicleExpiryPanel({ vehicleId }: { vehicleId: string | null | u
       toast.show({ title: t('Document recorded') })
     },
     onError: (error: unknown) => {
-      const message = error instanceof Error ? error.message : t('The document was not recorded.')
-      toast.show({ title: t('Document not recorded'), description: message })
+      toast.show({ title: t('Document not recorded'), description: refusalText(error, t, rtl) })
     },
   })
 

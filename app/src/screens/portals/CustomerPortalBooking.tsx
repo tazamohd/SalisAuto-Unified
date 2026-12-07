@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Form, FormErrorSummary, ServerValidationError, useZodForm } from '@/components/ui/Form'
 import { EmptyState, ErrorState, Loading, ReadOnlyNotice, SuccessState } from '@/components/ui/States'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useCreate, type RowOf } from '@/data/useCollection'
@@ -116,7 +117,7 @@ export function CustomerPortalBooking() {
         })
         setConfirmed(created as AppointmentRow)
       } catch (cause) {
-        throw asFormError(cause, t)
+        throw asFormError(cause, t, rtl)
       }
     },
   })
@@ -575,21 +576,26 @@ function FieldMessage({
 }
 
 /** Maps a server refusal onto the field that can fix it. A bay conflict is the
- *  time slot's problem; everything else is the form's. */
-function asFormError(cause: unknown, t: (source: string) => string): Error {
+ *  time slot's problem; everything else is the form's. The field-level lines
+ *  keep the server's own sentence — it names the bay and the hour, and
+ *  portal-booking-live.test.tsx pins "in the server's words" — preferring the
+ *  bilingual `messages` half when the server sent one; the formless fallback
+ *  goes through `refusalText` so it never shows raw English (live-audit M1). */
+function asFormError(cause: unknown, t: (source: string) => string, rtl: boolean): Error {
   if (cause instanceof RepositoryError) {
+    const said = (rtl ? cause.messages?.ar : cause.messages?.en) ?? cause.message
     if (cause.code === 'rule_violated') {
       return new ServerValidationError(
-        { time: cause.message || t('That slot was just taken — pick another time.') },
+        { time: said || t('That slot was just taken — pick another time.') },
         cause.message
       )
     }
     if ((cause.code === 'bad_request' || cause.code === 'validation_failed') && cause.field) {
-      return new ServerValidationError({ [mapField(cause.field)]: cause.message })
+      return new ServerValidationError({ [mapField(cause.field)]: said })
     }
-    return new Error(cause.message)
+    return new Error(refusalText(cause, t, rtl))
   }
-  return cause instanceof Error ? cause : new Error(String(cause))
+  return cause instanceof Error ? cause : new Error(refusalText(cause, t, rtl))
 }
 
 /** Server schema field → this form's field. */

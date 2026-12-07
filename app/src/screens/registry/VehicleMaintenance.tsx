@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/Icon'
 import { ErrorState, Skeleton } from '@/components/ui/States'
 import { maintenanceApi, type MaintenanceScheduleRow, type MaintenanceStatus } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Next service due, on the vehicle screen (MM-03).
  *
@@ -113,7 +114,7 @@ function Row({ row, canEdit, today, onChanged }: { row: MaintenanceScheduleRow; 
 }
 
 export function VehicleMaintenance({ vehicleId, canEdit }: { vehicleId: string; canEdit: boolean }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const queryClient = useQueryClient()
   const key = ['vehicle-maintenance', vehicleId]
   const query = useQuery({
@@ -132,7 +133,7 @@ export function VehicleMaintenance({ vehicleId, canEdit }: { vehicleId: string; 
     )
   }
   if (query.isError) {
-    return <ErrorState description={query.error instanceof Error ? query.error.message : undefined} onRetry={() => void query.refetch()} />
+    return <ErrorState description={refusalText(query.error, t, rtl)} onRetry={() => void query.refetch()} />
   }
   const rows = query.data?.rows ?? []
   if (rows.length === 0) {

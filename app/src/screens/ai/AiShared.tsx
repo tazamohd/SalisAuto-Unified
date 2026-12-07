@@ -19,9 +19,10 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState } from '@/components/ui/States'
 import { aiApi, RepositoryError, type AiOutput, type Confidence, type RecommendationKind } from '@/data/repository'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 
-export function aiErrorMessage(error: unknown, t: (s: string) => string): string {
+export function aiErrorMessage(error: unknown, t: (s: string) => string, rtl = false): string {
   if (error instanceof RepositoryError) {
     if (error.code === 'external_dependency_unavailable') {
       return t('The AI provider is not configured on this deployment, so no AI answer is available.')
@@ -33,9 +34,12 @@ export function aiErrorMessage(error: unknown, t: (s: string) => string): string
       return t('Your organization has used its AI budget, or is sending requests too quickly. Try again later.')
     }
     if (error.code === 'forbidden') return t('Your role cannot use this AI feature.')
-    return error.message
+    /* Any other refusal: the bilingual half in the reader's language when the
+     * server sent both, else its own sentence — inventory-procurement-screens
+     * .test.tsx pins the read failure's wording. */
+    return (rtl ? error.messages?.ar : error.messages?.en) ?? error.message
   }
-  return t('Something went wrong. Please try again.')
+  return refusalText(error, t, rtl)
 }
 
 export function AiLabel({ model, templateId }: { model?: string | null; templateId?: string | null }) {
@@ -94,7 +98,7 @@ export function ExplainPanel({
   subjectRef?: string
   result: object | undefined
 }) {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const explain = useMutation<AiOutput, unknown>({
     mutationFn: () =>
       aiApi!.explain({ kind, subjectRef, locale: language === 'ar' ? 'ar' : 'en', result: result ?? {} }),
@@ -109,7 +113,7 @@ export function ExplainPanel({
           {explain.isPending ? t('Explaining…') : t('Explain this')}
         </Button>
       </div>
-      {explain.isError ? <Alert variant="warning">{aiErrorMessage(explain.error, t)}</Alert> : null}
+      {explain.isError ? <Alert variant="warning">{aiErrorMessage(explain.error, t, rtl)}</Alert> : null}
       {explain.data ? (
         <div className="flex flex-col gap-2 rounded-lg border border-border bg-inset p-3">
           <AiLabel model={explain.data.model} templateId={explain.data.templateId} />

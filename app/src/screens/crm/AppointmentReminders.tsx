@@ -20,12 +20,12 @@ import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
 import {
   remindersApi,
-  RepositoryError,
   type AutomationChannel,
   type ReminderOverview,
   type ReminderRow,
 } from '@/data/repository'
 import { ApiRequiredNotice, MessagingNotice, Note, StatusPill } from '@/screens/marketing/crm-loyalty-ui'
+import { refusalText } from '@/lib/refusal-text'
 
 const REMINDERS_KEY = ['appointment-reminders'] as const
 
@@ -56,7 +56,7 @@ const OFFSETS: readonly { minutes: number; label: string }[] = [
  *  RBAC: `appointments` — view `v`, schedule `c`, send `e`. The customer role
  *  holds `appointments: v` for its own bookings; the server refuses it here. */
 export function AppointmentReminders() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
@@ -98,7 +98,7 @@ export function AppointmentReminders() {
     } catch (cause) {
       toast.show({
         title: t('That did not go through'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
       return false

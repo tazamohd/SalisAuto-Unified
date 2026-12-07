@@ -15,7 +15,7 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useCreate, queryKeys } from '@/data/useCollection'
+import { useCollection, useCreate, useWholeCollection, queryKeys } from '@/data/useCollection'
 import { can } from '@/data/rbac'
 import { isLive, type EmployeeRow, type PayrollLineRow, type PayrollRunRow } from '@/data/repository'
 import { actionFailureMessage, generatePayrollLines, isRefusal, postPayrollRun } from './api'
@@ -185,7 +185,15 @@ export function PayrollManagement() {
  *  rows do rather than adding nulls up to a fake zero. */
 function DraftNet({ runId }: { runId: string }) {
   const { t } = usePreferences()
-  const lines = useCollection('payrollLines', { filter: { payrollRunId: runId } })
+  /* Every line of the run, not page one: a draft with more than 25 lines used
+   * to show page 1's sum as its net (the default page size), understating the
+   * run — the same trap Timesheets' rail figures avoid with
+   * `useWholeCollection`. */
+  const lines = useWholeCollection(
+    'payrollLines',
+    { filter: { payrollRunId: runId } },
+    { enabled: Boolean(runId) },
+  )
   const rows = (lines.data ?? []) as readonly PayrollLineRow[]
   const redacted = rows.some((line) => line.netPayHalalas === null)
   const halalas =
@@ -203,7 +211,7 @@ function DraftNet({ runId }: { runId: string }) {
 // ── Run detail: lines, add-line, post ────────────────────────────────────────
 
 function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { role } = useSession()
   const toast = useToast()
   const client = useQueryClient()
@@ -247,7 +255,7 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
     } catch (cause) {
       toast.show({
         title: isRefusal(cause) ? t('Cannot generate lines for this run') : t('Generating lines failed'),
-        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'), rtl),
         error: true,
       })
     } finally {
@@ -266,7 +274,7 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
     } catch (cause) {
       toast.show({
         title: isRefusal(cause) ? t('Cannot post this run') : t('Posting failed'),
-        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'), rtl),
         error: true,
       })
     } finally {
@@ -398,7 +406,7 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
 }
 
 function AddLine({ runId, onClose }: { runId: string; onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const create = useCreate('payrollLines')
@@ -437,7 +445,7 @@ function AddLine({ runId, onClose }: { runId: string; onClose: () => void }) {
     } catch (cause) {
       toast.show({
         title: t('Could not add the line'),
-        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'), rtl),
         error: true,
       })
     } finally {
@@ -530,7 +538,7 @@ function AddLine({ runId, onClose }: { runId: string; onClose: () => void }) {
 }
 
 function CreateRun({ onClose }: { onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const create = useCreate('payrollRuns')
@@ -555,7 +563,7 @@ function CreateRun({ onClose }: { onClose: () => void }) {
     } catch (cause) {
       toast.show({
         title: t('Could not create the run'),
-        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'), rtl),
         error: true,
       })
     } finally {

@@ -271,4 +271,44 @@ describe('AppointmentForm — customer lookup, filtered vehicles, autofill (audi
     )
     expect(h.created[0].input, 'a walk-in booking links no register row').not.toHaveProperty('vehicleId')
   })
+
+  it('books with the vehicle FK when opened from a vehicle profile (prefill.vehicleId)', async () => {
+    /* VehicleDetail's "Book Appointment" hands over the row it is already
+     * showing: the booking must carry the register's `vehicleId`, not just the
+     * plate string it used to pass. */
+    const user = userEvent.setup()
+    renderWithProviders(
+      <AppointmentForm
+        open
+        onClose={() => {}}
+        defaultDate="2032-03-02"
+        prefill={{
+          customerName: CAMRY.owner,
+          customerId: CAMRY.customerId,
+          plate: CAMRY.plate,
+          vehicleId: CAMRY._id,
+        }}
+      />,
+      { role: 'owner' },
+    )
+    const dialog = await screen.findByRole('dialog')
+
+    /* The picker names the prefilled vehicle (fetched by id, not searched). */
+    expect(await within(dialog).findByRole('button', { name: /RUH 4821/ })).toBeInTheDocument()
+    await waitFor(() => expect(within(dialog).getByLabelText(/^Plate/)).toHaveValue('RUH 4821'))
+
+    setField('serviceLabel', 'Oil Change')
+    setField('timeLabel', '9:00 AM')
+    setField('bay', 'Bay 1')
+    await submit(user)
+
+    await waitFor(() => expect(h.created).toHaveLength(1))
+    expect(h.created[0].input).toEqual(
+      expect.objectContaining({
+        customerId: AHMED._id,
+        vehicleId: CAMRY._id,
+        plate: 'RUH 4821',
+      }),
+    )
+  })
 })

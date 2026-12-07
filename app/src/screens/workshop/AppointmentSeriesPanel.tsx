@@ -8,7 +8,8 @@ import { useModal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { appointmentsApi, RepositoryError, type SeriesOccurrence, type SeriesOccurrences } from '@/data/repository'
+import { appointmentsApi, type SeriesOccurrence, type SeriesOccurrences } from '@/data/repository'
+import { refusalText } from '@/lib/refusal-text'
 
 /** One date of a series, as a status chip: a kept date is in progress, a date
  *  that is not booked (a clash) needs attention, a called-off one is inert. */
@@ -47,7 +48,7 @@ export function AppointmentSeriesPanel({
   /** Called after an action, so the board can refresh. */
   onChanged?: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const { confirm } = useModal()
@@ -64,11 +65,11 @@ export function AppointmentSeriesPanel({
       setSeries(loaded)
       setError(null)
     } catch (cause) {
-      setError(cause instanceof RepositoryError ? cause.message : String(cause))
+      setError(refusalText(cause, t, rtl))
     } finally {
       setLoading(false)
     }
-  }, [seriesId])
+  }, [seriesId, t, rtl])
 
   useEffect(() => {
     void load()
@@ -90,7 +91,7 @@ export function AppointmentSeriesPanel({
     } catch (cause) {
       toast.show({
         title: t(failureTitle),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

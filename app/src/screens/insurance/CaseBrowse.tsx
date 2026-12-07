@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/Textarea'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { useToast } from '@/components/ui/Toast'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { can } from '@/data/rbac'
@@ -49,7 +50,7 @@ const REPORT_SOURCES = ['manual', 'najm', 'moroor', 'insurer', 'garage'] as cons
 // ── Incidents ────────────────────────────────────────────────────────────────
 
 export function IncidentsPanel() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { role } = useSession()
   const toast = useToast()
   const incidents = useCollection('insuranceIncidents')
@@ -145,10 +146,7 @@ export function IncidentsPanel() {
     } catch (cause) {
       toast.show({
         title: t('Could not record the incident'),
-        description:
-          cause instanceof Error && cause.message
-            ? cause.message
-            : t('Something went wrong. Nothing was saved.'),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     }

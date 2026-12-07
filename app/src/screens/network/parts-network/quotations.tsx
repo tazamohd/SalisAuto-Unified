@@ -11,7 +11,7 @@ import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { partsNetwork } from '@/data/repository'
-import { MAX_PAGE_SIZE, RepositoryError, useCollection, useUpdate } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection, useUpdate } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -31,6 +31,7 @@ import {
   type SortKey,
 } from './quotations-parts'
 import { CAN_ACCEPT_LIVE, useNetworkErrors } from './shared'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Quotations (`PartsNetwork.Quotations`, `/parts-network/quotations`), drawn
  *  to the workshop-flow board `PartsQuotes{,.Mobile}.dc.html` — «عروض
@@ -70,7 +71,7 @@ import { CAN_ACCEPT_LIVE, useNetworkErrors } from './shared'
  *  preview (a network order carries no VAT line) and the margin against the
  *  customer price, and the parts-flow stepper. */
 export function PartsNetworkQuotations() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const { confirm } = useModal()
@@ -166,7 +167,7 @@ export function PartsNetworkQuotations() {
     } catch (cause) {
       toast.show({
         title: t('Could not accept quotation'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -185,7 +186,7 @@ export function PartsNetworkQuotations() {
     } catch (cause) {
       toast.show({
         title: t('Could not update quotation'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

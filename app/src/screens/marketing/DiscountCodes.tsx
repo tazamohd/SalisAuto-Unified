@@ -17,10 +17,10 @@ import { useSession } from '@/providers/SessionProvider'
 import { toHalalas } from '@/screens/finance/money'
 import {
   discountCodesApi,
-  RepositoryError,
   type DiscountCodeView,
 } from '@/data/repository'
 import { ApiRequiredNotice, Note } from './crm-loyalty-ui'
+import { refusalText } from '@/lib/refusal-text'
 
 const CATALOGUE_KEY = ['discount-codes'] as const
 
@@ -149,7 +149,7 @@ function windowLabel(row: DiscountCodeView, t: (key: string) => string): string 
 }
 
 function CodeTable({ rows }: { rows: DiscountCodeView[] }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const client = useQueryClient()
   const toast = useToast()
@@ -166,7 +166,7 @@ function CodeTable({ rows }: { rows: DiscountCodeView[] }) {
     onError: (cause: unknown) => {
       toast.show({
         title: t('Could not save the discount code'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     },
@@ -307,7 +307,7 @@ function optional(text: string): number | null | undefined {
 }
 
 function NewCodeForm() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const client = useQueryClient()
   const toast = useToast()
   const { can } = useSession()
@@ -353,7 +353,7 @@ function NewCodeForm() {
     onError: (cause: unknown) => {
       toast.show({
         title: t('Could not create the discount code'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     },

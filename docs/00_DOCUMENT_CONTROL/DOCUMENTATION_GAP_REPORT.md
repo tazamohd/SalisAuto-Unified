@@ -18,7 +18,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 137 |
-| Documents authored by hand | 725 |
+| Documents authored by hand | 726 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 287 of 287 |
 | Relationships documented | 860 (416 FK-backed, 444 convention only) |
@@ -29,9 +29,9 @@ This report exists to be read before anything else in the set is relied on. It i
 | Screens registered and mapped to a capability | 473 of 473 |
 | Screens wired to the live API | 359 of 473 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 473 |
-| Test suites catalogued | 1107 containing 10729 cases |
+| Test suites catalogued | 1117 containing 10775 cases |
 | Capabilities with no linked test suite | 1 |
-| Canonical registers at least 3 days behind the newest | 7 of 9 |
+| Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 1 |
 
 ## What is not verified
@@ -141,7 +141,7 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-12-07; 7 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-12-07; 6 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
@@ -151,7 +151,6 @@ The registries under `project-control/` are each generated at their own time by 
 | `project-control/RISK_REGISTER.json` | 2026-10-05 | 63 |
 | `project-control/RELEASE_GATES.json` | 2026-11-21 | 16 |
 | `project-control/GOLDEN_PATHS.json` | 2026-11-30 | 7 |
-| `project-control/BLOCKERS.json` | 2026-12-01 | 6 |
 
 Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
 

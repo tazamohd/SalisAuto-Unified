@@ -23,6 +23,7 @@ import { CustomerSegmentsLive } from './CustomerSegmentsLive'
 import { SegmentFormModal } from './SegmentFormModal'
 import { segmentsApi } from '@/data/repository'
 import { STATUS_TONE, Tone } from './shared'
+import { refusalText } from '@/lib/refusal-text'
 
 // ── Campaigns ───────────────────────────────────────────────────────────────
 type Campaign = RowOf<'campaigns'>
@@ -38,7 +39,7 @@ const CHANNEL_ICON: Record<string, string> = {
 const SENDABLE_TYPES = new Set(['sms', 'whatsapp'])
 
 export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -85,12 +86,12 @@ export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' 
       if (isMessagingUnavailable(cause)) {
         toast.show({
           title: t('No messaging provider configured'),
-          description: cause instanceof Error ? cause.message : t('This deployment has no live SMS/WhatsApp provider.'),
+          description: refusalText(cause, t, rtl),
         })
       } else {
         toast.show({
           title: t('Could not dispatch campaign'),
-          description: cause instanceof Error ? cause.message : String(cause),
+          description: refusalText(cause, t, rtl),
           error: true,
         })
       }

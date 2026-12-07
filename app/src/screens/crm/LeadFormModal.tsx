@@ -14,6 +14,7 @@ import { useToast } from '@/components/ui/Toast'
 import { useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, refuseDemoWrite, repositoryMessage, rowId, serverFieldError } from '../registry/writes'
+import { refusalText } from '@/lib/refusal-text'
 
 /* Audit H8 (`drizzle/0175`): the live wire carries `phone` and `email` on
  * every lead row (`leadRow` in the contract); the generated design fixture
@@ -150,7 +151,7 @@ export function LeadFormModal({
     } catch (cause) {
       toast.show({
         title: t('Delete failed'),
-        description: repositoryMessage(cause, t, rtl) ?? String(cause),
+        description: repositoryMessage(cause, t, rtl) ?? refusalText(cause, t, rtl),
         error: true,
       })
       return

@@ -13,11 +13,11 @@ import { useToast } from '@/components/ui/Toast'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { RepositoryError } from '@/data/repository'
 /* Imported from its own module rather than through `@/data/repository`, which
  * is in the entry chunk: this screen is lazily loaded, so the client belongs
  * in its chunk and not in every first paint. */
 import { impersonationApi, type ImpersonationRow } from '@/data/repository/apis-oc07'
+import { refusalText } from '@/lib/refusal-text'
 
 /** The ceiling the server enforces (`IMPERSONATION_MAX_MINUTES`). Repeated
  *  here as the form's own bound so the operator is told before the round trip;
@@ -106,7 +106,7 @@ export function ImpersonationPanel() {
     onError: (cause) => {
       toast.show({
         title: t('The impersonation could not be ended.'),
-        description: cause instanceof RepositoryError ? cause.message : undefined,
+        description: refusalText(cause, t, rtl),
       })
     },
   })
@@ -273,7 +273,7 @@ export function ImpersonationPanel() {
         ) : feed.isError ? (
           <ErrorState
             title={t('The impersonation record could not be read.')}
-            description={feed.error instanceof RepositoryError ? feed.error.message : undefined}
+            description={refusalText(feed.error, t, rtl)}
             onRetry={() => void feed.refetch()}
           />
         ) : (feed.data?.rows.length ?? 0) === 0 ? (

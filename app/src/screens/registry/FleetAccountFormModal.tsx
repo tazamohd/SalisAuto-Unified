@@ -15,6 +15,7 @@ import { useToast } from '@/components/ui/Toast'
 import { RepositoryError, useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from './writes'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Add / Edit Fleet Account modal.
  *
@@ -69,7 +70,7 @@ export function FleetAccountFormModal({
   onClose: () => void
   existingRecord?: Fleet
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { confirm } = useModal()
   const create = useCreate('fleets')
@@ -99,7 +100,7 @@ export function FleetAccountFormModal({
       } catch (cause) {
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        throw cause instanceof RepositoryError ? new Error(refusalText(cause, t, rtl)) : cause
       }
       toast.show({
         title: t(editing ? 'Fleet account updated' : 'Fleet account added'),
@@ -134,7 +135,7 @@ export function FleetAccountFormModal({
     } catch (cause) {
       toast.show({
         title: t('Delete failed'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
       return

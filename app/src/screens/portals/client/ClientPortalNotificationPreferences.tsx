@@ -41,7 +41,7 @@ import { LiveOnlyNotice, PortalLoadError, PortalPage, writeErrorMessage } from '
 type Row = { event: NotificationEvent; enabled: (channel: NotificationChannel) => boolean; toggle: (channel: NotificationChannel, next: boolean) => void }
 
 export function ClientPortalNotificationPreferences() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const client = useQueryClient()
 
@@ -390,12 +390,12 @@ export function ClientPortalNotificationPreferences() {
 
           {savePreference.isError && !savePreference.isPending ? (
             <p role="alert" className="mb-0 mt-4 text-[13px] text-salis-orange">
-              {writeErrorMessage(savePreference.error, t('Your changes could not be saved.'))}
+              {writeErrorMessage(savePreference.error, t('Your changes could not be saved.'), t, rtl)}
             </p>
           ) : null}
           {decideConsent.isError && !decideConsent.isPending ? (
             <p role="alert" className="mb-0 mt-4 text-[13px] text-salis-orange">
-              {writeErrorMessage(decideConsent.error, t('Your changes could not be saved.'))}
+              {writeErrorMessage(decideConsent.error, t('Your changes could not be saved.'), t, rtl)}
             </p>
           ) : null}
           {consentNote && !busy ? (

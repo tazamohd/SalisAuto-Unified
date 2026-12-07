@@ -10,6 +10,7 @@ import { publicApi, RepositoryError } from '@/data/repository'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { clearSession, readSession, readStored, STORAGE_KEYS, writeSession } from '@/lib/storage'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { validateRegister, type FieldErrors } from './Register'
 
@@ -134,10 +135,10 @@ export function CustomerRegister() {
         if (cause.field === 'email' || cause.field === 'password' || cause.field === 'phone' || cause.field === 'name') {
           setErrors({ [cause.field]: cause.message })
         } else {
-          toast.show({ title: t('Registration failed'), description: cause.message, error: true })
+          toast.show({ title: t('Registration failed'), description: refusalText(cause, t, rtl), error: true })
         }
       } else {
-        toast.show({ title: t('Registration failed'), description: String(cause), error: true })
+        toast.show({ title: t('Registration failed'), description: refusalText(cause, t, rtl), error: true })
       }
     } finally {
       setBusy(false)
@@ -161,7 +162,7 @@ export function CustomerRegister() {
     } catch (cause) {
       toast.show({
         title: t('Error'),
-        description: cause instanceof RepositoryError ? cause.message : t('That code is not correct.'),
+        description: cause instanceof RepositoryError ? refusalText(cause, t, rtl) : t('That code is not correct.'),
         error: true,
       })
     } finally {
@@ -178,7 +179,7 @@ export function CustomerRegister() {
     } catch (cause) {
       toast.show({
         title: t('Error'),
-        description: cause instanceof RepositoryError ? cause.message : t('The server could not be reached.'),
+        description: cause instanceof RepositoryError ? refusalText(cause, t, rtl) : t('The server could not be reached.'),
         error: true,
       })
     }

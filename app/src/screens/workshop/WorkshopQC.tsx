@@ -210,7 +210,13 @@ export function WorkshopQC() {
     } catch (cause) {
       toast.show({
         title: t('Could not record the quality check'),
-        description: cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
+        /* The server's sentence names what blocked the record — "A pass needs
+         * every item passed." (workshop-qc-recorded.test.tsx pins it) — in the
+         * reader's language when it sent both halves. */
+        description:
+          cause instanceof RepositoryError
+            ? ((rtl ? cause.messages?.ar : cause.messages?.en) ?? cause.message)
+            : t('Something went wrong. Nothing was saved.'),
         error: true,
       })
       return false

@@ -26,6 +26,7 @@ import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
 import { useAging, useInvoicesSummary } from './useFinanceReports'
 import { BUCKET_LABEL, isOverdue } from './AgingPanel'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Accounts Receivable — outstanding customer invoices, read live from
  *  `invoices`, laid out as the workshop-flow board `Receivables{,.Mobile}.dc.html`.
@@ -277,9 +278,9 @@ function AgingBuckets({
   selected: string
   onSelect: (id: string) => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   if (isLoading) return <Loading label={t('Loading the aging report…')} inline />
-  if (error) return <ErrorState description={error.message} onRetry={onRetry} />
+  if (error) return <ErrorState description={refusalText(error, t, rtl)} onRetry={onRetry} />
   if (!data) {
     return (
       <NotAvailable

@@ -15,9 +15,10 @@ import { useToast } from '@/components/ui/Toast'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { formatDate, DATE_TIME } from '@/lib/format'
 import { cn } from '@/lib/cn'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { chatApi, RepositoryError, type ChatThreadDetail, type ChatThreadList } from '@/data/repository'
+import { chatApi, type ChatThreadDetail, type ChatThreadList } from '@/data/repository'
 import { CustomerPicker, Note } from '@/screens/marketing/crm-loyalty-ui'
 import { StatusChip } from '@/components/ui/StatusChip'
 
@@ -226,7 +227,7 @@ export function Chat() {
 }
 
 function NewThread({ onCreated }: { onCreated: (id: string) => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const [customerId, setCustomerId] = useState('')
@@ -243,7 +244,7 @@ function NewThread({ onCreated }: { onCreated: (id: string) => void }) {
     } catch (cause) {
       toast.show({
         title: t('Could not start the conversation'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -284,7 +285,7 @@ function ThreadView({
   primary: boolean
   onBack: () => void
 }) {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
@@ -307,7 +308,7 @@ function ThreadView({
     } catch (cause) {
       toast.show({
         title: t('That did not go through'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
       return false

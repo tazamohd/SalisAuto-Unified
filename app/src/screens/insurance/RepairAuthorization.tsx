@@ -176,7 +176,7 @@ const EMPTY_DRAFT = {
 }
 
 function NewRepairCase({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const [draft, setDraft] = useState(EMPTY_DRAFT)
@@ -228,7 +228,7 @@ function NewRepairCase({ onClose, onCreated }: { onClose: () => void; onCreated:
     } catch (cause) {
       toast.show({
         title: t('Could not open the case'),
-        description: claimActionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: claimActionFailureMessage(cause, t('Something went wrong. Nothing was saved.'), rtl),
         error: true,
       })
     } finally {
@@ -297,7 +297,7 @@ function NewRepairCase({ onClose, onCreated }: { onClose: () => void; onCreated:
 // ── detail ───────────────────────────────────────────────────────────────────
 
 function RepairCaseDetail({ id, onClose }: { id: string; onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const client = useQueryClient()
   const workspace = useQuery({
     queryKey: ['repairCases', 'workspace', id],
@@ -326,7 +326,7 @@ function RepairCaseDetail({ id, onClose }: { id: string; onClose: () => void }) 
       {workspace.isLoading ? <Loading label="Loading repair case..." /> : null}
       {workspace.isError ? (
         <ErrorState
-          description={claimActionFailureMessage(workspace.error, t('The repair case could not be loaded.'))}
+          description={claimActionFailureMessage(workspace.error, t('The repair case could not be loaded.'), rtl)}
           onRetry={() => void workspace.refetch()}
         />
       ) : null}

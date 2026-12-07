@@ -13,7 +13,7 @@ import { useToast } from '@/components/ui/Toast'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { complianceReports } from '@/data/repository'
-import { RepositoryError, useCollection } from '@/data/useCollection'
+import { useCollection } from '@/data/useCollection'
 import {
   WASTE_TRANSITIONS,
   type ComplianceSummary,
@@ -26,6 +26,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { rowId } from '../registry/writes'
 import { UNIT_OPTIONS, WASTE_TYPE_OPTIONS, WasteDisposalFormModal } from './WasteDisposalFormModal'
+import { refusalText } from '@/lib/refusal-text'
 import {
   DecisionNote,
   IsoDate,
@@ -81,7 +82,7 @@ type Limit = { wasteType: WasteType; unit: WasteUnit; maxQuantity: number }
 
 /** The permit limits (D-071), set by someone holding `compliance:e`. */
 function LimitsEditor({ current }: { current: readonly Limit[] }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const set = useSetOrgDecision('environment.monthlyWasteLimits', [['compliance-report']])
   const [wasteType, setWasteType] = useState<WasteType>('used_oil')
@@ -96,7 +97,7 @@ function LimitsEditor({ current }: { current: readonly Limit[] }) {
     } catch (cause) {
       toast.show({
         title: t('Could not save the setting'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     }

@@ -12,7 +12,7 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-11-29
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-12-07
 
 ## Purpose and scope
 
@@ -68,7 +68,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 2 |
 | PATCH | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 1 |
 | GET | `/api/v1/call-logs/:id/history` | callcenter:v | explicit | — | **0** |
-| POST | `/api/v1/call-logs/bulk-delete` | callcenter:? | generated | — | 1 |
+| POST | `/api/v1/call-logs/bulk-delete` | callcenter:? | generated | — | 2 |
 | POST | `/api/v1/call-logs/bulk-update` | callcenter:? | generated | — | 1 |
 | GET | `/api/v1/call-logs/export` | callcenter:? | generated | — | 2 |
 | GET | `/api/v1/crm/automation/rules` | crm:v | explicit | — | 1 |
@@ -139,7 +139,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/tasks` | crm:? | generated | — | 5 |
 | DELETE | `/api/v1/crm/tasks/:id` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/tasks/:id` | crm:? | generated | — | 2 |
-| PATCH | `/api/v1/crm/tasks/:id` | crm:? | generated | — | 3 |
+| PATCH | `/api/v1/crm/tasks/:id` | crm:? | generated | — | 4 |
 | GET | `/api/v1/crm/tasks/:id/history` | crm:v | explicit | — | 1 |
 | POST | `/api/v1/crm/tasks/bulk-delete` | crm:? | generated | — | 2 |
 | POST | `/api/v1/crm/tasks/bulk-update` | crm:? | generated | — | 2 |

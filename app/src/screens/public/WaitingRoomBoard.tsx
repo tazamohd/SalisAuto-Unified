@@ -22,6 +22,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { RepositoryError, waitingRoomBoardApi, type WaitingRoomBoard as Board } from '@/data/repository'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { railLabelFor } from '@/screens/workshop/stages'
 
@@ -31,7 +32,7 @@ const REFRESH_MS = 30_000
 const COLUMNS = ['checkin', 'inspection', 'estimate', 'repair', 'qc', 'delivery'] as const
 
 export function WaitingRoomBoard() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [params] = useSearchParams()
   const token = params.get('token')
 
@@ -68,7 +69,7 @@ export function WaitingRoomBoard() {
     if (board.isError) {
       return (
         <Frame>
-          <ErrorState title={t('Could not load the board')} description={board.error.message} onRetry={() => void board.refetch()} />
+          <ErrorState title={t('Could not load the board')} description={refusalText(board.error, t, rtl)} onRetry={() => void board.refetch()} />
         </Frame>
       )
     }

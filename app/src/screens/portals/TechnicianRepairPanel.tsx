@@ -15,6 +15,7 @@ import { jobTimerApi, RepositoryError } from '@/data/repository'
 import { queryKeys, useWholeCollection } from '@/data/useCollection'
 import type { InspectionFindingReviewStatus } from '@/data/repository/rows-inspection'
 import { cn } from '@/lib/cn'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import {
@@ -76,7 +77,7 @@ export function TechnicianRepairPanel({ job, mayEdit }: { job: JobRow; mayEdit: 
     onError: (cause) =>
       toast.show({
         title: t('Could not save'),
-        description: cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
+        description: refusalText(cause, t, rtl),
         error: true,
       }),
   })
@@ -86,7 +87,7 @@ export function TechnicianRepairPanel({ job, mayEdit }: { job: JobRow; mayEdit: 
     onError: (cause) =>
       toast.show({
         title: t('Could not start the timer'),
-        description: cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
+        description: refusalText(cause, t, rtl),
         error: true,
       }),
   })
@@ -127,7 +128,7 @@ export function TechnicianRepairPanel({ job, mayEdit }: { job: JobRow; mayEdit: 
         {lines.isLoading ? (
           <p className="m-0 text-sm text-muted">{t('Loading...')}</p>
         ) : lines.isError ? (
-          <p className="m-0 text-sm text-muted">{lines.error.message}</p>
+          <p className="m-0 text-sm text-muted">{refusalText(lines.error, t, rtl)}</p>
         ) : rows.length === 0 ? (
           <p className="m-0 rounded-xl border border-dashed border-border p-4 text-sm text-muted">
             {t('No approved lines on this job card.')}

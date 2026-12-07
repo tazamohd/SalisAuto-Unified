@@ -813,6 +813,34 @@ describe('call logs · a follow-up is a CRM task too', () => {
     expect(after[0]!._version).toBe(doneVersion)
   })
 
+  it('a notes edit never reopens a completed task; a re-date does', async () => {
+    const bearer = await agent()
+    const owner = await h.token('owner')
+    const row = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-04-05' })
+    const [task] = await tasksFor(row.code)
+
+    /* The CRM user ticks the follow-up done while the call still owes it. */
+    const ticked = await req('PATCH', `/crm/tasks/${task!._id}`, owner, { status: 'done' })
+    expect(ticked.statusCode, ticked.body).toBe(200)
+    const doneVersion = (ticked.json() as { _version: number })._version
+
+    /* New notes change nothing the task carries: their tick stays put. */
+    const notes = await req('PATCH', `/call-logs/${row._id}`, bearer, { notes: 'spoke to the office' })
+    expect(notes.statusCode, notes.body).toBe(200)
+    const after = (await tasksFor(row.code)) as (TaskRow & { _version: number })[]
+    expect(after).toHaveLength(1)
+    expect(after[0]!.status).toBe('done')
+    expect(after[0]!._version).toBe(doneVersion)
+
+    /* Moving the follow-up date is new work owed: the task reopens with it. */
+    const moved = await req('PATCH', `/call-logs/${row._id}`, bearer, { followUpDue: '2033-04-20' })
+    expect(moved.statusCode, moved.body).toBe(200)
+    const reopened = await tasksFor(row.code)
+    expect(reopened).toHaveLength(1)
+    expect(reopened[0]!.status).toBe('todo')
+    expect(reopened[0]!.due).toBe(dateUS('2033-04-20'))
+  })
+
   it("deleting one call leaves another call's task open", async () => {
     const bearer = await agent()
     const doomed = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-04-03' })

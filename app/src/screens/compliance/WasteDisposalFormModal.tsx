@@ -8,6 +8,7 @@ import type { WasteDisposalRow } from '@/data/compliance-types'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../registry/writes'
 import { halalasToSarInput, sarInputToHalalas, useRefreshReports } from './shared'
+import { refusalText } from '@/lib/refusal-text'
 
 export const WASTE_TYPE_OPTIONS = [
   { value: 'used_oil', label: 'Used Oil' },
@@ -105,7 +106,7 @@ export function WasteDisposalFormModal({
   onClose: () => void
   existingRecord?: WasteDisposalRow
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const refreshReports = useRefreshReports()
   const create = useCreate('wasteDisposals')
@@ -139,7 +140,7 @@ export function WasteDisposalFormModal({
       } catch (cause) {
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        throw cause instanceof RepositoryError ? new Error(refusalText(cause, t, rtl)) : cause
       }
       await refreshReports()
       toast.show({ title: t(editing ? 'Disposal record updated' : 'Disposal record added'), description: values.carrierName })

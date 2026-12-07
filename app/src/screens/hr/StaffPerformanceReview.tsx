@@ -16,7 +16,6 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { isLive } from '@/data/repository'
 import {
   MAX_PAGE_SIZE,
-  RepositoryError,
   queryKeys,
   useCollection,
   useCreate,
@@ -24,6 +23,7 @@ import {
   useUpdate,
   type RowOf,
 } from '@/data/useCollection'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { rowId } from '../registry/writes'
@@ -318,7 +318,7 @@ function ReviewsSection() {
           } catch (cause) {
             toast.show({
               title: t('Could not save review'),
-              description: cause instanceof RepositoryError ? cause.message : String(cause),
+              description: refusalText(cause, t, rtl),
               error: true,
             })
           }
@@ -333,7 +333,7 @@ function ReviewsSection() {
           } catch (cause) {
             toast.show({
               title: t('Could not submit review'),
-              description: cause instanceof RepositoryError ? cause.message : String(cause),
+              description: refusalText(cause, t, rtl),
               error: true,
             })
           }
@@ -382,7 +382,7 @@ function CriteriaPanel({
   mayRetire: boolean
   labelOf: (criterion: Criterion) => string
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const create = useCreate('performanceCriteria')
   const update = useUpdate('performanceCriteria')
@@ -407,7 +407,7 @@ function CriteriaPanel({
     } catch (cause) {
       toast.show({
         title: t('Could not add criterion'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     }
@@ -422,7 +422,7 @@ function CriteriaPanel({
     } catch (cause) {
       toast.show({
         title: t('Could not retire criterion'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     }
@@ -483,7 +483,7 @@ function CriteriaPanel({
 /** Starts a draft. The employee linked to the signed-in login is left out of
  *  the list — a courtesy; the server refuses a self-review whatever is sent. */
 function NewReviewForm({ selfUserId, onCreated }: { selfUserId: string | null; onCreated: (id: string) => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const employees = useCollection('employees', { pageSize: MAX_PAGE_SIZE })
   const create = useCreate('performanceReviews')
@@ -509,7 +509,7 @@ function NewReviewForm({ selfUserId, onCreated }: { selfUserId: string | null; o
     } catch (cause) {
       toast.show({
         title: t('Could not start review'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     }
@@ -701,7 +701,7 @@ function MyReviewsSection() {
     } catch (cause) {
       toast.show({
         title: t('Could not acknowledge review'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

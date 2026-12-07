@@ -23,7 +23,7 @@ import { LiveOnlyNotice, NotTrackedNote, PortalLoadError, PortalPage, writeError
  * Push notifications and SMS/e-mail delivery receipts are not shown: nothing
  * records a message sent *to* a customer outside this thread. */
 export function PortalCommunications() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const client = useQueryClient()
   const [body, setBody] = useState('')
@@ -122,7 +122,7 @@ export function PortalCommunications() {
           ) : null}
           <Textarea rows={3} value={body} onChange={(event) => setBody(event.target.value)} aria-label={t('Your message')} maxLength={2000} />
           {send.isError ? (
-            <p role="alert" className="m-0 text-[13px] text-salis-orange">{writeErrorMessage(send.error, t('Your message could not be sent.'))}</p>
+            <p role="alert" className="m-0 text-[13px] text-salis-orange">{writeErrorMessage(send.error, t('Your message could not be sent.'), t, rtl)}</p>
           ) : null}
           <div className={isMobile ? 'flex' : 'flex justify-end'}>
             <Button type="submit" className={isMobile ? 'w-full' : undefined} disabled={!body.trim() || send.isPending}>

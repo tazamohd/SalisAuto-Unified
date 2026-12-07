@@ -139,7 +139,7 @@ function Draft({ assessment, onDiscard, busy }: { assessment: DamageAssessment; 
 }
 
 export function SmartDamageAssessment() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -167,7 +167,7 @@ export function SmartDamageAssessment() {
   const discard = useMutation({
     mutationFn: (id: string) => aiApi!.discardDamageAssessment(id),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['ai', 'damage'] }),
-    onError: (error) => toast.show({ title: aiErrorMessage(error, t) }),
+    onError: (error) => toast.show({ title: aiErrorMessage(error, t, rtl) }),
   })
 
   const latest = list.data?.data[0]
@@ -237,7 +237,7 @@ export function SmartDamageAssessment() {
         ) : (
           <p className="text-[12px] text-muted">{t('No observations added yet.')}</p>
         )}
-        {create.isError ? <Alert variant="warning">{aiErrorMessage(create.error, t)}</Alert> : null}
+        {create.isError ? <Alert variant="warning">{aiErrorMessage(create.error, t, rtl)}</Alert> : null}
         <div>
           <Button onClick={() => create.mutate()} disabled={observations.length === 0 || create.isPending}>
             <Icon name="ClipboardList" size={15} />
@@ -245,7 +245,7 @@ export function SmartDamageAssessment() {
           </Button>
         </div>
       </Card>
-      {list.isError ? <Alert variant="warning">{aiErrorMessage(list.error, t)}</Alert> : null}
+      {list.isError ? <Alert variant="warning">{aiErrorMessage(list.error, t, rtl)}</Alert> : null}
       {/* Until the drafts arrive, or when the read failed, the list is unknown —
         * not empty — so the empty state waits for an answer. */}
       {list.isLoading ? (

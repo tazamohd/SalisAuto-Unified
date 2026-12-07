@@ -36,7 +36,7 @@ export function leaveDaysInclusive(start: string, end: string): number {
 }
 
 export function CreateLeaveRequest({ onClose }: { onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const create = useCreate('leaveRequests')
@@ -73,7 +73,7 @@ export function CreateLeaveRequest({ onClose }: { onClose: () => void }) {
     } catch (cause) {
       toast.show({
         title: t('Could not submit the request'),
-        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'), rtl),
         error: true,
       })
     } finally {

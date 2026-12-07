@@ -14,6 +14,7 @@ import { useToast } from '@/components/ui/Toast'
 import { RepositoryError, type BranchRow } from '@/data/repository'
 import { useUpdate } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { refusalText } from '@/lib/refusal-text'
 
 /** A branch's address and pin — what puts it on the public directory.
  *
@@ -48,7 +49,7 @@ const micro = (value: string) => (value === '' ? null : Math.round(Number(value)
 const decimal = (value: number | null | undefined) => (value === null || value === undefined ? '' : String(value / 1_000_000))
 
 export function BranchForm({ open, onClose, branch }: { open: boolean; onClose: () => void; branch: BranchRow }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const update = useUpdate('branches')
 
@@ -84,7 +85,7 @@ export function BranchForm({ open, onClose, branch }: { open: boolean; onClose: 
       } catch (cause) {
         if (cause instanceof RepositoryError) {
           if (cause.field) throw new ServerValidationError({ [cause.field === 'lngMicro' ? 'lng' : cause.field === 'latMicro' ? 'lat' : cause.field]: cause.message })
-          throw new Error(cause.message)
+          throw new Error(refusalText(cause, t, rtl))
         }
         throw cause
       }

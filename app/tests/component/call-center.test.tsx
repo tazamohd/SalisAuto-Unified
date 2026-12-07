@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { repository, type CallLogFollowUps, type CallLogRow } from '@/data/repository'
 import { riyadhToday } from '@/lib/riyadhDate'
-import { renderWithProviders } from '../helpers/render'
+import { arabic, renderWithProviders } from '../helpers/render'
 import { expectNoDeveloperText } from '../helpers/server-gap'
 
 /** The Agent Console (BLK-013 pack R).
@@ -222,6 +222,54 @@ describe('CallCenter — live build', () => {
     expect(create.mock.calls[0]![0]).not.toHaveProperty('customerId')
   })
 
+  /* ── Vercel review (PR #316): the containment search must not pick the caller ── */
+
+  it('a short prefix the sole match merely contains stays a suggestion, never a link', async () => {
+    live.isLive = true
+    live.api = { followUps: vi.fn().mockResolvedValue(queue([], { overdue: 0, total: 0 })) }
+    /* The server's `q` search matches by containment, so six typed digits
+     * return the customer whose number contains them — that is a suggestion
+     * to show, not a caller to link. */
+    vi.spyOn(repository.customers, 'list').mockImplementation(async (query) => {
+      const q = (query as { q?: string } | undefined)?.q ?? ''
+      return paged(CUSTOMER.phone.includes(q) ? [CUSTOMER] : []) as never
+    })
+    const user = userEvent.setup()
+    const { CallCenter } = await import('@/screens/call-center/CallCenter')
+    renderWithProviders(<CallCenter />, { role: 'callcenter' })
+
+    await user.type(screen.getByLabelText('Phone'), '055111')
+    expect(await screen.findByRole('button', { name: 'Link customer: Huda Al-Qahtani' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Unlink' })).not.toBeInTheDocument()
+  })
+
+  it('an auto-set link comes off when the completed number matches nobody, and the call saves unlinked', async () => {
+    live.isLive = true
+    live.api = { followUps: vi.fn().mockResolvedValue(queue([], { overdue: 0, total: 0 })) }
+    vi.spyOn(repository.customers, 'list').mockImplementation(async (query) => {
+      const q = (query as { q?: string } | undefined)?.q ?? ''
+      return paged(CUSTOMER.phone.includes(q) ? [CUSTOMER] : []) as never
+    })
+    const create = vi.spyOn(repository.callLogs, 'create').mockResolvedValue(followUpRow({}))
+    const user = userEvent.setup()
+    const { CallCenter } = await import('@/screens/call-center/CallCenter')
+    renderWithProviders(<CallCenter />, { role: 'callcenter' })
+
+    /* The full matching number links itself… */
+    await user.type(screen.getByLabelText('Phone'), '0551112222')
+    expect(await screen.findByRole('button', { name: 'Unlink' })).toBeInTheDocument()
+    /* …and keeps following the number: once the agent types on and the final
+     * number is nobody's, the stale auto-link is gone — the saved call used to
+     * carry the earlier customerId anyway. */
+    await user.type(screen.getByLabelText('Phone'), '99')
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Unlink' })).not.toBeInTheDocument())
+
+    await user.click(screen.getByRole('button', { name: 'Log call' }))
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1))
+    expect(create.mock.calls[0]![0]).toMatchObject({ phone: '055111222299' })
+    expect(create.mock.calls[0]![0]).not.toHaveProperty('customerId')
+  })
+
   it('two customers sharing the number stay a manual choice', async () => {
     live.isLive = true
     live.api = { followUps: vi.fn().mockResolvedValue(queue([], { overdue: 0, total: 0 })) }
@@ -252,6 +300,30 @@ describe('CallCenter — live build', () => {
     await user.type(screen.getByLabelText('Phone'), '0551234567')
     await user.click(screen.getByRole('button', { name: 'Log call' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('A call cannot end before it started.')
+  })
+
+  it('a refused log reads in Arabic, never in the server’s English (M1 sweep)', async () => {
+    live.isLive = true
+    live.api = { followUps: vi.fn().mockResolvedValue(queue([], { overdue: 0, total: 0 })) }
+    const { RepositoryError } = await import('@/data/repository')
+    const english = 'Call logging is closed for this organization.'
+    vi.spyOn(repository.callLogs, 'create').mockRejectedValue(
+      new RepositoryError('rule_violated', english, {
+        status: 422,
+        messages: { en: english, ar: 'تسجيل المكالمات مغلق لهذه المنشأة.' },
+      }),
+    )
+    const user = userEvent.setup()
+    const { CallCenter } = await import('@/screens/call-center/CallCenter')
+    renderWithProviders(<CallCenter />, { role: 'callcenter', language: 'ar' })
+
+    await user.type(screen.getByLabelText(arabic('Phone')), '0551234567')
+    await user.click(screen.getByRole('button', { name: arabic('Log call') }))
+    /* The toast shows the server's Arabic half — the raw English `message`
+     * never reaches an Arabic session (refusalText, lib/refusal-text.ts). */
+    expect(await screen.findByText('تسجيل المكالمات مغلق لهذه المنشأة.')).toBeInTheDocument()
+    expect(screen.queryByText(english)).toBeNull()
+    expect(screen.getByText(arabic('Could not log the call'))).toBeInTheDocument()
   })
 
   it('resolves a follow-up through the collection update, claiming its version', async () => {

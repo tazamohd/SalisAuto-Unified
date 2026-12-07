@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { ErrorState, Loading, SuccessState } from '@/components/ui/States'
 import { PhoneBoard } from '@/components/shell/BoardPage'
-import { MAX_PAGE_SIZE, useCollection, useCreate, type RowOf } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, RepositoryError, useCollection, useCreate, type RowOf } from '@/data/useCollection'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { checkVin, normalizeVin } from '@/lib/vin'
@@ -15,6 +15,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { NoWritesNotice, asPatch, derived, rowId } from './writes'
 import { zodIssueMessage } from '@/lib/errorMessage'
+import { refusalText } from '@/lib/refusal-text'
 import {
   DecodedPanel,
   DuplicatePanel,
@@ -84,7 +85,7 @@ const PLATE_LETTERS = /^[\p{L}]{1,3}$/u
 const PLATE_DIGITS = /^\d{1,4}$/
 
 export function NewCustomer() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
   const createCustomer = useCreate('customers')
@@ -208,7 +209,13 @@ export function NewCustomer() {
     } catch (cause) {
       /* A refusal (`RepositoryError`) or a contract issue: either way the
        * message is the user's, shown beside the save. */
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(
+        cause instanceof RepositoryError
+          ? refusalText(cause, t, rtl)
+          : cause instanceof Error
+            ? cause.message
+            : refusalText(cause, t, rtl)
+      )
     } finally {
       setPending(false)
     }

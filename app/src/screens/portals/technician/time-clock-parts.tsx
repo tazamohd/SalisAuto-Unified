@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/Textarea'
 import { MobileCardRow } from '@/components/shell/MobileShell'
 import { dateLocale } from '@/lib/format'
 import { PunchEvidenceError, type PunchEvidenceReason } from '@/lib/punchAttendance'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
   RepositoryError,
@@ -120,12 +121,24 @@ export function useServerClock(serverNow: string | undefined): number {
   return tick + offset
 }
 
-/** The message an API refusal carries, for inline display beside the field
- *  it names. */
-export function errorText(error: unknown): { message: string; field?: string } | null {
+/** The refusal in the reader's language, for inline display beside the field
+ *  it names: the server's bilingual `messages` half when it sent both
+ *  (Sprint 6, live-audit M1), else the server's own sentence — it names the
+ *  rule ("You have no running job timer.", pinned by
+ *  technician-job-timer.test.tsx), which the catalogue line would hide. The
+ *  field the server blamed still rides along, so the message lands beside its
+ *  input. */
+export function errorText(
+  error: unknown,
+  t: (source: string) => string,
+  rtl: boolean,
+): { message: string; field?: string } | null {
   if (!error) return null
-  if (error instanceof RepositoryError) return { message: error.message, field: error.field }
-  return { message: error instanceof Error ? error.message : String(error) }
+  if (error instanceof RepositoryError) {
+    return { message: (rtl ? error.messages?.ar : error.messages?.en) ?? error.message, field: error.field }
+  }
+  if (error instanceof Error && error.message) return { message: error.message }
+  return { message: refusalText(error, t, rtl) }
 }
 
 /* ----------------------------------------------------------------- badges */
@@ -250,10 +263,10 @@ const EVIDENCE_MESSAGE: Record<PunchEvidenceReason, string> = {
 
 /** The message a punch failure should show — the device-side reason when the
  *  evidence never left the device, otherwise the server's own words. */
-export function punchErrorText(error: unknown, t: (key: string) => string): string | null {
+export function punchErrorText(error: unknown, t: (key: string) => string, rtl: boolean): string | null {
   if (!error) return null
   if (error instanceof PunchEvidenceError) return t(EVIDENCE_MESSAGE[error.reason])
-  return errorText(error)?.message ?? null
+  return errorText(error, t, rtl)?.message ?? null
 }
 
 /** The garage's PDPL notice, shown on the punch screen before any coordinate
@@ -336,10 +349,10 @@ export function OutsideReasonModal({
   busy: boolean
   error: unknown
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [reason, setReason] = useState('')
   useEffect(() => setReason(''), [open])
-  const failure = punchErrorText(error, t)
+  const failure = punchErrorText(error, t, rtl)
   const trimmed = reason.trim()
 
   return (
@@ -398,7 +411,7 @@ export function ClockStatusCard({
   nowMs: number
   compact?: boolean
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const entry = current.entry
   const elapsed = entry ? Math.max(0, Math.floor((nowMs - Date.parse(entry.clockInAt)) / 60_000)) : 0
   const breakRunning = entry?.onBreakSince
@@ -408,7 +421,7 @@ export function ClockStatusCard({
    * anything is sent, and a `PunchEvidenceError` carries a reason code rather
    * than a sentence. Rendering its `message` raw would put "location_denied"
    * in front of a technician. */
-  const failure = punchErrorText(error, t)
+  const failure = punchErrorText(error, t, rtl)
 
   const headline = !entry
     ? t('Not clocked in')
@@ -672,7 +685,7 @@ export function CorrectionModal({
   error: unknown
   orgTimeZone: string
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [clockIn, setClockIn] = useState('')
   const [clockOut, setClockOut] = useState('')
   const [breakMinutes, setBreakMinutes] = useState('')
@@ -685,7 +698,7 @@ export function CorrectionModal({
   }, [entry])
 
   const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone
-  const failure = errorText(error)
+  const failure = errorText(error, t, rtl)
   const fieldError = (field: string) => (failure?.field === field ? failure.message : null)
 
   const submit = () => {
@@ -767,10 +780,10 @@ export function VoidModal({
   busy: boolean
   error: unknown
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [reason, setReason] = useState('')
   useEffect(() => setReason(''), [entry])
-  const failure = errorText(error)
+  const failure = errorText(error, t, rtl)
   return (
     <Modal
       open={entry !== null}

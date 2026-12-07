@@ -31,6 +31,7 @@ import {
   useUpdate,
   type RowOf,
 } from '@/data/useCollection'
+import { refusalMessage } from '@/screens/accounting/AccountFormModal'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { rowId } from '../registry/writes'
@@ -123,7 +124,7 @@ export function StaffScheduling() {
 }
 
 function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; mayEdit: boolean; mayDelete: boolean }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { confirm } = useModal()
   const [day, setDay] = useState(todayIso)
@@ -171,10 +172,13 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
   const total = shifts.data?.page.total ?? rows.length
   const drafts = rows.filter((row) => !row.published)
 
+  /* staff-scheduling-flow.test.tsx pins the server's own sentence for a
+   * refused publish, so this keeps it — through `refusalMessage`, which takes
+   * the Arabic half of a bilingual refusal first (live-audit M1). */
   const failure = (title: string, cause: unknown) =>
     toast.show({
       title: t(title),
-      description: cause instanceof RepositoryError ? cause.message : String(cause),
+      description: refusalMessage(cause, rtl),
       error: true,
     })
 
@@ -498,7 +502,7 @@ function LiveSchedule({ mayCreate, mayEdit, mayDelete }: { mayCreate: boolean; m
 /** The add-shift form. The employee list is read only for a role that may
  *  create — a technician never asks for the directory it could not use. */
 function AddShiftForm({ day }: { day: string }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const employees = useCollection('employees', { filter: { status: 'active' }, pageSize: MAX_PAGE_SIZE })
   const create = useCreate('staffSchedules')
@@ -536,7 +540,7 @@ function AddShiftForm({ day }: { day: string }) {
       toast.show({ title: t('Shift added') })
       setNotes('')
     } catch (cause) {
-      const message = cause instanceof RepositoryError ? cause.message : String(cause)
+      const message = refusalMessage(cause, rtl)
       setFieldError({ field: cause instanceof RepositoryError ? cause.field : undefined, message })
       toast.show({ title: t('Could not add shift'), description: message, error: true })
     }

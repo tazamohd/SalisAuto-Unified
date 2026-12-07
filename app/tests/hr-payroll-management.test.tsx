@@ -38,6 +38,14 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
       error: null,
       refetch: () => undefined,
     }),
+    /* `DraftNet` sums the *whole* collection, not page one (PR #316). */
+    useWholeCollection: (key: string) => ({
+      data: rows[key] ?? [],
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: () => undefined,
+    }),
     useCreate: () => ({ mutateAsync: vi.fn() }),
   }
 })

@@ -17,7 +17,6 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, queryKeys } from '@/data/useCollection'
 import {
-  RepositoryError,
   vinApi,
   type VinDecodeResult,
   type VinDecodeRow,
@@ -26,6 +25,7 @@ import {
 import type { VinServiceLookup } from '@contract'
 import { EndpointLabel, OpsNote, shortDateTime } from './ops-notes'
 import { VinServiceSection } from './vin-service-details'
+import { refusalText } from '@/lib/refusal-text'
 
 /** VIN Decoder (BLK-013). Was a zero-stat feature-map page promising "make,
  *  model and specification".
@@ -68,7 +68,7 @@ function DecodeResult({
   logId: string
   onSaved: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { can } = useSession()
   const { data: vehicles = [] } = useCollection('vehicles')
@@ -86,7 +86,7 @@ function DecodeResult({
     } catch (cause) {
       toast.show({
         title: t('Could not save the VIN'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -190,7 +190,7 @@ function DecodeResult({
 }
 
 export function VinDecoder() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
@@ -224,7 +224,7 @@ export function VinDecoder() {
     } catch (cause) {
       toast.show({
         title: t('Could not decode the VIN'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

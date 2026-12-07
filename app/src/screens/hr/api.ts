@@ -240,9 +240,13 @@ export function commissionStatement(period: string): Promise<CommissionStatement
  *  payroll run is already posted and cannot be reopened"), a version conflict or
  *  a validation issue — so replacing its sentence with a generic one is a
  *  downgrade. Only the two failures the server has no sentence for get a client
- *  one. */
-export function actionFailureMessage(error: unknown, fallback: string): string {
+ *  one. When the server said it in both languages (`messages`), the reader's
+ *  half is used (Sprint 6, live-audit M1), so the English sentence is only a
+ *  fallback for a refusal the server did not translate. */
+export function actionFailureMessage(error: unknown, fallback: string, rtl = false): string {
   if (error instanceof RepositoryError) {
+    const both = error.messages
+    if (both) return rtl ? both.ar : both.en
     if (error.code === 'unauthenticated') return 'Your session has ended. Sign in and try again.'
     if (error.code === 'network') return 'The server could not be reached. Nothing was saved.'
     return error.message || fallback

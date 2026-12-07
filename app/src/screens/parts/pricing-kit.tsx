@@ -12,9 +12,10 @@ import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { predictiveApi, type PriceHistory, type PricingRow } from '@/data/repository'
-import { RepositoryError, useUpdate } from '@/data/useCollection'
+import { useUpdate } from '@/data/useCollection'
 import { asPatch } from '@/screens/registry/writes'
 import { DateCell, Halalas } from '@/screens/portals/purchase/insights'
 import { halalasToSarInput, sarInputToHalalas } from '@/screens/compliance/shared'
@@ -66,7 +67,7 @@ export function PriceHistoryModal({ part, onClose }: { part: PricingRow | null; 
 /** A person changing a part's sell price — the normal part update, with the
  *  row's version so a concurrent change is refused rather than overwritten. */
 export function PriceChangeModal({ part, onClose }: { part: PricingRow | null; onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const update = useUpdate('parts')
@@ -93,7 +94,7 @@ export function PriceChangeModal({ part, onClose }: { part: PricingRow | null; o
     } catch (cause) {
       toast.show({
         title: t('Could not update the price'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     }

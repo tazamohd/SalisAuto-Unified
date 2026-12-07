@@ -12,10 +12,11 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { can } from '@/data/rbac'
 import { MAX_PAGE_SIZE, queryKeys, useCollection } from '@/data/useCollection'
-import { RepositoryError, type InspectionFindingReviewStatus, type InspectionFindingRow } from '@/data/repository'
+import { type InspectionFindingReviewStatus, type InspectionFindingRow } from '@/data/repository'
 import { toHalalas } from '@/screens/finance/money'
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { decideFinding, releaseFinding, requestFindingCheck, uploadInspectionMedia } from './inspection-api'
+import { refusalText } from '@/lib/refusal-text'
 
 /** The findings review flow (GL-06): photo finding → supervisor → service
  *  advisor → customer. One modal, whose body is the one action the finding's
@@ -55,10 +56,6 @@ export function ReviewStageBadge({ stage }: { stage: InspectionFindingReviewStat
   )
 }
 
-function failureText(cause: unknown, fallback: string): string {
-  return cause instanceof RepositoryError && cause.message ? cause.message : fallback
-}
-
 function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
@@ -71,7 +68,7 @@ function Field({ id, label, children }: { id: string; label: string; children: R
 }
 
 export function FindingReviewModal({ finding, onClose }: { finding: InspectionFindingRow; onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { role } = useSession()
   const toast = useToast()
   const client = useQueryClient()
@@ -87,7 +84,7 @@ export function FindingReviewModal({ finding, onClose }: { finding: InspectionFi
       toast.show({ title: t(success), description: finding.item })
       onClose()
     } catch (cause) {
-      toast.show({ title: t(failure), description: failureText(cause, t('Something went wrong. Nothing was saved.')), error: true })
+      toast.show({ title: t(failure), description: refusalText(cause, t, rtl), error: true })
     } finally {
       setBusy(false)
     }

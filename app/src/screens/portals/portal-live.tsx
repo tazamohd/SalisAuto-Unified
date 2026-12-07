@@ -5,6 +5,7 @@ import { ErrorState, PermissionDenied } from '@/components/ui/States'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { RepositoryError } from '@/data/repository'
 
@@ -47,7 +48,7 @@ export function PortalPage({
  *  that shows its owner's records, or a login for a different portal. Said as
  *  such, rather than offering a retry that would fail the same way. */
 export function PortalLoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   if (error instanceof RepositoryError && error.status === 403) {
     return (
       <Card className="p-6">
@@ -60,7 +61,19 @@ export function PortalLoadError({ error, onRetry }: { error: unknown; onRetry: (
   }
   return (
     <Card className="p-6">
-      <ErrorState description={error instanceof Error ? error.message : undefined} onRetry={onRetry} />
+      {/* A refusal localizes; a plain read failure keeps its own sentence —
+        * the portal screens throw already-worded ones the phone-composition
+        * tests pin ("The tool register is unreachable."). */}
+      <ErrorState
+        description={
+          error instanceof RepositoryError
+            ? refusalText(error, t, rtl)
+            : error instanceof Error && error.message
+              ? error.message
+              : undefined
+        }
+        onRetry={onRetry}
+      />
     </Card>
   )
 }
@@ -122,7 +135,19 @@ export function sarFrom(halalas: number): number {
   return halalas / 100
 }
 
-/** A server message for a failed write, or the generic line. */
-export function writeErrorMessage(error: unknown, fallback: string): string {
+/** What a failed write says: the server's bilingual `messages` half in the
+ *  reader's language when it sent both (Sprint 6, live-audit M1), else the
+ *  server's own sentence — it names which rule refused ("Not enough stock on
+ *  hand.", pinned by technician-part-requests.test.tsx), which the generic
+ *  catalogue line would hide — else the screen's fallback. */
+export function writeErrorMessage(
+  error: unknown,
+  fallback: string,
+  _t: (source: string) => string,
+  rtl: boolean,
+): string {
+  if (error instanceof RepositoryError) {
+    return (rtl ? error.messages?.ar : error.messages?.en) ?? (error.message || fallback)
+  }
   return error instanceof Error && error.message ? error.message : fallback
 }

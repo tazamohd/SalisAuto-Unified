@@ -11,7 +11,8 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { orgDecisionsEditor, type OrgDecisionEditorRow } from '@/data/repository'
 import { Pill, formatHalalas, halalasToSarInput, sarInputToHalalas } from '../compliance/shared'
-import { Instant, LiveOnlyNotice, errorMessage } from './admin-shared'
+import { Instant, LiveOnlyNotice } from './admin-shared'
+import { refusalText } from '@/lib/refusal-text'
 
 /** The organization's `[D]` decisions (BLK-013 wave 2, pack AH), mounted as a
  *  section of Advanced Settings.
@@ -179,7 +180,7 @@ function DisplayValue({ row }: { row: OrgDecisionEditorRow }) {
 }
 
 function SettingEditor({ row, title }: { row: OrgDecisionEditorRow; title: string }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const [draft, setDraft] = useState(() => toField(row))
@@ -194,8 +195,8 @@ function SettingEditor({ row, title }: { row: OrgDecisionEditorRow; title: strin
       await client.invalidateQueries()
       toast.show({ title: done, description: title })
     } catch (cause) {
-      setProblem(errorMessage(cause))
-      toast.show({ title: t('Could not save the setting'), description: errorMessage(cause), error: true })
+      setProblem(refusalText(cause, t, rtl))
+      toast.show({ title: t('Could not save the setting'), description: refusalText(cause, t, rtl), error: true })
     } finally {
       setBusy(false)
     }
@@ -344,7 +345,7 @@ export function ModuleSettingsSection({ modules, title }: { modules: readonly st
 }
 
 export function OrgDecisionsSection() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const copy = useSettingCopy()
   const query = useQuery({
     queryKey: ['org-decisions', 'editor'],
@@ -371,7 +372,7 @@ export function OrgDecisionsSection() {
   } else if (query.isLoading) {
     body = <Card className="p-6"><Loading label={t('Reading the organization’s settings…')} /></Card>
   } else if (query.error) {
-    body = <Card className="p-6"><ErrorState title={t('Could not read the settings')} description={errorMessage(query.error)} onRetry={() => void query.refetch()} /></Card>
+    body = <Card className="p-6"><ErrorState title={t('Could not read the settings')} description={refusalText(query.error, t, rtl)} onRetry={() => void query.refetch()} /></Card>
   } else if (rows.length === 0) {
     body = <Card className="p-6"><EmptyState icon="Settings" title={t('No settings you can view')} description={t('None of the organization’s settings is governed by a module your role can view.')} /></Card>
   } else {

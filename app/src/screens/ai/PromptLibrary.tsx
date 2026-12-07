@@ -35,7 +35,7 @@ const KEY_LABEL: Record<AiTemplateKey, string> = {
 }
 
 export function PromptLibrary() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -75,7 +75,7 @@ export function PromptLibrary() {
   if (!aiApi) return shell(<AiApiGap icon="BookOpen" />)
   if (templates.isLoading) return shell(<Loading />)
   if (templates.isError) {
-    return shell(<ErrorState onRetry={() => void templates.refetch()} description={aiErrorMessage(templates.error, t)} />)
+    return shell(<ErrorState onRetry={() => void templates.refetch()} description={aiErrorMessage(templates.error, t, rtl)} />)
   }
 
   const groups = new Map<string, AiTemplate[]>()
@@ -175,7 +175,7 @@ export function PromptLibrary() {
           placeholder={t('Prompt text')}
           aria-label={t('Prompt text')}
         />
-        {create.isError ? <Alert variant="warning">{aiErrorMessage(create.error, t)}</Alert> : null}
+        {create.isError ? <Alert variant="warning">{aiErrorMessage(create.error, t, rtl)}</Alert> : null}
         <div>
           <Button onClick={() => create.mutate()} disabled={!title.trim() || !body.trim() || create.isPending}>
             <Icon name="Save" size={15} />

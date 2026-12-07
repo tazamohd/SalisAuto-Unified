@@ -7,11 +7,12 @@ import { Modal } from '@/components/ui/Modal'
 import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
 import { adminRemainderApi, type CollectionKey } from '@/data/repository'
-import { RepositoryError, useCollection, queryKeys, MAX_PAGE_SIZE } from '@/data/useCollection'
+import { useCollection, queryKeys, MAX_PAGE_SIZE } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useQueryClient } from '@tanstack/react-query'
 import { rowId } from '../registry/writes'
 import { zodIssueMessage } from '@/lib/errorMessage'
+import { refusalText } from '@/lib/refusal-text'
 
 export const DOCUMENT_CATEGORY_OPTIONS = [
   { value: 'contract', label: 'Contract' },
@@ -78,7 +79,7 @@ const MB = 1024 * 1024
  *  bytes, the same signature test the server applies — the server's check is
  *  the one that counts; this one only saves a round trip. */
 export function DocumentUploadModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const ids = { title: useId(), category: useId(), file: useId(), linkType: useId(), link: useId() }
@@ -146,7 +147,7 @@ export function DocumentUploadModal({ open, onClose }: { open: boolean; onClose:
       reset()
       onClose()
     } catch (cause) {
-      setProblem(cause instanceof RepositoryError ? cause.message : String(cause))
+      setProblem(refusalText(cause, t, rtl))
     } finally {
       setPending(false)
     }

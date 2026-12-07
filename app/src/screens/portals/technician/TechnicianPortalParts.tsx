@@ -262,7 +262,7 @@ function PartRequestForm({
   /** One field per row — a phone has no room for two. */
   stacked?: boolean
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const queryClient = useQueryClient()
   const [jobCardId, setJobCardId] = useState(selected ?? '')
   const [description, setDescription] = useState('')
@@ -347,7 +347,7 @@ function PartRequestForm({
         </div>
         {create.isError ? (
           <p role="alert" className="m-0 text-[12.5px] font-medium text-salis-orange-ink">
-            {writeErrorMessage(create.error, t('The request could not be sent.'))}
+            {writeErrorMessage(create.error, t('The request could not be sent.'), t, rtl)}
           </p>
         ) : null}
         {sent ? (

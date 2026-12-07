@@ -15,7 +15,6 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import {
-  RepositoryError,
   useBulk,
   useDelete,
   usePagedCollection,
@@ -29,6 +28,7 @@ import {
   MobilePageHeader,
 } from '@/components/shell/MobileShell'
 import { rowId } from '../registry/writes'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Notifications (BLK-004) — a per-tenant feed of job, appointment, invoice
  *  and stock alerts. This screen used to render a hardcoded fixture (a
@@ -76,7 +76,7 @@ const SEVERITY_LABEL: Record<string, string> = {
 }
 
 export function NotificationCenter() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -139,7 +139,7 @@ export function NotificationCenter() {
     } catch (cause) {
       toast.show({
         title: t('Could not update notification'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -163,7 +163,7 @@ export function NotificationCenter() {
     } catch (cause) {
       toast.show({
         title: t('Could not update notification'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -190,7 +190,7 @@ export function NotificationCenter() {
     } catch (cause) {
       toast.show({
         title: t('Could not dismiss notification'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

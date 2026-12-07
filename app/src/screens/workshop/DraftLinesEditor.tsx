@@ -10,8 +10,8 @@ import { useCollection, queryKeys } from '@/data/useCollection'
 import { fromHalalas, toHalalas } from '@/screens/finance/money'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import type { PartRow } from '@/data/repository'
-import { RepositoryError } from '@/data/repository'
 import { replaceEstimateLines, type EstimateLineRow } from './api'
+import { refusalText } from '@/lib/refusal-text'
 
 /** The draft estimate's live line editor (P1-1, C2).
  *
@@ -90,7 +90,7 @@ export function DraftLinesEditor({
   openFindings: readonly EditableFinding[]
   onSaved: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const parts = useCollection('parts')
@@ -213,7 +213,7 @@ export function DraftLinesEditor({
     } catch (cause) {
       toast.show({
         title: t('Could not save the lines'),
-        description: cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

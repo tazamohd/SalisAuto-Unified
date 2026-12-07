@@ -220,7 +220,7 @@ export function JobCardForm({
         if (isOdometerRollback(cause)) setRollback(true)
         if (cause instanceof RepositoryError) {
           if (cause.field) throw new ServerValidationError({ [cause.field]: cause.message })
-          throw new Error(cause.message)
+          throw new Error(refusalText(cause, t, rtl))
         }
         throw cause
       }
@@ -234,7 +234,7 @@ export function JobCardForm({
         } catch (cause) {
           toast.show({
             title: t('The job card was saved'),
-            description: cause instanceof Error ? cause.message : String(cause),
+            description: refusalText(cause, t, rtl),
             error: true,
           })
         }

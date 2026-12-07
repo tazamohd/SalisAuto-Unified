@@ -15,6 +15,7 @@ import { isLive, type CollectionKey } from '@/data/repository'
 import { DateRangeFilter, ExportPrintActions, ServerScopeNote } from '../ReportControls'
 import { downloadCsv, inDateRange, rowDateIso, toCsv } from '../reporting'
 import { moneyText } from '@/components/ui/Money'
+import { refusalText } from '@/lib/refusal-text'
 
 /* ═══════════════════════════════════════ CustomReports — builder ═════════ */
 
@@ -105,7 +106,7 @@ const SOURCES: readonly ReportSource[] = [
 ]
 
 export function CustomReports() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const [sourceKey, setSourceKey] = useState<CollectionKey>('invoices')
   const source = SOURCES.find((s) => s.key === sourceKey) ?? SOURCES[0]
@@ -196,7 +197,7 @@ export function CustomReports() {
           </label>
         </Section>
         {error ? (
-          <ErrorState description={error.message} onRetry={() => void refetch()} />
+          <ErrorState description={refusalText(error, t, rtl)} onRetry={() => void refetch()} />
         ) : (
           <DataTable
             caption={`Custom report: ${source.label}`}
@@ -298,7 +299,7 @@ export function CustomReports() {
         subtitle={t('Live rows from the server, filtered — export what you see')}
       >
         {error ? (
-          <ErrorState description={error.message} onRetry={() => void refetch()} />
+          <ErrorState description={refusalText(error, t, rtl)} onRetry={() => void refetch()} />
         ) : activeFields.length === 0 ? (
           <EmptyState icon="Columns3" title={t('No columns selected')} />
         ) : (
@@ -359,7 +360,7 @@ function SavedReportsPanel({
   definition: Record<string, unknown>
   onLoad: (row: RowOf<'savedReports'>) => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { data: saved = [], isLoading } = useCollection('savedReports')
   const create = useCreate('savedReports')
@@ -379,7 +380,7 @@ function SavedReportsPanel({
         onError: (error) =>
           toast.show({
             title: t('Could not save'),
-            description: error.message || t('The report definition was not saved.'),
+            description: refusalText(error, t, rtl),
             error: true,
           }),
       },
@@ -445,7 +446,7 @@ function SavedReportsPanel({
                           onError: (error) =>
                             toast.show({
                               title: t('Could not delete'),
-                              description: error.message || t('The report was not deleted.'),
+                              description: refusalText(error, t, rtl),
                               error: true,
                             }),
                         },

@@ -120,7 +120,7 @@ function ActionCard({
 }
 
 export function AIAssistant() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -191,7 +191,7 @@ export function AIAssistant() {
               : t('The change could not be saved.'),
       })
     },
-    onError: (error) => toast.show({ title: aiErrorMessage(error, t) }),
+    onError: (error) => toast.show({ title: aiErrorMessage(error, t, rtl) }),
   })
 
   if (!aiApi) {
@@ -259,7 +259,7 @@ export function AIAssistant() {
   const transcript = detail.isLoading ? (
     <Loading label="Loading conversation..." />
   ) : detail.isError ? (
-    <ErrorState description={aiErrorMessage(detail.error, t)} onRetry={() => void detail.refetch()} />
+    <ErrorState description={aiErrorMessage(detail.error, t, rtl)} onRetry={() => void detail.refetch()} />
   ) : thread && thread.messages.length > 0 ? (
       <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4">
         {thread.messages.map((message) => (
@@ -310,7 +310,7 @@ export function AIAssistant() {
       className={isMobile ? 'border-t border-border bg-card p-3' : 'border-t border-border bg-card px-6 py-4'}
     >
       <div className="mx-auto flex max-w-[760px] flex-col gap-2">
-        {send.isError ? <Alert variant="warning">{aiErrorMessage(send.error, t)}</Alert> : null}
+        {send.isError ? <Alert variant="warning">{aiErrorMessage(send.error, t, rtl)}</Alert> : null}
         <div className="flex gap-2.5">
           <Input
             inputSize="md"
@@ -338,7 +338,7 @@ export function AIAssistant() {
   const threadList = threads.isLoading ? (
     <Loading inline label="Loading conversations..." className="px-3 py-2" />
   ) : threads.isError ? (
-    <ErrorState description={aiErrorMessage(threads.error, t)} onRetry={() => void threads.refetch()} />
+    <ErrorState description={aiErrorMessage(threads.error, t, rtl)} onRetry={() => void threads.refetch()} />
   ) : threadItems.length === 0 ? (
     <EmptyState
       icon="MessagesSquare"
