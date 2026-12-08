@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07",
+  "generatedAt": "2026-12-08",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1094,
-    "cases": 10685,
+    "suites": 1098,
+    "cases": 10707,
     "byKind": {
       "INVENTORY_INTEGRITY": 447,
       "ACCESSIBILITY": 22,
-      "E2E": 943,
+      "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7862,
+      "UNIT_OR_API": 7881,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -1395,6 +1395,28 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-E2E-LIVE-BRANCH-CREATE-SPEC-TS",
+      "file": "app/e2e/live/branch-create.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — branch creation"
+      ],
+      "cases": [
+        "Live API — branch creation",
+        "the owner adds a branch, and it is still there after a reload"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/branches",
+          "norm": "branches"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-E2E-LIVE-CUSTOMER-PERSISTENCE-SPEC-TS",
       "file": "app/e2e/live/customer-persistence.spec.ts",
       "kind": "E2E",
@@ -2493,6 +2515,7 @@
         "superadmin views organizations",
         "owner admin views",
         "branches page loads",
+        "the branch action is offered to the role that may administer, and to nobody else",
         "departments page loads",
         "settings page loads",
         "advanced settings page loads",
@@ -2501,7 +2524,7 @@
         "Org/branch setup lifecycle",
         "superadmin views orgs → owner sets up branches → departments → settings"
       ],
-      "caseCount": 11,
+      "caseCount": 12,
       "touches": [
         {
           "method": null,
@@ -2541,7 +2564,8 @@
       ],
       "touchesRoles": [
         "superadmin",
-        "owner"
+        "owner",
+        "manager"
       ]
     },
     {
@@ -6731,6 +6755,27 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-ADMIN-BRANCHES-CREATE-TEST-TSX",
+      "file": "app/tests/admin-branches-create.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Branches — adding a branch"
+      ],
+      "cases": [
+        "offers the action to a role that may administer",
+        "does not offer it to a role that may not",
+        "creates a branch through the create mutation",
+        "sends the pin only when both coordinates are there"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-ADMIN-DATA-BACKUP-IMPORT-EXPORT-TEST-TSX",
       "file": "app/tests/admin-data-backup-import-export.test.tsx",
       "kind": "UNIT_OR_API",
@@ -6784,6 +6829,29 @@
       "touches": [],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-ADMIN-ROLES-PERMISSIONS-MATRIX-TEST-TSX",
+      "file": "app/tests/admin-roles-permissions-matrix.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "RolesPermissions — the permission matrix"
+      ],
+      "cases": [
+        "reads the matrix from the server rather than the shipped table",
+        "keeps the gate static: a role that may read may not edit",
+        "saves a changed cell through the server editor",
+        "creates the cell when the organization has no override for it yet",
+        "refuses a save that would take the owner\\u2019s edit grant away"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "advisor"
       ]
     },
     {
@@ -9070,7 +9138,7 @@
         "keeps Reject disabled until a reason is typed, then enables it",
         "says what it does not have instead of drawing invented rules or suggestions",
         "is titled Approvals, as the board names it",
-        "draws the matrix and the role list, and marks editing as not available",
+        "draws the matrix and the role list, and edits the matrix rather than calling it unavailable",
         "shows no staff count without a live staff list, rather than a zero"
       ],
       "caseCount": 12,
@@ -27345,6 +27413,65 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-BRANCHES-CREATE-TEST-TS",
+      "file": "server/tests/branches-create.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /branches — a real role can add a branch"
+      ],
+      "cases": [
+        "the owner creates a branch: 201, and it belongs to their own organization",
+        "the new branch joins the organization’s directory, and no other tenant’s",
+        "the same branch can still be edited through the generic router",
+        "the body cannot choose the organization, the parent branch, or the main flag",
+        "only a role with administration create may add a branch",
+        "a branch-scoped role is refused even when the matrix grants it the letter",
+        "the organization keeps exactly one main branch",
+        "an organization’s first branch is the organization’s own, and is the main one",
+        "the body is validated, and the refusal names the field",
+        "the create is audited as a branch"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/branches",
+          "norm": "branches"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/branches",
+          "norm": "branches"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/branches/:id",
+          "norm": "branches/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/branches/:id",
+          "norm": "branches/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "parts",
+        "manager",
+        "advisor",
+        "technician",
+        "qc",
+        "accountant",
+        "hr",
+        "frontdesk",
+        "callcenter",
+        "procurement",
+        "customer",
+        "supplier"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS",
       "file": "server/tests/brand-profile.test.ts",
       "kind": "UNIT_OR_API",
@@ -36747,7 +36874,7 @@
         "SOD: adjust_down is the same duty as adjust — refused to whoever issued stock",
         "SOD: a receipt is not an adjustment — issuing stock does not lock out receiving",
         "lists the organization’s branches read-only, even to a branch-scoped role",
-        "cannot be grown from here: creating a branch is refused even to the owner",
+        "is grown by the administration grant: the owner may, the directory may not",
         "is hidden from external roles"
       ],
       "caseCount": 21,

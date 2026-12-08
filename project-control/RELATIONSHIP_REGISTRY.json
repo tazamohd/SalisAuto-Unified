@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06",
+  "generatedAt": "2026-12-08",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -10660,7 +10660,7 @@
       "onDelete": "database default (no action)",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
-      "indexed": false,
+      "indexed": true,
       "evidence": "server/src/db/schema.ts"
     },
     {
@@ -10675,7 +10675,7 @@
       "onDelete": "application-enforced; no database cascade",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
-      "indexed": false,
+      "indexed": true,
       "evidence": "server/src/db/schema.ts"
     },
     {

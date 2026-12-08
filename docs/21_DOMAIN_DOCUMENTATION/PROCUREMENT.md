@@ -12,11 +12,11 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-07
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-08
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 17 screens, 40 API endpoints and 2 entities, gated by the `procurement` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 17 screens, 39 API endpoints and 2 entities, gated by the `procurement` permission module.
 
 
 ## Actors
@@ -87,7 +87,6 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/procurement/requisitions/:id/workflow` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/requisitions/export` | procurement:? | generated | — | 7 |
 | GET | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 5 |
-| POST | `/api/v1/procurement/suppliers` | procurement:? | generated | — | 15 |
 | DELETE | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 2 |
 | GET | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 2 |
 | PATCH | `/api/v1/procurement/suppliers/:id` | procurement:? | generated | — | 4 |
@@ -187,7 +186,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **4 of 40 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **4 of 39 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 of 4 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence

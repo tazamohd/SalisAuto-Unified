@@ -7816,35 +7816,55 @@ export const fuelLogs = pgTable(
 /* ── BLK-013 pack P: settings ── */
 /** Organization and branch settings (drizzle/0035_org_settings.sql). One
  *  org-level row (`branchId` null) and at most one live override per branch —
- *  both enforced by partial unique indexes declared in the SQL only, because
- *  they are partial on `deleted_at`. Every value column is nullable: null on
- *  the org row is "not configured", null on a branch row is "inherit". The
- *  legal-entity fields (invoice text, locale, display prefixes) are org-only,
- *  held to that by `org_settings_org_only_fields_chk`. No VAT rate (deployment
- *  configuration, `routes/organization.ts`) and no status column (no
- *  lifecycle). Written only by `routes/org-settings.ts`, never the generic
- *  router — see that file's header for why. */
-export const orgSettings = pgTable('org_settings', {
-  ...tenant,
-  contactPhone: varchar('contact_phone', { length: 24 }),
-  businessHours: jsonb('business_hours').$type<
-    { day: number; closed: boolean; opensAt: string | null; closesAt: string | null }[] | null
-  >(),
-  notifyEmail: boolean('notify_email'),
-  notifySms: boolean('notify_sms'),
-  invoiceTerms: text('invoice_terms'),
-  invoiceTermsAr: text('invoice_terms_ar'),
-  invoiceFooter: text('invoice_footer'),
-  invoiceFooterAr: text('invoice_footer_ar'),
-  defaultLanguage: varchar('default_language', { length: 2 }),
-  timezone: varchar('timezone', { length: 64 }),
-  calendar: varchar('calendar', { length: 20 }),
-  /** Display labels only — never read by `document_sequences` or any code. */
-  displayPrefixes: jsonb('display_prefixes').$type<Record<string, string> | null>(),
-  /** CC-04: how far a reading may fall below the vehicle's peak before it is
-   *  a rollback. Null is "not configured" (read as zero). Org-only. */
-  odometerRollbackToleranceKm: integer('odometer_rollback_tolerance_km'),
-})
+ *  both enforced by the partial unique indexes modelled below. Every value
+ *  column is nullable: null on the org row is "not configured", null on a
+ *  branch row is "inherit". The legal-entity fields (invoice text, locale,
+ *  display prefixes) and the odometer rollback tolerance are org-only, held
+ *  to that by `org_settings_org_only_fields_chk` — which 0175 extended to
+ *  the tolerance, the one field 0097 added after the CHECK was written. No
+ *  VAT rate (deployment configuration, `routes/organization.ts`) and no
+ *  status column (no lifecycle). Written only by `routes/org-settings.ts`,
+ *  never the generic router — see that file's header for why. */
+export const orgSettings = pgTable(
+  'org_settings',
+  {
+    ...tenant,
+    contactPhone: varchar('contact_phone', { length: 24 }),
+    businessHours: jsonb('business_hours').$type<
+      { day: number; closed: boolean; opensAt: string | null; closesAt: string | null }[] | null
+    >(),
+    notifyEmail: boolean('notify_email'),
+    notifySms: boolean('notify_sms'),
+    invoiceTerms: text('invoice_terms'),
+    invoiceTermsAr: text('invoice_terms_ar'),
+    invoiceFooter: text('invoice_footer'),
+    invoiceFooterAr: text('invoice_footer_ar'),
+    defaultLanguage: varchar('default_language', { length: 2 }),
+    timezone: varchar('timezone', { length: 64 }),
+    calendar: varchar('calendar', { length: 20 }),
+    /** Display labels only — never read by `document_sequences` or any code. */
+    displayPrefixes: jsonb('display_prefixes').$type<Record<string, string> | null>(),
+    /** CC-04: how far a reading may fall below the vehicle's peak before it is
+     *  a rollback. Null is "not configured" (read as zero). Org-only. */
+    odometerRollbackToleranceKm: integer('odometer_rollback_tolerance_km'),
+  },
+  (t) => ({
+    /* One live org row per organization, and one live override per branch —
+     * the two partial unique indexes 0035 created. They were declared in the
+     * SQL only, because they are partial on `deleted_at` and on
+     * `branch_id`, and a schema that did not model them could not say so.
+     * A generated `drizzle-kit` migration would have dropped them: the
+     * snapshot is the only record of what the database holds, and it did not
+     * know about them. Modelled here now, so the schema and the database
+     * agree and the next `generate` has nothing to write. */
+    orgDefault: uniqueIndex('org_settings_single_default_idx')
+      .on(t.orgId)
+      .where(sql`${t.branchId} is null and ${t.deletedAt} is null`),
+    branchOverride: uniqueIndex('org_settings_branch_override_idx')
+      .on(t.orgId, t.branchId)
+      .where(sql`${t.branchId} is not null and ${t.deletedAt} is null`),
+  }),
+)
 /* ── end pack P ── */
 /* ── BLK-013 pack R: call center ── */
 

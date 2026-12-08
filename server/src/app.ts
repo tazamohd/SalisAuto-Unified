@@ -123,6 +123,9 @@ import { registerOemSubscriptionRoutes } from './routes/oem-subscriptions'
 /* ── BLK-013 pack P: settings ── */
 import { registerOrgSettingsRoutes } from './routes/org-settings'
 /* ── end pack P ── */
+/* ── CAP-PLATFORM: branch creation ── */
+import { registerBranchRoutes } from './routes/branches'
+/* ── end CAP-PLATFORM ── */
 /* ── BLK-013 pack Q: platform administration ── */
 import { registerPlatformRoutes } from './routes/platform'
 /* ── OC-07: support impersonation ── */
@@ -1323,6 +1326,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── BLK-013 pack P: settings ── */
       registerOrgSettingsRoutes(api, { db: deps.db })
       /* ── end pack P ── */
+      /* ── CAP-PLATFORM: the branch create the generic router cannot own ── */
+      registerBranchRoutes(api, { db: deps.db })
+      /* ── end CAP-PLATFORM ── */
       /* ── BLK-013 pack Q: platform administration ── */
       registerPlatformRoutes(api, { db: deps.db })
       /* ── end pack Q ── */

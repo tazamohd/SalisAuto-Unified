@@ -10,12 +10,11 @@
 
 # API — departments
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15 · 9 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-08 · 8 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/admin/departments` | departments:? | token | `departments` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/admin/departments` | departments:? | token | `departments` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/admin/departments/:id` | departments:? | token | `departments` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/admin/departments/:id` | departments:? | token | `departments` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/admin/departments/:id` | departments:? | token | `departments` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

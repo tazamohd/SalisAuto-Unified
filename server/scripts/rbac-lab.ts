@@ -116,6 +116,17 @@ export interface LabReport {
 
 /* ─────────────────────────────────────────────────────── surface enumeration */
 
+/** Collections whose **create** is owned by a bespoke router.
+ *
+ *  `branches` is created by `routes/branches.ts`, which gates it on
+ *  `admin:c` — an administration grant, because a branch is an
+ *  organization-level fact — rather than on the collection's own
+ *  `dashboard:c`, which no role holds. The generic oracle below would read
+ *  the owner as "the matrix withholds, the server allowed" for a route the
+ *  matrix never described. The bespoke probe further down reads the same
+ *  route with its real module and action. */
+const BESPOKE_CREATE: ReadonlySet<string> = new Set(['branches'])
+
 /** The generic collection router (`routes/collections.ts`) gives every
  *  collection a `v` (list) surface, an `x` (export) surface — `GET
  *  /{path}/export`, the gated CSV egress — and, where the collection is
@@ -163,15 +174,21 @@ function collectionSurfaces(): Surface[] {
       })
     }
     if (!c.writable) continue
-    surfaces.push({
-      module: c.module,
-      alsoModules: c.alsoModules,
-      action: 'c',
-      label: `POST /${c.path}`,
-      method: 'POST',
-      url: `/${c.path}`,
-      body: {},
-    })
+    /* A collection whose create is owned by a bespoke router answers
+     * `POST /<path>` with that router's gate, not the collection's own, so
+     * the generic oracle would score a correct answer as a disagreement.
+     * The bespoke path is probed on its own further down. */
+    if (!BESPOKE_CREATE.has(c.key)) {
+      surfaces.push({
+        module: c.module,
+        alsoModules: c.alsoModules,
+        action: 'c',
+        label: `POST /${c.path}`,
+        method: 'POST',
+        url: `/${c.path}`,
+        body: {},
+      })
+    }
     surfaces.push({
       module: c.module,
       alsoModules: c.alsoModules,
@@ -482,6 +499,17 @@ const GENERATED_BESPOKE_SURFACES: readonly Surface[] = [
   s('crm', 'e', 'POST', `/crm/loyalty/entries/${ABSENT_ID}/reverse`, {}), // loyalty.ts:599
   s('crm', 'e', 'PATCH', `/crm/automation/rules/${ABSENT_ID}`, {}), // marketing-automation.ts:234
   s('jobcards', 'e', 'POST', `/diagnostics/devices/${ABSENT_ID}/rescan`, {}), // obd.ts:92
+  /* ── branch creation (bespoke; the collection's own create is skipped) ──
+   *
+   *  `POST /branches` is owned by `routes/branches.ts`, which gates it on
+   *  `admin:c` — the same grant `POST /admin/staff` takes — because a branch
+   *  is an organization-level fact rather than a directory row. The
+   *  collection itself stays on `dashboard:v` for its reads and its edit.
+   *
+   *  The empty body answers 400 after the gate has passed (a branch needs a
+   *  name), so a granted role writes nothing and a denied role is refused
+   *  first — the same discipline as the `ABSENT_ID` rows above. */
+  s('admin', 'c', 'POST', '/branches', {}), // branches.ts:121
   s('network', 'a', 'POST', `/parts-network/quotations/${ABSENT_ID}/accept`, {}), // parts-network.ts:82
   s('vehicles', 'e', 'POST', `/vin/decodes/${ABSENT_ID}/save-to-vehicle`, {}), // vin.ts:149
   s('vehicles', 'e', 'POST', `/loaners/agreements/${ABSENT_ID}/return`, {}), // workshop-ops/loaners.ts:123

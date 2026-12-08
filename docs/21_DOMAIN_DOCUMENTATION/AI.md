@@ -12,11 +12,11 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-12-08
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 22 screens, 51 API endpoints and 1 entities, gated by the `ai`, `aiadmin` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 22 screens, 49 API endpoints and 1 entities, gated by the `ai`, `aiadmin` permission modules.
 
 
 ## Actors
@@ -87,14 +87,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/next-gen-technologies/:id/history` | ai:v | explicit | — | **0** |
 | GET | `/api/v1/next-gen-technologies/export` | ai:? | generated | — | 1 |
 | GET | `/api/v1/workflow-builder` | aiadmin:? | generated | — | 5 |
-| POST | `/api/v1/workflow-builder` | aiadmin:? | generated | — | 5 |
 | GET | `/api/v1/workflow-builder/:id` | aiadmin:? | generated | — | 2 |
 | PATCH | `/api/v1/workflow-builder/:id` | aiadmin:? | generated | — | 2 |
 | GET | `/api/v1/workflow-builder/:id/history` | aiadmin:v | explicit | — | **0** |
 | POST | `/api/v1/workflow-builder/bulk-update` | aiadmin:? | generated | — | **0** |
 | GET | `/api/v1/workflow-builder/export` | aiadmin:? | generated | — | 2 |
 | GET | `/api/v1/workflow-definitions` | ai:? | generated | — | 2 |
-| POST | `/api/v1/workflow-definitions` | ai:? | generated | — | 2 |
 | DELETE | `/api/v1/workflow-definitions/:id` | ai:? | generated | — | 1 |
 | GET | `/api/v1/workflow-definitions/:id` | ai:? | generated | — | 1 |
 | PATCH | `/api/v1/workflow-definitions/:id` | ai:? | generated | — | 1 |
@@ -176,7 +174,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **9 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **7 of 51 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **7 of 49 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **6 lifecycles (`pendingActionStatus`, `emergingTechStatus`, `nextGenStatus`, `integrationStatus`, `workflowDefinitionStatus`, `workflowRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

@@ -10,12 +10,11 @@
 
 # API — compliance
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15 · 25 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-08 · 23 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/compliance/obligations` | compliance:? | token | `complianceObligations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/compliance/obligations` | compliance:? | token | `complianceObligations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/compliance/obligations/:id` | compliance:? | token | `complianceObligations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/compliance/obligations/:id` | compliance:? | token | `complianceObligations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/compliance/obligations/:id` | compliance:? | token | `complianceObligations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -25,7 +24,6 @@
 | GET | `/api/v1/compliance/obligations/export` | compliance:? | token | `complianceObligations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/compliance/summary` | compliance:v | token | — | — | 1 | `server/src/routes/compliance-reports.ts` |
 | GET | `/api/v1/environment/waste-disposals` | compliance:? | token | `wasteDisposals` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/environment/waste-disposals` | compliance:? | token | `wasteDisposals` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/environment/waste-disposals/:id` | compliance:? | token | `wasteDisposals` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/environment/waste-disposals/:id` | compliance:? | token | `wasteDisposals` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/environment/waste-disposals/:id` | compliance:? | token | `wasteDisposals` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

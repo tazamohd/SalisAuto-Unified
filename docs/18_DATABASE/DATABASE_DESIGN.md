@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-06
+**Status:** GENERATED · **Sources as of:** 2026-12-08
 
-PostgreSQL, accessed through Drizzle ORM. 287 tables, 5263 columns, 175 migrations.
+PostgreSQL, accessed through Drizzle ORM. 287 tables, 5263 columns, 176 migrations.
 
 ## Migrations
 
@@ -191,6 +191,7 @@ PostgreSQL, accessed through Drizzle ORM. 287 tables, 5263 columns, 175 migratio
 | `server/drizzle/0172_rls_auth_challenge_tables.sql` | — |
 | `server/drizzle/0173_job_card_checkin_intake.sql` | — |
 | `server/drizzle/0174_diag_job_card_link.sql` | — |
+| `server/drizzle/0175_org_settings_odometer_org_only.sql` | — |
 
 ## Structural guarantees
 
@@ -626,6 +627,8 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `loaner_agreements` | `loaner_agreements_loaner_idx` | no | orgId, loanerId, status |
 | `fuel_logs` | `fuel_logs_org_idx` | no | orgId, branchId |
 | `fuel_logs` | `fuel_logs_vehicle_filled_idx` | no | orgId, vehicleId, filledAt |
+| `org_settings` | `org_settings_single_default_idx` | yes | orgId |
+| `org_settings` | `org_settings_branch_override_idx` | yes | orgId, branchId |
 | `call_logs` | `call_logs_org_code_idx` | yes | orgId, code |
 | `call_logs` | `call_logs_org_idx` | no | orgId, branchId, status |
 | `call_logs` | `call_logs_follow_up_idx` | no | orgId, status, followUpDue |

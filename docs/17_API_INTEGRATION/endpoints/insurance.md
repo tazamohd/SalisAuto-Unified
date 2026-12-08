@@ -10,7 +10,7 @@
 
 # API — insurance
 
-**Status:** GENERATED · **Sources as of:** 2026-11-19 · 102 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-08 · 101 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -51,7 +51,6 @@
 | GET | `/api/v1/insurance-policies/:id/history` | insurance:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/insurance-policies/export` | insurance:? | token | `insurancePolicies` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/insurance-providers` | insurance:? | token | `insuranceProviders` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/insurance-providers` | insurance:? | token | `insuranceProviders` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/insurance-providers/:id` | insurance:? | token | `insuranceProviders` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/insurance-providers/:id` | insurance:? | token | `insuranceProviders` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/insurance-providers/:id` | insurance:? | token | `insuranceProviders` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

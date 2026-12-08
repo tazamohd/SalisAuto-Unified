@@ -8,7 +8,7 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-06
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-08
 
 Every column of every table, 5263 in total.
 
@@ -6674,7 +6674,7 @@ What a vehicle was put in, and when (MM-04, `drizzle/0088_fuel_logs.sql`). A rec
 
 ## `org_settings`
 
-Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by partial unique indexes declared in the SQL only, because they are partial on `deleted_at`. Every value column is nullable: null on the org row is "not configured", null on a branch row is "inherit". The legal-entity fields (invoice text, locale, display prefixes) are org-only, held to that by `org_settings_org_only_fields_chk`. No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.
+Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by the partial unique indexes modelled below. Every value column is nullable: null on the org row is "not configured", null on a branch row is "inherit". The legal-entity fields (invoice text, locale, display prefixes) and the odometer rollback tolerance are org-only, held to that by `org_settings_org_only_fields_chk` — which 0175 extended to the tolerance, the one field 0097 added after the CHECK was written. No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -6700,6 +6700,11 @@ Organization and branch settings (drizzle/0035_org_settings.sql). One org-level 
 | `calendar` | varchar(20) | nullable | — | — | — |
 | `display_prefixes` | jsonb | nullable | — | — | — |
 | `odometer_rollback_tolerance_km` | integer | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `org_settings_single_default_idx` | yes | orgId |
+| `org_settings_branch_override_idx` | yes | orgId, branchId |
 
 ## `call_logs`
 

@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-07
+**Status:** GENERATED · **Sources as of:** 2026-12-08
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-373 behavioural use cases.
+374 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -100,6 +100,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-BANK-STATEMENTS-ID-MATCH | POST /bank-statements/:id/match | accountant, test | accounting:e | — | — | — | yes | `server/src/routes/bank.ts` |
 | UC-POST-BANK-STATEMENTS-IMPORT | POST /bank-statements/import | — | public / auth | — | — | — | yes | `server/src/routes/bank.ts` |
 | UC-POST-BANK-STATEMENTS-SYNC | POST /bank-statements/sync | accountant, test | accounting:c | — | — | — | — | `server/src/routes/bank.ts` |
+| UC-POST-BRANCHES | POST /branches | owner, superadmin, test | admin:c | — | — | — | yes | `server/src/routes/branches.ts` |
 | UC-POST-BRANDED-DOCUMENTS | POST /branded-documents | — | (dynamic: MODULE_FOR_KIND[input.kind]):c | — | — | — | yes | `server/src/routes/branded-documents.ts` |
 | UC-POST-BRANDED-DOCUMENTS-ID-SEND | POST /branded-documents/:id/send | — | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | — | — | — | yes | `server/src/routes/branded-documents.ts` |
 | UC-POST-BRANDED-DOCUMENTS-PREVIEW | POST /branded-documents/preview | — | (dynamic: MODULE_FOR_KIND[input.kind]):v | — | — | — | yes | `server/src/routes/branded-documents.ts` |

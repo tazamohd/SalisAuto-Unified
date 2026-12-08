@@ -10,7 +10,7 @@
 
 # API — vehicles
 
-**Status:** GENERATED · **Sources as of:** 2026-12-06 · 135 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-08 · 128 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -21,7 +21,6 @@
 | PUT | `/api/v1/document-expiry/settings` | vehicles:e | token | — | — | 1 | `server/src/routes/document-expiry.ts` |
 | POST | `/api/v1/document-expiry/sweep` | vehicles:e | token | — | — | 1 | `server/src/routes/document-expiry.ts` |
 | GET | `/api/v1/drivers` | vehicles:? | token | `drivers` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/drivers` | vehicles:? | token | `drivers` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/drivers/:id` | vehicles:? | token | `drivers` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/drivers/:id` | vehicles:? | token | `drivers` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/drivers/:id` | vehicles:? | token | `drivers` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -41,7 +40,6 @@
 | GET | `/api/v1/loaner-agreements/:id/history` | vehicles:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/loaner-agreements/export` | vehicles:? | token | `loanerAgreements` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/loaner-vehicles` | vehicles:? | token | `loanerVehicles` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/loaner-vehicles` | vehicles:? | token | `loanerVehicles` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/loaner-vehicles/:id` | vehicles:? | token | `loanerVehicles` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/loaner-vehicles/:id` | vehicles:? | token | `loanerVehicles` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/loaner-vehicles/:id` | vehicles:? | token | `loanerVehicles` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -68,7 +66,6 @@
 | POST | `/api/v1/service-reminders/:id/send` | vehicles:e | token | — | — | 1 | `server/src/routes/service-reminders.ts` |
 | PATCH | `/api/v1/service-reminders/:id/status` | vehicles:e | token | — | — | 1 | `server/src/routes/service-reminders.ts` |
 | GET | `/api/v1/storage-slots` | vehicles:? | token | `storageSlots` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/storage-slots` | vehicles:? | token | `storageSlots` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/storage-slots/:id` | vehicles:? | token | `storageSlots` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/storage-slots/:id` | vehicles:? | token | `storageSlots` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/storage-slots/:id` | vehicles:? | token | `storageSlots` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -85,7 +82,6 @@
 | GET | `/api/v1/tyre-measurements/:id/history` | vehicles:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/tyre-measurements/export` | vehicles:? | token | `tyreMeasurements` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/tyre-sets` | vehicles:? | token | `tyreSets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/tyre-sets` | vehicles:? | token | `tyreSets` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/tyre-sets/:id` | vehicles:? | token | `tyreSets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/tyre-sets/:id` | vehicles:? | token | `tyreSets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/tyre-sets/:id` | vehicles:? | token | `tyreSets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -94,7 +90,6 @@
 | POST | `/api/v1/tyre-sets/bulk-update` | vehicles:? | token | `tyreSets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/tyre-sets/export` | vehicles:? | token | `tyreSets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/tyres` | vehicles:? | token | `tyres` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/tyres` | vehicles:? | token | `tyres` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/tyres/:id` | vehicles:? | token | `tyres` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/tyres/:id` | vehicles:? | token | `tyres` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/tyres/:id` | vehicles:? | token | `tyres` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -115,7 +110,6 @@
 | POST | `/api/v1/vehicle-driver-documents/:id/verify-official` | vehicles:e | token | — | — | 1 | `server/src/routes/document-verification.ts` |
 | GET | `/api/v1/vehicle-health` | vehicles:v | token | — | — | 1 | `server/src/routes/vehicle-health.ts` |
 | GET | `/api/v1/vehicle-parties` | vehicles:? | token | `vehicleParties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/vehicle-parties` | vehicles:? | token | `vehicleParties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/vehicle-parties/:id` | vehicles:? | token | `vehicleParties` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/vehicle-parties/:id` | vehicles:? | token | `vehicleParties` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/vehicle-parties/:id` | vehicles:? | token | `vehicleParties` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -127,7 +121,6 @@
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | token | — | — | 1 | `server/src/routes/workshop-ops/vehicle-storage.ts` |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | token | — | — | 1 | `server/src/routes/workshop-ops/vehicle-storage.ts` |
 | GET | `/api/v1/vehicles` | vehicles:? | token | `vehicles` | — | 23 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/vehicles` | vehicles:? | token | `vehicles` | — | 33 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:? | token | `vehicles` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | token | `vehicles` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:? | token | `vehicles` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

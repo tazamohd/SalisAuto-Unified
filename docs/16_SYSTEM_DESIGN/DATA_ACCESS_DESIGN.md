@@ -14,13 +14,13 @@
 
 # Data access design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-06
+**Status:** GENERATED · **Sources as of:** 2026-12-08
 
 Covers: the collection registry, the generic router, query contract, presentation, soft delete, the repository seam.
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 138 collections once. `server/src/routes/collections.ts` generates 758 endpoints from those descriptions — list, export, detail, and for the 72 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 138 collections once. `server/src/routes/collections.ts` generates 687 endpoints from those descriptions — list, export, detail, and for the 72 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 

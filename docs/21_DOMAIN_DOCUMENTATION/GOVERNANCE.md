@@ -12,11 +12,11 @@
 
 # Domain — Approvals, governance and compliance
 
-**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-12-08
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 8 screens, 72 API endpoints and 0 entities, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 8 screens, 66 API endpoints and 0 entities, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules.
 
 
 ## Actors
@@ -54,7 +54,6 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/audit-log` | audit:v | explicit | — | 7 |
 | GET | `/api/v1/audit-log/export` | audit:x | explicit | — | 1 |
 | GET | `/api/v1/compliance/obligations` | compliance:? | generated | — | 2 |
-| POST | `/api/v1/compliance/obligations` | compliance:? | generated | — | 2 |
 | DELETE | `/api/v1/compliance/obligations/:id` | compliance:? | generated | — | 2 |
 | GET | `/api/v1/compliance/obligations/:id` | compliance:? | generated | — | 2 |
 | PATCH | `/api/v1/compliance/obligations/:id` | compliance:? | generated | — | 2 |
@@ -64,7 +63,6 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/compliance/obligations/export` | compliance:? | generated | — | 2 |
 | GET | `/api/v1/compliance/summary` | compliance:v | explicit | — | 1 |
 | GET | `/api/v1/environment/waste-disposals` | compliance:? | generated | — | 2 |
-| POST | `/api/v1/environment/waste-disposals` | compliance:? | generated | — | 2 |
 | DELETE | `/api/v1/environment/waste-disposals/:id` | compliance:? | generated | — | 1 |
 | GET | `/api/v1/environment/waste-disposals/:id` | compliance:? | generated | — | 1 |
 | PATCH | `/api/v1/environment/waste-disposals/:id` | compliance:? | generated | — | 1 |
@@ -79,7 +77,6 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/pdpl/settings` | compliance:v | explicit | — | 1 |
 | PATCH | `/api/v1/pdpl/settings` | compliance:c | explicit | — | 1 |
 | GET | `/api/v1/quality/calibration/equipment` | quality:? | generated | — | 1 |
-| POST | `/api/v1/quality/calibration/equipment` | quality:? | generated | — | 2 |
 | DELETE | `/api/v1/quality/calibration/equipment/:id` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/calibration/equipment/:id` | quality:? | generated | — | 1 |
 | PATCH | `/api/v1/quality/calibration/equipment/:id` | quality:? | generated | — | 1 |
@@ -88,7 +85,6 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/quality/calibration/equipment/bulk-update` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/calibration/equipment/export` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/calibration/records` | quality:? | generated | — | 1 |
-| POST | `/api/v1/quality/calibration/records` | quality:? | generated | — | 2 |
 | DELETE | `/api/v1/quality/calibration/records/:id` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/calibration/records/:id` | quality:? | generated | — | 1 |
 | PATCH | `/api/v1/quality/calibration/records/:id` | quality:? | generated | — | 1 |
@@ -98,7 +94,6 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/quality/calibration/records/export` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/calibration/status` | quality:v | explicit | — | 1 |
 | GET | `/api/v1/quality/nonconformities` | quality:? | generated | — | 1 |
-| POST | `/api/v1/quality/nonconformities` | quality:? | generated | — | 2 |
 | DELETE | `/api/v1/quality/nonconformities/:id` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/nonconformities/:id` | quality:? | generated | — | 1 |
 | PATCH | `/api/v1/quality/nonconformities/:id` | quality:? | generated | — | 1 |
@@ -108,7 +103,6 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/quality/nonconformities/export` | quality:? | generated | — | 1 |
 | GET | `/api/v1/quality/summary` | quality:v | explicit | — | 1 |
 | GET | `/api/v1/safety/incidents` | safety:? | generated | — | 2 |
-| POST | `/api/v1/safety/incidents` | safety:? | generated | — | 2 |
 | DELETE | `/api/v1/safety/incidents/:id` | safety:? | generated | — | 1 |
 | GET | `/api/v1/safety/incidents/:id` | safety:? | generated | — | 1 |
 | PATCH | `/api/v1/safety/incidents/:id` | safety:? | generated | — | 1 |
@@ -219,7 +213,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **6 of 72 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **6 of 66 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 lifecycles (`zatcaUnitStatus`, `zatcaSubmissionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 
 ## Evidence

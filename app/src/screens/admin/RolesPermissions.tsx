@@ -9,90 +9,11 @@ import { BoardPage } from '@/components/shell/BoardPage'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { isLive } from '@/data/repository'
-import { ROLES, PERMS, FIELD_RULES } from '@/data/rbac'
+import { ROLES, FIELD_RULES } from '@/data/rbac'
 import { listStaff } from './api'
 import { AccessPolicyPanel } from './AccessPolicyPanel'
 import { AdminIpAllowlistPanel } from './AdminIpAllowlistPanel'
-import type { Action } from '@/data/types'
-
-/** Human labels for the enforced modules. This is a naming table, not the list
- *  of what exists: the list comes from `PERMS` below.
- *
- *  It used to be both, as a hand-written array of 21 entries — and the matrix
- *  enforces 32. So this screen, whose whole job is to answer "who can do what",
- *  silently omitted eleven modules including `superadmin`, `approvals`,
- *  `insurance` and all four portals. Nothing said the view was partial, so an
- *  administrator auditing a role saw an answer that looked complete and was
- *  not — the same failure mode as the action-letter documentation that once
- *  read `x` as delete.
- *
- *  A module absent from here now costs a prettier label, not a row. */
-const MODULE_LABELS: Record<string, string> = {
-  dashboard: 'Dashboard',
-  jobcards: 'Job Cards',
-  appointments: 'Appointments',
-  estimates: 'Estimates',
-  customers: 'Customers',
-  vehicles: 'Vehicles',
-  inventory: 'Inventory',
-  procurement: 'Procurement',
-  invoices: 'Invoices',
-  payments: 'Payments',
-  accounting: 'Accounting',
-  hr: 'HR & Payroll',
-  technicians: 'Technicians',
-  crm: 'CRM',
-  callcenter: 'Call Center',
-  reports: 'Reports',
-  ai: 'AI Platform',
-  admin: 'Administration',
-  settings: 'Settings',
-  audit: 'Audit Log',
-  network: 'Parts Network',
-  approvals: 'Approvals',
-  departments: 'Departments',
-  insurance: 'Insurance',
-  kiosk: 'Kiosk',
-  aiadmin: 'AI Administration',
-  execreports: 'Executive Reports',
-  superadmin: 'Super Admin',
-  portalcustomer: 'Customer Portal',
-  portalsupplier: 'Supplier Portal',
-  portaltech: 'Technician Portal',
-  portalprocure: 'Procurement Portal',
-  compliance: 'Compliance',
-  quality: 'Quality',
-  safety: 'Safety',
-  /* ── BLK-013 pack T: time & attendance ── */
-  timeclock: 'Time Clock',
-  /* ── end pack T ── */
-  /* ── BLK-013 pack U: staff scheduling & reviews ── */
-  performance: 'Performance Reviews',
-  /* ── end pack U ── */
-  /* ── OC-07: support impersonation ── */
-  impersonation: 'Support Impersonation',
-  /* ── end OC-07 ── */
-  receiving: 'Goods Receiving',
-}
-
-/** Every module the matrix enforces, in the curated reading order above, with
- *  anything the labels do not yet name appended rather than dropped. Derived
- *  from `PERMS`, so a module added to the enum shows up here on its own. */
-const MODULES: readonly [string, string][] = (() => {
-  const enforced = Object.keys(PERMS)
-  const ordered = Object.keys(MODULE_LABELS).filter((id) => enforced.includes(id))
-  const unnamed = enforced.filter((id) => !(id in MODULE_LABELS))
-  return [...ordered, ...unnamed].map((id) => [id, MODULE_LABELS[id] ?? id] as [string, string])
-})()
-
-const ACTIONS: readonly [Action, string][] = [
-  ['v', 'View'],
-  ['c', 'Create'],
-  ['e', 'Edit'],
-  ['d', 'Delete'],
-  ['a', 'Approve'],
-  ['x', 'Export'],
-]
+import { NewPermissionGrant, PermissionMatrixEditor } from './PermissionMatrixEditor'
 
 export const SCOPE_LABELS: Record<string, [string, string]> = {
   all: ['All branches', 'كل الفروع'],
@@ -109,13 +30,13 @@ export const SCOPE_LABELS: Record<string, [string, string]> = {
  *  matrix, its approval limit, and the role list with how many people hold
  *  each role (`admin/staff`, the read `Role-Management` also makes).
  *
- *  What is real: the matrix (`PERMS`, the shipped table the server enforces),
- *  the role's approval ceiling, its data scope, the fields hidden from it, and
- *  the live staff count per role. What the board draws and nothing backs, so
- *  it is a «not available yet» note rather than a control that saves nothing:
- *  editing a role's permissions (the matrix is compiled, there is no
- *  per-workshop override), a discount-percentage limit (the ceiling is an
- *  amount in SAR, not a percentage), «New role», and the suggestion note.
+ *  What is real: the matrix — the shipped table the server enforces,
+ *  overlaid with this organization's own cells and **editable from here**
+ *  (`PermissionMatrixEditor.tsx`), the role's approval ceiling, its data
+ *  scope, the fields hidden from it, and the live staff count per role. What
+ *  the board draws and nothing backs, so it is a «not available yet» note
+ *  rather than a control that saves nothing: a discount-percentage limit (the
+ *  ceiling is an amount in SAR, not a percentage) and the suggestion note.
  *
  *  The board draws four actions; the matrix has six, and the two the board
  *  omits (delete, export) are real grants, so they stay. The tenant's access
@@ -147,10 +68,6 @@ export function RolesPermissions() {
   }, [staff.data])
   const rolesInUse = Object.keys(counts).length
 
-  const grantOf = (mod: string) => PERMS[mod]?.[selectedRoleId] ?? ''
-  const visibleCount = MODULES.filter(([mod]) => grantOf(mod).includes('v')).length
-  const roleName = rtl ? selectedRole.ar : selectedRole.label
-
   const hiddenFields = useMemo(
     () =>
       FIELD_RULES.filter((f) => f.hidden.includes(selectedRoleId)).map((f) =>
@@ -174,60 +91,15 @@ export function RolesPermissions() {
 
   const card = 'flex min-w-0 flex-col gap-2.5 rounded-xl border border-border bg-card px-5 py-4'
 
+  /* The matrix, editable. The server has carried this editor since BLK-013
+   * pack Q; the screen was the missing half, and the «not available» note
+   * under it said so. The gate is static (`admin:v/c/e/d`), the same rule
+   * the server's routes use, and the owner keeps its edit grant on
+   * Administration — see `PermissionMatrixEditor.tsx`. */
   const permissions = (
     <section className={card}>
-      <h2 className="m-0 flex flex-wrap items-baseline gap-2 text-base font-bold text-heading">
-        {t('Permission Matrix')}
-        <span className="text-xs font-normal text-muted">
-          {roleName} · {visibleCount} {t('of')} {MODULES.length} {t('modules')}
-        </span>
-      </h2>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[420px] border-collapse text-[13px]">
-          <thead>
-            <tr>
-              <th scope="col" className="py-2 text-start font-semibold text-body">
-                {t('Module')}
-              </th>
-              {ACTIONS.map(([, label]) => (
-                <th key={label} scope="col" className="whitespace-nowrap px-1 py-2 text-center font-semibold text-body">
-                  {t(label)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {MODULES.map(([mod, label]) => {
-              const grants = grantOf(mod)
-              return (
-                <tr key={mod}>
-                  <th scope="row" className="border-0 border-t border-solid border-border py-1.5 text-start font-semibold text-heading">
-                    {t(label)}
-                  </th>
-                  {ACTIONS.map(([action]) => {
-                    const on = grants.includes(action)
-                    return (
-                      <td key={action} className="border-0 border-t border-solid border-border p-1 text-center">
-                        <span
-                          role="img"
-                          aria-label={on ? t('Allowed') : t('Not allowed')}
-                          className={
-                            'inline-flex h-6 w-6 items-center justify-center rounded-md ' +
-                            (on ? 'bg-salis-blue text-white' : 'border border-border bg-inset text-transparent')
-                          }
-                        >
-                          {on ? <Icon name="Check" size={13} strokeWidth={3} /> : null}
-                        </span>
-                      </td>
-                    )
-                  })}
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
-      <NotAvailable level={3} title="Editing permissions" reason="Permissions are fixed in the shipped matrix. Changing them per workshop is not available." />
+      <h2 className="m-0 text-base font-bold text-heading">{t('Permission Matrix')}</h2>
+      <PermissionMatrixEditor roleId={selectedRoleId} />
     </section>
   )
 
@@ -312,7 +184,10 @@ export function RolesPermissions() {
           )
         })}
       </div>
-      <NotAvailable level={3} title="New role" reason="Roles are defined by the system. Creating a role is not available." />
+      {/* The board drew a «New role» button. Roles are the shipped set and
+          cannot be created, but a role's *grants* can — the server's editor
+          writes a module/role cell. So the honest control is a grant. */}
+      <NewPermissionGrant />
     </section>
   )
 

@@ -9,7 +9,7 @@ import type { Notifier } from '../notify/events'
 import { and, eq, getTableColumns, inArray, isNull, sql } from 'drizzle-orm'
 import type { SQL } from 'drizzle-orm'
 import type { PgColumn } from 'drizzle-orm/pg-core'
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
 import {  bulkDeleteBody,
   bulkUpdateBody,
@@ -29,6 +29,19 @@ import { COLLECTIONS, REDACTIONS, type CollectionDef } from '../registry'
 import { hasPermission, redact, requirePermission } from '../security/permissions'
 import { assertNotImpersonating } from '../security/impersonation'
 import { WRITERS, type Writer } from '../writers'
+
+/** Collections whose **creation** is owned by a bespoke router.
+ *
+ *  The generic router registers `POST /<path>` for every writable collection.
+ *  `branches` is created by `routes/branches.ts` instead, because the
+ *  uniform create stamps `branch_id` from the caller's token (so a branch
+ *  would belong to the branch the caller was standing in) and gates creation on
+ *  `dashboard:c`, a grant no operating role holds. Fastify refuses to boot on
+ *  two handlers for one method and URL, so the uniform create is skipped for
+ *  these and the bespoke router registers it. The list, the read and the edit
+ *  stay here — only the create moves.
+ */
+const BESPOKE_CREATE: ReadonlySet<string> = new Set(['branches'])
 
 export interface RouteDeps {
   db: Database
@@ -499,7 +512,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
     if (def.module === 'payments') assertNotImpersonating(principal, 'payments')
   }
 
-  app.post(base, async (request, reply) => {
+  const createHandler = async (request: FastifyRequest, reply: FastifyReply) => {
     const principal = principalOf(request)
     requireCollectionPermission(principal, def, 'c')
     blockedWhileImpersonating(principal)
@@ -542,7 +555,10 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
 
     reply.code(201)
     return created
-  })
+  }
+
+  /* The uniform create, except where a bespoke router owns it. */
+  if (!BESPOKE_CREATE.has(def.key)) app.post(base, createHandler)
 
   app.patch(`${base}/:id`, async (request) => {
     const principal = principalOf(request)

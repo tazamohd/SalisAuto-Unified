@@ -10,7 +10,7 @@
 
 # API — ai
 
-**Status:** GENERATED · **Sources as of:** 2026-11-20 · 35 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-08 · 34 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -41,7 +41,6 @@
 | GET | `/api/v1/next-gen-technologies/:id/history` | ai:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/next-gen-technologies/export` | ai:? | token | `nextGenTechnologies` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/workflow-definitions` | ai:? | token | `workflowDefinitions` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/workflow-definitions` | ai:? | token | `workflowDefinitions` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/workflow-definitions/:id` | ai:? | token | `workflowDefinitions` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/workflow-definitions/:id` | ai:? | token | `workflowDefinitions` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/workflow-definitions/:id` | ai:? | token | `workflowDefinitions` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

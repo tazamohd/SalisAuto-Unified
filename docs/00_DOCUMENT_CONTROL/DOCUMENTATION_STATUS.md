@@ -8,7 +8,7 @@
 
 # Documentation status
 
-**Sources as of:** 2026-12-07
+**Sources as of:** 2026-12-08
 
 ## Coverage
 
@@ -29,12 +29,12 @@
 | --- | --- | --- |
 | Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 287 tables |
 | Relationship catalogue | `server/src/db/schema.ts` | 860 relationships |
-| API reference | the route files | 1562 endpoints |
+| API reference | the route files | 1492 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 585 cells |
 | Business rules | `packages/contract/src/rules/*.ts` | 139 rules |
 | State machines | `packages/contract/src/entities/*.ts` | 106 lifecycles |
 | Isolation and policies | `server/drizzle/*.sql` | 1034 policies |
-| Test catalogue | the spec files | 1094 suites |
+| Test catalogue | the spec files | 1098 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 471 screens |
 | Capability map, requirements, traceability | all of the above | 394 requirements |
 
