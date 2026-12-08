@@ -133,13 +133,8 @@ beforeAll(async () => {
   handle = createDb(env.DATABASE_URL, 5)
 
   codes = memoryTransport()
-  process.env.METRICS_TOKEN = METRICS_TOKEN
-  try {
-    app = await buildApp({ db: handle.db, env, otpTransport: codes })
-    await app.ready()
-  } finally {
-    delete process.env.METRICS_TOKEN
-  }
+  app = await buildApp({ db: handle.db, env: { ...env, METRICS_TOKEN }, otpTransport: codes })
+  await app.ready()
 
   process.env.AUTH_REFRESH_TRANSPORT = 'cookie'
   try {

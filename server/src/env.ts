@@ -31,6 +31,21 @@ export function loadDotEnvFile(file = resolve(ROOT, '.env')): void {
   }
 }
 
+/** Where this process is running. `NODE_ENV` says *how* the code behaves
+ *  (development conveniences, test shortcuts, production hardening) and keeps
+ *  its three values; `APP_ENV` says *which environment* it is, which `NODE_ENV`
+ *  cannot: stage, delivery and production all run with `NODE_ENV=production`
+ *  and the same hardening, and differ only in their data, hosts and secrets.
+ *
+ *    local       a developer machine
+ *    test        an automated test run
+ *    stage       internal testing; deployed from every merge
+ *    delivery    client acceptance; deployed from a release candidate
+ *    production  real customers
+ */
+export const APP_ENVS = ['local', 'test', 'stage', 'delivery', 'production'] as const
+export type AppEnv = (typeof APP_ENVS)[number]
+
 /** The seed's primary demo organization (`scripts/seed.ts` `SEED.orgId`),
  *  named here rather than imported — `src/` never depends on the seed script.
  *  Development and test fall back to it for `PUBLIC_LEAD_ORG_ID`; production is
@@ -74,6 +89,14 @@ function isTrustedProxyEntry(entry: string): boolean {
 
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  /** Which environment this is — see `APP_ENVS`. Optional: when unset it is
+   *  derived from `NODE_ENV` in `loadEnv` (development → local, test → test,
+   *  production → production), so nothing that runs today has to set it. */
+  APP_ENV: z.preprocess((v) => (v === '' ? undefined : v), z.enum(APP_ENVS).optional()),
+  /** Bearer token a scraper sends to `GET /metrics`. Empty (the default)
+   *  leaves the endpoint answering 404. The production length rule lives with
+   *  the plugin that enforces it (`observability/plugin.ts`). */
+  METRICS_TOKEN: z.string().default(''),
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   HOST: z.string().default('0.0.0.0'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
@@ -278,8 +301,10 @@ const schema = z.object({
 
 /** `PUBLIC_LEAD_ORG_ID` is optional in the schema but always resolved by
  *  `loadEnv`, so consumers see a string. */
-export type Env = Omit<z.infer<typeof schema>, 'PUBLIC_LEAD_ORG_ID'> & {
+export type Env = Omit<z.infer<typeof schema>, 'PUBLIC_LEAD_ORG_ID' | 'APP_ENV'> & {
   PUBLIC_LEAD_ORG_ID: string
+  /** Always resolved by `loadEnv`: the value given, or the one `NODE_ENV` implies. */
+  APP_ENV: AppEnv
   corsOrigins: string[]
 }
 
@@ -293,6 +318,14 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     throw new Error(`Invalid environment: ${detail}`)
   }
   const value = parsed.data
+  const appEnv: AppEnv =
+    value.APP_ENV ?? (value.NODE_ENV === 'production' ? 'production' : value.NODE_ENV === 'test' ? 'test' : 'local')
+  /* A deployed environment without production hardening is the mistake this
+   * pairing exists to stop: stage and delivery hold real client-facing hosts
+   * and must refuse weak secrets exactly as production does. */
+  if (appEnv !== 'local' && appEnv !== 'test' && value.NODE_ENV !== 'production') {
+    throw new Error(`APP_ENV=${appEnv} requires NODE_ENV=production (got ${value.NODE_ENV})`)
+  }
   if (value.NODE_ENV === 'production' && !value.JWT_SECRET) {
     throw new Error('JWT_SECRET is required outside development')
   }
@@ -414,6 +447,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   return {
     ...value,
     PUBLIC_LEAD_ORG_ID: value.PUBLIC_LEAD_ORG_ID ?? DEV_PUBLIC_LEAD_ORG_ID,
+    APP_ENV: appEnv,
     corsOrigins: value.CORS_ORIGINS.split(',')
       .map((o) => o.trim())
       .filter(Boolean),

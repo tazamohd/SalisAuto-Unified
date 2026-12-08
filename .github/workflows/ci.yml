@@ -114,6 +114,12 @@ jobs:
       - name: UX ratchet
         run: npm run check-ux
 
+      # Layering: files outside src/data that call fetch() themselves, and
+      # shared code (components, lib, data) importing from screens, against
+      # app/scripts/layers-baseline.json. Each count may fall and never rise.
+      - name: Layer ratchet
+        run: npm run check-layers
+
       - name: Design tokens and brand palette
         run: npm run check-tokens
 
@@ -808,6 +814,13 @@ jobs:
       # the snapshots froze at 0021 for the next eight migrations.
       - name: Migrations and snapshots are in step
         run: npm run check-migrations
+        working-directory: server
+
+      # Layering: route files that build database queries inline, and lower
+      # layers importing from routes/, against server/scripts/layers-baseline.json.
+      # Each count may fall and never rise. Needs no database.
+      - name: Layer ratchet
+        run: npm run check-layers
         working-directory: server
 
   server-test:

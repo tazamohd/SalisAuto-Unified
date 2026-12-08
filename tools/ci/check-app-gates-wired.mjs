@@ -37,6 +37,7 @@ const REQUIRED = [
   'check-claims',
   'check-headers',
   'check-i18n',
+  'check-layers',
   'check-native',
   'check-no-fake',
   'check-permissions',
