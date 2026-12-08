@@ -136,7 +136,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/crm/segments/:id/history` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/segments/export` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/tasks` | crm:? | generated | — | 5 |
-| POST | `/api/v1/crm/tasks` | crm:? | generated | — | 5 |
+| POST | `/api/v1/crm/tasks` | crm:? | generated | — | 6 |
 | DELETE | `/api/v1/crm/tasks/:id` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/tasks/:id` | crm:? | generated | — | 2 |
 | PATCH | `/api/v1/crm/tasks/:id` | crm:? | generated | — | 4 |

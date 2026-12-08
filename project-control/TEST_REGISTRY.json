@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1118,
-    "cases": 10785,
+    "cases": 10787,
     "byKind": {
       "INVENTORY_INTEGRITY": 439,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 659,
       "SECURITY": 343,
-      "UNIT_OR_API": 7978,
+      "UNIT_OR_API": 7980,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -27981,12 +27981,14 @@
         "closes the open derived task when the call log is soft-deleted",
         "leaves a task the CRM side already completed exactly as the user left it",
         "a notes edit never reopens a completed task; a re-date does",
+        "refuses a CRM edit that would cut the task from its call, but lets the CRM work the task",
+        "refuses a hand-made task that claims to follow a call",
         "deleting one call leaves another call's task open",
         "a refused delete leaves the task untouched — the close is in the same transaction",
         "lands on today's queue when due today on the workshop's calendar (Asia/Riyadh)",
         "accepts a well-formed row"
       ],
-      "caseCount": 44,
+      "caseCount": 46,
       "touches": [
         {
           "method": "POST",
@@ -28062,6 +28064,11 @@
           "method": "PATCH",
           "path": "/crm/tasks/${task!._id}",
           "norm": "crm/tasks/*"
+        },
+        {
+          "method": "POST",
+          "path": "/crm/tasks",
+          "norm": "crm/tasks"
         },
         {
           "method": "POST",

@@ -19574,6 +19574,7 @@
       "audited": true,
       "capability": "CAP-CRM",
       "tests": [
+        "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",

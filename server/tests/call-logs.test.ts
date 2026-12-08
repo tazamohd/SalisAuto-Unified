@@ -841,6 +841,57 @@ describe('call logs · a follow-up is a CRM task too', () => {
     expect(reopened[0]!.due).toBe(dateUS('2033-04-20'))
   })
 
+  it('refuses a CRM edit that would cut the task from its call, but lets the CRM work the task', async () => {
+    const bearer = await agent()
+    const owner = await h.token('owner')
+    const row = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-05-01' })
+    const [task] = await tasksFor(row.code)
+
+    /* The title's tail and the type are the only link to the call. */
+    const retitled = await req('PATCH', `/crm/tasks/${task!._id}`, owner, { title: 'Ring them back' })
+    expect(retitled.statusCode, retitled.body).toBe(422)
+    const retyped = await req('PATCH', `/crm/tasks/${task!._id}`, owner, { type: 'general' })
+    expect(retyped.statusCode, retyped.body).toBe(422)
+
+    /* A form that resends the row unchanged, with a new status, still saves. */
+    const worked = await req('PATCH', `/crm/tasks/${task!._id}`, owner, {
+      title: task!.title,
+      type: 'call_follow_up',
+      status: 'in_progress',
+    })
+    expect(worked.statusCode, worked.body).toBe(200)
+
+    /* So the link holds: a re-date moves the same task, and resolving closes it. */
+    const moved = await req('PATCH', `/call-logs/${row._id}`, bearer, { followUpDue: '2033-05-09' })
+    expect(moved.statusCode, moved.body).toBe(200)
+    let tasks = await tasksFor(row.code)
+    expect(tasks).toHaveLength(1)
+    expect(tasks[0]!._id).toBe(task!._id)
+    expect(tasks[0]!.due).toBe(dateUS('2033-05-09'))
+    const resolved = await req('PATCH', `/call-logs/${row._id}`, bearer, { status: 'resolved' })
+    expect(resolved.statusCode, resolved.body).toBe(200)
+    tasks = await tasksFor(row.code)
+    expect(tasks[0]!.status).toBe('done')
+  })
+
+  it('refuses a hand-made task that claims to follow a call', async () => {
+    const owner = await h.token('owner')
+    const row = await logCall(await agent(), { status: 'resolved' })
+    const forged = await req('POST', '/crm/tasks', owner, {
+      title: `Follow up someone · ${row.code}`,
+      type: 'call_follow_up',
+    })
+    expect(forged.statusCode, forged.body).toBe(422)
+    expect(await tasksFor(row.code)).toHaveLength(0)
+
+    /* Nor can an ordinary task be re-typed into one. */
+    const plain = await req('POST', '/crm/tasks', owner, { title: `Plain task · ${row.code}` })
+    expect(plain.statusCode, plain.body).toBe(201)
+    const id = (plain.json() as { _id: string })._id
+    const adopted = await req('PATCH', `/crm/tasks/${id}`, owner, { type: 'call_follow_up' })
+    expect(adopted.statusCode, adopted.body).toBe(422)
+  })
+
   it("deleting one call leaves another call's task open", async () => {
     const bearer = await agent()
     const doomed = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-04-03' })

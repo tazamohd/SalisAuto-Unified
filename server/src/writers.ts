@@ -844,11 +844,33 @@ const RAW_WRITERS: Record<string, Writer> = {
     toColumns: passthrough,
   },
 
+  /* A task the call log derived (`syncCallFollowUpTask`) is linked to its
+   * call by two columns only: `type = call_follow_up` and the CALL code as the
+   * title's tail. An edit to either from the CRM side would cut that link, so
+   * the next call edit would spawn a duplicate and resolving or deleting the
+   * call would leave the edited task open. Those two columns therefore belong
+   * to the call: the CRM may still move the status, date, assignee and
+   * priority. A field resent unchanged (a form posts the whole row) passes.
+   * The reverse is refused too: a hand-made task cannot claim the type, or a
+   * call it does not follow would adopt it. */
   crmTasks: {
     create: crmTaskCreate,
     update: crmTaskUpdate,
     lifecycle: 'crmTask',
-    toColumns: passthrough,
+    async toColumns(input, _ctx, existing) {
+      if (existing?.type === CALL_FOLLOW_UP_TASK_TYPE) {
+        const owned = CALL_TASK_OWNED.en
+        if (input.type !== undefined && input.type !== existing.type) {
+          throw ruleViolated(owned, 'type', CALL_TASK_OWNED)
+        }
+        if (input.title !== undefined && input.title !== existing.title) {
+          throw ruleViolated(owned, 'title', CALL_TASK_OWNED)
+        }
+      } else if (input.type === CALL_FOLLOW_UP_TASK_TYPE) {
+        throw ruleViolated(CALL_TASK_RESERVED.en, 'type', CALL_TASK_RESERVED)
+      }
+      return input
+    },
   },
 
   /* Fleet contracts. The lifecycle lives on `contractStatus`, not `status`,
@@ -2594,6 +2616,17 @@ async function callLogWrite(
 
 /** The task `type` that marks a row as derived from a call log. */
 const CALL_FOLLOW_UP_TASK_TYPE = 'call_follow_up'
+
+/** The refusals the CRM task writer gives for the two columns that link a
+ *  derived task to its call (see the `crmTasks` writer). */
+const CALL_TASK_OWNED = {
+  en: 'This task follows a call log. Change its title from the call.',
+  ar: 'هذه المهمة تتبع سجل مكالمة. غيّر عنوانها من المكالمة.',
+}
+const CALL_TASK_RESERVED = {
+  en: 'Call follow-up tasks are created by logging a call.',
+  ar: 'مهام متابعة المكالمات تُنشأ بتسجيل مكالمة.',
+}
 
 /** The derived CRM task's title. The call's code is its tail, which is how the
  *  task is found again — `crm_tasks` carries no link columns, and widening it
