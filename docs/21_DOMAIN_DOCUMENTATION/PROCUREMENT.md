@@ -12,11 +12,11 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-07
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 17 screens, 39 API endpoints and 2 entities, gated by the `procurement` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 17 screens, 40 API endpoints and 2 entities, gated by the `procurement` permission module.
 
 
 ## Actors
@@ -71,6 +71,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/procurement/purchase-orders/:id/history` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | explicit | — | 15 |
 | POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:v | explicit | yes | 16 |
+| POST | `/api/v1/procurement/purchase-orders/:id/send` | procurement:e | explicit | — | 1 |
 | GET | `/api/v1/procurement/purchase-orders/export` | procurement:? | generated | — | 6 |
 | GET | `/api/v1/procurement/reports/open-payables` | procurement:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/reports/summary` | procurement:v | explicit | — | 2 |
@@ -101,6 +102,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | ID | Rule | Kind | Enforced in |
 | --- | --- | --- | --- |
 | BR-PROCUREMENT-checkPurchaseOrderApprovable | A purchase order may only be approved while it is a draft. | GUARD | `packages/contract/src/rules/procurement.ts` |
+| BR-PROCUREMENT-checkPurchaseOrderSendable | A purchase order may only be sent to the supplier once it is approved. Sending publishes the order to the supplier's portal, so an unapproved order must never reach a supplier: the ceiling and the segregation of duties around the approval are the controls that keep a commitment honest, and the supplier only sees the order after they have passed. | GUARD | `packages/contract/src/rules/procurement.ts` |
 | BR-PROCUREMENT-checkReceive | Receiving quantity ≤ ordered quantity (§5b). An over-receipt is never returned as `ok`: the caller must refuse it or route it to approval. | GUARD | `packages/contract/src/rules/procurement.ts` |
 | BR-PROCUREMENT-purchaseOrderTotals | `subtotal + VAT`, summed from the lines by the server. Never sent by the client — a purchase order's total is decided here. | HELPER | `packages/contract/src/rules/procurement.ts` |
 | BR-PROCUREMENT-requisitionEstimatedTotalHalalas | The VAT-exclusive estimated value of a requisition's lines. | HELPER | `packages/contract/src/rules/procurement.ts` |
@@ -185,7 +187,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **4 of 39 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **4 of 40 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 of 4 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence

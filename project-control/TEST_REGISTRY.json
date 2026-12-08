@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06",
+  "generatedAt": "2026-12-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,10 +11,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1093,
-    "cases": 10676,
+    "suites": 1094,
+    "cases": 10685,
     "byKind": {
-      "INVENTORY_INTEGRITY": 438,
+      "INVENTORY_INTEGRITY": 447,
       "ACCESSIBILITY": 22,
       "E2E": 943,
       "FINANCIAL_INTEGRITY": 653,
@@ -19738,6 +19738,27 @@
       "touchesRoles": [
         "procurement",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-PROCUREMENT-SEND-TEST-TSX",
+      "file": "app/tests/procurement-send.test.tsx",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the purchase-order board — sending an order to the supplier"
+      ],
+      "cases": [
+        "offers the send on an approved order and calls the server when it is confirmed",
+        "does not send when the confirmation is dismissed",
+        "offers no send on a draft order — it is not approved yet",
+        "offers no send to a role that may not edit procurement orders"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "procurement",
+        "parts"
       ]
     },
     {
@@ -43947,6 +43968,7 @@
         "the requisition → PO lifecycle",
         "invariant: a purchase order cannot exceed the approval ceiling",
         "invariant: receiving quantity ≤ ordered quantity",
+        "the send step — publishing an order to the supplier",
         "tenant isolation — a cross-tenant read is a 404"
       ],
       "cases": [
@@ -43959,10 +43981,15 @@
         "accepts an over-receipt only when explicitly approved by an authorised caller",
         "is idempotent — a replayed receipt books the quantity once",
         "refuses receiving without an idempotency key",
+        "sends an approved order to the supplier",
+        "refuses to send an order that is not approved",
+        "refuses to send an order that names no supplier in the directory",
+        "refuses to send the same order twice",
+        "refuses a send from a role that may not edit procurement orders",
         "hides another organization’s requisition, PO and suppliers",
         "refuses a role without procurement access and serves one with it"
       ],
-      "caseCount": 11,
+      "caseCount": 16,
       "touches": [
         {
           "method": null,
@@ -44013,6 +44040,11 @@
           "method": null,
           "path": "/api/v1/procurement/suppliers?pageSize=50",
           "norm": "procurement/suppliers"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/purchase-orders/${id}/send",
+          "norm": "procurement/purchase-orders/*/send"
         }
       ],
       "touchesRoles": [

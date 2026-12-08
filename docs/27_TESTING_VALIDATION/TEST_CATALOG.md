@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-06
+**Status:** GENERATED · **Sources as of:** 2026-12-07
 
-1093 spec files containing 10676 test cases.
+1094 spec files containing 10685 test cases.
 
 ## What this document claims, and what it does not
 
@@ -25,7 +25,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | UNIT_OR_API | 823 | 7862 | Handler behaviour, repository seam, presentation |
 | E2E | 129 | 943 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 59 | 653 | Money arithmetic, VAT, invoice and payment consistency |
-| INVENTORY_INTEGRITY | 32 | 438 | Stock movement, reservation, procurement receipt arithmetic |
+| INVENTORY_INTEGRITY | 33 | 447 | Stock movement, reservation, procurement receipt arithmetic |
 | CONTRACT | 22 | 397 | The shared rule functions both sides depend on |
 | SECURITY | 20 | 343 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 378 | 4917 |
-| app | 568 | 4685 |
+| server | 378 | 4922 |
+| app | 569 | 4689 |
 | browser | 147 | 1074 |
 
 ## Suites
@@ -635,6 +635,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/procurement-gaps.test.ts` | INVENTORY_INTEGRITY | 9 | — |
 | `app/tests/procurement-rules.test.ts` | INVENTORY_INTEGRITY | 17 | procurement, manager, owner, parts, superadmin |
 | `app/tests/procurement-screens.test.tsx` | INVENTORY_INTEGRITY | 30 | procurement, manager |
+| `app/tests/procurement-send.test.tsx` | INVENTORY_INTEGRITY | 4 | procurement, parts |
 | `app/tests/production-delivery.test.ts` | UNIT_OR_API | 4 | — |
 | `app/tests/public-book-demo-live.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/public-contact-form.test.tsx` | UNIT_OR_API | 9 | — |
@@ -1027,7 +1028,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/procurement-receipt-cost.test.ts` | INVENTORY_INTEGRITY | 3 | owner, procurement |
 | `server/tests/procurement-receive-regression.test.ts` | INVENTORY_INTEGRITY | 1 | owner, procurement |
 | `server/tests/procurement-writes.test.ts` | INVENTORY_INTEGRITY | 20 | procurement, owner, manager, parts |
-| `server/tests/procurement.test.ts` | INVENTORY_INTEGRITY | 11 | owner, procurement, manager, technician |
+| `server/tests/procurement.test.ts` | INVENTORY_INTEGRITY | 16 | owner, procurement, manager, technician |
 | `server/tests/promotions.test.ts` | UNIT_OR_API | 29 | owner, advisor, accountant, technician, customer |
 | `server/tests/proof-actions-1.test.ts` | UNIT_OR_API | 16 | qc |
 | `server/tests/proof-actions-2.test.ts` | UNIT_OR_API | 22 | — |

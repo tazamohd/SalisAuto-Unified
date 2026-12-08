@@ -12,7 +12,7 @@
 
 # Domain documentation
 
-**Status:** GENERATED · **Sources as of:** 2026-11-30 · 18 domains
+**Status:** GENERATED · **Sources as of:** 2026-12-07 · 18 domains
 
 One document per domain, all to the same standard: purpose, actors and their data scopes, entities and relationships, API surface, business rules, lifecycles, screens, and the gaps. Derived from the registries, so a domain document cannot quietly fall behind the code it describes.
 
@@ -22,7 +22,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 5 | 34 | 3 | 5 of 5 |
 | Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 19 | 135 | 13 | 14 of 19 |
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 13 | 75 | 6 | 13 of 13 |
-| Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 17 | 39 | 4 | 17 of 17 |
+| Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 17 | 40 | 4 | 17 of 17 |
 | Invoicing and payments | [CAP-BILLING](BILLING.md) | 13 | 60 | 4 | 12 of 13 |
 | Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 43 | 251 | 29 | 42 of 43 |
 | HR and payroll | [CAP-HR](HR.md) | 22 | 130 | 12 | 20 of 22 |

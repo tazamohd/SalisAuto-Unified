@@ -5174,6 +5174,14 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Approve this purchase order?": "هل تعتمد أمر الشراء هذا؟",
   "Approval commits the order total against the budget and releases it to the supplier.":
     "الاعتماد يخصم إجمالي الأمر من الميزانية ويحرّره للمورّد.",
+  // The send step: the order is published to the supplier's portal.
+  "Send this order to the supplier?": "هل ترسل هذا الأمر إلى المورّد؟",
+  "Sending publishes the order to the supplier portal, where they can act on it.":
+    "الإرسال ينشر الأمر في بوابة المورّد، حيث يمكنه التصرف فيه.",
+  "Send to supplier": "إرسال إلى المورّد",
+  "Send the order": "إرسال الأمر",
+  "Purchase order sent": "تم إرسال أمر الشراء",
+  "The order was not sent": "لم يتم إرسال الأمر",
   "Opens the card at Check-In. The stage moves as the work does.":
     "تُفتح البطاقة عند الاستلام. تتقدّم المرحلة مع سير العمل.",
   "Stage and status are not editable here — they move through the workflow.":

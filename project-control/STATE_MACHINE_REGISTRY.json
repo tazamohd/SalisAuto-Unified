@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-20",
+  "generatedAt": "2026-12-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -2105,7 +2105,7 @@
       "id": "SM-PROCUREMENT-PURCHASE_ORDER_STATUS_TRANSITIONS",
       "entity": "procurement",
       "name": "PURCHASE_ORDER_STATUS_TRANSITIONS",
-      "statement": "The purchase-order lifecycle (F-022; enforced by `checkTransition('purchaseOrder', …)` in `rules/transitions.ts`). Approve takes a draft to approved, behind the ceiling and segregation of duties. Receiving books quantities against the lines and moves the order to receiving (some lines short) or received (every line met). A further partial receipt of a receiving order is a same-state repeat, which the guard allows. No route writes sent or closed yet; both are declared so the lifecycle is complete, and closed is the only final state.",
+      "statement": "The purchase-order lifecycle (F-022; enforced by `checkTransition('purchaseOrder', …)` in `rules/transitions.ts`). Approve takes a draft to approved, behind the ceiling and segregation of duties. Sending takes an approved order to sent: publishing it to the supplier is what puts the order to the supplier, so it happens after the approval and before any goods arrive — the supplier portal shows a supplier only the orders that are sent (`0069_portal_scopes.sql`), so an order that never reaches `sent` is an order the supplier never sees. Receiving books quantities against the lines and moves the order to receiving (some lines short) or received (every line met). A further partial receipt of a receiving order is a same-state repeat, which the guard allows. No route writes closed yet; it is declared so the lifecycle is complete, and closed is the only final state.",
       "states": [
         "draft",
         "approved",

@@ -10,7 +10,7 @@
 
 # API — procurement
 
-**Status:** GENERATED · **Sources as of:** 2026-11-30 · 39 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-07 · 40 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -29,6 +29,7 @@
 | GET | `/api/v1/procurement/purchase-orders/:id/history` | procurement:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | token | — | — | 15 | `server/src/routes/procurement.ts` |
 | POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:v | token | — | yes | 16 | `server/src/routes/procurement.ts` |
+| POST | `/api/v1/procurement/purchase-orders/:id/send` | procurement:e | token | — | — | 1 | `server/src/routes/procurement.ts` |
 | GET | `/api/v1/procurement/purchase-orders/export` | procurement:? | token | `purchaseOrders` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/procurement/reports/open-payables` | procurement:v | token | — | — | 1 | `server/src/routes/procurement-reports.ts` |
 | GET | `/api/v1/procurement/reports/summary` | procurement:v | token | — | — | 2 | `server/src/routes/procurement-reports.ts` |

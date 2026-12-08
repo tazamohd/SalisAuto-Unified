@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06",
+  "generatedAt": "2026-12-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1561,
+    "endpoints": 1562,
     "generated": 758,
-    "explicit": 803,
+    "explicit": 804,
     "unauthenticated": 35,
-    "withPermissionGuard": 1463,
+    "withPermissionGuard": 1464,
     "withOtherNamedGuard": 21,
     "idempotent": 20,
-    "withTests": 1366
+    "withTests": 1367
   },
   "collections": [
     {
@@ -47425,6 +47425,40 @@
         "TS-SERVER-TESTS-ROLE-WORKSHOP-PERMISSIONS-TEST-TS",
         "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
         "TS-SERVER-TESTS-T37-AP-VAT-POSTING-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-PROCUREMENT-PURCHASE-ORDERS-ID-SEND",
+      "method": "POST",
+      "path": "/api/v1/procurement/purchase-orders/:id/send",
+      "source": "server/src/routes/procurement.ts",
+      "kind": "EXPLICIT",
+      "domain": "procurement",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "procurement",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "procurement",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "procurement.PurchaseOrderRow",
+        "procurement.purchaseOrderSendBody"
+      ],
+      "capability": "CAP-PROCUREMENT",
+      "tests": [
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS"
       ]
     },
     {

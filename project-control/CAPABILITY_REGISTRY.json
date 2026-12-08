@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04",
+  "generatedAt": "2026-12-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1561,
-    "endpointsTotal": 1561
+    "endpointsMapped": 1562,
+    "endpointsTotal": 1562
   },
   "capabilities": [
     {
@@ -878,7 +878,7 @@
       ],
       "objective": "OBJ-MARGIN",
       "objectiveName": "Protect parts and labour margin",
-      "endpointCount": 39,
+      "endpointCount": 40,
       "endpoints": [
         "API-POST-PART-WARRANTIES-ID-CLAIMS",
         "API-PARTWARRANTYCLAIMS-GET-LIST",
@@ -895,6 +895,7 @@
         "API-GET-PROCUREMENT-PURCHASE-ORDERS-ID-HISTORY",
         "API-GET-PROCUREMENT-PURCHASE-ORDERS-ID-LINES",
         "API-POST-PROCUREMENT-PURCHASE-ORDERS-ID-RECEIVE",
+        "API-POST-PROCUREMENT-PURCHASE-ORDERS-ID-SEND",
         "API-PURCHASEORDERS-GETEXPORT",
         "API-GET-PROCUREMENT-REPORTS-OPEN-PAYABLES",
         "API-GET-PROCUREMENT-REPORTS-SUMMARY",
@@ -949,6 +950,7 @@
       ],
       "rules": [
         "BR-PROCUREMENT-checkPurchaseOrderApprovable",
+        "BR-PROCUREMENT-checkPurchaseOrderSendable",
         "BR-PROCUREMENT-checkReceive",
         "BR-PROCUREMENT-purchaseOrderTotals",
         "BR-PROCUREMENT-requisitionEstimatedTotalHalalas"

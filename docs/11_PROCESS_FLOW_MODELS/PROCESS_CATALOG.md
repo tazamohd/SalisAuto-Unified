@@ -1,4 +1,4 @@
-**Status:** NORMATIVE · **Owner:** Process architect
+**Status:** NORMATIVE · **Owner:** Process architect · **Last reviewed:** 2026-12-08 against `otpcode` 89589226ba (PRC-018 now carries the purchase-order send step)
 
 # Process catalogue
 
@@ -33,7 +33,7 @@ This file catalogues the material business processes SALIS AUTO actually perform
 | PRC-015 | Invoice issue with ZATCA hash chain | accountant | invoices |
 | PRC-016 | Payment recording and receipt | accountant | payments |
 | PRC-017 | Requisition raise, submit and approve | procurement | procurement |
-| PRC-018 | Purchase order raise and approve | procurement | procurement |
+| PRC-018 | Purchase order raise, approve and send | procurement | procurement |
 | PRC-019 | Goods receipt against a purchase order | procurement | procurement |
 | PRC-020 | Insurance claim lifecycle | accountant | accounting |
 | PRC-021 | Leave request and decision | hr | hr |
@@ -419,7 +419,7 @@ This file catalogues the material business processes SALIS AUTO actually perform
 | Evidence | `server/src/routes/procurement.ts`, `packages/contract/src/rules/procurement.ts` |
 | Known gaps | Requisitions never appear in the approval inbox at PRC-011, so an approver has to know to go looking. `SM-PROCUREMENT-requisitionStatus` is `STATE_SET_ONLY`; the legal moves live only in these handlers' status checks. |
 
-## PRC-018 — Purchase order raise and approve
+## PRC-018 — Purchase order raise, approve and send
 
 | Field | Content |
 | --- | --- |
@@ -428,18 +428,18 @@ This file catalogues the material business processes SALIS AUTO actually perform
 | Actors | parts and procurement raise; procurement, manager, accountant and owner approve; supplier is a read-only party. Only procurement and owner hold `procurement:e`, so only they may edit a draft. |
 | Trigger | An approved requisition, or a direct buy |
 | Preconditions | Caller holds `procurement:c`; the supplier row is in the caller's tenant |
-| Main flow | 1. `POST /api/v1/procurement/purchase-orders` — `procurement:c`. 2. A named `supplierId` is resolved under RLS; a cross-tenant supplier 404s rather than leaks. 3. A named `requisitionId` must be at status `approved`, is locked `FOR UPDATE`, and is moved to `ordered` in the same transaction so it cannot be raised twice. 4. `purchaseOrderTotals` computes subtotal plus VAT from the lines; no total is ever client-sent. 5. Code `PO-nnnn`; status `draft`; `submittedBy` set; `orderedAt` stamped when `place` is true. 6. `PATCH .../:id` edits a draft only and recomputes totals when lines change. 7. `POST /api/v1/procurement/purchase-orders/:id/approve` — `procurement:a`; row locked; `checkPurchaseOrderApprovable` allows approval only from `draft`; `requireApproval` against `totalHalalas` on module `procurement`; `requireDifferentApprover` against `submittedBy`; status `approved` with `approvedBy` and `approvedAt`. |
+| Main flow | 1. `POST /api/v1/procurement/purchase-orders` — `procurement:c`. 2. A named `supplierId` is resolved under RLS; a cross-tenant supplier 404s rather than leaks. 3. A named `requisitionId` must be at status `approved`, is locked `FOR UPDATE`, and is moved to `ordered` in the same transaction so it cannot be raised twice. 4. `purchaseOrderTotals` computes subtotal plus VAT from the lines; no total is ever client-sent. 5. Code `PO-nnnn`; status `draft`; `submittedBy` set; `orderedAt` stamped when `place` is true. 6. `PATCH .../:id` edits a draft only and recomputes totals when lines change. 7. `POST /api/v1/procurement/purchase-orders/:id/approve` — `procurement:a`; row locked; `checkPurchaseOrderApprovable` allows approval only from `draft`; `requireApproval` against `totalHalalas` on module `procurement`; `requireDifferentApprover` against `submittedBy`; status `approved` with `approvedBy` and `approvedAt`. 8. `POST /api/v1/procurement/purchase-orders/:id/send` — `procurement:e`; row locked; `checkPurchaseOrderSendable` allows a send only from `approved`; the order must carry a `supplier_id`, because the supplier portal reads that column and an order with only a free-text name has no portal audience; status `sent`, and `orderedAt` is stamped when the order was raised as a draft rather than as placed. |
 | Alternative flow | A purchase order may be raised without a requisition. |
-| Exceptions | Non-draft approval answers 409 with a message naming the status. Above ceiling answers the approval-required envelope. Self-approval answers 403. |
-| Business rules applied | BR-PROCUREMENT-purchaseOrderTotals, BR-PROCUREMENT-checkPurchaseOrderApprovable, BR-APPROVALS-checkApprovalCeiling, BR-APPROVALS-checkSelfApproval, BR-MONEY-computeInvoiceTotals through `purchaseOrderTotals` |
+| Exceptions | Non-draft approval answers 409 with a message naming the status. Above ceiling answers the approval-required envelope. Self-approval answers 403. A send of an order that is not `approved` answers 422; a second send of the same order answers 409; an order with no `supplier_id` answers 422. |
+| Business rules applied | BR-PROCUREMENT-purchaseOrderTotals, BR-PROCUREMENT-checkPurchaseOrderApprovable, BR-PROCUREMENT-checkPurchaseOrderSendable, BR-APPROVALS-checkApprovalCeiling, BR-APPROVALS-checkSelfApproval, BR-MONEY-computeInvoiceTotals through `purchaseOrderTotals` |
 | Approvals and SOD | SOD pair `Raise purchase order` and `Approve purchase order`. The primary guard is the `submittedBy` column check. The audit-trail signatures for `create` and `approve` on `purchase_order` exist in `server/src/security/sod.ts`, but `requireSodClear` is not called on the approve route — only `requireDifferentApprover` is. |
 | Outputs | `purchase_orders` row and `purchase_order_lines`; the source requisition at `ordered` |
 | Financial impact | Commits the spend. NOT IMPLEMENTED — no journal entry, no supplier liability row. |
 | Inventory impact | None until receipt |
-| Audit events | `create`, `update`, `approve` on `purchase_order` |
-| Systems and APIs | `POST /api/v1/procurement/purchase-orders`, `PATCH .../:id`, `.../:id/approve`, `GET .../:id/lines` |
+| Audit events | `create`, `update`, `approve`, `issue` on `purchase_order` |
+| Systems and APIs | `POST /api/v1/procurement/purchase-orders`, `PATCH .../:id`, `.../:id/approve`, `.../:id/send`, `GET .../:id/lines` |
 | Evidence | `server/src/routes/procurement.ts`, `packages/contract/src/rules/procurement.ts`, `server/src/security/sod.ts` |
-| Known gaps | There is no send-to-supplier action. `SM-PROCUREMENT-purchaseOrderStatus` includes `sent` and `closed`, and no endpoint writes either; `sent` is only ever read, as one of the statuses receiving will accept. |
+| Known gaps | The send-to-supplier action exists (`.../:id/send`), and `sent` is now written by it — the supplier portal reads `supplier_id` plus a status of `sent` or later (`0069_portal_scopes.sql`), so before it an approved order was invisible to the supplier. `closed` still has no writer. Sending publishes the order in the SALIS AUTO supplier portal only: no email, SMS or WhatsApp message reaches a supplier, so the supplier must open the portal to see the order (the open questions are in `docs/gov-access/supplier-order-notification.md`). The financial impact below is still NOT IMPLEMENTED. |
 
 ## PRC-019 — Goods receipt against a purchase order
 
