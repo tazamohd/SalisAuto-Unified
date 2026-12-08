@@ -38,6 +38,7 @@ import { readFileSync, statSync } from 'node:fs'
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 import { DEMO_PASSWORD } from '../../../packages/contract/src/demo'
 import { apiCreateCustomer, apiToken, expect, freshEnglishPage, test, uniq, uniquePhone } from './fixtures'
+import { INSPECTION_POINT_COUNT } from '../../src/screens/workshop/WorkshopInspection'
 
 const ADVISOR = 'advisor@salisauto.sa'
 const MANAGER = 'manager@salisauto.sa'
@@ -221,7 +222,7 @@ async function markRestOk(page: Page, failed: string) {
   const groups = page.getByRole('radiogroup')
   /* One radiogroup per inspection point, counted from the screen: «Coolant»
    * is asked once, so there are twenty-one points and not twenty-two. */
-  const points = await page.locator('[role="radiogroup"][aria-label*="—"]').count()
+  const points = INSPECTION_POINT_COUNT
   await expect(groups).toHaveCount(points)
   for (let index = 0; index < points; index += 1) {
     const group = groups.nth(index)

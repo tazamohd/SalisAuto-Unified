@@ -2,6 +2,7 @@ import { test, expect, type Browser } from '@playwright/test'
 import { gotoReady, quadrant, seedRole, seedTheme, seedLanguage } from '../helpers'
 import { expectShellAppBar, say } from '../shell-app-bar'
 import { expectNoEndpointText } from '../not-available'
+import { INSPECTION_POINT_COUNT } from '../../src/screens/workshop/WorkshopInspection'
 
 /** Inspection, in all four theme × direction quadrants.
  *
@@ -99,7 +100,7 @@ test.describe('Inspection — desktop', () => {
       // was on the checklist twice and is now asked once, so a literal
       // twenty-two here was a claim the screen did not make.
       const groups = main.getByRole('radiogroup')
-      const points = await page.locator('[role="radiogroup"][aria-label*="—"]').count()
+      const points = INSPECTION_POINT_COUNT
       await expect(groups).toHaveCount(points)
       // Three readings each: the stored ladder has five rungs, and the two
       // above the first repair rung live behind the third button rather than
