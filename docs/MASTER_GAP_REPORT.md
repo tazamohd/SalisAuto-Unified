@@ -8,7 +8,7 @@ Computed from the registry. Every line is a query, not an opinion.
 
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
-| BLK-013 | BLOCKER | 5 golden paths fail | 23 | W4 |
+
 
 ## BLK-013 — screens with no backend collection
 
@@ -37,13 +37,13 @@ _None — every product screen has a backend collection._
 
 ## Golden paths
 
-Measured by `app/scripts/golden-paths.mjs` — 18 passing, 5 failing, 0 unwritten of 23. UNWRITTEN means no journey exists yet; it is not a pass and it is not a failure.
+Measured by `app/scripts/golden-paths.mjs` — 23 passing, 0 failing, 0 unwritten of 23. UNWRITTEN means no journey exists yet; it is not a pass and it is not a failure.
 
 | Path | Status | Journey | Detail |
 |---|---|---|---|
 | New customer to paid invoice | PASSING | `e2e/new-customer-to-paid-invoice.spec.ts` | — |
 | Existing customer service | PASSING | `e2e/existing-customer-service.spec.ts` | — |
-| Mobile customer booking | FAILING | `e2e/mobile-customer-booking.spec.ts` | [desktop] e2e/mobile-customer-booking.spec.ts:37 › Mobile booking lifecycle › pick vehicle → pick service → pick day and time → notes → confirm is honestly disa |
+| Mobile customer booking | PASSING | `e2e/mobile-customer-booking.spec.ts` | — |
 | Technician job completion | PASSING | `e2e/technician-job-completion.spec.ts` | — |
 | Customer estimate approval | PASSING | `e2e/customer-estimate-approval.spec.ts` | — |
 | Parts procurement | PASSING | `e2e/parts-procurement.spec.ts` | — |
@@ -51,14 +51,14 @@ Measured by `app/scripts/golden-paths.mjs` — 18 passing, 5 failing, 0 unwritte
 | Inventory consumption | PASSING | `e2e/inventory-consumption.spec.ts` | — |
 | Supplier order | PASSING | `e2e/supplier-order.spec.ts` | — |
 | CRM lead conversion | PASSING | `e2e/crm-lead-conversion.spec.ts` | — |
-| Insurance claim | FAILING | `e2e/insurance-claim.spec.ts` | [desktop] e2e/insurance-claim.spec.ts:40 › Insurance Claim (Golden Path 11) › public insurance info page loads — failed: Error: expect(received).toContain(expec |
+| Insurance claim | PASSING | `e2e/insurance-claim.spec.ts` | — |
 | Fleet contract | PASSING | `e2e/fleet-contract.spec.ts` | — |
-| Loan workflow | FAILING | `e2e/loan-workflow.spec.ts` | [desktop] e2e/loan-workflow.spec.ts:22 › Loan Workflow (Golden Path 13) › public loan calculator recomputes the instalment from real input — failed: Error: expe |
+| Loan workflow | PASSING | `e2e/loan-workflow.spec.ts` | — |
 | Employee onboarding | PASSING | `e2e/employee-onboarding.spec.ts` | — |
-| Organization / branch setup | FAILING | `e2e/org-branch-setup.spec.ts` | [desktop] e2e/org-branch-setup.spec.ts:45 › Organization / Branch Setup (Golden Path 15) › organization selection page loads — failed: Error: expect(received).t |
+| Organization / branch setup | PASSING | `e2e/org-branch-setup.spec.ts` | — |
 | User invitation + RBAC | PASSING | `e2e/user-invitation-rbac.spec.ts` | — |
 | Accounting reconciliation | PASSING | `e2e/accounting-reconciliation.spec.ts` | — |
-| Report generation | FAILING | `e2e/report-generation.spec.ts` | [mobile] e2e/report-generation.spec.ts:36 › Report Generation (Golden Path 18) › operational reports page loads — failed: Error: expect(received).toBeGreaterTha |
+| Report generation | PASSING | `e2e/report-generation.spec.ts` | — |
 | Customer portal | PASSING | `e2e/customer-portal.spec.ts` | — |
 | Technician portal | PASSING | `e2e/technician-portal.spec.ts` | — |
 | Supplier portal | PASSING | `e2e/supplier-portal.spec.ts` | — |

@@ -1,14 +1,5 @@
 {
   "generatedAt": "2026-12-08",
-  "open": 1,
-  "blockers": [
-    {
-      "id": "BLK-013",
-      "severity": "BLOCKER",
-      "title": "5 golden paths fail",
-      "detail": "A journey walked the path and the product could not complete it. \"No critical golden-path failure\" is a release blocker.",
-      "owner": "23",
-      "wave": "W4"
-    }
-  ]
+  "open": 0,
+  "blockers": []
 }
