@@ -1064,12 +1064,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   registerHealthRoutes(app, { db: deps.db })
   /* Before the prefixed API registration below: the metrics `onResponse` hook
    * lives on the root instance, and the child context only inherits root hooks
-   * that exist when it is registered. METRICS_TOKEN is read from process.env
-   * (loadEnv has already folded server/.env into it); it belongs in env.ts's
-   * schema eventually. The same boolean feeds the observability posture read
+   * that exist when it is registered. METRICS_TOKEN comes from the validated
+   * environment like every other setting. The same boolean feeds the observability posture read
    * (MVP-26): `enabled` must say what the plugin actually did with the token,
    * not what a second reading of the environment guesses. */
-  const metricsToken = process.env.METRICS_TOKEN
+  const metricsToken = deps.env.METRICS_TOKEN
   registerMetrics(app, { token: metricsToken, production: deps.env.NODE_ENV === 'production' })
   /* MVP-26: the honest posture read. `pagingRequires` mirrors emailStatus's
    * rule — the specific missing keys when EMAIL_TRANSPORT=smtp, the full set

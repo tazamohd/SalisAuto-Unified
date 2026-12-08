@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05",
+  "generatedAt": "2026-12-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1080,
-    "cases": 10563,
+    "suites": 1081,
+    "cases": 10570,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7763,
+      "UNIT_OR_API": 7770,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -32993,12 +32993,18 @@
         "refuses to start in production without JWT_SECRET",
         "refuses a missing DATABASE_URL",
         "refuses an out-of-range value instead of silently defaulting it",
+        "derives APP_ENV from NODE_ENV when it is not set",
+        "accepts only the five named environments",
+        "refuses a deployed APP_ENV without production hardening",
+        "carries METRICS_TOKEN in the validated environment, empty by default",
         "has no AUTH_BYPASS knob: the variable is dropped, not honoured",
         "will not build the app without a JWT secret, whatever NODE_ENV says"
       ],
-      "caseCount": 5,
+      "caseCount": 9,
       "touches": [],
-      "touchesRoles": []
+      "touchesRoles": [
+        "test"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-EQUIPMENT-WARRANTIES-TEST-TS",
@@ -42391,6 +42397,26 @@
         "owner",
         "customer",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PLATFORM-CONFIG-TEST-TS",
+      "file": "server/tests/platform-config.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "loadConfig",
+        "isDeployed"
+      ],
+      "cases": [
+        "returns every configuration group from the one source",
+        "stops on an invalid value in the base environment",
+        "is true for stage, delivery and production only"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "test"
       ]
     },
     {
