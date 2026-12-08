@@ -24,6 +24,7 @@ let env: Env
 
 const ALICE = '01JSODALICEMANAGER0000001'
 const BOB = '01JSODBOBMANAGER000000001'
+const CAROL = '01JSODCAROLQCINSPECT00001'
 
 async function token(role: RoleId, sub: string): Promise<string> {
   const key = new TextEncoder().encode(env.JWT_SECRET as string)
@@ -120,6 +121,73 @@ describe('Perform repair / Pass quality check', () => {
     expect(response.json().error.code).toBe('forbidden')
     expect(response.json().error.message).toMatch(/Perform repair/)
     expect(response.json().error.message).toMatch(/Pass quality check/)
+  })
+
+  it('lets the inspector who rejected the work pass it once it is fixed', async () => {
+    /* The round trip the `qc -> repair` grant opened up, end to end: Bob
+     * repairs, Carol (qc) fails the car, Bob repairs it again, Carol passes.
+     *
+     * Carol must not be read as the repairer for having rejected it. The
+     * 'Perform repair' signature matched any transition touching `repair`, so
+     * her rejection would have been filed as her own repair work and the pass
+     * at the end would come back 403 naming the pair — barring the one person
+     * who knew what was wrong from confirming the fix, for good, on that card.
+     * Rejecting work you did not do is no conflict; `repair -> qc` still
+     * carries the claim that you did it. */
+    const jobId = await freshJob('QCRETURN')
+    const bob = await token('manager', BOB)
+    const carol = await token('qc', CAROL)
+    await driveToQc(jobId, bob)
+
+    const back = await post(`/jobs/${jobId}/transition`, carol, { to: 'repair' })
+    expect(back.statusCode, back.body).toBe(200)
+
+    // Bob does the rework and hands it back to quality.
+    const again = await post(`/jobs/${jobId}/transition`, bob, { to: 'qc' })
+    expect(again.statusCode, again.body).toBe(200)
+
+    const passed = await post(`/jobs/${jobId}/transition`, carol, { to: 'delivery' })
+    expect(passed.statusCode, passed.body).toBe(200)
+  })
+
+  it('still refuses the gate to whoever did the rework they had rejected', async () => {
+    /* The control: the exclusion covers the rejection edge and nothing else.
+     * Alice is a manager, so she holds `e` as well as `a` and can do what the
+     * qc role cannot — take the car back out of repair herself. That leg is
+     * `repair -> qc`, the claim to have done the work, so the pair holds
+     * against her even though her earlier rejection no longer counts.
+     *
+     * It has to be a manager: `repair -> qc` needs `jobcards:e`, which the qc
+     * role does not hold, so an inspector can never reach this state. */
+    const jobId = await freshJob('QCREWORK')
+    const alice = await token('manager', ALICE)
+    const bob = await token('manager', BOB)
+    await driveToQc(jobId, bob)
+
+    expect((await post(`/jobs/${jobId}/transition`, alice, { to: 'repair' })).statusCode).toBe(200)
+    const handBack = await post(`/jobs/${jobId}/transition`, alice, { to: 'qc' })
+    expect(handBack.statusCode, handBack.body).toBe(200)
+
+    const passed = await post(`/jobs/${jobId}/transition`, alice, { to: 'delivery' })
+    expect(passed.statusCode, passed.body).toBe(403)
+    expect(passed.json().error.message).toMatch(/Perform repair/)
+  })
+
+  it('lets a manager who only rejected the car pass it after someone else reworks it', async () => {
+    /* The same shape as the inspector's round trip, for the role that could
+     * always make the move: before the exclusion, a manager who sent a car
+     * back was filed as its repairer and refused the pass afterwards. This is
+     * the pre-existing case the fix also settles. */
+    const jobId = await freshJob('QCMGRBACK')
+    const alice = await token('manager', ALICE)
+    const bob = await token('manager', BOB)
+    await driveToQc(jobId, bob)
+
+    expect((await post(`/jobs/${jobId}/transition`, alice, { to: 'repair' })).statusCode).toBe(200)
+    expect((await post(`/jobs/${jobId}/transition`, bob, { to: 'qc' })).statusCode).toBe(200)
+
+    const passed = await post(`/jobs/${jobId}/transition`, alice, { to: 'delivery' })
+    expect(passed.statusCode, passed.body).toBe(200)
   })
 
   it('lets somebody else pass it', async () => {

@@ -63,6 +63,21 @@ describe('a stage action is gated by its own target', () => {
     expect(screen.getByRole('button', { name: /Return to Repair/ })).toBeEnabled()
   })
 
+  it('offers «Return to Repair» to the QC inspector, the role the screen is named for', async () => {
+    /* `qc` holds `jobcards: va`. Failing QC is the other outcome of the gate
+     * it approves - `JOB_STAGE_TRANSITIONS` gives `qc` exactly two exits,
+     * `delivery` and `repair` - so the route takes `a` for the move and
+     * `qc-results.ts` already took `a` for the record. Before that route fix
+     * the inspector could pass a car and not fail one: the record was written
+     * and the move came back 403, leaving the card at `qc`. */
+    job.stage = 'qc'
+    renderWithProviders(<WorkshopQC />, { role: 'qc', route: `/workshop-qc?id=${job.id}` })
+
+    const reason = await screen.findByLabelText(/Why does it go back to repair/)
+    await userEvent.type(reason, 'Wheel nuts not torqued to spec')
+    expect(screen.getByRole('button', { name: /Return to Repair/ })).toBeEnabled()
+  })
+
   it('still withholds the QC approval from the technician, who holds no `a`', async () => {
     /* The other direction of the same rule: the approval out of QC really is
      * `jobcards:a` (`workshop.ts`, `qc → delivery`), so per-target gating must

@@ -4,7 +4,7 @@
 |-------------|------------------------------------------|
 | Document ID | FR-WKS-001                               |
 | Version     | 1.0                                      |
-| Date        | 2026-08-30                               |
+| Date        | 2026-12-08                               |
 | Status      | Draft                                    |
 | Domain      | Workshop                                 |
 | Modules     | jobcards, appointments, estimates        |
@@ -85,7 +85,10 @@ Each transition is enforced server-side via `POST /jobs/:id/transition` with the
   - delivery → invoiced: an issued invoice for the card
   - invoiced → closed: every issued invoice paid in full, and the delivery signed off
 - Automatic moves, through the same gate and audited as the system with the trigger in the reason: approved-and-signed estimate → repair; invoice issued → invoiced; paid in full with sign-off (whichever comes last) → closed
-- The QC-to-delivery transition requires `jobcards:a` permission (approval, not edit)
+- Both transitions out of `qc` require `jobcards:a` (approval, not edit): the gate's
+  two outcomes are one decision, so passing a car (`qc → delivery`) and failing it
+  (`qc → repair`) are held to the same grant. `repair` reached from `estimate` is the
+  work starting rather than a judgement on it and still requires `jobcards:e`
 - Every transition is audited with `action: 'transition'`, recording `before` and `after` stage/status
 - Optimistic concurrency: the update uses `WHERE version = :current_version`; a conflict returns HTTP 409
 
