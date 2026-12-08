@@ -16,7 +16,7 @@
  *      secret key, then an idempotent transition on the **locked** row —
  *      `initiated → paid` happens once, however many webhooks and callbacks
  *      race for it. The capture records the payment through
- *      `settleInvoice` in `routes/invoices.ts`, the same function a counter payment uses,
+ *      `settleInvoice` in `modules/invoices/invoices.service.ts`, the same function a counter payment uses,
  *      so it posts `Dr cash / Cr receivables` via `accounting/posting.ts`.
  *
  *  Refunds ride on the credit notes in `routes/invoices.ts`: an issued note's

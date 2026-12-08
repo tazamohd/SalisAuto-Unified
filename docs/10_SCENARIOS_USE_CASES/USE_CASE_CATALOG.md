@@ -297,10 +297,10 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-PUBLIC-CUSTOMERS-REGISTER | POST /public/customers/register | — | public / auth | — | — | — | yes | `server/src/auth/routes.ts` |
 | UC-POST-PUBLIC-CUSTOMERS-RESEND-OTP | POST /public/customers/resend-otp | — | public / auth | — | — | — | yes | `server/src/auth/routes.ts` |
 | UC-POST-PUBLIC-CUSTOMERS-VERIFY-OTP | POST /public/customers/verify-otp | — | public / auth | — | — | — | yes | `server/src/auth/routes.ts` |
-| UC-POST-PUBLIC-ESTIMATES-TOKEN-QUOTE | POST /public/estimates/:token/quote | — | public / auth | — | — | — | yes | `server/src/routes/public-approval.ts` |
-| UC-POST-PUBLIC-ESTIMATES-TOKEN-REQUEST-OTP | POST /public/estimates/:token/request-otp | — | public / auth | — | — | — | yes | `server/src/routes/public-approval.ts` |
-| UC-POST-PUBLIC-ESTIMATES-TOKEN-SIGN | POST /public/estimates/:token/sign | — | public / auth | — | — | — | yes | `server/src/routes/public-approval.ts` |
-| UC-POST-PUBLIC-ESTIMATES-TOKEN-VERIFY-OTP | POST /public/estimates/:token/verify-otp | — | public / auth | — | — | — | yes | `server/src/routes/public-approval.ts` |
+| UC-POST-PUBLIC-ESTIMATES-TOKEN-QUOTE | POST /public/estimates/:token/quote | — | public / auth | — | — | yes | yes | `server/src/routes/public-approval.ts` |
+| UC-POST-PUBLIC-ESTIMATES-TOKEN-REQUEST-OTP | POST /public/estimates/:token/request-otp | — | public / auth | — | — | yes | yes | `server/src/routes/public-approval.ts` |
+| UC-POST-PUBLIC-ESTIMATES-TOKEN-SIGN | POST /public/estimates/:token/sign | — | public / auth | — | — | yes | yes | `server/src/routes/public-approval.ts` |
+| UC-POST-PUBLIC-ESTIMATES-TOKEN-VERIFY-OTP | POST /public/estimates/:token/verify-otp | — | public / auth | — | — | yes | yes | `server/src/routes/public-approval.ts` |
 | UC-POST-PUBLIC-LEADS | POST /public/leads | — | public / auth | — | — | — | yes | `server/src/routes/public.ts` |
 | UC-POST-RECEIPTS | POST /receipts | owner, manager, advisor, accountant, frontdesk +1 | payments:c | — | yes | — | yes | `server/src/routes/invoices.ts` |
 | UC-POST-RECEIPTS-ID-EMAIL | POST /receipts/:id/email | owner, manager, advisor, accountant, frontdesk +1 | payments:c | — | — | — | yes | `server/src/routes/messaging.ts` |

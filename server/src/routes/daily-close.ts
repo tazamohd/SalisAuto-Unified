@@ -104,7 +104,7 @@ async function expectedFor(tx: Tx, branchId: string, businessDate: string): Prom
     .where(live)
 
   /* Money that left the till the same day. A credit-note refund is paid out
-   * through `recordCreditNoteRefund` (routes/invoices.ts) as its own row in
+   * through `recordCreditNoteRefund` (modules/invoices/invoices.service.ts) as its own row in
    * `credit_note_refunds`, never as a negative payment, so the expected figure
    * must net it out: SAR 100 collected and SAR 20 refunded leaves SAR 80 in the
    * drawer, and a close that expects 100 would record a shortage that is not
