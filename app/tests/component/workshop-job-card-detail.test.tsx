@@ -54,6 +54,28 @@ describe('JobCardDetail — desktop', () => {
     )
   })
 
+  it('offers the accountant a way to raise the invoice from this card', async () => {
+    /* The card the workshop flow lands on has to carry the way off the
+     * "not invoiced yet" empty state: the accountant bills the card, and
+     * without this the only route to an invoice was some other screen the
+     * accountant had to find first. */
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'accountant' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+
+    const button = screen.getByRole('button', { name: 'Create invoice' })
+    expect(button).toBeInTheDocument()
+  })
+
+  it('withholds that action from a role the server would refuse', async () => {
+    /* The technician holds no `invoices:c`, so the server would refuse the
+     * write. The control mirrors the server rather than offering a button
+     * that answers with a refusal. */
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'technician' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+
+    expect(screen.queryByRole('button', { name: 'Create invoice' })).not.toBeInTheDocument()
+  })
+
   it('redacts the customer’s contact line for a role that may not see it', async () => {
     // FIELD_RULES hides "Customer contact details" from technicians.
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'technician' })

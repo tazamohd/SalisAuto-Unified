@@ -98,13 +98,23 @@ export function JobCards() {
   const status = STATUS_TABS.some((tab) => tab.id === statusParam) ? statusParam : 'all'
   const rows = jobs as readonly Job[]
 
+  /* The technician's name, read off the card where the card carries it. The
+   * roster is a module of its own and a role that may read the cards need not
+   * hold it — the accountant bills them and holds no roster grant — so a card
+   * with a technician on it was being listed to such a role as unassigned. The
+   * roster read stays as the fallback for the offline fixture. */
   const techName = useMemo(() => {
     const names = new Map<string, string>()
+    for (const job of rows) {
+      if (job.assignedTechId && job.assignedTechName) {
+        names.set(job.assignedTechId, job.assignedTechName)
+      }
+    }
     for (const tech of (technicians.data ?? []) as readonly { _id?: string; name?: string }[]) {
       if (tech._id && tech.name) names.set(tech._id, tech.name)
     }
     return (id: string | null | undefined) => (id ? names.get(id) : undefined)
-  }, [technicians.data])
+  }, [rows, technicians.data])
 
   /** Technicians who hold at least one card in the list, for the filter. */
   const techOptions = useMemo(() => {

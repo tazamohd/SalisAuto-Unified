@@ -41,7 +41,7 @@ describe('collection list endpoints — shape parity with the frontend fixtures'
        * state the fixture has no column for, like `stage`, and null on a seeded
        * card because nobody has estimated it; the keys are part of the contract
        * shape either way, and this stays an exact set so a leak still fails. */
-      'appointmentId', 'assignedTechId', 'cust',
+      'appointmentId', 'assignedTechId', 'assignedTechName', 'cust',
       /* The linked customer record, so a screen fetches the person by id
        * rather than by a display name two customers can share. */
       'customerId',

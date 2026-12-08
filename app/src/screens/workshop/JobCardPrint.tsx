@@ -47,9 +47,14 @@ export function JobCardPrint() {
     )
   }
 
+  /* The technician's name comes off the card itself, so a role that may read
+   * the card but not the technician roster still sees who is working on it. */
   const technician = job.assignedTechId
     ? (technicians.data as TechnicianRow | undefined)
     : undefined
+  /* The technician's name comes off the card itself, so a role that may read
+   * the card but not the technician roster still sees who is working on it. */
+  const technicianName = job.assignedTechName ?? technician?.name
 
   const parts = ((lines.data ?? []) as readonly LineRow[]).filter((line) => line.kind === 'part')
   const labour = ((lines.data ?? []) as readonly LineRow[]).filter((line) => line.kind === 'labour')
@@ -96,8 +101,8 @@ export function JobCardPrint() {
           <div className="flex items-end justify-between gap-8 pt-4">
             <div className="space-y-6">
               <SignatureLine label={t('Technician Signature')} />
-              {technician && (
-                <p className="text-center text-xs text-muted">{technician.name}</p>
+              {technicianName && (
+                <p className="text-center text-xs text-muted">{technicianName}</p>
               )}
             </div>
             <div className="space-y-6">
@@ -113,13 +118,13 @@ export function JobCardPrint() {
         <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-salis-blue">
           {t('Assigned Technician')}
         </h4>
-        {technician ? (
+        {technicianName ? (
           <div className="flex items-center gap-3 rounded border border-border bg-surface p-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-salis-navy text-sm font-bold text-white">
-              {technician.name?.charAt(0) ?? 'T'}
+              {technicianName?.charAt(0) ?? 'T'}
             </div>
             <div>
-              <p className="text-sm font-semibold text-heading">{technician.name}</p>
+              <p className="text-sm font-semibold text-heading">{technicianName}</p>
               {(technician as { specialty?: string }).specialty && (
                 <p className="text-xs text-muted">{(technician as { specialty?: string }).specialty}</p>
               )}

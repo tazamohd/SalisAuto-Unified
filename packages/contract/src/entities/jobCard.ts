@@ -346,6 +346,18 @@ export const jobCardRow = appRow({
   pr: jobPriority,
   stage: jobStage,
   assignedTechId: ulid.nullable(),
+  /** The name of the technician the card is assigned to, or null when it is
+   *  unassigned or the technician has been removed.
+   *
+   *  This is read from the job card itself rather than from the technician
+   *  roster. The roster is a module of its own, and a role that may read a
+   *  job card does not necessarily hold it — the accountant may read the card
+   *  and bill it, and holds no roster grant at all. Resolving the name
+   *  client-side left such a role looking at a card that plainly had a
+   *  technician on it and being told "no technician assigned yet", which is a
+   *  false statement about the workshop's own work. The card names who is on
+   *  it; that is a fact about the card, and it travels with the card. */
+  assignedTechName: z.string().nullable(),
   /** The appointment this job card was opened from, or null for a car that
    *  arrived at the counter (DF-007). */
   appointmentId: ulid.nullable(),

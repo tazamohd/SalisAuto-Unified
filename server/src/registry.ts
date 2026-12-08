@@ -217,6 +217,37 @@ async function withPartnerIds(tx: Tx, rows: DbRow[], side: 'customer' | 'supplie
 const partnerIdOfRow = (row: object): string | null =>
   (row as { partnerRowId?: string | null }).partnerRowId ?? null
 
+/** The name of the technician each card is assigned to, read from the roster
+ *  once for the whole page.
+ *
+ *  A role that may read a job card does not necessarily hold the technician
+ *  roster — the accountant bills the card and holds no roster grant at all —
+ *  so the name is resolved here, inside the caller's transaction, and travels
+ *  on the card itself. Resolving it in the browser meant that such a role saw
+ *  a card with a technician on it and was told there was none. */
+async function withAssignedTechNames(tx: Tx, rows: DbRow[]): Promise<DbRow[]> {
+  const ids = [
+    ...new Set(
+      rows
+        .map((row) => (row as { assignedTechId?: string | null }).assignedTechId)
+        .filter((id): id is string => typeof id === 'string' && id.length > 0),
+    ),
+  ]
+  if (ids.length === 0) return rows
+  const found = await tx
+    .select({ id: s.technicians.id, name: s.technicians.name })
+    .from(s.technicians)
+    .where(inArray(s.technicians.id, ids))
+  const byId = new Map(found.map((t) => [String(t.id), t.name]))
+  return rows.map((row) => {
+    const techId = (row as { assignedTechId?: string | null }).assignedTechId
+    return { ...row, assignedTechName: techId ? (byId.get(String(techId)) ?? null) : null }
+  })
+}
+
+const assignedTechNameOfRow = (row: object): string | null =>
+  (row as { assignedTechName?: string | null }).assignedTechName ?? null
+
 export const COLLECTIONS: readonly CollectionDef[] = [
   /* ----------------------------------------------------------------- tenancy */
   define({
@@ -474,6 +505,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     defaultSort: { column: 'createdAt', dir: 'asc' },
     codeColumn: 'code',
     writable: true,
+    augment: withAssignedTechNames,
     present: (row) => ({
       ...meta(row),
       id: row.code,
@@ -496,6 +528,10 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       pr: row.priority,
       stage: row.stage,
       assignedTechId: row.assignedTechId,
+      /* The technician's name, resolved once for the page (see
+       * `withAssignedTechNames`). It travels with the card so a role that may
+       * read the card but not the roster still sees who is working on it. */
+      assignedTechName: assignedTechNameOfRow(row),
       /* The appointment this job card was opened from (DF-007), or null for a
        * car that arrived at the counter. */
       appointmentId: row.appointmentId ?? null,

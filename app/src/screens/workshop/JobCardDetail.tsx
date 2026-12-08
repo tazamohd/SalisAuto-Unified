@@ -167,9 +167,15 @@ export function JobCardDetail() {
         vehicles.data as readonly VehicleRow[] | undefined,
         (row) => row.make === job.veh && row.owner === job.cust
       )
+  /* The technician is linked by id and fetched from the roster — but the
+   * roster is a module of its own, and a role that may read a job card need
+   * not hold it (the accountant bills the card and holds no roster grant).
+   * The name therefore comes off the card itself, and the roster read stays
+   * for the rest of the row — the rating and the specialty. */
   const technician = job.assignedTechId
     ? (technicians.data as TechnicianRow | undefined)
     : undefined
+  const technicianName = job.assignedTechName ?? technician?.name
 
   const hideContact = fieldHidden('Customer contact details')
   /* The board status — the coarse word the board shows — and the stage, the
@@ -264,7 +270,7 @@ export function JobCardDetail() {
             value={job.odometerKm !== null && job.odometerKm !== undefined ? formatKm(job.odometerKm) : vehicle?.mileage}
             code
           />
-          <Figure label={t('Technician')} value={technician?.name} hint={technician?.specialty} />
+          <Figure label={t('Technician')} value={technicianName} hint={technician?.specialty} />
           <ExpectedDone job={job} />
         </dl>
         <AssignmentPanel job={job} technician={technician} />
@@ -286,7 +292,7 @@ export function JobCardDetail() {
         </div>
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6" aria-label={t('Customer')}>
           <CustomerPanel job={job} customer={customer} vehicle={vehicle} hideContact={hideContact} />
-          <CostSummary invoice={invoice} heading />
+          <CostSummary invoice={invoice} heading job={job} />
           <ActivityCard job={job} rows={workRows} estimate={approvedEstimate} />
         </aside>
       </div>
@@ -375,6 +381,9 @@ function MobileLayout({
   actions,
 }: SharedProps & { stageLabel: string }) {
   const { t, rtl } = usePreferences()
+  /* The technician's name comes off the card itself, so a role that may read
+   * the card but not the technician roster still sees who is working on it. */
+  const technicianName = job.assignedTechName ?? technician?.name
 
   return (
     <div className="-mx-4 -my-4 flex flex-col">
@@ -421,14 +430,14 @@ function MobileLayout({
         </div>
 
         <Card dense className="flex items-center gap-3">
-          {technician ? (
+          {technicianName ? (
             <>
-              <Avatar name={technician.name} size={32} />
+              <Avatar name={technicianName} size={32} />
               <div className="min-w-0 flex-1">
-                <p className="m-0 truncate text-sm font-semibold text-heading">{technician.name}</p>
+                <p className="m-0 truncate text-sm font-semibold text-heading">{technicianName}</p>
                 <p className="m-0 mt-0.5 text-xs text-muted">{t('Assigned Technician')}</p>
               </div>
-              {technician.rating ? (
+              {technician?.rating ? (
                 <span className="font-mono text-xs font-semibold text-blue-ink" dir="ltr">
                   ★ {technician.rating}
                 </span>
@@ -441,12 +450,12 @@ function MobileLayout({
 
         {/* CC-03: the same offer the desktop panel shows, under the name. */}
         <AssignmentOfferPanel jobRef={job._id ?? job.id} />
-        <AssignTechnicianControl job={job} currentName={technician?.name} />
+        <AssignTechnicianControl job={job} currentName={technicianName} />
 
         <ServicesPanel job={job} />
         <PartsPanel lines={lines} loading={linesLoading} invoice={invoice} />
         <PartWarrantyPanel jobCardId={job._id} lines={lines} />
-        <CostSummary invoice={invoice} />
+        <CostSummary invoice={invoice} job={job} />
 
         {hideContact || !customer ? null : (
           <Card dense className="flex flex-col gap-1">
@@ -529,6 +538,9 @@ function CustomerPanel({
 
 function AssignmentPanel({ job, technician }: { job: JobRow; technician?: TechnicianRow }) {
   const { t } = usePreferences()
+  /* The technician's name comes off the card itself, so a role that may read
+   * the card but not the technician roster still sees who is working on it. */
+  const technicianName = job.assignedTechName ?? technician?.name
   const title = useBiLabel('Assignment & Schedule')
   const titleId = useId()
 
@@ -538,16 +550,16 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
      * rather than a seventh headed card. */
     <section aria-labelledby={titleId} className="flex flex-col gap-3 border-0 border-t border-solid border-border pt-4">
       <p id={titleId} className="m-0 text-xs font-semibold text-muted">{title.both}</p>
-      {technician ? (
+      {technicianName ? (
         <div className="flex items-center gap-2.5 rounded-lg border border-border bg-inset p-3">
-          <Avatar name={technician.name} size={36} />
+          <Avatar name={technicianName} size={36} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-semibold text-heading">{technician.name}</p>
+            <p className="truncate text-[13px] font-semibold text-heading">{technicianName}</p>
             <p className="m-0 mt-0.5 text-xs text-muted">
-              {technician.specialty || t('Lead Technician')}
+              {technician?.specialty || t('Lead Technician')}
             </p>
           </div>
-          {technician.rating ? (
+          {technician?.rating ? (
             <span className="font-mono text-xs font-semibold text-blue-ink" dir="ltr">
               ★ {technician.rating}
             </span>
@@ -567,7 +579,7 @@ function AssignmentPanel({ job, technician }: { job: JobRow; technician?: Techni
           waiting on an answer the office owes the technician. */}
       <AssignmentOfferPanel jobRef={job._id ?? job.id} />
 
-      <AssignTechnicianControl job={job} currentName={technician?.name} />
+      <AssignTechnicianControl job={job} currentName={technicianName} />
 
       <div className="grid grid-cols-2 gap-2.5">
         {/* Check-In Time is the record's own creation stamp. Est. Completion is
@@ -695,6 +707,7 @@ function CostSummary({
   invoice,
   className,
   heading,
+  job,
 }: {
   invoice?: InvoiceRow
   className?: string
@@ -702,8 +715,13 @@ function CostSummary({
    *  heading stays when there is no invoice, so the region says what it is
    *  and that it is empty rather than vanishing. */
   heading?: boolean
+  /** The card this summary belongs to, when the screen can raise an invoice
+   *  from it. */
+  job?: JobRow
 }) {
   const { t } = usePreferences()
+  const { can } = useSession()
+  const navigate = useNavigate()
   const title = heading ? (
     <h2 className="m-0 font-display text-title-md text-heading">{t('Totals')}</h2>
   ) : null
@@ -716,6 +734,22 @@ function CostSummary({
           icon="Receipt"
           title={t('Not invoiced yet')}
           description={t('Totals appear once this job card is invoiced.')}
+          /* P0-3: the honest way off this empty state is the draft that
+           * starts from this card's approved estimate — offered only to a role
+           * the server will accept, and refused with the DF-002 message until
+           * the card reaches delivery. This card is the one the workshop flow
+           * lands on, so without it the accountant could raise an invoice
+           * only by finding some other screen first. */
+          action={
+            can('invoices', 'c') && job ? (
+              <Button
+                size="sm"
+                onClick={() => navigate(`/invoice-create?job=${encodeURIComponent(job.id ?? job._id ?? '')}`)}
+              >
+                {t('Create invoice')}
+              </Button>
+            ) : undefined
+          }
         />
       </Card>
     )
