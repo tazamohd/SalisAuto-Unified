@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07",
+  "generatedAt": "2026-12-08",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -442,7 +442,7 @@
     {
       "path": "01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md",
       "section": "01_EXECUTIVE_STRATEGY",
-      "bytes": 9463,
+      "bytes": 9453,
       "lines": 86,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -871,7 +871,7 @@
     {
       "path": "14_SOLUTION_ARCHITECTURE/MASTER_ARCHITECTURE.md",
       "section": "14_SOLUTION_ARCHITECTURE",
-      "bytes": 14302,
+      "bytes": 14321,
       "lines": 133,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2268,7 +2268,7 @@
     {
       "path": "29_OPERATIONS_DEVOPS/DEPLOY_ROLLBACK_REHEARSAL.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 13192,
+      "bytes": 13172,
       "lines": 211,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2279,8 +2279,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/ENVIRONMENTS_AND_DEPLOYMENT.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 20469,
-      "lines": 207,
+      "bytes": 21705,
+      "lines": 223,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2345,8 +2345,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/PRODUCTION_SETUP_CHECKLIST.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 22921,
-      "lines": 419,
+      "bytes": 23428,
+      "lines": 431,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2367,7 +2367,7 @@
     {
       "path": "29_OPERATIONS_DEVOPS/RUNBOOK_INDEX.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 13576,
+      "bytes": 13574,
       "lines": 102,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2411,7 +2411,7 @@
     {
       "path": "30_RELEASE_CERTIFICATION/CUTOVER_EXECUTION_PACK.md",
       "section": "30_RELEASE_CERTIFICATION",
-      "bytes": 35552,
+      "bytes": 35750,
       "lines": 421,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3665,8 +3665,8 @@
     {
       "path": "DEPLOYMENT.md",
       "section": "(root)",
-      "bytes": 7031,
-      "lines": 175,
+      "bytes": 7351,
+      "lines": 178,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -9066,7 +9066,7 @@
     {
       "path": "salis/DEPLOYMENT_PROCEDURE.md",
       "section": "salis",
-      "bytes": 3411,
+      "bytes": 3426,
       "lines": 69,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9110,7 +9110,7 @@
     {
       "path": "salis/MIGRATION_CHECKS.md",
       "section": "salis",
-      "bytes": 1889,
+      "bytes": 1887,
       "lines": 50,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -9143,7 +9143,7 @@
     {
       "path": "salis/README.md",
       "section": "salis",
-      "bytes": 2383,
+      "bytes": 2381,
       "lines": 27,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

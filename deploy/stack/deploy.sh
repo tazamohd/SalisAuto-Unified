@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Runs ON THE VPS, from the checkout the deploy workflow just unpacked
-# (/opt/salis/staging/src). Also the manual redeploy:
+# ($ROOT/src; env.sh says where $ROOT is for each environment). Also the
+# manual redeploy:
 #
-#   bash /opt/salis/staging/src/deploy/staging/deploy.sh [revision-label]
+#   SALIS_ENV=stage bash /opt/salis/staging/src/deploy/stack/deploy.sh [revision-label]
 #
+# SALIS_ENV is stage (the default), delivery or production.
 # 1. Migrates the database with the GUARDED migrator (`npm run
 #    db:migrate:deploy`, server/scripts/deploy-migrate.ts): advisory lock,
 #    pg_dump backup first (kept in $ROOT/backups), distinct owner/app roles,
@@ -21,11 +23,10 @@
 # (mark-verified.sh, called by the workflow). See README.md section 6.
 set -euo pipefail
 
-ROOT="${SALIS_STAGING_ROOT:-/opt/salis/staging}"
-ENV_FILE="$ROOT/.env"
+. "$(dirname "$0")/env.sh"
 REVISION="${1:-unknown}"
 
-[ -f "$ENV_FILE" ] || { echo "missing $ENV_FILE — see deploy/staging/README.md" >&2; exit 1; }
+[ -f "$ENV_FILE" ] || { echo "missing $ENV_FILE — see deploy/stack/README.md" >&2; exit 1; }
 # The file holds database passwords and the JWT key.
 chmod 600 "$ENV_FILE"
 
@@ -41,11 +42,11 @@ compose config --quiet   # fails early, with a readable message, on a bad .env
 # match the server's major version — BACKUP_RESTORE_DRILL.md section 3).
 if [ -z "${PG_BIN:-}" ] && [ -d /usr/lib/postgresql/16/bin ]; then export PG_BIN=/usr/lib/postgresql/16/bin; fi
 for tool in node npm; do
-  command -v "$tool" >/dev/null 2>&1 || { echo "missing '$tool' on the VPS — see 'VPS prerequisites' in deploy/staging/README.md" >&2; exit 1; }
+  command -v "$tool" >/dev/null 2>&1 || { echo "missing '$tool' on the VPS — see 'VPS prerequisites' in deploy/stack/README.md" >&2; exit 1; }
 done
 for tool in pg_dump pg_restore; do
   if [ -n "${PG_BIN:-}" ]; then [ -x "$PG_BIN/$tool" ] || { echo "PG_BIN=$PG_BIN has no $tool" >&2; exit 1; }
-  else command -v "$tool" >/dev/null 2>&1 || { echo "missing '$tool' on the VPS (apt install postgresql-client-16) — see deploy/staging/README.md" >&2; exit 1; }
+  else command -v "$tool" >/dev/null 2>&1 || { echo "missing '$tool' on the VPS (apt install postgresql-client-16) — see deploy/stack/README.md" >&2; exit 1; }
   fi
 done
 [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 22 ] || { echo "node >= 22 required (found $(node -v))" >&2; exit 1; }
@@ -89,4 +90,4 @@ compose up -d --build --remove-orphans --wait --wait-timeout 300 || {
 
 echo "$REVISION" > "$ROOT/DEPLOYED_REVISION"
 docker image prune -f >/dev/null   # dangling layers only; tagged images stay
-echo "deployed $REVISION; api healthy (not yet externally verified — see mark-verified.sh)"
+echo "deployed $REVISION to $SALIS_ENV; api healthy (not yet externally verified — see mark-verified.sh)"

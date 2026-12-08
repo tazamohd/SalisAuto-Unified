@@ -185,7 +185,7 @@ export function inspectConnectionUrl(name, value) {
 
   const localHost = ['localhost', '127.0.0.1', '::1'].includes(parsed.hostname)
   if (facts.host && !localHost && !(parsed.searchParams.has('sslmode') || parsed.searchParams.has('ssl'))) {
-    notes.push('no sslmode parameter — a managed Postgres usually needs ?sslmode=require (deploy/staging/README.md §2)')
+    notes.push('no sslmode parameter — a managed Postgres usually needs ?sslmode=require (deploy/stack/README.md §2)')
   }
 
   return { name, status: issues.length === 0 ? 'PASS' : 'FAIL', facts, issues, notes }
@@ -361,7 +361,7 @@ function printCheck(report, mode) {
   if (failed > 0) {
     console.log('')
     console.log('Fix the failed value where it is stored (Settings > Secrets and variables > Actions, or the VPS .env), then run this again.')
-    console.log('See deploy/staging/CONFIGURATION_CHECKLIST.md for the full sequence.')
+    console.log('See deploy/stack/CONFIGURATION_CHECKLIST.md for the full sequence.')
   }
 }
 

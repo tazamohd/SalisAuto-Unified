@@ -1,0 +1,24 @@
+name: Deploy API to delivery
+
+# DELIVERY = client acceptance. Pushing a release-candidate tag deploys it:
+#
+#   git tag v1.4.0-rc.1 && git push origin v1.4.0-rc.1
+#
+# deploy-api.yml refuses a tag whose commit is not on main or has no green CI
+# run. The client tests on delivery; fixes go to main and get the next -rc tag.
+# When the client signs off, tag the same commit vX.Y.Z for production.
+on:
+  push:
+    tags: ['v*-rc.*']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/deploy-api.yml
+    with:
+      environment: delivery
+      ref: ${{ github.ref }}
+    secrets: inherit

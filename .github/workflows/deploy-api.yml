@@ -1,0 +1,238 @@
+name: Deploy API
+
+# The one deploy job for every environment. It ships the Fastify API
+# (server/, the contract, the generated tables) to that environment's host,
+# where deploy/stack/deploy.sh backs up the database, migrates, builds and
+# starts the stack; then it checks the API from outside over HTTPS and marks
+# the image as the rollback baseline. deploy/env/README.md explains the
+# environments; deploy/stack/README.md explains the host side.
+#
+# It does not decide WHEN to deploy. Three small workflows do, and call this one:
+#   deploy-api-stage.yml       stage       after green CI on main
+#   deploy-api-delivery.yml    delivery    release-candidate tag vX.Y.Z-rc.N
+#   deploy-api-production.yml  production  release tag vX.Y.Z (+ reviewer)
+# A manual run (Actions > Deploy API > Run workflow) deploys a chosen ref to a
+# chosen environment, under the same rules below; it is also how to roll back.
+#
+# Rules this job enforces before it touches a host:
+#   - delivery and production only deploy a commit that is on main and has a
+#     successful CI run, so a tag cannot ship untested code;
+#   - production only deploys a release tag vX.Y.Z, and only when the GitHub
+#     Environment `production` is marked as reviewed
+#     (variable PRODUCTION_REVIEW_REQUIRED=true, set once the reviewer rule is on).
+#
+# Configuration, per GitHub Environment (Settings > Environments > <name>):
+#   secrets   DEPLOY_SSH_HOST, DEPLOY_SSH_USER, DEPLOY_SSH_KEY,
+#             DEPLOY_SSH_PORT (optional), DEPLOY_SSH_KNOWN_HOSTS (recommended)
+#   variable  DEPLOY_API_DOMAIN  the API hostname, same as API_DOMAIN in the host's .env
+# Stage alone falls back to the older repository-level STAGING_SSH_* secrets
+# and the API_DOMAIN variable, so the existing staging host keeps deploying
+# until the `stage` environment has its own. Everything else (database URLs,
+# JWT_SECRET, ...) lives in the host's .env, never in GitHub.
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: stage, delivery or production
+        type: string
+        required: true
+      ref:
+        description: Commit, tag or branch to deploy
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where to deploy
+        type: choice
+        options: [stage, delivery, production]
+        required: true
+      ref:
+        description: Branch, tag or commit to deploy (production needs a vX.Y.Z tag)
+        default: main
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The GitHub Environment supplies this environment's secrets and, for
+    # production, holds the run until a reviewer approves it.
+    environment:
+      name: ${{ inputs.environment }}
+      url: https://${{ vars.DEPLOY_API_DOMAIN || (inputs.environment == 'stage' && vars.API_DOMAIN || '') }}/ready
+    # One deploy per environment at a time, never cancelled: killing a run half
+    # way through an image build or a migration would leave the host in a state
+    # nobody chose. A newer run waits. Stage keeps the old group name so a run
+    # of the retired workflow and a new one cannot overlap during the switch.
+    concurrency:
+      group: ${{ inputs.environment == 'stage' && 'deploy-api-staging' || format('deploy-api-{0}', inputs.environment) }}
+      cancel-in-progress: false
+    env:
+      SALIS_ENV: ${{ inputs.environment }}
+      API_DOMAIN: ${{ vars.DEPLOY_API_DOMAIN || (inputs.environment == 'stage' && vars.API_DOMAIN || '') }}
+      SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST || (inputs.environment == 'stage' && secrets.STAGING_SSH_HOST || '') }}
+      SSH_USER: ${{ secrets.DEPLOY_SSH_USER || (inputs.environment == 'stage' && secrets.STAGING_SSH_USER || '') }}
+      SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT || (inputs.environment == 'stage' && secrets.STAGING_SSH_PORT || '') || '22' }}
+      # Must match deploy/stack/env.sh: stage keeps its original folder.
+      REMOTE_ROOT: ${{ inputs.environment == 'stage' && '/opt/salis/staging' || format('/opt/salis/{0}', inputs.environment) }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Passed through `with:`, never interpolated into a shell script.
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Check this commit may go to this environment
+        env:
+          REF: ${{ inputs.ref }}
+          REVIEWED: ${{ vars.PRODUCTION_REVIEW_REQUIRED }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "$SALIS_ENV" in
+            stage|delivery|production) ;;
+            *) echo "::error::Unknown environment '$SALIS_ENV' (stage, delivery or production)"; exit 1 ;;
+          esac
+          sha="$(git rev-parse HEAD)"
+          echo "Deploying $REF ($sha) to $SALIS_ENV"
+          [ "$SALIS_ENV" = stage ] && exit 0
+
+          if [ "$SALIS_ENV" = production ]; then
+            # The ref must be a release tag by name, and that tag must point here.
+            tag="${REF#refs/tags/}"
+            if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Production deploys a release tag vX.Y.Z, not '$REF'."
+              exit 1
+            fi
+            [ "$(git rev-parse "refs/tags/$tag^{commit}")" = "$sha" ] \
+              || { echo "::error::Tag $tag does not point at $sha"; exit 1; }
+            if [ "$REVIEWED" != true ]; then
+              echo "::error::The production environment is not marked as reviewed. Add a required reviewer to Settings > Environments > production, then set its variable PRODUCTION_REVIEW_REQUIRED=true (deploy/env/README.md)."
+              exit 1
+            fi
+          fi
+
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$sha" FETCH_HEAD \
+            || { echo "::error::$sha is not on main. $SALIS_ENV only deploys commits that are on main."; exit 1; }
+
+          ok="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$sha&status=success&per_page=1" --jq '.total_count')"
+          [ "${ok:-0}" -gt 0 ] \
+            || { echo "::error::No successful CI run for $sha. Wait for CI on main to pass, then retry."; exit 1; }
+          echo "On main and CI passed."
+
+      - name: Check configuration
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY || (inputs.environment == 'stage' && secrets.STAGING_SSH_KEY || '') }}
+        run: |
+          missing=""
+          [ -n "$API_DOMAIN" ] || missing="$missing variable:DEPLOY_API_DOMAIN"
+          [ -n "$SSH_HOST" ]   || missing="$missing secret:DEPLOY_SSH_HOST"
+          [ -n "$SSH_USER" ]   || missing="$missing secret:DEPLOY_SSH_USER"
+          [ -n "$SSH_KEY" ]    || missing="$missing secret:DEPLOY_SSH_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::GitHub Environment '$SALIS_ENV' is missing:$missing — see deploy/env/README.md"
+            exit 1
+          fi
+
+      - name: Trust the host and load the deploy key
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY || (inputs.environment == 'stage' && secrets.STAGING_SSH_KEY || '') }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS || (inputs.environment == 'stage' && secrets.STAGING_SSH_KNOWN_HOSTS || '') }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          if [ -n "$KNOWN_HOSTS" ]; then
+            printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          elif [ "$SALIS_ENV" = production ]; then
+            echo "::error::Production needs DEPLOY_SSH_KNOWN_HOSTS (ssh-keyscan -p <port> <host>, taken from a machine you trust)."
+            exit 1
+          else
+            # Trust-on-first-use from the runner: better than disabling host
+            # checking, weaker than a pinned key. Set DEPLOY_SSH_KNOWN_HOSTS.
+            echo "::warning::DEPLOY_SSH_KNOWN_HOSTS is not set; trusting the host key seen now."
+            ssh-keyscan -T 10 -p "$SSH_PORT" "$SSH_HOST" > ~/.ssh/known_hosts
+            [ -s ~/.ssh/known_hosts ] || { echo "::error::ssh-keyscan returned no host key"; exit 1; }
+          fi
+          # StrictHostKeyChecking=yes: a changed host key fails the run loudly
+          # instead of deploying to whatever answers.
+          cat > ~/.ssh/config <<EOF
+          Host target
+            HostName $SSH_HOST
+            User $SSH_USER
+            Port $SSH_PORT
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            BatchMode yes
+            StrictHostKeyChecking yes
+            ServerAliveInterval 15
+            ServerAliveCountMax 8
+          EOF
+          ssh target 'docker compose version >/dev/null && echo "Host reachable; docker compose ok"'
+
+      # How the code reaches the host: a `git archive` of exactly the paths the
+      # image build needs, piped through ssh into `tar`. The host needs no git,
+      # no repository credentials and no clone, and the bytes built are the
+      # bytes CI tested. These paths are server/Dockerfile's COPY set plus the
+      # stack and .dockerignore.
+      - name: Ship the commit to the host
+        id: ship
+        run: |
+          sha="$(git rev-parse HEAD)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          git archive --format=tar "$sha" \
+            server packages/contract app/src/data/generated deploy/stack .dockerignore \
+            | ssh target "set -euo pipefail
+              rm -rf '$REMOTE_ROOT/src.new'
+              mkdir -p '$REMOTE_ROOT/src.new'
+              tar -x -C '$REMOTE_ROOT/src.new'
+              rm -rf '$REMOTE_ROOT/src'
+              mv '$REMOTE_ROOT/src.new' '$REMOTE_ROOT/src'"
+
+      - name: Back up, migrate, build and start
+        env:
+          SHA: ${{ steps.ship.outputs.sha }}
+        run: ssh target "SALIS_ENV='$SALIS_ENV' bash '$REMOTE_ROOT/src/deploy/stack/deploy.sh' '$SHA'"
+
+      # The full path, from outside: DNS -> TLS (Caddy; the first deploy waits
+      # for the certificate) -> proxy -> api -> database. No real credentials:
+      # the login probe uses an address that cannot exist and must be refused
+      # with the API's own structured 401, which a proxy error page or a
+      # misrouted request could not produce.
+      - name: Verify over HTTPS
+        run: |
+          curl --fail --silent --show-error --max-time 15 \
+            --retry 12 --retry-delay 10 --retry-all-errors \
+            --output ready.json "https://$API_DOMAIN/ready"
+          cat ready.json; echo
+          jq -e '.status == "ready"' ready.json
+
+          code="$(curl --silent --show-error --max-time 15 --output login.json --write-out '%{http_code}' \
+            -X POST "https://$API_DOMAIN/api/v1/auth/login" \
+            -H 'content-type: application/json' \
+            --data '{"email":"deploy-probe@invalid.example","password":"not-a-real-password"}')"
+          cat login.json; echo
+          [ "$code" = "401" ] || { echo "::error::login probe returned HTTP $code, expected 401"; exit 1; }
+          jq -e '.error.code == "unauthenticated"' login.json
+
+      # Only now does this image become the rollback baseline. A deploy that
+      # got through /ready but failed the checks above never gets here, so a
+      # re-run cannot overwrite the last known-good image.
+      - name: Mark the image verified (rollback baseline)
+        env:
+          SHA: ${{ steps.ship.outputs.sha }}
+        run: ssh target "SALIS_ENV='$SALIS_ENV' bash '$REMOTE_ROOT/src/deploy/stack/mark-verified.sh' '$SHA'"
+
+      - name: Show the failure on the host
+        if: failure() && steps.ship.outcome == 'success'
+        run: |
+          ssh target "set -a; SALIS_ENV='$SALIS_ENV'; . '$REMOTE_ROOT/src/deploy/stack/env.sh'; set +a
+            cd '$REMOTE_ROOT/src/deploy/stack'
+            docker compose --env-file \"\$ENV_FILE\" ps
+            docker compose --env-file \"\$ENV_FILE\" logs --tail 60 api proxy" || true

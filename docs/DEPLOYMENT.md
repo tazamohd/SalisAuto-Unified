@@ -11,10 +11,13 @@
 
 Related: [Operations](OPERATIONS.md) · [Database](DATABASE.md) · [Backup and Restore](BACKUP_RESTORE.md) · [Disaster Recovery](DISASTER_RECOVERY.md)
 
-> **Read this first.** The committed deployment artifacts cover the **frontend
-> only**. There is no committed manifest that deploys the Fastify API or
-> provisions PostgreSQL. That is a release blocker, recorded in §5, not an
-> omission from this document.
+> **Read this first.** This document covers the **frontend**. The Fastify API
+> is deployed by `deploy/stack/` and `.github/workflows/deploy-api.yml` to three
+> environments (stage, delivery, production), described in
+> [`deploy/env/README.md`](../deploy/env/README.md) and
+> [`deploy/stack/README.md`](../deploy/stack/README.md). That path is written
+> but has no successful run recorded, and nothing provisions PostgreSQL; both
+> are recorded in §5.
 
 ---
 
@@ -23,7 +26,7 @@ Related: [Operations](OPERATIONS.md) · [Database](DATABASE.md) · [Backup and R
 | Unit | Path | Committed deployment artifact |
 |------|------|-------------------------------|
 | Web app (SPA) | `app/` | Yes — Vercel (production), GitHub Pages mirror, Docker image |
-| API server | `server/` | **No** |
+| API server | `server/` | `server/Dockerfile` + `deploy/stack/` (written, never run successfully) |
 | Shared contract | `packages/contract/` | Library, not deployed |
 | Marketing site | `sites/` | Not covered here |
 | Mobile shells | `app/android`, `app/ios` | Capacitor, built locally |
@@ -148,10 +151,10 @@ something that runs:
 
 | Blocker | Why it blocks |
 |---------|---------------|
-| No API deployment manifest | The API cannot be deployed reproducibly |
+| API deployment written but never run successfully | There is no evidence the API deploys |
 | No database provisioning manifest | Environment parity is unverifiable |
-| No environment promotion path documented | Staging and production are not distinguished |
-| No rollback procedure | Recovery from a bad release is improvised |
+| Promotion path (stage → delivery → production) written, not exercised | No release has gone through it |
+| Rollback (`deploy/stack/rollback.sh`) never exercised on a real host | Recovery is unproven |
 | No backup/restore drill result | See [Backup and Restore](BACKUP_RESTORE.md) |
 
 Per the release policy, a release is forbidden while a critical golden path is

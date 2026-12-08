@@ -11,9 +11,9 @@ nothing here authorises a production action.
 
 | # | Procedure | Mechanised by | Rehearsed by |
 |---|---|---|---|
-| 1 | Cutover / deploy (staging shape) | `deploy/staging/deploy.sh` + `.github/workflows/deploy-api-staging.yml` (guarded migrator first, build+start second, external verification third, `mark-verified.sh` last) | rehearsal phases A–B |
-| 2 | Schema compatibility (can the old code run on the new schema?) | `server/scripts/check-schema-compat.mjs` (static, per release range) + `deploy/staging/rollback.sh` refuses to roll back without its verdict | static verdict + phase C (live boot of the previous code on the migrated schema) |
-| 3 | Application rollback | `deploy/staging/rollback.sh` (guarded, logged) + `mark-verified.sh` keeping `:verified` / `:previous` | phase E, first half |
+| 1 | Cutover / deploy (staging shape) | `deploy/stack/deploy.sh` + `.github/workflows/deploy-api.yml` (guarded migrator first, build+start second, external verification third, `mark-verified.sh` last) | rehearsal phases A–B |
+| 2 | Schema compatibility (can the old code run on the new schema?) | `server/scripts/check-schema-compat.mjs` (static, per release range) + `deploy/stack/rollback.sh` refuses to roll back without its verdict | static verdict + phase C (live boot of the previous code on the migrated schema) |
+| 3 | Application rollback | `deploy/stack/rollback.sh` (guarded, logged) + `mark-verified.sh` keeping `:verified` / `:previous` | phase E, first half |
 | 4 | Recovery decision + the destructive restore | §4 decision tree below; the restore itself is `BACKUP_RESTORE_DRILL.md` §8's mechanism, gated on the owner **[H]** | phase E, second half |
 
 Run the rehearsal any time the deploy path or a migration range changes:
@@ -27,7 +27,7 @@ cd server && npm run ops:deploy-rehearsal -- --self-hosted   # throwaway Postgre
 ## 1. Cutover / deploy (staging shape)
 
 The staging deploy is already ordered so a failure cannot half-apply (README
-[`deploy/staging/README.md`](../../deploy/staging/README.md) §"Migrations are
+[`deploy/stack/README.md`](../../deploy/stack/README.md) §"Migrations are
 not run by the api container"):
 
 1. **Migrate first, guarded** — `deploy.sh` runs `npm run db:migrate:deploy`
@@ -103,7 +103,7 @@ would miss write-path breakage; writing alone would miss read-path breakage.
 ## 3. Application rollback (staging)
 
 ```bash
-bash /opt/salis/staging/src/deploy/staging/rollback.sh \
+bash /opt/salis/staging/src/deploy/stack/rollback.sh \
   --reason "symptom, and the check that failed" \
   --to verified            # or: previous, when verified itself is the bad one
 ```

@@ -1,24 +1,31 @@
-# SALIS AUTO staging API on a single VPS: the MVP-02 server image behind Caddy,
-# which terminates TLS (automatic Let's Encrypt certificate) for API_DOMAIN.
+# SALIS AUTO API on a single VPS, for any of the three environments (stage,
+# delivery, production): the server image behind Caddy, which terminates TLS
+# (automatic Let's Encrypt certificate) for API_DOMAIN.
 #
-#   docker compose --env-file /opt/salis/staging/.env \
-#     -f deploy/staging/docker-compose.yml up -d --build --wait
+# Run it through deploy.sh / rollback.sh / mark-verified.sh, which source
+# env.sh and so set the project name, image tag and .env path for the
+# environment in SALIS_ENV. By hand, the same thing is:
 #
-# That is the last step of what .github/workflows/deploy-api-staging.yml runs
-# (through deploy/staging/deploy.sh, which first runs the guarded migrator on
-# the host: the container itself does not migrate). README.md is the runbook.
+#   cd deploy/stack && SALIS_ENV=stage sh -c '. ./env.sh && \
+#     docker compose --env-file "$ENV_FILE" -f docker-compose.yml up -d --build --wait'
 #
-# ONE file feeds everything. /opt/salis/staging/.env lives on the VPS, outside
+# Unset, every name falls back to the staging one, so a plain
+# `docker compose -f docker-compose.yml ...` still addresses the staging stack.
+# .github/workflows/deploy-api.yml runs deploy.sh, which first runs the guarded
+# migrator on the host: the container itself does not migrate. README.md is
+# the runbook.
+#
+# ONE file feeds everything. $ROOT/.env (e.g. /opt/salis/staging/.env) lives on the VPS, outside
 # the repository, and is never committed. Passing it with --env-file makes
 # API_DOMAIN available to this file's ${...} substitutions; `env_file:` below
 # hands the same variables to the api container, where server/src/env.ts reads
 # them. Setting SALIS_ENV_FILE points `env_file:` somewhere else (useful only
 # for trying this file out away from a VPS).
 #
-# The database is NOT part of this stack: staging points at an external,
+# The database is NOT part of this stack: each environment points at an external,
 # owner-provisioned PostgreSQL 16. If it must live on the same VPS, uncomment
 # the `postgres` block at the bottom and the profile it names.
-name: salis-staging
+name: ${SALIS_COMPOSE_PROJECT:-salis-staging}
 
 services:
   api:
@@ -29,7 +36,7 @@ services:
       dockerfile: server/Dockerfile
     # A stable tag so mark-verified.sh can keep rollback images as `:verified`
     # / `:previous` and a rollback is `docker tag` + `up --no-build` (README.md).
-    image: salis-api:staging
+    image: ${SALIS_API_IMAGE:-salis-api:staging}
     init: true
     restart: unless-stopped
     env_file: ${SALIS_ENV_FILE:-/opt/salis/staging/.env}
@@ -58,6 +65,9 @@ services:
       # data, so deploy.sh runs the guarded migrator (`db:migrate:deploy`:
       # backup, advisory lock, distinct roles, RLS verification) before `up`.
       SALIS_SKIP_MIGRATE: "true"
+      # Which environment this is (server/src/env.ts APP_ENV). Pinned from the
+      # deploy scripts' SALIS_ENV so the api and the host can never disagree.
+      APP_ENV: ${SALIS_ENV:-stage}
     volumes:
       # Inspection photos and documents. Named volume => survives rebuilds and
       # `down`; back it up with the database (see docs/BACKUP_RESTORE.md).
@@ -87,7 +97,7 @@ services:
       - "443:443"
       - "443:443/udp" # HTTP/3
     environment:
-      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in /opt/salis/staging/.env}
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in the environment's .env}
     configs:
       - source: caddyfile
         target: /etc/caddy/Caddyfile

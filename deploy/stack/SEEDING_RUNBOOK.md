@@ -54,7 +54,7 @@ in each workflow validates the shape of everything before any staging write.
 
 ## Step 3 — three dispatches, in this order
 
-1. **Deploy API to staging VPS** (ref `main`). Re-establishes which commit
+1. **Deploy API** (environment `stage`, ref `main`). Re-establishes which commit
    staging serves; the last verified deploy was 2026-11-19 and the served
    commit could not be confirmed from outside since.
 2. **Staging DB setup (MVP-03)** (ref `main`). Journal-driven migration, then —

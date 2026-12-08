@@ -28,7 +28,7 @@ Current state, so a reader does not mistake preparation for completion:
 | This checklist | **Prepared.** Not executed: no secret can be read from an agent session. |
 | `staging-db-setup.yml` (MVP-03) | Committed (`5e2d99c7e`, 2026-10-14). **No successful run is recorded anywhere in the tree**; DEF-092 says every run since 2026-10-14 failed at connectivity. |
 | `staging-uat-tenant.yml` (MVP-09) | Committed (`3d4531d29`, 2026-10-14). Cannot pass its own `Config present` guard until `STAGING_UAT_PASSWORD` exists. |
-| Cross-origin CSP (`deploy/staging/README.md` §7 calls this "MVP-05") | **Not implemented**: `app/security-headers.mjs:77` still ships `connect-src 'self'`. The queue's MVP-05 is a different task (CI and branch protection), so the README's label collides. See §9. |
+| Cross-origin CSP (`deploy/stack/README.md` §7 calls this "MVP-05") | **Not implemented**: `app/security-headers.mjs:77` still ships `connect-src 'self'`. The queue's MVP-05 is a different task (CI and branch protection), so the README's label collides. See §9. |
 | GitHub Actions dispatch (DEF-091) | Still failing to start with `startup_failure` since 2026-10-20 (rechecked 2026-10-27, PRIORITY-01): a push of `3bb443530` to `mvp-06/staging-config` produced CI run `40417636470` with zero jobs plus an anonymous `BuildFailed` run `40417638156`, both `startup_failure`; the `BuildFailed` record is workflow id `390288753`, state `deleted`. Re-check before dispatching: if the run fails to start, this is DEF-091, not this checklist. The support package is `docs/29_OPERATIONS_DEVOPS/GITHUB_ACTIONS_OUTAGE_DEF-091.md` (2026-10-27 recheck section added). |
 
 ---
@@ -134,7 +134,7 @@ Settings → Secrets and variables → Actions → **Secrets**:
 | `STAGING_DATABASE_URL` | **Update** with the complete string (different role, different value). |
 | `STAGING_UAT_PASSWORD` | **New** secret, 12–200 characters. |
 | `STAGING_DEMO_PASSWORD` | Leave unset unless a supervised pilot needs demo logins. |
-| `STAGING_SSH_*`, `API_DOMAIN` | Only when the VPS API deploy is used; see `deploy/staging/README.md` §3. |
+| `STAGING_SSH_*`, `API_DOMAIN` | Only when the VPS API deploy is used; see `deploy/stack/README.md` §3. |
 
 Update both URLs in the same sitting. GitHub masks values in logs, but the workflows are written to print names and booleans only; if a line would ever contain a value, do not copy it into the evidence.
 
@@ -202,13 +202,13 @@ Actions → **Staging UAT tenant (MVP-09)** → Run workflow. Inputs: `slug` (de
 | Prove the tenant admin can log in | Two `ok … 200, accessToken …` lines, with and without `orgSlug` | The UAT admin can sign in through the real endpoint. |
 | Evidence summary | The run's own four lines | The run's record. |
 
-The login proof is `curl`, not a browser. A browser app on a **different origin** still cannot call this API until the cross-origin CSP is widened (the item `deploy/staging/README.md` §7 labels "MVP-05") or the app is served same-origin through a proxy (§9). UAT over a browser needs one of those; the workflow's proof does not.
+The login proof is `curl`, not a browser. A browser app on a **different origin** still cannot call this API until the cross-origin CSP is widened (the item `deploy/stack/README.md` §7 labels "MVP-05") or the app is served same-origin through a proxy (§9). UAT over a browser needs one of those; the workflow's proof does not.
 
 ---
 
 ## 9. Known boundary: the cross-origin CSP
 
-`app/security-headers.mjs:77` sets `connect-src 'self'`. A browser app served from another origin will refuse every call to the staging API **regardless of CORS**, until that directive names the API origin and `npm run gen:headers` regenerates the deploy files. `deploy/staging/README.md` §7 records both paths:
+`app/security-headers.mjs:77` sets `connect-src 'self'`. A browser app served from another origin will refuse every call to the staging API **regardless of CORS**, until that directive names the API origin and `npm run gen:headers` regenerates the deploy files. `deploy/stack/README.md` §7 records both paths:
 
 - same-origin through a proxy (what the repository does today) — no CSP change, leave `CORS_ORIGINS` empty;
 - cross-origin after regenerating the CSP — **not done**. The README calls this item "MVP-05"; the queue's MVP-05 is the CI and branch-protection task, so the two labels are not the same work.
@@ -281,6 +281,6 @@ Close DEF-092 only when all four close conditions hold and this record exists. D
 | `tools/staging/staging-config-check.test.mjs` | 18 `node:test` cases, including the DEF-092 shape and a no-value-in-output assertion. |
 | `.github/workflows/staging-db-setup.yml` | MVP-03; now runs the shape check and the extended app-role checks. |
 | `.github/workflows/staging-uat-tenant.yml` | MVP-09; now runs the shape and UAT-password check. |
-| `deploy/staging/README.md` | VPS `.env`, GitHub secrets and first deploy. |
+| `deploy/stack/README.md` | VPS `.env`, GitHub secrets and first deploy. |
 | `project-control/DEFECTS.json` | DEF-092 (this work) and DEF-091 (Actions dispatch). |
 | `project-control/completion/evidence/MVP-06.md` | The evidence record and the current outcome. |

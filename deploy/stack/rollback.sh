@@ -3,13 +3,14 @@
 # command instead of four copy-pasted lines an incident responder must get
 # right at 2am:
 #
-#   bash /opt/salis/staging/src/deploy/staging/rollback.sh \
+#   SALIS_ENV=stage bash /opt/salis/staging/src/deploy/stack/rollback.sh \
 #     --reason "login 500s after 3a1b2c; verified image serves fine" \
 #     --to verified
 #
 # What it does:
-#   1. re-tags salis-api:<verified|previous> as salis-api:staging (the tag
-#      compose runs) and restarts the api with --no-build --wait;
+#   1. re-tags <image>:<verified|previous> as the tag compose runs (env.sh
+#      names both per environment; for stage, salis-api:verified ->
+#      salis-api:staging) and restarts the api with --no-build --wait;
 #   2. waits for the healthcheck, prints the state;
 #   3. appends one JSON line to $ROOT/ROLLBACK_LOG — the versioned record of
 #      who rolled what back to which image, and why;
@@ -39,9 +40,7 @@
 #   --dry-run                check everything, tag and restart nothing
 set -euo pipefail
 
-ROOT="${SALIS_STAGING_ROOT:-/opt/salis/staging}"
-ENV_FILE="$ROOT/.env"
-SRC="$ROOT/src"
+SRC=""
 TO="verified"
 REASON=""
 PREV_SERVER_DIR=""
@@ -61,24 +60,27 @@ while [ $# -gt 0 ]; do
 done
 
 [ "$TO" = "verified" ] || [ "$TO" = "previous" ] || die "--to must be 'verified' or 'previous'"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/env.sh"
+SRC="$ROOT/src"
 [ -n "$REASON" ] || die "a --reason is required: the rollback log is evidence, not decoration"
-[ -f "$ENV_FILE" ] || die "missing $ENV_FILE — see deploy/staging/README.md"
+[ -f "$ENV_FILE" ] || die "missing $ENV_FILE — see deploy/stack/README.md"
 cd "$(dirname "$0")"
 compose() { docker compose --env-file "$ENV_FILE" -f docker-compose.yml "$@"; }
 compose config --quiet || die "compose cannot read the stack configuration"
 
 # ── the rollback target must exist, and must not be what is already running ──
-target_id="$(docker image inspect -f '{{.Id}}' "salis-api:$TO" 2>/dev/null || true)"
-[ -n "$target_id" ] || die "salis-api:$TO does not exist on this host — no verified image to roll back to"
+target_id="$(docker image inspect -f '{{.Id}}' "$SALIS_IMAGE_REPO:$TO" 2>/dev/null || true)"
+[ -n "$target_id" ] || die "$SALIS_IMAGE_REPO:$TO does not exist on this host — no verified image to roll back to"
 if [ "$TO" = "previous" ]; then
-  docker image inspect salis-api:verified >/dev/null 2>&1 || \
-    die "--to previous makes no sense without salis-api:verified (the chain is broken)"
+  docker image inspect "$SALIS_IMAGE_REPO:verified" >/dev/null 2>&1 || \
+    die "--to previous makes no sense without $SALIS_IMAGE_REPO:verified (the chain is broken)"
 fi
 cid="$(compose ps -q api 2>/dev/null || true)"
 [ -n "$cid" ] || die "no running api container — the stack is down, this is a recovery, not a rollback"
 running_id="$(docker inspect -f '{{.Image}}' "$cid")"
 [ "$running_id" = "$target_id" ] && \
-  die "the api is already running salis-api:$TO — rolling back onto it would change nothing. If $TO is the broken image, the target is the OTHER tag (README section 6)."
+  die "the api is already running $SALIS_IMAGE_REPO:$TO — rolling back onto it would change nothing. If $TO is the broken image, the target is the OTHER tag (README section 6)."
 
 # ── schema compatibility: the older code must run on the newer schema ───────
 # Migrations only move forward, so the rolled-back image will face the schema
@@ -106,13 +108,13 @@ elif [ "$TO" = "previous" ] && [ -f "$ROOT/PREVIOUS_REVISION" ]; then
   target_rev="$(cat "$ROOT/PREVIOUS_REVISION")"
 fi
 
-echo "rollback salis-api:$TO (image ${target_id%%:*} truncated; revision $target_rev) over $deployed_rev"
+echo "rollback $SALIS_IMAGE_REPO:$TO (image ${target_id%%:*} truncated; revision $target_rev) over $deployed_rev"
 if [ "$DRY_RUN" = "1" ]; then
   echo "dry run: checks passed; nothing tagged, nothing restarted"
   exit 0
 fi
 
-docker tag "salis-api:$TO" salis-api:staging
+docker tag "$SALIS_IMAGE_REPO:$TO" "$SALIS_API_IMAGE"
 compose up -d --no-build --remove-orphans --wait --wait-timeout 300 || {
   echo "rollback FAILED — api did not become healthy on $TO. Last logs:" >&2
   compose logs --tail 80 api >&2 || true
@@ -123,5 +125,5 @@ now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 operator="${SUDO_USER:-${USER:-unknown}}"
 printf '%s\n' "{\"at\":\"$now\",\"from\":\"$deployed_rev\",\"toTag\":\"$TO\",\"toImage\":\"$target_id\",\"toRevision\":\"$target_rev\",\"reason\":\"$REASON\",\"compat\":\"$compat_evidence\",\"operator\":\"$operator\"}" >> "$ROOT/ROLLBACK_LOG"
 printf 'rollback:%s:%s\n' "$TO" "$target_rev" > "$ROOT/DEPLOYED_REVISION"
-echo "rolled back to salis-api:$TO ($target_rev); api healthy"
+echo "rolled back to $SALIS_IMAGE_REPO:$TO ($target_rev); api healthy"
 echo "next: run the external HTTPS verification (README section 4 step 2's checks) before treating it as the new baseline"

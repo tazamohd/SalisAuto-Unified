@@ -9,14 +9,14 @@ procedure; the linked documents are normative.
 
 | Unit | Path | How it deploys |
 | --- | --- | --- |
-| API server | `server/` | `deploy-api-staging.yml` → `deploy/staging/deploy.sh` on the VPS (Docker, Caddy TLS, external PostgreSQL 16) |
+| API server | `server/` | `deploy-api.yml` (via `deploy-api-stage.yml`) → `deploy/stack/deploy.sh` on the VPS (Docker, Caddy TLS, external PostgreSQL 16) |
 | Web app (SPA) | `app/` | Vercel (production), GitHub Pages mirror, Docker image |
 | Shared contract | `packages/contract/` | Library — built into both, never deployed alone |
 | Marketing site | `sites/` | `site.yml` / `deploy-hostinger.yml` |
 
 ## 2. API deploy, step by step (staging VPS)
 
-Normative source: [`deploy/staging/README.md`](../../deploy/staging/README.md).
+Normative source: [`deploy/stack/README.md`](../../deploy/stack/README.md).
 
 1. **Trigger.** Automatic after the `CI` workflow finishes **green on `main`**
    (only if the repository variable `STAGING_AUTO_DEPLOY=true`), deploying
