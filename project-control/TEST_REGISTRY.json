@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05",
+  "generatedAt": "2026-12-08",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1079,
-    "cases": 10559,
+    "suites": 1080,
+    "cases": 10565,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7759,
+      "UNIT_OR_API": 7765,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -576,7 +576,7 @@
         "customer portal dashboard loads with the active job and the garage",
         "customer portal booking page loads",
         "customer app home loads with welcome and quick actions",
-        "customer app garage loads and says who registers a vehicle",
+        "customer app garage loads and points at where a car is added",
         "customer app appointments loads",
         "customer app service tracking loads",
         "customer app wallet names the missing balance instead of inventing one",
@@ -15631,6 +15631,8 @@
         "renders the job card named in the query string, not the first row",
         "shows the six-stage rail with the record’s own stage marked",
         "says the job card is not invoiced instead of showing a total it never got",
+        "offers the invoice draft to a role the server will accept, carrying the card",
+        "withholds the invoice draft from a role without the grant",
         "offers a route back when the id matches no record",
         "redacts the customer’s contact line for a role that may not see it",
         "keeps the job code and the plate pinned LTR under an RTL page",
@@ -15640,7 +15642,7 @@
         "shows the server’s live estimate in the Est. Completion cell",
         "says the work is paused instead of a time the server has withdrawn"
       ],
-      "caseCount": 11,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -15649,11 +15651,17 @@
         },
         {
           "method": null,
+          "path": "/invoice-create",
+          "norm": "invoice-create"
+        },
+        {
+          "method": null,
           "path": "/job-cards",
           "norm": "job-cards"
         }
       ],
       "touchesRoles": [
+        "accountant",
         "technician",
         "owner"
       ]
@@ -16022,6 +16030,34 @@
       "touchesRoles": [
         "owner",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-STAGE-GRANTS-TEST-TSX",
+      "file": "app/tests/component/workshop-stage-grants.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "completing a check-in"
+      ],
+      "cases": [
+        "is offered to the front desk, whose grant is `c` and nothing more",
+        "is offered to a technician, whose `e` carries it as it always did",
+        "is not offered to the front desk on a card already past check-in",
+        "is not offered to the QC inspector, who holds `a` without `e`"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk",
+        "technician",
+        "qc"
       ]
     },
     {
