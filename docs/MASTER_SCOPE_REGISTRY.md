@@ -33,8 +33,8 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | rtl hazards | 0 |
 | golden paths | 23 |
 | golden paths measured | yes |
-| golden paths passing | 23 |
-| golden paths failing | 0 |
+| golden paths passing | 18 |
+| golden paths failing | 5 |
 | golden paths unwritten | 0 |
 | crud create | 74 |
 | crud read | 234 |
@@ -42,7 +42,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | crud delete | 47 |
 | unregistered designs | 0 |
 | orphan screen files | 0 |
-| production ready | 363 |
+| production ready | 374 |
 
 ## By surface
 

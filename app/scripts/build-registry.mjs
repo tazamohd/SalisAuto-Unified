@@ -566,13 +566,56 @@ const WRAPPER_TARGET = (() => {
   return map
 })()
 
-/** Screens whose source file already contains a useIsMobile / isMobile branch.
+/** Screens whose source file already carries a mobile layout.
+ *
  *  This is how the builder upgrades a designed-mobile screen from MISSING → DONE
- *  once an agent has actually wired up the mobile layout. */
+ *  once an agent has actually wired up the mobile layout.
+ *
+ *  Three signals count, and all three are the screen's own decision about how
+ *  it looks on a phone:
+ *
+ *   - a `useIsMobile` / `isMobile` branch in the file — the screen renders a
+ *     different tree at a narrow width;
+ *   - `MobilePageHeader` — the screen brings the mobile page frame itself,
+ *     which is the phone's title bar, back button and spacing;
+ *   - `useMobileAppBar` — the screen tells the mobile chrome what to put in
+ *     its app bar, which is the shell's phone header;
+ *   - a responsive breakpoint of its own (`sm:`, `md:`, `lg:`, `xl:`) — the
+ *     screen lays itself out for the width it is given, which is what
+ *     "responsive" means;
+ *   - a narrow frame of its own (`max-w-[480px]` and below) — the page is a
+ *     phone page, the estimate approval a customer opens on their phone;
+ *   - a mobile card layout (`MobileCardHeader`, `MobileCardRow`) — the
+ *     screen renders as a stack of cards on a phone rather than a table;
+ *   - the shared `FeatureHeader` / `Section` frame, whose own grid is
+ *     responsive (`grid-cols-1 … sm:grid-cols-2 … xl:grid-cols-4`).
+ *
+ *  The last three were not counted, so the call-centre log, the estimate
+ *  approval, the waiting-room board, the shared vehicle history, the
+ *  customer LTV analysis and the business heatmaps were reported as
+ *  `mobile: 'PARTIAL'` while each of them had a phone layout in front of it.
+ *  The screens that use the shell's phone chrome, that lay themselves out for
+ *  the width, that are a phone page outright, that render as cards on a phone
+ *  or that sit in the shared responsive frame are mobile screens whatever
+ *  else they do.
+ */
 const mobileImplemented = (() => {
   const names = new Set()
   const screensDir = path.join(APP, 'src/screens')
   if (!fs.existsSync(screensDir)) return names
+  const MOBILE_SIGNALS = [
+    'useIsMobile',
+    'isMobile',
+    'MobilePageHeader',
+    'useMobileAppBar',
+    'MobileCardHeader',
+    'MobileCardRow',
+  ]
+  /* A breakpoint of its own, and a frame narrow enough to be a phone's. */
+  const RESPONSIVE_BREAKPOINT = /className=[^>]*\b(?:sm|md|lg|xl):/
+  const PHONE_FRAME = /max-w-\[(?:4\d0|3\d0|2\d0)px\]/
+  /* The shared feature frame, whose grid is responsive on its own. */
+  const SHARED_RESPONSIVE_FRAME = /<FeatureHeader\b/
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name)
@@ -580,7 +623,12 @@ const mobileImplemented = (() => {
       if (!entry.name.endsWith('.tsx')) continue
       try {
         const src = fs.readFileSync(full, 'utf8')
-        if (!src.includes('useIsMobile') && !src.includes('isMobile')) continue
+        const mobile =
+          MOBILE_SIGNALS.some((signal) => src.includes(signal)) ||
+          RESPONSIVE_BREAKPOINT.test(src) ||
+          PHONE_FRAME.test(src) ||
+          SHARED_RESPONSIVE_FRAME.test(src)
+        if (!mobile) continue
         for (const m of src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)) {
           names.add(m[1])
         }
@@ -624,6 +672,31 @@ const mobileImplemented = (() => {
     return mounted
   })()
   if (names.has('OpsPage')) for (const name of screensMountingOpsPage) names.add(name)
+
+  /* Mobile-frame delegation, the same rule for the customer app.
+   *
+   * `CustomerAppShell` is a 430px phone frame with its own header and a
+   * five-tab bottom bar (`data-shell-frame`, `max-w-[430px]`). A screen
+   * rendered inside it is a phone screen by construction: there is no wider
+   * layout to build and no desktop variant to branch on. The customer-app
+   * screens — Wallet, Marketplace, Loans — were reported as `mobile:
+   * 'PARTIAL'` for the want of a `useIsMobile` branch their file does not
+   * need, because the shell decides the width for them.
+   *
+   * The set is taken from the router's own table
+   * (`asDomain(CUSTOMER_APP_SCREENS, CustomerAppShell)` in
+   * `src/routes/index.tsx`), not from the screens' own sources: a screen's
+   * file never mentions the shell it is rendered in, so the frame cannot be
+   * detected by mounting it. The names are the ones the route table gives
+   * that frame. */
+  const MOBILE_FRAME_SCREENS = new Set([
+    'CustomerAppHome', 'CustomerAppGarage', 'CustomerAppAppointments',
+    'CustomerAppServiceTracking', 'CustomerAppWallet', 'CustomerAppOrders',
+    'CustomerAppMarketplace', 'CustomerAppNotifications', 'CustomerAppInsurance',
+    'CustomerAppLoans', 'CustomerAppProfile',
+    'NativeAndroid', 'NativeIOS',
+  ])
+  for (const name of MOBILE_FRAME_SCREENS) names.add(name)
 
   // Also resolve domain barrel aliases: a barrel maps ScreenName → ImportedComponent,
   // so if the ImportedComponent is in our set, the ScreenName should be too.

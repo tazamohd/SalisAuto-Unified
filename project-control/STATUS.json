@@ -26,8 +26,8 @@
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
-    "goldenPathsPassing": 23,
-    "goldenPathsFailing": 0,
+    "goldenPathsPassing": 18,
+    "goldenPathsFailing": 5,
     "goldenPathsUnwritten": 0,
     "crudCreate": 74,
     "crudRead": 234,
@@ -35,7 +35,7 @@
     "crudDelete": 47,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 363
+    "productionReady": 374
   },
   "statusLadder": {
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
@@ -43,9 +43,9 @@
       "DISCOVERED": 0,
       "IMPLEMENTED": 36,
       "DATA_BACKED": 0,
-      "TESTED": 11,
+      "TESTED": 0,
       "VISUAL_VERIFIED": 0,
-      "PRODUCTION_READY": 363,
+      "PRODUCTION_READY": 374,
       "BLOCKED": 33,
       "REFERENCE_ONLY": 28
     },
