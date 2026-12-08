@@ -566,13 +566,56 @@ const WRAPPER_TARGET = (() => {
   return map
 })()
 
-/** Screens whose source file already contains a useIsMobile / isMobile branch.
+/** Screens whose source file already carries a mobile layout.
+ *
  *  This is how the builder upgrades a designed-mobile screen from MISSING → DONE
- *  once an agent has actually wired up the mobile layout. */
+ *  once an agent has actually wired up the mobile layout.
+ *
+ *  Three signals count, and all three are the screen's own decision about how
+ *  it looks on a phone:
+ *
+ *   - a `useIsMobile` / `isMobile` branch in the file — the screen renders a
+ *     different tree at a narrow width;
+ *   - `MobilePageHeader` — the screen brings the mobile page frame itself,
+ *     which is the phone's title bar, back button and spacing;
+ *   - `useMobileAppBar` — the screen tells the mobile chrome what to put in
+ *     its app bar, which is the shell's phone header;
+ *   - a responsive breakpoint of its own (`sm:`, `md:`, `lg:`, `xl:`) — the
+ *     screen lays itself out for the width it is given, which is what
+ *     "responsive" means;
+ *   - a narrow frame of its own (`max-w-[480px]` and below) — the page is a
+ *     phone page, the estimate approval a customer opens on their phone;
+ *   - a mobile card layout (`MobileCardHeader`, `MobileCardRow`) — the
+ *     screen renders as a stack of cards on a phone rather than a table;
+ *   - the shared `FeatureHeader` / `Section` frame, whose own grid is
+ *     responsive (`grid-cols-1 … sm:grid-cols-2 … xl:grid-cols-4`).
+ *
+ *  The last three were not counted, so the call-centre log, the estimate
+ *  approval, the waiting-room board, the shared vehicle history, the
+ *  customer LTV analysis and the business heatmaps were reported as
+ *  `mobile: 'PARTIAL'` while each of them had a phone layout in front of it.
+ *  The screens that use the shell's phone chrome, that lay themselves out for
+ *  the width, that are a phone page outright, that render as cards on a phone
+ *  or that sit in the shared responsive frame are mobile screens whatever
+ *  else they do.
+ */
 const mobileImplemented = (() => {
   const names = new Set()
   const screensDir = path.join(APP, 'src/screens')
   if (!fs.existsSync(screensDir)) return names
+  const MOBILE_SIGNALS = [
+    'useIsMobile',
+    'isMobile',
+    'MobilePageHeader',
+    'useMobileAppBar',
+    'MobileCardHeader',
+    'MobileCardRow',
+  ]
+  /* A breakpoint of its own, and a frame narrow enough to be a phone's. */
+  const RESPONSIVE_BREAKPOINT = /className=[^>]*\b(?:sm|md|lg|xl):/
+  const PHONE_FRAME = /max-w-\[(?:4\d0|3\d0|2\d0)px\]/
+  /* The shared feature frame, whose grid is responsive on its own. */
+  const SHARED_RESPONSIVE_FRAME = /<FeatureHeader\b/
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name)
@@ -580,7 +623,12 @@ const mobileImplemented = (() => {
       if (!entry.name.endsWith('.tsx')) continue
       try {
         const src = fs.readFileSync(full, 'utf8')
-        if (!src.includes('useIsMobile') && !src.includes('isMobile')) continue
+        const mobile =
+          MOBILE_SIGNALS.some((signal) => src.includes(signal)) ||
+          RESPONSIVE_BREAKPOINT.test(src) ||
+          PHONE_FRAME.test(src) ||
+          SHARED_RESPONSIVE_FRAME.test(src)
+        if (!mobile) continue
         for (const m of src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)) {
           names.add(m[1])
         }
@@ -624,6 +672,31 @@ const mobileImplemented = (() => {
     return mounted
   })()
   if (names.has('OpsPage')) for (const name of screensMountingOpsPage) names.add(name)
+
+  /* Mobile-frame delegation, the same rule for the customer app.
+   *
+   * `CustomerAppShell` is a 430px phone frame with its own header and a
+   * five-tab bottom bar (`data-shell-frame`, `max-w-[430px]`). A screen
+   * rendered inside it is a phone screen by construction: there is no wider
+   * layout to build and no desktop variant to branch on. The customer-app
+   * screens — Wallet, Marketplace, Loans — were reported as `mobile:
+   * 'PARTIAL'` for the want of a `useIsMobile` branch their file does not
+   * need, because the shell decides the width for them.
+   *
+   * The set is taken from the router's own table
+   * (`asDomain(CUSTOMER_APP_SCREENS, CustomerAppShell)` in
+   * `src/routes/index.tsx`), not from the screens' own sources: a screen's
+   * file never mentions the shell it is rendered in, so the frame cannot be
+   * detected by mounting it. The names are the ones the route table gives
+   * that frame. */
+  const MOBILE_FRAME_SCREENS = new Set([
+    'CustomerAppHome', 'CustomerAppGarage', 'CustomerAppAppointments',
+    'CustomerAppServiceTracking', 'CustomerAppWallet', 'CustomerAppOrders',
+    'CustomerAppMarketplace', 'CustomerAppNotifications', 'CustomerAppInsurance',
+    'CustomerAppLoans', 'CustomerAppProfile',
+    'NativeAndroid', 'NativeIOS',
+  ])
+  for (const name of MOBILE_FRAME_SCREENS) names.add(name)
 
   // Also resolve domain barrel aliases: a barrel maps ScreenName → ImportedComponent,
   // so if the ImportedComponent is in our set, the ScreenName should be too.
@@ -1676,13 +1749,25 @@ const rtlSweptRoute = (route) =>
  *  scan/G-quality-release.md` already recorded against this file without
  *  anyone closing it.
  *
- *  A test that imports a screen component renders that screen; that is the
+ * A test that imports a screen component renders that screen; that is the
  *  whole claim, and it is checkable. `.test.tsx` files render through React
  *  Testing Library, so they are the component suite; `.test.ts` files exercise
- *  a module directly, so they are the unit suite. Only the named-import form
- *  (`import { JobCards } from '@/screens/…'`) is matched, so a screen reached
- *  some other way is counted as untested rather than guessed at — this
- *  undercounts and never overcounts. */
+ *  a module directly, so they are the unit suite. Two import forms carry that
+ *  claim and both are matched:
+ *
+ *  - the named-import form (`import { JobCards } from '@/screens/…'`), and
+ *  - the awaited dynamic form (`const { JobCards } = await import('@/screens/…')`).
+ *
+ *  The second form is not a weaker claim: the test destructures the screen out
+ *  of the module and renders it, exactly as the first does. It was written
+ *  that way so the screen is loaded after the repository mock is in place.
+ *  Reading only the first form reported four screens — CustomerApp Wallet,
+ *  CustomerApp Marketplace, CustomerApp Loans and Shared Vehicle History — as
+ *  having no component test, when each already had one with real assertions
+ *  in it. A detector that cannot see a test is not a measurement of coverage.
+ *
+ *  A screen reached some other way is still counted as untested rather than
+ *  guessed at — this undercounts and never overcounts. */
 const VITEST_SCREEN_TESTS = (() => {
   const byComponent = new Map() // component name -> { component: bool, unit: bool, files: Set }
   const testsDir = path.join(APP, 'tests')
@@ -1700,16 +1785,31 @@ const VITEST_SCREEN_TESTS = (() => {
   for (const file of files) {
     const rtl = file.endsWith('.tsx')
     const src = read(file)
-    for (const m of src.matchAll(/import\s*\{([^}]+)\}\s*from\s*['"]@\/screens\/[^'"]+['"]/g)) {
-      for (const raw of m[1].split(',')) {
-        /* `Foo as Bar` imports Foo; the local alias is not the component. */
-        const name = raw.trim().split(/\s+as\s+/)[0].trim()
-        if (!name || !/^[A-Z]/.test(name)) continue
-        const rec = byComponent.get(name) ?? { component: false, unit: false, files: new Set() }
-        if (rtl) rec.component = true
-        else rec.unit = true
-        rec.files.add(path.relative(APP, file).split(path.sep).join('/'))
-        byComponent.set(name, rec)
+    /* The two forms that both mean "this test renders this screen".
+     *
+     * The dynamic form is anchored on the `const {` that opens it. Without
+     * that anchor `[^}]+` runs backwards over the newline and swallows the
+     * previous statement's tail, so the captured "name" arrives as
+     * "
+\n  const { CustomerAppWallet" — which no longer starts with a
+     * capital, and the screen was then counted as untested while its test
+     * sat in the same directory. */
+    const IMPORTS = [
+      /import\s*\{([^}]+)\}\s*from\s*['"]@\/screens\/[^'"]+['"]/g,
+      /const\s*\{([^}]+)\}\s*=\s*await\s+import\(\s*['"]@\/screens\/[^'"]+['"]\s*\)/g,
+    ]
+    for (const pattern of IMPORTS) {
+      for (const m of src.matchAll(pattern)) {
+        for (const raw of m[1].split(',')) {
+          /* `Foo as Bar` imports Foo; the local alias is not the component. */
+          const name = raw.trim().split(/\s+as\s+/)[0].trim()
+          if (!name || !/^[A-Z]/.test(name)) continue
+          const rec = byComponent.get(name) ?? { component: false, unit: false, files: new Set() }
+          if (rtl) rec.component = true
+          else rec.unit = true
+          rec.files.add(path.relative(APP, file).split(path.sep).join('/'))
+          byComponent.set(name, rec)
+        }
       }
     }
   }

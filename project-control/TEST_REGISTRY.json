@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05",
+  "generatedAt": "2026-12-04",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1079,
-    "cases": 10559,
+    "suites": 1085,
+    "cases": 10604,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7759,
+      "UNIT_OR_API": 7804,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -576,7 +576,7 @@
         "customer portal dashboard loads with the active job and the garage",
         "customer portal booking page loads",
         "customer app home loads with welcome and quick actions",
-        "customer app garage loads and says who registers a vehicle",
+        "customer app garage loads and points at where a car is added",
         "customer app appointments loads",
         "customer app service tracking loads",
         "customer app wallet names the missing balance instead of inventing one",
@@ -7845,6 +7845,30 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-REPORT-SUITE-TEST-TSX",
+      "file": "app/tests/component/accounting-report-suite.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ReportsAnalytics",
+        "SalesReports",
+        "CustomReports",
+        "InsuranceReports and LoanReports"
+      ],
+      "cases": [
+        "counts the invoices, expenses and accounts that are in view",
+        "says so when there is nothing to analyse",
+        "reports the sales the records carry",
+        "opens on the report builder and names the collections it can report on",
+        "each name the source they are missing rather than showing a zero"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-ACCOUNTING-ASSETSMANAGEMENT-TEST-TSX",
       "file": "app/tests/component/accounting/AssetsManagement.test.tsx",
       "kind": "UNIT_OR_API",
@@ -8337,6 +8361,40 @@
       "touches": [],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-AI-PLATFORM-SCREENS-TEST-TSX",
+      "file": "app/tests/component/ai-platform-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AI screens on a build with no live API",
+        "Model Settings on a live build",
+        "Prompt Library on a live build",
+        "AI Analytics on a live build",
+        "Automation Rules on a live build"
+      ],
+      "cases": [
+        "Model Settings names the gap and shows no settings",
+        "Prompt Library names the gap and lists no templates",
+        "AI Assistant names the gap and offers no conversation",
+        "Automation Rules names the gap and lists no rule",
+        "reports an unconfigured provider instead of implying a working model",
+        "shows the deployment model, the sub-processor and the token use",
+        "refuses to turn AI on until BOTH the PDPL opt-in and the acknowledgement are ticked",
+        "hides every write control from a role without aiadmin:e, and keeps the read-only facts",
+        "lists the templates the server returned",
+        "says so when the server returns no template",
+        "shows the server totals rather than a sum of the rows it holds",
+        "names response time, satisfaction and tokens as unmeasured rather than zero",
+        "lists the rules the server returned"
+      ],
+      "caseCount": 13,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "advisor"
       ]
     },
     {
@@ -9567,6 +9625,38 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-CRM-SCREENS-TEST-TSX",
+      "file": "app/tests/component/crm-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CRMTasks",
+        "Campaigns",
+        "EmailMarketing and SMSCampaigns",
+        "CustomerSegments",
+        "Opportunities",
+        "the agent surfaces"
+      ],
+      "cases": [
+        "lists the tasks that were recorded",
+        "says so when there is no task at all",
+        "filters the list by the status that was chosen",
+        "shows the recorded reach and engagement of each campaign",
+        "says so when there is no campaign at all",
+        "each list the campaigns of their own channel",
+        "lists the segments that were recorded",
+        "lists the opportunities that were recorded",
+        "AgentRegistry lists the agents that were recorded",
+        "AgentDashboard says so when there is nothing to summarise",
+        "ConversationHistory lists the conversations that were recorded"
+      ],
+      "caseCount": 11,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CRM-VEHICLES-TEST-TSX",
       "file": "app/tests/component/crm-vehicles.test.tsx",
       "kind": "UNIT_OR_API",
@@ -10689,6 +10779,34 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-DEPARTMENTS-CALENDAR-EXPORT-CALLCENTER-TEST-TSX",
+      "file": "app/tests/component/departments-calendar-export-callcenter.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Departments",
+        "CRMCalendar",
+        "ReportExport",
+        "CallCenter",
+        "CallCenterLogs"
+      ],
+      "cases": [
+        "shows the head, the headcount and the cost centre the row carries",
+        "says so when there is no department at all",
+        "shows the tasks and appointments it was given",
+        "names the collection it exports and says what the export will contain",
+        "opens on the queue rather than on a customer it cannot resolve",
+        "says so when no call has been logged, rather than showing an empty table",
+        "counts the calls it holds, rather than showing a total of zero"
+      ],
+      "caseCount": 7,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "advisor"
       ]
     },
     {
@@ -13216,6 +13334,29 @@
       "touchesRoles": [
         "owner",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-REPORTING-SCREENS-TEST-TSX",
+      "file": "app/tests/component/reporting-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ExecutiveReports",
+        "OperationalReports",
+        "BIDashboard"
+      ],
+      "cases": [
+        "says nothing is recorded rather than showing a page of zeros",
+        "derives revenue from the revenue accounts, not from every account on the page",
+        "reports net profit as revenue less expense",
+        "breaks the jobs down by the status the rows carry",
+        "renders the BI headline figures from the ledger collections"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -16022,6 +16163,34 @@
       "touchesRoles": [
         "owner",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-STAGE-GRANTS-TEST-TSX",
+      "file": "app/tests/component/workshop-stage-grants.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "completing a check-in"
+      ],
+      "cases": [
+        "is offered to the front desk, whose grant is `c` and nothing more",
+        "is offered to a technician, whose `e` carries it as it always did",
+        "is not offered to the front desk on a card already past check-in",
+        "is not offered to the QC inspector, who holds `a` without `e`"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "frontdesk",
+        "technician",
+        "qc"
       ]
     },
     {

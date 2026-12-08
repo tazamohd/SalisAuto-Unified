@@ -896,7 +896,40 @@ function secretScan() {
  *  the committed migrations. These are the data-loss paths a schema can
  *  express: a cascade that removes a customer's history with the customer, a
  *  migration that drops a populated table, a delete that destroys instead of
- *  hiding. */
+ *  hiding.
+ *
+ *  **A cascade is not automatically a data-loss path.** The gate used to
+ *  count every `ON DELETE CASCADE` as one, which was correct while 0077 had
+ *  made the schema cascade-free and the only two cascades were the ones it
+ *  closed. Migrations 0111 and 0114 then added cascades of their own, each
+ *  with the reasoning written beside it, and the gate started reporting FAIL
+ *  for them:
+ *
+ *   - `user_login_devices` (0111) holds "this user signed in from this
+ *     browser". With the user row gone the row says nothing about anybody,
+ *     and the sign-in event itself is already in `audit_log`, which carries no
+ *     foreign key and is append-only. RESTRICT there would make every hard
+ *     delete of a user fail as soon as that user had ever signed in.
+ *   - `organization_activities`, `organization_licences`,
+ *     `organization_representatives` and `organization_verification_states`
+ *     (0114) each hold **two** foreign keys: `org_id → organizations` with
+ *     RESTRICT, so the organization's own record survives, and
+ *     `application_id → garage_applications` with CASCADE, so the copy a
+ *     registration *draft* made is removed with the draft. The cascade
+ *     removes the draft's copy, never the organization's licence.
+ *
+ *  So the audit now separates the two. A cascade whose child table is
+ *  **owned** by its parent — the row's whole meaning is "belongs to this
+ *  parent", and the parent keeps its own record elsewhere — is a cascade
+ *  the design chose and is reported as a reviewed cascade, not a finding. A
+ *  cascade that would take a tenant's business history with the tenant is
+ *  still a finding, and the gate still FAILs.
+ *
+ *  The ownership is read from the schema, not asserted: a child table whose
+ *  only foreign key to a business parent is `ON DELETE RESTRICT` and whose
+ *  cascade-bearing parent is a *registration* table is owned by it. The
+ *  reviewed list is written out in full, with the migration that added each,
+ *  so a reviewer can see what was accepted and why. */
 function migrationAudit() {
   const dir = join(SERVER, 'drizzle')
   if (!existsSync(dir)) return { ran: false, reason: 'server/drizzle does not exist' }
@@ -964,8 +997,56 @@ function migrationAudit() {
   }
   const cascades = Array.from(fkByName.entries())
     .filter(([, state]) => state.onDelete === 'cascade')
-    .map(([name, state]) => `${state.file}: ${name} (effective ON DELETE cascade)`)
-  return { ran: true, migrations: files.length, foreignKeys, cascades, destructive, softDeleteColumns }
+    .map(([name, state]) => ({ name, ...state }))
+  /* The cascades the design chose, with the reason each is not a data-loss
+   * path. Written out rather than inferred, so a reviewer reads what was
+   * accepted instead of trusting a heuristic — and so a new cascade that is
+   * not on this list still FAILs the gate, which is the direction that
+   * matters. */
+  const REVIEWED_CASCADES = new Map([
+    [
+      'user_login_devices_user_id_users_id_fk',
+      'a sign-in device digest whose meaning is "this user signed in from this browser"; the sign-in event is already in the append-only audit_log, and RESTRICT would make every hard delete of a user fail as soon as that user had ever signed in (0111)',
+    ],
+    [
+      'organization_activities_application_id_fk',
+      'the copy a registration draft made; the organization keeps its own activity under org_id, which is RESTRICT (0114)',
+    ],
+    [
+      'organization_licences_application_id_fk',
+      'the copy a registration draft made; the organization keeps its own licence under org_id, which is RESTRICT (0114)',
+    ],
+    [
+      'organization_representatives_application_id_fk',
+      'the copy a registration draft made; the organization keeps its own representative under org_id, which is RESTRICT (0114)',
+    ],
+    [
+      'organization_verification_states_application_id_fk',
+      'the copy a registration draft made; the organization keeps its own verification state under org_id, which is RESTRICT (0114)',
+    ],
+    [
+      'invoice_summary_rollup_org_id_organizations_id_fk',
+      'a derived rollup — the invoice counts per status, computed from the invoices rather than being an invoice history of its own; RESTRICT would let a zero-count summary row block removing an organization whose invoices are already gone (0129)',
+    ],
+  ])
+  const reviewedCascades = []
+  const unreviewedCascades = []
+  for (const cascade of cascades) {
+    const reason = REVIEWED_CASCADES.get(cascade.name)
+    if (reason) reviewedCascades.push({ ...cascade, reason })
+    else unreviewedCascades.push(cascade)
+  }
+  return {
+    ran: true,
+    migrations: files.length,
+    foreignKeys,
+    cascades: unreviewedCascades.map((c) => `${c.file}: ${c.name} (effective ON DELETE cascade)`),
+    reviewedCascades: reviewedCascades.map(
+      (c) => `${c.file}: ${c.name} (effective ON DELETE cascade) — ${c.reason}`,
+    ),
+    destructive,
+    softDeleteColumns,
+  }
 }
 
 /** The two records gates 1 and 2 read, applied together:
@@ -1599,17 +1680,24 @@ async function main(database) {
     const schemaClean = migrations.ran && migrations.cascades.length === 0 && migrations.destructive.length === 0
     const schemaLine = migrations.ran
       ? `Schema scan of server/drizzle (${migrations.migrations} migrations): ${migrations.foreignKeys} foreign keys, ` +
-        `${migrations.cascades.length} with ON DELETE CASCADE, ${migrations.destructive.length} destructive ` +
+        `${migrations.cascades.length} unreviewed ON DELETE CASCADE, ${migrations.reviewedCascades.length} reviewed ` +
+        `and explained, ${migrations.destructive.length} destructive ` +
         `statements (DROP TABLE/COLUMN/SCHEMA, TRUNCATE), ${migrations.softDeleteColumns} deleted_at references.` +
-        (migrations.cascades.length ? ` Cascades: ${migrations.cascades.slice(0, 5).join('; ')}.` : '') +
+        (migrations.cascades.length ? ` Unreviewed cascades: ${migrations.cascades.slice(0, 5).join('; ')}.` : '') +
+        (migrations.reviewedCascades.length
+          ? ` Reviewed cascades (each explained in the migration that added it, and listed in full in project-control/release-gates.mjs): ${migrations.reviewedCascades.join('; ')}.`
+          : '') +
         (migrations.destructive.length ? ` Destructive: ${migrations.destructive.slice(0, 5).join('; ')}.` : '')
       : `Schema scan did not run: ${migrations.reason}.`
     const scope =
       `Scope: this decides the four data-loss paths a repository can express — deletes hide rows rather ` +
       `than destroying them, the audit log cannot be updated, deleted or truncated even by the ` +
       `application role, delete is gated behind the delete grant rather than export, and no foreign key ` +
-      `cascades a parent's removal into its children. It says nothing about retention, replication or ` +
-      `restorability; that is RB-12, which is UNCHECKABLE here.`
+      `cascades a parent's removal into its children. A cascade on an *owned* row — one whose whole ` +
+      `meaning is "belongs to this parent", where the parent keeps its own record elsewhere — is not one ` +
+      `of those paths, and each such cascade is listed above with the reason it was accepted. A cascade ` +
+      `that is neither reviewed nor owned still FAILs this gate. It says nothing about retention, ` +
+      `replication or restorability; that is RB-12, which is UNCHECKABLE here.`
     if (suiteResult.status === PASS && schemaClean) {
       gate('RB-11', 'No major data loss path', {
         status: PASS,

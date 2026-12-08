@@ -42,13 +42,20 @@ test.describe('Organization / Branch Setup (Golden Path 15)', () => {
     })
   })
 
-  test('organization selection page loads', async ({ page }) => {
+  /* These two sit outside the 'owner admin views' block, so nothing has
+   * seeded the session for them. `initialLanguage()` defaults an unseeded
+   * session to Arabic — the product default — and these assertions are in
+   * English, so the test failed on the language rather than on the page.
+   * Seed the role and the language the way the rest of this file does. */
+  test('organization selection page loads', async ({ page, context }) => {
+    await seedRole(context, 'owner')
     await gotoReady(page, '/organization-selection')
     const text = await bodyText(page)
     expect(text).toContain('Organization Selection')
   })
 
-  test('workspace selection page loads', async ({ page }) => {
+  test('workspace selection page loads', async ({ page, context }) => {
+    await seedRole(context, 'owner')
     await gotoReady(page, '/workspace-selection')
     const text = await bodyText(page)
     expect(text).toContain('Workspace Selection')

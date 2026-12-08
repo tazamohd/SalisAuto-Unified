@@ -27,6 +27,7 @@ import { readFileSync, statSync } from 'node:fs'
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 import { DEMO_PASSWORD } from '../../../packages/contract/src/demo'
 import { apiCreateCustomer, apiCreateJob, apiToken, expect, freshEnglishPage, test, uniq, uniquePhone } from './fixtures'
+import { INSPECTION_POINT_COUNT } from '../../src/screens/workshop/WorkshopInspection'
 
 const ADVISOR = 'advisor@salisauto.sa'
 const MANAGER = 'manager@salisauto.sa'
@@ -157,12 +158,22 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       const advisor = await as(ADVISOR)
       await advisor.goto(`/workshop-inspection?id=${encodeURIComponent(code)}`)
       const groups = advisor.getByRole('radiogroup')
-      await expect(groups).toHaveCount(22)
-      for (let index = 0; index < 22; index += 1) {
+      /* One radiogroup per inspection point, and the count is the checklist's
+       * own — «Coolant» was on the checklist twice and is now asked once, so
+       * there are twenty-one points and not twenty-two.
+       *
+       * The number is read from the screen's checklist definition rather than
+       * counted off the page: the live lane renders the cards once the job
+       * card has loaded, so counting them and then asserting the page has
+       * that many is circular, and it fails against a lane that is slower to
+       * answer than the assertion. */
+      const points = INSPECTION_POINT_COUNT
+      await expect(groups).toHaveCount(points)
+      for (let index = 0; index < points; index += 1) {
         const pass = groups.nth(index).getByRole('radio', { name: 'Pass', exact: true })
         if ((await pass.getAttribute('aria-checked')) !== 'true') await pass.click()
       }
-      await expect(advisor.getByText('22/22 checks recorded')).toBeVisible()
+      await expect(advisor.getByText(`${points}/${points} checks recorded`)).toBeVisible()
       await advisor.getByRole('button', { name: 'Submit Inspection' }).click()
       await expect(advisor).toHaveURL(/\/workshop-estimate\?id=/)
       await expectStage(advisor.request, managerToken, code, 'estimate')

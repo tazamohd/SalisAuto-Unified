@@ -57,6 +57,17 @@ const CATEGORIES = [
   },
 ] as const
 
+/** How many points the checklist asks.
+ *
+ *  The count belongs to the checklist, not to the page it is drawn on, so it
+ *  is exported rather than written down in a test. The end-to-end specs use
+ *  it to know how many verdicts to record; a literal twenty-two in the spec
+ *  was stale the moment «Coolant» was de-duplicated, and counting the
+ *  radiogroups off the page instead is circular — on the live lane the cards
+ *  arrive after the job card does, so the count is zero when the assertion
+ *  runs. */
+export const INSPECTION_POINT_COUNT = CATEGORIES.reduce((sum, category) => sum + category.items.length, 0)
+
 const FAIL_SEVERITIES: readonly { value: InspectionSeverity; label: string }[] = [
   { value: 'monitor', label: 'Monitor' },
   { value: 'attention', label: 'Attention' },
