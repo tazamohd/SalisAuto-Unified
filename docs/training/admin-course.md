@@ -51,7 +51,7 @@ Upon completing this course, the Super Admin will be able to:
 ### 2.2 Key Concepts
 
 - **Platform Scope**: Super Admin operates at platform scope -- full access across all branches and system settings
-- **RBAC Access**: A grant on 37 of the 38 modules — every module except performance: dashboard, jobcards, appointments, estimates, customers, vehicles, inventory, procurement, invoices, payments, accounting, hr, technicians, crm, callcenter, reports, approvals, kiosk, execreports, portaltech, portalcustomer, portalsupplier, portalprocure, insurance, ai, aiadmin, admin, departments, settings, superadmin, audit, network, compliance, quality, safety, timeclock, impersonation. Full six-action permissions (v,c,e,d,a,x) on the six platform modules ai, aiadmin, admin, departments, settings and superadmin; view plus export on reports, approvals, execreports and audit; view-only on the operational modules, which belong to the workshop roles, and on compliance, quality, safety and timeclock; view, create and delete on impersonation; performance is the one module this role cannot reach
+- **RBAC Access**: A grant on 38 of the 40 modules — every module except performance and signonbehalf: dashboard, jobcards, appointments, estimates, customers, vehicles, inventory, procurement, invoices, payments, accounting, hr, technicians, crm, callcenter, reports, approvals, kiosk, execreports, portaltech, portalcustomer, portalsupplier, portalprocure, insurance, ai, aiadmin, admin, departments, settings, superadmin, audit, network, compliance, quality, safety, timeclock, impersonation, receiving. Full six-action permissions (v,c,e,d,a,x) on the six platform modules ai, aiadmin, admin, departments, settings and superadmin; view plus export on reports, approvals, execreports and audit; view-only on the operational modules, which belong to the workshop roles, and on compliance, quality, safety and timeclock; view, create and delete on impersonation; performance and signonbehalf (signing an estimate on the customer's behalf) are the two modules this role cannot reach
 - **Unlimited SAR**: No financial ceiling -- can approve any transaction amount
 - **Organization Structure**: Multi-branch hierarchy with centralized administration
 - **User Management**: Create, modify, disable, and delete user accounts across all roles
@@ -106,7 +106,7 @@ Upon completing this course, the Super Admin will be able to:
 - C) 32
 - D) 37
 
-**Correct Answer**: D -- The Super Admin has a grant on 37 of the 38 RBAC modules; performance is the one it cannot reach.
+**Correct Answer**: D -- The Super Admin has a grant on 38 of the 40 RBAC modules; performance and signonbehalf are the two it cannot reach.
 
 **Q3.** What permission actions does the Super Admin have?
 
@@ -174,7 +174,7 @@ Upon completing this course, the Super Admin will be able to:
 
 1. Navigate to Admin > Security > Roles
 2. Select the "advisor" role
-3. View current permissions across all 38 modules
+3. View current permissions across all 40 modules
 4. Add a new permission: grant the advisor "view" access to the "parts" module
 5. Save the change and verify it takes effect
 6. Revert the change to restore the default configuration
