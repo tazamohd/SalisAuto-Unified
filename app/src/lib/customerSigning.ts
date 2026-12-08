@@ -114,6 +114,13 @@ export function forgetPinDevice(): void {
   clearStored(PIN_DEVICE_KEY)
 }
 
+/** The revision and total the customer was shown: `_version` and
+ *  `totalHalalas` from their own estimate read. */
+export interface ShownEstimate {
+  version: number
+  totalHalalas: number
+}
+
 export interface SigningApi {
   pinStatus(): Promise<PinStatus>
   requestPinOtp(): Promise<PinOtpRequested>
@@ -126,9 +133,11 @@ export interface SigningApi {
   revokePinDevice(id: string): Promise<void>
   listPasskeys(): Promise<PasskeyCredential[]>
   removePasskey(id: string): Promise<void>
-  /** `POST /estimates/:id/passkey-sign/options`, the device assertion, then
-   *  `POST /estimates/:id/passkey-sign`. */
-  signWithPasskey(estimateId: string): Promise<SignatureResult>
+  /** `POST /estimates/:id/passkey-sign/options` with the version and total
+   *  the customer is looking at, the device assertion, then
+   *  `POST /estimates/:id/passkey-sign`. The server binds the challenge to
+   *  `shown` and answers 409 when the estimate has moved on since. */
+  signWithPasskey(estimateId: string, shown: ShownEstimate): Promise<SignatureResult>
   /** Resolves with the signature, or the server's PIN verdict. Other refusals
    *  throw `RepositoryError`. */
   signWithPin(
@@ -170,8 +179,11 @@ export function createSigningApi(baseUrl: string): SigningApi {
     },
     removePasskey: (id) =>
       request<void>(`${root}/auth/biometric/credentials/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-    async signWithPasskey(estimateId) {
-      const challenge = await request<PunchChallenge>(`${estimate(estimateId)}/passkey-sign/options`, post({}))
+    async signWithPasskey(estimateId, shown) {
+      const challenge = await request<PunchChallenge>(
+        `${estimate(estimateId)}/passkey-sign/options`,
+        post({ version: shown.version, totalHalalas: shown.totalHalalas }),
+      )
       const assertion = await assertPasskey(challenge)
       return request<SignatureResult>(`${estimate(estimateId)}/passkey-sign`, post(assertion))
     },

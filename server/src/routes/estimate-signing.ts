@@ -49,7 +49,7 @@
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { AuthenticationResponseJSON } from '@simplewebauthn/server'
-import { estimatePasskeySignBody, estimatePinSignBody, estimateSignOnBehalfBody, type CustomerSignatureChannel } from '@salis/contract'
+import { estimatePasskeyOptionsBody, estimatePasskeySignBody, estimatePinSignBody, estimateSignOnBehalfBody, type CustomerSignatureChannel } from '@salis/contract'
 import { checkEstimateFresh } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { estimateLines, estimates, users } from '../db/schema'
@@ -253,14 +253,24 @@ export function registerEstimateSigningRoutes(app: FastifyInstance, deps: RouteD
   app.post('/estimates/:id/passkey-sign/options', limit, async (request, reply) => {
     const principal = principalOf(request)
     requireCustomerSigner(principal)
+    const parsed = estimatePasskeyOptionsBody.safeParse(request.body ?? {})
+    if (!parsed.success) {
+      throw badRequest('Expected { totalHalalas, version }.', String(parsed.error.issues[0]?.path[0] ?? 'version'))
+    }
     const { id } = request.params as { id: string }
     const estimate = await loadOwn(deps, principal, id)
+    /* Bind the challenge to what the customer was shown, never to the row as
+     * it is now: an edit between their read and this call would otherwise be
+     * signed unseen. Checked before a challenge exists, as `/sign-with-pin`. */
+    if (parsed.data.totalHalalas !== estimate.totalHalalas || parsed.data.version !== estimate.version) {
+      throw conflict('This estimate changed since the customer saw it. Reload it and sign again.')
+    }
     try {
       return reply.code(200).send(
         await app.auth.webauthn.estimateSignOptions(principal, {
           estimateId: estimate.id,
-          version: estimate.version,
-          totalHalalas: estimate.totalHalalas,
+          version: parsed.data.version,
+          totalHalalas: parsed.data.totalHalalas,
         }),
       )
     } catch (error) {

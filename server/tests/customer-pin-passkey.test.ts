@@ -508,8 +508,12 @@ describe('the PIN lockout', () => {
 describe('a customer passkey', () => {
   const authenticator = new SoftAuthenticator()
 
-  async function options(estimateId: string, bearer: string) {
-    const response = await call('POST', `/estimates/${estimateId}/passkey-sign/options`, bearer, {})
+  /** What the customer was shown: the estimate's version and total. */
+  type Shown = { id: string; version: number; totalHalalas: number }
+  const shown = (estimate: Shown) => ({ version: estimate.version, totalHalalas: estimate.totalHalalas })
+
+  async function options(estimate: Shown, bearer: string) {
+    const response = await call('POST', `/estimates/${estimate.id}/passkey-sign/options`, bearer, shown(estimate))
     expect(response.statusCode, response.body).toBe(200)
     return response.json() as { challengeId: string; options: { challenge: string; allowCredentials: unknown[]; userVerification: string } }
   }
@@ -546,7 +550,7 @@ describe('a customer passkey', () => {
     expect(stored?.n).toBe(0)
     /* With no passkey, there is nothing to sign with. */
     const estimate = await cloneEstimate(handle, ahmed.customerId)
-    expect((await call('POST', `/estimates/${estimate.id}/passkey-sign/options`, bearer, {})).statusCode).toBe(400)
+    expect((await call('POST', `/estimates/${estimate.id}/passkey-sign/options`, bearer, shown(estimate))).statusCode).toBe(400)
     expect((await signatureState(handle, estimate.id)).customer_signed_at).toBeNull()
   })
 
@@ -576,7 +580,7 @@ describe('a customer passkey', () => {
     const bearer = await ahmedToken()
     const jobId = await isolatedJobCard(handle)
     const estimate = await cloneEstimate(handle, ahmed.customerId, { jobCardId: jobId })
-    const opts = await options(estimate.id, bearer)
+    const opts = await options(estimate,bearer)
     expect(opts.options.userVerification).toBe('required')
     expect(opts.options.allowCredentials).toHaveLength(1)
 
@@ -599,7 +603,7 @@ describe('a customer passkey', () => {
     const bearer = await ahmedToken()
     const first = await cloneEstimate(handle, ahmed.customerId)
     const second = await cloneEstimate(handle, ahmed.customerId)
-    const opts = await options(first.id, bearer)
+    const opts = await options(first, bearer)
     const assertion = authenticator.assert(opts.options.challenge)
     const crossed = await call('POST', `/estimates/${second.id}/passkey-sign`, bearer, { challengeId: opts.challengeId, response: assertion })
     expect(crossed.statusCode).toBe(400)
@@ -611,7 +615,7 @@ describe('a customer passkey', () => {
 
   it('refuses another customer’s challenge without spending it', async () => {
     const estimate = await cloneEstimate(handle, ahmed.customerId)
-    const opts = await options(estimate.id, await ahmedToken())
+    const opts = await options(estimate,await ahmedToken())
     const assertion = authenticator.assert(opts.options.challenge)
     const hers = await cloneEstimate(handle, fatimaCustomerId)
     const crossed = await call('POST', `/estimates/${hers.id}/passkey-sign`, await fatimaToken(), { challengeId: opts.challengeId, response: assertion })
@@ -625,7 +629,7 @@ describe('a customer passkey', () => {
   it('refuses a replayed assertion', async () => {
     const bearer = await ahmedToken()
     const estimate = await cloneEstimate(handle, ahmed.customerId)
-    const opts = await options(estimate.id, bearer)
+    const opts = await options(estimate,bearer)
     const body = { challengeId: opts.challengeId, response: authenticator.assert(opts.options.challenge) }
     expect((await call('POST', `/estimates/${estimate.id}/passkey-sign`, bearer, body)).statusCode).toBe(200)
     /* Clear the signature so only the spent challenge stands in the way. */
@@ -639,7 +643,7 @@ describe('a customer passkey', () => {
   it('refuses when the estimate changed after the challenge was issued (409)', async () => {
     const bearer = await ahmedToken()
     const estimate = await cloneEstimate(handle, ahmed.customerId)
-    const opts = await options(estimate.id, bearer)
+    const opts = await options(estimate,bearer)
     await asOrg(handle, SEED.orgId, (tx) =>
       tx.execute(sql`update estimates set total_halalas = total_halalas + 500 where id = ${estimate.id}`),
     )
@@ -653,9 +657,51 @@ describe('a customer passkey', () => {
 
   it('is the customer’s own: staff get 403, another customer’s estimate 404', async () => {
     const estimate = await cloneEstimate(handle, ahmed.customerId)
-    expect((await call('POST', `/estimates/${estimate.id}/passkey-sign/options`, await advisorToken(), {})).statusCode).toBe(403)
+    expect((await call('POST', `/estimates/${estimate.id}/passkey-sign/options`, await advisorToken(), shown(estimate))).statusCode).toBe(403)
     const theirs = await cloneEstimate(handle, fatimaCustomerId)
-    expect((await call('POST', `/estimates/${theirs.id}/passkey-sign/options`, await ahmedToken(), {})).statusCode).toBe(404)
+    expect((await call('POST', `/estimates/${theirs.id}/passkey-sign/options`, await ahmedToken(), shown(theirs))).statusCode).toBe(404)
+  })
+
+  it('binds the challenge to the version and total the customer was shown: a mismatch is 409, a missing one 400', async () => {
+    const bearer = await ahmedToken()
+    const estimate = await cloneEstimate(handle, ahmed.customerId)
+    const url = `/estimates/${estimate.id}/passkey-sign/options`
+    const total = await call('POST', url, bearer, { ...shown(estimate), totalHalalas: estimate.totalHalalas + 100 })
+    expect(total.statusCode).toBe(409)
+    const revision = await call('POST', url, bearer, { ...shown(estimate), version: estimate.version + 1 })
+    expect(revision.statusCode).toBe(409)
+    expect((await call('POST', url, bearer, {})).statusCode).toBe(400)
+    expect((await call('POST', url, bearer, { version: estimate.version })).statusCode).toBe(400)
+    expect((await signatureState(handle, estimate.id)).customer_signed_at).toBeNull()
+  })
+
+  it('an edit between the customer’s read and “Sign with passkey” is refused before any challenge is issued', async () => {
+    const bearer = await ahmedToken()
+    const estimate = await cloneEstimate(handle, ahmed.customerId)
+    /* The customer reads the estimate… */
+    const read = await call('GET', `/estimates/${estimate.code}`, bearer)
+    expect(read.statusCode, read.body).toBe(200)
+    const seen = read.json() as { _version: number; totalHalalas: number }
+    /* …the advisor revises it… */
+    await asOrg(handle, SEED.orgId, (tx) =>
+      tx.execute(sql`update estimates set total_halalas = total_halalas + 500, version = version + 1 where id = ${estimate.id}`),
+    )
+    /* …and the customer's tap carries what they saw, so no challenge is bound to the new figure. */
+    const refused = await call('POST', `/estimates/${estimate.id}/passkey-sign/options`, bearer, {
+      version: seen._version,
+      totalHalalas: seen.totalHalalas,
+    })
+    expect(refused.statusCode).toBe(409)
+    expect((refused.json() as { error: { code: string } }).error.code).toBe('conflict')
+    expect((await signatureState(handle, estimate.id)).customer_signed_at).toBeNull()
+    /* Reloaded, the customer can sign what they now see. */
+    const again = (await call('GET', `/estimates/${estimate.code}`, bearer)).json() as { _version: number; totalHalalas: number }
+    const opts = await options({ id: estimate.id, version: again._version, totalHalalas: again.totalHalalas }, bearer)
+    const signed = await call('POST', `/estimates/${estimate.id}/passkey-sign`, bearer, {
+      challengeId: opts.challengeId,
+      response: authenticator.assert(opts.options.challenge),
+    })
+    expect(signed.statusCode, signed.body).toBe(200)
   })
 
   it('answers 503 naming WebAuthn when it is not configured, and writes nothing', async () => {
@@ -673,7 +719,7 @@ describe('a customer passkey', () => {
         method: 'POST',
         url: `/api/v1/estimates/${estimate.id}/passkey-sign/options`,
         headers: { authorization: `Bearer ${await ahmedToken()}`, 'content-type': 'application/json' },
-        payload: '{}',
+        payload: JSON.stringify(shown(estimate)),
       })
       expect(refused.statusCode).toBe(503)
       expect(refused.body).toMatch(/WEBAUTHN_RP_ID/)

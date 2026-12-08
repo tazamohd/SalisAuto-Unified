@@ -45,16 +45,30 @@ function refusalText(refusal: PinSignRefusal, t: (key: string) => string): strin
   }
 }
 
-export function PasskeySigner({ estimateId, onSigned }: { estimateId: string; onSigned: () => void }) {
+export function PasskeySigner({
+  estimateId,
+  totalHalalas,
+  version,
+  onSigned,
+}: {
+  estimateId: string
+  /** The total and version the customer is looking at. The server binds the
+   *  passkey challenge to these and refuses (409) once the estimate has moved
+   *  on, so without them there is nothing to sign against. */
+  totalHalalas: number | undefined
+  version: number | undefined
+  onSigned: () => void
+}) {
   const { t } = usePreferences()
   const [verdict, setVerdict] = useState<Verdict>({ kind: 'idle' })
   const supported = passkeyAssertionSupported()
+  const loaded = totalHalalas !== undefined && version !== undefined
 
   async function sign() {
-    if (!signingApi) return
+    if (!signingApi || totalHalalas === undefined || version === undefined) return
     setVerdict({ kind: 'working' })
     try {
-      await signingApi.signWithPasskey(estimateId)
+      await signingApi.signWithPasskey(estimateId, { version, totalHalalas })
       setVerdict({ kind: 'idle' })
       onSigned()
     } catch (cause) {
@@ -75,7 +89,7 @@ export function PasskeySigner({ estimateId, onSigned }: { estimateId: string; on
           text: t('No passkey is saved on your account, or it was not accepted. Add one in your profile, or use a one-time code.'),
         })
       } else if (cause instanceof RepositoryError && cause.status === 409) {
-        setVerdict({ kind: 'refused', text: t('This estimate changed or is already signed. Reload it and try again.') })
+        setVerdict({ kind: 'refused', text: t('The estimate changed or is already signed. Refresh it and try again.') })
         onSigned()
       } else {
         setVerdict({
@@ -91,8 +105,13 @@ export function PasskeySigner({ estimateId, onSigned }: { estimateId: string; on
       <p className="m-0 text-xs leading-relaxed text-muted">
         {t('Confirm with your fingerprint, face or device lock to sign this estimate.')}
       </p>
+      {supported && !loaded ? (
+        <p role="note" className="m-0 text-xs text-muted">
+          {t('The estimate has not loaded, so a passkey cannot sign it yet.')}
+        </p>
+      ) : null}
       {supported ? (
-        <Button size="sm" onClick={() => void sign()} disabled={verdict.kind === 'working'}>
+        <Button size="sm" onClick={() => void sign()} disabled={!loaded || verdict.kind === 'working'}>
           <Icon name="Fingerprint" size={13} />
           {t(verdict.kind === 'working' ? 'Waiting for your device...' : 'Sign with passkey')}
         </Button>

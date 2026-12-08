@@ -5007,7 +5007,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Something went wrong. Nothing was signed.": "حدث خطأ ما. لم يتم توقيع شيء.",
   "That PIN is not correct.": "رمز PIN غير صحيح.",
   "The estimate total has not loaded, so a PIN cannot sign it yet.": "لم يُحمَّل إجمالي عرض السعر، لذا لا يمكن التوقيع برمز PIN بعد.",
-  "This estimate changed or is already signed. Reload it and try again.": "تغيّر عرض السعر أو أنه موقّع بالفعل. أعد تحميله وحاول مجددًا.",
+  "The estimate has not loaded, so a passkey cannot sign it yet.": "لم يُحمَّل عرض السعر، لذا لا يمكن التوقيع بمفتاح المرور بعد.",
   "Too many wrong PINs. Try again in": "أخطأت في رمز PIN مرات كثيرة. حاول مجددًا بعد",
   "Too many wrong PINs. Try again later.": "أخطأت في رمز PIN مرات كثيرة. حاول لاحقًا.",
   "You have not set a PIN. Set one in your profile, or use a one-time code.": "لم تعيّن رمز PIN. عيّن واحدًا من ملفك الشخصي أو استخدم رمز التحقق.",

@@ -68,6 +68,13 @@ export type EstimateSignOnBehalfBody = z.infer<typeof estimateSignOnBehalfBody>
 export const estimatePinSignBody = z.object({ pin: customerPin, totalHalalas: halalas, version }).strict()
 export type EstimatePinSignBody = z.infer<typeof estimatePinSignBody>
 
+/** `POST /estimates/:id/passkey-sign/options`. The version and total the
+ *  customer was shown, as for the PIN: the challenge is bound to these, and
+ *  either differing on the estimate is a 409 before any challenge is issued,
+ *  so a passkey never signs a revision the customer did not see. */
+export const estimatePasskeyOptionsBody = z.object({ totalHalalas: halalas, version }).strict()
+export type EstimatePasskeyOptionsBody = z.infer<typeof estimatePasskeyOptionsBody>
+
 /** `POST /estimates/:id/passkey-sign` — the challenge id from
  *  `/passkey-sign/options` and the browser's assertion, untouched. */
 export const estimatePasskeySignBody = z

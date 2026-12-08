@@ -181,14 +181,30 @@ describe('CustomerApproval — choosing how to sign', () => {
     expect(await screen.findByText(/Too many wrong PINs\. Try again in 14 min\./)).toBeInTheDocument()
   })
 
-  it('signs with a passkey through the device step and the server', async () => {
+  it('signs with a passkey against the version and total the customer is shown', async () => {
     const user = userEvent.setup()
-    wire.estimate = estimate()
+    wire.estimate = estimate({ _version: 5 })
     wire.signWithPasskey.mockResolvedValue({ signed: true, channel: 'passkey' })
     mount()
     await user.click(await screen.findByRole('radio', { name: 'Passkey' }))
     await user.click(screen.getByRole('button', { name: 'Sign with passkey' }))
-    await waitFor(() => expect(wire.signWithPasskey).toHaveBeenCalledWith('id-EST-7001'))
+    await waitFor(() =>
+      expect(wire.signWithPasskey).toHaveBeenCalledWith('id-EST-7001', { version: 5, totalHalalas: 143_750 }),
+    )
+  })
+
+  it('asks for a refresh when the estimate changed before the passkey signed it (409)', async () => {
+    const user = userEvent.setup()
+    wire.estimate = estimate()
+    wire.signWithPasskey.mockRejectedValue(
+      new RepositoryError('conflict' as never, 'This estimate changed since the customer saw it.', { status: 409 }),
+    )
+    mount()
+    await user.click(await screen.findByRole('radio', { name: 'Passkey' }))
+    await user.click(screen.getByRole('button', { name: 'Sign with passkey' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The estimate changed or is already signed. Refresh it and try again.',
+    )
   })
 
   it('shows a refused passkey as a plain sentence and signs nothing', async () => {

@@ -543,7 +543,12 @@ export function CustomerApproval() {
           ) : null}
 
           {altMethods && method === 'passkey' && otpTarget ? (
-            <PasskeySigner estimateId={otpTarget} onSigned={() => void estimateQuery.refetch()} />
+            <PasskeySigner
+              estimateId={otpTarget}
+              totalHalalas={estimate?.totalHalalas}
+              version={estimate?._version}
+              onSigned={() => void estimateQuery.refetch()}
+            />
           ) : altMethods && method === 'pin' && otpTarget ? (
             <PinSigner
               estimateId={otpTarget}
