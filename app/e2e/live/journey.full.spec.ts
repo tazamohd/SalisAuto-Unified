@@ -26,7 +26,17 @@
 import { readFileSync, statSync } from 'node:fs'
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 import { DEMO_PASSWORD } from '../../../packages/contract/src/demo'
-import { apiCreateCustomer, apiCreateJob, apiToken, expect, freshEnglishPage, test, uniq, uniquePhone } from './fixtures'
+import {
+  apiCreateCustomer,
+  apiCreateJob,
+  apiToken,
+  expect,
+  freshEnglishPage,
+  INSPECTION_CHECK_COUNT,
+  test,
+  uniq,
+  uniquePhone,
+} from './fixtures'
 
 const ADVISOR = 'advisor@salisauto.sa'
 const MANAGER = 'manager@salisauto.sa'
@@ -157,12 +167,14 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       const advisor = await as(ADVISOR)
       await advisor.goto(`/workshop-inspection?id=${encodeURIComponent(code)}`)
       const groups = advisor.getByRole('radiogroup')
-      await expect(groups).toHaveCount(22)
-      for (let index = 0; index < 22; index += 1) {
+      await expect(groups).toHaveCount(INSPECTION_CHECK_COUNT)
+      for (let index = 0; index < INSPECTION_CHECK_COUNT; index += 1) {
         const pass = groups.nth(index).getByRole('radio', { name: 'Pass', exact: true })
         if ((await pass.getAttribute('aria-checked')) !== 'true') await pass.click()
       }
-      await expect(advisor.getByText('22/22 checks recorded')).toBeVisible()
+      await expect(
+        advisor.getByText(`${INSPECTION_CHECK_COUNT}/${INSPECTION_CHECK_COUNT} checks recorded`),
+      ).toBeVisible()
       await advisor.getByRole('button', { name: 'Submit Inspection' }).click()
       await expect(advisor).toHaveURL(/\/workshop-estimate\?id=/)
       await expectStage(advisor.request, managerToken, code, 'estimate')
