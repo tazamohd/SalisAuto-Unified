@@ -1676,13 +1676,25 @@ const rtlSweptRoute = (route) =>
  *  scan/G-quality-release.md` already recorded against this file without
  *  anyone closing it.
  *
- *  A test that imports a screen component renders that screen; that is the
+ * A test that imports a screen component renders that screen; that is the
  *  whole claim, and it is checkable. `.test.tsx` files render through React
  *  Testing Library, so they are the component suite; `.test.ts` files exercise
- *  a module directly, so they are the unit suite. Only the named-import form
- *  (`import { JobCards } from '@/screens/…'`) is matched, so a screen reached
- *  some other way is counted as untested rather than guessed at — this
- *  undercounts and never overcounts. */
+ *  a module directly, so they are the unit suite. Two import forms carry that
+ *  claim and both are matched:
+ *
+ *  - the named-import form (`import { JobCards } from '@/screens/…'`), and
+ *  - the awaited dynamic form (`const { JobCards } = await import('@/screens/…')`).
+ *
+ *  The second form is not a weaker claim: the test destructures the screen out
+ *  of the module and renders it, exactly as the first does. It was written
+ *  that way so the screen is loaded after the repository mock is in place.
+ *  Reading only the first form reported four screens — CustomerApp Wallet,
+ *  CustomerApp Marketplace, CustomerApp Loans and Shared Vehicle History — as
+ *  having no component test, when each already had one with real assertions
+ *  in it. A detector that cannot see a test is not a measurement of coverage.
+ *
+ *  A screen reached some other way is still counted as untested rather than
+ *  guessed at — this undercounts and never overcounts. */
 const VITEST_SCREEN_TESTS = (() => {
   const byComponent = new Map() // component name -> { component: bool, unit: bool, files: Set }
   const testsDir = path.join(APP, 'tests')
@@ -1700,16 +1712,31 @@ const VITEST_SCREEN_TESTS = (() => {
   for (const file of files) {
     const rtl = file.endsWith('.tsx')
     const src = read(file)
-    for (const m of src.matchAll(/import\s*\{([^}]+)\}\s*from\s*['"]@\/screens\/[^'"]+['"]/g)) {
-      for (const raw of m[1].split(',')) {
-        /* `Foo as Bar` imports Foo; the local alias is not the component. */
-        const name = raw.trim().split(/\s+as\s+/)[0].trim()
-        if (!name || !/^[A-Z]/.test(name)) continue
-        const rec = byComponent.get(name) ?? { component: false, unit: false, files: new Set() }
-        if (rtl) rec.component = true
-        else rec.unit = true
-        rec.files.add(path.relative(APP, file).split(path.sep).join('/'))
-        byComponent.set(name, rec)
+    /* The two forms that both mean "this test renders this screen".
+     *
+     * The dynamic form is anchored on the `const {` that opens it. Without
+     * that anchor `[^}]+` runs backwards over the newline and swallows the
+     * previous statement's tail, so the captured "name" arrives as
+     * "
+\n  const { CustomerAppWallet" — which no longer starts with a
+     * capital, and the screen was then counted as untested while its test
+     * sat in the same directory. */
+    const IMPORTS = [
+      /import\s*\{([^}]+)\}\s*from\s*['"]@\/screens\/[^'"]+['"]/g,
+      /const\s*\{([^}]+)\}\s*=\s*await\s+import\(\s*['"]@\/screens\/[^'"]+['"]\s*\)/g,
+    ]
+    for (const pattern of IMPORTS) {
+      for (const m of src.matchAll(pattern)) {
+        for (const raw of m[1].split(',')) {
+          /* `Foo as Bar` imports Foo; the local alias is not the component. */
+          const name = raw.trim().split(/\s+as\s+/)[0].trim()
+          if (!name || !/^[A-Z]/.test(name)) continue
+          const rec = byComponent.get(name) ?? { component: false, unit: false, files: new Set() }
+          if (rtl) rec.component = true
+          else rec.unit = true
+          rec.files.add(path.relative(APP, file).split(path.sep).join('/'))
+          byComponent.set(name, rec)
+        }
       }
     }
   }
