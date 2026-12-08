@@ -10,11 +10,12 @@
 
 # API — performance
 
-**Status:** GENERATED · **Sources as of:** 2026-12-08 · 11 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-08 · 12 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/performance-reviews` | performance:? | token | `performanceReviews` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/performance-reviews` | performance:? | token | `performanceReviews` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/performance-reviews/:id` | performance:? | token | `performanceReviews` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/performance-reviews/:id` | performance:? | token | `performanceReviews` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/performance-reviews/:id` | performance:? | token | `performanceReviews` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

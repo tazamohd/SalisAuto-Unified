@@ -10,7 +10,7 @@
 
 # API — admin
 
-**Status:** GENERATED · **Sources as of:** 2026-12-08 · 82 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-08 · 85 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -43,6 +43,7 @@
 | PUT | `/api/v1/brand-profile/branches/:branchId` | admin:e | token | — | — | 1 | `server/src/routes/brand-profile.ts` |
 | POST | `/api/v1/data-import/:entity` | admin:c | token | — | — | 1 | `server/src/routes/data-import.ts` |
 | GET | `/api/v1/document-templates` | admin:? | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/document-templates` | admin:? | token | `documentTemplates` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/document-templates/:id` | admin:? | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/document-templates/:id` | admin:? | token | `documentTemplates` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/document-templates/:id` | admin:? | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -52,6 +53,7 @@
 | GET | `/api/v1/document-templates/export` | admin:? | token | `documentTemplates` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/document-templates/preview` | admin:v | token | — | — | 1 | `server/src/routes/document-templates.ts` |
 | GET | `/api/v1/documents` | admin:? | token | `documents` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/documents` | admin:? | token | `documents` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/documents/:id` | admin:? | token | `documents` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/documents/:id` | admin:? | token | `documents` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/documents/:id` | admin:? | token | `documents` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -71,6 +73,7 @@
 | POST | `/api/v1/erasure-requests/:id/verify-identity-official` | admin:e | token | — | — | 1 | `server/src/routes/erasure-requests.ts` |
 | GET | `/api/v1/franchise/royalty-summary` | admin:v | token | — | — | 1 | `server/src/routes/franchise.ts` |
 | GET | `/api/v1/franchise/units` | admin:? | token | `franchiseUnits` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/franchise/units` | admin:? | token | `franchiseUnits` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/franchise/units/:id` | admin:? | token | `franchiseUnits` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/franchise/units/:id` | admin:? | token | `franchiseUnits` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/franchise/units/:id` | admin:? | token | `franchiseUnits` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

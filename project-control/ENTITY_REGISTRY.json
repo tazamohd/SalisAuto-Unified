@@ -3876,6 +3876,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-FLEETS-GET-LIST",
+        "API-FLEETS-POST-LIST",
         "API-FLEETS-DELETEID",
         "API-FLEETS-GETID",
         "API-FLEETS-PATCHID",
@@ -5548,6 +5549,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-CUSTOMERS-GET-LIST",
+        "API-CUSTOMERS-POST-LIST",
         "API-CUSTOMERS-DELETEID",
         "API-CUSTOMERS-GETID",
         "API-CUSTOMERS-PATCHID",
@@ -6087,6 +6089,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-VEHICLES-GET-LIST",
+        "API-VEHICLES-POST-LIST",
         "API-VEHICLES-DELETEID",
         "API-VEHICLES-GETID",
         "API-VEHICLES-PATCHID",
@@ -7257,6 +7260,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-DRIVERS-GET-LIST",
+        "API-DRIVERS-POST-LIST",
         "API-DRIVERS-DELETEID",
         "API-DRIVERS-GETID",
         "API-DRIVERS-PATCHID",
@@ -10650,6 +10654,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-APPOINTMENTS-GET-LIST",
+        "API-APPOINTMENTS-POST-LIST",
         "API-APPOINTMENTS-DELETEID",
         "API-APPOINTMENTS-GETID",
         "API-APPOINTMENTS-PATCHID",
@@ -22531,6 +22536,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-PARTS-GET-LIST",
+        "API-PARTS-POST-LIST",
         "API-PARTS-DELETEID",
         "API-PARTS-GETID",
         "API-PARTS-PATCHID",
@@ -23445,6 +23451,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-SUPPLIERS-GET-LIST",
+        "API-SUPPLIERS-POST-LIST",
         "API-SUPPLIERS-DELETEID",
         "API-SUPPLIERS-GETID",
         "API-SUPPLIERS-PATCHID",
@@ -25903,6 +25910,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-DEPARTMENTS-GET-LIST",
+        "API-DEPARTMENTS-POST-LIST",
         "API-DEPARTMENTS-DELETEID",
         "API-DEPARTMENTS-GETID",
         "API-DEPARTMENTS-PATCHID",
@@ -26226,6 +26234,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-LEADS-GET-LIST",
+        "API-LEADS-POST-LIST",
         "API-LEADS-DELETEID",
         "API-LEADS-GETID",
         "API-LEADS-PATCHID",
@@ -26534,6 +26543,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-OPPORTUNITIES-GET-LIST",
+        "API-OPPORTUNITIES-POST-LIST",
         "API-OPPORTUNITIES-DELETEID",
         "API-OPPORTUNITIES-GETID",
         "API-OPPORTUNITIES-PATCHID",
@@ -26923,6 +26933,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-CAMPAIGNS-GET-LIST",
+        "API-CAMPAIGNS-POST-LIST",
         "API-CAMPAIGNS-DELETEID",
         "API-CAMPAIGNS-GETID",
         "API-CAMPAIGNS-PATCHID",
@@ -33535,6 +33546,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-PARTNERS-GET-LIST",
+        "API-PARTNERS-POST-LIST",
         "API-PARTNERS-GETID",
         "API-PARTNERS-PATCHID",
         "API-PARTNERS-POSTBULK-UPDATE",
@@ -38905,6 +38917,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-NOTIFICATIONS-GET-LIST",
+        "API-NOTIFICATIONS-POST-LIST",
         "API-NOTIFICATIONS-DELETEID",
         "API-NOTIFICATIONS-GETID",
         "API-NOTIFICATIONS-PATCHID",
@@ -42888,6 +42901,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-EMPLOYEES-GET-LIST",
+        "API-EMPLOYEES-POST-LIST",
         "API-EMPLOYEES-DELETEID",
         "API-EMPLOYEES-GETID",
         "API-EMPLOYEES-PATCHID",
@@ -43907,6 +43921,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-TIMESHEETS-GET-LIST",
+        "API-TIMESHEETS-POST-LIST",
         "API-TIMESHEETS-DELETEID",
         "API-TIMESHEETS-GETID",
         "API-TIMESHEETS-PATCHID",
@@ -48132,6 +48147,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-CONTRACTS-GET-LIST",
+        "API-CONTRACTS-POST-LIST",
         "API-CONTRACTS-DELETEID",
         "API-CONTRACTS-GETID",
         "API-CONTRACTS-PATCHID",
@@ -71210,6 +71226,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-DOCUMENTS-GET-LIST",
+        "API-DOCUMENTS-POST-LIST",
         "API-DOCUMENTS-DELETEID",
         "API-DOCUMENTS-GETID",
         "API-DOCUMENTS-PATCHID",
@@ -77988,6 +78005,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-TYRES-GET-LIST",
+        "API-TYRES-POST-LIST",
         "API-TYRES-DELETEID",
         "API-TYRES-GETID",
         "API-TYRES-PATCHID",

@@ -10,7 +10,7 @@
 
 # API — procurement
 
-**Status:** GENERATED · **Sources as of:** 2026-12-08 · 39 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-08 · 40 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -45,6 +45,7 @@
 | GET | `/api/v1/procurement/requisitions/:id/workflow` | procurement:v | token | — | — | 1 | `server/src/routes/procurement.ts` |
 | GET | `/api/v1/procurement/requisitions/export` | procurement:? | token | `requisitions` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/procurement/suppliers` | procurement:? | token | `suppliers` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/procurement/suppliers` | procurement:? | token | `suppliers` | — | 15 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/procurement/suppliers/:id` | procurement:? | token | `suppliers` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/procurement/suppliers/:id` | procurement:? | token | `suppliers` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/procurement/suppliers/:id` | procurement:? | token | `suppliers` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

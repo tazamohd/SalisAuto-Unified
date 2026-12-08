@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 31 API endpoints and 3 entities, gated by the `customers` permission module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 34 API endpoints and 3 entities, gated by the `customers` permission module.
 
 
 ## Actors
@@ -68,6 +68,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/customers` | customers:? | generated | — | 37 |
+| POST | `/api/v1/customers` | customers:? | generated | — | 47 |
 | DELETE | `/api/v1/customers/:id` | customers:? | generated | — | 10 |
 | GET | `/api/v1/customers/:id` | customers:? | generated | — | 16 |
 | PATCH | `/api/v1/customers/:id` | customers:? | generated | — | 11 |
@@ -77,6 +78,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/customers/bulk-update` | customers:? | generated | — | 3 |
 | GET | `/api/v1/customers/export` | customers:? | generated | — | 14 |
 | GET | `/api/v1/fleets` | customers:? | generated | — | 6 |
+| POST | `/api/v1/fleets` | customers:? | generated | — | 8 |
 | DELETE | `/api/v1/fleets/:id` | customers:? | generated | — | 2 |
 | GET | `/api/v1/fleets/:id` | customers:? | generated | — | 3 |
 | PATCH | `/api/v1/fleets/:id` | customers:? | generated | — | 2 |
@@ -93,6 +95,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/fleets/bulk-update` | customers:? | generated | — | 2 |
 | GET | `/api/v1/fleets/export` | customers:? | generated | — | 3 |
 | GET | `/api/v1/partners` | customers:? | generated | — | 1 |
+| POST | `/api/v1/partners` | customers:? | generated | — | 1 |
 | GET | `/api/v1/partners/:id` | customers:? | generated | — | 3 |
 | PATCH | `/api/v1/partners/:id` | customers:? | generated | — | 7 |
 | GET | `/api/v1/partners/:id/history` | customers:v | explicit | — | **0** |
@@ -150,7 +153,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **2 of 31 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **2 of 34 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`fleetVersionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **3 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

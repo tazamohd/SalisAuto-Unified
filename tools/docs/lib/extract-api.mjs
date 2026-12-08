@@ -676,6 +676,24 @@ export function publicAuthSurface() {
   return { paths: new Set(paths), prefixes }
 }
 
+/** Collections whose create is owned by a bespoke router: `BESPOKE_CREATE` in
+ *  `routes/collections.ts`. Read from the source that enforces it, so adding a
+ *  key there drops the generated create here without a second edit — the
+ *  bespoke route file documents its own `POST`, and a transcribed copy would
+ *  double-count it. Fails loudly if the constant moves or changes shape. */
+function bespokeCreateKeys() {
+  const source = blankComments(readFileSync(join(P.routesDir, 'collections.ts'), 'utf8'))
+  const m = source.match(/const BESPOKE_CREATE[^=]*=\s*new Set\(\[([\s\S]*?)\]\)/)
+  if (!m) {
+    throw new Error(
+      'extract-api: could not read BESPOKE_CREATE from server/src/routes/collections.ts. ' +
+        'The bespoke-create list moved or changed shape; fix bespokeCreateKeys() before regenerating, ' +
+        'or the catalogue will double-count every create a bespoke router owns.',
+    )
+  }
+  return new Set([...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]))
+}
+
 export function extractApi(collections) {
   const endpoints = []
   const publicSurface = publicAuthSurface()
@@ -683,6 +701,7 @@ export function extractApi(collections) {
 
   // 1 — generated collection routes.
   const shapes = genericRouteShapes()
+  const bespokeCreate = bespokeCreateKeys()
   for (const collection of collections) {
     if (collection.bespoke) continue
     for (const shape of shapes) {
@@ -690,6 +709,8 @@ export function extractApi(collections) {
       if (isWrite && !collection.writable) continue
       const isDelete = shape.method === 'DELETE' || shape.suffix.includes('bulk-delete')
       if (isDelete && !collection.deletable) continue
+      /* The uniform create, where a bespoke router owns it instead. */
+      if (shape.method === 'POST' && shape.suffix === '' && bespokeCreate.has(collection.key)) continue
       endpoints.push({
         id: `API-${collection.key}-${shape.method}${shape.suffix.replace(/[^a-z-]/gi, '') || '-list'}`.toUpperCase(),
         method: shape.method,

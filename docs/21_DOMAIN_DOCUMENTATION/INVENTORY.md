@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 13 screens, 71 API endpoints and 1 entities, gated by the `inventory` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 13 screens, 75 API endpoints and 1 entities, gated by the `inventory` permission module.
 
 
 ## Actors
@@ -56,6 +56,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/inventory` | inventory:v | explicit | — | 2 |
 | GET | `/api/v1/inventory` | inventory:? | generated | — | 23 |
+| POST | `/api/v1/inventory` | inventory:? | generated | — | 28 |
 | DELETE | `/api/v1/inventory/:id` | inventory:? | generated | — | 2 |
 | GET | `/api/v1/inventory/:id` | inventory:? | generated | — | 11 |
 | PATCH | `/api/v1/inventory/:id` | inventory:? | generated | — | 3 |
@@ -84,6 +85,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/procurement/reorder/evaluate` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/reorder/status` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/reorder-rules` | inventory:? | generated | — | 1 |
+| POST | `/api/v1/reorder-rules` | inventory:? | generated | — | 2 |
 | DELETE | `/api/v1/reorder-rules/:id` | inventory:? | generated | — | 1 |
 | GET | `/api/v1/reorder-rules/:id` | inventory:? | generated | — | 2 |
 | PATCH | `/api/v1/reorder-rules/:id` | inventory:? | generated | — | 1 |
@@ -92,6 +94,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/reorder-rules/bulk-update` | inventory:? | generated | — | 1 |
 | GET | `/api/v1/reorder-rules/export` | inventory:? | generated | — | 2 |
 | GET | `/api/v1/warehouse-zones` | inventory:? | generated | — | 4 |
+| POST | `/api/v1/warehouse-zones` | inventory:? | generated | — | 5 |
 | DELETE | `/api/v1/warehouse-zones/:id` | inventory:? | generated | — | 2 |
 | GET | `/api/v1/warehouse-zones/:id` | inventory:? | generated | — | 4 |
 | PATCH | `/api/v1/warehouse-zones/:id` | inventory:? | generated | — | 3 |
@@ -111,6 +114,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/workshop-tool-requests/:id/reject` | inventory:a | explicit | — | 1 |
 | GET | `/api/v1/workshop-tool-requests/export` | inventory:? | generated | — | 1 |
 | GET | `/api/v1/workshop-tools` | inventory:? | generated | — | 1 |
+| POST | `/api/v1/workshop-tools` | inventory:? | generated | — | 3 |
 | DELETE | `/api/v1/workshop-tools/:id` | inventory:? | generated | — | 1 |
 | GET | `/api/v1/workshop-tools/:id` | inventory:? | generated | — | 3 |
 | PATCH | `/api/v1/workshop-tools/:id` | inventory:? | generated | — | 2 |
@@ -197,7 +201,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **5 of 71 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **5 of 75 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **3 lifecycles (`toolStatus`, `toolWritableStatus`, `toolRequestStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 

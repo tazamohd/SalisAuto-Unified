@@ -20,7 +20,7 @@ Covers: the collection registry, the generic router, query contract, presentatio
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 138 collections once. `server/src/routes/collections.ts` generates 687 endpoints from those descriptions — list, export, detail, and for the 72 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 138 collections once. `server/src/routes/collections.ts` generates 757 endpoints from those descriptions — list, export, detail, and for the 72 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 

@@ -10,12 +10,13 @@
 
 # API — inventory
 
-**Status:** GENERATED · **Sources as of:** 2026-12-08 · 71 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-08 · 75 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/inventory` | inventory:v | token | — | — | 2 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/inventory` | inventory:? | token | `parts` | — | 23 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/inventory` | inventory:? | token | `parts` | — | 28 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/inventory/:id` | inventory:? | token | `parts` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inventory/:id` | inventory:? | token | `parts` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/inventory/:id` | inventory:? | token | `parts` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -44,6 +45,7 @@
 | POST | `/api/v1/procurement/reorder/evaluate` | inventory:v | token | — | — | 1 | `server/src/routes/reorder.ts` |
 | GET | `/api/v1/procurement/reorder/status` | inventory:v | token | — | — | 1 | `server/src/routes/reorder.ts` |
 | GET | `/api/v1/reorder-rules` | inventory:? | token | `reorderRules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/reorder-rules` | inventory:? | token | `reorderRules` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/reorder-rules/:id` | inventory:? | token | `reorderRules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/reorder-rules/:id` | inventory:? | token | `reorderRules` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/reorder-rules/:id` | inventory:? | token | `reorderRules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -52,6 +54,7 @@
 | POST | `/api/v1/reorder-rules/bulk-update` | inventory:? | token | `reorderRules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/reorder-rules/export` | inventory:? | token | `reorderRules` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/warehouse-zones` | inventory:? | token | `warehouseZones` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/warehouse-zones` | inventory:? | token | `warehouseZones` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/warehouse-zones/:id` | inventory:? | token | `warehouseZones` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/warehouse-zones/:id` | inventory:? | token | `warehouseZones` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/warehouse-zones/:id` | inventory:? | token | `warehouseZones` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -71,6 +74,7 @@
 | POST | `/api/v1/workshop-tool-requests/:id/reject` | inventory:a | token | — | — | 1 | `server/src/routes/workshop-tools.ts` |
 | GET | `/api/v1/workshop-tool-requests/export` | inventory:? | token | `workshopToolRequests` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/workshop-tools` | inventory:? | token | `workshopTools` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/workshop-tools` | inventory:? | token | `workshopTools` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/workshop-tools/:id` | inventory:? | token | `workshopTools` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/workshop-tools/:id` | inventory:? | token | `workshopTools` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/workshop-tools/:id` | inventory:? | token | `workshopTools` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

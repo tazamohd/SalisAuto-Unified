@@ -10,7 +10,7 @@
 
 # API — dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-12-08 · 22 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-08 · 23 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -26,6 +26,7 @@
 | PUT | `/api/v1/dashboard-widgets/:widgetKey` | dashboard:e | token | — | — | 4 | `server/src/routes/dashboard-widgets.ts` |
 | GET | `/api/v1/dashboard-widgets/export` | dashboard:? | token | `dashboardWidgetPrefs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/notifications` | dashboard:? | token | `notifications` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/notifications` | dashboard:? | token | `notifications` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/notifications/:id` | dashboard:? | token | `notifications` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/notifications/:id` | dashboard:? | token | `notifications` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/notifications/:id` | dashboard:? | token | `notifications` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

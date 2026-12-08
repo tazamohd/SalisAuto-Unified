@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 104 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 111 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
 
 
 ## Actors
@@ -63,6 +63,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/call-center/follow-ups` | callcenter:v | explicit | — | 2 |
 | GET | `/api/v1/call-logs` | callcenter:? | generated | — | 3 |
+| POST | `/api/v1/call-logs` | callcenter:? | generated | — | 3 |
 | DELETE | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 1 |
 | GET | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 2 |
 | PATCH | `/api/v1/call-logs/:id` | callcenter:? | generated | — | 1 |
@@ -76,6 +77,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/automation/rules/:id/run` | crm:e | explicit | — | 2 |
 | GET | `/api/v1/crm/automation/runs` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/campaigns` | crm:? | generated | — | 4 |
+| POST | `/api/v1/crm/campaigns` | crm:? | generated | — | 6 |
 | DELETE | `/api/v1/crm/campaigns/:id` | crm:? | generated | — | 3 |
 | GET | `/api/v1/crm/campaigns/:id` | crm:? | generated | — | 5 |
 | PATCH | `/api/v1/crm/campaigns/:id` | crm:? | generated | — | 3 |
@@ -95,6 +97,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/customer-segments/:id/refresh` | crm:e | explicit | — | 1 |
 | POST | `/api/v1/crm/customer-segments/preview` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/leads` | crm:? | generated | — | 3 |
+| POST | `/api/v1/crm/leads` | crm:? | generated | — | 7 |
 | DELETE | `/api/v1/crm/leads/:id` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/leads/:id` | crm:? | generated | — | 4 |
 | PATCH | `/api/v1/crm/leads/:id` | crm:? | generated | — | 3 |
@@ -110,6 +113,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/crm/loyalty/settings` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/loyalty/summary` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/opportunities` | crm:? | generated | — | 3 |
+| POST | `/api/v1/crm/opportunities` | crm:? | generated | — | 3 |
 | DELETE | `/api/v1/crm/opportunities/:id` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/opportunities/:id` | crm:? | generated | — | 2 |
 | PATCH | `/api/v1/crm/opportunities/:id` | crm:? | generated | — | 2 |
@@ -132,6 +136,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/crm/segments/:id/history` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/segments/export` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/tasks` | crm:? | generated | — | 4 |
+| POST | `/api/v1/crm/tasks` | crm:? | generated | — | 5 |
 | DELETE | `/api/v1/crm/tasks/:id` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/tasks/:id` | crm:? | generated | — | 2 |
 | PATCH | `/api/v1/crm/tasks/:id` | crm:? | generated | — | 3 |
@@ -140,6 +145,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/tasks/bulk-update` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/tasks/export` | crm:? | generated | — | 2 |
 | GET | `/api/v1/customer-feedback` | crm:? | generated | — | 9 |
+| POST | `/api/v1/customer-feedback` | crm:? | generated | — | 11 |
 | DELETE | `/api/v1/customer-feedback/:id` | crm:? | generated | — | 2 |
 | GET | `/api/v1/customer-feedback/:id` | crm:? | generated | — | 2 |
 | PATCH | `/api/v1/customer-feedback/:id` | crm:? | generated | — | 2 |
@@ -148,6 +154,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/customer-feedback/bulk-update` | crm:? | generated | — | 2 |
 | GET | `/api/v1/customer-feedback/export` | crm:? | generated | — | 2 |
 | GET | `/api/v1/sales-playbook` | crm:? | generated | — | 2 |
+| POST | `/api/v1/sales-playbook` | crm:? | generated | — | 2 |
 | DELETE | `/api/v1/sales-playbook/:id` | crm:? | generated | — | 1 |
 | GET | `/api/v1/sales-playbook/:id` | crm:? | generated | — | 2 |
 | PATCH | `/api/v1/sales-playbook/:id` | crm:? | generated | — | 1 |
@@ -248,7 +255,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **5 of 30 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **2 of 104 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **2 of 111 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **3 lifecycles (`referralStatus`, `automationRunStatus`, `chatThreadStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

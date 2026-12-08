@@ -9,7 +9,7 @@ import type { Notifier } from '../notify/events'
 import { and, eq, getTableColumns, inArray, isNull, sql } from 'drizzle-orm'
 import type { SQL } from 'drizzle-orm'
 import type { PgColumn } from 'drizzle-orm/pg-core'
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import {  bulkDeleteBody,
   bulkUpdateBody,
@@ -512,53 +512,58 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
     if (def.module === 'payments') assertNotImpersonating(principal, 'payments')
   }
 
-  const createHandler = async (request: FastifyRequest, reply: FastifyReply) => {
-    const principal = principalOf(request)
-    requireCollectionPermission(principal, def, 'c')
-    blockedWhileImpersonating(principal)
-    rejectServerOwnedKeys(request.body)
-    const parsed = parseOr422(writer.create, request.body)
+  /* The uniform create, except where a bespoke router owns it. Registered
+   * inline and at the start of its line: the API-registry extractor
+   * (`tools/docs/lib/extract-api.mjs`) reads route registrations and their
+   * guards from this file's text, and a handler passed by reference is a
+   * registration it cannot see — moving this body into a named constant
+   * silently dropped every generated create from the catalogue. */
+  if (!BESPOKE_CREATE.has(def.key)) {
+    app.post(base, async (request, reply) => {
+      const principal = principalOf(request)
+      requireCollectionPermission(principal, def, 'c')
+      blockedWhileImpersonating(principal)
+      rejectServerOwnedKeys(request.body)
+      const parsed = parseOr422(writer.create, request.body)
 
-    const created = await withTenant(deps.db, principal, async (tx) => {
-      /* Mint the id before the writer runs so a writer that records a side
-       * effect can link it back to the row being created. */
-      const newId = ulid()
-      const columns = await writer.toColumns(parsed, { tx, principal, newId }, null)
-      const [row] = (await tx
-        .insert(def.table)
-        .values({
-          id: newId,
-          ...tenantColumns(def, principal),
-          ...columns,
-          ...selfColumns(def, principal),
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        } as never)
-        .returning()) as unknown as Record<string, unknown>[]
-      if (!row) throw notFound(def.entity)
-      await writer.afterWrite?.({ tx, principal, newId }, row, parsed, null)
-      /* Augmented before the snapshot: the child rows `afterWrite` just wrote
-       * (a parts-network request's `lines`) are part of what was created, and
-       * `before` on a later update — from `findOne` — carries them too. */
-      const shown = await augmentOne(tx, def, row)
+      const created = await withTenant(deps.db, principal, async (tx) => {
+        /* Mint the id before the writer runs so a writer that records a side
+         * effect can link it back to the row being created. */
+        const newId = ulid()
+        const columns = await writer.toColumns(parsed, { tx, principal, newId }, null)
+        const [row] = (await tx
+          .insert(def.table)
+          .values({
+            id: newId,
+            ...tenantColumns(def, principal),
+            ...columns,
+            ...selfColumns(def, principal),
+            createdBy: principal.userId,
+            updatedBy: principal.userId,
+          } as never)
+          .returning()) as unknown as Record<string, unknown>[]
+        if (!row) throw notFound(def.entity)
+        await writer.afterWrite?.({ tx, principal, newId }, row, parsed, null)
+        /* Augmented before the snapshot: the child rows `afterWrite` just wrote
+         * (a parts-network request's `lines`) are part of what was created, and
+         * `before` on a later update — from `findOne` — carries them too. */
+        const shown = await augmentOne(tx, def, row)
 
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'create',
-        entity: def.entity,
-        entityId: String(row.id),
-        after: shown,
-        ...metaOf(request),
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'create',
+          entity: def.entity,
+          entityId: String(row.id),
+          after: shown,
+          ...metaOf(request),
+        })
+        return presentRow(def, principal, shown)
       })
-      return presentRow(def, principal, shown)
+
+      reply.code(201)
+      return created
     })
-
-    reply.code(201)
-    return created
   }
-
-  /* The uniform create, except where a bespoke router owns it. */
-  if (!BESPOKE_CREATE.has(def.key)) app.post(base, createHandler)
 
   app.patch(`${base}/:id`, async (request) => {
     const principal = principalOf(request)
