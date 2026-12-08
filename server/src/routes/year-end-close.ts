@@ -85,7 +85,7 @@ import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import { count } from '../present'
 import { accountLedger, includesCarried, type AccountLedgerRow } from './finance-statements'
-import { readOrgDecision } from './org-decisions'
+import { readOrgDecision } from '../services/org-decisions'
 
 export interface YearEndCloseDeps {
   db: Database

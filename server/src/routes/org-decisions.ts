@@ -11,9 +11,10 @@
  *  - `PUT` sets one key, checked against the key's own schema, and needs
  *    `<module>:e`. Audited with the before and after value.
  *
- *  Other routes read a key through `readOrgDecision`, which returns `null` when
- *  unset so the caller has to decide, visibly, what "not configured" means for
- *  the figure it is computing. */
+ *  Everything else reads a key through `readOrgDecision`
+ *  (`services/org-decisions.ts`), which returns `null` when unset so the caller
+ *  has to decide, visibly, what "not configured" means for the figure it is
+ *  computing. */
 import { and, eq } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
@@ -24,12 +25,11 @@ import {
   orgDecisionPut,
   type OrgDecisionKey,
   type OrgDecisionRow,
-  type OrgDecisionValue,
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import { orgDecisions } from '../db/schema'
-import { withTenant, type Tx } from '../db/tenant'
+import { withTenant } from '../db/tenant'
 import { badRequest, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { hasPermission, requirePermission } from '../security/permissions'
@@ -63,26 +63,6 @@ function present(
     editable: principal ? hasPermission(principal, def.module, 'e') : false,
     input: describeOrgDecisionInput(key, def.schema),
   }
-}
-
-/** The organization's value for `key`, or `null` when it has not set one.
- *  Runs inside the caller's tenant transaction, so RLS scopes it. A stored
- *  value that no longer satisfies the key's schema (the catalog tightened
- *  after it was written) also reads as `null` rather than as a value the
- *  current code would refuse to accept. */
-export async function readOrgDecision<K extends OrgDecisionKey>(
-  tx: Tx,
-  orgId: string,
-  key: K,
-): Promise<OrgDecisionValue<K> | null> {
-  const [row] = await tx
-    .select({ value: orgDecisions.value })
-    .from(orgDecisions)
-    .where(and(eq(orgDecisions.orgId, orgId), eq(orgDecisions.key, key)))
-    .limit(1)
-  if (!row) return null
-  const parsed = ORG_DECISIONS[key].schema.safeParse(row.value)
-  return parsed.success ? (parsed.data as OrgDecisionValue<K>) : null
 }
 
 export function registerOrgDecisionsRoutes(app: FastifyInstance, deps: OrgDecisionsDeps): void {

@@ -40,7 +40,7 @@ import { withTenant, type Tx } from '../db/tenant'
 import { principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import type { RouteDeps } from './collections'
-import { readOrgDecision } from './org-decisions'
+import { readOrgDecision } from '../services/org-decisions'
 
 async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
   return (await tx.execute(query)) as unknown as T[]

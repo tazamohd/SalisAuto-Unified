@@ -43,7 +43,7 @@ A provider that fails at runtime (timeout, refusal, bad credentials) also answer
 
 ## 3. V — Card payments (Moyasar)
 
-Code: `server/src/integrations/payments.ts` (the adapter), `server/src/routes/payments.ts` (checkout, capture, card refunds). Payments and refunds are recorded by `settleInvoice` and `recordCreditNoteRefund` in `server/src/routes/invoices.ts`, the same functions the counter routes use.
+Code: `server/src/integrations/payments.ts` (the adapter), `server/src/routes/payments.ts` (the HTTP routes for checkout, confirm, card refunds and the webhook), `server/src/modules/payments/payments.service.ts` (capture and refund rules) and `payments.repository.ts` (its queries). Payments and refunds are recorded by `settleInvoice` and `recordCreditNoteRefund` in `server/src/routes/invoices.ts`, the same functions the counter routes use; the route hands them to the service as the `PaymentsLedger` interface.
 
 ### 3.1 How it works
 

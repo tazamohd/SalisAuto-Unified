@@ -17,6 +17,23 @@
  *                                    composition root, app.ts) that imports
  *                                    from src/routes/ — a lower layer reaching up
  *
+ *    moduleFilesQueryingOutsideRepository
+ *                                    a file under src/modules/<domain>/ other
+ *                                    than a *.repository.ts that imports
+ *                                    drizzle-orm. Modules are new and start
+ *                                    clean, so this one is held at 0.
+ *
+ *  Where a layer lives:
+ *
+ *      src/routes/<domain>.ts                         routes (HTTP)
+ *      src/modules/<domain>/<domain>.service.ts       service
+ *      src/modules/<domain>/<domain>.repository.ts    repository
+ *
+ *  Route files stay under src/routes/ because the API registry, the endpoint
+ *  docs and about 140 files already point there. A module's service never
+ *  imports a route file; when it needs something a route file owns (the
+ *  invoice ledger, for payments) the route hands it in as a small interface.
+ *
  *  New route files should call a service; moving an existing one lowers the
  *  count, and `--update-baseline` records the lower number.
  *
@@ -56,21 +73,28 @@ function specifiers(text) {
 
 const rel = (file) => path.relative(PKG, file).replace(/\\/g, '/')
 const ROUTES = path.join(SRC, 'routes') + path.sep
+const MODULES = path.join(SRC, 'modules') + path.sep
 const COMPOSITION_ROOT = path.join(SRC, 'app.ts')
+const importsDrizzle = (specs) => specs.some((s) => s === 'drizzle-orm' || s.startsWith('drizzle-orm/'))
 
-const offenders = { routeFilesQueryingTheDatabase: [], filesImportingFromRoutes: [] }
+const offenders = {
+  routeFilesQueryingTheDatabase: [],
+  filesImportingFromRoutes: [],
+  moduleFilesQueryingOutsideRepository: [],
+}
 for (const file of sourceFiles(SRC)) {
   const specs = specifiers(fs.readFileSync(file, 'utf8'))
   const inRoutes = file.startsWith(ROUTES)
   if (inRoutes) {
-    if (specs.some((s) => s === 'drizzle-orm' || s.startsWith('drizzle-orm/'))) {
-      offenders.routeFilesQueryingTheDatabase.push(rel(file))
-    }
+    if (importsDrizzle(specs)) offenders.routeFilesQueryingTheDatabase.push(rel(file))
   } else if (file !== COMPOSITION_ROOT) {
     const reachesUp = specs.some(
       (s) => s.startsWith('.') && (path.resolve(path.dirname(file), s) + path.sep).startsWith(ROUTES),
     )
     if (reachesUp) offenders.filesImportingFromRoutes.push(rel(file))
+  }
+  if (file.startsWith(MODULES) && !file.endsWith('.repository.ts') && importsDrizzle(specs)) {
+    offenders.moduleFilesQueryingOutsideRepository.push(rel(file))
   }
 }
 for (const list of Object.values(offenders)) list.sort()

@@ -47,7 +47,7 @@ import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
-import { readOrgDecision } from './org-decisions'
+import { readOrgDecision } from '../services/org-decisions'
 
 export interface FinanceStatementDeps {
   db: Database

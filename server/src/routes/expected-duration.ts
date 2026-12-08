@@ -43,7 +43,7 @@ import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import { collectionByKey } from '../registry'
 import { presentRow, type RouteDeps } from './collections'
-import { readOrgDecision } from './org-decisions'
+import { readOrgDecision } from '../services/org-decisions'
 
 function def() {
   const found = collectionByKey('jobs')

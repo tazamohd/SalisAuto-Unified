@@ -54,7 +54,7 @@ import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission, type GrantAction } from '../security/permissions'
-import { readOrgDecision } from './org-decisions'
+import { readOrgDecision } from '../services/org-decisions'
 import { listOwnPartRequests } from './part-requests'
 
 export interface PortalDeps {

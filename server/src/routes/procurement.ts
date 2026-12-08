@@ -38,7 +38,6 @@
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
-import { nextDocumentCode } from '../db/document-sequences'
 import {
   IDEMPOTENCY_HEADER,
   idempotencyKey as idempotencyKeySchema,
@@ -57,6 +56,7 @@ import {
   purchaseOrderTotals,
   requisitionEstimatedTotalHalalas,
 } from '@salis/contract/rules'
+import { insertRequisitionLines, nextCode } from '../services/procurement'
 import { postJournalEntry } from '../accounting/posting'
 import { supplierDocumentPosting } from '../accounting/accounts'
 import { writeAudit } from '../audit/audit'
@@ -991,36 +991,6 @@ type RequisitionRow = typeof requisitions.$inferSelect
 type PurchaseOrderRow = typeof purchaseOrders.$inferSelect
 type SupplierRow = typeof suppliers.$inferSelect
 
-export async function insertRequisitionLines(
-  tx: Tx,
-  principal: { orgId: string; branchId: string | null; userId: string },
-  requisitionId: string,
-  lines: readonly {
-    partSku?: string
-    description: string
-    descriptionAr?: string
-    qty: number
-    estUnitPriceHalalas: number
-  }[],
-): Promise<void> {
-  await tx.insert(requisitionLines).values(
-    lines.map((line, index) => ({
-      id: ulid(),
-      orgId: principal.orgId,
-      branchId: principal.branchId,
-      requisitionId,
-      partSku: line.partSku ?? null,
-      description: line.description,
-      descriptionAr: line.descriptionAr ?? null,
-      qty: line.qty,
-      estUnitPriceHalalas: line.estUnitPriceHalalas,
-      sort: index,
-      createdBy: principal.userId,
-      updatedBy: principal.userId,
-    })),
-  )
-}
-
 async function insertPurchaseOrderLines(
   tx: Tx,
   principal: { orgId: string; branchId: string | null; userId: string },
@@ -1122,12 +1092,4 @@ async function updateRow<T extends { id: string; version: number }>(
     .returning()
   if (!after) throw conflict('This record changed since you loaded it.')
   return after as unknown as T
-}
-
-/** The next `REQ-NNNN` / `PO-NNNN` in the organization, from the org-wide
- *  `document_sequences` counter, so two rows never collide on the unique
- *  `(org_id, code)` index — which a branch-narrowed `count(*)` under RLS, or
- *  two concurrent requests, used to make them do. */
-export async function nextCode(tx: Tx, prefix: 'REQ' | 'PO'): Promise<string> {
-  return nextDocumentCode(tx, prefix, { yearly: false })
 }

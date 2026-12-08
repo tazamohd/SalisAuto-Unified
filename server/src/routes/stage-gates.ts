@@ -12,7 +12,7 @@
  *  only counts the facts it judges from the card's own records, and reads the
  *  garage's `workshop.gate*` decisions, which are **on** when unset (D-214..218).
  */
-import { and, desc, eq, inArray, isNotNull, isNull, notInArray, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm'
 import type { JobStage } from '@salis/contract'
 import {
   NO_STAGE_GATE_FACTS,
@@ -29,7 +29,6 @@ import {
   qualityControl,
   estimates,
   inspectionFindings,
-  invoices,
   jobCards,
   jobHolds,
   jobTimeEntries,
@@ -39,7 +38,8 @@ import { applyTenantContext, systemPrincipal, type Principal, type Tx } from '..
 import { conflict } from '../http/errors'
 import type { RequestMeta } from '../http/context'
 import { approvedWorkLines } from './job-work-lines'
-import { readOrgDecision } from './org-decisions'
+import { readOrgDecision } from '../services/org-decisions'
+import { jobInvoiceSettlement } from '../services/invoice-settlement'
 
 type JobRow = typeof jobCards.$inferSelect
 
@@ -57,11 +57,6 @@ export const STATUS_FOR_STAGE: Partial<Record<JobStage, string>> = {
   closed: 'delivered',
 }
 
-/** Invoice statuses that do not count as an issued invoice for the card.
- *  Exported so anything that shows or counts "issued" invoices — the gates,
- *  the gate pass, the shared vehicle history — means the same thing by it. */
-export const NOT_ISSUED = ['draft', 'cancelled', 'rejected', 'credited'] as const
-
 /** The garage's gates. An unset key is **on** (the owner's decision); a stored
  *  `false` switches that gate off. */
 export async function readStageGatePolicy(tx: Tx, orgId: string): Promise<StageGatePolicy> {
@@ -75,37 +70,6 @@ export async function readStageGatePolicy(tx: Tx, orgId: string): Promise<StageG
     read('qcRecorded'),
   ])
   return { findingsReviewed, customerApproval, workDone, invoiceIssued, paidAndSignedOff, qcRecorded }
-}
-
-/** The card's issued invoices, and how many of them are not paid in full.
- *  One count for the invoiced/closed gates and for the gate pass (D-221), so
- *  "paid" cannot mean one thing at the barrier and another at closing. */
-export async function jobInvoiceSettlement(
-  tx: Tx,
-  jobCardId: string,
-): Promise<{ issuedInvoices: number; unpaidInvoices: number }> {
-  const [row] = await tx
-    .select({
-      issued: sql<string>`count(*)`,
-      /* Finance F1-07: an invoice settled in Accounting (a payment matched
-       * against it there) is paid by its move's payment state even though
-       * its own status is the counter's. */
-      unpaid: sql<string>`count(*) filter (where ${invoices.status} <> 'paid' and not exists (
-        select 1 from journal_entries e
-          join journal_entry_payment_state ps on ps.journal_entry_id = e.id
-         where e.source = 'invoice' and e.source_id = ${invoices.id} and e.deleted_at is null
-           and ps.payment_state in ('paid', 'in_payment')))`,
-    })
-    .from(invoices)
-    .where(
-      and(
-        eq(invoices.jobCardId, jobCardId),
-        isNotNull(invoices.issuedAt),
-        notInArray(invoices.status, [...NOT_ISSUED]),
-        isNull(invoices.deletedAt),
-      ),
-    )
-  return { issuedInvoices: Number(row?.issued ?? 0), unpaidInvoices: Number(row?.unpaid ?? 0) }
 }
 
 /** The facts one edge needs, counted from the card's own records. Edges with

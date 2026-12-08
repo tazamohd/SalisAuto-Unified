@@ -21,7 +21,7 @@ import { metaOf, principalOf } from '../http/context'
 import { hasPermission, requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
 import { collectionByKey } from '../registry'
-import { readOrgDecision } from './org-decisions'
+import { readOrgDecision } from '../services/org-decisions'
 import { loadJob } from './workshop'
 
 /** The garage's QC checklist, or the standard six when it has not set one. */
