@@ -1,4 +1,5 @@
 {
-  "routeFilesQueryingTheDatabase": 136,
-  "filesImportingFromRoutes": 0
+  "routeFilesQueryingTheDatabase": 135,
+  "filesImportingFromRoutes": 0,
+  "moduleFilesQueryingOutsideRepository": 0
 }

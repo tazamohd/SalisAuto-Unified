@@ -41,13 +41,13 @@ function blankComments(source) {
  *  complete. An endpoint missing from the catalogue is worse than one
  *  documented badly: nothing in the output suggests there is anything to
  *  look for. */
-function handlerBodies(source) {
+function handlerBodies(source, abs = null) {
   const marks = [
     ...source.matchAll(
       /\n\s*app\.(get|post|patch|put|delete)(?:<[^<>]*(?:<[^<>]*>[^<>]*)*>)?\(\s*(?:([`'"])((?:[^`'"\\]|\\.)*)\2|(\w+)\s*,)/g,
     ),
   ]
-  const helpers = localFunctions(source)
+  const helpers = new Map([...moduleServiceFunctions(source, abs), ...localFunctions(source)])
   const out = marks.map((m, i) => {
     // The handler ends at the `)` closing its `app.verb(` call. Slicing to the
     // next registration instead credited a helper declared between two
@@ -108,6 +108,28 @@ function handlerBodies(source) {
     expanded.push(item)
   }
   return expanded
+}
+
+/** The functions of the module services a route file imports
+ *  (`../modules/<domain>/<domain>.service`). A route that follows the layer
+ *  rule calls its service for the audited, transactional work, so a handler's
+ *  guards are read through those calls as well as its own text — otherwise
+ *  moving `writeAudit` into a service would make the catalogue say the
+ *  endpoint is not audited. Local helpers win a name clash. */
+function moduleServiceFunctions(source, abs) {
+  const out = new Map()
+  if (!abs) return out
+  for (const m of source.matchAll(/from\s+'(\.{1,2}\/(?:[\w.-]+\/)*modules\/[\w.-]+\/[\w.-]+\.service)'/g)) {
+    const target = join(dirname(abs), `${m[1]}.ts`)
+    let text
+    try {
+      text = readFileSync(target, 'utf8')
+    } catch {
+      continue
+    }
+    for (const [name, body] of localFunctions(blankComments(text))) out.set(name, body)
+  }
+  return out
 }
 
 /** Index of the bracket closing the one at `open`, skipping string and
@@ -748,7 +770,7 @@ export function extractApi(collections) {
     const constants = moduleConstants(source)
     const { resolved: wrappers, unresolved } = guardWrappers(source, constants)
     const personas = personaConstants(source)
-    for (const h of handlerBodies(source)) {
+    for (const h of handlerBodies(source, abs)) {
       if (h.rawPath.includes('${')) {
         // `routes/history.ts` generates `/<collection>/:id/history` for the
         // collections its `registerOne(app, deps, '<key>', …)` calls name —

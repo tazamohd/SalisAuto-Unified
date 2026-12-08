@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04",
+  "generatedAt": "2026-12-08",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -35453,9 +35453,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "invoice.InvoiceRow"
-      ],
+      "contracts": [],
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-COVERAGE-PAYMENTS-GATEWAY-READS-TEST-TS",

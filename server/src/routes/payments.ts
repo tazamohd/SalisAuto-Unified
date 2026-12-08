@@ -1,5 +1,9 @@
 /** Card payments through a gateway, and credit notes that refund them (H.5 V).
  *
+ *  This file is the HTTP layer: it parses, checks permission and shapes the
+ *  reply. The rules are in `modules/payments/payments.service.ts` and every
+ *  query in `modules/payments/payments.repository.ts`.
+ *
  *  The flow, and where each guarantee lives:
  *
  *   1. `POST /invoices/:id/checkout` opens a `gateway_payments` row *first*,
@@ -24,35 +28,62 @@
  *  that says it did or did not happen — and the credit-note refund is recorded
  *  by the same function the counter path uses once the gateway confirms it.
  */
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
 import { z } from 'zod'
-import { writeAudit } from '../audit/audit'
-import { gatewayPayments, gatewayRefunds, invoices, webhookEvents } from '../db/schema'
 import { systemPrincipal, withTenant, type Principal, type Tx } from '../db/tenant'
-import { ApiError, badRequest, conflict, notFound, ruleViolated, unauthenticated } from '../http/errors'
-import { metaOf, principalOf, type RequestMeta } from '../http/context'
+import { ApiError, badRequest, conflict, unauthenticated } from '../http/errors'
+import { metaOf, principalOf } from '../http/context'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
-import type { PaymentGateway, GatewayPaymentView } from '../integrations/payments'
+import type { PaymentGateway } from '../integrations/payments'
 import { requirePermission } from '../security/permissions'
 import { assertNotImpersonating } from '../security/impersonation'
+import {
+  annotateUnrecordedCardRefund,
+  applyGatewayView,
+  assertGatewayUsable,
+  balanceOf,
+  claimWebhookEvent,
+  gatewayPaymentsForInvoice,
+  getGatewayPayment,
+  getGatewayPaymentForWebhook,
+  linkCreditNoteRefund,
+  markCardRefundFailed,
+  markCardRefundRefunded,
+  markCheckoutFailed,
+  openCheckout,
+  recordCheckoutOpened,
+  refundsForGatewayPayment,
+  reserveCardRefund,
+  type GatewayPaymentRow,
+  type GatewayRefundRow,
+  type InvoiceRow,
+  type PaymentsLedger,
+} from '../modules/payments/payments.service'
 import { idempotencyKeyOf, lockCreditNoteAndInvoice, once, recordCreditNoteRefund, settleInvoice } from './invoices'
 import type { RouteDeps } from './collections'
+
+export type { CaptureOutcome } from '../modules/payments/payments.service'
 
 export interface PaymentRouteDeps extends RouteDeps {
   gateway: PaymentGateway
   currency: string
 }
 
-type GatewayPaymentRow = typeof gatewayPayments.$inferSelect
-type GatewayRefundRow = typeof gatewayRefunds.$inferSelect
-type InvoiceRow = typeof invoices.$inferSelect
-
-/** What is still owed: net of paid money and of issued credit that reduced the
- *  receivable (`drizzle/0032`), exactly as `settleInvoice` computes it. */
-function balanceOf(invoice: InvoiceRow): number {
-  return invoice.totalHalalas - invoice.paidHalalas - invoice.creditAppliedHalalas
+/** The invoice ledger the payments service records money through — the same
+ *  functions the counter routes use. A gateway capture has no request of its
+ *  own (it may arrive by webhook); a card refund records against the one that
+ *  asked for it. */
+function ledgerFor(request: FastifyRequest | null): PaymentsLedger {
+  return {
+    settleInvoice: (tx, principal, invoiceId, input) =>
+      settleInvoice(tx, null, principal, invoiceId, { ...input, via: 'payment' }),
+    recordCreditNoteRefund: (tx, principal, creditNoteRef, input) => {
+      if (!request) throw new Error('a credit-note refund is always recorded for a request')
+      return recordCreditNoteRefund(tx, request, principal, creditNoteRef, input)
+    },
+    lockCreditNoteAndInvoice,
+  }
 }
 
 const checkoutBody = z.object({
@@ -71,11 +102,6 @@ const cardRefundBody = z.object({
   amountHalalas: z.number().int().positive().optional(),
   note: z.string().max(500).optional(),
 })
-
-/** A gateway refund in `processing` this long is assumed to have died with its
- *  request. It is *not* retried automatically — the gateway may have paid it —
- *  but the refusal says so and names what to check. */
-const STALE_PROCESSING_MS = 5 * 60_000
 
 function parse<T extends z.ZodTypeAny>(schema: T, body: unknown): z.infer<T> {
   const parsed = schema.safeParse(body ?? {})
@@ -136,183 +162,6 @@ function presentInvoiceMoney(row: InvoiceRow | undefined) {
   }
 }
 
-async function loadInvoice(tx: Tx, ref: string, forUpdate = false): Promise<InvoiceRow> {
-  const base = tx
-    .select()
-    .from(invoices)
-    .where(and(isNull(invoices.deletedAt), sql`(${invoices.id} = ${ref} or ${invoices.code} = ${ref})`))
-    .limit(1)
-  const [row] = forUpdate ? await base.for('update') : await base
-  if (!row) throw notFound('Invoice')
-  return row
-}
-
-async function loadGatewayPayment(tx: Tx, id: string, forUpdate = false): Promise<GatewayPaymentRow> {
-  const base = tx
-    .select()
-    .from(gatewayPayments)
-    .where(and(eq(gatewayPayments.id, id), isNull(gatewayPayments.deletedAt)))
-    .limit(1)
-  const [row] = forUpdate ? await base.for('update') : await base
-  if (!row) throw notFound('Gateway payment')
-  return row
-}
-
-/** Refuses up front, before any row is written, when there is no gateway. */
-function assertGatewayUsable(gateway: PaymentGateway): void {
-  gateway.publicConfig()
-}
-
-export type CaptureOutcome = 'captured' | 'already' | 'pending' | 'failed' | 'unapplied'
-
-/** The one place a gateway's verdict changes our books.
- *
- *  Idempotent by construction: the row is locked and only an `initiated` row
- *  moves. A second webhook, a webhook racing the browser's confirm, a confirm
- *  retried after a timeout — all of them find the row already moved and
- *  return `already` without touching the ledger.
- *
- *  `unapplied` is the honest state for money the gateway took that the
- *  invoice could not accept (it was settled at the counter while the card
- *  checkout was open, or the amount does not match): nothing is posted, the
- *  reason is recorded, and the row is left for a person to refund. */
-export async function applyGatewayView(
-  tx: Tx,
-  principal: Principal,
-  gatewayPaymentId: string,
-  view: GatewayPaymentView,
-  meta: Partial<RequestMeta> & { source?: 'api' | 'job' } = {},
-): Promise<{ outcome: CaptureOutcome; row: GatewayPaymentRow; invoice?: InvoiceRow }> {
-  const row = await loadGatewayPayment(tx, gatewayPaymentId, true)
-  if (row.status !== 'initiated') return { outcome: 'already', row }
-  if (view.status === 'pending') return { outcome: 'pending', row }
-
-  const move = async (patch: Partial<typeof gatewayPayments.$inferInsert>) => {
-    const [updated] = await tx
-      .update(gatewayPayments)
-      .set({ ...patch, updatedBy: principal.userId })
-      .where(eq(gatewayPayments.id, row.id))
-      .returning()
-    return updated ?? row
-  }
-  const audit = (after: Record<string, unknown>) =>
-    writeAudit(tx, {
-      actor: principal,
-      action: 'transition',
-      entity: 'gateway_payment',
-      entityId: row.id,
-      before: { status: row.status },
-      after,
-      source: meta.source ?? 'api',
-      requestId: meta.requestId,
-      ip: meta.ip,
-      userAgent: meta.userAgent,
-    })
-
-  if (view.status === 'failed') {
-    const updated = await move({ status: 'failed', failureReason: view.failureReason ?? 'declined' })
-    await audit({ status: 'failed', reason: updated.failureReason })
-    return { outcome: 'failed', row: updated }
-  }
-
-  if (view.amountHalalas !== row.amountHalalas || view.currency.toUpperCase() !== row.currency.toUpperCase()) {
-    const reason =
-      `Gateway reports ${view.amountHalalas} ${view.currency} against a checkout for ` +
-      `${row.amountHalalas} ${row.currency}; not applied to the invoice.`
-    const updated = await move({ status: 'unapplied', providerPaymentId: view.providerPaymentId, failureReason: reason })
-    await audit({ status: 'unapplied', reason })
-    return { outcome: 'unapplied', row: updated }
-  }
-
-  const invoice = await loadInvoice(tx, row.invoiceId, true)
-  let recorded: Awaited<ReturnType<typeof settleInvoice>>
-  try {
-    /* The same function a counter payment and a receipt use: the balance
-     * check under the invoice lock, the payments row, the receipt, and
-     * `Dr cash / Cr receivables` through `accounting/posting.ts`. */
-    recorded = await settleInvoice(tx, null, principal, invoice.id, {
-      amountHalalas: row.amountHalalas,
-      method: row.mock ? 'Card (mock gateway)' : `Card (${row.provider})`,
-      reference: view.providerPaymentId ?? undefined,
-      note: `Gateway payment ${row.id}`,
-      via: 'payment',
-    })
-  } catch (error) {
-    /* `settleInvoice` checks before it writes, so a refusal here leaves the
-     * transaction clean and only the gateway row moves. */
-    if (!(error instanceof ApiError) || error.code !== 'rule_violated') throw error
-    const updated = await move({
-      status: 'unapplied',
-      providerPaymentId: view.providerPaymentId,
-      failureReason: `Paid at the gateway but not applied: ${error.message} Refund it or apply it by hand.`,
-    })
-    await audit({ status: 'unapplied', reason: updated.failureReason })
-    return { outcome: 'unapplied', row: updated, invoice }
-  }
-
-  const updated = await move({
-    status: 'paid',
-    providerPaymentId: view.providerPaymentId,
-    paymentId: recorded.payment.id,
-    capturedAt: new Date(),
-    failureReason: null,
-  })
-  await writeAudit(tx, {
-    actor: principal,
-    action: 'pay',
-    entity: 'invoice',
-    entityId: invoice.id,
-    before: { paidHalalas: invoice.paidHalalas, status: invoice.status },
-    after: {
-      paidHalalas: recorded.invoice?.paidHalalas,
-      status: recorded.invoice?.status,
-      paymentId: recorded.payment.id,
-      gatewayPaymentId: row.id,
-      provider: row.provider,
-      mock: row.mock,
-    },
-    source: meta.source ?? 'api',
-    requestId: meta.requestId,
-    ip: meta.ip,
-    userAgent: meta.userAgent,
-  })
-  return { outcome: 'captured', row: updated, invoice: recorded.invoice }
-}
-
-/** Halalas of a gateway payment already refunded or being refunded. */
-async function committedRefunds(tx: Tx, gatewayPaymentId: string): Promise<number> {
-  const [row] = await tx
-    .select({ value: sql<number>`coalesce(sum(${gatewayRefunds.amountHalalas}), 0)::bigint` })
-    .from(gatewayRefunds)
-    .where(
-      and(
-        eq(gatewayRefunds.gatewayPaymentId, gatewayPaymentId),
-        inArray(gatewayRefunds.status, ['processing', 'refunded']),
-        isNull(gatewayRefunds.deletedAt),
-      ),
-    )
-  return Number(row?.value ?? 0)
-}
-
-/** Halalas of a credit note being refunded to a card right now — reserved
- *  against the note's refundable amount until the gateway answers. */
-async function pendingOnNote(tx: Tx, creditNoteId: string): Promise<number> {
-  const [row] = await tx
-    .select({ value: sql<number>`coalesce(sum(${gatewayRefunds.amountHalalas}), 0)::bigint` })
-    .from(gatewayRefunds)
-    .where(
-      and(
-        eq(gatewayRefunds.creditNoteId, creditNoteId),
-        eq(gatewayRefunds.status, 'processing'),
-        isNull(gatewayRefunds.deletedAt),
-      ),
-    )
-  return Number(row?.value ?? 0)
-}
-
-/** Thrown inside a savepoint to undo a dry run. */
-class DryRun extends Error {}
-
 export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDeps): void {
   const { gateway } = deps
 
@@ -358,34 +207,15 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
 
     /* 1 — the row first, so whatever the gateway does next has something to
      * be reconciled against. */
-    const opened = await withTenant(deps.db, principal, async (tx) => {
-      const invoice = await loadInvoice(tx, id, true)
-      if (invoice.status === 'draft' || invoice.status === 'cancelled') {
-        throw ruleViolated('Only an issued invoice can be paid by card.')
-      }
-      const owed = balanceOf(invoice)
-      const amount = body.amountHalalas ?? owed
-      if (amount <= 0) throw ruleViolated('Nothing is owed on this invoice.')
-      if (amount > owed) throw ruleViolated('A payment cannot exceed the outstanding balance.', 'amountHalalas')
-      const [row] = await tx
-        .insert(gatewayPayments)
-        .values({
-          id: ulid(),
-          orgId: principal.orgId,
-          branchId: principal.branchId,
-          invoiceId: invoice.id,
-          provider: gateway.name,
-          mode: body.mode,
-          amountHalalas: amount,
-          currency: deps.currency,
-          status: 'initiated',
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        })
-        .returning()
-      if (!row) throw notFound('Gateway payment')
-      return { row, invoice }
-    })
+    const opened = await withTenant(deps.db, principal, (tx) =>
+      openCheckout(tx, principal, {
+        invoiceRef: id,
+        mode: body.mode,
+        amountHalalas: body.amountHalalas,
+        provider: gateway.name,
+        currency: deps.currency,
+      }),
+    )
 
     /* 2 — the gateway, outside any transaction: a slow provider must not hold
      * the invoice row locked. */
@@ -401,43 +231,16 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
         token: body.token,
       })
     } catch (error) {
-      await withTenant(deps.db, principal, async (tx) => {
-        await tx
-          .update(gatewayPayments)
-          .set({ status: 'failed', failureReason: error instanceof Error ? error.message : 'gateway error' })
-          .where(eq(gatewayPayments.id, opened.row.id))
-      })
+      await withTenant(deps.db, principal, (tx) =>
+        markCheckoutFailed(tx, opened.row.id, error instanceof Error ? error.message : 'gateway error'),
+      )
       throw error
     }
 
     /* 3 — record what the gateway handed back. */
-    const row = await withTenant(deps.db, principal, async (tx) => {
-      const [updated] = await tx
-        .update(gatewayPayments)
-        .set({
-          providerRef: checkout.providerRef,
-          redirectUrl: checkout.redirectUrl,
-          mock: checkout.mock,
-          updatedBy: principal.userId,
-        })
-        .where(eq(gatewayPayments.id, opened.row.id))
-        .returning()
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'create',
-        entity: 'gateway_payment',
-        entityId: opened.row.id,
-        after: {
-          invoiceId: opened.invoice.id,
-          amountHalalas: opened.row.amountHalalas,
-          provider: gateway.name,
-          mode: body.mode,
-          mock: checkout.mock,
-        },
-        ...metaOf(request),
-      })
-      return updated ?? opened.row
-    })
+    const row = await withTenant(deps.db, principal, (tx) =>
+      recordCheckoutOpened(tx, principal, opened, checkout, { provider: gateway.name, mode: body.mode }, metaOf(request)),
+    )
 
     const response = {
       gatewayPayment: presentGatewayPayment(row),
@@ -467,7 +270,7 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
     requirePermission(principal, 'payments', 'c')
     assertNotImpersonating(principal, 'payments')
     const { id } = request.params as { id: string }
-    const current = await withTenant(deps.db, principal, (tx) => loadGatewayPayment(tx, id))
+    const current = await withTenant(deps.db, principal, (tx) => getGatewayPayment(tx, id))
     if (current.status !== 'initiated') {
       return { outcome: 'already', gatewayPayment: presentGatewayPayment(current), invoice: null }
     }
@@ -478,7 +281,7 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
 
     const view = await gateway.fetchCheckout(current.mode as 'hosted' | 'token', current.providerRef)
     const result = await withTenant(deps.db, principal, (tx) =>
-      applyGatewayView(tx, principal, id, view, metaOf(request)),
+      applyGatewayView(tx, principal, ledgerFor(null), id, view, metaOf(request)),
     )
     return {
       outcome: result.outcome,
@@ -491,15 +294,8 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
     const principal = principalOf(request)
     requirePermission(principal, 'payments', 'v')
     const { id } = request.params as { id: string }
-    return withTenant(deps.db, principal, async (tx) => {
-      const invoice = await loadInvoice(tx, id)
-      const rows = await tx
-        .select()
-        .from(gatewayPayments)
-        .where(and(eq(gatewayPayments.invoiceId, invoice.id), isNull(gatewayPayments.deletedAt)))
-        .orderBy(gatewayPayments.createdAt)
-      return { rows: rows.map(presentGatewayPayment) }
-    })
+    const rows = await withTenant(deps.db, principal, (tx) => gatewayPaymentsForInvoice(tx, id))
+    return { rows: rows.map(presentGatewayPayment) }
   })
 
   /* ------------------------------------------------------------ card refunds */
@@ -512,9 +308,8 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
    *  steps, because money leaves at the gateway before the books can hear
    *  about it:
    *
-   *   A. Under the credit-note and invoice locks, the counter refund's own
-   *      checks run as a dry run inside a savepoint (so a card refund can never
-   *      pass a rule the counter path would refuse), the card payment's
+   *   A. `reserveCardRefund`: under the credit-note and invoice locks, the
+   *      counter refund's own checks run as a dry run, the card payment's
    *      unrefunded amount is checked, and a `processing` row is written.
    *   B. The gateway refunds the card, outside any transaction.
    *   C. `recordCreditNoteRefund` writes the credit-note refund and posts
@@ -539,95 +334,17 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
     const { id } = request.params as { id: string }
     const endpoint = 'POST /credit-notes/:id/card-refund'
     const meta = metaOf(request)
+    const ledger = ledgerFor(request)
 
     /* A — reserve. */
-    const reserved = await withTenant(deps.db, principal, async (tx) => {
-      const { cn } = await lockCreditNoteAndInvoice(tx, id)
-      const [existing] = await tx
-        .select()
-        .from(gatewayRefunds)
-        .where(and(eq(gatewayRefunds.idempotencyKey, key), isNull(gatewayRefunds.deletedAt)))
-        .limit(1)
-        .for('update')
-      if (existing) {
-        if (existing.creditNoteId !== cn.id || existing.gatewayPaymentId !== body.gatewayPaymentId) {
-          throw conflict('This Idempotency-Key was used for a different refund.')
-        }
-        if (existing.status === 'refunded') return existing
-        if (existing.status === 'processing') {
-          if (existing.providerRefundRef) {
-            /* The gateway refunded it (we hold its reference) and recording
-             * failed — see step B. Never sent to the gateway again. */
-            throw conflict(
-              `The gateway already refunded this (reference ${existing.providerRefundRef}) but it was not recorded. Reconcile it before refunding again.`,
-            )
-          }
-          const stale = Date.now() - existing.updatedAt.getTime() >= STALE_PROCESSING_MS
-          throw conflict(
-            stale
-              ? 'A refund with this key reached the gateway and never reported back. Check the gateway dashboard before refunding again.'
-              : 'A refund with this key is already in progress.',
-          )
-        }
-        /* `failed`: the gateway refused it, so nothing left the account. */
-      }
-
-      const gp = await loadGatewayPayment(tx, body.gatewayPaymentId, true)
-      if (gp.invoiceId !== cn.invoiceId) {
-        throw badRequest('That card payment is not against this credit note’s invoice.', 'gatewayPaymentId')
-      }
-      if ((gp.status !== 'paid' && gp.status !== 'partially_refunded') || !gp.providerPaymentId) {
-        throw ruleViolated('Only a captured card payment can be refunded.', 'gatewayPaymentId')
-      }
-      const pending = await pendingOnNote(tx, cn.id)
-      const amount = body.amountHalalas ?? cn.refundableHalalas - cn.refundedHalalas - pending
-      if (amount <= 0) throw ruleViolated(`${cn.code} has nothing left to refund.`, 'amountHalalas')
-      const available = gp.amountHalalas - (await committedRefunds(tx, gp.id))
-      if (amount > available) {
-        throw ruleViolated('The refund exceeds what is left of that card payment.', 'amountHalalas')
-      }
-
-      /* The counter refund's own rules — remaining refundable (net of card
-       * refunds still in flight), collected, and the approval ceiling — run
-       * for real and are rolled back, so what the gateway is asked to pay is
-       * exactly what step C will be allowed to record. */
-      try {
-        await tx.transaction(async (sp) => {
-          await recordCreditNoteRefund(sp, request, principal, cn.id, {
-            amountHalalas: amount + pending,
-            method: 'Card',
-          })
-          throw new DryRun()
-        })
-      } catch (error) {
-        if (!(error instanceof DryRun)) throw error
-      }
-
-      const values = {
-        amountHalalas: amount,
-        status: 'processing',
-        failureReason: null,
-        mock: gp.mock,
-        updatedBy: principal.userId,
-      }
-      const [row] = existing
-        ? await tx.update(gatewayRefunds).set(values).where(eq(gatewayRefunds.id, existing.id)).returning()
-        : await tx
-            .insert(gatewayRefunds)
-            .values({
-              ...values,
-              id: ulid(),
-              orgId: principal.orgId,
-              branchId: cn.branchId,
-              gatewayPaymentId: gp.id,
-              creditNoteId: cn.id,
-              idempotencyKey: key,
-              createdBy: principal.userId,
-            })
-            .returning()
-      if (!row) throw notFound('Gateway refund')
-      return row
-    })
+    const reserved = await withTenant(deps.db, principal, (tx) =>
+      reserveCardRefund(tx, principal, ledger, {
+        creditNoteRef: id,
+        key,
+        gatewayPaymentId: body.gatewayPaymentId,
+        amountHalalas: body.amountHalalas,
+      }),
+    )
 
     /* B — the gateway, unless an earlier attempt with this key got that far.
      *
@@ -642,47 +359,20 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
      *    would have refunded the card again. */
     let refund = reserved
     if (refund.status !== 'refunded') {
-      const gp = await withTenant(deps.db, principal, (tx) => loadGatewayPayment(tx, refund.gatewayPaymentId))
+      const gp = await withTenant(deps.db, principal, (tx) => getGatewayPayment(tx, refund.gatewayPaymentId))
       let result: Awaited<ReturnType<PaymentGateway['refund']>>
       try {
         result = await gateway.refund(gp.providerPaymentId as string, refund.amountHalalas)
       } catch (error) {
         const message = error instanceof Error ? error.message : 'gateway error'
-        await withTenant(deps.db, principal, async (tx) => {
-          await tx
-            .update(gatewayRefunds)
-            .set({ status: 'failed', failureReason: message.slice(0, 1000), updatedBy: principal.userId })
-            .where(eq(gatewayRefunds.id, refund.id))
-          await writeAudit(tx, {
-            actor: principal,
-            action: 'transition',
-            entity: 'gateway_refund',
-            entityId: refund.id,
-            after: { status: 'failed', error: message },
-            ...meta,
-          })
-        })
+        await withTenant(deps.db, principal, (tx) => markCardRefundFailed(tx, principal, refund.id, message, meta))
         throw error
       }
       try {
-        refund = await withTenant(deps.db, principal, async (tx) => {
-          const [row] = await tx
-            .update(gatewayRefunds)
-            .set({ status: 'refunded', providerRefundRef: result.refundRef, mock: result.mock, updatedBy: principal.userId })
-            .where(eq(gatewayRefunds.id, refund.id))
-            .returning()
-          const locked = await loadGatewayPayment(tx, gp.id, true)
-          const refunded = locked.refundedHalalas + refund.amountHalalas
-          await tx
-            .update(gatewayPayments)
-            .set({
-              refundedHalalas: refunded,
-              status: refunded >= locked.amountHalalas ? 'refunded' : 'partially_refunded',
-              updatedBy: principal.userId,
-            })
-            .where(eq(gatewayPayments.id, locked.id))
-          return row ?? refund
-        })
+        const pending = refund
+        refund = await withTenant(deps.db, principal, (tx) =>
+          markCardRefundRefunded(tx, principal, pending, gp.id, result),
+        )
       } catch (error) {
         const reason = error instanceof Error ? error.message : 'database error'
         /* For reconciliation: the log always gets it; the row gets the
@@ -693,25 +383,9 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
           'gateway refund succeeded but could not be recorded; left processing for reconciliation',
         )
         try {
-          await withTenant(deps.db, principal, async (tx) => {
-            await tx
-              .update(gatewayRefunds)
-              .set({
-                providerRefundRef: result.refundRef,
-                mock: result.mock,
-                failureReason: `Refunded at the gateway; recording failed: ${reason}`.slice(0, 1000),
-                updatedBy: principal.userId,
-              })
-              .where(and(eq(gatewayRefunds.id, refund.id), eq(gatewayRefunds.status, 'processing')))
-            await writeAudit(tx, {
-              actor: principal,
-              action: 'transition',
-              entity: 'gateway_refund',
-              entityId: refund.id,
-              after: { status: 'processing', reconcile: true, providerRefundRef: result.refundRef, error: reason },
-              ...meta,
-            })
-          })
+          await withTenant(deps.db, principal, (tx) =>
+            annotateUnrecordedCardRefund(tx, principal, refund.id, result, reason, meta),
+          )
         } catch (secondary) {
           request.log.error({ err: secondary, gatewayRefundId: refund.id }, 'could not annotate the unrecorded gateway refund')
         }
@@ -728,12 +402,8 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
           reference: refund.providerRefundRef?.slice(0, 64),
           note: body.note,
         })
-        const [row] = await tx
-          .update(gatewayRefunds)
-          .set({ creditNoteRefundId: recorded.refund._id, updatedBy: principal.userId })
-          .where(eq(gatewayRefunds.id, refund.id))
-          .returning()
-        return { ...recorded, gatewayRefund: presentGatewayRefund(row ?? refund) }
+        const row = await linkCreditNoteRefund(tx, principal, refund, recorded.refund._id)
+        return { ...recorded, gatewayRefund: presentGatewayRefund(row) }
       }),
     )
     reply.code(result.status)
@@ -744,15 +414,8 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
     const principal = principalOf(request)
     requirePermission(principal, 'payments', 'v')
     const { id } = request.params as { id: string }
-    return withTenant(deps.db, principal, async (tx) => {
-      const gp = await loadGatewayPayment(tx, id)
-      const rows = await tx
-        .select()
-        .from(gatewayRefunds)
-        .where(and(eq(gatewayRefunds.gatewayPaymentId, gp.id), isNull(gatewayRefunds.deletedAt)))
-        .orderBy(gatewayRefunds.createdAt)
-      return { rows: rows.map(presentGatewayRefund) }
-    })
+    const rows = await withTenant(deps.db, principal, (tx) => refundsForGatewayPayment(tx, id))
+    return { rows: rows.map(presentGatewayRefund) }
   })
 }
 
@@ -810,14 +473,8 @@ export function registerPaymentWebhooks(app: FastifyInstance, deps: PaymentRoute
     const event = gateway.parseWebhook(request.body)
     const { orgId, gatewayPaymentId } = event.metadata
 
-    const record = async (tx: Tx, outcome: 'processed' | 'ignored' | 'failed'): Promise<boolean> => {
-      const inserted = await tx
-        .insert(webhookEvents)
-        .values({ id: ulid(), provider: 'moyasar', eventId: event.eventId, eventType: event.type, outcome })
-        .onConflictDoNothing()
-        .returning({ id: webhookEvents.id })
-      return inserted.length > 0
-    }
+    const record = (tx: Tx, outcome: 'processed' | 'ignored' | 'failed'): Promise<boolean> =>
+      claimWebhookEvent(tx, { id: ulid(), provider: 'moyasar', eventId: event.eventId, eventType: event.type }, outcome)
 
     const relevant = event.type === 'payment_paid' || event.type === 'payment_failed' || event.type === 'payment_captured'
     if (!relevant || !orgId || !gatewayPaymentId) {
@@ -828,10 +485,7 @@ export function registerPaymentWebhooks(app: FastifyInstance, deps: PaymentRoute
     }
 
     const probe = systemPrincipal(orgId, 'webhook')
-    const current = await withTenant(deps.db, probe, async (tx) => {
-      const [row] = await tx.select().from(gatewayPayments).where(eq(gatewayPayments.id, gatewayPaymentId)).limit(1)
-      return row
-    })
+    const current = await withTenant(deps.db, probe, (tx) => getGatewayPaymentForWebhook(tx, gatewayPaymentId))
     const matches =
       current?.providerRef &&
       current.provider === 'moyasar' &&
@@ -854,7 +508,7 @@ export function registerPaymentWebhooks(app: FastifyInstance, deps: PaymentRoute
     }
     const result = await withTenant(deps.db, probe, async (tx) => {
       if (!(await record(tx, 'processed'))) return null
-      return applyGatewayView(tx, actor, current.id, view, { source: 'job', requestId: request.id, ip: request.ip })
+      return applyGatewayView(tx, actor, ledgerFor(null), current.id, view, { source: 'job', requestId: request.id, ip: request.ip })
     })
     if (!result) return reply.code(200).send({ received: true, duplicate: true })
     return reply.code(200).send({ received: true, duplicate: false, outcome: result.outcome })
