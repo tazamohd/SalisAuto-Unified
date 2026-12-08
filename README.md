@@ -35,9 +35,16 @@ Without a Docker daemon, `tools/dev/local-up.sh` brings up the same stack on the
 | `marketing/store/` | The store catalogue that `sites/salisauto` reads at build time. |
 | `project/` | The design sources (HTML prototypes, specs, screenshots) that the screen registry and the design-coverage gate read. |
 | `project-control/` | Machine-readable registries: screens, permissions, golden paths, release gates. |
-| `deploy/` | The staging stack, monitoring and email configuration. |
+| `deploy/` | The API stack every environment runs (`deploy/stack/`), one `.env` template per environment (`deploy/env/`), monitoring and email configuration. |
 | `tools/` | The documentation toolchain (`tools/docs`), CI helpers, security and UAT scripts, and the local dev script. |
 | `docs/` | The documentation set. Factual documents are generated; see above. |
+
+## Environments
+
+One branch, three deployed environments; the same commit moves from one to the next:
+**stage** (internal testing, deployed after green CI on `main`) → **delivery** (client
+acceptance, a `vX.Y.Z-rc.N` tag) → **production** (a `vX.Y.Z` tag, after a reviewer
+approves). How to set them up: [`deploy/env/README.md`](deploy/env/README.md).
 
 There is no root workspace: run npm commands inside `app/`, `server/` and `packages/contract/`. The rules every change must follow are in [`AGENTS.md`](AGENTS.md).
 

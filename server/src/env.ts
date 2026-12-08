@@ -55,7 +55,7 @@ const DEV_PUBLIC_LEAD_ORG_ID = '01JAAAAAAAAAAAAAAAAAAAAAA1'
 /** Is this `PUBLIC_LEAD_ORG_ID` a placeholder rather than a real organization?
  *
  *  The demo org id above is one, but it is not the likely one: the first-deploy
- *  instructions (`deploy/staging/README.md`, `PRODUCTION_SETUP_CHECKLIST.md`)
+ *  instructions (`deploy/stack/README.md`, `PRODUCTION_SETUP_CHECKLIST.md`)
  *  tell an operator to write `00000000000000000000000000` into `.env`, boot
  *  once, then replace it with a real id. Checking only the demo id let that
  *  placeholder through — 26 characters, so the schema accepted it — and the API
@@ -195,7 +195,7 @@ const schema = z.object({
    *  deploy that has to happen before a real organization exists.
    *
    *  The first organization is made through public sign-up against the running
-   *  API (`PRODUCTION_SETUP_CHECKLIST.md` step 6, `deploy/staging/README.md`
+   *  API (`PRODUCTION_SETUP_CHECKLIST.md` step 6, `deploy/stack/README.md`
    *  §4), so the very first boot cannot name an org that does not exist yet.
    *  Without this escape hatch, refusing the placeholder would make the
    *  documented first deploy impossible. With it, the refusal is the default

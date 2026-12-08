@@ -12,7 +12,7 @@
  *     and recommended topology, where nginx or Caddy forwards `/api/` to the
  *     API — leave it EMPTY: no origin is reachable cross-origin, so the
  *     policy stays exactly as narrow as the deployment. A cross-origin API
- *     (`deploy/staging/README.md` §7 option b) names its exact https origin
+ *     (`deploy/stack/README.md` §7 option b) names its exact https origin
  *     here, runs `npm run gen:headers`, and sets `CORS_ORIGINS` on the API;
  *     `scripts/check-api-config.mjs` fails the build if a build's
  *     `VITE_API_URL` and this list disagree in either direction.

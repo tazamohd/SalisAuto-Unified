@@ -3,7 +3,7 @@
  *
  *      cd server && npm run ops:deploy-rehearsal [-- --prev-sha <sha>] [-- --keep]
  *
- * `deploy/staging/deploy.sh` migrates-then-starts and `mark-verified.sh` keeps
+ * `deploy/stack/deploy.sh` migrates-then-starts and `mark-verified.sh` keeps
  * the rollback images, but "safe" is not a property a procedure can claim from
  * being written down: `GO_LIVE_RUNBOOK.md` §9.2 says the schema-compatibility
  * assumption behind an application rollback must be "verified in the rehearsal,
