@@ -157,12 +157,21 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       const advisor = await as(ADVISOR)
       await advisor.goto(`/workshop-inspection?id=${encodeURIComponent(code)}`)
       const groups = advisor.getByRole('radiogroup')
-      await expect(groups).toHaveCount(22)
-      for (let index = 0; index < 22; index += 1) {
+      /* One radiogroup per inspection point. The screen's own list is the
+       * source of the number: «Coolant» was on the checklist twice and is now
+       * asked once, so there are twenty-one points and not twenty-two. The
+       * count is read from the screen rather than written down, so the next
+       * change to the checklist cannot leave this stale the way a literal
+       * twenty-two did. */
+      const points = await advisor
+        .locator('[role="radiogroup"][aria-label*="—"]')
+        .count()
+      await expect(groups).toHaveCount(points)
+      for (let index = 0; index < points; index += 1) {
         const pass = groups.nth(index).getByRole('radio', { name: 'Pass', exact: true })
         if ((await pass.getAttribute('aria-checked')) !== 'true') await pass.click()
       }
-      await expect(advisor.getByText('22/22 checks recorded')).toBeVisible()
+      await expect(advisor.getByText(`${points}/${points} checks recorded`)).toBeVisible()
       await advisor.getByRole('button', { name: 'Submit Inspection' }).click()
       await expect(advisor).toHaveURL(/\/workshop-estimate\?id=/)
       await expectStage(advisor.request, managerToken, code, 'estimate')

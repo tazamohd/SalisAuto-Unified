@@ -4937,4 +4937,38 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Please enter a message.": "يُرجى كتابة رسالة.",
   "Please choose a preferred date.": "يُرجى اختيار التاريخ المفضل.",
   "Please choose a preferred time.": "يُرجى اختيار الوقت المفضل.",
+  // ── Feature-map screen definitions · the strings the definitions hold ───────
+  // The feature-map definitions (`screens/feature/definitions/*.ts`) keep their
+  // UI copy as plain values — `title`, `subtitle`, `label`, `caption`,
+  // `description` — and hand it to the translator at runtime. A literal
+  // `t(...)` call site is what `check-i18n` can see, so every one of these
+  // strings was invisible to the static gate and reached the Arabic page as
+  // English. The audit (`scripts/audit-arabic.mjs`) is what found them: it
+  // renders each registry route and reports the source strings that fell
+  // through to English, and it is the only gate that can follow a value into
+  // the translator.
+  //
+  // The AR repair guide's own surface first: the nine strings its definition
+  // holds — the strapline, the four stat tiles (label and caption each), the
+  // section's empty state and its guidance line.
+  "Augmented reality overlays guiding technicians through repairs":
+    "تراكبات الواقع المعزّز توجّه الفنيين خلال أعمال الإصلاح",
+  "Guides Available": "الأدلة المتاحة",
+  "Sessions Today": "جلسات اليوم",
+  "AR sessions": "جلسات AR",
+  "Steps finished": "خطوات منجزة",
+  "Devices Offline": "أجهزة غير متصلة",
+  "Needs connection": "يحتاج اتصالاً",
+  "No AR repair guides available": "لا أدلة إصلاح AR متاحة",
+  "Connect an AR headset and upload repair guides to get started.":
+    "وصّل سمّاعة AR وارفع أدلة الإصلاح للبدء.",
+  // The remaining feature-map strings: empty states and stat captions on the
+  // contract, portal-communication, KPI and parts-availability boards.
+  "No contracts": "لا عقود",
+  "No messages": "لا رسائل",
+  "NPS": "مؤشر رضا العملاء",
+  "Availability": "التوفّر",
+  // The job-card form's edit title — the one literal `t()` key on the screen
+  // that had no Arabic, so the modal opened in English on an Arabic page.
+  "Edit Job Card": "تعديل بطاقة العمل",
 }

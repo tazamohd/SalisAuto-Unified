@@ -89,5 +89,24 @@
     "ActivityFeed", "AdvancedFilters", "CalendarView", "CardView", "EmptyStates",
     "ExportCenter", "FormValidation", "ImportCenter", "KanbanView", "ListView",
     "LoadingStates", "MapView", "MediaGallery", "TableView", "TimelineView"
+  ],
+
+  "$bayVehicles": "The landing page's sample bay board writes a vehicle as a Saudi plate and its model — 'RUH 4821 · Toyota Camry'. Both halves are record data: the plate is what is stamped on the registration and the model is what the maker calls it in Latin on the catalogue. The plate half already matches the code shape; the model half is listed here in full because a ' · '-joined line is exempt only when every part is.",
+  "bayVehicles": [
+    "Toyota Camry", "Hyundai Sonata", "Nissan Patrol", "Kia Sportage",
+    "Toyota Hilux", "Chevrolet Tahoe"
+  ],
+
+  "$consoleCommands": "The landing page's command deck is a console: the chips are the keywords a reader types, and the console answers to 'help' the same way in both languages. They are input, not copy — an Arabic chip would type a command the deck does not know.",
+  "consoleCommands": [
+    "help", "status", "lifecycle", "domains", "roles", "zatca", "pricing", "salis"
+  ],
+
+  "$terminalPrompt": "The console's prompt line, the way a terminal writes it: the URI names the host the shell is talking to, and the em dash is the separator the study used.",
+  "terminalPrompt": ["SALIS://riyadh —"],
+
+  "$documentTemplateNames": "The starter document templates carry a name in the language of the template itself: an English-locale invoice, quotation or job-order template is named in English and printed in English, and the Templates board shows that name as the record it is.",
+  "documentTemplateNames": [
+    "Invoice — standard terms", "Quotation — standard terms", "Job order — standard terms"
   ]
 }
