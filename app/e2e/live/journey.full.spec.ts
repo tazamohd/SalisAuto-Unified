@@ -107,7 +107,15 @@ async function smsCodeFromApiLog(logPath: string, offset: number, phone: string)
 
 test.describe('Live API — journey.full: one car, the whole journey', () => {
   test('check-in to gate pass through every stage screen', async ({ page, browser, baseURL }, testInfo) => {
-    test.setTimeout(8 * 60_000)
+    /* The whole journey, end to end: check-in, inspection, estimate, repair,
+     * QC, delivery and the invoice, with a sign-in per role and a server
+     * round trip for each stage change. It makes two hundred-odd requests,
+     * and eight minutes was not enough for it — the run reached the invoice
+     * stage and was cut off there, on CI and on a developer machine alike.
+     * The CI job itself allows twenty-five minutes, so the budget here is
+     * raised to match it: the journey is the point of this lane and a budget
+     * that cuts it off mid-way measures the machine, not the product. */
+    test.setTimeout(20 * 60_000)
     const logPath = process.env.LIVE_API_LOG
     expect(logPath, 'LIVE_API_LOG — the customer’s SMS code is read from the API log').toBeTruthy()
 
