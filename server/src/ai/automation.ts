@@ -46,7 +46,7 @@ import {
   users,
 } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
-import { insertRequisitionLines, nextCode } from '../routes/procurement'
+import { insertRequisitionLines, nextCode } from '../services/procurement'
 import { granted } from '../security/actions'
 import { recommendAssignment } from './recommend'
 import { automationEnabled } from './settings'

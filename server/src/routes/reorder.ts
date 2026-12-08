@@ -63,8 +63,8 @@ import { forbidden } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import type { RouteDeps } from './collections'
-import { readOrgDecision } from './org-decisions'
-import { insertRequisitionLines, nextCode } from './procurement'
+import { readOrgDecision } from '../services/org-decisions'
+import { insertRequisitionLines, nextCode } from '../services/procurement'
 
 const LEAD_TIME_KEY = 'procurement.reorderLeadTimeDays' as const
 

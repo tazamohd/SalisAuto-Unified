@@ -51,7 +51,7 @@ import { events } from '../notify/events'
 import { hasPermission, requireDifferentApprover, requirePermission } from '../security/permissions'
 import { assertTransition } from '../writers'
 import { bookMovement } from './inventory'
-import { readOrgDecision } from './org-decisions'
+import { readOrgDecision } from '../services/org-decisions'
 import { TECHNICIAN, iso, parse, requirePersona } from './portal'
 import type { RouteDeps } from './collections'
 

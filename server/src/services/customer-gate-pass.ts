@@ -21,8 +21,8 @@ import type { CustomerGatePass, CustomerWorkPickup } from '@salis/contract'
 import { GATE_PASS_PAYMENT_DECISION } from '@salis/contract/rules'
 import { gatePasses } from '../db/schema'
 import type { Tx } from '../db/tenant'
-import { readOrgDecision } from '../routes/org-decisions'
-import { jobInvoiceSettlement } from '../routes/stage-gates'
+import { readOrgDecision } from '../services/org-decisions'
+import { jobInvoiceSettlement } from './invoice-settlement'
 
 export type GatePassRow = typeof gatePasses.$inferSelect
 

@@ -30,7 +30,7 @@ import { collectionByKey } from '../registry'
 import { hasPermission, requirePermission } from '../security/permissions'
 import { requireSodClear } from '../security/sod'
 import { presentRow, type RouteDeps } from './collections'
-import { readOrgDecision } from './org-decisions'
+import { readOrgDecision } from '../services/org-decisions'
 /* CC-02: the role gate and the duration advice live in their own module, so
  * this file gains two call sites rather than a block of new logic. */
 import { assertMayAssign, expectedDurationFor } from './expected-duration'

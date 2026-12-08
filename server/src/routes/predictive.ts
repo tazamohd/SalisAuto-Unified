@@ -40,7 +40,7 @@ import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, forbidden, notFound } from '../http/errors'
 import { principalOf } from '../http/context'
 import { hasPermission, requirePermission } from '../security/permissions'
-import { readOrgDecision } from './org-decisions'
+import { readOrgDecision } from '../services/org-decisions'
 import type { RouteDeps } from './collections'
 
 async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
