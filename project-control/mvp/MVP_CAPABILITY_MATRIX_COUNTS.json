@@ -163,8 +163,8 @@
       "slice": "AUTH",
       "scope": "MVP_REQUIRED",
       "screens": 30,
-      "dataBacked": 11,
-      "endpoints": 23
+      "dataBacked": 14,
+      "endpoints": 39
     },
     {
       "capability": "CAP-INVENTORY",
@@ -180,7 +180,7 @@
       "scope": "MVP_REQUIRED",
       "screens": 50,
       "dataBacked": 50,
-      "endpoints": 252
+      "endpoints": 236
     },
     {
       "capability": "CAP-PLATFORM",

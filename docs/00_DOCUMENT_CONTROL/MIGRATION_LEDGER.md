@@ -8,7 +8,7 @@
 
 # Migration ledger
 
-**Status:** GENERATED · **Sources as of:** 2026-12-07
+**Status:** GENERATED · **Sources as of:** 2026-12-09
 
 Every one of the 1869 documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are `tools/docs/lib/migration.mjs`. A legacy document with no rule fails `docs:check`.
 

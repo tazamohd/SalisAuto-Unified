@@ -393,7 +393,7 @@
     "A012": {
       "lvl": "A",
       "title": "agency-identity-access-engineer",
-      "desc": "Keep the 28-module by 15-role matrix enforced in one place and read by both sides, with segregation of duties intact.",
+      "desc": "Keep the 39-module by 15-role matrix enforced in one place and read by both sides, with segregation of duties intact.",
       "owner": "",
       "status": "todo",
       "up": [

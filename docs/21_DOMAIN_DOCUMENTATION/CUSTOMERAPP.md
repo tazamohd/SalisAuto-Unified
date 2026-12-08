@@ -12,11 +12,11 @@
 
 # Domain — Customer mobile application
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-12-08
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 23 API endpoints and 0 entities, gated by the `customerapp` screen domain.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 23 API endpoints and 0 entities, with no permission module of its own — the customer app renders inside the portal's `portalcustomer` module.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 

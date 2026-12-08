@@ -85,7 +85,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | appointments | 29 | 11 | 18 | 29 |
 | approvals | 5 | 3 | 2 | 5 |
 | audit | 3 | 0 | 3 | 3 |
-| auth | 24 | 0 | 24 | 0 |
+| auth | 40 | 0 | 40 | 0 |
 | callcenter | 20 | 11 | 9 | 20 |
 | compliance | 25 | 16 | 9 | 25 |
 | crm | 92 | 51 | 41 | 92 |
@@ -102,7 +102,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | network | 38 | 32 | 6 | 38 |
 | payments | 23 | 6 | 17 | 23 |
 | performance | 12 | 8 | 4 | 10 |
-| platform | 64 | 0 | 64 | 0 |
+| platform | 48 | 0 | 48 | 0 |
 | portalcustomer | 31 | 0 | 31 | 31 |
 | portalsupplier | 1 | 0 | 1 | 1 |
 | portaltech | 5 | 0 | 5 | 5 |

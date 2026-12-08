@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1098,
-    "cases": 10707,
+    "suites": 1104,
+    "cases": 10735,
     "byKind": {
       "INVENTORY_INTEGRITY": 447,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7881,
+      "UNIT_OR_API": 7909,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -6543,6 +6543,42 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-SRC-LIB-PASSKEYENROLMENT-TEST-TS",
+      "file": "app/src/lib/passkeyEnrolment.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "enrolPasskey"
+      ],
+      "cases": [
+        "asks the server for the challenge, lets the device make the key, and reports the server\\'s answer",
+        "surfaces the server\\'s bilingual refusal when WebAuthn is not configured",
+        "reports a refused attestation as the server\\'s refusal, and enrols nothing",
+        "reports a device that will not take part as a device refusal, not a server one",
+        "says a device with no WebAuthn cannot enrol at all"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-SRC-LIB-PASSKEYSIGNIN-TEST-TS",
+      "file": "app/src/lib/passkeySignIn.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "requestPasskeyAssertion"
+      ],
+      "cases": [
+        "asks the device to verify its owner and shapes the assertion for the server",
+        "reports a device that will not take part as a device refusal",
+        "says a device with no authenticator cannot sign in at all"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-SRC-LIB-PUNCHATTENDANCE-TEST-TS",
       "file": "app/src/lib/punchAttendance.test.ts",
       "kind": "UNIT_OR_API",
@@ -6611,6 +6647,37 @@
       "caseCount": 26,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-SRC-PROVIDERS-PASSKEY-SIGN-IN-TEST-TS",
+      "file": "app/src/providers/passkey-sign-in.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "exchangePasskeyForSession"
+      ],
+      "cases": [
+        "asks for a challenge, lets the device answer it, and returns the server\\'s token pair",
+        "reports the server\\'s refusal when WebAuthn is not configured",
+        "reports a passkey the server would not verify as a refusal",
+        "never sends anything when the device will not take part"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/biometric/challenge",
+          "norm": "biometric/challenge"
+        },
+        {
+          "method": null,
+          "path": "/biometric/verify",
+          "norm": "biometric/verify"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-ACCOUNT-DELETION-TEST-TSX",
@@ -22677,6 +22744,42 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-IDENTITY-REGISTRY-TEST-TS",
+      "file": "app/tests/unit/identity-registry.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the auth screens that call the API",
+        "the registry"
+      ],
+      "cases": [
+        "credits registration with the route it posts to",
+        "credits the second factor with the route it redeems the ticket against",
+        "credits the OTP screen with the two routes it posts to",
+        "keeps each screen\\'s routes to the screen that calls them",
+        "credits organization selection with the read it makes"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-IDENTITY-SECRETS-TEST-TS",
+      "file": "app/tests/unit/identity-secrets.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the identity area holds no secret"
+      ],
+      "cases": [
+        "reads every file of the area",
+        "contains no credential in any of the formats one takes"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-INTEGRATION-STATUS-TEST-TS",
       "file": "app/tests/unit/integration-status.test.ts",
       "kind": "UNIT_OR_API",
@@ -35964,6 +36067,83 @@
         "technician",
         "advisor",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
+      "file": "server/tests/identity-area.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "role and action enforcement",
+        "the identity plane is self-service",
+        "session invalidation",
+        "tenant isolation"
+      ],
+      "cases": [
+        "refuses a role with no grant on the module",
+        "lets a role that holds the letter call it",
+        "refuses the action the role does not hold, even when it may view",
+        "lets a role with no module grant read its own account and sessions",
+        "refuses the same routes without a session",
+        "refuses to end an impersonation a session is not in",
+        "kills the session when the caller revokes every device",
+        "stops the whole family, not only the session that asked",
+        "answers 404, not 403, for another account’s session id"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": "GET",
+          "path": "/admin/staff",
+          "norm": "admin/staff"
+        },
+        {
+          "method": "POST",
+          "path": "/admin/staff",
+          "norm": "admin/staff"
+        },
+        {
+          "method": "GET",
+          "path": "/auth/me",
+          "norm": "auth/me"
+        },
+        {
+          "method": "GET",
+          "path": "/auth/sessions",
+          "norm": "auth/sessions"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/impersonation/end",
+          "norm": "auth/impersonation/end"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/sessions/revoke-all",
+          "norm": "auth/sessions/revoke-all"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/refresh",
+          "norm": "auth/refresh"
+        },
+        {
+          "method": "DELETE",
+          "path": "/auth/sessions/${theirSessionId}",
+          "norm": "auth/sessions/*"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "manager",
+        "advisor",
+        "owner"
       ]
     },
     {

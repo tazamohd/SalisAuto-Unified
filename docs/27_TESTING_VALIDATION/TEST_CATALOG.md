@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-08
 
-1098 spec files containing 10707 test cases.
+1104 spec files containing 10735 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 826 | 7881 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 832 | 7909 | Handler behaviour, repository seam, presentation |
 | E2E | 130 | 946 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 59 | 653 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 33 | 447 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 379 | 4932 |
-| app | 571 | 4698 |
+| server | 380 | 4941 |
+| app | 576 | 4717 |
 | browser | 148 | 1077 |
 
 ## Suites
@@ -199,8 +199,11 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/src/data/http/repository.test.ts` | UNIT_OR_API | 19 | — |
 | `app/src/data/repository.test.ts` | UNIT_OR_API | 10 | — |
 | `app/src/data/repository/http.test.ts` | UNIT_OR_API | 3 | — |
+| `app/src/lib/passkeyEnrolment.test.ts` | UNIT_OR_API | 5 | — |
+| `app/src/lib/passkeySignIn.test.ts` | UNIT_OR_API | 3 | — |
 | `app/src/lib/punchAttendance.test.ts` | UNIT_OR_API | 11 | — |
 | `app/src/lib/vin.test.ts` | UNIT_OR_API | 26 | — |
+| `app/src/providers/passkey-sign-in.test.ts` | UNIT_OR_API | 4 | owner |
 | `app/tests/account-deletion.test.tsx` | UNIT_OR_API | 5 | advisor |
 | `app/tests/accounting-aging-panel.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/accounting-gap-reports.test.tsx` | UNIT_OR_API | 2 | accountant |
@@ -713,6 +716,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/generated-tables.test.ts` | UNIT_OR_API | 42 | owner |
 | `app/tests/unit/http-repository.test.ts` | UNIT_OR_API | 12 | — |
 | `app/tests/unit/i18n-coverage.test.ts` | UNIT_OR_API | 2 | — |
+| `app/tests/unit/identity-registry.test.ts` | UNIT_OR_API | 5 | — |
+| `app/tests/unit/identity-secrets.test.ts` | UNIT_OR_API | 2 | — |
 | `app/tests/unit/integration-status.test.ts` | UNIT_OR_API | 5 | — |
 | `app/tests/unit/job-assignment-state.test.ts` | UNIT_OR_API | 13 | — |
 | `app/tests/unit/job-status.test.ts` | UNIT_OR_API | 13 | qc |
@@ -927,6 +932,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/history-read.test.ts` | UNIT_OR_API | 6 | manager, owner, supplier, qc |
 | `server/tests/hr-timesheet-summary.test.ts` | UNIT_OR_API | 8 | owner, hr, technician |
 | `server/tests/hr.test.ts` | UNIT_OR_API | 12 | hr, technician, advisor, accountant |
+| `server/tests/identity-area.test.ts` | UNIT_OR_API | 9 | technician, manager, advisor, owner |
 | `server/tests/identity-callbacks.test.ts` | UNIT_OR_API | 17 | — |
 | `server/tests/identity-verifier-port.test.ts` | UNIT_OR_API | 12 | — |
 | `server/tests/impersonation.test.ts` | UNIT_OR_API | 44 | owner, superadmin, manager, test, qc, advisor, accountant |

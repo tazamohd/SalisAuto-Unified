@@ -124,7 +124,7 @@ export function generateDomains(model) {
       '',
       '## Purpose and scope',
       '',
-      `This domain serves the objective **${capability.objective}** (${capability.objectiveName ?? '—'}). It comprises ${screens.length} screens, ${endpoints.length} API endpoints and ${entities.length} entities, gated by the ${capability.modules.length ? capability.modules.map((m) => `\`${m}\``).join(', ') + ` permission module${capability.modules.length === 1 ? '' : 's'}` : `\`${(capability.domains ?? []).join('`, `')}\` screen domain`}.`,
+      `This domain serves the objective **${capability.objective}** (${capability.objectiveName ?? '—'}). It comprises ${screens.length} screens, ${endpoints.length} API endpoints and ${entities.length} entities, ${capability.modules.length ? `gated by the ${capability.modules.map((m) => `\`${m}\``).join(', ')} permission module${capability.modules.length === 1 ? '' : 's'}` : (capability.gate ?? 'with no permission module of its own')}.`,
       '',
       capability.modules.length
         ? null

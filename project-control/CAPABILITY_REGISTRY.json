@@ -2245,7 +2245,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 252,
+      "endpointCount": 236,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -2279,22 +2279,6 @@
         "API-GET-ADMIN-USER-ACCESS-GRANTS",
         "API-PUT-ADMIN-USER-ACCESS-GRANTS",
         "API-DELETE-ADMIN-USER-ACCESS-GRANTS-ID",
-        "API-GET-AUTH-2FA",
-        "API-POST-AUTH-2FA-CONFIRM",
-        "API-POST-AUTH-2FA-DISABLE",
-        "API-POST-AUTH-2FA-ENROL",
-        "API-POST-AUTH-2FA-RECOVERY-CODES",
-        "API-POST-AUTH-2FA-VERIFY",
-        "API-POST-AUTH-BIOMETRIC-CHALLENGE",
-        "API-GET-AUTH-BIOMETRIC-CREDENTIALS",
-        "API-DELETE-AUTH-BIOMETRIC-CREDENTIALS-ID",
-        "API-POST-AUTH-BIOMETRIC-ENROL",
-        "API-POST-AUTH-BIOMETRIC-ENROL-VERIFY",
-        "API-POST-AUTH-BIOMETRIC-PUNCH-CHALLENGE",
-        "API-POST-AUTH-BIOMETRIC-VERIFY",
-        "API-POST-AUTH-IMPERSONATION-END",
-        "API-POST-AUTH-SSO-CALLBACK",
-        "API-POST-AUTH-SSO-START",
         "API-GET-BACKUP-DRILLS",
         "API-POST-BACKUP-DRILLS",
         "API-BRANCHES-GET-LIST",
@@ -2597,9 +2581,7 @@
     {
       "id": "CAP-IDENTITY",
       "name": "Identity and access",
-      "modules": [
-        "auth"
-      ],
+      "modules": [],
       "domains": [
         "auth"
       ],
@@ -2607,12 +2589,27 @@
         "auth"
       ],
       "objective": "OBJ-CONTROL",
+      "gate": "with no permission module of its own — the identity plane is pre-authorization, and its routes are gated by the caller holding their own session",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 23,
+      "endpointCount": 39,
       "endpoints": [
+        "API-GET-AUTH-2FA",
+        "API-POST-AUTH-2FA-CONFIRM",
+        "API-POST-AUTH-2FA-DISABLE",
+        "API-POST-AUTH-2FA-ENROL",
+        "API-POST-AUTH-2FA-RECOVERY-CODES",
+        "API-POST-AUTH-2FA-VERIFY",
+        "API-POST-AUTH-BIOMETRIC-CHALLENGE",
+        "API-GET-AUTH-BIOMETRIC-CREDENTIALS",
+        "API-DELETE-AUTH-BIOMETRIC-CREDENTIALS-ID",
+        "API-POST-AUTH-BIOMETRIC-ENROL",
+        "API-POST-AUTH-BIOMETRIC-ENROL-VERIFY",
+        "API-POST-AUTH-BIOMETRIC-PUNCH-CHALLENGE",
+        "API-POST-AUTH-BIOMETRIC-VERIFY",
         "API-POST-AUTH-CHANGE-PASSWORD",
         "API-POST-AUTH-DELETE-ACCOUNT",
         "API-POST-AUTH-FORGOT-PASSWORD",
+        "API-POST-AUTH-IMPERSONATION-END",
         "API-GET-AUTH-INVITE-TOKEN",
         "API-POST-AUTH-INVITE-TOKEN-ACCEPT",
         "API-POST-AUTH-LOGIN",
@@ -2628,6 +2625,8 @@
         "API-DELETE-AUTH-SESSIONS-ID",
         "API-POST-AUTH-SESSIONS-REVOKE-ALL",
         "API-POST-AUTH-SOCIAL-PROVIDER",
+        "API-POST-AUTH-SSO-CALLBACK",
+        "API-POST-AUTH-SSO-START",
         "API-POST-AUTH-SWITCH-ROLE",
         "API-POST-AUTH-VERIFY-OTP",
         "API-POST-PUBLIC-CUSTOMERS-REGISTER",
@@ -2667,7 +2666,7 @@
         "D-Welcome",
         "D-WorkspaceSelection"
       ],
-      "dataBackedScreens": 11,
+      "dataBackedScreens": 14,
       "entities": [],
       "rules": [],
       "roles": [],
@@ -2684,6 +2683,7 @@
         "public"
       ],
       "objective": "OBJ-RETENTION",
+      "gate": "with no permission module of its own — the public website is unauthenticated",
       "objectiveName": "Retain customers",
       "endpointCount": 2,
       "endpoints": [
@@ -2753,6 +2753,7 @@
         "customer-app"
       ],
       "objective": "OBJ-RETENTION",
+      "gate": "with no permission module of its own — the customer app renders inside the portal's `portalcustomer` module",
       "objectiveName": "Retain customers",
       "endpointCount": 23,
       "endpoints": [
@@ -2812,6 +2813,7 @@
         "reference"
       ],
       "objective": "OBJ-VISIBILITY",
+      "gate": "with no permission module of its own — the design system is not a business surface",
       "objectiveName": "Give owners operational visibility",
       "endpointCount": 0,
       "endpoints": [],

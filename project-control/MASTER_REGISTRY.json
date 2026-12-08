@@ -13,7 +13,7 @@
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 357,
+    "dataBacked": 360,
     "e2eCovered": 471,
     "contentAsserted": 471,
     "renderedWithoutAssertion": 0,
@@ -7668,8 +7668,10 @@
       "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/me"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -7697,9 +7699,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-OTPVerification",
@@ -7734,6 +7734,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "auth/request-otp",
         "auth/verify-otp"
       ],
       "crud": {
@@ -11712,8 +11713,10 @@
       "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/register"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -11741,9 +11744,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Reports",
@@ -13609,8 +13610,10 @@
       "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/2fa/verify"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -13638,9 +13641,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.ActivityFeed",

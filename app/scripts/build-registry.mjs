@@ -1230,10 +1230,31 @@ const dataBackedScreens = (() => {
       if (usesProfileApi) keys.add('auth/me')
       const usesStaffApi = STAFF_API_CALL.test(body)
       if (usesStaffApi) keys.add('admin/staff')
-      for (const [pattern, label] of AUTH_ENDPOINT_CALLS) if (pattern.test(body)) keys.add(label)
+      /* The auth screens' own calls, matched against the screen's *own* body
+       * rather than the extended one. The extension adds the file's other
+       * functions to every screen that mounts one of them, and a file-local
+       * helper's slice runs to the next declaration — which, in a file whose
+       * next declaration is an export, carries that export's code with it.
+       * Matching the auth routes against the screen that calls them keeps
+       * each route with the screen that owns it: `VerificationScreens.tsx`
+       * holds the OTP screen and the second factor side by side, and the
+       * second factor's route belongs to the second factor alone.
+       *
+       * The optional third element is the CRUD letter, and it is what says a
+       * screen *reads* a route rather than writes it: a screen that reads
+       * owes the loading, empty and error states of a read, even where the
+       * route is one another screen only writes to (`auth/me` is
+       * `Profile`'s write pair and `OrganizationSelection`'s read). */
+      let authRead = false
+      for (const [pattern, label, letter] of AUTH_ENDPOINT_CALLS) {
+        if (!pattern.test(ownBody)) continue
+        keys.add(label)
+        if (letter === 'read') authRead = true
+      }
       const usesDailyCloseApi = DAILY_CLOSE_API_CALL.test(body)
       if (usesDailyCloseApi) keys.add('daily-close')
       const crud = crudFrom(calls, body)
+      if (authRead) crud.read = true
       if (reportCalls.length || usesProcurementApi || usesHealthCheckApi || usesStaffApi || usesDailyCloseApi) crud.read = true
       if (usesProfileApi) crud.update = true
       /* Every seam call a write and nothing else reached (no report hook, no
@@ -1425,7 +1446,13 @@ const NEVER_EMPTY_SOURCES = new Set(['templates', 'org-settings/effective'])
 const loadStateOf = (name, built, which) => {
   if (!built) return 'MISSING'
   const keys = dataBackedScreens.get(name)?.keys ?? []
-  if (keys.length && keys.every((k) => WRITE_ONLY_SOURCES.has(k))) return 'N/A'
+  /* A screen that reads owes the three states of a read, even when the route
+   * it reads is one another screen only writes to: `auth/me` is `Profile`'s
+   * write pair and `OrganizationSelection`'s read, and the second one renders
+   * a loading, an empty and an error state. The write-only rule below is
+   * about a screen that reads nothing at all. */
+  const reads = Boolean(dataBackedScreens.get(name)?.crud.read)
+  if (!reads && keys.length && keys.every((k) => WRITE_ONLY_SOURCES.has(k))) return 'N/A'
   if (dataBackedScreens.get(name)?.writeOnly) return 'N/A'
   if (which === 'empty' && keys.length && keys.every((k) => NEVER_EMPTY_SOURCES.has(k))) return 'N/A'
   return stateImplemented.get(name)?.[which] ? 'DONE' : 'MISSING'

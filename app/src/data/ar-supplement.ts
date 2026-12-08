@@ -4966,4 +4966,13 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Starting a new workshop or company? Register and its organization is created with you as its owner.":
     "تبدأ ورشة أو شركة جديدة؟ سجّل وستُنشأ منظمتها وتكون مالكًا لها.",
   "Register a new organization": "تسجيل منظمة جديدة",
+
+  // ── Passkey sign-in · the way back in with the device's own biometric ──────
+  // The enrolment screen already says what a passkey is for ("Use your
+  // fingerprint or face to sign in faster"); these are the lines the sign-in
+  // screen says when that device is used to sign in, and when it cannot be.
+  "Sign in with your fingerprint or face": "تسجيل الدخول ببصمة الإصبع أو الوجه",
+  "That passkey could not be verified.": "لم يتم التحقق من بصمة الإصبع.",
+  "The passkey check did not complete.": "لم تكتمل عملية التحقق من بصمة الإصبع.",
+  "Biometric sign-in is not configured on this server.": "الدخول بالبصمة غير مُعدّ على هذا الخادم.",
 }

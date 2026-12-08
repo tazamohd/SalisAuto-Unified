@@ -126,7 +126,7 @@ sequenceDiagram
 | appointments | 29 | CAP-WORKSHOP |
 | approvals | 5 | CAP-GOVERNANCE |
 | audit | 3 | CAP-GOVERNANCE |
-| auth | 24 | CAP-IDENTITY |
+| auth | 40 | CAP-IDENTITY |
 | callcenter | 20 | CAP-CRM |
 | compliance | 25 | CAP-GOVERNANCE |
 | crm | 92 | CAP-CRM |
@@ -143,7 +143,7 @@ sequenceDiagram
 | network | 38 | CAP-PLATFORM |
 | payments | 23 | CAP-BILLING |
 | performance | 12 | CAP-HR |
-| platform | 64 | CAP-PLATFORM |
+| platform | 48 | CAP-PLATFORM |
 | portalcustomer | 31 | CAP-PORTALS |
 | portalsupplier | 1 | CAP-PORTALS |
 | portaltech | 5 | CAP-PORTALS |

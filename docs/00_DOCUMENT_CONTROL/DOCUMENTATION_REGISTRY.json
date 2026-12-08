@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -310,7 +310,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 25164,
+      "bytes": 25213,
       "lines": 243,
       "type": "GENERATED",
       "archived": false,
@@ -618,7 +618,7 @@
     {
       "path": "07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md",
       "section": "07_BUSINESS_ANALYSIS",
-      "bytes": 17167,
+      "bytes": 17179,
       "lines": 361,
       "type": "GENERATED",
       "archived": false,
@@ -684,7 +684,7 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 63823,
+      "bytes": 64081,
       "lines": 450,
       "type": "GENERATED",
       "archived": false,
@@ -1047,7 +1047,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/admin.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 12100,
+      "bytes": 12101,
       "lines": 113,
       "type": "GENERATED",
       "archived": false,
@@ -1113,8 +1113,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/auth.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 2953,
-      "lines": 47,
+      "bytes": 4622,
+      "lines": 63,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1300,8 +1300,8 @@
     {
       "path": "17_API_INTEGRATION/endpoints/platform.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 7924,
-      "lines": 87,
+      "bytes": 6255,
+      "lines": 71,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1641,7 +1641,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/CUSTOMERAPP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 6487,
+      "bytes": 6554,
       "lines": 121,
       "type": "GENERATED",
       "archived": false,
@@ -1663,7 +1663,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/DESIGNSYSTEM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 5013,
+      "bytes": 5050,
       "lines": 94,
       "type": "GENERATED",
       "archived": false,
@@ -1707,8 +1707,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/IDENTITY.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 6397,
-      "lines": 119,
+      "bytes": 8050,
+      "lines": 137,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1729,8 +1729,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PLATFORM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 32842,
-      "lines": 543,
+      "bytes": 31788,
+      "lines": 527,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1795,7 +1795,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WEBSITE.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 7340,
+      "bytes": 7380,
       "lines": 113,
       "type": "GENERATED",
       "archived": false,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 94572,
-      "lines": 1144,
+      "bytes": 95007,
+      "lines": 1150,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -3973,7 +3973,7 @@
     {
       "path": "SALIS_AUTO_MASTER_MATRIX.md",
       "section": "(root)",
-      "bytes": 71055,
+      "bytes": 71046,
       "lines": 480,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -18350,8 +18350,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 451790,
-      "lines": 1004,
+      "bytes": 454304,
+      "lines": 1007,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

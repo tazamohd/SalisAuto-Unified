@@ -12,11 +12,11 @@
 
 # Domain — Public website and acquisition
 
-**Status:** GENERATED · **Capability:** CAP-WEBSITE · **Sources as of:** 2026-12-06
+**Status:** GENERATED · **Capability:** CAP-WEBSITE · **Sources as of:** 2026-12-08
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 43 screens, 2 API endpoints and 0 entities, gated by the `website` screen domain.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 43 screens, 2 API endpoints and 0 entities, with no permission module of its own — the public website is unauthenticated.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 

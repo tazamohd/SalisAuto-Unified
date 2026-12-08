@@ -56,10 +56,10 @@ const CAPABILITIES = [
   // the design system is not a business surface. `surfaces` is the claim these
   // four make on a whole rendering surface (see capabilityOfScreen below);
   // `domains` is the fallback for a screen whose module says nothing.
-  { id: 'CAP-IDENTITY', name: 'Identity and access', modules: ['auth'], domains: ['auth'], surfaces: ['auth'], objective: 'OBJ-CONTROL' },
-  { id: 'CAP-WEBSITE', name: 'Public website and acquisition', modules: [], domains: ['website'], surfaces: ['public'], objective: 'OBJ-RETENTION' },
-  { id: 'CAP-CUSTOMERAPP', name: 'Customer mobile application', modules: [], domains: ['customerapp'], surfaces: ['customer-app'], objective: 'OBJ-RETENTION' },
-  { id: 'CAP-DESIGNSYSTEM', name: 'Design system and reference surfaces', modules: [], domains: ['ui', 'featuremap'], surfaces: ['reference'], objective: 'OBJ-VISIBILITY' },
+  { id: 'CAP-IDENTITY', name: 'Identity and access', modules: [], domains: ['auth'], surfaces: ['auth'], objective: 'OBJ-CONTROL', gate: 'with no permission module of its own — the identity plane is pre-authorization, and its routes are gated by the caller holding their own session' },
+  { id: 'CAP-WEBSITE', name: 'Public website and acquisition', modules: [], domains: ['website'], surfaces: ['public'], objective: 'OBJ-RETENTION', gate: 'with no permission module of its own — the public website is unauthenticated' },
+  { id: 'CAP-CUSTOMERAPP', name: 'Customer mobile application', modules: [], domains: ['customerapp'], surfaces: ['customer-app'], objective: 'OBJ-RETENTION', gate: "with no permission module of its own — the customer app renders inside the portal's `portalcustomer` module" },
+  { id: 'CAP-DESIGNSYSTEM', name: 'Design system and reference surfaces', modules: [], domains: ['ui', 'featuremap'], surfaces: ['reference'], objective: 'OBJ-VISIBILITY', gate: 'with no permission module of its own — the design system is not a business surface' },
 ]
 
 /* ── BLK-013 pack T: time & attendance ── */
@@ -129,6 +129,12 @@ function capabilityOfScreen(screen) {
 function capabilityOfEndpoint(endpoint) {
   if (endpoint.path.startsWith('/api/v1/customer-app/')) return 'CAP-CUSTOMERAPP'
   if (endpoint.path === '/api/v1/public/garages' || endpoint.path === '/api/v1/public/leads') return 'CAP-WEBSITE'
+  /* The identity plane is not a permission module. There is no `auth` entry
+   * in the 39-module `moduleId` enum the server enforces — a module that
+   * does not exist cannot gate anything — so CAP-IDENTITY owns a *domain* and
+   * is attributed by it. Claiming a module here would put a permission in the
+   * documentation that no code enforces. */
+  if (endpoint.domain === 'auth') return DOMAIN_CAPABILITY.get('auth') ?? null
   return MODULE_CAPABILITY.get(endpoint.domain) ?? null
 }
 
@@ -186,6 +192,10 @@ function screenWiring(screens) {
   w.unclassified = w.notWired - w.toConnect - w.byDesign - w.placeholder
   return w
 }
+
+/* Exported for the attribution tests: the capability map is the claim, and
+ * a claim that cannot be shown to hold is not a claim. */
+export { CAPABILITIES, capabilityOfEndpoint, capabilityOfScreen }
 
 export function buildModel() {
   const { entities, unparsed } = extractEntities()
