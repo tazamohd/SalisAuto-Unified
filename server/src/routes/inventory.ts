@@ -31,7 +31,7 @@
  */
 import { and, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
+import { monotonicFactory as monotonicUlid, ulid } from 'ulid'
 import {
   branchStockQuery,
   branchStockResponse,
@@ -701,7 +701,13 @@ export async function bookMovement(
     updatedBy: principal.userId,
   }
   const transferId = isTransfer ? ulid() : null
-  const movementId = ulid()
+  /* The ledger lists movements by (createdAt, id), and a transfer's two rows
+   * share the transaction timestamp — so only the id decides which of the
+   * pair a reader sees first. Independent `ulid()` calls in one millisecond
+   * order randomly; one monotonic factory per booking makes the debit's id
+   * strictly smaller, so the debit always precedes its paired credit. */
+  const mintId = monotonicUlid()
+  const movementId = mintId()
   await tx.insert(inventoryMovements).values({
     id: movementId,
     ...common,
@@ -712,7 +718,7 @@ export async function bookMovement(
   })
   if (isTransfer) {
     await tx.insert(inventoryMovements).values({
-      id: ulid(),
+      id: mintId(),
       ...common,
       type: 'transfer',
       delta: input.qty,
