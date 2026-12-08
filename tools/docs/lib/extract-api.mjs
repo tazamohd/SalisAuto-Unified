@@ -47,7 +47,13 @@ function handlerBodies(source, abs = null) {
       /\n\s*app\.(get|post|patch|put|delete)(?:<[^<>]*(?:<[^<>]*>[^<>]*)*>)?\(\s*(?:([`'"])((?:[^`'"\\]|\\.)*)\2|(\w+)\s*,)/g,
     ),
   ]
-  const helpers = new Map([...moduleServiceFunctions(source, abs), ...localFunctions(source)])
+  /* A route file may wrap a service function under the same name (a thin
+   * adapter that presents the result); both bodies are read, so the guards
+   * the service states still count. */
+  const helpers = moduleServiceFunctions(source, abs)
+  for (const [name, body] of localFunctions(source)) {
+    helpers.set(name, helpers.has(name) ? `${body}\n${helpers.get(name)}` : body)
+  }
   const out = marks.map((m, i) => {
     // The handler ends at the `)` closing its `app.verb(` call. Slicing to the
     // next registration instead credited a helper declared between two
@@ -115,7 +121,7 @@ function handlerBodies(source, abs = null) {
  *  rule calls its service for the audited, transactional work, so a handler's
  *  guards are read through those calls as well as its own text — otherwise
  *  moving `writeAudit` into a service would make the catalogue say the
- *  endpoint is not audited. Local helpers win a name clash. */
+ *  endpoint is not audited. On a name clash both bodies are read. */
 function moduleServiceFunctions(source, abs) {
   const out = new Map()
   if (!abs) return out
@@ -167,7 +173,7 @@ function localFunctions(source) {
     const tail = source.slice(paramsEnd + 1)
     // `const x = (a + b)` is an expression, not a function.
     if (isConst && !/^\s*(?::[^=\n{]+)?=>/.test(tail)) continue
-    const brace = source.indexOf('{', paramsEnd)
+    const brace = bodyBrace(source, paramsEnd)
     // An arrow without a block body (`const x = () => y`) ends at its line.
     const arrowExpr = isConst && /^\s*(?::[^=\n{]+)?=>\s*[^{\s]/.test(tail)
     const end = arrowExpr || brace === -1 ? source.indexOf('\n', paramsEnd) : balancedEnd(source, brace, '{', '}')
@@ -175,6 +181,29 @@ function localFunctions(source) {
     helpers.set(m[1], source.slice(m.index, end + 1))
   }
   return helpers
+}
+
+/** Index of the `{` opening a function body whose parameter list closes at
+ *  `paramsEnd`, stepping over a return-type annotation — `Promise<{ a: B }>`
+ *  or `{ a: B }` — whose braces are part of the type, not the body. */
+function bodyBrace(source, paramsEnd) {
+  let i = paramsEnd + 1
+  while (/\s/.test(source[i] ?? '')) i++
+  if (source[i] !== ':') return source.indexOf('{', paramsEnd)
+  let depth = 0
+  let prev = ':'
+  for (i++; i < source.length; i++) {
+    const ch = source[i]
+    if (/\s/.test(ch)) continue
+    if (depth === 0 && ch === '{' && !':<|&,('.includes(prev)) return i
+    // `): T => {` — the arrow ends the type; its body brace follows.
+    if (depth === 0 && ch === '=' && source[i + 1] === '>') return source.indexOf('{', i)
+    if (depth === 0 && (ch === '=' || ch === ';')) return -1
+    if ('<{(['.includes(ch)) depth++
+    else if ('>})]'.includes(ch)) depth--
+    prev = ch
+  }
+  return -1
 }
 
 /** Bodies of the local helpers `text` calls, followed transitively. */

@@ -739,7 +739,7 @@
     {
       "path": "10_SCENARIOS_USE_CASES/USE_CASE_CATALOG.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 65472,
+      "bytes": 65480,
       "lines": 408,
       "type": "GENERATED",
       "archived": false,
@@ -5183,7 +5183,7 @@
     {
       "path": "gov-access/payment-acceptance.md",
       "section": "gov-access",
-      "bytes": 22328,
+      "bytes": 22352,
       "lines": 281,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
