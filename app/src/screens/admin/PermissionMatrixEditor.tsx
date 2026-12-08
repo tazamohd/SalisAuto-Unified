@@ -179,6 +179,17 @@ export function PermissionMatrixEditor({ roleId }: { roleId: string }) {
   const [draft, setDraft] = useState<Record<string, string>>({})
   const [refusal, setRefusal] = useState<string | null>(null)
 
+  /* The draft is keyed by module alone, so it belongs to one role: when the
+   * reader selects another role, pending edits must not follow them there, or
+   * "Save" would write them to the role now shown. Adjusted during render so
+   * the stale draft never draws, not even for one frame. */
+  const [draftRole, setDraftRole] = useState(roleId)
+  if (draftRole !== roleId) {
+    setDraftRole(roleId)
+    setDraft({})
+    setRefusal(null)
+  }
+
   const reload = useCallback(async () => {
     if (!isLive || !mayRead) return
     setLoading(true)
