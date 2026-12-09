@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06",
+  "generatedAt": "2026-12-08",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -32,7 +32,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 74,
-    "crudRead": 233,
+    "crudRead": 237,
     "crudUpdate": 75,
     "crudDelete": 47,
     "unregisteredDesigns": 0,
@@ -2300,7 +2300,7 @@
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -4018,7 +4018,7 @@
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -5816,7 +5816,7 @@
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -23431,6 +23431,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "procurement/reports/open-payables",
         "purchaseOrders",
         "requisitions",
         "suppliers"
@@ -24469,7 +24470,7 @@
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },

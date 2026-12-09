@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-12-06 · 2143 documents, 275 in the numbered architecture
+**Sources as of:** 2026-12-07 · 2144 documents, 276 in the numbered architecture
 
 ## Start here
 
@@ -107,13 +107,13 @@ The Markdown is a view. These are the canonical form, and what `docs:check` and 
 
 | Registry | Holds | Generated from |
 | --- | --- | --- |
-| `project-control/ENTITY_REGISTRY.json` | 287 tables with every column | `server/src/db/schema.ts` |
-| `project-control/RELATIONSHIP_REGISTRY.json` | 860 relationships, declared versus inferred | `server/src/db/schema.ts` |
+| `project-control/ENTITY_REGISTRY.json` | 288 tables with every column | `server/src/db/schema.ts` |
+| `project-control/RELATIONSHIP_REGISTRY.json` | 862 relationships, declared versus inferred | `server/src/db/schema.ts` |
 | `project-control/API_REGISTRY.json` | 1561 endpoints with guards and scopes | the route files |
 | `project-control/PERMISSION_REGISTRY.json` | 585 permission cells, scopes, ceilings, SOD | `packages/contract/src/rbac.ts` |
 | `project-control/BUSINESS_RULES.json` | 138 rules, each naming its function | `packages/contract/src/rules/*.ts` |
 | `project-control/STATE_MACHINE_REGISTRY.json` | 106 lifecycles | `packages/contract/src/entities/*.ts` |
-| `project-control/TEST_REGISTRY.json` | 1093 suites, 10676 cases | the spec files |
+| `project-control/TEST_REGISTRY.json` | 1098 suites, 10694 cases | the spec files |
 | `project-control/CAPABILITY_REGISTRY.json` | 18 capabilities linked to everything below them | modules + screen domains |
 | `project-control/SECURITY_REGISTRY.json` | RLS policies, triggers, unauthenticated surface | `server/drizzle/*.sql` |
 | `project-control/MASTER_REGISTRY.json` | 471 screens — **owned by `app/scripts/build-registry.mjs`, not by this system** | the screen sources |

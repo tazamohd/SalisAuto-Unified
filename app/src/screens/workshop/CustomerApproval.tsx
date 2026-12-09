@@ -9,6 +9,8 @@ import { MonoId } from '@/components/ui/MonoId'
 import { Button } from '@/components/ui/Button'
 import { ACTION_BAR_CLEARANCE, BottomActionBar } from '@/components/shell/BottomActionBar'
 import { Money, SummaryRow, parseSar } from '@/components/ui/Money'
+import { Tabs, Tab, TabList, TabPanel } from '@/components/ui/Tabs'
+import { SignaturePad } from '@/components/ui/SignaturePad'
 import { EmptyState, Loading } from '@/components/ui/States'
 import { PhoneBoard } from '@/components/shell/BoardPage'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -41,18 +43,25 @@ type Estimate = RowOf<'estimates'> & {
   customerSignatureChannel?: string | null
 }
 
-/** The one-time-code step's state. `unavailable` is the honest §40 state: SMS is
+/** The signing ceremony's state. `unavailable` is the honest §40 state: SMS is
  *  an external dependency and `request-approval-otp` refuses with a 503 until a
  *  provider is configured — the screen says so rather than reporting a code as
  *  sent that was not. `rejected` carries the server's verdict token
  *  (`wrong_code` / `expired` / `exhausted` / `no_challenge`), which is turned
- *  into copy by `rejectionCopy` — the raw token never reaches the page. */
+ *  into copy by `rejectionCopy` — the raw token never reaches the page.
+ *
+ *  A verified code on its own signs nothing (DF-007): `codeVerified` holds the
+ *  proven challenge while the customer captures a signature, and only the
+ *  Approve press (`POST /estimates/:id/customer-sign`) moves the ceremony to
+ *  `signed`. */
 type OtpState =
   | { kind: 'idle' }
   | { kind: 'requesting' }
   | { kind: 'sent'; destination: string }
   | { kind: 'verifying' }
-  | { kind: 'verified' }
+  | { kind: 'codeVerified'; challengeId: string }
+  | { kind: 'signing'; challengeId: string }
+  | { kind: 'signed' }
   | { kind: 'rejected'; reason?: string; attemptsLeft?: number }
   | { kind: 'unavailable'; message: string }
   | { kind: 'error'; message: string }
@@ -249,6 +258,13 @@ export function CustomerApproval() {
    * this estimate and returns its id; verification must name it (DEF-004).
    * Held only for as long as that challenge can still be answered. */
   const [challengeId, setChallengeId] = useState<string | null>(null)
+  /* The signature the customer captures once the code is verified — the two
+   * surfaces the approval-link page takes: drawn on the pad, or typed with a
+   * consent tick. The sign sends it with the proven challenge. */
+  const [signatureMode, setSignatureMode] = useState<'drawn' | 'typed'>('drawn')
+  const [drawnPath, setDrawnPath] = useState('')
+  const [typedName, setTypedName] = useState('')
+  const [typedConsent, setTypedConsent] = useState(false)
 
   async function requestCode() {
     if (!estimateOtp || !otpTarget) return
@@ -273,11 +289,10 @@ export function CustomerApproval() {
     try {
       const res = await estimateOtp.verify(otpTarget, challengeId, code)
       if (res.verified) {
-        setChallengeId(null)
-        setOtp({ kind: 'verified' })
-        /* The signature just landed on the estimate row (customerSignedAt);
-         * refetch so this screen shows it without a reload. */
-        void estimateQuery.refetch()
+        /* The code is proven, and that is all: nothing is signed yet. The
+         * challenge is carried into the signature step, which sends it back
+         * with the captured signature. */
+        setOtp({ kind: 'codeVerified', challengeId: res.challengeId ?? challengeId })
       } else {
         /* Only a wrong code leaves the challenge answerable; every other
          * reason asks for a new code (see `rejectionCopy`). */
@@ -288,6 +303,47 @@ export function CustomerApproval() {
       if (isExternalDependency(cause)) {
         setOtp({ kind: 'unavailable', message: (cause as RepositoryError).message })
       } else {
+        setOtp({ kind: 'error', message: transitionFailureMessage(cause, t('Something went wrong.')) })
+      }
+    }
+  }
+
+  /** Whether the captured signature is enough to send: a drawn path, or a
+   *  typed name with the consent tick — the contract refuses anything less. */
+  const signatureReady =
+    signatureMode === 'drawn' ? drawnPath.length > 0 : typedName.trim().length > 0 && typedConsent
+
+  async function signEstimate() {
+    if (!estimateOtp || !otpTarget || otp.kind !== 'codeVerified' || !signatureReady) return
+    const proven = otp.challengeId
+    setOtp({ kind: 'signing', challengeId: proven })
+    try {
+      await estimateOtp.sign(otpTarget, {
+        challengeId: proven,
+        signatureShape: signatureMode,
+        ...(signatureMode === 'drawn' ? { signatureSvgPath: drawnPath } : {}),
+        ...(signatureMode === 'typed' ? { fullName: typedName.trim(), consent: typedConsent } : {}),
+      })
+      setChallengeId(null)
+      setOtp({ kind: 'signed' })
+      /* The signature just landed on the estimate row (customerSignedAt);
+       * refetch so this screen shows it without a reload. */
+      void estimateQuery.refetch()
+    } catch (cause) {
+      const error = cause as RepositoryError
+      if (error?.code === 'conflict') {
+        /* This code already signed the estimate — the signature is on the
+         * record, so show it as such. */
+        setChallengeId(null)
+        setOtp({ kind: 'signed' })
+        void estimateQuery.refetch()
+      } else if (isExternalDependency(cause)) {
+        setOtp({ kind: 'unavailable', message: error.message })
+      } else {
+        /* A proof that no longer counts (the challenge expired between code
+         * and signature) comes back 400: ask for a fresh code rather than
+         * leaving a dead Approve button. */
+        setChallengeId(null)
         setOtp({ kind: 'error', message: transitionFailureMessage(cause, t('Something went wrong.')) })
       }
     }
@@ -309,7 +365,7 @@ export function CustomerApproval() {
    * ask for the code, then verify it. Both act on the same OTP state above. */
   const answering =
     otp.kind === 'sent' || otp.kind === 'verifying' || (otp.kind === 'rejected' && otp.reason === 'wrong_code')
-  const showBar = otpReady && otp.kind !== 'verified'
+  const showBar = otpReady && otp.kind !== 'signed'
 
   /* ── the shared panels ───────────────────────────────────────────────────
    *
@@ -394,7 +450,7 @@ export function CustomerApproval() {
           </li>
           <li className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-heading">{t('Customer signature')}</span>
-            {customerSigned || otp.kind === 'verified' ? (
+            {customerSigned || otp.kind === 'signed' ? (
               <StatusChip tone="done" icon={<Icon name="Check" size={12} />}>
                 {t('Signed')}
                 {estimate.customerSignedAt ? (
@@ -416,7 +472,7 @@ export function CustomerApproval() {
           <Icon name="XCircle" size={14} className="flex-shrink-0" />
           <span>{t('This estimate has already been declined.')}</span>
         </div>
-      ) : otp.kind === 'verified' ? (
+      ) : otp.kind === 'signed' ? (
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2 rounded-lg bg-blue-tint p-2.5 text-xs font-semibold text-blue-ink">
             <Icon name="CheckCircle" size={14} className="flex-shrink-0" />
@@ -444,6 +500,58 @@ export function CustomerApproval() {
         <p className="text-xs leading-relaxed text-muted">
           {t('An expired estimate cannot be signed. Ask your advisor for a current one.')}
         </p>
+      ) : otp.kind === 'codeVerified' || otp.kind === 'signing' ? (
+        /* The code is proven; now the signature itself (DF-007). The same two
+         * surfaces the approval-link page takes: drawn on the pad, or typed
+         * with a consent tick. Approve sends both facts together. */
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-center gap-2 rounded-lg bg-blue-tint p-2.5 text-xs font-semibold text-blue-ink">
+            <Icon name="CheckCircle" size={14} className="flex-shrink-0" />
+            <span>{t('Code confirmed. Add your signature, then approve.')}</span>
+          </div>
+          <Tabs
+            value={signatureMode}
+            onChange={(value) => setSignatureMode(value as 'drawn' | 'typed')}
+            variant="pill"
+            className="mb-1"
+          >
+            <TabList>
+              <Tab id="drawn">{t('Draw')}</Tab>
+              <Tab id="typed">{t('Type')}</Tab>
+            </TabList>
+            <TabPanel id="drawn">
+              <SignaturePad onChange={setDrawnPath} hint={t('Sign here')} />
+            </TabPanel>
+            <TabPanel id="typed">
+              <div className="flex flex-col gap-3 rounded-xl border border-border-strong bg-inset p-4">
+                <Input
+                  value={typedName}
+                  onChange={(event) => setTypedName(event.target.value)}
+                  placeholder={t('Type your full name')}
+                  inputSize="md"
+                  aria-label={t('Full name')}
+                />
+                <label className="flex items-start gap-2 text-xs text-body">
+                  <input
+                    type="checkbox"
+                    checked={typedConsent}
+                    onChange={(event) => setTypedConsent(event.target.checked)}
+                    className="mt-0.5 h-4 w-4 cursor-pointer rounded-sm border-border-strong accent-salis-blue"
+                  />
+                  <span>{t('I confirm my typed name is my legally binding signature.')}</span>
+                </label>
+                {typedName.trim() ? (
+                  <p
+                    className="m-0 rounded-lg bg-card p-3 text-[26px] text-salis-blue"
+                    style={{ fontFamily: "'Brush Script MT', cursive" }}
+                  >
+                    {typedName}
+                  </p>
+                ) : null}
+              </div>
+            </TabPanel>
+          </Tabs>
+        </div>
       ) : otpReady ? (
         <div className="flex flex-col gap-2.5">
           {shopApproved ? (
@@ -540,7 +648,7 @@ export function CustomerApproval() {
     !rejected &&
     !expired &&
     !customerSigned &&
-    otp.kind !== 'verified' ? (
+    otp.kind !== 'signed' ? (
       <SendApprovalLinkCard
         key={estimateId}
         targetId={otpTarget}
@@ -549,8 +657,20 @@ export function CustomerApproval() {
       />
     ) : null
 
-  /* The screen's one primary action: ask for the code, then verify it. */
-  const primaryAction = answering ? (
+  /* The screen's one primary action, one per step of the ceremony: ask for
+   * the code, verify it, then approve with the captured signature. */
+  const primaryAction = otp.kind === 'codeVerified' || otp.kind === 'signing' ? (
+    <Button
+      variant="primary"
+      size="lg"
+      className="flex-1"
+      onClick={() => void signEstimate()}
+      disabled={otp.kind === 'signing' || !signatureReady}
+    >
+      <Icon name="PenTool" size={18} />
+      {t(otp.kind === 'signing' ? 'Signing...' : 'Approve and sign')}
+    </Button>
+  ) : answering ? (
     <Button
       variant="primary"
       size="lg"
@@ -559,7 +679,7 @@ export function CustomerApproval() {
       disabled={otp.kind === 'verifying' || code.trim().length < MIN_CODE_LENGTH}
     >
       <Icon name="Check" size={18} />
-      {t(otp.kind === 'verifying' ? 'Verifying...' : 'Verify and sign')}
+      {t(otp.kind === 'verifying' ? 'Verifying...' : 'Verify code')}
     </Button>
   ) : (
     <Button

@@ -632,7 +632,28 @@ export function createDiagnosticsApi(baseUrl: string): DiagnosticsApi {
  *  binds each approval code to one estimate and one purpose, and checks the
  *  pair on verification (DEF-004): a code sent for another estimate, or a
  *  login code for the same phone, answers `no_challenge`. A body without the
- *  id is a 400. */
+ *  id is a 400.
+ *
+ *  A verified code on its own signs nothing. `sign` is the third step
+ *  (`POST /estimates/:id/customer-sign`): the captured signature — drawn, or
+ *  typed with a consent tick — together with the `challengeId` that `verify`
+ *  just proved. The server writes the signature columns and the evidence row
+ *  and leaves `status` alone: the customer saying yes is not the shop
+ *  authorising the spend. */
+export interface EstimateCustomerSignBody {
+  challengeId: string
+  signatureShape: 'drawn' | 'typed'
+  signatureSvgPath?: string
+  fullName?: string
+  consent?: boolean
+}
+export interface EstimateCustomerSignOutcome {
+  signed: true
+  challengeId: string
+  customerSignedAt: string
+  estimateStatus: 'draft' | 'sent' | 'approved' | 'rejected' | 'expired'
+  evidenceId: string
+}
 export interface EstimateOtpApi {
   request(estimateId: string): Promise<{ challengeId: string; expiresAt: string; destination: string }>
   verify(
@@ -640,6 +661,7 @@ export interface EstimateOtpApi {
     challengeId: string,
     code: string,
   ): Promise<{ verified: boolean; challengeId?: string; reason?: string; attemptsLeft?: number }>
+  sign(estimateId: string, body: EstimateCustomerSignBody): Promise<EstimateCustomerSignOutcome>
 }
 
 /* ----------------------------------------- customer-approval (Sprint 03) */
@@ -845,6 +867,12 @@ export function createEstimateOtpApi(baseUrl: string): EstimateOtpApi {
           typeof body === 'object' &&
           body !== null &&
           (body as { verified?: unknown }).verified === false,
+      })
+    },
+    async sign(estimateId, body) {
+      return request(`${estimate(estimateId)}/customer-sign`, {
+        method: 'POST',
+        body: JSON.stringify(body),
       })
     },
   }

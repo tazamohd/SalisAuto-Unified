@@ -5530,6 +5530,27 @@ export const automationRules = pgTable('automation_rules', {
   byEvent: index('automation_rules_event_idx').on(t.orgId, t.event, t.enabled),
 }))
 
+/** The automation outbox (0176): one durable row per triggering write,
+ *  committed before the response that acknowledges the write, and drained by
+ *  a recoverable worker. `claimedUntil` is the lease that lets two API
+ *  replicas claim disjoint events and lets a crashed claim expire on its
+ *  own. */
+export const automationEvents = pgTable('automation_events', {
+  ...tenant,
+  event: varchar('event', { length: 48 }).notNull(),
+  subjectId: varchar('subject_id', { length: 64 }).notNull(),
+  /** `pending` — due; `done` — every rule has run or been refused; `failed`
+   *  — the evaluation kept throwing and recovery gave up (`lastError`). */
+  status: varchar('status', { length: 12 }).notNull().default('pending'),
+  attempts: integer('attempts').notNull().default(0),
+  claimedUntil: timestamp('claimed_until', { withTimezone: true }),
+  /** Why a `failed` row was given up on: the evaluation's own error. */
+  lastError: text('last_error'),
+}, (t) => ({
+  byDue: index('automation_events_due_idx').on(t.status, t.createdAt),
+  byOrgCreated: index('automation_events_org_created_idx').on(t.orgId, t.createdAt),
+}))
+
 export const automationRuns = pgTable('automation_runs', {
   ...tenant,
   ruleId: varchar('rule_id', { length: ULID_LENGTH }).notNull(),
@@ -5538,8 +5559,15 @@ export const automationRuns = pgTable('automation_runs', {
   action: varchar('action', { length: 16 }).notNull(),
   outcome: varchar('outcome', { length: 16 }).notNull(),
   detail: text('detail'),
+  /** The outbox row this run evaluated, when it came through the outbox.
+   *  Unique with `rule_id` (0176): one run per (event, rule) is what makes a
+   *  redelivered event idempotent — a rule cannot act twice on one event. */
+  eventId: varchar('event_id', { length: ULID_LENGTH }),
 }, (t) => ({
   byCreated: index('automation_runs_org_created_idx').on(t.orgId, t.createdAt),
+  byEventRule: uniqueIndex('automation_runs_event_rule_idx')
+    .on(t.eventId, t.ruleId)
+    .where(sql`event_id IS NOT NULL`),
 }))
 
 /** An advisory damage draft. Never an estimate; never money totals. */
@@ -6282,12 +6310,17 @@ export const approvalLinks = pgTable(
  *  Both the drawn SVG path and the typed full-name surface use the same row —
  *  one of `signatureSvgPath` / `fullName` is set, `signatureShape` says which.
  *  The audit log carries a digest of the path and the originating IP/user-agent;
- *  the row itself holds the artifact for replay. */
+ *  the row itself holds the artifact for replay.
+ *
+ *  `approvalLinkId` names the one-time link the customer signed through, or is
+ *  NULL when they signed while signed in — at the counter or in the portal,
+ *  with no link (0175). Such a row still carries `challengeId`: the one-time
+ *  code that proved the phone stands in for the token. */
 export const approvalEvidence = pgTable(
   'approval_evidence',
   {
     ...tenant,
-    approvalLinkId: varchar('approval_link_id', { length: ULID_LENGTH }).notNull(),
+    approvalLinkId: varchar('approval_link_id', { length: ULID_LENGTH }),
     estimateId: varchar('estimate_id', { length: ULID_LENGTH }).notNull(),
     estimateVersion: integer('estimate_version').notNull(),
     /** `'drawn'` — `signatureSvgPath` carries the path. `'typed'` —

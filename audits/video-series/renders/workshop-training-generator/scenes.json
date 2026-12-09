@@ -1,0 +1,841 @@
+{
+ "title": [
+  "The Workshop Journey, Step by Step",
+  "رحلة السيارة في الورشة، خطوة بخطوة"
+ ],
+ "car": [
+  "Ahmed's Toyota Camry 2022 · RUH 4821",
+  "كامري أحمد 2022 · RUH 4821"
+ ],
+ "scenes": [
+  {
+   "kind": "intro",
+   "title": [
+    "The Workshop Journey",
+    "رحلة السيارة في الورشة"
+   ],
+   "points": [
+    {
+     "vo": [
+      "Welcome to SALIS AUTO. In the next few minutes you will learn the whole workshop, from the first phone call to the moment the car drives out of the gate.",
+      "أهلاً بك في سالس أوتو. في الدقائق القادمة ستتعلّم شغل الورشة كله، من أول اتصال إلى لحظة خروج السيارة من البوابة."
+     ]
+    },
+    {
+     "vo": [
+      "Think of the garage as a hospital for cars. The car is the patient, the job card is its medical file, and every team member writes in that file.",
+      "تخيّل الورشة مستشفى للسيارات. السيارة هي المريض، وبطاقة العمل هي ملفّه الطبي، وكل واحد في الفريق يكتب في هذا الملف."
+     ]
+    },
+    {
+     "vo": [
+      "We will follow one car all the way: Ahmed's Toyota Camry, plate R U H 4821.",
+      "سنتابع سيارة واحدة من البداية للنهاية: كامري أحمد، لوحة رقم 4821."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "shot",
+   "step": 1,
+   "route": "/workshop-check-in?id=A3F8B2C1",
+   "title": [
+    "The map: six stops",
+    "الخريطة: ست محطات"
+   ],
+   "kid": [
+    "Like a board game: one square at a time",
+    "مثل لعبة الألواح: خانة بعد خانة"
+   ],
+   "points": [
+    {
+     "hl": {
+      "t": [
+       "Job journey",
+       "رحلة العمل"
+      ],
+      "up": 1,
+      "main": false
+     },
+     "vo": [
+      "Everything lives under Workshop, Job journey, in the menu on the side.",
+      "كل شيء موجود تحت الورشة، ثم رحلة العمل، في القائمة الجانبية."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Quality Check",
+       "فحص الجودة"
+      ],
+      "nth": 1,
+      "card": true,
+      "min": 900
+     },
+     "vo": [
+      "Every car walks the same six stops: check-in, inspection, estimate, repair, quality check, and delivery.",
+      "كل سيارة تمشي في نفس المحطات الست: الاستلام، الفحص، عرض السعر، الإصلاح، فحص الجودة، والتسليم."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Quality Check",
+       "فحص الجودة"
+      ],
+      "nth": 1,
+      "card": true,
+      "min": 900
+     },
+     "vo": [
+      "Like a board game, you cannot jump squares. The system only opens the next stop when the one before it is finished.",
+      "مثل لعبة الألواح، ما تقدر تقفز الخانات. النظام يفتح المحطة التالية فقط بعد ما تكتمل التي قبلها."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "shot",
+   "step": 2,
+   "route": "/book-appointment",
+   "title": [
+    "Book the visit",
+    "احجز الزيارة"
+   ],
+   "kid": [
+    "Like booking a seat at the doctor",
+    "مثل حجز موعد عند الطبيب"
+   ],
+   "points": [
+    {
+     "hl": {
+      "t": [
+       "1 - Customer & vehicle",
+       "العميل *"
+      ],
+      "up": 2,
+      "alt": [
+       "Customer *"
+      ]
+     },
+     "vo": [
+      "It starts with a booking. Open Appointments, then New booking, and write who is coming and which car: the customer, the plate, and the brand.",
+      "البداية حجز. افتح المواعيد ثم حجز جديد، واكتب مين جاي وبأي سيارة: العميل، رقم اللوحة، والماركة."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "VIN",
+       "رقم الهيكل"
+      ],
+      "up": 2
+     },
+     "vo": [
+      "If you type the seventeen-character VIN, the brand and model year fill themselves in.",
+      "لو كتبت رقم الهيكل المكوّن من سبعة عشر حرفاً، تنعبّى الماركة وسنة الصنع لحالها."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Confirm booking",
+       "تأكيد الحجز"
+      ],
+      "up": 0
+     },
+     "vo": [
+      "Pick the service and the time, then press Confirm booking. The bay and the time are now held for this car.",
+      "اختر الخدمة والوقت، ثم اضغط تأكيد الحجز. الآن المنصة والوقت محجوزين لهذه السيارة."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "shot",
+   "step": 3,
+   "route": "/job-cards",
+   "title": [
+    "Open the job card",
+    "افتح بطاقة العمل"
+   ],
+   "kid": [
+    "The car's medical file",
+    "الملف الطبي للسيارة"
+   ],
+   "points": [
+    {
+     "hl": {
+      "t": [
+       "New Job Card",
+       "بطاقة عمل جديدة"
+      ],
+      "up": 0
+     },
+     "vo": [
+      "When the car arrives, it gets a job card. Press New Job Card. This is the car's file: everything that happens to it is written here.",
+      "لما توصل السيارة، تأخذ بطاقة عمل. اضغط بطاقة عمل جديدة. هذا ملف السيارة: كل شيء يصير لها ينكتب هنا."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Quality Check",
+       "فحص الجودة"
+      ],
+      "main": true,
+      "min": 900,
+      "up": 0
+     },
+     "vo": [
+      "These counters show how many cars sit at each stop right now. One glance tells you where the workshop is busy.",
+      "هذه العدّادات توريك كم سيارة واقفة عند كل محطة الآن. نظرة وحدة تعرف وين الزحمة في الورشة."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "A3F8B2C1"
+      ],
+      "row": true,
+      "up": 0
+     },
+     "vo": [
+      "Here is Ahmed's Camry, card A 3 F 8. Click any card to open it and carry on its journey.",
+      "هذه كامري أحمد، بطاقة رقم A3F8. اضغط على أي بطاقة لتفتحها وتكمّل رحلتها."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "shot",
+   "step": 4,
+   "route": "/workshop-check-in?id=A3F8B2C1",
+   "title": [
+    "Check-in",
+    "الاستلام"
+   ],
+   "kid": [
+    "Say hello and write down what you see",
+    "سلّم على العميل واكتب ما تراه"
+   ],
+   "points": [
+    {
+     "hl": {
+      "t": [
+       "Customer Information",
+       "بيانات العميل"
+      ],
+      "card": true
+     },
+     "vo": [
+      "Check-in is saying hello properly. Confirm the customer's name and phone, so updates reach the right person.",
+      "الاستلام هو الترحيب الصحيح. تأكّد من اسم العميل ورقم جواله، عشان توصل التحديثات للشخص الصح."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Odometer Reading",
+       "قراءة العداد"
+      ],
+      "up": 1
+     },
+     "vo": [
+      "Write the odometer exactly as the dashboard shows it. If it is lower than last time, the system stops you, and a supervisor must explain why.",
+      "اكتب قراءة العداد مثل ما تظهر في الطبلون بالضبط. لو كانت أقل من المرة الماضية، النظام يوقفك، ولازم المشرف يكتب السبب."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Fuel Level",
+       "مستوى الوقود"
+      ],
+      "up": 1
+     },
+     "vo": [
+      "Tap the fuel level, and write the customer's complaint in their own words. Take walk-around photos too. They protect you and the customer.",
+      "اضغط على مستوى الوقود، واكتب شكوى العميل بكلامه هو. وصوّر السيارة من كل الجهات، الصور تحميك وتحمي العميل."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "shot",
+   "step": 5,
+   "route": "/workshop-inspection?id=A3F8B2C1",
+   "title": [
+    "Inspection",
+    "الفحص"
+   ],
+   "kid": [
+    "Like a doctor's check-up: OK, watch, fix",
+    "مثل كشف الطبيب: سليم، راقب، أصلح"
+   ],
+   "points": [
+    {
+     "hl": {
+      "t": [
+       "Needs repair",
+       "يحتاج إلى إصلاح"
+      ],
+      "nth": 1,
+      "main": true,
+      "min": 900,
+      "up": 0
+     },
+     "vo": [
+      "Now the technician gives the car a check-up. Every finding becomes one of three colours: OK, Monitor, or Needs repair.",
+      "الآن الفني يكشف على السيارة. كل ملاحظة تصير واحد من ثلاث ألوان: سليم، مراقبة، أو يحتاج إصلاح."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Engine & Transmission",
+       "المحرك وناقل الحركة"
+      ],
+      "starts": true,
+      "card": true,
+      "scroll": true
+     },
+     "vo": [
+      "Go through the list group by group: engine, brakes, tyres, electrics, fluids, and body. Mark Pass or Fail on every line. Each answer saves the moment you tap it.",
+      "امشِ على القائمة مجموعة مجموعة: المحرك، الفرامل، الإطارات، الكهرباء، السوائل، والهيكل. اختر ناجح أو فاشل لكل سطر. كل إجابة تنحفظ أول ما تضغطها."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Submit Inspection",
+       "إرسال الفحص"
+      ],
+      "up": 0,
+      "scroll": true
+     },
+     "vo": [
+      "When all the checks are done, press Submit Inspection. The red items travel straight to the estimate.",
+      "لما تخلّص كل البنود، اضغط إرسال الفحص. البنود الحمراء تنتقل مباشرة إلى عرض السعر."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "shot",
+   "step": 6,
+   "route": "/diagnostic-report",
+   "title": [
+    "Diagnosis",
+    "التشخيص"
+   ],
+   "kid": [
+    "Find out exactly what hurts",
+    "اعرف بالضبط وش اللي يوجع"
+   ],
+   "points": [
+    {
+     "hl": {
+      "t": [
+       "Diagnostic findings",
+       "ملاحظات التشخيص"
+      ],
+      "card": true
+     },
+     "vo": [
+      "For deeper problems, the technician plugs in the scanner. The codes and what they mean appear here, each marked Critical or Advisory.",
+      "للمشاكل الأعمق، الفني يركّب جهاز الفحص. الأكواد ومعناها تظهر هنا، وكل واحد مكتوب عليه حرج أو تنبيه."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "ROUTING CHAIN",
+       "سلسلة التمرير"
+      ],
+      "card": true
+     },
+     "vo": [
+      "The report then travels down a chain: reception, parts pricing, labour time, and finally the customer. Nobody has to chase anybody.",
+      "بعدها التقرير يمشي في سلسلة: الاستقبال، تسعير القطع، وقت العمالة، وفي الأخير العميل. ما أحد يحتاج يلاحق أحد."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "shot",
+   "step": 7,
+   "route": "/workshop-estimate?id=A3F8B2C1",
+   "title": [
+    "The estimate",
+    "عرض السعر"
+   ],
+   "kid": [
+    "Tell the price before you start",
+    "قل السعر قبل ما تبدأ"
+   ],
+   "points": [
+    {
+     "hl": {
+      "t": [
+       "Parts",
+       "قطع غيار"
+      ],
+      "starts": true,
+      "main": true,
+      "card": true
+     },
+     "vo": [
+      "Before any spanner touches the car, the customer must know the price. Add each part with its quantity and unit price.",
+      "قبل ما أي مفتاح يلمس السيارة، لازم العميل يعرف السعر. أضف كل قطعة مع الكمية وسعر الحبة."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Summary",
+       "الملخص"
+      ],
+      "up": 1,
+      "starts": true,
+      "scroll": true
+     },
+     "vo": [
+      "Add the labour hours too. The system adds fifteen percent VAT by itself, and shows the grand total.",
+      "أضف ساعات العمالة كمان. النظام يضيف ضريبة القيمة المضافة خمسة عشر بالمية لحاله، ويطلع لك الإجمالي."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Preview Customer Approval",
+       "معاينة اعتماد العميل"
+      ],
+      "up": 0,
+      "scroll": true
+     },
+     "vo": [
+      "Press Preview Customer Approval to see exactly what the customer will see, then send it.",
+      "اضغط معاينة اعتماد العميل عشان تشوف بالضبط وش راح يشوف العميل، وبعدها أرسله."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "shot",
+   "step": 8,
+   "route": "/approval-inbox",
+   "title": [
+    "The customer says yes",
+    "العميل يوافق"
+   ],
+   "kid": [
+    "No yes, no work",
+    "ما فيه موافقة، ما فيه شغل"
+   ],
+   "points": [
+    {
+     "hl": {
+      "t": [
+       "Waiting on you",
+       "بانتظارك"
+      ],
+      "up": 2,
+      "starts": true
+     },
+     "vo": [
+      "The customer gets a secure link on the phone and approves the work. Any work they refuse is kept in Declined work, so you can follow up later.",
+      "العميل يوصله رابط آمن على جواله ويوافق على الشغل. وأي شغل يرفضه ينحفظ في المهام المرفوضة، عشان تتابعه بعدين."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Segregation of duties",
+       "فصل المهام"
+      ],
+      "up": 2,
+      "starts": true,
+      "alt": [
+       "الفصل بين المهام"
+      ]
+     },
+     "vo": [
+      "Big estimates also need a manager. They wait here in Approvals. And one golden rule: you can never approve your own estimate.",
+      "عروض الأسعار الكبيرة تحتاج مدير كمان، وتنتظر هنا في الاعتمادات. وقاعدة ذهبية: ما تقدر أبداً تعتمد عرض سعر أنت كتبته."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "shot",
+   "step": 9,
+   "route": "/technician-schedule",
+   "title": [
+    "Pick the technician",
+    "اختر الفني"
+   ],
+   "kid": [
+    "Give the job to the right hands",
+    "أعطِ الشغل لليد المناسبة"
+   ],
+   "points": [
+    {
+     "hl": {
+      "t": [
+       "Yousef Al-Otaibi",
+       "يوسف العتيبي"
+      ],
+      "starts": true,
+      "card": true
+     },
+     "vo": [
+      "Now choose who will fix the car. Each technician's card shows their skill, like engine or electrical, and how busy their day is.",
+      "الآن اختر مين بيصلّح السيارة. كل بطاقة فني توضّح تخصصه، مثل المحرك أو الكهرباء، وقد إيش يومه مزحوم."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Assign Job",
+       "تعيين عمل"
+      ],
+      "up": 0
+     },
+     "vo": [
+      "Press Assign Job, pick the card, and pick the person. The technician sees it straight away on their own screen.",
+      "اضغط تعيين عمل، اختر البطاقة، واختر الفني. يشوفها على شاشته في نفس اللحظة."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "shot",
+   "step": 10,
+   "route": "/job-card-detail?id=A3F8B2C1",
+   "title": [
+    "The repair",
+    "الإصلاح"
+   ],
+   "kid": [
+    "Fix it, and write what you did",
+    "صلّح، واكتب وش سويت"
+   ],
+   "points": [
+    {
+     "hl": {
+      "t": [
+       "A3F8B2C1"
+      ],
+      "nth": 1,
+      "up": 1
+     },
+     "vo": [
+      "This is the job card itself. At the top: the customer, the car, the plate, the priority, and the stage it is at now.",
+      "هذه بطاقة العمل نفسها. فوق: العميل، السيارة، اللوحة، الأولوية، والمحطة اللي هي فيها الحين."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Odometer",
+       "عداد المسافة"
+      ],
+      "card": true,
+      "main": true
+     },
+     "vo": [
+      "While working, the technician records every part fitted and leaves notes. Parts fitted here carry their warranty with them.",
+      "وهو يشتغل، الفني يسجّل كل قطعة ركّبها ويكتب ملاحظاته. القطع اللي تتركّب هنا ينحفظ معها ضمانها."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Advance: Inspection",
+       "التقدّم: الفحص"
+      ],
+      "up": 0,
+      "alt": [
+       "Advance",
+       "تقديم المهمة"
+      ],
+      "starts": true
+     },
+     "vo": [
+      "When the work is done, press Advance. The card moves to the next stop, and everybody can see it.",
+      "لما يخلص الشغل، اضغط تقديم المهمة. البطاقة تنتقل للمحطة التالية، والكل يشوفها."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "shot",
+   "step": 11,
+   "route": "/workshop-qc?id=A3F8B2C1",
+   "title": [
+    "Quality check",
+    "فحص الجودة"
+   ],
+   "kid": [
+    "A second pair of eyes",
+    "عين ثانية تتأكد"
+   ],
+   "points": [
+    {
+     "hl": {
+      "t": [
+       "QC Checklist",
+       "قائمة فحص الجودة"
+      ],
+      "card": true
+     },
+     "vo": [
+      "Before the car goes back, a second person checks it: repair verified, fluids topped up, test drive, cleaned, and documents ready.",
+      "قبل ما ترجع السيارة، شخص ثاني يفحصها: الإصلاح تم، السوائل معبّاة، تجربة القيادة، النظافة، والأوراق جاهزة."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Approve QC",
+       "اعتماد الجودة"
+      ],
+      "up": 0,
+      "scroll": true,
+      "starts": true
+     },
+     "vo": [
+      "Only then press Approve QC. The technician who did the repair cannot approve their own work. The button stays locked for them.",
+      "بعدها فقط اضغط اعتماد الجودة. الفني اللي صلّح ما يقدر يعتمد شغله بنفسه، الزر يبقى مقفول له."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "shot",
+   "step": 12,
+   "route": "/workshop-delivery?id=A3F8B2C1",
+   "title": [
+    "Delivery",
+    "التسليم"
+   ],
+   "kid": [
+    "Hand back the keys with a smile",
+    "سلّم المفاتيح بابتسامة"
+   ],
+   "points": [
+    {
+     "hl": {
+      "t": [
+       "Delivery Checklist",
+       "قائمة التسليم"
+      ],
+      "starts": true,
+      "scroll": true,
+      "card": true
+     },
+     "vo": [
+      "Delivery has its own short checklist: customer notified, keys returned, documents ready, invoice attached, car cleaned.",
+      "التسليم له قائمة قصيرة خاصة: تم إبلاغ العميل، المفاتيح رجعت، الأوراق جاهزة، الفاتورة مرفقة، والسيارة نظيفة."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Customer Signature",
+       "توقيع العميل"
+      ],
+      "starts": true,
+      "scroll": true,
+      "card": true
+     },
+     "vo": [
+      "The customer signs on the screen, and you write the odometer as the car leaves.",
+      "العميل يوقّع على الشاشة من زر التقاط التوقيع، وأنت تكتب قراءة العداد وقت خروج السيارة."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Complete Delivery",
+       "تسليم المركبة"
+      ],
+      "starts": true,
+      "btn": true,
+      "up": 0,
+      "scroll": true
+     },
+     "vo": [
+      "Then press Complete Delivery. The car is officially back with its owner.",
+      "بعدها اضغط تسليم المركبة. والسيارة رجعت رسمياً لصاحبها."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "shot",
+   "step": 13,
+   "route": "/invoices",
+   "title": [
+    "Invoice and payment",
+    "الفاتورة والدفع"
+   ],
+   "kid": [
+    "Say thank you with a proper receipt",
+    "قل شكراً بفاتورة صحيحة"
+   ],
+   "points": [
+    {
+     "hl": {
+      "t": [
+       "INV-2026-0142"
+      ],
+      "row": true,
+      "up": 0
+     },
+     "vo": [
+      "The approved estimate becomes the invoice, so the price never changes by surprise. Every invoice is a ZATCA tax invoice with fifteen percent VAT.",
+      "عرض السعر المعتمد يصير هو الفاتورة، فالسعر ما يتغيّر فجأة. وكل فاتورة فاتورة ضريبية متوافقة مع هيئة الزكاة، فيها ضريبة خمسة عشر بالمية."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Unpaid",
+       "غير مدفوع"
+      ],
+      "up": 0,
+      "nth": 1
+     },
+     "vo": [
+      "The status tells you at a glance: unpaid, partly paid, overdue, or paid. Open an invoice and choose Record payment when the customer pays.",
+      "الحالة تقول لك بنظرة: غير مدفوع، جزئي، متأخرة، أو مدفوع. افتح الفاتورة واختر تسجيل دفعة لما يدفع العميل."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "shot",
+   "step": 14,
+   "route": "/gate-pass",
+   "title": [
+    "The gate pass",
+    "تصريح الخروج"
+   ],
+   "kid": [
+    "The ticket out of the garage",
+    "تذكرة الخروج من الورشة"
+   ],
+   "points": [
+    {
+     "hl": {
+      "t": [
+       "Scan a gate pass",
+       "امسح تصريح خروج"
+      ],
+      "up": 2
+     },
+     "vo": [
+      "Last stop: the gate. Once the invoice is paid, the customer gets a gate pass. The guard scans it and presses Release vehicle.",
+      "آخر محطة: البوابة. بعد ما تندفع الفاتورة، العميل يأخذ تصريح خروج. الحارس يمسحه ويضغط الإفراج عن المركبة."
+     ]
+    },
+    {
+     "hl": {
+      "t": [
+       "Release vehicle",
+       "الإفراج عن المركبة"
+      ],
+      "up": 0
+     },
+     "vo": [
+      "Each pass works only once, so no car leaves without being paid for.",
+      "كل تصريح يشتغل مرة وحدة بس، فما فيه سيارة تطلع بدون ما تندفع."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "outro",
+   "title": [
+    "Remember",
+    "تذكّر"
+   ],
+   "chain": [
+    [
+     "Book",
+     "احجز"
+    ],
+    [
+     "Card",
+     "بطاقة"
+    ],
+    [
+     "Check-in",
+     "استلام"
+    ],
+    [
+     "Inspect",
+     "افحص"
+    ],
+    [
+     "Estimate",
+     "سعّر"
+    ],
+    [
+     "Approve",
+     "موافقة"
+    ],
+    [
+     "Repair",
+     "أصلح"
+    ],
+    [
+     "QC",
+     "الجودة"
+    ],
+    [
+     "Deliver",
+     "سلّم"
+    ],
+    [
+     "Invoice",
+     "فوتر"
+    ],
+    [
+     "Gate",
+     "البوابة"
+    ]
+   ],
+   "rules": [
+    [
+     "One car, one job card. Write everything in it.",
+     "سيارة وحدة، بطاقة وحدة. اكتب كل شيء فيها."
+    ],
+    [
+     "No price, no work. The customer approves first.",
+     "ما فيه سعر، ما فيه شغل. العميل يوافق أول."
+    ],
+    [
+     "Nobody approves their own work.",
+     "ما أحد يعتمد شغله بنفسه."
+    ]
+   ],
+   "points": [
+    {
+     "vo": [
+      "That is the whole journey: book, open the card, check in, inspect, estimate, get the approval, repair, check the quality, deliver, invoice, and release at the gate.",
+      "هذه الرحلة كاملة: احجز، افتح البطاقة، استلم، افحص، سعّر، خذ الموافقة، أصلح، افحص الجودة، سلّم، فوتر، وأطلق من البوابة."
+     ]
+    },
+    {
+     "vo": [
+      "Three golden rules. One car, one job card. No price, no work. And nobody approves their own work. Welcome to the team.",
+      "ثلاث قواعد ذهبية. سيارة وحدة، بطاقة وحدة. ما فيه سعر، ما فيه شغل. وما أحد يعتمد شغله بنفسه. أهلاً بك في الفريق."
+     ]
+    }
+   ]
+  }
+ ]
+}

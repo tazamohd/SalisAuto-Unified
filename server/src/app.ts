@@ -184,7 +184,6 @@ import {
   createMessageLedger,
   createSmsSender,
   messagingTransportFor,
-  smsgateClient,
   twilioClient,
   unifonicClient,
   type MessagingTransport,
@@ -462,6 +461,12 @@ const AUTOMATION_TRIGGERS: readonly {
   { method: 'POST', url: '/api/v1/inventory/:id/reservation', event: 'part.low_stock', subject: 'param' },
 ]
 
+/** How soon after boot the outbox recovery runs once, and how often after
+ *  that. Short enough that a restart recovers promptly; long enough that the
+ *  tick is not the database's busiest client. */
+const OUTBOX_RECOVERY_FIRST_PASS_MS = 5_000
+const OUTBOX_RECOVERY_INTERVAL_MS = 30_000
+
 declare module 'fastify' {
   interface FastifyInstance {
     /** The assembled authentication module, so an administrative caller or a
@@ -565,16 +570,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const partsCatalog = deps.partsCatalog ?? partsCatalogFor(integrationConfig)
   const vinService = deps.vinService ?? vinServiceFor(integrationConfig)
   const messageLedger = createMessageLedger(deps.db, integrationConfig.MESSAGING_PER_NUMBER_PER_HOUR)
-  /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp),
-   * Twilio (SMS only) or SMSGate (SMS only), the self-hosted test gateway.
-   * All three are live-only and refuse with 503 when their credentials are
-   * missing, never a simulated send. */
+  /* The SMS client behind `MESSAGING_TRANSPORT`: Unifonic (SMS and WhatsApp)
+   * or Twilio (SMS only). Both are live-only and refuse with 503 when their
+   * credentials are missing, never a simulated send. */
   const unifonic = integrationConfig.messagingConfigured
     ? integrationConfig.MESSAGING_TRANSPORT === 'twilio'
       ? twilioClient(integrationConfig)
-      : integrationConfig.MESSAGING_TRANSPORT === 'smsgate'
-        ? smsgateClient(integrationConfig)
-        : unifonicClient(integrationConfig)
+      : unifonicClient(integrationConfig)
     : null
   const messagingTransport =
     deps.messagingTransport ??
@@ -583,9 +585,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const paymentGateway = deps.paymentGateway ?? paymentGatewayFor(integrationConfig)
   const pushTransport = deps.pushTransport ?? pushTransportFor(integrationConfig)
 
-  /* `OTP_TRANSPORT=live` delivers through the transports above — phone codes by
-   * the SMS transport, email codes and recovery links by SMTP — each only when
-   * its own provider is configured. */
+  /* `OTP_TRANSPORT=live` delivers through the providers above — phone codes by
+   * Unifonic, email codes and recovery links by SMTP — each only when its own
+   * provider is configured. */
   const liveTransport = liveOtpTransport({
     sms: unifonic ? createSmsSender(integrationConfig, unifonic, messageLedger) : null,
     email: emailSender,
@@ -847,7 +849,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const automation = new AutomationEngine(deps.db, app.log)
   app.decorate('automation', automation)
   /* Evaluations queued after a response must finish before the pool closes,
-   * or they are lost without a run record and die on a closed connection. */
+   * or they die on a closed connection. Since 0176 the event itself is
+   * already durable — the outbox row is committed before the response — so
+   * this drain is about latency, not loss: whatever it cannot finish, the
+   * recovery tick picks up once its lease expires. Recovery is deliberately
+   * not run here: closing is not the moment to start new work. */
   app.addHook('onClose', async () => {
     await automation.drain()
   })
@@ -855,7 +861,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.addHook('onSend', async (request, reply, payload) => {
     reply.header('x-request-id', request.id)
     /* AI3: a successful write that is an automation event is queued for
-     * evaluation after this response. Never awaited, never able to fail it. */
+     * evaluation after this response. The outbox row itself is awaited here,
+     * before the response leaves: a client told "created" implies a durable
+     * record of what automation was due, so a crash after the response can
+     * only postpone the evaluation, never lose the event. The evaluation
+     * stays fire-and-forget — a slow rule must not hold the response — and
+     * only the insert can fail the response, which is the honest outcome
+     * where the old behaviour was a silent loss. */
     if (reply.statusCode >= 200 && reply.statusCode < 300 && request.principal) {
       const trigger = AUTOMATION_TRIGGERS.find(
         (t) => t.method === request.method && t.url === request.routeOptions.url,
@@ -874,7 +886,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
             subjectId = undefined
           }
         }
-        if (subjectId) automation.emit(request.principal, trigger.event, subjectId)
+        if (subjectId) await automation.emit(request.principal, trigger.event, subjectId)
       }
     }
     return payload
@@ -1411,6 +1423,30 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const expiry: ExpiryScheduler = startExpiryScheduler({ db: deps.db, log: app.log, notifier })
   app.addHook('onClose', async () => {
     expiry.stop()
+  })
+
+  /* The automation outbox recovery tick (AI3 durability, 0176). Started
+   * unconditionally like the retention and expiry workers: it only reads and
+   * writes this database. No job lease (`jobs/lease.ts`) because the claim
+   * itself is `FOR UPDATE SKIP LOCKED` with a committed `claimed_until` — two
+   * replicas take disjoint rows, and a process that dies mid-evaluation
+   * leaves only an expiring lease for the next tick to take over. A first
+   * pass runs shortly after boot, so a restart recovers what the previous
+   * process dropped without waiting a whole interval. Redelivery cannot act
+   * twice: the unique `(event_id, rule_id)` index on `automation_runs` is the
+   * refusal. One failure does not stop the tick; the next one runs anyway. */
+  const recoverOutbox = (): void => {
+    void automation
+      .recoverPending()
+      .catch((error: unknown) => app.log.error({ err: error }, 'automation outbox recovery tick failed'))
+  }
+  const outboxFirstPass = setTimeout(recoverOutbox, OUTBOX_RECOVERY_FIRST_PASS_MS)
+  const outboxRecovery = setInterval(recoverOutbox, OUTBOX_RECOVERY_INTERVAL_MS)
+  outboxFirstPass.unref?.()
+  outboxRecovery.unref?.()
+  app.addHook('onClose', async () => {
+    clearTimeout(outboxFirstPass)
+    clearInterval(outboxRecovery)
   })
 
   return app

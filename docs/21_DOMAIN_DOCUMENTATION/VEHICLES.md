@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-06
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-07
 
 ## Purpose and scope
 
@@ -178,8 +178,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | explicit | — | 1 |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 23 |
-| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 33 |
+| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 24 |
+| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 34 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 4 |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 11 |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 8 |

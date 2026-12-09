@@ -91,3 +91,49 @@ describe('estimate OTP — verify', () => {
     expect((failure as RepositoryError).code).toBe('unauthenticated')
   })
 })
+
+describe('estimate OTP — sign (DF-007 step 3)', () => {
+  it('POSTs the signature with the proven challenge to customer-sign', async () => {
+    respond = () =>
+      json(
+        {
+          signed: true,
+          challengeId: 'c1',
+          customerSignedAt: '2026-12-09T00:00:00Z',
+          estimateStatus: 'sent',
+          evidenceId: 'ev1',
+        },
+        200,
+      )
+    await expect(
+      api.sign('EST 1', { challengeId: 'c1', signatureShape: 'typed', fullName: 'Ahmed', consent: true }),
+    ).resolves.toMatchObject({ signed: true, evidenceId: 'ev1' })
+    expect(calls[0]!.url).toBe('https://api.test/estimates/EST%201/customer-sign')
+    expect(calls[0]!.init.method).toBe('POST')
+    expect(JSON.parse(String(calls[0]!.init.body))).toEqual({
+      challengeId: 'c1',
+      signatureShape: 'typed',
+      fullName: 'Ahmed',
+      consent: true,
+    })
+  })
+
+  it('rejects an unverified or outlived challenge as the 400 it is', async () => {
+    respond = () =>
+      json({ error: { code: 'bad_request', message: 'Confirm a fresh code, then approve.', field: 'challengeId' } }, 400)
+    const failure = await api
+      .sign('EST-1', { challengeId: 'c1', signatureShape: 'drawn', signatureSvgPath: 'M1 1 L2 2' })
+      .catch((e: unknown) => e)
+    expect(failure).toBeInstanceOf(RepositoryError)
+    expect((failure as RepositoryError).status).toBe(400)
+  })
+
+  it('rejects a replayed challenge as the 409 conflict it is', async () => {
+    respond = () => json({ error: { code: 'conflict', message: 'This code has already been used to sign this estimate.' } }, 409)
+    const failure = await api
+      .sign('EST-1', { challengeId: 'c1', signatureShape: 'typed', fullName: 'Ahmed', consent: true })
+      .catch((e: unknown) => e)
+    expect(failure).toBeInstanceOf(RepositoryError)
+    expect((failure as RepositoryError).code).toBe('conflict')
+  })
+})

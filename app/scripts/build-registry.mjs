@@ -1146,9 +1146,17 @@ const DAILY_CLOSE_API_CALL = /\bdailyCloseApi\s*[!?]?\.\s*(?:get|save)\(/
  *  customer, and a screen that calls none of them cannot, however the build is
  *  configured. Read is `useCollection` / `usePagedCollection` / `useEntity` —
  *  reading real rows, not `built`, which only ever meant "a component
- *  renders". */
+ *  renders".
+ *
+ *  `useWholeCollection` is the same read a page at a time (every row, for a
+ *  screen that totals the whole set). `SEAM_CALL` above already names it, so
+ *  the registry kept listing the collection such a screen reads, but it was
+ *  missing here: a screen whose only read is that hook was recorded as reading
+ *  nothing. `InventoryReports` switched its one read to it for a report that
+ *  must not stop at page 1, and the screen lost its read and the CRUD total
+ *  one — while its data source still said `parts`. */
 const CRUD_OF_HOOK = {
-  Collection: 'read', PagedCollection: 'read', Entity: 'read', Record: 'read', ServerSearch: 'read', RegistryPage: 'read',
+  Collection: 'read', PagedCollection: 'read', WholeCollection: 'read', Entity: 'read', Record: 'read', ServerSearch: 'read', RegistryPage: 'read',
   Create: 'create', Update: 'update', Delete: 'delete',
 }
 const NO_CRUD = { create: false, read: false, update: false, delete: false }

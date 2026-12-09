@@ -8420,7 +8420,7 @@
       "to": "approval_links",
       "toColumn": "id",
       "cardinality": "one-to-many",
-      "optionality": "mandatory",
+      "optionality": "optional",
       "enforcement": "INFERRED",
       "onDelete": "application-enforced; no database cascade",
       "tenantScope": "org_id",

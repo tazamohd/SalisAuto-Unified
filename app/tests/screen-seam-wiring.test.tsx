@@ -3,14 +3,11 @@ import { screen } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
 import { setViewportWidth } from '@/test-setup'
 import { OEMIntegrations } from '@/screens/admin/OEMIntegrations'
-import { AccountingIntegration } from '@/screens/accounting/AccountingIntegration'
+import { SystemIntegrations } from '@/screens/admin/SystemIntegrations'
 import { ExpensesManagement } from '@/screens/accounting/ExpensesManagement'
 import { EmailMarketingCampaigns } from '@/screens/marketing/EmailMarketingCampaigns'
-import { MarketingHub } from '@/screens/marketing/MarketingHub'
-import { SMSIntegration } from '@/screens/integrations/SMSIntegration'
-import { SystemIntegrations } from '@/screens/admin/SystemIntegrations'
 import { Reports } from '@/screens/accounting/ReportSuite'
-import { expectEndpointKept, expectNoDeveloperText } from './helpers/server-gap'
+import { WorkflowBuilder } from '@/screens/admin/WorkflowBuilder'
 
 /** Screens moved off a hardcoded local array and onto the repository seam.
  *
@@ -51,110 +48,15 @@ describe('OEM Integrations reads oemTools', () => {
   })
 })
 
-/** The Integration Center (V5-03) replaced the fixture-backed connector list
- *  this block used to assert, and it is **live only** — on purpose. Whether an
- *  integration is connected is decided by the server from stored credentials
- *  and a health check (`integrationStatusFor`), so there is no fixture that
- *  could answer it: the old screen read a seeded `status` column and showed
- *  ZATCA, Absher, Najm, Tawuniya, Mada and SADAD as "connected" in a build
- *  that had never authenticated against any of them.
- *
- *  No API is configured in these tests, so what is asserted here is the honest
- *  gap: the screen says it needs the live API, names the endpoint, and shows
- *  **no provider and no status at all** rather than a plausible list. */
-describe('the Integration Center refuses to answer from fixtures', () => {
-  it('names the live read it needs instead of listing connectors', async () => {
+describe('System Integrations reads the honest diagnostics endpoint', () => {
+  it('shows no connectors in demo mode and names the live-only read', async () => {
     renderScreen(SystemIntegrations, { role: 'owner' })
 
-    expect(await screen.findByText(/needs the live API/i)).toBeInTheDocument()
-    expect(expectEndpointKept('integration-center')).toHaveTextContent("Shown once this build is connected to the workshop's server.")
-    expectNoDeveloperText()
-  })
-
-  it('GAP: shows no provider and no status claim without the API', async () => {
-    renderScreen(SystemIntegrations, { role: 'owner' })
-    await screen.findByText(/needs the live API/i)
-
-    // The fixture rows the old screen rendered, and the words a status pill
-    // would carry. None of them can appear from a fixture any more.
+    expect(await screen.findByText('No integrations found')).toBeInTheDocument()
+    expect(screen.getByText(/Running in demo mode/)).toBeInTheDocument()
+    // No invented vendors appear as connected anywhere.
     expect(screen.queryByText('ZATCA E-Invoicing')).not.toBeInTheDocument()
-    expect(screen.queryByText('Mada / HyperPay')).not.toBeInTheDocument()
-    expect(screen.queryByText('Live')).not.toBeInTheDocument()
-    expect(screen.queryByText('Sandbox')).not.toBeInTheDocument()
-    expect(screen.queryByText(/^Connected$/)).not.toBeInTheDocument()
-  })
-})
-
-
-describe('Accounting Integrations requires authoritative server capability evidence', () => {
-  it('does not present a fixture provider as a selected connection without the API', async () => {
-    renderScreen(AccountingIntegration, { role: 'owner' })
-    expect(await screen.findByText('Accounting connection status requires the live API')).toBeInTheDocument()
-    expect(screen.queryByText('QuickBooks')).not.toBeInTheDocument()
-    expect(screen.queryByText('SAP Business One')).not.toBeInTheDocument()
-    expect(screen.queryByText('Connected')).not.toBeInTheDocument()
-    expect(screen.queryByText('Live')).not.toBeInTheDocument()
-  })
-
-  it('names the missing provider authorization without fabricating sync evidence', async () => {
-    renderScreen(AccountingIntegration, { role: 'owner' })
-    expect(await screen.findByText(/Select a provider and obtain authorized access/)).toBeInTheDocument()
-    expect(screen.queryByText('2026-08-18 09:30')).not.toBeInTheDocument()
-    expect(screen.queryByText('12,450')).not.toBeInTheDocument()
-    expect(expectEndpointKept('GET /integration-center')).toBeInTheDocument()
-  })
-})
-
-describe('Marketing Hub reads campaigns', () => {
-  it('renders the real campaigns, with totals computed from the rows', async () => {
-    renderScreen(MarketingHub, { role: 'owner' })
-
-    expect(await screen.findByText('Summer Service Offer')).toBeInTheDocument()
-    expect(screen.getByText('Ramadan Discount')).toBeInTheDocument()
-    // 2,450 + 5,200 + 890 + 0 + 3,100 = 11,640, the fixture's real total.
-    expect(screen.getByText('11,640')).toBeInTheDocument()
-  })
-
-  it('GAP: invents no hardcoded KPI tiles the old array used to print', async () => {
-    renderScreen(MarketingHub, { role: 'owner' })
-    await screen.findByText('Summer Service Offer')
-
-    expect(screen.queryByText('45,200')).not.toBeInTheDocument()
-    expect(screen.queryByText('3.8%')).not.toBeInTheDocument()
-    // A campaign the old fixed array invented and this collection never seeded.
-    expect(screen.queryByText('Instagram Ad Campaign')).not.toBeInTheDocument()
-  })
-})
-
-describe('SMS Integration reads integrations, filtered to Messaging', () => {
-  it('renders the real messaging connectors, none of them fabricated as Connected', async () => {
-    renderScreen(SMSIntegration, { role: 'owner' })
-
-    expect(await screen.findByText('WhatsApp Business')).toBeInTheDocument()
-    expect(screen.getByText('Unifonic SMS')).toBeInTheDocument()
-    expect(screen.queryByText('Connected')).not.toBeInTheDocument()
-    // Providers the old fixed array invented that this deployment never wires.
-    expect(screen.queryByText('Twilio')).not.toBeInTheDocument()
-    expect(screen.queryByText('Taqnyat')).not.toBeInTheDocument()
-  })
-
-  it('GAP: shows no sent-today or delivery-rate figure, and names the read', async () => {
-    renderScreen(SMSIntegration, { role: 'owner' })
-    await screen.findByText('WhatsApp Business')
-
-    expect(screen.queryByText('124')).not.toBeInTheDocument()
-    expect(screen.queryByText('98.5%')).not.toBeInTheDocument()
-    expect(screen.getByText(/GET \/diagnostics\/integrations/)).toBeInTheDocument()
-  })
-
-  it('GAP: shows no fabricated message log, and names the missing data source', async () => {
-    renderScreen(SMSIntegration, { role: 'owner' })
-    await screen.findByText('WhatsApp Business')
-
-    // The old array's six invented log rows, one of them a fabricated
-    // "Delivered" OTP that asserted a transport this deployment refuses.
-    expect(screen.queryByText('SMS-4019')).not.toBeInTheDocument()
-    expect(screen.queryByText('Message Log has no data source yet')).toBeInTheDocument()
+    expect(screen.queryByText('Absher Business')).not.toBeInTheDocument()
   })
 })
 
@@ -164,7 +66,7 @@ describe('Expenses Management reads expenses', () => {
 
     expect(await screen.findByText('EXP-0045')).toBeInTheDocument()
     expect(screen.getByText('Jarir Bookstore')).toBeInTheDocument()
-    expect(screen.getByText('450.00 SAR')).toBeInTheDocument()
+    expect(screen.getByText('SAR 450.00')).toBeInTheDocument()
   })
 
   it('GAP: invents no budget, and names the aggregate that would supply one', async () => {
@@ -173,9 +75,9 @@ describe('Expenses Management reads expenses', () => {
 
     // The eight budgeted categories the screen used to print were a local array.
     expect(screen.queryByText('Salaries & Wages')).not.toBeInTheDocument()
-    expect(screen.queryByText('90,000.00 SAR')).not.toBeInTheDocument()
+    expect(screen.queryByText('SAR 90,000.00')).not.toBeInTheDocument()
     expect(screen.queryByText('Under Budget')).not.toBeInTheDocument()
-    expect(expectEndpointKept('GET /accounting/expenses/summary')).toBeInTheDocument()
+    expect(screen.getByText(/GET \/accounting\/expenses\/summary/)).toBeInTheDocument()
   })
 
   it('counts records rather than summing money', async () => {
@@ -225,5 +127,35 @@ describe('the reports hub reads savedReports', () => {
       'href',
       '/sales-reports',
     )
+  })
+})
+
+describe('the Workflow Builder reads workflowDefinitions', () => {
+  it('shows no hardcoded workflows in demo mode, and names what persistence needs', async () => {
+    renderScreen(WorkflowBuilder, { role: 'owner' })
+
+    // The fixture build persists no definitions — the four cards the screen
+    // used to hardcode are gone, and the empty state says so.
+    expect(await screen.findByText('No workflows yet')).toBeInTheDocument()
+    expect(screen.queryByText('Job Card Lifecycle')).not.toBeInTheDocument()
+    expect(screen.queryByText('Invoice Approval')).not.toBeInTheDocument()
+    expect(screen.queryByText('Customer Onboarding')).not.toBeInTheDocument()
+    expect(screen.queryByText('Parts Procurement')).not.toBeInTheDocument()
+  })
+
+  it('GAP: drops the invented run figures, and names why run history is absent', async () => {
+    renderScreen(WorkflowBuilder, { role: 'owner' })
+    await screen.findByText('No workflows yet')
+
+    // The old array's invented activity: run counts, last-run strings.
+    expect(screen.queryByText('1,248')).not.toBeInTheDocument()
+    expect(screen.queryByText('456')).not.toBeInTheDocument()
+    expect(screen.queryByText('2 min ago')).not.toBeInTheDocument()
+    expect(screen.queryByText('1 hour ago')).not.toBeInTheDocument()
+    expect(screen.queryByText('Never')).not.toBeInTheDocument()
+    // Disclosed as unrecorded, not filled in.
+    expect(screen.getByText(/no workflow execution engine/)).toBeInTheDocument()
+    // Demo persistence is named honestly.
+    expect(screen.getByText(/set VITE_API_URL/)).toBeInTheDocument()
   })
 })

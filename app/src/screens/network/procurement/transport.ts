@@ -4,7 +4,6 @@ import {
   repository,
   RepositoryError,
   type RequisitionRow,
-  type RequisitionDecision,
   type PurchaseOrderRow,
   type SupplierRow,
   type RequisitionLineRow,
@@ -77,17 +76,10 @@ export interface ProcurementApi {
   createRequisition(input: NewRequisitionInput): Promise<RequisitionRow>
   updateRequisition(id: string, input: NewRequisitionInput): Promise<RequisitionRow>
   submitRequisition(id: string): Promise<RequisitionRow>
-  /** The row after the decision, plus the approval chain that decided it when
-   *  the organization has one running (V5-09). `workflow.pending` true means a
-   *  further signature is owed and the requisition is deliberately still
-   *  `submitted`, so a screen must not report it as approved. */
-  approveRequisition(id: string): Promise<RequisitionDecision>
+  approveRequisition(id: string): Promise<RequisitionRow>
   rejectRequisition(id: string, reason: string): Promise<RequisitionRow>
   requisitionLines(id: string): Promise<readonly RequisitionLineRow[]>
   listSuppliers(): Promise<readonly SupplierRow[]>
-  /** One supplier by its ULID or code — for a supplier linked by id that the
-   *  first page of `listSuppliers` does not hold. */
-  getSupplier(id: string): Promise<SupplierRow>
   createSupplier(input: NewSupplierInput): Promise<SupplierRow>
   listPurchaseOrders(): Promise<readonly PurchaseOrderRow[]>
   raisePurchaseOrder(input: NewPurchaseOrderInput): Promise<PurchaseOrderRow>
@@ -134,7 +126,6 @@ function liveProcurementApi(actions: NonNullable<typeof procurementActions>): Pr
     rejectRequisition: (id, reason) => actions.rejectRequisition(id, reason),
     requisitionLines: async (id) => (await actions.requisitionLines(id)).rows,
     listSuppliers: async () => (await repository.suppliers.list({ pageSize: 200 })).rows,
-    getSupplier: (id) => repository.suppliers.get(id),
     createSupplier: (input) =>
       repository.suppliers.create({ status: 'active', ...input } as unknown as Partial<SupplierRow>, {
         idempotencyKey: procurementIdempotencyKey(),

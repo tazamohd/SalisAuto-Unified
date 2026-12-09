@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-12-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 138,
-    "guards": 27,
-    "calculations": 3,
-    "constants": 22
+    "rules": 160,
+    "guards": 35,
+    "calculations": 5,
+    "constants": 24
   },
   "rules": [
     {
@@ -300,6 +300,118 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/hr.ts",
       "evidence": "packages/contract/src/rules/hr.ts"
+    },
+    {
+      "id": "BR-INVENTORY-6GB2H6I2D6TH0-checkMovement",
+      "name": "checkMovement",
+      "domain": "inventory-6GB2H6I2D6TH0",
+      "kind": "GUARD",
+      "statement": "No negative stock unless the part is explicitly backorderable, and never a consumption larger than what is unreserved — unless it consumes a reservation, in which case the reservation is the bound.",
+      "section": "§Inventory",
+      "messages": [
+        "A movement quantity must be positive.",
+        "Cannot consume more than is reserved.",
+        "This movement would take stock negative and the part is not backorderable.",
+        "Only unreserved stock can be consumed or transferred."
+      ],
+      "enforcedIn": "packages/contract/src/rules/inventory-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/inventory-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-INVENTORY-6GB2H6I2D6TH0-checkReceipt",
+      "name": "checkReceipt",
+      "domain": "inventory-6GB2H6I2D6TH0",
+      "kind": "GUARD",
+      "statement": "Receiving quantity ≤ ordered quantity; over-receipt needs approval.",
+      "section": "§Inventory",
+      "messages": [
+        "Receiving more than was ordered needs an approval."
+      ],
+      "enforcedIn": "packages/contract/src/rules/inventory-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/inventory-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-INVENTORY-6GB2H6I2D6TH0-checkReservation",
+      "name": "checkReservation",
+      "domain": "inventory-6GB2H6I2D6TH0",
+      "kind": "GUARD",
+      "statement": "`Reserved ≤ Available`.",
+      "section": "§Inventory",
+      "messages": [
+        "Cannot reserve more than is on hand."
+      ],
+      "enforcedIn": "packages/contract/src/rules/inventory-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/inventory-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-INVENTORY-6GB2H6I2D6TH0-checkReservationRelease",
+      "name": "checkReservationRelease",
+      "domain": "inventory-6GB2H6I2D6TH0",
+      "kind": "GUARD",
+      "statement": "A release cannot give back more than is held.",
+      "section": "§Inventory",
+      "messages": [
+        "Cannot release more than is reserved."
+      ],
+      "enforcedIn": "packages/contract/src/rules/inventory-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/inventory-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-INVENTORY-6GB2H6I2D6TH0-movementDelta",
+      "name": "movementDelta",
+      "domain": "inventory-6GB2H6I2D6TH0",
+      "kind": "HELPER",
+      "statement": "The sign a movement type applies to on-hand quantity. For a transfer this is the sign of the *debit* row. The route writes the paired credit row (+qty against the destination branch) in the same transaction, so the org's books conserve; this function answers \"what does the requested row do\", which is also the feasibility question the guard below asks.",
+      "section": "§Inventory",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/inventory-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/inventory-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-INVENTORY-6GB2H6I2D6TH0-nextMovingAverageCost",
+      "name": "nextMovingAverageCost",
+      "domain": "inventory-6GB2H6I2D6TH0",
+      "kind": "HELPER",
+      "statement": "The moving-average unit cost after stock arrives at a stated cost. The first valued receipt into an empty part establishes its basis. Later receipts against known positive stock average the old and new value, rounded to the nearest halala. Positive stock whose existing cost is unknown stays unknown rather than pretending the new receipt valued the old units too. Negative-stock receipts retain their existing basis; backorder settlement needs its own accounting policy and must not be hidden in this average.",
+      "section": "§Inventory",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/inventory-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/inventory-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-INVENTORY-6GB2H6I2D6TH0-shelfDraw",
+      "name": "shelfDraw",
+      "domain": "inventory-6GB2H6I2D6TH0",
+      "kind": "HELPER",
+      "statement": "How a quantity leaving a branch's shelf is sourced (2030-XBS, 0137). A branch draws first on its own shelf and then on the stock not yet allocated to any branch — the stock a part created organization-wide, or held before 0137 on a part with no home branch, still has. It never draws on another branch's shelf: that stock has to be transferred first, which is the whole reason the split exists. A backorderable part may go past zero, and the shortfall lands in the unallocated remainder, never on a shelf. `branchHeld` is null when the movement names no branch at all, so only the unallocated remainder is in play.",
+      "section": "§Inventory",
+      "messages": [
+        "Only ${usable} can be taken from here; the rest is on other branches’ shelves. Transfer it here first."
+      ],
+      "enforcedIn": "packages/contract/src/rules/inventory-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/inventory-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-INVENTORY-6GB2H6I2D6TH0-STOCK_ACCOUNT",
+      "name": "STOCK_ACCOUNT",
+      "domain": "inventory-6GB2H6I2D6TH0",
+      "kind": "CONSTANT",
+      "statement": "The accounts a stock movement posts to, by the code the seeded chart uses. Every code here is in the seeded chart (`1200`, `2000`, `5000`, `6000`), so the posting lands on accounts an organization already has rather than on ones it has to be given first. `5000` is the chart's \"Cost of Services\" and is the only cost-of-sales account the chart carries: parts consumed on a job are cost of sales, and a chart without a second cost account has one home for it.",
+      "section": "§Inventory",
+      "value": "{",
+      "enforcedIn": "packages/contract/src/rules/inventory-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/inventory-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-INVENTORY-6GB2H6I2D6TH0-stockMovementPosting",
+      "name": "stockMovementPosting",
+      "domain": "inventory-6GB2H6I2D6TH0",
+      "kind": "HELPER",
+      "statement": "What a stock movement does to the chart of accounts. A movement is a quantity until it is valued, and a valued movement is a double entry: stock is an asset, so every movement that changes what the organization holds has to move an asset and something else by the same amount. Without this rule the stock ledger and the trial balance describe two different organizations — the quantity is right and the value is missing, which is the failure this function exists to remove. Returns null when the movement posts nothing: - A transfer. The stock leaves one branch and arrives at another inside the same organization, so the organization's inventory does not change and an entry would only move value between two of its own rows. - A movement whose value is unknown. An unknown cost is not a zero cost: a zero-valued entry would leave the books looking right and the stock wrong, and the caller is told why instead.",
+      "section": "§Inventory",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/inventory-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/inventory-6GB2H6I2D6TH0.ts"
     },
     {
       "id": "BR-INVENTORY-checkMovement",
@@ -621,6 +733,163 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/matching.ts",
       "evidence": "packages/contract/src/rules/matching.ts"
+    },
+    {
+      "id": "BR-MONEY-6GB2H6I2D6TH0-applyCreditToInvoice",
+      "name": "applyCreditToInvoice",
+      "domain": "money-6GB2H6I2D6TH0",
+      "kind": "HELPER",
+      "statement": "How an issued credit note settles against its invoice. The credit first reduces what the customer still owes; whatever exceeds that was already paid and becomes a refund the workshop owes back: outstanding = total − paid − creditApplied (before this note) applied = min(creditTotal, outstanding) refundable = creditTotal − applied The invoice's next status: - credited, when the issued credits now equal the total and the invoice is unpaid, partial or overdue — it has been reversed in full; - else paid, when nothing is outstanding any more (payments and credit together settle it) and it was not already paid; - else unchanged. A partial credit on an open invoice lowers its balance and leaves its status. A paid invoice stays paid however much of it is credited — paid is final, and its credit is entirely refundable.",
+      "section": "§Money, as pure functions",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-MONEY-6GB2H6I2D6TH0-checkCreditQuantity",
+      "name": "checkCreditQuantity",
+      "domain": "money-6GB2H6I2D6TH0",
+      "kind": "GUARD",
+      "statement": "A requested credit quantity against one invoice line: positive, and at most what is left after the credit notes already issued. Compared in integer thousandths, so `0.1 + 0.2` is never \"more than 0.3\". The failure names `lines.<index>.qty`, the field in the request body.",
+      "section": "§Money, as pure functions",
+      "messages": [
+        "A credited quantity must be greater than zero.",
+        "${what} has already been credited in full.",
+        "${what} has ${milliToText(remaining)} left to credit; ${milliToText(requested)} was requested."
+      ],
+      "enforcedIn": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-MONEY-6GB2H6I2D6TH0-checkJournalBalanced",
+      "name": "checkJournalBalanced",
+      "domain": "money-6GB2H6I2D6TH0",
+      "kind": "GUARD",
+      "statement": "Double-entry: debits must equal credits.",
+      "section": "§Money, as pure functions",
+      "messages": [
+        "A journal entry needs at least two lines.",
+        "Journal entry debits must equal credits."
+      ],
+      "enforcedIn": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-MONEY-6GB2H6I2D6TH0-checkPayment",
+      "name": "checkPayment",
+      "domain": "money-6GB2H6I2D6TH0",
+      "kind": "GUARD",
+      "statement": "`Payment.amount ≤ invoice.balance`, and a cancelled invoice takes none.",
+      "section": "§Money, as pure functions",
+      "messages": [
+        "A cancelled invoice cannot take a payment.",
+        "A fully credited invoice cannot take a payment.",
+        "An invoice must be issued before it can take a payment.",
+        "This invoice is already paid in full."
+      ],
+      "enforcedIn": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-MONEY-6GB2H6I2D6TH0-checkRefund",
+      "name": "checkRefund",
+      "domain": "money-6GB2H6I2D6TH0",
+      "kind": "GUARD",
+      "statement": "`Refund ≤ amount collected`. Called by `POST /credit-notes/:id/refund` with the invoice's payments net of refunds already made; the route renames the field to its own body field, `amountHalalas`.",
+      "section": "§Money, as pure functions",
+      "messages": [
+        "A refund cannot exceed the amount collected."
+      ],
+      "enforcedIn": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-MONEY-6GB2H6I2D6TH0-computeCreditNoteTotals",
+      "name": "computeCreditNoteTotals",
+      "domain": "money-6GB2H6I2D6TH0",
+      "kind": "CALCULATION",
+      "statement": "One credit note's amounts: `creditedTotals(after) − creditedTotals(before)`, component by component, where `before` is what the invoice's issued credit notes have already credited and `after` is that plus this note. Why differencing and not pricing the note on its own. Each note rounded on its own (its own 15 %, its own discount share) drifts by up to a halala per note, so a run of partial credits could sum to more than the invoice — and a per-line quantity cap does not bound money. Differencing telescopes: the notes always sum to `creditedTotals(everything credited so far)`, which is bounded by the header and equals it once everything is credited. Every delta is ≥ 0 by the monotonicity stated on `creditedTotals`. Worked example: lines 3 × 3333 and 1 × 1001, discount 500 (header 11000 / 500 / 1575 / 12075). Crediting 1 × L1, then 2 × L1, then L2 gives totals of 3658, 7318 and 1099 — 12075 exactly.",
+      "section": "§Money, as pure functions",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-MONEY-6GB2H6I2D6TH0-computeInvoiceTotals",
+      "name": "computeInvoiceTotals",
+      "domain": "money-6GB2H6I2D6TH0",
+      "kind": "CALCULATION",
+      "statement": "`total = subtotal + tax − discount`, with tax computed on the discounted net. Rounding happens at the subtotal and at the tax, not on every line, so a 500-line invoice does not drift by 500 halalas. The arithmetic is exact: each line contributes `qty in thousandths × unit price in halalas` as a BigInt count of milli-halalas, and the sum is divided by 1000 once, half-up. The float version this replaced summed `0.7 × 45` three times to 94.4999… and rounded to 94; the exact sum is 94.5, which rounds to 95. BigInt because `100,000 × 1000 × price` passes 2^53 long before any single total does.",
+      "section": "§Money, as pure functions",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-MONEY-6GB2H6I2D6TH0-creditedTotals",
+      "name": "creditedTotals",
+      "domain": "money-6GB2H6I2D6TH0",
+      "kind": "HELPER",
+      "statement": "The credited amounts for CUMULATIVE credited quantities against one invoice header — \"if these quantities of the invoice's lines had been credited in total, how much subtotal, discount, VAT and total is that?\". Every component is derived from the invoice's own stored figures, never recomputed at the VAT rate: the VAT reversed is a proportional share of the VAT actually charged, and the discount a proportional share of the discount actually given. With S, D, Tx the invoice subtotal, discount and tax and N = S − D its net: s = Σ(qtyMilli × price) / 1000, half-up once (as computeInvoiceTotals) d = D × s / S, half-up (0 when S = 0) n = s − d t = Tx × n / N, half-up (0 when N = 0) total = n + t Bounds. `credited` holds quantities of the invoice's own lines at its own prices, so when every line is credited in full s = S exactly (the route refuses an invoice whose lines do not reconcile with its header), which gives d = D, n = N and t = Tx: the header, to the halala. For s < S each component is at most the header's. Monotonicity. d rises by at most 1 for each halala of s because D ≤ S, so n = s − d never falls as s rises; t is a non-decreasing function of n. So every component is non-decreasing in the credited quantities.",
+      "section": "§Money, as pure functions",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-MONEY-6GB2H6I2D6TH0-lineAmountHalalas",
+      "name": "lineAmountHalalas",
+      "domain": "money-6GB2H6I2D6TH0",
+      "kind": "HELPER",
+      "statement": "One line's value in halalas — `qty × unit price`, exact, rounded half-up once. For displaying a line or valuing a single line on its own; an invoice subtotal is NOT the sum of these (see `computeInvoiceTotals`).",
+      "section": "§Money, as pure functions",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-MONEY-6GB2H6I2D6TH0-ok",
+      "name": "ok",
+      "domain": "money-6GB2H6I2D6TH0",
+      "kind": "HELPER",
+      "statement": null,
+      "section": "§Money, as pure functions",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-MONEY-6GB2H6I2D6TH0-quantityToMilli",
+      "name": "quantityToMilli",
+      "domain": "money-6GB2H6I2D6TH0",
+      "kind": "HELPER",
+      "statement": "A line quantity as an integer count of thousandths. Quantities are exact to three decimals (`lineQuantity`, `numeric(12,3)`), so this is a lossless change of unit for every stored value; it also removes the float noise a decimal quantity carries in IEEE-754 (`0.7` → `700`, not `699.999…`). A finer input is rounded to the thousandth here — the boundary schema has already refused one, so that only happens for a caller that skipped it.",
+      "section": "§Money, as pure functions",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-MONEY-6GB2H6I2D6TH0-roundHalfUp",
+      "name": "roundHalfUp",
+      "domain": "money-6GB2H6I2D6TH0",
+      "kind": "HELPER",
+      "statement": "Half-up rounding at the last halala, applied once — never per line. (The invoice subtotal itself is rounded in integer arithmetic by `divHalfUp` below, with the same away-from-zero rule; this float form remains for the loan schedule and other callers whose inputs are already fractional.)",
+      "section": "§Money, as pure functions",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts"
+    },
+    {
+      "id": "BR-MONEY-6GB2H6I2D6TH0-VAT_RATE_BPS",
+      "name": "VAT_RATE_BPS",
+      "domain": "money-6GB2H6I2D6TH0",
+      "kind": "CONSTANT",
+      "statement": "ZATCA standard rate. Stored as basis points so the rate itself is exact.",
+      "section": "§Money, as pure functions",
+      "value": "1500",
+      "enforcedIn": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts",
+      "evidence": "packages/contract/src/rules/money-6GB2H6I2D6TH0.ts"
     },
     {
       "id": "BR-MONEY-applyCreditToInvoice",

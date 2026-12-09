@@ -4,10 +4,13 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Loading, ErrorState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { Money } from '@/components/ui/Money'
+import { Money, formatHalalas } from '@/components/ui/Money'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, type RowOf } from '@/data/useCollection'
+import { procurementInsights } from '@/data/repository'
+import { useOpenPayables } from '@/data/stock-reports'
+import { useCollectionOpenOrders } from '@/screens/feature/inventory/stock-list'
 
 type PurchaseOrder = RowOf<'purchaseOrders'>
 
@@ -46,16 +49,68 @@ export function PurchaseAgentDashboard() {
   const suppliers = useCollection('suppliers')
   const requisitions = useCollection('requisitions', { filter: { status: 'submitted' } })
 
+  /* `procurementInsights` is null on a build with no server — a different
+   * statement from "not read yet", and not one to overwrite with a number. */
+  const reports = procurementInsights
+  /* The server owns the two open-order figures (D-11): its open-payables
+   * report aggregates every open order in scope. The register's first page
+   * used to be summed here instead, so a workshop with more than 25 open
+   * orders saw 25 orders' worth of money as the whole — a total made from one
+   * page, looking like a total. The page-1 read above now feeds only the
+   * recent list. */
+  const openPayables = useOpenPayables(reports, {})
+  /* The collection read is the fallback for a build with no server. Its
+   * collection holds the whole dataset on that build, so the figures over it
+   * are the whole commitment — the one case where a browser sum is not a
+   * page's worth of it. On a live build this read is not made at all. */
+  const collectionOrders = useCollectionOpenOrders(reports === null)
+  /* The server's aggregates are the whole figure even when the list it sends
+   * is truncated, so only the fallback's count can be a lower bound — and
+   * then it is shown as one, the way the inventory board shows it. */
+  const openOrders = openPayables.data
+    ? {
+        count: openPayables.data.openOrders.count,
+        countIsLowerBound: false,
+        totalHalalas: openPayables.data.openOrders.totalHalalas,
+        isError: false,
+      }
+    : reports === null
+      ? collectionOrders
+      : { count: null, countIsLowerBound: false, totalHalalas: null, isError: openPayables.isError }
+  /* Absent while the figures are still being read; absent too when a server
+   * answered with an error, because a number nobody counted is worse than
+   * no number. `openPayables.isLoading` is deliberately not consulted: on a
+   * build with no server that query is disabled and never "loads". */
+  const openFiguresPending = !openOrders.isError && openOrders.count === null
+
   const rows = (orders.data ?? []) as readonly PurchaseOrder[]
-  const open = rows.filter((po) => po.status === 'sent' || po.status === 'receiving')
-  const openValue = open.reduce((sum, po) => sum + po.totalHalalas, 0) / 100
   const recent = rows.slice(0, 5)
 
   const loading = orders.isLoading || suppliers.isLoading || requisitions.isLoading
 
   const kpis = [
-    { label: t('Open Orders'), value: loading ? '…' : String(open.length), icon: 'ShoppingCart', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Open Order Value'), value: loading ? '…' : `${openValue.toLocaleString('en-US')} SAR`, icon: 'Wallet', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    {
+      label: t('Open Orders'),
+      value: openFiguresPending
+        ? '…'
+        : openOrders.count === null
+          ? '—'
+          : `${openOrders.count}${openOrders.countIsLowerBound ? '+' : ''}`,
+      icon: 'ShoppingCart',
+      bg: 'var(--tint-blue)',
+      fg: 'var(--salis-blue)',
+    },
+    {
+      label: t('Open Order Value'),
+      value: openFiguresPending
+        ? '…'
+        : openOrders.totalHalalas === null
+          ? '—'
+          : formatHalalas(openOrders.totalHalalas),
+      icon: 'Wallet',
+      bg: 'var(--tint-bright)',
+      fg: 'var(--salis-bright-ink)',
+    },
     { label: t('Pending Approvals'), value: loading ? '…' : String(requisitions.data?.length ?? 0), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
     { label: t('Active Suppliers'), value: loading ? '…' : String(suppliers.data?.length ?? 0), icon: 'Users', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   ]

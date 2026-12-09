@@ -246,7 +246,7 @@ describe('customer-approval OTP — §40 SMS as EXTERNAL_DEPENDENCY', () => {
     })
   }
 
-  it('writes the verified signature back to the estimate, and leaves its status alone', async () => {
+  it('writes the signed signature back to the estimate, and leaves its status alone', async () => {
     const advisor = await tokenFor(mockApp, 'manager', MANAGER)
     const target = await estimateWithOwnPhone(0)
     const before = await signatureOf(target.code)
@@ -258,13 +258,29 @@ describe('customer-approval OTP — §40 SMS as EXTERNAL_DEPENDENCY', () => {
     const { challengeId } = requested.json() as { challengeId: string }
     const verified = await post(mockApp, `/estimates/${target.code}/verify-approval-otp`, advisor, { challengeId, code })
     expect(verified.statusCode, verified.body).toBe(200)
-    const body = verified.json() as {
-      verified: boolean
+    /* A code on its own signs nothing: the verified challenge is the proof
+     * the sign reads back, and until the customer signs and approves, the
+     * estimate is exactly as it was. */
+    expect((await signatureOf(target.code)).customer_signed_at).toBeNull()
+
+    const signed = await post(mockApp, `/estimates/${target.code}/customer-sign`, advisor, {
+      challengeId,
+      signatureShape: 'typed',
+      fullName: 'Abdullah Al-Otaibi',
+      consent: true,
+    })
+    expect(signed.statusCode, signed.body).toBe(200)
+    const body = signed.json() as {
+      signed: boolean
       customerSignedAt: string | null
       estimateStatus: string
+      evidenceId: string
+      challengeId: string
     }
-    expect(body.verified).toBe(true)
+    expect(body.signed).toBe(true)
+    expect(body.challengeId).toBe(challengeId)
     expect(body.customerSignedAt).toBeTruthy()
+    expect(body.evidenceId).toBeTruthy()
     /* The estimate is still whatever it was. The customer saying yes is not the
      * shop authorising the spend — that stays behind the ceiling and the
      * segregation-of-duties check on `/estimates/:id/approve`. */
@@ -274,13 +290,13 @@ describe('customer-approval OTP — §40 SMS as EXTERNAL_DEPENDENCY', () => {
     /* The signature is on the record, not only in the audit log. */
     expect(after.customer_signed_at).not.toBeNull()
     expect(after.customer_signature_channel).toBe('sms')
-    expect(after.customer_signature_challenge_id).toBeTruthy()
+    expect(after.customer_signature_challenge_id).toBe(challengeId)
     /* And nothing that means "authorised" moved. */
     expect(after.status).toBe(before.status)
     expect(after.approved_by).toBe(before.approved_by)
   })
 
-  it('leaves no signature behind when the code is wrong', async () => {
+  it('leaves no signature behind when the code is wrong — and none when the sign has no verified code', async () => {
     const advisor = await tokenFor(mockApp, 'manager', MANAGER)
     const target = await estimateWithOwnPhone(1)
 
@@ -289,6 +305,16 @@ describe('customer-approval OTP — §40 SMS as EXTERNAL_DEPENDENCY', () => {
     const { challengeId } = requested.json() as { challengeId: string }
     const refused = await post(mockApp, `/estimates/${target.code}/verify-approval-otp`, advisor, { challengeId, code: '000000' })
     expect(refused.statusCode).toBe(401)
+
+    /* The challenge was never verified, so a signature sent against it is
+     * refused and leaves nothing behind. */
+    const signed = await post(mockApp, `/estimates/${target.code}/customer-sign`, advisor, {
+      challengeId,
+      signatureShape: 'drawn',
+      signatureSvgPath: 'M8 36 C 14 18, 24 44, 40 14',
+    })
+    expect(signed.statusCode, signed.body).toBe(400)
+    expect((signed.json() as { error: { field: string } }).error.field).toBe('challengeId')
 
     const after = await signatureOf(target.code)
     expect(after.customer_signed_at).toBeNull()

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SalisAuto — Session Dashboard</title>
+<style>
+.viz-root, :root {
+  color-scheme: light;
+  --surface-1:#ffffff; --page:#f9f9f9;
+  --text-primary:#191919; --text-secondary:#666666;
+  --grid:#e7e7e7; --baseline:#c2c2c2; --border:rgba(11,11,11,0.10);
+  --series-1:#257de0; --series-2:#f47230; --series-3:#00b894;
+  --series-4:#f2a600; --series-5:#ee7fac; --series-6:#008a17;
+  --status-good:#0aac23; --status-warn:#fbb315; --status-serious:#f18a59; --status-crit:#dc3c3d;
+  --seq-250:#84b9f3; --seq-400:#338ced; --seq-450:#257de0; --seq-550:#1b64be; --seq-650:#0f4a96;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --surface-1:#191919; --page:#0b0b0b;
+    --text-primary:#efefef; --text-secondary:#9c9c9c;
+    --grid:#303030; --baseline:#474747; --border:rgba(255,255,255,0.10);
+    --series-1:#338ced; --series-2:#e76624; --series-3:#00a888;
+    --series-4:#d28e05; --series-5:#e24d8b; --series-6:#0aac23;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-1:#191919; --page:#0b0b0b;
+  --text-primary:#efefef; --text-secondary:#9c9c9c;
+  --grid:#303030; --baseline:#474747; --border:rgba(255,255,255,0.10);
+  --series-1:#338ced; --series-2:#e76624; --series-3:#00a888;
+  --series-4:#d28e05; --series-5:#e24d8b; --series-6:#0aac23;
+}
+* { box-sizing:border-box; margin:0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--page); color: var(--text-primary);
+  padding: 24px; max-width: 1240px; margin: 0 auto;
+}
+header { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.sub { color: var(--text-secondary); font-size: 13px; }
+.theme-btn {
+  border:1px solid var(--border); background:var(--surface-1); color:var(--text-primary);
+  border-radius:8px; padding:6px 12px; font-size:13px; cursor:pointer;
+}
+.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:20px; }
+.tile {
+  background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:14px 16px;
+}
+.tile .k { font-size:12px; color:var(--text-secondary); margin-bottom:4px; }
+.tile .v { font-size:28px; font-weight:700; line-height:1.1; }
+.tile .d { font-size:11px; color:var(--text-secondary); margin-top:4px; }
+.tile.alert .v { color: var(--status-crit); }
+.grid2 { display:grid; grid-template-columns: 1.4fr 1fr; gap:12px; margin-bottom:20px; }
+@media (max-width: 860px){ .grid2 { grid-template-columns:1fr; } }
+.card { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:16px; }
+.card h2 { font-size:14px; font-weight:600; margin-bottom:2px; }
+.card .ch-sub { font-size:12px; color:var(--text-secondary); margin-bottom:12px; }
+svg text { font-family: inherit; }
+.tooltip {
+  position:fixed; pointer-events:none; background:var(--surface-1); border:1px solid var(--border);
+  border-radius:8px; padding:8px 10px; font-size:12px; box-shadow:0 4px 16px rgba(0,0,0,.18);
+  opacity:0; transition:opacity .08s; z-index:50; max-width:280px;
+}
+.tooltip b{ display:block; margin-bottom:2px; }
+.controls { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+.controls input, .controls select {
+  background:var(--surface-1); color:var(--text-primary); border:1px solid var(--border);
+  border-radius:8px; padding:7px 10px; font-size:13px;
+}
+.controls input { flex:1; min-width:180px; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th { text-align:left; color:var(--text-secondary); font-weight:600; font-size:11px; text-transform:uppercase;
+     letter-spacing:.04em; padding:8px 10px; border-bottom:1px solid var(--baseline); cursor:pointer; user-select:none; white-space:nowrap; }
+th .arr { opacity:.6; }
+td { padding:8px 10px; border-bottom:1px solid var(--grid); vertical-align:top; }
+tr:hover td { background: color-mix(in srgb, var(--series-1) 6%, transparent); }
+.badge { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600;
+  padding:2px 8px; border-radius:999px; white-space:nowrap; border:1px solid var(--border); }
+.badge .dot { width:7px; height:7px; border-radius:50%; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color:var(--text-secondary); }
+.count-note { font-size:12px; color:var(--text-secondary); margin-top:8px; }
+footer { margin-top:18px; font-size:11px; color:var(--text-secondary); }
+</style>
+</head>
+<body class="viz-root">
+<header>
+  <div>
+    <h1>SalisAuto‑Unified — Claude Code Session Dashboard</h1>
+    <div class="sub">100 most recent sessions · generated 2026‑12‑06 · activity window 24 Nov – 6 Dec 2026</div>
+  </div>
+  <button class="theme-btn" id="themeBtn">Toggle dark mode</button>
+</header>
+
+<div class="tiles" id="tiles"></div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Sessions by last activity day</h2>
+    <div class="ch-sub">Count of sessions whose latest activity fell on each day</div>
+    <div id="chart-days"></div>
+  </div>
+  <div class="card">
+    <h2>Session state</h2>
+    <div class="ch-sub">Current sidebar state (archived sessions report none)</div>
+    <div id="chart-states"></div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Working directories</h2>
+    <div class="ch-sub">Where sessions ran — main checkout vs worktrees &amp; scratch folders</div>
+    <div id="chart-cwd"></div>
+  </div>
+  <div class="card">
+    <h2>Open pull requests</h2>
+    <div class="ch-sub">Sessions currently tied to an open PR</div>
+    <div id="pr-list"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>All sessions</h2>
+  <div class="ch-sub">Search, filter and sort — click a column header to sort</div>
+  <div class="controls">
+    <input id="q" type="search" placeholder="Search title, folder, PR…">
+    <select id="fState">
+      <option value="">All states</option>
+      <option value="needs_input">Needs input</option>
+      <option value="working">Working</option>
+      <option value="unread">Unread</option>
+      <option value="idle">Idle</option>
+      <option value="archived">Archived</option>
+    </select>
+    <select id="fLive">
+      <option value="">Live + stopped</option>
+      <option value="live">Live only</option>
+      <option value="stopped">Stopped only</option>
+    </select>
+  </div>
+  <div style="overflow-x:auto;">
+  <table>
+    <thead><tr>
+      <th data-k="title">Title <span class="arr"></span></th>
+      <th data-k="state">State <span class="arr"></span></th>
+      <th data-k="pr">PR <span class="arr"></span></th>
+      <th data-k="folder">Folder <span class="arr"></span></th>
+      <th data-k="last">Last activity <span class="arr"></span></th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  </div>
+  <div class="count-note" id="countNote"></div>
+</div>
+
+<footer>Data: Claude Code session list (limit 100, archived included). States follow the sidebar: needs_input = waiting on you; unread = finished, not read; idle = done. Older sessions beyond the 100 most recent are not shown.</footer>
+<div class="tooltip" id="tip"></div>
+
+<script>
+const SESSIONS = [{"id":"local_24932781-91d8-4bd7-82e4-da34e16c94a2","title":"Sessions 0-9 completion tracking","state":"unread","live":true,"running":false,"archived":false,"pr":377,"prState":"OPEN","last":"2026-12-06T03:05:22.994Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":null,"name":null,"sideChat":false,"pinned":false},{"id":"local_0a407a89-cdb4-4e8c-994e-91e8450c8724","title":"SalisAuto production audit consolidation","state":"idle","live":false,"running":false,"archived":false,"pr":377,"prState":"OPEN","last":"2026-12-06T00:51:07.927Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":null,"name":null,"sideChat":false,"pinned":false},{"id":"local_775a1f21-074d-4ae5-b740-c5eee86f9a69","title":"PR #342 — conflicts unresolved, stopped by Claude billing","state":"needs_input","live":true,"running":true,"archived":false,"pr":377,"prState":"OPEN","last":"2026-12-05T22:40:52.987Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"0 · BLOCKED — needs you","name":null,"sideChat":false,"pinned":true},{"id":"local_d0e5e80a-8c67-435b-88cf-28e0634998d7","title":"ChatGPT conversation link","state":"idle","live":true,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-12-05T21:37:06.925Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":null,"name":null,"sideChat":false,"pinned":false},{"id":"local_0b11bbec-0c3a-4f91-a513-77fbdfda1df4","title":"Turn on OTP delivery over SMS, WhatsApp and email","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-12-05T21:36:28.360Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"0 · BLOCKED — needs you","name":null,"sideChat":false,"pinned":false},{"id":"local_a21c6566-6f7b-4e72-bf3d-44708f4e5ad5","title":"Enable branch protection on main (require green CI) (fork)","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-12-05T18:18:50.074Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"0 · BLOCKED — needs you","name":null,"sideChat":false,"pinned":false},{"id":"local_c8e9955c-5d7b-49eb-96db-0ef287194ac9","title":"Twilio Verify Service setup","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-12-05T14:51:31.456Z","cwd":"C:\\Users\\Salisco\\AppData\\Local\\Claude-Data\\anthropicpbc.claude_fnn82j28hfe8t\\scratch-workspaces\\c114e242-73c1-4bf9-8930-1ea5b9bcf91d\\cb5ffdac-b039-4eda-a1dd-1aa440fe838e\\scratch-2026-12-04-92cc7c","group":null,"name":null,"sideChat":false,"pinned":false},{"id":"local_ac1b5a9d-be42-4807-bd36-e2252adf0d22","title":"MVP screens — PR #346 merged, golden re-run pending","state":null,"live":false,"running":false,"archived":true,"pr":null,"prState":null,"last":"2026-12-05T13:18:46.909Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false},{"id":"local_b6dc5636-6dc4-4a3a-9441-8cdd7e453784","title":"SalisAuto AI Agent Orchestration Center","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-12-05T07:25:49.523Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":null,"name":null,"sideChat":false,"pinned":false},{"id":"local_89f1628b-7c97-4181-9f58-192f6b617985","title":"Session tracking — PR #341 merged, F-120 leftovers to decide","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-12-05T04:51:53.014Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"0 · BLOCKED — needs you","name":null,"sideChat":false,"pinned":false},{"id":"local_797bdefb-52a2-4b7e-bdb2-0818cd1b0d17","title":"Enable branch protection on main (require green CI) (fork)","state":null,"live":false,"running":false,"archived":true,"pr":null,"prState":null,"last":"2026-12-05T04:51:49.141Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"0 · BLOCKED — needs you","name":null,"sideChat":false,"pinned":false},{"id":"local_d864cb8f-e7c7-468a-9145-e410bf352ee6","title":"Agency agents integration with Salis","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-12-04T22:22:29.057Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":null,"name":null,"sideChat":false,"pinned":false},{"id":"local_92dfc751-de51-44c3-af41-8355798ec59d","title":"Session organization and project planning","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-12-03T19:48:10.413Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":null,"name":null,"sideChat":false,"pinned":false},{"id":"local_1c18bfa0-7bbc-4d6b-805c-db8d895d2ed3","title":"Manual staging deploy (Actions down) + OTP activation","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-30T20:07:16.045Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"2 · Staging & VPS deploy","name":null,"sideChat":false,"pinned":true},{"id":"local_d20fd4b9-ca88-4697-9dea-0ed09393b35e","title":"Insurer authorization-limits label — PR #344 merged","state":null,"live":false,"running":false,"archived":true,"pr":null,"prState":null,"last":"2026-11-30T16:24:00.216Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"6 · Features, screens & design","name":null,"sideChat":false,"pinned":false},{"id":"local_539b9fbb-fb05-49c6-8086-ba3cf2a09415","title":"S7 Registry rule for content-only pages","state":null,"live":false,"running":false,"archived":true,"pr":null,"prState":null,"last":"2026-11-30T16:23:59.163Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\.claude\\worktrees\\registry-content-only-057d44","group":"4 · Mobile layouts S1–S7","name":null,"sideChat":false,"pinned":false},{"id":"local_f4f02563-bf10-4e36-95d9-053f625b603c","title":"Workshop design completion (Nov 30)","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-30T11:26:02.236Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"6 · Features, screens & design","name":null,"sideChat":false,"pinned":false},{"id":"local_f0022920-5996-44ef-bf51-91a527a29ba2","title":"Own VPS setup","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-30T11:26:02.009Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"2 · Staging & VPS deploy","name":null,"sideChat":false,"pinned":false},{"id":"local_31e3cd9f-1a9f-4f74-a4fd-9328de59db55","title":"SalisAuto MVP readiness verification","state":null,"live":false,"running":false,"archived":true,"pr":null,"prState":null,"last":"2026-11-30T11:24:31.260Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false},{"id":"local_c3ff7d8b-081b-4bf0-841d-da3c1971d644","title":"SALIS AUTO video pitch storyboard","state":null,"live":false,"running":false,"archived":true,"pr":null,"prState":null,"last":"2026-11-30T11:04:40.458Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"9 · Marketing & brand","name":null,"sideChat":false,"pinned":false},{"id":"local_f23224b4-2f5e-4c02-971b-ce9f3ba61069","title":"Ongoing sessions management (round 2)","state":null,"live":false,"running":false,"archived":true,"pr":null,"prState":null,"last":"2026-11-30T11:04:40.298Z","cwd":"C:\\Users\\Salisco\\AppData\\Local\\Claude-Data\\anthropicpbc.claude_fnn82j28hfe8t\\scratch-workspaces\\c114e242-73c1-4bf9-8930-1ea5b9bcf91d\\cb5ffdac-b039-4eda-a1dd-1aa440fe838e\\scratch-2026-09-26-b7fcf0","group":"7 · Docs & project control","name":null,"sideChat":false,"pinned":false},{"id":"local_dd796d00-d391-41c2-bc3f-e462909398e0","title":"Phase 5-6 polish retest","state":null,"live":false,"running":false,"archived":true,"pr":null,"prState":null,"last":"2026-11-30T04:50:50.670Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false},{"id":"local_779388df-309f-4c8b-8359-6ccfb3c01d50","title":"Design implementation customer flow","state":null,"live":false,"running":false,"archived":true,"pr":null,"prState":null,"last":"2026-11-30T04:41:36.850Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"6 · Features, screens & design","name":null,"sideChat":false,"pinned":false},{"id":"local_60668cec-4ede-4814-831b-084fd74106d3","title":"Customer registration and map fixing","state":null,"live":false,"running":false,"archived":true,"pr":null,"prState":null,"last":"2026-11-30T04:35:39.669Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"3 · Auth, OTP & RBAC","name":null,"sideChat":false,"pinned":false},{"id":"local_b3d551fc-4234-448e-91c8-ccd8ed23051e","title":"Fix Chromium crash in Arabic audit CI step","state":null,"live":false,"running":false,"archived":true,"pr":null,"prState":null,"last":"2026-11-30T04:22:50.427Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\.claude\\worktrees\\happy-feynman-77a64f","group":"5 · CI & test repair","name":null,"sideChat":false,"pinned":false},{"id":"local_ca405001-efe0-4229-9b6d-7cc07faba709","title":"SALIS AUTO RBAC implementation plan","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-30T04:22:41.347Z","cwd":"C:\\Users\\Salisco\\AppData\\Local\\Claude-Data\\anthropicpbc.claude_fnn82j28hfe8t\\scratch-workspaces\\c114e242-73c1-4bf9-8930-1ea5b9bcf91d\\cb5ffdac-b039-4eda-a1dd-1aa440fe838e\\scratch-2026-10-02-3fcd9d","group":"3 · Auth, OTP & RBAC","name":null,"sideChat":false,"pinned":false},{"id":"local_a699e4f1-860f-48ea-a1a2-bf2a03aa3a58","title":"S3 Purchasing & supplier phone layouts","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-29T20:42:19.097Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\.claude\\worktrees\\mobile-purchasing-26c2dc","group":"4 · Mobile layouts S1–S7","name":null,"sideChat":false,"pinned":false},{"id":"local_1241f5de-c8d0-4502-bc2d-edf390556707","title":"S1 Customer portal phone layouts","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-29T20:42:18.896Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\.claude\\worktrees\\determined-pascal-dacbe8","group":"4 · Mobile layouts S1–S7","name":null,"sideChat":false,"pinned":false},{"id":"local_e0faa4b4-b633-4c53-a95f-111dff9e1e9e","title":"S2 Technician phone layouts (restart)","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-29T20:42:18.482Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\.claude\\worktrees\\mobile-technician-r2-857b77","group":"4 · Mobile layouts S1–S7","name":null,"sideChat":false,"pinned":false},{"id":"local_0e22e863-9057-4ee1-bd8a-6a80a549a535","title":"MVP 50 screen acceptance review","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-29T20:42:18.285Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false},{"id":"local_94b066c3-9188-45c4-a268-6401b82c6346","title":"Dashboard 404 investigation","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-29T20:26:39.388Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"6 · Features, screens & design","name":null,"sideChat":false,"pinned":false},{"id":"local_9f52d19b-3755-46d4-a528-49e238b49c1c","title":"S6 Public lead-capture phone layouts","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-29T17:37:39.347Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\.claude\\worktrees\\mobile-public-site-293c9e","group":"4 · Mobile layouts S1–S7","name":null,"sideChat":false,"pinned":false},{"id":"local_f069e973-b145-4edf-a3cf-4b1ee7f95542","title":"S4 Accounting & finance phone layouts","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-29T17:33:11.396Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\.claude\\worktrees\\mobile-accounting-83b787","group":"4 · Mobile layouts S1–S7","name":null,"sideChat":false,"pinned":false},{"id":"local_51af1aa1-3c5e-4c0f-a9a7-3f818eef823d","title":"Vercel cleanup — salisauto-api project deleted","state":null,"live":false,"running":false,"archived":true,"pr":null,"prState":null,"last":"2026-11-29T16:07:55.959Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"2 · Staging & VPS deploy","name":null,"sideChat":false,"pinned":false},{"id":"local_eff41c1f-c3f2-4967-836e-426f1531af17","title":"S5 Dashboards, lists & admin phone layouts","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-29T16:06:23.376Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\.claude\\worktrees\\mobile-core-admin-d0b2c9","group":"4 · Mobile layouts S1–S7","name":null,"sideChat":false,"pinned":false},{"id":"local_a94001be-a6eb-4782-9c0f-a648f88b1810","title":"WorkflowBuilder server wiring and tests","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-29T15:53:55.922Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"6 · Features, screens & design","name":null,"sideChat":false,"pinned":false},{"id":"local_26c0b916-893c-4fd7-8ee4-84becadb334a","title":"Partner portals","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-29T15:52:40.005Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"6 · Features, screens & design","name":null,"sideChat":false,"pinned":false},{"id":"local_251a15d6-1c2b-4b25-bdd1-5ec9f8d59f5a","title":"Mobile workflow gradlew permission denied","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-29T15:28:12.084Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"4 · Mobile layouts S1–S7","name":null,"sideChat":false,"pinned":false},{"id":"local_0e451662-931a-4eae-b182-746d796942c8","title":"Hostinger MCP plugin install (second attempt)","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-29T14:26:09.212Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"2 · Staging & VPS deploy","name":null,"sideChat":false,"pinned":false},{"id":"local_2fb5d27b-8d8f-4fe6-8ebd-ee17ee8327d8","title":"Hostinger VPS purchase for the API (fork)","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-29T14:24:10.132Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"2 · Staging & VPS deploy","name":null,"sideChat":false,"pinned":false},{"id":"local_837e31da-9aa2-4cb1-b5b0-0e8ee411897d","title":"Backlog task orchestration and planning","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-29T01:47:30.806Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false},{"id":"local_28e577d8-102f-4393-9a3e-fded4c03c55d","title":"Salis awareness videos archive","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-29T01:44:48.345Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"9 · Marketing & brand","name":null,"sideChat":false,"pinned":false},{"id":"local_950f9903-d3c4-4e58-8110-eea926070439","title":"Salisauto dashboard review","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-29T01:42:57.156Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"6 · Features, screens & design","name":null,"sideChat":false,"pinned":false},{"id":"local_748cc174-54a5-4d29-9a13-723d24f828aa","title":"Hostinger MCP plugin install (first attempt)","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-28T21:41:21.142Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"2 · Staging & VPS deploy","name":null,"sideChat":false,"pinned":false},{"id":"local_89ae385e-a298-44b6-ae34-2e12af9afcd9","title":"Session scan and continuation plan (round 1, fork)","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:18:26.578Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto GMS","group":"7 · Docs & project control","name":null,"sideChat":false,"pinned":false},{"id":"local_c3f9f5ff-f2ef-4f8d-8827-600a91b65296","title":"Salis Auto accounts, APIs, and sub-projects","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:18:26.380Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"6 · Features, screens & design","name":null,"sideChat":false,"pinned":false},{"id":"local_63646241-68f8-4852-845f-2e28a306b4aa","title":"Catalogue workshop-ops routes in the API docs","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:18:26.215Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\.claude\\worktrees\\festive-kalam-62e92c","group":"7 · Docs & project control","name":null,"sideChat":false,"pinned":false},{"id":"local_1e6d765c-7e0f-4b00-a843-6163cb39a2a0","title":"Run SALIS dev servers from the C:\\dev clone","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:18:25.645Z","cwd":"C:\\dev\\SalisAuto-Live","group":"2 · Staging & VPS deploy","name":null,"sideChat":false,"pinned":false},{"id":"local_c1a7b8af-4db2-4581-aa62-8a84384ab919","title":"Re-port PR #72 customer-approval links onto current main","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:18:24.105Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\.claude\\worktrees\\dazzling-boyd-a6cea2","group":"5 · CI & test repair","name":null,"sideChat":false,"pinned":false},{"id":"local_62fa5792-48a3-4c3a-b22e-2396f629fce8","title":"Specialist-agent assignment policy","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:12:03.382Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"7 · Docs & project control","name":null,"sideChat":false,"pinned":false},{"id":"local_8c302dc4-ea5e-4e6f-9c94-5e2fa7404f81","title":"SalisAuto-Unified PR #260 review comments","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:11:35.169Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"5 · CI & test repair","name":null,"sideChat":false,"pinned":false},{"id":"local_dc0a6994-9d11-44a8-8074-b6b008b8f21a","title":"MVP tasks progress report","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:11:31.076Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false},{"id":"local_748f0c15-0a59-4555-ab4e-41d4c1ed16ac","title":"Commit all pending working-tree changes","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:11:27.879Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"5 · CI & test repair","name":null,"sideChat":false,"pinned":false},{"id":"local_593bb2b9-66c5-4e0b-88bc-d376e4032a50","title":"Enable branch protection on main (require green CI)","state":null,"live":false,"running":false,"archived":true,"pr":null,"prState":null,"last":"2026-11-25T17:11:23.220Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\.claude\\worktrees\\lucid-shaw-df8ab7","group":"0 · BLOCKED — needs you","name":null,"sideChat":false,"pinned":false},{"id":"local_5e6373b6-8e5d-4061-a4ae-b84e7c6dd71d","title":"SalisAuto 105 MVP screens baseline","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:11:03.241Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false},{"id":"local_edbf95b9-4e9c-413a-a2e0-868e87a957ed","title":"Demo and test account sign-in credentials","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:09:58.369Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"0 · BLOCKED — needs you","name":null,"sideChat":false,"pinned":false},{"id":"local_08533533-2014-4d40-a148-37ddd6d24277","title":"Staging environment setup (fork)","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:09:57.573Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"2 · Staging & VPS deploy","name":null,"sideChat":false,"pinned":false},{"id":"local_4fa6ef95-c8f8-48f5-918a-011c16aa27dd","title":"Staging environment setup","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:09:02.292Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"2 · Staging & VPS deploy","name":null,"sideChat":false,"pinned":false},{"id":"local_48b47bc0-9d49-4142-a155-b29e4b84e368","title":"Hostinger VPS purchase for the API","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:07:05.360Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"2 · Staging & VPS deploy","name":null,"sideChat":false,"pinned":false},{"id":"local_6a82873b-9679-4d2d-babe-b0648dfddacc","title":"Repo cleanup — stray file removed, commit still unpushed","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:07:05.233Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"0 · BLOCKED — needs you","name":null,"sideChat":false,"pinned":false},{"id":"local_0e23230b-e669-4e20-89c9-a993192d3afe","title":"Technician and mechanic folder check (fork)","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:07:05.197Z","cwd":"M:\\SalisAuto Technision & Mechanic","group":"7 · Docs & project control","name":null,"sideChat":false,"pinned":false},{"id":"local_82753552-4908-4a6c-be0e-3c8ed3657094","title":"PR #296 — salisauto.app redirect, ready for you to merge","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:07:04.940Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"0 · BLOCKED — needs you","name":null,"sideChat":false,"pinned":false},{"id":"local_c385277e-6760-4d20-9f11-80990aaebabf","title":"SalisAuto MVP gap screens","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:00:58.628Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false},{"id":"local_c4891af3-b396-4cea-9fbb-80f1468928dd","title":"Session tracking and archival (round 3)","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:00:44.641Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"7 · Docs & project control","name":null,"sideChat":false,"pinned":false},{"id":"local_481091fc-3ea1-4bd2-be07-ce9c9dae4455","title":"Design implementation and codebase alignment","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:00:44.311Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"6 · Features, screens & design","name":null,"sideChat":false,"pinned":false},{"id":"local_58b712f1-8600-48d9-93c8-0d87e9b4ac2e","title":"SalisAuto-Unified MVP acceptance fixes","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T17:00:44.070Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false},{"id":"local_0350dafb-4510-4e25-b237-08602ba18c6f","title":"SalisAuto review comments resolution","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T16:59:34.176Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"5 · CI & test repair","name":null,"sideChat":false,"pinned":false},{"id":"local_1360209d-351b-4fd3-890c-d4edbe9c26b7","title":"Past work review (C:\\2 scratch folder)","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T16:25:05.403Z","cwd":"C:\\2","group":"7 · Docs & project control","name":null,"sideChat":false,"pinned":false},{"id":"local_859576cc-efa9-46b1-875c-bdc7f62a5357","title":"Inventory stock movements need the local API","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T16:25:05.403Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"6 · Features, screens & design","name":null,"sideChat":false,"pinned":false},{"id":"local_ece5b488-4054-4f44-84ae-348c29f4ca42","title":"Staging config work in progress","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T16:25:05.403Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"2 · Staging & VPS deploy","name":null,"sideChat":false,"pinned":false},{"id":"local_2d6be741-c547-47e2-857d-6c44fde65977","title":"Git and migration recovery","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T15:05:49.018Z","cwd":"C:\\Users\\Salisco\\AppData\\Local\\Claude-Data\\anthropicpbc.claude_fnn82j28hfe8t\\scratch-workspaces\\c114e242-73c1-4bf9-8930-1ea5b9bcf91d\\cb5ffdac-b039-4eda-a1dd-1aa440fe838e\\scratch-2026-10-05-9186ff","group":"5 · CI & test repair","name":null,"sideChat":false,"pinned":false},{"id":"local_64e6c619-d510-40cf-a32f-86a89dee8ef8","title":"SalisAuto GMS legacy analysis","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T15:04:03.176Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto GMS","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false},{"id":"local_99ab1595-a166-4e54-b4dd-6a2c83c7033e","title":"Local model choice for OpenCode, Antigravity and Claude","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T15:03:50.702Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto GMS","group":"8 · Tooling & environment","name":null,"sideChat":false,"pinned":false},{"id":"local_2a6c61b4-6443-4212-a15d-cadc2e21e2a8","title":"Production cutover planning","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T14:54:28.556Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false},{"id":"local_7de696e3-e58d-4582-a29d-ba597d2cb029","title":"Claude Code usage audit","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T14:30:17.352Z","cwd":"C:\\Users\\Salisco\\AppData\\Local\\Claude-Data\\anthropicpbc.claude_fnn82j28hfe8t\\scratch-workspaces\\c114e242-73c1-4bf9-8930-1ea5b9bcf91d\\cb5ffdac-b039-4eda-a1dd-1aa440fe838e\\scratch-2026-10-03-4e4ae6","group":"8 · Tooling & environment","name":null,"sideChat":false,"pinned":false},{"id":"local_8b98caa2-f8e4-413b-b067-822b8040f7a2","title":"Fix braces high-severity audit failure blocking CI","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T14:30:17.275Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\.claude\\worktrees\\nervous-bhabha-d77cd7","group":"5 · CI & test repair","name":null,"sideChat":false,"pinned":false},{"id":"local_ac8a8d38-0bed-46d7-8ee3-84863641dd3c","title":"SalisAuto MVP requirements review","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T14:30:17.275Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false},{"id":"local_9e223db3-2ec7-4ab4-89ff-ca0394dd9563","title":"Public portal landing page discrepancy","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T05:08:06.890Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"2 · Staging & VPS deploy","name":null,"sideChat":false,"pinned":false},{"id":"local_d89337fa-5647-4bfd-b1a2-82746ad6183a","title":"Login design implementation","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T05:05:07.253Z","cwd":"C:\\Users\\Salisco\\.claude","group":"3 · Auth, OTP & RBAC","name":null,"sideChat":false,"pinned":false},{"id":"local_e8667703-53fb-4c50-aa12-af860e280e01","title":"Salis post-MVP features","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-25T04:58:51.599Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false},{"id":"local_c720aea0-0ecb-4afc-9c83-5f8c751d717b","title":"Repository and project readiness audit","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T18:45:01.386Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false},{"id":"local_0b4558cc-64e1-4f8d-a8a1-1af11e986da7","title":"MVP progress evaluation (PR #72)","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false},{"id":"local_2d273aea-0249-456f-81f5-6d6be57bfc27","title":"OmniRoute repository","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\AppData\\Local\\Claude-Data\\anthropicpbc.claude_fnn82j28hfe8t\\scratch-workspaces\\c114e242-73c1-4bf9-8930-1ea5b9bcf91d\\cb5ffdac-b039-4eda-a1dd-1aa440fe838e\\scratch-2026-10-01-5a42eb","group":"8 · Tooling & environment","name":null,"sideChat":false,"pinned":false},{"id":"local_46689441-5cfc-4683-acb7-3669a0252ece","title":"Codex default config restore","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\AppData\\Local\\Claude-Data\\anthropicpbc.claude_fnn82j28hfe8t\\scratch-workspaces\\c114e242-73c1-4bf9-8930-1ea5b9bcf91d\\cb5ffdac-b039-4eda-a1dd-1aa440fe838e\\scratch-2026-09-05-ac44f0","group":"8 · Tooling & environment","name":null,"sideChat":false,"pinned":false},{"id":"local_48192f27-68bd-4e7c-b0b7-2b908045911e","title":"SALIS MVP launch candidate","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\AppData\\Local\\Claude-Data\\anthropicpbc.claude_fnn82j28hfe8t\\scratch-workspaces\\c114e242-73c1-4bf9-8930-1ea5b9bcf91d\\cb5ffdac-b039-4eda-a1dd-1aa440fe838e\\scratch-2026-10-05-8592ae","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false},{"id":"local_4c6da032-300d-4429-b39e-32e429f6bd48","title":"Inventory, procurement, accounting MVP","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false},{"id":"local_60491801-60cc-4ced-a146-99b7d1d72615","title":"Floci CLI repository","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\AppData\\Local\\Claude-Data\\anthropicpbc.claude_fnn82j28hfe8t\\scratch-workspaces\\c114e242-73c1-4bf9-8930-1ea5b9bcf91d\\cb5ffdac-b039-4eda-a1dd-1aa440fe838e\\scratch-2026-10-01-84f117","group":"8 · Tooling & environment","name":null,"sideChat":false,"pinned":false},{"id":"local_62722c97-172e-4324-bc3e-2260a666d2fb","title":"SalisAuto screenshot backlog evaluation","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\AppData\\Local\\Claude-Data\\anthropicpbc.claude_fnn82j28hfe8t\\scratch-workspaces\\c114e242-73c1-4bf9-8930-1ea5b9bcf91d\\cb5ffdac-b039-4eda-a1dd-1aa440fe838e\\scratch-2026-09-05-1c1cc8","group":"6 · Features, screens & design","name":null,"sideChat":false,"pinned":false},{"id":"local_6f374e38-836a-40af-84fa-8c8180f54f70","title":"SALIS AUTO sprint execution","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\AppData\\Local\\Claude-Data\\anthropicpbc.claude_fnn82j28hfe8t\\scratch-workspaces\\c114e242-73c1-4bf9-8930-1ea5b9bcf91d\\cb5ffdac-b039-4eda-a1dd-1aa440fe838e\\scratch-2026-10-01-464ca1","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false},{"id":"local_7101bb42-bae6-4367-9dc0-1dd7a4752fad","title":"GitHub Pro and Copilot setup","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\AppData\\Local\\Claude-Data\\anthropicpbc.claude_fnn82j28hfe8t\\scratch-workspaces\\c114e242-73c1-4bf9-8930-1ea5b9bcf91d\\cb5ffdac-b039-4eda-a1dd-1aa440fe838e\\scratch-2026-10-03-d8c99d","group":"8 · Tooling & environment","name":null,"sideChat":false,"pinned":false},{"id":"local_8e6ed5ca-96c4-4246-a157-944c140930be","title":"SALIS AUTO RBAC implementation plan","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\AppData\\Local\\Claude-Data\\anthropicpbc.claude_fnn82j28hfe8t\\scratch-workspaces\\c114e242-73c1-4bf9-8930-1ea5b9bcf91d\\cb5ffdac-b039-4eda-a1dd-1aa440fe838e\\scratch-2026-10-02-79b167","group":"3 · Auth, OTP & RBAC","name":null,"sideChat":false,"pinned":false},{"id":"local_9cb8b580-a724-49c2-a07d-600ff3219cca","title":"Claude code setup plugin","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\AppData\\Local\\Claude-Data\\anthropicpbc.claude_fnn82j28hfe8t\\scratch-workspaces\\c114e242-73c1-4bf9-8930-1ea5b9bcf91d\\cb5ffdac-b039-4eda-a1dd-1aa440fe838e\\scratch-2026-10-01-e9cda3","group":"8 · Tooling & environment","name":null,"sideChat":false,"pinned":false},{"id":"local_9d221d84-fbcb-49cf-b315-426c2f57cbaa","title":"Shard the Arabic override dictionary by surface","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\.claude\\worktrees\\bold-nightingale-d4f4d9","group":"5 · CI & test repair","name":null,"sideChat":false,"pinned":false},{"id":"local_a4ad8915-1ee4-4105-85e1-7de03fde045d","title":"Stop the CI reporter timing out on slow server tests","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\.claude\\worktrees\\determined-pascal-dacbe8","group":"5 · CI & test repair","name":null,"sideChat":false,"pinned":false},{"id":"local_ab0a2fa9-e204-4304-bd81-a33fac2daf25","title":"Fix app and server tests already failing on main","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\.claude\\worktrees\\upbeat-colden-d5faca","group":"5 · CI & test repair","name":null,"sideChat":false,"pinned":false},{"id":"local_abd07d0f-d277-4afb-9546-730f652e83f6","title":"Test coverage audit","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\AppData\\Local\\Claude-Data\\anthropicpbc.claude_fnn82j28hfe8t\\scratch-workspaces\\c114e242-73c1-4bf9-8930-1ea5b9bcf91d\\cb5ffdac-b039-4eda-a1dd-1aa440fe838e\\scratch-2026-09-26-6f7368","group":"5 · CI & test repair","name":null,"sideChat":false,"pinned":false},{"id":"local_b59b779a-dc9e-4879-8d08-15b9e4f26113","title":"Fix CI failures unmasked by #287","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified\\.claude\\worktrees\\fix-unmasked-ci-fd8614","group":"5 · CI & test repair","name":null,"sideChat":false,"pinned":false},{"id":"local_cd905f34-c002-4e4a-ada4-14d0073c0df1","title":"Merge branches to main","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\AppData\\Local\\Claude-Data\\anthropicpbc.claude_fnn82j28hfe8t\\scratch-workspaces\\c114e242-73c1-4bf9-8930-1ea5b9bcf91d\\cb5ffdac-b039-4eda-a1dd-1aa440fe838e\\scratch-2026-09-05-bddcae","group":"5 · CI & test repair","name":null,"sideChat":false,"pinned":false},{"id":"local_d374eeeb-ca24-4d43-bf0f-2f3c986b0212","title":"Fast-execution master prompt for Claude Code","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\AppData\\Local\\Claude-Data\\anthropicpbc.claude_fnn82j28hfe8t\\scratch-workspaces\\c114e242-73c1-4bf9-8930-1ea5b9bcf91d\\cb5ffdac-b039-4eda-a1dd-1aa440fe838e\\scratch-2026-09-05-d6d4c7","group":"7 · Docs & project control","name":null,"sideChat":false,"pinned":false},{"id":"local_d74c0bf1-94a7-459e-9171-b4f9970ca757","title":"Release readiness checklist","state":"idle","live":false,"running":false,"archived":false,"pr":null,"prState":null,"last":"2026-11-24T16:25:29.529Z","cwd":"C:\\Users\\Salisco\\OneDrive\\Desktop\\SalisAuto-Unified","group":"1 · Release & GO/NO-GO","name":null,"sideChat":false,"pinned":false}];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const tip = $('#tip');
+function showTip(e, html){ tip.innerHTML = html; tip.style.opacity = 1;
+  const x = Math.min(e.clientX + 14, innerWidth - 300); tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px'; }
+function hideTip(){ tip.style.opacity = 0; }
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const folderOf = s => (s.cwd || '').split('\\').pop() || '—';
+const fmtDate = iso => iso ? iso.slice(0,10) + ' ' + iso.slice(11,16) : '—';
+
+SESSIONS.forEach(s => {
+  s.folder = folderOf(s);
+  s.stateKey = s.archived ? 'archived' : (s.state || 'idle');
+});
+
+/* ---------- state styling (status palette: reserved, icon+label) ---------- */
+const STATE_META = {
+  needs_input: { label:'Needs input', color:'var(--status-crit)', icon:'⚠' },
+  working:     { label:'Working',     color:'var(--series-1)',    icon:'●' },
+  unread:      { label:'Unread',      color:'var(--status-warn)', icon:'✉' },
+  idle:        { label:'Idle',        color:'var(--text-secondary)', icon:'·' },
+  failed:      { label:'Failed',      color:'var(--status-crit)', icon:'✕' },
+  archived:    { label:'Archived',    color:'var(--text-secondary)', icon:'▣' },
+};
+const badge = k => {
+  const m = STATE_META[k] || STATE_META.idle;
+  return `<span class="badge"><span class="dot" style="background:${m.color}"></span>${m.icon} ${m.label}</span>`;
+};
+
+/* ---------- KPI tiles ---------- */
+const kpis = [
+  { k:'Total sessions', v: SESSIONS.length, d:'most recent, archived included' },
+  { k:'Live processes', v: SESSIONS.filter(s=>s.live).length, d:'app still holds the process' },
+  { k:'Working now', v: SESSIONS.filter(s=>s.running).length, d:'actively running' },
+  { k:'Needs your input', v: SESSIONS.filter(s=>s.stateKey==='needs_input').length, d:'waiting on an answer', alert:true },
+  { k:'Open PRs', v: SESSIONS.filter(s=>s.pr && s.prState==='OPEN').length, d:'tied to a session' },
+  { k:'Archived', v: SESSIONS.filter(s=>s.archived).length, d:'of the listed 100' },
+];
+$('#tiles').innerHTML = kpis.map(t =>
+  `<div class="tile ${t.alert && t.v>0 ? 'alert':''}"><div class="k">${t.k}</div><div class="v num">${t.v}</div><div class="d">${t.d}</div></div>`).join('');
+
+/* ---------- horizontal bar chart builder ---------- */
+function hBars(el, rows, color, tipFn){
+  const max = Math.max(...rows.map(r=>r.v));
+  const W = 520, barH = 22, gap = 8, labW = 150, valW = 36;
+  const H = rows.length * (barH + gap);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+  rows.forEach((r, i) => {
+    const y = i * (barH + gap);
+    const w = Math.max(4, (r.v / max) * (W - labW - valW));
+    svg += `<text x="${labW-8}" y="${y+barH/2+4}" text-anchor="end" font-size="12" fill="var(--text-secondary)">${esc(r.label.length>20 ? r.label.slice(0,19)+'…' : r.label)}</text>
+      <rect class="hb" data-i="${i}" x="${labW}" y="${y}" width="${w}" height="${barH}" rx="4" fill="${r.color || color}"></rect>
+      <text x="${labW + w + 8}" y="${y+barH/2+4}" font-size="12" font-weight="600" fill="var(--text-primary)" style="font-variant-numeric:tabular-nums">${r.v}</text>`;
+  });
+  svg += '</svg>';
+  el.innerHTML = svg;
+  el.querySelectorAll('.hb').forEach(rect => {
+    const r = rows[+rect.dataset.i];
+    rect.addEventListener('mousemove', e => showTip(e, tipFn(r)));
+    rect.addEventListener('mouseleave', hideTip);
+  });
+}
+
+/* ---------- days chart (vertical bars, continuous days) ---------- */
+(function(){
+  const byDay = {};
+  SESSIONS.forEach(s => { if (s.last) { const d = s.last.slice(0,10); byDay[d] = (byDay[d]||0)+1; } });
+  const days = [];
+  const d0 = new Date('2026-11-24'), d1 = new Date('2026-12-06');
+  for (let d = new Date(d0); d <= d1; d.setDate(d.getDate()+1)) {
+    const key = d.toISOString().slice(0,10);
+    days.push({ key, v: byDay[key] || 0 });
+  }
+  const W = 560, H = 190, padL = 28, padB = 26, padT = 8;
+  const max = Math.max(...days.map(d=>d.v));
+  const bw = (W - padL) / days.length;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">`;
+  // gridlines
+  [0, Math.ceil(max/2), max].forEach(t => {
+    const y = padT + (1 - t/max) * (H - padT - padB);
+    svg += `<line x1="${padL}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--grid)" stroke-width="1"/>
+            <text x="${padL-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${t}</text>`;
+  });
+  days.forEach((d, i) => {
+    const h = d.v/max * (H - padT - padB);
+    const x = padL + i*bw + 3, y = H - padB - h;
+    if (d.v > 0)
+      svg += `<rect class="db" data-i="${i}" x="${x}" y="${y}" width="${bw-6}" height="${h}" rx="4" fill="var(--series-1)"></rect>`;
+    const lbl = d.key.slice(5).replace('-', '/');
+    svg += `<text x="${padL + i*bw + bw/2}" y="${H-8}" text-anchor="middle" font-size="10" fill="var(--text-secondary)">${lbl}</text>`;
+    if (d.v > 0 && (d.v === max || d.v >= 13))
+      svg += `<text x="${padL + i*bw + bw/2}" y="${y-5}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text-primary)">${d.v}</text>`;
+  });
+  svg += `<line x1="${padL}" x2="${W}" y1="${H-padB}" y2="${H-padB}" stroke="var(--baseline)" stroke-width="1"/></svg>`;
+  $('#chart-days').innerHTML = svg;
+  $('#chart-days').querySelectorAll('.db').forEach(rect => {
+    const d = days[+rect.dataset.i];
+    rect.addEventListener('mousemove', e => showTip(e, `<b>${d.key}</b>${d.v} session${d.v===1?'':'s'} last active`));
+    rect.addEventListener('mouseleave', hideTip);
+  });
+})();
+
+/* ---------- state chart ---------- */
+(function(){
+  const order = ['needs_input','working','unread','idle','archived'];
+  const counts = {};
+  SESSIONS.forEach(s => counts[s.stateKey] = (counts[s.stateKey]||0)+1);
+  const rows = order.filter(k=>counts[k]).map(k => ({
+    label: STATE_META[k].label, v: counts[k], color: STATE_META[k].color, key:k
+  }));
+  hBars($('#chart-states'), rows, 'var(--series-1)', r => `<b>${r.label}</b>${r.v} sessions`);
+})();
+
+/* ---------- cwd chart ---------- */
+(function(){
+  const counts = {};
+  SESSIONS.forEach(s => {
+    let f = s.folder;
+    if (/^scratch-/.test(f)) f = 'scratch worktrees';
+    else if (f !== 'SalisAuto-Unified' && !/SalisAuto/.test(f) && f !== '.claude') f = 'other worktrees';
+    counts[f] = (counts[f]||0)+1;
+  });
+  const rows = Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([label,v])=>({label,v}));
+  hBars($('#chart-cwd'), rows, 'var(--seq-450)', r => `<b>${esc(r.label)}</b>${r.v} sessions`);
+})();
+
+/* ---------- PR list ---------- */
+(function(){
+  const prs = SESSIONS.filter(s=>s.pr && s.prState==='OPEN').sort((a,b)=>a.pr-b.pr);
+  $('#pr-list').innerHTML = prs.length ? `<table><thead><tr><th>PR</th><th>Session</th><th>State</th><th>Last activity</th></tr></thead><tbody>` +
+    prs.map(s=>`<tr><td class="num">#${s.pr}</td><td>${esc(s.title)}</td><td>${badge(s.stateKey)}</td><td class="num muted">${fmtDate(s.last)}</td></tr>`).join('') +
+    `</tbody></table>` : '<div class="muted">No open PRs tied to listed sessions.</div>';
+})();
+
+/* ---------- table ---------- */
+let sortKey = 'last', sortDir = -1;
+function renderTable(){
+  const q = $('#q').value.toLowerCase();
+  const fs = $('#fState').value, fl = $('#fLive').value;
+  let rows = SESSIONS.filter(s => {
+    if (fs && s.stateKey !== fs) return false;
+    if (fl === 'live' && !s.live) return false;
+    if (fl === 'stopped' && s.live) return false;
+    if (q && !((s.title||'') + ' ' + s.folder + ' ' + (s.pr||'')).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  rows.sort((a,b) => {
+    let va = a[sortKey] ?? '', vb = b[sortKey] ?? '';
+    if (sortKey === 'pr') { va = a.pr||0; vb = b.pr||0; }
+    if (sortKey === 'state') { va = a.stateKey; vb = b.stateKey; }
+    return (va < vb ? -1 : va > vb ? 1 : 0) * sortDir;
+  });
+  $('#tbody').innerHTML = rows.map(s => `<tr>
+    <td>${esc(s.title || '(untitled)')}${s.live ? ' <span class="badge" title="process alive"><span class="dot" style="background:var(--status-good)"></span>live</span>':''}</td>
+    <td>${badge(s.stateKey)}</td>
+    <td class="num">${s.pr ? '#'+s.pr + (s.prState==='OPEN'?' <span class="muted">open</span>':'') : '<span class="muted">—</span>'}</td>
+    <td class="muted">${esc(s.folder)}</td>
+    <td class="num muted">${fmtDate(s.last)}</td>
+  </tr>`).join('');
+  $('#countNote').textContent = `${rows.length} of ${SESSIONS.length} sessions shown`;
+  document.querySelectorAll('th').forEach(th => {
+    th.querySelector('.arr').textContent = th.dataset.k === sortKey ? (sortDir === 1 ? '↑' : '↓') : '';
+  });
+}
+document.querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
+  if (sortKey === th.dataset.k) sortDir *= -1; else { sortKey = th.dataset.k; sortDir = th.dataset.k === 'last' ? -1 : 1; }
+  renderTable();
+}));
+['q','fState','fLive'].forEach(id => $('#'+id).addEventListener('input', renderTable));
+renderTable();
+
+/* ---------- theme toggle ---------- */
+$('#themeBtn').addEventListener('click', () => {
+  const r = document.documentElement;
+  const cur = r.getAttribute('data-theme');
+  const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDark = cur ? cur === 'dark' : prefersDark;
+  r.setAttribute('data-theme', isDark ? 'light' : 'dark');
+});
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06",
+  "generatedAt": "2026-12-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -1087,6 +1087,96 @@
         "predicate": "app_scope() NOT IN ('own','assigned') OR created_by = app_user()",
         "purpose": null,
         "file": "server/drizzle/0014_customer_id_link.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "emerging_technologies",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0014_emerging_nextgen_workflow.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "emerging_technologies",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0014_emerging_nextgen_workflow.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "next_gen_technologies",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0014_emerging_nextgen_workflow.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "next_gen_technologies",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0014_emerging_nextgen_workflow.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "workflow_definitions",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0014_emerging_nextgen_workflow.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "workflow_definitions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0014_emerging_nextgen_workflow.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "emerging_technologies",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0014_emerging_tech.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "emerging_technologies",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0014_emerging_tech.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "next_gen_technologies",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0014_emerging_tech.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "next_gen_technologies",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0014_emerging_tech.sql"
       },
       {
         "name": "p_tenant",
@@ -10101,6 +10191,36 @@
         "file": "server/drizzle/0011_audit_log_statement_immutability.sql"
       },
       {
+        "name": "emerging_technologies_bump_version",
+        "table": "emerging_technologies",
+        "function": "bump_version",
+        "file": "server/drizzle/0014_emerging_nextgen_workflow.sql"
+      },
+      {
+        "name": "next_gen_technologies_bump_version",
+        "table": "next_gen_technologies",
+        "function": "bump_version",
+        "file": "server/drizzle/0014_emerging_nextgen_workflow.sql"
+      },
+      {
+        "name": "workflow_definitions_bump_version",
+        "table": "workflow_definitions",
+        "function": "bump_version",
+        "file": "server/drizzle/0014_emerging_nextgen_workflow.sql"
+      },
+      {
+        "name": "emerging_technologies_bump_version",
+        "table": "emerging_technologies",
+        "function": "bump_version",
+        "file": "server/drizzle/0014_emerging_tech.sql"
+      },
+      {
+        "name": "next_gen_technologies_bump_version",
+        "table": "next_gen_technologies",
+        "function": "bump_version",
+        "file": "server/drizzle/0014_emerging_tech.sql"
+      },
+      {
         "name": "journal_lines_bump_version",
         "table": "journal_lines",
         "function": "bump_version",
@@ -11990,6 +12110,8 @@
       "server/drizzle/0012_snapshot_realign.sql",
       "server/drizzle/0013_users_acting_role.sql",
       "server/drizzle/0014_customer_id_link.sql",
+      "server/drizzle/0014_emerging_nextgen_workflow.sql",
+      "server/drizzle/0014_emerging_tech.sql",
       "server/drizzle/0015_journal_lines.sql",
       "server/drizzle/0016_document_chain.sql",
       "server/drizzle/0017_declined_jobs.sql",
@@ -12112,8 +12234,11 @@
       "server/drizzle/0134_workshop_floor.sql",
       "server/drizzle/0135_job_part_requests.sql",
       "server/drizzle/0136_customer_part_warranties.sql",
+      "server/drizzle/0137_money_stock_reference_integrity.sql",
       "server/drizzle/0137_part_branch_stock.sql",
+      "server/drizzle/0138_ownership_reference_integrity.sql",
       "server/drizzle/0138_vehicle_history_shares.sql",
+      "server/drizzle/0139_opening_balance_single_entry.sql",
       "server/drizzle/0139_service_reminders.sql",
       "server/drizzle/0140_board_external_exception.sql",
       "server/drizzle/0141_money_stock_reference_integrity.sql",
@@ -12149,7 +12274,8 @@
       "server/drizzle/0171_appointment_bay_slots.sql",
       "server/drizzle/0172_rls_auth_challenge_tables.sql",
       "server/drizzle/0173_job_card_checkin_intake.sql",
-      "server/drizzle/0174_diag_job_card_link.sql"
+      "server/drizzle/0174_diag_job_card_link.sql",
+      "server/drizzle/0175_customer_signature_without_link.sql"
     ]
   },
   "authenticationSurface": [

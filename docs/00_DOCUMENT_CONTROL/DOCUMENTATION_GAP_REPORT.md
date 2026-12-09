@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-12-06
+**Sources as of:** 2026-12-07
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -18,10 +18,10 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 137 |
-| Documents authored by hand | 727 |
+| Documents authored by hand | 728 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 287 of 287 |
-| Relationships documented | 860 (416 FK-backed, 444 convention only) |
+| Entities documented | 288 of 288 |
+| Relationships documented | 862 (417 FK-backed, 445 convention only) |
 | Endpoints documented | 1561 of 1561 |
 | Endpoints with a linked test | 1366 of 1561 |
 | Business rules documented | 138, each naming its enforcing function |
@@ -29,7 +29,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Screens registered and mapped to a capability | 471 of 471 |
 | Screens wired to the live API | 357 of 471 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 1093 containing 10676 cases |
+| Test suites catalogued | 1098 containing 10694 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 0 |
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-444 of 860 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+445 of 862 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 60 of 106 lifecycles declare their legal transitions
 
@@ -141,16 +141,16 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-12-06; 6 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-12-08; 6 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 75 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 72 |
-| `project-control/BASELINE.json` | 2026-09-26 | 71 |
-| `project-control/RISK_REGISTER.json` | 2026-10-05 | 62 |
-| `project-control/GOLDEN_PATHS.json` | 2026-12-01 | 4 |
-| `project-control/RELEASE_GATES.json` | 2026-12-01 | 4 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 77 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 74 |
+| `project-control/BASELINE.json` | 2026-09-26 | 73 |
+| `project-control/RISK_REGISTER.json` | 2026-10-05 | 64 |
+| `project-control/GOLDEN_PATHS.json` | 2026-12-01 | 6 |
+| `project-control/RELEASE_GATES.json` | 2026-12-01 | 6 |
 
 _No cross-register contradictions detected._
 

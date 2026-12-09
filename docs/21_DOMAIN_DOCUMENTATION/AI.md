@@ -12,7 +12,7 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-12-07
 
 ## Purpose and scope
 
@@ -61,8 +61,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/ai/assistant/threads` | ai:v | explicit | — | 5 |
 | GET | `/api/v1/ai/assistant/threads/:id` | ai:v | explicit | — | 4 |
 | POST | `/api/v1/ai/assistant/threads/:id/messages` | ai:v | explicit | yes | 3 |
-| GET | `/api/v1/ai/automation/rules` | aiadmin:v | explicit | — | 1 |
-| POST | `/api/v1/ai/automation/rules` | aiadmin:c | explicit | — | 1 |
+| GET | `/api/v1/ai/automation/rules` | aiadmin:v | explicit | — | 2 |
+| POST | `/api/v1/ai/automation/rules` | aiadmin:c | explicit | — | 2 |
 | DELETE | `/api/v1/ai/automation/rules/:id` | aiadmin:d | explicit | — | 2 |
 | PATCH | `/api/v1/ai/automation/rules/:id` | aiadmin:e | explicit | — | 2 |
 | POST | `/api/v1/ai/automation/rules/:id/test` | aiadmin:e | explicit | — | 1 |

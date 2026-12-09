@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06",
+  "generatedAt": "2026-12-07",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1093,
-    "cases": 10676,
+    "suites": 1092,
+    "cases": 10647,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 943,
-      "FINANCIAL_INTEGRITY": 653,
+      "FINANCIAL_INTEGRITY": 652,
       "SECURITY": 343,
-      "UNIT_OR_API": 7862,
+      "UNIT_OR_API": 7834,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -8411,18 +8411,17 @@
         "AuditLog"
       ],
       "cases": [
-        "keeps the smoke contract: the Settings H1 and the category hub over the form",
-        "with no API says so instead of rendering an invented settings form",
-        "Manage subscription links to the subscription page",
+        "keeps the smoke contract: the Settings H1, the Workshop Profile card and the section nav",
+        "demo mode shows a read-only notice but keeps the inputs editable, and Save arms only once dirty",
+        "Manage Billing links to the subscription page",
+        "danger zone reset needs the typed word, then reloads the page",
         "renders the header, the Change Password form with the right autocomplete hints",
-        "validates the confirmation on blur, before any submit, and clears it once it matches",
-        "lists what the server recorded, groups entries by day, and pins IPs LTR",
-        "filters by category chip and reports an honest empty state",
-        "exports the chosen category as a CSV file the browser saves",
-        "says so when the export is refused, rather than doing nothing",
-        "offers no Export to a role without the audit export grant"
+        "validates the confirmation on blur, before any submit",
+        "says \"Password changed\" and clears the form on success",
+        "shows the demo-data notice, groups entries by day, and pins IPs LTR",
+        "filters by category chip and reports an honest empty state"
       ],
-      "caseCount": 10,
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
@@ -8431,53 +8430,22 @@
         },
         {
           "method": null,
-          "path": "/dashboard",
-          "norm": "dashboard"
-        },
-        {
-          "method": null,
-          "path": "/branches",
-          "norm": "branches"
-        },
-        {
-          "method": null,
-          "path": "/zatca-settings",
-          "norm": "zatca-settings"
-        },
-        {
-          "method": null,
-          "path": "/templates",
-          "norm": "templates"
-        },
-        {
-          "method": null,
-          "path": "/vat-settings",
-          "norm": "vat-settings"
-        },
-        {
-          "method": null,
           "path": "/subscription",
           "norm": "subscription"
         },
         {
           "method": null,
-          "path": "/integrations",
-          "norm": "integrations"
+          "path": "/profile",
+          "norm": "profile"
         },
         {
           "method": null,
           "path": "/audit-log",
           "norm": "audit-log"
-        },
-        {
-          "method": null,
-          "path": "/profile",
-          "norm": "profile"
         }
       ],
       "touchesRoles": [
-        "owner",
-        "advisor"
+        "owner"
       ]
     },
     {
@@ -13276,10 +13244,9 @@
         "reference gallery arabic verification"
       ],
       "cases": [
-        "Index subtitle translates the screen and module counts",
         "${name}: no untranslated t() key and no English left in Arabic mode"
       ],
-      "caseCount": 2,
+      "caseCount": 1,
       "touches": [],
       "touchesRoles": [
         "owner"
@@ -15460,6 +15427,11 @@
         },
         {
           "method": null,
+          "path": "/customer-sign",
+          "norm": "customer-sign"
+        },
+        {
+          "method": null,
           "path": "/customer-approval",
           "norm": "customer-approval"
         }
@@ -16093,7 +16065,7 @@
         "WorkshopQC — live audit trail (history.job)",
         "WorkshopReports — live analytics (workshopReports.workshop)",
         "OBDDiagnostics — live commands and integration status",
-        "CustomerApproval — live OTP e-signature (estimateOtp)",
+        "CustomerApproval — live signature: sign, then code, then approve (estimateOtp)",
         "CustomerApproval — the linked estimate itself (estimates.get)"
       ],
       "cases": [
@@ -16110,10 +16082,12 @@
         "handles a 503 from a device command as the honest bridge-not-connected state",
         "shows the per-device DTC readings from diagnostics.readings",
         "handles the SMS 503 as the honest not-connected state",
-        "completes the sign-off when the code verifies",
+        "a verified code is not a signature: Approve waits for the signature, then sends both",
+        "a sign the server will not vouch for asks for a fresh code and keeps the signature",
+        "any other refused sign shows the server's reason and keeps the verified code",
         "a wrong code keeps the input and says how many attempts remain",
         "an expired challenge says so and offers a new code",
-        "keeps Verify and sign disabled for a code shorter than the server accepts",
+        "keeps Verify code disabled for a code shorter than the server accepts",
         "says the link carries no estimate rather than offering a signature for nothing",
         "shows the real customer, vehicle and server-computed total for the linked estimate",
         "allows customer OTP signing when shop-approved but not yet customer-signed",
@@ -16123,7 +16097,7 @@
         "treats an id the server does not have as no estimate at all",
         "still offers the signature step when the details failed to load for another reason"
       ],
-      "caseCount": 25,
+      "caseCount": 27,
       "touches": [
         {
           "method": null,
@@ -19371,18 +19345,13 @@
         "renders the screen inside portal chrome with the audience named",
         "resolves the surface from the route",
         "carries the session affordances: identity and a confirmed sign-out",
-        "gives the customer portal its three real destinations and no more",
+        "gives the customer portal its two real destinations and no more",
         "filters nav items by the RBAC screen gate",
         "toggles the interface language from the header",
         "binds an unregistered surface through portalShellFor without editing the table",
-        "claims the technician screens registered as flat routes",
-        "keeps the technician app on its own surface, apart from the portal",
-        "gives a deep nav a rail, and the phone bar only its primary tabs",
-        "keeps every allowed tab when RBAC shrinks a deep nav back under the threshold",
-        "leaves the short portals on inline tabs, with no rail",
         "still renders working chrome for a portal route nobody registered"
       ],
-      "caseCount": 13,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -19401,33 +19370,13 @@
         },
         {
           "method": null,
-          "path": "/customer-portal/vehicles",
-          "norm": "customer-portal/vehicles"
-        },
-        {
-          "method": null,
           "path": "/customer-portal/booking",
           "norm": "customer-portal/booking"
         },
         {
           "method": null,
-          "path": "/vendor-portal",
-          "norm": "vendor-portal"
-        },
-        {
-          "method": null,
-          "path": "/technician-portal-my-jobs",
-          "norm": "technician-portal-my-jobs"
-        },
-        {
-          "method": null,
-          "path": "/technician-portal/my-jobs",
-          "norm": "technician-portal/my-jobs"
-        },
-        {
-          "method": null,
-          "path": "/technician-app-lookup",
-          "norm": "technician-app-lookup"
+          "path": "/procurement-portal",
+          "norm": "procurement-portal"
         },
         {
           "method": null,
@@ -19439,7 +19388,6 @@
         "customer",
         "technician",
         "procurement",
-        "parts",
         "owner"
       ]
     },
@@ -22360,7 +22308,8 @@
       "surface": "app",
       "describes": [
         "estimate OTP — request",
-        "estimate OTP — verify"
+        "estimate OTP — verify",
+        "estimate OTP — sign (signature + verified challenge)"
       ],
       "cases": [
         "POSTs {} to the encoded estimate path",
@@ -22369,9 +22318,12 @@
         "resolves a 200 verification",
         "resolves a wrong-code 401 verdict instead of throwing",
         "resolves a dead-challenge 410 verdict instead of throwing",
-        "still rejects a 401 that carries the error envelope (no session)"
+        "still rejects a 401 that carries the error envelope (no session)",
+        "POSTs the signature beside the verified challenge",
+        "resolves the recorded signature",
+        "rejects a sign the server will not vouch for, carrying the field it named"
       ],
-      "caseCount": 7,
+      "caseCount": 10,
       "touches": [],
       "touchesRoles": []
     },
@@ -25000,7 +24952,7 @@
         "never lets a platform-scoped superadmin read or change another tenant’s AI settings",
         "counts the whole organization’s spend against the budget, whichever branch spent it",
         "lets an advisor (ai:v) converse, and keeps each conversation private to its author",
-        "lets an advisor read the prompt catalogue but not the prompt bodies, and not author one",
+        "lets an advisor read the prompt templates but not author one",
         "refuses a technician, who holds no ai grant",
         "withdraws consent when AI is turned off"
       ],
@@ -27093,8 +27045,6 @@
         "GET /bi/reports/heatmap",
         "GET /bi/reports/kpis",
         "GET /crm/reports/customer-value",
-        "GET /bi/reports/revenue-by-service",
-        "GET /crm/reports/first-visit-conversion",
         "isolation and refusal"
       ],
       "cases": [
@@ -27111,24 +27061,11 @@
         "refuses a malformed month",
         "totals to the invoiced value the overview reports, and does not model a forecast",
         "labels nobody lapsing until D-017 is set",
-        "groups paid invoice lines by the canned job category their description belongs to",
-        "reconciles to the invoices: the categories are the invoices’ own lines and money",
-        "shares sum to the whole",
-        "leaves out a cancelled invoice, and an issued one with no money against it",
-        "leaves a description two categories both hold uncategorised",
-        "dates by the invoice’s own created_at, like /invoices/summary",
-        "states what \"converted\" means, and where the window comes from",
-        "counts the cohort but calls nobody converted while the window is unset",
-        "counts a return inside the window and refuses one outside it",
-        "trends by month of first visit, and the months add up to the period",
-        "leaves D-018 unset again, so no other report inherits a window it did not ask for",
         "shows another organization only its own records",
         "refuses roles without execreports on the BI reads",
-        "refuses roles without crm on customer value",
-        "gates first-visit conversion on crm, like the report beside it",
-        "refuses both new reads without a token"
+        "refuses roles without crm on customer value"
       ],
-      "caseCount": 29,
+      "caseCount": 16,
       "touches": [
         {
           "method": null,
@@ -27181,31 +27118,6 @@
           "norm": "crm/reports/customer-value"
         },
         {
-          "method": "GET",
-          "path": "/bi/reports/revenue-by-service${query}",
-          "norm": "bi/reports/*"
-        },
-        {
-          "method": "GET",
-          "path": "/crm/reports/first-visit-conversion${query}",
-          "norm": "crm/reports/*"
-        },
-        {
-          "method": "DELETE",
-          "path": "/api/v1/org-decisions/crm.firstVisitReturnDays",
-          "norm": "org-decisions/crm.firstVisitReturnDays"
-        },
-        {
-          "method": "GET",
-          "path": "/bi/reports/revenue-by-service",
-          "norm": "bi/reports/revenue-by-service"
-        },
-        {
-          "method": "GET",
-          "path": "/crm/reports/first-visit-conversion",
-          "norm": "crm/reports/first-visit-conversion"
-        },
-        {
           "method": null,
           "path": "/bi/reports/overview",
           "norm": "bi/reports/overview"
@@ -27224,16 +27136,6 @@
           "method": null,
           "path": "/bi/reports/kpis",
           "norm": "bi/reports/kpis"
-        },
-        {
-          "method": null,
-          "path": "/bi/reports/revenue-by-service",
-          "norm": "bi/reports/revenue-by-service"
-        },
-        {
-          "method": null,
-          "path": "/crm/reports/first-visit-conversion",
-          "norm": "crm/reports/first-visit-conversion"
         }
       ],
       "touchesRoles": [
@@ -33958,11 +33860,12 @@
         "another tenant is refused",
         "a customer's signature is not the shop's approval",
         "staff are unchanged",
-        "DEF-004: a code is bound to its estimate and its purpose"
+        "DEF-004: a code is bound to its estimate and its purpose",
+        "sign, then code, then approve — nothing is signed until all three are done"
       ],
       "cases": [
-        "requests by code, is told a wrong code, then signs — and only the signature moves",
-        "works by ULID as well as by code",
+        "requests by code, is told a wrong code, verifies — and the code alone signs nothing",
+        "works by ULID as well as by code, with a drawn signature",
         "audits the self-served signature as coming from the portal, actor Ahmed",
         "is answered 404 on another customer's estimate, by code and by id, and no SMS goes out",
         "fails closed when the customer token carries no customer link",
@@ -33972,13 +33875,17 @@
         "leaves /approve and PATCH closed to the customer, and the status where it was",
         "lets an advisor run the signature on any estimate in reach, with no portal marker",
         "refuses roles without estimates:e with 403, before the body is parsed",
-        "refuses estimate A's challenge on estimate B without burning it, then signs A",
+        "refuses estimate A's challenge on estimate B without burning it, then signs A — and only A",
         "refuses the legacy { code } body with 400 rather than guessing the challenge",
         "never lets an approval code log in",
         "never lets a login code sign an estimate",
-        "stores the binding where the application role cannot move it"
+        "stores the binding where the application role cannot move it",
+        "refuses a verified code that has no signature behind it, and the refusal spends nothing",
+        "refuses a signature whose code was never verified, then takes it once the code is",
+        "refuses the same code a second time, and takes a fresh one",
+        "stops counting a code once it has passed its own expiry"
       ],
-      "caseCount": 16,
+      "caseCount": 20,
       "touches": [
         {
           "method": null,
@@ -33994,6 +33901,11 @@
           "method": "POST",
           "path": "/estimates/${ref}/verify-approval-otp",
           "norm": "estimates/*/verify-approval-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${ref}/customer-sign",
+          "norm": "estimates/*/customer-sign"
         },
         {
           "method": "POST",
@@ -36726,7 +36638,7 @@
         "SOD: adjust_down is the same duty as adjust — refused to whoever issued stock",
         "SOD: a receipt is not an adjustment — issuing stock does not lock out receiving",
         "lists the organization’s branches read-only, even to a branch-scoped role",
-        "cannot be grown from here: creating a branch is refused even to the owner",
+        "is read-only: there is no write surface to it",
         "is hidden from external roles"
       ],
       "caseCount": 21,
@@ -39554,40 +39466,6 @@
       ]
     },
     {
-      "id": "TS-SERVER-TESTS-MESSAGING-SMSGATE-TEST-TS",
-      "file": "server/tests/messaging-smsgate.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "server",
-      "describes": [
-        "SMSGate configuration",
-        "smsgateClient",
-        "one-time codes through the gateway (OTP_TRANSPORT=live)",
-        "campaigns and status on the gateway"
-      ],
-      "cases": [
-        "is configured by its three keys alone, and never claims WhatsApp",
-        "names the missing SMSGATE_* keys, not a provider's",
-        "changes nothing for a deployment that names no transport",
-        "sends exactly the request SMSGate's third-party API expects",
-        "turns the gateway's refusal into a 503-class error with its reason kept for the log",
-        "treats a gateway it cannot reach as a refusal, not a send",
-        "records nothing as sent when the gateway answers without a message id",
-        "refuses a WhatsApp template send rather than pretending to deliver one",
-        "texts the code through the gateway and attributes the ledger row to smsgate",
-        "reports SMS and only SMS to the channel picker",
-        "refuses a WhatsApp pick with a reason that names the gateway, and sends nothing",
-        "marks the ledger row failed and refuses with TransportUnavailable when the gateway refuses",
-        "tells a half-configured deployment exactly what to set",
-        "refuses an approval reminder the same way when the gateway is not configured",
-        "dispatches an SMS campaign through the gateway",
-        "calls the gateway a test gateway in diagnostics, never a provider",
-        "refuses dispatch on a half-configured deployment, telling the owner to set the SMSGATE keys"
-      ],
-      "caseCount": 17,
-      "touches": [],
-      "touchesRoles": []
-    },
-    {
       "id": "TS-SERVER-TESTS-MESSAGING-TWILIO-TEST-TS",
       "file": "server/tests/messaging-twilio.test.ts",
       "kind": "UNIT_OR_API",
@@ -40469,8 +40347,8 @@
         "reports both integrations as EXTERNAL_DEPENDENCY with the dependency named",
         "the unconfigured transport refuses to send with a 503",
         "the memory transport completes the flow: request, a wrong code refuses, the right code verifies",
-        "writes the verified signature back to the estimate, and leaves its status alone",
-        "leaves no signature behind when the code is wrong"
+        "writes the signed signature back to the estimate, and leaves its status alone",
+        "leaves no signature behind when the code is wrong — and none when the sign has no verified code"
       ],
       "caseCount": 10,
       "touches": [
@@ -40503,6 +40381,11 @@
           "method": null,
           "path": "/estimates/${estimateWithCustomer}/verify-approval-otp",
           "norm": "estimates/*/verify-approval-otp"
+        },
+        {
+          "method": null,
+          "path": "/estimates/${target.code}/customer-sign",
+          "norm": "estimates/*/customer-sign"
         },
         {
           "method": null,
@@ -42236,7 +42119,6 @@
       "surface": "server",
       "describes": [
         "unconfigured (the default)",
-        "checkout requires an Idempotency-Key, and a replay never double-charges (D-4)",
         "Moyasar hosted checkout → webhook capture",
         "Moyasar tokenised card",
         "credit-note refunds to the card, through the gateway",
@@ -42247,22 +42129,21 @@
         "refuses a webhook with 503 rather than accepting it",
         "stays unconfigured when moyasar is selected with a credential missing, naming only what is missing",
         "refuses a card refund with 503 and writes nothing, while counter refunds stay available",
-        "refuses a keyless checkout, replays a keyed one, and 409s the same key with a different body",
         "opens a hosted page through the Moyasar API with halalas and our ids in metadata",
-        "captures once on a signed webhook, posts Dr card clearing / Cr receivables, and ignores redelivery",
+        "captures once on a signed webhook, posts Dr cash / Cr receivables, and ignores redelivery",
         "re-reads the gateway: a webhook claiming \"paid\" for an unpaid checkout captures nothing",
         "rejects a webhook with a missing or wrong signature, before touching anything",
         "captures exactly once when confirms race each other",
         "charges the browser token, returns the 3-D Secure URL, and never sends a card number",
         "records a declined card as failed and an amount mismatch as unapplied, posting neither",
-        "refunds the card, then records the credit-note refund and posts Dr 2300 / Cr outstanding payments",
+        "refunds the card, then records the credit-note refund and posts Dr 2300 / Cr cash",
         "leaves a refused refund retryable under the same key, and never pays it twice",
         "keeps a refund the gateway paid but the books could not record out of the retryable state",
         "requires an Idempotency-Key, and refuses a payment from another invoice",
         "is refused to a role that cannot pay money out",
         "reports the payment gateway beside the other integrations"
       ],
-      "caseCount": 18,
+      "caseCount": 17,
       "touches": [
         {
           "method": "POST",

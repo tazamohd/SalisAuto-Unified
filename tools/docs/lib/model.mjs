@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs'
 import { P } from './paths.mjs'
 import { extractEntities } from './extract-entities.mjs'
 import { extractRelationships } from './extract-relationships.mjs'
-import { extractApi, extractCollections } from './extract-api.mjs'
+import { extractRouteInventory, extractCollections } from './extract-api.mjs'
 import { extractRbac } from './extract-rbac.mjs'
 import { extractRules, extractStateMachines } from './extract-rules.mjs'
 import { apiPathsMatch, extractTests, normalizeApiPath } from './extract-tests.mjs'
@@ -50,16 +50,15 @@ const CAPABILITIES = [
   { id: 'CAP-AI', name: 'AI and automation', modules: ['ai', 'aiadmin'], objective: 'OBJ-THROUGHPUT' },
   { id: 'CAP-PLATFORM', name: 'Administration and platform', modules: ['admin', 'departments', 'settings', 'superadmin', 'dashboard', 'network', 'ungated', 'platform'], domains: ['admin'], objective: 'OBJ-CONTROL' },
   // Four capabilities carry screens but no permission module of their own.
-  // The screen registry files them under `surface` and `domain` instead:
-  // authentication is pre-authorization by definition, the public website is
-  // unauthenticated, the customer app renders inside the portal's module, and
-  // the design system is not a business surface. `surfaces` is the claim these
-  // four make on a whole rendering surface (see capabilityOfScreen below);
-  // `domains` is the fallback for a screen whose module says nothing.
-  { id: 'CAP-IDENTITY', name: 'Identity and access', modules: ['auth'], domains: ['auth'], surfaces: ['auth'], objective: 'OBJ-CONTROL' },
-  { id: 'CAP-WEBSITE', name: 'Public website and acquisition', modules: [], domains: ['website'], surfaces: ['public'], objective: 'OBJ-RETENTION' },
-  { id: 'CAP-CUSTOMERAPP', name: 'Customer mobile application', modules: [], domains: ['customerapp'], surfaces: ['customer-app'], objective: 'OBJ-RETENTION' },
-  { id: 'CAP-DESIGNSYSTEM', name: 'Design system and reference surfaces', modules: [], domains: ['ui', 'featuremap'], surfaces: ['reference'], objective: 'OBJ-VISIBILITY' },
+  // The screen registry files them under `domain` instead: authentication is
+  // pre-authorization by definition, the public website is unauthenticated,
+  // the design system is not a business surface, and the feature map is
+  // reference material. Matching on domain as well as module is what keeps
+  // 302 of 424 screens from falling outside the capability map entirely.
+  { id: 'CAP-IDENTITY', name: 'Identity and access', modules: ['auth'], domains: ['auth'], objective: 'OBJ-CONTROL' },
+  { id: 'CAP-WEBSITE', name: 'Public website and acquisition', modules: [], domains: ['website'], objective: 'OBJ-RETENTION' },
+  { id: 'CAP-CUSTOMERAPP', name: 'Customer mobile application', modules: [], domains: ['customerapp'], objective: 'OBJ-RETENTION' },
+  { id: 'CAP-DESIGNSYSTEM', name: 'Design system and reference surfaces', modules: [], domains: ['ui', 'featuremap'], objective: 'OBJ-VISIBILITY' },
 ]
 
 /* ── BLK-013 pack T: time & attendance ── */
@@ -69,68 +68,6 @@ const CAPABILITIES = [
 // map merge as appends, not as conflicting edits to one line.
 CAPABILITIES.find((capability) => capability.id === 'CAP-HR').modules.push('timeclock')
 /* ── end pack T ── */
-
-/* ── Screen and endpoint attribution (GAP-005) ─────────────────────────────
- *
- * A screen is attributed by the most specific fact the registry holds about
- * it: its surface, then its permission module, then its domain.
- *
- * Surface first, because four surfaces ARE capabilities and the module on those
- * screens belongs to somebody else: the public website is unauthenticated, the
- * auth screens are pre-authorization by definition, the customer app renders
- * inside the portal's `portalcustomer` module, and the reference screens are
- * not a business surface at all. Attributing them by module alone filed 98 of
- * them under CAP-PLATFORM and left CAP-WEBSITE, CAP-CUSTOMERAPP and CAP-IDENTITY
- * reading zero screens although the surfaces exist — GAP-005, closed in the
- * generator here rather than explained around in a downstream matrix.
- *
- * `ungated` is not a specific module: it means the screen needs no permission
- * grant. It therefore falls through to the domain, which is how the screen
- * registry already classifies those screens.
- */
-const SURFACE_CAPABILITY = new Map([
-  ['auth', 'CAP-IDENTITY'],
-  ['public', 'CAP-WEBSITE'],
-  ['customer-app', 'CAP-CUSTOMERAPP'],
-  ['reference', 'CAP-DESIGNSYSTEM'],
-])
-
-const DOMAIN_CAPABILITY = new Map()
-for (const capability of CAPABILITIES) {
-  for (const domain of capability.domains ?? []) {
-    if (!DOMAIN_CAPABILITY.has(domain)) DOMAIN_CAPABILITY.set(domain, capability.id)
-  }
-}
-
-const MODULE_CAPABILITY = new Map()
-for (const capability of CAPABILITIES) {
-  for (const moduleName of capability.modules) MODULE_CAPABILITY.set(moduleName, capability.id)
-}
-
-function capabilityOfScreen(screen) {
-  if (screen.surface && SURFACE_CAPABILITY.has(screen.surface)) return SURFACE_CAPABILITY.get(screen.surface)
-  if (screen.module && screen.module !== 'ungated') {
-    const byModule = MODULE_CAPABILITY.get(screen.module)
-    if (byModule) return byModule
-  }
-  return (screen.domain && DOMAIN_CAPABILITY.get(screen.domain)) || null
-}
-
-/** An endpoint is attributed to the capability that guards it, because the
- *  guard decides who may call it. Two surfaces own a path namespace of their
- *  own and are attributed by it instead: every `/api/v1/customer-app/*` route
- *  exists for the customer app alone, and `/api/v1/public/garages` and
- *  `/api/v1/public/leads` are the two endpoints the public site itself calls
- *  (`app/src/screens/public/{FindGarage,RequestDemo,BookDemo,Contact}.tsx`,
- *  checked by grep; the screen registry's `dataSource` names `public/garages`
- *  for FindGarage). Nothing else is reassigned by resemblance — a route's
- *  permission module stays its owner, so no endpoint is given to a capability
- *  that does not guard it. */
-function capabilityOfEndpoint(endpoint) {
-  if (endpoint.path.startsWith('/api/v1/customer-app/')) return 'CAP-CUSTOMERAPP'
-  if (endpoint.path === '/api/v1/public/garages' || endpoint.path === '/api/v1/public/leads') return 'CAP-WEBSITE'
-  return MODULE_CAPABILITY.get(endpoint.domain) ?? null
-}
 
 const OBJECTIVES = [
   { id: 'OBJ-THROUGHPUT', name: 'Increase workshop throughput', benefit: 'More jobs completed per bay per day' },
@@ -191,7 +128,13 @@ export function buildModel() {
   const { entities, unparsed } = extractEntities()
   const relationships = extractRelationships(entities)
   const collections = extractCollections()
-  const api = extractApi(collections)
+  /* The full route picture, not just the endpoints: which files were
+   *  scanned, what each contributed, and every excluded source with its
+   *  reason. The route-parity check in check.mjs reads this — the endpoints
+   *  alone cannot tell "no routes in that file" from "file never scanned"
+   *  (audit D01). */
+  const routeInventory = extractRouteInventory(collections)
+  const api = routeInventory.endpoints
   const rbac = extractRbac()
   const rules = extractRules()
   const stateMachines = extractStateMachines()
@@ -206,14 +149,15 @@ export function buildModel() {
   const blockers = json(P.blockers, null)
   const findings = json(P.findings, null)
   const testStatus = json(P.testStatus, null)
-  const dependencies = json(P.dependencies, null)
-  const sprints = json(P.sprints, null)
-  const requirementsBaseline = json(P.requirementsBaseline, null)
   const screens = screenRegistry.entries ?? []
 
   // ── Links ────────────────────────────────────────────────────────────────
 
   const byTable = new Map(entities.map((e) => [e.table, e]))
+  const moduleOf = new Map()
+  for (const capability of CAPABILITIES) {
+    for (const moduleName of capability.modules) moduleOf.set(moduleName, capability.id)
+  }
 
   // entity → endpoints, screens, tests
   for (const entity of entities) {
@@ -240,7 +184,7 @@ export function buildModel() {
   // through a golden path or a wrapper that hides the path still does not
   // match, so whatever remains still over-reports and is still real.
   for (const endpoint of api) {
-    endpoint.capability = capabilityOfEndpoint(endpoint)
+    endpoint.capability = moduleOf.get(endpoint.domain) ?? null
     const norm = normalizeApiPath(endpoint.path)
     endpoint.tests = norm
       ? tests
@@ -255,8 +199,13 @@ export function buildModel() {
 
   // capability → everything under it
   const capabilities = CAPABILITIES.map((capability) => {
-    const endpoints = api.filter((e) => e.capability === capability.id)
-    const capScreens = screens.filter((s) => capabilityOfScreen(s) === capability.id)
+    const endpoints = api.filter(
+      (e) => capability.modules.includes(e.domain) || (capability.domains ?? []).includes(e.domain),
+    )
+    const domains = capability.domains ?? []
+    const capScreens = screens.filter(
+      (s) => (s.module && capability.modules.includes(s.module)) || (!s.module && domains.includes(s.domain)),
+    )
     const tables = [...new Set(endpoints.map((e) => e.table).filter(Boolean))]
     return {
       ...capability,
@@ -287,6 +236,7 @@ export function buildModel() {
     relationships,
     collections,
     api,
+    routeInventory,
     rbac,
     rules,
     stateMachines,
@@ -302,9 +252,6 @@ export function buildModel() {
     blockers,
     findings,
     testStatus,
-    dependencies,
-    sprints,
-    requirementsBaseline,
     staleness: detectStaleness(),
   }
 }

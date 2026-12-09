@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-06
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-07
 
-Every column of every table, 5263 in total.
+Every column of every table, 5279 in total.
 
 ## `organizations`
 
@@ -4489,6 +4489,33 @@ A write the assistant drafted and a human has not yet decided on.
 | --- | --- | --- |
 | `automation_rules_event_idx` | no | orgId, event, enabled |
 
+## `automation_events`
+
+The automation outbox (0176): one durable row per triggering write, committed before the response that acknowledges the write, and drained by a recoverable worker. `claimedUntil` is the lease that lets two API replicas claim disjoint events and lets a crashed claim expire on its own.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `event` | varchar(48) | NOT NULL | — | — | — |
+| `subject_id` | varchar(64) | NOT NULL | ref (no constraint) | — | — |
+| `status` | varchar(12) | NOT NULL | — | 'pending' | — |
+| `attempts` | integer | NOT NULL | — | 0 | — |
+| `claimed_until` | timestamptz | nullable | — | — | — |
+| `last_error` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `automation_events_due_idx` | no | status, createdAt |
+| `automation_events_org_created_idx` | no | orgId, createdAt |
+
 ## `automation_runs`
 
 | Column | Type | Null | Key | Default | Notes |
@@ -4508,10 +4535,12 @@ A write the assistant drafted and a human has not yet decided on.
 | `action` | varchar(16) | NOT NULL | — | — | — |
 | `outcome` | varchar(16) | NOT NULL | — | — | — |
 | `detail` | text | nullable | — | — | — |
+| `event_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `automation_runs_org_created_idx` | no | orgId, createdAt |
+| `automation_runs_event_rule_idx` | yes | eventId, ruleId |
 
 ## `damage_assessments`
 

@@ -1,5 +1,13 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Estimate customer-sign split (2026-12) ──────────────────────────────────
+  // The workshop/portal approval screen's third step: the code only verifies,
+  // and the captured signature plus Approve does the signing (DF-007).
+  "Code confirmed. Add your signature, then approve.": "تم تأكيد الرمز. أضف توقيعك ثم اعتمد.",
+  "Approve and sign": "اعتمد ووقّع",
+  "Signing...": "جارٍ التوقيع...",
+  "Verify code": "تحقق من الرمز",
+
   // ── Workshop Flow data-display kit (2026-11) ────────────────────────────────
   // BreadcrumbNav, BulkActionBar, AiSuggestionCard and the KPI target bar.
   // Wording is the design's: «اقتراح فقط» is fixed copy on every AI card.

@@ -1224,6 +1224,20 @@
       "when": 1795709006160,
       "tag": "0174_diag_job_card_link",
       "breakpoints": true
+    },
+    {
+      "idx": 175,
+      "version": "7",
+      "when": 1795709007160,
+      "tag": "0175_customer_signature_without_link",
+      "breakpoints": true
+    },
+    {
+      "idx": 176,
+      "version": "7",
+      "when": 1795709008160,
+      "tag": "0176_automation_outbox",
+      "breakpoints": true
     }
   ]
 }

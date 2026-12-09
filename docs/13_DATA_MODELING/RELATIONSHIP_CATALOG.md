@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-06
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-07
 
 ## The one thing to read first
 
-Of 860 relationships in the model, **416 are backed by a database foreign key** and **444 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 862 relationships in the model, **417 are backed by a database foreign key** and **445 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -499,6 +499,8 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-AI-PENDING-ACTIONS-USER-ID | `ai_pending_actions` | `user_id` | `users` | many-to-one | mandatory | **INFERRED** | no |
 | REL-AUTOMATION-RULES-ORG-ID | `automation_rules` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-AUTOMATION-RULES-BRANCH-ID | `automation_rules` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-AUTOMATION-EVENTS-ORG-ID | `automation_events` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-AUTOMATION-EVENTS-BRANCH-ID | `automation_events` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-AUTOMATION-RUNS-ORG-ID | `automation_runs` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-AUTOMATION-RUNS-BRANCH-ID | `automation_runs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-DAMAGE-ASSESSMENTS-ORG-ID | `damage_assessments` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -929,7 +931,9 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `ai_messages` | `output_id` |
 | `ai_outputs` | `template_id` |
 | `ai_pending_actions` | `thread_id` |
+| `automation_events` | `subject_id` |
 | `automation_runs` | `rule_id` |
+| `automation_runs` | `event_id` |
 | `organization_activities` | `application_id` |
 | `organization_licences` | `application_id` |
 | `organization_representatives` | `application_id` |

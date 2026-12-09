@@ -134,6 +134,10 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
       await db.execute(
         sql.raw(`revoke delete on webhook_events, message_deliveries from "${role}"`),
       )
+      /* 0176: the automation outbox is a record of what was due. Re-queueing
+       * is a new row; erasing one is how an event pretends it never
+       * happened. */
+      await db.execute(sql.raw(`revoke delete on automation_events from "${role}"`))
 
       // ── BLK-013 wave 2 · pack AG ──
       /* The loyalty points ledger, chat messages and the automation run log are

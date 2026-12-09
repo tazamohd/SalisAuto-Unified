@@ -335,7 +335,7 @@
       "title": "agency-git-workflow-master",
       "desc": "Keep the worktree model under .claude/worktrees from producing merge archaeology across many parallel agents.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D1"
       ]
@@ -693,9 +693,9 @@
     "A042": {
       "lvl": "A",
       "title": "agency-senior-secops",
-      "desc": "Scan every submission for secrets first, then audit the controls: authn, authz, tokens, cookies, headers, CORS, rate limits, CSP.",
+      "desc": "Scan every submission for secrets first, then audit the controls: authn, authz, tokens, cookies, headers, CORS, rate limits, CSP. — 2026-12-09 repair lane: the three process-local authorization caches are time-bounded (15 s) and fail closed — matrix 503, policy refused, grants empty — pinned by server/tests/access-cache-staleness.test.ts; verified on a clean HEAD base, not merged: the working tree needs the stale-file restore before it can be committed from.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D6"
       ]
@@ -743,9 +743,9 @@
     "A047": {
       "lvl": "A",
       "title": "agency-penetration-tester",
-      "desc": "Authorized testing of the isolation claim — specifically that a cross-tenant read is 404 and never 403.",
+      "desc": "Authorized testing of the isolation claim — specifically that a cross-tenant read is 404 and never 403. — 2026-12-09 repair lane: logout-then-login in one tab clears the React Query cache, a failed first read included (app/tests/session-cache-isolation.test.tsx); server suite 380/380 files green on a clean HEAD base; not merged for the same reason as A042.",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D6"
       ]
@@ -823,9 +823,9 @@
     "A055": {
       "lvl": "A",
       "title": "agency-ai-engineer",
-      "desc": "Build the AI/Automation capabilities as real features with real backing, not demos.",
+      "desc": "Build the AI/Automation capabilities as real features with real backing, not demos. — 2026-12-09 repair lane: automation outbox built (durable event row before the acknowledgement, lease recovery, per-rule idempotency) and verified on a clean HEAD base; BLOCKED on a decision: the outbox row is committed in its own transaction, not atomically with the triggering write, so a database failure in between leaves the write committed and the client told 500 (fail-closed today; atomic needs the write handlers).",
       "owner": "",
-      "status": "todo",
+      "status": "risk",
       "up": [
         "D8"
       ]

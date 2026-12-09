@@ -1,0 +1,722 @@
+{
+ "en-s01-p0": {
+  "rect": [
+   14,
+   602,
+   288,
+   53
+  ],
+  "hit": "Job journey",
+  "route": "/workshop-check-in?id=A3F8B2C1"
+ },
+ "en-s01-p1": {
+  "rect": [
+   365,
+   386,
+   1392,
+   103
+  ],
+  "hit": "Quality Check",
+  "route": "/workshop-check-in?id=A3F8B2C1"
+ },
+ "en-s01-p2": {
+  "rect": [
+   365,
+   386,
+   1392,
+   103
+  ],
+  "hit": "Quality Check",
+  "route": "/workshop-check-in?id=A3F8B2C1"
+ },
+ "en-s02-p0": {
+  "rect": [
+   390,
+   317,
+   957,
+   84
+  ],
+  "hit": "Customer *",
+  "route": "/book-appointment"
+ },
+ "en-s02-p1": {
+  "rect": [
+   878,
+   418,
+   469,
+   120
+  ],
+  "hit": "VIN",
+  "route": "/book-appointment"
+ },
+ "en-s02-p2": {
+  "rect": [
+   1422,
+   478,
+   310,
+   62
+  ],
+  "hit": "Confirm booking",
+  "route": "/book-appointment"
+ },
+ "en-s03-p0": {
+  "rect": [
+   1563,
+   276,
+   193,
+   53
+  ],
+  "hit": "New Job Card",
+  "route": "/job-cards"
+ },
+ "en-s03-p1": {
+  "rect": [
+   365,
+   358,
+   1392,
+   91
+  ],
+  "hit": "Quality Check",
+  "route": "/job-cards"
+ },
+ "en-s03-p2": {
+  "rect": [
+   366,
+   707,
+   1390,
+   101
+  ],
+  "hit": "A3F8B2C1",
+  "route": "/job-cards"
+ },
+ "en-s04-p0": {
+  "rect": [
+   365,
+   518,
+   979,
+   286
+  ],
+  "hit": "Customer Information",
+  "route": "/workshop-check-in?id=A3F8B2C1"
+ },
+ "en-s04-p1": {
+  "rect": [
+   1403,
+   592,
+   324,
+   185
+  ],
+  "hit": "Odometer Reading",
+  "route": "/workshop-check-in?id=A3F8B2C1"
+ },
+ "en-s04-p2": {
+  "rect": [
+   1403,
+   796,
+   324,
+   127
+  ],
+  "hit": "Fuel Level",
+  "route": "/workshop-check-in?id=A3F8B2C1"
+ },
+ "en-s05-p0": {
+  "rect": [
+   365,
+   499,
+   1392,
+   118
+  ],
+  "hit": "Needs repair",
+  "route": "/workshop-inspection?id=A3F8B2C1"
+ },
+ "en-s05-p1": {
+  "rect": [
+   365,
+   346,
+   684,
+   388
+  ],
+  "hit": "Engine & Transmission",
+  "route": "/workshop-inspection?id=A3F8B2C1"
+ },
+ "en-s05-p2": {
+  "rect": [
+   1277,
+   960,
+   480,
+   62
+  ],
+  "hit": "Submit Inspection",
+  "route": "/workshop-inspection?id=A3F8B2C1"
+ },
+ "en-s06-p0": {
+  "rect": [
+   365,
+   524,
+   989,
+   606
+  ],
+  "hit": "Diagnostic findings",
+  "route": "/diagnostic-report"
+ },
+ "en-s06-p1": {
+  "rect": [
+   365,
+   296,
+   1392,
+   209
+  ],
+  "hit": "ROUTING CHAIN",
+  "route": "/diagnostic-report"
+ },
+ "en-s07-p0": {
+  "rect": [
+   365,
+   492,
+   1392,
+   508
+  ],
+  "hit": "Parts",
+  "route": "/workshop-estimate?id=A3F8B2C1"
+ },
+ "en-s07-p1": {
+  "rect": [
+   1325,
+   706,
+   432,
+   224
+  ],
+  "hit": "Summary",
+  "route": "/workshop-estimate?id=A3F8B2C1"
+ },
+ "en-s07-p2": {
+  "rect": [
+   1169,
+   959,
+   331,
+   62
+  ],
+  "hit": "Preview Customer Approval",
+  "route": "/workshop-estimate?id=A3F8B2C1"
+ },
+ "en-s08-p0": {
+  "rect": [
+   365,
+   608,
+   979,
+   325
+  ],
+  "hit": "Waiting on you",
+  "route": "/approval-inbox"
+ },
+ "en-s08-p1": {
+  "rect": [
+   365,
+   455,
+   1392,
+   125
+  ],
+  "hit": "Segregation of duties",
+  "route": "/approval-inbox"
+ },
+ "en-s09-p0": {
+  "rect": [
+   365,
+   358,
+   684,
+   194
+  ],
+  "hit": "Yousef Al-Otaibi",
+  "route": "/technician-schedule"
+ },
+ "en-s09-p1": {
+  "rect": [
+   1587,
+   276,
+   170,
+   53
+  ],
+  "hit": "Assign Job",
+  "route": "/technician-schedule"
+ },
+ "en-s10-p0": {
+  "rect": [
+   365,
+   247,
+   565,
+   82
+  ],
+  "hit": "A3F8B2C1",
+  "route": "/job-card-detail?id=A3F8B2C1"
+ },
+ "en-s10-p1": {
+  "rect": [
+   365,
+   430,
+   1392,
+   594
+  ],
+  "hit": "Odometer",
+  "route": "/job-card-detail?id=A3F8B2C1"
+ },
+ "en-s10-p2": {
+  "rect": [
+   745,
+   348,
+   244,
+   53
+  ],
+  "hit": "Advance: Inspection",
+  "route": "/job-card-detail?id=A3F8B2C1"
+ },
+ "en-s11-p0": {
+  "rect": [
+   365,
+   518,
+   979,
+   997
+  ],
+  "hit": "QC Checklist",
+  "route": "/workshop-qc?id=A3F8B2C1"
+ },
+ "en-s11-p1": {
+  "rect": [
+   1388,
+   979,
+   106,
+   23
+  ],
+  "hit": "Approve QC",
+  "route": "/workshop-qc?id=A3F8B2C1"
+ },
+ "en-s12-p0": {
+  "rect": [
+   365,
+   326,
+   955,
+   426
+  ],
+  "hit": "Delivery Checklist",
+  "route": "/workshop-delivery?id=A3F8B2C1"
+ },
+ "en-s12-p1": {
+  "rect": [
+   1349,
+   325,
+   408,
+   430
+  ],
+  "hit": "Customer Signature",
+  "route": "/workshop-delivery?id=A3F8B2C1"
+ },
+ "en-s12-p2": {
+  "rect": [
+   1396,
+   960,
+   361,
+   62
+  ],
+  "hit": "Complete Delivery",
+  "route": "/workshop-delivery?id=A3F8B2C1"
+ },
+ "en-s13-p0": {
+  "rect": [
+   366,
+   834,
+   1390,
+   82
+  ],
+  "hit": "INV-2026-0142",
+  "route": "/invoices"
+ },
+ "en-s13-p1": {
+  "rect": [
+   1278,
+   860,
+   74,
+   29
+  ],
+  "hit": "Unpaid",
+  "route": "/invoices"
+ },
+ "en-s14-p0": {
+  "rect": [
+   390,
+   305,
+   1342,
+   46
+  ],
+  "hit": "Scan a gate pass",
+  "route": "/gate-pass"
+ },
+ "en-s14-p1": {
+  "rect": [
+   698,
+   365,
+   175,
+   53
+  ],
+  "hit": "Release vehicle",
+  "route": "/gate-pass"
+ },
+ "ar-s01-p0": {
+  "rect": [
+   1618,
+   602,
+   288,
+   53
+  ],
+  "hit": "رحلة العمل",
+  "route": "/workshop-check-in?id=A3F8B2C1"
+ },
+ "ar-s01-p1": {
+  "rect": [
+   163,
+   420,
+   1392,
+   103
+  ],
+  "hit": "فحص الجودة",
+  "route": "/workshop-check-in?id=A3F8B2C1"
+ },
+ "ar-s01-p2": {
+  "rect": [
+   163,
+   420,
+   1392,
+   103
+  ],
+  "hit": "فحص الجودة",
+  "route": "/workshop-check-in?id=A3F8B2C1"
+ },
+ "ar-s02-p0": {
+  "rect": [
+   548,
+   280,
+   1008,
+   655
+  ],
+  "hit": "العميل *",
+  "route": "/book-appointment"
+ },
+ "ar-s02-p1": {
+  "rect": [
+   573,
+   451,
+   469,
+   120
+  ],
+  "hit": "رقم الهيكل",
+  "route": "/book-appointment"
+ },
+ "ar-s02-p2": {
+  "rect": [
+   188,
+   511,
+   310,
+   62
+  ],
+  "hit": "تأكيد الحجز",
+  "route": "/book-appointment"
+ },
+ "ar-s03-p0": {
+  "rect": [
+   163,
+   276,
+   202,
+   53
+  ],
+  "hit": "بطاقة عمل جديدة",
+  "route": "/job-cards"
+ },
+ "ar-s03-p1": {
+  "rect": [
+   163,
+   358,
+   1392,
+   91
+  ],
+  "hit": "فحص الجودة",
+  "route": "/job-cards"
+ },
+ "ar-s03-p2": {
+  "rect": [
+   164,
+   707,
+   1390,
+   101
+  ],
+  "hit": "A3F8B2C1",
+  "route": "/job-cards"
+ },
+ "ar-s04-p0": {
+  "rect": [
+   576,
+   552,
+   979,
+   305
+  ],
+  "hit": "Customer Information",
+  "route": "/workshop-check-in?id=A3F8B2C1"
+ },
+ "ar-s04-p1": {
+  "rect": [
+   193,
+   644,
+   324,
+   166
+  ],
+  "hit": "قراءة العداد",
+  "route": "/workshop-check-in?id=A3F8B2C1"
+ },
+ "ar-s04-p2": {
+  "rect": [
+   193,
+   829,
+   324,
+   127
+  ],
+  "hit": "مستوى الوقود",
+  "route": "/workshop-check-in?id=A3F8B2C1"
+ },
+ "ar-s05-p0": {
+  "rect": [
+   163,
+   499,
+   1392,
+   118
+  ],
+  "hit": "Needs repair",
+  "route": "/workshop-inspection?id=A3F8B2C1"
+ },
+ "ar-s05-p1": {
+  "rect": [
+   871,
+   346,
+   684,
+   388
+  ],
+  "hit": "المحرك وناقل الحركة",
+  "route": "/workshop-inspection?id=A3F8B2C1"
+ },
+ "ar-s05-p2": {
+  "rect": [
+   163,
+   960,
+   480,
+   62
+  ],
+  "hit": "إرسال الفحص",
+  "route": "/workshop-inspection?id=A3F8B2C1"
+ },
+ "ar-s06-p0": {
+  "rect": [
+   566,
+   524,
+   989,
+   606
+  ],
+  "hit": "ملاحظات التشخيص",
+  "route": "/diagnostic-report"
+ },
+ "ar-s06-p1": {
+  "rect": [
+   163,
+   296,
+   1392,
+   209
+  ],
+  "hit": "سلسلة التمرير",
+  "route": "/diagnostic-report"
+ },
+ "ar-s07-p0": {
+  "rect": [
+   163,
+   492,
+   1392,
+   508
+  ],
+  "hit": "قطع غيار",
+  "route": "/workshop-estimate?id=A3F8B2C1"
+ },
+ "ar-s07-p1": {
+  "rect": [
+   163,
+   706,
+   432,
+   224
+  ],
+  "hit": "الملخص",
+  "route": "/workshop-estimate?id=A3F8B2C1"
+ },
+ "ar-s07-p2": {
+  "rect": [
+   418,
+   959,
+   244,
+   62
+  ],
+  "hit": "معاينة اعتماد العميل",
+  "route": "/workshop-estimate?id=A3F8B2C1"
+ },
+ "ar-s08-p0": {
+  "rect": [
+   576,
+   599,
+   979,
+   325
+  ],
+  "hit": "بانتظارك",
+  "route": "/approval-inbox"
+ },
+ "ar-s08-p1": {
+  "rect": [
+   163,
+   474,
+   1392,
+   96
+  ],
+  "hit": "الفصل بين المهام",
+  "route": "/approval-inbox"
+ },
+ "ar-s09-p0": {
+  "rect": [
+   871,
+   358,
+   684,
+   194
+  ],
+  "hit": "Yousef Al-Otaibi",
+  "route": "/technician-schedule"
+ },
+ "ar-s09-p1": {
+  "rect": [
+   163,
+   276,
+   157,
+   53
+  ],
+  "hit": "تعيين عمل",
+  "route": "/technician-schedule"
+ },
+ "ar-s10-p0": {
+  "rect": [
+   1021,
+   247,
+   535,
+   82
+  ],
+  "hit": "A3F8B2C1",
+  "route": "/job-card-detail?id=A3F8B2C1"
+ },
+ "ar-s10-p1": {
+  "rect": [
+   163,
+   358,
+   1392,
+   594
+  ],
+  "hit": "عداد المسافة",
+  "route": "/job-card-detail?id=A3F8B2C1"
+ },
+ "ar-s10-p2": {
+  "rect": [
+   375,
+   276,
+   230,
+   53
+  ],
+  "hit": "تقديم المهمة",
+  "route": "/job-card-detail?id=A3F8B2C1"
+ },
+ "ar-s11-p0": {
+  "rect": [
+   576,
+   518,
+   979,
+   1012
+  ],
+  "hit": "قائمة فحص الجودة",
+  "route": "/workshop-qc?id=A3F8B2C1"
+ },
+ "ar-s11-p1": {
+  "rect": [
+   311,
+   979,
+   232,
+   23
+  ],
+  "hit": "اعتماد الجودة",
+  "route": "/workshop-qc?id=A3F8B2C1"
+ },
+ "ar-s12-p0": {
+  "rect": [
+   600,
+   317,
+   955,
+   445
+  ],
+  "hit": "قائمة التسليم",
+  "route": "/workshop-delivery?id=A3F8B2C1"
+ },
+ "ar-s12-p1": {
+  "rect": [
+   163,
+   328,
+   408,
+   425
+  ],
+  "hit": "توقيع العميل",
+  "route": "/workshop-delivery?id=A3F8B2C1"
+ },
+ "ar-s12-p2": {
+  "rect": [
+   163,
+   960,
+   364,
+   62
+  ],
+  "hit": "تسليم المركبة",
+  "route": "/workshop-delivery?id=A3F8B2C1"
+ },
+ "ar-s13-p0": {
+  "rect": [
+   164,
+   853,
+   1390,
+   82
+  ],
+  "hit": "INV-2026-0142",
+  "route": "/invoices"
+ },
+ "ar-s13-p1": {
+  "rect": [
+   567,
+   880,
+   85,
+   29
+  ],
+  "hit": "غير مدفوع",
+  "route": "/invoices"
+ },
+ "ar-s14-p0": {
+  "rect": [
+   188,
+   305,
+   1342,
+   46
+  ],
+  "hit": "امسح تصريح خروج",
+  "route": "/gate-pass"
+ },
+ "ar-s14-p1": {
+  "rect": [
+   1050,
+   365,
+   172,
+   53
+  ],
+  "hit": "الإفراج عن المركبة",
+  "route": "/gate-pass"
+ }
+}
