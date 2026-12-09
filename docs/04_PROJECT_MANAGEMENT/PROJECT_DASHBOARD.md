@@ -14,7 +14,7 @@
 
 # Project dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-12-05
+**Status:** GENERATED · **Sources as of:** 2026-12-08
 
 A view over the canonical registers. Nothing here is entered by hand; if a number looks wrong, the register is wrong.
 

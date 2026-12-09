@@ -1287,6 +1287,7 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Create a draft run for a month, add its lines, then post it.": "أنشئ دورة مسودة لشهر، وأضف بنودها، ثم رحّلها.",
   "Create a supplier": "إنشاء مورّد",
   "Create an employee record": "إنشاء سجل موظف",
+  "Create invoice": "إنشاء فاتورة",
   "Create, update and delete confirmations": "تأكيدات الإنشاء والتحديث والحذف",
   "Created": "أُنشئ",
   "Creating your account…": "جارٍ إنشاء حسابك…",

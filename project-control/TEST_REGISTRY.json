@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05",
+  "generatedAt": "2026-12-08",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -15631,8 +15631,8 @@
         "renders the job card named in the query string, not the first row",
         "shows the six-stage rail with the record’s own stage marked",
         "says the job card is not invoiced instead of showing a total it never got",
-        "offers the accountant the draft invoice raised from this job card",
-        "offers no invoice to a role the server would refuse",
+        "offers the invoice draft to a role the server will accept, carrying the card",
+        "withholds the invoice draft from a role without the grant",
         "offers a route back when the id matches no record",
         "redacts the customer’s contact line for a role that may not see it",
         "keeps the job code and the plate pinned LTR under an RTL page",
