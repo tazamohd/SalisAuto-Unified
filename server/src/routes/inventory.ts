@@ -31,7 +31,7 @@
  */
 import { and, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
+import { monotonicFactory, ulid } from 'ulid'
 import {
   branchStockQuery,
   branchStockResponse,
@@ -471,6 +471,15 @@ interface MovementPosting {
   accounts: string[]
 }
 
+/** Ids for `inventory_movements` rows, strictly increasing within this process.
+ *
+ *  A transfer writes its out-leg and in-leg in one transaction, so both rows
+ *  carry the same `created_at` and `GET /inventory/:id/movements` falls back
+ *  on the id to order them. Two plain ULIDs minted in the same millisecond
+ *  compare at random; a monotonic factory increments the random part instead,
+ *  so the debit always reads before the credit it pays for. */
+const movementUlid = monotonicFactory()
+
 /** The journal entries the given movements posted, keyed by movement id.
  *
  *  One query for the whole ledger rather than one per movement: the drawer
@@ -701,7 +710,7 @@ export async function bookMovement(
     updatedBy: principal.userId,
   }
   const transferId = isTransfer ? ulid() : null
-  const movementId = ulid()
+  const movementId = movementUlid()
   await tx.insert(inventoryMovements).values({
     id: movementId,
     ...common,
@@ -712,7 +721,7 @@ export async function bookMovement(
   })
   if (isTransfer) {
     await tx.insert(inventoryMovements).values({
-      id: ulid(),
+      id: movementUlid(),
       ...common,
       type: 'transfer',
       delta: input.qty,
