@@ -36,6 +36,7 @@ import { createDb, type DbHandle } from '../src/db/client'
 import {
   auditLog,
   callLogs,
+  crmTasks,
   customers,
   invoices,
   leads,
@@ -782,8 +783,33 @@ describe('the erasers', () => {
       }),
     )
     await ageRow('call_logs', id)
+    /* The follow-up task the call-log writer files names the caller in its
+     * title; the erasure must reach that copy too. */
+    const [call] = await withTenant(admin.db, principal(), (tx) =>
+      tx.select({ code: callLogs.code }).from(callLogs).where(eq(callLogs.id, id)),
+    )
+    const taskId = ulid()
+    await withTenant(admin.db, principal(), (tx) =>
+      tx.insert(crmTasks).values({
+        id: taskId,
+        orgId: SEED.orgId,
+        branchId: SEED.mainBranchId,
+        title: `Follow up Mona Al-Shehri · ${call.code}`,
+        type: 'call_follow_up',
+        dueDate: '2027-01-15',
+        priority: 'medium',
+        status: 'todo',
+      }),
+    )
 
     await runRetentionForOrg({ db: appDb.db, principal: principal(), trigger: 'manual' })
+
+    const [task] = await withTenant(admin.db, principal(), (tx) =>
+      tx.select().from(crmTasks).where(eq(crmTasks.id, taskId)),
+    )
+    expect(task.title).toBe(`Follow up · ${call.code}`)
+    expect(task.dueDate).toBe('2027-01-15')
+    expect(task.status).toBe('todo')
 
     const [row] = await withTenant(admin.db, principal(), (tx) =>
       tx.select().from(callLogs).where(eq(callLogs.id, id)),

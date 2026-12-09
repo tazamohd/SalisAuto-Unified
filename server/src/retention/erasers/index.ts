@@ -31,6 +31,7 @@ import {
   appointmentSeries,
   appointments,
   callLogs,
+  crmTasks,
   customerFeedback,
   customers,
   declinedJobs,
@@ -490,7 +491,28 @@ export const callLogContactEraser: DataClassEraser = {
             customerName: null,
             notes: null,
           })
-          .where(and(eq(callLogs.orgId, orgId), inArray(callLogs.id, ids))),
+          .where(and(eq(callLogs.orgId, orgId), inArray(callLogs.id, ids)))
+          .then(() =>
+            /* A call saved as needing a follow-up files a CRM task titled
+             * `Follow up <name or phone> · <call code>` (writers.ts,
+             * `syncCallFollowUpTask`). That title is a copy of the contact
+             * details cleared above, so it goes with them: the task keeps
+             * its date, owner and status and the code that links it back to
+             * the call, and loses who the caller was. */
+            tx
+              .update(crmTasks)
+              .set({ title: sql`'Follow up · ' || ${callLogs.code}` })
+              .from(callLogs)
+              .where(
+                and(
+                  eq(callLogs.orgId, orgId),
+                  inArray(callLogs.id, ids),
+                  eq(crmTasks.orgId, orgId),
+                  eq(crmTasks.type, 'call_follow_up'),
+                  sql`${crmTasks.title} like '% · ' || ${callLogs.code}`,
+                ),
+              ),
+          ),
     })
   },
 }
