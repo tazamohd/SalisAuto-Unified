@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1121,
-    "cases": 10795,
+    "cases": 10796,
     "byKind": {
       "INVENTORY_INTEGRITY": 439,
       "ACCESSIBILITY": 22,
       "E2E": 933,
       "FINANCIAL_INTEGRITY": 659,
       "SECURITY": 343,
-      "UNIT_OR_API": 7984,
+      "UNIT_OR_API": 7985,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -49393,7 +49393,8 @@
         "clears a vehicle’s owner and VIN but keeps the plate the job history is filed under",
         "never touches another tenant’s rows, even an identically aged one",
         "clears a call’s contact details but keeps the call-centre’s own record",
-        "clears a booking’s note, and only its exact copy in the job card’s complaint",
+        "clears a booking’s note and its copy on the job card, and leaves the complaint alone",
+        "clears the note on a job card when the card itself comes due",
         "returns the taxonomy, the counsel notice and the last run",
         "records a policy, and reports it inactive until counsel confirms",
         "re-dates the confirmation when the period changes, and keeps it when it does not",
@@ -49404,7 +49405,7 @@
         "never shows another tenant its policies or runs",
         "runs on demand, and the run is the same work the nightly job does"
       ],
-      "caseCount": 32,
+      "caseCount": 33,
       "touches": [
         {
           "method": "PUT",
@@ -53544,7 +53545,7 @@
       ],
       "cases": [
         "opens the card from the booking, carrying the booking\\'s customer, vehicle and service label",
-        "keeps the customer\\'s booking note and carries it into the card\\'s complaint (0178)",
+        "keeps the customer\\'s booking note and copies it onto the card beside the complaint (0178, 0179)",
         "refuses a second conversion of the same booking, and opens no second card",
         "refuses the conversion to a role without jobcards:c, and opens no card for that booking",
         "draws the part from the shelf against the job card, and posts it to the books",
@@ -53609,6 +53610,11 @@
         },
         {
           "method": "GET",
+          "path": "/api/v1/jobs/:id",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
           "path": "/api/v1/inventory/:id",
           "norm": "inventory/*"
         },
@@ -53646,11 +53652,6 @@
           "method": null,
           "path": "/api/v1/jobs/:id/history",
           "norm": "jobs/*/history"
-        },
-        {
-          "method": "GET",
-          "path": "/api/v1/jobs/:id",
-          "norm": "jobs/*"
         },
         {
           "method": "GET",

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -827,8 +827,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 494764,
-      "lines": 8471,
+      "bytes": 494822,
+      "lines": 8472,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1432,8 +1432,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 56533,
-      "lines": 761,
+      "bytes": 56590,
+      "lines": 762,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

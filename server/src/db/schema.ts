@@ -1220,6 +1220,11 @@ export const jobCards = pgTable(
     /** The `own`/`assigned` data scope keys off this column. */
     assignedTechId: varchar('assigned_tech_id', { length: ULID_LENGTH }),
     complaint: text('complaint'),
+    /** The customer's own note from the booking this card was opened from
+     *  (0179), copied by the hand-off. Its own column so retention clears it by
+     *  column rather than searching `complaint` for it. Null when the card did
+     *  not come from a booking, or the booking carried no note. */
+    customerNote: varchar('customer_note', { length: 500 }),
     qcPassedBy: varchar('qc_passed_by', { length: ULID_LENGTH }),
     /** The appointment this job card was opened from, when it came from one
      *  (DF-007). A partial unique index makes one appointment produce at most
@@ -1327,8 +1332,8 @@ export const appointments = pgTable(
     status: varchar('status', { length: 16 }).notNull().default('awaiting'),
     /** The series this booking is one date of, or null for a one-off (0088). */
     seriesId: varchar('series_id', { length: ULID_LENGTH }),
-    /** What the customer wrote for the workshop when booking (0178), carried
-     *  into the complaint of the job card the booking opens. */
+    /** What the customer wrote for the workshop when booking (0178), copied
+     *  onto the job card the booking opens (`job_cards.customer_note`, 0179). */
     customerNote: varchar('customer_note', { length: 500 }),
   },
   (t) => ({

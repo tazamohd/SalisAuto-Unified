@@ -325,7 +325,7 @@ describe('one booking, one vehicle, one job card', () => {
     expect((expectStatus(appointment, 200) as { status: string }).status).toBe('completed')
   })
 
-  it('keeps the customer\'s booking note and carries it into the card\'s complaint (0178)', async () => {
+  it('keeps the customer\'s booking note and copies it onto the card beside the complaint (0178, 0179)', async () => {
     const note = 'Squeal from the front left wheel when braking downhill.'
     const booked = await api('advisor', { sub: ADVISOR }).post('/api/v1/appointments', undefined, {
       scheduledDate: '2031-05-08',
@@ -353,7 +353,13 @@ describe('one booking, one vehicle, one job card', () => {
       { service: 'repair' },
     )
     const card = expectStatus(opened, 201) as { _id: string }
-    expect((await jobCardRow(card._id)).complaint).toBe(`Brake check\n${note}`)
+    /* The complaint is the service booked; the note is its own field, so
+     * erasing it never means searching the complaint (0179). */
+    expect((await jobCardRow(card._id)).complaint).toBe('Brake check')
+    const served = await api('advisor', { sub: ADVISOR }).get('/api/v1/jobs/:id', { id: card._id })
+    const job = expectStatus(served, 200) as { complaint: string | null; customerNote: string | null }
+    expect(job.complaint).toBe('Brake check')
+    expect(job.customerNote).toBe(note)
   })
 
   it('refuses a second conversion of the same booking, and opens no second card', async () => {

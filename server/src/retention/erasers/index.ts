@@ -623,13 +623,9 @@ interface OperationalEraserSpec {
   /** The columns this class overwrites. */
   clear: () => Record<string, unknown>
   /** Anything else `apply` must do in the same transaction: the portal login
-   *  ends the sessions the erased account still holds, and a job card drops
-   *  the booking note copied into its complaint. */
+   *  ends the sessions the erased account still holds, and a booking clears
+   *  the copy of its note on the job card it opened. */
   alsoApply?: (tx: Tx, ids: string[], orgId: string) => Promise<unknown>
-  /** Like `alsoApply`, but run before the class's own columns are cleared,
-   *  for a copy elsewhere that can only be found by the value about to be
-   *  cleared. Only `appointment_contact` uses it, for the booking note. */
-  beforeClear?: (tx: Tx, ids: string[], orgId: string) => Promise<unknown>
   /** Overrides the subject predicate where the link is indirect — only
    *  `gate_passes`, which reaches a customer through its job card. */
   subjectPredicate?: (subjectIds: readonly string[]) => SQL
@@ -702,7 +698,6 @@ function operationalEraser(spec: OperationalEraserSpec): DataClassEraser {
             Record<string, unknown>[]
           >,
         anonymise: async (ids, orgId) => {
-          if (spec.beforeClear) await spec.beforeClear(tx, ids, orgId)
           await tx
             .update(spec.table)
             .set(spec.clear() as never)
@@ -937,8 +932,9 @@ export const insuranceIncidentDetailEraser: DataClassEraser = operationalEraser(
 
 /** The customer's name as copied onto a job.
  *
- *  **Cleared:** `customer_name`, and the customer's booking note where the
- *  card's complaint carries a copy of it (see `stripBookingNote`).
+ *  **Cleared:** `customer_name`, and `customer_note` — the customer's own
+ *  note copied from the booking (0179), free text that can name or reach a
+ *  person.
  *
  *  **Kept:** everything about the work — the vehicle, the service, the stage,
  *  the technician, the money. That is the workshop's own record of what it did,
@@ -960,51 +956,8 @@ export const jobCardContactEraser: DataClassEraser = operationalEraser({
   subjectColumn: 'customer_id',
   subject: jobCards.customerId,
   clock: sql`${jobCards.createdAt}`,
-  clear: () => ({ customerName: 'Erased customer' }),
-  alsoApply: (tx, ids, orgId) => stripBookingNote(tx, orgId, inArray(jobCards.id, ids)),
+  clear: () => ({ customerName: 'Erased customer', customerNote: null }),
 })
-
-/** Removes a customer's booking note from the complaint of the job card the
- *  booking opened, keeping the service booked and anything the workshop wrote
- *  as the workshop's record of the work.
- *
- *  The note is free text the customer typed, so it can name a person or carry
- *  a phone number, and neither class may leave it behind: `job_card_contact`
- *  calls this for its own cards, and `appointment_contact` calls it for the
- *  cards its bookings opened, BEFORE it clears `customer_note`, because the
- *  note is how the copy is found. Whichever class comes due first removes the
- *  copy; the other then finds nothing to do.
- *
- *  Only the copy is removed, recognised by the exact shape the hand-off
- *  (`POST /appointments/:id/job-card`) writes: the service label, a line
- *  break, the note — either the whole complaint, or its opening lines with the
- *  workshop's own text after a further line break. Never a bare substring
- *  match: the customer chooses the note, and a short one ("brakes") would
- *  otherwise cut the same word out of the workshop's own wording, or out of a
- *  complaint the counter wrote in place of the copy. */
-function stripBookingNote(tx: Tx, orgId: string, where: SQL) {
-  const copied = sql`${appointments.serviceLabel} || chr(10) || ${appointments.customerNote}`
-  return tx
-    .update(jobCards)
-    .set({
-      complaint: sql`case
-        when ${jobCards.complaint} = ${copied} then ${appointments.serviceLabel}
-        else ${appointments.serviceLabel} || substr(${jobCards.complaint}, length(${copied}) + 1)
-      end`,
-    })
-    .from(appointments)
-    .where(
-      and(
-        eq(jobCards.orgId, orgId),
-        eq(appointments.orgId, orgId),
-        eq(jobCards.appointmentId, appointments.id),
-        sql`${appointments.customerNote} <> ''`,
-        sql`(${jobCards.complaint} = ${copied}
-             or left(${jobCards.complaint}, length(${copied}) + 1) = ${copied} || chr(10))`,
-        where,
-      ),
-    )
-}
 
 /* ── appointment_contact ───────────────────────────────────────────────────── */
 
@@ -1013,7 +966,9 @@ function stripBookingNote(tx: Tx, orgId: string, where: SQL) {
  *  **Cleared:** `customer_name` and `vin`, matching what `vehicle_owner`
  *  decided for the master row — the same two facts, copied — and the
  *  customer's own note (0178), free text that can name or reach a person,
- *  together with its copy in the complaint of the job card the booking opened.
+ *  together with its copy on the job card the booking opened (0179). The copy
+ *  is a column of its own, so it is cleared by the card's `appointment_id`,
+ *  never found by matching text.
  *
  *  **Kept:** the plate, for the reason `vehicle_owner` gives at length: it
  *  identifies a car rather than a person and the workshop's history is filed
@@ -1032,7 +987,11 @@ export const appointmentContactEraser: DataClassEraser = operationalEraser({
   subject: appointments.customerId,
   clock: sql`coalesce(${appointments.scheduledDate}::timestamptz, ${appointments.createdAt})`,
   clear: () => ({ customerName: 'Erased customer', vin: null, customerNote: null }),
-  beforeClear: (tx, ids, orgId) => stripBookingNote(tx, orgId, inArray(appointments.id, ids)),
+  alsoApply: (tx, ids, orgId) =>
+    tx
+      .update(jobCards)
+      .set({ customerNote: null })
+      .where(and(eq(jobCards.orgId, orgId), inArray(jobCards.appointmentId, ids))),
 })
 
 /* ── appointment_series_contact ────────────────────────────────────────────── */

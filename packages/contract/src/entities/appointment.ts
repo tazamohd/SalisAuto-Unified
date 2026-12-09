@@ -185,7 +185,7 @@ export const appointmentCreate = z.object({
   technicianName: z.string().max(160).nullable().optional(),
   status: appointmentStatus.default('awaiting'),
   /** The customer's own words for the workshop, taken at booking (GP-MVP-01,
-   *  REG-04). Carried into the complaint of the job card the booking opens. */
+   *  REG-04). Copied onto the job card the booking opens, as its own field. */
   customerNote: z.string().trim().max(500, 'Notes are limited to 500 characters').nullable().optional(),
 })
 

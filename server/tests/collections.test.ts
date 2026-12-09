@@ -42,13 +42,16 @@ describe('collection list endpoints — shape parity with the frontend fixtures'
        * card because nobody has estimated it; the keys are part of the contract
        * shape either way, and this stays an exact set so a leak still fails. */
       'appointmentId', 'assignedTechId',
-      /* Why the car came in — the booking's service and the customer's own
-       * note (0178) — so the floor reads the reason off the card. */
+      /* Why the car came in — the booking's service or what the counter
+       * typed — so the floor reads the reason off the card. */
       'complaint',
       'cust',
       /* The linked customer record, so a screen fetches the person by id
        * rather than by a display name two customers can share. */
       'customerId',
+      /* The customer's own note from the booking (0179), beside the complaint
+       * rather than inside it, so erasure clears it by column. */
+      'customerNote',
       /* CC-08's live finish estimate, from the same expected duration. */
       'etaAt', 'etaPaused',
       'expectedMinutes', 'expectedSetBy', 'expectedSource',

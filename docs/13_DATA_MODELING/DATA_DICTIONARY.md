@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-08
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-09
 
-Every column of every table, 5274 in total.
+Every column of every table, 5275 in total.
 
 ## `organizations`
 
@@ -792,6 +792,7 @@ A template attached to one vehicle, with the last service it has seen (MM-03, 01
 | `priority` | varchar(16) | NOT NULL | — | 'medium' | — |
 | `assigned_tech_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `complaint` | text | nullable | — | — | — |
+| `customer_note` | varchar(500) | nullable | — | — | — |
 | `qc_passed_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `appointment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `booked_start_at` | timestamptz | nullable | — | — | — |

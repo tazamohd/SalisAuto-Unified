@@ -1252,6 +1252,13 @@
       "when": 1795709010160,
       "tag": "0178_appointment_customer_note",
       "breakpoints": true
+    },
+    {
+      "idx": 179,
+      "version": "7",
+      "when": 1795709070160,
+      "tag": "0179_job_card_customer_note",
+      "breakpoints": true
     }
   ]
 }

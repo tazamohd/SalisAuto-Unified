@@ -415,7 +415,7 @@ function MobileLayout({
             </p>
           </div>
         </Card>
-        {job.complaint ? (
+        {job.complaint || job.customerNote ? (
           <Card dense>
             <VisitReason job={job} />
           </Card>
@@ -478,17 +478,28 @@ function MobileLayout({
 
 /* ------------------------------------------------------------------ panels */
 
-/** What the car came in for, in words: the service booked and the customer's
- *  own note from the booking, or what the counter typed. Shown as written —
- *  line breaks kept — and only when there is some. The same block on the
- *  desktop panel and the phone card, so the technician reads it on either. */
+/** What the car came in for, in words: the service booked or what the
+ *  counter typed, and under it the customer's own note from the booking. Shown
+ *  as written — line breaks kept — and only when there is some. The same block
+ *  on the desktop panel and the phone card, so the technician reads it on
+ *  either. */
 function VisitReason({ job }: { job: JobRow }) {
   const { t } = usePreferences()
-  if (!job.complaint) return null
+  if (!job.complaint && !job.customerNote) return null
   return (
     <div className="min-w-0">
-      <span className="text-xs text-muted">{t('Reason for visit')}</span>
-      <p className="m-0 mt-0.5 whitespace-pre-line break-words text-sm text-heading">{job.complaint}</p>
+      {job.complaint ? (
+        <>
+          <span className="text-xs text-muted">{t('Reason for visit')}</span>
+          <p className="m-0 mt-0.5 whitespace-pre-line break-words text-sm text-heading">{job.complaint}</p>
+        </>
+      ) : null}
+      {job.customerNote ? (
+        <>
+          <span className="mt-2 block text-xs text-muted">{t('Customer note from the booking')}</span>
+          <p className="m-0 mt-0.5 whitespace-pre-line break-words text-sm text-heading">{job.customerNote}</p>
+        </>
+      ) : null}
     </div>
   )
 }

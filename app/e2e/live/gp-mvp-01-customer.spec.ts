@@ -205,11 +205,15 @@ test.describe('Live API — GP-MVP-01, the car owner from sign-up to a paid visi
       { service: 'maintenance' },
     )
     expect(job.customerId, 'the job card is the registered customer’s').toBe(customer!._id)
-    /* The note reaches the card the technician works from, under the service
-     * booked — and the card now serves it, where before it was stored and
-     * shown nowhere. */
-    const card = await call<{ complaint: string | null }>(page.request, frontdesk, 'GET', `/jobs/${job._id}`)
-    expect(card.complaint, 'the customer’s note on the job card').toContain(note)
+    /* The note reaches the card the technician works from, beside the service
+     * booked — a field of its own (0179), so erasure clears it by column. */
+    const card = await call<{ complaint: string | null; customerNote: string | null }>(
+      page.request,
+      frontdesk,
+      'GET',
+      `/jobs/${job._id}`,
+    )
+    expect(card.customerNote, 'the customer’s note on the job card').toBe(note)
     await call(page.request, advisor, 'POST', `/jobs/${job._id}/transition`, { to: 'inspection' })
     await call(page.request, advisor, 'POST', `/jobs/${job._id}/transition`, { to: 'estimate' })
     const estimate = await call<{ _id: string; id: string }>(page.request, advisor, 'POST', '/estimates', {

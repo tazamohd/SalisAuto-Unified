@@ -62,10 +62,12 @@ export type JobRow = RowOf<'jobs'> & {
   expectedMinutes?: number | null
   etaAt?: string | null
   etaPaused?: boolean
-  /** What the car came in for, in words (the booked service and the
-   *  customer's booking note, or what the counter typed) — null when nothing
-   *  was written, absent on a fixture row. */
+  /** What the car came in for, in words (the booked service, or what the
+   *  counter typed) — null when nothing was written, absent on a fixture row. */
   complaint?: string | null
+  /** The customer's own note from the booking the card was opened from —
+   *  null when there was none, absent on a fixture row. */
+  customerNote?: string | null
   _id?: string
   _version?: number
   _createdAt?: string

@@ -3370,6 +3370,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Reading the displays…": "جارٍ قراءة شاشات العرض…",
   "Reading the queue…": "جارٍ قراءة الطابور…",
   "Reason for visit": "سبب الزيارة",
+  "Customer note from the booking": "ملاحظة العميل من الحجز",
   "Reception Queue": "طابور الاستقبال",
   "Revoke": "إلغاء",
   "Revoked": "مُلغى",

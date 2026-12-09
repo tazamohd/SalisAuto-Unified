@@ -437,10 +437,10 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
           assignedTechId: appointment.technicianId,
           /* The appointment's own words, kept where a technician will read
            * them, since they cannot be mapped into `service`: the service
-           * booked and, when the customer left one, their note (0178). */
-          complaint:
-            parsed.data.complaint ??
-            (appointment.customerNote ? `${appointment.serviceLabel}\n${appointment.customerNote}` : appointment.serviceLabel),
+           * booked, and the customer's note in a field of its own (0179) so
+           * erasing it never means searching the complaint for it. */
+          complaint: parsed.data.complaint ?? appointment.serviceLabel,
+          customerNote: appointment.customerNote,
           createdBy: principal.userId,
           updatedBy: principal.userId,
         })
