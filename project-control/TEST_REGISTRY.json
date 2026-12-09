@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05",
+  "generatedAt": "2026-12-08",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1088,
-    "cases": 10661,
+    "cases": 10666,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7861,
+      "UNIT_OR_API": 7866,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -11965,7 +11965,8 @@
         "treats a 422 wrong PIN as a refusal, not a sign-out, and sends the estimate version",
         "points to a reset when the PIN has been switched off",
         "says when the PIN is locked, in minutes",
-        "signs with a passkey through the device step and the server",
+        "signs with a passkey against the version and total the customer is shown",
+        "asks for a refresh when the estimate changed before the passkey signed it (409)",
         "shows a refused passkey as a plain sentence and signs nothing",
         "shows the note and the way the customer agreed for a signature a staff member recorded",
         "needs a note of 10 to 500 characters, counts live, and says it is not shop approval",
@@ -11974,7 +11975,7 @@
         "leaves the method out when none is chosen",
         "keeps the dialog open and shows the server’s refusal"
       ],
-      "caseCount": 17,
+      "caseCount": 18,
       "touches": [
         {
           "method": null,
@@ -15851,6 +15852,8 @@
         "renders the job card named in the query string, not the first row",
         "shows the six-stage rail with the record’s own stage marked",
         "says the job card is not invoiced instead of showing a total it never got",
+        "offers the invoice draft to a role the server will accept, carrying the card",
+        "withholds the invoice draft from a role without the grant",
         "offers a route back when the id matches no record",
         "redacts the customer’s contact line for a role that may not see it",
         "keeps the job code and the plate pinned LTR under an RTL page",
@@ -15860,7 +15863,7 @@
         "shows the server’s live estimate in the Est. Completion cell",
         "says the work is paused instead of a time the server has withdrawn"
       ],
-      "caseCount": 11,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -15869,11 +15872,17 @@
         },
         {
           "method": null,
+          "path": "/invoice-create",
+          "norm": "invoice-create"
+        },
+        {
+          "method": null,
           "path": "/job-cards",
           "norm": "job-cards"
         }
       ],
       "touchesRoles": [
+        "accountant",
         "technician",
         "owner"
       ]
@@ -31814,6 +31823,8 @@
         "refuses a replayed assertion",
         "refuses when the estimate changed after the challenge was issued (409)",
         "is the customer’s own: staff get 403, another customer’s estimate 404",
+        "binds the challenge to the version and total the customer was shown: a mismatch is 409, a missing one 400",
+        "an edit between the customer’s read and “Sign with passkey” is refused before any challenge is issued",
         "answers 503 naming WebAuthn when it is not configured, and writes nothing",
         "sets the PIN beside the code, opens the session, and the PIN signs in on that device",
         "opens the session on request, without a PIN",
@@ -31821,7 +31832,7 @@
         "refuses a trivial PIN at sign-up before the code is checked",
         "stores no PIN when the code is wrong"
       ],
-      "caseCount": 33,
+      "caseCount": 35,
       "touches": [
         {
           "method": null,
@@ -31895,7 +31906,7 @@
         },
         {
           "method": "POST",
-          "path": "/estimates/${estimateId}/passkey-sign/options",
+          "path": "/estimates/${estimate.id}/passkey-sign/options",
           "norm": "estimates/*/passkey-sign/options"
         },
         {
@@ -31922,6 +31933,11 @@
           "method": "POST",
           "path": "/estimates/${estimate.id}/passkey-sign",
           "norm": "estimates/*/passkey-sign"
+        },
+        {
+          "method": null,
+          "path": "/estimates/${estimate.id}/passkey-sign/options",
+          "norm": "estimates/*/passkey-sign/options"
         },
         {
           "method": "POST",

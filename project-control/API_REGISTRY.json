@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05",
+  "generatedAt": "2026-12-08",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -28596,8 +28596,10 @@
       "idempotent": false,
       "audited": false,
       "transactional": false,
-      "validates": false,
-      "contracts": [],
+      "validates": true,
+      "contracts": [
+        "customer-signature.estimatePasskeyOptionsBody"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS"

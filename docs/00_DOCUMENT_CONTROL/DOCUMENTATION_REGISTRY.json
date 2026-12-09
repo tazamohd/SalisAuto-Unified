@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05",
+  "generatedAt": "2026-12-08",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -739,7 +739,7 @@
     {
       "path": "10_SCENARIOS_USE_CASES/USE_CASE_CATALOG.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 66886,
+      "bytes": 66888,
       "lines": 417,
       "type": "GENERATED",
       "archived": false,
@@ -1916,7 +1916,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 93690,
+      "bytes": 93702,
       "lines": 1134,
       "type": "GENERATED",
       "archived": false,
