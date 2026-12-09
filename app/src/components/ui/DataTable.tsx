@@ -1,102 +1,137 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { isValidElement, useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { Card } from './Card'
+import { Button } from './Button'
 import { EmptyState, Skeleton } from './States'
-import { Icon } from './Icon'
 import { Pagination, type PaginationProps } from './Pagination'
-import { usePreferences, type Density } from '@/providers/PreferencesProvider'
+import { ScrollRegion } from './ScrollRegion'
+import { MonoId } from './MonoId'
+import { PlateTag } from './PlateTag'
+import { Money } from './Money'
+import { StatusChip, statusTone } from './StatusChip'
+import { BulkActionBar, type BulkAction } from './BulkActionBar'
+import { Icon } from './Icon'
+import { ListToolbar } from '@/components/shell/ListPage'
+import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { MobileCard, MobileList } from '@/components/shell/MobileShell'
 
 // Re-exported: `EmptyState` lived here while tables were its only caller, and
 // screens still import it from this module.
 export { EmptyState }
+export type { BulkAction }
+
+/** What a column holds, which decides how a bare value renders (master §5,
+ *  §9). A cell that returns a node is always rendered as given.
+ *
+ *  - `id`     string → `MonoId` (mono 14/600, LTR; a link with `to`)
+ *  - `plate`  string → `PlateTag`
+ *  - `money`  integer halalas (`number`/`bigint`) → `Money`, at the column's
+ *             end edge — the left in RTL, where the master puts totals
+ *  - `status` string → `StatusChip`, toned by `statusTone`, text translated
+ *  - `date`   string → translated, one line
+ *  - `text`   the default: a string is translated, record data passes through */
+export type ColumnKind = 'id' | 'plate' | 'money' | 'status' | 'text' | 'date'
+
+export type SortDirection = 'ascending' | 'descending'
+export interface SortState {
+  key: string
+  direction: SortDirection
+}
+
+export type SortValue = string | number | bigint | boolean | null | undefined
 
 /** Column definition. `header` is an English source string — it gets
- *  translated at render, so callers pass plain text. */
+ *  translated at render, so callers pass plain text. In an Arabic session the
+ *  header is two lines, Arabic over the English (master §5). */
 export interface Column<TRow> {
   header: string
+  /** Stable identifier used by sorting and its test hooks. */
+  key?: string
   /** Cell content. Return a node, not a string, when it needs a badge. */
-  cell: (row: TRow) => ReactNode
+  cell: (row: TRow) => ReactNode | bigint
+  /** Right-align the column, as a count or an amount. Same as `align: 'end'`. */
+  numeric?: boolean
   /** Latin-only content (ids, plates, SKUs, VINs) — pins the cell LTR and
    *  renders it monospaced, so Arabic pages don't reorder the characters. */
   code?: boolean
+  kind?: ColumnKind
+  /** `kind: 'id'` only: the record the ID opens. */
+  to?: (row: TRow) => string
+  /** Makes the header a sort button. The value identifies the column in
+   *  `sort` / `onSortChange`. A column with only `sortValue` is sortable too,
+   *  under its `key` (or `header`). */
+  sortKey?: string
+  /** Sort the rows on the client by this value. Omit for a server-sorted
+   *  list: the table then only reports the click through `onSortChange`. */
+  sortValue?: (row: TRow) => SortValue
+  /** Cell and header alignment. `money` columns default to `end`. */
+  align?: 'start' | 'end'
   className?: string
-  /** Stable identity for sort state and test ids. Defaults to `header`. */
-  key?: string
-  /** The value to order by. Its presence is what makes a column sortable —
-   *  a header with nothing to sort on stays a plain header. */
-  sortValue?: (row: TRow) => string | number | Date | null | undefined
-  align?: 'start' | 'center' | 'end'
-  /** A figure: mono, tabular, end-aligned, LTR. Money and counts. */
-  numeric?: boolean
-  /** CSS width for the column, e.g. `'12rem'` or `'20%'`. */
-  width?: string
-}
-
-export interface SortState {
-  key: string
-  dir: 'asc' | 'desc'
-}
-
-export interface DataTableProps<TRow> {
-  columns: readonly Column<TRow>[]
-  rows: readonly TRow[]
-  rowKey: (row: TRow, index: number) => string
-  onRowClick?: (row: TRow) => void
-  loading?: boolean
-  /** Shown when `rows` is empty. Defaults to a generic message. */
-  empty?: ReactNode
-  footer?: ReactNode
-  className?: string
-  /** Row body for the mobile card layout. */
-  mobileCard?: (row: TRow) => ReactNode
-  /** Names the table for assistive tech — announced when focus enters it and
-   *  listed in a screen reader's table index, which is how a non-visual user
-   *  tells two tables on a screen apart. An English source string, translated
-   *  here; rendered visually hidden, so the visible layout is untouched. */
-  caption?: string
-  /** Server-side pagination. When set it wins over the built-in client paging. */
-  pagination?: PaginationProps
-  /** Controlled sort. With `onSortChange` the caller sorts (server-side, or
-   *  its own memo) and the table only draws the indicator. */
-  sort?: SortState
-  /** Initial sort for the uncontrolled, client-side case. */
-  defaultSort?: SortState
-  onSortChange?: (sort: SortState) => void
-  /** Client-side page size. Defaults to 25 — a registry with 300 rows is
-   *  paged rather than dumped. `false` renders every row. */
-  pageSize?: number | false
-  /** Keep the header row visible while a long table scrolls. */
-  stickyHeader?: boolean
-  /** Row height. Defaults to the session preference. */
-  density?: Density
-  /** Row above the header inside the card — search, filters, a density toggle. */
-  toolbar?: ReactNode
-  /** Row selection. Ids come from `rowKey`. */
-  selectable?: boolean
-  selected?: ReadonlySet<string>
-  onSelectedChange?: (next: Set<string>) => void
-  /** Controls for the selection; the bar replaces the toolbar while any row
-   *  is selected. */
-  bulkActions?: (selected: ReadonlySet<string>) => ReactNode
-  testId?: string
 }
 
 const DEFAULT_PAGE_SIZE = 25
-const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const
 
-function compareValues(a: unknown, b: unknown): number {
-  if (a == null && b == null) return 0
-  if (a == null) return 1
-  if (b == null) return -1
-  if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime()
-  if (typeof a === 'number' && typeof b === 'number') return a - b
-  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' })
+/** The sort a client-sorted table opens with. `dir` is the older spelling of
+ *  `direction`; `key` is the column's `sortKey`, `key` or `header`. */
+export interface DefaultSort {
+  key: string
+  direction?: SortDirection
+  dir?: 'asc' | 'desc'
 }
 
-function columnKey<TRow>(column: Column<TRow>): string {
-  return column.key ?? column.header
+function normalizeSort(sort: DefaultSort | undefined): SortState | null {
+  if (!sort) return null
+  const descending = sort.direction ? sort.direction === 'descending' : sort.dir === 'desc'
+  return { key: sort.key, direction: descending ? 'descending' : 'ascending' }
+}
+
+/** What a column is sorted under: its `sortKey`, else its `key`, else its
+ *  header text. */
+function sortId<TRow>(column: Column<TRow>): string {
+  return column.sortKey ?? column.key ?? column.header
+}
+
+function isSortable<TRow>(column: Column<TRow>): boolean {
+  return Boolean(column.sortKey || column.sortValue)
+}
+
+function sortMatches<TRow>(column: Column<TRow>, key: string): boolean {
+  return sortId(column) === key || column.header === key
+}
+
+/** Persisted row-height preference shared by every table. */
+export function DensityToggle() {
+  const { t, density, toggleDensity } = usePreferences()
+  const compact = density === 'compact'
+  const label = compact ? 'Comfortable table rows' : 'Compact table rows'
+  return (
+    <button
+      type="button"
+      onClick={toggleDensity}
+      aria-label={t(label)}
+      title={t(label)}
+      className="inline-flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center rounded border border-border bg-card text-muted transition-colors hover:text-salis-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
+    >
+      <Icon name={compact ? 'Rows3' : 'LayoutList'} size={16} />
+    </button>
+  )
+}
+
+export interface TableSelection {
+  /** Keys from `rowKey`. */
+  selected: ReadonlySet<string>
+  onChange: (next: ReadonlySet<string>) => void
+  /** What the navy bulk bar offers while rows are selected. */
+  actions: readonly BulkAction[]
+}
+
+/** The designed "nothing matches" row: title, one line, and «مسح الفلاتر ·
+ *  Clear filters» when the emptiness comes from the filters. English sources. */
+export interface TableEmptyState {
+  title: string
+  description?: string
+  onClearFilters?: () => void
 }
 
 /** Every list screen in the design, in both its layouts.
@@ -105,16 +140,13 @@ function columnKey<TRow>(column: Column<TRow>): string {
  *  design's stacked card list instead — those are genuinely different layouts
  *  in the bundle, not a narrowed table, so a horizontally-scrolling table would
  *  not be the designed mobile screen. Pass `mobileCard` to describe a row's
- *  card body; without it the table falls back to horizontal scroll.
+ *  card body; without it the table falls back to horizontal scroll. The card
+ *  list has no sort headers or checkboxes — the phone design filters by chips
+ *  and acts on one card at a time.
  *
- *  Beyond the prototypes' markup: a real empty state (they rendered a bare
- *  table with no rows and no explanation), a loading state, keyboard-reachable
- *  rows when `onRowClick` is set — the originals put the handler on `<tr>`, so
- *  the whole list was unusable without a mouse — and, since the UX pass,
- *  sortable headers, a sticky header row, paging past 25 rows, a density
- *  preference and multi-row selection for bulk actions. All of it is additive:
- *  a call site written against the original API renders unchanged apart from
- *  the paging and the sticky header. */
+ *  Sorting is local to the rows supplied by the screen. Without an explicit
+ *  server-pagination prop, long local lists receive a 25-row pager; an external
+ *  pager always owns slicing because its rows are already the requested page. */
 export function DataTable<TRow>({
   columns,
   rows,
@@ -122,303 +154,291 @@ export function DataTable<TRow>({
   onRowClick,
   loading,
   empty,
+  emptyState,
   footer,
   className,
   mobileCard,
   caption,
   pagination,
-  sort,
-  defaultSort,
+  sort: sortProp,
   onSortChange,
-  pageSize = DEFAULT_PAGE_SIZE,
-  stickyHeader = true,
-  density: densityProp,
+  defaultSort,
+  selection,
+  minWidth,
   toolbar,
-  selectable,
-  selected,
-  onSelectedChange,
-  bulkActions,
-  testId = 'data-table',
-}: DataTableProps<TRow>) {
-  const { t, density: densityPref } = usePreferences()
+  stickyHeader = true,
+}: {
+  columns: readonly Column<TRow>[]
+  rows: readonly TRow[]
+  rowKey: (row: TRow, index: number) => string
+  onRowClick?: (row: TRow) => void
+  loading?: boolean
+  /** Shown when `rows` is empty. Defaults to a generic message. */
+  empty?: ReactNode
+  /** The designed empty row. Used when `empty` is not given. */
+  emptyState?: TableEmptyState
+  footer?: ReactNode
+  className?: string
+  /** Row body for the mobile card layout. */
+  mobileCard?: (row: TRow) => ReactNode
+  /** Names the table for assistive tech — an English source string, translated. */
+  caption?: string
+  /** When set, the caller owns the current page and its change handler. */
+  pagination?: PaginationProps
+  /** Controlled sort. Omit to let the table keep its own. */
+  sort?: SortState | null
+  onSortChange?: (next: SortState) => void
+  /** The sort a client-sorted table opens with (uncontrolled use). */
+  defaultSort?: DefaultSort
+  /** A checkbox column and the navy bulk-action bar. */
+  selection?: TableSelection
+  /** Below this width (px) the table scrolls inside its card instead of
+   *  crushing its columns. */
+  minWidth?: number
+  /** Search and filter controls inside the card, above the table — the
+   *  design's toolbar row. Pass a `ListToolbar` for the lined-off row; any
+   *  other node is laid out in a padded, wrapping row. On a phone it sits
+   *  above the card list, so the search never disappears with the table. */
+  toolbar?: ReactNode
+  /** Keep the header row pinned while the table scrolls. Default on. */
+  stickyHeader?: boolean
+}) {
+  const { t, language, density } = usePreferences()
   const isMobile = useIsMobile()
-  const density = densityProp ?? densityPref
-
-  // ── Sort ──────────────────────────────────────────────────────────────
-  const [internalSort, setInternalSort] = useState<SortState | undefined>(defaultSort)
-  const activeSort = sort ?? internalSort
-  const clientSorts = !onSortChange
-
-  const toggleSort = (column: Column<TRow>) => {
-    const key = columnKey(column)
-    const next: SortState =
-      activeSort?.key === key
-        ? { key, dir: activeSort.dir === 'asc' ? 'desc' : 'asc' }
-        : { key, dir: 'asc' }
-    if (onSortChange) onSortChange(next)
-    else setInternalSort(next)
-  }
-
-  const sortedRows = useMemo(() => {
-    if (!clientSorts || !activeSort) return rows
-    const column = columns.find((c) => columnKey(c) === activeSort.key)
-    if (!column?.sortValue) return rows
-    const read = column.sortValue
-    const sign = activeSort.dir === 'asc' ? 1 : -1
-    return [...rows].sort((a, b) => sign * compareValues(read(a), read(b)))
-  }, [rows, columns, activeSort, clientSorts])
-
-  // ── Paging ────────────────────────────────────────────────────────────
+  const [ownSort, setOwnSort] = useState<SortState | null>(() => normalizeSort(defaultSort))
   const [page, setPage] = useState(1)
-  const [clientPageSize, setClientPageSize] = useState(pageSize || DEFAULT_PAGE_SIZE)
-  const clientPages = !pagination && pageSize !== false && sortedRows.length > clientPageSize
+  const sort = sortProp === undefined ? ownSort : sortProp
+
+  // Each row keeps its index in `rows`, so `rowKey` sees the same index
+  // whatever the sort or the page.
+  const ordered = useMemo(() => {
+    const indexed = rows.map((row, index) => ({ row, index }))
+    const column = sort ? columns.find((c) => c.sortValue && sortMatches(c, sort.key)) : undefined
+    if (!sort || !column?.sortValue) return indexed
+    const value = column.sortValue
+    const factor = sort.direction === 'ascending' ? 1 : -1
+    return indexed.sort(
+      (a, b) => factor * compareValues(value(a.row), value(b.row), language) || a.index - b.index
+    )
+  }, [rows, columns, sort, language])
+
+  const internallyPaged = !pagination && ordered.length > DEFAULT_PAGE_SIZE
+  const totalPages = Math.max(1, Math.ceil(ordered.length / DEFAULT_PAGE_SIZE))
+  const visible = internallyPaged
+    ? ordered.slice((page - 1) * DEFAULT_PAGE_SIZE, page * DEFAULT_PAGE_SIZE)
+    : ordered
+  const pageProps: PaginationProps | undefined =
+    pagination ??
+    (internallyPaged
+      ? { page, pageSize: DEFAULT_PAGE_SIZE, total: ordered.length, onPageChange: setPage }
+      : undefined)
+
   useEffect(() => {
-    setPage(1)
-  }, [rows.length, activeSort?.key, activeSort?.dir, clientPageSize])
+    if (!pagination && page > totalPages) setPage(totalPages)
+  }, [pagination, page, totalPages])
 
-  const visibleRows = useMemo(() => {
-    if (!clientPages) return sortedRows
-    const start = (page - 1) * clientPageSize
-    return sortedRows.slice(start, start + clientPageSize)
-  }, [sortedRows, clientPages, page, clientPageSize])
-
-  const pager: PaginationProps | null = pagination
-    ? pagination
-    : clientPages
-      ? {
-          page,
-          pageSize: clientPageSize,
-          total: sortedRows.length,
-          onPageChange: setPage,
-          pageSizeOptions: PAGE_SIZE_OPTIONS,
-          onPageSizeChange: setClientPageSize,
-        }
-      : null
-
-  // ── Selection ─────────────────────────────────────────────────────────
-  const selection = selected ?? new Set<string>()
-  const allVisibleIds = visibleRows.map((row, index) => rowKey(row, index))
-  const allSelected = allVisibleIds.length > 0 && allVisibleIds.every((id) => selection.has(id))
-  const someSelected = allVisibleIds.some((id) => selection.has(id))
-
-  const toggleRow = (id: string) => {
-    if (!onSelectedChange) return
-    const next = new Set(selection)
-    if (next.has(id)) next.delete(id)
-    else next.add(id)
-    onSelectedChange(next)
-  }
-  const toggleAll = () => {
-    if (!onSelectedChange) return
-    const next = new Set(selection)
-    if (allSelected) for (const id of allVisibleIds) next.delete(id)
-    else for (const id of allVisibleIds) next.add(id)
-    onSelectedChange(next)
-  }
-
-  const selectionBar =
-    selectable && bulkActions && selection.size > 0 ? (
-      <div
-        role="region"
-        aria-label={t('Selection')}
-        className="flex flex-wrap items-center gap-3 border-b border-border bg-tint-blue px-4 py-2.5"
-      >
-        <span className="text-[13px] font-semibold text-heading">
-          <span dir="ltr" className="font-mono tabular-nums">
-            {selection.size}
-          </span>{' '}
-          {t('selected')}
-        </span>
-        <span className="flex-1" />
-        <div className="flex flex-wrap items-center gap-2">{bulkActions(selection)}</div>
-        <button
-          type="button"
-          onClick={() => onSelectedChange?.(new Set())}
-          className="inline-flex h-8 cursor-pointer items-center rounded border-none bg-transparent px-2 font-action text-xs font-medium text-muted hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
-        >
-          {t('Clear selection')}
-        </button>
-      </div>
-    ) : null
+  const emptyNode =
+    empty ??
+    (emptyState ? <TableEmpty state={emptyState} /> : <EmptyState />)
 
   const toolbarRow =
-    selectionBar ??
-    (toolbar ? (
-      <div className="flex flex-wrap items-center gap-2.5 border-b border-border px-4 py-2.5">
-        {toolbar}
-      </div>
-    ) : null)
+    toolbar == null || toolbar === false ? null : isValidElement(toolbar) && toolbar.type === ListToolbar ? (
+      toolbar
+    ) : (
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 sm:px-6">{toolbar}</div>
+    )
 
-  // ── Mobile ────────────────────────────────────────────────────────────
-  // The mobile card list keeps the same `data-testid` root contract as the
-  // desktop table (via a layout-invisible wrapper) so specs can steer by one
-  // stable id in both layouts. `display: contents` generates no box, so the
-  // designed card layout, RTL flow and spacing are untouched.
+  const withToolbar = (content: ReactNode) =>
+    toolbarRow ? (
+      <div className="flex flex-col gap-3">
+        <Card className="overflow-hidden">{toolbarRow}</Card>
+        {content}
+      </div>
+    ) : (
+      content
+    )
+
   if (isMobile && mobileCard) {
     if (loading) {
-      return (
-        <div data-testid={testId} className="contents">
-          <MobileList>
-            {Array.from({ length: 5 }, (_, index) => (
-              <MobileCard key={index}>
-                <Skeleton className="w-2/3" />
-                <Skeleton className="h-3" />
-              </MobileCard>
-            ))}
-          </MobileList>
-        </div>
-      )
-    }
-    if (!rows.length) {
-      return (
-        <Card data-testid={testId} className="p-6">
-          {empty ?? <EmptyState />}
-        </Card>
-      )
-    }
-    return (
-      <div data-testid={testId} className="contents">
+      return withToolbar(
         <MobileList>
-        {toolbarRow ? <div className="-mx-1">{toolbarRow}</div> : null}
-        {visibleRows.map((row, index) => {
-          const id = rowKey(row, index)
-          return (
-            <div key={id} data-testid="data-table-row" className="flex items-start gap-2">
-              {selectable ? (
-                <SelectBox
-                  checked={selection.has(id)}
-                  onChange={() => toggleRow(id)}
-                  label={t('Select row')}
-                  className="mt-3.5"
-                />
-              ) : null}
-              <div className="min-w-0 flex-1">
-                <MobileCard onClick={onRowClick ? () => onRowClick(row) : undefined}>
-                  {mobileCard(row)}
-                </MobileCard>
-              </div>
-            </div>
-          )
-        })}
-        {pager ? <Pagination {...pager} className="px-1 py-2" /> : null}
-        {footer}
+          {Array.from({ length: 5 }, (_, index) => (
+            <MobileCard key={index}>
+              <Skeleton className="w-2/3" />
+              <Skeleton className="h-3" />
+            </MobileCard>
+          ))}
         </MobileList>
-      </div>
+      )
+    }
+    if (!ordered.length) {
+      /* The footer stays, as it does on desktop: it can carry totals that
+       * hold even when no row matches (a statement's closing balance). */
+      return withToolbar(
+        footer ? (
+          <div className="flex flex-col gap-3">
+            <Card className="p-6">{emptyNode}</Card>
+            {footer}
+          </div>
+        ) : (
+          <Card className="p-6">{emptyNode}</Card>
+        ),
+      )
+    }
+    return withToolbar(
+      <MobileList>
+        {visible.map(({ row, index }) => (
+          <MobileCard
+            key={rowKey(row, index)}
+            onClick={onRowClick ? () => onRowClick(row) : undefined}
+          >
+            {mobileCard(row)}
+          </MobileCard>
+        ))}
+        {pageProps ? <Pagination {...pageProps} className="px-4 py-3" /> : null}
+        {footer}
+      </MobileList>
     )
   }
 
-  // ── Desktop ───────────────────────────────────────────────────────────
-  const rowHeight = density === 'compact' ? 'h-row-sm' : 'h-row'
-  const cellPad = density === 'compact' ? 'py-1.5' : 'py-3'
+  function toggleSort(column: Column<TRow>) {
+    const key = sortId(column)
+    const next: SortState =
+      sort && sortMatches(column, sort.key)
+        ? { key, direction: sort.direction === 'ascending' ? 'descending' : 'ascending' }
+        : { key, direction: 'ascending' }
+    if (sortProp === undefined) setOwnSort(next)
+    setPage(1)
+    onSortChange?.(next)
+  }
+
+  const keys = visible.map(({ row, index }) => rowKey(row, index))
+  const selected = selection?.selected
+  const selectedOnPage = selected ? keys.filter((key) => selected.has(key)).length : 0
+  const allSelected = keys.length > 0 && selectedOnPage === keys.length
+
+  function setSelected(key: string, on: boolean) {
+    if (!selection) return
+    const next = new Set(selection.selected)
+    if (on) next.add(key)
+    else next.delete(key)
+    selection.onChange(next)
+  }
+
+  function toggleAll() {
+    if (!selection) return
+    const next = new Set(selection.selected)
+    for (const key of keys) {
+      if (allSelected) next.delete(key)
+      else next.add(key)
+    }
+    selection.onChange(next)
+  }
+
+  const span = columns.length + (selection ? 1 : 0)
 
   return (
-    <Card
-      data-testid={testId}
-      className={cn(stickyHeader ? 'overflow-clip' : 'overflow-hidden', className)}
-    >
+    <Card data-testid="data-table" className={cn('overflow-hidden', className)}>
+      {selection ? (
+        <BulkActionBar
+          count={selection.selected.size}
+          actions={selection.actions}
+          onClear={() => selection.onChange(new Set())}
+        />
+      ) : null}
       {toolbarRow}
-      <div className={mobileCard ? 'overflow-x-clip' : 'overflow-x-auto'}>
-        <table className="w-full border-collapse font-ui text-sm text-heading">
+      <ScrollRegion label={caption ?? 'Scrollable table'}>
+        <table
+          className="w-full border-collapse font-ui text-sm text-heading"
+          style={minWidth ? { minWidth } : undefined}
+        >
           {caption ? <caption className="sr-only">{t(caption)}</caption> : null}
           <thead>
-            <tr>
-              {selectable ? (
-                <th
-                  scope="col"
-                  className={cn(
-                    'w-11 border-b border-border px-3 text-start',
-                    stickyHeader && 'sticky top-0 z-[1] bg-card'
-                  )}
-                >
+            <tr className="bg-inset dark:bg-chip">
+              {selection ? (
+                <th scope="col" className="w-[60px] border-b border-border py-1 ps-4">
                   <SelectBox
                     checked={allSelected}
-                    indeterminate={!allSelected && someSelected}
+                    indeterminate={selectedOnPage > 0 && !allSelected}
                     onChange={toggleAll}
                     label={t('Select all')}
                   />
                 </th>
               ) : null}
-              {columns.map((column) => {
-                const key = columnKey(column)
-                const sortable = Boolean(column.sortValue) || (Boolean(onSortChange) && column.key !== undefined)
-                const isActive = activeSort?.key === key
-                const ariaSort = isActive ? (activeSort?.dir === 'asc' ? 'ascending' : 'descending') : undefined
-                const alignClass =
-                  column.numeric || column.align === 'end'
-                    ? 'text-end'
-                    : column.align === 'center'
-                      ? 'text-center'
-                      : 'text-start'
+              {columns.map((column, columnIndex) => {
+                const sortable = isSortable(column)
+                const active = sortable && Boolean(sort && sortMatches(column, sort.key))
+                const end = alignOf(column) === 'end'
                 return (
                   <th
-                    key={key}
+                    key={column.key ?? `${column.header}-${columnIndex}`}
                     scope="col"
-                    aria-sort={ariaSort}
-                    style={column.width ? { width: column.width } : undefined}
+                    aria-sort={sortable ? (active ? sort?.direction : 'none') : undefined}
                     className={cn(
-                      'h-11 whitespace-nowrap border-b border-border px-6 text-xs font-semibold uppercase tracking-[.05em] text-muted',
-                      alignClass,
-                      stickyHeader && 'sticky top-0 z-[1] bg-card'
+                      'whitespace-nowrap border-b border-border px-3 py-1.5 align-middle font-semibold first:ps-6 last:pe-6',
+                      end ? 'text-end' : 'text-start',
+                      stickyHeader && 'sticky top-0 z-sticky bg-inset dark:bg-chip'
                     )}
                   >
                     {sortable ? (
                       <button
                         type="button"
-                        data-testid={`data-table-sort-${key}`}
+                        data-testid={`data-table-sort-${column.key ?? columnIndex}`}
                         onClick={() => toggleSort(column)}
                         className={cn(
-                          'group inline-flex h-8 cursor-pointer items-center gap-1 rounded border-none bg-transparent px-1 font-semibold uppercase tracking-[.05em] transition-colors',
-                          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue',
-                          isActive ? 'text-salis-blue' : 'text-muted hover:text-heading',
-                          (column.numeric || column.align === 'end') && 'flex-row-reverse'
+                          '-mx-1.5 inline-flex min-h-11 items-center gap-1.5 rounded px-1.5 text-start font-semibold text-heading',
+                          'transition-colors duration-200 hover:bg-row-hover',
+                          'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-salis-blue'
                         )}
                       >
-                        <span>{t(column.header)}</span>
-                        <Icon
-                          name={
-                            !isActive ? 'ArrowUpDown' : activeSort?.dir === 'asc' ? 'ArrowUp' : 'ArrowDown'
-                          }
-                          size={12}
-                          className={cn(!isActive && 'opacity-40 group-hover:opacity-100')}
-                        />
-                        <span className="sr-only">
-                          {isActive
-                            ? activeSort?.dir === 'asc'
-                              ? t('Sorted ascending')
-                              : t('Sorted descending')
-                            : t('Sort by')}
-                        </span>
+                        <HeaderLabel label={t(column.header)} source={column.header} />
+                        <SortIcon direction={active ? sort?.direction : undefined} />
                       </button>
                     ) : (
-                      t(column.header)
+                      <span className="inline-flex min-h-11 items-center">
+                        <HeaderLabel label={t(column.header)} source={column.header} />
+                      </span>
                     )}
                   </th>
                 )
               })}
             </tr>
           </thead>
-          <tbody>
+          <tbody aria-busy={loading || undefined}>
             {loading ? (
-              <SkeletonRows columns={columns.length + (selectable ? 1 : 0)} padding={cellPad} />
-            ) : rows.length === 0 ? (
+              <SkeletonRows columns={span} />
+            ) : ordered.length === 0 ? (
               <tr>
-                <td colSpan={columns.length + (selectable ? 1 : 0)} className="px-6 py-12">
-                  {empty ?? <EmptyState />}
+                <td colSpan={span} className="px-6 py-12">
+                  {emptyNode}
                 </td>
               </tr>
             ) : (
-              visibleRows.map((row, index) => {
-                const id = rowKey(row, index)
-                const isSelected = selection.has(id)
+              visible.map(({ row }, position) => {
+                const key = keys[position]
+                const isSelected = selected?.has(key) ?? false
                 return (
                   <tr
-                    key={id}
+                    key={key}
                     data-testid="data-table-row"
-                    aria-selected={selectable ? isSelected : undefined}
-                    onClick={onRowClick ? () => onRowClick(row) : undefined}
+                    /* A click on a control inside the row is that control's
+                     * click: a link in a cell must not also open the row, or
+                     * the row's destination would replace the link's. */
+                    onClick={
+                      onRowClick
+                        ? (event: React.MouseEvent<HTMLTableRowElement>) => {
+                            const target = event.target as HTMLElement | null
+                            if (target?.closest('a, button, input, select, textarea, [role="button"]')) return
+                            onRowClick(row)
+                          }
+                        : undefined
+                    }
                     onKeyDown={
                       onRowClick
-                        ? (event) => {
+                        ? (event: KeyboardEvent<HTMLTableRowElement>) => {
+                            // Only the row's own keys: Enter on a button or a
+                            // checkbox inside the row belongs to that control.
+                            if (event.target !== event.currentTarget) return
                             if (event.key === 'Enter' || event.key === ' ') {
                               event.preventDefault()
                               onRowClick(row)
@@ -427,43 +447,47 @@ export function DataTable<TRow>({
                         : undefined
                     }
                     tabIndex={onRowClick ? 0 : undefined}
-                    role={onRowClick ? 'button' : undefined}
+                    // Not `role="button"`: an Actions column's real `<button>`s
+                    // sit inside this row, and a widget role (button, link, …)
+                    // may not contain another interactive widget — axe's
+                    // `nested-interactive` rule, and screen readers disagree on
+                    // what happens when it does. `role="row"` is what a `<tr>`
+                    // already is implicitly; naming it keeps `tabIndex` and the
+                    // key handler above meaningful to assistive tech without
+                    // claiming a role that conflicts with its own children.
+                    role={onRowClick ? 'row' : undefined}
                     className={cn(
-                      rowHeight,
-                      'transition-colors duration-150',
-                      isSelected && 'bg-tint-blue',
+                      'transition-colors duration-200 hover:bg-row-hover motion-reduce:transition-none',
+                      isSelected && 'bg-blue-tint hover:bg-blue-tint',
                       onRowClick &&
-                        'cursor-pointer hover:bg-salis-blue/[.04] focus-visible:bg-salis-blue/[.08] focus-visible:outline-none'
+                        'cursor-pointer focus-visible:bg-row-hover focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-salis-blue'
                     )}
                   >
-                    {selectable ? (
+                    {selection ? (
                       <td
-                        className={cn('border-b border-border px-3 align-middle', cellPad)}
+                        className="border-b border-border py-1 ps-4"
                         onClick={(event) => event.stopPropagation()}
-                        onKeyDown={(event) => event.stopPropagation()}
                       >
                         <SelectBox
                           checked={isSelected}
-                          onChange={() => toggleRow(id)}
-                          label={t('Select row')}
+                          onChange={() => setSelected(key, !isSelected)}
+                          label={`${t('Select')} ${key}`}
                         />
                       </td>
                     ) : null}
-                    {columns.map((column) => (
+                    {columns.map((column, columnIndex) => (
                       <td
-                        key={columnKey(column)}
-                        dir={column.code || column.numeric ? 'ltr' : undefined}
+                        key={column.key ?? `${column.header}-${columnIndex}`}
+                        dir={column.code ? 'ltr' : undefined}
                         className={cn(
-                          'border-b border-border px-6 align-middle',
-                          cellPad,
+                          'border-b border-border px-3 align-middle first:ps-6 last:pe-6',
+                          density === 'compact' ? 'h-11 py-2' : 'h-14 py-3',
+                          alignOf(column) === 'end' && 'text-end',
                           column.code && 'font-mono text-[13px]',
-                          column.numeric && 'font-mono text-[13px] tabular-nums',
-                          (column.numeric || column.align === 'end') && 'text-end',
-                          column.align === 'center' && 'text-center',
                           column.className
                         )}
                       >
-                        {column.cell(row)}
+                        {renderCell(column, row, t)}
                       </td>
                     ))}
                   </tr>
@@ -472,93 +496,180 @@ export function DataTable<TRow>({
             )}
           </tbody>
         </table>
-      </div>
-      {pager ? <Pagination {...pager} className="px-6 py-3.5" /> : null}
+      </ScrollRegion>
+      {pageProps ? (
+        <Pagination {...pageProps} className="border-t border-border px-6 py-4" />
+      ) : null}
       {footer}
     </Card>
   )
 }
 
-function SkeletonRows({ columns, padding }: { columns: number; padding: string }) {
+function alignOf<TRow>(column: Column<TRow>): 'start' | 'end' {
+  return column.align ?? (column.numeric || column.kind === 'money' ? 'end' : 'start')
+}
+
+/** Arabic over its English in an Arabic session; one line otherwise, and one
+ *  line for a header that has no translation (a branch name is record data).
+ *
+ *  The English line is `translate="no"` — it is English on purpose, and a
+ *  page translator turning it Arabic would print the header twice — and
+ *  `aria-hidden`: the header's accessible name stays the
+ *  reading language's word, which is what a screen reader in that language
+ *  should say and what the screens' tests look headers up by. */
+function HeaderLabel({ label, source }: { label: string; source: string }) {
+  const { rtl } = usePreferences()
+  const english = rtl && label !== source
+  return (
+    <span className="flex flex-col leading-5">
+      <span>{label}</span>
+      {english ? (
+        <span lang="en" translate="no" aria-hidden="true" className="text-xs font-normal leading-4 text-muted">
+          {source}
+        </span>
+      ) : null}
+    </span>
+  )
+}
+
+function SortIcon({ direction }: { direction?: SortDirection }) {
+  const path =
+    direction === 'ascending'
+      ? 'M12 19V5 M5 12l7-7 7 7'
+      : direction === 'descending'
+        ? 'M12 5v14 M19 12l-7 7-7-7'
+        : 'M8 9l4-4 4 4 M16 15l-4 4-4-4'
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={cn('flex-shrink-0', direction ? 'text-link' : 'text-muted')}
+    >
+      <path d={path} />
+    </svg>
+  )
+}
+
+/** A 44px hit area around an 18px checkbox. */
+function SelectBox({
+  checked,
+  indeterminate,
+  onChange,
+  label,
+}: {
+  checked: boolean
+  indeterminate?: boolean
+  onChange: () => void
+  label: string
+}) {
+  return (
+    <label className="flex h-11 w-11 cursor-pointer items-center justify-center">
+      <input
+        type="checkbox"
+        checked={checked}
+        ref={(element) => {
+          if (element) element.indeterminate = Boolean(indeterminate)
+        }}
+        onChange={onChange}
+        aria-label={label}
+        className="m-0 h-[18px] w-[18px] cursor-pointer accent-salis-blue"
+      />
+    </label>
+  )
+}
+
+function TableEmpty({ state }: { state: TableEmptyState }) {
+  const { t } = usePreferences()
+  return (
+    <div role="status">
+      <EmptyState
+        icon="Search"
+        title={state.title}
+        description={state.description}
+        action={
+          state.onClearFilters ? (
+            <Button variant="secondary" className="min-h-11" onClick={state.onClearFilters}>
+              {t('Clear filters')}
+            </Button>
+          ) : undefined
+        }
+      />
+    </div>
+  )
+}
+
+/** Missing values sort last in ascending order; strings collate in the
+ *  session's language with digit runs compared as numbers. */
+function compareValues(a: SortValue, b: SortValue, language: string): number {
+  if (a == null && b == null) return 0
+  if (a == null) return 1
+  if (b == null) return -1
+  if (typeof a === 'boolean' && typeof b === 'boolean') return Number(a) - Number(b)
+  if (typeof a === 'string' || typeof b === 'string' || typeof a === 'boolean' || typeof b === 'boolean') {
+    return String(a).localeCompare(String(b), language, { numeric: true, sensitivity: 'base' })
+  }
+  return a < b ? -1 : a > b ? 1 : 0
+}
+
+/** A bare value renders by the column's `kind`; a node renders as given.
+ *
+ *  A bare string is usually a value a reader should see in their language — a
+ *  status ("unpaid"), a category, a date ("Jul 15, 2026"), a quantity ("85
+ *  tons") — so it goes through `t()`, which knows all four. Record data (a
+ *  name, a plate) simply has no entry and passes through. A `code`, `id` or
+ *  `plate` column is an identifier and is never looked up. */
+function renderCell<TRow>(column: Column<TRow>, row: TRow, t: (source: string) => string): ReactNode {
+  const value = column.cell(row)
+  if (typeof value === 'bigint') {
+    return column.kind === 'money' ? <Money halalas={value} /> : String(value)
+  }
+  switch (column.kind) {
+    case 'id':
+      return typeof value === 'string' ? <MonoId id={value} to={column.to?.(row)} /> : value
+    case 'plate':
+      return typeof value === 'string' ? <PlateTag plate={value} /> : value
+    case 'money':
+      if (typeof value === 'number') return <Money halalas={value} className="font-semibold" />
+      return typeof value === 'string' ? (
+        <span dir="ltr" className="font-mono font-semibold">
+          {value}
+        </span>
+      ) : (
+        value
+      )
+    case 'status':
+      return typeof value === 'string' ? (
+        <StatusChip tone={statusTone(value)}>{t(value)}</StatusChip>
+      ) : (
+        value
+      )
+    case 'date':
+      return typeof value === 'string' ? <span className="whitespace-nowrap">{t(value)}</span> : value
+    default:
+      return !column.code && typeof value === 'string' ? t(value) : value
+  }
+}
+
+function SkeletonRows({ columns }: { columns: number }) {
   return (
     <>
       {Array.from({ length: 5 }, (_, row) => (
         <tr key={row}>
           {Array.from({ length: columns }, (_, column) => (
-            <td key={column} className={cn('border-b border-border px-6', padding)}>
+            <td key={column} className="border-b border-border px-6 py-3">
               <Skeleton />
             </td>
           ))}
         </tr>
       ))}
     </>
-  )
-}
-
-function SelectBox({
-  checked,
-  indeterminate,
-  onChange,
-  label,
-  className,
-}: {
-  checked: boolean
-  indeterminate?: boolean
-  onChange: () => void
-  label: string
-  className?: string
-}) {
-  return (
-    <input
-      type="checkbox"
-      checked={checked}
-      ref={(node) => {
-        if (node) node.indeterminate = Boolean(indeterminate)
-      }}
-      onChange={onChange}
-      aria-label={label}
-      className={cn(
-        'h-4 w-4 cursor-pointer rounded border-border accent-[var(--salis-blue)]',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2',
-        className
-      )}
-    />
-  )
-}
-
-/** Comfortable / compact switch for a table toolbar. Writes the session
- *  preference, so every table follows. */
-export function DensityToggle({ className }: { className?: string }) {
-  const { t, density, setDensity } = usePreferences()
-  const options: { value: Density; label: string; icon: string }[] = [
-    { value: 'comfortable', label: 'Comfortable', icon: 'Rows3' },
-    { value: 'compact', label: 'Compact', icon: 'LayoutList' },
-  ]
-  return (
-    <div
-      role="group"
-      aria-label={t('Density')}
-      className={cn('inline-flex rounded border border-border bg-inset p-0.5', className)}
-    >
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={density === option.value}
-          aria-label={t(option.label)}
-          onClick={() => setDensity(option.value)}
-          className={cn(
-            'inline-flex h-8 w-9 cursor-pointer items-center justify-center rounded border-none transition-colors',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue',
-            density === option.value
-              ? 'bg-card text-salis-blue shadow-sm'
-              : 'bg-transparent text-muted hover:text-heading'
-          )}
-        >
-          <Icon name={option.icon} size={15} />
-        </button>
-      ))}
-    </div>
   )
 }
 

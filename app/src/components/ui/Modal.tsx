@@ -10,8 +10,8 @@ import {
   type ReactNode,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { pushBackHandler } from '@/lib/back-stack'
 import { cn } from '@/lib/cn'
-import { cycleFocus, focusableWithin } from '@/lib/focusTrap'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Button } from './Button'
@@ -44,11 +44,17 @@ const VARIANTS: Record<ModalVariant, { width: string; layout: ModalLayout }> = {
   capture: { width: 'max-w-[440px]', layout: 'panel' },
 }
 
-/** Solid Action Orange, overriding the primary button's brand gradient. For
- *  deletes, deactivations and anything else that cannot be undone — the design
- *  reserves this treatment for exactly those, and never uses red. */
+/** Solid Action Orange ink for a confirm button that cannot be undone, for
+ *  the call sites that style a `primary` button by class. New code uses
+ *  `<Button variant="destructive">`, which is the same treatment. The ink
+ *  shade, because white on the bright fill is 2.8:1; hover darkens it further
+ *  rather than lightening it back below AA. Never red. */
 export const DESTRUCTIVE_BUTTON =
-  'bg-none bg-salis-orange shadow-none hover:bg-none hover:bg-salis-orange-hover hover:shadow-none'
+  'bg-none bg-salis-orange-ink text-white shadow-none hover:bg-none hover:bg-salis-orange-ink hover:brightness-90 hover:shadow-none'
+
+const FOCUSABLE =
+  'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),' +
+  'select:not([disabled]),[tabindex]:not([tabindex="-1"])'
 
 /** Every open dialog, oldest last. Escape and the focus trap read the tail:
  *  a confirmation raised from inside a form dialog must close itself and leave
@@ -66,15 +72,19 @@ export interface ModalProps {
   variant?: ModalVariant
   /** Overrides the family's default layout. */
   layout?: ModalLayout
-  /** lucide name for the header chip (panel) or the medallion (centred). */
+  /** lucide name for the header chip (panel layout). The centred
+   *  confirmation draws no medallion, per the "Screen states" board. */
   icon?: string
+  /** A record ID shown after the title in mono, left to right — the
+   *  board's «إلغاء بطاقة العمل JC-26-04185؟». Data, so never translated. */
+  subject?: string
   /** One or two lines under the title. Also becomes `aria-describedby`. */
   description?: ReactNode
   /** Trailing detail beside the title, e.g. the design's "5 selected". */
   meta?: ReactNode
   /** Buttons for the footer bar. Omit for a dialog that closes from its body. */
   footer?: ReactNode
-  /** Orange medallion and orange framing — see `DESTRUCTIVE_BUTTON`. */
+  /** Orange framing for the panel header chip — see `DESTRUCTIVE_BUTTON`. */
   destructive?: boolean
   /** `false` blocks Escape, the backdrop and the close button, for a dialog the
    *  user has to answer. Defaults to `true`. */
@@ -85,8 +95,6 @@ export interface ModalProps {
   sheet?: 'full' | 'bottom'
   children?: ReactNode
   className?: string
-  /** Hook for tests; rendered as `data-testid`. Defaults to `modal`. */
-  testId?: string
 }
 
 export function Modal({
@@ -96,6 +104,7 @@ export function Modal({
   variant = 'crud',
   layout,
   icon,
+  subject,
   description,
   meta,
   footer,
@@ -104,7 +113,6 @@ export function Modal({
   sheet,
   children,
   className,
-  testId = 'modal',
 }: ModalProps) {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
@@ -129,6 +137,16 @@ export function Modal({
     }
   }, [open])
 
+  /* Android's back button gets the same answer Escape does. A dialog that
+   * cannot be dismissed still registers: it is the top layer, and the point is
+   * that back does not navigate out from under it. */
+  useEffect(() => {
+    if (!open) return
+    return pushBackHandler(() => {
+      if (dismissible) onClose()
+    })
+  }, [open, dismissible, onClose])
+
   // The page behind must not scroll under the dialog. Counted, so closing a
   // nested confirmation doesn't hand scrolling back to the form still open.
   useEffect(() => {
@@ -150,7 +168,7 @@ export function Modal({
     const opener = document.activeElement
     restoreTo.current = opener instanceof HTMLElement ? opener : null
     const panel = panelRef.current
-    const first = panel ? focusableWithin(panel)[0] : undefined
+    const first = panel?.querySelector<HTMLElement>(FOCUSABLE)
     ;(first ?? panel)?.focus()
     return () => {
       const target = restoreTo.current
@@ -170,8 +188,32 @@ export function Modal({
         onClose()
         return
       }
+      if (event.key !== 'Tab') return
+
       const panel = panelRef.current
-      if (panel) cycleFocus(panel, event)
+      if (!panel) return
+      // Deliberately no `offsetParent` visibility filter: the panel is inside a
+      // fixed overlay, where that property is unreliable, and dropping every
+      // candidate would leave the trap with nothing to cycle through.
+      const focusable = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+        (element) => !element.closest('[aria-hidden="true"]')
+      )
+      if (!focusable.length) {
+        event.preventDefault()
+        panel.focus()
+        return
+      }
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      const active = document.activeElement
+      const outside = !panel.contains(active)
+      if (event.shiftKey && (active === first || outside)) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && (active === last || outside)) {
+        event.preventDefault()
+        first.focus()
+      }
     }
     // Capture, so a dialog closes even when the focused control stops the event.
     document.addEventListener('keydown', onKeyDown, true)
@@ -180,18 +222,18 @@ export function Modal({
 
   if (!open) return null
 
-  const heading = t(title)
-  const medallion = (
-    <span
-      className={cn(
-        'flex rounded-full p-3.5',
-        destructive
-          ? 'bg-tint-orange text-salis-orange'
-          : 'bg-salis-blue/[.09] text-salis-blue'
-      )}
-    >
-      <Icon name={icon ?? (destructive ? 'AlertTriangle' : 'Info')} size={28} />
-    </span>
+  const heading = (
+    <>
+      {t(title)}
+      {subject ? (
+        <>
+          {' '}
+          <span dir="ltr" className="font-mono">
+            {subject}
+          </span>
+        </>
+      ) : null}
+    </>
   )
 
   const closeButton = dismissible ? (
@@ -222,21 +264,21 @@ export function Modal({
       }}
     >
       <div
+      data-testid="modal"
         ref={panelRef}
         role="dialog"
-        data-testid={testId}
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          'relative flex min-h-0 w-full animate-fade-up flex-col border border-border bg-card shadow-lg outline-none',
+          'relative flex min-h-0 w-full animate-fade-up flex-col border border-border bg-card outline-none',
           'motion-reduce:animate-none',
           isMobile
             ? resolvedSheet === 'full'
-              ? 'h-full rounded-none'
-              : 'max-h-[92vh] rounded-t-2xl'
-            : cn('max-h-[85vh] rounded-2xl', shape.width),
+              ? 'h-full rounded-none pt-safe-top pb-safe-bottom'
+              : 'max-h-[calc(var(--vh-full)*0.92)] rounded-t-2xl pb-safe-bottom'
+            : cn('max-h-[calc(var(--vh-full)*0.85)] rounded-2xl', shape.width),
           className
         )}
       >
@@ -247,8 +289,8 @@ export function Modal({
                 className={cn(
                   'flex flex-shrink-0 rounded-lg p-1.5',
                   destructive
-                    ? 'bg-tint-orange text-salis-orange'
-                    : 'bg-salis-blue/[.08] text-salis-blue'
+                    ? 'bg-orange-tint text-orange-ink'
+                    : 'bg-blue-tint text-blue-ink'
                 )}
               >
                 <Icon name={icon} size={16} />
@@ -267,7 +309,7 @@ export function Modal({
           className={cn(
             'min-h-0 flex-1 overflow-y-auto',
             resolvedLayout === 'centred'
-              ? 'flex flex-col items-center gap-3.5 p-6 text-center'
+              ? 'flex flex-col items-start gap-2 p-6 pe-14 text-start'
               : 'flex flex-col gap-3.5 p-5'
           )}
         >
@@ -279,12 +321,11 @@ export function Modal({
               {closeButton ? (
                 <span className="absolute top-3 end-3">{closeButton}</span>
               ) : null}
-              {medallion}
-              <h2 id={titleId} className="text-lg font-bold text-heading">
+              <h2 id={titleId} className="m-0 text-base font-bold text-salis-navy dark:text-heading">
                 {heading}
               </h2>
               {description ? (
-                <p id={descriptionId} className="max-w-[320px] text-sm text-muted">
+                <p id={descriptionId} className="m-0 text-sm text-muted">
                   {description}
                 </p>
               ) : null}
@@ -300,8 +341,10 @@ export function Modal({
         {footer ? (
           <div
             className={cn(
-              'flex flex-shrink-0 flex-wrap items-center gap-2.5 border-t border-border px-5 py-3.5',
-              resolvedLayout === 'centred' ? 'justify-center' : 'justify-end'
+              'flex flex-shrink-0 flex-wrap items-center gap-2.5',
+              // The confirmation's actions sit start-aligned under its text,
+              // the consequential one first (board §8).
+              resolvedLayout === 'centred' ? 'justify-start px-6 pb-6' : 'justify-end border-t border-border px-5 py-3.5'
             )}
           >
             {footer}
@@ -319,11 +362,17 @@ export function Modal({
 export interface ConfirmRequest {
   title: string
   description?: string
-  /** lucide name for the medallion. Defaults by `destructive`. */
+  /** Kept for callers that pass one; the centred confirmation draws no
+   *  medallion. */
   icon?: string
+  /** Record ID shown after the title in mono, e.g. `JC-26-04185`. */
+  subject?: string
   confirmLabel?: string
+  /** Defaults to «رجوع · Keep it» for a destructive confirmation — the
+   *  board's wording, which says what the safe answer *keeps* — and to
+   *  "Cancel" otherwise. */
   cancelLabel?: string
-  /** Orange medallion and orange confirm — deletes and deactivations. */
+  /** Orange-ink confirm — deletes, cancellations, deactivations. */
   destructive?: boolean
   variant?: ModalVariant
 }
@@ -411,18 +460,19 @@ function ConfirmDialog({
       title={request.title}
       description={request.description ? t(request.description) : undefined}
       icon={request.icon}
+      subject={request.subject}
       destructive={request.destructive}
       footer={
         <>
-          <Button variant="subtle" size="lg" onClick={() => onSettle(false)}>
-            {t(request.cancelLabel ?? 'Cancel')}
-          </Button>
           <Button
-            size="lg"
+            variant={request.destructive ? 'destructive' : 'primary'}
+            className="min-h-11"
             onClick={() => onSettle(true)}
-            className={request.destructive ? DESTRUCTIVE_BUTTON : undefined}
           >
             {t(request.confirmLabel ?? 'Confirm')}
+          </Button>
+          <Button variant="secondary" className="min-h-11" onClick={() => onSettle(false)}>
+            {request.cancelLabel ? t(request.cancelLabel) : request.destructive ? t('Keep it') : t('Cancel')}
           </Button>
         </>
       }
