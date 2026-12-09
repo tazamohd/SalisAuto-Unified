@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -3742,8 +3742,8 @@
     {
       "path": "I18N_RTL.md",
       "section": "(root)",
-      "bytes": 14363,
-      "lines": 314,
+      "bytes": 14434,
+      "lines": 315,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
