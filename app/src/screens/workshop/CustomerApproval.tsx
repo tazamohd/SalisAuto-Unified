@@ -492,7 +492,10 @@ export function CustomerApproval() {
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2 rounded-lg bg-blue-tint p-2.5 text-xs font-semibold text-blue-ink">
             <Icon name="CheckCircle" size={14} className="flex-shrink-0" />
-            <span>{t(customerSigned ? 'This estimate has already been signed by the customer.' : 'Signed and authorised')}</span>
+            {/* Whoever just signed on this screen sees the confirmation, even
+             *  after the refetch brings back `customerSignedAt`; only a visit
+             *  to an estimate signed earlier reads "already signed". */}
+            <span>{t(otp.kind === 'verified' ? 'Signed and authorised' : 'This estimate has already been signed by the customer.')}</span>
           </div>
           <SignatureRecord estimate={estimate ?? {}} className="flex flex-col gap-1 text-xs" />
           <p className="m-0 text-xs leading-relaxed text-muted">
