@@ -48,6 +48,9 @@ async function fillForm(page: import('@playwright/test').Page, marker: string) {
   await page.getByRole('textbox', { name: 'Preferred Date', exact: true }).fill('2026-12-15')
   await page.getByRole('combobox', { name: 'Preferred Time' }).selectOption({ label: 'Morning' })
   await page.getByRole('textbox', { name: 'Message', exact: true }).fill(`Browser evidence marker ${marker}.`)
+  /* The agreement to be contacted: the server refuses a submission without
+   * it, so the live path has to tick it like a visitor would. */
+  await page.getByRole('checkbox', { name: /agree to be contacted/i }).check()
 }
 
 const leadPosts = (page: import('@playwright/test').Page) => {

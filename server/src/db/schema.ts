@@ -2822,11 +2822,35 @@ export const publicLeads = pgTable(
     company: varchar('company', { length: 200 }),
     message: text('message'),
     source: varchar('source', { length: 64 }),
-    /** Intake triage status; a later tranche promotes an accepted one into the
-     *  CRM `leads` pipeline. */
+    /** Intake triage status: `new` until the row is promoted into the CRM
+     *  `leads` pipeline, then `promoted`. */
     status: varchar('status', { length: 16 }).notNull().default('new'),
+    /** The visitor agreed to be contacted about this request (CAP-WEBSITE).
+     *
+     *  The evidence of consent, kept on the row rather than in the request
+     *  log: a marketing contact may only be worked once the agreement is on
+     *  the record, and the promotion into the CRM pipeline is gated on it. */
+    consentGiven: boolean('consent_given').notNull().default(false),
+    /** When the agreement was given (server clock, timestamptz). */
+    consentAt: timestamp('consent_at', { withTimezone: true }),
+    /** The policy the visitor agreed to — the version the form showed. */
+    consentPolicy: varchar('consent_policy', { length: 64 }),
+    /** The CRM lead this intake was promoted into (CAP-WEBSITE).
+     *
+     *  Set once and never twice: its presence is what makes a replayed
+     *  promotion a no-op that returns the same lead, exactly as
+     *  `leads.converted_opportunity_id` does for the lead→opportunity
+     *  conversion. */
+    promotedLeadId: varchar('promoted_lead_id', { length: ULID_LENGTH }),
+    /** When the promotion happened. */
+    promotedAt: timestamp('promoted_at', { withTimezone: true }),
   },
-  (t) => ({ byOrg: index('public_leads_org_idx').on(t.orgId, t.status) }),
+  (t) => ({
+    byOrg: index('public_leads_org_idx').on(t.orgId, t.status),
+    /** One CRM lead per intake, enforced by the database rather than by the
+     *  route's good manners. */
+    byPromotedLead: index('public_leads_promoted_lead_idx').on(t.promotedLeadId),
+  }),
 )
 
 /** Customer feedback (F-027). A rating and optional comment against a job card

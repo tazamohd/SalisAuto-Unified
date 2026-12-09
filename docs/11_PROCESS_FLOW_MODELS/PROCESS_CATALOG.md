@@ -1,4 +1,4 @@
-**Status:** NORMATIVE · **Owner:** Process architect · **Last reviewed:** 2026-12-08 against `otpcode` 89589226ba (PRC-018 now carries the purchase-order send step)
+**Status:** NORMATIVE · **Owner:** Process architect · **Last reviewed:** 2026-12-08 against `otpcode` 89589226ba (PRC-018 carries the purchase-order send step; PRC-002 records the visitor's consent and PRC-027 is the public-lead promotion)
 
 # Process catalogue
 
@@ -71,12 +71,12 @@ This file catalogues the material business processes SALIS AUTO actually perform
 
 | Field | Content |
 | --- | --- |
-| Purpose | Accept a marketing contact-form submission from an anonymous visitor without exposing any tenant. |
+| Purpose | Accept a marketing contact-form submission from an anonymous visitor without exposing any tenant, and record the visitor's agreement to be contacted. |
 | Owner role | callcenter |
 | Actors | Website visitor |
 | Trigger | Visitor submits the site contact form |
 | Preconditions | `PUBLIC_LEAD_ORG_ID` is configured on the server |
-| Main flow | 1. `POST /api/v1/public/leads` — listed in `PUBLIC_PATHS` in `server/src/app.ts`, so no token is required. 2. Body parsed by the strict `publicLeadCreate` schema; unknown keys are refused. 3. A synthetic principal carrying the configured org writes one `public_leads` row under RLS. 4. `writeAudit` records `create` on `public_lead` with the contact details as the business record. 5. Answers 202 with a bare acknowledgement. |
+| Main flow | 1. `POST /api/v1/public/leads` — listed in `PUBLIC_PATHS` in `server/src/app.ts`, so no token is required. 2. Body parsed by the strict `publicLeadCreate` schema; unknown keys are refused, and `consent` must be the literal `true` — a missing key, `false` and the string `'true'` are each refused. 3. A synthetic principal carrying the configured org writes one `public_leads` row under RLS, with the agreement on the row (`consent_given`, `consent_at`, `consent_policy` — the policy is stamped by the server, never taken from the body). 4. `writeAudit` records `create` on `public_lead` with the contact details as the business record. 5. Answers 202 with a bare acknowledgement. |
 | Alternative flow | None |
 | Exceptions | Schema failure answers 400 with schema text, never an echo of what the visitor typed. Over the per-IP budget answers 429. |
 | Business rules applied | None |
@@ -86,8 +86,8 @@ This file catalogues the material business processes SALIS AUTO actually perform
 | Inventory impact | None |
 | Audit events | `create` on `public_lead` |
 | Systems and APIs | `POST /api/v1/public/leads` |
-| Evidence | `server/src/routes/public.ts`, `server/src/app.ts` |
-| Known gaps | Nothing promotes a `public_leads` row into `leads`. NOT IMPLEMENTED — no endpoint exists that converts a public lead into a CRM lead, so PRC-003 cannot consume the output of this process. |
+| Evidence | `server/src/routes/public.ts`, `packages/contract/src/entities/public.ts`, `server/src/app.ts` |
+| Known gaps | None for capture. The intake is read and triaged by PRC-027, which promotes a consented lead into the CRM `leads` pipeline; before it, the row was written by this process and read by nothing at all. |
 
 ## PRC-003 — Lead conversion to opportunity
 
@@ -616,6 +616,30 @@ This file catalogues the material business processes SALIS AUTO actually perform
 | Systems and APIs | `GET /api/v1/{collection}/export`, one per collection in `project-control/API_REGISTRY.json` |
 | Evidence | `project-control/API_REGISTRY.json`, `server/src/routes/collections.ts`, `server/src/security/permissions.ts` |
 | Known gaps | Bulk egress of an entire collection is not audited. An operator cannot answer who exported the customer list and when from the audit log. |
+
+---
+
+## PRC-027 — Public lead triage and promotion
+
+| Field | Content |
+| --- | --- |
+| Purpose | Let the sales desk read the marketing intake and turn a triaged lead into a row of the CRM pipeline — once, in the right tenant, with a record of who did it. |
+| Owner role | callcenter |
+| Actors | callcenter, advisor, manager, owner — every role holding `crm:c` and `crm:e` |
+| Trigger | A lead in the marketing intake is judged worth working |
+| Preconditions | The intake row exists and carries the visitor's recorded consent (`consent_given`) |
+| Main flow | 1. `GET /api/v1/crm/public-leads` and `GET /api/v1/crm/public-leads/:id` — `requirePermission(principal, 'crm', 'v')`. The read runs inside the caller's tenant transaction, so row-level security decides which rows exist: another tenant's lead is 404, never 403. 2. `POST /api/v1/crm/public-leads/:id/promote` — `requirePermission` checks `crm:c` and `crm:e` before the body is read. 3. The intake row is locked `FOR UPDATE`, so two concurrent promotions cannot both pass the "not yet promoted" check. 4. If `promoted_lead_id` is already set, the CRM lead it names is returned with 200 and `alreadyPromoted: true` — the promotion is idempotent, not a 409. 5. Otherwise a `leads` row is inserted in the **intake's own organization**, carrying the visitor's name, company and source, with `value_halalas` 0 and stage `new`. 6. The intake moves to status `promoted` with `promoted_lead_id` and `promoted_at` set. 7. `writeAudit` records `transition` on `public_lead`, filed under the organization that owns the intake. 8. Answers 201 with the CRM lead. |
+| Alternative flow | An already-promoted intake returns the same CRM lead, 200. |
+| Exceptions | Missing lead 404 under RLS, so a cross-tenant id is indistinguishable from a non-existent one. A role that may read the pipeline but not write to it answers 403. An intake with no recorded consent answers 422 (`rule_violated`) and is not promoted — a marketing contact may only be worked once the agreement is on the record. |
+| Business rules applied | None from `BUSINESS_RULES.json`; the controls are the grants, RLS and the consent recorded on the row |
+| Approvals and SOD | None |
+| Outputs | One `leads` row at stage `new`; the intake at status `promoted` |
+| Financial impact | Pipeline value only — a promoted lead carries `value_halalas` 0, because no visitor types a number. No ledger entry. |
+| Inventory impact | None |
+| Audit events | `transition` on `public_lead` |
+| Systems and APIs | `GET /api/v1/crm/public-leads`, `GET /api/v1/crm/public-leads/:id`, `POST /api/v1/crm/public-leads/:id/promote` |
+| Evidence | `server/src/routes/public-leads.ts`, `server/src/routes/public.ts`, `server/drizzle/0176_public_leads_consent_promotion.sql`, `server/tests/public-leads-promotion.test.ts` |
+| Known gaps | No screen lists the intake: the read path is an API, and the promotion is done through it. The CRM `leads` table carries no contact column, so the visitor's email, phone and message stay on the intake row and are read through `GET /api/v1/crm/public-leads/:id` rather than from the pipeline row. |
 
 ---
 

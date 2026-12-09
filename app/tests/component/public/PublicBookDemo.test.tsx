@@ -73,7 +73,9 @@ describe('PublicBookDemo on a phone (390px)', () => {
     setViewportWidth(390)
     renderScreen(PublicBookDemo, { language: 'ar' })
     fireEvent.submit(screen.getByRole('form', { name: arabic('Book a demo form') }))
-    for (const source of Object.values(validateBookDemo({ name: '', email: '', company: '', date: '', time: '' }))) {
+    for (const source of Object.values(
+      validateBookDemo({ name: '', email: '', company: '', date: '', time: '', consent: false }),
+    )) {
       expect(arabic(source)).not.toBe(source)
       expect(screen.getAllByText(arabic(source)).length).toBeGreaterThan(0)
     }
@@ -104,6 +106,7 @@ describe('PublicBookDemo on a phone (390px)', () => {
 
     await user.clear(screen.getByLabelText('Phone'))
     await user.type(screen.getByLabelText('Phone'), '055 210 4471')
+    await user.click(screen.getByRole('checkbox', { name: /agree to be contacted/i }))
     await user.click(screen.getByRole('button', { name: 'Book Demo' }))
     expect(screen.getByRole('alert')).toHaveTextContent('We could not send your request.')
   })
@@ -129,7 +132,31 @@ describe('Saudi phone format', () => {
 
   it('stays optional on the form', () => {
     expect(
-      validateBookDemo({ name: 'A', email: 'a@b.co', company: 'Acme', date: '2026-12-01', time: 'Morning', phone: '' })
+      validateBookDemo({
+        name: 'A',
+        email: 'a@b.co',
+        company: 'Acme',
+        date: '2026-12-01',
+        time: 'Morning',
+        phone: '',
+        consent: true,
+      })
     ).toEqual({})
+  })
+
+  it('refuses a booking that never gave consent', () => {
+    expect(
+      validateBookDemo({
+        name: 'A',
+        email: 'a@b.co',
+        company: 'Acme',
+        date: '2026-12-01',
+        time: 'Morning',
+        phone: '',
+        consent: false,
+      }),
+    ).toEqual({
+      consent: 'Please confirm you agree to be contacted about this request.',
+    })
   })
 })

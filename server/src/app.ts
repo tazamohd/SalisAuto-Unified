@@ -88,6 +88,7 @@ import { registerVehicleCostRoutes } from './routes/vehicle-costs'
 /* ── MM-04: fuel log writes and reconciliation ── */
 import { registerFuelLogRoutes } from './routes/fuel-logs'
 import { registerPublicRoutes } from './routes/public'
+import { registerPublicLeadRoutes } from './routes/public-leads'
 import { registerWorkshopRoutes } from './routes/workshop'
 /* ── CC-03: the technician answers an assignment ── */
 import { registerJobAssignmentRoutes } from './routes/job-assignment'
@@ -1241,6 +1242,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerReceivablesRoutes(api, { db: deps.db })
       /* ── end F2-09 ── */
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
+      /* CAP-WEBSITE: the staff side of the public intake — read it, and
+       * promote a triaged lead into the CRM pipeline. */
+      registerPublicLeadRoutes(api, { db: deps.db })
       // ── BLK-013 wave 2 · pack AH1 ──
       registerCustomerAppRoutes(api, {
         db: deps.db,
