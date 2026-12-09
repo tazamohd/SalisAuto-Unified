@@ -415,6 +415,11 @@ function MobileLayout({
             </p>
           </div>
         </Card>
+        {job.complaint ? (
+          <Card dense>
+            <VisitReason job={job} />
+          </Card>
+        ) : null}
 
         {/* The board's two quick stats, now both real: the creation stamp and
             CC-08's live finish estimate. */}
@@ -473,6 +478,21 @@ function MobileLayout({
 
 /* ------------------------------------------------------------------ panels */
 
+/** What the car came in for, in words: the service booked and the customer's
+ *  own note from the booking, or what the counter typed. Shown as written —
+ *  line breaks kept — and only when there is some. The same block on the
+ *  desktop panel and the phone card, so the technician reads it on either. */
+function VisitReason({ job }: { job: JobRow }) {
+  const { t } = usePreferences()
+  if (!job.complaint) return null
+  return (
+    <div className="min-w-0">
+      <span className="text-xs text-muted">{t('Reason for visit')}</span>
+      <p className="m-0 mt-0.5 whitespace-pre-line break-words text-sm text-heading">{job.complaint}</p>
+    </div>
+  )
+}
+
 function CustomerPanel({
   job,
   customer,
@@ -526,6 +546,8 @@ function CustomerPanel({
             the VIN, which the vehicle record really holds. */}
         <Cell label="VIN" value={vehicle?.vin ?? NOT_RECORDED} code />
       </div>
+
+      <VisitReason job={job} />
     </Panel>
   )
 }

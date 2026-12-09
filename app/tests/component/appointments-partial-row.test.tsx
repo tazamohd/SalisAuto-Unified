@@ -28,6 +28,18 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
       error: null,
       refetch: () => undefined,
     }),
+    /* The list reads one server page (`useRegistryPage`) and the chips read
+     * a count per status; both come through the paged hook. */
+    usePagedCollection: (key: string) => {
+      const list = key === 'appointments' ? rows.appointments : []
+      return {
+        data: { rows: list, page: { page: 1, pageSize: 25, total: list.length, totalPages: 1 } },
+        isLoading: false,
+        isError: false,
+        error: null,
+        refetch: () => undefined,
+      }
+    },
   }
 })
 

@@ -10,7 +10,7 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-11-30 · 64 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-08 · 64 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -44,7 +44,7 @@
 | GET | `/api/v1/notification-preferences` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | PUT | `/api/v1/notification-preferences/:category` | — | token | — | — | 1 | `server/src/routes/push.ts` |
 | DELETE | `/api/v1/org-decisions/:key` | — | token | — | — | 2 | `server/src/routes/org-decisions.ts` |
-| PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):e | token | — | — | 12 | `server/src/routes/org-decisions.ts` |
+| PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):e | token | — | — | 13 | `server/src/routes/org-decisions.ts` |
 | GET | `/api/v1/org-settings/effective` | — | token | — | — | 1 | `server/src/routes/org-settings.ts` |
 | GET | `/api/v1/organization` | — | token | — | — | 5 | `server/src/routes/organization.ts` |
 | GET | `/api/v1/platform/audit` | — | token | — | — | 1 | `server/src/routes/platform.ts` |

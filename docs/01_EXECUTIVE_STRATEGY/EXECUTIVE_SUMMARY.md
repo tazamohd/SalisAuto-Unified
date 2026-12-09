@@ -1,6 +1,6 @@
 # Executive summary
 
-**Status:** NORMATIVE · **Owner:** Product owner · **Audience:** executives, sponsors, incoming team members, agents · **Last reviewed:** 2026-12-03 against `origin/main` 4bb887113
+**Status:** NORMATIVE · **Owner:** Product owner · **Audience:** executives, sponsors, incoming team members, agents · **Last reviewed:** 2026-12-09 against branch `claude/affectionate-clarke-2xajhj`
 
 If you read one document about SALIS AUTO, read this one. It answers what the product is, what state it is in, and what would have to be true before it ships.
 
@@ -45,6 +45,8 @@ The live figures are in [the documentation status](../00_DOCUMENT_CONTROL/DOCUME
 ## What is not done
 
 **All twenty-three golden paths now pass, on desktop and at phone width, and there is no open release blocker.** The last three failures — customer estimate approval, the customer portal and the kiosk — were fixed and recorded on 30 November, which closed BLK-013. Live status is in [golden paths](../10_SCENARIOS_USE_CASES/GOLDEN_PATHS.md).
+
+The two core MVP journeys now also run against real persisted data. They are the car owner from sign-up to a paid visit (GP-MVP-01) and the shop floor from booking to parts issue (GP-MVP-02). Both pass in the live lane, which uses a real API, Postgres and row-level security, on desktop and on a phone in Arabic. The walk found five product gaps and fixed them, and lists the rest. These runs were on a local live stack, not staging. See [Sprint 6 certification](../../project-control/mvp/SPRINT_6_GP_MVP_CERTIFICATION.md).
 
 What remains:
 

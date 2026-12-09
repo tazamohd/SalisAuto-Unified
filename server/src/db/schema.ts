@@ -1327,6 +1327,9 @@ export const appointments = pgTable(
     status: varchar('status', { length: 16 }).notNull().default('awaiting'),
     /** The series this booking is one date of, or null for a one-off (0088). */
     seriesId: varchar('series_id', { length: ULID_LENGTH }),
+    /** What the customer wrote for the workshop when booking (0178), carried
+     *  into the complaint of the job card the booking opens. */
+    customerNote: varchar('customer_note', { length: 500 }),
   },
   (t) => ({
     byDate: index('appointments_date_idx').on(t.orgId, t.branchId, t.scheduledDate),

@@ -20,6 +20,20 @@ import { cn } from '@/lib/cn'
 import { AppNotice, failureText } from './bits'
 import { useCustomerWork } from './work'
 
+/** The word for each job stage, as the customer reads it on their card. The
+ *  chip used to translate the raw stage value (`invoiced`, `repair`), which
+ *  has no Arabic entry, so an Arabic session showed the English code. */
+const STAGE_WORD: Readonly<Record<string, string>> = {
+  checkin: 'Check-In',
+  inspection: 'Inspection',
+  estimate: 'Estimate',
+  repair: 'Repair',
+  qc: 'Quality Check',
+  delivery: 'Delivery',
+  invoiced: 'Invoiced',
+  closed: 'Closed',
+}
+
 /** Customer app · work on my vehicles (Phase 7, customer side).
  *
  *  One card per open job, read from `GET /customer-app/work` — scoped to the
@@ -285,7 +299,7 @@ function WorkCard({ card }: { card: CustomerWorkCard }) {
           <div className="truncate text-sm font-semibold text-heading">{card.vehicleLabel}</div>
           <MonoId id={card.code} />
         </div>
-        <StatusChip tone={toneOf(card.stage)}>{t(card.stage)}</StatusChip>
+        <StatusChip tone={toneOf(card.stage)}>{t(STAGE_WORD[card.stage] ?? card.stage)}</StatusChip>
       </div>
       <StageProgressBar current={railIndexFor(card.stage) + 1} className="px-0" />
 

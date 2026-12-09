@@ -340,6 +340,7 @@ export function registerAppointmentSeriesRoutes(app: FastifyInstance, deps: Appo
             technicianId: body.technicianId ?? null,
             technicianName: body.technicianName ?? null,
             status: body.status,
+            customerNote: body.customerNote ?? null,
             seriesId,
             createdBy: principal.userId,
             updatedBy: principal.userId,

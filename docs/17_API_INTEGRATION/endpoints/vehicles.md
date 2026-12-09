@@ -10,7 +10,7 @@
 
 # API — vehicles
 
-**Status:** GENERATED · **Sources as of:** 2026-12-07 · 135 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-08 · 135 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -126,8 +126,8 @@
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | token | — | — | 1 | `server/src/routes/workshop-ops/vehicle-storage.ts` |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | token | — | — | 1 | `server/src/routes/workshop-ops/vehicle-storage.ts` |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | token | — | — | 1 | `server/src/routes/workshop-ops/vehicle-storage.ts` |
-| GET | `/api/v1/vehicles` | vehicles:? | token | `vehicles` | — | 23 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/vehicles` | vehicles:? | token | `vehicles` | — | 34 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/vehicles` | vehicles:? | token | `vehicles` | — | 24 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/vehicles` | vehicles:? | token | `vehicles` | — | 35 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:? | token | `vehicles` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/vehicles/:id` | vehicles:? | token | `vehicles` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:? | token | `vehicles` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

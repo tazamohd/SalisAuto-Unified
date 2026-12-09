@@ -50,7 +50,7 @@ measurable and the certification floor is no longer blocked on a broken runner.
 | 1 — Freeze MVP | **DONE** | Scope splits landed (`GAP-005`, `GAP-006`, `GAP-007` closed) and `MVP_FREEZE.md` written 2026-10-23: frozen capability set, evidence and OUT list for GP-MVP-01/02/03. A scope freeze only; owner approval of SA-MVP-SCOPE-001 is still PENDING and no release or pilot readiness is claimed. |
 | 2 — Domain ownership convergence | PENDING | Not started. Deliberately deferred behind `BLK-M01`. |
 | 3 — Minimum platform primitives | PENDING | Not started. `OrganizationVerification` depends on `EXT-006`; the provider interface itself does not. |
-| 4 — Core product certification | IN PROGRESS | Golden-path runner produces a report (23/23 passing); `RB-03`/`RB-13` PASS. Freeze of GP-MVP-01/02/03 written (`MVP_FREEZE.md`); real-data and two-tenant journey runs still pending. |
+| 4 — Core product certification | IN PROGRESS | Golden-path runner produces a report (23/23 passing); `RB-03`/`RB-13` PASS. Freeze of GP-MVP-01/02/03 written (`MVP_FREEZE.md`). Sprint 6 (2026-12-09): GP-MVP-01/02 real-data live runs pass on a local live stack (`SPRINT_6_GP_MVP_CERTIFICATION.md`); GP-MVP-03, two-tenant and staging runs still pending. |
 | 5 — External integrations | BLOCKED | `EXT-003`…`EXT-006`. No provider implementation was audited this session; the integration register is unwritten rather than empty. |
 | 6 — Security | PARTIAL | Two security-class findings closed (`GAP-001`, `GAP-002`); `GAP-003`, `GAP-004` open. The brief's red-team suites not run. |
 | 7 — Production operations | PENDING | Not started. |
@@ -98,8 +98,8 @@ without reading the implementations would be manufactured evidence.
 
 | ID | Journey | State |
 | --- | --- | --- |
-| GP-MVP-01 | Individual → Garage | MEASURED (23/23 passing) · scope FROZEN in `MVP_FREEZE.md` |
-| GP-MVP-02 | Full garage cycle | MEASURED (23/23 passing) · scope FROZEN in `MVP_FREEZE.md` |
+| GP-MVP-01 | Individual → Garage | MEASURED · real-data live run passes (`e2e/live/gp-mvp-01-customer.spec.ts`, local live stack, desktop + phone Arabic; `SPRINT_6_GP_MVP_CERTIFICATION.md`) · staging not claimed |
+| GP-MVP-02 | Full garage cycle | MEASURED · real-data live run passes (`e2e/live/gp-mvp-02-floor.spec.ts` + `workshop-full-flow.spec.ts`, local live stack, desktop + phone Arabic; `SPRINT_6_GP_MVP_CERTIFICATION.md`) · staging not claimed |
 | GP-MVP-03 | Garage → Supplier | MEASURED (23/23 passing) · scope FROZEN in `MVP_FREEZE.md` |
 
 All 23 golden paths are now measured and passing (GOLDEN_PATHS.json

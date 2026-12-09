@@ -1,0 +1,14 @@
+-- GP-MVP-01 (REG-04): the customer's note on a booking.
+--
+-- The customer portal's booking form has always asked for "a note for the
+-- workshop", and the note was never sent: `appointments` had nowhere to keep
+-- it, so what the customer typed was dropped without a word. It is kept here
+-- and carried into the complaint of the job card the booking opens
+-- (`POST /appointments/:id/job-card`), where the technician reads it.
+--
+-- Nullable: most bookings carry no note, and every booking made before this
+-- migration has none. The 500-character bound is the form's own and the
+-- contract's (`appointmentCreate.customerNote`). No policy change: the column
+-- sits on a table whose row policies (staff tenant rows, the customer's own
+-- `r_self` rows) already decide who reads and writes the row.
+ALTER TABLE "appointments" ADD COLUMN IF NOT EXISTS "customer_note" varchar(500);

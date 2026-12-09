@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-29
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-08
 
-Every column of every table, 5273 in total.
+Every column of every table, 5274 in total.
 
 ## `organizations`
 
@@ -845,6 +845,7 @@ A template attached to one vehicle, with the last service it has seen (MM-03, 01
 | `technician_name` | varchar(200) | nullable | — | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'awaiting' | — |
 | `series_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `customer_note` | varchar(500) | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |

@@ -377,6 +377,10 @@ export const jobCardRow = appRow({
    *  server-owned — the timer routes write them, a PATCH cannot. */
   etaAt: z.string().nullable(),
   etaPaused: z.boolean(),
+  /** What the car came in for, in words: the booked service and the
+   *  customer's note when it was opened from a booking, or what the counter
+   *  typed. Null when nothing was written. */
+  complaint: z.string().nullable(),
 })
 
 export type JobCardRow = z.infer<typeof jobCardRow>

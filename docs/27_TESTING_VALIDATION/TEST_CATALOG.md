@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-07
+**Status:** GENERATED · **Sources as of:** 2026-12-08
 
-1118 spec files containing 10787 test cases.
+1121 spec files containing 10794 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 851 | 7980 | Handler behaviour, repository seam, presentation |
-| E2E | 125 | 929 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 852 | 7983 | Handler behaviour, repository seam, presentation |
+| E2E | 127 | 933 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 60 | 659 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 32 | 439 | Stock movement, reservation, procurement receipt arithmetic |
 | CONTRACT | 22 | 397 | The shared rule functions both sides depend on |
@@ -35,9 +35,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 385 | 4964 |
-| app | 590 | 4763 |
-| browser | 143 | 1060 |
+| server | 385 | 4965 |
+| app | 591 | 4765 |
+| browser | 145 | 1064 |
 
 ## Suites
 
@@ -73,6 +73,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/customer-persistence.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/deep-page.spec.ts` | E2E | 3 | — |
 | `app/e2e/live/estimate-approval.spec.ts` | E2E | 2 | — |
+| `app/e2e/live/gp-mvp-01-customer.spec.ts` | E2E | 2 | qc |
+| `app/e2e/live/gp-mvp-02-floor.spec.ts` | E2E | 2 | parts, manager |
 | `app/e2e/live/invoice-paid.spec.ts` | FINANCIAL_INTEGRITY | 2 | — |
 | `app/e2e/live/journey.full.spec.ts` | E2E | 2 | qc |
 | `app/e2e/live/role-scope.spec.ts` | E2E | 4 | — |
@@ -212,6 +214,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/admin-users-teams.test.tsx` | UNIT_OR_API | 3 | owner, parts, hr, qc, technician |
 | `app/tests/ai-assistant-live.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/ai-platform-fixture.test.tsx` | UNIT_OR_API | 1 | owner |
+| `app/tests/appointments-list-open.test.tsx` | UNIT_OR_API | 2 | frontdesk, technician |
 | `app/tests/auth-404-maintenance.test.tsx` | UNIT_OR_API | 8 | owner |
 | `app/tests/auth-chain.test.tsx` | UNIT_OR_API | 12 | — |
 | `app/tests/auth-login.test.tsx` | UNIT_OR_API | 9 | — |
@@ -1151,7 +1154,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/workshop-qc.test.ts` | UNIT_OR_API | 7 | qc, manager, technician, hr |
 | `server/tests/workshop-reports.test.ts` | UNIT_OR_API | 6 | manager, qc, owner, supplier |
 | `server/tests/workshop-tool-requests.test.ts` | UNIT_OR_API | 9 | parts, technician, owner, frontdesk |
-| `server/tests/workshop-vehicle-journey.test.ts` | UNIT_OR_API | 10 | owner, advisor, parts, technician |
+| `server/tests/workshop-vehicle-journey.test.ts` | UNIT_OR_API | 11 | owner, advisor, parts, technician |
 | `server/tests/writers-coverage.test.ts` | UNIT_OR_API | 5 | — |
 | `server/tests/writes.test.ts` | UNIT_OR_API | 17 | — |
 | `server/tests/year-end-close.test.ts` | UNIT_OR_API | 16 | accountant, manager |

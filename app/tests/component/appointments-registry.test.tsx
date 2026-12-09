@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { Appointments } from '@/screens/registry/Appointments'
 import { renderWithProviders } from '../helpers/render'
 
@@ -43,10 +43,12 @@ describe('Appointments', () => {
     renderWithProviders(<Appointments />, { role: 'advisor' })
     await screen.findByText('Ahmed Al-Rashid')
     fireEvent.click(screen.getByText('Awaiting 2'))
-    /* The two unconfirmed bookings remain; the confirmed ones do not. */
-    expect(await screen.findByText('Layla Al-Sulaiman')).toBeInTheDocument()
+    /* The two unconfirmed bookings remain; the confirmed ones do not. The
+     * status is a server filter now, and the list keeps the previous page on
+     * screen until the filtered page arrives — so wait for it to go. */
+    await waitFor(() => expect(screen.queryByText('Ahmed Al-Rashid')).not.toBeInTheDocument())
+    expect(screen.getByText('Layla Al-Sulaiman')).toBeInTheDocument()
     expect(screen.getByText('Nasser Al-Dosari')).toBeInTheDocument()
-    expect(screen.queryByText('Ahmed Al-Rashid')).not.toBeInTheDocument()
   })
 
   it('gives the create action to a role that may create, and to nobody else', async () => {

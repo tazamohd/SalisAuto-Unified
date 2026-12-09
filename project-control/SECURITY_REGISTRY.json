@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07",
+  "generatedAt": "2026-12-08",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12152,7 +12152,8 @@
       "server/drizzle/0174_employee_ksa_fields.sql",
       "server/drizzle/0175_lead_contact.sql",
       "server/drizzle/0176_customer_supplier_tax_ids.sql",
-      "server/drizzle/0177_job_card_sequence.sql"
+      "server/drizzle/0177_job_card_sequence.sql",
+      "server/drizzle/0178_appointment_customer_note.sql"
     ]
   },
   "authenticationSurface": [

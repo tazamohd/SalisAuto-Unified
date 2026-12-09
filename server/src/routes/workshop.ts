@@ -436,8 +436,11 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
           /* The booked technician carries over when there was one. */
           assignedTechId: appointment.technicianId,
           /* The appointment's own words, kept where a technician will read
-           * them, since they cannot be mapped into `service`. */
-          complaint: parsed.data.complaint ?? appointment.serviceLabel,
+           * them, since they cannot be mapped into `service`: the service
+           * booked and, when the customer left one, their note (0178). */
+          complaint:
+            parsed.data.complaint ??
+            (appointment.customerNote ? `${appointment.serviceLabel}\n${appointment.customerNote}` : appointment.serviceLabel),
           createdBy: principal.userId,
           updatedBy: principal.userId,
         })

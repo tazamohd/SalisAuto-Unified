@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07",
+  "generatedAt": "2026-12-08",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1118,
-    "cases": 10787,
+    "suites": 1121,
+    "cases": 10794,
     "byKind": {
       "INVENTORY_INTEGRITY": 439,
       "ACCESSIBILITY": 22,
-      "E2E": 929,
+      "E2E": 933,
       "FINANCIAL_INTEGRITY": 659,
       "SECURITY": 343,
-      "UNIT_OR_API": 7980,
+      "UNIT_OR_API": 7983,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -1442,6 +1442,265 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-GP-MVP-01-CUSTOMER-SPEC-TS",
+      "file": "app/e2e/live/gp-mvp-01-customer.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — GP-MVP-01, the car owner from sign-up to a paid visit"
+      ],
+      "cases": [
+        "Live API — GP-MVP-01, the car owner from sign-up to a paid visit",
+        "register with the garage, add the car, book, approve, track and see it paid"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        },
+        {
+          "method": null,
+          "path": "/find-a-garage",
+          "norm": "find-a-garage"
+        },
+        {
+          "method": "GET",
+          "path": "/customers",
+          "norm": "customers"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal/vehicles",
+          "norm": "customer-portal/vehicles"
+        },
+        {
+          "method": "GET",
+          "path": "/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal/booking",
+          "norm": "customer-portal/booking"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "GET",
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": "POST",
+          "path": "/appointments/${booking!._id}/job-card",
+          "norm": "appointments/*/job-card"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${job._id}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${job._id}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates",
+          "norm": "estimates"
+        },
+        {
+          "method": "PATCH",
+          "path": "/estimates/${estimate._id}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate._id}/issue-approval-link",
+          "norm": "estimates/*/issue-approval-link"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/orders",
+          "norm": "customer-app/orders"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates/${estimate._id}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate._id}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/technicians",
+          "norm": "technicians"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${job._id}/assign",
+          "norm": "jobs/*/assign"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/service-tracking",
+          "norm": "customer-app/service-tracking"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${job._id}/work-lines",
+          "norm": "jobs/*/work-lines"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${job._id}/work-lines/${line.lineId}/done",
+          "norm": "jobs/*/work-lines/*/done"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop/qc-checklist",
+          "norm": "workshop/qc-checklist"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${job._id}/qc-result",
+          "norm": "jobs/*/qc-result"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/notifications",
+          "norm": "customer-app/notifications"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate._id}/invoice",
+          "norm": "estimates/*/invoice"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/issue",
+          "norm": "invoices/*/issue"
+        },
+        {
+          "method": "GET",
+          "path": "/invoices/${invoice._id}",
+          "norm": "invoices/*"
+        },
+        {
+          "method": "POST",
+          "path": "/invoices/${invoice._id}/payments",
+          "norm": "invoices/*/payments"
+        },
+        {
+          "method": null,
+          "path": "/customer-app/appointments",
+          "norm": "customer-app/appointments"
+        }
+      ],
+      "touchesRoles": [
+        "qc"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-GP-MVP-02-FLOOR-SPEC-TS",
+      "file": "app/e2e/live/gp-mvp-02-floor.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — GP-MVP-02 on the floor: booking to job card, clock, parts"
+      ],
+      "cases": [
+        "Live API — GP-MVP-02 on the floor: booking to job card, clock, parts",
+        "book, open the card from the booking, time the work and issue a part"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/org-decisions/inventory.partRequestApproverRoles",
+          "norm": "org-decisions/inventory.partRequestApproverRoles"
+        },
+        {
+          "method": null,
+          "path": "/appointments",
+          "norm": "appointments"
+        },
+        {
+          "method": null,
+          "path": "/jobs/${encodeURIComponent(code)}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-time-clock",
+          "norm": "technician-portal-time-clock"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-job-timer",
+          "norm": "technician-portal-job-timer"
+        },
+        {
+          "method": null,
+          "path": "/job-timer/current",
+          "norm": "job-timer/current"
+        },
+        {
+          "method": null,
+          "path": "/job-timer/stop",
+          "norm": "job-timer/stop"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/technician-portal-parts",
+          "norm": "technician-portal-parts"
+        },
+        {
+          "method": null,
+          "path": "/part-requests",
+          "norm": "part-requests"
+        },
+        {
+          "method": null,
+          "path": "/inventory-management",
+          "norm": "inventory-management"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": [
+        "parts",
+        "manager"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-INVOICE-PAID-SPEC-TS",
@@ -6771,6 +7030,25 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-APPOINTMENTS-LIST-OPEN-TEST-TSX",
+      "file": "app/tests/appointments-list-open.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Appointments list · a row opens the booking"
+      ],
+      "cases": [
+        "opens the booking editor for a role that may edit bookings",
+        "leaves the rows inert for a role that may only read bookings"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "frontdesk",
+        "technician"
       ]
     },
     {
@@ -53265,6 +53543,7 @@
       ],
       "cases": [
         "opens the card from the booking, carrying the booking\\'s customer, vehicle and service label",
+        "keeps the customer\\'s booking note and carries it into the card\\'s complaint (0178)",
         "refuses a second conversion of the same booking, and opens no second card",
         "refuses the conversion to a role without jobcards:c, and opens no card for that booking",
         "draws the part from the shelf against the job card, and posts it to the books",
@@ -53275,7 +53554,7 @@
         "answers the owning tenant the same reads, so the 404 is about the tenant and not the route",
         "reads the history of the card: who opened it and who checked it in"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": "POST",

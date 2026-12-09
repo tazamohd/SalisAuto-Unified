@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-07
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-08
 
 ## Purpose and scope
 
@@ -223,7 +223,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/notifications/export` | dashboard:? | generated | — | 5 |
 | GET | `/api/v1/org-decisions` | settings:v | explicit | — | 2 |
 | DELETE | `/api/v1/org-decisions/:key` | — | explicit | — | 2 |
-| PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):e | explicit | — | 12 |
+| PUT | `/api/v1/org-decisions/:key` | (dynamic: def.module):e | explicit | — | 13 |
 | GET | `/api/v1/org-settings` | settings:v | explicit | — | 4 |
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | 2 |

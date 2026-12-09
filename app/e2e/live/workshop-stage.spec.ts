@@ -33,7 +33,12 @@ test.describe('Live API — vehicle, job card and stage persist', () => {
     await vehicleDialog.getByRole('button', { name: 'Add Vehicle', exact: true }).click()
     await expect(vehicleDialog).toBeHidden()
 
+    /* Read back after a reload, found by searching for the plate: the register
+     * is searched and paged on the server (DEF-008), and once the lane's
+     * shared database holds more than a page of vehicles — the GP-MVP specs
+     * add their own — a new plate need not sort onto page 1. */
     await page.reload()
+    await page.getByRole('searchbox', { name: 'Search vehicles' }).fill(plate)
     await expect(page.getByRole('table')).toContainText(plate)
 
     /* ---- Job card, through the UI. The form's sr-only submit button is not

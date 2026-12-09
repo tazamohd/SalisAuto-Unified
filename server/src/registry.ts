@@ -516,6 +516,12 @@ export const COLLECTIONS: readonly CollectionDef[] = [
        * this same presenter, so the ETA needs no separate customer route. */
       etaAt: row.etaAt ? new Date(row.etaAt).toISOString() : null,
       etaPaused: row.etaPaused,
+      /* What the car came in for, in words: the booked service and the
+       * customer's own note from the booking (0178), or what the counter
+       * typed. Stored since the card existed and served nowhere until
+       * GP-MVP-01, so the words the card was opened with never reached the
+       * technician. The customer's own read is their own words. */
+      complaint: row.complaint ?? null,
     }),
   }),
 
@@ -552,6 +558,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       startMinute: count(row.startMinute),
       /* The series this booking is one date of, or null for a one-off (0088). */
       seriesId: row.seriesId ?? null,
+      customerNote: row.customerNote ?? null,
     }),
   }),
 

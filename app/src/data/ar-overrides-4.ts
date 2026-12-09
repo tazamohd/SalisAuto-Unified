@@ -2020,4 +2020,7 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Cylinders": "الأسطوانات",
   "Transmission": "ناقل الحركة",
   "Built in": "بلد الصنع",
+  "Search appointments": "البحث في المواعيد",
+  "Customer, vehicle or plate": "العميل أو المركبة أو اللوحة",
+  "Closed": "مغلق",
 }

@@ -113,6 +113,9 @@ export function CustomerPortalBooking() {
              * against this value, so a taken slot is refused, not overwritten. */
             bay: WALK_IN_BAY,
             status: 'awaiting',
+            /* The note the form asks for. Kept on the booking and carried into
+             * the job card's complaint, where the technician reads it. */
+            customerNote: values.notes.trim() || null,
           } as unknown as Partial<RowOf<'appointments'>>,
         })
         setConfirmed(created as AppointmentRow)

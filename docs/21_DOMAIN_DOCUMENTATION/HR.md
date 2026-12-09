@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-07
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-08
 
 ## Purpose and scope
 
@@ -80,7 +80,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/employees/export` | hr:? | generated | — | 3 |
 | GET | `/api/v1/hr/reports/technician-clock` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | explicit | — | 2 |
-| GET | `/api/v1/job-timer/current` | timeclock:v | explicit | — | 1 |
+| GET | `/api/v1/job-timer/current` | timeclock:v | explicit | — | 2 |
 | POST | `/api/v1/job-timer/pause` | timeclock:c | explicit | — | 2 |
 | POST | `/api/v1/job-timer/pauses/:id/approve` | timeclock:a | explicit | — | 1 |
 | POST | `/api/v1/job-timer/pauses/:id/reject` | timeclock:a | explicit | — | 1 |
@@ -89,7 +89,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/job-timer/resume` | timeclock:c | explicit | — | 2 |
 | GET | `/api/v1/job-timer/settings` | timeclock:v | explicit | — | **0** |
 | POST | `/api/v1/job-timer/start` | timeclock:c | explicit | — | 2 |
-| POST | `/api/v1/job-timer/stop` | timeclock:c | explicit | — | 2 |
+| POST | `/api/v1/job-timer/stop` | timeclock:c | explicit | — | 3 |
 | GET | `/api/v1/leave-requests` | hr:? | generated | — | 6 |
 | POST | `/api/v1/leave-requests` | hr:? | generated | — | 8 |
 | DELETE | `/api/v1/leave-requests/:id` | hr:? | generated | — | 2 |
@@ -152,7 +152,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/staff-schedules/bulk-delete` | technicians:? | generated | — | 1 |
 | POST | `/api/v1/staff-schedules/bulk-update` | technicians:? | generated | — | 1 |
 | GET | `/api/v1/staff-schedules/export` | technicians:? | generated | — | 2 |
-| GET | `/api/v1/technicians` | technicians:? | generated | — | 8 |
+| GET | `/api/v1/technicians` | technicians:? | generated | — | 9 |
 | GET | `/api/v1/technicians/:id` | technicians:? | generated | — | 2 |
 | GET | `/api/v1/technicians/:id/history` | technicians:v | explicit | — | 1 |
 | GET | `/api/v1/technicians/export` | technicians:? | generated | — | 2 |

@@ -15,8 +15,10 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { Input } from '@/components/ui/Input'
+import { usePagedCollection, type RowOf } from '@/data/useCollection'
 import { AppointmentForm } from '@/screens/workshop/AppointmentForm'
+import { useRegistryPage } from './registry-shared'
 
 type Appointment = RowOf<'appointments'>
 
@@ -40,22 +42,51 @@ function filterLabel(option: string | undefined): string {
   return option === 'all' ? 'All' : (STATUS_LABEL[option] ?? option[0].toUpperCase() + option.slice(1))
 }
 
+/** How many bookings each chip stands for, from the server's own totals —
+ *  one row asked for per status, the count read off `page.total`. The chips
+ *  used to count page 1 of the list in the browser, so "All 25" meant "the
+ *  first 25", whatever the real number was. */
+function useStatusCounts(): Record<(typeof FILTERS)[number], string | null> {
+  const all = usePagedCollection('appointments', { pageSize: 1 })
+  const confirmed = usePagedCollection('appointments', { pageSize: 1, filter: { status: 'confirmed' } })
+  const awaiting = usePagedCollection('appointments', { pageSize: 1, filter: { status: 'awaiting' } })
+  const noShow = usePagedCollection('appointments', { pageSize: 1, filter: { status: 'no-show' } })
+  const count = (counted: typeof all) => {
+    const page = counted.data?.page
+    return page ? `${page.total}${page.totalIsLowerBound ? '+' : ''}` : null
+  }
+  return { all: count(all), confirmed: count(confirmed), awaiting: count(awaiting), 'no-show': count(noShow) }
+}
+
 /** The bookings list — the table form of the calendar. Filter chips narrow by
  *  status, the table becomes a card list under 860 px, and "New Appointment"
- *  opens the same booking form the calendar does. */
+ *  opens the same booking form the calendar does.
+ *
+ *  Searched, filtered and paged **on the server** (DEF-008), as the other
+ *  registries are. It used to be page 1 of the collection — 25 bookings —
+ *  filtered in the browser, so from the 26th booking on, a booking the
+ *  customer had just made could not be seen, found or opened from the front
+ *  desk's default view (found walking GP-MVP-01/02 against a live API). */
 export function Appointments() {
   const { t } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
-  const { data: appointments = [], isLoading, isError, error, refetch } = useCollection('appointments')
-  const [filter, setFilter] = useState<string>('all')
-  const [booking, setBooking] = useState(false)
-
-  const filtered = useMemo(
-    () => (filter === 'all' ? appointments : appointments.filter((a) => a.status === filter)),
-    [appointments, filter]
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all')
+  const serverFilter = useMemo(() => (filter === 'all' ? undefined : { status: filter }), [filter])
+  const { query, setQuery, rows, pagination, firstPage, isLoading, isError, error, refetch } = useRegistryPage(
+    'appointments',
+    serverFilter
   )
+  const counts = useStatusCounts()
+  const [booking, setBooking] = useState(false)
+  /* The booking a row opened. The calendar was the only place a kept booking
+   * could be opened, and so the only place its job card could be opened from
+   * (DF-007): the list — the front desk's default view — showed the booking
+   * and offered nothing to do with it. A row now opens the same editor, with
+   * the same «Open Job Card» section, gated by the same permissions inside. */
+  const [editing, setEditing] = useState<Appointment | null>(null)
+  const canEdit = can('appointments', 'e')
 
   const statusBadge = (value: string | undefined) => {
     /* A partial just-created row has no status yet — a neutral dash, never a
@@ -95,19 +126,29 @@ export function Appointments() {
   ]
 
   const filters = (
-    <ChipGroup label={t('Status')}>
-      {FILTERS.map((option) => {
-        const count = option === 'all' ? appointments.length : appointments.filter((a) => a.status === option).length
-        return (
+    <div className="flex flex-col gap-3">
+      <Input
+        type="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder={t('Customer, vehicle or plate')}
+        aria-label={t('Search appointments')}
+        className="min-w-0"
+      />
+      <ChipGroup label={t('Status')}>
+        {FILTERS.map((option) => (
           <Chip
             key={option}
-            label={`${t(filterLabel(option))} ${count}`}
+            label={`${t(filterLabel(option))} ${counts[option] ?? '…'}`}
             selected={filter === option}
-            onToggle={() => setFilter(option)}
+            onToggle={() => {
+              setFilter(option)
+              firstPage()
+            }}
           />
-        )
-      })}
-    </ChipGroup>
+        ))}
+      </ChipGroup>
+    </div>
   )
 
   const body = isError ? (
@@ -118,9 +159,11 @@ export function Appointments() {
     <DataTable
       caption="Appointments"
       columns={columns}
-      rows={filtered}
+      rows={rows}
       rowKey={(a, index) => `${a.plate}-${index}`}
       loading={isLoading}
+      pagination={pagination}
+      onRowClick={canEdit ? setEditing : undefined}
       minWidth={880}
       mobileCard={(a) => (
         <>
@@ -160,6 +203,15 @@ export function Appointments() {
     </Button>
   ) : null
 
+  const editor = editing ? (
+    <AppointmentForm
+      key={editing._id ?? `${editing.plate}-${editing.time}`}
+      open
+      existingRecord={editing}
+      onClose={() => setEditing(null)}
+    />
+  ) : null
+
   /* The phone board, drawn as `Appointments.Mobile.dc.html` is: the shell's
    *  app bar carries the title, the cards carry time / customer / vehicle ·
    *  service / status, and the one action is the full-width «newAppt» in the
@@ -173,6 +225,7 @@ export function Appointments() {
           {body}
         </PhoneBoard>
         <AppointmentForm open={booking} onClose={() => setBooking(false)} />
+        {editor}
       </>
     )
   }
@@ -191,6 +244,7 @@ export function Appointments() {
         {body}
       </ListPage>
       <AppointmentForm open={booking} onClose={() => setBooking(false)} />
+      {editor}
     </>
   )
 }

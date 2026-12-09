@@ -184,6 +184,9 @@ export const appointmentCreate = z.object({
   technicianId: ulid.nullable().optional(),
   technicianName: z.string().max(160).nullable().optional(),
   status: appointmentStatus.default('awaiting'),
+  /** The customer's own words for the workshop, taken at booking (GP-MVP-01,
+   *  REG-04). Carried into the complaint of the job card the booking opens. */
+  customerNote: z.string().trim().max(500, 'Notes are limited to 500 characters').nullable().optional(),
 })
 
 export const appointmentUpdate = appointmentCreate.partial()
@@ -249,6 +252,8 @@ export const appointmentRow = appRow({
    *  so a screen can offer "skip this date" / "end the series" on exactly the
    *  bookings that belong to one. */
   seriesId: ulid.nullable(),
+  /** The customer's note from the booking, or null. */
+  customerNote: z.string().nullable(),
 })
 
 export type AppointmentRow = z.infer<typeof appointmentRow>
