@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-08
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-09
 
-Every column of every table, 5263 in total.
+Every column of every table, 5268 in total.
 
 ## `organizations`
 
@@ -2194,10 +2194,16 @@ Public marketing intake (F-025). A raw, unauthenticated web submission — it ca
 | `message` | text | nullable | — | — | — |
 | `source` | varchar(64) | nullable | — | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'new' | — |
+| `consent_given` | boolean | NOT NULL | — | false | — |
+| `consent_at` | timestamptz | nullable | — | — | — |
+| `consent_policy` | varchar(64) | nullable | — | — | — |
+| `promoted_lead_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `promoted_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `public_leads_org_idx` | no | orgId, status |
+| `public_leads_promoted_lead_idx` | no | promotedLeadId |
 
 ## `customer_feedback`
 

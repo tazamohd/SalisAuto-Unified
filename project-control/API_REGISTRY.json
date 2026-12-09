@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1562,
+    "endpoints": 1565,
     "generated": 757,
-    "explicit": 805,
+    "explicit": 808,
     "unauthenticated": 35,
-    "withPermissionGuard": 1464,
+    "withPermissionGuard": 1467,
     "withOtherNamedGuard": 21,
     "idempotent": 20,
-    "withTests": 1367
+    "withTests": 1370
   },
   "collections": [
     {
@@ -19094,6 +19094,99 @@
       "tests": [
         "TS-APP-TESTS-INBOX-TEST-TSX",
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-CRM-PUBLIC-LEADS",
+      "method": "GET",
+      "path": "/api/v1/crm/public-leads",
+      "source": "server/src/routes/public-leads.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-CRM-PUBLIC-LEADS-ID",
+      "method": "GET",
+      "path": "/api/v1/crm/public-leads/:id",
+      "source": "server/src/routes/public-leads.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CRM-PUBLIC-LEADS-ID-PROMOTE",
+      "method": "POST",
+      "path": "/api/v1/crm/public-leads/:id/promote",
+      "source": "server/src/routes/public-leads.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS"
       ]
     },
     {
@@ -48894,6 +48987,7 @@
       "tests": [
         "TS-APP-E2E-LIVE-BOOK-DEMO-SPEC-TS",
         "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",
+        "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS",
         "TS-SERVER-TESTS-PUBLIC-LEADS-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]

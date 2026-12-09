@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -15,7 +15,7 @@
     "audited": 265,
     "withMoneyColumns": 83,
     "rlsEnabled": 285,
-    "columns": 5263
+    "columns": 5268
   },
   "entities": [
     {
@@ -26265,7 +26265,8 @@
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
+        "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS"
       ]
     },
     {
@@ -27757,6 +27758,81 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "consentGiven",
+          "column": "consent_given",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "consentAt",
+          "column": "consent_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "consentPolicy",
+          "column": "consent_policy",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "promotedLeadId",
+          "column": "promoted_lead_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "promotedAt",
+          "column": "promoted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -27766,6 +27842,13 @@
           "columns": [
             "orgId",
             "status"
+          ]
+        },
+        {
+          "name": "public_leads_promoted_lead_idx",
+          "unique": false,
+          "columns": [
+            "promotedLeadId"
           ]
         }
       ],
@@ -63684,6 +63767,7 @@
         "TS-APP-TESTS-COMPONENT-UX-STATES-LIVE-TEST-TSX",
         "TS-APP-TESTS-UNIT-CONTROL-ROOM-STAFF-GROUP-TEST-TSX",
         "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS",
+        "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },

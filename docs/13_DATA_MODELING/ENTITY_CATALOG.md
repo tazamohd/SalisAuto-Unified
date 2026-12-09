@@ -8,7 +8,7 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-08
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-09
 
 287 tables. 276 are tenant-scoped (carry `org_id`) and 285 have row-level security enabled and forced.
 
@@ -95,7 +95,7 @@
 | ENT-CAMPAIGNS | `campaigns` | 22 | yes | yes | yes | yes | yes | yes | 2 | 8 |
 | ENT-SEGMENTS | `segments` | 15 | yes | yes | yes | yes | yes | yes | — | 3 |
 | ENT-CRM-TASKS | `crm_tasks` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-PUBLIC-LEADS | `public_leads` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PUBLIC-LEADS | `public_leads` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CUSTOMER-FEEDBACK | `customer_feedback` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CHART-OF-ACCOUNTS | `chart_of_accounts` | 23 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-ACCOUNT-GROUPS | `account_groups` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |

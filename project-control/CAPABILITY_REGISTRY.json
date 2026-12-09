@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1562,
-    "endpointsTotal": 1562
+    "endpointsMapped": 1565,
+    "endpointsTotal": 1565
   },
   "capabilities": [
     {
@@ -1657,7 +1657,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 111,
+      "endpointCount": 114,
       "endpoints": [
         "API-GET-CALL-CENTER-FOLLOW-UPS",
         "API-CALLLOGS-GET-LIST",
@@ -1721,6 +1721,9 @@
         "API-OPPORTUNITIES-GETEXPORT",
         "API-GET-CRM-PORTAL-MESSAGES",
         "API-POST-CRM-PORTAL-MESSAGES",
+        "API-GET-CRM-PUBLIC-LEADS",
+        "API-GET-CRM-PUBLIC-LEADS-ID",
+        "API-POST-CRM-PUBLIC-LEADS-ID-PROMOTE",
         "API-GET-CRM-REFERRALS",
         "API-POST-CRM-REFERRALS",
         "API-POST-CRM-REFERRALS-ID-CANCEL",

@@ -76,7 +76,7 @@
       "scope": "NOT_FROZEN",
       "screens": 25,
       "dataBacked": 25,
-      "endpoints": 111
+      "endpoints": 114
     },
     {
       "capability": "CAP-CRM",
@@ -302,8 +302,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1562,
-      "attributed": 1562,
+      "total": 1565,
+      "attributed": 1565,
       "ok": true
     },
     "surfaces": [

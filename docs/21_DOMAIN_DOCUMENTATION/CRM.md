@@ -12,11 +12,11 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-12-08
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-12-09
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 111 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 30 screens, 114 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
 
 
 ## Actors
@@ -123,6 +123,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/crm/opportunities/export` | crm:? | generated | — | 2 |
 | GET | `/api/v1/crm/portal-messages` | crm:v | explicit | — | 2 |
 | POST | `/api/v1/crm/portal-messages` | crm:c | explicit | — | 2 |
+| GET | `/api/v1/crm/public-leads` | crm:v | explicit | — | 1 |
+| GET | `/api/v1/crm/public-leads/:id` | crm:v | explicit | — | 1 |
+| POST | `/api/v1/crm/public-leads/:id/promote` | crm:c | explicit | — | 1 |
 | GET | `/api/v1/crm/referrals` | crm:v | explicit | — | 1 |
 | POST | `/api/v1/crm/referrals` | crm:c | explicit | — | 1 |
 | POST | `/api/v1/crm/referrals/:id/cancel` | crm:e | explicit | — | 1 |
@@ -255,7 +258,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **5 of 30 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **2 of 111 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **2 of 114 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **3 lifecycles (`referralStatus`, `automationRunStatus`, `chatThreadStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

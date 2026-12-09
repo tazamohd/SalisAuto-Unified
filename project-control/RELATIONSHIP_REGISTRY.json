@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,7 +11,7 @@
     "relationships": 860,
     "declared": 416,
     "inferred": 444,
-    "orphanReferenceColumns": 123
+    "orphanReferenceColumns": 124
   },
   "orphanReferences": [
     {
@@ -89,6 +89,10 @@
     {
       "table": "leads",
       "column": "converted_opportunity_id"
+    },
+    {
+      "table": "public_leads",
+      "column": "promoted_lead_id"
     },
     {
       "table": "chart_of_accounts",

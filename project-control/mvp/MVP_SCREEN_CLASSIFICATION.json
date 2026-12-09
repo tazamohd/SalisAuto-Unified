@@ -12,7 +12,7 @@
   },
   "totals": {
     "screens": 471,
-    "endpoints": 1562,
+    "endpoints": 1565,
     "byDeliveryClass": {
       "DONE": 360,
       "NEEDS OWNERSHIP FIX": 50,
@@ -64,8 +64,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1562,
-      "attributed": 1562,
+      "total": 1565,
+      "attributed": 1565,
       "ok": true
     },
     "surfaces": [

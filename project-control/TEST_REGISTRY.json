@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1104,
-    "cases": 10735,
+    "suites": 1105,
+    "cases": 10749,
     "byKind": {
       "INVENTORY_INTEGRITY": 447,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7909,
+      "UNIT_OR_API": 7923,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -13244,9 +13244,10 @@
         "shows every validation message in Arabic",
         "has no pinned bar at desktop width",
         "moves focus to the first invalid field, then shows the fixture outcome",
-        "stays optional on the form"
+        "stays optional on the form",
+        "refuses a booking that never gave consent"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": []
     },
@@ -19924,13 +19925,14 @@
       ],
       "cases": [
         "POSTs the lead to /public/leads and reports success only on the server\\'s 202",
+        "sends nothing when the visitor never gave consent",
         "spends no request on a form that is not valid yet",
         "keeps what the visitor typed when the request fails",
         "maps a 429 to a wait-and-retry message",
         "falls back to a transport message when the server cannot be reached",
         "sends one request however many times the button is pressed while it is saving"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
@@ -19952,8 +19954,10 @@
       ],
       "cases": [
         "rejects an empty submission with per-field errors",
+        "refuses a submission that never gave consent",
         "rejects a malformed email and ties the error to the field",
         "validateContact accepts a complete, well-formed message",
+        "validateContact refuses a message that never gave consent",
         "a valid submission states messaging is not live in this build, with working fallback channels",
         "never fakes a success state on the fixture build",
         "renders one column with an email keyboard, a pinned send bar and thumb-sized channels",
@@ -19961,7 +19965,7 @@
         "moves focus to the first invalid field, then shows the fixture outcome",
         "keeps the desktop layout without a pinned bar"
       ],
-      "caseCount": 9,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
@@ -19981,11 +19985,12 @@
       ],
       "cases": [
         "POSTs the lead to /public/leads with no auth header and shows a real confirmation on 202",
+        "sends nothing when the visitor never gave consent",
         "maps a 429 rate-limit to a wait-and-retry message with working channels",
         "surfaces a 400 validation message from the server envelope",
         "falls back to a transport message when the server cannot be reached"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": null,
@@ -47478,6 +47483,63 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS",
+      "file": "server/tests/public-leads-promotion.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "CAP-WEBSITE: consent on the public intake",
+        "CAP-WEBSITE: reading the intake",
+        "CAP-WEBSITE: promoting an intake into the CRM pipeline"
+      ],
+      "cases": [
+        "refuses a submission that never gave consent",
+        "records the agreement on the row when consent is given",
+        "lets a role that may work the CRM read it, and refuses a role that may not",
+        "keeps an intake of another tenant invisible (404, not 403)",
+        "creates the CRM lead once and returns the same one on a replay",
+        "refuses a promotion from a role that may not create CRM leads, and writes no lead",
+        "refuses to promote an intake with no recorded consent",
+        "answers 404 for an intake that does not exist",
+        "records the promotion in the audit log, under the organization that owns the intake"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/public/leads",
+          "norm": "public/leads"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/crm/public-leads",
+          "norm": "crm/public-leads"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/crm/public-leads/${row.id}",
+          "norm": "crm/public-leads/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/public-leads/${intake.id}/promote",
+          "norm": "crm/public-leads/*/promote"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/public-leads/01JPUBLICLEADDOESNOTEXIST/promote",
+          "norm": "crm/public-leads/01JPUBLICLEADDOESNOTEXIST/promote"
+        }
+      ],
+      "touchesRoles": [
+        "callcenter",
+        "technician",
+        "advisor",
+        "owner",
+        "superadmin"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-PUBLIC-LEADS-SCOPE-TEST-TS",

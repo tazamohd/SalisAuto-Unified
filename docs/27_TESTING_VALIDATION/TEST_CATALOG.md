@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-08
+**Status:** GENERATED · **Sources as of:** 2026-12-09
 
-1104 spec files containing 10735 test cases.
+1105 spec files containing 10749 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 832 | 7909 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 833 | 7923 | Handler behaviour, repository seam, presentation |
 | E2E | 130 | 946 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 59 | 653 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 33 | 447 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 380 | 4941 |
-| app | 576 | 4717 |
+| server | 381 | 4950 |
+| app | 576 | 4722 |
 | browser | 148 | 1077 |
 
 ## Suites
@@ -428,7 +428,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/public-estimate-approval.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/public/FindGarage.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/public/ProfileCompletion.test.tsx` | UNIT_OR_API | 1 | — |
-| `app/tests/component/public/PublicBookDemo.test.tsx` | UNIT_OR_API | 6 | — |
+| `app/tests/component/public/PublicBookDemo.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/component/public/WorkspaceSelection.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/purchase-agent-quotations.test.tsx` | UNIT_OR_API | 5 | procurement |
 | `app/tests/component/purchasing-detail-phone.test.tsx` | UNIT_OR_API | 3 | accountant |
@@ -643,9 +643,9 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/procurement-screens.test.tsx` | INVENTORY_INTEGRITY | 30 | procurement, manager |
 | `app/tests/procurement-send.test.tsx` | INVENTORY_INTEGRITY | 4 | procurement, parts |
 | `app/tests/production-delivery.test.ts` | UNIT_OR_API | 4 | — |
-| `app/tests/public-book-demo-live.test.tsx` | UNIT_OR_API | 6 | — |
-| `app/tests/public-contact-form.test.tsx` | UNIT_OR_API | 9 | — |
-| `app/tests/public-contact-live.test.tsx` | UNIT_OR_API | 4 | — |
+| `app/tests/public-book-demo-live.test.tsx` | UNIT_OR_API | 7 | — |
+| `app/tests/public-contact-form.test.tsx` | UNIT_OR_API | 11 | — |
+| `app/tests/public-contact-live.test.tsx` | UNIT_OR_API | 5 | — |
 | `app/tests/public-estimate-quote.test.tsx` | UNIT_OR_API | 3 | — |
 | `app/tests/public-find-garage.test.tsx` | UNIT_OR_API | 4 | — |
 | `app/tests/public-legal.test.tsx` | UNIT_OR_API | 3 | — |
@@ -1053,6 +1053,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/proof-collections-08.test.ts` | UNIT_OR_API | 33 | — |
 | `server/tests/proof-collections-09.test.ts` | UNIT_OR_API | 33 | — |
 | `server/tests/proof-collections-10.test.ts` | UNIT_OR_API | 21 | — |
+| `server/tests/public-leads-promotion.test.ts` | UNIT_OR_API | 9 | callcenter, technician, advisor, owner, superadmin |
 | `server/tests/public-leads-scope.test.ts` | UNIT_OR_API | 2 | callcenter, owner |
 | `server/tests/public-principal.test.ts` | UNIT_OR_API | 6 | — |
 | `server/tests/push-notifications.test.ts` | UNIT_OR_API | 29 | advisor, owner, customer, test |

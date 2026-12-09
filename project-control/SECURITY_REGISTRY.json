@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12150,7 +12150,8 @@
       "server/drizzle/0172_rls_auth_challenge_tables.sql",
       "server/drizzle/0173_job_card_checkin_intake.sql",
       "server/drizzle/0174_diag_job_card_link.sql",
-      "server/drizzle/0175_org_settings_odometer_org_only.sql"
+      "server/drizzle/0175_org_settings_odometer_org_only.sql",
+      "server/drizzle/0176_public_leads_consent_promotion.sql"
     ]
   },
   "authenticationSurface": [

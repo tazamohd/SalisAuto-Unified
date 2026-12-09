@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-08
+**Status:** GENERATED · **Sources as of:** 2026-12-09
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-374 behavioural use cases.
+375 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -127,6 +127,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-CRM-LOYALTY-CUSTOMERS-CUSTOMERID-ENTRIES | POST /crm/loyalty/customers/:customerId/entries | owner, manager, advisor, callcenter, test | crm:c | — | — | — | — | `server/src/routes/loyalty.ts` |
 | UC-POST-CRM-LOYALTY-ENTRIES-ENTRYID-REVERSE | POST /crm/loyalty/entries/:entryId/reverse | owner, manager, advisor, callcenter, test | crm:e | — | — | — | — | `server/src/routes/loyalty.ts` |
 | UC-POST-CRM-PORTAL-MESSAGES | POST /crm/portal-messages | owner, manager, advisor, callcenter, test | crm:c | — | — | — | yes | `server/src/routes/portal.ts` |
+| UC-POST-CRM-PUBLIC-LEADS-ID-PROMOTE | POST /crm/public-leads/:id/promote | owner, manager, advisor, callcenter, test | crm:c | — | — | — | — | `server/src/routes/public-leads.ts` |
 | UC-POST-CRM-REFERRALS | POST /crm/referrals | owner, manager, advisor, callcenter, test | crm:c | — | — | — | — | `server/src/routes/referrals.ts` |
 | UC-POST-CRM-REFERRALS-ID-CANCEL | POST /crm/referrals/:id/cancel | owner, manager, advisor, callcenter, test | crm:e | — | — | — | — | `server/src/routes/referrals.ts` |
 | UC-POST-CRM-REFERRALS-ID-REWARD | POST /crm/referrals/:id/reward | owner, manager, advisor, callcenter, test | crm:e | — | — | — | — | `server/src/routes/referrals.ts` |

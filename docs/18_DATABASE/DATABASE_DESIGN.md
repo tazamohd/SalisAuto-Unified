@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-08
+**Status:** GENERATED · **Sources as of:** 2026-12-09
 
-PostgreSQL, accessed through Drizzle ORM. 287 tables, 5263 columns, 176 migrations.
+PostgreSQL, accessed through Drizzle ORM. 287 tables, 5268 columns, 177 migrations.
 
 ## Migrations
 
@@ -192,6 +192,7 @@ PostgreSQL, accessed through Drizzle ORM. 287 tables, 5263 columns, 176 migratio
 | `server/drizzle/0173_job_card_checkin_intake.sql` | — |
 | `server/drizzle/0174_diag_job_card_link.sql` | — |
 | `server/drizzle/0175_org_settings_odometer_org_only.sql` | — |
+| `server/drizzle/0176_public_leads_consent_promotion.sql` | — |
 
 ## Structural guarantees
 
@@ -373,6 +374,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `technicians` | `technicians_org_idx` | no | orgId, branchId |
 | `leads` | `leads_stage_idx` | no | orgId, stage |
 | `public_leads` | `public_leads_org_idx` | no | orgId, status |
+| `public_leads` | `public_leads_promoted_lead_idx` | no | promotedLeadId |
 | `customer_feedback` | `customer_feedback_org_idx` | no | orgId, branchId |
 | `customer_feedback` | `customer_feedback_portal_job_idx` | yes | jobCardId |
 | `chart_of_accounts` | `coa_org_code_idx` | yes | orgId, code |

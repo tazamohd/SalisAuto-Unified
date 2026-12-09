@@ -12,7 +12,7 @@
 
 # Domain documentation
 
-**Status:** GENERATED · **Sources as of:** 2026-12-08 · 18 domains
+**Status:** GENERATED · **Sources as of:** 2026-12-09 · 18 domains
 
 One document per domain, all to the same standard: purpose, actors and their data scopes, entities and relationships, API surface, business rules, lifecycles, screens, and the gaps. Derived from the registries, so a domain document cannot quietly fall behind the code it describes.
 
@@ -26,7 +26,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Invoicing and payments | [CAP-BILLING](BILLING.md) | 13 | 60 | 4 | 12 of 13 |
 | Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 43 | 251 | 29 | 42 of 43 |
 | HR and payroll | [CAP-HR](HR.md) | 22 | 130 | 12 | 20 of 22 |
-| CRM and sales | [CAP-CRM](CRM.md) | 30 | 111 | 9 | 25 of 30 |
+| CRM and sales | [CAP-CRM](CRM.md) | 30 | 114 | 9 | 25 of 30 |
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 18 | 5 | 0 | 18 of 18 |
 | Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 8 | 72 | 7 | 8 of 8 |
 | Portals and channels | [CAP-PORTALS](PORTALS.md) | 42 | 17 | 0 | 40 of 42 |
