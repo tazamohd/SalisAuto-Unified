@@ -79,7 +79,7 @@ Recorded on 2026-12-09.
 | `npm run gates` (app) | exit 0 |
 | `npm test` (app) | 8316 passed, 2 failed on the first run (the two Appointments tests above); after adjusting them, the three Appointments test files pass, 8 tests |
 | `npm run typecheck && npm test` (packages/contract) | clean; 277 passed |
-| `npm test` (server, against local Postgres `salis_test`) | see the PR description for the final count |
+| `npm test` (server, against local Postgres `salis_test`) | 5874 passed, 1 skipped, 1 failed: the job-row shape pin in `tests/collections.test.ts`, which did not yet list the new `complaint` key. The pin was updated, so it stays an exact set and still fails on a leak, and that file now passes (16 tests). `npm run typecheck` is clean |
 | `npm run check-migrations` (server) | OK, 179 migrations |
 | live lane: `gp-mvp-01-customer.spec.ts` | 1 passed |
 | live lane: `gp-mvp-02-floor.spec.ts` | 1 passed |
