@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1121,
-    "cases": 10796,
+    "cases": 10797,
     "byKind": {
       "INVENTORY_INTEGRITY": 439,
       "ACCESSIBILITY": 22,
       "E2E": 933,
       "FINANCIAL_INTEGRITY": 659,
       "SECURITY": 343,
-      "UNIT_OR_API": 7985,
+      "UNIT_OR_API": 7986,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -17126,14 +17126,16 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "the new-lead form"
+        "the new-lead form",
+        "editing a lead"
       ],
       "cases": [
         "requires the phone: an empty one blocks the save with a worded message",
         "refuses a phone that is not one, with the contract’s own message",
-        "saves a lead with its phone, and the optional email when given"
+        "saves a lead with its phone, and the optional email when given",
+        "clearing the email sends null, so the stored address is removed"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touches": [],
       "touchesRoles": []
     },

@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-09
 
-1121 spec files containing 10796 test cases.
+1121 spec files containing 10797 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 852 | 7985 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 852 | 7986 | Handler behaviour, repository seam, presentation |
 | E2E | 127 | 933 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 60 | 659 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 32 | 439 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 385 | 4967 |
-| app | 591 | 4765 |
+| app | 591 | 4766 |
 | browser | 145 | 1064 |
 
 ## Suites
@@ -567,7 +567,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/control-room-tenants-screens.test.tsx` | UNIT_OR_API | 10 | — |
 | `app/tests/control-room-tickets-screens.test.tsx` | UNIT_OR_API | 12 | — |
 | `app/tests/crm-gaps.test.ts` | UNIT_OR_API | 11 | — |
-| `app/tests/crm-lead-form.test.tsx` | UNIT_OR_API | 3 | — |
+| `app/tests/crm-lead-form.test.tsx` | UNIT_OR_API | 4 | — |
 | `app/tests/customer-app-payments-live.test.tsx` | FINANCIAL_INTEGRITY | 7 | customer |
 | `app/tests/customer-app-profile.test.tsx` | UNIT_OR_API | 9 | customer |
 | `app/tests/dashboard-welcome-page.test.tsx` | UNIT_OR_API | 1 | manager |

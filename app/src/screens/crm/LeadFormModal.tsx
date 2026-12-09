@@ -59,7 +59,10 @@ const leadForm = z
     return {
       name: values.name.trim(),
       phone: values.phone.trim(),
-      ...(email ? { email } : {}),
+      /* A cleared email is sent as `null` (the contract allows it), so an
+       * edit that empties the field removes the stored address instead of
+       * leaving it untouched by an omitted key. */
+      email: email || null,
       ...(company ? { company } : {}),
       ...(source ? { source } : {}),
       stage: values.stage || 'new',

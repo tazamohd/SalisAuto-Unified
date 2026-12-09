@@ -10,6 +10,7 @@ import { renderWithProviders } from './helpers/render'
  */
 
 const createMutate = vi.hoisted(() => vi.fn(async (args: unknown) => args))
+const updateMutate = vi.hoisted(() => vi.fn(async (args: unknown) => args))
 
 vi.mock('@/data/repository', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/data/repository')>()
@@ -21,7 +22,7 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
   return {
     ...actual,
     useCreate: () => ({ mutateAsync: createMutate, isPending: false }),
-    useUpdate: () => ({ mutateAsync: vi.fn(), isPending: false }),
+    useUpdate: () => ({ mutateAsync: updateMutate, isPending: false }),
     useDelete: () => ({ mutateAsync: vi.fn(), isPending: false }),
   }
 })
@@ -68,5 +69,27 @@ describe('the new-lead form', () => {
     expect(input.phone).toBe('+966 50 123 4567')
     expect(input.email).toBe('tariq@dosari.example')
     expect(input.name).toBe('Tariq Al-Dosari')
+  })
+})
+
+describe('editing a lead', () => {
+  it('clearing the email sends null, so the stored address is removed', async () => {
+    const lead = {
+      id: 'lead-1',
+      name: 'Tariq Al-Dosari',
+      phone: '+966 50 123 4567',
+      email: 'tariq@dosari.example',
+      company: '',
+      source: '',
+      stage: 'new',
+      score: 0,
+    } as unknown as Parameters<typeof LeadFormModal>[0]['existingRecord']
+    renderWithProviders(<LeadFormModal open onClose={() => undefined} existingRecord={lead} />)
+    fireEvent.change(screen.getByLabelText(/Email/), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
+    await waitFor(() => expect(updateMutate).toHaveBeenCalledTimes(1))
+    const { id, patch } = updateMutate.mock.calls[0]![0] as { id: string; patch: Record<string, unknown> }
+    expect(id).toBe('lead-1')
+    expect(patch).toHaveProperty('email', null)
   })
 })
