@@ -213,8 +213,9 @@ reader needs in order to pronounce it. `dir` is not a declaration — it says
 which way the text runs, not which language it is in, so `dir="rtl"` alone
 leaves Arabic undeclared.
 
-CI gates the Arabic direction only, so run the reverse by hand after touching a
-language switcher, a bilingual pairing or a date.
+CI gates both directions, each at desktop and 390px, in `Route, behaviour and
+brand checks`: the Arabic pass and the English pass are separate steps, so a
+failure names which reader was left stranded.
 
 Identifiers inside prose — a collection or endpoint named in a gap notice — go
 through `EndpointRef`, which keeps the path Latin and `translate="no"` and
