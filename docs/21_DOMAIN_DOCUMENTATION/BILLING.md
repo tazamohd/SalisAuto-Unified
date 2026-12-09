@@ -12,7 +12,7 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-12-09
 
 ## Purpose and scope
 
@@ -205,30 +205,29 @@ stateDiagram-v2
 
 ## Screens
 
-| Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
+| Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-InvoiceCreate | `/invoice-create` | app | yes | yes | yes | yes | verified | yes |
-| D-InvoiceDetail | `/invoice-detail` | app | yes | yes | yes | yes | verified | yes |
-| D-InvoicePreview | `/invoice-preview` | app | yes | yes | yes | yes | verified | yes |
-| D-Invoices | `/invoices` | app | yes | yes | yes | yes | verified | yes |
-| D-Payments | `/payments` | app | yes | yes | yes | yes | verified | yes |
-| D-Receipts | `/receipts` | app | yes | yes | yes | yes | verified | yes |
-| D-FleetInvoice | `/fleet-invoice` | app | yes | yes | yes | yes | verified | yes |
-| D-Daily-Close | `/daily-close` | app | yes | yes | yes | yes | verified | yes |
-| D-RecordPayment | `/invoice-payment` | app | yes | yes | yes | yes | verified | yes |
-| F-052 | `/stripe-payment-processing` | app | **mock** | — | — | — | verified | yes |
-| F-053 | `/refund-management` | app | yes | yes | yes | yes | verified | yes |
-| F-152 | `/accounts-receivable` | app | yes | yes | yes | yes | verified | yes |
-| F-166 | `/sales-management` | app | yes | yes | yes | yes | verified | yes |
+| D-InvoiceCreate | `/invoice-create` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-InvoiceDetail | `/invoice-detail` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-InvoicePreview | `/invoice-preview` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-Invoices | `/invoices` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-Payments | `/payments` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-Receipts | `/receipts` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-FleetInvoice | `/fleet-invoice` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-Daily-Close | `/daily-close` | app | data-backed | yes | yes | yes | verified | yes |
+| D-RecordPayment | `/invoice-payment` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-052 | `/stripe-payment-processing` | app | external dependency | — | — | — | PARTIAL | yes |
+| F-053 | `/refund-management` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-152 | `/accounts-receivable` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-166 | `/sales-management` | app | data-backed | yes | yes | yes | PARTIAL | yes |
 
 ## Known gaps in this domain
 
-- **1 of 13 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **1 of 60 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **3 lifecycles (`dailyCloseStatus`, `zatcaUnitStatus`, `zatcaSubmissionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **7 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **1 of 13 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

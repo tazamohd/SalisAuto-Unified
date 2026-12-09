@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 860,
-    "declared": 416,
-    "inferred": 444,
-    "orphanReferenceColumns": 123
+    "relationships": 862,
+    "declared": 417,
+    "inferred": 445,
+    "orphanReferenceColumns": 126
   },
   "orphanReferences": [
     {
@@ -89,6 +89,10 @@
     {
       "table": "leads",
       "column": "converted_opportunity_id"
+    },
+    {
+      "table": "public_leads",
+      "column": "promoted_lead_id"
     },
     {
       "table": "chart_of_accounts",
@@ -183,8 +187,16 @@
       "column": "thread_id"
     },
     {
+      "table": "automation_events",
+      "column": "subject_id"
+    },
+    {
       "table": "automation_runs",
       "column": "rule_id"
+    },
+    {
+      "table": "automation_runs",
+      "column": "event_id"
     },
     {
       "table": "organization_activities",
@@ -7694,6 +7706,36 @@
       "evidence": "server/src/db/schema.ts"
     },
     {
+      "id": "REL-AUTOMATION-EVENTS-ORG-ID",
+      "from": "automation_events",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-AUTOMATION-EVENTS-BRANCH-ID",
+      "from": "automation_events",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
       "id": "REL-AUTOMATION-RUNS-ORG-ID",
       "from": "automation_runs",
       "fromColumn": "org_id",
@@ -10660,7 +10702,7 @@
       "onDelete": "database default (no action)",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
-      "indexed": false,
+      "indexed": true,
       "evidence": "server/src/db/schema.ts"
     },
     {
@@ -10675,7 +10717,7 @@
       "onDelete": "application-enforced; no database cascade",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
-      "indexed": false,
+      "indexed": true,
       "evidence": "server/src/db/schema.ts"
     },
     {

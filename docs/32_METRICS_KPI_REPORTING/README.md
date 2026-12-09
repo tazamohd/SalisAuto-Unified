@@ -9,7 +9,7 @@
 
 # Metrics, KPI and reporting
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15
+**Status:** GENERATED · **Sources as of:** 2026-12-09
 
 What is measured, where the number comes from, and what it is for.
 

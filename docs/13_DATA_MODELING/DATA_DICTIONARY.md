@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-07
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-09
 
-Every column of every table, 5279 in total.
+Every column of every table, 5284 in total.
 
 ## `organizations`
 
@@ -2194,10 +2194,16 @@ Public marketing intake (F-025). A raw, unauthenticated web submission — it ca
 | `message` | text | nullable | — | — | — |
 | `source` | varchar(64) | nullable | — | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'new' | — |
+| `consent_given` | boolean | NOT NULL | — | false | — |
+| `consent_at` | timestamptz | nullable | — | — | — |
+| `consent_policy` | varchar(64) | nullable | — | — | — |
+| `promoted_lead_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `promoted_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `public_leads_org_idx` | no | orgId, status |
+| `public_leads_promoted_lead_idx` | no | promotedLeadId |
 
 ## `customer_feedback`
 
@@ -5165,7 +5171,7 @@ One per customer-approval session. The customer reaches the approval page throug
 
 ## `approval_evidence`
 
-The evidence a customer-side approval leaves behind. Append-only; the trigger from 0011 applies so it cannot be edited after capture. Both the drawn SVG path and the typed full-name surface use the same row — one of `signatureSvgPath` / `fullName` is set, `signatureShape` says which. The audit log carries a digest of the path and the originating IP/user-agent; the row itself holds the artifact for replay.
+The evidence a customer-side approval leaves behind. Append-only; the trigger from 0011 applies so it cannot be edited after capture. Both the drawn SVG path and the typed full-name surface use the same row — one of `signatureSvgPath` / `fullName` is set, `signatureShape` says which. The audit log carries a digest of the path and the originating IP/user-agent; the row itself holds the artifact for replay. `approvalLinkId` names the one-time link the customer signed through, or is NULL when they signed while signed in — at the counter or in the portal, with no link (0175). Such a row still carries `challengeId`: the one-time code that proved the phone stands in for the token.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -5178,7 +5184,7 @@ The evidence a customer-side approval leaves behind. Append-only; the trigger fr
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `approval_link_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `approval_link_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `estimate_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `estimate_version` | integer | NOT NULL | — | — | — |
 | `signature_shape` | varchar(16) | NOT NULL | — | — | — |
@@ -6703,7 +6709,7 @@ What a vehicle was put in, and when (MM-04, `drizzle/0088_fuel_logs.sql`). A rec
 
 ## `org_settings`
 
-Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by partial unique indexes declared in the SQL only, because they are partial on `deleted_at`. Every value column is nullable: null on the org row is "not configured", null on a branch row is "inherit". The legal-entity fields (invoice text, locale, display prefixes) are org-only, held to that by `org_settings_org_only_fields_chk`. No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.
+Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by the partial unique indexes modelled below. Every value column is nullable: null on the org row is "not configured", null on a branch row is "inherit". The legal-entity fields (invoice text, locale, display prefixes) and the odometer rollback tolerance are org-only, held to that by `org_settings_org_only_fields_chk` — which 0175 extended to the tolerance, the one field 0097 added after the CHECK was written. No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -6729,6 +6735,11 @@ Organization and branch settings (drizzle/0035_org_settings.sql). One org-level 
 | `calendar` | varchar(20) | nullable | — | — | — |
 | `display_prefixes` | jsonb | nullable | — | — | — |
 | `odometer_rollback_tolerance_km` | integer | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `org_settings_single_default_idx` | yes | orgId |
+| `org_settings_branch_override_idx` | yes | orgId, branchId |
 
 ## `call_logs`
 

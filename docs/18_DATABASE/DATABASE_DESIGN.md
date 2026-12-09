@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-07
+**Status:** GENERATED · **Sources as of:** 2026-12-09
 
-PostgreSQL, accessed through Drizzle ORM. 288 tables, 5279 columns, 176 migrations.
+PostgreSQL, accessed through Drizzle ORM. 288 tables, 5284 columns, 179 migrations.
 
 ## Migrations
 
@@ -191,7 +191,10 @@ PostgreSQL, accessed through Drizzle ORM. 288 tables, 5279 columns, 176 migratio
 | `server/drizzle/0172_rls_auth_challenge_tables.sql` | — |
 | `server/drizzle/0173_job_card_checkin_intake.sql` | — |
 | `server/drizzle/0174_diag_job_card_link.sql` | — |
-| `server/drizzle/0175_automation_outbox.sql` | — |
+| `server/drizzle/0175_org_settings_odometer_org_only.sql` | — |
+| `server/drizzle/0176_public_leads_consent_promotion.sql` | — |
+| `server/drizzle/0177_customer_signature_without_link.sql` | — |
+| `server/drizzle/0178_automation_outbox.sql` | — |
 
 ## Structural guarantees
 
@@ -373,6 +376,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `technicians` | `technicians_org_idx` | no | orgId, branchId |
 | `leads` | `leads_stage_idx` | no | orgId, stage |
 | `public_leads` | `public_leads_org_idx` | no | orgId, status |
+| `public_leads` | `public_leads_promoted_lead_idx` | no | promotedLeadId |
 | `customer_feedback` | `customer_feedback_org_idx` | no | orgId, branchId |
 | `customer_feedback` | `customer_feedback_portal_job_idx` | yes | jobCardId |
 | `chart_of_accounts` | `coa_org_code_idx` | yes | orgId, code |
@@ -630,6 +634,8 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `loaner_agreements` | `loaner_agreements_loaner_idx` | no | orgId, loanerId, status |
 | `fuel_logs` | `fuel_logs_org_idx` | no | orgId, branchId |
 | `fuel_logs` | `fuel_logs_vehicle_filled_idx` | no | orgId, vehicleId, filledAt |
+| `org_settings` | `org_settings_single_default_idx` | yes | orgId |
+| `org_settings` | `org_settings_branch_override_idx` | yes | orgId, branchId |
 | `call_logs` | `call_logs_org_code_idx` | yes | orgId, code |
 | `call_logs` | `call_logs_org_idx` | no | orgId, branchId, status |
 | `call_logs` | `call_logs_follow_up_idx` | no | orgId, status, followUpDue |

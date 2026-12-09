@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,74 +8,11 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Every lifecycle marked DECLARED_TRANSITION_TABLE carries the machine-readable legal transitions, and the server refuses a move no table declares — at the generic collection router and in the bespoke transition routes alike (checkLifecycleTransition, rules/lifecycles.ts). STATE_SET_ONLY entries, where any remain, have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 116,
-    "withDeclaredTransitions": 67,
-    "stateSetOnly": 49
+    "machines": 106,
+    "withDeclaredTransitions": 60,
+    "stateSetOnly": 46
   },
   "machines": [
-    {
-      "kind": "DECLARED_TRANSITION_TABLE",
-      "transitionsDeclared": true,
-      "id": "SM-APPOINTMENT-6GB2H6I2D6TH0-APPOINTMENT_STATUS_TRANSITIONS",
-      "entity": "appointment-6GB2H6I2D6TH0",
-      "name": "APPOINTMENT_STATUS_TRANSITIONS",
-      "statement": "The appointment lifecycle (enforced by `checkTransition('appointment', …)` in `rules/transitions.ts`). A booking is `awaiting` or `confirmed` while it is open, and the two may swap freely. It ends one of three ways, each final: - `completed` — the booking was kept. Only `POST /appointments/:id/job-card` enters it, from either open state, because a kept booking is one with a job card behind it; a PATCH cannot set it (it is left out of the edit whitelist), so a booking is never closed with no work recorded; - `cancelled` and `no-show` — the booking was not kept; set by an edit. Nothing leaves a final state: a customer who rebooks gets a new appointment, so the history of the missed one survives. Creation is not a transition; a new booking starts where its create body says.",
-      "states": [
-        "awaiting",
-        "confirmed",
-        "cancelled",
-        "no-show",
-        "completed"
-      ],
-      "transitions": [
-        {
-          "from": "awaiting",
-          "to": "confirmed"
-        },
-        {
-          "from": "awaiting",
-          "to": "cancelled"
-        },
-        {
-          "from": "awaiting",
-          "to": "no-show"
-        },
-        {
-          "from": "awaiting",
-          "to": "completed"
-        },
-        {
-          "from": "confirmed",
-          "to": "awaiting"
-        },
-        {
-          "from": "confirmed",
-          "to": "cancelled"
-        },
-        {
-          "from": "confirmed",
-          "to": "no-show"
-        },
-        {
-          "from": "confirmed",
-          "to": "completed"
-        },
-        {
-          "from": "completed",
-          "to": null
-        },
-        {
-          "from": "cancelled",
-          "to": null
-        }
-      ],
-      "terminal": [
-        "cancelled",
-        "no-show",
-        "completed"
-      ],
-      "evidence": "packages/contract/src/entities/appointment-6GB2H6I2D6TH0.ts"
-    },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
       "transitionsDeclared": true,
@@ -477,42 +414,6 @@
     {
       "kind": "DECLARED_TRANSITION_TABLE",
       "transitionsDeclared": true,
-      "id": "SM-CREDITNOTE-6GB2H6I2D6TH0-CREDIT_NOTE_STATUS_TRANSITIONS",
-      "entity": "creditNote-6GB2H6I2D6TH0",
-      "name": "CREDIT_NOTE_STATUS_TRANSITIONS",
-      "statement": "The credit-note lifecycle (enforced by `checkTransition('creditNote', …)` in `rules/transitions.ts`). - draft to issued is `POST /credit-notes/:id/issue`. The amounts are recomputed under the invoice row lock at that moment, the approval ceiling is applied, and the ledger reversal is posted in the same transaction. A draft reserves nothing: two drafts may each name the whole remaining quantity, and the second to issue is refused. - draft to cancelled is `POST /credit-notes/:id/cancel`. It touches neither the invoice nor the ledger, because a draft moved neither. - issued and cancelled are final. An issued credit note is a tax document and is never edited or withdrawn; a mistaken one is corrected by a new document. The refund state of an issued note lives in its money columns (`refundableHalalas`, `refundedHalalas`), not in its status, so paying a refund is not a transition.",
-      "states": [
-        "draft",
-        "issued",
-        "cancelled"
-      ],
-      "transitions": [
-        {
-          "from": "draft",
-          "to": "issued"
-        },
-        {
-          "from": "draft",
-          "to": "cancelled"
-        },
-        {
-          "from": "issued",
-          "to": null
-        },
-        {
-          "from": "cancelled",
-          "to": null
-        }
-      ],
-      "terminal": [
-        "issued",
-        "cancelled"
-      ],
-      "evidence": "packages/contract/src/entities/creditNote-6GB2H6I2D6TH0.ts"
-    },
-    {
-      "kind": "DECLARED_TRANSITION_TABLE",
-      "transitionsDeclared": true,
       "id": "SM-CREDITNOTE-CREDIT_NOTE_STATUS_TRANSITIONS",
       "entity": "creditNote",
       "name": "CREDIT_NOTE_STATUS_TRANSITIONS",
@@ -808,64 +709,6 @@
       ],
       "terminal": [],
       "evidence": "packages/contract/src/entities/driver.ts"
-    },
-    {
-      "kind": "DECLARED_TRANSITION_TABLE",
-      "transitionsDeclared": true,
-      "id": "SM-ERASURE-REQUEST-6GB2H6I2D6TH0-ERASURE_REQUEST_STATUS_TRANSITIONS",
-      "entity": "erasure-request-6GB2H6I2D6TH0",
-      "name": "ERASURE_REQUEST_STATUS_TRANSITIONS",
-      "statement": "The lifecycle. Two properties are deliberate: - **`completed` is terminal and reachable only from `identity_verified`.** Not from `received`, however obvious the request looks. The erasure is irreversible, so the one path to it runs through a recorded identity check. - **`refused` is reachable from anywhere before completion**, because a request can be refused for reasons that have nothing to do with identity (it names no record we hold; it asks for something the law requires us to keep). It is terminal too: re-opening a refused request would leave the refusal's reason attached to a decision it no longer describes, so the person files a new request instead.",
-      "states": [
-        "received",
-        "identity_pending",
-        "identity_verified",
-        "refused",
-        "completed"
-      ],
-      "transitions": [
-        {
-          "from": "received",
-          "to": "identity_pending"
-        },
-        {
-          "from": "received",
-          "to": "identity_verified"
-        },
-        {
-          "from": "received",
-          "to": "refused"
-        },
-        {
-          "from": "identity_pending",
-          "to": "identity_verified"
-        },
-        {
-          "from": "identity_pending",
-          "to": "refused"
-        },
-        {
-          "from": "identity_verified",
-          "to": "completed"
-        },
-        {
-          "from": "identity_verified",
-          "to": "refused"
-        },
-        {
-          "from": "completed",
-          "to": null
-        },
-        {
-          "from": "refused",
-          "to": null
-        }
-      ],
-      "terminal": [
-        "refused",
-        "completed"
-      ],
-      "evidence": "packages/contract/src/entities/erasure-request-6GB2H6I2D6TH0.ts"
     },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
@@ -1354,164 +1197,6 @@
         "paid"
       ],
       "evidence": "packages/contract/src/entities/insurance.ts"
-    },
-    {
-      "kind": "DECLARED_TRANSITION_TABLE",
-      "transitionsDeclared": true,
-      "id": "SM-INVOICE-6GB2H6I2D6TH0-INVOICE_STATUS_TRANSITIONS",
-      "entity": "invoice-6GB2H6I2D6TH0",
-      "name": "INVOICE_STATUS_TRANSITIONS",
-      "statement": "The invoice lifecycle (`MASTER_BUSINESS_RULES.md` §Money; enforced by `checkTransition('invoice', …)` in `rules/transitions.ts`). - draft to unpaid is `POST /invoices/:id/issue`: the ZATCA hash chain, the QR and the ledger posting all happen there, so no edit may perform it. - draft to cancelled is a plain `PATCH` (the finance screen cancels a draft by patching its status). Once issued, an invoice is never cancelled here: that is a credit note, and the issued row stays immutable. - unpaid, partial and overdue to partial or paid are the payment moves made by `settleInvoice` (payments and receipts), after `checkPayment`. - to overdue is reserved for an ageing job. No route performs it yet; seeded overdue rows exist, and payments against them must keep working. - unpaid, partial and overdue to credited is `POST /credit-notes/:id/issue` when the issued credit notes together reach the invoice total (`applyCreditToInvoice`). A partial credit moves no status; it lowers the balance through `creditAppliedHalalas`. If the credit and the payments together settle the invoice without a full credit, the move is to paid instead (the same edge a payment takes). - paid, cancelled and credited are final. A paid invoice stays paid when it is credited, partly or fully: its credit becomes refundable on the credit note, and `creditedHalalas` shows the reversal. ZATCA Phase 2 (`docs/26_LEGAL_COMPLIANCE/ZATCA_PHASE2_DESIGN.md` §8) joins the authority into this table where it gates money: - draft to pending_clearance is issue for a **standard** (B2B) document of an onboarded org: the invoice is signed and chained, but it is not a tax invoice until ZATCA clears it, so it takes no payment, carries no QR on the wire and posts nothing to the ledger yet. - pending_clearance to unpaid is the clearance response (the ledger posting happens then); pending_clearance to rejected is a clearance refusal. A transport failure is neither: the invoice stays pending and the durable queue retries it. - rejected to cancelled voids it. A rejected invoice is a submission failure, not a customer's refusal, and it is not final: it is cancelled (it never reached the ledger) and the corrected supply is invoiced anew, under the next ICV — resubmitting the identical signed document would only be refused again. - a **simplified** (B2C) document is shareable at the point of sale and reported within 24 hours, so its issue is draft to unpaid, as before; its reporting runs on `zatcaStatus`, which payments do not wait for. `cleared` and `reported` are facts about the authority, not about money, so they live on `zatcaStatus` (`INVOICE_ZATCA_TRANSITIONS`), declared here beside this table and enforced by the same `checkTransition`. A cleared invoice is `unpaid` + `zatcaStatus = cleared`: putting `cleared` in this column would have to be un-set by the first payment, and a B2C invoice paid before it is reported could never record that it was.",
-      "states": [
-        "draft",
-        "unpaid",
-        "pending_clearance",
-        "cancelled",
-        "rejected",
-        "partial",
-        "paid",
-        "overdue",
-        "credited"
-      ],
-      "transitions": [
-        {
-          "from": "draft",
-          "to": "unpaid"
-        },
-        {
-          "from": "draft",
-          "to": "pending_clearance"
-        },
-        {
-          "from": "draft",
-          "to": "cancelled"
-        },
-        {
-          "from": "pending_clearance",
-          "to": "unpaid"
-        },
-        {
-          "from": "pending_clearance",
-          "to": "rejected"
-        },
-        {
-          "from": "rejected",
-          "to": "cancelled"
-        },
-        {
-          "from": "unpaid",
-          "to": "partial"
-        },
-        {
-          "from": "unpaid",
-          "to": "paid"
-        },
-        {
-          "from": "unpaid",
-          "to": "overdue"
-        },
-        {
-          "from": "unpaid",
-          "to": "credited"
-        },
-        {
-          "from": "partial",
-          "to": "paid"
-        },
-        {
-          "from": "partial",
-          "to": "overdue"
-        },
-        {
-          "from": "partial",
-          "to": "credited"
-        },
-        {
-          "from": "overdue",
-          "to": "partial"
-        },
-        {
-          "from": "overdue",
-          "to": "paid"
-        },
-        {
-          "from": "overdue",
-          "to": "credited"
-        },
-        {
-          "from": "paid",
-          "to": null
-        },
-        {
-          "from": "cancelled",
-          "to": null
-        },
-        {
-          "from": "credited",
-          "to": null
-        }
-      ],
-      "terminal": [
-        "cancelled",
-        "paid",
-        "credited"
-      ],
-      "evidence": "packages/contract/src/entities/invoice-6GB2H6I2D6TH0.ts"
-    },
-    {
-      "kind": "DECLARED_TRANSITION_TABLE",
-      "transitionsDeclared": true,
-      "id": "SM-INVOICE-6GB2H6I2D6TH0-INVOICE_ZATCA_TRANSITIONS",
-      "entity": "invoice-6GB2H6I2D6TH0",
-      "name": "INVOICE_ZATCA_TRANSITIONS",
-      "statement": "Clearance and reporting outcomes are final: a cleared or reported document is the authority's record, and a rejected one is corrected by a new document, never by re-deciding this one. A transport failure is not a transition — the queue retries from the pending state. pending_clearance to reported is the one cross-over: when the authority switches clearance off (Fatoora answers 303), a standard document is reported instead.",
-      "states": [
-        "pending_clearance",
-        "cleared",
-        "reported",
-        "rejected",
-        "pending_reporting"
-      ],
-      "transitions": [
-        {
-          "from": "pending_clearance",
-          "to": "cleared"
-        },
-        {
-          "from": "pending_clearance",
-          "to": "reported"
-        },
-        {
-          "from": "pending_clearance",
-          "to": "rejected"
-        },
-        {
-          "from": "pending_reporting",
-          "to": "reported"
-        },
-        {
-          "from": "pending_reporting",
-          "to": "rejected"
-        },
-        {
-          "from": "cleared",
-          "to": null
-        },
-        {
-          "from": "reported",
-          "to": null
-        },
-        {
-          "from": "rejected",
-          "to": null
-        }
-      ],
-      "terminal": [
-        "cleared",
-        "reported",
-        "rejected"
-      ],
-      "evidence": "packages/contract/src/entities/invoice-6GB2H6I2D6TH0.ts"
     },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
@@ -2420,7 +2105,7 @@
       "id": "SM-PROCUREMENT-PURCHASE_ORDER_STATUS_TRANSITIONS",
       "entity": "procurement",
       "name": "PURCHASE_ORDER_STATUS_TRANSITIONS",
-      "statement": "The purchase-order lifecycle (F-022; enforced by `checkTransition('purchaseOrder', …)` in `rules/transitions.ts`). Approve takes a draft to approved, behind the ceiling and segregation of duties. Receiving books quantities against the lines and moves the order to receiving (some lines short) or received (every line met). A further partial receipt of a receiving order is a same-state repeat, which the guard allows. No route writes sent or closed yet; both are declared so the lifecycle is complete, and closed is the only final state.",
+      "statement": "The purchase-order lifecycle (F-022; enforced by `checkTransition('purchaseOrder', …)` in `rules/transitions.ts`). Approve takes a draft to approved, behind the ceiling and segregation of duties. Sending takes an approved order to sent: publishing it to the supplier is what puts the order to the supplier, so it happens after the approval and before any goods arrive — the supplier portal shows a supplier only the orders that are sent (`0069_portal_scopes.sql`), so an order that never reaches `sent` is an order the supplier never sees. Receiving books quantities against the lines and moves the order to receiving (some lines short) or received (every line met). A further partial receipt of a receiving order is a same-state repeat, which the guard allows. No route writes closed yet; it is declared so the lifecycle is complete, and closed is the only final state.",
       "states": [
         "draft",
         "approved",
@@ -2816,58 +2501,6 @@
     {
       "kind": "DECLARED_TRANSITION_TABLE",
       "transitionsDeclared": true,
-      "id": "SM-TIME-CLOCK-6GB2H6I2D6TH0-TIME_CLOCK_STATUS_TRANSITIONS",
-      "entity": "time-clock-6GB2H6I2D6TH0",
-      "name": "TIME_CLOCK_STATUS_TRANSITIONS",
-      "statement": "The shift lifecycle (enforced by `checkTransition('timeClockEntry', …)`). Breaks toggle `open` ⇄ `on_break`; either live state closes. Any non-voided entry may be voided. `voided` is final: a voided punch is never revived by a correction — a new, correct entry is recorded instead, so the ledger keeps the history of what was thrown away.",
-      "states": [
-        "open",
-        "on_break",
-        "closed",
-        "voided"
-      ],
-      "transitions": [
-        {
-          "from": "open",
-          "to": "on_break"
-        },
-        {
-          "from": "open",
-          "to": "closed"
-        },
-        {
-          "from": "open",
-          "to": "voided"
-        },
-        {
-          "from": "on_break",
-          "to": "open"
-        },
-        {
-          "from": "on_break",
-          "to": "closed"
-        },
-        {
-          "from": "on_break",
-          "to": "voided"
-        },
-        {
-          "from": "closed",
-          "to": "voided"
-        },
-        {
-          "from": "voided",
-          "to": null
-        }
-      ],
-      "terminal": [
-        "voided"
-      ],
-      "evidence": "packages/contract/src/entities/time-clock-6GB2H6I2D6TH0.ts"
-    },
-    {
-      "kind": "DECLARED_TRANSITION_TABLE",
-      "transitionsDeclared": true,
       "id": "SM-TIME-CLOCK-TIME_CLOCK_STATUS_TRANSITIONS",
       "entity": "time-clock",
       "name": "TIME_CLOCK_STATUS_TRANSITIONS",
@@ -3069,47 +2702,6 @@
         "withdrawn"
       ],
       "evidence": "packages/contract/src/entities/training.ts"
-    },
-    {
-      "kind": "DECLARED_TRANSITION_TABLE",
-      "transitionsDeclared": true,
-      "id": "SM-VEHICLE-6GB2H6I2D6TH0-VEHICLE_STATUS_TRANSITIONS",
-      "entity": "vehicle-6GB2H6I2D6TH0",
-      "name": "VEHICLE_STATUS_TRANSITIONS",
-      "statement": "The vehicle lifecycle (enforced by `checkTransition('vehicle', …)`). A directory status: a car is on the road, in for service, or no longer serviced here, and any may become any other. The table is declared so a status it does not recognise fails closed.",
-      "states": [
-        "active",
-        "service",
-        "inactive"
-      ],
-      "transitions": [
-        {
-          "from": "active",
-          "to": "service"
-        },
-        {
-          "from": "active",
-          "to": "inactive"
-        },
-        {
-          "from": "service",
-          "to": "active"
-        },
-        {
-          "from": "service",
-          "to": "inactive"
-        },
-        {
-          "from": "inactive",
-          "to": "active"
-        },
-        {
-          "from": "inactive",
-          "to": "service"
-        }
-      ],
-      "terminal": [],
-      "evidence": "packages/contract/src/entities/vehicle-6GB2H6I2D6TH0.ts"
     },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
@@ -3654,24 +3246,6 @@
       "evidence": "packages/contract/src/entities/insurance.ts"
     },
     {
-      "id": "SM-INTEGRATION-CENTER-6GB2H6I2D6TH0-integrationStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "integration-center-6GB2H6I2D6TH0",
-      "name": "integrationStatus",
-      "statement": "The four words. There is no fifth, and no `connected`: \"connected\" was the value the old seed used for integrations nobody had authenticated against, and it cannot say whether it means a sandbox or a live account.",
-      "states": [
-        "not_connected",
-        "needs_credentials",
-        "sandbox",
-        "live"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/integration-center-6GB2H6I2D6TH0.ts"
-    },
-    {
       "id": "SM-INTEGRATION-CENTER-integrationStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "integration-center",
@@ -3804,40 +3378,6 @@
       "terminal": [],
       "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/retention.ts"
-    },
-    {
-      "id": "SM-TIME-CLOCK-6GB2H6I2D6TH0-timeClockLocationStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "time-clock-6GB2H6I2D6TH0",
-      "name": "timeClockLocationStatus",
-      "statement": "Where a punch's location falls relative to the branch's geofence. `null` on a row when the punch carried no location.",
-      "states": [
-        "inside",
-        "outside"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/time-clock-6GB2H6I2D6TH0.ts"
-    },
-    {
-      "id": "SM-TIME-CLOCK-6GB2H6I2D6TH0-timeClockApprovalStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "time-clock-6GB2H6I2D6TH0",
-      "name": "timeClockApprovalStatus",
-      "statement": "A supervisor's decision on an outside-the-fence punch. `none` while the punch needs no decision; an outside punch is born `pending`.",
-      "states": [
-        "none",
-        "pending",
-        "approved",
-        "rejected"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/time-clock-6GB2H6I2D6TH0.ts"
     },
     {
       "id": "SM-TIME-CLOCK-timeClockLocationStatus",

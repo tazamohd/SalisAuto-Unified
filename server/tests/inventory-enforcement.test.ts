@@ -342,21 +342,37 @@ describe('the branches directory a transfer destination is picked from', () => {
     expect(rows.map((row) => row._id)).not.toContain(SEED.otherBranchId)
   })
 
-  it('cannot be grown from here: creating a branch is refused even to the owner', async () => {
-    /* Writable since 0053 so a branch can give itself an address and a pin
-     * for the public directory — but on `dashboard`, where no operating role
-     * holds `c`. A transfer destination is still never invented through this
-     * surface; the owner's POST is refused, not merely absent. */
-    const response = await harness.app.inject({
+  it('is grown by the administration grant: the owner may, the directory may not', async () => {
+    /* This used to read "cannot be grown from here: creating a branch is
+     * refused even to the owner", and the refusal was the defect. The
+     * generic create stamped `branch_id` from the caller's token and was
+     * gated on `dashboard:c` — a grant no operating role holds — so a
+     * garage with two locations could not have a second one. The create now
+     * lives in `routes/branches.ts`, gated on `admin:c`, and the owner may
+     * use it. The directory the transfer destination is picked from stays
+     * read-only for the operating roles that read it. */
+    const created = await harness.app.inject({
       method: 'POST',
       url: '/api/v1/branches',
       headers: {
         authorization: `Bearer ${await ownerToken()}`,
         'content-type': 'application/json',
       },
+      payload: { name: 'Al Khobar Branch' },
+    })
+    expect(created.statusCode, created.body).toBe(201)
+
+    /* And a role without the administration grant still cannot. */
+    const refused = await harness.app.inject({
+      method: 'POST',
+      url: '/api/v1/branches',
+      headers: {
+        authorization: `Bearer ${await harness.token('parts')}`,
+        'content-type': 'application/json',
+      },
       payload: { name: 'Rogue Branch' },
     })
-    expect(response.statusCode).toBe(403)
+    expect(refused.statusCode, refused.body).toBe(403)
   })
 
   it('is hidden from external roles', async () => {

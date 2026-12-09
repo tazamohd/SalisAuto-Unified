@@ -10,7 +10,7 @@
 
 # API — crm
 
-**Status:** GENERATED · **Sources as of:** 2026-11-22 · 92 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-09 · 95 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -66,6 +66,9 @@
 | GET | `/api/v1/crm/opportunities/export` | crm:? | token | `opportunities` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/portal-messages` | crm:v | token | — | — | 2 | `server/src/routes/portal.ts` |
 | POST | `/api/v1/crm/portal-messages` | crm:c | token | — | — | 2 | `server/src/routes/portal.ts` |
+| GET | `/api/v1/crm/public-leads` | crm:v | token | — | — | 1 | `server/src/routes/public-leads.ts` |
+| GET | `/api/v1/crm/public-leads/:id` | crm:v | token | — | — | 1 | `server/src/routes/public-leads.ts` |
+| POST | `/api/v1/crm/public-leads/:id/promote` | crm:c | token | — | — | 1 | `server/src/routes/public-leads.ts` |
 | GET | `/api/v1/crm/referrals` | crm:v | token | — | — | 1 | `server/src/routes/referrals.ts` |
 | POST | `/api/v1/crm/referrals` | crm:c | token | — | — | 1 | `server/src/routes/referrals.ts` |
 | POST | `/api/v1/crm/referrals/:id/cancel` | crm:e | token | — | — | 1 | `server/src/routes/referrals.ts` |

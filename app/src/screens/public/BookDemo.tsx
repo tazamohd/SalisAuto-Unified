@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { useT } from '@/providers/PreferencesProvider'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
@@ -47,6 +48,8 @@ interface Values {
   date: string
   time: string
   message: string
+  /** The visitor's agreement to be contacted about this request. */
+  consent: boolean
 }
 
 const INITIAL_VALUES: Values = {
@@ -57,6 +60,7 @@ const INITIAL_VALUES: Values = {
   date: '',
   time: '',
   message: '',
+  consent: false,
 }
 
 interface FieldErrors {
@@ -66,12 +70,13 @@ interface FieldErrors {
   company?: string
   date?: string
   time?: string
+  consent?: string
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function validateBookDemo(
-  values: Pick<Values, 'name' | 'email' | 'company' | 'date' | 'time'> & { phone?: string }
+  values: Pick<Values, 'name' | 'email' | 'company' | 'date' | 'time' | 'consent'> & { phone?: string }
 ): FieldErrors {
   const errors: FieldErrors = {}
   if (!values.name.trim()) errors.name = 'Please enter your full name.'
@@ -81,6 +86,9 @@ export function validateBookDemo(
   if (!values.company.trim()) errors.company = 'Please enter your company name.'
   if (!values.date.trim()) errors.date = 'Please choose a preferred date.'
   if (!values.time.trim()) errors.time = 'Please choose a preferred time.'
+  /* Consent is a required answer: the server refuses a submission without
+   * it, so the form says so before anything is sent. */
+  if (!values.consent) errors.consent = 'Please confirm you agree to be contacted about this request.'
   return errors
 }
 
@@ -111,6 +119,7 @@ export function PublicBookDemo() {
     date: useId(),
     time: useId(),
     message: useId(),
+    consent: useId(),
   } as const
 
   const [values, setValues] = useState<Values>(INITIAL_VALUES)
@@ -123,6 +132,11 @@ export function PublicBookDemo() {
   const controlSize = isMobile ? 'lg' : 'sm'
   const controlClass = isMobile ? PHONE_CONTROL : undefined
   const selectClass = isMobile ? cn('w-full', PHONE_CONTROL) : 'h-10 w-full text-[13px]'
+  const checkboxClass = cn('accent-salis-blue', isMobile ? 'h-5 w-5 flex-shrink-0' : 'h-4 w-4')
+  const consentClass = cn(
+    'flex items-start gap-2 text-body',
+    isMobile ? 'min-h-[44px] text-sm' : 'text-[13px]',
+  )
   const linkClass = isMobile ? PHONE_TAP : undefined
 
   const set = <K extends keyof Values>(key: K, value: Values[K]) =>
@@ -154,6 +168,9 @@ export function PublicBookDemo() {
           company: values.company.trim(),
           message: composeMessage(values) || undefined,
           source: 'Website — Book a Demo',
+          /* The agreement to be contacted. The server refuses the
+           * submission without it, and it is never pre-selected. */
+          consent: values.consent,
         }),
       })
 
@@ -356,6 +373,38 @@ export function PublicBookDemo() {
             placeholder={t('Anything specific you would like to see?')}
           />
         ))}
+
+        {/* The agreement to be contacted, last on the form: the server
+            refuses a submission that arrives without it, and the box is
+            never pre-selected. It follows the other fields so the first
+            invalid control on an empty submit is still the first field a
+            visitor missed. */}
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={ids.consent} className={consentClass}>
+            <input
+              id={ids.consent}
+              type="checkbox"
+              required
+              checked={values.consent}
+              onChange={(e) => set('consent', e.target.checked)}
+              aria-describedby={errors.consent ? `${ids.consent}-error` : undefined}
+              aria-invalid={!!errors.consent}
+              className={cn('mt-0.5', checkboxClass)}
+            />
+            <span>
+              {t('I agree to be contacted about this request, in line with the')}{' '}
+              <Link to="/privacy-policy" className="text-salis-blue underline">
+                {t('Privacy Policy')}
+              </Link>
+              .
+            </span>
+          </label>
+          {errors.consent ? (
+            <p id={`${ids.consent}-error`} className="m-0 text-xs text-salis-orange">
+              {t(errors.consent)}
+            </p>
+          ) : null}
+        </div>
 
         {status === 'sent' ? (
           <div

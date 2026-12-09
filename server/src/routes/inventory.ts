@@ -31,7 +31,7 @@
  */
 import { and, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
+import { monotonicFactory, ulid } from 'ulid'
 import {
   branchStockQuery,
   branchStockResponse,
@@ -74,6 +74,11 @@ import {
 
 
 /** The driver returns bigint sums as strings and counts as numbers. */
+/** Ids for `inventory_movements` rows. Strictly increasing within this
+ *  process, so rows written in one transaction keep their write order when
+ *  the ledger sorts ties on `created_at` by id. */
+const nextMovementId = monotonicFactory()
+
 function num(value: number | string | null | undefined): number {
   if (value == null) return 0
   return typeof value === 'number' ? value : Number(value)
@@ -701,7 +706,13 @@ export async function bookMovement(
     updatedBy: principal.userId,
   }
   const transferId = isTransfer ? ulid() : null
-  const movementId = ulid()
+  /* Both legs of a transfer are written in one transaction, so they share
+   * `created_at`, and the ledger read (`GET /inventory/:id/movements`) falls
+   * back to the id to order them. A plain `ulid()` randomises the tail of two
+   * ids made in the same millisecond, which put the in-leg before the out-leg
+   * about half the time. Ids from the monotonic factory strictly increase, so
+   * the out-leg written first always sorts first. */
+  const movementId = nextMovementId()
   await tx.insert(inventoryMovements).values({
     id: movementId,
     ...common,
@@ -712,7 +723,7 @@ export async function bookMovement(
   })
   if (isTransfer) {
     await tx.insert(inventoryMovements).values({
-      id: ulid(),
+      id: nextMovementId(),
       ...common,
       type: 'transfer',
       delta: input.qty,

@@ -12,11 +12,11 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-07
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-09
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 281 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 51 screens, 282 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
 
 
 ## Actors
@@ -183,6 +183,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 1 |
 | POST | `/api/v1/estimates/:id/apply-discount-code` | estimates:c | explicit | — | 2 |
 | POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 17 |
+| POST | `/api/v1/estimates/:id/customer-sign` | estimates:e | explicit | — | 3 |
 | GET | `/api/v1/estimates/:id/history` | estimates:v | explicit | — | 3 |
 | POST | `/api/v1/estimates/:id/issue-approval-link` | estimates:e | explicit | — | 8 |
 | GET | `/api/v1/estimates/:id/lines` | estimates:v | explicit | — | 7 |
@@ -561,68 +562,67 @@ stateDiagram-v2
 
 ## Screens
 
-| Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
+| Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-AppointmentCalendar | `/appointment-calendar` | app | yes | yes | yes | yes | verified | yes |
-| D-Appointments | `/appointments` | app | yes | yes | yes | yes | verified | yes |
-| D-DeclinedJobs | `/declined-jobs` | app | yes | yes | yes | yes | verified | yes |
-| D-CannedJobs | `/canned-jobs` | app | yes | yes | yes | yes | verified | yes |
-| D-HealthCheckReport | `/customer-portal/health-check-report` | app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApproval | `/customer-approval` | app | yes | yes | yes | yes | verified | yes |
-| D-DiagnosticReport | `/diagnostic-report` | app | yes | yes | yes | yes | verified | yes |
-| D-EstimateDetail | `/estimate-detail` | app | yes | yes | yes | yes | verified | yes |
-| D-Estimates | `/estimates` | app | yes | yes | yes | yes | verified | yes |
-| D-JobCardDetail | `/job-card-detail` | app | yes | yes | yes | yes | verified | yes |
-| D-JobCards | `/job-cards` | app | yes | yes | yes | yes | verified | yes |
-| D-JobDetail | `/job-detail` | app | yes | yes | yes | yes | verified | yes |
-| D-OBDDiagnostics | `/obddiagnostics` | app | yes | yes | yes | yes | verified | yes |
-| D-Smart-Damage-Assessment | `/smart-damage-assessment` | app | yes | yes | yes | yes | verified | yes |
-| D-WorkshopCheckIn | `/workshop-check-in` | app | yes | yes | yes | yes | verified | yes |
-| D-WorkshopDelivery | `/workshop-delivery` | app | yes | yes | yes | yes | verified | yes |
-| D-WorkshopEstimate | `/workshop-estimate` | app | yes | yes | yes | yes | verified | yes |
-| D-WorkshopInspection | `/workshop-inspection` | app | yes | yes | yes | yes | verified | yes |
-| D-WorkshopQC | `/workshop-qc` | app | yes | yes | yes | yes | verified | yes |
-| D-WorkshopSignature | `/workshop-signature` | app | yes | yes | yes | yes | verified | yes |
-| D-Blocked-Work | `/blocked-work` | app | yes | yes | yes | yes | verified | yes |
-| D-Reception-Queue | `/reception-queue` | app | yes | yes | yes | yes | verified | yes |
-| D-BookAppointment | `/book-appointment` | app | yes | yes | yes | yes | verified | yes |
-| D-Floor-Board | `/floor-board` | app | yes | yes | yes | yes | verified | yes |
-| D-GatePass | `/gate-pass` | app | yes | yes | yes | yes | verified | yes |
-| D-Quotes | `/quotes` | app | yes | yes | yes | yes | verified | yes |
-| D-Quote-New | `/quotes/new` | app | yes | yes | yes | yes | verified | yes |
-| F-013 | `/appointment-reminders` | app | yes | yes | yes | yes | verified | yes |
-| F-014 | `/calendar` | app | yes | yes | yes | yes | verified | yes |
-| F-015 | `/workshop-calendar` | app | yes | yes | yes | yes | verified | yes |
-| F-016 | `/ai-scheduling` | app | yes | yes | yes | yes | verified | yes |
-| F-017 | `/smart-assignment` | app | yes | yes | yes | yes | verified | yes |
-| F-018 | `/routing-optimizer` | app | yes | yes | yes | yes | verified | yes |
-| F-021 | `/vehicle-inspections` | app | yes | yes | yes | yes | verified | yes |
-| F-022 | `/vehicle-checklist` | app | yes | yes | yes | yes | verified | yes |
-| F-032 | `/towing-assistance` | app | yes | yes | yes | yes | verified | yes |
-| F-033 | `/towing-services` | app | yes | yes | yes | yes | verified | yes |
-| F-035 | `/digital-vehicle-walkaround` | app | yes | yes | yes | yes | verified | yes |
-| F-037 | `/diagnostics-obd-hub` | app | yes | yes | yes | yes | verified | yes |
-| F-038 | `/predictive-diagnostics` | app | yes | yes | yes | yes | verified | yes |
-| F-042 | `/service-templates` | app | yes | yes | yes | yes | verified | yes |
-| F-043 | `/service-bay-dashboard` | app | yes | yes | yes | yes | verified | yes |
-| F-044 | `/live-service-tracking` | app | yes | yes | yes | yes | verified | yes |
-| F-045 | `/quality-control` | app | yes | yes | yes | yes | verified | yes |
-| F-046 | `/computer-vision-qc` | app | yes | yes | yes | yes | verified | yes |
-| F-049 | `/video-estimates` | app | yes | yes | yes | yes | verified | yes |
-| F-057 | `/smart-parts-recommender` | app | yes | yes | yes | yes | verified | yes |
-| F-058 | `/smart-parts-recommendations` | app | yes | yes | yes | yes | verified | yes |
-| F-090 | `/technician-portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
-| F-091 | `/technician-portal-my-jobs` | app | yes | yes | yes | yes | verified | yes |
-| F-207 | `/drone-inspection` | app | **mock** | — | — | — | verified | yes |
+| D-AppointmentCalendar | `/appointment-calendar` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-Appointments | `/appointments` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-DeclinedJobs | `/declined-jobs` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-CannedJobs | `/canned-jobs` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-HealthCheckReport | `/customer-portal/health-check-report` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-CustomerApproval | `/customer-approval` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-DiagnosticReport | `/diagnostic-report` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-EstimateDetail | `/estimate-detail` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-Estimates | `/estimates` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-JobCardDetail | `/job-card-detail` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-JobCards | `/job-cards` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-JobDetail | `/job-detail` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-OBDDiagnostics | `/obddiagnostics` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-Smart-Damage-Assessment | `/smart-damage-assessment` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-WorkshopCheckIn | `/workshop-check-in` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-WorkshopDelivery | `/workshop-delivery` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-WorkshopEstimate | `/workshop-estimate` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-WorkshopInspection | `/workshop-inspection` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-WorkshopQC | `/workshop-qc` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-WorkshopSignature | `/workshop-signature` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-Blocked-Work | `/blocked-work` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-Reception-Queue | `/reception-queue` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-BookAppointment | `/book-appointment` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Floor-Board | `/floor-board` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-GatePass | `/gate-pass` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Quotes | `/quotes` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-Quote-New | `/quotes/new` | app | data-backed | yes | yes | yes | verified | yes |
+| F-013 | `/appointment-reminders` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-014 | `/calendar` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-015 | `/workshop-calendar` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-016 | `/ai-scheduling` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-017 | `/smart-assignment` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-018 | `/routing-optimizer` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-021 | `/vehicle-inspections` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-022 | `/vehicle-checklist` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-032 | `/towing-assistance` | app | data-backed | yes | yes | yes | verified | yes |
+| F-033 | `/towing-services` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-035 | `/digital-vehicle-walkaround` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-037 | `/diagnostics-obd-hub` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-038 | `/predictive-diagnostics` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-042 | `/service-templates` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-043 | `/service-bay-dashboard` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-044 | `/live-service-tracking` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-045 | `/quality-control` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-046 | `/computer-vision-qc` | app | data-backed | yes | yes | yes | verified | yes |
+| F-049 | `/video-estimates` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-057 | `/smart-parts-recommender` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-058 | `/smart-parts-recommendations` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-090 | `/technician-portal-dashboard` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-091 | `/technician-portal-my-jobs` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-207 | `/drone-inspection` | app | external dependency | — | — | — | PARTIAL | yes |
 
 ## Known gaps in this domain
 
-- **1 of 51 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **33 of 281 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **33 of 282 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **8 lifecycles (`reminderStatus`, `gatePassStatus`, `partWarrantyStatus`, `discountCodeStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **10 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **1 of 51 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

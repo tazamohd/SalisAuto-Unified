@@ -10,7 +10,7 @@
 
 # API — callcenter
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15 · 20 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-08 · 20 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |

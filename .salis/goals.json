@@ -393,7 +393,7 @@
     "A012": {
       "lvl": "A",
       "title": "agency-identity-access-engineer",
-      "desc": "Keep the 28-module by 15-role matrix enforced in one place and read by both sides, with segregation of duties intact.",
+      "desc": "Keep the 39-module by 15-role matrix enforced in one place and read by both sides, with segregation of duties intact.",
       "owner": "",
       "status": "todo",
       "up": [
@@ -1023,9 +1023,9 @@
     "A075": {
       "lvl": "A",
       "title": "agency-accounts-payable-agent",
-      "desc": "Prove the procurement-to-payment path with real vendor flows, protecting O2.",
+      "desc": "Prove the procurement-to-payment path with real vendor flows, protecting O2. 2026-12-08 (CAP-PROCUREMENT): the purchase-order send step (approved to sent) is built, so the supplier-portal handoff now exists; the server's database-backed tests are written and type-checked but not executed here (no Postgres in this environment).",
       "owner": "",
-      "status": "todo",
+      "status": "active",
       "up": [
         "D10"
       ]

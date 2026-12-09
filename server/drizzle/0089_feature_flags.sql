@@ -21,9 +21,18 @@
 -- feature, which is the wrong way round for a column whose whole job is to
 -- withhold one.
 --
--- Nothing reads this table yet. It is schema, not a gate: wiring a toggle into
--- the sidebar or a route handler is a change to that sidebar and that
--- handler, and belongs with them.
+-- This table is read. `server/src/routes/feature-flags.ts` serves
+-- `GET /feature-flags` from it, `GET /admin/feature-flags` and
+-- `PUT /admin/feature-flags/:key` write it, and `registerFeatureGate` refuses
+-- a request to a feature whose row says `enabled = false`. The sentence that
+-- stood here — "Nothing reads this table yet. It is schema, not a gate" — was
+-- true when this migration was written and stopped being true when that route
+-- landed. A migration header is the one place a reader trusts about what a
+-- table does, so it is corrected here rather than left to age.
+--
+-- What an absent row means is unchanged: *not configured*. The gate refuses
+-- only a feature that has a row saying `false`, so a key nobody has touched
+-- keeps the behaviour it already had.
 --
 -- ## `source`
 --

@@ -8,7 +8,7 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-07
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-09
 
 ## The one thing to read first
 
@@ -549,7 +549,7 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-APPROVAL-LINKS-CUSTOMER-ID | `approval_links` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
 | REL-APPROVAL-EVIDENCE-ORG-ID | `approval_evidence` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-APPROVAL-EVIDENCE-BRANCH-ID | `approval_evidence` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-APPROVAL-EVIDENCE-APPROVAL-LINK-ID | `approval_evidence` | `approval_link_id` | `approval_links` | one-to-many | mandatory | **INFERRED** | yes |
+| REL-APPROVAL-EVIDENCE-APPROVAL-LINK-ID | `approval_evidence` | `approval_link_id` | `approval_links` | one-to-many | optional | **INFERRED** | yes |
 | REL-APPROVAL-EVIDENCE-ESTIMATE-ID | `approval_evidence` | `estimate_id` | `estimates` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-AUDIT-LOG-ORG-ID | `audit_log` | `org_id` | `organizations` | many-to-one | optional | **INFERRED** | yes |
 | REL-AUDIT-LOG-BRANCH-ID | `audit_log` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
@@ -698,8 +698,8 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-FUEL-LOGS-BRANCH-ID | `fuel_logs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-FUEL-LOGS-VEHICLE-ID | `fuel_logs` | `vehicle_id` | `vehicles` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-FUEL-LOGS-DRIVER-ID | `fuel_logs` | `driver_id` | `drivers` | many-to-one | optional | **INFERRED** | no |
-| REL-ORG-SETTINGS-ORG-ID | `org_settings` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
-| REL-ORG-SETTINGS-BRANCH-ID | `org_settings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-ORG-SETTINGS-ORG-ID | `org_settings` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ORG-SETTINGS-BRANCH-ID | `org_settings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-CALL-LOGS-ORG-ID | `call_logs` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CALL-LOGS-BRANCH-ID | `call_logs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-CALL-LOGS-CUSTOMER-ID | `call_logs` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | yes |
@@ -908,6 +908,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `inventory_movements` | `to_branch_id` |
 | `inventory_movements` | `transfer_id` |
 | `leads` | `converted_opportunity_id` |
+| `public_leads` | `promoted_lead_id` |
 | `chart_of_accounts` | `parent_id` |
 | `chart_of_accounts` | `odoo_external_id` |
 | `chart_of_accounts` | `group_id` |

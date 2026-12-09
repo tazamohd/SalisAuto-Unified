@@ -88,6 +88,7 @@ import { registerVehicleCostRoutes } from './routes/vehicle-costs'
 /* ── MM-04: fuel log writes and reconciliation ── */
 import { registerFuelLogRoutes } from './routes/fuel-logs'
 import { registerPublicRoutes } from './routes/public'
+import { registerPublicLeadRoutes } from './routes/public-leads'
 import { registerWorkshopRoutes } from './routes/workshop'
 /* ── CC-03: the technician answers an assignment ── */
 import { registerJobAssignmentRoutes } from './routes/job-assignment'
@@ -123,6 +124,9 @@ import { registerOemSubscriptionRoutes } from './routes/oem-subscriptions'
 /* ── BLK-013 pack P: settings ── */
 import { registerOrgSettingsRoutes } from './routes/org-settings'
 /* ── end pack P ── */
+/* ── CAP-PLATFORM: branch creation ── */
+import { registerBranchRoutes } from './routes/branches'
+/* ── end CAP-PLATFORM ── */
 /* ── BLK-013 pack Q: platform administration ── */
 import { registerPlatformRoutes } from './routes/platform'
 /* ── OC-07: support impersonation ── */
@@ -1250,6 +1254,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerReceivablesRoutes(api, { db: deps.db })
       /* ── end F2-09 ── */
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
+      /* CAP-WEBSITE: the staff side of the public intake — read it, and
+       * promote a triaged lead into the CRM pipeline. */
+      registerPublicLeadRoutes(api, { db: deps.db })
       // ── BLK-013 wave 2 · pack AH1 ──
       registerCustomerAppRoutes(api, {
         db: deps.db,
@@ -1335,6 +1342,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── BLK-013 pack P: settings ── */
       registerOrgSettingsRoutes(api, { db: deps.db })
       /* ── end pack P ── */
+      /* ── CAP-PLATFORM: the branch create the generic router cannot own ── */
+      registerBranchRoutes(api, { db: deps.db })
+      /* ── end CAP-PLATFORM ── */
       /* ── BLK-013 pack Q: platform administration ── */
       registerPlatformRoutes(api, { db: deps.db })
       /* ── end pack Q ── */

@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-07
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-09
 
 ## Purpose and scope
 
@@ -288,36 +288,35 @@ stateDiagram-v2
 
 ## Screens
 
-| Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
+| Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-FleetContract | `/fleet-contract` | app | yes | yes | yes | yes | verified | yes |
-| D-FleetManagement | `/fleet-management` | app | yes | yes | yes | yes | verified | yes |
-| D-VehicleDetail | `/vehicle-detail` | app | yes | yes | yes | yes | verified | yes |
-| D-Vehicles | `/vehicles` | app | yes | yes | yes | yes | verified | yes |
-| D-FleetPlan | `/fleet-plan` | app | yes | yes | yes | yes | verified | yes |
-| F-020 | `/vehicles-list` | app | yes | yes | yes | yes | verified | yes |
-| F-023 | `/vehicle-history` | app | yes | yes | yes | yes | verified | yes |
-| F-024 | `/vehicle-health-monitoring` | app | yes | yes | yes | yes | verified | yes |
-| F-025 | `/vehicle-tracking` | app | **mock** | — | — | — | verified | yes |
-| F-026 | `/vehicle-storage` | app | yes | yes | yes | yes | verified | yes |
-| F-027 | `/vin-decoder` | app | yes | yes | yes | yes | verified | yes |
-| F-029 | `/fleet-tracking` | app | **mock** | — | — | yes | verified | yes |
-| F-030 | `/tire-management` | app | yes | yes | yes | yes | verified | yes |
-| F-031 | `/loaner-vehicles` | app | yes | yes | yes | yes | verified | yes |
-| F-034 | `/telematics-integration` | app | **mock** | — | — | — | verified | yes |
-| F-036 | `/license-plate-recognition` | app | **mock** | — | — | — | verified | yes |
-| F-039 | `/predictive-maintenance` | app | yes | yes | yes | yes | verified | yes |
-| F-211 | `/blockchain-service-history` | app | **mock** | — | — | — | verified | yes |
-| F-237 | `/fuel-log` | app | yes | yes | yes | yes | verified | yes |
+| D-FleetContract | `/fleet-contract` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-FleetManagement | `/fleet-management` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-VehicleDetail | `/vehicle-detail` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-Vehicles | `/vehicles` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-FleetPlan | `/fleet-plan` | app | data-backed | yes | yes | yes | verified | yes |
+| F-020 | `/vehicles-list` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-023 | `/vehicle-history` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-024 | `/vehicle-health-monitoring` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-025 | `/vehicle-tracking` | app | external dependency | — | — | — | PARTIAL | yes |
+| F-026 | `/vehicle-storage` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-027 | `/vin-decoder` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-029 | `/fleet-tracking` | app | external dependency | — | — | yes | verified | yes |
+| F-030 | `/tire-management` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-031 | `/loaner-vehicles` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-034 | `/telematics-integration` | app | external dependency | — | — | — | PARTIAL | yes |
+| F-036 | `/license-plate-recognition` | app | external dependency | — | — | — | PARTIAL | yes |
+| F-039 | `/predictive-maintenance` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-211 | `/blockchain-service-history` | app | external dependency | — | — | — | PARTIAL | yes |
+| F-237 | `/fuel-log` | app | data-backed | yes | yes | yes | PARTIAL | yes |
 
 ## Known gaps in this domain
 
-- **5 of 19 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **62 of 135 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **7 lifecycles (`documentVerificationStatus`, `vinCheckDigitStatus`, `tyreSetStatus`, `storageSlotStatus`, `storedItemStatus`, `loanerStatus`, `loanerAgreementStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **6 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **5 of 19 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

@@ -3460,7 +3460,7 @@
           "name": "approval_link_id",
           "type": "varchar(26)",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "estimate_id": {
           "name": "estimate_id",
@@ -33082,7 +33082,46 @@
           "notNull": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "org_settings_single_default_idx": {
+          "name": "org_settings_single_default_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"org_settings\".\"branch_id\" is null and \"org_settings\".\"deleted_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "org_settings_branch_override_idx": {
+          "name": "org_settings_branch_override_idx",
+          "columns": [
+            {
+              "expression": "org_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "branch_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"org_settings\".\"branch_id\" is not null and \"org_settings\".\"deleted_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "org_settings_org_id_organizations_id_fk": {
           "name": "org_settings_org_id_organizations_id_fk",
@@ -55531,6 +55570,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "76630244-7585-4402-bbbe-69cfc835d25b",
+  "id": "3b62a26e-eee3-481f-a97c-23f279add57a",
   "prevId": "ef71feb3-3e4f-45cd-94cf-7e558e5c7fa8"
 }

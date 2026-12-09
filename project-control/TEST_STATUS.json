@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-09",
   "suites": {
     "unit": {
       "runner": "vitest",
       "present": true,
       "covered": 6,
       "of": 471,
-      "note": "561 vitest file(s) under app/tests; 6 screen(s) are exercised by a .test.ts directly. Most unit tests target modules rather than screens, so this fraction understates the suite and is not its coverage — it is only the part of it a screen registry can see."
+      "note": "568 vitest file(s) under app/tests; 6 screen(s) are exercised by a .test.ts directly. Most unit tests target modules rather than screens, so this fraction understates the suite and is not its coverage — it is only the part of it a screen registry can see."
     },
     "component": {
       "runner": "vitest+RTL",
       "present": true,
-      "covered": 356,
+      "covered": 354,
       "of": 471,
-      "note": "356 screen(s) are imported and rendered by a .test.tsx under app/tests. tests/route-smoke.test.tsx is deliberately excluded: it names screens in a string list and renders them through the router, asserting only that something rendered, so counting it would credit every route with the weakest possible test."
+      "note": "354 screen(s) are imported and rendered by a .test.tsx under app/tests. tests/route-smoke.test.tsx is deliberately excluded: it names screens in a string list and renders them through the router, asserting only that something rendered, so counting it would credit every route with the weakest possible test."
     },
     "integration": {
       "runner": "vitest+MSW",
@@ -27,7 +27,7 @@
       "present": true,
       "covered": null,
       "of": null,
-      "note": "380 spec file(s) under server/tests, run by the \"Server / Unit Tests\" CI job against a real PostgreSQL with row-level security in force. Coverage is per endpoint rather than per screen, so it is reported by docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md, not counted here — null rather than 0, which would read as none."
+      "note": "382 spec file(s) under server/tests, run by the \"Server / Unit Tests\" CI job against a real PostgreSQL with row-level security in force. Coverage is per endpoint rather than per screen, so it is reported by docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md, not counted here — null rather than 0, which would read as none."
     },
     "routeSmoke": {
       "runner": "playwright",
@@ -60,16 +60,16 @@
     "rtl": {
       "runner": "playwright",
       "present": true,
-      "covered": 471,
+      "covered": 1,
       "of": 471,
-      "note": "e2e/rtl-layout.spec.ts opens every registered capability in Arabic at desktop and 390px and asserts documentElement.dir is rtl with no horizontal overflow — 471 of 471 verified. The shortfall is screens whose source hard-codes a physical direction: the sweep proves a layout FITS, never that it mirrored correctly, so it cannot clear those. Geometry only — whether the words are Arabic is audit-arabic.mjs's claim, not this one."
+      "note": "scripts/smoke.mjs asserts documentElement.dir flips to rtl on 1 route(s). The Arabic dictionary is checked separately and completely by check-i18n; this is the browser half, and it is one route, not the inventory."
     },
     "a11y": {
       "runner": "axe",
       "present": true,
-      "covered": 471,
+      "covered": 12,
       "of": 471,
-      "note": "e2e/a11y.spec.ts sweeps 471 route(s) with axe-core in its own CI job, one per shell family, serious/critical failing outright and colour contrast ratcheted per screen in BASELINE.json. The static half (check-a11y, lint:a11y) covers every file."
+      "note": "e2e/a11y.spec.ts sweeps 12 route(s) with axe-core in its own CI job, one per shell family, serious/critical failing outright and colour contrast ratcheted per screen in BASELINE.json. The static half (check-a11y, lint:a11y) covers every file."
     },
     "visual": {
       "runner": null,

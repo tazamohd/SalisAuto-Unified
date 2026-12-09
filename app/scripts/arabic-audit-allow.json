@@ -24,7 +24,8 @@
     "Ford F-150 2018-2023", "Camry", "Patrol", "Hilux", "Explorer", "Lexus LX",
     "Toyota / Lexus", "Nissan / Infiniti", "Hyundai / Kia", "Mercedes-Benz", "Volkswagen Group", "Ford", "GM / Chevrolet",
     "J2534", "DoIP",
-    "Hyundai Tucson", "Toyota", "Honda", "Kia", "BMW", "BMW X5", "Ford Explorer", "Honda Accord"
+    "Hyundai Tucson", "Toyota", "Honda", "Kia", "BMW", "BMW X5", "Ford Explorer",
+    "Toyota Camry", "Toyota Hilux", "Hyundai Sonata", "Nissan Patrol", "Kia Sportage", "Chevrolet Tahoe", "Honda Accord"
   ],
 
   "$people": "Demo customers, staff, leads and reviewers. A live deployment shows whatever name was entered.",

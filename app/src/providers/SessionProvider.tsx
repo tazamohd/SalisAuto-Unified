@@ -30,6 +30,14 @@ import { authFetch, errorCode, errorMessage } from './auth-fetch'
 import { requestPhoneSignInCode, type RequestPhoneCodeResult } from './phone-auth'
 import { withRefreshLock } from './refresh-lock'
 import { mfaTicketOf, type PasswordSignInResult, type SignInResult } from './sign-in'
+import { exchangePasskeyForSession } from './passkey-sign-in'
+import type {
+  AdoptSession,
+  SessionDevice,
+  SessionImpersonation,
+  SessionUser,
+  TokenResponse,
+} from './session-types'
 import { clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 /** The role a self-registered account holds: the owner of the organization it
  *  just created, exactly as the server's `POST /auth/register` decides it. Used
@@ -119,24 +127,13 @@ export type SessionStatus = 'loading' | 'anonymous' | 'authenticated' | 'expired
 type RenewOutcome = 'ok' | 'none' | 'offline' | 'expired'
 
 export type { SignInResult } from './sign-in'
+export type {
+  SessionDevice,
+  SessionImpersonation,
+  SessionUser,
+  TokenResponse,
+} from './session-types'
 export type { RequestPhoneCodeResult } from './phone-auth'
-
-export interface SessionUser {
-  id: string
-  email: string
-  name: string
-  /** The role in force: the acting role when the account is acting as one. */
-  role: RoleId
-  /** The role the account itself holds. Equal to `role` for every account that
-   *  has never switched. */
-  baseRole?: RoleId
-  orgId: string
-  branchId: string | null
-  /** The account must choose a new password before it may do anything else
-   *  (OC-05/T13). Read from the server on every sign-in, refresh and
-   *  `GET /auth/me`, so it is never stale by more than an access token. */
-  mustChangePassword?: boolean
-}
 
 export type RegisterInput = {
   name: string
@@ -169,34 +166,7 @@ export type ChangePasswordResult =
   | { ok: true }
   | { ok: false; message: string; field?: 'current' | 'next' }
 
-/** What an impersonated session is told about itself — the server's
- *  `impersonation` key on `GET /auth/me` (OC-07).
- *
- *  Null for every ordinary session, which is the shape the banner reads as
- *  "render nothing". It names the operator on purpose: a person whose account
- *  is being driven by platform support is entitled to know who is driving it,
- *  and this is where they find out. */
-export interface SessionImpersonation {
-  id: string
-  actorEmail: string
-  actorName: string
-  reason: string
-  /** ISO-8601. The banner counts down to it, so the window closing is visible
-   *  rather than something the session discovers by being refused. */
-  expiresAt: string
-}
-
 export type EndImpersonationResult = { ok: true } | { ok: false; message: string }
-
-export interface SessionDevice {
-  id: string
-  current: boolean
-  userAgent: string | null
-  ip: string | null
-  createdAt: string
-  expiresAt: string
-  lastRotatedAt: string
-}
 
 interface SessionValue {
   role: RoleId
@@ -250,6 +220,11 @@ interface SessionValue {
    *  so the caller can route on it without having guessed it from the form. An
    *  enrolled second factor answers with the ticket instead of a session. */
   signInWithPassword: (email: string, password: string) => Promise<PasswordSignInResult>
+  /** Sign in with a passkey — `POST /auth/biometric/challenge`, the device's
+   *  own fingerprint or face check, then `POST /auth/biometric/verify`. The
+   *  session it answers is adopted exactly as the password one is, and the
+   *  role is the server's, never one this client picks. */
+  signInWithPasskey: () => Promise<SignInResult>
   /** Live mode. Redeem that ticket — `POST /auth/2fa/verify` with the ticket
    *  and the authenticator code — and adopt the session it answers with, the
    *  same one password sign-in adopts. */
@@ -293,12 +268,7 @@ interface SessionValue {
    *  is one refresh cookie and one access token in this tab, and two live
    *  sessions with different authorities sharing them is how a console ends up
    *  acting as the wrong one. Ending the impersonation returns them to login. */
-  adoptImpersonation: (tokens: {
-    accessToken: string
-    refreshToken?: string
-    expiresIn: number
-    user: SessionUser
-  }) => void
+  adoptImpersonation: AdoptSession
   /** The banner's one-click end — `POST /auth/impersonation/end`. On success
    *  the server has revoked every session in the impersonation's family, so
    *  this signs out locally too: the access token still in memory would keep
@@ -310,15 +280,6 @@ interface SessionValue {
 const SessionContext = createContext<SessionValue | null>(null)
 
 const LIVE = API_URL !== ''
-
-interface TokenResponse {
-  accessToken: string
-  /** Absent under the server's cookie transport: the token is then an httpOnly
-   *  cookie this code never sees. */
-  refreshToken?: string
-  expiresIn: number
-  user: SessionUser
-}
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const { rtl } = usePreferences()
@@ -614,6 +575,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     },
     [exchangeForSession],
   )
+
+  /* A passkey sign-in: the server's challenge, the device's own fingerprint
+   * or face check, and the server's verification of the assertion. Nothing
+   * here decides whether it worked — the session exists because the server
+   * answered 200 with a token pair, and the role in it is the server's. */
+  const signInWithPasskey = useCallback(async (): Promise<SignInResult> => {
+    const result = await exchangePasskeyForSession()
+    if (!result.ok) return { ok: false, message: result.message, code: result.code }
+    adopt(result.tokens)
+    return {
+      ok: true,
+      role: isRoleId(result.tokens.user?.role) ? result.tokens.user.role : DEFAULT_ROLE,
+      mustChangePassword: result.tokens.user?.mustChangePassword === true,
+    }
+  }, [adopt])
   const verifySecondFactor = useCallback((mfaToken: string, code: string) =>
     exchangeForSession('/2fa/verify', { mfaToken, code }, 'That code is not correct.'), [exchangeForSession])
   const signInWithPhone = useCallback(
@@ -939,6 +915,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       deleteAccount,
       register,
       signInWithPassword,
+      signInWithPasskey,
       verifySecondFactor,
       requestPhoneSignInCode,
       signInWithPhone,
@@ -975,6 +952,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     user,
     signIn,
     signInWithPassword,
+    signInWithPasskey,
     verifySecondFactor,
     requestPhoneSignInCode,
     signInWithPhone,

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 287,
-    "tenantScoped": 276,
-    "branchScoped": 269,
-    "softDelete": 267,
-    "versioned": 269,
-    "audited": 265,
+    "entities": 288,
+    "tenantScoped": 277,
+    "branchScoped": 270,
+    "softDelete": 268,
+    "versioned": 270,
+    "audited": 266,
     "withMoneyColumns": 83,
-    "rlsEnabled": 285,
-    "columns": 5263
+    "rlsEnabled": 286,
+    "columns": 5284
   },
   "entities": [
     {
@@ -404,6 +404,7 @@
         "REL-AI-OUTPUTS-ORG-ID",
         "REL-AI-PENDING-ACTIONS-ORG-ID",
         "REL-AUTOMATION-RULES-ORG-ID",
+        "REL-AUTOMATION-EVENTS-ORG-ID",
         "REL-AUTOMATION-RUNS-ORG-ID",
         "REL-DAMAGE-ASSESSMENTS-ORG-ID",
         "REL-GARAGE-APPLICATIONS-ORG-ID",
@@ -1400,16 +1401,9 @@
       "missingUniversal": [],
       "endpoints": [
         "API-BRANCHES-GET-LIST",
-        "API-BRANCHES-GET-LIST",
-        "API-BRANCHES-POST-LIST",
-        "API-BRANCHES-POST-LIST",
-        "API-BRANCHES-GETID",
         "API-BRANCHES-GETID",
         "API-BRANCHES-PATCHID",
-        "API-BRANCHES-PATCHID",
         "API-BRANCHES-POSTBULK-UPDATE",
-        "API-BRANCHES-POSTBULK-UPDATE",
-        "API-BRANCHES-GETEXPORT",
         "API-BRANCHES-GETEXPORT"
       ],
       "collection": "branches",
@@ -1566,6 +1560,7 @@
         "REL-AI-OUTPUTS-BRANCH-ID",
         "REL-AI-PENDING-ACTIONS-BRANCH-ID",
         "REL-AUTOMATION-RULES-BRANCH-ID",
+        "REL-AUTOMATION-EVENTS-BRANCH-ID",
         "REL-AUTOMATION-RUNS-BRANCH-ID",
         "REL-DAMAGE-ASSESSMENTS-BRANCH-ID",
         "REL-ORGANIZATION-ACTIVITIES-BRANCH-ID",
@@ -3883,20 +3878,12 @@
       "missingUniversal": [],
       "endpoints": [
         "API-FLEETS-GET-LIST",
-        "API-FLEETS-GET-LIST",
-        "API-FLEETS-POST-LIST",
         "API-FLEETS-POST-LIST",
         "API-FLEETS-DELETEID",
-        "API-FLEETS-DELETEID",
-        "API-FLEETS-GETID",
         "API-FLEETS-GETID",
         "API-FLEETS-PATCHID",
-        "API-FLEETS-PATCHID",
-        "API-FLEETS-POSTBULK-DELETE",
         "API-FLEETS-POSTBULK-DELETE",
         "API-FLEETS-POSTBULK-UPDATE",
-        "API-FLEETS-POSTBULK-UPDATE",
-        "API-FLEETS-GETEXPORT",
         "API-FLEETS-GETEXPORT"
       ],
       "collection": "fleets",
@@ -5564,20 +5551,12 @@
       "missingUniversal": [],
       "endpoints": [
         "API-CUSTOMERS-GET-LIST",
-        "API-CUSTOMERS-GET-LIST",
-        "API-CUSTOMERS-POST-LIST",
         "API-CUSTOMERS-POST-LIST",
         "API-CUSTOMERS-DELETEID",
-        "API-CUSTOMERS-DELETEID",
-        "API-CUSTOMERS-GETID",
         "API-CUSTOMERS-GETID",
         "API-CUSTOMERS-PATCHID",
-        "API-CUSTOMERS-PATCHID",
-        "API-CUSTOMERS-POSTBULK-DELETE",
         "API-CUSTOMERS-POSTBULK-DELETE",
         "API-CUSTOMERS-POSTBULK-UPDATE",
-        "API-CUSTOMERS-POSTBULK-UPDATE",
-        "API-CUSTOMERS-GETEXPORT",
         "API-CUSTOMERS-GETEXPORT"
       ],
       "collection": "customers",
@@ -6112,20 +6091,12 @@
       "missingUniversal": [],
       "endpoints": [
         "API-VEHICLES-GET-LIST",
-        "API-VEHICLES-GET-LIST",
-        "API-VEHICLES-POST-LIST",
         "API-VEHICLES-POST-LIST",
         "API-VEHICLES-DELETEID",
-        "API-VEHICLES-DELETEID",
-        "API-VEHICLES-GETID",
         "API-VEHICLES-GETID",
         "API-VEHICLES-PATCHID",
-        "API-VEHICLES-PATCHID",
-        "API-VEHICLES-POSTBULK-DELETE",
         "API-VEHICLES-POSTBULK-DELETE",
         "API-VEHICLES-POSTBULK-UPDATE",
-        "API-VEHICLES-POSTBULK-UPDATE",
-        "API-VEHICLES-GETEXPORT",
         "API-VEHICLES-GETEXPORT"
       ],
       "collection": "vehicles",
@@ -7291,20 +7262,12 @@
       "missingUniversal": [],
       "endpoints": [
         "API-DRIVERS-GET-LIST",
-        "API-DRIVERS-GET-LIST",
-        "API-DRIVERS-POST-LIST",
         "API-DRIVERS-POST-LIST",
         "API-DRIVERS-DELETEID",
-        "API-DRIVERS-DELETEID",
-        "API-DRIVERS-GETID",
         "API-DRIVERS-GETID",
         "API-DRIVERS-PATCHID",
-        "API-DRIVERS-PATCHID",
-        "API-DRIVERS-POSTBULK-DELETE",
         "API-DRIVERS-POSTBULK-DELETE",
         "API-DRIVERS-POSTBULK-UPDATE",
-        "API-DRIVERS-POSTBULK-UPDATE",
-        "API-DRIVERS-GETEXPORT",
         "API-DRIVERS-GETEXPORT"
       ],
       "collection": "drivers",
@@ -9365,10 +9328,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-SERVICES-GET-LIST",
-        "API-SERVICES-GET-LIST",
         "API-SERVICES-GETID",
-        "API-SERVICES-GETID",
-        "API-SERVICES-GETEXPORT",
         "API-SERVICES-GETEXPORT"
       ],
       "collection": "services",
@@ -10696,20 +10656,12 @@
       "missingUniversal": [],
       "endpoints": [
         "API-APPOINTMENTS-GET-LIST",
-        "API-APPOINTMENTS-GET-LIST",
-        "API-APPOINTMENTS-POST-LIST",
         "API-APPOINTMENTS-POST-LIST",
         "API-APPOINTMENTS-DELETEID",
-        "API-APPOINTMENTS-DELETEID",
-        "API-APPOINTMENTS-GETID",
         "API-APPOINTMENTS-GETID",
         "API-APPOINTMENTS-PATCHID",
-        "API-APPOINTMENTS-PATCHID",
-        "API-APPOINTMENTS-POSTBULK-DELETE",
         "API-APPOINTMENTS-POSTBULK-DELETE",
         "API-APPOINTMENTS-POSTBULK-UPDATE",
-        "API-APPOINTMENTS-POSTBULK-UPDATE",
-        "API-APPOINTMENTS-GETEXPORT",
         "API-APPOINTMENTS-GETEXPORT"
       ],
       "collection": "appointments",
@@ -12063,10 +12015,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-ESTIMATES-GET-LIST",
-        "API-ESTIMATES-GET-LIST",
         "API-ESTIMATES-GETID",
-        "API-ESTIMATES-GETID",
-        "API-ESTIMATES-GETEXPORT",
         "API-ESTIMATES-GETEXPORT"
       ],
       "collection": "estimates",
@@ -17309,10 +17258,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-INVOICES-GET-LIST",
-        "API-INVOICES-GET-LIST",
         "API-INVOICES-GETID",
-        "API-INVOICES-GETID",
-        "API-INVOICES-GETEXPORT",
         "API-INVOICES-GETEXPORT"
       ],
       "collection": "invoices",
@@ -18079,6 +18025,7 @@
       ],
       "rlsEnabled": true,
       "tests": [
+        "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
       ]
     },
@@ -18391,10 +18338,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-INVOICEPAYMENTS-GET-LIST",
-        "API-INVOICEPAYMENTS-GET-LIST",
         "API-INVOICEPAYMENTS-GETID",
-        "API-INVOICEPAYMENTS-GETID",
-        "API-INVOICEPAYMENTS-GETEXPORT",
         "API-INVOICEPAYMENTS-GETEXPORT"
       ],
       "collection": "invoicePayments",
@@ -18432,6 +18376,7 @@
         "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-MOVES-AND-ITEMS-TEST-TS",
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
         "TS-SERVER-TESTS-POSTING-ROLES-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
@@ -19105,10 +19050,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-RECEIPTS-GET-LIST",
-        "API-RECEIPTS-GET-LIST",
         "API-RECEIPTS-GETID",
-        "API-RECEIPTS-GETID",
-        "API-RECEIPTS-GETEXPORT",
         "API-RECEIPTS-GETEXPORT"
       ],
       "collection": "receipts",
@@ -22596,20 +22538,12 @@
       "missingUniversal": [],
       "endpoints": [
         "API-PARTS-GET-LIST",
-        "API-PARTS-GET-LIST",
-        "API-PARTS-POST-LIST",
         "API-PARTS-POST-LIST",
         "API-PARTS-DELETEID",
-        "API-PARTS-DELETEID",
-        "API-PARTS-GETID",
         "API-PARTS-GETID",
         "API-PARTS-PATCHID",
-        "API-PARTS-PATCHID",
-        "API-PARTS-POSTBULK-DELETE",
         "API-PARTS-POSTBULK-DELETE",
         "API-PARTS-POSTBULK-UPDATE",
-        "API-PARTS-POSTBULK-UPDATE",
-        "API-PARTS-GETEXPORT",
         "API-PARTS-GETEXPORT"
       ],
       "collection": "parts",
@@ -23519,20 +23453,12 @@
       "missingUniversal": [],
       "endpoints": [
         "API-SUPPLIERS-GET-LIST",
-        "API-SUPPLIERS-GET-LIST",
-        "API-SUPPLIERS-POST-LIST",
         "API-SUPPLIERS-POST-LIST",
         "API-SUPPLIERS-DELETEID",
-        "API-SUPPLIERS-DELETEID",
-        "API-SUPPLIERS-GETID",
         "API-SUPPLIERS-GETID",
         "API-SUPPLIERS-PATCHID",
-        "API-SUPPLIERS-PATCHID",
-        "API-SUPPLIERS-POSTBULK-DELETE",
         "API-SUPPLIERS-POSTBULK-DELETE",
         "API-SUPPLIERS-POSTBULK-UPDATE",
-        "API-SUPPLIERS-POSTBULK-UPDATE",
-        "API-SUPPLIERS-GETEXPORT",
         "API-SUPPLIERS-GETEXPORT"
       ],
       "collection": "suppliers",
@@ -23926,10 +23852,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-REQUISITIONS-GET-LIST",
-        "API-REQUISITIONS-GET-LIST",
         "API-REQUISITIONS-GETID",
-        "API-REQUISITIONS-GETID",
-        "API-REQUISITIONS-GETEXPORT",
         "API-REQUISITIONS-GETEXPORT"
       ],
       "collection": "requisitions",
@@ -25690,10 +25613,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-TECHNICIANS-GET-LIST",
-        "API-TECHNICIANS-GET-LIST",
         "API-TECHNICIANS-GETID",
-        "API-TECHNICIANS-GETID",
-        "API-TECHNICIANS-GETEXPORT",
         "API-TECHNICIANS-GETEXPORT"
       ],
       "collection": "technicians",
@@ -25992,20 +25912,12 @@
       "missingUniversal": [],
       "endpoints": [
         "API-DEPARTMENTS-GET-LIST",
-        "API-DEPARTMENTS-GET-LIST",
-        "API-DEPARTMENTS-POST-LIST",
         "API-DEPARTMENTS-POST-LIST",
         "API-DEPARTMENTS-DELETEID",
-        "API-DEPARTMENTS-DELETEID",
-        "API-DEPARTMENTS-GETID",
         "API-DEPARTMENTS-GETID",
         "API-DEPARTMENTS-PATCHID",
-        "API-DEPARTMENTS-PATCHID",
-        "API-DEPARTMENTS-POSTBULK-DELETE",
         "API-DEPARTMENTS-POSTBULK-DELETE",
         "API-DEPARTMENTS-POSTBULK-UPDATE",
-        "API-DEPARTMENTS-POSTBULK-UPDATE",
-        "API-DEPARTMENTS-GETEXPORT",
         "API-DEPARTMENTS-GETEXPORT"
       ],
       "collection": "departments",
@@ -26324,20 +26236,12 @@
       "missingUniversal": [],
       "endpoints": [
         "API-LEADS-GET-LIST",
-        "API-LEADS-GET-LIST",
-        "API-LEADS-POST-LIST",
         "API-LEADS-POST-LIST",
         "API-LEADS-DELETEID",
-        "API-LEADS-DELETEID",
-        "API-LEADS-GETID",
         "API-LEADS-GETID",
         "API-LEADS-PATCHID",
-        "API-LEADS-PATCHID",
-        "API-LEADS-POSTBULK-DELETE",
         "API-LEADS-POSTBULK-DELETE",
         "API-LEADS-POSTBULK-UPDATE",
-        "API-LEADS-POSTBULK-UPDATE",
-        "API-LEADS-GETEXPORT",
         "API-LEADS-GETEXPORT"
       ],
       "collection": "leads",
@@ -26363,7 +26267,8 @@
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
-        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS",
+        "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS"
       ]
     },
     {
@@ -26641,20 +26546,12 @@
       "missingUniversal": [],
       "endpoints": [
         "API-OPPORTUNITIES-GET-LIST",
-        "API-OPPORTUNITIES-GET-LIST",
-        "API-OPPORTUNITIES-POST-LIST",
         "API-OPPORTUNITIES-POST-LIST",
         "API-OPPORTUNITIES-DELETEID",
-        "API-OPPORTUNITIES-DELETEID",
-        "API-OPPORTUNITIES-GETID",
         "API-OPPORTUNITIES-GETID",
         "API-OPPORTUNITIES-PATCHID",
-        "API-OPPORTUNITIES-PATCHID",
-        "API-OPPORTUNITIES-POSTBULK-DELETE",
         "API-OPPORTUNITIES-POSTBULK-DELETE",
         "API-OPPORTUNITIES-POSTBULK-UPDATE",
-        "API-OPPORTUNITIES-POSTBULK-UPDATE",
-        "API-OPPORTUNITIES-GETEXPORT",
         "API-OPPORTUNITIES-GETEXPORT"
       ],
       "collection": "opportunities",
@@ -27039,20 +26936,12 @@
       "missingUniversal": [],
       "endpoints": [
         "API-CAMPAIGNS-GET-LIST",
-        "API-CAMPAIGNS-GET-LIST",
-        "API-CAMPAIGNS-POST-LIST",
         "API-CAMPAIGNS-POST-LIST",
         "API-CAMPAIGNS-DELETEID",
-        "API-CAMPAIGNS-DELETEID",
-        "API-CAMPAIGNS-GETID",
         "API-CAMPAIGNS-GETID",
         "API-CAMPAIGNS-PATCHID",
-        "API-CAMPAIGNS-PATCHID",
-        "API-CAMPAIGNS-POSTBULK-DELETE",
         "API-CAMPAIGNS-POSTBULK-DELETE",
         "API-CAMPAIGNS-POSTBULK-UPDATE",
-        "API-CAMPAIGNS-POSTBULK-UPDATE",
-        "API-CAMPAIGNS-GETEXPORT",
         "API-CAMPAIGNS-GETEXPORT"
       ],
       "collection": "campaigns",
@@ -27068,7 +26957,6 @@
         "TS-APP-E2E-CRM-LEAD-CONVERSION-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-CAMPAIGNS-SPEC-TS",
         "TS-APP-TESTS-CRM-GAPS-TEST-TS",
-        "TS-APP-TESTS-SCREEN-SEAM-WIRING-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
@@ -27335,10 +27223,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-SEGMENTS-GET-LIST",
-        "API-SEGMENTS-GET-LIST",
         "API-SEGMENTS-GETID",
-        "API-SEGMENTS-GETID",
-        "API-SEGMENTS-GETEXPORT",
         "API-SEGMENTS-GETEXPORT"
       ],
       "collection": "segments",
@@ -27874,6 +27759,81 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "consentGiven",
+          "column": "consent_given",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "false",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "consentAt",
+          "column": "consent_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "consentPolicy",
+          "column": "consent_policy",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "promotedLeadId",
+          "column": "promoted_lead_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "promotedAt",
+          "column": "promoted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -27883,6 +27843,13 @@
           "columns": [
             "orgId",
             "status"
+          ]
+        },
+        {
+          "name": "public_leads_promoted_lead_idx",
+          "unique": false,
+          "columns": [
+            "promotedLeadId"
           ]
         }
       ],
@@ -33663,16 +33630,10 @@
       "missingUniversal": [],
       "endpoints": [
         "API-PARTNERS-GET-LIST",
-        "API-PARTNERS-GET-LIST",
-        "API-PARTNERS-POST-LIST",
         "API-PARTNERS-POST-LIST",
         "API-PARTNERS-GETID",
-        "API-PARTNERS-GETID",
-        "API-PARTNERS-PATCHID",
         "API-PARTNERS-PATCHID",
         "API-PARTNERS-POSTBULK-UPDATE",
-        "API-PARTNERS-POSTBULK-UPDATE",
-        "API-PARTNERS-GETEXPORT",
         "API-PARTNERS-GETEXPORT"
       ],
       "collection": "partners",
@@ -35437,10 +35398,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-EXPENSES-GET-LIST",
-        "API-EXPENSES-GET-LIST",
         "API-EXPENSES-GETID",
-        "API-EXPENSES-GETID",
-        "API-EXPENSES-GETEXPORT",
         "API-EXPENSES-GETEXPORT"
       ],
       "collection": "expenses",
@@ -39043,20 +39001,12 @@
       "missingUniversal": [],
       "endpoints": [
         "API-NOTIFICATIONS-GET-LIST",
-        "API-NOTIFICATIONS-GET-LIST",
-        "API-NOTIFICATIONS-POST-LIST",
         "API-NOTIFICATIONS-POST-LIST",
         "API-NOTIFICATIONS-DELETEID",
-        "API-NOTIFICATIONS-DELETEID",
-        "API-NOTIFICATIONS-GETID",
         "API-NOTIFICATIONS-GETID",
         "API-NOTIFICATIONS-PATCHID",
-        "API-NOTIFICATIONS-PATCHID",
-        "API-NOTIFICATIONS-POSTBULK-DELETE",
         "API-NOTIFICATIONS-POSTBULK-DELETE",
         "API-NOTIFICATIONS-POSTBULK-UPDATE",
-        "API-NOTIFICATIONS-POSTBULK-UPDATE",
-        "API-NOTIFICATIONS-GETEXPORT",
         "API-NOTIFICATIONS-GETEXPORT"
       ],
       "collection": "notifications",
@@ -43035,20 +42985,12 @@
       "missingUniversal": [],
       "endpoints": [
         "API-EMPLOYEES-GET-LIST",
-        "API-EMPLOYEES-GET-LIST",
-        "API-EMPLOYEES-POST-LIST",
         "API-EMPLOYEES-POST-LIST",
         "API-EMPLOYEES-DELETEID",
-        "API-EMPLOYEES-DELETEID",
-        "API-EMPLOYEES-GETID",
         "API-EMPLOYEES-GETID",
         "API-EMPLOYEES-PATCHID",
-        "API-EMPLOYEES-PATCHID",
-        "API-EMPLOYEES-POSTBULK-DELETE",
         "API-EMPLOYEES-POSTBULK-DELETE",
         "API-EMPLOYEES-POSTBULK-UPDATE",
-        "API-EMPLOYEES-POSTBULK-UPDATE",
-        "API-EMPLOYEES-GETEXPORT",
         "API-EMPLOYEES-GETEXPORT"
       ],
       "collection": "employees",
@@ -44063,20 +44005,12 @@
       "missingUniversal": [],
       "endpoints": [
         "API-TIMESHEETS-GET-LIST",
-        "API-TIMESHEETS-GET-LIST",
-        "API-TIMESHEETS-POST-LIST",
         "API-TIMESHEETS-POST-LIST",
         "API-TIMESHEETS-DELETEID",
-        "API-TIMESHEETS-DELETEID",
-        "API-TIMESHEETS-GETID",
         "API-TIMESHEETS-GETID",
         "API-TIMESHEETS-PATCHID",
-        "API-TIMESHEETS-PATCHID",
-        "API-TIMESHEETS-POSTBULK-DELETE",
         "API-TIMESHEETS-POSTBULK-DELETE",
         "API-TIMESHEETS-POSTBULK-UPDATE",
-        "API-TIMESHEETS-POSTBULK-UPDATE",
-        "API-TIMESHEETS-GETEXPORT",
         "API-TIMESHEETS-GETEXPORT"
       ],
       "collection": "timesheets",
@@ -48297,20 +48231,12 @@
       "missingUniversal": [],
       "endpoints": [
         "API-CONTRACTS-GET-LIST",
-        "API-CONTRACTS-GET-LIST",
-        "API-CONTRACTS-POST-LIST",
         "API-CONTRACTS-POST-LIST",
         "API-CONTRACTS-DELETEID",
-        "API-CONTRACTS-DELETEID",
-        "API-CONTRACTS-GETID",
         "API-CONTRACTS-GETID",
         "API-CONTRACTS-PATCHID",
-        "API-CONTRACTS-PATCHID",
-        "API-CONTRACTS-POSTBULK-DELETE",
         "API-CONTRACTS-POSTBULK-DELETE",
         "API-CONTRACTS-POSTBULK-UPDATE",
-        "API-CONTRACTS-POSTBULK-UPDATE",
-        "API-CONTRACTS-GETEXPORT",
         "API-CONTRACTS-GETEXPORT"
       ],
       "collection": "contracts",
@@ -50104,10 +50030,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-INTEGRATIONS-GET-LIST",
-        "API-INTEGRATIONS-GET-LIST",
         "API-INTEGRATIONS-GETID",
-        "API-INTEGRATIONS-GETID",
-        "API-INTEGRATIONS-GETEXPORT",
         "API-INTEGRATIONS-GETEXPORT"
       ],
       "collection": "integrations",
@@ -53985,10 +53908,7 @@
       "missingUniversal": [],
       "endpoints": [
         "API-CONVERSATIONS-GET-LIST",
-        "API-CONVERSATIONS-GET-LIST",
         "API-CONVERSATIONS-GETID",
-        "API-CONVERSATIONS-GETID",
-        "API-CONVERSATIONS-GETEXPORT",
         "API-CONVERSATIONS-GETEXPORT"
       ],
       "collection": "conversations",
@@ -56092,6 +56012,289 @@
       "tests": []
     },
     {
+      "id": "ENT-AUTOMATION-EVENTS",
+      "property": "automationEvents",
+      "table": "automation_events",
+      "description": "The automation outbox (0176): one durable row per triggering write, committed before the response that acknowledges the write, and drained by a recoverable worker. `claimedUntil` is the lease that lets two API replicas claim disjoint events and lets a crashed claim expire on its own.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "event",
+          "column": "event",
+          "type": "varchar",
+          "via": null,
+          "length": "48",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "subjectId",
+          "column": "subject_id",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "status",
+          "column": "status",
+          "type": "varchar",
+          "via": null,
+          "length": "12",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "'pending'",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "attempts",
+          "column": "attempts",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "claimedUntil",
+          "column": "claimed_until",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "lastError",
+          "column": "last_error",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "automation_events_due_idx",
+          "unique": false,
+          "columns": [
+            "status",
+            "createdAt"
+          ]
+        },
+        {
+          "name": "automation_events_org_created_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "createdAt"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "compositeForeignKeys": [],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-AUTOMATION-EVENTS-ORG-ID",
+        "REL-AUTOMATION-EVENTS-BRANCH-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
       "id": "ENT-AUTOMATION-RUNS",
       "property": "automationRuns",
       "table": "automation_runs",
@@ -56324,6 +56527,21 @@
           "references": null,
           "money": false,
           "presentational": false
+        },
+        {
+          "property": "eventId",
+          "column": "event_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
         }
       ],
       "indexes": [
@@ -56333,6 +56551,14 @@
           "columns": [
             "orgId",
             "createdAt"
+          ]
+        },
+        {
+          "name": "automation_runs_event_rule_idx",
+          "unique": true,
+          "columns": [
+            "eventId",
+            "ruleId"
           ]
         }
       ],
@@ -63848,6 +64074,7 @@
         "TS-APP-TESTS-COMPONENT-UX-STATES-LIVE-TEST-TSX",
         "TS-APP-TESTS-UNIT-CONTROL-ROOM-STAFF-GROUP-TEST-TSX",
         "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS",
+        "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },
@@ -71390,20 +71617,12 @@
       "missingUniversal": [],
       "endpoints": [
         "API-DOCUMENTS-GET-LIST",
-        "API-DOCUMENTS-GET-LIST",
-        "API-DOCUMENTS-POST-LIST",
         "API-DOCUMENTS-POST-LIST",
         "API-DOCUMENTS-DELETEID",
-        "API-DOCUMENTS-DELETEID",
-        "API-DOCUMENTS-GETID",
         "API-DOCUMENTS-GETID",
         "API-DOCUMENTS-PATCHID",
-        "API-DOCUMENTS-PATCHID",
-        "API-DOCUMENTS-POSTBULK-DELETE",
         "API-DOCUMENTS-POSTBULK-DELETE",
         "API-DOCUMENTS-POSTBULK-UPDATE",
-        "API-DOCUMENTS-POSTBULK-UPDATE",
-        "API-DOCUMENTS-GETEXPORT",
         "API-DOCUMENTS-GETEXPORT"
       ],
       "collection": "documents",
@@ -80267,7 +80486,7 @@
       "id": "ENT-ORG-SETTINGS",
       "property": "orgSettings",
       "table": "org_settings",
-      "description": "Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by partial unique indexes declared in the SQL only, because they are partial on `deleted_at`. Every value column is nullable: null on the org row is \"not configured\", null on a branch row is \"inherit\". The legal-entity fields (invoice text, locale, display prefixes) are org-only, held to that by `org_settings_org_only_fields_chk`. No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.",
+      "description": "Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by the partial unique indexes modelled below. Every value column is nullable: null on the org row is \"not configured\", null on a branch row is \"inherit\". The legal-entity fields (invoice text, locale, display prefixes) and the odometer rollback tolerance are org-only, held to that by `org_settings_org_only_fields_chk` — which 0175 extended to the tolerance, the one field 0097 added after the CHECK was written. No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.",
       "columns": [
         {
           "property": "id",
@@ -80603,7 +80822,23 @@
           "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "org_settings_single_default_idx",
+          "unique": true,
+          "columns": [
+            "orgId"
+          ]
+        },
+        {
+          "name": "org_settings_branch_override_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "branchId"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],

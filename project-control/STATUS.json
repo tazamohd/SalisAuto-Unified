@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-09",
   "totals": {
     "capabilities": 471,
     "product": 410,
@@ -11,7 +11,7 @@
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 357,
+    "dataBacked": 360,
     "e2eCovered": 471,
     "contentAsserted": 471,
     "renderedWithoutAssertion": 0,
@@ -19,45 +19,45 @@
     "hasErrorState": 342,
     "hasEmptyState": 351,
     "hasSuccessState": 95,
-    "axeSwept": 471,
+    "axeSwept": 12,
     "successStateOwed": 0,
-    "tabletVerified": 471,
-    "arabicVerified": 471,
+    "tabletVerified": 4,
+    "arabicVerified": 107,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 74,
+    "crudCreate": 75,
     "crudRead": 237,
     "crudUpdate": 75,
     "crudDelete": 47,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
-    "productionReady": 321
+    "productionReady": 0
   },
   "statusLadder": {
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
       "IMPLEMENTED": 36,
-      "DATA_BACKED": 50,
-      "TESTED": 3,
-      "VISUAL_VERIFIED": 0,
-      "PRODUCTION_READY": 321,
+      "DATA_BACKED": 51,
+      "TESTED": 319,
+      "VISUAL_VERIFIED": 4,
+      "PRODUCTION_READY": 0,
       "BLOCKED": 33,
       "REFERENCE_ONLY": 28
     },
     "topRung": {
-      "capabilitiesOneRungBelow": 0,
+      "capabilitiesOneRungBelow": 4,
       "waitingOn": {
-        "rtl": 0,
-        "arabic": 0,
+        "rtl": 4,
+        "arabic": 4,
         "emptyState": 0,
         "errorState": 0,
         "loadingState": 0,
-        "accessibility": 0,
+        "accessibility": 2,
         "successState": 0
       }
     }
@@ -69,7 +69,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 30,
-      "dataBacked": 11
+      "dataBacked": 14
     },
     "app": {
       "total": 345,
@@ -143,7 +143,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 30,
-      "dataBacked": 11
+      "dataBacked": 14
     },
     "admin": {
       "total": 27,
@@ -257,7 +257,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 102,
-      "dataBacked": 19
+      "dataBacked": 22
     },
     "settings": {
       "total": 15,

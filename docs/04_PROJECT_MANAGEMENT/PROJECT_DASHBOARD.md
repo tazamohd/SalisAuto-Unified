@@ -14,7 +14,7 @@
 
 # Project dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-12-07
+**Status:** GENERATED · **Sources as of:** 2026-12-09
 
 A view over the canonical registers. Nothing here is entered by hand; if a number looks wrong, the register is wrong.
 
@@ -24,16 +24,16 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | --- | --- | --- |
 | Registered capabilities | 471 | `STATUS.json` |
 | Rendering | 471 of 471 | `STATUS.json` |
-| Wired to the API | 357 of 471 | `STATUS.json` |
+| Wired to the API | 360 of 471 | `STATUS.json` |
 | Reading design fixtures | 0 of 471 | `STATUS.json` |
 | Product screens still to connect | 0 of 471 | `MASTER_REGISTRY.json` |
 | Screens with no backend collection (BLK-013) | 0 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
 | End-to-end covered | 471 of 471 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
-| Arabic verified | 471 of 471 | `STATUS.json` |
-| Tablet verified | 471 of 471 | `STATUS.json` |
-| API endpoints | 1561 | the route files |
-| Test cases | 10694 | the spec files |
+| Arabic verified | 107 of 471 | `STATUS.json` |
+| Tablet verified | 4 of 471 | `STATUS.json` |
+| API endpoints | 1566 | the route files |
+| Test cases | 10771 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |
 | Open blockers | 0 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |

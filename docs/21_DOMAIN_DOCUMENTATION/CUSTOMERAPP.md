@@ -12,11 +12,11 @@
 
 # Domain — Customer mobile application
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERAPP · **Sources as of:** 2026-12-09
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 23 API endpoints and 0 entities, gated by the `customerapp` screen domain.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 23 API endpoints and 0 entities, with no permission module of its own — the customer app renders inside the portal's `portalcustomer` module.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 
@@ -90,19 +90,19 @@ stateDiagram-v2
 
 ## Screens
 
-| Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
+| Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-CustomerApp.Appointments | `/customer-app/appointments` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Garage | `/customer-app/garage` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Home | `/customer-app/home` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Insurance | `/customer-app/insurance` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Loans | `/customer-app/loans` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Marketplace | `/customer-app/marketplace` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Notifications | `/customer-app/notifications` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Orders | `/customer-app/orders` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Profile | `/customer-app/profile` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.ServiceTracking | `/customer-app/service-tracking` | customer-app | yes | yes | yes | yes | verified | yes |
-| D-CustomerApp.Wallet | `/customer-app/wallet` | customer-app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApp.Appointments | `/customer-app/appointments` | customer-app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-CustomerApp.Garage | `/customer-app/garage` | customer-app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-CustomerApp.Home | `/customer-app/home` | customer-app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-CustomerApp.Insurance | `/customer-app/insurance` | customer-app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-CustomerApp.Loans | `/customer-app/loans` | customer-app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-CustomerApp.Marketplace | `/customer-app/marketplace` | customer-app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-CustomerApp.Notifications | `/customer-app/notifications` | customer-app | data-backed | yes | yes | yes | verified | yes |
+| D-CustomerApp.Orders | `/customer-app/orders` | customer-app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-CustomerApp.Profile | `/customer-app/profile` | customer-app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-CustomerApp.ServiceTracking | `/customer-app/service-tracking` | customer-app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-CustomerApp.Wallet | `/customer-app/wallet` | customer-app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

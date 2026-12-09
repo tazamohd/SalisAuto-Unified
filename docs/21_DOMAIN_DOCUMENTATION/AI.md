@@ -12,7 +12,7 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-12-07
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-12-09
 
 ## Purpose and scope
 
@@ -148,39 +148,38 @@ stateDiagram-v2
 
 ## Screens
 
-| Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
+| Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-AgentDashboard | `/agent-dashboard` | app | yes | yes | yes | yes | verified | yes |
-| D-AgentRegistry | `/agent-registry` | app | yes | yes | yes | yes | verified | yes |
-| D-AI-Automation | `/ai-automation` | app | yes | yes | yes | yes | verified | yes |
-| D-AIAnalytics | `/aianalytics` | app | yes | yes | yes | yes | verified | yes |
-| D-AIAssistant | `/aiassistant` | app | yes | yes | yes | yes | verified | yes |
-| D-AutomationRules | `/automation-rules` | app | yes | yes | yes | yes | verified | yes |
-| D-ConversationHistory | `/conversation-history` | app | yes | yes | yes | yes | verified | yes |
-| D-KnowledgeBase | `/knowledge-base` | app | yes | yes | yes | yes | verified | yes |
-| D-ML-Fraud-Detection | `/ml-fraud-detection` | app | **mock** | — | — | yes | verified | yes |
-| D-ModelSettings | `/model-settings` | app | yes | yes | yes | yes | verified | yes |
-| D-Neural-Network-Prediction | `/neural-network-prediction` | app | **mock** | — | — | yes | verified | yes |
-| D-PromptLibrary | `/prompt-library` | app | yes | yes | yes | yes | verified | yes |
-| D-Voice-Command-Interface | `/voice-command-interface` | app | **mock** | — | — | yes | verified | yes |
-| D-Voice-Commands | `/voice-commands` | app | **mock** | — | — | yes | verified | yes |
-| D-WorkflowBuilder | `/workflow-builder` | app | yes | yes | yes | yes | verified | yes |
-| F-202 | `/emerging-technologies` | app | yes | yes | yes | yes | verified | yes |
-| F-203 | `/next-gen-technologies` | app | yes | yes | yes | yes | verified | yes |
-| F-204 | `/io-t-dashboard` | app | **mock** | — | — | — | verified | yes |
-| F-205 | `/edge-computing` | app | **mock** | — | — | — | verified | yes |
-| F-206 | `/digital-twin-viewer` | app | **mock** | — | — | — | verified | yes |
-| F-209 | `/ar-overlay` | app | **mock** | — | — | — | verified | yes |
-| F-213 | `/quantum-computing` | app | **mock** | — | — | — | verified | yes |
+| D-AgentDashboard | `/agent-dashboard` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-AgentRegistry | `/agent-registry` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-AI-Automation | `/ai-automation` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-AIAnalytics | `/aianalytics` | app | data-backed | yes | yes | yes | verified | yes |
+| D-AIAssistant | `/aiassistant` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-AutomationRules | `/automation-rules` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-ConversationHistory | `/conversation-history` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-KnowledgeBase | `/knowledge-base` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-ML-Fraud-Detection | `/ml-fraud-detection` | app | external dependency | — | — | yes | verified | yes |
+| D-ModelSettings | `/model-settings` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Neural-Network-Prediction | `/neural-network-prediction` | app | external dependency | — | — | yes | verified | yes |
+| D-PromptLibrary | `/prompt-library` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-Voice-Command-Interface | `/voice-command-interface` | app | external dependency | — | — | yes | verified | yes |
+| D-Voice-Commands | `/voice-commands` | app | external dependency | — | — | yes | verified | yes |
+| D-WorkflowBuilder | `/workflow-builder` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-202 | `/emerging-technologies` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-203 | `/next-gen-technologies` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-204 | `/io-t-dashboard` | app | external dependency | — | — | — | PARTIAL | yes |
+| F-205 | `/edge-computing` | app | external dependency | — | — | — | PARTIAL | yes |
+| F-206 | `/digital-twin-viewer` | app | external dependency | — | — | — | PARTIAL | yes |
+| F-209 | `/ar-overlay` | app | external dependency | — | — | — | PARTIAL | yes |
+| F-213 | `/quantum-computing` | app | external dependency | — | — | — | PARTIAL | yes |
 
 ## Known gaps in this domain
 
-- **9 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **7 of 51 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **6 lifecycles (`pendingActionStatus`, `emergingTechStatus`, `nextGenStatus`, `integrationStatus`, `workflowDefinitionStatus`, `workflowRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **9 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **9 of 22 screens declare no error state**, and 9 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
