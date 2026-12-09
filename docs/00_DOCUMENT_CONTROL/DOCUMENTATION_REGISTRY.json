@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1905,7 +1905,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 92992,
+      "bytes": 92993,
       "lines": 1127,
       "type": "GENERATED",
       "archived": false,
@@ -22376,8 +22376,8 @@
     {
       "path": "requirements/functional/workshop-operations.md",
       "section": "requirements",
-      "bytes": 14261,
-      "lines": 263,
+      "bytes": 14507,
+      "lines": 266,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

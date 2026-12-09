@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1081,
-    "cases": 10569,
+    "cases": 10575,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
-      "SECURITY": 343,
-      "UNIT_OR_API": 7769,
+      "SECURITY": 346,
+      "UNIT_OR_API": 7772,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -23585,11 +23585,12 @@
       ],
       "cases": [
         "offers «Return to Repair» to the technician the server accepts for it",
+        "offers «Return to Repair» to the QC inspector, the role the screen is named for",
         "still withholds the QC approval from the technician, who holds no `a`",
         "still lets the advisor complete a delivery on a card sitting at delivery",
         "still offers «Complete Delivery» once payment and the sign-off have closed the card"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": null,
@@ -26320,6 +26321,9 @@
       ],
       "cases": [
         "refuses the quality gate to the person who performed the repair",
+        "lets the inspector who rejected the work pass it once it is fixed",
+        "still refuses the gate to whoever did the rework they had rejected",
+        "lets a manager who only rejected the car pass it after someone else reworks it",
         "lets somebody else pass it",
         "records the refusal even though the transaction it stopped rolled back",
         "still refuses when the assignment was changed to cover the tracks",
@@ -26327,7 +26331,7 @@
         "lets a different storekeeper adjust it",
         "leaves an unrelated part alone"
       ],
-      "caseCount": 7,
+      "caseCount": 10,
       "touches": [
         {
           "method": "POST",
@@ -51785,13 +51789,15 @@
       "cases": [
         "lets a qc token pass qc → delivery on a job it did not repair",
         "still refuses the qc role every transition that is not the gate",
+        "lets the qc role fail the gate as well as pass it — qc → repair",
+        "does not let `a` start the work: estimate → repair is still an edit",
         "still refuses a technician the gate: edit authority is not approve authority",
         "refuses a role with no job-card authority at all before reading the body",
         "refuses the assigned technician’s own user at the gate, even with a clean trail",
         "lists the seeded job assigned to the demo technician’s row, and only it",
         "still shows an unrelated technician nothing — by list and by id"
       ],
-      "caseCount": 7,
+      "caseCount": 9,
       "touches": [
         {
           "method": "POST",
