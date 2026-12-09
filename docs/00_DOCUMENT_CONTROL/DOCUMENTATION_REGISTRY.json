@@ -1520,8 +1520,8 @@
     {
       "path": "19_SECURITY/SECURITY_ARCHITECTURE.md",
       "section": "19_SECURITY",
-      "bytes": 10916,
-      "lines": 124,
+      "bytes": 11860,
+      "lines": 126,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -18339,8 +18339,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 474053,
-      "lines": 1046,
+      "bytes": 476015,
+      "lines": 1048,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

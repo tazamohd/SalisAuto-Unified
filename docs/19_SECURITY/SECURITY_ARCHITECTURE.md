@@ -1,6 +1,6 @@
 # Security architecture
 
-**Status:** NORMATIVE · **Owner:** Security architect · **Scope:** CURRENT · **Last reviewed:** 2026-12-03 against `origin/main` 4bb887113 (approval ceilings re-checked against `ROLE_META`; threat-model rows for references and transitions updated)
+**Status:** NORMATIVE · **Owner:** Security architect · **Scope:** CURRENT · **Last reviewed:** 2026-12-09 on `claude/affectionate-clarke-2xajhj` (Sprint 8: the configuration control that refuses mock and log provider transports in production, and a threat-model row for false provider success; the 2026-12-03 review re-checked approval ceilings against `ROLE_META`)
 
 What protects this system today, which layer each control lives in, and what is not protected. Generated companions to this document — the [RBAC matrix](RBAC_MATRIX.md) and [tenant isolation](TENANT_ISOLATION.md) — carry the data; this one carries the reasoning.
 
@@ -27,6 +27,7 @@ What protects this system today, which layer each control lives in, and what is 
 | Data | Concurrency | `version`, bumped by a database trigger | Closed — stale write refused |
 | Data | Idempotency | Stored response keyed on `(org_id, key, endpoint)` | Closed — a different body under the same key is refused |
 | Data | Audit immutability | Trigger raising `insufficient_privilege` on `UPDATE`/`DELETE` | Closed, for every role |
+| Configuration | No mock provider in production | `productionMockSwitches` in `server/src/integrations/config.ts` and the `OTP_TRANSPORT` check in `server/src/auth/config.ts`; tests in `server/tests/production-mock-refusal.test.ts` | **Closed** — under `NODE_ENV=production` the server refuses to boot with any `*_TRANSPORT=mock`, `PAYMENT_GATEWAY=mock`, `ZATCA_MODE=mock` or `OTP_TRANSPORT=log\|memory`; an unconfigured provider answers 503 |
 
 ## 2. The three decisions that carry the model
 
@@ -113,6 +114,7 @@ It is also the only role `/auth/switch-role` will act as another one from.
 | Lost update under concurrency | Database-maintained `version` | Low |
 | Orphaned or inconsistent references | Composite, tenant-scoped foreign keys where [ADR-009](../31_ARCHITECTURE_DECISIONS/ADR_009_FOREIGN_KEY_POSITION.md) requires them (money, stock, ownership); application code elsewhere | **Medium** — about half of all relationships still have no foreign key, including some money, stock and ownership references that predate ADR-009. See the [relationship catalogue](../13_DATA_MODELING/RELATIONSHIP_CATALOG.md). |
 | Illegal status transition on a financial document | Declared `TransitionTable`s enforced server-side (`checkLifecycleTransition`) for every lifecycle reviewed as moving money or stock | **Low** for those; **unassessed** for newer lifecycles with no transition table that have not yet been classified — see [state machines](../12_UML_BPMN_MODELS/STATE_MACHINES.md) |
+| False provider success (books moved, or a message reported delivered, by a mock that never reached a provider) | Production boot refuses every mock and log transport; the unconfigured default refuses with 503 | Low in production. Outside production a mock still answers, and its rows carry a `mock` flag. Per-provider detail: `project-control/mvp/INTEGRATION_READINESS.json`. |
 | Secret exposure | Secrets by name in `server/.env.example`; no value in the repository or in these documents | Low |
 
 ## 7. What is not covered here
