@@ -1,0 +1,25 @@
+# Duplicate branch tips (union of local+remote)
+
+- `98c0f22afe479fc2899618f225a7058cad2f36cb` → `backup/hp-local-2026-10-09`, `worktree-2a1fdf24-409a-4310-ba47-84797e636b35-Portal-Shell-Integration`, `worktree-602cab58-0f98-477b-8571-f47ef2de4d57-Admin-Settings-Integration`
+- `fa6df2477b5ea9f002869b7c1016b6d240147a6b` → `claude/bold-nightingale-d4f4d9`, `claude/nervous-bhabha-d77cd7`
+- `5facb92d0ac688f5bc01b7a6c2cc8a0dd5382d50` → `claude/dazzling-boyd-a6cea2`, `claude/festive-kalam-62e92c`, `claude/infallible-booth-bc9d95`, `claude/lucid-shaw-df8ab7`, `mvp/p0-certification`, `rescue/2026-11-08/mvp-p0-certification`
+- `a471d5d0f031883ece58bb30f9f5632d48b0375b` → `claude/happy-feynman-77a64f`, `main-local-backup`
+- `1426f021a9d586de9cf3a6adf9c5ca4d86afccbb` → `claude/mobile-accounting-8a796b`, `claude/mobile-customer-portal-6bccda`, `claude/mobile-purchasing-29efcf`, `claude/mobile-technician-022d7b`, `mvp-mobile-base`
+- `4b442607288bb2fe6f72851c2027782aba37159e` → `claude/upbeat-colden-d5faca`, `worktree-agent-a030a693cd33648b5`, `worktree-agent-a0d6e5ddd7be365a2`, `worktree-agent-a197d943234fa091a`, `worktree-agent-a227b3edc0b9097fc`, `worktree-agent-a272bcfe109d8648b`, `worktree-agent-a27c38bec79e2b2c1`, `worktree-agent-a34418d3ae50e1ef3`, `worktree-agent-a468c6c75cce0bebc`, `worktree-agent-a4b8afef4bf9e9779`, `worktree-agent-a56027bf32e7898c4`, `worktree-agent-a698d1e910d767528`, `worktree-agent-a82d947eb4677584a`, `worktree-agent-a8610556263b36f7b`, `worktree-agent-a98396d44b2255a3a`, `worktree-agent-a99d8b3a97e9e6efc`, `worktree-agent-aa34075f170512f36`, `worktree-agent-aba94bfe974fa0289`, `worktree-agent-ad02827234a555801`, `worktree-agent-ad5a40d09d9f9efc9`, `worktree-agent-ad6367ec04e71f3f3`, `worktree-agent-addf292ffc43fec3e`, `worktree-agent-afad9f1e40519d816`
+- `ac22abc4aca1d139e294c2bff753e05ccf067438` → `docs/launch-evidence-recon-20261209`, `otpcode`
+- `fb7a790d05db80ba699a2d5cb09dfe0d12f6f3c4` → `feat/cap-designsystem`, `feat/cap-website`
+- `af3fa20f0a183db121d0e72b25e6fa06dc7ad647` → `fix/app-tests-283-admin`, `fix/app-tests-283-portal`, `fix/app-tests-283-workshop`
+- `2d35568ac5f9ce233c5c8cc0d89a5764c6af2bde` → `fix/claims-salisauto-site-38`, `fix/site-arabic-and-role-count`
+- `662a8192c5b297ca1c4026ae35f02eb8eda31c48` → `fix/phase-5-6-polish-retest`, `main-6GB2H6I2D6TH0`
+- `584ee22fd2fb2f33da4a6e20603944a1cb017ea9` → `pr207`, `fix/fuel-log-wiring`
+- `815358981d33d049e4e374052a2eb1cd7430b35c` → `pr209`, `feat/vehicle-history-shares`
+- `c02415228413729590c278b41be3a3e06e815ad2` → `pr216`, `claude/cross-branch-stock`
+- `0b6857e768bcfb8583a07dfb8031dd9609d6f56a` → `pr217`, `claude/ios-16-4-floor`
+- `39d1ca165dd53c43878e7d8e81e9f50bdc700e01` → `pr219`, `claude/docs-generator-accuracy`
+- `ff6282593a8af33a2d89a35e43fb1dfc9ae67492` → `session/mm11-closeout`, `archive/session/mm11-closeout`
+- `297568170223d4fd4f264757550f8eb4756de724` → `session/mvp16-closeout`, `archive/session/mvp16-closeout`
+- `1fb5d6a1b4e2db41e470cbb368c2cd2e72c99f1b` → `session/wt-origin-main`, `archive/session/wt-origin-main`
+- `695274b74b5795f09527539e1eb05b8a1dd675ba` → `session/wt-originmain-check`, `archive/session/wt-originmain-check`
+- `86f254c7eff93336f537fea797788ca0f79158a1` → `task/compose-validation`, `task/fleet-pricing-tiers`, `task/mm02-expiry`, `task/testid-audit`
+- `15e90da36a1fe6c597e191a5b4fe33e09936e30a` → `worktree-agent-a1d241853c3ad5ba3`, `worktree-agent-a3416275de143ebc0`
+- `1ef0d3efb67e68cc5a910010214790e197022b37` → `backup/pre-restructure`, `restructure/base`

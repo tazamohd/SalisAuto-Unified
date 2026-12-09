@@ -1,0 +1,1988 @@
+{
+ "summary": {
+  "total": 90,
+  "dirty": 51,
+  "dirtyCounts": [
+   {
+    "path": "C:/Users/Salisco/.zcode/worktrees/9ed3/SalisAuto-Unified",
+    "dirty": 2
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified",
+    "dirty": 2107
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a030a693cd33648b5",
+    "dirty": 9
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a0d6e5ddd7be365a2",
+    "dirty": 143
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a197d943234fa091a",
+    "dirty": 146
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a1d241853c3ad5ba3",
+    "dirty": 149
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a227b3edc0b9097fc",
+    "dirty": 33
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a272bcfe109d8648b",
+    "dirty": 42
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a27c38bec79e2b2c1",
+    "dirty": 195
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a468c6c75cce0bebc",
+    "dirty": 31
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a34418d3ae50e1ef3",
+    "dirty": 152
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a56027bf32e7898c4",
+    "dirty": 149
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a698d1e910d767528",
+    "dirty": 182
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a82d947eb4677584a",
+    "dirty": 54
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a8610556263b36f7b",
+    "dirty": 23
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a98396d44b2255a3a",
+    "dirty": 150
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a99d8b3a97e9e6efc",
+    "dirty": 30
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-aba94bfe974fa0289",
+    "dirty": 1
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-aa34075f170512f36",
+    "dirty": 144
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-ad02827234a555801",
+    "dirty": 19
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-afad9f1e40519d816",
+    "dirty": 16
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-ad6367ec04e71f3f3",
+    "dirty": 181
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-ad5a40d09d9f9efc9",
+    "dirty": 28
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/bold-nightingale-d4f4d9",
+    "dirty": 30
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/fix-unmasked-ci-fd8614",
+    "dirty": 4
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/brave-engelbart-c892c0",
+    "dirty": 3
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/mvp-component-tests",
+    "dirty": 1
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/p0-frontend-repair-20261119",
+    "dirty": 3
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/p1-frontend-repair-20261119",
+    "dirty": 2
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/six-priority-20261114",
+    "dirty": 1
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/upbeat-colden-d5faca",
+    "dirty": 3
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.worktrees/cap-procurement",
+    "dirty": 2
+   },
+   {
+    "path": "C:/Users/Salisco/SALIS-acct-wt",
+    "dirty": 184
+   },
+   {
+    "path": "C:/Users/Salisco/SALIS-baseline-wt",
+    "dirty": 150
+   },
+   {
+    "path": "C:/Users/Salisco/salis-golden-wt",
+    "dirty": 1
+   },
+   {
+    "path": "C:/Users/Salisco/salis-import-wt",
+    "dirty": 1
+   },
+   {
+    "path": "C:/Users/Salisco/salis-launch-wt",
+    "dirty": 5
+   },
+   {
+    "path": "C:/Users/Salisco/salis-mission-control-wt",
+    "dirty": 2
+   },
+   {
+    "path": "C:/Users/Salisco/SALIS-mvp-wt",
+    "dirty": 22
+   },
+   {
+    "path": "C:/Users/Salisco/salis-otp-signing-wt",
+    "dirty": 1
+   },
+   {
+    "path": "C:/Users/Salisco/salis-port-wt",
+    "dirty": 3
+   },
+   {
+    "path": "C:/Users/Salisco/SALIS-recon1209-wt",
+    "dirty": 15
+   },
+   {
+    "path": "C:/Users/Salisco/SALIS-recon20b-wt",
+    "dirty": 18
+   },
+   {
+    "path": "C:/Users/Salisco/salis-wt/mvp-gap",
+    "dirty": 29
+   },
+   {
+    "path": "C:/Users/Salisco/wt-283-admin",
+    "dirty": 7
+   },
+   {
+    "path": "C:/Users/Salisco/wt-283-portal",
+    "dirty": 6
+   },
+   {
+    "path": "C:/Users/Salisco/wt-283-workshop",
+    "dirty": 21
+   },
+   {
+    "path": "M:/salis-gates/split/wt-A",
+    "dirty": 2
+   },
+   {
+    "path": "M:/salis-gates/split/wt-D",
+    "dirty": 2
+   },
+   {
+    "path": "M:/salis-gates/wt",
+    "dirty": 2
+   },
+   {
+    "path": "M:/C_Offload/claude-merge-wt/wt238",
+    "dirty": 7734
+   }
+  ],
+  "missing": [
+   "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/docs-project-import"
+  ],
+  "detached": 20,
+  "locked": [
+   "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/docs-project-import"
+  ],
+  "prunable": [],
+  "duplicateTips": 31,
+  "sharedBranches": 0,
+  "branchNotOnOrigin": [
+   {
+    "path": "C:/Users/Salisco/codex-baseline-wt",
+    "branch": "codex/ledger-0155-baseline"
+   },
+   {
+    "path": "C:/Users/Salisco/.zcode/worktrees/9ed3/SalisAuto-Unified",
+    "branch": "fix/p0-1-messaging-delivery"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/salis-runner-wt",
+    "branch": "ci/self-hosted-runner"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified",
+    "branch": "otpcode"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a030a693cd33648b5",
+    "branch": "worktree-agent-a030a693cd33648b5"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a0d6e5ddd7be365a2",
+    "branch": "worktree-agent-a0d6e5ddd7be365a2"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a197d943234fa091a",
+    "branch": "worktree-agent-a197d943234fa091a"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a1d241853c3ad5ba3",
+    "branch": "worktree-agent-a1d241853c3ad5ba3"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a227b3edc0b9097fc",
+    "branch": "worktree-agent-a227b3edc0b9097fc"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a272bcfe109d8648b",
+    "branch": "worktree-agent-a272bcfe109d8648b"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a27c38bec79e2b2c1",
+    "branch": "worktree-agent-a27c38bec79e2b2c1"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a468c6c75cce0bebc",
+    "branch": "worktree-agent-a468c6c75cce0bebc"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a34418d3ae50e1ef3",
+    "branch": "worktree-agent-a34418d3ae50e1ef3"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a56027bf32e7898c4",
+    "branch": "worktree-agent-a56027bf32e7898c4"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a698d1e910d767528",
+    "branch": "worktree-agent-a698d1e910d767528"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a82d947eb4677584a",
+    "branch": "worktree-agent-a82d947eb4677584a"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a8610556263b36f7b",
+    "branch": "worktree-agent-a8610556263b36f7b"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a98396d44b2255a3a",
+    "branch": "worktree-agent-a98396d44b2255a3a"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a99d8b3a97e9e6efc",
+    "branch": "worktree-agent-a99d8b3a97e9e6efc"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-acda938dc18f34a30",
+    "branch": "worktree-agent-acda938dc18f34a30"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-aba94bfe974fa0289",
+    "branch": "worktree-agent-aba94bfe974fa0289"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-aa34075f170512f36",
+    "branch": "worktree-agent-aa34075f170512f36"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-ad02827234a555801",
+    "branch": "worktree-agent-ad02827234a555801"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-afad9f1e40519d816",
+    "branch": "worktree-agent-afad9f1e40519d816"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-ad6367ec04e71f3f3",
+    "branch": "worktree-agent-ad6367ec04e71f3f3"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-ad5a40d09d9f9efc9",
+    "branch": "worktree-agent-ad5a40d09d9f9efc9"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/docs-project-import",
+    "branch": "worktree-docs-project-import"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agitated-sutherland-5a547b",
+    "branch": "claude/dazzling-boyd-a6cea2"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/bold-nightingale-d4f4d9",
+    "branch": "claude/bold-nightingale-d4f4d9"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/fix-unmasked-ci-fd8614",
+    "branch": "fix/unmasked-ci-on-287"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/brave-engelbart-c892c0",
+    "branch": "claude/brave-engelbart-c892c0"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/gracious-bassi-432b90",
+    "branch": "claude/festive-kalam-62e92c"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/mvp-component-tests",
+    "branch": "test/component-test-queue"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/reconcile-main",
+    "branch": "fix/reconcile-main-0155"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/six-priority-20261114",
+    "branch": "fix/six-priority-release-audit-20261114"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/upbeat-colden-d5faca",
+    "branch": "fix/restore-287-removed-tests"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/vin-live-decoder",
+    "branch": "feat/vin-live-decoder"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/zen-cori-926d59",
+    "branch": "claude/lucid-shaw-df8ab7"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.fleet-worktrees/mvp16-closeout",
+    "branch": "session/mvp16-closeout"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.fleet-worktrees/purge-runbook-fix",
+    "branch": "docs/fix-stale-purge-runbook"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.worktrees/cap-procurement",
+    "branch": "feat/cap-designsystem-area5"
+   },
+   {
+    "path": "C:/Users/Salisco/SALIS-a1-wt",
+    "branch": "fix/android-gradlew-exec"
+   },
+   {
+    "path": "C:/Users/Salisco/SALIS-acct-wt",
+    "branch": "task/accounting-billing-mvp"
+   },
+   {
+    "path": "C:/Users/Salisco/SALIS-docrecon-wt",
+    "branch": "docs/launch-evidence-recon-20261118"
+   },
+   {
+    "path": "C:/Users/Salisco/salis-docs-wt",
+    "branch": "docs/refresh-2026-11-30"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.fleet-worktrees/task_proof_readme",
+    "branch": "fleet/task_proof_readme"
+   },
+   {
+    "path": "C:/Users/Salisco/salis-golden-wt",
+    "branch": "fix/golden-e2e-route-loader-wait"
+   },
+   {
+    "path": "C:/Users/Salisco/salis-import-wt",
+    "branch": "feat/import-staff-services"
+   },
+   {
+    "path": "C:/Users/Salisco/salis-launch-wt",
+    "branch": "chore/launch-readiness-2026-11-14"
+   },
+   {
+    "path": "C:/Users/Salisco/salis-mission-control-wt",
+    "branch": "phase-2/mission-control"
+   },
+   {
+    "path": "C:/Users/Salisco/SALIS-mvp-wt",
+    "branch": "mvp/p0-certification"
+   },
+   {
+    "path": "C:/Users/Salisco/salis-otp-fixes-wt",
+    "branch": "fix/otp-signing-review"
+   },
+   {
+    "path": "C:/Users/Salisco/salis-otp-signing-wt",
+    "branch": "feat/otp-passkey-pin-override"
+   },
+   {
+    "path": "C:/Users/Salisco/salis-otp-wt",
+    "branch": "feat/otp-delivery-channels"
+   },
+   {
+    "path": "C:/Users/Salisco/salis-phase2-wt",
+    "branch": "phase-2/base"
+   },
+   {
+    "path": "C:/Users/Salisco/salis-port-wt",
+    "branch": "feat/eight-lane-verification-2026-11-16"
+   },
+   {
+    "path": "C:/Users/Salisco/SALIS-recon1209-wt",
+    "branch": "docs/launch-evidence-recon-20261209"
+   },
+   {
+    "path": "C:/Users/Salisco/SALIS-recon20b-wt",
+    "branch": "docs/launch-evidence-recon-20261120"
+   },
+   {
+    "path": "C:/Users/Salisco/salis-templates-wt",
+    "branch": "feat/starter-document-templates"
+   },
+   {
+    "path": "C:/Users/Salisco/salis-wt/mvp-gap",
+    "branch": "feat/mvp-gap-closure"
+   },
+   {
+    "path": "C:/Users/Salisco/wt-283-admin",
+    "branch": "fix/app-tests-283-admin"
+   },
+   {
+    "path": "C:/Users/Salisco/wt-283-portal",
+    "branch": "fix/app-tests-283-portal"
+   },
+   {
+    "path": "C:/Users/Salisco/wt-283-tests",
+    "branch": "fix/app-tests-on-283"
+   },
+   {
+    "path": "C:/Users/Salisco/wt-283-workshop",
+    "branch": "fix/app-tests-283-workshop"
+   },
+   {
+    "path": "C:/Users/Salisco/wt-backup-drill",
+    "branch": "chore/backup-restore-drill"
+   },
+   {
+    "path": "M:/salis-gates/split/wt-A",
+    "branch": "feat/workshop-checkin-intake-diagnostics"
+   },
+   {
+    "path": "M:/salis-gates/split/wt-B",
+    "branch": "feat/invite-membership-auth-me-org"
+   },
+   {
+    "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/partial-approvals",
+    "branch": "fix/partial-approvals"
+   },
+   {
+    "path": "M:/salis-gates/split/wt-D",
+    "branch": "feat/customer-approval-and-vehicle-label"
+   },
+   {
+    "path": "M:/salis-gates/split/wt-C",
+    "branch": "feat/smsgate-transport"
+   }
+  ],
+  "outsideRepo": [
+   "C:/Users/Salisco/codex-baseline-wt",
+   "C:/Users/Salisco/.zcode/worktrees/9ed3/SalisAuto-Unified",
+   "C:/Users/Salisco/OneDrive/Desktop/salis-runner-wt",
+   "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified",
+   "C:/Users/Salisco/SALIS-a1-wt",
+   "C:/Users/Salisco/SALIS-acct-wt",
+   "C:/Users/Salisco/SALIS-baseline-wt",
+   "C:/Users/Salisco/SALIS-docrecon-wt",
+   "C:/Users/Salisco/salis-docs-wt",
+   "C:/Users/Salisco/salis-golden-wt",
+   "C:/Users/Salisco/salis-import-wt",
+   "C:/Users/Salisco/salis-launch-wt",
+   "C:/Users/Salisco/salis-mission-control-wt",
+   "C:/Users/Salisco/SALIS-mvp-wt",
+   "C:/Users/Salisco/salis-otp-fixes-wt",
+   "C:/Users/Salisco/salis-otp-signing-wt",
+   "C:/Users/Salisco/salis-otp-wt",
+   "C:/Users/Salisco/salis-phase2-wt",
+   "C:/Users/Salisco/salis-port-wt",
+   "C:/Users/Salisco/SALIS-recon1209-wt",
+   "C:/Users/Salisco/SALIS-recon20b-wt",
+   "C:/Users/Salisco/salis-templates-wt",
+   "C:/Users/Salisco/sprint-a-qa-wt",
+   "C:/Users/Salisco/salis-wt/mvp-gap",
+   "C:/Users/Salisco/wt-283-admin",
+   "C:/Users/Salisco/wt-283-portal",
+   "C:/Users/Salisco/wt-283-tests",
+   "C:/Users/Salisco/wt-283-workshop",
+   "C:/Users/Salisco/wt-backup-drill",
+   "M:/C_Offload/claude-merge-wt/wt312",
+   "M:/C_Offload/claude-merge-wt/wt359",
+   "M:/C_Offload/claude-merge-wt/wt361",
+   "M:/C_Offload/claude-merge-wt/wt363",
+   "M:/C_Offload/claude-merge-wt/wt367",
+   "M:/C_Offload/main-wt",
+   "M:/salis-gates/split/wt-A",
+   "M:/salis-gates/split/wt-B",
+   "M:/salis-gates/split/wt-D",
+   "M:/salis-gates/split/wt-C",
+   "M:/salis-gates/wt",
+   "M:/C_Offload/claude-merge-wt/wt238"
+  ]
+ },
+ "rows": [
+  {
+   "path": "C:/Users/Salisco/codex-baseline-wt",
+   "head": "3e502f6222a9",
+   "branch": "codex/ledger-0155-baseline",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-11-15",
+   "tipSubject": "fix(server): clear the remaining typecheck failures behind the parse error\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/.zcode/worktrees/9ed3/SalisAuto-Unified",
+   "head": "c4f6e6bb9853",
+   "branch": "fix/p0-1-messaging-delivery",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 2,
+   "tipDate": "2026-11-22",
+   "tipSubject": "fix(messaging): the Settings delivery banner and a temporary Twilio trial SMS adapter\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/salis-runner-wt",
+   "head": "c64749d08bc8",
+   "branch": "ci/self-hosted-runner",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-11-29",
+   "tipSubject": "ci: re-trigger the runner probe\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified",
+   "head": "ac22abc4aca1",
+   "branch": "otpcode",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 2107,
+   "tipDate": "2026-12-08",
+   "tipSubject": "docs: conclude the restart session, and correct two disk findings\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a030a693cd33648b5",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-a030a693cd33648b5",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 9,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a0d6e5ddd7be365a2",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-a0d6e5ddd7be365a2",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 143,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a197d943234fa091a",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-a197d943234fa091a",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 146,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a1d241853c3ad5ba3",
+   "head": "15e90da36a1f",
+   "branch": "worktree-agent-a1d241853c3ad5ba3",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 149,
+   "tipDate": "2026-11-12",
+   "tipSubject": "finance: Odoo-style accounting build, Phase 1 (F1-01 … F1-09) (#243)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a227b3edc0b9097fc",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-a227b3edc0b9097fc",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 33,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a272bcfe109d8648b",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-a272bcfe109d8648b",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 42,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a27c38bec79e2b2c1",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-a27c38bec79e2b2c1",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 195,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a3416275de143ebc0",
+   "head": "8aad95d03699",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 0,
+   "tipDate": "2026-11-12",
+   "tipSubject": "docs(plan): Phase 2 progress — 7 of 12 screens (delivery)\n",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a468c6c75cce0bebc",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-a468c6c75cce0bebc",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 31,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a34418d3ae50e1ef3",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-a34418d3ae50e1ef3",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 152,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a56027bf32e7898c4",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-a56027bf32e7898c4",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 149,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a698d1e910d767528",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-a698d1e910d767528",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 182,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a82d947eb4677584a",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-a82d947eb4677584a",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 54,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a8610556263b36f7b",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-a8610556263b36f7b",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 23,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a98396d44b2255a3a",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-a98396d44b2255a3a",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 150,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-a99d8b3a97e9e6efc",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-a99d8b3a97e9e6efc",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 30,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-acda938dc18f34a30",
+   "head": "bd6a50451a28",
+   "branch": "worktree-agent-acda938dc18f34a30",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 0,
+   "tipDate": "2026-11-14",
+   "tipSubject": "fix: status ladder no longer reports unrun checks as verified (N-02)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-aba94bfe974fa0289",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-aba94bfe974fa0289",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 1,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-aa34075f170512f36",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-aa34075f170512f36",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 144,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-ad02827234a555801",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-ad02827234a555801",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 19,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-afad9f1e40519d816",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-afad9f1e40519d816",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 16,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-ad6367ec04e71f3f3",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-ad6367ec04e71f3f3",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 181,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agent-ad5a40d09d9f9efc9",
+   "head": "4b442607288b",
+   "branch": "worktree-agent-ad5a40d09d9f9efc9",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 28,
+   "tipDate": "2026-11-16",
+   "tipSubject": "feat(boards): port operational workflows and add remediation plan (#260)\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/docs-project-import",
+   "head": "b34cd3024813",
+   "branch": "worktree-docs-project-import",
+   "detached": false,
+   "locked": true,
+   "prunable": false,
+   "exists": false,
+   "insideRepo": true,
+   "dirty": null,
+   "tipSubject": "(path missing)",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/agitated-sutherland-5a547b",
+   "head": "5facb92d0ac6",
+   "branch": "claude/dazzling-boyd-a6cea2",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 0,
+   "tipDate": "2026-10-06",
+   "tipSubject": "chore: drop two files created by malformed shell quoting\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/bold-nightingale-d4f4d9",
+   "head": "fa6df2477b5e",
+   "branch": "claude/bold-nightingale-d4f4d9",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 30,
+   "tipDate": "2026-10-04",
+   "tipSubject": "feat: BLK-013 closure — 115 capabilities now have real backend collections; 10 reclassifie",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/fix-unmasked-ci-fd8614",
+   "head": "7c6f8ffc03d3",
+   "branch": "fix/unmasked-ci-on-287",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 4,
+   "tipDate": "2026-11-20",
+   "tipSubject": "docs(generated): regenerate after the base merge; sort the orphan list like CI\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/brave-engelbart-c892c0",
+   "head": "a95df9dc3d7d",
+   "branch": "claude/brave-engelbart-c892c0",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 3,
+   "tipDate": "2026-11-20",
+   "tipSubject": "Merge main (with #291) into claude/brave-engelbart-c892c0\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/gracious-bassi-432b90",
+   "head": "5facb92d0ac6",
+   "branch": "claude/festive-kalam-62e92c",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 0,
+   "tipDate": "2026-10-06",
+   "tipSubject": "chore: drop two files created by malformed shell quoting\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/mobile-accounting-83b787",
+   "head": "27bdc41da8e0",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 0,
+   "tipDate": "2026-11-29",
+   "tipSubject": "Merge remote-tracking branch 'origin/claude/mobile-purchasing-26c2dc' into claude/mobile-a",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/mobile-core-admin-d0b2c9",
+   "head": "77d42e2c5434",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 0,
+   "tipDate": "2026-11-29",
+   "tipSubject": "chore: merge main into the Section 5 phone layouts\n",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/mobile-public-site-293c9e",
+   "head": "275eaa55e483",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 0,
+   "tipDate": "2026-11-29",
+   "tipSubject": "chore(registry): regenerate after merging the accounting branch and main\n",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/mvp-component-tests",
+   "head": "98ce09e7808f",
+   "branch": "test/component-test-queue",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 1,
+   "tipDate": "2026-11-21",
+   "tipSubject": "chore: remove the empty r.action file a stray shell command created\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/p0-frontend-repair-20261119",
+   "head": "442f251f6732",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 3,
+   "tipDate": "2026-11-19",
+   "tipSubject": "Merge remote-tracking branch 'origin/fix/main-ci-failures' into docs/message-deliveries-rl",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/p1-frontend-repair-20261119",
+   "head": "6e8512b2f9bf",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 2,
+   "tipDate": "2026-11-19",
+   "tipSubject": "fix(contract): the auth lane's entities/auth.ts, never committed\n",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/pr-main-merge",
+   "head": "f5cf255e466d",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 0,
+   "tipDate": "2026-11-30",
+   "tipSubject": "fix(review): batch bulk writes, keep pagers reachable, fix scoped reads\n",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/reconcile-main",
+   "head": "43c227035bac",
+   "branch": "fix/reconcile-main-0155",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 0,
+   "tipDate": "2026-11-14",
+   "tipSubject": "merge: take the typecheck repair from the 16-board port\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/registry-content-only-057d44",
+   "head": "372c23f52907",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 0,
+   "tipDate": "2026-11-30",
+   "tipSubject": "Merge pull request #339 from tazamohd/fix/phase-5-6-polish-retest\n",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/six-priority-20261114",
+   "head": "5b4bba562bcf",
+   "branch": "fix/six-priority-release-audit-20261114",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 1,
+   "tipDate": "2026-11-15",
+   "tipSubject": "fix: resolve audited release blockers\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/upbeat-colden-d5faca",
+   "head": "5d44388a5399",
+   "branch": "fix/restore-287-removed-tests",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 3,
+   "tipDate": "2026-11-17",
+   "tipSubject": "test(app): walk the ported screens in the live e2e lane\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/v5-wave0",
+   "head": "e48020ec428b",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 0,
+   "tipDate": "2026-10-23",
+   "tipSubject": "feat(contract): labour economics as pure rules\n",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/vin-live-decoder",
+   "head": "cf9a8caf7600",
+   "branch": "feat/vin-live-decoder",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 0,
+   "tipDate": "2026-11-30",
+   "tipSubject": "merge: bring main into feat/vin-live-decoder\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/zen-cori-926d59",
+   "head": "5facb92d0ac6",
+   "branch": "claude/lucid-shaw-df8ab7",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 0,
+   "tipDate": "2026-10-06",
+   "tipSubject": "chore: drop two files created by malformed shell quoting\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.fleet-worktrees/claims-restore",
+   "head": "295a2cafc178",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 0,
+   "tipDate": "2026-10-23",
+   "tipSubject": "Merge remote-tracking branch 'origin/main' into fix/claims-verification-2026-10-16\n",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.fleet-worktrees/mvp16-closeout",
+   "head": "297568170223",
+   "branch": "session/mvp16-closeout",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 0,
+   "tipDate": "2026-10-26",
+   "tipSubject": "chore(session): land mvp16-closeout session snapshot\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.fleet-worktrees/purge-runbook-fix",
+   "head": "ef4b6c744c75",
+   "branch": "docs/fix-stale-purge-runbook",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 0,
+   "tipDate": "2026-10-23",
+   "tipSubject": "docs: refresh the purge runbook's ref count and close-out step\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.worktrees/cap-procurement",
+   "head": "1a8e99b99697",
+   "branch": "feat/cap-designsystem-area5",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 2,
+   "tipDate": "2026-12-09",
+   "tipSubject": "docs(gov-access): record the CAP-DESIGNSYSTEM access check\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/SALIS-a1-wt",
+   "head": "8ea0710d1035",
+   "branch": "fix/android-gradlew-exec",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-11-22",
+   "tipSubject": "fix(ci): the Android gradle wrapper must be committed executable\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/SALIS-acct-wt",
+   "head": "a3df0883cf97",
+   "branch": "task/accounting-billing-mvp",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 184,
+   "tipDate": "2026-11-14",
+   "tipSubject": "fix(server): the three scheduled workers take the lease before they run\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/SALIS-baseline-wt",
+   "head": "a3df0883cf97",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 150,
+   "tipDate": "2026-11-14",
+   "tipSubject": "fix(server): the three scheduled workers take the lease before they run\n",
+   "branchOnOrigin": null,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/SALIS-docrecon-wt",
+   "head": "f3d4b9f2bb12",
+   "branch": "docs/launch-evidence-recon-20261118",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-11-20",
+   "tipSubject": "docs(release): reconcile the launch evidence — regenerate the docs, refresh the gate and d",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/salis-docs-wt",
+   "head": "aba97a32299b",
+   "branch": "docs/refresh-2026-11-30",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-11-30",
+   "tipSubject": "docs: bring the authored control documents up to date, record why drift went uncaught\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.fleet-worktrees/task_proof_readme",
+   "head": "a4a8fe3d0df1",
+   "branch": "fleet/task_proof_readme",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 0,
+   "tipDate": "2026-10-05",
+   "tipSubject": "Merge pull request #89 from tazamohd/claude/vibrant-keller-zygoki\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/salis-golden-wt",
+   "head": "83bfe280cfe4",
+   "branch": "fix/golden-e2e-route-loader-wait",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 1,
+   "tipDate": "2026-12-06",
+   "tipSubject": "fix(e2e): login-flow smoke tests follow the real link copy and stop racing the transition\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/salis-import-wt",
+   "head": "10fa8b8b23d8",
+   "branch": "feat/import-staff-services",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 1,
+   "tipDate": "2026-12-05",
+   "tipSubject": "Merge branch 'main' of https://github.com/tazamohd/SalisAuto-Unified into feat/import-staf",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/salis-launch-wt",
+   "head": "7b5e58524ec0",
+   "branch": "chore/launch-readiness-2026-11-14",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 5,
+   "tipDate": "2026-11-14",
+   "tipSubject": "chore(docs): reconcile registers and release evidence, fix stale claims\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/salis-mission-control-wt",
+   "head": "81ff13d7608a",
+   "branch": "phase-2/mission-control",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 2,
+   "tipDate": "2026-12-05",
+   "tipSubject": "docs(mission-control): Phase 0 audit, feasibility, architecture, contract, schema, recover",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/SALIS-mvp-wt",
+   "head": "5facb92d0ac6",
+   "branch": "mvp/p0-certification",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 22,
+   "tipDate": "2026-10-06",
+   "tipSubject": "chore: drop two files created by malformed shell quoting\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/salis-otp-fixes-wt",
+   "head": "bb17e915126d",
+   "branch": "fix/otp-signing-review",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-12-05",
+   "tipSubject": "docs(otp): say where the PIN body's version comes from, regenerate docs\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/salis-otp-signing-wt",
+   "head": "96263638e589",
+   "branch": "feat/otp-passkey-pin-override",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 1,
+   "tipDate": "2026-12-08",
+   "tipSubject": "fix(signing): bind the passkey challenge to the estimate the customer was shown\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/salis-otp-wt",
+   "head": "a6e5ba46f7b9",
+   "branch": "feat/otp-delivery-channels",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-11-28",
+   "tipSubject": "feat(messaging): Twilio as an SMS provider for one-time codes\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/salis-phase2-wt",
+   "head": "b3d56535fa2c",
+   "branch": "phase-2/base",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-11-23",
+   "tipSubject": "fix(login): center and enlarge brand-panel logo, remove duplicate form-header logo\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/salis-port-wt",
+   "head": "255d22835406",
+   "branch": "feat/eight-lane-verification-2026-11-16",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 3,
+   "tipDate": "2026-11-20",
+   "tipSubject": "Carry the merge through the generated ledgers and the two suites it changed\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/SALIS-recon1209-wt",
+   "head": "ac22abc4aca1",
+   "branch": "docs/launch-evidence-recon-20261209",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 15,
+   "tipDate": "2026-12-08",
+   "tipSubject": "docs: conclude the restart session, and correct two disk findings\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/SALIS-recon20b-wt",
+   "head": "d0a0c95c1143",
+   "branch": "docs/launch-evidence-recon-20261120",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 18,
+   "tipDate": "2026-11-20",
+   "tipSubject": "test(server): trace both inventory/procurement money chains end to end\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/salis-templates-wt",
+   "head": "9fbe8f1d9cad",
+   "branch": "feat/starter-document-templates",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-11-30",
+   "tipSubject": "fix(templates): address review of the starter templates\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/sprint-a-qa-wt",
+   "head": "e1b6f9889590",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-10-06",
+   "tipSubject": "Add complete execution plan for 2026-10-06\n",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/salis-wt/mvp-gap",
+   "head": "815c5c5e170e",
+   "branch": "feat/mvp-gap-closure",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 29,
+   "tipDate": "2026-11-20",
+   "tipSubject": "fix(registry): a tab shell is backed by what its tabs read\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/wt-283-admin",
+   "head": "af3fa20f0a18",
+   "branch": "fix/app-tests-283-admin",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 7,
+   "tipDate": "2026-11-16",
+   "tipSubject": "Regenerate the test catalog for the rewritten auth tests\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/wt-283-portal",
+   "head": "af3fa20f0a18",
+   "branch": "fix/app-tests-283-portal",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 6,
+   "tipDate": "2026-11-16",
+   "tipSubject": "Regenerate the test catalog for the rewritten auth tests\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/wt-283-tests",
+   "head": "d9a4a8e32be1",
+   "branch": "fix/app-tests-on-283",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-11-20",
+   "tipSubject": "Merge pull request #289 from tazamohd/fix/unmasked-ci-on-287\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/wt-283-workshop",
+   "head": "af3fa20f0a18",
+   "branch": "fix/app-tests-283-workshop",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 21,
+   "tipDate": "2026-11-16",
+   "tipSubject": "Regenerate the test catalog for the rewritten auth tests\n",
+   "branchOnOrigin": false,
+   "duplicateTip": true,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/wt-backup-drill",
+   "head": "8bb242628f97",
+   "branch": "chore/backup-restore-drill",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-10-02",
+   "tipSubject": "chore: RB-12 backup-restore drill run locally — gate PASS, Windows PG_BIN fix, runbook and",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "M:/C_Offload/claude-merge-wt/wt312",
+   "head": "0a9acb59e05e",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-12-05",
+   "tipSubject": "Merge remote-tracking branch 'origin/main' into HEAD\n",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "M:/C_Offload/claude-merge-wt/wt359",
+   "head": "ea5b29c8afb4",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-12-05",
+   "tipSubject": "Merge remote-tracking branch 'origin/main' into HEAD\n",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "M:/C_Offload/claude-merge-wt/wt361",
+   "head": "a4f2a326e1e2",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-12-05",
+   "tipSubject": "Merge remote-tracking branch 'origin/main' into HEAD\n",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "M:/C_Offload/claude-merge-wt/wt363",
+   "head": "8e65e135dcc3",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-12-05",
+   "tipSubject": "Merge remote-tracking branch 'origin/main' into HEAD\n",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "M:/C_Offload/claude-merge-wt/wt367",
+   "head": "0418c83308f7",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-12-05",
+   "tipSubject": "Merge remote-tracking branch 'origin/main' into HEAD\n",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "M:/C_Offload/main-wt",
+   "head": "1426f021a9d5",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-11-28",
+   "tipSubject": "Merge pull request #320 from tazamohd/feat/otp-delivery-channels\n",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "M:/salis-gates/split/wt-A",
+   "head": "69cf82ce31a4",
+   "branch": "feat/workshop-checkin-intake-diagnostics",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 2,
+   "tipDate": "2026-12-05",
+   "tipSubject": "feat(workshop): structured check-in intake and diagnostic report linked to the job card\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "M:/salis-gates/split/wt-B",
+   "head": "fe4b65de3eb9",
+   "branch": "feat/invite-membership-auth-me-org",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-12-05",
+   "tipSubject": "feat(auth): invite acceptance shows the membership created; organization selection reads t",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/.claude/worktrees/partial-approvals",
+   "head": "b2cd0968169a",
+   "branch": "fix/partial-approvals",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": true,
+   "dirty": 0,
+   "tipDate": "2026-09-27",
+   "tipSubject": "feat(server): honour acceptedLineIds on staff estimate approval\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "M:/salis-gates/split/wt-D",
+   "head": "182bad571ae9",
+   "branch": "feat/customer-approval-and-vehicle-label",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 2,
+   "tipDate": "2026-12-05",
+   "tipSubject": "feat(workshop): separate shop approval from customer signature; show vehicle label as data",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "M:/salis-gates/split/wt-C",
+   "head": "d1f1c322b810",
+   "branch": "feat/smsgate-transport",
+   "detached": false,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 0,
+   "tipDate": "2026-12-05",
+   "tipSubject": "feat(integrations): SMSGate SMS transport for MESSAGING_TRANSPORT and OTP delivery\n",
+   "branchOnOrigin": false,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "M:/salis-gates/wt",
+   "head": "1ef0d3efb67e",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 2,
+   "tipDate": "2026-12-05",
+   "tipSubject": "journey.full: five steps that no longer match the screens (#369)\n",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  },
+  {
+   "path": "M:/C_Offload/claude-merge-wt/wt238",
+   "head": "6ca27f222c6e",
+   "branch": null,
+   "detached": true,
+   "locked": false,
+   "prunable": false,
+   "exists": true,
+   "insideRepo": false,
+   "dirty": 7734,
+   "tipDate": "2026-11-12",
+   "tipSubject": "chore(i18n): reconcile the generated coverage against main's new baseline\n",
+   "branchOnOrigin": null,
+   "duplicateTip": false,
+   "branchShared": false
+  }
+ ]
+}
