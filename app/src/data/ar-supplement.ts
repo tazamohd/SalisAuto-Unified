@@ -4937,4 +4937,17 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Please enter a message.": "يُرجى كتابة رسالة.",
   "Please choose a preferred date.": "يُرجى اختيار التاريخ المفضل.",
   "Please choose a preferred time.": "يُرجى اختيار الوقت المفضل.",
+  // ── Arabic audit, 2026-12-09 ────────────────────────────────────────────────
+  // The job-card form's edit title, and the AR Repair Guide screen's stats and
+  // empty state (feature definition 208), which reach t() by variable.
+  "Edit Job Card": "تعديل بطاقة العمل",
+  "Augmented reality overlays guiding technicians through repairs": "إرشادات بالواقع المعزز توجّه الفنيين خلال الإصلاح",
+  "Guides Available": "الأدلة المتاحة",
+  "Sessions Today": "جلسات اليوم",
+  "AR sessions": "جلسات الواقع المعزز",
+  "Steps finished": "الخطوات المنجزة",
+  "Devices Offline": "أجهزة غير متصلة",
+  "Needs connection": "تحتاج إلى اتصال",
+  "No AR repair guides available": "لا توجد أدلة إصلاح بالواقع المعزز",
+  "Connect an AR headset and upload repair guides to get started.": "وصّل نظارة واقع معزز وارفع أدلة الإصلاح للبدء.",
 }
