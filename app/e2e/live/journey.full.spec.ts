@@ -213,9 +213,16 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       await expect(advisor.getByRole('textbox', { name: 'One-time code' })).toBeVisible()
       const smsCode = await smsCodeFromApiLog(logPath!, logOffset, phone)
       await advisor.getByRole('textbox', { name: 'One-time code' }).fill(smsCode)
-      await advisor.getByRole('button', { name: 'Verify and sign' }).click()
-      /* The signed state reads «Signed and authorised» (CustomerApproval.tsx,
-       * the `otp.kind === 'verified'` branch) — not «Verified». */
+      await advisor.getByRole('button', { name: 'Verify code' }).click()
+      /* The proven code signs nothing by itself (CustomerApproval.tsx, the
+       * `otp.kind === 'codeVerified'` branch): the customer now captures a
+       * signature — typed here, with the consent tick — and approves. */
+      await expect(advisor.getByText('Code confirmed. Add your signature, then approve.')).toBeVisible()
+      await advisor.getByRole('tab', { name: 'Type' }).click()
+      await advisor.getByRole('textbox', { name: 'Full name' }).fill(customerName)
+      await advisor.getByLabel('I confirm my typed name is my legally binding signature.').check()
+      await advisor.getByRole('button', { name: 'Approve and sign' }).click()
+      /* The signed state reads «Signed and authorised» — not «Verified». */
       await expect(advisor.getByText('Signed and authorised')).toBeVisible()
 
       /* ---- Manager: the shop's approval; the card moves to repair by itself. */
