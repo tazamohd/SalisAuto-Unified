@@ -51,7 +51,7 @@ export function Topbar() {
         )}
       >
         <Icon name="Globe" size={18} />
-        <span>{rtl ? 'English' : 'عربي'}</span>
+        <span lang={rtl ? 'en' : 'ar'}>{rtl ? 'English' : 'عربي'}</span>
       </button>
       <button
         type="button"

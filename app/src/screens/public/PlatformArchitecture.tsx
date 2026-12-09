@@ -181,7 +181,7 @@ export function PublicPlatformArchitecture() {
               <Icon name={domain.icon} size={20} />
             </span>
             <h3 className="mb-0.5 mt-0 text-[15px] font-bold text-heading">{domain.name}</h3>
-            <p dir="rtl" className="mb-2.5 mt-0 text-[13px] text-muted">{domain.arabic}</p>
+            <p dir="rtl" lang="ar" className="mb-2.5 mt-0 text-[13px] text-muted">{domain.arabic}</p>
             <p className="mb-3 mt-0 flex-1 text-[13px] leading-normal text-muted">{domain.blurb}</p>
             <ul className="m-0 flex flex-col gap-1 ps-4 text-[12px] text-body">
               {domain.modules.map((mod) => (
