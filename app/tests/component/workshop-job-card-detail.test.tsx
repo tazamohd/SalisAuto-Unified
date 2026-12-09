@@ -45,6 +45,20 @@ describe('JobCardDetail — desktop', () => {
     expect(screen.queryByText(/1,546\.75/)).not.toBeInTheDocument()
   })
 
+  it('offers the invoice draft to a role that may create invoices', async () => {
+    // P0-3: the way off «Not invoiced yet» is the draft that starts from this
+    // card. It is the screen the stage links open, so it has to carry it.
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'accountant' })
+    expect(await screen.findByText('Not invoiced yet')).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Create invoice' }).length).toBeGreaterThan(0)
+  })
+
+  it('does not offer the invoice draft to a role that may not create invoices', async () => {
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'technician' })
+    expect(await screen.findByText('Not invoiced yet')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Create invoice' })).not.toBeInTheDocument()
+  })
+
   it('offers a route back when the id matches no record', async () => {
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail?id=NOPE-0000' })
     expect(await screen.findByText('Job card not found')).toBeInTheDocument()

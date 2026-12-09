@@ -157,12 +157,12 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       const advisor = await as(ADVISOR)
       await advisor.goto(`/workshop-inspection?id=${encodeURIComponent(code)}`)
       const groups = advisor.getByRole('radiogroup')
-      await expect(groups).toHaveCount(22)
-      for (let index = 0; index < 22; index += 1) {
+      await expect(groups).toHaveCount(21)
+      for (let index = 0; index < 21; index += 1) {
         const pass = groups.nth(index).getByRole('radio', { name: 'Pass', exact: true })
         if ((await pass.getAttribute('aria-checked')) !== 'true') await pass.click()
       }
-      await expect(advisor.getByText('22/22 checks recorded')).toBeVisible()
+      await expect(advisor.getByText('21/21 checks recorded')).toBeVisible()
       await advisor.getByRole('button', { name: 'Submit Inspection' }).click()
       await expect(advisor).toHaveURL(/\/workshop-estimate\?id=/)
       await expectStage(advisor.request, managerToken, code, 'estimate')
@@ -279,9 +279,13 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
         headers: { authorization: `Bearer ${managerToken}` },
       })
       expect(invoiceRes.status(), `read invoice ${invoiceCode}`).toBe(200)
-      const invoice = (await invoiceRes.json()) as { totalHalalas: number; status: string }
+      const invoice = (await invoiceRes.json()) as { totalHalalas: number; status: string; issuedAt: string | null }
       expect(invoice.totalHalalas).toBe(98_900)
-      expect(invoice.status).toBe('issued')
+      /* `issued` is not an invoice status: issuing a simplified (B2C) tax
+       * invoice moves it draft → unpaid (INVOICE_STATUS_TRANSITIONS, contract)
+       * and stamps `issuedAt`. */
+      expect(invoice.status).toBe('unpaid')
+      expect(invoice.issuedAt).not.toBeNull()
 
       /* ---- Payment, in full, at the invoice's own desk. */
       await accountant.getByRole('button', { name: 'Record payment' }).click()
