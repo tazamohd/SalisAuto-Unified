@@ -68,12 +68,28 @@ function movementType(fact: AuditFact): string | undefined {
 const SIGNATURES: readonly Signature[] = [
   /* Repair / QC. Two rows evidence the repair: moving the job *into* repair,
    * and moving it out of repair towards QC. Either is a claim to have done the
-   * work, and both are the person the quality gate must not be. */
+   * work, and both are the person the quality gate must not be.
+   *
+   * One edge into repair is not such a claim: `qc -> repair` is the gate
+   * *rejecting* the work. The inspector who sends a car back has not touched
+   * it, and reading that row as a repair claim would brand them the repairer
+   * and then refuse them the pass when the car came back fixed - locking the
+   * one person who knows what was wrong out of checking it, permanently, for
+   * that card. The edge was always reachable by a holder of `jobcards:e` (a
+   * manager returning a car hit exactly this), and it is now the qc role's
+   * normal path, so the imprecision is no longer survivable. Rejecting work
+   * you did is not the conflict this table is for; approving it is, and
+   * `repair -> qc` still carries that. */
   {
     activity: 'Perform repair',
     entity: 'job_card',
     action: 'transition',
-    when: (fact) => stage(fact.after, 'stage') === 'repair' || stage(fact.before, 'stage') === 'repair',
+    when: (fact) => {
+      const before = stage(fact.before, 'stage')
+      const after = stage(fact.after, 'stage')
+      if (before === 'qc' && after === 'repair') return false
+      return after === 'repair' || before === 'repair'
+    },
   },
   {
     activity: 'Pass quality check',

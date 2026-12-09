@@ -109,7 +109,7 @@ export function CustomerAppHome() {
           <h1 className="m-0 truncate font-display text-[22px] font-bold leading-[30px] text-on-navy">{userName}</h1>
           {today ? (
             <p className="m-0 truncate text-xs text-on-navy-muted">
-              {today.hijri} · <span dir="ltr" lang="en">{today.gregorian}</span>
+              <span lang="ar">{today.hijri}</span> · <span dir="ltr" lang="en">{today.gregorian}</span>
             </p>
           ) : null}
         </div>

@@ -4937,4 +4937,14 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Please enter a message.": "يُرجى كتابة رسالة.",
   "Please choose a preferred date.": "يُرجى اختيار التاريخ المفضل.",
   "Please choose a preferred time.": "يُرجى اختيار الوقت المفضل.",
+  // AR Repair Guide (/ar-repair-guide): copy passed to t() from the screen definition.
+  "Augmented reality overlays guiding technicians through repairs": "طبقات واقع معزز ترشد الفنيين خلال خطوات الإصلاح",
+  "Guides Available": "الأدلة المتاحة",
+  "Sessions Today": "جلسات اليوم",
+  "AR sessions": "جلسات AR",
+  "Steps finished": "الخطوات المنجزة",
+  "Devices Offline": "أجهزة غير متصلة",
+  "Needs connection": "تحتاج إلى اتصال",
+  "No AR repair guides available": "لا توجد أدلة إصلاح AR متاحة",
+  "Connect an AR headset and upload repair guides to get started.": "وصّل نظارة AR وارفع أدلة الإصلاح للبدء.",
 }

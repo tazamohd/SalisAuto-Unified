@@ -1623,7 +1623,13 @@ Object.assign(EXPECTED_TEXT, {
   '/job-card-detail': 'Odometer',
   '/onboarding': 'Welcome to SALIS AUTO',
   '/onboarding-2': 'Welcome to SALIS AUTO',
-  '/supplier-portal': 'Active Orders',
+  /* The supplier portal reads `portal/supplier/overview`, which only a live API
+   * serves: a supplier's own orders are scoped to the login, and there is no
+   * fixture supplier to be. With no API the screen renders `portal-live.tsx`'s
+   * live-only notice, and this build has no API — so the honest expectation
+   * here is the notice, not the orders table's heading. `Active Orders` is
+   * asserted in the live lane, where the orders exist. */
+  '/supplier-portal': 'This portal reads live records only',
   '/terms-conditions': 'Acceptance of terms',
   '/call-center/logs': 'Call',
   '/customer-app/appointments': 'Bookings',
@@ -1731,9 +1737,19 @@ Object.assign(EXPECTED_TEXT, {
 /** Routes that deliberately hand off to another screen. Anything else that
  *  redirects is a capability that cannot be reached at its own address. */
 const EXPECTED_REDIRECTS = {
-  '/splash': '/welcome',
   '/customer-app': '/customer-app/home',
   '/support': '/call-center',
+}
+
+/** Routes whose hand-off is on a timer rather than on mount. The walk below
+ *  reads `location.pathname` as soon as the route has rendered, so it races the
+ *  timer in both directions — the route itself on a fast pass, the destination
+ *  on a slow one — and `/splash` has been read both ways. Asserting them there
+ *  would be asserting the runner's load time, so the walk skips the landing
+ *  check for these and the dedicated check further down does it properly, by
+ *  waiting for the URL. */
+const TIMED_REDIRECTS = {
+  '/splash': '/welcome',
 }
 
 /** Built screens whose registry shell does not exist yet, so they render inside
@@ -1979,7 +1995,7 @@ const recordExternalFailure = (url, error) => {
     }, PENDING_MARKER)
 
     const destination = EXPECTED_REDIRECTS[entry.route] ?? entry.route
-    if (rendered.route !== destination) {
+    if (!(entry.route in TIMED_REDIRECTS) && rendered.route !== destination) {
       problems.push(`landed on ${rendered.route}, expected ${destination}`)
     }
 
@@ -2159,26 +2175,47 @@ const recordExternalFailure = (url, error) => {
   await context.close()
 }
 
-// InvoiceCreate must recompute its summary when a line is removed — the whole
+// InvoiceCreate must price its summary from the lines on screen — the whole
 // point of a create screen the design shipped with fixed totals.
+//
+// This used to assert that the screen opened showing 2,116.00 SAR and that the
+// figure moved once a line was removed. That figure was the design's demo rows,
+// and the screen deliberately stopped rendering them: "a draft that opens
+// priced at 2,116 SAR is a fabricated document one click from being issued"
+// (C1/P0-3, src/screens/finance/InvoiceCreate.tsx). A new invoice opens on one
+// empty line now, so the check was requiring the fabrication it exists to
+// prevent — and failing, because the fabrication is gone. What is asserted
+// instead: the draft opens empty and priced at nothing, and the preview follows
+// what is typed into the lines.
 {
   const context = await newContext(browser)
   await context.addInitScript(() => window.localStorage.setItem('salis-role', 'accountant'))
   await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   const page = await context.newPage()
   await page.goto(BASE + '/invoice-create', { waitUntil: 'networkidle' })
-  const before = await page.locator('body').innerText()
-  if (!before.includes('2,116.00 SAR')) {
-    failures.push({ route: 'invoice totals', problems: ['initial total was not 2,116.00 SAR'] })
-  } else {
-    await page.getByRole('button', { name: /Remove/ }).first().click()
-    const after = await page.locator('body').innerText()
-    if (after.includes('2,116.00 SAR')) {
-      failures.push({ route: 'invoice totals', problems: ['total did not change after removing a line'] })
-    } else {
-      console.log('  ok  invoice total recomputes when a line is removed')
-    }
+  const problems = []
+  const summary = page.locator('h2:has-text("Invoice Summary")').locator('..')
+  const oneLine = (text) => text.replace(/\s*\n+\s*/g, ' · ').trim()
+
+  const before = oneLine(await summary.innerText())
+  if (!before.includes('0.00 SAR')) problems.push(`opened priced at something: ${before}`)
+  if ((await page.locator('body').innerText()).includes('2,116.00 SAR')) {
+    problems.push('opened priced at the design’s demo total')
   }
+  const lines = await page.getByRole('button', { name: /^Remove/ }).count()
+  if (lines !== 1) problems.push(`opened with ${lines} line(s), expected one empty line`)
+
+  // Priced from the lines: while the draft is unsaved the panel is the screen's
+  // own preview over the rows above it (the server prices the invoice on save),
+  // so its subtotal has to be the 2 × 100.00 SAR typed here.
+  await page.getByRole('textbox', { name: 'Description' }).first().fill('Smoke line')
+  await page.getByRole('spinbutton', { name: 'Qty' }).first().fill('2')
+  await page.getByRole('textbox', { name: 'Unit Price' }).first().fill('100')
+  const after = oneLine(await summary.innerText())
+  if (!after.includes('200.00 SAR')) problems.push(`the preview did not follow the line: ${after}`)
+
+  if (problems.length) failures.push({ route: 'invoice totals', problems })
+  else console.log('  ok  invoice create opens empty and prices its preview from the lines')
   await context.close()
 }
 
@@ -2412,6 +2449,38 @@ const recordExternalFailure = (url, error) => {
   problems.push(...errors.map((message) => `page error: ${message}`))
   if (problems.length) failures.push({ route: 'public:/shared-vehicle-history', problems })
   else console.log('  ok  shared vehicle history opens with no session at 390px')
+  await context.close()
+}
+
+// /splash hands off on a timer (SPLASH_MS, 2.2s), and where it hands off to
+// depends on whether there is a session: a signed-in reader goes to their own
+// home screen, because sending them to Welcome would put a signed-in account
+// back at the front of the first-run chain, and an anonymous reader gets
+// Welcome, which is where that chain starts. Both branches are asserted here,
+// each waiting for its own URL, because the registry walk above reads the
+// address as soon as the route renders and cannot wait on a timer.
+for (const [role, destination] of [
+  ['owner', '/dashboard'],
+  [null, TIMED_REDIRECTS['/splash']],
+]) {
+  const context = await newContext(browser)
+  await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
+  if (role) await context.addInitScript((seeded) => window.localStorage.setItem('salis-role', seeded), role)
+  const page = await context.newPage()
+  const problems = []
+  page.on('pageerror', (error) => problems.push(`page error: ${error.message}`))
+  await page.goto(BASE + '/splash', { waitUntil: 'domcontentloaded' })
+  await page
+    .waitForFunction((target) => location.pathname === target, destination, { timeout: 15_000 })
+    .catch(() => {
+      /* Swallowed so the assertion below reports the address it actually
+       * reached, rather than a timeout stack that does not name it. */
+    })
+  const landed = new URL(page.url()).pathname
+  if (landed !== destination) problems.push(`landed on ${landed}, expected ${destination}`)
+  const who = role ? `signed in as ${role}` : 'with no session'
+  if (problems.length) failures.push({ route: `/splash (${who})`, problems })
+  else console.log(`  ok  /splash ${who} hands off to ${destination}`)
   await context.close()
 }
 

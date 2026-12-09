@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05",
+  "generatedAt": "2026-12-08",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -321,8 +321,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_MAINTENANCE.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 7866,
-      "lines": 74,
+      "bytes": 8898,
+      "lines": 76,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 92780,
-      "lines": 1125,
+      "bytes": 92993,
+      "lines": 1127,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -3742,8 +3742,8 @@
     {
       "path": "I18N_RTL.md",
       "section": "(root)",
-      "bytes": 13041,
-      "lines": 292,
+      "bytes": 14363,
+      "lines": 314,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -18339,8 +18339,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 442223,
-      "lines": 993,
+      "bytes": 444408,
+      "lines": 999,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -22376,8 +22376,8 @@
     {
       "path": "requirements/functional/workshop-operations.md",
       "section": "requirements",
-      "bytes": 14261,
-      "lines": 263,
+      "bytes": 14507,
+      "lines": 266,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

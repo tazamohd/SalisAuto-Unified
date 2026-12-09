@@ -1969,4 +1969,6 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Cylinders": "الأسطوانات",
   "Transmission": "ناقل الحركة",
   "Built in": "بلد الصنع",
+  // The job card form title when editing (JobCardForm).
+  "Edit Job Card": "تعديل بطاقة العمل",
 }
