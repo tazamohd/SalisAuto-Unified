@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-09
 
-1121 spec files containing 10797 test cases.
+1123 spec files containing 10802 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,10 +22,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 852 | 7986 | Handler behaviour, repository seam, presentation |
-| E2E | 127 | 933 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 852 | 7988 | Handler behaviour, repository seam, presentation |
+| E2E | 128 | 935 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 60 | 659 | Money arithmetic, VAT, invoice and payment consistency |
-| INVENTORY_INTEGRITY | 32 | 439 | Stock movement, reservation, procurement receipt arithmetic |
+| INVENTORY_INTEGRITY | 33 | 440 | Stock movement, reservation, procurement receipt arithmetic |
 | CONTRACT | 22 | 397 | The shared rule functions both sides depend on |
 | SECURITY | 20 | 343 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
@@ -36,8 +36,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 385 | 4967 |
-| app | 591 | 4766 |
-| browser | 145 | 1064 |
+| app | 592 | 4769 |
+| browser | 146 | 1066 |
 
 ## Suites
 
@@ -75,6 +75,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/live/estimate-approval.spec.ts` | E2E | 2 | — |
 | `app/e2e/live/gp-mvp-01-customer.spec.ts` | E2E | 2 | qc |
 | `app/e2e/live/gp-mvp-02-floor.spec.ts` | E2E | 2 | parts, manager |
+| `app/e2e/live/gp-mvp-03-supplier.spec.ts` | E2E | 2 | supplier |
 | `app/e2e/live/invoice-paid.spec.ts` | FINANCIAL_INTEGRITY | 2 | — |
 | `app/e2e/live/journey.full.spec.ts` | E2E | 2 | qc |
 | `app/e2e/live/role-scope.spec.ts` | E2E | 4 | — |
@@ -253,7 +254,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/accounting/LiabilitiesManagement.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/accounting/section4-phone.test.tsx` | UNIT_OR_API | 5 | — |
 | `app/tests/component/accounting/section4-pricing-phone.test.tsx` | UNIT_OR_API | 2 | parts |
-| `app/tests/component/accounts-payable.test.tsx` | UNIT_OR_API | 12 | accountant |
+| `app/tests/component/accounts-payable.test.tsx` | UNIT_OR_API | 14 | accountant, owner, manager |
 | `app/tests/component/action-gating-rbac.test.tsx` | SECURITY | 9 | accountant, manager, owner, superadmin, technician |
 | `app/tests/component/admin-settings.test.tsx` | UNIT_OR_API | 10 | owner, advisor |
 | `app/tests/component/advanced-settings-branch-pin.test.tsx` | UNIT_OR_API | 1 | superadmin |
@@ -655,6 +656,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/procurement-gaps.test.ts` | INVENTORY_INTEGRITY | 9 | — |
 | `app/tests/procurement-rules.test.ts` | INVENTORY_INTEGRITY | 17 | procurement, manager, owner, parts, superadmin |
 | `app/tests/procurement-screens.test.tsx` | INVENTORY_INTEGRITY | 31 | procurement, manager |
+| `app/tests/procurement-transport-order.test.ts` | INVENTORY_INTEGRITY | 1 | — |
 | `app/tests/production-delivery.test.ts` | UNIT_OR_API | 4 | — |
 | `app/tests/public-book-demo-live.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/public-contact-form.test.tsx` | UNIT_OR_API | 9 | — |

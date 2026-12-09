@@ -147,14 +147,20 @@ export function AccountsPayable() {
    * to the wordmark or the nav section's label. */
   useMobileAppBar({ title: t('Accounts Payable') })
   /* Action-level RBAC (S3-3): the matrix's half of the check, beside the
-   * server-reported authority. Recording a bill is `accounting:c`; posting,
-   * paying and voiding are edits of the bill's lifecycle (`accounting:e`) —
-   * the same module the screen is mapped to. A control the role lacks is
-   * hidden, not disabled; the authority/ceiling logic still disables what the
-   * server's standing refuses. Both halves must hold. */
+   * server-reported authority. Each control asks for the grant its own route
+   * enforces (`server/src/routes/payables.ts`): recording a bill is
+   * `accounting:c`, posting it is `accounting:a`, paying it is `payments:c`,
+   * and voiding is `accounting:e` (a draft) or `accounting:a` (a posted bill).
+   * Gating them all on `accounting:e` hid Post from the owner, who approves
+   * (`vax`), and left it only with the accountant, who may not post a bill
+   * they recorded. A control the role lacks is hidden, not disabled; the
+   * authority/ceiling logic still disables what the server's standing
+   * refuses. Both halves must hold. */
   const { can } = useSession()
   const mayCreate = can('accounting', 'c')
-  const mayEdit = can('accounting', 'e')
+  const mayPostBills = can('accounting', 'a')
+  const mayPayBills = can('payments', 'c')
+  const mayVoidBills = can('accounting', 'e') || can('accounting', 'a')
   const isMobile = useIsMobile()
   /* A card opens the bill itself — its invoice lines, the journal items it
    * posted and the order behind it. The bill's own code is the link, because
@@ -192,9 +198,9 @@ export function AccountsPayable() {
   const ceilingNote = ceiling === null ? '' : `${t('Above your approval ceiling of')} ${sar(ceiling)} — ${t('escalate')}`
 
   function rowActions(bill: SupplierBillRow): ReactNode {
-    if (!isLive || !authority || !mayEdit) return null
+    if (!isLive || !authority) return null
     const buttons: ReactNode[] = []
-    if (bill.status === 'draft') {
+    if (bill.status === 'draft' && mayPostBills) {
       const canPost = authority.canPost && withinCeiling(bill)
       buttons.push(
         <Button
@@ -210,7 +216,7 @@ export function AccountsPayable() {
         </Button>,
       )
     }
-    if (isOpen(bill)) {
+    if (isOpen(bill) && mayPayBills) {
       buttons.push(
         <Button
           key="pay"
@@ -225,7 +231,7 @@ export function AccountsPayable() {
         </Button>,
       )
     }
-    if (bill.status === 'draft' || bill.status === 'posted') {
+    if ((bill.status === 'draft' || bill.status === 'posted') && mayVoidBills) {
       const mayVoid = bill.status === 'draft' ? authority.canEdit : authority.canPost && withinCeiling(bill)
       buttons.push(
         <Button

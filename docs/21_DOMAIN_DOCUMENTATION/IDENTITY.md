@@ -12,7 +12,7 @@
 
 # Domain — Identity and access
 
-**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Capability:** CAP-IDENTITY · **Sources as of:** 2026-12-09
 
 ## Purpose and scope
 
@@ -46,7 +46,7 @@ _No entity is owned exclusively by this domain._
 | PATCH | `/api/v1/auth/me` | — | explicit | — | 11 |
 | GET | `/api/v1/auth/providers` | — | explicit | — | 5 |
 | POST | `/api/v1/auth/refresh` | — | explicit | — | 16 |
-| POST | `/api/v1/auth/register` | — | explicit | — | 5 |
+| POST | `/api/v1/auth/register` | — | explicit | — | 6 |
 | POST | `/api/v1/auth/request-otp` | — | explicit | — | 7 |
 | POST | `/api/v1/auth/reset-password` | — | explicit | — | 4 |
 | GET | `/api/v1/auth/sessions` | — | explicit | — | 3 |

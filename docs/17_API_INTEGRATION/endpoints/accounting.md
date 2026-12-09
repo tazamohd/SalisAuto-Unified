@@ -10,7 +10,7 @@
 
 # API — accounting
 
-**Status:** GENERATED · **Sources as of:** 2026-11-20 · 149 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-09 · 149 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -96,16 +96,16 @@
 | GET | `/api/v1/accounting/reports/trial-balance-by-period` | accounting:v | token | — | — | 2 | `server/src/routes/ledger-reports.ts` |
 | GET | `/api/v1/accounting/settings` | accounting:v | token | — | — | 2 | `server/src/routes/accounting-settings.ts` |
 | PATCH | `/api/v1/accounting/settings` | accounting:e | token | — | — | 2 | `server/src/routes/accounting-settings.ts` |
-| GET | `/api/v1/accounting/supplier-bills` | accounting:? | token | `supplierBills` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/accounting/supplier-bills` | accounting:c | token | — | yes | 10 | `server/src/routes/payables.ts` |
-| GET | `/api/v1/accounting/supplier-bills/:id` | accounting:? | token | `supplierBills` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/accounting/supplier-bills/:id` | accounting:e | token | — | — | 1 | `server/src/routes/payables.ts` |
+| GET | `/api/v1/accounting/supplier-bills` | accounting:? | token | `supplierBills` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/accounting/supplier-bills` | accounting:c | token | — | yes | 11 | `server/src/routes/payables.ts` |
+| GET | `/api/v1/accounting/supplier-bills/:id` | accounting:? | token | `supplierBills` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/accounting/supplier-bills/:id` | accounting:e | token | — | — | 2 | `server/src/routes/payables.ts` |
 | GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/accounting/supplier-bills/:id/lines` | accounting:v | token | — | — | 1 | `server/src/routes/payables.ts` |
-| GET | `/api/v1/accounting/supplier-bills/:id/payments` | accounting:v | token | — | — | 2 | `server/src/routes/payables.ts` |
-| POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | token | — | — | 10 | `server/src/routes/payables.ts` |
+| GET | `/api/v1/accounting/supplier-bills/:id/payments` | accounting:v | token | — | — | 3 | `server/src/routes/payables.ts` |
+| POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | token | — | — | 11 | `server/src/routes/payables.ts` |
 | POST | `/api/v1/accounting/supplier-bills/:id/void` | accounting:v | token | — | — | 5 | `server/src/routes/payables.ts` |
-| GET | `/api/v1/accounting/supplier-bills/export` | accounting:? | token | `supplierBills` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/accounting/supplier-bills/export` | accounting:? | token | `supplierBills` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/tax-grids` | accounting:? | token | `taxGrids` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/tax-grids/:id` | accounting:? | token | `taxGrids` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/tax-grids/:id/history` | accounting:v | token | — | — | — | `server/src/routes/history.ts` |

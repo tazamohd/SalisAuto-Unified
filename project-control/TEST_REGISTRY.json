@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1121,
-    "cases": 10797,
+    "suites": 1123,
+    "cases": 10802,
     "byKind": {
-      "INVENTORY_INTEGRITY": 439,
+      "INVENTORY_INTEGRITY": 440,
       "ACCESSIBILITY": 22,
-      "E2E": 933,
+      "E2E": 935,
       "FINANCIAL_INTEGRITY": 659,
       "SECURITY": 343,
-      "UNIT_OR_API": 7986,
+      "UNIT_OR_API": 7988,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -1700,6 +1700,160 @@
       "touchesRoles": [
         "parts",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-GP-MVP-03-SUPPLIER-SPEC-TS",
+      "file": "app/e2e/live/gp-mvp-03-supplier.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — GP-MVP-03 garage to supplier"
+      ],
+      "cases": [
+        "Live API — GP-MVP-03 garage to supplier",
+        "request, quote, accept, order, receive, bill and pay; a second tenant sees none of it"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        },
+        {
+          "method": null,
+          "path": "/procurement/suppliers",
+          "norm": "procurement/suppliers"
+        },
+        {
+          "method": null,
+          "path": "/inventory",
+          "norm": "inventory"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/members",
+          "norm": "parts-network/members"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/send-request",
+          "norm": "parts-network/send-request"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/requests",
+          "norm": "parts-network/requests"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/quotations",
+          "norm": "parts-network/quotations"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/parts-network/quotations/${quotation._id}/accept",
+          "norm": "parts-network/quotations/*/accept"
+        },
+        {
+          "method": null,
+          "path": "/parts-quotes/${rfq!.code ?? rfq!._id}",
+          "norm": "parts-quotes/*"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/quotations/${quotation._id}",
+          "norm": "parts-network/quotations/*"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/orders",
+          "norm": "parts-network/orders"
+        },
+        {
+          "method": null,
+          "path": "/procurement/purchase-orders",
+          "norm": "procurement/purchase-orders"
+        },
+        {
+          "method": null,
+          "path": "/purchase-order",
+          "norm": "purchase-order"
+        },
+        {
+          "method": null,
+          "path": "/procurement/purchase-orders/${po._id}",
+          "norm": "procurement/purchase-orders/*"
+        },
+        {
+          "method": null,
+          "path": "/inventory/${part!._id}",
+          "norm": "inventory/*"
+        },
+        {
+          "method": null,
+          "path": "/goods-receipt/${po.code}",
+          "norm": "goods-receipt/*"
+        },
+        {
+          "method": null,
+          "path": "/procurement/purchase-orders/${po._id}/lines",
+          "norm": "procurement/purchase-orders/*/lines"
+        },
+        {
+          "method": null,
+          "path": "/inventory/${part!._id}/movements",
+          "norm": "inventory/*/movements"
+        },
+        {
+          "method": null,
+          "path": "/accounts-payable",
+          "norm": "accounts-payable"
+        },
+        {
+          "method": null,
+          "path": "/accounting/supplier-bills",
+          "norm": "accounting/supplier-bills"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/accounting/supplier-bills/${bill!._id}/post",
+          "norm": "accounting/supplier-bills/*/post"
+        },
+        {
+          "method": null,
+          "path": "/accounting/supplier-bills/${bill!._id}",
+          "norm": "accounting/supplier-bills/*"
+        },
+        {
+          "method": null,
+          "path": "/accounting/supplier-bills/${bill!._id}/payments",
+          "norm": "accounting/supplier-bills/*/payments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/register",
+          "norm": "auth/register"
+        },
+        {
+          "method": null,
+          "path": "/parts-network/requests/${rfq!._id}",
+          "norm": "parts-network/requests/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/inventory/${part!._id}/movement",
+          "norm": "inventory/*/movement"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/parts-network/requests/${sellerRequest._id}",
+          "norm": "parts-network/requests/*"
+        }
+      ],
+      "touchesRoles": [
+        "supplier"
       ]
     },
     {
@@ -8467,6 +8621,8 @@
         "adds the ticked open bills into the payment run total, and nothing else",
         "renders the rows, the server aging and the KPIs",
         "posts a draft through the API",
+        "offers Post to the owner, who approves bills (accounting:vax, no e)",
+        "shows the manager payment but not Post: accounting:vx holds no a",
         "shows an approval_required refusal in the server's own words",
         "disables Post above the reported ceiling, with the ceiling in its reason",
         "records a payment with an idempotency key, defaulting to the balance",
@@ -8475,10 +8631,12 @@
         "paidOnProblem (screen) agrees with the contract checkBillPaidOn",
         "on every boundary"
       ],
-      "caseCount": 12,
+      "caseCount": 14,
       "touches": [],
       "touchesRoles": [
-        "accountant"
+        "accountant",
+        "owner",
+        "manager"
       ]
     },
     {
@@ -20293,6 +20451,21 @@
         "procurement",
         "manager"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-PROCUREMENT-TRANSPORT-ORDER-TEST-TS",
+      "file": "app/tests/procurement-transport-order.test.ts",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "procurement transport — purchase orders"
+      ],
+      "cases": [
+        "lists the newest orders first, one page of 200"
+      ],
+      "caseCount": 1,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-PRODUCTION-DELIVERY-TEST-TS",

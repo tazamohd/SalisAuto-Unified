@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-08
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-09
 
 ## Purpose and scope
 
@@ -232,8 +232,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/organization` | — | explicit | — | 5 |
 | PATCH | `/api/v1/organization` | admin:e | explicit | — | 1 |
 | PUT | `/api/v1/part-warranty-settings` | settings:e | explicit | — | 1 |
-| GET | `/api/v1/parts-network/members` | network:? | generated | — | 4 |
-| POST | `/api/v1/parts-network/members` | network:? | generated | — | 5 |
+| GET | `/api/v1/parts-network/members` | network:? | generated | — | 5 |
+| POST | `/api/v1/parts-network/members` | network:? | generated | — | 6 |
 | DELETE | `/api/v1/parts-network/members/:id` | network:? | generated | — | 3 |
 | GET | `/api/v1/parts-network/members/:id` | network:? | generated | — | 3 |
 | PATCH | `/api/v1/parts-network/members/:id` | network:? | generated | — | 4 |
@@ -241,8 +241,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/members/bulk-delete` | network:? | generated | — | 2 |
 | POST | `/api/v1/parts-network/members/bulk-update` | network:? | generated | — | 2 |
 | GET | `/api/v1/parts-network/members/export` | network:? | generated | — | 3 |
-| GET | `/api/v1/parts-network/orders` | network:? | generated | — | 9 |
-| POST | `/api/v1/parts-network/orders` | network:? | generated | — | 10 |
+| GET | `/api/v1/parts-network/orders` | network:? | generated | — | 10 |
+| POST | `/api/v1/parts-network/orders` | network:? | generated | — | 11 |
 | DELETE | `/api/v1/parts-network/orders/:id` | network:? | generated | — | 3 |
 | GET | `/api/v1/parts-network/orders/:id` | network:? | generated | — | 5 |
 | PATCH | `/api/v1/parts-network/orders/:id` | network:? | generated | — | 5 |
@@ -250,25 +250,25 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/orders/bulk-delete` | network:? | generated | — | 2 |
 | POST | `/api/v1/parts-network/orders/bulk-update` | network:? | generated | — | 2 |
 | GET | `/api/v1/parts-network/orders/export` | network:? | generated | — | 5 |
-| GET | `/api/v1/parts-network/quotations` | network:? | generated | — | 10 |
-| POST | `/api/v1/parts-network/quotations` | network:? | generated | — | 12 |
-| DELETE | `/api/v1/parts-network/quotations/:id` | network:? | generated | — | 3 |
-| GET | `/api/v1/parts-network/quotations/:id` | network:? | generated | — | 5 |
-| PATCH | `/api/v1/parts-network/quotations/:id` | network:? | generated | — | 6 |
-| POST | `/api/v1/parts-network/quotations/:id/accept` | network:a | explicit | — | 6 |
+| GET | `/api/v1/parts-network/quotations` | network:? | generated | — | 11 |
+| POST | `/api/v1/parts-network/quotations` | network:? | generated | — | 13 |
+| DELETE | `/api/v1/parts-network/quotations/:id` | network:? | generated | — | 4 |
+| GET | `/api/v1/parts-network/quotations/:id` | network:? | generated | — | 6 |
+| PATCH | `/api/v1/parts-network/quotations/:id` | network:? | generated | — | 7 |
+| POST | `/api/v1/parts-network/quotations/:id/accept` | network:a | explicit | — | 7 |
 | GET | `/api/v1/parts-network/quotations/:id/history` | network:v | explicit | — | 1 |
-| POST | `/api/v1/parts-network/quotations/bulk-delete` | network:? | generated | — | 2 |
-| POST | `/api/v1/parts-network/quotations/bulk-update` | network:? | generated | — | 3 |
-| GET | `/api/v1/parts-network/quotations/export` | network:? | generated | — | 5 |
-| GET | `/api/v1/parts-network/requests` | network:? | generated | — | 20 |
-| POST | `/api/v1/parts-network/requests` | network:? | generated | — | 13 |
-| DELETE | `/api/v1/parts-network/requests/:id` | network:? | generated | — | 3 |
-| GET | `/api/v1/parts-network/requests/:id` | network:? | generated | — | 4 |
-| PATCH | `/api/v1/parts-network/requests/:id` | network:? | generated | — | 5 |
+| POST | `/api/v1/parts-network/quotations/bulk-delete` | network:? | generated | — | 3 |
+| POST | `/api/v1/parts-network/quotations/bulk-update` | network:? | generated | — | 4 |
+| GET | `/api/v1/parts-network/quotations/export` | network:? | generated | — | 6 |
+| GET | `/api/v1/parts-network/requests` | network:? | generated | — | 21 |
+| POST | `/api/v1/parts-network/requests` | network:? | generated | — | 14 |
+| DELETE | `/api/v1/parts-network/requests/:id` | network:? | generated | — | 4 |
+| GET | `/api/v1/parts-network/requests/:id` | network:? | generated | — | 5 |
+| PATCH | `/api/v1/parts-network/requests/:id` | network:? | generated | — | 6 |
 | GET | `/api/v1/parts-network/requests/:id/history` | network:v | explicit | — | 1 |
-| POST | `/api/v1/parts-network/requests/bulk-delete` | network:? | generated | — | 2 |
-| POST | `/api/v1/parts-network/requests/bulk-update` | network:? | generated | — | 3 |
-| GET | `/api/v1/parts-network/requests/export` | network:? | generated | — | 4 |
+| POST | `/api/v1/parts-network/requests/bulk-delete` | network:? | generated | — | 3 |
+| POST | `/api/v1/parts-network/requests/bulk-update` | network:? | generated | — | 4 |
+| GET | `/api/v1/parts-network/requests/export` | network:? | generated | — | 5 |
 | GET | `/api/v1/platform/audit` | — | explicit | — | 1 |
 | GET | `/api/v1/platform/impersonation` | — | explicit | — | 1 |
 | POST | `/api/v1/platform/impersonation` | — | explicit | — | 1 |

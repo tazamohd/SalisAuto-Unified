@@ -182,6 +182,49 @@ describe('AccountsPayable — live build', () => {
     expect((post.mock.calls[0] as unknown[])[0]).toEqual(expect.any(String))
   })
 
+  it('offers Post to the owner, who approves bills (accounting:vax, no e)', async () => {
+    /* Gating every row action on `accounting:e` hid Post from the one demo
+     * role that may post another person's bill; the server's post route asks
+     * for `accounting:a`. */
+    const drafted = bill({ id: 'BILL-2031-0105', code: 'BILL-2031-0105', supplierBillNumber: 'GP-781', status: 'draft' })
+    seed(drafted)
+    live.isLive = true
+    const post = vi.fn(async () => ({ ...drafted, status: 'posted' }))
+    live.api = {
+      summary: vi.fn(async () => ({
+        ...SUMMARY,
+        authority: { ceilingHalalas: null, canCreate: false, canEdit: false, canPost: true, canPay: true, canVoid: true },
+      })),
+      post,
+    }
+    const { AccountsPayable } = await import('@/screens/accounting/AccountsPayable')
+    renderWithProviders(<AccountsPayable />, { role: 'owner' })
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Post BILL-2031-0105' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Post bill' }))
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1))
+  })
+
+  it('shows the manager payment but not Post: accounting:vx holds no a', async () => {
+    const posted = bill({ id: 'BILL-2031-0108', code: 'BILL-2031-0108', supplierBillNumber: 'GP-784', status: 'posted' })
+    const drafted = bill({ id: 'BILL-2031-0109', code: 'BILL-2031-0109', supplierBillNumber: 'GP-785', status: 'draft' })
+    seed(posted)
+    seed(drafted)
+    live.isLive = true
+    live.api = {
+      summary: vi.fn(async () => ({
+        ...SUMMARY,
+        authority: { ceilingHalalas: 2_000_000, canCreate: false, canEdit: false, canPost: false, canPay: true, canVoid: false },
+      })),
+    }
+    const { AccountsPayable } = await import('@/screens/accounting/AccountsPayable')
+    renderWithProviders(<AccountsPayable />, { role: 'manager' })
+
+    expect(await screen.findByRole('button', { name: 'Record payment BILL-2031-0108' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Post BILL-2031-0109' })).toBeNull()
+  })
+
   it("shows an approval_required refusal in the server's own words", async () => {
     seed(bill({ id: 'BILL-2031-0103', code: 'BILL-2031-0103', supplierBillNumber: 'GP-780', status: 'draft' }))
     live.isLive = true

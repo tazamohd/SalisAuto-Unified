@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-09
 
 ## Purpose and scope
 
@@ -137,16 +137,16 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/reports/trial-balance-by-period` | accounting:v | explicit | — | 2 |
 | GET | `/api/v1/accounting/settings` | accounting:v | explicit | — | 2 |
 | PATCH | `/api/v1/accounting/settings` | accounting:e | explicit | — | 2 |
-| GET | `/api/v1/accounting/supplier-bills` | accounting:? | generated | — | 1 |
-| POST | `/api/v1/accounting/supplier-bills` | accounting:c | explicit | yes | 10 |
-| GET | `/api/v1/accounting/supplier-bills/:id` | accounting:? | generated | — | 2 |
-| PATCH | `/api/v1/accounting/supplier-bills/:id` | accounting:e | explicit | — | 1 |
+| GET | `/api/v1/accounting/supplier-bills` | accounting:? | generated | — | 2 |
+| POST | `/api/v1/accounting/supplier-bills` | accounting:c | explicit | yes | 11 |
+| GET | `/api/v1/accounting/supplier-bills/:id` | accounting:? | generated | — | 3 |
+| PATCH | `/api/v1/accounting/supplier-bills/:id` | accounting:e | explicit | — | 2 |
 | GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v | explicit | — | **0** |
 | GET | `/api/v1/accounting/supplier-bills/:id/lines` | accounting:v | explicit | — | 1 |
-| GET | `/api/v1/accounting/supplier-bills/:id/payments` | accounting:v | explicit | — | 2 |
-| POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | explicit | — | 10 |
+| GET | `/api/v1/accounting/supplier-bills/:id/payments` | accounting:v | explicit | — | 3 |
+| POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | explicit | — | 11 |
 | POST | `/api/v1/accounting/supplier-bills/:id/void` | accounting:v | explicit | — | 5 |
-| GET | `/api/v1/accounting/supplier-bills/export` | accounting:? | generated | — | 1 |
+| GET | `/api/v1/accounting/supplier-bills/export` | accounting:? | generated | — | 2 |
 | GET | `/api/v1/accounting/tax-grids` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/tax-grids/:id` | accounting:? | generated | — | 1 |
 | GET | `/api/v1/accounting/tax-grids/:id/history` | accounting:v | explicit | — | **0** |

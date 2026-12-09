@@ -139,7 +139,11 @@ function liveProcurementApi(actions: NonNullable<typeof procurementActions>): Pr
       repository.suppliers.create({ status: 'active', ...input } as unknown as Partial<SupplierRow>, {
         idempotencyKey: procurementIdempotencyKey(),
       }),
-    listPurchaseOrders: async () => (await repository.purchaseOrders.list({ pageSize: 200 })).rows,
+    /* Newest first: the collection's default order is oldest first, so with
+     * more than one page of orders a fresh draft never reached the approval
+     * and receiving panel (nor the part page's recent-supplier window). */
+    listPurchaseOrders: async () =>
+      (await repository.purchaseOrders.list({ pageSize: 200, sort: 'createdAt:desc' })).rows,
     raisePurchaseOrder: (input) =>
       actions.raisePurchaseOrder(
         {
