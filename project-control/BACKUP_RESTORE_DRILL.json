@@ -1,45 +1,45 @@
 {
   "schemaVersion": 1,
-  "ranAt": "2026-11-21T06:10:59.787Z",
-  "source": "salis@127.0.0.1:25440/salis_drill",
-  "target": "salis@127.0.0.1:25440/salis_drill_drill_20261121061115_51684",
-  "durationMs": 107489,
-  "tableCount": 326,
+  "ranAt": "2026-12-09T14:27:36.858Z",
+  "source": "salis@localhost:5432/salis_live_s7b",
+  "target": "salis@localhost:5432/salis_live_s7b_drill_20261209142738_953",
+  "durationMs": 5746,
+  "tableCount": 327,
   "tables": [
     {
       "table": "drizzle.__drizzle_migrations",
-      "source": 168,
-      "restored": 168,
+      "source": 180,
+      "restored": 180,
       "match": true
     },
     {
       "table": "public.account_groups",
-      "source": 0,
-      "restored": 0,
+      "source": 95,
+      "restored": 95,
       "match": true
     },
     {
       "table": "public.account_journals",
-      "source": 13,
-      "restored": 13,
+      "source": 37,
+      "restored": 37,
       "match": true
     },
     {
       "table": "public.account_payments",
-      "source": 0,
-      "restored": 0,
+      "source": 7,
+      "restored": 7,
       "match": true
     },
     {
       "table": "public.account_tax_grids",
-      "source": 24,
-      "restored": 24,
+      "source": 72,
+      "restored": 72,
       "match": true
     },
     {
       "table": "public.account_taxes",
-      "source": 10,
-      "restored": 10,
+      "source": 30,
+      "restored": 30,
       "match": true
     },
     {
@@ -134,8 +134,8 @@
     },
     {
       "table": "public.audit_log",
-      "source": 1,
-      "restored": 1,
+      "source": 283,
+      "restored": 283,
       "match": true
     },
     {
@@ -182,8 +182,8 @@
     },
     {
       "table": "public.branches",
-      "source": 3,
-      "restored": 3,
+      "source": 7,
+      "restored": 7,
       "match": true
     },
     {
@@ -272,8 +272,8 @@
     },
     {
       "table": "public.chart_of_accounts",
-      "source": 10,
-      "restored": 10,
+      "source": 205,
+      "restored": 205,
       "match": true
     },
     {
@@ -326,8 +326,8 @@
     },
     {
       "table": "public.company_accounting_settings",
-      "source": 0,
-      "restored": 0,
+      "source": 5,
+      "restored": 5,
       "match": true
     },
     {
@@ -542,8 +542,8 @@
     },
     {
       "table": "public.document_sequences",
-      "source": 12,
-      "restored": 12,
+      "source": 16,
+      "restored": 16,
       "match": true
     },
     {
@@ -740,8 +740,8 @@
     },
     {
       "table": "public.idempotency_keys",
-      "source": 0,
-      "restored": 0,
+      "source": 26,
+      "restored": 26,
       "match": true
     },
     {
@@ -830,8 +830,8 @@
     },
     {
       "table": "public.inventory_movements",
-      "source": 0,
-      "restored": 0,
+      "source": 14,
+      "restored": 14,
       "match": true
     },
     {
@@ -920,38 +920,38 @@
     },
     {
       "table": "public.journal_entries",
-      "source": 4,
-      "restored": 4,
+      "source": 28,
+      "restored": 28,
       "match": true
     },
     {
       "table": "public.journal_entry_payment_state",
-      "source": 0,
-      "restored": 0,
+      "source": 5,
+      "restored": 5,
       "match": true
     },
     {
       "table": "public.journal_line_partial_reconciles",
-      "source": 0,
-      "restored": 0,
+      "source": 14,
+      "restored": 14,
       "match": true
     },
     {
       "table": "public.journal_line_reconcile_state",
-      "source": 0,
-      "restored": 0,
+      "source": 25,
+      "restored": 25,
       "match": true
     },
     {
       "table": "public.journal_lines",
-      "source": 0,
-      "restored": 0,
+      "source": 48,
+      "restored": 48,
       "match": true
     },
     {
       "table": "public.journal_sequences",
-      "source": 0,
-      "restored": 0,
+      "source": 4,
+      "restored": 4,
       "match": true
     },
     {
@@ -1004,8 +1004,8 @@
     },
     {
       "table": "public.login_throttle",
-      "source": 0,
-      "restored": 0,
+      "source": 1,
+      "restored": 1,
       "match": true
     },
     {
@@ -1172,8 +1172,8 @@
     },
     {
       "table": "public.organizations",
-      "source": 2,
-      "restored": 2,
+      "source": 6,
+      "restored": 6,
       "match": true
     },
     {
@@ -1238,32 +1238,32 @@
     },
     {
       "table": "public.parts_network_members",
-      "source": 3,
-      "restored": 3,
+      "source": 13,
+      "restored": 13,
       "match": true
     },
     {
       "table": "public.parts_network_order_lines",
-      "source": 3,
-      "restored": 3,
+      "source": 10,
+      "restored": 10,
       "match": true
     },
     {
       "table": "public.parts_network_orders",
-      "source": 3,
-      "restored": 3,
+      "source": 10,
+      "restored": 10,
       "match": true
     },
     {
       "table": "public.parts_network_quotation_lines",
-      "source": 3,
-      "restored": 3,
+      "source": 13,
+      "restored": 13,
       "match": true
     },
     {
       "table": "public.parts_network_quotations",
-      "source": 3,
-      "restored": 3,
+      "source": 13,
+      "restored": 13,
       "match": true
     },
     {
@@ -1274,26 +1274,26 @@
     },
     {
       "table": "public.parts_network_request_lines",
-      "source": 4,
-      "restored": 4,
+      "source": 14,
+      "restored": 14,
       "match": true
     },
     {
       "table": "public.parts_network_requests",
-      "source": 4,
-      "restored": 4,
+      "source": 14,
+      "restored": 14,
       "match": true
     },
     {
       "table": "public.payment_method_lines",
-      "source": 26,
-      "restored": 26,
+      "source": 74,
+      "restored": 74,
       "match": true
     },
     {
       "table": "public.payment_terms",
-      "source": 12,
-      "restored": 12,
+      "source": 36,
+      "restored": 36,
       "match": true
     },
     {
@@ -1388,14 +1388,14 @@
     },
     {
       "table": "public.purchase_order_lines",
-      "source": 2,
-      "restored": 2,
+      "source": 13,
+      "restored": 13,
       "match": true
     },
     {
       "table": "public.purchase_orders",
-      "source": 1,
-      "restored": 1,
+      "source": 10,
+      "restored": 10,
       "match": true
     },
     {
@@ -1496,14 +1496,14 @@
     },
     {
       "table": "public.requisition_lines",
-      "source": 2,
-      "restored": 2,
+      "source": 8,
+      "restored": 8,
       "match": true
     },
     {
       "table": "public.requisitions",
-      "source": 1,
-      "restored": 1,
+      "source": 5,
+      "restored": 5,
       "match": true
     },
     {
@@ -1628,14 +1628,14 @@
     },
     {
       "table": "public.supplier_bill_payments",
-      "source": 0,
-      "restored": 0,
+      "source": 7,
+      "restored": 7,
       "match": true
     },
     {
       "table": "public.supplier_bills",
-      "source": 0,
-      "restored": 0,
+      "source": 7,
+      "restored": 7,
       "match": true
     },
     {
@@ -1658,8 +1658,8 @@
     },
     {
       "table": "public.tax_grids",
-      "source": 12,
-      "restored": 12,
+      "source": 36,
+      "restored": 36,
       "match": true
     },
     {
@@ -1784,8 +1784,8 @@
     },
     {
       "table": "public.user_login_devices",
-      "source": 0,
-      "restored": 0,
+      "source": 68,
+      "restored": 68,
       "match": true
     },
     {
@@ -1795,15 +1795,21 @@
       "match": true
     },
     {
-      "table": "public.user_sessions",
+      "table": "public.user_prefs",
       "source": 0,
       "restored": 0,
       "match": true
     },
     {
+      "table": "public.user_sessions",
+      "source": 109,
+      "restored": 109,
+      "match": true
+    },
+    {
       "table": "public.users",
-      "source": 16,
-      "restored": 16,
+      "source": 20,
+      "restored": 20,
       "match": true
     },
     {
@@ -1972,16 +1978,16 @@
   "evidence": {
     "command": "cd server && npm run ops:restore-drill",
     "dumpFormat": "custom",
-    "dumpBytes": 2356673,
+    "dumpBytes": 2449872,
     "consistentSnapshot": true,
     "toolVersions": {
-      "pgDump": "pg_dump (PostgreSQL) 16.16",
-      "pgRestore": "pg_restore (PostgreSQL) 16.16",
+      "pgDump": "pg_dump (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+      "pgRestore": "pg_restore (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
       "sourceServer": 16,
       "targetServer": 16
     },
     "rls": {
-      "forcedTables": 321,
+      "forcedTables": 324,
       "notForced": [],
       "policyMismatches": []
     },
@@ -1990,24 +1996,24 @@
       "appRole": "salis_app",
       "superuser": false,
       "bypassRls": false,
-      "tablesProbed": 314,
+      "tablesProbed": 315,
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
       "observed": true
     },
     "journal": {
       "journalIntact": true,
-      "sourceEntries": 168,
-      "restoredEntries": 168,
-      "repoEntries": 168,
+      "sourceEntries": 180,
+      "restoredEntries": 180,
+      "repoEntries": 180,
       "matchesRepo": true
     },
     "timings": {
-      "dumpMs": 13091,
-      "restoreMs": 62284,
-      "verifyMs": 28146
+      "dumpMs": 1111,
+      "restoreMs": 2734,
+      "verifyMs": 665
     },
-    "sourceDatabaseBytes": 36994071,
-    "sourceRows": 693
+    "sourceDatabaseBytes": 38353943,
+    "sourceRows": 1939
   }
 }
