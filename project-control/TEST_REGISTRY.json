@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1081,
-    "cases": 10573,
+    "cases": 10569,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
-      "SECURITY": 346,
-      "UNIT_OR_API": 7770,
+      "SECURITY": 343,
+      "UNIT_OR_API": 7769,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -15631,6 +15631,8 @@
         "renders the job card named in the query string, not the first row",
         "shows the six-stage rail with the record’s own stage marked",
         "says the job card is not invoiced instead of showing a total it never got",
+        "offers the invoice draft to a role the server will accept, carrying the card",
+        "withholds the invoice draft from a role without the grant",
         "offers a route back when the id matches no record",
         "redacts the customer’s contact line for a role that may not see it",
         "keeps the job code and the plate pinned LTR under an RTL page",
@@ -15640,7 +15642,7 @@
         "shows the server’s live estimate in the Est. Completion cell",
         "says the work is paused instead of a time the server has withdrawn"
       ],
-      "caseCount": 11,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -15649,11 +15651,17 @@
         },
         {
           "method": null,
+          "path": "/invoice-create",
+          "norm": "invoice-create"
+        },
+        {
+          "method": null,
           "path": "/job-cards",
           "norm": "job-cards"
         }
       ],
       "touchesRoles": [
+        "accountant",
         "technician",
         "owner"
       ]
@@ -23577,12 +23585,11 @@
       ],
       "cases": [
         "offers «Return to Repair» to the technician the server accepts for it",
-        "offers «Return to Repair» to the QC inspector, the role the screen is named for",
         "still withholds the QC approval from the technician, who holds no `a`",
         "still lets the advisor complete a delivery on a card sitting at delivery",
         "still offers «Complete Delivery» once payment and the sign-off have closed the card"
       ],
-      "caseCount": 5,
+      "caseCount": 4,
       "touches": [
         {
           "method": null,
@@ -26313,9 +26320,6 @@
       ],
       "cases": [
         "refuses the quality gate to the person who performed the repair",
-        "lets the inspector who rejected the work pass it once it is fixed",
-        "still refuses the gate to whoever did the rework they had rejected",
-        "lets a manager who only rejected the car pass it after someone else reworks it",
         "lets somebody else pass it",
         "records the refusal even though the transaction it stopped rolled back",
         "still refuses when the assignment was changed to cover the tracks",
@@ -26323,7 +26327,7 @@
         "lets a different storekeeper adjust it",
         "leaves an unrelated part alone"
       ],
-      "caseCount": 10,
+      "caseCount": 7,
       "touches": [
         {
           "method": "POST",
@@ -51781,15 +51785,13 @@
       "cases": [
         "lets a qc token pass qc → delivery on a job it did not repair",
         "still refuses the qc role every transition that is not the gate",
-        "lets the qc role fail the gate as well as pass it — qc → repair",
-        "does not let `a` start the work: estimate → repair is still an edit",
         "still refuses a technician the gate: edit authority is not approve authority",
         "refuses a role with no job-card authority at all before reading the body",
         "refuses the assigned technician’s own user at the gate, even with a clean trail",
         "lists the seeded job assigned to the demo technician’s row, and only it",
         "still shows an unrelated technician nothing — by list and by id"
       ],
-      "caseCount": 9,
+      "caseCount": 7,
       "touches": [
         {
           "method": "POST",
