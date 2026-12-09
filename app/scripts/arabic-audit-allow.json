@@ -30,7 +30,7 @@
     "Hyundai Sonata 2019-2023", "Kia Sportage 2021", "GMC Yukon 2023", "Ford Explorer 2022", "Ford F-150 2020",
     "Ford F-150 2018-2023", "Camry", "Patrol", "Hilux", "Explorer", "Lexus LX",
     "Toyota / Lexus", "Nissan / Infiniti", "Hyundai / Kia", "Mercedes-Benz", "Volkswagen Group", "Ford", "GM / Chevrolet",
-    "J2534", "DoIP", "Hyundai Tucson", "Honda Accord", "Toyota", "Honda", "Kia", "BMW", "BMW X5", "Ford Explorer"
+    "J2534", "DoIP", "Toyota Camry", "Toyota Hilux", "Hyundai Sonata", "Nissan Patrol", "Kia Sportage", "Chevrolet Tahoe", "Hyundai Tucson", "Honda Accord", "Toyota", "Honda", "Kia", "BMW", "BMW X5", "Ford Explorer"
   ],
 
   "$people": "Demo customers, staff, leads and reviewers. A live deployment shows whatever name was entered.",
