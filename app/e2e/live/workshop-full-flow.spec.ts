@@ -195,7 +195,7 @@ async function openFinding(page: Page, card: RegExp, item: string) {
 
 /** Records every check on the inspection except `failed` as OK. Each verdict
  *  is saved as a finding, so a check already recorded on an earlier visit is
- *  left as it is; the screen submits only once all 22 are on the record. The
+ *  left as it is; the screen submits only once all 21 are on the record. The
  *  failed check's Severity rungs are a radiogroup of their own, skipped here. */
 /** One check's Pass / Fail / N/A group on the ported inspection board (#260),
  *  named "<item> — <category>". */

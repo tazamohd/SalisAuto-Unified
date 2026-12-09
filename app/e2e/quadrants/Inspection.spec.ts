@@ -93,9 +93,7 @@ test.describe('Inspection — desktop', () => {
       // Six categories over twenty-one points, one radiogroup per point. The
       // escalation rungs behind the third reading are a second radiogroup and
       // appear only on a point already marked for repair, of which a build
-      // with no findings has none — so twenty-one exactly. (It was twenty-two
-      // while «Coolant» was asked twice; the duplicate under Fluids & Filters
-      // was removed.)
+      // with no findings has none — so twenty-one exactly.
       const groups = main.getByRole('radiogroup')
       await expect(groups).toHaveCount(21)
       // Three readings each: the stored ladder has five rungs, and the two

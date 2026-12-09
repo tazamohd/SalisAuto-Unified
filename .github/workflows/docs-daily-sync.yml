@@ -1,0 +1,369 @@
+# Safeguard 3 of the documentation operating model
+# (docs/00_DOCUMENT_CONTROL/DOCUMENTATION_MAINTENANCE.md).
+#
+# Regenerates the documentation against `main` once a day and, when anything
+# differs, opens one pull request for a person to merge. It is the safeguard
+# that works when nobody regenerated in their own change (safeguard 1) and no
+# pull request was open for the `docs` job to check (safeguard 2).
+#
+# What it deliberately does NOT do: it never merges, never pushes to `main`,
+# and never edits an authored document. A guard below fails the run if a file
+# without a GENERATED banner is touched, so "it only writes generated files" is
+# checked rather than asserted.
+#
+# No `npm install`: `app/scripts/build-registry.mjs` and everything under
+# `tools/docs/` import only `node:` built-ins and their own relative modules,
+# so a broken dependency cannot stop this from running.
+name: Daily documentation sync
+
+on:
+  schedule:
+    # 03:17 UTC daily. Deliberately not on the hour or the half hour — those
+    # minutes are when most of GitHub's cron load lands and scheduled runs are
+    # delayed or dropped. 03:17 UTC is 19:17 PST / 20:17 PDT, so it also stays
+    # clear of 06:00–09:00 US Pacific in both halves of the year.
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# One sync at a time. Two overlapping runs would rebuild `docs/auto-sync` from
+# `main` underneath each other and the second push would be rejected by its
+# lease — queueing is the honest behaviour, not cancelling.
+concurrency:
+  group: docs-daily-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Regenerate against main
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      # fetch-depth: 0 because the generators read git history: the migration
+      # ledger and the document stamps are derived from commits, so a shallow
+      # checkout produces a different result from a developer's own run and the
+      # sync would propose a diff that is an artefact of the clone.
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+
+      - name: Record the commit being synced
+        id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # Each command's full output is kept, because the pull request body has to
+      # quote the check verbatim rather than summarise it.
+      - name: Build the registries
+        run: node app/scripts/build-registry.mjs 2>&1 | tee "$RUNNER_TEMP/build-registry.log"
+        shell: bash
+
+      - name: Regenerate the documentation
+        run: node tools/docs/generate.mjs 2>&1 | tee "$RUNNER_TEMP/generate.log"
+        shell: bash
+
+      # The check decides PASSED/FAILED but must not end the run: a FAILED check
+      # is the single most important thing to carry into the pull request body,
+      # and aborting here would throw it away. The job's own result is decided
+      # in the last step instead.
+      - name: Check the documentation against the implementation
+        id: check
+        run: |
+          set +e
+          node tools/docs/check.mjs 2>&1 | tee "$RUNNER_TEMP/check.log"
+          echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+          exit 0
+        shell: bash
+
+      - name: Toolchain tests
+        id: toolchain
+        run: |
+          set +e
+          node --test tools/docs/tests/*.test.mjs 2>&1 | tee "$RUNNER_TEMP/toolchain.log"
+          echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+          exit 0
+        shell: bash
+
+      - name: Anything to propose?
+        id: diff
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git status --porcelain | tee "$RUNNER_TEMP/changed.txt"
+          fi
+        shell: bash
+
+      # Proves the claim in the header rather than trusting it.
+      #
+      # Two markers, and nothing else. A generated text file opens with a
+      # GENERATED banner (every generated .md, and every .ts under
+      # app/src/data/generated/). A generated register is JSON carrying
+      # `generator` or `generatedAt`. Deliberately NOT a path rule: more than a
+      # dozen files under project-control/ carry neither marker because they are
+      # hand-maintained — BASELINE.json, FINDINGS.json, RISK_REGISTER.json,
+      # DEPENDENCIES.json and others — and `AGENTS.md` forbids editing
+      # BASELINE.json at all. A "project-control/*.json is generated" rule would
+      # have let this job rewrite every one of them.
+      - name: Refuse to touch an authored document
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          node --input-type=module -e '
+          import { readFileSync } from "node:fs"
+          import { execSync, execFileSync } from "node:child_process"
+
+          /* -uall lists a new directory as each of its files. Without it the
+             status line is the directory, readFileSync throws EISDIR, and the
+             entry used to be skipped — so an authored file created inside a new
+             directory passed the guard and git add -A committed it. */
+          const status = execSync("git -c core.quotePath=false status --porcelain -uall", { encoding: "utf8" })
+
+          /* git wraps a path in double quotes and C-escapes it when the name
+             carries a space or other special character; core.quotePath=false
+             only stops the octal escaping of non-ASCII, which this repository
+             has in plenty. Left quoted, the name never matches a file and the
+             entry became an offender — the safe direction, but a generated
+             document with an Arabic name would have failed the sync every
+             night. JSON unquoting covers what git escapes here; a name it
+             cannot parse is left as read and still fails closed. */
+          const unquote = (raw) => {
+            if (!raw.startsWith(String.fromCharCode(34))) return raw
+            try { return JSON.parse(raw) } catch { return raw }
+          }
+
+          const entries = status
+            .split("\n").filter(Boolean)
+            .map((line) => ({ code: line.slice(0, 2), path: line.slice(3).trim() }))
+            .map((e) => ({ code: e.code, path: e.path.includes(" -> ") ? e.path.split(" -> ")[1] : e.path }))
+            .map((e) => ({ code: e.code, path: unquote(e.path) }))
+
+          /* A deletion leaves nothing to read in the working tree, so its
+             marker is read from HEAD instead. Deleting an authored file is
+             exactly what this guard exists to stop, and readFileSync throwing
+             ENOENT used to let it through. Unreadable by either route counts as
+             an offender: the guard fails closed rather than open.
+
+             execFileSync, with the path as an argv entry, not execSync with it
+             spliced into a command line. The name comes from git status, so it
+             is attacker-controlled the moment a crafted filename reaches main:
+             a deletion of docs/$(...).md would be handed to a shell, and under
+             JSON.stringify the double quotes stop at quoting — sh still runs
+             command substitutions inside them. This job holds contents: write,
+             so that was arbitrary code with a push token. execFileSync spawns
+             git directly, with no shell to expand anything. */
+          const contentOf = (entry) => {
+            if (!entry.code.includes("D")) {
+              try { return readFileSync(entry.path, "utf8") } catch { return null }
+            }
+            try { return execFileSync("git", ["show", "HEAD:" + entry.path], { encoding: "utf8" }) } catch { return null }
+          }
+
+          const offenders = []
+          for (const entry of entries) {
+            const file = entry.path
+            const text = contentOf(entry)
+            if (text === null) { offenders.push(file); continue }
+            const banner = text.split("\n", 1)[0] ?? ""
+            if (/GENERATED/i.test(banner)) continue
+            if (file.endsWith(".json")) {
+              try {
+                const json = JSON.parse(text)
+                if (json && !Array.isArray(json) && (json.generator || json.generatedAt)) continue
+              } catch { /* not valid JSON — treated as authored */ }
+            }
+            offenders.push(file)
+          }
+
+          if (offenders.length > 0) {
+            console.log("::error::The sync changed " + offenders.length +
+              " file(s) with no GENERATED marker. A scheduled job must never rewrite an authored document.")
+            for (const file of offenders) console.log("::error file=" + file + "::" + file + " is authored, not generated")
+            process.exit(1)
+          }
+          console.log("Guard OK — every changed file is generated (" + entries.length + " file(s)).")
+          '
+        shell: bash
+
+      - name: Assemble the pull request body
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          node --input-type=module -e '
+          import { readFileSync, writeFileSync } from "node:fs"
+          import { join } from "node:path"
+
+          const tmp = process.env.RUNNER_TEMP
+          const read = (name) => { try { return readFileSync(join(tmp, name), "utf8") } catch { return "" } }
+
+          const check = read("check.log")
+          const toolchain = read("toolchain.log")
+          const changed = read("changed.txt").trim().split("\n").filter(Boolean)
+          const checkFailed = process.env.CHECK_EXIT !== "0"
+
+          /* The warnings block, verbatim. It is the part a reader acts on:
+             authored-never-reviewed, authored-review-overdue,
+             authored-review-behind-evidence, registers-stale and
+             registers-contradict each name work the toolchain cannot do. */
+          const warnings = (() => {
+            const lines = check.split("\n")
+            const start = lines.findIndex((l) => /^\s*WARNINGS/.test(l))
+            if (start === -1) return ""
+            let end = lines.length
+            for (let i = start + 1; i < lines.length; i++) {
+              if (/^\s*(PASSED|FAILED)\b/.test(lines[i])) { end = i; break }
+            }
+            return lines.slice(start, end).join("\n").replace(/\s+$/, "")
+          })()
+
+          /* On FAILED, every line the check printed under the verdict. */
+          const failureLines = (() => {
+            if (!checkFailed) return ""
+            const lines = check.split("\n")
+            const start = lines.findIndex((l) => /^\s*FAILED\b/.test(l))
+            if (start === -1) return check.replace(/\s+$/, "")
+            return lines.slice(start).join("\n").replace(/\s+$/, "")
+          })()
+
+          const counts = (() => {
+            const pick = (key) => {
+              const m = toolchain.match(new RegExp("^# " + key + " (\\d+)", "m"))
+              return m ? m[1] : "?"
+            }
+            return { tests: pick("tests"), pass: pick("pass"), fail: pick("fail"), skipped: pick("skipped") }
+          })()
+
+          const body = [
+            "Regenerated against `main` at `" + (process.env.BASE_SHA ?? "").slice(0, 12) + "`" +
+              " by [Daily documentation sync](" + process.env.RUN_URL + ") — safeguard 3 of the documentation operating model.",
+            "",
+            "Nothing here is hand-written. Every file below carries a GENERATED banner, and the run refuses to push if it ever touches one that does not.",
+            "",
+            "## " + (checkFailed ? "FAILED" : "PASSED") + " — `node tools/docs/check.mjs`",
+            "",
+            checkFailed
+              ? "The check did not pass. Its failure lines, verbatim:\n\n```\n" + failureLines + "\n```"
+              : "`check.mjs` exited 0 and ended in PASSED.",
+            "",
+            "## Warnings, verbatim",
+            "",
+            warnings
+              ? "These are real gaps the documentation toolchain cannot close itself — `registers-stale` and `registers-contradict` in particular mean the runner that owns that register has not been re-run, and regenerating will not fix them.\n\n```\n" + warnings + "\n```"
+              : "The check printed no warnings section.",
+            "",
+            "## Toolchain tests — `node --test tools/docs/tests/*.test.mjs`",
+            "",
+            "| tests | pass | fail | skipped | exit |",
+            "|---|---|---|---|---|",
+            "| " + counts.tests + " | " + counts.pass + " | " + counts.fail + " | " + counts.skipped + " | `" +
+              (process.env.TOOLCHAIN_EXIT ?? "?") + "` |",
+            "",
+            "## Files regenerated (" + changed.length + ")",
+            "",
+            "```",
+            changed.join("\n"),
+            "```",
+            "",
+            "---",
+            "",
+            "This pull request is opened by a scheduled job and is **never merged by it**. The job does not push to `main` and does not edit authored documents.",
+          ].join("\n")
+
+          writeFileSync(join(tmp, "pr-body.md"), body)
+          console.log(body)
+          '
+        env:
+          CHECK_EXIT: ${{ steps.check.outputs.exit_code }}
+          TOOLCHAIN_EXIT: ${{ steps.toolchain.outputs.exit_code }}
+          BASE_SHA: ${{ steps.base.outputs.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        shell: bash
+
+      # `docs/auto-sync` is rebuilt from `main` every run, so the branch is
+      # always "main plus exactly one regeneration commit" and never accumulates
+      # yesterday's. That means the push is a forced one, hence the lease: it is
+      # taken against the ref actually on the remote, so a push still refuses if
+      # somebody else moved the branch since this run fetched it.
+      - name: Commit to docs/auto-sync and push
+        if: steps.diff.outputs.changed == 'true'
+        id: push
+        run: |
+          set -euo pipefail
+          test "${GITHUB_REF_NAME}" != "" || exit 1
+
+          git config user.name  'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+          git fetch --no-tags origin '+refs/heads/docs/auto-sync:refs/remotes/origin/docs/auto-sync' || true
+          lease="$(git rev-parse --verify --quiet refs/remotes/origin/docs/auto-sync || true)"
+
+          git checkout -B docs/auto-sync
+          git add -A
+          git commit -m "docs: daily sync against main
+
+          Regenerated from ${BASE_SHA} by the Daily documentation sync workflow
+          (safeguard 3). Generated files only; no authored document is touched.
+          Run: ${RUN_URL}"
+
+          # Belt and braces: never push anything but this one branch.
+          if [ -n "$lease" ]; then
+            git push --force-with-lease="refs/heads/docs/auto-sync:$lease" origin HEAD:refs/heads/docs/auto-sync
+          else
+            git push origin HEAD:refs/heads/docs/auto-sync
+          fi
+        env:
+          BASE_SHA: ${{ steps.base.outputs.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        shell: bash
+
+      # One pull request, reused. A new one every day would bury the repository
+      # in near-identical requests, so an open one gets a comment with the new
+      # report instead.
+      - name: Open the pull request, or comment on the open one
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          existing="$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&head=${GITHUB_REPOSITORY%%/*}:docs/auto-sync" --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            gh api "repos/${GITHUB_REPOSITORY}/issues/${existing}/comments" \
+              -F "body=@${RUNNER_TEMP}/pr-body.md" --jq '"commented on #\(.issue_url | split("/") | last)"'
+          else
+            gh api "repos/${GITHUB_REPOSITORY}/pulls" \
+              -f title='docs: daily sync against main' \
+              -f head='docs/auto-sync' \
+              -f base='main' \
+              -F "body=@${RUNNER_TEMP}/pr-body.md" \
+              --jq '"opened #\(.number) \(.html_url)"'
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+
+      - name: Nothing to propose
+        if: steps.diff.outputs.changed == 'false'
+        run: echo "The documentation already matches the implementation — no branch pushed, no pull request opened." >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+      # Decided last, so a FAILED check or a red toolchain is always reported in
+      # the pull request first and then still turns the run red. A sync that
+      # quietly went green on a failing check would be worse than no sync.
+      - name: Report the result of the check
+        run: |
+          ok=0
+          if [ "${{ steps.check.outputs.exit_code }}" != "0" ]; then
+            echo "::error::node tools/docs/check.mjs failed (exit ${{ steps.check.outputs.exit_code }})."
+            ok=1
+          fi
+          if [ "${{ steps.toolchain.outputs.exit_code }}" != "0" ]; then
+            echo "::error::The documentation toolchain tests failed (exit ${{ steps.toolchain.outputs.exit_code }})."
+            ok=1
+          fi
+          exit "$ok"
+        shell: bash

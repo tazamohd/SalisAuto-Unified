@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useLocation } from 'react-router'
 import { JobCardDetail } from '@/screens/workshop/JobCardDetail'
 import { JOBS } from '@/data/generated/tables'
 import { repository, type JobRow } from '@/data/repository'
@@ -8,6 +10,13 @@ import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 
 const FIRST = JOBS[0]
+
+/** Reads the MemoryRouter's location back out, so a `navigate()` a button
+ *  makes is observable rather than merely not throwing. */
+function LocationProbe() {
+  const location = useLocation()
+  return <output data-testid="location">{`${location.pathname}${location.search}`}</output>
+}
 
 /** `JobCardDetail.dc.html` + `JobCardDetail.Mobile.dc.html`.
  *
@@ -45,17 +54,32 @@ describe('JobCardDetail — desktop', () => {
     expect(screen.queryByText(/1,546\.75/)).not.toBeInTheDocument()
   })
 
-  it('offers the invoice draft to a role that may create invoices', async () => {
-    // P0-3: the way off «Not invoiced yet» is the draft that starts from this
-    // card. It is the screen the stage links open, so it has to carry it.
-    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'accountant' })
-    expect(await screen.findByText('Not invoiced yet')).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: 'Create invoice' }).length).toBeGreaterThan(0)
+  /* P0-3: an uninvoiced card has to offer the draft that invoices it. This is
+   *  the screen every job-card link in the product opens, so when the offer was
+   *  only on «/job-detail» there was no way to raise an invoice from a card —
+   *  e2e/live/journey.full.spec.ts hung here for the full test timeout waiting
+   *  on a button that is never rendered. */
+  it('offers the invoice draft to a role the server will accept, carrying the card', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(
+      <>
+        <JobCardDetail />
+        <LocationProbe />
+      </>,
+      { route: '/job-card-detail', role: 'accountant' },
+    )
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+
+    await user.click(screen.getByRole('button', { name: 'Create invoice' }))
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      `/invoice-create?job=${FIRST.id}`,
+    )
   })
 
-  it('does not offer the invoice draft to a role that may not create invoices', async () => {
+  it('withholds the invoice draft from a role without the grant', async () => {
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'technician' })
-    expect(await screen.findByText('Not invoiced yet')).toBeInTheDocument()
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+
     expect(screen.queryByRole('button', { name: 'Create invoice' })).not.toBeInTheDocument()
   })
 

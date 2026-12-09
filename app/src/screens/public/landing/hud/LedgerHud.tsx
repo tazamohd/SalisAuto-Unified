@@ -157,7 +157,7 @@ export function LedgerHud({ t }: { t: T }) {
           ))}
         </div>
         <p className="fine-note rise">
-          {t('SAMPLE DATA')} — {t('Four of the fourteen roles. Type')} <b>roles</b> {t('in the command deck below for all of them.')}
+          {t('SAMPLE DATA')} — {t('Four of the fourteen roles. Type')} <b translate="no">roles</b> {t('in the command deck below for all of them.')}
         </p>
       </section>
     </>

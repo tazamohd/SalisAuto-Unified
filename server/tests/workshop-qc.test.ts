@@ -126,11 +126,41 @@ describe('F-014 · the qc role operates the QC gate it is named for', () => {
     const response = await post(`/jobs/${jobId}/transition`, qc, { to: 'inspection' })
     expect(response.statusCode, response.body).toBe(403)
     expect(response.json().error.message).toMatch(/may not edit/)
+  })
 
-    // And qc → repair (send it back) is a workflow move, not an approval.
+  /* This assertion used to read the other way, with the comment "qc → repair
+   * (send it back) is a workflow move, not an approval" — the reading that
+   * every move belongs to `e` and only the two approvals to `a`.
+   *
+   * It is reversed deliberately. `JOB_STAGE_TRANSITIONS` gives the qc stage
+   * exactly two exits, `delivery` and `repair`: pass and fail, one decision
+   * with two outcomes, taken by the same person at the same moment. Holding
+   * one on `a` and the other on `e` let the role named for the gate pass a car
+   * and not fail one. `qc-results.ts` had already settled the same question
+   * the other way for the record (`a` records a return for rework), so the two
+   * halves of one button disagreed: the failure was written to the card and
+   * the move came back 403, leaving it parked at `qc`.
+   *
+   * The two readings are both defensible and the repository held both at once.
+   * Which one wins is a product call, and it was taken by the owner, not here. */
+  it('lets the qc role fail the gate as well as pass it — qc → repair', async () => {
     const atQc = await freshJob('QC-EDIT-2', 'qc')
+    const qc = await token('qc', QC_USER)
     const back = await post(`/jobs/${atQc}/transition`, qc, { to: 'repair' })
-    expect(back.statusCode, back.body).toBe(403)
+    expect(back.statusCode, back.body).toBe(200)
+    expect(back.json().stage).toBe('repair')
+  })
+
+  it('does not let `a` start the work: estimate → repair is still an edit', async () => {
+    /* The carve-out is for the gate's failure outcome only. `repair` is also
+     * reachable from `estimate`, where it means the work is beginning rather
+     * than being judged, and that stays on `e`. Without this the one-line
+     * change would have handed the inspector the start of every job. */
+    const atEstimate = await freshJob('QC-EDIT-3', 'estimate')
+    const qc = await token('qc', QC_USER)
+    const start = await post(`/jobs/${atEstimate}/transition`, qc, { to: 'repair' })
+    expect(start.statusCode, start.body).toBe(403)
+    expect(start.json().error.message).toMatch(/may not edit/)
   })
 
   it('still refuses a technician the gate: edit authority is not approve authority', async () => {
