@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1124,
-    "cases": 10807,
+    "suites": 1125,
+    "cases": 10810,
     "byKind": {
       "INVENTORY_INTEGRITY": 440,
       "ACCESSIBILITY": 22,
       "E2E": 935,
       "FINANCIAL_INTEGRITY": 659,
       "SECURITY": 343,
-      "UNIT_OR_API": 7993,
+      "UNIT_OR_API": 7996,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -24651,6 +24651,32 @@
       "touchesRoles": [
         "manager",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-WORKSHOP-STAGE-CARD-PICKER-TEST-TSX",
+      "file": "app/tests/workshop-stage-card-picker.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "StageCardPicker"
+      ],
+      "cases": [
+        "lists the cards still on the floor, each linking back into the same stage screen",
+        "says the board is empty only when no stage holds a card",
+        "shows a failed read as an error with a retry, never as an empty board"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
+        }
+      ],
+      "touchesRoles": [
+        "qc",
+        "manager"
       ]
     },
     {

@@ -4,15 +4,12 @@ import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { StatusChip, toneOf } from '@/components/ui/StatusChip'
 import { ErrorState, Loading } from '@/components/ui/States'
-import { useCollection } from '@/data/useCollection'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { useFloorJobs } from '../workshop-ops/floor-jobs'
 import { JobCardForm } from './JobCardForm'
 import { jobStatusFor, railLabelFor, type JobRow } from './stages'
-
-/** The statuses a stage screen can still act on — the job queue's own set
- *  (`JobCards.tsx`): a delivered or cancelled card has left the floor. */
-const OPEN_STATUSES: ReadonlySet<string> = new Set(['pending', 'in_progress', 'completed'])
 
 /** How many cards the inline picker lists before pointing at the full queue.
  *  A picker inside a notice is a shortcut, not the registry. */
@@ -26,24 +23,26 @@ const PICKER_LIMIT = 6
  *  `JobCardForm` the job queue and the reception desk use — one creation path,
  *  and the form already navigates to the saved card. */
 export function StageCardPicker() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const { pathname } = useLocation()
   const [creating, setCreating] = useState(false)
-  const jobs = useCollection('jobs')
+  /* The floor board's own read: one full page per floor stage, delivered and
+   * cancelled cards dropped. Page 1 of the whole collection would not do — it
+   * is the oldest 25 cards, and once those have left the floor the picker
+   * would show none of the cars still in the workshop. */
+  const jobs = useFloorJobs('')
 
-  const open = ((jobs.data ?? []) as readonly JobRow[]).filter((job) =>
-    OPEN_STATUSES.has(jobStatusFor(job).key),
-  )
+  const open: readonly JobRow[] = jobs.columns.flatMap((column) => column.rows)
   const listed = open.slice(0, PICKER_LIMIT)
 
   return (
     <div className="mt-2 flex flex-col gap-1.5">
       {jobs.isLoading ? (
         <Loading inline label="Loading job cards..." />
-      ) : jobs.isError ? (
+      ) : jobs.error ? (
         /* A failed read is not "no cards" — say so and offer the retry. */
-        <ErrorState description={jobs.error?.message} onRetry={() => void jobs.refetch()} />
+        <ErrorState description={refusalText(jobs.error, t, rtl)} onRetry={jobs.refetch} />
       ) : listed.length === 0 ? (
         <p className="m-0 text-[13px] text-muted">{t('No open job cards on the board.')}</p>
       ) : (
