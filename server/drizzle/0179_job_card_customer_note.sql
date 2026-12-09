@@ -14,9 +14,13 @@
 -- Existing cards: a card opened after 0178 and before this migration carries
 -- the note inside its complaint, in exactly the shape the hand-off wrote, under
 -- the label the booking had at that moment. Where the booking still holds the
--- same note and label and the complaint is exactly that copy, the note moves
--- here and the complaint keeps the label. A card whose complaint was edited, or
--- whose booking was relabelled, is left as it is rather than guessed at.
+-- same note and label, the note moves here in two shapes: a complaint that is
+-- exactly that copy keeps the label alone, and a complaint that starts with the
+-- copy and then carries workshop lines after a line break keeps the label and
+-- those lines. Anything else (the copy edited, or the booking relabelled since)
+-- is left as it is rather than guessed at. 0178 and the hand-off copy never
+-- reached `main`, so such cards can exist only in a database migrated from
+-- this branch before 0179.
 --
 -- Nullable, 500 characters, the bound of the booking's own column. No policy
 -- change: `job_cards` row policies already decide who reads and writes the row.
@@ -24,11 +28,18 @@ ALTER TABLE "job_cards" ADD COLUMN IF NOT EXISTS "customer_note" varchar(500);
 --> statement-breakpoint
 UPDATE "job_cards" AS j
    SET "customer_note" = a."customer_note",
-       "complaint" = a."service_label"
+       "complaint" = CASE
+         WHEN j."complaint" = a."service_label" || chr(10) || a."customer_note"
+           THEN a."service_label"
+         ELSE a."service_label" || chr(10)
+              || substr(j."complaint", length(a."service_label" || chr(10) || a."customer_note") + 2)
+       END
   FROM "appointments" AS a
  WHERE a."org_id" = j."org_id"
    AND a."id" = j."appointment_id"
    AND a."customer_note" IS NOT NULL
    AND a."customer_note" <> ''
    AND j."customer_note" IS NULL
-   AND j."complaint" = a."service_label" || chr(10) || a."customer_note";
+   AND (j."complaint" = a."service_label" || chr(10) || a."customer_note"
+        OR left(j."complaint", length(a."service_label" || chr(10) || a."customer_note") + 1)
+           = a."service_label" || chr(10) || a."customer_note" || chr(10));
