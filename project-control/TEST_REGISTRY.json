@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1105,
-    "cases": 10749,
+    "suites": 1106,
+    "cases": 10758,
     "byKind": {
       "INVENTORY_INTEGRITY": 447,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7923,
+      "UNIT_OR_API": 7932,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -13420,6 +13420,30 @@
       "touchesRoles": [
         "owner"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-REFERENCE-MODALS-TEST-TSX",
+      "file": "app/tests/component/reference-modals.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "reference modal galleries",
+        "reference gallery shared components"
+      ],
+      "cases": [
+        "${name}: opens the shared dialog from the keyboard and keeps focus inside it",
+        "reaches the first tile with Tab, and opens it with Space",
+        "closes the dialog from its own footer and returns the focus to the tile",
+        "uses the shared page header, not a copy of it",
+        "renders money through the shared Money component",
+        "renders the KPI revenue through the shared Money component",
+        "renders a role limit through the shared Money component",
+        "keeps the money on the phone card layout",
+        "opens the shared dialog from a phone viewport too"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-REFERRAL-PROGRAM-TEST-TSX",

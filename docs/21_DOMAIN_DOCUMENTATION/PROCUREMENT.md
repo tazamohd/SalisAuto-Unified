@@ -12,7 +12,7 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-08
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-09
 
 ## Purpose and scope
 
@@ -165,25 +165,25 @@ stateDiagram-v2
 
 ## Screens
 
-| Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
+| Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-PurchaseOrder | `/purchase-order` | app | yes | yes | yes | yes | verified | yes |
-| D-Purchase-Order-Detail | `/purchase-order-detail` | app | yes | yes | yes | yes | verified | yes |
-| D-Goods-Receipt | `/goods-receipt` | app | yes | yes | yes | yes | verified | yes |
-| F-056 | `/parts-auto-reorder` | app | yes | yes | yes | yes | verified | yes |
-| F-060 | `/automated-reordering` | app | yes | yes | yes | yes | verified | yes |
-| F-068 | `/suppliers` | app | yes | yes | yes | yes | verified | yes |
-| F-069 | `/purchase-orders` | app | yes | yes | yes | yes | verified | yes |
-| F-079 | `/purchase-agent-dashboard` | app | yes | yes | yes | yes | verified | yes |
-| F-080 | `/purchase-agent-tasks` | app | yes | yes | yes | yes | verified | yes |
-| F-081 | `/purchase-agent-quotations` | app | yes | yes | yes | yes | verified | yes |
-| F-082 | `/purchase-agent-payments` | app | yes | yes | yes | yes | verified | yes |
-| F-083 | `/purchase-agent-delivery` | app | yes | yes | yes | yes | verified | yes |
-| F-084 | `/purchase-agent-orders` | app | yes | yes | yes | yes | verified | yes |
-| F-085 | `/purchase-agent-suppliers` | app | yes | yes | yes | yes | verified | yes |
-| F-086 | `/purchase-agent-inventory` | app | yes | yes | yes | yes | verified | yes |
-| F-088 | `/purchase-agent-tracking` | app | yes | yes | yes | yes | verified | yes |
-| F-089 | `/purchase-agent-reports` | app | yes | yes | yes | yes | verified | yes |
+| D-PurchaseOrder | `/purchase-order` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Purchase-Order-Detail | `/purchase-order-detail` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Goods-Receipt | `/goods-receipt` | app | data-backed | yes | yes | yes | verified | yes |
+| F-056 | `/parts-auto-reorder` | app | data-backed | yes | yes | yes | verified | yes |
+| F-060 | `/automated-reordering` | app | data-backed | yes | yes | yes | verified | yes |
+| F-068 | `/suppliers` | app | data-backed | yes | yes | yes | verified | yes |
+| F-069 | `/purchase-orders` | app | data-backed | yes | yes | yes | verified | yes |
+| F-079 | `/purchase-agent-dashboard` | app | data-backed | yes | yes | yes | verified | yes |
+| F-080 | `/purchase-agent-tasks` | app | data-backed | yes | yes | yes | verified | yes |
+| F-081 | `/purchase-agent-quotations` | app | data-backed | yes | yes | yes | verified | yes |
+| F-082 | `/purchase-agent-payments` | app | data-backed | yes | yes | yes | verified | yes |
+| F-083 | `/purchase-agent-delivery` | app | data-backed | yes | yes | yes | verified | yes |
+| F-084 | `/purchase-agent-orders` | app | data-backed | yes | yes | yes | verified | yes |
+| F-085 | `/purchase-agent-suppliers` | app | data-backed | yes | yes | yes | verified | yes |
+| F-086 | `/purchase-agent-inventory` | app | data-backed | yes | yes | yes | verified | yes |
+| F-088 | `/purchase-agent-tracking` | app | data-backed | yes | yes | yes | verified | yes |
+| F-089 | `/purchase-agent-reports` | app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

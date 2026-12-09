@@ -222,47 +222,46 @@ stateDiagram-v2
 
 ## Screens
 
-| Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
+| Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-CallCenter | `/call-center` | call-center | yes | yes | yes | yes | verified | yes |
-| D-CallCenter.Logs | `/call-center/logs` | call-center | yes | yes | yes | yes | verified | yes |
-| D-Campaigns | `/campaigns` | app | yes | yes | yes | yes | verified | yes |
-| D-CRMCalendar | `/crmcalendar` | app | yes | yes | yes | yes | verified | yes |
-| D-CRMTasks | `/crmtasks` | app | yes | yes | yes | yes | verified | yes |
-| D-CustomerSegments | `/customer-segments` | app | yes | yes | yes | yes | verified | yes |
-| D-EmailMarketing | `/email-marketing` | app | yes | yes | yes | yes | verified | yes |
-| D-LeadDetail | `/lead-detail` | app | yes | yes | yes | yes | verified | yes |
-| D-LeadPipeline | `/lead-pipeline` | app | yes | yes | yes | yes | verified | yes |
-| D-Opportunities | `/opportunities` | app | yes | yes | yes | yes | verified | yes |
-| D-SMSCampaigns | `/smscampaigns` | app | yes | yes | yes | yes | verified | yes |
-| D-WhatsAppCampaigns | `/whats-app-campaigns` | app | yes | yes | yes | yes | verified | yes |
-| F-006 | `/customer-loyalty` | app | yes | yes | yes | yes | verified | yes |
-| F-007 | `/customer-reviews-ratings` | app | yes | yes | yes | yes | verified | yes |
-| F-008 | `/referral-program` | app | yes | yes | yes | yes | verified | yes |
-| F-010 | `/loyalty-program` | app | yes | yes | yes | yes | verified | yes |
-| F-011 | `/customer-ltv-analysis` | app | yes | yes | yes | yes | verified | yes |
-| F-050 | `/video-consultations` | app | **mock** | — | — | — | verified | yes |
-| F-172 | `/marketing-hub` | app | yes | yes | yes | yes | verified | yes |
-| F-173 | `/marketing-automation` | app | yes | yes | yes | yes | verified | yes |
-| F-174 | `/email-marketing-campaigns` | app | yes | yes | yes | yes | verified | yes |
-| F-175 | `/social-media-integration` | app | **mock** | — | — | — | verified | yes |
-| F-176 | `/social-media-monitoring` | app | **mock** | — | — | — | verified | yes |
-| F-177 | `/google-my-business` | app | **mock** | — | — | — | verified | yes |
-| F-179 | `/chat` | app | yes | yes | yes | yes | verified | yes |
-| F-180 | `/support-chat-dashboard` | app | yes | yes | yes | yes | verified | yes |
-| F-210 | `/vr-showroom` | app | **mock** | — | — | — | verified | yes |
-| F-230 | `/tasks` | app | yes | yes | yes | yes | verified | yes |
-| F-231 | `/task-management` | app | yes | yes | yes | yes | verified | yes |
-| F-235 | `/sales-guide` | app | yes | yes | yes | yes | verified | yes |
+| D-CallCenter | `/call-center` | call-center | data-backed | yes | yes | yes | verified | yes |
+| D-CallCenter.Logs | `/call-center/logs` | call-center | data-backed | yes | yes | yes | verified | yes |
+| D-Campaigns | `/campaigns` | app | data-backed | yes | yes | yes | verified | yes |
+| D-CRMCalendar | `/crmcalendar` | app | data-backed | yes | yes | yes | verified | yes |
+| D-CRMTasks | `/crmtasks` | app | data-backed | yes | yes | yes | verified | yes |
+| D-CustomerSegments | `/customer-segments` | app | data-backed | yes | yes | yes | verified | yes |
+| D-EmailMarketing | `/email-marketing` | app | data-backed | yes | yes | yes | verified | yes |
+| D-LeadDetail | `/lead-detail` | app | data-backed | yes | yes | yes | verified | yes |
+| D-LeadPipeline | `/lead-pipeline` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Opportunities | `/opportunities` | app | data-backed | yes | yes | yes | verified | yes |
+| D-SMSCampaigns | `/smscampaigns` | app | data-backed | yes | yes | yes | verified | yes |
+| D-WhatsAppCampaigns | `/whats-app-campaigns` | app | data-backed | yes | yes | yes | verified | yes |
+| F-006 | `/customer-loyalty` | app | data-backed | yes | yes | yes | verified | yes |
+| F-007 | `/customer-reviews-ratings` | app | data-backed | yes | yes | yes | verified | yes |
+| F-008 | `/referral-program` | app | data-backed | yes | yes | yes | verified | yes |
+| F-010 | `/loyalty-program` | app | data-backed | yes | yes | yes | verified | yes |
+| F-011 | `/customer-ltv-analysis` | app | data-backed | yes | yes | yes | verified | yes |
+| F-050 | `/video-consultations` | app | external dependency | — | — | — | verified | yes |
+| F-172 | `/marketing-hub` | app | data-backed | yes | yes | yes | verified | yes |
+| F-173 | `/marketing-automation` | app | data-backed | yes | yes | yes | verified | yes |
+| F-174 | `/email-marketing-campaigns` | app | data-backed | yes | yes | yes | verified | yes |
+| F-175 | `/social-media-integration` | app | external dependency | — | — | — | verified | yes |
+| F-176 | `/social-media-monitoring` | app | external dependency | — | — | — | verified | yes |
+| F-177 | `/google-my-business` | app | external dependency | — | — | — | verified | yes |
+| F-179 | `/chat` | app | data-backed | yes | yes | yes | verified | yes |
+| F-180 | `/support-chat-dashboard` | app | data-backed | yes | yes | yes | verified | yes |
+| F-210 | `/vr-showroom` | app | external dependency | — | — | — | verified | yes |
+| F-230 | `/tasks` | app | data-backed | yes | yes | yes | verified | yes |
+| F-231 | `/task-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-235 | `/sales-guide` | app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **5 of 30 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **2 of 114 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **3 lifecycles (`referralStatus`, `automationRunStatus`, `chatThreadStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **5 of 30 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

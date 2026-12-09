@@ -12,7 +12,7 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-12-08
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-12-09
 
 ## Purpose and scope
 
@@ -183,21 +183,21 @@ stateDiagram-v2
 
 ## Screens
 
-| Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
+| Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-Parts-Catalogue | `/parts-catalogue` | app | yes | yes | yes | yes | verified | yes |
-| D-Inventory | `/inventory` | app | yes | yes | yes | yes | verified | yes |
-| D-Part-Detail | `/part-detail` | app | yes | yes | yes | yes | verified | yes |
-| F-054 | `/inventory-management` | app | yes | yes | yes | yes | verified | yes |
-| F-055 | `/parts-availability` | app | yes | yes | yes | yes | verified | yes |
-| F-059 | `/smart-inventory-forecasting` | app | yes | yes | yes | yes | verified | yes |
-| F-061 | `/spare-parts` | app | yes | yes | yes | yes | verified | yes |
-| F-062 | `/barcode-scanner` | app | yes | yes | yes | yes | verified | yes |
-| F-063 | `/internal-warehouse` | app | yes | yes | yes | yes | verified | yes |
-| F-064 | `/interactive-3-d-parts` | app | yes | yes | yes | yes | verified | yes |
-| F-066 | `/dynamic-pricing` | app | yes | yes | yes | yes | verified | yes |
-| F-067 | `/intelligent-price-optimizer` | app | yes | yes | yes | yes | verified | yes |
-| F-232 | `/tools` | app | yes | yes | yes | yes | verified | yes |
+| D-Parts-Catalogue | `/parts-catalogue` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Inventory | `/inventory` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Part-Detail | `/part-detail` | app | data-backed | yes | yes | yes | verified | yes |
+| F-054 | `/inventory-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-055 | `/parts-availability` | app | data-backed | yes | yes | yes | verified | yes |
+| F-059 | `/smart-inventory-forecasting` | app | data-backed | yes | yes | yes | verified | yes |
+| F-061 | `/spare-parts` | app | data-backed | yes | yes | yes | verified | yes |
+| F-062 | `/barcode-scanner` | app | data-backed | yes | yes | yes | verified | yes |
+| F-063 | `/internal-warehouse` | app | data-backed | yes | yes | yes | verified | yes |
+| F-064 | `/interactive-3-d-parts` | app | data-backed | yes | yes | yes | verified | yes |
+| F-066 | `/dynamic-pricing` | app | data-backed | yes | yes | yes | verified | yes |
+| F-067 | `/intelligent-price-optimizer` | app | data-backed | yes | yes | yes | verified | yes |
+| F-232 | `/tools` | app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
