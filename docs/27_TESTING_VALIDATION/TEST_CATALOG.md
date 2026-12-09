@@ -10,7 +10,7 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-05
+**Status:** GENERATED · **Sources as of:** 2026-12-07
 
 1081 spec files containing 10567 test cases.
 
