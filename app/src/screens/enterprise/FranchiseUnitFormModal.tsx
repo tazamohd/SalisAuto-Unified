@@ -6,6 +6,7 @@ import { DESTRUCTIVE_BUTTON, Modal, useModal } from '@/components/ui/Modal'
 import { Field, Form, FormErrorSummary, useUnsavedChangesGuard, useZodForm } from '@/components/ui/Form'
 import { useToast } from '@/components/ui/Toast'
 import { MAX_PAGE_SIZE, RepositoryError, useCollection, useCreate, useDelete, useUpdate, type RowOf } from '@/data/useCollection'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../registry/writes'
 
@@ -82,7 +83,7 @@ export function FranchiseUnitFormModal({
   onClose: () => void
   existingRecord?: Unit
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { confirm } = useModal()
   const create = useCreate('franchiseUnits')
@@ -121,7 +122,7 @@ export function FranchiseUnitFormModal({
       } catch (cause) {
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        throw cause instanceof RepositoryError ? new Error(refusalText(cause, t, rtl)) : cause
       }
       toast.show({ title: (editing ? t('Franchise unit updated') : t('Franchise unit recorded')), description: values.franchiseeName })
       onClose()
@@ -150,7 +151,7 @@ export function FranchiseUnitFormModal({
     try {
       await remove.mutateAsync({ id })
     } catch (cause) {
-      toast.show({ title: t('Delete failed'), description: cause instanceof RepositoryError ? cause.message : String(cause), error: true })
+      toast.show({ title: t('Delete failed'), description: refusalText(cause, t, rtl), error: true })
       return
     }
     onClose()

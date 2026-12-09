@@ -356,7 +356,7 @@ const partSchema = z.object({
  *  later change to it is a movement, which is what makes the opening term of
  *  the §A11 equation a constant rather than something a screen can revise. */
 export function AddPartModal({ onClose }: { onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const create = useCreate('parts')
 
@@ -384,7 +384,8 @@ export function AddPartModal({ onClose }: { onClose: () => void }) {
           options: { idempotencyKey: idempotencyKey() },
         })
       } catch (error) {
-        throw asFormError(error)
+        /* `rtl` so a duplicate SKU (audit H4) refuses in the session's language. */
+        throw asFormError(error, rtl)
       }
       toast.show({ title: t('Part added'), description: values.name })
       onClose()
@@ -397,6 +398,14 @@ export function AddPartModal({ onClose }: { onClose: () => void }) {
       if (ok) onClose()
     })
   }, [confirmDiscard, onClose])
+
+  /* Audit M5: a sell price below cost is worth a warning — every sale loses
+   * money — but it is sometimes meant (clearance, a loss-leader), so saving
+   * stays allowed. Orange and worded, never colour alone. */
+  const typedPrice = String(form.values.price ?? '').trim()
+  const typedCost = String(form.values.cost ?? '').trim()
+  const belowCost =
+    typedPrice !== '' && typedCost !== '' && parseSar(typedPrice) < parseSar(typedCost)
 
   return (
     <Modal
@@ -418,6 +427,12 @@ export function AddPartModal({ onClose }: { onClose: () => void }) {
           kind="currency"
           hint="What the books value a unit at. Stock movements are valued at this cost and reach the chart of accounts at this amount. Leave it empty and the movements cannot be valued."
         />
+        {belowCost ? (
+          <p role="status" className="m-0 flex items-start gap-1.5 text-xs font-semibold text-orange-ink">
+            <Icon name="AlertTriangle" size={14} className="mt-0.5 flex-shrink-0" />
+            {t('The sell price is below the cost price, so every sale of this part loses money. You can still save it if that is intended.')}
+          </p>
+        ) : null}
         <Field
           name="reorder"
           label="Reorder At"

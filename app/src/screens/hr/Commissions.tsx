@@ -184,7 +184,7 @@ export function CommissionRulesCard() {
 }
 
 function RulesTable({ rows }: { rows: readonly CommissionRule[] }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { role } = useSession()
   const toast = useToast()
   const client = useQueryClient()
@@ -208,7 +208,7 @@ function RulesTable({ rows }: { rows: readonly CommissionRule[] }) {
     } catch (cause) {
       toast.show({
         title: t('Could not change the rule'),
-        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'), rtl),
         error: true,
       })
     } finally {
@@ -291,7 +291,7 @@ function RulesTable({ rows }: { rows: readonly CommissionRule[] }) {
  *  A percentage is typed as a percentage and converted to basis points here;
  *  a fixed amount is typed in SAR and converted to halalas. */
 function CreateRule({ onClose }: { onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
 
@@ -350,7 +350,7 @@ function CreateRule({ onClose }: { onClose: () => void }) {
     } catch (cause) {
       toast.show({
         title: t('Could not add the rule'),
-        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'), rtl),
         error: true,
       })
     } finally {

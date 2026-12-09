@@ -1290,7 +1290,7 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Create, update and delete confirmations": "تأكيدات الإنشاء والتحديث والحذف",
   "Created": "أُنشئ",
   "Creating your account…": "جارٍ إنشاء حسابك…",
-  "Credit": "ائتمان",
+  "Credit": "دائن",
   "Creditor": "الدائن",
   "Critical/High": "حرج/عالي",
   "Cross-location performance overview": "نظرة عامة على الأداء عبر المواقع",

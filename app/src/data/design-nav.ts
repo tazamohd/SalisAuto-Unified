@@ -235,8 +235,23 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
     en: 'Parts & purchasing',
     ar: 'القطع والمشتريات',
     items: [
-      { key: 'inventory', en: 'Inventory', ar: 'المخزون', icon: 'Package', route: '/inventory', screen: 'Inventory' },
       {
+        /* The second tab is Inventory Management, where PartRequestsPanel
+         * (GL-05) approves and issues technicians' part requests. The screen
+         * existed but no sidebar link or tab reached it, so for the parts role
+         * a technician's request appeared on no screen they could open. */
+        key: 'inventory', en: 'Inventory', ar: 'المخزون', icon: 'Package', route: '/inventory', screen: 'Inventory',
+        tabs: [
+          tab('Stock', 'المخزون', '/inventory', 'Inventory'),
+          tab('Part requests', 'طلبات القطع', '/inventory-management', 'Inventory-Management'),
+        ],
+      },
+      {
+        /* The sidebar lands on the PO register (live audit, M10): it used to
+         * open `/purchase-order`, the new-order form, so following the one
+         * purchasing link dropped the reader onto a blank order instead of
+         * their orders. The form is still served at `/purchase-order` and
+         * opens from the register's «New purchase order» action. */
         key: 'purchasing', en: 'Purchasing & suppliers', ar: 'المشتريات والموردون', icon: 'ShoppingCart', route: '/purchase-orders', screen: 'Purchase-Orders',
         tabs: [
           tab('Purchase orders', 'أوامر الشراء', '/purchase-orders', 'Purchase-Orders'),
@@ -375,8 +390,8 @@ export const DESIGN_NAV: readonly DesignNavGroup[] = [
 /** Links whose route is the nearest existing screen rather than the one the
  *  design draws. Each still opens a real, working screen.
  *
- *  - `purchasing` — `/purchase-orders` stands in for a purchasing home over
- *    requisitions, orders and suppliers.
+ *  - `purchasing` — `/purchase-orders` (the PO register) stands in for a
+ *    purchasing home over requisitions, orders and suppliers.
  *  - `fleet` — `/fleet-management` is the fleet vehicle list; per-account
  *    terms and billing are its Contracts tab. */
 export const PENDING_ROUTES: readonly { key: DesignNavKey; route: string; wants: string }[] = [

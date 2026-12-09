@@ -41,7 +41,7 @@ type Dialog =
   | { kind: 'issue'; row: PartRequest }
 
 export function PartRequestsPanel() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can, user } = useSession()
   const queryClient = useQueryClient()
   const live = partRequestsApi !== null
@@ -108,7 +108,7 @@ export function PartRequestsPanel() {
       {approval.configured ? null : <NotConfiguredNotice title={t('Who approves part requests')} decision={approval.decision} />}
       {approve.isError ? (
         <p role="alert" className="m-0 text-[12.5px] font-medium text-salis-orange-ink">
-          {writeErrorMessage(approve.error, t('The request could not be approved.'))}
+          {writeErrorMessage(approve.error, t('The request could not be approved.'), t, rtl)}
         </p>
       ) : null}
 
@@ -182,7 +182,7 @@ export function PartRequestsPanel() {
           <Textarea id="pr-decline-note" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
           {decline.isError ? (
             <p role="alert" className="m-0 text-[12.5px] font-medium text-salis-orange-ink">
-              {writeErrorMessage(decline.error, t('The request could not be declined.'))}
+              {writeErrorMessage(decline.error, t('The request could not be declined.'), t, rtl)}
             </p>
           ) : null}
         </div>
@@ -218,7 +218,7 @@ export function PartRequestsPanel() {
           <p className="m-0 mt-1 text-[12px] text-muted">{t('Issuing books a stock-out movement and reduces on-hand stock.')}</p>
           {issue.isError ? (
             <p role="alert" className="m-0 text-[12.5px] font-medium text-salis-orange-ink">
-              {writeErrorMessage(issue.error, t('The part could not be issued.'))}
+              {writeErrorMessage(issue.error, t('The part could not be issued.'), t, rtl)}
             </p>
           ) : null}
         </div>

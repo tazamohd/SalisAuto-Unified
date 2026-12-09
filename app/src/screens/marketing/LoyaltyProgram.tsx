@@ -13,8 +13,9 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { fromHalalas, toHalalas } from '@/screens/finance/money'
-import { loyaltyApi, RepositoryError, type LoyaltySettingsView, type LoyaltySummary } from '@/data/repository'
+import { loyaltyApi, type LoyaltySettingsView, type LoyaltySummary } from '@/data/repository'
 import { ApiRequiredNotice, Note, Points } from './crm-loyalty-ui'
+import { refusalText } from '@/lib/refusal-text'
 
 const SETTINGS_KEY = ['crm-loyalty', 'settings'] as const
 const SUMMARY_KEY = ['crm-loyalty', 'summary'] as const
@@ -135,7 +136,7 @@ interface TierDraft {
 }
 
 function ProgramSettings({ settings }: { settings: LoyaltySettingsView }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
@@ -165,7 +166,7 @@ function ProgramSettings({ settings }: { settings: LoyaltySettingsView }) {
     } catch (cause) {
       toast.show({
         title: t('Could not save the loyalty program'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

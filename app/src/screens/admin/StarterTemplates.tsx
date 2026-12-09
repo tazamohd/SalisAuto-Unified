@@ -8,6 +8,7 @@ import { useToast } from '@/components/ui/Toast'
 import { useCreate, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { asPatch, refuseDemoWrite, repositoryMessage } from '../registry/writes'
+import { refusalText } from '@/lib/refusal-text'
 
 type Template = RowOf<'documentTemplates'>
 
@@ -70,7 +71,7 @@ export function StarterTemplates({ existing, ready = true, onAdded }: StarterTem
       toast.show({ title: t('Template added as a draft'), description: starter.name })
       onAdded?.(created)
     } catch (cause) {
-      const message = repositoryMessage(cause, t, rtl) ?? (cause instanceof Error ? cause.message : undefined)
+      const message = repositoryMessage(cause, t, rtl) ?? refusalText(cause, t, rtl)
       toast.show({ title: t('The template could not be added'), description: message, error: true })
     } finally {
       setAdding(null)

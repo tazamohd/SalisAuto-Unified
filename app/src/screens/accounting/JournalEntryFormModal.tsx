@@ -39,6 +39,7 @@ import { Modal } from '@/components/ui/Modal'
 import { Money } from '@/components/ui/Money'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { riyadhToday } from '@/lib/riyadhDate'
 import { fromHalalas } from '@/screens/finance/money'
 import {
   emptyLine,
@@ -55,8 +56,10 @@ import {
  *  the server refusing a twenty-first line is the check that matters. */
 const MAX_LINES = 20
 
+/** The default entry date is today on the workshop's calendar (Asia/Riyadh),
+ *  not the UTC date, which is still yesterday until 03:00 in Riyadh. */
 function todayIso(): string {
-  return new Date().toISOString().slice(0, 10)
+  return riyadhToday()
 }
 
 export function JournalEntryFormModal({

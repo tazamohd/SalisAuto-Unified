@@ -17,8 +17,10 @@ import {
 import { useToast } from '@/components/ui/Toast'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { refusalText } from '@/lib/refusal-text'
+import { riyadhToday } from '@/lib/riyadhDate'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { queryKeys } from '@/data/useCollection'
+import { dailyCloseRoot } from '@/data/repository/apis-daily-close'
 import { PAYMENT_METHOD_LABELS } from '@contract'
 import { isLive, RepositoryError } from '@/data/repository'
 import { PAYMENT_METHODS, newIdempotencyKey, recordPayment, type PaymentMethod } from './api'
@@ -143,7 +145,10 @@ export function useRecordPayment(invoice: PayableInvoice, initialMethod: Payment
           : '',
       method: initialMethod,
       reference: '',
-      paidOn: new Date().toISOString().slice(0, 10),
+      /* Riyadh's calendar date, not UTC's: the server bounds `paidOn` by
+       * Riyadh's today (`routes/payables.ts`), and the UTC date is still
+       * yesterday until 03:00 in Riyadh. */
+      paidOn: riyadhToday(),
       note: '',
     },
     async onSubmit(values) {
@@ -186,6 +191,9 @@ export function useRecordPayment(invoice: PayableInvoice, initialMethod: Payment
         for (const key of ['invoices', 'invoicePayments', 'receipts'] as const) {
           void client.invalidateQueries({ queryKey: queryKeys.all(key) })
         }
+        /* The payment row moves the day's takings: «Collected today» on the
+         * Invoices screen and the Daily Close read them (Vercel review, PR 316). */
+        void client.invalidateQueries({ queryKey: dailyCloseRoot })
         toast.show({
           title: t('Payment recorded'),
           description: t('The receipt has been raised against this invoice.'),

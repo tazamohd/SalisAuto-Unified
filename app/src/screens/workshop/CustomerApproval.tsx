@@ -17,6 +17,7 @@ import { useEntity, type RowOf } from '@/data/useCollection'
 import { useQuery } from '@tanstack/react-query'
 import { approvalLinks, estimateOtp, RepositoryError, type ApprovalLinkIssued } from '@/data/repository'
 import { useSession } from '@/providers/SessionProvider'
+import { refusalText } from '@/lib/refusal-text'
 import {
   fetchEstimateLines,
   isExternalDependency,
@@ -250,7 +251,7 @@ export function CustomerApproval() {
     try {
       setIssuedLink(await approvalLinks.issue(ref, { channel: deliveryChannel }))
     } catch (cause) {
-      setLinkMessage(cause instanceof RepositoryError ? cause.message : t('Could not send the approval link.'))
+      setLinkMessage(refusalText(cause, t, rtl))
     } finally {
       setSendingLink(false)
     }

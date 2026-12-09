@@ -15,6 +15,8 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { useSession } from '@/providers/SessionProvider'
 import { saveBlob } from './admin-shared'
 import { auditLogApi, isLive, type AuditLogEntry } from '@/data/repository'
+import { refusalText } from '@/lib/refusal-text'
+import { RepositoryError } from '@/data/repository'
 
 type FilterKey = 'all' | 'auth' | 'data' | 'system'
 
@@ -141,7 +143,7 @@ function groupByDay(entries: readonly AuditLogEntry[], language: Language): DayG
 }
 
 export function AuditLog() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const [filter, setFilter] = useState<FilterKey>('all')
   const [search, setSearch] = useState('')
@@ -164,7 +166,14 @@ export function AuditLog() {
     } catch (error) {
       toast.show({
         title: t('Could not export the audit log'),
-        description: error instanceof Error ? error.message : String(error),
+        // admin-settings test pins the thrown Error's own sentence; only a
+        // RepositoryError goes through the catalogue.
+        description:
+          error instanceof RepositoryError
+            ? refusalText(error, t, rtl)
+            : error instanceof Error
+              ? error.message
+              : refusalText(error, t, rtl),
         error: true,
       })
     } finally {

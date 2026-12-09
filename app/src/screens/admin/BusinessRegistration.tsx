@@ -11,6 +11,7 @@ import { ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { refusalText } from '@/lib/refusal-text'
 import {
   registrationApi,
   type NationalAddressValue,
@@ -19,7 +20,6 @@ import {
   type RegistrationValue,
   type VerificationStateValue,
 } from '@/data/repository/apis-registration'
-import { errorMessage } from './admin-shared'
 import {
   AUTHORIZATIONS,
   AddressFields,
@@ -70,7 +70,7 @@ import {
  *  function. Renders nothing without the live API: an invented "verified"
  *  badge is exactly what this screen exists to prevent. */
 export function BusinessRegistrationSection() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const registration = useQuery({
     queryKey: ['registration'],
@@ -96,7 +96,7 @@ export function BusinessRegistrationSection() {
       <Card className="p-6">
         <ErrorState
           title={t('Could not read the business registration')}
-          description={errorMessage(registration.error ?? form.error)}
+          description={refusalText(registration.error ?? form.error, t, rtl)}
           onRetry={() => {
             void registration.refetch()
             void form.refetch()
@@ -183,7 +183,7 @@ function RegistrationCard({
   form: RegistrationFormResponse
   canEdit: boolean
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const [open, setOpen] = useState(current === null)
@@ -344,10 +344,10 @@ function RegistrationCard({
         description: t('Every verification state goes back to the platform for review.'),
       })
     } catch (cause) {
-      setProblem(errorMessage(cause))
+      setProblem(refusalText(cause, t, rtl))
       toast.show({
         title: t('Could not submit the registration'),
-        description: errorMessage(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

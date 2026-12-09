@@ -42,6 +42,7 @@ import { Money, formatSar as formatRiyals } from '@/components/ui/Money'
 import { Tabs, Tab, TabList, TabPanel } from '@/components/ui/Tabs'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { SignaturePad } from '@/components/ui/SignaturePad'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
   publicEstimateApi,
@@ -102,7 +103,7 @@ type Outcome =
   | { kind: 'failed'; message: string }
 
 export function EstimateApproval() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [params] = useSearchParams()
   const token = params.get('token')
 
@@ -129,7 +130,7 @@ export function EstimateApproval() {
     mutationFn: async (body) => publicEstimateApi!.sign(token as string, body),
     onMutate: () => setOutcome({ kind: 'submitting' }),
     onSuccess: (result) => setOutcome({ kind: 'signed', result }),
-    onError: (error) => setOutcome({ kind: 'failed', message: error.message || t('Something went wrong.') }),
+    onError: (error) => setOutcome({ kind: 'failed', message: refusalText(error, t, rtl) }),
   })
 
   /* A partial selection is priced by the server (`/quote`), with the same
@@ -836,7 +837,7 @@ function DecisionGroup({
 /* ----------------------------------------------------- OTP flow */
 
 function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: string) => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [otp, setOtp] = useState<OtpState>({ kind: 'idle' })
   const [code, setCode] = useState('')
   /* The challenge the request opened. Verification names it: a code is bound
@@ -853,9 +854,9 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
     } catch (cause) {
       if (isExternalDependency(cause)) {
         const err = cause as RepositoryError
-        setOtp({ kind: 'unavailable', message: err.message })
+        setOtp({ kind: 'unavailable', message: refusalText(err, t, rtl) })
       } else {
-        const message = cause instanceof RepositoryError ? cause.message : t('Something went wrong.')
+        const message = refusalText(cause, t, rtl)
         setOtp({ kind: 'error', message })
       }
     }
@@ -873,7 +874,7 @@ function OtpFlow({ token, onReady }: { token: string; onReady: (challengeId: str
         setOtp({ kind: 'rejected', reason: 'reason' in res ? res.reason : t('The code did not match.') })
       }
     } catch (cause) {
-      const message = cause instanceof RepositoryError ? cause.message : t('Something went wrong.')
+      const message = refusalText(cause, t, rtl)
       setOtp({ kind: 'error', message })
     }
   }

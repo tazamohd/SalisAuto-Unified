@@ -34,6 +34,7 @@ import { parseSar } from '@/components/ui/Money'
 import { RepositoryError, useCreate, useDelete, useUpdate, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../../registry/writes'
+import { refusalText } from '@/lib/refusal-text'
 
 export type Member = RowOf<'partsNetworkMembers'>
 export type NetworkRequest = RowOf<'partsNetworkRequests'>
@@ -279,7 +280,7 @@ export function MemberFormModal({
   onClose: () => void
   existingRecord?: Member
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { confirm } = useModal()
   const create = useCreate('partsNetworkMembers')
@@ -311,7 +312,7 @@ export function MemberFormModal({
       } catch (cause) {
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        throw cause instanceof RepositoryError ? new Error(refusalText(cause, t, rtl)) : cause
       }
       toast.show({
         title: t(editing ? 'Member updated' : 'Member added'),
@@ -346,7 +347,7 @@ export function MemberFormModal({
     } catch (cause) {
       toast.show({
         title: t('Could not remove member'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
       return
@@ -508,6 +509,7 @@ const EMPTY_REQUEST: RequestFormValues = {
  *  framing, while the definition of what a request *is* lives in one place.
  *  `onDone` hears line 1's part name and how many lines were sent. */
 export function useRequestForm({ onDone }: { onDone: (partName: string, lineCount: number) => void }) {
+  const { t, rtl } = usePreferences()
   const create = useCreate('partsNetworkRequests')
   return {
     form: useZodForm({
@@ -519,7 +521,7 @@ export function useRequestForm({ onDone }: { onDone: (partName: string, lineCoun
         } catch (cause) {
           const attributed = serverFieldError(cause)
           if (attributed) throw attributed
-          throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+          throw cause instanceof RepositoryError ? new Error(refusalText(cause, t, rtl)) : cause
         }
         const lines = values.lines ?? []
         onDone(lines[0]?.partName ?? '', lines.length)
@@ -608,7 +610,7 @@ export function QuotationFormModal({
   request: NetworkRequest
   members: readonly Member[]
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const create = useCreate('partsNetworkQuotations')
   const requestId = rowId(request) ?? ''
@@ -633,7 +635,7 @@ export function QuotationFormModal({
       } catch (cause) {
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        throw cause instanceof RepositoryError ? new Error(refusalText(cause, t, rtl)) : cause
       }
       toast.show({ title: t('Quotation submitted'), description: request.partName })
       onClose()

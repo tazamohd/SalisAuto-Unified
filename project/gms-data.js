@@ -463,6 +463,11 @@ export const ROLES=[
 // module -> allowed actions per role. "" = no access (nav item hidden entirely)
 export const PERMS={
  dashboard:      {owner:"vx",manager:"vx",advisor:"v",technician:"v",qc:"v",parts:"v",accountant:"vx",hr:"v",frontdesk:"v",callcenter:"v",procurement:"v",superadmin:"vx",test:"vcedax"},
+ // Role-handoff audit (23 Nov 2026), mirrored from packages/contract/src/rbac.ts,
+ // which carries the reasoning: parts procurement vc->vce (receiving stock is
+ // procurement:e). Frontdesk keeps jobcards vc (the checkin->inspection
+ // carve-out carries the handoff); technician keeps scoped, redacted v on
+ // customers and estimates (P0-2).
  jobcards:       {owner:"vcedax",manager:"vcedax",advisor:"vcea",technician:"ve",qc:"va",parts:"v",accountant:"vx",frontdesk:"vc",callcenter:"v",customer:"v",superadmin:"v",test:"vcedax"},
  appointments:   {owner:"vcedax",manager:"vcedax",advisor:"vced",technician:"v",qc:"",parts:"",accountant:"",hr:"",frontdesk:"vced",callcenter:"vced",procurement:"",customer:"vc",superadmin:"v",test:"vcedax"},
  estimates:      {owner:"vcedax",manager:"vceax",advisor:"vce",technician:"v",qc:"",parts:"v",accountant:"vx",frontdesk:"v",callcenter:"v",customer:"v",superadmin:"v",test:"vcedax"},

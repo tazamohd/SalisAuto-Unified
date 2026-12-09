@@ -20,7 +20,7 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MAX_PAGE_SIZE, useCollection, useUpdate } from '@/data/useCollection'
-import { RepositoryError, type ServiceBayRow } from '@/data/repository'
+import { type ServiceBayRow } from '@/data/repository'
 import { rowId } from '../registry/writes'
 import {
   CalendarGrid,
@@ -34,6 +34,7 @@ import {
 } from './CalendarGrid'
 import { AppointmentForm } from './AppointmentForm'
 import { labelOfMinute, minuteOf, type Appointment } from './schedule'
+import { refusalText } from '@/lib/refusal-text'
 
 /** The appointment schedule — the Workshop Flow "Appointments calendar"
  *  board, over the real `appointments` collection.
@@ -161,7 +162,7 @@ export function AppointmentCalendar() {
     } catch (cause) {
       toast.show({
         title: t('Could not confirm the booking'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     }

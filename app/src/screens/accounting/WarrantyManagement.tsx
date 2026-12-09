@@ -22,6 +22,7 @@ import {
 } from '@/components/shell/MobileShell'
 import { repositoryMessage, rowId } from '../registry/writes'
 import { WarrantyFormModal } from './WarrantyFormModal'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Equipment warranties (BLK-004) — cover on the shop's own tools and fixed
  *  assets, never a customer's vehicle. Reads and writes `equipmentWarranties`
@@ -166,7 +167,7 @@ export function WarrantyManagement() {
       // `useUpdate` has already put the row back to the status the server holds.
       toast.show({
         title: t('Could not update warranty'),
-        description: repositoryMessage(cause, t, rtl) ?? String(cause),
+        description: repositoryMessage(cause, t, rtl) ?? refusalText(cause, t, rtl),
         error: true,
       })
       return

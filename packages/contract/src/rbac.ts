@@ -213,6 +213,22 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
    * module rather than gating it behind a narrower one. `supplier`/
    * `customer` stay blank: neither role has a notification feed. */
   'dashboard': { 'owner': 'vedx', 'superadmin': 'vedx', 'manager': 'vedx', 'advisor': 'ved', 'technician': 'ved', 'qc': 'ved', 'parts': 'ved', 'accountant': 'vedx', 'hr': 'ved', 'frontdesk': 'ved', 'callcenter': 'ved', 'procurement': 'ved', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  /* Role-handoff audit (23 Nov 2026), reconciled with main's P0/P1 pass,
+   * mirrored into `project/gms-data.js` and `app/src/data/generated/rbac.ts`:
+   *
+   *  - `procurement.parts` `vc` → `vce` (both fixes agreed; see the P1-5
+   *    comment above the procurement row below): receiving stock at the dock
+   *    is `procurement:e` and the warehouse is the role standing there.
+   *  - `jobcards.frontdesk` stays `vc`: reception completes the check-in it
+   *    opened through the `checkin → inspection` carve-out in
+   *    `server/src/routes/workshop.ts` (P1-5), which `jobcards:c` carries, so
+   *    the desk never needed the whole of `e` (bulk update, towing,
+   *    assignment).
+   *  - `customers.technician` and `estimates.technician` stay `v`: the
+   *    technician's reads are scoped to their assigned jobs and redacted on
+   *    the wire (P0-2 — no contact details, no spend, prices nulled;
+   *    `server/tests/technician-scope.test.ts` pins it), which keeps the
+   *    portal's screens working without exposing the books. */
   'jobcards': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'vcea', 'technician': 've', 'qc': 'va', 'parts': 'v', 'accountant': 'vx', 'hr': '', 'frontdesk': 'vc', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'v', 'test': 'vcedax' },
   'appointments': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'vced', 'technician': 'v', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'vced', 'callcenter': 'vced', 'procurement': '', 'supplier': '', 'customer': 'vc', 'test': 'vcedax' },
   'estimates': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vceax', 'advisor': 'vce', 'technician': 'v', 'qc': '', 'parts': 'v', 'accountant': 'vx', 'hr': '', 'frontdesk': 'v', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'v', 'test': 'vcedax' },

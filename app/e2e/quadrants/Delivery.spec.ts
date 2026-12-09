@@ -78,7 +78,10 @@ test.describe('Delivery — desktop', () => {
       // which nothing stores.
       await expect(boxes).toHaveCount(6)
       await expect(main).toContainText('0 / 6')
-      await boxes.first().check()
+      // The input is visually hidden behind its drawn tick box (Checklist.tsx),
+      // which takes the pointer; a person clicks the row's label, so does this.
+      await boxes.first().locator('xpath=ancestor::label[1]').click()
+      await expect(boxes.first()).toBeChecked()
       await expect(main).toContainText('1 / 6')
       await expectNoEndpointText(page)
     } finally {

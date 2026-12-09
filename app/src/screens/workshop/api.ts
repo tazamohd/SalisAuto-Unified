@@ -44,7 +44,15 @@ export function setWorkshopAccessTokenProvider(read: TokenReader): void {
 }
 
 interface ErrorBody {
-  error?: { code?: string; message?: string; field?: string; requestId?: string }
+  error?: {
+    code?: string
+    message?: string
+    field?: string
+    requestId?: string
+    /** Both languages of the refusal, when the server sent them (the odometer
+     *  rollback at check-in does, CC-04 / audit H3). */
+    messages?: { en: string; ar: string }
+  }
 }
 
 function errorFrom(body: unknown, status: number): RepositoryError {
@@ -52,7 +60,7 @@ function errorFrom(body: unknown, status: number): RepositoryError {
   return new RepositoryError(
     (envelope.error?.code as RepositoryError['code']) ?? 'internal',
     envelope.error?.message ?? `Request failed with status ${status}.`,
-    { field: envelope.error?.field, status, requestId: envelope.error?.requestId }
+    { field: envelope.error?.field, status, requestId: envelope.error?.requestId, messages: envelope.error?.messages }
   )
 }
 
@@ -118,17 +126,39 @@ async function get<TResult>(path: string): Promise<TResult> {
   return parsed as TResult
 }
 
+/** The check-in odometer capture a `checkin → inspection` transition carries
+ *  (CC-04, audit H3): the reading in whole km, and — only after the server
+ *  refused it as a rollback — the supervisor's override reason. */
+export interface TransitionOdometer {
+  km: number
+  overrideReason?: string
+}
+
 /** Moves a job card to the next stage.
  *
  *  `ref` is the ULID or the business code — the route accepts either. The
  *  returned row is the job card *as the server left it*, which is the only
- *  version worth putting back in the cache. */
+ *  version worth putting back in the cache.
+ *
+ *  `odometer` travels structured, not inside `reason`: the server runs the
+ *  rollback rule on it and writes the vehicle's history row in the same
+ *  transaction as the move (audit H3/B5). */
 export function transitionJob(
   ref: string,
   to: JobStage,
-  reason?: string
+  reason?: string,
+  odometer?: TransitionOdometer
 ): Promise<Record<string, unknown>> {
-  return post(`jobs/${encodeURIComponent(ref)}/transition`, reason ? { to, reason } : { to })
+  return post(`jobs/${encodeURIComponent(ref)}/transition`, {
+    to,
+    ...(reason ? { reason } : {}),
+    ...(odometer
+      ? {
+          odometerKm: odometer.km,
+          ...(odometer.overrideReason ? { odometerOverride: { reason: odometer.overrideReason } } : {}),
+        }
+      : {}),
+  })
 }
 
 /** The expected duration an assignment sets (CC-02): the minutes, and where
@@ -351,6 +381,12 @@ export interface EstimateLineRow {
 }
 
 export interface EstimateLineInput {
+  /** The existing line this one updates (`EstimateLineRow.id`), so the server
+   *  keeps that line's id across the full-replace save — a released inspection
+   *  finding's `estimateLineId` link stays live. Omitted on a new row; the
+   *  server mints a fresh id for it (and for any `_id` it does not recognise
+   *  as this estimate's own). */
+  _id?: string
   description: string
   descriptionAr?: string
   kind: 'part' | 'labour'
@@ -404,6 +440,14 @@ export function transitionFailureMessage(error: unknown, fallback: string): stri
   if (error instanceof RepositoryError) {
     if (error.code === 'unauthenticated') return 'Your session has ended. Sign in and try again.'
     if (error.code === 'network') return 'The server could not be reached. Nothing was saved.'
+    /* When the server sent the refusal in both languages, the reader's half is
+     * the API's own wording too (audit M1 — `message` alone is English-only).
+     * The document's direction answers for the session; the callers predate a
+     * `rtl` parameter. */
+    if (error.messages) {
+      const arabic = typeof document !== 'undefined' && document.documentElement.dir === 'rtl'
+      return arabic ? error.messages.ar : error.messages.en
+    }
     return error.message || fallback
   }
   return error instanceof Error && error.message ? error.message : fallback

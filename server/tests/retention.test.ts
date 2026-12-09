@@ -34,10 +34,13 @@ import {
 } from '@salis/contract'
 import { createDb, type DbHandle } from '../src/db/client'
 import {
+  appointments,
   auditLog,
   callLogs,
+  crmTasks,
   customers,
   invoices,
+  jobCards,
   leads,
   retentionErasures,
   retentionPolicies,
@@ -622,6 +625,12 @@ describe('the erasers', () => {
         branchId: SEED.mainBranchId,
         name: 'Noura Al-Qahtani',
         company: 'Qahtani Logistics',
+        /* Regression (0175_lead_contact): the lead's phone and email arrived
+         * after the eraser was written, and the first version kept them —
+         * an "anonymised" lead still carried the person's direct contact
+         * details, and the ledger entry excluded it from every later run. */
+        phone: '+966501234888',
+        email: 'noura@example.sa',
         source: 'website',
       }),
     )
@@ -642,13 +651,18 @@ describe('the erasers', () => {
     const snapshot = ledger.snapshot as Record<string, unknown>
     expect(snapshot.name).toBe('Noura Al-Qahtani')
     expect(snapshot.company).toBe('Qahtani Logistics')
+    expect(snapshot.phone).toBe('+966501234888')
+    expect(snapshot.email).toBe('noura@example.sa')
 
-    /* And the live row no longer carries them. */
+    /* And the live row no longer carries them — the phone and the email
+     * included, which the eraser missed when 0170 added the columns. */
     const [live] = await withTenant(admin.db, principal(), (tx) =>
       tx.select().from(leads).where(eq(leads.id, id)),
     )
     expect(live.name).toBe('Erased lead')
     expect(live.company).toBeNull()
+    expect(live.phone).toBeNull()
+    expect(live.email).toBeNull()
     /* Kept: the marketing figures, which identify nobody. */
     expect(live.source).toBe('website')
 
@@ -771,8 +785,33 @@ describe('the erasers', () => {
       }),
     )
     await ageRow('call_logs', id)
+    /* The follow-up task the call-log writer files names the caller in its
+     * title; the erasure must reach that copy too. */
+    const [call] = await withTenant(admin.db, principal(), (tx) =>
+      tx.select({ code: callLogs.code }).from(callLogs).where(eq(callLogs.id, id)),
+    )
+    const taskId = ulid()
+    await withTenant(admin.db, principal(), (tx) =>
+      tx.insert(crmTasks).values({
+        id: taskId,
+        orgId: SEED.orgId,
+        branchId: SEED.mainBranchId,
+        title: `Follow up Mona Al-Shehri · ${call.code}`,
+        type: 'call_follow_up',
+        dueDate: '2027-01-15',
+        priority: 'medium',
+        status: 'todo',
+      }),
+    )
 
     await runRetentionForOrg({ db: appDb.db, principal: principal(), trigger: 'manual' })
+
+    const [task] = await withTenant(admin.db, principal(), (tx) =>
+      tx.select().from(crmTasks).where(eq(crmTasks.id, taskId)),
+    )
+    expect(task.title).toBe(`Follow up · ${call.code}`)
+    expect(task.dueDate).toBe('2027-01-15')
+    expect(task.status).toBe('todo')
 
     const [row] = await withTenant(admin.db, principal(), (tx) =>
       tx.select().from(callLogs).where(eq(callLogs.id, id)),
@@ -784,6 +823,96 @@ describe('the erasers', () => {
     expect(row.durationSeconds).toBe(184)
     expect(row.disposition).toBe('answered')
     expect(row.agentName).toBe('Front desk')
+  })
+  /** A booking with the customer's note, and the job card it opened with the
+   *  note copied beside the complaint (0179), both aged past any cutoff. */
+  async function givenNotedBookingAndCard(note: string, complaint: string) {
+    const stamp = Date.now().toString().slice(-6)
+    const appointmentId = ulid()
+    const jobId = ulid()
+    await withTenant(admin.db, principal(), async (tx) => {
+      await tx.insert(appointments).values({
+        id: appointmentId,
+        orgId: SEED.orgId,
+        branchId: SEED.mainBranchId,
+        scheduledDate: '2015-03-01',
+        timeLabel: '09:00',
+        startMinute: 540,
+        durationMins: 60,
+        customerName: 'Huda Al-Qahtani',
+        vehicleLabel: 'Toyota Camry 2019',
+        plate: `NOTE${stamp}`,
+        serviceLabel: 'Brake inspection',
+        bay: 'Bay 1',
+        status: 'completed',
+        customerNote: note,
+      })
+      await tx.insert(jobCards).values({
+        id: jobId,
+        orgId: SEED.orgId,
+        branchId: SEED.mainBranchId,
+        code: `NOTE${stamp}`,
+        customerName: 'Huda Al-Qahtani',
+        vehicleLabel: 'Toyota Camry 2019',
+        service: 'repair',
+        appointmentId,
+        complaint,
+        customerNote: note,
+      })
+      await tx.execute(
+        sql`update appointments set created_at = now() - interval '10 years' where id = ${appointmentId}`,
+      )
+      await tx.execute(sql`update job_cards set created_at = now() - interval '10 years' where id = ${jobId}`)
+    })
+    return { appointmentId, jobId }
+  }
+
+  it('clears a booking’s note and its copy on the job card, and leaves the complaint alone', async () => {
+    await withTenant(admin.db, principal(), (tx) => tx.delete(retentionPolicies))
+    await givenActivePolicy('appointment_contact', 12, 'anonymise')
+
+    /* The note is free text the customer chose (0178), so it can name a
+     * person or carry a phone number — or be one common word. The copy is a
+     * column of its own (0179), cleared by the card's link to the booking:
+     * relabelling the booking cannot hide it, and the note cannot cut the
+     * workshop's own wording. */
+    /* The workshop's own words, which happen to contain the note. */
+    const { appointmentId, jobId } = await givenNotedBookingAndCard(
+      'brakes',
+      'Brake inspection\nFront brakes squeal; pads worn',
+    )
+    await withTenant(admin.db, principal(), (tx) =>
+      tx.update(appointments).set({ serviceLabel: 'Brake and disc inspection' }).where(eq(appointments.id, appointmentId)),
+    )
+
+    await runRetentionForOrg({ db: appDb.db, principal: principal(), trigger: 'manual' })
+
+    const [booking] = await withTenant(admin.db, principal(), (tx) =>
+      tx.select().from(appointments).where(eq(appointments.id, appointmentId)),
+    )
+    expect(booking.customerName).toBe('Erased customer')
+    expect(booking.customerNote).toBeNull()
+    const [job] = await withTenant(admin.db, principal(), (tx) =>
+      tx.select().from(jobCards).where(eq(jobCards.id, jobId)),
+    )
+    expect(job.customerNote, 'the copy on the card').toBeNull()
+    expect(job.complaint, 'the workshop’s record of the work').toBe('Brake inspection\nFront brakes squeal; pads worn')
+  })
+
+  it('clears the note on a job card when the card itself comes due', async () => {
+    await withTenant(admin.db, principal(), (tx) => tx.delete(retentionPolicies))
+    await givenActivePolicy('job_card_contact', 12, 'anonymise')
+
+    const { jobId } = await givenNotedBookingAndCard('Call Faisal on 0551234567', 'Brake inspection')
+
+    await runRetentionForOrg({ db: appDb.db, principal: principal(), trigger: 'manual' })
+
+    const [job] = await withTenant(admin.db, principal(), (tx) =>
+      tx.select().from(jobCards).where(eq(jobCards.id, jobId)),
+    )
+    expect(job.customerName).toBe('Erased customer')
+    expect(job.customerNote).toBeNull()
+    expect(job.complaint).toBe('Brake inspection')
   })
 })
 

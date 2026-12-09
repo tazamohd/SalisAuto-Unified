@@ -15,7 +15,7 @@ import { useInvoicesSummary } from '@/screens/accounting/useFinanceReports'
 import { fromHalalas } from '@/screens/finance/money'
 import { isoDate } from '@/screens/dashboard-metrics'
 import { isDone } from '@/screens/portals/portal-data'
-import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
+import { railIndexForJob, type JobRow } from '@/screens/workshop/stages'
 import { useBayBoard } from '@/screens/workshop-ops/useWorkshopOps'
 import { WORKSHOP_REPORT_KEY } from '@/screens/dashboard/role-counts'
 
@@ -262,10 +262,13 @@ export function PipelinePanel({ data, compact = false }: { data: MainDashboardDa
 }
 
 /** The board's status chip for a job card, read from its stage — the five
- *  tones the board draws, mapped onto the rail position. */
+ *  tones the board draws, mapped onto the rail position. A row with no
+ *  recorded stage is placed by its board status (`railIndexForJob`, SAL-08),
+ *  so an in-progress card reads «Repair» here as it does on its own rail —
+ *  never «Check-In» beside a job card that says «In Progress». */
 function StageChip({ job }: { job: JobRow }) {
   const { t } = usePreferences()
-  const index = railIndexFor(job.stage)
+  const index = railIndexForJob(job)
   const tone =
     index === 2
       ? 'bg-tint-orange text-salis-orange-ink'

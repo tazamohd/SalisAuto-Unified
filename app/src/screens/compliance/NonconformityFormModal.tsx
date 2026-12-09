@@ -8,6 +8,7 @@ import type { NonconformityRow } from '@/data/compliance-types'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../registry/writes'
 import { useRefreshReports } from './shared'
+import { refusalText } from '@/lib/refusal-text'
 
 const SEVERITY_OPTIONS = [
   { value: 'minor', label: 'Minor' },
@@ -90,7 +91,7 @@ export function NonconformityFormModal({
   onClose: () => void
   existingRecord?: NonconformityRow
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const refreshReports = useRefreshReports()
   const create = useCreate('qualityNonconformities')
@@ -122,7 +123,7 @@ export function NonconformityFormModal({
       } catch (cause) {
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        throw cause instanceof RepositoryError ? new Error(refusalText(cause, t, rtl)) : cause
       }
       await refreshReports()
       toast.show({ title: t(editing ? 'Nonconformity updated' : 'Nonconformity raised'), description: values.title })

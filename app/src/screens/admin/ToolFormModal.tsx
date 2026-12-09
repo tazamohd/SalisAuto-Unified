@@ -9,6 +9,7 @@ import { MAX_PAGE_SIZE, RepositoryError, useCollection, useCreate, useDelete, us
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../registry/writes'
+import { refusalText } from '@/lib/refusal-text'
 
 type Tool = RowOf<'workshopTools'>
 
@@ -121,7 +122,7 @@ function WarrantyField() {
  *  technician roster and the warranty from `equipmentWarranties` (shown only
  *  to a role that may read warranties) — a link, not a copy of its terms. */
 export function ToolFormModal({ open, onClose, existingRecord }: { open: boolean; onClose: () => void; existingRecord?: Tool }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { confirm } = useModal()
   const { can } = useSession()
@@ -163,7 +164,7 @@ export function ToolFormModal({ open, onClose, existingRecord }: { open: boolean
       } catch (cause) {
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        throw cause instanceof RepositoryError ? new Error(refusalText(cause, t, rtl)) : cause
       }
       toast.show({ title: (editing ? t('Tool updated') : t('Tool registered')), description: values.name })
       onClose()
@@ -192,7 +193,7 @@ export function ToolFormModal({ open, onClose, existingRecord }: { open: boolean
     try {
       await remove.mutateAsync({ id })
     } catch (cause) {
-      toast.show({ title: t('Delete failed'), description: cause instanceof RepositoryError ? cause.message : String(cause), error: true })
+      toast.show({ title: t('Delete failed'), description: refusalText(cause, t, rtl), error: true })
       return
     }
     onClose()

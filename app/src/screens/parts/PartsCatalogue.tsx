@@ -14,12 +14,12 @@ import { Select } from '@/components/ui/Select'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import {
   partsCatalogApi,
   repository,
-  RepositoryError,
   type PartCatalogReferenceView,
   type PartsCatalogArticleView,
   type PartsCatalogLookupView,
@@ -75,13 +75,6 @@ const SEARCH_TYPE_LABEL: Record<PartsCatalogSearchType, string> = {
 function useSay() {
   const { rtl } = usePreferences()
   return (message: { en: string; ar: string } | null | undefined) => (message ? (rtl ? message.ar : message.en) : '')
-}
-
-function refusalText(error: unknown, rtl: boolean): string {
-  if (error instanceof RepositoryError) {
-    return (rtl ? error.messages?.ar : error.messages?.en) ?? error.message
-  }
-  return error instanceof Error ? error.message : ''
 }
 
 function SourceBadge({ mock, cached }: { mock: boolean; cached: boolean }) {
@@ -246,7 +239,7 @@ function SearchPanel() {
 
       {result.isError ? (
         <Alert variant="warning" title={t('The catalogue did not answer')}>
-          {refusalText(result.error, rtl)}
+          {refusalText(result.error, t, rtl)}
         </Alert>
       ) : null}
 
@@ -358,12 +351,12 @@ function ReferencesPanel() {
       setFormError(null)
       void invalidate()
     },
-    onError: (error) => setFormError(refusalText(error, rtl)),
+    onError: (error) => setFormError(refusalText(error, t, rtl)),
   })
   const remove = useMutation({
     mutationFn: (referenceId: string) => partsCatalogApi!.removeReference(partId!, referenceId),
     onSuccess: () => void invalidate(),
-    onError: (error) => setFormError(refusalText(error, rtl)),
+    onError: (error) => setFormError(refusalText(error, t, rtl)),
   })
 
   const submit = (event: FormEvent) => {

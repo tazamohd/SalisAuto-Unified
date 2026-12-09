@@ -124,6 +124,11 @@ export function Modal({
   const descriptionId = useId()
 
   const shape = VARIANTS[variant]
+  /* Same contract as `title`: a plain-string `description` is an English
+   * source string and is translated here, so callers pass plain text (audit
+   * M1 — the job-card form's stage hint rendered raw English in Arabic). A
+   * ReactNode is the caller's own, already localized markup. */
+  const describedAs = typeof description === 'string' ? t(description) : description
   const resolvedLayout = layout ?? shape.layout
   const resolvedSheet = sheet ?? (resolvedLayout === 'centred' ? 'bottom' : 'full')
 
@@ -324,15 +329,15 @@ export function Modal({
               <h2 id={titleId} className="m-0 text-base font-bold text-salis-navy dark:text-heading">
                 {heading}
               </h2>
-              {description ? (
+              {describedAs ? (
                 <p id={descriptionId} className="m-0 text-sm text-muted">
-                  {description}
+                  {describedAs}
                 </p>
               ) : null}
             </>
-          ) : description ? (
+          ) : describedAs ? (
             <p id={descriptionId} className="text-[13px] text-muted">
-              {description}
+              {describedAs}
             </p>
           ) : null}
           {children}

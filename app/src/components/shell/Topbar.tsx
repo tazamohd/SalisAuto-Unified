@@ -95,8 +95,13 @@ function initials(name: string): string {
 /** How often the shell re-reads the approvals queue for its count. The shell
  *  stays mounted across navigation and the app does not refetch on window
  *  focus, and decisions are made on screens that do not invalidate this
- *  query, so without a poll the count would hold whatever it read first. */
-export const APPROVALS_POLL_MS = 60_000
+ *  query, so without a poll the count would hold whatever it read first.
+ *
+ *  Three minutes, up from one (live-audit B7, "approvals polled repeatedly"):
+ *  the badge is advisory — the inbox itself re-reads on open — and an
+ *  approval waiting two extra minutes for its badge costs less than a full
+ *  queue read per minute per open tab all day. */
+export const APPROVALS_POLL_MS = 180_000
 
 /** Items in the server's approvals queue the caller may decide — the same
  *  query the inbox runs. `0` without a live API: there is no queue to count. */
@@ -107,6 +112,9 @@ export function useApprovalsWaiting(): number {
     enabled: Boolean(approvals),
     retry: false,
     refetchInterval: APPROVALS_POLL_MS,
+    /* TanStack's default, stated because it is load-bearing here: a tab in
+     * the background does not keep polling the queue (live-audit B7). */
+    refetchIntervalInBackground: false,
   })
   return queue.data?.rows.filter((row) => row.approval.canApprove).length ?? 0
 }

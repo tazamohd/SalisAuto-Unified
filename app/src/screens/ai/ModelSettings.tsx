@@ -35,7 +35,7 @@ import { AiApiGap, AiLabel, aiErrorMessage } from './AiShared'
  *  The model itself is deployment configuration (`AI_MODEL`), shown read-only:
  *  an org can turn AI on or off, not point it at a different provider. */
 export function ModelSettings() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   /* Action-level RBAC (S3-3): `PUT` on the AI settings requires `aiadmin:e`
    * (`server/src/routes/ai.ts`). Without it the switches, the consent ticks
    * and the budget save are hidden — the read-only facts still render. */
@@ -74,7 +74,7 @@ export function ModelSettings() {
       setAcknowledged(false)
       toast.show({ title: t('AI settings saved') })
     },
-    onError: (error) => toast.show({ title: aiErrorMessage(error, t) }),
+    onError: (error) => toast.show({ title: aiErrorMessage(error, t, rtl) }),
   })
 
   const header = isMobile ? (
@@ -93,7 +93,7 @@ export function ModelSettings() {
   if (!aiApi) return wrap(<AiApiGap icon="SlidersHorizontal" />)
   if (settings.isLoading) return wrap(<Loading />)
   if (settings.isError || !settings.data) {
-    return wrap(<ErrorState onRetry={() => void settings.refetch()} description={aiErrorMessage(settings.error, t)} />)
+    return wrap(<ErrorState onRetry={() => void settings.refetch()} description={aiErrorMessage(settings.error, t, rtl)} />)
   }
 
   const s = settings.data
@@ -220,7 +220,7 @@ export function ModelSettings() {
 
       <Card className="flex flex-col gap-3 p-5">
         <h2 className="text-base font-semibold text-heading">{t('AI output log')}</h2>
-        {outputs.isError ? <Alert variant="warning">{aiErrorMessage(outputs.error, t)}</Alert> : null}
+        {outputs.isError ? <Alert variant="warning">{aiErrorMessage(outputs.error, t, rtl)}</Alert> : null}
         {(outputs.data?.data ?? []).length === 0 ? (
           <EmptyState icon="ScrollText" title={t('No AI outputs yet')} description={t('Every AI answer and explanation will be listed here.')} />
         ) : (

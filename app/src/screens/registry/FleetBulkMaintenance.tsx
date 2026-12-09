@@ -18,7 +18,8 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { labelOfMinute } from '../workshop/schedule'
-import { rowId } from './writes'
+import { repositoryMessage, rowId } from './writes'
+import { refusalText } from '@/lib/refusal-text'
 
 /** «صيانة جماعية · Bulk maintenance» (`FleetPlan{,.Mobile}.dc.html`): every
  *  vehicle the fleet owns, the next service each one is due for, and one
@@ -108,7 +109,7 @@ export function FleetBulkMaintenance({
    *  card as on the desktop board. */
   frame?: (content: ReactNode, action: ReactNode) => ReactNode
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const { confirm } = useModal()
@@ -213,7 +214,16 @@ export function FleetBulkMaintenance({
         })
         results.push({ plate: vehicle.plate, ok: true })
       } catch (cause) {
-        results.push({ plate: vehicle.plate, ok: false, message: cause instanceof Error ? cause.message : undefined })
+        /* The server's own sentence names *which* booking rule refused
+         * ("Bay 1 is taken at that time") — in the reader's language when it
+         * sent both, never replaced by a generic line. */
+        results.push({
+          plate: vehicle.plate,
+          ok: false,
+          message:
+            repositoryMessage(cause, t, rtl) ??
+            (cause instanceof Error ? cause.message : refusalText(cause, t, rtl)),
+        })
       }
     }
     setOutcomes(results)

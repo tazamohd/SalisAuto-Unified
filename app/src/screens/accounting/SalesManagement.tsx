@@ -21,10 +21,11 @@ import {
   MobileCardRow,
 } from '@/components/shell/MobileShell'
 import { useCollection, type RowOf } from '@/data/useCollection'
-import { RepositoryError, salesTargetsApi, type SalesTargetRow } from '@/data/repository'
+import { salesTargetsApi, type SalesTargetRow } from '@/data/repository'
 import { fromHalalas, invoiceMoney, toHalalas } from '@/screens/finance/money'
 import { useInvoicesSummary } from './useFinanceReports'
 import { useSalesTargets } from './useFinanceStatements'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Sales Management — invoices read live from `invoices`, with period totals
  *  from `GET /invoices/summary`, and the organization's sales targets from
@@ -209,7 +210,7 @@ export function SalesManagement() {
  *  achievement. Read-only when the build has no API; writable under the
  *  `invoices` grant the whole screen is shown under. */
 function SalesTargetsSection({ role }: { role: string }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const report = useSalesTargets()
@@ -233,7 +234,7 @@ function SalesTargetsSection({ role }: { role: string }) {
     } catch (cause) {
       toast.show({
         title: t('The target was not removed'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -340,7 +341,7 @@ function SalesTargetsSection({ role }: { role: string }) {
 }
 
 function NewTargetModal({ onClose }: { onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const [periodStart, setPeriodStart] = useState('')
@@ -369,7 +370,7 @@ function NewTargetModal({ onClose }: { onClose: () => void }) {
       toast.show({ title: t('Target recorded'), description: row.code })
       onClose()
     } catch (cause) {
-      setError(cause instanceof RepositoryError ? cause.message : String(cause))
+      setError(refusalText(cause, t, rtl))
     } finally {
       setSaving(false)
     }

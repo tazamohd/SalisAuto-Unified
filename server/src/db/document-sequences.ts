@@ -16,7 +16,7 @@
  *        the code. CN (credit notes, S3-T4) is allocated at draft creation,
  *        as INV is, so a cancelled draft leaves a gap in the CN series;
  *        Batch 6 may move allocation to issue if ZATCA requires it.
- *    EST-, PO-, REQ-, INS-CLM-, NWM-, NRQ-, NQT-, NOR-, BUD-NNNN   never reset: the
+ *    EST-, PO-, REQ-, INS-CLM-, NWM-, NRQ-, NQT-, NOR-, BUD-, JC-NNNN   never reset: the
  *        format carries no year, and adding one would change visible codes.
  *    NNNN is zero-padded to four digits and widens naturally past 9999.
  *
@@ -147,6 +147,11 @@ export type SequencePrefix =
    * revenue goal per period; the counter's row lock serialises concurrent
    * creates so the second does not collide on sales_targets_org_code_idx. */
   | 'TGT'
+  /* Job cards, JC-NNNN, never reset (live audit M6/B4, drizzle/0172). Was
+   * random eight-hex (`A3F8B2C1`) — the one display code on the floor that
+   * read as a hash fragment beside INV-/EST-/PO- numbers. Cards opened before
+   * the sequence keep their hex codes; only new cards are numbered. */
+  | 'JC'
 
 /** The doc_type of the invoice hash-chain head row. Not a code prefix. */
 const INVOICE_CHAIN = 'INV-CHAIN'

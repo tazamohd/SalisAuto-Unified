@@ -8,7 +8,7 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-09
 
 287 tables. 276 are tenant-scoped (carry `org_id`) and 285 have row-level security enabled and forced.
 
@@ -38,8 +38,8 @@
 | ENT-FLEET-CONTRACT-VERSION-TIERS | `fleet_contract_version_tiers` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-FLEET-SLA-TARGETS | `fleet_sla_targets` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-FLEET-CONTRACT-VERSION-DECISIONS | `fleet_contract_version_decisions` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-CUSTOMERS | `customers` | 20 | yes | yes | yes | yes | yes | yes | 1 | 8 |
-| ENT-VEHICLES | `vehicles` | 24 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-CUSTOMERS | `customers` | 23 | yes | yes | yes | yes | yes | yes | 1 | 8 |
+| ENT-VEHICLES | `vehicles` | 25 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-VEHICLE-PARTIES | `vehicle_parties` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VEHICLE-HISTORY-SHARES | `vehicle_history_shares` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DRIVERS | `drivers` | 21 | yes | yes | yes | yes | yes | yes | — | 8 |
@@ -50,8 +50,8 @@
 | ENT-MAINTENANCE-TEMPLATES | `maintenance_templates` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VEHICLE-MAINTENANCE-SCHEDULES | `vehicle_maintenance_schedules` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SERVICES | `services` | 11 | yes | yes | yes | yes | yes | yes | — | 3 |
-| ENT-JOB-CARDS | `job_cards` | 36 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-APPOINTMENTS | `appointments` | 29 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-JOB-CARDS | `job_cards` | 37 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-APPOINTMENTS | `appointments` | 30 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-APPOINTMENT-SERIES | `appointment_series` | 31 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-APPOINTMENT-SERIES-EXCEPTIONS | `appointment_series_exceptions` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ESTIMATES | `estimates` | 29 | yes | yes | yes | yes | yes | yes | 4 | 3 |
@@ -79,10 +79,10 @@
 | ENT-DEBIT-NOTES | `debit_notes` | 42 | yes | yes | yes | yes | yes | yes | 7 | 0 |
 | ENT-DEBIT-NOTE-LINES | `debit_note_lines` | 19 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-DEBIT-NOTE-PAYMENTS | `debit_note_payments` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
-| ENT-PARTS | `parts` | 19 | yes | yes | yes | yes | yes | yes | 2 | 8 |
+| ENT-PARTS | `parts` | 20 | yes | yes | yes | yes | yes | yes | 2 | 8 |
 | ENT-INVENTORY-MOVEMENTS | `inventory_movements` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PART-BRANCH-STOCK | `part_branch_stock` | 5 | yes | yes | no | no | no | yes | — | 0 |
-| ENT-SUPPLIERS | `suppliers` | 17 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-SUPPLIERS | `suppliers` | 19 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-REQUISITIONS | `requisitions` | 20 | yes | yes | yes | yes | yes | yes | 1 | 3 |
 | ENT-REQUISITION-LINES | `requisition_lines` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PURCHASE-ORDERS | `purchase_orders` | 24 | yes | yes | yes | yes | yes | yes | 3 | 0 |
@@ -90,7 +90,7 @@
 | ENT-REORDER-RULES | `reorder_rules` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-TECHNICIANS | `technicians` | 14 | yes | yes | yes | yes | yes | yes | — | 3 |
 | ENT-DEPARTMENTS | `departments` | 15 | yes | yes | yes | yes | yes | yes | — | 8 |
-| ENT-LEADS | `leads` | 17 | yes | yes | yes | yes | yes | yes | 1 | 8 |
+| ENT-LEADS | `leads` | 19 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-OPPORTUNITIES | `opportunities` | 16 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-CAMPAIGNS | `campaigns` | 22 | yes | yes | yes | yes | yes | yes | 2 | 8 |
 | ENT-SEGMENTS | `segments` | 15 | yes | yes | yes | yes | yes | yes | — | 3 |
@@ -134,7 +134,7 @@
 | ENT-PARTS-NETWORK-REQUEST-LINES | `parts_network_request_lines` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PARTS-NETWORK-QUOTATION-LINES | `parts_network_quotation_lines` | 13 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PARTS-NETWORK-ORDER-LINES | `parts_network_order_lines` | 16 | yes | yes | yes | yes | yes | yes | 2 | 0 |
-| ENT-EMPLOYEES | `employees` | 18 | yes | yes | yes | yes | yes | yes | 1 | 8 |
+| ENT-EMPLOYEES | `employees` | 23 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-PAYROLL-RUNS | `payroll_runs` | 17 | yes | yes | yes | yes | yes | yes | 4 | 0 |
 | ENT-PAYROLL-LINES | `payroll_lines` | 16 | yes | yes | yes | yes | yes | yes | 4 | 0 |
 | ENT-TIMESHEETS | `timesheets` | 16 | yes | yes | yes | yes | yes | yes | — | 8 |

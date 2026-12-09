@@ -15,6 +15,7 @@ import { useToast } from '@/components/ui/Toast'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
   procurementInsights,
@@ -116,7 +117,7 @@ export function RuleFormModal({
   existing?: ReorderStatusRow
   onSaved: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { confirm } = useModal()
   const create = useCreate('reorderRules')
@@ -165,7 +166,7 @@ export function RuleFormModal({
       } catch (cause) {
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        throw cause instanceof RepositoryError ? new Error(refusalText(cause, t, rtl)) : cause
       }
       toast.show({ title: t(editing ? 'Reorder rule updated' : 'Reorder rule added') })
       onSaved()
@@ -196,7 +197,7 @@ export function RuleFormModal({
     } catch (cause) {
       toast.show({
         title: t('Could not remove the rule'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
       return
@@ -265,7 +266,7 @@ export function RuleFormModal({
 /* ---------------------------------------------------------------- the screen */
 
 export function AutomatedReordering() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
@@ -301,7 +302,7 @@ export function AutomatedReordering() {
     onError(cause) {
       toast.show({
         title: t('Could not run the reorder check'),
-        description: cause instanceof Error ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     },
@@ -317,7 +318,7 @@ export function AutomatedReordering() {
     } catch (cause) {
       toast.show({
         title: t('Could not change the rule'),
-        description: cause instanceof Error ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
       return

@@ -16,6 +16,8 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { scanGatePass } from './gate-pass-api'
+import { RepositoryError } from '@/data/repository'
+import { refusalMessage } from '@/screens/accounting/AccountFormModal'
 
 type Pass = RowOf<'gatePasses'>
 
@@ -35,7 +37,7 @@ type Pass = RowOf<'gatePasses'>
  *  in between can edit it.
  */
 export function GatePass() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   /* Action-level RBAC (S3-3): issuing and spending a pass are `jobcards:e` on
    * the server. The scanner is hidden, not disabled, from a role without it. */
   const { can } = useSession()
@@ -68,7 +70,15 @@ export function GatePass() {
     } catch (error) {
       toast.show({
         title: t('The pass was not accepted'),
-        description: error instanceof Error ? error.message : t('Unknown error'),
+        /* The scan refusal keeps the server's own sentence — "already
+         * used", "expired" — in the reader's language when it sent both
+         * (gate-pass.test.tsx pins the sentence). */
+        description:
+          error instanceof RepositoryError
+            ? refusalMessage(error, rtl)
+            : error instanceof Error
+              ? error.message
+              : t('Unknown error'),
         error: true,
       })
     } finally {

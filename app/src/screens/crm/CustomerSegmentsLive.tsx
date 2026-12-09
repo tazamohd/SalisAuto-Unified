@@ -15,7 +15,6 @@ import { Select } from '@/components/ui/Select'
 import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import {
-  RepositoryError,
   segmentsApi,
   type SegmentChannel,
   type SegmentCriteria,
@@ -25,12 +24,11 @@ import {
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { zodIssueMessage } from '@/lib/errorMessage'
+import { refusalText } from '@/lib/refusal-text'
 
 const KEY = ['customer-segments'] as const
 const CHANNELS: readonly SegmentChannel[] = ['sms', 'whatsapp', 'email']
 const CHANNEL_LABEL: Record<SegmentChannel, string> = { sms: 'SMS', whatsapp: 'WhatsApp', email: 'Email' }
-
-const messageOf = (cause: unknown): string => (cause instanceof RepositoryError ? cause.message : String(cause))
 
 /** Customer segments (V5-SEG).
  *
@@ -71,7 +69,7 @@ export function CustomerSegmentsLive() {
       toast.show({ title: t('Segment recounted'), description: view.name })
       void qc.invalidateQueries({ queryKey: KEY })
     },
-    onError: (cause) => toast.show({ title: t('Could not recount'), description: messageOf(cause), error: true }),
+    onError: (cause) => toast.show({ title: t('Could not recount'), description: refusalText(cause, t, rtl), error: true }),
   })
 
   const remove = async (segment: SegmentView) => {
@@ -89,7 +87,7 @@ export function CustomerSegmentsLive() {
       toast.show({ title: t('Segment deleted'), description: segment.name })
       void qc.invalidateQueries({ queryKey: KEY })
     } catch (cause) {
-      toast.show({ title: t('Delete failed'), description: messageOf(cause), error: true })
+      toast.show({ title: t('Delete failed'), description: refusalText(cause, t, rtl), error: true })
     }
   }
 
@@ -181,7 +179,7 @@ export function CustomerSegmentsLive() {
       <>
         {header}
         <Card className="p-6">
-          <ErrorState description={messageOf(list.error)} onRetry={() => void list.refetch()} />
+          <ErrorState description={refusalText(list.error, t, rtl)} onRetry={() => void list.refetch()} />
         </Card>
       </>
     )
@@ -330,7 +328,7 @@ function SegmentEditor({
   onClose: () => void
   onSaved: () => void
 }) {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const toast = useToast()
   const [draft, setDraft] = useState<Draft>(EMPTY)
   const [problem, setProblem] = useState<string | null>(null)
@@ -368,7 +366,7 @@ function SegmentEditor({
     try {
       setPreview(await segmentsApi!.preview(checked.data))
     } catch (cause) {
-      setProblem(messageOf(cause))
+      setProblem(refusalText(cause, t, rtl))
     } finally {
       setBusy(null)
     }
@@ -389,7 +387,7 @@ function SegmentEditor({
       toast.show({ title: editing ? t('Segment updated') : t('Segment created'), description: body.name })
       onSaved()
     } catch (cause) {
-      setProblem(messageOf(cause))
+      setProblem(refusalText(cause, t, rtl))
     } finally {
       setBusy(null)
     }
@@ -537,7 +535,7 @@ function MembersModal({ segment, onClose }: { segment: SegmentView | null; onClo
         description: `${audience.consented} / ${audience.matched}${audience.truncated ? ` — ${t('list was cut at the limit')}` : ''}`,
       })
     } catch (cause) {
-      toast.show({ title: t('Export failed'), description: messageOf(cause), error: true })
+      toast.show({ title: t('Export failed'), description: refusalText(cause, t, rtl), error: true })
     } finally {
       setExporting(null)
     }
@@ -578,7 +576,7 @@ function MembersModal({ segment, onClose }: { segment: SegmentView | null; onClo
             </div>
           </div>
         ) : null}
-        {members.isError ? <ErrorState description={messageOf(members.error)} onRetry={() => void members.refetch()} /> : null}
+        {members.isError ? <ErrorState description={refusalText(members.error, t, rtl)} onRetry={() => void members.refetch()} /> : null}
         <DataTable
           caption="Segment members"
           columns={[

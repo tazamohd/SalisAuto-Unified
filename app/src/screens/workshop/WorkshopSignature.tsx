@@ -17,6 +17,7 @@ import { uploadDeliverySignature } from './delivery-api'
 import { useJobStage } from './useJobStage'
 import { StageNotice } from './StageNotice'
 import { InfoField, StageActions, StageHeader, StagePanel } from './StageFrame'
+import { refusalText } from '@/lib/refusal-text'
 
 /** The live invoice row carries the total the server computed (F-029); the
  *  fixture row carries only the pre-formatted `amount`. */
@@ -35,7 +36,7 @@ type Invoice = RowOf<'invoices'> & { _id?: string; totalHalalas?: number }
  *  customer, vehicle and service come from `jobs`, and the total from the
  *  invoice raised for this job card, same as `WorkshopDelivery` reads it. */
 export function WorkshopSignature() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const navigate = useNavigate()
@@ -97,7 +98,7 @@ export function WorkshopSignature() {
         navigate(`/workshop-delivery?id=${encodeURIComponent(jobId)}`)
         return
       }
-      const message = cause instanceof RepositoryError ? cause.message : t('The signature could not be saved.')
+      const message = refusalText(cause, t, rtl)
       toast.show({ title: t('Signature not saved'), description: message, error: true })
     } finally {
       setSubmitting(false)

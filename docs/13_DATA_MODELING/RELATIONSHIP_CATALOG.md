@@ -920,6 +920,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `parts_network_requests` | `member_id` |
 | `parts_network_quotations` | `member_id` |
 | `parts_network_orders` | `member_id` |
+| `employees` | `national_id` |
 | `portal_messages` | `feedback_id` |
 | `portal_messages` | `author_user_id` |
 | `calibration_records` | `equipment_id` |

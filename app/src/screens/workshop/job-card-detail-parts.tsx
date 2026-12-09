@@ -587,7 +587,7 @@ export function ActivityCard({
           title={t('No activity yet')}
           description={
             history === null
-              ? t('Who moved this job card and why is read from the live API; this build has none.')
+              ? t('Who moved this job card and why is recorded on the workshop server; this build is not connected to it.')
               : t('No recorded activity on this job card yet.')
           }
         />

@@ -7,6 +7,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Money } from '@/components/ui/Money'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Search } from '@/components/ui/Search'
 import { MobileCardHeader, MobileCardRow, MobileFilterPills, MobilePageHeader } from '@/components/shell/MobileShell'
@@ -204,7 +205,7 @@ const KPI_NOTES: Record<string, string> = {
 }
 
 export function TechnicianLeaderboards() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const [search, setSearch] = useState('')
   /* Eleven columns are eleven labelled rows on a phone card, so one
@@ -431,7 +432,7 @@ export function TechnicianLeaderboards() {
         <Card>
           <ErrorState
             title={t('Could not load the leaderboard')}
-            description={error.message}
+            description={refusalText(error, t, rtl)}
             onRetry={() => (live ? report.refetch() : jobs.refetch())}
           />
         </Card>

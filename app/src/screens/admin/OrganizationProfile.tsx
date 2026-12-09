@@ -9,7 +9,7 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { organizationProfile, type OrgTaxProfile } from '@/data/repository'
-import { errorMessage } from './admin-shared'
+import { refusalText } from '@/lib/refusal-text'
 
 /** The organization's legal profile — name, Arabic name, VAT and CR numbers —
  *  recorded through `PATCH /organization` (BLK-013 wave 2, pack AH), mounted
@@ -22,7 +22,7 @@ import { errorMessage } from './admin-shared'
  *  VAT rate is shown read-only: it is deployment configuration, the same value
  *  the invoice pricing rule applies. Renders nothing without the live API. */
 export function OrganizationProfileSection() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const profile = useQuery<OrgTaxProfile>({
     queryKey: ['organization'],
@@ -34,13 +34,13 @@ export function OrganizationProfileSection() {
     return <Card className="p-6"><Loading label={t('Reading the organization profile…')} /></Card>
   }
   if (profile.error || !profile.data) {
-    return <Card className="p-6"><ErrorState title={t('Could not read the organization profile')} description={errorMessage(profile.error)} onRetry={() => void profile.refetch()} /></Card>
+    return <Card className="p-6"><ErrorState title={t('Could not read the organization profile')} description={refusalText(profile.error, t, rtl)} onRetry={() => void profile.refetch()} /></Card>
   }
   return <ProfileCard key={profile.data.name + (profile.data.vatNumber ?? '')} profile={profile.data} canEdit={can('admin', 'e')} />
 }
 
 function ProfileCard({ profile, canEdit }: { profile: OrgTaxProfile; canEdit: boolean }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const [name, setName] = useState(profile.name)
@@ -67,8 +67,8 @@ function ProfileCard({ profile, canEdit }: { profile: OrgTaxProfile; canEdit: bo
       await client.invalidateQueries({ queryKey: ['organization'] })
       toast.show({ title: t('Organization profile saved') })
     } catch (cause) {
-      setProblem(errorMessage(cause))
-      toast.show({ title: t('Could not save the organization profile'), description: errorMessage(cause), error: true })
+      setProblem(refusalText(cause, t, rtl))
+      toast.show({ title: t('Could not save the organization profile'), description: refusalText(cause, t, rtl), error: true })
     } finally {
       setSaving(false)
     }

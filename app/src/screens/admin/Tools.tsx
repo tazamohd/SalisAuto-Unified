@@ -15,7 +15,6 @@ import { ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import {
   adminRemainderApi,
-  RepositoryError,
   type WorkshopToolLateReturns,
   type WorkshopToolMaintenanceDue,
   type WorkshopToolSummary,
@@ -26,6 +25,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { rowId } from '../registry/writes'
 import { TOOL_CATEGORY_OPTIONS, ToolFormModal, useTechnicianOptions } from './ToolFormModal'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Tools (BLK-013). Was an honest gap about nine "system tools" with no
  *  backend; the capability's own spec (`232-Tools.png`, "Tools Management —
@@ -122,7 +122,7 @@ async function refreshTools(client: ReturnType<typeof useQueryClient>) {
 }
 
 function CheckoutModal({ tool, onClose }: { tool: Tool | null; onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const mayReadRoster = can('technicians', 'v')
   const toast = useToast()
@@ -166,7 +166,7 @@ function CheckoutModal({ tool, onClose }: { tool: Tool | null; onClose: () => vo
       setPending(false)
       close()
     } catch (cause) {
-      setProblem(cause instanceof RepositoryError ? cause.message : String(cause))
+      setProblem(refusalText(cause, t, rtl))
       setPending(false)
     }
   }
@@ -244,7 +244,7 @@ function CheckoutModal({ tool, onClose }: { tool: Tool | null; onClose: () => vo
  *  no status and hands nothing over. The decision belongs to whoever holds the
  *  approve letter, in the queue below. */
 function RequestModal({ tool, onClose }: { tool: Tool | null; onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const mayReadRoster = can('technicians', 'v')
   const toast = useToast()
@@ -292,7 +292,7 @@ function RequestModal({ tool, onClose }: { tool: Tool | null; onClose: () => voi
       setPending(false)
       close()
     } catch (cause) {
-      setProblem(cause instanceof RepositoryError ? cause.message : String(cause))
+      setProblem(refusalText(cause, t, rtl))
       setPending(false)
     }
   }
@@ -351,7 +351,7 @@ function RequestModal({ tool, onClose }: { tool: Tool | null; onClose: () => voi
  *  the history. `Calibration due` is left alone: a certificate from outside is
  *  a different fact from work the shop did. */
 function ServiceModal({ tool, onClose }: { tool: Tool | null; onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const ids = { on: useId(), interval: useId(), next: useId(), note: useId() }
@@ -394,7 +394,7 @@ function ServiceModal({ tool, onClose }: { tool: Tool | null; onClose: () => voi
       setPending(false)
       close()
     } catch (cause) {
-      setProblem(cause instanceof RepositoryError ? cause.message : String(cause))
+      setProblem(refusalText(cause, t, rtl))
       setPending(false)
     }
   }
@@ -518,7 +518,7 @@ function CheckoutLog() {
  *  cancel are routes, because the status and the decision columns move
  *  together or the record is not an approval record. */
 function RequestQueue() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const mayDecide = can('inventory', 'a')
   const toast = useToast()
@@ -540,7 +540,7 @@ function RequestQueue() {
     } catch (cause) {
       toast.show({
         title: t('The decision was not recorded'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     }

@@ -11,7 +11,6 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useCreate, useUpdate } from '@/data/useCollection'
 import {
-  RepositoryError,
   isLive,
   towingApi,
   type TowRequestRow,
@@ -20,6 +19,7 @@ import {
 } from '@/data/repository'
 import { EndpointLabel, OpsNote, shortDateTime } from './ops-notes'
 import { TowActions, TowRequestForm, TowStatusBadge, type TowRequestInput } from './towing-shared'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Towing Assistance (BLK-013) — roadside recovery requests and their
  *  dispatch. Showed an honest `GapCard` naming a `towingAssistance` collection
@@ -34,7 +34,7 @@ import { TowActions, TowRequestForm, TowStatusBadge, type TowRequestInput } from
  *  there is no live truck tracking. Writes need the API, so a fixture build
  *  shows the rows it has and says why it cannot add any. */
 export function TowingAssistance() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
@@ -68,7 +68,7 @@ export function TowingAssistance() {
         onError: (cause) =>
           toast.show({
             title: t('Could not update the tow request'),
-            description: cause instanceof RepositoryError ? cause.message : String(cause),
+            description: refusalText(cause, t, rtl),
             error: true,
           }),
       },

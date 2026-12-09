@@ -28,7 +28,7 @@ let env: Env
 const TECH_USER = '01JINSPECTFINDINGTECH0001'
 const OTHER_TECH_USER = '01JINSPECTFINDINGTECH0002'
 const ADVISOR = '01JINSPECTFINDINGADVISOR01'
-const FRONTDESK = '01JINSPECTFINDINGDESK0001'
+const CALLCENTER = '01JINSPECTFINDINGDESK0001'
 const SUPERVISOR = '01JINSPECTFINDINGSUPV0001'
 
 let ahmedCustomerId = ''
@@ -208,12 +208,14 @@ describe('creating a finding', () => {
     expect(response.statusCode).toBe(404)
   })
 
-  it("refuses a role that holds create but not edit on job cards", async () => {
-    /* frontdesk is `vc` on jobcards — creates a job card at check-in, cannot
-     * edit one — so it must not be able to record a finding either. */
+  it("refuses a role that reads job cards but holds no edit", async () => {
+    /* callcenter is `v` on jobcards — it reads a card, it never edits one —
+     * so it must not be able to record a finding. (frontdesk was this file's
+     * no-edit case until the role-handoff audit of 23 Nov 2026 granted it
+     * `jobcards:e` so reception can complete check-in.) */
     const jobId = await freshJobForTech('DVHC-CREATE-4', TECH_USER)
-    const frontdesk = await token('frontdesk', FRONTDESK)
-    const response = await post(`/job-cards/${jobId}/inspection-findings`, frontdesk, {
+    const callcenter = await token('callcenter', CALLCENTER)
+    const response = await post(`/job-cards/${jobId}/inspection-findings`, callcenter, {
       category: 'Body & Interior',
       item: 'Windshield chips',
     })

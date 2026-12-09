@@ -125,7 +125,7 @@ describe('bespoke proof: appointment job-card opening', () => {
       vehicleLabel: 'Proof VIN-less 1',
       serviceLabel: 'Proof service',
       plate: 'PRF 001',
-      scheduledDate: '2026-10-20',
+      scheduledDate: '2033-10-20',
       timeLabel: '9:00 AM',
       startMinute: 540,
       bay: 'B7',

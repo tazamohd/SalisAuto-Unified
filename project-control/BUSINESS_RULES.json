@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16",
+  "generatedAt": "2026-11-29",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 138,
-    "guards": 27,
+    "rules": 139,
+    "guards": 28,
     "calculations": 3,
     "constants": 22
   },
@@ -644,6 +644,20 @@
         "A credited quantity must be greater than zero.",
         "${what} has already been credited in full.",
         "${what} has ${milliToText(remaining)} left to credit; ${milliToText(requested)} was requested."
+      ],
+      "enforcedIn": "packages/contract/src/rules/money.ts",
+      "evidence": "packages/contract/src/rules/money.ts"
+    },
+    {
+      "id": "BR-MONEY-checkDiscountEntry",
+      "name": "checkDiscountEntry",
+      "domain": "money",
+      "kind": "GUARD",
+      "statement": "`0 ≤ discount ≤ subtotal`, for a discount a person typed (audit M3/B6). `computeInvoiceTotals` still clamps, deliberately: a *derived* discount may legitimately exceed the subtotal (a fixed-value promotion code worth more than the document, a kept discount after lines shrink — see the estimate PATCH), and there clamping is the stated behaviour. But a figure typed at a form that is larger than the document is a mistake, and silently clamping it bills a number nobody entered. The route that accepts a typed `discountHalalas` calls this before computing and refuses with 422.",
+      "section": "§Money, as pure functions",
+      "messages": [
+        "A discount cannot be negative.",
+        "A discount cannot be more than the subtotal."
       ],
       "enforcedIn": "packages/contract/src/rules/money.ts",
       "evidence": "packages/contract/src/rules/money.ts"

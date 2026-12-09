@@ -55,6 +55,19 @@ describe.each(STAGES)('$name', ({ Screen, action }) => {
     expect(screen.getByRole('link', { name: 'Open the floor board' })).toHaveAttribute('href', '/floor-board')
     expect(screen.getByRole('button', { name: action })).toBeDisabled()
   })
+
+  it('opened with no job card, offers a picker into this same screen and a new-card path (audit H9)', async () => {
+    renderWithProviders(<Screen />, { route: '/x', role: 'owner' })
+    await screen.findByText('No job card chosen')
+    // Each open card links back into the screen the user is standing on, with
+    // that card chosen — picking never changes which stage desk is open.
+    const second = JOBS[1]
+    const link = await screen.findByRole('link', { name: new RegExp(second.id) })
+    expect(link).toHaveAttribute('href', `/x?id=${second.id}`)
+    // The registry link and the creation path the job queue already uses.
+    expect(screen.getByRole('link', { name: 'Open job cards' })).toHaveAttribute('href', '/job-cards')
+    expect(screen.getByRole('button', { name: /New Job Card/ })).toBeInTheDocument()
+  })
 })
 
 describe('WorkshopQC', () => {

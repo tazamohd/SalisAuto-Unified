@@ -1,5 +1,5 @@
 // Design: project/workshop-flow/CallScreen.dc.html
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bilingual } from '@/components/ui/Bilingual'
@@ -28,6 +28,9 @@ import {
   type CallLogFollowUps,
   type CallLogRow,
 } from '@/data/repository'
+import { riyadhToday } from '@/lib/riyadhDate'
+import { refusalText } from '@/lib/refusal-text'
+import { refusalMessage } from '@/screens/accounting/AccountFormModal'
 import {
   CALL_DIRECTIONS,
   CALL_DIRECTION_LABEL,
@@ -37,7 +40,6 @@ import {
   CALL_STATUS_LABEL,
   isoFromLocalInput,
   localDateTimeInput,
-  localIsoDate,
   type CallDirection,
   type CallDisposition,
   type CallLogStatus,
@@ -70,6 +72,25 @@ function linkOptions(
 
 const text = (value: unknown) => (typeof value === 'string' ? value : '')
 
+/** Digits of a phone number, for comparing what was typed with what is stored. */
+const phoneDigits = (value: string) => value.replace(/\D/g, '')
+
+/** Whether the typed number really is the stored one — complete enough to act
+ *  on without the agent. The server's `q` search matches by *containment*, so
+ *  six typed digits can return a sole customer whose number merely contains
+ *  them, and an auto-link on that match named the wrong caller. Digits-equal
+ *  always counts; otherwise both must be full numbers (a Saudi subscriber
+ *  number is 9 significant digits) agreeing on those last 9 — which lets
+ *  local `05…` meet international `9665…` while a short prefix links nobody. */
+function phoneMatchesTyped(stored: string, typed: string): boolean {
+  const s = phoneDigits(stored)
+  const t = phoneDigits(typed)
+  if (!s || !t) return false
+  if (s === t) return true
+  if (s.length < 9 || t.length < 9) return false
+  return s.slice(-9) === t.slice(-9)
+}
+
 /* ---------- component ----------
  *
  * D-CallCenter, the Agent Console (BLK-013 pack R).
@@ -84,8 +105,9 @@ const text = (value: unknown) => (typeof value === 'string' ? value : '')
  *     filtered read), due today / overdue (the follow-up endpoint's counts),
  *     and the signed-in agent's own logged calls. Never a count of rows held.
  *   - "Log a call": the facts of the call, an optional customer matched by
- *     phone (a suggestion the agent confirms, never an automatic link — two
- *     customers can share a number), their vehicle, appointment or job card,
+ *     phone (a sole match links itself with an Unlink affordance; two or more
+ *     matches stay a suggestion the agent confirms, because two customers can
+ *     share a number), their vehicle, appointment or job card,
  *     and whether a follow-up is owed. The server derives the agent, the code,
  *     the duration and every label, and refuses a link to another tenant's
  *     record with the same 404 as a missing one.
@@ -117,7 +139,7 @@ const text = (value: unknown) => (typeof value === 'string' ? value : '')
  * repository would otherwise keep a call in memory that no server ever saw.
  */
 export function CallCenter() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const toast = useToast()
@@ -127,9 +149,12 @@ export function CallCenter() {
   const canEdit = can('callcenter', 'e')
   const canRecord = isLive && canCreate
 
-  /* "Today" is the agent's own calendar date, fixed for the life of the screen
-   * so the queue key does not churn on every render. */
-  const [today] = useState(() => localIsoDate())
+  /* "Today" is the workshop's calendar date (Asia/Riyadh) — the same clock
+   * the follow-up dates were typed against — fixed for the life of the screen
+   * so the queue key does not churn on every render. The device's own date
+   * was used before, and on a device set west of Riyadh (UTC included) the
+   * queue was asked for yesterday, so a follow-up due today never showed. */
+  const [today] = useState(() => riyadhToday())
 
   /* ---- KPIs: server totals ---- */
   const openFollowUps = usePagedCollection('callLogs', { pageSize: 1, filter: { status: 'follow_up_required' } })
@@ -177,6 +202,47 @@ export function CallCenter() {
   )
 
   const matchOptions = linkOptions(matches.data, (r) => text(r.name))
+
+  /* ── audit: "call not linked to the customer it matched" ──
+   * Exactly one customer carries the typed number: that customer is the
+   * caller, and waiting for a Link click dropped the link on most calls —
+   * saved rows carried `customerId: null` beside the match on screen. So a
+   * sole match links itself, shown in the same linked-customer chip with the
+   * same Unlink button; unlinking it stays unlinked until the number changes.
+   * Two or more matches still need the agent's choice — numbers are shared.
+   *
+   * Vercel review, PR 316: the match list comes from the containment `q`
+   * search, so the sole match is only trusted when its stored number really is
+   * the typed one (`phoneMatchesTyped`) — six digits that merely appear inside
+   * a longer number link nobody. And an auto-set link follows the number:
+   * `autoLink` remembers which link the effect made (and the number it was
+   * made on), so when the agent keeps typing and the completed number no
+   * longer matches, that link comes off — but never one picked by hand. */
+  const [autoLinkOff, setAutoLinkOff] = useState(false)
+  const [autoLink, setAutoLink] = useState<{ id: string; phone: string } | null>(null)
+  const soleMatch = matchOptions.length === 1 ? matchOptions[0]! : null
+  const soleMatchId = soleMatch?.id
+  const soleMatchLabel = soleMatch?.label
+  const soleMatchPhone = text(
+    ((matches.data ?? []) as unknown as readonly Record<string, unknown>[]).find((row) => row._id === soleMatchId)
+      ?.phone,
+  )
+  useEffect(() => {
+    if (!soleMatchId || soleMatchLabel === undefined || autoLinkOff) return
+    if (customer || !phoneMatchesTyped(soleMatchPhone, phoneQuery)) return
+    setCustomer({ id: soleMatchId, label: soleMatchLabel })
+    setAutoLink({ id: soleMatchId, phone: soleMatchPhone })
+  }, [soleMatchId, soleMatchLabel, soleMatchPhone, phoneQuery, customer, autoLinkOff])
+  useEffect(() => {
+    if (!autoLink || phoneMatchesTyped(autoLink.phone, phoneQuery)) return
+    setAutoLink(null)
+    if (customer?.id === autoLink.id) {
+      setCustomer(null)
+      setVehicleId('')
+      setAppointmentId('')
+      setJobCardId('')
+    }
+  }, [autoLink, customer, phoneQuery])
   const vehicleOptions = linkOptions(vehicles.data, (r) => `${text(r.make)} · ${text(r.plate)}`)
   const appointmentOptions = linkOptions(
     appointments.data,
@@ -185,6 +251,9 @@ export function CallCenter() {
   const jobOptions = linkOptions(jobs.data, (r) => `${text(r.id)} · ${text(r.veh)}`)
 
   const linkCustomer = (option: LinkOption | null) => {
+    /* The agent's own choice, never the effect's — so the stale-match sweep
+     * above has no claim on it. */
+    setAutoLink(null)
     setCustomer(option)
     setVehicleId('')
     setAppointmentId('')
@@ -199,6 +268,7 @@ export function CallCenter() {
     setStartedAt(localDateTimeInput())
     setEndedAt('')
     linkCustomer(null)
+    setAutoLinkOff(false)
     setNotes('')
     setFollowUpDue('')
     setFieldError(null)
@@ -247,9 +317,11 @@ export function CallCenter() {
         },
         onError: (error) => {
           if (error instanceof RepositoryError && error.field) {
-            setFieldError({ field: error.field, message: error.message })
+            /* The field refusal keeps the server's own sentence — in the
+             * reader's language when it sent both. */
+            setFieldError({ field: error.field, message: refusalMessage(error, rtl) })
           } else {
-            toast.show({ title: t('Could not log the call'), description: error.message, error: true })
+            toast.show({ title: t('Could not log the call'), description: refusalText(error, t, rtl), error: true })
           }
         },
       },
@@ -266,7 +338,7 @@ export function CallCenter() {
           invalidateFollowUps()
         },
         onError: (error) => {
-          toast.show({ title: t('Could not update the follow-up'), description: error.message, error: true })
+          toast.show({ title: t('Could not update the follow-up'), description: refusalText(error, t, rtl), error: true })
           invalidateFollowUps()
         },
       },
@@ -345,7 +417,10 @@ export function CallCenter() {
               dir="ltr"
               inputMode="tel"
               value={phone}
-              onChange={(event) => setPhone(event.target.value)}
+              onChange={(event) => {
+                setPhone(event.target.value)
+                setAutoLinkOff(false)
+              }}
               inputSize="sm"
               maxLength={24}
               invalid={fieldError?.field === 'phone'}
@@ -393,13 +468,24 @@ export function CallCenter() {
           </div>
         </div>
 
-        {/* Caller match — a suggestion the agent confirms with Link. */}
+        {/* Caller match — a sole match is linked already (Unlink rejects it);
+            several are a suggestion the agent confirms with Link. */}
         <div>
           <FieldLabel>{t('Customer')}</FieldLabel>
           {customer ? (
             <div className="flex flex-wrap items-center gap-2">
               <StatusChip tone="progress">{customer.label}</StatusChip>
-              <Button size="sm" variant="ghost" onClick={() => linkCustomer(null)}>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  /* An unlinked sole match stays unlinked — re-linking it on
+                   * the next render would make Unlink a button that does
+                   * nothing. Typing a different number re-arms the match. */
+                  setAutoLinkOff(true)
+                  linkCustomer(null)
+                }}
+              >
                 {t('Unlink')}
               </Button>
             </div>
@@ -581,8 +667,8 @@ export function CallCenter() {
   /* ---- the caller panel (CallScreen.dc.html): who is on the line ----
    * No telephony is integrated, so there is no ringing call to show. The
    * panel is the call the agent is handling: the number they typed, the
-   * customer they confirmed, that customer's cars and latest job card, and
-   * the quick actions. Nothing here is matched without the agent's Link. */
+   * customer on the call — a sole phone match, or the one the agent chose —
+   * that customer's cars and latest job card, and the quick actions. */
   const linkedVehicles = (vehicles.data ?? []).filter((row) => typeof row._id === 'string')
   const lastJob = customer
     ? (jobs.data ?? []).find((row) => typeof row._id === 'string' && row.cust === customer.label)

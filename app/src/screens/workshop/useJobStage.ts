@@ -6,7 +6,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, useRecord } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
-import { isRefusal, transitionFailureMessage, transitionJob } from './api'
+import { RepositoryError, isRefusal, transitionFailureMessage, transitionJob, type TransitionOdometer } from './api'
 import { nextStageOf, railLabelFor, type JobRow, type JobStage } from './stages'
 
 /** What every stage screen in the workshop loop shares.
@@ -35,6 +35,12 @@ export interface JobStageValue {
   status: StageStatus
   /** The server's reason for refusing, or a transport failure. */
   error: string | null
+  /** The field the server attributed the refusal to (`error.field`), so a
+   *  screen can put the message beside its input and offer the field's own
+   *  recovery — the check-in screen opens the supervisor-override reason when
+   *  this names `odometerKm` (CC-04, audit H3). Null when the refusal has no
+   *  field, and always null while there is no error. */
+  errorField: string | null
   /** True when the refusal is final — a role, a rule, a duty conflict. Retrying
    *  the same request with the same person will be refused again. */
   refused: boolean
@@ -55,7 +61,10 @@ export interface JobStageValue {
    *  `mayAdvance` for whether it is live, asks this. */
   mayAdvanceTo: (to: JobStage | undefined) => boolean
   /** Requests the move. Resolves true only when the server persisted it. */
-  advance: (to: JobStage, options?: { reason?: string; then?: string }) => Promise<boolean>
+  advance: (
+    to: JobStage,
+    options?: { reason?: string; then?: string; odometer?: TransitionOdometer },
+  ) => Promise<boolean>
   /** Clears a refusal so the user can change something and try again. */
   dismissError: () => void
 }
@@ -73,7 +82,7 @@ export interface JobStageValue {
  *  The page-1 `jobs` list this hook used to expose had no consumer and is
  *  gone with it. */
 export function useJobStage(): JobStageValue {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const navigate = useNavigate()
@@ -84,22 +93,32 @@ export function useJobStage(): JobStageValue {
   const jobs = useRecord('jobs', requested)
   const [status, setStatus] = useState<StageStatus>('idle')
   const [error, setError] = useState<string | null>(null)
+  const [errorField, setErrorField] = useState<string | null>(null)
   const [refused, setRefused] = useState(false)
 
   const job = jobs.data as JobRow | undefined
 
   const advance = useCallback(
-    async (to: JobStage, options: { reason?: string; then?: string } = {}) => {
+    async (to: JobStage, options: { reason?: string; then?: string; odometer?: TransitionOdometer } = {}) => {
       if (!job || !requested) return false
       setStatus('saving')
       setError(null)
+      setErrorField(null)
       setRefused(false)
       try {
-        await transitionJob(job._id ?? job.id, to, options.reason)
+        await transitionJob(job._id ?? job.id, to, options.reason, options.odometer)
       } catch (cause) {
         setStatus('error')
         setRefused(isRefusal(cause))
-        const message = transitionFailureMessage(cause, t('The stage could not be changed.'))
+        /* The server's own sentence, in the reader's language when it sent
+         * both (the odometer rollback does, CC-04 / audit H3). */
+        const message =
+          cause instanceof RepositoryError && cause.messages
+            ? rtl
+              ? cause.messages.ar
+              : cause.messages.en
+            : transitionFailureMessage(cause, t('The stage could not be changed.'))
+        setErrorField(cause instanceof RepositoryError ? (cause.field ?? null) : null)
         setError(message)
         toast.show({ title: t(railLabelFor(to)), description: message, error: true })
         return false
@@ -108,6 +127,12 @@ export function useJobStage(): JobStageValue {
       /* The server is the authority on what the record now says — stage,
        * status, version, who passed QC. Refetch rather than patch a guess in. */
       await client.invalidateQueries({ queryKey: queryKeys.all('jobs') })
+      /* A check-in reading moved the vehicle's own `mileageKm` too — the
+       * "last reading" hint and the vehicle card must show the persisted
+       * figure, not the one from before this save (audit H3). */
+      if (options.odometer) {
+        await client.invalidateQueries({ queryKey: queryKeys.all('vehicles') })
+      }
       setStatus('idle')
       toast.show({ title: t(railLabelFor(to)), description: job.id })
       if (options.then) {
@@ -115,7 +140,7 @@ export function useJobStage(): JobStageValue {
       }
       return true
     },
-    [client, job, navigate, requested, t, toast]
+    [client, job, navigate, requested, rtl, t, toast]
   )
 
   /** The grant `POST /jobs/:id/transition` requires for one named move.
@@ -156,6 +181,7 @@ export function useJobStage(): JobStageValue {
     stageLabel: railLabelFor(job?.stage),
     status,
     error,
+    errorField,
     refused,
     chosen: Boolean(requested),
     mayAdvance: mayAdvanceTo(nextStageOf(job?.stage)) && isLive && Boolean(requested),
@@ -163,6 +189,7 @@ export function useJobStage(): JobStageValue {
     advance,
     dismissError: () => {
       setError(null)
+      setErrorField(null)
       setRefused(false)
       setStatus('idle')
     },

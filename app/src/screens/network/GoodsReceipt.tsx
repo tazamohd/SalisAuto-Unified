@@ -29,6 +29,7 @@ import {
 import { canApprove as roleCanApprove } from '@/data/rbac'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { refusalText } from '@/lib/refusal-text'
 import { useSession } from '@/providers/SessionProvider'
 import {
   procurementApi,
@@ -264,7 +265,7 @@ export function planReceipt(
 
 
 function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: ProcurementApi }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can, role } = useSession()
   const { confirm } = useModal()
   const toast = useToast()
@@ -313,7 +314,7 @@ function ReceivePanel({ order, api }: { order: PurchaseOrderRow; api: Procuremen
       void client.invalidateQueries({ queryKey: ['parts'] })
     },
     onError: (error) => {
-      setFormError(error instanceof Error ? error.message : t('The request failed.'))
+      setFormError(error instanceof RepositoryError ? refusalText(error, t, rtl) : error instanceof Error ? error.message : t('The request failed.'))
     },
   })
 
@@ -634,7 +635,7 @@ function IssuePanel({
   api: ProcurementApi
   requestsApi: PartRequestsApi | null
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
 
@@ -714,7 +715,11 @@ function IssuePanel({
       {issue.isError ? (
         <p role="alert" className="m-0 flex items-start gap-2 text-sm font-medium text-orange-ink">
           <Icon name="AlertTriangle" size={16} className="mt-0.5 flex-shrink-0" />
-          {issue.error instanceof Error ? issue.error.message : t('The part could not be issued.')}
+          {issue.error instanceof RepositoryError
+            ? refusalText(issue.error, t, rtl)
+            : issue.error instanceof Error
+              ? issue.error.message
+              : t('The part could not be issued.')}
         </p>
       ) : null}
       {!requestsApi ? (

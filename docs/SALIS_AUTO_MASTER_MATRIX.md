@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-471 capabilities · 471 rendering · 0 placeholder · 357 data-backed.
+473 capabilities · 473 rendering · 0 placeholder · 359 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -251,6 +251,8 @@
 | GatePass | `/gate-pass` | app | jobcards | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 11 roles | route | PRODUCTION_READY |
 | Odoo-Import | `/accounting/configuration/import-odoo` | app | accounting | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | PRODUCTION_READY |
 | Accounting-Config | `/accounting/configuration` | app | accounting | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | PRODUCTION_READY |
+| Technician-Portal-Job-Timer | `/technician-portal-job-timer` | app | timeclock | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
+| Supervisor-Job-Timer-Approvals | `/supervisor-job-timer-approvals` | app | timeclock | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
 | Claim-Settlement | `/claims/settlements` | app | insurance | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | PRODUCTION_READY |
 | ClaimDetail | `/claims/detail` | app | insurance | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | PRODUCTION_READY |
 | ClaimSubmit | `/claims/new` | app | insurance | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | PRODUCTION_READY |

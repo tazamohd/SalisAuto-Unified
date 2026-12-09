@@ -9,9 +9,9 @@ import { useToast } from '@/components/ui/Toast'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { refusalText } from '@/lib/refusal-text'
 import {
   documentVerificationApi,
-  RepositoryError,
   type VehicleDriverDocumentList,
   type VehicleDriverDocumentRow,
 } from '@/data/repository'
@@ -119,7 +119,7 @@ function DocumentRow({
   canVerify: boolean
   onVerified: () => void
 }) {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const toast = useToast()
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -144,7 +144,7 @@ function DocumentRow({
     } catch (cause) {
       toast.show({
         title: t('Could not record the check'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -166,7 +166,7 @@ function DocumentRow({
     } catch (cause) {
       toast.show({
         title: t('Could not reach the official source'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -312,7 +312,7 @@ export function VehicleDriverDocumentsPanel({
   /** The plate, for the heading. The row the caller already holds. */
   vehicleLabel?: string
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const [data, setData] = useState<VehicleDriverDocumentList | null>(null)
   const [loading, setLoading] = useState(true)
@@ -326,11 +326,11 @@ export function VehicleDriverDocumentsPanel({
       setData(loaded)
       setError(null)
     } catch (cause) {
-      setError(cause instanceof RepositoryError ? cause.message : String(cause))
+      setError(refusalText(cause, t, rtl))
     } finally {
       setLoading(false)
     }
-  }, [vehicleId])
+  }, [vehicleId, t, rtl])
 
   useEffect(() => {
     void load()

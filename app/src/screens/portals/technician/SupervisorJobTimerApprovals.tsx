@@ -21,7 +21,7 @@ type PendingPause = JobPauseRow & { technicianName: string; jobCode: string }
  *  a rejection needs a note. With no live API the screen says so and offers no
  *  decisions — it never invents a queue. */
 export function SupervisorJobTimerApprovals() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const queryClient = useQueryClient()
   const live = jobTimerApi !== null
@@ -110,8 +110,8 @@ export function SupervisorJobTimerApprovals() {
             {t('Reason')}
           </label>
           <Textarea id="jt-reject-note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} />
-          {errorText(reject.error) ? (
-            <p role="alert" className="text-[12.5px] font-medium text-salis-orange-ink">{errorText(reject.error)?.message}</p>
+          {errorText(reject.error, t, rtl) ? (
+            <p role="alert" className="text-[12.5px] font-medium text-salis-orange-ink">{errorText(reject.error, t, rtl)?.message}</p>
           ) : null}
         </div>
       </Modal>

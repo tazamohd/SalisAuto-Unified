@@ -18,6 +18,7 @@ import { useServerSearch } from '@/data/useServerSearch'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { asPatch, rowId, serverFieldError } from './writes'
 import { ROLE_LABELS } from './vehicle-party-roles'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Add / Edit a vehicle party role (V5-05).
  *
@@ -86,7 +87,7 @@ export function VehiclePartyFormModal({
   vehiclePlate: string
   party?: VehicleParty
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const create = useCreate('vehicleParties')
   const update = useUpdate('vehicleParties')
@@ -140,7 +141,7 @@ export function VehiclePartyFormModal({
       } catch (cause) {
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        throw cause instanceof RepositoryError ? new Error(refusalText(cause, t, rtl)) : cause
       }
       toast.show({
         title: t(editing ? 'Role updated' : 'Role added'),

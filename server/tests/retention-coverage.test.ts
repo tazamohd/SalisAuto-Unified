@@ -91,9 +91,9 @@ async function seedSubject(): Promise<Seeded> {
               ${phone}, ${`zzyzx.${customerId.toLowerCase()}@example.test`}, ${`Ask for ${SUBJECT_NAME} at the gate.`})`)
 
     await tx.execute(sql`
-      insert into users (id, org_id, branch_id, email, name, name_ar, role, customer_id, password_hash, status, last_login_at)
+      insert into users (id, org_id, branch_id, email, name, name_ar, role, customer_id, phone, password_hash, status, last_login_at)
       values (${userId}, ${SEED.orgId}, ${SEED.mainBranchId}, ${`zzyzx.${customerId.toLowerCase()}@example.test`},
-              ${SUBJECT_NAME}, ${SUBJECT_NAME}, 'customer', ${customerId},
+              ${SUBJECT_NAME}, ${SUBJECT_NAME}, 'customer', ${customerId}, ${phone},
               ${'$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHRzYWx0$aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'},
               'active', now())`)
 

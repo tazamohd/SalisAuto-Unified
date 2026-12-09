@@ -186,24 +186,71 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
           before.discountHalalas,
         )
         Object.assign(patch, totals)
-        await tx.delete(estimateLines).where(eq(estimateLines.estimateId, before.id))
-        await tx.insert(estimateLines).values(
-          parsed.data.lines.map((line: (typeof parsed.data.lines)[number], index: number) => ({
-            id: ulid(),
-            orgId: principal.orgId,
-            branchId: principal.branchId,
-            estimateId: before.id,
-            description: line.description,
-            descriptionAr: line.descriptionAr ?? null,
-            kind: line.kind,
-            qty: line.qty,
-            unitPriceHalalas: line.unitPriceHalalas,
-            partSku: line.partSku ?? null,
-            sort: index,
-            createdBy: principal.userId,
-            updatedBy: principal.userId,
-          })),
-        )
+        /* C2 follow-up: the replace used to delete every line and mint fresh
+         * ids, which orphaned whatever pointed at a line — above all a released
+         * inspection finding's `estimateLineId`, dead after any later edit. A
+         * submitted line that names an existing live line of THIS estimate by
+         * `_id` keeps that id (its fields and position update in place); the
+         * rest are inserted fresh, and lines not resubmitted are deleted as
+         * before. The lookup runs inside `withTenant` and is bound to
+         * `before.id`, so an `_id` from another estimate — or another tenant,
+         * which RLS never even shows us — is simply not matched and gets a
+         * fresh id, never honoured. A duplicated `_id` keeps it once. */
+        const existing = await tx
+          .select({ id: estimateLines.id, deletedAt: estimateLines.deletedAt })
+          .from(estimateLines)
+          .where(eq(estimateLines.estimateId, before.id))
+        const liveIds = new Set(existing.filter((row) => row.deletedAt === null).map((row) => row.id))
+        const kept = new Set<string>()
+        const next = parsed.data.lines.map((line: (typeof parsed.data.lines)[number], index: number) => {
+          const claimedId = line._id
+          if (claimedId !== undefined && liveIds.has(claimedId) && !kept.has(claimedId)) {
+            kept.add(claimedId)
+            return { id: claimedId, keep: true, line, sort: index }
+          }
+          return { id: ulid(), keep: false, line, sort: index }
+        })
+        const removedIds = existing.filter((row) => !kept.has(row.id)).map((row) => row.id)
+        if (removedIds.length > 0) {
+          await tx
+            .delete(estimateLines)
+            .where(and(eq(estimateLines.estimateId, before.id), inArray(estimateLines.id, removedIds)))
+        }
+        for (const entry of next.filter((candidate) => candidate.keep)) {
+          await tx
+            .update(estimateLines)
+            .set({
+              description: entry.line.description,
+              descriptionAr: entry.line.descriptionAr ?? null,
+              kind: entry.line.kind,
+              qty: entry.line.qty,
+              unitPriceHalalas: entry.line.unitPriceHalalas,
+              partSku: entry.line.partSku ?? null,
+              sort: entry.sort,
+              updatedBy: principal.userId,
+            })
+            .where(and(eq(estimateLines.id, entry.id), eq(estimateLines.estimateId, before.id)))
+        }
+        const inserted = next.filter((candidate) => !candidate.keep)
+        if (inserted.length > 0) {
+          await tx.insert(estimateLines).values(
+            inserted.map((entry) => ({
+              id: entry.id,
+              orgId: principal.orgId,
+              branchId: principal.branchId,
+              estimateId: before.id,
+              description: entry.line.description,
+              descriptionAr: entry.line.descriptionAr ?? null,
+              kind: entry.line.kind,
+              qty: entry.line.qty,
+              unitPriceHalalas: entry.line.unitPriceHalalas,
+              partSku: entry.line.partSku ?? null,
+              sort: entry.sort,
+              createdBy: principal.userId,
+              updatedBy: principal.userId,
+            })),
+          )
+        }
       }
 
       const [after] = await tx

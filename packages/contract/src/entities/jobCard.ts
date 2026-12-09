@@ -146,6 +146,14 @@ export const jobCardUpdate = jobCardCreate.partial().omit({ stage: true, status:
 export const jobTransitionBody = z.object({
   to: jobStage,
   reason: z.string().max(500).optional(),
+  /** The reading on the dash when check-in is completed (CC-04, audit H3/B5).
+   *  Honoured only on `checkin → inspection`, where it runs the same rollback
+   *  rule as every other capture point and lands in `odometer_readings` — it
+   *  used to travel inside `reason` as free text, which enforced nothing and
+   *  persisted nothing. */
+  odometerKm: odometerKm.optional(),
+  /** Carried when that reading is a rollback a supervisor is overriding. */
+  odometerOverride: odometerOverride.optional(),
 })
 
 /* ── CC-02: expected duration on the job card ─────────────────────────────── */
@@ -326,7 +334,9 @@ export type JobCardCreate = z.infer<typeof jobCardCreate>
 export type JobCardUpdate = z.infer<typeof jobCardUpdate>
 
 export const jobCardRow = appRow({
-  /** The human code the board shows, e.g. `A3F8B2C1`. */
+  /** The human code the board shows: `JC-0001`, sequential per tenant
+   *  (M6/B4); cards opened before the sequence carry the legacy random hex
+   *  shape, e.g. `A3F8B2C1`. */
   id: z.string(),
   cust: z.string(),
   veh: z.string(),
@@ -367,6 +377,14 @@ export const jobCardRow = appRow({
    *  server-owned — the timer routes write them, a PATCH cannot. */
   etaAt: z.string().nullable(),
   etaPaused: z.boolean(),
+  /** What the car came in for, in words: the booked service when it was
+   *  opened from a booking, or what the counter typed. Null when nothing was
+   *  written. */
+  complaint: z.string().nullable(),
+  /** The customer's own note from the booking the card was opened from
+   *  (0179), kept apart from `complaint` so it can be erased on its own. Null
+   *  when there was none. */
+  customerNote: z.string().nullable(),
 })
 
 export type JobCardRow = z.infer<typeof jobCardRow>

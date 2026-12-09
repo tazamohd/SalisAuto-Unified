@@ -1,38 +1,38 @@
 {
-  "generatedAt": "2026-12-01",
+  "generatedAt": "2026-12-07",
   "totals": {
-    "capabilities": 471,
-    "product": 410,
+    "capabilities": 473,
+    "product": 412,
     "referenceOnly": 28,
     "externalDependency": 33,
-    "rendered": 471,
+    "rendered": 473,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 357,
-    "e2eCovered": 471,
-    "contentAsserted": 471,
+    "dataBacked": 359,
+    "e2eCovered": 473,
+    "contentAsserted": 473,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 347,
-    "hasErrorState": 341,
-    "hasEmptyState": 351,
-    "hasSuccessState": 95,
-    "axeSwept": 471,
+    "hasLoadingState": 349,
+    "hasErrorState": 343,
+    "hasEmptyState": 353,
+    "hasSuccessState": 99,
+    "axeSwept": 473,
     "successStateOwed": 0,
-    "tabletVerified": 471,
-    "arabicVerified": 471,
+    "tabletVerified": 473,
+    "arabicVerified": 473,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 74,
-    "crudRead": 234,
-    "crudUpdate": 75,
-    "crudDelete": 47,
+    "crudCreate": 80,
+    "crudRead": 235,
+    "crudUpdate": 78,
+    "crudDelete": 53,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
     "productionReady": 321
@@ -42,7 +42,7 @@
     "rungs": {
       "DISCOVERED": 0,
       "IMPLEMENTED": 36,
-      "DATA_BACKED": 50,
+      "DATA_BACKED": 52,
       "TESTED": 3,
       "VISUAL_VERIFIED": 0,
       "PRODUCTION_READY": 321,
@@ -72,12 +72,12 @@
       "dataBacked": 11
     },
     "app": {
-      "total": 345,
-      "rendered": 345,
+      "total": 347,
+      "rendered": 347,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 345,
-      "dataBacked": 316
+      "e2e": 347,
+      "dataBacked": 318
     },
     "call-center": {
       "total": 2,
@@ -162,12 +162,12 @@
       "dataBacked": 11
     },
     "workshop": {
-      "total": 48,
-      "rendered": 48,
+      "total": 50,
+      "rendered": 50,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 48,
-      "dataBacked": 48
+      "e2e": 50,
+      "dataBacked": 50
     },
     "parts": {
       "total": 11,
@@ -499,6 +499,14 @@
       "e2e": 10,
       "dataBacked": 10
     },
+    "timeclock": {
+      "total": 5,
+      "rendered": 5,
+      "placeholder": 0,
+      "mobileOwed": 0,
+      "e2e": 5,
+      "dataBacked": 5
+    },
     "insurance": {
       "total": 4,
       "rendered": 4,
@@ -506,14 +514,6 @@
       "mobileOwed": 0,
       "e2e": 4,
       "dataBacked": 4
-    },
-    "timeclock": {
-      "total": 3,
-      "rendered": 3,
-      "placeholder": 0,
-      "mobileOwed": 0,
-      "e2e": 3,
-      "dataBacked": 3
     },
     "compliance": {
       "total": 3,

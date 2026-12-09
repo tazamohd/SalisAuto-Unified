@@ -20,7 +20,6 @@ import { useToast } from '@/components/ui/Toast'
 import {
   adminRemainderApi,
   brandingApi,
-  RepositoryError,
   type BrandBranchView,
   type BrandedKind,
   type BrandedLocale,
@@ -34,6 +33,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { ApiRequiredNotice } from '../marketing/crm-loyalty-ui'
 import { BrandedDocumentModal } from './BrandedDocumentModal'
 import { zodIssueMessage } from '@/lib/errorMessage'
+import { refusalText } from '@/lib/refusal-text'
 
 const KEY = ['brand-profile'] as const
 const KINDS: readonly BrandedKind[] = ['invoice', 'estimate', 'job-card']
@@ -151,8 +151,6 @@ function upsertFrom(draft: Draft, version: number | undefined) {
   }
 }
 
-const messageOf = (cause: unknown): string => (cause instanceof RepositoryError ? cause.message : String(cause))
-
 function Labeled({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1 text-[12.5px] text-muted">
@@ -214,7 +212,7 @@ function ImageSlot({
   disabled: boolean
   onChange: (id: string | null) => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const [busy, setBusy] = useState(false)
 
@@ -234,7 +232,7 @@ function ImageSlot({
       const id = (row as { _id?: string })._id
       if (id) onChange(id)
     } catch (cause) {
-      toast.show({ title: t('Upload failed'), description: messageOf(cause), error: true })
+      toast.show({ title: t('Upload failed'), description: refusalText(cause, t, rtl), error: true })
     } finally {
       setBusy(false)
     }
@@ -373,7 +371,7 @@ function LayoutEditor({
 }
 
 function BranchCard({ branch, disabled }: { branch: BrandBranchView; disabled: boolean }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const qc = useQueryClient()
   const [form, setForm] = useState({
@@ -398,7 +396,7 @@ function BranchCard({ branch, disabled }: { branch: BrandBranchView; disabled: b
       toast.show({ title: t('Branch details saved'), description: branch.branchName })
       void qc.invalidateQueries({ queryKey: KEY })
     },
-    onError: (cause) => toast.show({ title: t('Could not save'), description: messageOf(cause), error: true }),
+    onError: (cause) => toast.show({ title: t('Could not save'), description: refusalText(cause, t, rtl), error: true }),
   })
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }))
 
@@ -455,7 +453,7 @@ function BranchCard({ branch, disabled }: { branch: BrandBranchView; disabled: b
  *  Reading is `admin:v`; saving is `admin:e` and an organization-wide role.
  */
 export function BrandIdentity() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const qc = useQueryClient()
@@ -485,7 +483,7 @@ export function BrandIdentity() {
       setPreviewHtml((await brandingApi.preview({ kind: previewKind, locale: previewLocale, sample: true })).html)
     } catch (cause) {
       setPreviewHtml(null)
-      setPreviewError(messageOf(cause))
+      setPreviewError(refusalText(cause, t, rtl))
     }
   }
   useEffect(() => {
@@ -501,7 +499,7 @@ export function BrandIdentity() {
       toast.show({ title: t('Brand identity saved') })
       void qc.invalidateQueries({ queryKey: KEY })
     },
-    onError: (cause) => setProblem(messageOf(cause)),
+    onError: (cause) => setProblem(refusalText(cause, t, rtl)),
   })
 
   const upsert = useMemo(() => (draft ? upsertFrom(draft, version ?? undefined) : null), [draft, version])
@@ -546,7 +544,7 @@ export function BrandIdentity() {
     return (
       <div className={shell}>
         {header}
-        {state.isError ? <ErrorState description={messageOf(state.error)} onRetry={() => void state.refetch()} /> : <Loading />}
+        {state.isError ? <ErrorState description={refusalText(state.error, t, rtl)} onRetry={() => void state.refetch()} /> : <Loading />}
       </div>
     )
   }

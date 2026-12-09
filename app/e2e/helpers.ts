@@ -32,6 +32,42 @@ export async function seedTheme(context: BrowserContext, theme: 'light' | 'dark'
   }, theme)
 }
 
+/** One call for a returning user's stored preferences — theme, language and
+ *  table density — writing only the keys asked for, so a spec seeds exactly
+ *  what it is about and everything else keeps the product default. Wraps the
+ *  single-key helpers rather than replacing them. */
+export async function seedPrefs(
+  context: BrowserContext,
+  prefs: { theme?: 'light' | 'dark'; lang?: 'en' | 'ar'; density?: 'comfortable' | 'compact' }
+) {
+  if (prefs.theme) await seedTheme(context, prefs.theme)
+  if (prefs.lang) await seedLanguage(context, prefs.lang)
+  if (prefs.density) {
+    await context.addInitScript((d) => {
+      window.localStorage.setItem('salis-density', d)
+    }, prefs.density)
+  }
+}
+
+/** The screens a day at the garage actually lives on, in the order the axe,
+ *  RTL and visual sweeps walk them. List pages only — no route here needs a
+ *  query parameter, so each renders fully from the fixtures. The RTL sweep
+ *  reads the first ten, so the most-used screens stay at the front. */
+export const HERO_ROUTES = [
+  '/dashboard',
+  '/job-cards',
+  '/customers',
+  '/vehicles',
+  '/appointments',
+  '/estimates',
+  '/invoices',
+  '/inventory',
+  '/lead-pipeline',
+  '/technician-portal',
+  '/reports',
+  '/settings',
+] as const
+
 export type Quadrant = { theme: 'light' | 'dark'; lang: 'en' | 'ar' }
 
 /** The quadrant a test is running in, from its project name.

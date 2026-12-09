@@ -3428,7 +3428,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "The job card was saved": "حُفظت بطاقة العمل",
   "Activity": "النشاط",
   "System": "النظام",
-  "Who moved this job card and why is read from the live API; this build has none.":
+  "Who moved this job card and why is recorded on the workshop server; this build is not connected to it.":
     "من نقل بطاقة العمل هذه ولماذا يُقرأ من الخادم المباشر، وهذه النسخة غير متصلة به.",
   "No recorded activity on this job card yet.": "لا يوجد نشاط مسجّل على بطاقة العمل هذه بعد.",
   "No photos or videos were recorded at check-in or inspection.": "لم تُسجَّل صور أو مقاطع فيديو عند الاستقبال أو الفحص.",
@@ -3531,7 +3531,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Final Inspection": "الفحص النهائي",
   "A job card closes once its invoice is paid in full and the delivery is signed off, by itself when the last of the two happens. On unless switched off.":
     "تُغلق بطاقة العمل بعد سداد فاتورتها بالكامل وتوقيع التسليم، تلقائيًا عند حدوث آخرهما. مفعّل ما لم يُوقف.",
-  "Waiting on customer and waiting on parts are read from the live API; this build has none.":
+  "Waiting on customer and waiting on parts are recorded on the workshop server; this build is not connected to it.":
     "أعداد «بانتظار موافقة العميل» و«بانتظار قطع الغيار» تُقرأ من الخادم المباشر، وهذه النسخة غير متصلة به.",
   "An estimate is waiting for your approval.": "عرض سعر بانتظار موافقتك.",
   "Approval needed": "مطلوب اعتمادك",

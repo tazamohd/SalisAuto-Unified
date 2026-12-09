@@ -6,6 +6,7 @@ import { DESTRUCTIVE_BUTTON, Modal, useModal } from '@/components/ui/Modal'
 import { Field, Form, FormErrorSummary, useUnsavedChangesGuard, useZodForm } from '@/components/ui/Form'
 import { useToast } from '@/components/ui/Toast'
 import { RepositoryError, useCreate, useDelete, useUpdate, type RowOf } from '@/data/useCollection'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../registry/writes'
 
@@ -53,7 +54,7 @@ const entryForm = z
 /** Author or edit a playbook entry. `publishedAt` is never sent — the server
  *  derives it from `published`. */
 export function PlaybookEntryFormModal({ open, onClose, existingRecord }: { open: boolean; onClose: () => void; existingRecord?: Entry }) {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const toast = useToast()
   const { confirm } = useModal()
   const create = useCreate('salesPlaybookEntries')
@@ -83,7 +84,7 @@ export function PlaybookEntryFormModal({ open, onClose, existingRecord }: { open
       } catch (cause) {
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        throw cause instanceof RepositoryError ? new Error(refusalText(cause, t, rtl)) : cause
       }
       toast.show({ title: (editing ? t('Guide entry updated') : t('Guide entry created')), description: values.title })
       onClose()
@@ -112,7 +113,7 @@ export function PlaybookEntryFormModal({ open, onClose, existingRecord }: { open
     try {
       await remove.mutateAsync({ id })
     } catch (cause) {
-      toast.show({ title: t('Delete failed'), description: cause instanceof RepositoryError ? cause.message : String(cause), error: true })
+      toast.show({ title: t('Delete failed'), description: refusalText(cause, t, rtl), error: true })
       return
     }
     onClose()

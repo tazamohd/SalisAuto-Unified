@@ -15,6 +15,7 @@ import { formatDualDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useRecord } from '@/data/useCollection'
+import { refusalText } from '@/lib/refusal-text'
 import {
   isLive,
   procurement,
@@ -528,7 +529,7 @@ function MatchSection({
     )
   }
   if (loading) return <>{heading}<Loading label={t('Loading purchase order lines...')} /></>
-  if (error) return <>{heading}<ErrorState description={error.message} onRetry={onRetry} /></>
+  if (error) return <>{heading}<ErrorState description={refusalText(error, t, rtl)} onRetry={onRetry} /></>
 
   return (
     <>

@@ -7,21 +7,22 @@ import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { StatusBadge } from '@/components/ui/Badge'
 import { Money, parseSar } from '@/components/ui/Money'
-import { EmptyState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { useModal } from '@/components/ui/Modal'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useRecord, queryKeys, type RowOf } from '@/data/useCollection'
+import { useCollection, useRecord, useUpdate, queryKeys, type RowOf } from '@/data/useCollection'
 import { canApprove } from '@/data/rbac'
-import { history, type EntityHistory } from '@/data/repository'
+import { history, isLive, type EntityHistory } from '@/data/repository'
 import { estimateMayApprove, estimateMayReject } from './estimate-eligibility'
+import { EstimateLinesEditor } from './EstimateLinesEditor'
+import { useEstimateRefusalText } from './estimate-refusals'
 import {
   approveEstimate,
   rejectEstimate,
   declineEstimateLine,
   fetchEstimateLines,
-  transitionFailureMessage,
   RepositoryError,
   type EstimateLineRow,
 } from './api'
@@ -72,6 +73,8 @@ export function EstimateDetail() {
    * where an estimate past row 25 was "not found" after a reload (DEF-002).
    * No id shows the first estimate, as the design does. */
   const estimates = useRecord('estimates', id)
+  const putForward = useUpdate('estimates')
+  const refusalText = useEstimateRefusalText()
   const [busy, setBusy] = useState(false)
   const [decliningLine, setDecliningLine] = useState<string | null>(null)
 
@@ -122,6 +125,23 @@ export function EstimateDetail() {
 
   async function decide(action: 'approve' | 'reject') {
     if (!estimate || !ref) return
+    /* C3 (22–23 Nov audit): the lifecycle only allows sent → approved, so the
+     * in-shop path on a draft is explicit — confirm, put it forward through
+     * the same PATCH the approval-link send uses (draft → sent is on the edit
+     * whitelist), then approve. The customer's signature stays its own fact,
+     * taken by the approval link or the counter SMS code. */
+    const wasDraft = estimate.status === 'draft'
+    if (action === 'approve' && wasDraft) {
+      const ok = await confirm({
+        title: 'Send and approve?',
+        description:
+          'This estimate is still a draft. It will be marked as sent — put forward to the customer — and then approved in one step. The customer still signs separately (approval link, or the SMS code at the counter).',
+        icon: 'Send',
+        confirmLabel: 'Send & approve',
+        variant: 'lifecycle',
+      })
+      if (!ok) return
+    }
     if (action === 'reject') {
       const ok = await confirm({
         title: 'Reject estimate?',
@@ -136,6 +156,9 @@ export function EstimateDetail() {
     setBusy(true)
     try {
       if (action === 'approve') {
+        if (wasDraft) {
+          await putForward.mutateAsync({ id: ref, patch: { status: 'sent' } as Partial<RowOf<'estimates'>> })
+        }
         await approveEstimate(ref)
         toast.show({ title: t('Estimate approved'), description: `${estimate.id}` })
       } else {
@@ -144,9 +167,13 @@ export function EstimateDetail() {
       }
       void client.invalidateQueries({ queryKey: queryKeys.all('estimates') })
     } catch (cause) {
+      /* The server's own refusal, shown rather than swallowed (the audit's
+       * silent 422), with the known lifecycle, ceiling and
+       * segregation-of-duties sentences read in Arabic too
+       * (`estimate-refusals.ts`). */
       toast.show({
         title: action === 'approve' ? t('Approval failed') : t('Rejection failed'),
-        description: transitionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: refusalText(cause, t('Something went wrong. Nothing was saved.')),
         error: true,
       })
     } finally {
@@ -181,7 +208,7 @@ export function EstimateDetail() {
     } catch (cause) {
       toast.show({
         title: t('Could not decline'),
-        description: transitionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: refusalText(cause, t('Something went wrong. Nothing was saved.')),
         error: true,
       })
     } finally {
@@ -233,6 +260,21 @@ export function EstimateDetail() {
     estimateMayApprove(estimate.status)
   const mayReject =
     can('estimates', 'a') && !decided && estimateMayReject(estimate.status)
+  /* C3: the in-shop path for a draft — put it forward (PATCH, which needs
+   * `estimates:e`) and approve (the action, which needs `estimates:a` plus
+   * the ceiling), as one confirmed flow. Live only: neither call exists on
+   * the fixtures. */
+  const maySendAndApprove =
+    isLive &&
+    estimate.status === 'draft' &&
+    can('estimates', 'e') &&
+    can('estimates', 'a') &&
+    canApprove(role, amount, 'estimates')
+  /* C2: while the estimate is still undecided, its lines stay editable —
+   * draft and sent are the two states the server's full-replace PATCH
+   * accepts lines for. */
+  const linesEditable =
+    isLive && can('estimates', 'e') && (estimate.status === 'draft' || estimate.status === 'sent')
 
   const lineRows = lines.data?.rows ?? []
 
@@ -304,6 +346,38 @@ export function EstimateDetail() {
         />
       ),
     },
+    ...(linesEditable && ref
+      ? [
+          {
+            id: 'edit-lines',
+            title: 'Edit line items',
+            icon: 'ListChecks',
+            span: 'full',
+            /* The editor saves by full replace, so it must be seeded with the
+             * set the server actually holds. While that set is still loading —
+             * or failed to load — an editor over an empty/stale seed would
+             * silently drop the existing lines on save (Codex finding 4), so
+             * neither state renders anything savable. */
+            children: lines.isLoading ? (
+              <Loading inline label="Loading line items..." />
+            ) : lines.isError || !lines.data ? (
+              <ErrorState
+                description={t("Line items load from the workshop's server. They could not be read just now.")}
+                onRetry={() => void lines.refetch()}
+              />
+            ) : (
+              <EstimateLinesEditor
+                estimateRef={ref}
+                lines={lines.data.rows}
+                onSaved={async () => {
+                  await client.invalidateQueries({ queryKey: ['estimate-lines', ref] })
+                  await client.invalidateQueries({ queryKey: queryKeys.all('estimates') })
+                }}
+              />
+            ),
+          } satisfies DetailSection,
+        ]
+      : []),
     {
       id: 'total',
       title: 'Total',
@@ -459,6 +533,13 @@ export function EstimateDetail() {
               <Icon name="Check" size={15} />
               {t(busy ? 'Saving...' : 'Approve')}
             </Button>
+          ) : maySendAndApprove ? (
+            /* C3: the draft's one-flow in-shop decision — confirmed, then
+             * sent (PATCH) and approved (the action) in that order. */
+            <Button size="md" onClick={() => void decide('approve')} disabled={busy}>
+              <Icon name="Send" size={15} />
+              {t(busy ? 'Saving...' : 'Send & approve')}
+            </Button>
           ) : null}
           {mayReject ? (
             <Button
@@ -499,7 +580,7 @@ export function EstimateDetail() {
       readOnly={
         decided
           ? `${t('This estimate is')} ${t(estimate.status)}.`
-          : estimate.status === 'draft'
+          : estimate.status === 'draft' && !maySendAndApprove
             ? t('This estimate has to be sent before it can be decided.')
             : undefined
       }

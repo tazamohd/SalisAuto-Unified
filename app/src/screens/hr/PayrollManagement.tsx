@@ -15,10 +15,10 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useCreate, queryKeys } from '@/data/useCollection'
+import { useCollection, useCreate, useWholeCollection, queryKeys } from '@/data/useCollection'
 import { can } from '@/data/rbac'
 import { isLive, type EmployeeRow, type PayrollLineRow, type PayrollRunRow } from '@/data/repository'
-import { actionFailureMessage, isRefusal, postPayrollRun } from './api'
+import { actionFailureMessage, generatePayrollLines, isRefusal, postPayrollRun } from './api'
 import { CommissionRulesCard, CommissionStatementCard } from './Commissions'
 import { Pay, StatusPill } from './bits'
 import { NotAvailable } from '@/components/shell/NotAvailable'
@@ -143,8 +143,19 @@ export function PayrollManagement() {
                     </p>
                   </div>
                   <div className="min-w-[120px] flex-shrink-0 text-end">
-                    <Pay halalas={run.netPayHalalas} className="text-sm font-extrabold text-heading" />
-                    <p className="mt-0.5 text-[11px] text-muted">{t('Net pay')}</p>
+                    {run.status === 'posted' ? (
+                      <>
+                        <Pay halalas={run.netPayHalalas} className="text-sm font-extrabold text-heading" />
+                        <p className="mt-0.5 text-[11px] text-muted">{t('Net pay')}</p>
+                      </>
+                    ) : (
+                      /* Live audit (HR row): a draft's stored totals are zero
+                       * until posting freezes them, so showing `netPayHalalas`
+                       * here read "0.00 SAR" against a run full of lines. A
+                       * draft shows the net of its lines as they stand instead,
+                       * labelled as such. */
+                      <DraftNet runId={run._id ?? ''} />
+                    )}
                   </div>
                   <div className="flex flex-shrink-0 items-center">
                     <Button variant="outline" size="sm" onClick={() => setSelectedId(run._id ?? run.period)}>
@@ -166,10 +177,41 @@ export function PayrollManagement() {
   )
 }
 
+/** A draft run's net so far: the sum of the lines it has at this moment,
+ *  labelled as a running figure rather than the frozen total posting produces.
+ *  The lines are this run's own (filtered fetch, the same rows `RunDetail`
+ *  lists); a role the `Employee salary` rule redacts pay from receives null
+ *  line figures, and the sum honestly shows the same placeholder the posted
+ *  rows do rather than adding nulls up to a fake zero. */
+function DraftNet({ runId }: { runId: string }) {
+  const { t } = usePreferences()
+  /* Every line of the run, not page one: a draft with more than 25 lines used
+   * to show page 1's sum as its net (the default page size), understating the
+   * run — the same trap Timesheets' rail figures avoid with
+   * `useWholeCollection`. */
+  const lines = useWholeCollection(
+    'payrollLines',
+    { filter: { payrollRunId: runId } },
+    { enabled: Boolean(runId) },
+  )
+  const rows = (lines.data ?? []) as readonly PayrollLineRow[]
+  const redacted = rows.some((line) => line.netPayHalalas === null)
+  const halalas =
+    !runId || lines.isLoading || lines.isError || redacted
+      ? null
+      : rows.reduce((sum, line) => sum + (line.netPayHalalas ?? 0), 0)
+  return (
+    <>
+      <Pay halalas={halalas} className="text-sm font-extrabold text-heading" />
+      <p className="mt-0.5 text-[11px] text-muted">{t('Net of lines so far')}</p>
+    </>
+  )
+}
+
 // ── Run detail: lines, add-line, post ────────────────────────────────────────
 
 function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { role } = useSession()
   const toast = useToast()
   const client = useQueryClient()
@@ -181,8 +223,12 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
   const posted = run.status === 'posted'
   const canEdit = can('hr', 'e', role)
   const canPost = canEdit
+  /* Generating lines creates them, so it answers to the create grant — the
+   * same letter the generic add-line POST is gated on server-side. */
+  const canGenerate = can('hr', 'c', role)
   const [adding, setAdding] = useState(false)
   const [posting, setPosting] = useState(false)
+  const [generating, setGenerating] = useState(false)
 
   const lineColumns: Column<PayrollLineRow>[] = [
     { header: 'Employee', cell: (line) => line.employeeName },
@@ -191,6 +237,31 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
     { header: 'Deductions', cell: (line) => <span className="text-salis-orange-ink"><Pay halalas={line.deductionsHalalas} bare /></span>, code: true },
     { header: 'Net', cell: (line) => <span className="font-bold"><Pay halalas={line.netPayHalalas} bare /></span>, code: true },
   ]
+
+  /* One line per active employee, base salary as gross, skipping anyone
+   * already lined up — the server reads the salaries, nothing is sent. The
+   * audit found runs posted at 0.00 SAR because every line was typed by hand;
+   * this is the affordance that fills a month in one tap, still editable line
+   * by line afterwards. */
+  async function generate() {
+    setGenerating(true)
+    try {
+      const result = await generatePayrollLines(runRef)
+      void client.invalidateQueries({ queryKey: queryKeys.all('payrollLines') })
+      toast.show({
+        title: t('Lines generated'),
+        description: `${result.created} ${t('added')} · ${result.skippedExisting} ${t('already on the run')}`,
+      })
+    } catch (cause) {
+      toast.show({
+        title: isRefusal(cause) ? t('Cannot generate lines for this run') : t('Generating lines failed'),
+        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'), rtl),
+        error: true,
+      })
+    } finally {
+      setGenerating(false)
+    }
+  }
 
   async function post() {
     setPosting(true)
@@ -203,7 +274,7 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
     } catch (cause) {
       toast.show({
         title: isRefusal(cause) ? t('Cannot post this run') : t('Posting failed'),
-        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'), rtl),
         error: true,
       })
     } finally {
@@ -291,6 +362,16 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
             <Button
               variant="outline"
               size="sm"
+              onClick={() => void generate()}
+              disabled={generating || !canGenerate}
+              title={canGenerate ? undefined : t('Your role cannot add payroll lines')}
+            >
+              <Icon name="Users" size={13} />
+              {t(generating ? 'Generating...' : 'Generate lines')}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setAdding(true)}
               disabled={!canEdit}
               title={canEdit ? undefined : t('Your role cannot edit a payroll run')}
@@ -325,7 +406,7 @@ function RunDetail({ run, onClose }: { run: PayrollRunRow; onClose: () => void }
 }
 
 function AddLine({ runId, onClose }: { runId: string; onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const create = useCreate('payrollLines')
@@ -364,7 +445,7 @@ function AddLine({ runId, onClose }: { runId: string; onClose: () => void }) {
     } catch (cause) {
       toast.show({
         title: t('Could not add the line'),
-        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'), rtl),
         error: true,
       })
     } finally {
@@ -399,7 +480,18 @@ function AddLine({ runId, onClose }: { runId: string; onClose: () => void }) {
           id="line-emp"
           value={employeeId}
           disabled={busy || empRows.length === 0}
-          onChange={(e) => setEmployeeId(e.target.value)}
+          onChange={(e) => {
+            const id = e.target.value
+            setEmployeeId(id)
+            /* Prefill gross from the picked employee's base salary — editable,
+             * a starting figure rather than a decree. Null `salaryHalalas`
+             * means the salary is redacted for this role (or unrecorded), and
+             * then nothing is prefilled rather than a fabricated zero. */
+            const picked = empRows.find((row) => row._id === id)
+            if (picked && typeof picked.salaryHalalas === 'number') {
+              setGross((picked.salaryHalalas / 100).toFixed(2))
+            }
+          }}
           aria-label={t('Employee')}
           className="h-11 w-full bg-inset px-3.5 font-action text-sm transition-all duration-200 focus:bg-card disabled:cursor-not-allowed disabled:opacity-60"
         >
@@ -446,14 +538,19 @@ function AddLine({ runId, onClose }: { runId: string; onClose: () => void }) {
 }
 
 function CreateRun({ onClose }: { onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const create = useCreate('payrollRuns')
 
   const [period, setPeriod] = useState('')
   const [busy, setBusy] = useState(false)
-  const valid = /^\d{4}-\d{2}$/.test(period)
+  /* The same two checks the contract's `payrollPeriod` makes, so nothing is
+   * refused only after the round trip: the YYYY-MM shape, then the month being
+   * a real one — the audit found `2026-13` sailing through the shape check. */
+  const shapeOk = /^\d{4}-\d{2}$/.test(period)
+  const month = shapeOk ? Number(period.slice(5)) : 0
+  const valid = shapeOk && month >= 1 && month <= 12
 
   async function submit() {
     if (!valid) return
@@ -466,7 +563,7 @@ function CreateRun({ onClose }: { onClose: () => void }) {
     } catch (cause) {
       toast.show({
         title: t('Could not create the run'),
-        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+        description: actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'), rtl),
         error: true,
       })
     } finally {
@@ -508,7 +605,9 @@ function CreateRun({ onClose }: { onClose: () => void }) {
           placeholder="2026-08"
         />
         {period.length > 0 && !valid ? (
-          <span className="text-[11px] text-salis-orange-ink">{t('Use the calendar-month form YYYY-MM.')}</span>
+          <span className="text-[11px] text-salis-orange-ink">
+            {shapeOk ? t('The month must be between 01 and 12.') : t('Use the calendar-month form YYYY-MM.')}
+          </span>
         ) : null}
       </div>
     </Modal>

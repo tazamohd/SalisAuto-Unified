@@ -10,11 +10,11 @@
 
 # API — timeclock
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15 · 24 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-08 · 24 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/job-timer/current` | timeclock:v | token | — | — | 1 | `server/src/routes/job-timer.ts` |
+| GET | `/api/v1/job-timer/current` | timeclock:v | token | — | — | 2 | `server/src/routes/job-timer.ts` |
 | POST | `/api/v1/job-timer/pause` | timeclock:c | token | — | — | 2 | `server/src/routes/job-timer.ts` |
 | POST | `/api/v1/job-timer/pauses/:id/approve` | timeclock:a | token | — | — | 1 | `server/src/routes/job-timer.ts` |
 | POST | `/api/v1/job-timer/pauses/:id/reject` | timeclock:a | token | — | — | 1 | `server/src/routes/job-timer.ts` |
@@ -23,10 +23,10 @@
 | POST | `/api/v1/job-timer/resume` | timeclock:c | token | — | — | 2 | `server/src/routes/job-timer.ts` |
 | GET | `/api/v1/job-timer/settings` | timeclock:v | token | — | — | — | `server/src/routes/job-timer.ts` |
 | POST | `/api/v1/job-timer/start` | timeclock:c | token | — | — | 2 | `server/src/routes/job-timer.ts` |
-| POST | `/api/v1/job-timer/stop` | timeclock:c | token | — | — | 2 | `server/src/routes/job-timer.ts` |
+| POST | `/api/v1/job-timer/stop` | timeclock:c | token | — | — | 3 | `server/src/routes/job-timer.ts` |
 | POST | `/api/v1/time-clock/break/end` | timeclock:c | token | — | — | 1 | `server/src/routes/time-clock.ts` |
 | POST | `/api/v1/time-clock/break/start` | timeclock:c | token | — | — | 1 | `server/src/routes/time-clock.ts` |
-| POST | `/api/v1/time-clock/clock-in` | timeclock:c | token | — | — | 3 | `server/src/routes/time-clock.ts` |
+| POST | `/api/v1/time-clock/clock-in` | timeclock:c | token | — | — | 4 | `server/src/routes/time-clock.ts` |
 | POST | `/api/v1/time-clock/clock-out` | timeclock:c | token | — | — | 1 | `server/src/routes/time-clock.ts` |
 | GET | `/api/v1/time-clock/current` | timeclock:v | token | — | — | 1 | `server/src/routes/time-clock.ts` |
 | GET | `/api/v1/time-clock/entries` | timeclock:? | token | `timeClockEntries` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

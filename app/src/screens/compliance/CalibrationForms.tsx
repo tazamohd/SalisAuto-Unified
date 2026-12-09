@@ -8,6 +8,7 @@ import type { CalibrationEquipmentRow, CalibrationRecordRow } from '@/data/compl
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../registry/writes'
 import { todayIso, useRefreshReports } from './shared'
+import { refusalText } from '@/lib/refusal-text'
 
 export const CATEGORY_OPTIONS = [
   { value: 'torque_tool', label: 'Torque Tool' },
@@ -71,7 +72,7 @@ export function EquipmentFormModal({
   onClose: () => void
   existingRecord?: CalibrationEquipmentRow
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const refreshReports = useRefreshReports()
   const create = useCreate('calibrationEquipment')
@@ -109,7 +110,7 @@ export function EquipmentFormModal({
       } catch (cause) {
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        throw cause instanceof RepositoryError ? new Error(refusalText(cause, t, rtl)) : cause
       }
       await refreshReports()
       toast.show({ title: t(editing ? 'Equipment updated' : 'Equipment added'), description: values.name })
@@ -207,7 +208,7 @@ export function CalibrationRecordModal({
   onClose: () => void
   equipment: { id: string; code: string; name: string }
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const refreshReports = useRefreshReports()
   const create = useCreate('calibrationRecords')
@@ -231,7 +232,7 @@ export function CalibrationRecordModal({
       } catch (cause) {
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        throw cause instanceof RepositoryError ? new Error(refusalText(cause, t, rtl)) : cause
       }
       await refreshReports()
       toast.show({ title: t('Calibration recorded'), description: equipment.name })

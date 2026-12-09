@@ -18,6 +18,7 @@ import {
 import { fromHalalas } from '@/screens/finance/money'
 import { DateRangeFilter, ExportPrintActions, ServerScopeNote, ServerTotalsNote } from '../accounting/ReportControls'
 import { EndpointLabel, OpsNote } from './ops-notes'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Per-vehicle cost of ownership (MM-05) — what keeping a vehicle running has
  *  actually cost, per vehicle and per fleet, over a date window.
@@ -55,7 +56,7 @@ function NotMeasured({ label }: { label: string }) {
 }
 
 export function VehicleCostReport() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -89,7 +90,7 @@ export function VehicleCostReport() {
       link.remove()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (error) {
-      setExportError(error instanceof Error ? error.message : 'The export failed.')
+      setExportError(refusalText(error, t, rtl))
     } finally {
       setExporting(false)
     }

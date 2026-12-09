@@ -19,6 +19,8 @@ import {
   type ImportResultView,
 } from '@/data/repository'
 import { downloadCsv } from '@/screens/accounting/reporting'
+import { refusalText } from '@/lib/refusal-text'
+import { RepositoryError } from '@/data/repository'
 
 /** Data Import / Export (BLK-013, pack AH1).
  *
@@ -100,7 +102,7 @@ function ResultPanel({ result }: { result: ImportResultView }) {
 }
 
 export function DataImportExport() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   /* Action-level RBAC (S3-3). A real import run requires `admin:c` on top of
    * the entity module's `c` (`routes/data-import.ts`), so the import card is
    * hidden without it — a dry run whose import can never follow is a dead end,
@@ -237,13 +239,13 @@ export function DataImportExport() {
       ) : dryRun.error ? (
         <ErrorState
           title={t('Import failed')}
-          description={dryRun.error.message}
+          description={dryRun.error instanceof RepositoryError ? refusalText(dryRun.error, t, rtl) : dryRun.error.message}
           onRetry={() => csv !== null && dryRun.mutate({ entity, csv })}
         />
       ) : commit.error ? (
         <ErrorState
           title={t('Import failed')}
-          description={commit.error.message}
+          description={commit.error instanceof RepositoryError ? refusalText(commit.error, t, rtl) : commit.error.message}
           onRetry={() => csv !== null && commit.mutate({ entity, csv })}
         />
       ) : !csv && !checked && !committed ? (
@@ -284,7 +286,7 @@ export function DataImportExport() {
       ) : exporter.error ? (
         <ErrorState
           title={t('Export failed')}
-          description={exporter.error.message}
+          description={exporter.error instanceof RepositoryError ? refusalText(exporter.error, t, rtl) : exporter.error.message}
           onRetry={() => exporter.mutate(lastExport)}
         />
       ) : null}

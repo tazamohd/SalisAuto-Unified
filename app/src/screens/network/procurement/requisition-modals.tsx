@@ -20,6 +20,8 @@ import { Modal, useModal } from '@/components/ui/Modal'
 import { ReadOnlyNotice } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { RepositoryError } from '@/data/repository'
+import { refusalText } from '@/lib/refusal-text'
 import { useSession } from '@/providers/SessionProvider'
 import { type RequisitionRow, type RequisitionLineRow } from '@/data/repository'
 import { approvalLimit, canApprove as roleCanApprove } from '@/data/rbac'
@@ -358,7 +360,7 @@ export function RequisitionDetailModal({
   onClose: () => void
   onChanged: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { role, can } = useSession()
   const { confirm } = useModal()
   const toast = useToast()
@@ -396,7 +398,7 @@ export function RequisitionDetailModal({
     } catch (error) {
       toast.show({
         title: t('Error'),
-        description: error instanceof Error ? error.message : t('The request failed.'),
+        description: error instanceof RepositoryError ? refusalText(error, t, rtl) : error instanceof Error ? error.message : t('The request failed.'),
         error: true,
       })
     } finally {
@@ -436,7 +438,7 @@ export function RequisitionDetailModal({
     } catch (error) {
       toast.show({
         title: t('Error'),
-        description: error instanceof Error ? error.message : t('The request failed.'),
+        description: error instanceof RepositoryError ? refusalText(error, t, rtl) : error instanceof Error ? error.message : t('The request failed.'),
         error: true,
       })
     } finally {

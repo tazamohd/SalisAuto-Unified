@@ -27,7 +27,7 @@ import { LiveOnlyNotice, PortalLoadError, PortalPage, writeErrorMessage } from '
  * Membership tier, loyalty points, visit count and national ID are still not
  * shown: nothing records them, and a tier invented here would be a fabrication. */
 export function ClientPortalProfile() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { userName } = useSession()
   const isMobile = useIsMobile()
   const client = useQueryClient()
@@ -191,7 +191,7 @@ export function ClientPortalProfile() {
             </div>
             {save.isError ? (
               <p role="alert" className="m-0 text-[13px] text-salis-orange">
-                {writeErrorMessage(save.error, t('Your changes could not be saved.'))}
+                {writeErrorMessage(save.error, t('Your changes could not be saved.'), t, rtl)}
               </p>
             ) : null}
             {saved && !save.isPending ? (

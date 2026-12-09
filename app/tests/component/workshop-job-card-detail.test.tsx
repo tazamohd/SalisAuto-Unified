@@ -45,6 +45,21 @@ describe('JobCardDetail — desktop', () => {
     expect(screen.queryByText(/1,546\.75/)).not.toBeInTheDocument()
   })
 
+  it('the empty Totals card offers «Create invoice» to a role holding invoices:c (P0-3)', async () => {
+    /* The live journey raises the invoice FROM the job card; until this
+     * button existed on the ported screen, the only path was the unrouted
+     * legacy screen's — i.e. none (journey.full pins it live). */
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail' })
+    await screen.findByText('Not invoiced yet')
+    expect(screen.getByRole('button', { name: 'Create invoice' })).toBeInTheDocument()
+  })
+
+  it('…and never to a role without it', async () => {
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'technician' })
+    await screen.findByText('Not invoiced yet')
+    expect(screen.queryByRole('button', { name: 'Create invoice' })).not.toBeInTheDocument()
+  })
+
   it('offers a route back when the id matches no record', async () => {
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail?id=NOPE-0000' })
     expect(await screen.findByText('Job card not found')).toBeInTheDocument()

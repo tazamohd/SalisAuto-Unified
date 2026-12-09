@@ -7,6 +7,7 @@ import { Icon } from '../Icon'
 import { FIELD_HEIGHTS, Input, fieldSurface } from '../Input'
 import { formatSar, parseSar } from '../Money'
 import { ScanButton } from '../CameraCapture'
+import { localeFor } from '@/lib/formatDate'
 import { checkVin, normalizeVin } from '@/lib/vin'
 import { ComboboxField } from './ComboboxField'
 import { FileField } from './FileField'
@@ -49,6 +50,11 @@ export function Field({
 }: FieldProps) {
   const { t, language } = usePreferences()
   const form = useFormContext()
+  /* Native date controls are formatted by the browser per the element's
+   * `lang`; pinned to the session's formatting locale so an English session
+   * never shows Arabic-Indic digits (live-audit L4) — the same rule `Input`
+   * applies to its picker types. */
+  const pickerLang = localeFor(language)
 
   // Registers this name as "really on screen" for the submit-refusal path
   // above — see `registerField`'s doc comment.
@@ -252,6 +258,7 @@ export function Field({
             {...common}
             type="date"
             dir="ltr"
+            lang={pickerLang}
             required={required}
             readOnly={readOnly}
             value={fromVal}
@@ -265,6 +272,7 @@ export function Field({
             name={`${name}-to`}
             type="date"
             dir="ltr"
+            lang={pickerLang}
             disabled={disabled}
             readOnly={readOnly}
             value={toVal}

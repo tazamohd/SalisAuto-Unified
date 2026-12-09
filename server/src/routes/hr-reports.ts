@@ -37,10 +37,11 @@
  */
 import { sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { employees, timesheets } from '../db/schema'
+import { employees, timeClockEntries, timesheets } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
+import { loadTimeClockPolicy } from '../writers'
 import type { RouteDeps } from './collections'
 
 async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
@@ -58,7 +59,105 @@ function num(value: number | string | null | undefined): number {
  *  approved days are counted, never inferred from the entry existing. */
 const APPROVED = 'approved'
 
+/** How far back the technician-clock view reaches, in days. A month of punches
+ *  is what the Timesheets screen shows beside the typed sheets; beyond that is
+ *  the attendance summary's job (`GET /time-clock/summary`). */
+const CLOCK_WINDOW_DAYS = 31
+
 export function registerHrReportRoutes(app: FastifyInstance, deps: RouteDeps): void {
+  /* Technician time-clock punches, joined to the staff directory (live audit,
+   * HR row: "technician clock-in never reaches timesheets"). A punch is keyed
+   * by `technician_id`/`user_id` while a timesheet is keyed by `employee_id`;
+   * the bridge both records already carry is the login —
+   * `employees.user_id = time_clock_entries.user_id` — so HR sees recorded
+   * clock time beside the typed sheets without a schema change.
+   *
+   * Entries whose puncher is not linked to an employee are *counted*, not
+   * dropped silently: `unlinkedEntries` tells HR that time was punched by
+   * someone the directory cannot attribute, which is the prompt to link the
+   * account (the `userId` field on the employee).
+   *
+   * Gated on `hr:v`, like the rest of this file — the timesheets this sits
+   * beside are already an `hr` collection, so no RBAC cell moves. Clock times
+   * are rendered `HH:MM` in the org's attendance time zone, the same zone the
+   * punch's `work_date` was computed in. */
+  app.get('/hr/reports/technician-clock', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'hr', 'v')
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const policy = await loadTimeClockPolicy(tx, principal.orgId)
+      const tz = policy.timeZone
+
+      const entries = await rows<{
+        id: string
+        employee_id: string
+        employee_name: string
+        technician_name: string
+        work_date: string
+        clock_in: string
+        clock_out: string | null
+        minutes: number
+        status: string
+      }>(
+        tx,
+        sql`
+          select
+            t.id                                               as id,
+            e.id                                               as employee_id,
+            e.name                                             as employee_name,
+            t.technician_name                                  as technician_name,
+            t.work_date::text                                  as work_date,
+            to_char(t.clock_in_at at time zone ${tz}, 'HH24:MI')  as clock_in,
+            to_char(t.clock_out_at at time zone ${tz}, 'HH24:MI') as clock_out,
+            coalesce(t.worked_minutes, 0)::int                 as minutes,
+            t.status                                           as status
+          from ${timeClockEntries} t
+          join ${employees} e
+            on e.user_id = t.user_id and e.deleted_at is null
+          where t.deleted_at is null
+            and t.status <> 'voided'
+            and t.work_date >= current_date - ${CLOCK_WINDOW_DAYS}::int
+          order by t.work_date desc, t.clock_in_at desc
+        `,
+      )
+
+      const [unlinked] = await rows<{ entries: number }>(
+        tx,
+        sql`
+          select count(*)::int as entries
+          from ${timeClockEntries} t
+          where t.deleted_at is null
+            and t.status <> 'voided'
+            and t.work_date >= current_date - ${CLOCK_WINDOW_DAYS}::int
+            and not exists (
+              select 1 from ${employees} e
+              where e.user_id = t.user_id and e.deleted_at is null
+            )
+        `,
+      )
+
+      return {
+        windowDays: CLOCK_WINDOW_DAYS,
+        timeZone: tz,
+        rows: entries.map((entry) => ({
+          entryId: entry.id,
+          employeeId: entry.employee_id,
+          employeeName: entry.employee_name,
+          technicianName: entry.technician_name,
+          workDate: entry.work_date,
+          clockIn: entry.clock_in,
+          clockOut: entry.clock_out,
+          /* Zero while the shift is open — `worked_minutes` is computed at
+           * clock-out, and a running shift's time belongs to no total yet. */
+          minutes: num(entry.minutes),
+          status: entry.status as 'open' | 'on_break' | 'closed',
+        })),
+        unlinkedEntries: num(unlinked?.entries),
+      }
+    })
+  })
+
   app.get('/hr/reports/timesheet-summary', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'hr', 'v')

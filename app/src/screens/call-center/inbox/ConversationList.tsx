@@ -4,7 +4,8 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { CHANNEL_FAILURE, ChannelChip, When, messageOf, type Channel, type Conversation } from './shared'
+import { CHANNEL_FAILURE, ChannelChip, When, type Channel, type Conversation } from './shared'
+import { refusalText } from '@/lib/refusal-text'
 
 export function ConversationList({
   conversations,
@@ -23,7 +24,7 @@ export function ConversationList({
   failures: readonly { channel: Channel; error: unknown; retry: () => void }[]
   portalRefused: boolean
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   return (
     <Card className="overflow-hidden">
       <div className="border-b border-border px-4 py-3">
@@ -33,7 +34,7 @@ export function ConversationList({
         <div key={failure.channel} className="border-b border-border">
           <ErrorState
             title={t(CHANNEL_FAILURE[failure.channel])}
-            description={messageOf(failure.error)}
+            description={refusalText(failure.error, t, rtl)}
             onRetry={failure.retry}
           />
         </div>

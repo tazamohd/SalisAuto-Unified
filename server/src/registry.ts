@@ -296,6 +296,10 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       last: row.lastVisitLabel ?? '',
       type: row.type,
       email: row.email,
+      /* Tax identity (M12): null until recorded; required by the form only
+       * for corporate customers. */
+      vatNumber: row.vatNumber ?? null,
+      crNumber: row.crNumber ?? null,
       totalSpentHalalas: count(row.totalSpentHalalas),
       /* F-027: exposed so the `customers.fleetId → vehicles.customerId` join a
        * fleet needs to list its vehicles is reachable client-side. */
@@ -512,6 +516,15 @@ export const COLLECTIONS: readonly CollectionDef[] = [
        * this same presenter, so the ETA needs no separate customer route. */
       etaAt: row.etaAt ? new Date(row.etaAt).toISOString() : null,
       etaPaused: row.etaPaused,
+      /* What the car came in for, in words: the booked service or what the
+       * counter typed. Stored since the card existed and served nowhere until
+       * GP-MVP-01, so the words the card was opened with never reached the
+       * technician. */
+      complaint: row.complaint ?? null,
+      /* The customer's own note from the booking (0179), beside the
+       * complaint rather than inside it. The customer's own read is their own
+       * words. */
+      customerNote: row.customerNote ?? null,
     }),
   }),
 
@@ -548,6 +561,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       startMinute: count(row.startMinute),
       /* The series this booking is one date of, or null for a one-off (0088). */
       seriesId: row.seriesId ?? null,
+      customerNote: row.customerNote ?? null,
     }),
   }),
 
@@ -1173,7 +1187,8 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     table: s.leads,
     module: 'crm',
     entity: 'lead',
-    search: ['name', 'company', 'source'],
+    /* Audit H8: a lead is looked up by how it is contacted, too. */
+    search: ['name', 'company', 'source', 'phone', 'email'],
     sortable: ['name', 'valueHalalas', 'score', 'stage', 'createdAt'],
     filterable: ['stage', 'source'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
@@ -1181,6 +1196,9 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     present: (row) => ({
       ...meta(row),
       name: row.name,
+      /* Audit H8: the contact details the form now captures. */
+      phone: row.phone ?? '',
+      email: row.email ?? '',
       company: row.company ?? '',
       value: sarString(row.valueHalalas),
       source: row.source ?? '',
@@ -2547,6 +2565,15 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       salaryHalalas: count(row.salaryHalalas),
       /* BLK-013 pack U: the linked login, if any. */
       userId: row.userId ?? null,
+      /* KSA HR master data (audit H7, drizzle/0174_employee_ksa_fields.sql). National ID and IBAN are
+       * sealed at rest (OC-02) and opened here; the IBAN additionally stays
+       * nullable because the `Bank account details` REDACTIONS entry nulls it
+       * on the wire for the roles that rule names (hr among them). */
+      nationality: row.nationality ?? '',
+      nationalId: openStored(row.nationalId as string | null, context('employees', 'national_id')) ?? '',
+      gosiNumber: row.gosiNumber ?? '',
+      iban: openStored(row.iban as string | null, context('employees', 'iban')),
+      phone: row.phone ?? '',
     }),
   }),
 
@@ -3388,6 +3415,9 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       contactPhone: row.contactPhone ?? null,
       contactEmail: row.contactEmail ?? null,
       status: row.status,
+      /* Tax identity (M4): the VAT registration an input-VAT claim names. */
+      vatNumber: row.vatNumber ?? null,
+      crNumber: row.crNumber ?? null,
       partnerId: partnerIdOfRow(row),
     }),
   }),
@@ -4422,7 +4452,12 @@ export const REDACTIONS: Readonly<Record<string, readonly { ruleField: string; r
    * *formatted* strings the presenter emits beside them, so a role the rule
    * hides pay from receives neither the number nor `"8,500 SAR"` on the wire —
    * redacting one without the other would leak the value in the string. */
-  employees: [{ ruleField: 'Employee salary', rowKeys: ['salary'] }],
+  employees: [
+    { ruleField: 'Employee salary', rowKeys: ['salary'] },
+    /* Audit H7 (drizzle/0174_employee_ksa_fields.sql): the WPS salary IBAN. Nulled on the wire even
+     * for hr, per the authorization matrix — hr enters it, finance reads it. */
+    { ruleField: 'Bank account details', rowKeys: ['iban'] },
+  ],
   payrollRuns: [
     { ruleField: 'Employee salary', rowKeys: ['grossPay', 'allowances', 'deductions', 'netPay'] },
   ],

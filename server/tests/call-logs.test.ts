@@ -24,6 +24,8 @@ import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { RoleId } from '@salis/contract'
 import { systemPrincipal, withTenant } from '../src/db/tenant'
+import { dateUS } from '../src/present'
+import { riyadhToday } from '../src/routes/payables'
 import { SEED, startHarness, type Harness } from './harness'
 
 let h: Harness
@@ -702,6 +704,236 @@ describe('GET /call-center/follow-ups', () => {
     expect(row.code).toMatch(/^CALL-/)
     expect(row.customerName).toBe(customerA.name)
     expect(typeof row._version).toBe('number')
+  })
+})
+
+/* ------------------------------------------------- derived CRM follow-up task */
+
+describe('call logs · a follow-up is a CRM task too', () => {
+  interface TaskRow {
+    _id: string
+    title: string
+    assigned: string
+    due: string
+    status: string
+    type: string
+  }
+
+  /** The derived tasks for one call, read through the CRM collection by the
+   *  owner (the callcenter role holds no `crm` permission). */
+  async function tasksFor(code: string): Promise<TaskRow[]> {
+    const list = await req('GET', `/crm/tasks?q=${encodeURIComponent(code)}&pageSize=200`, await h.token('owner'))
+    expect(list.statusCode, list.body).toBe(200)
+    return (list.json() as { rows: TaskRow[] }).rows.filter(
+      (row) => row.type === 'call_follow_up' && row.title.endsWith(` · ${code}`),
+    )
+  }
+
+  it('creates one task, linked by customer name and due date, when a follow-up is requested', async () => {
+    const row = await logCall(await agent(), {
+      customerId: customerA.id,
+      status: 'follow_up_required',
+      followUpDue: '2033-01-10',
+    })
+    const tasks = await tasksFor(row.code)
+    expect(tasks).toHaveLength(1)
+    expect(tasks[0]!.title).toBe(`Follow up ${customerA.name} · ${row.code}`)
+    /* The collection presents `due` as its display string (`dateUS`). */
+    expect(tasks[0]!.due).toBe(dateUS('2033-01-10'))
+    expect(tasks[0]!.status).toBe('todo')
+    expect(tasks[0]!.assigned).toBe('Noura Agent')
+  })
+
+  it('creates no task for a call that owes no follow-up', async () => {
+    const row = await logCall(await agent(), { status: 'resolved' })
+    expect(await tasksFor(row.code)).toHaveLength(0)
+  })
+
+  it('does not duplicate the task when the call log is re-saved, and reschedules it in place', async () => {
+    const bearer = await agent()
+    const row = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-02-01' })
+    expect(await tasksFor(row.code)).toHaveLength(1)
+
+    /* An edit that does not touch the follow-up — new notes — is a no-op. */
+    const notes = await req('PATCH', `/call-logs/${row._id}`, bearer, { notes: 'called, no answer yet' })
+    expect(notes.statusCode, notes.body).toBe(200)
+    let tasks = await tasksFor(row.code)
+    expect(tasks).toHaveLength(1)
+    expect(tasks[0]!.due).toBe(dateUS('2033-02-01'))
+
+    /* A reschedule moves the one task's due date, never adds a second. */
+    const moved = await req('PATCH', `/call-logs/${row._id}`, bearer, { followUpDue: '2033-02-15' })
+    expect(moved.statusCode, moved.body).toBe(200)
+    tasks = await tasksFor(row.code)
+    expect(tasks).toHaveLength(1)
+    expect(tasks[0]!.due).toBe(dateUS('2033-02-15'))
+  })
+
+  it('marks the task done when the follow-up is resolved', async () => {
+    const bearer = await agent()
+    const row = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-03-01' })
+    const resolved = await req('PATCH', `/call-logs/${row._id}`, bearer, { status: 'resolved' })
+    expect(resolved.statusCode, resolved.body).toBe(200)
+    const tasks = await tasksFor(row.code)
+    expect(tasks).toHaveLength(1)
+    expect(tasks[0]!.status).toBe('done')
+  })
+
+  it('closes the open derived task when the call log is soft-deleted', async () => {
+    const bearer = await agent()
+    const row = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-04-01' })
+    expect((await tasksFor(row.code))[0]!.status).toBe('todo')
+
+    const deleted = await req('DELETE', `/call-logs/${row._id}`, bearer)
+    expect(deleted.statusCode, deleted.body).toBe(204)
+
+    const tasks = await tasksFor(row.code)
+    expect(tasks).toHaveLength(1)
+    expect(tasks[0]!.status).toBe('done')
+  })
+
+  it('leaves a task the CRM side already completed exactly as the user left it', async () => {
+    const bearer = await agent()
+    const owner = await h.token('owner')
+    const row = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-04-02' })
+    const [task] = await tasksFor(row.code)
+
+    /* The CRM user ticks the follow-up done before the call is deleted. */
+    const ticked = await req('PATCH', `/crm/tasks/${task!._id}`, owner, { status: 'done' })
+    expect(ticked.statusCode, ticked.body).toBe(200)
+    const doneVersion = (ticked.json() as { _version: number })._version
+
+    const deleted = await req('DELETE', `/call-logs/${row._id}`, bearer)
+    expect(deleted.statusCode, deleted.body).toBe(204)
+
+    /* Still done, and not rewritten: the version did not move. */
+    const after = (await tasksFor(row.code)) as (TaskRow & { _version: number })[]
+    expect(after).toHaveLength(1)
+    expect(after[0]!.status).toBe('done')
+    expect(after[0]!._version).toBe(doneVersion)
+  })
+
+  it('a notes edit never reopens a completed task; a re-date does', async () => {
+    const bearer = await agent()
+    const owner = await h.token('owner')
+    const row = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-04-05' })
+    const [task] = await tasksFor(row.code)
+
+    /* The CRM user ticks the follow-up done while the call still owes it. */
+    const ticked = await req('PATCH', `/crm/tasks/${task!._id}`, owner, { status: 'done' })
+    expect(ticked.statusCode, ticked.body).toBe(200)
+    const doneVersion = (ticked.json() as { _version: number })._version
+
+    /* New notes change nothing the task carries: their tick stays put. */
+    const notes = await req('PATCH', `/call-logs/${row._id}`, bearer, { notes: 'spoke to the office' })
+    expect(notes.statusCode, notes.body).toBe(200)
+    const after = (await tasksFor(row.code)) as (TaskRow & { _version: number })[]
+    expect(after).toHaveLength(1)
+    expect(after[0]!.status).toBe('done')
+    expect(after[0]!._version).toBe(doneVersion)
+
+    /* Moving the follow-up date is new work owed: the task reopens with it. */
+    const moved = await req('PATCH', `/call-logs/${row._id}`, bearer, { followUpDue: '2033-04-20' })
+    expect(moved.statusCode, moved.body).toBe(200)
+    const reopened = await tasksFor(row.code)
+    expect(reopened).toHaveLength(1)
+    expect(reopened[0]!.status).toBe('todo')
+    expect(reopened[0]!.due).toBe(dateUS('2033-04-20'))
+  })
+
+  it('refuses a CRM edit that would cut the task from its call, but lets the CRM work the task', async () => {
+    const bearer = await agent()
+    const owner = await h.token('owner')
+    const row = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-05-01' })
+    const [task] = await tasksFor(row.code)
+
+    /* The title's tail and the type are the only link to the call. */
+    const retitled = await req('PATCH', `/crm/tasks/${task!._id}`, owner, { title: 'Ring them back' })
+    expect(retitled.statusCode, retitled.body).toBe(422)
+    const retyped = await req('PATCH', `/crm/tasks/${task!._id}`, owner, { type: 'general' })
+    expect(retyped.statusCode, retyped.body).toBe(422)
+
+    /* A form that resends the row unchanged, with a new status, still saves. */
+    const worked = await req('PATCH', `/crm/tasks/${task!._id}`, owner, {
+      title: task!.title,
+      type: 'call_follow_up',
+      status: 'in_progress',
+    })
+    expect(worked.statusCode, worked.body).toBe(200)
+
+    /* So the link holds: a re-date moves the same task, and resolving closes it. */
+    const moved = await req('PATCH', `/call-logs/${row._id}`, bearer, { followUpDue: '2033-05-09' })
+    expect(moved.statusCode, moved.body).toBe(200)
+    let tasks = await tasksFor(row.code)
+    expect(tasks).toHaveLength(1)
+    expect(tasks[0]!._id).toBe(task!._id)
+    expect(tasks[0]!.due).toBe(dateUS('2033-05-09'))
+    const resolved = await req('PATCH', `/call-logs/${row._id}`, bearer, { status: 'resolved' })
+    expect(resolved.statusCode, resolved.body).toBe(200)
+    tasks = await tasksFor(row.code)
+    expect(tasks[0]!.status).toBe('done')
+  })
+
+  it('refuses a hand-made task that claims to follow a call', async () => {
+    const owner = await h.token('owner')
+    const row = await logCall(await agent(), { status: 'resolved' })
+    const forged = await req('POST', '/crm/tasks', owner, {
+      title: `Follow up someone · ${row.code}`,
+      type: 'call_follow_up',
+    })
+    expect(forged.statusCode, forged.body).toBe(422)
+    expect(await tasksFor(row.code)).toHaveLength(0)
+
+    /* Nor can an ordinary task be re-typed into one. */
+    const plain = await req('POST', '/crm/tasks', owner, { title: `Plain task · ${row.code}` })
+    expect(plain.statusCode, plain.body).toBe(201)
+    const id = (plain.json() as { _id: string })._id
+    const adopted = await req('PATCH', `/crm/tasks/${id}`, owner, { type: 'call_follow_up' })
+    expect(adopted.statusCode, adopted.body).toBe(422)
+  })
+
+  it("deleting one call leaves another call's task open", async () => {
+    const bearer = await agent()
+    const doomed = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-04-03' })
+    const kept = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-04-03' })
+
+    const deleted = await req('DELETE', `/call-logs/${doomed._id}`, bearer)
+    expect(deleted.statusCode, deleted.body).toBe(204)
+
+    expect((await tasksFor(doomed.code))[0]!.status).toBe('done')
+    expect((await tasksFor(kept.code))[0]!.status).toBe('todo')
+  })
+
+  it('a refused delete leaves the task untouched — the close is in the same transaction', async () => {
+    const bearer = await agent()
+    const row = await logCall(bearer, { status: 'follow_up_required', followUpDue: '2033-04-04' })
+
+    /* Bulk delete processes ids in order inside one transaction: the real
+     * call is soft-deleted and its task closed, then the unknown id 404s and
+     * everything rolls back — so both the call and its open task survive. */
+    const refused = await req('POST', '/call-logs/bulk-delete', bearer, { ids: [row._id, ulid()] })
+    expect(refused.statusCode, refused.body).toBe(404)
+
+    const still = await req('GET', `/call-logs/${row._id}`, bearer)
+    expect(still.statusCode, still.body).toBe(200)
+    expect((still.json() as CallRow).status).toBe('follow_up_required')
+    const tasks = await tasksFor(row.code)
+    expect(tasks).toHaveLength(1)
+    expect(tasks[0]!.status).toBe('todo')
+  })
+
+  it("lands on today's queue when due today on the workshop's calendar (Asia/Riyadh)", async () => {
+    const today = riyadhToday()
+    const bearer = await agent()
+    const before = (await req('GET', `/call-center/follow-ups?on=${today}`, bearer)).json() as FollowUps
+    const row = await logCall(bearer, { status: 'follow_up_required', followUpDue: today })
+
+    const response = await req('GET', `/call-center/follow-ups?on=${today}`, bearer)
+    expect(response.statusCode, response.body).toBe(200)
+    const body = response.json() as FollowUps
+    expect(body.dueToday - before.dueToday).toBe(1)
+    expect(body.rows.map((r) => r._id)).toContain(row._id)
+    expect((await tasksFor(row.code))[0]!.due).toBe(dateUS(today))
   })
 })
 

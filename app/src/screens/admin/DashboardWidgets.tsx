@@ -10,8 +10,9 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { queryKeys, RepositoryError, useCollection } from '@/data/useCollection'
+import { queryKeys, useCollection } from '@/data/useCollection'
 import { dashboardWidgetsApi } from '@/data/repository'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Dashboard Widgets (BLK-004). Previously nine hand-picked widgets with a
  *  hardcoded `enabled` flag and `position`, identical for every org and with
@@ -68,7 +69,7 @@ interface ResolvedWidget extends WidgetCatalogEntry {
 }
 
 export function DashboardWidgets() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
@@ -113,7 +114,7 @@ export function DashboardWidgets() {
     } catch (cause) {
       toast.show({
         title: t('Could not update widget'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

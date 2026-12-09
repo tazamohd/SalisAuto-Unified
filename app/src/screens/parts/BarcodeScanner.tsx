@@ -10,6 +10,7 @@ import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 
 type Part = RowOf<'parts'>
@@ -36,7 +37,7 @@ const normalizeCode = (code: string): string => code.replace(/[\s-]/g, '').toUpp
  *  should *do* to stock (check-in, check-out, count) is a product decision this
  *  screen does not make on its own. A lookup changes nothing. */
 export function BarcodeScanner() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const parts = useCollection('parts')
   const [code, setCode] = useState('')
@@ -92,7 +93,7 @@ export function BarcodeScanner() {
       {parts.isLoading ? (
         <Loading label="Loading parts..." />
       ) : parts.error ? (
-        <ErrorState description={parts.error.message} onRetry={() => void parts.refetch()} />
+        <ErrorState description={refusalText(parts.error, t, rtl)} onRetry={() => void parts.refetch()} />
       ) : (parts.data ?? []).length === 0 ? (
         /* No part at all on record: every code would miss, so say why up
          * front instead of answering each lookup with "no part carries this

@@ -8,10 +8,8 @@ import { Field, Form, FormErrorSummary, ServerValidationError, useZodForm } from
 import { Icon } from '@/components/ui/Icon'
 import { formatSar } from '@/components/ui/Money'
 import { Select } from '@/components/ui/Select'
-import { StageProgressBar } from '@/components/ui/StageProgressBar'
 import { StatusChip } from '@/components/ui/StatusChip'
 import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
-import { PARTS_STAGES, WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { PhoneBoard } from '@/components/shell/BoardPage'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
@@ -38,7 +36,6 @@ import {
 import { LineModal, SupplierModal } from './purchase-order/modals'
 import { OrdersPanel } from './purchase-order/orders'
 import { BelowReorder, BoardSection, CeilingNote, LineRows, LinesTable, SummaryRows } from './purchase-order/board'
-import { partsFlowHrefs } from './parts-flow'
 
 /* The order arithmetic, the line/supplier/receiving modals and the orders
  * panel live in `./purchase-order/`; this path keeps exporting all of them. */
@@ -50,11 +47,19 @@ export { ReceiveLineModal } from './purchase-order/modals'
 
 const orderSchema = z.object({
   supplierId: z.string().trim().min(1, 'Choose a supplier from the directory.'),
-  expectedDate: z.string().trim().min(1, 'Set the expected delivery date.'),
+  expectedDate: z
+    .string()
+    .trim()
+    .min(1, 'Set the expected delivery date.')
+    /* Audit M2/B6: the server refuses a past delivery date 422 (judged on the
+     * org's own calendar, with a supervisor override path); this is the same
+     * reason inline before the round trip, against the device's calendar day. */
+    .refine((value) => value >= new Intl.DateTimeFormat('en-CA').format(new Date()), {
+      message: 'The expected delivery date has already passed. Pick today or a later date.',
+    }),
 })
 
-const STAGE = 'Purchase order'
-const BACK_TO = '/inventory'
+const BACK_TO = '/purchase-orders'
 
 /** Purchase order (`PurchaseOrder`, `/purchase-order`) — the workshop-flow
  *  board `PurchaseOrder{,.Mobile}.dc.html`, stage three of the parts flow
@@ -79,9 +84,10 @@ const BACK_TO = '/inventory'
  *  «needs approval» note is the raiser's own approval ceiling, which is the
  *  threshold the server enforces.
  *
- *  Phone: the shell's app bar titled «Purchase order» with the stage as its
- *  caption, `PhoneBoard`'s `h1`, the four-segment stage bar and the form, and
- *  Raise Order and Save Draft in a `BottomActionBar`.
+ *  Phone: the shell's app bar titled «Purchase order», `PhoneBoard`'s `h1` and
+ *  the form, and Raise Order and Save Draft in a `BottomActionBar`. No
+ *  parts-flow stage bar on either layout (live audit, M10): a blank new-order
+ *  form reached from the PO register has no flow position to report.
  *
  *  `api` is injected only by tests. */
 export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null } = {}) {
@@ -379,18 +385,21 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
   /* ── phone ──────────────────────────────────────────────────────────────── */
 
   if (isMobile) {
-    const n = PARTS_STAGES.indexOf(STAGE) + 1
     const phoneCard = 'flex flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3.5'
     const creating = !body && mayCreate
+    /* No parts-flow stage bar here (live audit, M10): this screen is a blank
+     * new-order form reached from the PO register, and the flow trail's
+     * «3 of 4» — with request and quotes drawn as done — claimed a history a
+     * standalone order does not have. Stage screens that hold a record
+     * (`PartsStageHeader`) keep their trail. */
     return (
       <>
         <PhoneBoard
           title="Purchase order"
-          subtitle={`${n} ${t('of')} ${PARTS_STAGES.length}`}
+          subtitle={t('New purchase order')}
           actionBar={creating ? raiseButton : undefined}
           actionBarSecondary={creating ? draftButton : undefined}
         >
-          <StageProgressBar current={n} total={PARTS_STAGES.length} className="flex-shrink-0 rounded-lg border border-border bg-card py-2.5" />
           {body ? (
             <div className="flex flex-col gap-3">{body}</div>
           ) : mayCreate ? (
@@ -441,11 +450,11 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
     <div className="flex w-full max-w-[1240px] animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <nav aria-label={t('Breadcrumb')} className="flex flex-wrap items-center gap-2 text-sm text-muted">
         <Link to={BACK_TO} className="text-muted no-underline hover:text-salis-blue">
-          {t('Inventory')}
+          {t('Purchase Orders')}
         </Link>
         <span aria-hidden>/</span>
         <span aria-current="page" className="font-semibold text-heading">
-          {t('Purchase Orders')}
+          {t('New purchase order')}
         </span>
       </nav>
       <div className="flex flex-col gap-1.5">
@@ -455,7 +464,10 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
         </div>
         <span className="text-[15px] text-muted">{t('The order number is assigned by the server when the order is saved.')}</span>
       </div>
-      <WorkflowStepper flow="parts" current={STAGE} hrefs={partsFlowHrefs()} />
+      {/* No parts-flow trail (live audit, M10): a blank new-order form has no
+        * place on the request → quotes → order → receive rail, and drawing the
+        * first two stages as done claimed a history this order does not have.
+        * The breadcrumb above goes back to the register the form opens from. */}
       {notices}
       {body ?? (
         <>

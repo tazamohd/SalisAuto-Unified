@@ -45,9 +45,24 @@ const STATUS_TONE: Record<string, StatusTone> = {
   /* ── end pack U ── */
 }
 
-export function StatusPill({ value, label }: { value: string; label?: string }) {
+/** The derived reading of a snake_case status, written out so its English
+ *  exists as a literal in src — `t('on leave')` otherwise reaches the catalog
+ *  through `value.replace(…)` only, and the Arabic entry would be an orphan
+ *  against the i18n guards (audit M1: "on leave" showed in English). */
+const STATUS_WORDING: Record<string, string> = { on_leave: 'on leave' }
+
+export function StatusPill({ value, label }: { value: string | null | undefined; label?: string }) {
   const { t } = usePreferences()
-  return <StatusChip tone={STATUS_TONE[value] ?? 'neutral'}>{label ?? t(value.replace(/_/g, ' '))}</StatusChip>
+  /* A just-created row can reach a list before the refetch lands: `useCreate`
+   * shows the create input optimistically, and neither `employeeCreate` nor
+   * `payrollRunCreate` names a status — the server assigns it. Calling
+   * `.replace` on that missing value crashed the whole app right after adding
+   * an employee or a payroll run (live audit 22–23 Nov, H1 / ERR-9897C4), so a
+   * missing status renders as a neutral dash until the real row arrives. */
+  if (typeof value !== 'string' || value.length === 0) {
+    return <StatusChip tone="neutral">{label ?? '—'}</StatusChip>
+  }
+  return <StatusChip tone={STATUS_TONE[value] ?? 'neutral'}>{label ?? t(STATUS_WORDING[value] ?? value.replace(/_/g, ' '))}</StatusChip>
 }
 
 /** One figure in the stat rail. A server-computed aggregate or a simple row

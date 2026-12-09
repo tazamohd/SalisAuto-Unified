@@ -8,7 +8,7 @@
 
 # Master ERD — the tenancy spine
 
-**Status:** GENERATED · **Sources as of:** 2026-11-19
+**Status:** GENERATED · **Sources as of:** 2026-11-29
 
 The twelve tables a reader needs to understand how a tenant, a customer, a vehicle, a job and its money hang together. Every other table hangs off this spine; the domain ERDs show those.
 
@@ -69,6 +69,7 @@ erDiagram
     varchar id PK
     varchar name
     varchar phone
+    varchar phone_normalized
     varchar email
     varchar type
     varchar fleet_id FK
@@ -77,11 +78,13 @@ erDiagram
     bigint total_spent_halalas
     timestamptz last_visit_at
     varchar last_visit_label
-    text notes
+    varchar vat_number
+    varchar cr_number
   }
   vehicles {
     varchar id PK
     varchar plate
+    varchar plate_normalized
     varchar make_model
     varchar vehicle_brand
     varchar vehicle_series
@@ -93,7 +96,6 @@ erDiagram
     integer mileage_km
     numeric tank_capacity_litres
     timestamptz last_service_at
-    varchar last_service_label
   }
   job_cards {
     varchar id PK
@@ -157,6 +159,7 @@ erDiagram
     varchar id PK
     varchar name
     varchar sku
+    varchar sku_normalized
     bigint price_halalas
     bigint cost_halalas
     integer on_hand
@@ -192,7 +195,11 @@ erDiagram
     date hire_date
     varchar status
     bigint salary_halalas
-    varchar user_id FK
+    varchar nationality
+    text national_id FK
+    varchar gosi_number
+    text iban
+    varchar phone
   }
   organizations ||--o{ branches : "org_id"
   customers ||--o{ users : "org_id"

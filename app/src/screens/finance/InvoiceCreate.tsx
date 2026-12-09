@@ -5,7 +5,6 @@ import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { StatusChip } from '@/components/ui/StatusChip'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Money, SummaryRow } from '@/components/ui/Money'
@@ -26,7 +25,9 @@ import { useSession } from '@/providers/SessionProvider'
 import { useServerSearch } from '@/data/useServerSearch'
 import { useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
+import { ZatcaReadyChip } from './ZatcaReadyChip'
 import { InvoiceFromJob, type JobPrefill } from './InvoiceCreateJob'
+import { customerIdFor, drift, dueInDays, toLineInput } from './invoice-draft'
 import {
   createInvoice,
   issueInvoice,
@@ -186,12 +187,36 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
             lines: z.array(lineSchema).min(1, 'Add at least one line item before sending.'),
           })
           .superRefine((values, ctx) => {
-            if (values.discount.trim() && toHalalas(values.discount) === null) {
+            /* Audit M3/B6: the server now refuses `0 ≤ discount ≤ subtotal`
+             * violations with a 422 instead of clamping, so the form says the
+             * reason here, next to the field, before the round trip. */
+            const typedDiscount = values.discount.trim() ? toHalalas(values.discount) : null
+            if (values.discount.trim() && typedDiscount === null) {
               ctx.addIssue({
                 code: z.ZodIssueCode.custom,
                 path: ['discount'],
                 message: 'That is not an amount.',
               })
+            } else if (typedDiscount !== null && typedDiscount < 0) {
+              ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['discount'],
+                message: 'A discount cannot be negative.',
+              })
+            } else if (typedDiscount !== null) {
+              const subtotal = computeInvoiceTotals(
+                values.lines.map((line) => ({
+                  qty: Number(line.qty) || 0,
+                  unitPriceHalalas: toHalalas(line.unit) ?? 0,
+                })),
+              ).subtotalHalalas
+              if (typedDiscount > subtotal) {
+                ctx.addIssue({
+                  code: z.ZodIssueCode.custom,
+                  path: ['discount'],
+                  message: 'A discount cannot be more than the subtotal.',
+                })
+              }
             }
             if (values.discountPercent.trim()) {
               const pct = Number(values.discountPercent)
@@ -234,8 +259,10 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
             ...customerIdFor(pickedCustomer, customers, values.customerName),
             dueDate: values.dueDate,
             lines: values.lines.map((line) => toLineInput(line, defaultTaxId)),
+            /* Validated above: non-null, `0 ≤ discount ≤ subtotal`. No clamp —
+             * a figure outside the rule never leaves the form (audit M3). */
             ...(values.discount.trim()
-              ? { discountHalalas: Math.max(0, toHalalas(values.discount) ?? 0) }
+              ? { discountHalalas: toHalalas(values.discount) ?? 0 }
               : {}),
             ...(values.discountPercent.trim()
               ? { discountPercent: Number(values.discountPercent) }
@@ -353,9 +380,7 @@ export function InvoiceCreateForm({ prefill }: { prefill?: JobPrefill }) {
           </span>
         }
       >
-        <StatusChip tone="progress" icon={<Icon name="ShieldCheck" size={14} />}>
-          {t('ZATCA Ready')}
-        </StatusChip>
+        <ZatcaReadyChip />
       </PageHeader>
 
       {/* Where the draft's lines came from, when the screen was opened from a
@@ -932,51 +957,3 @@ function LineAccounting({
   )
 }
 
-function toLineInput(line: DraftLine, defaultTaxId: string): InvoiceLineInput {
-  const taxId = line.taxId || defaultTaxId
-  return {
-    description: line.desc.trim(),
-    kind: line.kind,
-    qty: Number(line.qty),
-    unitPriceHalalas: Math.max(0, toHalalas(line.unit) ?? 0),
-    ...(line.partSku.trim() ? { partSku: line.partSku.trim() } : {}),
-    ...(taxId ? { taxId } : {}),
-    ...(line.incomeAccountId ? { incomeAccountId: line.incomeAccountId } : {}),
-  }
-}
-
-/** ISO date `days` from today, for the default payment term. */
-function dueInDays(days: number): string {
-  const date = new Date()
-  date.setDate(date.getDate() + days)
-  return date.toISOString().slice(0, 10)
-}
-
-/** The customer's server id, when the register knows one. Without it the API
- *  still takes the name — an invoice to a walk-in is a real invoice.
- *
- *  The suggestion the user chose wins, as long as the field still carries that
- *  customer's name; otherwise an exact name match among the server's current
- *  matches for the typed name. */
-function customerIdFor(
-  picked: { name: string; id: string } | null,
-  customers: readonly { name: string; _id?: string }[],
-  name: string
-): { customerId?: string } {
-  if (picked && picked.name === name.trim()) return { customerId: picked.id }
-  const match = customers.find((customer) => customer.name === name.trim())
-  return match?._id ? { customerId: match._id } : {}
-}
-
-/** True when the server's pricing differs from the preview's. */
-function drift(
-  saved: InvoiceResult,
-  provisional: { subtotalHalalas: number; taxHalalas: number; totalHalalas: number }
-): boolean {
-  return (
-    typeof saved.totalHalalas === 'number' &&
-    (saved.subtotalHalalas !== provisional.subtotalHalalas ||
-      saved.taxHalalas !== provisional.taxHalalas ||
-      saved.totalHalalas !== provisional.totalHalalas)
-  )
-}

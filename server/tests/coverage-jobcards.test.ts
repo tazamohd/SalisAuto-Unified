@@ -7,10 +7,12 @@
  *  routes those registers inherit and that nothing else exercised.
  *
  *  Grants (`packages/contract/src/rbac.ts`, module `jobcards`): owner and
- *  manager `vcedax`, advisor `vcea`, technician `ve`, qc `va`, frontdesk `vc`,
- *  accountant `vx`, hr nothing. So advisor creates but cannot delete or export,
- *  frontdesk cannot edit, accountant may export but not edit, and hr sees
- *  nothing. Another organization's row is a 404, never a 403.
+ *  manager `vcedax`, advisor `vcea`, technician `ve`, qc `va`, frontdesk `vce`
+ *  (the role-handoff audit of 23 Nov 2026 added `e` so reception can complete
+ *  check-in), accountant `vx`, hr nothing. So advisor creates but cannot delete
+ *  or export, accountant may export but not edit — accountant is now this
+ *  file's "no e" case where frontdesk used to be — and hr sees nothing.
+ *  Another organization's row is a 404, never a 403.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
@@ -106,7 +108,7 @@ describe('job cards — DELETE and the bulk pair', () => {
 
     expect((await call('POST', '/jobs/bulk-update', advisor, { ids: [a._id], patch: 'urgent' })).statusCode).toBe(400)
     expect((await call('POST', '/jobs/bulk-update', advisor, { ids: [a._id], patch: { priority: 'whenever' } })).statusCode).toBe(400)
-    expect((await call('POST', '/jobs/bulk-update', await tok('frontdesk'), { ids: [a._id], patch: { priority: 'low' } })).statusCode).toBe(403)
+    expect((await call('POST', '/jobs/bulk-update', await tok('accountant'), { ids: [a._id], patch: { priority: 'low' } })).statusCode).toBe(403)
     expect((await call('POST', '/jobs/bulk-update', await foreignOwner(), { ids: [a._id], patch: { priority: 'low' } })).statusCode).toBe(404)
     expect(((await call('GET', `/jobs/${String(a._id)}`, advisor)).json() as Json).pr).toBe('urgent')
   })
@@ -228,7 +230,7 @@ describe('tow providers — list, PATCH, DELETE, bulk', () => {
     expect((await call('GET', '/towing/providers', await tok('hr'))).statusCode).toBe(403)
   })
 
-  it('PATCH /towing/providers/:id edits; 400 on a bad status; frontdesk (no e) 403; another tenant 404', async () => {
+  it('PATCH /towing/providers/:id edits; 400 on a bad status; accountant (no e) 403; another tenant 404', async () => {
     const advisor = await tok('advisor')
     const row = await provider(advisor, 'Coverage Patch Recovery')
     const res = await call('PATCH', `/towing/providers/${String(row._id)}`, advisor, { status: 'inactive', notes: 'Night shift only' })
@@ -236,7 +238,7 @@ describe('tow providers — list, PATCH, DELETE, bulk', () => {
     const read = (await call('GET', `/towing/providers/${String(row._id)}`, advisor)).json() as Json
     expect(read).toMatchObject({ status: 'inactive', notes: 'Night shift only' })
     expect((await call('PATCH', `/towing/providers/${String(row._id)}`, advisor, { status: 'busy' })).statusCode).toBe(400)
-    expect((await call('PATCH', `/towing/providers/${String(row._id)}`, await tok('frontdesk'), { notes: 'x' })).statusCode).toBe(403)
+    expect((await call('PATCH', `/towing/providers/${String(row._id)}`, await tok('accountant'), { notes: 'x' })).statusCode).toBe(403)
     expect((await call('PATCH', `/towing/providers/${String(row._id)}`, await foreignOwner(), { notes: 'x' })).statusCode).toBe(404)
   })
 
@@ -319,7 +321,7 @@ describe('tow trucks — list, detail, PATCH, DELETE, bulk, export', () => {
     expect((await call('GET', `/towing/trucks/${foreignTruckId}`, advisor)).statusCode).toBe(404)
   })
 
-  it('PATCH /towing/trucks/:id edits; 400 on a bad kind; frontdesk 403; another tenant 404', async () => {
+  it('PATCH /towing/trucks/:id edits; 400 on a bad kind; accountant 403; another tenant 404', async () => {
     const technician = await tok('technician')
     const t = await truck(await tok('advisor'), 'CVG 1003')
     /* technician holds `ve` on jobcards — edit without create. */
@@ -328,7 +330,7 @@ describe('tow trucks — list, detail, PATCH, DELETE, bulk, export', () => {
     const read = (await call('GET', `/towing/trucks/${String(t._id)}`, technician)).json() as Json
     expect(read).toMatchObject({ status: 'out_of_service', driverName: 'Omar' })
     expect((await call('PATCH', `/towing/trucks/${String(t._id)}`, technician, { kind: 'crane' })).statusCode).toBe(400)
-    expect((await call('PATCH', `/towing/trucks/${String(t._id)}`, await tok('frontdesk'), { driverName: 'x' })).statusCode).toBe(403)
+    expect((await call('PATCH', `/towing/trucks/${String(t._id)}`, await tok('accountant'), { driverName: 'x' })).statusCode).toBe(403)
     expect((await call('PATCH', `/towing/trucks/${foreignTruckId}`, technician, { driverName: 'x' })).statusCode).toBe(404)
   })
 
@@ -414,7 +416,7 @@ describe('tow requests — DELETE and the bulk pair', () => {
       expect(read).toMatchObject({ feeHalalas: 25_000, notes: 'Quoted', status: 'requested' })
     }
     expect((await call('POST', '/towing/requests/bulk-update', advisor, { ids: [a._id], patch: { feeHalalas: -1 } })).statusCode).toBe(400)
-    expect((await call('POST', '/towing/requests/bulk-update', await tok('frontdesk'), { ids: [a._id], patch: { notes: 'x' } })).statusCode).toBe(403)
+    expect((await call('POST', '/towing/requests/bulk-update', await tok('accountant'), { ids: [a._id], patch: { notes: 'x' } })).statusCode).toBe(403)
     expect((await call('POST', '/towing/requests/bulk-update', advisor, { ids: [foreignRequestId], patch: { notes: 'x' } })).statusCode).toBe(404)
   })
 

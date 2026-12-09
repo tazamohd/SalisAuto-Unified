@@ -208,6 +208,41 @@ describe('profile', () => {
     expect(hers.prefs.recorded).toBe(false)
   })
 
+  it('keeps the canonical phone (H4/B1, drizzle/0168) in step with a portal change', async () => {
+    /* Regression: the portal PATCH wrote `phone` alone, so the unique index
+     * went on reserving the OLD number and never protected the new one. */
+    const response = await call('PATCH', '/portal/customer/profile', await asAhmed(), { phone: '055 222 3344' })
+    expect(response.statusCode, response.body).toBe(200)
+    const [row] = await asPlatform((tx) =>
+      tx.select({ phone: customers.phone, normalized: customers.phoneNormalized })
+        .from(customers).where(eq(customers.id, ahmed.customerId)),
+    )
+    expect(row!.phone).toBe('055 222 3344')
+    expect(row!.normalized).toBe('+966552223344')
+  })
+
+  it('refuses a number another customer holds in a different spelling, the way the registry path does', async () => {
+    await asPlatform((tx) =>
+      tx.update(customers)
+        .set({ phone: '0557778899', phoneNormalized: '+966557778899' })
+        .where(eq(customers.id, fatima.customerId)),
+    )
+    /* Same number as Fatima's, spelled internationally. The refusal comes from
+     * the 0168 unique index translated to the registry writer's bilingual 409
+     * (a pre-check SELECT cannot see her row under Ahmed's `self` scope). */
+    const response = await call('PATCH', '/portal/customer/profile', await asAhmed(), { phone: '+966 55 777 8899' })
+    expect(response.statusCode, response.body).toBe(409)
+    const body = response.json() as { error: { field?: string; messages?: { en: string; ar: string } } }
+    expect(body.error.field).toBe('phone')
+    expect(body.error.messages?.en).toBe('A customer with this phone number already exists.')
+    expect(body.error.messages?.ar).toBe('يوجد عميل مسجّل بهذا رقم الجوال بالفعل.')
+    /* The refused write left Ahmed's record as it was. */
+    const [row] = await asPlatform((tx) =>
+      tx.select({ phone: customers.phone }).from(customers).where(eq(customers.id, ahmed.customerId)),
+    )
+    expect(row!.phone).toBe('055 222 3344')
+  })
+
   it('refuses a body that tries to name somebody else, and a nonsense phone', async () => {
     const bearer = await asAhmed()
     expect((await call('PATCH', '/portal/customer/profile', bearer, { customerId: fatima.customerId, phone: '0501234567' })).statusCode).toBe(400)

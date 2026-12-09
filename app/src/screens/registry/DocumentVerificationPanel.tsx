@@ -12,6 +12,7 @@ import {
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { EndpointLabel, OpsNote } from '../workshop/ops-notes'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Document verification (GV-02, N01 + N03) — the panel a vehicle's and a
  *  driver's papers carry.
@@ -70,7 +71,7 @@ export function DocumentVerificationPanel({
   subjectKind: 'vehicle' | 'driver'
   subjectId: string | null | undefined
 }) {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -100,8 +101,7 @@ export function DocumentVerificationPanel({
       toast.show({ title: t('Verification recorded') })
     },
     onError: (error: unknown) => {
-      const message = error instanceof Error ? error.message : t('The verification was not recorded.')
-      toast.show({ title: t('Verification failed'), description: message })
+      toast.show({ title: t('Verification failed'), description: refusalText(error, t, rtl) })
     },
   })
 

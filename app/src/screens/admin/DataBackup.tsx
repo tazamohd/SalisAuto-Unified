@@ -8,6 +8,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { backupDrillsApi, type BackupDrillInput, type BackupDrills } from '@/data/repository'
 import { BlockerBanner, DrillList, DrillStates, RecordDrillForm, UntrackedNote } from './backup-drills'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Data Backup (BLK-013, pack AH1) — the feature-map screen beside `Backup.tsx`
  *  (registry entry `Data-Backup`), serving the same real source.
@@ -21,7 +22,7 @@ import { BlockerBanner, DrillList, DrillStates, RecordDrillForm, UntrackedNote }
  *  (`POST /backup/drills`). The tenant's own owner only (`SCREEN_ROLES`; the server
  *  refuses every other role, the platform operator included). */
 export function DataBackup() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   /* Action-level RBAC (S3-3): `POST /backup/drills` requires `superadmin:c`
    * (and the owner role, which `SCREEN_ROLES` already narrows this screen to).
    * The record form is hidden, not disabled, from a role without the grant. */
@@ -60,7 +61,7 @@ export function DataBackup() {
         <RecordDrillForm
           onSubmit={(input) => record.mutate(input)}
           submitting={record.isPending}
-          error={record.error ? record.error.message : null}
+          error={record.error ? refusalText(record.error, t, rtl) : null}
         />
       ) : null}
     </>

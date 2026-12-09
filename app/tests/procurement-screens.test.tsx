@@ -19,7 +19,7 @@ import { RepositoryError } from '@/data/repository'
 import { PARTS } from '@/data/generated/tables'
 import { parseSar } from '@/components/ui/Money'
 import { setViewportWidth } from '@/test-setup'
-import { renderWithProviders } from './helpers/render'
+import { arabic, renderWithProviders } from './helpers/render'
 import { ServerValidationError } from '@/components/ui/Form'
 
 /** The two procurement screens, wired to the live transport (F-022).
@@ -395,7 +395,7 @@ describe('PurchaseOrder — the order builder over live inventory reads', () => 
     await waitFor(() => expect(screen.getByLabelText(/^Supplier/)).toBeInTheDocument())
 
     await user.selectOptions(screen.getByLabelText(/^Supplier/), 'sup-ulid-1')
-    await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+    await user.type(screen.getByLabelText(/Expected Delivery/), '2033-08-20')
     await user.click(screen.getByRole('button', { name: /Raise Order/ }))
 
     expect(await screen.findByText(/Add at least one item/)).toBeInTheDocument()
@@ -411,7 +411,7 @@ describe('PurchaseOrder — the order builder over live inventory reads', () => 
 
     await user.click(screen.getAllByRole('button', { name: `Order · ${part.name}` })[0]!)
     await user.selectOptions(screen.getByLabelText(/^Supplier/), 'sup-ulid-1')
-    await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+    await user.type(screen.getByLabelText(/Expected Delivery/), '2033-08-20')
     await user.click(screen.getByRole('button', { name: /Raise Order/ }))
 
     await waitFor(() => expect(api.raisePurchaseOrder).toHaveBeenCalledTimes(1))
@@ -515,6 +515,33 @@ describe('PurchaseOrder — approval, the ceiling and SOD enforced by the server
 
     expect(await screen.findByText(/you may not also approve it/)).toBeInTheDocument()
   })
+
+  it('an Arabic session reads the Arabic half of a bilingual refusal, not the raw English message', async () => {
+    const api = fakeApi({ orders: [poRow({ status: 'draft' })] })
+    api.approvePurchaseOrder = vi.fn(async () => {
+      throw new RepositoryError(
+        'forbidden',
+        'You raised this purchase order, so you may not also approve it.',
+        {
+          messages: {
+            en: 'You raised this purchase order, so you may not also approve it.',
+            ar: 'أنت من أنشأ أمر الشراء هذا، فلا يجوز أن تعتمده أيضًا.',
+          },
+        }
+      )
+    })
+    const user = userEvent.setup()
+    renderWithProviders(<PurchaseOrder api={api} />, { role: 'procurement', language: 'ar' })
+    await waitFor(() => expect(screen.getByText('PO-2026-0090')).toBeInTheDocument())
+
+    await user.click(screen.getByRole('button', { name: arabic('Approve') }))
+    await user.click(topDialog().getByRole('button', { name: arabic('Approve') }))
+
+    expect(
+      await screen.findByText('أنت من أنشأ أمر الشراء هذا، فلا يجوز أن تعتمده أيضًا.')
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/you may not also approve it/)).toBeNull()
+  })
 })
 
 /* ═══════════════════════════════════ purchase order: receiving by line id */
@@ -571,7 +598,7 @@ describe('PurchaseOrder — receiving against the order by line id', () => {
       const part = LOW_STOCK[0]!
       await user.click((await screen.findAllByRole('button', { name: `Order · ${part.name}` }))[0]!)
       await waitFor(() => expect(screen.getByLabelText(/^Supplier/)).toHaveValue('sup-ulid-1'))
-      await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+      await user.type(screen.getByLabelText(/Expected Delivery/), '2033-08-20')
       await waitFor(() => expect(screen.getByText('PO-2026-0090')).toBeInTheDocument())
 
       await user.click(await screen.findByRole('button', { name: /^Receive$/ }))

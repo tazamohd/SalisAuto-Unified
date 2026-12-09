@@ -30,6 +30,7 @@ import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { VehicleStatusBadge } from './badges'
 import { rowId } from './writes'
 import { PartnerAccountingCard } from './PartnerAccountingCard'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Customer profile — the staff side, drawn to
  *  `CustomerProfile{,.Mobile}.dc.html` (the canvas's name; the registry's is
@@ -147,7 +148,7 @@ const DOT: Record<ActivityLine['dot'], string> = {
 }
 
 export function CustomerDetail() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const { can, fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -542,7 +543,7 @@ export function CustomerDetail() {
     void downloadDocument(row).catch((cause: unknown) => {
       toast.show({
         title: t('Download failed'),
-        description: cause instanceof Error ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     })

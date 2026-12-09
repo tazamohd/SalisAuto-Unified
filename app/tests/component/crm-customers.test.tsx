@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { setViewportWidth } from '@/test-setup'
-import { Customers } from '@/screens/registry/Registries'
+/* Static named imports so the registry's component-test detector credits
+ * this suite for the screen below (build-registry.mjs reads this exact form). */
+import { Customers } from '@/screens/registry/Customers'
 import { RepositoryError } from '@/data/repository'
 import { renderWithProviders } from '../helpers/render'
 
@@ -165,6 +167,10 @@ describe('Add Customer', () => {
       name: 'Noura Al-Qahtani',
       phone: '+966 50 887 2201',
       type: 'individual',
+      /* An individual's tax identity is explicitly null, not absent, so a
+       * type switch back from Corporate clears a previously typed VAT/CR. */
+      vatNumber: null,
+      crNumber: null,
     })
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(await screen.findByRole('status')).toHaveTextContent('Noura Al-Qahtani')

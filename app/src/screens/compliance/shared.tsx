@@ -7,10 +7,11 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { useToast } from '@/components/ui/Toast'
 import { orgDecisionsApi, type OrgDecisionRow } from '@/data/repository'
-import { RepositoryError, useUpdate } from '@/data/useCollection'
+import { useUpdate } from '@/data/useCollection'
 import type { CollectionKey } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { rowId } from '../registry/writes'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Shared pieces of the compliance registers (BLK-013 wave 2, pack AF):
  *  status pills in the brand's two hues, the lifecycle buttons that read a
@@ -143,7 +144,7 @@ export function TransitionActions<S extends string>({
   /** Names the row in each button's accessible label. */
   rowLabel: string
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const update = useUpdate(collection)
   const refreshReports = useRefreshReports()
@@ -162,7 +163,7 @@ export function TransitionActions<S extends string>({
     } catch (cause) {
       toast.show({
         title: t('Could not update the status'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -244,7 +245,7 @@ export function NumberSettingForm({
   max: number
   refresh: readonly (readonly unknown[])[]
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const set = useSetOrgDecision(settingKey, refresh)
   const [value, setValue] = useState(current === null ? '' : String(current))
@@ -259,7 +260,7 @@ export function NumberSettingForm({
     } catch (cause) {
       toast.show({
         title: t('Could not save the setting'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     }

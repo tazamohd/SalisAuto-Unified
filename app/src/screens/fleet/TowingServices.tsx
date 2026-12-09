@@ -12,11 +12,11 @@ import { useToast } from '@/components/ui/Toast'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useCreate, useUpdate } from '@/data/useCollection'
 import {
-  RepositoryError,
   isLive,
   towingApi,
   type TowProviderRow,
@@ -52,7 +52,7 @@ const TRUCK_STATUS: Record<TowTruckRow['status'], string> = {
 }
 
 export function TowingServices() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
@@ -82,7 +82,7 @@ export function TowingServices() {
   const fail = (title: string) => (cause: unknown) =>
     toast.show({
       title: t(title),
-      description: cause instanceof RepositoryError ? cause.message : String(cause),
+      description: refusalText(cause, t, rtl),
       error: true,
     })
 

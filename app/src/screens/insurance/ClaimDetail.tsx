@@ -148,7 +148,7 @@ function SectionTitle({ children }: { children: ReactNode }) {
 }
 
 function ClaimBody({ claim, holder, insurer }: { claim: InsuranceClaimRow; holder?: string; insurer?: string }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { role } = useSession()
   const toast = useToast()
   const client = useQueryClient()
@@ -181,7 +181,7 @@ function ClaimBody({ claim, holder, insurer }: { claim: InsuranceClaimRow; holde
   function fail(cause: unknown, title: string) {
     toast.show({
       title: isSodRefusal(cause) ? t('Segregation of duties') : t(title),
-      description: claimActionFailureMessage(cause, t('Something went wrong. Nothing was saved.')),
+      description: claimActionFailureMessage(cause, t('Something went wrong. Nothing was saved.'), rtl),
       error: true,
     })
   }

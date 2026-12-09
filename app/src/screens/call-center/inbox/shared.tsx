@@ -50,10 +50,6 @@ export const CALL_TONE: Record<CallLogRow['status'], StatusTone> = {
   resolved: 'done',
 }
 
-export function messageOf(cause: unknown): string {
-  return cause instanceof Error ? cause.message : String(cause)
-}
-
 export function isForbidden(cause: unknown): boolean {
   return cause instanceof RepositoryError && cause.code === 'forbidden'
 }

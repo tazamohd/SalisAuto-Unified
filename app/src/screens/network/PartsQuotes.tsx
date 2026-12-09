@@ -18,7 +18,6 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import {
   partsNetwork,
   procurementInsights,
-  RepositoryError,
   type PartsNetworkApi,
   type ProcurementInsightsApi,
 } from '@/data/repository'
@@ -30,6 +29,7 @@ import { rowId } from '../registry/writes'
 import { NetworkBadge, type NetworkRequest, type Quotation } from './parts-network/bits'
 import { bestQuotation, coverageOf, coversRequest, type QuoteCoverage } from './parts-network/quotations-parts'
 import { PartsStageHeader, partsFlowHrefs } from './parts-flow'
+import { refusalText } from '@/lib/refusal-text'
 
 /** 2 · عروض الموردين · Supplier quotes — `PartsQuotes.dc.html`.
  *
@@ -57,7 +57,7 @@ export function PartsQuotes({
   api?: PartsNetworkApi | null
   insights?: ProcurementInsightsApi | null
 } = {}) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const { confirm } = useModal()
   const toast = useToast()
@@ -130,7 +130,7 @@ export function PartsQuotes({
     } catch (cause) {
       toast.show({
         title: t('Could not accept quotation'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

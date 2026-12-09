@@ -9,10 +9,11 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { RepositoryError, usePagedCollection, useUpdate } from '@/data/useCollection'
+import { usePagedCollection, useUpdate } from '@/data/useCollection'
 import { rowId } from '../../registry/writes'
 import { NetworkBadge, OrderParts, OrderQty, orderPartsLabel, type NetworkOrder } from './bits'
 import { PAGE_SIZE } from './shared'
+import { refusalText } from '@/lib/refusal-text'
 
 /* Quotations moved to `./quotations.tsx` with its port to the PartsQuotes
  * board; re-exported so the `PartsNetwork` barrel is unchanged. */
@@ -20,7 +21,7 @@ export { PartsNetworkQuotations } from './quotations'
 
 // ── Orders ──────────────────────────────────────────────────────────────────
 export function PartsNetworkOrders() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const update = useUpdate('partsNetworkOrders')
@@ -87,7 +88,7 @@ export function PartsNetworkOrders() {
     } catch (cause) {
       toast.show({
         title: t('Could not update order'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

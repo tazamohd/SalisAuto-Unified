@@ -5,12 +5,12 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
-import { RepositoryError } from '@/data/repository'
 import { queryKeys, useCollection, useCreate, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { fetchCannedJobLines } from './canned-job-api'
 import { StagePanel } from './StageFrame'
 import type { JobRow } from './stages'
+import { refusalText } from '@/lib/refusal-text'
 
 type Line = { description: string; kind: 'part' | 'labour'; qty: number; unitPriceHalalas: number; partSku?: string; descriptionAr?: string }
 
@@ -22,7 +22,7 @@ type Line = { description: string; kind: 'part' | 'labour'; qty: number; unitPri
  *  customer and vehicle are the card's — the server takes them from it — and
  *  every figure on the estimate is the server's sum. */
 export function CreateEstimatePanel({ job }: { job: JobRow }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const create = useCreate('estimates')
@@ -72,7 +72,7 @@ export function CreateEstimatePanel({ job }: { job: JobRow }) {
     } catch (cause) {
       toast.show({
         title: t('Could not create the estimate'),
-        description: cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

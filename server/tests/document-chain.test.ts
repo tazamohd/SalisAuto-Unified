@@ -248,7 +248,7 @@ describe('POST /appointments/:id/job-card', () => {
       method: 'POST',
       url: `${API}/appointments`,
       ...json(frontdesk, {
-        scheduledDate: '2026-11-04',
+        scheduledDate: '2033-11-04',
         timeLabel: '9:00 AM',
         startMinute: 540,
         durationMins: 60,

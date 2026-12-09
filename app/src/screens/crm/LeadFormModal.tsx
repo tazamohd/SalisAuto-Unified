@@ -14,8 +14,12 @@ import { useToast } from '@/components/ui/Toast'
 import { useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, refuseDemoWrite, repositoryMessage, rowId, serverFieldError } from '../registry/writes'
+import { refusalText } from '@/lib/refusal-text'
 
-type Lead = RowOf<'leads'>
+/* Audit H8 (`drizzle/0175`): the live wire carries `phone` and `email` on
+ * every lead row (`leadRow` in the contract); the generated design fixture
+ * behind `RowOf<'leads'>` predates them, so they widen the type here. */
+type Lead = RowOf<'leads'> & { phone?: string; email?: string }
 
 const SOURCE_OPTIONS = [
   { value: 'website', label: 'Website' },
@@ -37,17 +41,28 @@ const STAGE_OPTIONS = [
 const leadForm = z
   .object({
     name: z.string(),
+    /* Audit H8: a lead the pipeline cannot call is dead stock. The phone is
+     * required on the form (the server stays lenient for legacy rows); the
+     * email is offered. Shapes are the contract's own, via the pipe below. */
+    phone: z.string().trim().min(1, 'Please enter a phone number.'),
+    email: z.string(),
     company: z.string(),
     source: z.string(),
     stage: z.string(),
     score: z.string(),
   })
   .transform((values) => {
+    const email = values.email.trim()
     const company = values.company.trim()
     const source = values.source.trim()
     const score = values.score.trim()
     return {
       name: values.name.trim(),
+      phone: values.phone.trim(),
+      /* A cleared email is sent as `null` (the contract allows it), so an
+       * edit that empties the field removes the stored address instead of
+       * leaving it untouched by an omitted key. */
+      email: email || null,
       ...(company ? { company } : {}),
       ...(source ? { source } : {}),
       stage: values.stage || 'new',
@@ -79,6 +94,8 @@ export function LeadFormModal({
     schema: leadForm,
     initial: {
       name: existingRecord?.name ?? '',
+      phone: existingRecord?.phone ?? '',
+      email: existingRecord?.email ?? '',
       company: existingRecord?.company ?? '',
       source: existingRecord?.source ?? '',
       stage: existingRecord?.stage ?? 'new',
@@ -137,7 +154,7 @@ export function LeadFormModal({
     } catch (cause) {
       toast.show({
         title: t('Delete failed'),
-        description: repositoryMessage(cause, t, rtl) ?? String(cause),
+        description: repositoryMessage(cause, t, rtl) ?? refusalText(cause, t, rtl),
         error: true,
       })
       return
@@ -184,6 +201,8 @@ export function LeadFormModal({
       <Form form={form}>
         <FormErrorSummary />
         <Field name="name" label="Name" required placeholder={t('Tariq Al-Dosari')} />
+        <Field name="phone" label="Phone" kind="phone" required placeholder="+966 5x xxx xxxx" />
+        <Field name="email" label="Email" kind="email" optional placeholder="name@company.com" />
         <Field name="company" label="Company" placeholder={t('Al-Dosari Motors')} />
         <Field name="source" label="Source" kind="select" options={SOURCE_OPTIONS} />
         <Field name="stage" label="Stage" kind="select" options={STAGE_OPTIONS} />

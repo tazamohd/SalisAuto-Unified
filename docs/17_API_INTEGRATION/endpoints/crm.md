@@ -10,7 +10,7 @@
 
 # API — crm
 
-**Status:** GENERATED · **Sources as of:** 2026-11-22 · 92 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-08 · 92 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -40,15 +40,15 @@
 | POST | `/api/v1/crm/customer-segments/:id/refresh` | crm:e | token | — | — | 1 | `server/src/routes/customer-segments.ts` |
 | POST | `/api/v1/crm/customer-segments/preview` | crm:v | token | — | — | 1 | `server/src/routes/customer-segments.ts` |
 | GET | `/api/v1/crm/leads` | crm:? | token | `leads` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/crm/leads` | crm:? | token | `leads` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/crm/leads` | crm:? | token | `leads` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/crm/leads/:id` | crm:? | token | `leads` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/crm/leads/:id` | crm:? | token | `leads` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/crm/leads/:id` | crm:? | token | `leads` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/crm/leads/:id` | crm:? | token | `leads` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/crm/leads/:id/convert` | crm:c | token | — | — | 4 | `server/src/routes/crm.ts` |
 | GET | `/api/v1/crm/leads/:id/history` | crm:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/crm/leads/bulk-delete` | crm:? | token | `leads` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/crm/leads/bulk-update` | crm:? | token | `leads` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/crm/leads/export` | crm:? | token | `leads` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/crm/leads/export` | crm:? | token | `leads` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/loyalty/customers/:customerId` | crm:v | token | — | — | 2 | `server/src/routes/loyalty.ts` |
 | POST | `/api/v1/crm/loyalty/customers/:customerId/entries` | crm:c | token | — | — | 1 | `server/src/routes/loyalty.ts` |
 | POST | `/api/v1/crm/loyalty/entries/:entryId/reverse` | crm:e | token | — | — | 2 | `server/src/routes/loyalty.ts` |
@@ -78,16 +78,16 @@
 | GET | `/api/v1/crm/segments/:id` | crm:? | token | `segments` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/segments/:id/history` | crm:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | GET | `/api/v1/crm/segments/export` | crm:? | token | `segments` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/crm/tasks` | crm:? | token | `crmTasks` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/crm/tasks` | crm:? | token | `crmTasks` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/crm/tasks` | crm:? | token | `crmTasks` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/crm/tasks` | crm:? | token | `crmTasks` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/crm/tasks/:id` | crm:? | token | `crmTasks` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/tasks/:id` | crm:? | token | `crmTasks` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/crm/tasks/:id` | crm:? | token | `crmTasks` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/crm/tasks/:id` | crm:? | token | `crmTasks` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/tasks/:id/history` | crm:v | token | — | — | 1 | `server/src/routes/history.ts` |
 | POST | `/api/v1/crm/tasks/bulk-delete` | crm:? | token | `crmTasks` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/crm/tasks/bulk-update` | crm:? | token | `crmTasks` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/tasks/export` | crm:? | token | `crmTasks` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/customer-app/notifications` | crm:c | token | — | — | 3 | `server/src/routes/customer-app.ts` |
+| POST | `/api/v1/customer-app/notifications` | crm:c | token | — | — | 4 | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/customer-feedback` | crm:? | token | `customerFeedback` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/customer-feedback` | crm:? | token | `customerFeedback` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/customer-feedback/:id` | crm:? | token | `customerFeedback` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -111,7 +111,7 @@
 
 | Collection | Path | Searchable (`?q=`) | Sortable (`?sort=`) | Filterable (`?filter[x]=`) | Default sort | Writable |
 | --- | --- | --- | --- | --- | --- | --- |
-| leads | `/crm/leads` | `name`, `company`, `source` | `name`, `valueHalalas`, `score`, `stage`, `createdAt` | `stage`, `source` | createdAt asc | yes |
+| leads | `/crm/leads` | `name`, `company`, `source`, `phone`, `email` | `name`, `valueHalalas`, `score`, `stage`, `createdAt` | `stage`, `source` | createdAt asc | yes |
 | opportunities | `/crm/opportunities` | `name`, `company`, `ownerName` | `name`, `valueHalalas`, `stage`, `closeDate`, `createdAt` | `stage` | createdAt asc | yes |
 | campaigns | `/crm/campaigns` | `name` | `name`, `reach`, `conversions`, `createdAt` | `type`, `status` | createdAt asc | yes |
 | segments | `/crm/segments` | `name`, `rules` | `name`, `memberCount`, `createdAt` | — | createdAt asc | read-only |

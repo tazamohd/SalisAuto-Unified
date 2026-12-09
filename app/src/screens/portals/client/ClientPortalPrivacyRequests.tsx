@@ -70,7 +70,7 @@ const QUERY_KEY = ['customer-app', 'privacy-requests'] as const
 const LIVE_STATUSES: readonly DataSubjectRequestStatus[] = ['received', 'verifying', 'in_progress']
 
 export function ClientPortalPrivacyRequests() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const client = useQueryClient()
 
@@ -220,7 +220,7 @@ export function ClientPortalPrivacyRequests() {
 
             {submit.isError && !submit.isPending ? (
               <p role="alert" className="mb-0 mt-1 text-[13px] text-salis-orange">
-                {writeErrorMessage(submit.error, t('Your request could not be sent.'))}
+                {writeErrorMessage(submit.error, t('Your request could not be sent.'), t, rtl)}
               </p>
             ) : null}
             {sent && !submit.isPending && !submit.isError ? (

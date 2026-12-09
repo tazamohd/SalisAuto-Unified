@@ -27,6 +27,7 @@ import { DATE_TIME, formatDate } from '@/lib/format'
 import { JobCardForm } from './JobCardForm'
 import { railIndexFor, railLabelFor, type JobRow } from './stages'
 import { isDone } from '@/screens/portals/portal-data'
+import { refusalText } from '@/lib/refusal-text'
 
 /** A single job card: stage timeline, assigned technician, parts and costs.
  *
@@ -43,7 +44,7 @@ import { isDone } from '@/screens/portals/portal-data'
  *  lines, and the totals are the ones the server computed.
  */
 export function JobDetail() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const { fieldHidden, can } = useSession()
   const isMobile = useIsMobile()
   const { confirm } = useModal()
@@ -159,7 +160,7 @@ export function JobDetail() {
     } catch (cause) {
       toast.show({
         title: t('Delete Job Card?'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
       return
@@ -331,7 +332,7 @@ export function JobDetail() {
               <EmptyState
                 icon="MessageSquare"
                 title={t('Activity')}
-                description={t('Who moved this job card and why is read from the live API; this build has none.')}
+                description={t('Who moved this job card and why is recorded on the workshop server; this build is not connected to it.')}
               />
             </Card>
           ) : activity.length > 0 ? (

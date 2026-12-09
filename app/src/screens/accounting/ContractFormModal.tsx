@@ -8,6 +8,7 @@ import type { ContractRow } from '@/data/compliance-types'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../registry/writes'
 import { halalasToSarInput, sarInputToHalalas, useRefreshReports } from '../compliance/shared'
+import { refusalText } from '@/lib/refusal-text'
 
 export const CONTRACT_TYPE_OPTIONS = [
   { value: 'service_agreement', label: 'Service Agreement' },
@@ -97,7 +98,7 @@ export function ContractFormModal({
   onClose: () => void
   existingRecord?: ContractRow
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const refreshReports = useRefreshReports()
   const create = useCreate('contracts')
@@ -160,7 +161,7 @@ export function ContractFormModal({
       } catch (cause) {
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        throw cause instanceof RepositoryError ? new Error(refusalText(cause, t, rtl)) : cause
       }
       await refreshReports()
       toast.show({ title: t(editing ? 'Contract updated' : 'Contract drafted'), description: values.title })

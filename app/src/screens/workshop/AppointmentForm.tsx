@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { z } from 'zod'
 import { Modal, DESTRUCTIVE_BUTTON, useModal } from '@/components/ui/Modal'
@@ -25,7 +25,7 @@ import { useServerSearch } from '@/data/useServerSearch'
 import { appointmentsApi, isLive, RepositoryError, type AppointmentRow, type ServiceBayRow } from '@/data/repository'
 import { normalizeVin, vinAcceptable } from '@/lib/vin'
 import { rowId } from '../registry/writes'
-import { isValidTimeLabel, labelOfMinute, parseTimeLabel } from './schedule'
+import { isValidTimeLabel, parseTimeLabel } from './schedule'
 import {
   VehicleFields,
   vehicleFormFields,
@@ -36,8 +36,18 @@ import {
   type VehiclePayload,
 } from './VehicleFields'
 import { VinAutofill } from './VinAutofill'
+import { useRegisteredVehiclePicker } from './vehicle-picker'
+import {
+  CONFLICT_OPTIONS,
+  JOB_SERVICE_OPTIONS,
+  PRIORITY_OPTIONS,
+  REPEAT_OPTIONS,
+  guessJobService,
+  timeOptionsFor,
+} from './appointment-form-options'
 import { AppointmentSeriesPanel } from './AppointmentSeriesPanel'
 import { BookingSlots } from './BookingSlots'
+import { refusalText } from '@/lib/refusal-text'
 
 type Appointment = AppointmentRow
 
@@ -69,6 +79,11 @@ const appointmentSchema = <TVehicle extends z.ZodRawShape>(vehicle: TVehicle) =>
   z
     .object({
       customerName: z.string().trim().min(1, 'Enter the customer name.').max(160),
+      /** The registered vehicle this booking is for, when there is one (B3):
+       *  picked from the register, it rides to the server so the booking —
+       *  and the job card opened from it — links the `vehicles` row instead
+       *  of a retyped plate. Empty for a walk-in's car typed free. */
+      vehicleId: z.string().optional(),
       plate: z.string().trim().min(3, 'Enter the plate.').max(16),
       vin: z
         .string()
@@ -132,81 +147,6 @@ const appointmentFormLenient = appointmentSchema(vehicleFormFieldsLenient)
 type AppointmentFormValues = z.input<typeof appointmentFormLenient>
 type AppointmentFormOutput = z.output<typeof appointmentFormLenient>
 
-/** Half-hour slots across the working day. A select, not a free-text time:
- *  the grid is drawn in these steps and the server's overlap check is exact
- *  arithmetic, so a typed "9.05" would only ever be refused. */
-const SLOT_OPTIONS: readonly FieldOption[] = (() => {
-  const out: FieldOption[] = []
-  for (let minute = 7 * 60; minute <= 21 * 60; minute += 30) {
-    const label = labelOfMinute(minute)
-    out.push({ value: label, label })
-  }
-  return out
-})()
-
-/** The slots, plus the time a booking already has when it is not one of them
- *  — "11:45 AM" from before the grid, or outside 07:00–21:00. A select with no
- *  option for the stored value would show it empty and refuse every other
- *  edit until the booking was rescheduled. */
-function timeOptionsFor(current: string | undefined): readonly FieldOption[] {
-  if (!current || SLOT_OPTIONS.some((option) => option.value === current)) return SLOT_OPTIONS
-  const minute = parseTimeLabel(current)
-  const out = [...SLOT_OPTIONS]
-  const after = minute === null ? -1 : out.findIndex((option) => (parseTimeLabel(option.value) ?? 0) > minute)
-  out.splice(after === -1 ? out.length : after, 0, { value: current, label: current })
-  return out
-}
-
-/** The job-card service enum, for the hand-off. Mirrors `jobService` in the
- *  contract (the same list `JobCardForm` offers). */
-const JOB_SERVICE_OPTIONS: readonly FieldOption[] = [
-  { value: 'maintenance', label: 'Maintenance' },
-  { value: 'repair', label: 'Repair' },
-  { value: 'diagnostic', label: 'Diagnostics' },
-  { value: 'inspection', label: 'Inspection' },
-  { value: 'tire_service', label: 'Tire Service' },
-  { value: 'body_paint', label: 'Body & Paint' },
-  { value: 'ac_service', label: 'AC Service' },
-  { value: 'oil_change', label: 'Oil Change' },
-]
-
-const PRIORITY_OPTIONS: readonly FieldOption[] = [
-  { value: 'low', label: 'low' },
-  { value: 'medium', label: 'medium' },
-  { value: 'high', label: 'high' },
-  { value: 'urgent', label: 'urgent' },
-]
-
-/** How often a booking repeats (MM-10). Two cadences and no more: a garage
- *  states its service interval in weeks or months, and an interval of every
- *  three weeks is a conversation, not a form field. */
-const REPEAT_OPTIONS: readonly FieldOption[] = [
-  { value: 'none', label: 'Does Not Repeat' },
-  { value: 'weekly', label: 'Every Week' },
-  { value: 'monthly', label: 'Every Month' },
-]
-
-/** What to do about a date whose bay is already taken. Neither books over an
- *  existing booking — that is the server's bay rule and it does not bend. */
-const CONFLICT_OPTIONS: readonly FieldOption[] = [
-  { value: 'skip', label: 'Skip The Clashing Date' },
-  { value: 'fail', label: 'Refuse The Whole Series' },
-]
-
-/** The garage's booking label that most plainly names a job-card service, so
- *  the hand-off opens pre-selected on the obvious choice. */
-function guessJobService(serviceLabel: string): string {
-  const needle = serviceLabel.toLowerCase()
-  if (/tire|tyre|wheel|align/.test(needle)) return 'tire_service'
-  if (/body|paint|dent/.test(needle)) return 'body_paint'
-  if (/\ba\/?c\b|air ?con|cool/.test(needle)) return 'ac_service'
-  if (/oil/.test(needle)) return 'oil_change'
-  if (/inspect|check|mot/.test(needle)) return 'inspection'
-  if (/diagnos|obd|scan|fault/.test(needle)) return 'diagnostic'
-  if (/repair|fix|brake|engine|gearbox|transmission/.test(needle)) return 'repair'
-  return 'maintenance'
-}
-
 /** What a booking made on the page reports back, for its confirmation. */
 export interface BookedSummary {
   customerName: string
@@ -232,7 +172,7 @@ export function AppointmentForm({
   existingRecord?: Appointment
   /** A new booking started from a customer's or a vehicle's profile opens
    *  with who and which car already filled in. Ignored when editing. */
-  prefill?: { customerName?: string; customerId?: string; plate?: string }
+  prefill?: { customerName?: string; customerId?: string; plate?: string; vehicleId?: string }
   /** `page` is the booking page (BookAppointment.dc.html): the same form,
    *  laid out as numbered sections beside a summary, with the day strip and
    *  the time grid in place of the date and time inputs. New bookings only —
@@ -245,7 +185,7 @@ export function AppointmentForm({
   /** `page` only: shown above the first section — the page's own notice. */
   notice?: ReactNode
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const { confirm } = useModal()
@@ -300,6 +240,7 @@ export function AppointmentForm({
     schema: legacyVehicle ? appointmentFormLenient : appointmentForm,
     initial: {
       customerName: existingRecord?.cust ?? prefill?.customerName ?? '',
+      vehicleId: (!existingRecord && prefill?.vehicleId) || '',
       plate: existingRecord?.plate ?? prefill?.plate ?? '',
       vin: existingRecord?.vin ?? '',
       ...vehicleInitialValues(existingRecord),
@@ -316,11 +257,25 @@ export function AppointmentForm({
     async onSubmit(values) {
       const startMinute = parseTimeLabel(values.timeLabel)
       if (startMinute === null) throw new ServerValidationError({ timeLabel: 'Pick a time.' })
+      /* Audit M2/B6: a booking cannot be made for a date already gone; the
+       * server refuses it 422 (org-calendar "today", with a supervisor
+       * override path), and this is the same message inline before the round
+       * trip. Judged against the device's own calendar day — the courtesy
+       * check; the org's time zone is the server's authority. Only when the
+       * date is new or actually moved, so an old booking can still be edited. */
+      const today = new Intl.DateTimeFormat('en-CA').format(new Date())
+      const dateMoved = !existingRecord || values.scheduledDate !== existingRecord.scheduledDate
+      if (dateMoved && values.scheduledDate < today) {
+        throw new ServerValidationError({
+          scheduledDate: 'This date has already passed. Pick today or a later date.',
+        })
+      }
       const {
         vehicleBrand,
         vehicleSeries,
         vehicleModel,
         vehicleYear,
+        vehicleId,
         vin,
         technicianId,
         repeat,
@@ -345,6 +300,9 @@ export function AppointmentForm({
         ...vehicle,
         vin: normalisedVin || null,
         customerId,
+        /* The registered vehicle's id, create only (B3): the picker is not
+         * shown on an edit, so a PATCH never clears a stored link by accident. */
+        ...(vehicleId && !existingRecord ? { vehicleId } : {}),
         /* Both or neither: an id with no name would show "—" on the board, a
          * name with no id would not survive a rename. "Unassigned" chosen on
          * purpose clears both; left alone, a booking that carries only a
@@ -384,7 +342,7 @@ export function AppointmentForm({
             onConflict,
             status: 'awaiting',
             customerId,
-            vehicleId: null,
+            vehicleId: vehicleId || null,
             vehicleBrand: vehicle.vehicleBrand ?? null,
             vehicleSeries: vehicle.vehicleSeries ?? null,
             vehicleModel: vehicle.vehicleModel ?? null,
@@ -400,12 +358,30 @@ export function AppointmentForm({
               : t(`${series.booked} dates booked.`),
           })
         } else {
-          await create.mutateAsync({ input })
+          /* The create body (`timeLabel`/`customerName`/`serviceLabel`…) and
+           * the listed row (`time`/`cust`/`svc`/`status`…) are different
+           * shapes, and `useCreate` shows the input optimistically until the
+           * refetch lands. Supplying the presented fields keeps the board and
+           * the bookings list whole for that moment — a raw input rendered as
+           * a row has no `status`, which crashed the list (live audit H1). */
+          const optimistic = {
+            time: values.timeLabel,
+            cust: values.customerName,
+            veh: vehicle.vehicleLabel ?? '',
+            plate: values.plate.toUpperCase(),
+            svc: values.serviceLabel,
+            bay: values.bay,
+            tech: technician?.label ?? '',
+            mins: values.durationMins,
+            status: 'awaiting',
+            scheduledDate: values.scheduledDate,
+          } as Partial<RowOf<'appointments'>>
+          await create.mutateAsync({ input, optimistic })
         }
       } catch (cause) {
         if (cause instanceof RepositoryError) {
           if (cause.field) throw new ServerValidationError({ [cause.field]: cause.message })
-          throw new Error(cause.message)
+          throw new Error(refusalText(cause, t, rtl))
         }
         throw cause
       }
@@ -428,6 +404,77 @@ export function AppointmentForm({
       }
     },
   })
+
+  const typedCustomerName = typeof form.values.customerName === 'string' ? form.values.customerName : ''
+  /* The pick holds only while the box still says that customer's name. */
+  const pickedCustomerId =
+    pickedCustomer && pickedCustomer.name === typedCustomerName ? pickedCustomer.id : ''
+  const chosenVehicle = typeof form.values.vehicleId === 'string' ? form.values.vehicleId : ''
+
+  /* The registered-vehicle picker the job-card form uses (H5, brought to the
+   * booking form by B3): a picked customer narrows it to their vehicles
+   * server-side; with no pick it searches the whole register. New bookings
+   * only — an edit keeps the booking's stored vehicle text as before. */
+  const picker = useRegisteredVehiclePicker({
+    enabled: open && !editing,
+    customerId: pickedCustomerId || undefined,
+    chosenVehicleId: chosenVehicle,
+    prefillVehicleId: prefill?.vehicleId,
+  })
+
+  /* Picking a registered vehicle fills the booking from its record (B3): the
+   * plate, the VIN when the record has one, and the brand / series / model /
+   * year parts — so a car on file is never retyped by hand. Filled once per
+   * distinct pick, so a value then edited by hand is not fought over;
+   * clearing the pick leaves the typed fields alone. */
+  const autofilledFor = useRef('')
+  /* The VIN the last pick wrote, so the next pick can tell it from one the
+   * advisor typed (Vercel review, PR 316). */
+  const autofilledVin = useRef('')
+  useEffect(() => {
+    if (editing) return
+    if (!chosenVehicle) {
+      autofilledFor.current = ''
+      return
+    }
+    if (autofilledFor.current === chosenVehicle) return
+    const row = picker.rowOf(chosenVehicle)
+    if (!row) return
+    autofilledFor.current = chosenVehicle
+    const parts = vehicleInitialValues({
+      veh: row.make,
+      vehicleBrand: row.vehicleBrand,
+      vehicleSeries: row.vehicleSeries,
+      vehicleModel: row.vehicleModel,
+      vehicleYear: row.vehicleYear,
+    })
+    form.setValue('vehicleBrand', parts.vehicleBrand)
+    form.setValue('vehicleSeries', parts.vehicleSeries ?? '')
+    form.setValue('vehicleModel', parts.vehicleModel ?? '')
+    form.setValue('vehicleYear', parts.vehicleYear)
+    form.setValue('plate', row.plate)
+    /* The record's VIN when it has one. A record without one keeps a VIN the
+     * advisor typed — that is their knowledge — but never the VIN the
+     * previous pick filled in: switching from a car with a VIN to one
+     * without used to book the second car under the first car's VIN. */
+    if (row.vin) {
+      form.setValue('vin', row.vin)
+      autofilledVin.current = row.vin
+    } else {
+      if (autofilledVin.current && form.values.vin === autofilledVin.current) form.setValue('vin', '')
+      autofilledVin.current = ''
+    }
+  }, [chosenVehicle, editing, form])
+
+  /* Switching to another registered customer drops a chosen vehicle that is
+   * not theirs — the filtered list no longer offers it, and keeping it would
+   * book one customer with another customer's car. A vehicle with no owner
+   * on record stays. */
+  useEffect(() => {
+    if (editing || !pickedCustomerId || !chosenVehicle) return
+    const row = picker.rowOf(chosenVehicle)
+    if (row?.customerId && row.customerId !== pickedCustomerId) form.setValue('vehicleId', '')
+  }, [pickedCustomerId, chosenVehicle, editing, form])
 
   const { confirmDiscard } = useUnsavedChangesGuard(open && form.dirty)
 
@@ -455,7 +502,7 @@ export function AppointmentForm({
     } catch (cause) {
       toast.show({
         title: t('Delete failed'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
       return
@@ -491,7 +538,7 @@ export function AppointmentForm({
     } catch (cause) {
       toast.show({
         title: t('Could not open the job card'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -520,7 +567,24 @@ export function AppointmentForm({
         onPick={(option) =>
           setPickedCustomer(option.value !== option.label ? { name: option.label, id: option.value } : null)
         }
+        hint="Pick a registered customer to list their vehicles, or type a walk-in's name."
       />
+
+      {editing ? null : (
+        <Field
+          name="vehicleId"
+          label="Registered vehicle"
+          kind="searchselect"
+          options={picker.options}
+          onSearch={picker.onSearch}
+          searching={picker.searching}
+          hint={
+            pickedCustomerId
+              ? "Showing this customer's registered vehicles. Picking one fills the fields below."
+              : undefined
+          }
+        />
+      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field name="plate" label="Plate" required placeholder={t('RUH 4821')} />

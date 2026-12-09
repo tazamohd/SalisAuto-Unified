@@ -14,8 +14,9 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { formatDate } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { referralsApi, RepositoryError, type ReferralOverview, type ReferralRow } from '@/data/repository'
+import { referralsApi, type ReferralOverview, type ReferralRow } from '@/data/repository'
 import { ApiRequiredNotice, CustomerPicker, Note, Points, StatusPill } from './crm-loyalty-ui'
+import { refusalText } from '@/lib/refusal-text'
 
 const REFERRALS_KEY = ['crm-referrals'] as const
 
@@ -37,7 +38,7 @@ const REFERRALS_KEY = ['crm-referrals'] as const
  *  RBAC: `crm` — view `v`; issue a code or record a referral `c`; reward or
  *  cancel `e`. */
 export function ReferralProgram() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const { can } = useSession()
   const toast = useToast()
@@ -77,7 +78,7 @@ export function ReferralProgram() {
     } catch (cause) {
       toast.show({
         title: t('That did not go through'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
       return false

@@ -1210,6 +1210,55 @@
       "when": 1795709004160,
       "tag": "0172_rls_auth_challenge_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 173,
+      "version": "7",
+      "when": 1795709005160,
+      "tag": "0173_identity_normalized_uniqueness",
+      "breakpoints": true
+    },
+    {
+      "idx": 174,
+      "version": "7",
+      "when": 1795709006160,
+      "tag": "0174_employee_ksa_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 175,
+      "version": "7",
+      "when": 1795709007160,
+      "tag": "0175_lead_contact",
+      "breakpoints": true
+    },
+    {
+      "idx": 176,
+      "version": "7",
+      "when": 1795709008160,
+      "tag": "0176_customer_supplier_tax_ids",
+      "breakpoints": true
+    },
+    {
+      "idx": 177,
+      "version": "7",
+      "when": 1795709009160,
+      "tag": "0177_job_card_sequence",
+      "breakpoints": true
+    },
+    {
+      "idx": 178,
+      "version": "7",
+      "when": 1795709010160,
+      "tag": "0178_appointment_customer_note",
+      "breakpoints": true
+    },
+    {
+      "idx": 179,
+      "version": "7",
+      "when": 1795709070160,
+      "tag": "0179_job_card_customer_note",
+      "breakpoints": true
     }
   ]
 }

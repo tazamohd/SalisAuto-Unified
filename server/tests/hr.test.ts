@@ -205,8 +205,12 @@ describe('the payroll-posting invariant', () => {
   async function draftRunWithLine(): Promise<{ runId: string; token: string }> {
     const hr = await harness.token('hr')
     const employeeId = await firstEmployeeId(hr)
-    /* A fresh draft run for a period the seed does not use. */
-    const period = `2026-1${Math.floor(Math.random() * 9)}`
+    /* A fresh draft run for a period the seed does not use. Fixed, not random:
+     * the old `2026-1${0–8}` draw could produce `2026-13`…`2026-18`, which are
+     * not calendar months and are now refused by `payrollPeriod` (the live
+     * audit's month-range fix). The other payroll suites pin their periods the
+     * same way. */
+    const period = '2026-12'
     const run = await harness.app.inject({
       method: 'POST',
       url: '/api/v1/payroll/runs',

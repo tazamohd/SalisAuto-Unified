@@ -14,6 +14,7 @@ import { useToast } from '@/components/ui/Toast'
 import { RepositoryError, useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../registry/writes'
+import { refusalText } from '@/lib/refusal-text'
 
 type Task = RowOf<'crmTasks'>
 
@@ -75,7 +76,7 @@ export function CrmTaskFormModal({
   defaultDueDate?: string
   existingRecord?: Task
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { confirm } = useModal()
   const create = useCreate('crmTasks')
@@ -105,7 +106,7 @@ export function CrmTaskFormModal({
       } catch (cause) {
         const attributed = serverFieldError(cause)
         if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
+        throw cause instanceof RepositoryError ? new Error(refusalText(cause, t, rtl)) : cause
       }
       toast.show({
         title: t(editing ? 'Task updated' : 'Task created'),
@@ -140,7 +141,7 @@ export function CrmTaskFormModal({
     } catch (cause) {
       toast.show({
         title: t('Delete failed'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
       return

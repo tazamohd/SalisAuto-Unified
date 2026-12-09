@@ -674,6 +674,11 @@ export const ROLES = [
 ] as const satisfies readonly Role[]
 
 /** module → role → granted actions, e.g. "vcex". "" means hidden from nav. */
+// Role-handoff audit (23 Nov 2026), hand-applied here and in project/gms-data.js,
+// mirrored from packages/contract/src/rbac.ts (which carries the reasoning):
+// procurement.parts vc->vce; frontdesk keeps jobcards vc (the checkin ->
+// inspection carve-out carries the handoff) and the technician keeps scoped,
+// redacted v on customers and estimates (P0-2).
 export const PERMS: PermissionMatrix = {
   "dashboard": {
     "owner": "vedx",

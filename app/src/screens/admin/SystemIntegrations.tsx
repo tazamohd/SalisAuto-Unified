@@ -26,6 +26,7 @@ import {
   type LocalizedText,
 } from '@/data/repository'
 import { ApiRequiredNotice } from '@/screens/marketing/crm-loyalty-ui'
+import { refusalText } from '@/lib/refusal-text'
 
 const CENTER_KEY = ['integration-center'] as const
 
@@ -143,10 +144,8 @@ export function SystemIntegrations() {
     refresh()
     const message =
       error instanceof RepositoryError
-        ? (rtl ? error.messages?.ar : error.messages?.en) ?? error.message
-        : error instanceof Error
-          ? error.message
-          : t('The action could not be completed.')
+        ? refusalText(error, t, rtl)
+        : t('The action could not be completed.')
     toast.show({ title: t('Not done'), description: message, error: true })
   }
 

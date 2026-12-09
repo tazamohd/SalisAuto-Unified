@@ -182,8 +182,10 @@ describe('POST /jobs/:id/assign · happy path', () => {
 })
 
 describe('POST /jobs/:id/assign · RBAC refusal', () => {
-  /* jobcards: qc 'va', accountant 'vx', frontdesk 'vc', hr '' — none holds e. */
-  it.each(['qc', 'accountant', 'frontdesk', 'hr'] as RoleId[])('refuses %s with 403 and leaves the job as it was', async (role) => {
+  /* jobcards: qc 'va', accountant 'vx', hr '' — none holds e. frontdesk left
+   * this list when the role-handoff audit (23 Nov 2026) granted it `e` to
+   * complete check-in. */
+  it.each(['qc', 'accountant', 'hr'] as RoleId[])('refuses %s with 403 and leaves the job as it was', async (role) => {
     const before = await assignedTech(SEED.orgId, J1)
     const response = await assign(J1, await harness.token(role), { techId: T1 })
     expect(response.statusCode, response.body).toBe(403)

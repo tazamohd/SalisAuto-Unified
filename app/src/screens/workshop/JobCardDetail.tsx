@@ -240,7 +240,7 @@ export function JobCardDetail() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <JobStatusChip status={status.key} />
+            <JobStatusChip status={status} />
             <PriorityBadge value={job.pr} label={`${t(job.pr)} ${t('Priority')}`} />
             <ServiceBadge value={job.svc} label={t(job.svc.replace(/_/g, ' '))} />
             {actions}
@@ -286,7 +286,7 @@ export function JobCardDetail() {
         </div>
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6" aria-label={t('Customer')}>
           <CustomerPanel job={job} customer={customer} vehicle={vehicle} hideContact={hideContact} />
-          <CostSummary invoice={invoice} heading />
+          <CostSummary invoice={invoice} heading jobRef={job.id ?? job._id} />
           <ActivityCard job={job} rows={workRows} estimate={approvedEstimate} />
         </aside>
       </div>
@@ -294,10 +294,13 @@ export function JobCardDetail() {
   )
 }
 
-/** A job's status as the design's chip: tone by meaning, text translated. */
-function JobStatusChip({ status }: { status: string }) {
+/** A job's status as the design's chip: tone by meaning, text translated.
+ *  The words are `jobStatusFor`'s own label (SAL-08), the one the dashboard
+ *  and the job queue print — never the raw key with its underscores swapped,
+ *  which read «in progress» here and «In Progress» everywhere else. */
+function JobStatusChip({ status }: { status: JobStatusSummary }) {
   const { t } = usePreferences()
-  return <StatusChip tone={toneOf(status)}>{t(status.replace(/_/g, ' '))}</StatusChip>
+  return <StatusChip tone={toneOf(status.key)}>{t(status.label)}</StatusChip>
 }
 
 /* --------------------------------------------------------------- next step */
@@ -389,7 +392,7 @@ function MobileLayout({
         >
           {job.id}
         </h1>
-        <JobStatusChip status={status.key} />
+        <JobStatusChip status={status} />
         <PriorityBadge value={job.pr} label={t(job.pr)} />
       </div>
       <p className="m-0 px-4 pt-3 text-xs font-semibold text-muted">{t(stageLabel)}</p>
@@ -412,6 +415,11 @@ function MobileLayout({
             </p>
           </div>
         </Card>
+        {job.complaint || job.customerNote ? (
+          <Card dense>
+            <VisitReason job={job} />
+          </Card>
+        ) : null}
 
         {/* The board's two quick stats, now both real: the creation stamp and
             CC-08's live finish estimate. */}
@@ -446,7 +454,7 @@ function MobileLayout({
         <ServicesPanel job={job} />
         <PartsPanel lines={lines} loading={linesLoading} invoice={invoice} />
         <PartWarrantyPanel jobCardId={job._id} lines={lines} />
-        <CostSummary invoice={invoice} />
+        <CostSummary invoice={invoice} jobRef={job.id ?? job._id} />
 
         {hideContact || !customer ? null : (
           <Card dense className="flex flex-col gap-1">
@@ -469,6 +477,32 @@ function MobileLayout({
 }
 
 /* ------------------------------------------------------------------ panels */
+
+/** What the car came in for, in words: the service booked or what the
+ *  counter typed, and under it the customer's own note from the booking. Shown
+ *  as written — line breaks kept — and only when there is some. The same block
+ *  on the desktop panel and the phone card, so the technician reads it on
+ *  either. */
+function VisitReason({ job }: { job: JobRow }) {
+  const { t } = usePreferences()
+  if (!job.complaint && !job.customerNote) return null
+  return (
+    <div className="min-w-0">
+      {job.complaint ? (
+        <>
+          <span className="text-xs text-muted">{t('Reason for visit')}</span>
+          <p className="m-0 mt-0.5 whitespace-pre-line break-words text-sm text-heading">{job.complaint}</p>
+        </>
+      ) : null}
+      {job.customerNote ? (
+        <>
+          <span className="mt-2 block text-xs text-muted">{t('Customer note from the booking')}</span>
+          <p className="m-0 mt-0.5 whitespace-pre-line break-words text-sm text-heading">{job.customerNote}</p>
+        </>
+      ) : null}
+    </div>
+  )
+}
 
 function CustomerPanel({
   job,
@@ -523,6 +557,8 @@ function CustomerPanel({
             the VIN, which the vehicle record really holds. */}
         <Cell label="VIN" value={vehicle?.vin ?? NOT_RECORDED} code />
       </div>
+
+      <VisitReason job={job} />
     </Panel>
   )
 }
@@ -624,7 +660,7 @@ function ServicesPanel({ job }: { job: JobRow }) {
             <p className="m-0 mt-0.5 text-xs text-muted">{t(railLabelFor(stage))}</p>
           ) : null}
         </div>
-        <JobStatusChip status={status.key} />
+        <JobStatusChip status={status} />
       </div>
     </Panel>
   )
@@ -695,15 +731,23 @@ function CostSummary({
   invoice,
   className,
   heading,
+  jobRef,
 }: {
   invoice?: InvoiceRow
   className?: string
+  /** The card to raise the invoice from (P0-3): with it, the empty state
+   *  offers «Create invoice» to a role holding `invoices:c` — the honest way
+   *  off this emptiness, exactly as the live journey walks it. The server
+   *  still refuses the draft until the card reaches delivery (DF-002). */
+  jobRef?: string
   /** The desktop board titles this card «الملخص المالي · Totals»; the
    *  heading stays when there is no invoice, so the region says what it is
    *  and that it is empty rather than vanishing. */
   heading?: boolean
 }) {
   const { t } = usePreferences()
+  const { can } = useSession()
+  const navigate = useNavigate()
   const title = heading ? (
     <h2 className="m-0 font-display text-title-md text-heading">{t('Totals')}</h2>
   ) : null
@@ -716,6 +760,13 @@ function CostSummary({
           icon="Receipt"
           title={t('Not invoiced yet')}
           description={t('Totals appear once this job card is invoiced.')}
+          action={
+            jobRef && can('invoices', 'c') ? (
+              <Button size="sm" onClick={() => navigate(`/invoice-create?job=${encodeURIComponent(jobRef)}`)}>
+                {t('Create invoice')}
+              </Button>
+            ) : undefined
+          }
         />
       </Card>
     )

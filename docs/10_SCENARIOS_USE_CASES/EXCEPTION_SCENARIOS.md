@@ -7,11 +7,11 @@
 
 # Exception scenarios
 
-**Status:** GENERATED · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Sources as of:** 2026-11-29
 
 Every refusal the system can produce from a business rule, derived from the guard functions rather than imagined. Each is a scenario somebody has to design a screen for: a user who hits it needs to know what happened and what to do next.
 
-27 guards, each returning a named failure with a message intended for the user.
+28 guards, each returning a named failure with a message intended for the user.
 
 | Scenario | Trigger | What the user is told | Enforced in |
 | --- | --- | --- | --- |
@@ -25,6 +25,7 @@ Every refusal the system can produce from a business rule, derived from the guar
 | SCN-INVENTORY-checkReservation | `Reserved ≤ Available`. | "Cannot reserve more than is on hand." | `packages/contract/src/rules/inventory.ts` |
 | SCN-INVENTORY-checkReservationRelease | A release cannot give back more than is held. | "Cannot release more than is reserved." | `packages/contract/src/rules/inventory.ts` |
 | SCN-MONEY-checkCreditQuantity | A requested credit quantity against one invoice line: positive, and at most what is left after the credit notes already issued. Compared in integer thousandths, so `0.1 + 0.2` is never "more than 0.3". The failure names `lines.<index>.qty`, the field in the request body. | "A credited quantity must be greater than zero." / "${what} has already been credited in full." / "${what} has ${milliToText(remaining)} left to credit; ${milliToText(requested)} was requested." | `packages/contract/src/rules/money.ts` |
+| SCN-MONEY-checkDiscountEntry | `0 ≤ discount ≤ subtotal`, for a discount a person typed (audit M3/B6). `computeInvoiceTotals` still clamps, deliberately: a *derived* discount may legitimately exceed the subtotal (a fixed-value promotion code worth more than the document, a kept discount after lines shrink — see the estimate PATCH), and there clamping is the stated behaviour. But a figure typed at a form that is larger than the document is a mistake, and silently clamping it bills a number nobody entered. The route that accepts a typed `discountHalalas` calls this before computing and refuses with 422. | "A discount cannot be negative." / "A discount cannot be more than the subtotal." | `packages/contract/src/rules/money.ts` |
 | SCN-MONEY-checkJournalBalanced | Double-entry: debits must equal credits. | "A journal entry needs at least two lines." / "Journal entry debits must equal credits." | `packages/contract/src/rules/money.ts` |
 | SCN-MONEY-checkPayment | `Payment.amount ≤ invoice.balance`, and a cancelled invoice takes none. | "A cancelled invoice cannot take a payment." / "A fully credited invoice cannot take a payment." / "An invoice must be issued before it can take a payment." / "This invoice is already paid in full." | `packages/contract/src/rules/money.ts` |
 | SCN-MONEY-checkRefund | `Refund ≤ amount collected`. Called by `POST /credit-notes/:id/refund` with the invoice's payments net of refunds already made; the route renames the field to its own body field, `amountHalalas`. | "A refund cannot exceed the amount collected." | `packages/contract/src/rules/money.ts` |

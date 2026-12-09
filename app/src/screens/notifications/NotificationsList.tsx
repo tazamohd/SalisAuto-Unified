@@ -10,11 +10,11 @@ import { Pagination } from '@/components/ui/Pagination'
 import { useModal } from '@/components/ui/Modal'
 import { useToast } from '@/components/ui/Toast'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MobileCard, MobileCardHeader, MobilePageHeader } from '@/components/shell/MobileShell'
 import {
-  RepositoryError,
   useBulk,
   useDelete,
   usePagedCollection,
@@ -87,7 +87,7 @@ function Stamp({ value }: { value?: string }) {
 }
 
 export function NotificationsList() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -128,7 +128,7 @@ export function NotificationsList() {
     } catch (cause) {
       toast.show({
         title: t('Could not update notification'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -150,7 +150,7 @@ export function NotificationsList() {
     } catch (cause) {
       toast.show({
         title: t('Could not update notification'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -177,7 +177,7 @@ export function NotificationsList() {
     } catch (cause) {
       toast.show({
         title: t('Could not dismiss notification'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

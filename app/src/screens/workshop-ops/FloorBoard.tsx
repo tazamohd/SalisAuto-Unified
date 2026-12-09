@@ -175,7 +175,7 @@ export function FloorBoard() {
         ))}
       </KpiGrid>
       {workshopFloorApi === null ? (
-        <AbsentNote>{t('Waiting on customer and waiting on parts are read from the live API; this build has none.')}</AbsentNote>
+        <AbsentNote>{t('Waiting on customer and waiting on parts are recorded on the workshop server; this build is not connected to it.')}</AbsentNote>
       ) : null}
       <Search
         label="Search by job, customer or vehicle"

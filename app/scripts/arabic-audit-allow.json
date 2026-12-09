@@ -30,7 +30,8 @@
     "Hyundai Sonata 2019-2023", "Kia Sportage 2021", "GMC Yukon 2023", "Ford Explorer 2022", "Ford F-150 2020",
     "Ford F-150 2018-2023", "Camry", "Patrol", "Hilux", "Explorer", "Lexus LX",
     "Toyota / Lexus", "Nissan / Infiniti", "Hyundai / Kia", "Mercedes-Benz", "Volkswagen Group", "Ford", "GM / Chevrolet",
-    "J2534", "DoIP", "Hyundai Tucson", "Honda Accord", "Toyota", "Honda", "Kia", "BMW", "BMW X5", "Ford Explorer"
+    "J2534", "DoIP", "Hyundai Tucson", "Honda Accord", "Toyota", "Honda", "Kia", "BMW", "BMW X5", "Ford Explorer",
+    "Toyota Camry", "Hyundai Sonata", "Nissan Patrol", "Kia Sportage", "Toyota Hilux", "Chevrolet Tahoe"
   ],
 
   "$people": "Demo customers, staff, leads and reviewers. A live deployment shows whatever name was entered.",
@@ -82,6 +83,11 @@
   "identifiers": [
     "Salis-Demo-2026", "com.salisauto.app", "company.com",
     "+966 5X XXX XXXX", "+966 5XX XXX XXXX", "+966 5x xxx xxxx"
+  ],
+
+  "$seedTemplates": "The seeded English-locale document templates' names: record data a workshop renames freely, listed beside their Arabic-locale twins.",
+  "seedTemplates": [
+    "Invoice — standard terms", "Quotation — standard terms", "Job order — standard terms"
   ],
 
   "$galleryIdentifiers": "Reference-gallery component names, kept Latin because they identify the pattern on display.",

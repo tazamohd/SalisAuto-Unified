@@ -21,7 +21,9 @@ import {
 import { checkCheckInPolicy, checkQcIndependence, checkStageTransition, mayCloseJobByHand } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { appointments, inspectionFindings, inspectionMedia, jobCards, technicians } from '../db/schema'
-import { assertTransition, jobCode } from '../writers'
+import { assertTransition } from '../writers'
+import { nextDocumentCode } from '../db/document-sequences'
+import { recordOdometerReading } from '../odometer'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { orgTimeZone } from '../db/org-timezone'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
@@ -172,6 +174,25 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
           actorMayApprove: hasPermission(principal, 'jobcards', 'a'),
         })
         if (failure) throw ruleViolated(failure.message, failure.field)
+
+        /* CC-04 / audit H3: the reading typed at check-in used to travel only
+         * as free text inside `reason`, so a rollback was accepted and nothing
+         * reached the vehicle's history. Carried structured, it runs the same
+         * rule as every other capture point — the tolerance band, the
+         * supervisor override, the history row and the vehicle's `mileage_km`
+         * — inside this transaction, so a refused reading rolls the whole
+         * transition back. A card opened from a label alone names no vehicle;
+         * there is then no history to write and no earlier reading to compare,
+         * and the reading still lands on the card itself below. */
+        if (parsed.data.odometerKm !== undefined && before.vehicleId) {
+          await recordOdometerReading(tx, principal, {
+            vehicleId: before.vehicleId,
+            jobCardId: before.id,
+            source: 'checkin',
+            km: parsed.data.odometerKm,
+            override: parsed.data.odometerOverride ?? null,
+          })
+        }
       }
 
       /* Workshop flow phase 2: the business gate on this edge — customer
@@ -181,10 +202,23 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
       const gate = await checkJobStageGates(tx, principal.orgId, before, before.stage as JobStage, parsed.data.to)
       if (gate) throw ruleViolated(gate.message, gate.field)
 
-      return moveJobStage(tx, principal, before, parsed.data.to, {
+      const result = await moveJobStage(tx, principal, before, parsed.data.to, {
         reason: parsed.data.reason ?? null,
         meta: metaOf(request),
       })
+      /* The card's own `odometer_km` is the reading *at check-in*; stamped
+       * after the move so the move's optimistic version check stays against
+       * the row the caller loaded. Same transaction — the history row, the
+       * vehicle and the card commit or roll back together. */
+      if (parsed.data.to === 'inspection' && parsed.data.odometerKm !== undefined) {
+        const [stamped] = await tx
+          .update(jobCards)
+          .set({ odometerKm: parsed.data.odometerKm, updatedBy: principal.userId })
+          .where(eq(jobCards.id, result.after.id))
+          .returning()
+        if (stamped) result.after = stamped
+      }
+      return result
     })
 
     /* QC passed: the job is ready to go back to its owner. Filed after the
@@ -375,7 +409,9 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
           id: jobId,
           orgId: principal.orgId,
           branchId: appointment.branchId ?? principal.branchId,
-          code: jobCode(),
+          /* The same per-organization series the generic create mints (M6/B4):
+           * one counter for the format, not two that can drift. */
+          code: await nextDocumentCode(tx, 'JC', { yearly: false }),
           appointmentId: appointment.id,
           /* The booked instant, in this organization's own zone, so the
            * late-arrival rule reads it off the card rather than back out of
@@ -400,8 +436,11 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
           /* The booked technician carries over when there was one. */
           assignedTechId: appointment.technicianId,
           /* The appointment's own words, kept where a technician will read
-           * them, since they cannot be mapped into `service`. */
+           * them, since they cannot be mapped into `service`: the service
+           * booked, and the customer's note in a field of its own (0179) so
+           * erasing it never means searching the complaint for it. */
           complaint: parsed.data.complaint ?? appointment.serviceLabel,
+          customerNote: appointment.customerNote,
           createdBy: principal.userId,
           updatedBy: principal.userId,
         })

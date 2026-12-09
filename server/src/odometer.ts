@@ -88,10 +88,14 @@ export async function recordOdometerReading(
   if (rollback) {
     const reason = input.override?.reason?.trim()
     if (!reason) {
-      throw ruleViolated(
-        `This odometer reading (${input.km} km) is lower than the vehicle's highest recorded reading (${highestEarlier} km) and needs a supervisor override.`,
-        'odometerKm',
-      )
+      /* Both languages travel with the refusal: the person at the counter acts
+       * on this sentence at the form, and the client shows the server's own
+       * wording rather than re-deriving it (audit H3/B5). */
+      const refusal = `This odometer reading (${input.km} km) is lower than the vehicle's highest recorded reading (${highestEarlier} km) and needs a supervisor override.`
+      throw ruleViolated(refusal, 'odometerKm', {
+        en: refusal,
+        ar: `قراءة العداد هذه (${input.km} كم) أقل من أعلى قراءة مسجلة للمركبة (${highestEarlier} كم) وتحتاج إلى تجاوز من المشرف.`,
+      })
     }
     /* The override is the acting principal's own and needs the approve grant.
      * A named `supervisorId` that is someone else cannot be honoured: that

@@ -679,6 +679,13 @@ const FLOOR_ROUTES = [
   { name: 'Odoo-Import', path: '/accounting/configuration/import-odoo' },
   /* Finance F1-09 (H6): the Configuration tab's landing page. */
   { name: 'Accounting-Config', path: '/accounting/configuration' },
+  /* CC-08: the job-timer pair — real portal screens with no design or
+   * feature-map entry, so no generated table routed them and the portal nav's
+   * links landed on /error404. Their barrel declares PortalShell, which the
+   * render below passes via `entry?.shell`; for every other floor screen that
+   * is undefined, i.e. the operational shell they already had. */
+  { name: 'Technician-Portal-Job-Timer', path: '/technician-portal-job-timer' },
+  { name: 'Supervisor-Job-Timer-Approvals', path: '/supervisor-job-timer-approvals' },
 ] as const
 
 // ── Workshop Flow · fleet & insurance ──
@@ -871,12 +878,13 @@ function AppRouteTable() {
         <Route path="/estimate-approval" element={<EstimateApproval />} />
 
         {FLOOR_ROUTES.map(({ name, path }) => {
-          const Floor = SCREEN_ENTRIES[name]?.component
+          const entry = SCREEN_ENTRIES[name]
+          const Floor = entry?.component
           return (
             <Route
               key={name}
               path={path}
-              element={<RequireAccess screen={name}>{Floor ? <Floor /> : null}</RequireAccess>}
+              element={<RequireAccess screen={name} shell={entry?.shell}>{Floor ? <Floor /> : null}</RequireAccess>}
             />
           )
         })}

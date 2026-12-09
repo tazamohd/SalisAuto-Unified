@@ -1,5 +1,6 @@
 // Design: project/workshop-flow/Customers.dc.html
 import { useMemo, useState, type ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -15,7 +16,7 @@ import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { useCommand, type Command } from '@/components/shell/commands'
 import { PhoneBoard } from '@/components/shell/BoardPage'
-import { isLive } from '@/data/repository'
+import { customerReports, isLive, type CustomersSummary } from '@/data/repository'
 import { useDelete, usePagedCollection, type RowOf } from '@/data/useCollection'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -89,12 +90,45 @@ function profileHref(c: Customer): string {
   return `/customer-detail?id=${encodeURIComponent(rowId(c) ?? c.name)}`
 }
 
-/** A one-row read of the registry, for its `page.total`: the registry's size,
- *  or the size of one customer type. */
-function useCustomerCount(type?: Exclude<TypeFilter, 'all'>) {
-  const counted = usePagedCollection('customers', type ? { pageSize: 1, filter: { type } } : { pageSize: 1 })
-  const page = counted.data?.page
-  return page ? `${NUMBER.format(page.total)}${page.totalIsLowerBound ? '+' : ''}` : null
+/** The registry's three sizes — all, individual, fleet — formatted for the
+ *  figures and the filter chips, `null` while unknown.
+ *
+ *  Live, this is one read of `GET /customers/reports/summary` (live-audit B7):
+ *  the screen used to fire one `pageSize=1` list read per figure, three count
+ *  queries for three numbers out of the same table. The summary's counts are
+ *  exact, so no "+" lower-bound mark is ever needed on them.
+ *
+ *  On the fixture build there is no report server, so the three one-row list
+ *  reads stay as the fallback — the fixtures answer them locally. */
+function useCustomerCounts(): Record<TypeFilter, string | null> {
+  const live = customerReports !== null
+  const summary = useQuery<CustomersSummary>({
+    /* Under the 'customers' prefix on purpose: the mutation hooks invalidate
+     * `queryKeys.all('customers')`, so a create, delete or type change
+     * refetches these counts along with the list they summarize. */
+    queryKey: ['customers', 'report', 'summary'],
+    queryFn: () => customerReports!.summary(),
+    enabled: live,
+  })
+  const listOpts = { enabled: !live }
+  const all = usePagedCollection('customers', { pageSize: 1 }, listOpts)
+  const individual = usePagedCollection('customers', { pageSize: 1, filter: { type: 'individual' } }, listOpts)
+  const fleet = usePagedCollection('customers', { pageSize: 1, filter: { type: 'fleet' } }, listOpts)
+
+  if (live) {
+    const counts = summary.data
+    if (!counts) return { all: null, individual: null, fleet: null }
+    return {
+      all: NUMBER.format(counts.total),
+      individual: NUMBER.format(counts.individual),
+      fleet: NUMBER.format(counts.fleet),
+    }
+  }
+  const fromPage = (counted: typeof all) => {
+    const page = counted.data?.page
+    return page ? `${NUMBER.format(page.total)}${page.totalIsLowerBound ? '+' : ''}` : null
+  }
+  return { all: fromPage(all), individual: fromPage(individual), fleet: fromPage(fleet) }
 }
 
 const LINK_BUTTON =
@@ -143,11 +177,7 @@ export function Customers() {
     useRegistryPage('customers', serverFilter)
   const remove = useDelete('customers')
 
-  const counts: Record<TypeFilter, string | null> = {
-    all: useCustomerCount(),
-    individual: useCustomerCount('individual'),
-    fleet: useCustomerCount('fleet'),
-  }
+  const counts = useCustomerCounts()
 
   /** `undefined` is closed, `null` is "create", a row is "edit that row". The
    *  three-way state is what lets one modal serve both, mounted only while it
@@ -212,13 +242,16 @@ export function Customers() {
     </Button>
   ) : null
 
+  /* Capped at 480px on desktop: uncapped, the box grew across the whole
+   * 1240px row and read as a band of dead space around a short query
+   * (live-audit L1). The phone board still gets the full width. */
   const search = (
     <Search
       value={query}
       onChange={setQuery}
       label="Search"
       placeholder={t('Name, mobile or email')}
-      className="h-12 min-w-0 flex-[1_1_320px] bg-card"
+      className={isMobile ? 'h-12 min-w-0 bg-card' : 'h-12 min-w-0 max-w-[480px] flex-[1_1_320px] bg-card'}
     />
   )
 

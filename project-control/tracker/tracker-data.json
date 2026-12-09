@@ -287,6 +287,24 @@
           "category": "PRODUCT"
         },
         {
+          "name": "Technician-Portal-Job-Timer",
+          "route": "/technician-portal-job-timer",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Supervisor-Job-Timer-Approvals",
+          "route": "/supervisor-job-timer-approvals",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "Claim-Settlement",
           "route": "/claims/settlements",
           "status": "built",
@@ -4354,8 +4372,8 @@
     }
   ],
   "totals": {
-    "total": 471,
-    "built": 471,
+    "total": 473,
+    "built": 473,
     "designedMobile": 114
   }
 }

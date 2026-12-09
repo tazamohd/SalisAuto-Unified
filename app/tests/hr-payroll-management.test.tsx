@@ -38,6 +38,14 @@ vi.mock('@/data/useCollection', async (importOriginal) => {
       error: null,
       refetch: () => undefined,
     }),
+    /* `DraftNet` sums the *whole* collection, not page one (PR #316). */
+    useWholeCollection: (key: string) => ({
+      data: rows[key] ?? [],
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: () => undefined,
+    }),
     useCreate: () => ({ mutateAsync: vi.fn() }),
   }
 })
@@ -115,6 +123,19 @@ describe('the runs list and lines', () => {
     expect(within(dialog).getByText('Yousef Al-Otaibi')).toBeInTheDocument()
     // Net is a server figure the row carries — displayed, not computed here.
     expect(within(dialog).getByText('6,890.00')).toBeInTheDocument()
+  })
+})
+
+describe('a partial just-created run cannot crash the list', () => {
+  it('renders the optimistic create input — a bare period with no status', () => {
+    /* Live audit 22–23 Nov, H1 / ERR-9897C4: `payrollRunCreate` names only the
+     * period; the server assigns `draft`. The optimistic row therefore has no
+     * `status`, and the pill's `.replace` on it crashed the whole app right
+     * after "Create draft". */
+    rows.payrollRuns = [draftRun(), { period: '2026-08', _optimistic: true }]
+    renderScreen(PayrollManagement, { role: 'hr' })
+    expect(screen.getByText('2026-08')).toBeInTheDocument()
+    expect(screen.getByText('2026-07')).toBeInTheDocument()
   })
 })
 

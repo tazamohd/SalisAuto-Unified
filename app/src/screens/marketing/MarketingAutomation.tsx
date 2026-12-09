@@ -17,7 +17,6 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import {
   automationApi,
-  RepositoryError,
   type AutomationChannel,
   type AutomationOverview,
   type AutomationRuleRow,
@@ -25,6 +24,7 @@ import {
   type AutomationTriggerId,
 } from '@/data/repository'
 import { ApiRequiredNotice, MessagingNotice, Note, StatusPill } from './crm-loyalty-ui'
+import { refusalText } from '@/lib/refusal-text'
 
 const RULES_KEY = ['crm-automation', 'rules'] as const
 const RUNS_KEY = ['crm-automation', 'runs'] as const
@@ -55,7 +55,7 @@ const TRIGGER_LABEL: Record<AutomationTriggerId, string> = {
  *
  *  RBAC: `crm` — view `v`, create `c`, enable/disable and run `e`. */
 export function MarketingAutomation() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const { can } = useSession()
   const toast = useToast()
@@ -93,7 +93,7 @@ export function MarketingAutomation() {
     } catch (cause) {
       toast.show({
         title: t('That did not go through'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
       return false
@@ -213,7 +213,7 @@ export function MarketingAutomation() {
         {runs.isLoading ? (
           <Loading />
         ) : runs.error ? (
-          <ErrorState description={runs.error.message} onRetry={() => void runs.refetch()} />
+          <ErrorState description={refusalText(runs.error, t, rtl)} onRetry={() => void runs.refetch()} />
         ) : (runs.data?.rows.length ?? 0) === 0 ? (
           <p className="text-[13px] text-muted">{t('No rule has been run yet.')}</p>
         ) : (

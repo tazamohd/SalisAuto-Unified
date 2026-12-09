@@ -20,10 +20,10 @@ import { useToast } from '@/components/ui/Toast'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { orgDecisionsApi, type PredictiveSetting } from '@/data/repository'
-import { RepositoryError } from '@/data/useCollection'
 
 /** Header in the layout the viewport wants, and the page's vertical rhythm. */
 export function PredictivePage({
@@ -111,7 +111,7 @@ function display(spec: SettingSpec, t: (s: string) => string): string {
 }
 
 function SettingEditor({ spec, refresh }: { spec: SettingSpec; refresh: readonly unknown[] }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const initial =
@@ -148,7 +148,7 @@ function SettingEditor({ spec, refresh }: { spec: SettingSpec; refresh: readonly
     } catch (cause) {
       toast.show({
         title: t('Could not save the setting'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

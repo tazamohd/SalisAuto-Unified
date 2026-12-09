@@ -322,6 +322,9 @@ export function Login() {
             isMobile && '-mt-10 rounded-2xl border border-border bg-card p-5 shadow-lg'
           )}
         >
+          {/* The navy brand panel beside this form carries the artwork; a
+            * second mark here duplicated it, so the form header holds only
+            * the language and theme controls (auth-login pins it). */}
           {isMobile ? null : (
           <div className="flex items-center justify-end gap-3">
             <span className="flex gap-2">

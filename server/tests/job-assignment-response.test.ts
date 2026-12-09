@@ -401,8 +401,10 @@ describe('respond · only the technician the job was offered to', () => {
 })
 
 describe('respond · RBAC and scope', () => {
-  /* jobcards: qc 'va', accountant 'vx', frontdesk 'vc', hr '' — none holds e. */
-  it.each(['qc', 'accountant', 'frontdesk', 'hr'] as RoleId[])(
+  /* jobcards: qc 'va', accountant 'vx', hr '' — none holds e. frontdesk left
+   * this list when the role-handoff audit (23 Nov 2026) granted it `e` to
+   * complete check-in. */
+  it.each(['qc', 'accountant', 'hr'] as RoleId[])(
     'refuses %s with 403 and leaves the offer untouched',
     async (role) => {
       const job = await newJob(`ASG-RBAC-${role}`)

@@ -21,6 +21,7 @@ import {
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { IsoDate, NotTrackedNote, Pill, ServerTotalsNote, type Tone } from './shared'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Privacy Requests — the PDPL consent register and the data-subject queue
  *  (OC-03 · N50).
@@ -122,7 +123,7 @@ const QUERY_SETTINGS = ['pdpl', 'settings'] as const
 
 /** The response period: this tenant's own figure, or nothing. */
 function ResponsePeriod() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const toast = useToast()
   const client = useQueryClient()
@@ -149,7 +150,7 @@ function ResponsePeriod() {
             : t('Confirm the period with counsel before relying on these due dates.'),
       })
     },
-    onError: (error: Error) => toast.show({ title: t('Could not save'), description: error.message, error: true }),
+    onError: (error: Error) => toast.show({ title: t('Could not save'), description: refusalText(error, t, rtl), error: true }),
   })
 
   /* `null` is reserved for a response that loaded and genuinely holds no
@@ -422,7 +423,7 @@ function CloseConfirm({
 }
 
 export function PrivacyRequests() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -459,7 +460,7 @@ export function PrivacyRequests() {
       setClosing(null)
       toast.show({ title: t('Request moved'), description: t(STATUS_LABEL[next.status]) })
     },
-    onError: (error: Error) => toast.show({ title: t('Could not update'), description: error.message, error: true }),
+    onError: (error: Error) => toast.show({ title: t('Could not update'), description: refusalText(error, t, rtl), error: true }),
   })
 
   const rows = requests.data?.rows ?? []

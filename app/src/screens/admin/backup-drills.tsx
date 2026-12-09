@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import type { BackupDrillInput, BackupDrills, BackupDrillView } from '@/data/repository'
+import { refusalText } from '@/lib/refusal-text'
 
 /** The restore-drill panel both backup screens render (BLK-013, pack AH1).
  *
@@ -254,7 +255,7 @@ export function DrillStates({
   error: { message?: string; status?: number } | null
   onRetry: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   if (!live) {
     return (
       <Card className="p-4">
@@ -276,7 +277,7 @@ export function DrillStates({
           description={
             error.status === 403
               ? t('Restore-drill results are visible to the owner only.')
-              : error.message
+              : refusalText(error, t, rtl)
           }
           onRetry={onRetry}
         />

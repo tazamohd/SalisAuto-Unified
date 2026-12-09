@@ -138,8 +138,24 @@ export const timeLabel = z
   .string()
   .regex(/^(0?[1-9]|1[0-2]):[0-5][0-9] (AM|PM)$/, 'expected h:mm AM/PM')
 
+/** The supervisor override a past-dated booking (or purchase-order delivery
+ *  date) must carry — the same shape and discipline as `odometerOverride`
+ *  (audit M2/B6). The reason is what the supervisor records; `supervisorId`
+ *  is optional and, when given, must be the signed-in supervisor (the server
+ *  stamps the principal, never a named user). Not a column: the server reads
+ *  it, checks the approve grant, and strips it before the row is written. */
+export const pastDateOverride = z.object({
+  reason: z.string().trim().min(1).max(500),
+  supervisorId: ulid.optional(),
+})
+export type PastDateOverride = z.infer<typeof pastDateOverride>
+
 export const appointmentCreate = z.object({
   scheduledDate: isoDate,
+  /** Booking a date already gone is refused (audit M2/B6) unless a supervisor
+   *  with approval authority records why — a back-dated booking is sometimes
+   *  real (logging a visit that happened), but it is a supervisor's call. */
+  pastDateOverride: pastDateOverride.optional(),
   timeLabel,
   /** Minutes from `timeLabel`, used for the overlap check. */
   startMinute: z.number().int().min(0).max(24 * 60 - 1),
@@ -168,6 +184,9 @@ export const appointmentCreate = z.object({
   technicianId: ulid.nullable().optional(),
   technicianName: z.string().max(160).nullable().optional(),
   status: appointmentStatus.default('awaiting'),
+  /** The customer's own words for the workshop, taken at booking (GP-MVP-01,
+   *  REG-04). Copied onto the job card the booking opens, as its own field. */
+  customerNote: z.string().trim().max(500, 'Notes are limited to 500 characters').nullable().optional(),
 })
 
 export const appointmentUpdate = appointmentCreate.partial()
@@ -233,6 +252,8 @@ export const appointmentRow = appRow({
    *  so a screen can offer "skip this date" / "end the series" on exactly the
    *  bookings that belong to one. */
   seriesId: ulid.nullable(),
+  /** The customer's note from the booking, or null. */
+  customerNote: z.string().nullable(),
 })
 
 export type AppointmentRow = z.infer<typeof appointmentRow>

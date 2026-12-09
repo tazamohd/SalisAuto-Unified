@@ -24,7 +24,9 @@ test.describe('Dashboard', () => {
     expect(text.trim().length).toBeGreaterThan(100)
   })
 
-  test('sidebar is visible on desktop viewport', async ({ page }) => {
+  test('sidebar is visible on desktop viewport', async ({ page }, info) => {
+    // Desktop only, as named: on a phone the sidebar is a drawer, closed.
+    test.skip(info.project.name === 'mobile', 'the phone layout folds the sidebar into a drawer')
     await gotoReady(page, '/dashboard')
     const sidebar = page.locator('aside')
     await expect(sidebar).toBeVisible()

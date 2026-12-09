@@ -18,6 +18,10 @@ const h = vi.hoisted(() => ({
   rows: [] as Record<string, unknown>[],
   calls: [] as Record<string, unknown>[],
   lowerBound: false,
+  /** When set, the build "has" the B7 summary endpoint; `null` is the fixture
+   *  build, where the figures still come from the one-row list reads. */
+  summary: null as null | { total: number; individual: number; fleet: number },
+  summaryCalls: 0,
 }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
@@ -48,6 +52,17 @@ vi.mock('@/data/repository', async (importOriginal) => {
     ...actual,
     isLive: true,
     repository: new Proxy({}, { get: (_target, key: string) => (key === 'customers' ? customers : actual.repository[key as keyof typeof actual.repository]) }),
+    /* A getter, so each render sees whether this test gave the build the
+     * summary endpoint (live-audit B7) or left it on the fixture fallback. */
+    get customerReports() {
+      if (!h.summary) return null
+      return {
+        async summary() {
+          h.summaryCalls += 1
+          return h.summary!
+        },
+      }
+    },
   }
 })
 
@@ -76,7 +91,27 @@ beforeEach(() => {
   h.rows = [{ ...PERSON }, { ...COMPANY }]
   h.calls = []
   h.lowerBound = false
+  h.summary = null
+  h.summaryCalls = 0
   act(() => setViewportWidth(1280))
+})
+
+describe('Customers — one summary read for the figures (live-audit B7)', () => {
+  it('reads all three counts from the summary endpoint and fires no one-row count reads', async () => {
+    h.summary = { total: 2, individual: 1, fleet: 1 }
+    renderWithProviders(<Customers />, { role: 'owner', route: '/customers' })
+    await screen.findByRole('link', { name: 'Ahmed Al-Rashid' })
+
+    const filter = screen.getByRole('radiogroup', { name: 'Filter' })
+    expect(await within(filter).findByRole('radio', { name: 'All (2)' })).toBeInTheDocument()
+    expect(within(filter).getByRole('radio', { name: 'Individuals (1)' })).toBeInTheDocument()
+    expect(within(filter).getByRole('radio', { name: 'Corporate (1)' })).toBeInTheDocument()
+
+    expect(h.summaryCalls).toBe(1)
+    /* The page read itself (pageSize 25) remains; the three pageSize=1 count
+     * reads the screen used to fire are gone. */
+    expect(h.calls.filter((call) => call.pageSize === 1)).toHaveLength(0)
+  })
 })
 
 describe('Customers — type filter and figures', () => {

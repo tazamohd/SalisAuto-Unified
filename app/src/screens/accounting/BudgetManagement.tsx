@@ -15,12 +15,13 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { can, canApprove } from '@/data/rbac'
-import { RepositoryError, budgetsApi, type BudgetRow, type BudgetStatus } from '@/data/repository'
+import { budgetsApi, type BudgetRow, type BudgetStatus } from '@/data/repository'
 import { fromHalalas, toHalalas } from '@/screens/finance/money'
 import { NotTrackedNote, PeriodNote, PeriodPicker, ReportState, usePeriodChoice } from './PeriodControls'
 import { ReportGap, ServerTotalsNote } from './ReportControls'
 import { HalalasCell } from './StatementViews'
 import { useBudgets, useFinancialStatements } from './useFinanceStatements'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Budget Management (BLK-013 wave 2, pack AA).
  *
@@ -37,7 +38,7 @@ import { useBudgets, useFinancialStatements } from './useFinanceStatements'
  *  rule that whoever submitted it may not approve it. The buttons here only
  *  hide what the server would refuse; the server decides. */
 export function BudgetManagement() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const { role, user } = useSession()
   const toast = useToast()
@@ -113,7 +114,7 @@ export function BudgetManagement() {
     } catch (cause) {
       toast.show({
         title: t('The budget was not changed'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -301,7 +302,7 @@ function StatusTag({ status }: { status: BudgetStatus }) {
 }
 
 function NewBudgetModal({ onClose }: { onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   /* The accounts to budget against, from the chart itself. */
@@ -339,7 +340,7 @@ function NewBudgetModal({ onClose }: { onClose: () => void }) {
       toast.show({ title: t('Budget recorded'), description: row.code })
       onClose()
     } catch (cause) {
-      setError(cause instanceof RepositoryError ? cause.message : String(cause))
+      setError(refusalText(cause, t, rtl))
     } finally {
       setSaving(false)
     }

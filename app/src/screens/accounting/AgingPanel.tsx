@@ -6,6 +6,7 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import type { AgingBucket, AgingSide } from '@contract'
 import { useAging } from './useFinanceReports'
+import { refusalText } from '@/lib/refusal-text'
 
 /** The aging panel, for either side of the ledger (finance F2-09).
  *
@@ -51,7 +52,7 @@ interface AgingPanelProps {
 }
 
 export function AgingPanel({ side, buckets = true }: AgingPanelProps) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { data, isLoading, isError, error, refetch } = useAging({ side })
 
   const noun = side === 'receivable' ? t('invoices') : t('bills')
@@ -61,7 +62,7 @@ export function AgingPanel({ side, buckets = true }: AgingPanelProps) {
 
   if (isLoading) return <Loading label={t('Loading the aging report…')} />
   if (isError) {
-    return <ErrorState description={error instanceof Error ? error.message : undefined} onRetry={() => void refetch()} />
+    return <ErrorState description={refusalText(error, t, rtl)} onRetry={() => void refetch()} />
   }
   if (!data) return null
 

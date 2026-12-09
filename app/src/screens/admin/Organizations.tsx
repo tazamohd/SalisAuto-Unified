@@ -17,6 +17,7 @@ import { formatDate, DATE_TIME } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { refusalText as libRefusalText } from '@/lib/refusal-text'
 /* ── V5-01: business registration and verification states ── */
 import { RegistrationVerificationPanel } from './RegistrationVerification'
 /* ── end V5-01 ── */
@@ -63,7 +64,7 @@ type StatusFilter = '' | 'active' | 'suspended'
  *  (422) either way. Every read and write is audited on the server as a
  *  platform row no tenant can see. */
 export function Organizations() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const { roleMeta, can, user } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -101,8 +102,8 @@ export function Organizations() {
   const nameOf = (row: { name: string; nameAr: string | null }) =>
     language === 'ar' && row.nameAr ? row.nameAr : row.name
 
-  /** The known refusals, in the user's language; anything else is the
-   *  server's own words. */
+  /** The known refusals, in the user's language; anything else goes through
+   *  `refusalText` (lib/refusal-text.ts), never the raw English sentence. */
   const refusalText = (cause: unknown, to: 'active' | 'suspended'): string => {
     if (cause instanceof RepositoryError) {
       if (cause.code === 'conflict') {
@@ -113,9 +114,8 @@ export function Organizations() {
         return t("The platform operator's own organization cannot be suspended.")
       }
       if (cause.code === 'forbidden') return t('Platform administration is limited to the platform operator.')
-      return cause.message
     }
-    return String(cause)
+    return libRefusalText(cause, t, rtl)
   }
 
   const settle = async () => {
@@ -414,7 +414,7 @@ export function Organizations() {
         <Card className="p-6">
           <ErrorState
             title={t('Could not read the organizations')}
-            description={list.error.message}
+            description={libRefusalText(list.error, t, rtl)}
             onRetry={() => void list.refetch()}
           />
         </Card>

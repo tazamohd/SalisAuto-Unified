@@ -1,5 +1,19 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Audit H7/H8 (2026-11): KSA HR master fields and lead contact details ───
+  // The employee form's Nitaqat/GOSI/WPS fields and the lead form's phone and
+  // email, with their validation messages (including the contract's own zod
+  // messages, which the forms surface through t()).
+  "Nationality": "الجنسية",
+  "National ID / Iqama": "الهوية الوطنية / الإقامة",
+  "GOSI number": "رقم التأمينات الاجتماعية",
+  "IBAN (WPS)": "الآيبان (حماية الأجور)",
+  "Enter the 10-digit national ID or Iqama number, starting with 1 or 2.": "أدخل رقم الهوية الوطنية أو الإقامة المكوّن من 10 أرقام، ويبدأ بـ 1 أو 2.",
+  "Enter the GOSI subscriber number, digits only.": "أدخل رقم المشترك في التأمينات الاجتماعية، أرقامًا فقط.",
+  "Enter a Saudi IBAN: SA followed by 22 digits or letters.": "أدخل آيبان سعوديًا: SA يليها 22 رقمًا أو حرفًا.",
+  "Enter a valid phone number.": "أدخل رقم هاتف صحيحًا.",
+  "Please enter a phone number.": "يرجى إدخال رقم الهاتف.",
+
   // ── Workshop Flow data-display kit (2026-11) ────────────────────────────────
   // BreadcrumbNav, BulkActionBar, AiSuggestionCard and the KPI target bar.
   // Wording is the design's: «اقتراح فقط» is fixed copy on every AI card.
@@ -863,7 +877,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "With suppliers": "لدى الموردين",
   "Procurement requisitions": "طلبات الشراء",
   "Requested By": "مقدّم الطلب",
-  "This build is reading design fixtures, which hold no procurement records and refuse writes rather than pretending. Set the API URL to run requisitions and purchase orders against the server.": "يقرأ هذا الإصدار بيانات تصميم تجريبية لا تحتوي على سجلات مشتريات وترفض الكتابة بدلاً من التظاهر. اضبط عنوان API لتشغيل طلبات الشراء وأوامر الشراء على الخادم.",
+  "This build is reading design fixtures, which hold no procurement records and refuse writes rather than pretending. Connect this build to the workshop server to run requisitions and purchase orders.": "يقرأ هذا الإصدار بيانات تصميم تجريبية لا تحتوي على سجلات مشتريات وترفض الكتابة بدلاً من التظاهر. اربط هذه النسخة بخادم الورشة لتشغيل طلبات الشراء وأوامر الشراء.",
   "Auto VAT": "ضريبة تلقائية",
   "Automated tax calculation": "احتساب آلي للضريبة",
   "Balance sheets, income statements, and cash-flow reports on demand": "الميزانية العمومية وقائمة الدخل وتقارير التدفقات النقدية عند الطلب",
@@ -3356,6 +3370,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Reading the displays…": "جارٍ قراءة شاشات العرض…",
   "Reading the queue…": "جارٍ قراءة الطابور…",
   "Reason for visit": "سبب الزيارة",
+  "Customer note from the booking": "ملاحظة العميل من الحجز",
   "Reception Queue": "طابور الاستقبال",
   "Revoke": "إلغاء",
   "Revoked": "مُلغى",
@@ -4146,7 +4161,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
 
   "Document recorded": "تم تسجيل المستند",
 
-  "The document was not recorded.": "لم يتم تسجيل المستند.",
 
   "Document not recorded": "لم يُسجَّل المستند",
 
@@ -4805,6 +4819,197 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The fleet register itself is on the Fleet Management screen; vehicles and their service history are real there.":
     "سجلّ الأسطول نفسه في شاشة إدارة الأسطول؛ المركبات وسجلّ صيانتها حقيقي هناك.",
   "Single sign-on did not complete. Start again.": "لم يكتمل تسجيل الدخول الموحّد. ابدأ من جديد.",
+  // Live audit, M10: the PO register's own create action — the sidebar now
+  // lands on the register, and the new-order form opens from this button.
+  "New purchase order": "أمر شراء جديد",
+  // Live audit, M11: the invoices register's «Collected today» tile, computed
+  // from the daily close's per-tender day totals.
+  "Cash, cards and transfers recorded today.": "النقد والبطاقات والتحويلات المسجّلة اليوم.",
+
+  // ── Live audit Sprint 3, M1: English leaks in Arabic mode ─────────────────
+  // (a) The template sentences `fieldErrorText` (components/ui/form/
+  // form-error-text.ts) rewrites zod's generated defaults and the server's
+  // 23505 envelope onto. `{n}` / `{field}` are substituted after translation.
+  "Enter at least {n} characters.": "أدخل {n} أحرف على الأقل.",
+  "Enter at most {n} characters.": "أدخل {n} أحرف كحد أقصى.",
+  "Enter exactly {n} characters.": "أدخل {n} حرفًا بالضبط.",
+  "Select at least {n}.": "اختر {n} على الأقل.",
+  "Select at most {n}.": "اختر {n} كحد أقصى.",
+  "Enter {n} or more.": "أدخل {n} أو أكثر.",
+  "Enter {n} or less.": "أدخل {n} أو أقل.",
+  "Enter more than {n}.": "أدخل أكثر من {n}.",
+  "Enter less than {n}.": "أدخل أقل من {n}.",
+  "Enter a number.": "أدخل رقمًا.",
+  "This value is not valid.": "هذه القيمة غير صالحة.",
+  "This does not match the expected format.": "هذه القيمة لا تطابق التنسيق المتوقع.",
+  "Choose one of the listed options.": "اختر أحد الخيارات المدرجة.",
+  "That {field} is already in use.": "سبق استخدام {field}.",
+  // The column tokens the 23505 sentence can carry (`uniqueViolationField`,
+  // server/src/app.ts) — translated inside the template above.
+  "phone": "رقم الهاتف",
+  "plate": "رقم اللوحة",
+  "sku": "رمز الصنف (SKU)",
+  "vin": "رقم الهيكل (VIN)",
+  "name": "الاسم",
+  "code": "الرمز",
+  "value": "هذه القيمة",
+  "vatNumber": "الرقم الضريبي",
+  "crNumber": "رقم السجل التجاري",
+  "employeeNumber": "الرقم الوظيفي",
+  // (b) The unsaved-changes guard (useZodForm's confirmDiscard) and the
+  // form system's own form-level fallbacks.
+  "The server rejected this submission.": "رفض الخادم هذا الإرسال.",
+  // (c) Customers — the save toasts and the edit title reach t() through a
+  // ternary, which the literal scan cannot vouch for; the VAT and amount
+  // lines are the invoice form's authored zod messages.
+  "Customer added": "أُضيف العميل",
+  "Customer updated": "حُدّث العميل",
+  "Edit Customer": "تعديل العميل",
+  "A Saudi VAT number is 15 digits, starting and ending with 3.":
+    "الرقم الضريبي السعودي 15 رقمًا، يبدأ وينتهي بـ 3.",
+  "That is not an amount.": "هذه ليست قيمة مبلغ.",
+  // (d) Vehicles and fleet.
+  "Vehicle updated": "حُدّثت المركبة",
+  "Edit Fleet Account": "تعديل حساب الأسطول",
+  "Fleet account updated": "حُدّث حساب الأسطول",
+  "Renewal Date": "تاريخ التجديد",
+  "Technician updated": "حُدّث الفني",
+  // (e) Leads and CRM — the lead/campaign source options and the modal
+  // ternaries.
+  "Social": "وسائل التواصل",
+  "Cold Call": "اتصال بارد",
+  "Lead added": "أُضيف العميل المحتمل",
+  "Lead not found": "العميل المحتمل غير موجود",
+  "It may have converted or been removed, or the link is out of date.":
+    "ربما جرى تحويله أو حذفه، أو أن الرابط لم يعد صالحًا.",
+  "Edit Campaign": "تعديل الحملة",
+  "Campaign updated": "حُدّثت الحملة",
+  "Opportunity added": "أُضيفت الفرصة",
+  "Opportunity updated": "حُدّثت الفرصة",
+  "Closed Won": "أُغلقت بنجاح",
+  "Closed Lost": "أُغلقت بخسارة",
+  "Edit Segment": "تعديل الشريحة",
+  "Edit Task": "تعديل المهمة",
+  "Task updated": "حُدّثت المهمة",
+  // (f) Inventory and purchase orders — the approve confirmation and the
+  // refusal toast titles reach t() by variable.
+  "OEM": "أصلي (OEM)",
+  "Above the approval ceiling": "أعلى من سقف الاعتماد",
+  "Approval refused": "رُفض الاعتماد",
+  "Edit Item": "تعديل الصنف",
+  // (g) Invoices.
+  "Issue this invoice?": "إصدار هذه الفاتورة؟",
+  "Cancel this invoice?": "إلغاء هذه الفاتورة؟",
+  "A cancelled invoice can no longer take a payment. Money already received against it stays recorded and has to be refunded separately.":
+    "الفاتورة الملغاة لا تقبل أي دفعة بعد ذلك. والمبالغ المستلمة عليها تبقى مسجّلة ويجب ردّها على نحو منفصل.",
+  "New receipt": "سند قبض جديد",
+  // The invoice composer's authored line-level zod messages, surfaced through
+  // t() by the lines table and the Field error line.
+  "Add at least one line item before sending.": "أضف بندًا واحدًا على الأقل قبل الإرسال.",
+  "Every line needs a description.": "كل بند يحتاج إلى وصف.",
+  "Every line needs a quantity above zero.": "كل بند يحتاج إلى كمية أكبر من صفر.",
+  "Every line needs a unit price of zero or more.": "كل بند يحتاج إلى سعر وحدة يساوي صفرًا أو أكثر.",
+  // (h) Staff and HR — the employment statuses the directory derives from
+  // snake_case values, and the staff/payroll modal ternaries and options.
+  "terminated": "منتهي الخدمة",
+  "on leave": "في إجازة",
+  "Adding...": "جارٍ الإضافة...",
+  "Add rule": "إضافة قاعدة",
+  "Rule paused": "أُوقفت القاعدة مؤقتًا",
+  "Rule resumed": "استُؤنفت القاعدة",
+  "Create draft": "إنشاء مسودة",
+  "Post run": "ترحيل المسيّر",
+  "Posting...": "جارٍ الترحيل...",
+  "Create now (I will hand them the password)": "أنشئ الحساب الآن (سأسلّم كلمة المرور بنفسي)",
+  "Email an invite to set their own password": "أرسل دعوة بالبريد ليعيّن كلمة مروره بنفسه",
+  "Bronze": "برونزي",
+  "Advanced": "متقدم",
+  // (i) Job cards and workshop — the form's modal title/description, the
+  // cancel confirmation, the control tracker's tabs and KPI labels, and the
+  // canned-jobs toasts.
+  "Edit Job Card": "تعديل بطاقة العمل",
+  "Job card updated": "حُدّثت بطاقة العمل",
+  "Cancel this job card?": "إلغاء بطاقة العمل هذه؟",
+  "The job card will be removed from the active workshop queue.":
+    "ستُزال بطاقة العمل من قائمة انتظار الورشة النشطة.",
+  "Decline this line?": "رفض هذا البند؟",
+  "Decline line": "رفض البند",
+  "Appointment updated": "حُدّث الموعد",
+  "Edit Appointment": "تعديل الموعد",
+  "Package created": "أُنشئت الباقة",
+  "Package updated": "حُدّثت الباقة",
+  "Package retired": "أُوقفت الباقة",
+  "Package reactivated": "أُعيد تفعيل الباقة",
+  "Bay Map": "خريطة الخلجان",
+  "Bay Utilization": "استخدام الخلجان",
+  "Parts Status": "حالة قطع الغيار",
+  "Technicians On-Floor": "الفنيون في الورشة",
+
+  // ── Audit H9 (2026-11): the job-journey entry and stage gating ─────────────
+  // The card picker a stage screen shows when opened with no `?id=`, and the
+  // disabled-with-reason line on an action the card's stage has not reached.
+  "Pick the job card to work on, or open a new one.": "اختر بطاقة العمل التي تريد العمل عليها، أو افتح بطاقة جديدة.",
+  "No open job cards on the board.": "لا توجد بطاقات عمل مفتوحة على اللوحة.",
+  "This job card has not reached this stage yet, so this action waits.": "لم تصل بطاقة العمل إلى هذه المرحلة بعد، لذا ينتظر هذا الإجراء.",
+  // ── Live audit Sprint 3 · M2/M3/M5/M7 ───────────────────────────────────────
+  // Past-date refusals, the discount bound, the below-cost warning and the
+  // inline reasons that replaced silently disabled submit buttons.
+  "This date has already passed. Pick today or a later date.": "هذا التاريخ قد مضى. اختر تاريخ اليوم أو تاريخًا لاحقًا.",
+  "The expected delivery date has already passed. Pick today or a later date.": "تاريخ التسليم المتوقع قد مضى. اختر تاريخ اليوم أو تاريخًا لاحقًا.",
+  "A discount cannot be negative.": "لا يمكن أن يكون الخصم سالبًا.",
+  "A discount cannot be more than the subtotal.": "لا يمكن أن يتجاوز الخصم المجموع الفرعي.",
+  "Enter a quantity above zero — up to three decimals, with no minus sign.": "أدخل كمية أكبر من صفر — حتى ثلاث منازل عشرية، وبدون إشارة سالبة.",
+  "Enter a unit price of zero or more, like 125.50.": "أدخل سعر وحدة يساوي صفرًا أو أكثر، مثل 125.50.",
+  "Enter a monthly salary of zero or more, like 4500.00.": "أدخل راتبًا شهريًا يساوي صفرًا أو أكثر، مثل 4500.00.",
+  "The sell price is below the cost price, so every sale of this part loses money. You can still save it if that is intended.": "سعر البيع أقل من سعر التكلفة، لذا كل عملية بيع لهذا الصنف تخسر مالًا. لا يزال بإمكانك الحفظ إذا كان ذلك مقصودًا.",
+  "This price is below the part’s cost": "هذا السعر أقل من تكلفة الصنف",
+  "every sale at it loses money. You can still save it if that is intended.": "كل عملية بيع به تخسر مالًا. لا يزال بإمكانك الحفظ إذا كان ذلك مقصودًا.",
+
+  // ── Audit O1–O4 (2026-11): the Odoo import screen ──────────────────────────
+  // Opt-in renames of existing groups and accounts, and the accountant's commit.
+  "The file renames groups or accounts that already exist. They keep their current names unless you apply the renames below.":
+    "يعيد الملف تسمية مجموعات أو حسابات موجودة بالفعل. تبقى بأسمائها الحالية ما لم تطبّق إعادة التسمية أدناه.",
+  "Apply the renames listed above": "تطبيق إعادة التسمية المذكورة أعلاه",
+  "You can check a file, but importing needs the accounting or admin create permission.":
+    "يمكنك فحص ملف، لكن الاستيراد يتطلب صلاحية الإنشاء في المحاسبة أو الإدارة.",
+
+  // ── Live audit · HR/payroll row (2026-11) ───────────────────────────────────
+  // Month-range validation on the payroll period, generated payroll lines, the
+  // draft run's running total, the leave-request form, the technician clock
+  // records on the Timesheets screen, and the staff↔login link.
+  "The month must be between 01 and 12.": "يجب أن يكون الشهر بين 01 و12.",
+  "Net of lines so far": "صافي البنود حتى الآن",
+  "Generate lines": "توليد البنود",
+  "Generating...": "جارٍ التوليد...",
+  "Lines generated": "تم توليد البنود",
+  "added": "أُضيفت",
+  "already on the run": "موجودون في المسيّر مسبقًا",
+  "Cannot generate lines for this run": "تعذّر توليد البنود لهذا المسيّر",
+  "Generating lines failed": "فشل توليد البنود",
+  "Your role cannot add payroll lines": "لا يسمح دورك بإضافة بنود رواتب",
+  "New request": "طلب جديد",
+  "Your role cannot submit a leave request": "لا يسمح دورك بتقديم طلب إجازة",
+  "New leave request": "طلب إجازة جديد",
+  "Submit request": "تقديم الطلب",
+  "Submitting...": "جارٍ التقديم...",
+  "Leave type": "نوع الإجازة",
+  "First day": "أول يوم",
+  "Last day": "آخر يوم",
+  "The leave ends before it starts. Swap the dates.": "تنتهي الإجازة قبل أن تبدأ. بدّل التاريخين.",
+  "— counted from the dates, both days included.": "— محسوبة من التاريخين، واليومان مشمولان.",
+  "No employees are loaded to request leave for.": "لا يوجد موظفون محمّلون لطلب إجازة لهم.",
+  "Leave request submitted": "تم تقديم طلب الإجازة",
+  // "Could not submit the request" already lives in the overrides shard.
+  "Technician clock records": "سجلات ساعة دوام الفنيين",
+  "Punches from the technician time clock, matched to the staff directory through the linked login account.": "تسجيلات من ساعة دوام الفنيين، مطابقة مع دليل الموظفين عبر حساب الدخول المرتبط.",
+  "Loading clock records...": "جارٍ تحميل سجلات الدوام...",
+  "No clock records here": "لا توجد سجلات دوام هنا",
+  "No linked technician has punched the clock in this window.": "لم يسجّل أي فني مرتبط دوامه في هذه الفترة.",
+  "punches in this window belong to logins no employee record carries. Link the account on the staff directory to attribute them.": "تسجيلات في هذه الفترة تعود لحسابات دخول لا يحملها أي سجل موظف. اربط الحساب في دليل الموظفين لنسبتها.",
+  "Login account": "حساب الدخول",
+  "No login account": "بدون حساب دخول",
+  "Optional. Linking the login attributes technician clock punches to this employee.": "اختياري. ربط حساب الدخول ينسب تسجيلات دوام الفني إلى هذا الموظف.",
+  "The accounts list could not be loaded. The employee can be added without a login and linked later.": "تعذّر تحميل قائمة الحسابات. يمكن إضافة الموظف بدون حساب دخول وربطه لاحقًا.",
 
   // ── Native app pages (D-Native.Android / D-Native.iOS) ──────────────────────
   // The store-boundary lines and the CI-build block. The submission line is
@@ -4835,7 +5040,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "The workshop links portal logins to customer records. Ask them to link yours, and your account appears here.": "تربط الورشة حسابات البوابة بسجلات العملاء. اطلب منهم ربط حسابك، وسيظهر حسابك هنا.",
   "Request account deletion": "طلب حذف الحساب",
   "Anything you want the workshop to know (optional)": "ما تريد إخبار الورشة به (اختياري)",
-  "Submit request": "إرسال الطلب",
   "Request submitted": "تم إرسال الطلب",
   "The request could not be submitted.": "تعذّر إرسال الطلب.",
   "This asks the workshop to erase your account and the personal data it holds. Nothing is deleted from here: the workshop confirms your identity first, and keeps the records the law requires — invoices, your service history.":
@@ -4868,7 +5072,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Lines pulled from the approved estimate": "البنود مسحوبة من عرض السعر المعتمد",
   "No approved estimate on this job card. The draft starts empty.": "لا يوجد عرض سعر معتمد على بطاقة العمل هذه. تبدأ الفاتورة فارغة.",
   "Job card": "بطاقة العمل",
-  "Add at least one line item before sending.": "أضف بندًا واحدًا على الأقل قبل الإرسال.",
   // ── Prompt library body redaction (L5/P0-4) ─────────────────────────────────
   "The full prompt text is visible to the Owner only.": "نص الرسالة الكامل مرئي للمالك فقط.",
   // ── Draft estimate line editor (C2/P1-1) + draft-approve gating (P1-3) ─────
@@ -4937,4 +5140,17 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Please enter a message.": "يُرجى كتابة رسالة.",
   "Please choose a preferred date.": "يُرجى اختيار التاريخ المفضل.",
   "Please choose a preferred time.": "يُرجى اختيار الوقت المفضل.",
+
+  // ── Sprint 6: the AR repair-guide screen (feature definition 208) ──────────
+  // Its stats, captions and empty state pass through t() by variable, so the
+  // runtime Arabic audit, not check-i18n, caught them (/ar-repair-guide).
+  "Guides Available": "الأدلة المتاحة",
+  "Sessions Today": "جلسات اليوم",
+  "AR sessions": "جلسات الواقع المعزز",
+  "Steps finished": "الخطوات المكتملة",
+  "Devices Offline": "أجهزة غير متصلة",
+  "Needs connection": "بحاجة إلى اتصال",
+  "No AR repair guides available": "لا توجد أدلة إصلاح بالواقع المعزز متاحة",
+  "Connect an AR headset and upload repair guides to get started.": "اربط نظارة الواقع المعزز وارفع أدلة الإصلاح للبدء.",
+  "Augmented reality overlays guiding technicians through repairs": "طبقات واقع معزز ترشد الفنيين خلال الإصلاحات",
 }

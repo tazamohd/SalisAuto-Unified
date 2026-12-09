@@ -7,13 +7,15 @@ import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { DataTable, type Column } from '@/components/ui/DataTable'
+import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { predictiveApi, type PriceHistory, type PricingRow } from '@/data/repository'
-import { RepositoryError, useUpdate } from '@/data/useCollection'
+import { useUpdate } from '@/data/useCollection'
 import { asPatch } from '@/screens/registry/writes'
 import { DateCell, Halalas } from '@/screens/portals/purchase/insights'
 import { halalasToSarInput, sarInputToHalalas } from '@/screens/compliance/shared'
@@ -65,7 +67,7 @@ export function PriceHistoryModal({ part, onClose }: { part: PricingRow | null; 
 /** A person changing a part's sell price — the normal part update, with the
  *  row's version so a concurrent change is refused rather than overwritten. */
 export function PriceChangeModal({ part, onClose }: { part: PricingRow | null; onClose: () => void }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const update = useUpdate('parts')
@@ -77,6 +79,11 @@ export function PriceChangeModal({ part, onClose }: { part: PricingRow | null; o
     setValue(initial)
   }
   const halalas = sarInputToHalalas(value)
+  /* Audit M5: selling below cost is worth a warning — the margin is negative
+   * — but not a refusal: a clearance price is sometimes meant, so Save stays
+   * enabled. Orange and worded, never colour alone. */
+  const belowCost =
+    part !== null && halalas !== null && part.costHalalas !== null && halalas < part.costHalalas
   const save = async () => {
     if (!part || halalas === null) return
     try {
@@ -87,7 +94,7 @@ export function PriceChangeModal({ part, onClose }: { part: PricingRow | null; o
     } catch (cause) {
       toast.show({
         title: t('Could not update the price'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     }
@@ -122,8 +129,18 @@ export function PriceChangeModal({ part, onClose }: { part: PricingRow | null; o
           </p>
           <label className="flex flex-col gap-1">
             <span className="text-[11px] font-medium text-muted">{t('New sell price (SAR)')}</span>
-            <Input value={value} onChange={(event) => setValue(event.target.value)} inputMode="decimal" dir="ltr" aria-label={t('New sell price (SAR)')} className="w-40 font-mono" />
+            <Input value={value} onChange={(event) => setValue(event.target.value)} inputMode="decimal" dir="ltr" aria-label={t('New sell price (SAR)')} className="w-40 font-mono" aria-describedby={belowCost ? 'price-below-cost-warning' : undefined} />
           </label>
+          {belowCost && part.costHalalas !== null ? (
+            <p id="price-below-cost-warning" role="status" className="m-0 flex items-start gap-1.5 text-[12.5px] font-semibold text-orange-ink">
+              <Icon name="AlertTriangle" size={14} className="mt-0.5 flex-shrink-0" />
+              <span>
+                {t('This price is below the part’s cost')} (<Halalas value={part.costHalalas} />)
+                {' — '}
+                {t('every sale at it loses money. You can still save it if that is intended.')}
+              </span>
+            </p>
+          ) : null}
           <p className="m-0 text-[12.5px] text-muted">{t('This changes the part’s sell price for future estimates and invoices. Nothing already invoiced changes.')}</p>
         </div>
       ) : null}

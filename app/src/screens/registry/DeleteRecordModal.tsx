@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/Icon'
 import { DESTRUCTIVE_BUTTON, Modal } from '@/components/ui/Modal'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { RepositoryError } from '@/data/useCollection'
+import { refusalText } from '@/lib/refusal-text'
 
 /** The delete confirmation for the registry screens.
  *
@@ -40,7 +41,7 @@ export function DeleteRecordModal({
   consequences?: ReactNode
   onConfirm: () => Promise<void>
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -57,10 +58,14 @@ export function DeleteRecordModal({
       await onConfirm()
       onClose()
     } catch (cause) {
+      /* A repository refusal in the reader's language; a plain Error here
+       * is a locally thrown, already-translated sentence and stays. */
       setError(
-        cause instanceof RepositoryError || cause instanceof Error
-          ? cause.message
-          : t('The request failed.')
+        cause instanceof RepositoryError
+          ? refusalText(cause, t, rtl)
+          : cause instanceof Error
+            ? cause.message
+            : t('The request failed.')
       )
     } finally {
       setPending(false)

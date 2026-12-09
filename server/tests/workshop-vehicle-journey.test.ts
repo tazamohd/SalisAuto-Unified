@@ -325,6 +325,43 @@ describe('one booking, one vehicle, one job card', () => {
     expect((expectStatus(appointment, 200) as { status: string }).status).toBe('completed')
   })
 
+  it('keeps the customer\'s booking note and copies it onto the card beside the complaint (0178, 0179)', async () => {
+    const note = 'Squeal from the front left wheel when braking downhill.'
+    const booked = await api('advisor', { sub: ADVISOR }).post('/api/v1/appointments', undefined, {
+      scheduledDate: '2031-05-08',
+      timeLabel: '10:00 AM',
+      startMinute: 600,
+      durationMins: 60,
+      customerId: journey.customerId,
+      customerName: journey.customerName,
+      vehicleId: journey.vehicleId,
+      vehicleLabel: VEHICLE_LABEL,
+      plate: journey.plate,
+      serviceLabel: 'Brake check',
+      bay: 'Journey Bay 3',
+      customerNote: `  ${note}  `,
+    })
+    const booking = expectStatus(booked, 201) as { _id: string; customerNote: string | null }
+    // Stored trimmed, and read back on the row.
+    expect(booking.customerNote).toBe(note)
+    const read = await api('advisor', { sub: ADVISOR }).get('/api/v1/appointments/:id', { id: booking._id })
+    expect((expectStatus(read, 200) as { customerNote: string | null }).customerNote).toBe(note)
+
+    const opened = await api('advisor', { sub: ADVISOR }).post(
+      '/api/v1/appointments/:id/job-card',
+      { id: booking._id },
+      { service: 'repair' },
+    )
+    const card = expectStatus(opened, 201) as { _id: string }
+    /* The complaint is the service booked; the note is its own field, so
+     * erasing it never means searching the complaint (0179). */
+    expect((await jobCardRow(card._id)).complaint).toBe('Brake check')
+    const served = await api('advisor', { sub: ADVISOR }).get('/api/v1/jobs/:id', { id: card._id })
+    const job = expectStatus(served, 200) as { complaint: string | null; customerNote: string | null }
+    expect(job.complaint).toBe('Brake check')
+    expect(job.customerNote).toBe(note)
+  })
+
   it('refuses a second conversion of the same booking, and opens no second card', async () => {
     const again = await api('advisor', { sub: ADVISOR }).post(
       '/api/v1/appointments/:id/job-card',

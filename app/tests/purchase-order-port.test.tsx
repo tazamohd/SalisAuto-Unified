@@ -71,14 +71,17 @@ beforeEach(() => {
 })
 
 describe('PurchaseOrder — the board on desktop', () => {
-  it('draws the breadcrumb, the title and the parts-flow stepper', async () => {
+  it('draws the breadcrumb back to the PO register, and no parts-flow trail', async () => {
     renderWithProviders(<PurchaseOrder api={fakeApi()} />, { role: 'procurement', route: '/purchase-order' })
     expect(await screen.findByRole('heading', { level: 1, name: 'Purchase order' })).toBeInTheDocument()
     const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' })
-    expect(within(crumbs).getByRole('link', { name: 'Inventory' })).toHaveAttribute('href', '/inventory')
+    /* Live audit, M10: the sidebar lands on the register at /purchase-orders;
+     * this form opens from there, and its breadcrumb goes back there. */
+    expect(within(crumbs).getByRole('link', { name: 'Purchase Orders' })).toHaveAttribute('href', '/purchase-orders')
     expect(screen.getByText('The order number is assigned by the server when the order is saved.')).toBeInTheDocument()
-    // The stepper's first stage opens the requests list.
-    expect(document.querySelector('a[href="/parts-network/requests"]')).not.toBeNull()
+    /* And no flow trail: on a blank standalone order the rail drew request
+     * and quotes as done — a history this order does not have. */
+    expect(document.querySelector('a[href="/parts-network/requests"]')).toBeNull()
   })
 
   it('an empty order shows its empty state until a line is added', async () => {
@@ -130,7 +133,7 @@ describe('PurchaseOrder — the board on desktop', () => {
     expect(screen.getByLabelText(/^Supplier/)).toHaveValue('sup-ulid-far')
 
     await user.click(await screen.findByRole('button', { name: `Order · ${LOW.name}` }))
-    await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+    await user.type(screen.getByLabelText(/Expected Delivery/), '2033-08-20')
     await user.click(screen.getByRole('button', { name: /Raise Order/ }))
     await waitFor(() => expect(api.raisePurchaseOrder).toHaveBeenCalledTimes(1))
     expect(vi.mocked(api.raisePurchaseOrder).mock.calls[0]![0]).toMatchObject({
@@ -148,7 +151,7 @@ describe('PurchaseOrder — the board on desktop', () => {
     await waitFor(() => expect(api.getSupplier).toHaveBeenCalledWith('sup-ulid-gone'))
 
     await user.click(await screen.findByRole('button', { name: `Order · ${LOW.name}` }))
-    await user.type(screen.getByLabelText(/Expected Delivery/), '2026-08-20')
+    await user.type(screen.getByLabelText(/Expected Delivery/), '2033-08-20')
     await user.click(screen.getByRole('button', { name: /Raise Order/ }))
     expect((await screen.findAllByText('Choose a supplier from the directory.')).length).toBeGreaterThan(0)
     expect(raise).not.toHaveBeenCalled()
@@ -178,13 +181,17 @@ describe('PurchaseOrder — the board on desktop', () => {
 })
 
 describe('PurchaseOrder — the phone board', () => {
-  it('stage bar, one scroller and the action bar’s Raise Order and Save Draft', async () => {
+  it('no stage trail on a blank form, one scroller and the action bar’s Raise Order and Save Draft', async () => {
     setViewportWidth(390)
     const user = userEvent.setup()
     renderWithProviders(<PurchaseOrder api={fakeApi()} />, { role: 'procurement', route: '/purchase-order' })
     const header = (await screen.findByRole('heading', { level: 1, name: /Purchase order/ })).closest('header')!
-    expect(within(header).getByText('3 of 4')).toBeInTheDocument()
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '3')
+    /* Live audit, M10: the parts-flow «3 of 4» bar claimed request and quotes
+     * were done on a blank standalone order. The header now says what the
+     * screen is — a new order — and draws no progress at all. */
+    expect(within(header).getByText('New purchase order')).toBeInTheDocument()
+    expect(within(header).queryByText('3 of 4')).toBeNull()
+    expect(screen.queryByRole('progressbar')).toBeNull()
     expect(await screen.findByRole('button', { name: /Raise Order/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Save Draft/ })).toBeInTheDocument()
 

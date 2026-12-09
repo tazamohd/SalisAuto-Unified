@@ -62,6 +62,12 @@ export type JobRow = RowOf<'jobs'> & {
   expectedMinutes?: number | null
   etaAt?: string | null
   etaPaused?: boolean
+  /** What the car came in for, in words (the booked service, or what the
+   *  counter typed) — null when nothing was written, absent on a fixture row. */
+  complaint?: string | null
+  /** The customer's own note from the booking the card was opened from —
+   *  null when there was none, absent on a fixture row. */
+  customerNote?: string | null
   _id?: string
   _version?: number
   _createdAt?: string
@@ -119,6 +125,25 @@ export function railIndexForJob(job: { st?: string; stage?: string }): number {
   return isJobStage(job.stage)
     ? railIndexFor(job.stage)
     : railIndexFor(STAGE_FOR_STATUS[jobStatusFor(job).key])
+}
+
+/** The stage the card still has to reach before `actsAt`'s action is real, or
+ *  null when the card is at (or past) it.
+ *
+ *  Audit H9: the delivery screen's «Complete Delivery» and the gate-pass
+ *  buttons were live while the card stood at estimate. The server refuses the
+ *  skipped gates anyway (`POST /jobs/:id/transition`, the gate-pass payment
+ *  rule), so this decides nothing — it only keeps the screen honest, the same
+ *  way `WorkshopQC` already withholds its verdict off `job.stage`. A row with
+ *  no recorded stage reads as check-in, as it does on the rail. Undefined job
+ *  returns null: the no-card case has its own notice and its own disabling. */
+export function stageNotReached(
+  job: { stage?: string } | undefined,
+  actsAt: JobStage,
+): JobStage | null {
+  if (!job) return null
+  const current: JobStage = isJobStage(job.stage) ? job.stage : 'checkin'
+  return JOB_STAGES.indexOf(current) < JOB_STAGES.indexOf(actsAt) ? current : null
 }
 
 export function nextStageOf(stage: string | undefined): JobStage | undefined {

@@ -7,13 +7,13 @@ import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import {
   MAX_PAGE_SIZE,
-  RepositoryError,
   useCollection,
   usePagedCollection,
   useUpdate,
@@ -159,7 +159,7 @@ export function InternalWarehouse() {
     } catch (cause) {
       toast.show({
         title: t('Could not update zone'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

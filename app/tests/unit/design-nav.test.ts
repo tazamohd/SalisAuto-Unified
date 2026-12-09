@@ -169,7 +169,18 @@ describe('design nav', () => {
   })
 
   it('drops links whose feature the tenant switched off', () => {
-    const keys = designNavFor(() => true, (screen) => screen === 'Inventory').flatMap((g) => g.items.map((i) => i.key))
+    // `Inventory` alone off: the item survives through its Part-requests tab —
+    // the same fallback as a role-denied first page (the schedule test above) —
+    // and its link lands on that tab.
+    const partial = designNavFor(() => true, (screen) => screen === 'Inventory')
+      .flatMap((g) => g.items)
+      .find((i) => i.key === 'inventory')
+    expect(partial?.route).toBe('/inventory-management')
+    expect(partial?.tabs?.map((t) => t.route)).toEqual(['/inventory-management'])
+    // Every page of the item off: the link goes entirely.
+    const keys = designNavFor(() => true, (s) => s === 'Inventory' || s === 'Inventory-Management').flatMap((g) =>
+      g.items.map((i) => i.key)
+    )
     expect(keys).not.toContain('inventory')
     expect(keys).toContain('jobs')
   })

@@ -31,9 +31,11 @@ import {
   appointmentSeries,
   appointments,
   callLogs,
+  crmTasks,
   customerFeedback,
   customers,
   declinedJobs,
+  employees,
   estimates,
   gatePasses,
   insuranceIncidentParties,
@@ -251,6 +253,10 @@ export const customerContactEraser: DataClassEraser = {
           .set({
             name: 'Erased customer',
             phone: sql`${ANONYMISED_PREFIX} || ${customers.id}`,
+            /* The canonical phone (drizzle/0170) is derived from the raw one,
+             * so erasing the raw value erases it too — keeping it would keep
+             * the number in reversible form. */
+            phoneNormalized: null,
             email: null,
             notes: null,
           })
@@ -347,7 +353,12 @@ export const vehicleOwnerEraser: DataClassEraser = {
 
 /** Marketing lead details.
  *
- *  **Cleared:** `name` and `company`.
+ *  **Cleared:** `name`, `company`, `phone` and `email`. The contact columns
+ *  arrived with `drizzle/0175_lead_contact` (audit H8) after this eraser was
+ *  written, and an "anonymised" lead that kept them kept the person's direct
+ *  identifiers — worse than keeping the name, since the ledger entry excluded
+ *  the row from every later run. Both are nullable and carry no unique index,
+ *  so plain NULLs clear them (no `'anon:' || id` needed).
  *
  *  **Kept:** `source`, `stage`, `value_halalas` and `lead_date` — the
  *  marketing figures, which identify nobody. A lead that was converted keeps
@@ -401,7 +412,7 @@ export const leadContactEraser: DataClassEraser = {
       anonymise: (ids, orgId) =>
         tx
           .update(leads)
-          .set({ name: 'Erased lead', company: null })
+          .set({ name: 'Erased lead', company: null, phone: null, email: null })
           .where(and(eq(leads.orgId, orgId), inArray(leads.id, ids))),
     })
   },
@@ -480,7 +491,28 @@ export const callLogContactEraser: DataClassEraser = {
             customerName: null,
             notes: null,
           })
-          .where(and(eq(callLogs.orgId, orgId), inArray(callLogs.id, ids))),
+          .where(and(eq(callLogs.orgId, orgId), inArray(callLogs.id, ids)))
+          .then(() =>
+            /* A call saved as needing a follow-up files a CRM task titled
+             * `Follow up <name or phone> · <call code>` (writers.ts,
+             * `syncCallFollowUpTask`). That title is a copy of the contact
+             * details cleared above, so it goes with them: the task keeps
+             * its date, owner and status and the code that links it back to
+             * the call, and loses who the caller was. */
+            tx
+              .update(crmTasks)
+              .set({ title: sql`'Follow up · ' || ${callLogs.code}` })
+              .from(callLogs)
+              .where(
+                and(
+                  eq(callLogs.orgId, orgId),
+                  inArray(callLogs.id, ids),
+                  eq(crmTasks.orgId, orgId),
+                  eq(crmTasks.type, 'call_follow_up'),
+                  sql`${crmTasks.title} like '% · ' || ${callLogs.code}`,
+                ),
+              ),
+          ),
     })
   },
 }
@@ -590,8 +622,9 @@ interface OperationalEraserSpec {
   clock: SQL
   /** The columns this class overwrites. */
   clear: () => Record<string, unknown>
-  /** Anything else `apply` must do in the same transaction. Only the portal
-   *  login uses it, to end the sessions the erased account still holds. */
+  /** Anything else `apply` must do in the same transaction: the portal login
+   *  ends the sessions the erased account still holds, and a booking clears
+   *  the copy of its note on the job card it opened. */
   alsoApply?: (tx: Tx, ids: string[], orgId: string) => Promise<unknown>
   /** Overrides the subject predicate where the link is indirect — only
    *  `gate_passes`, which reaches a customer through its job card. */
@@ -680,9 +713,12 @@ function operationalEraser(spec: OperationalEraserSpec): DataClassEraser {
 
 /** The customer's portal account, and the credentials it still holds.
  *
- *  **Cleared:** `name`, `name_ar`, `email` and `password_hash` on the account,
- *  and in the same transaction every live session is revoked and every push
- *  token overwritten.
+ *  **Cleared:** `name`, `name_ar`, `email`, `phone` and `password_hash` on the
+ *  account, and in the same transaction every live session is revoked and
+ *  every push token overwritten. The phone (drizzle/0167, sign-in by phone)
+ *  arrived after this class was written and is both a direct identifier and a
+ *  login identity; its unique index is partial on `phone IS NOT NULL`, so
+ *  nulling it cannot collide.
  *
  *  **Why the sessions matter.** Clearing the password alone does not sign
  *  anyone out. `auth/service.ts`'s refresh path checks the account's status and
@@ -741,6 +777,9 @@ export const portalLoginEraser: DataClassEraser = operationalEraser({
      * constant. `.invalid` is reserved by RFC 2606 precisely so that it can
      * never resolve or be delivered to. */
     email: sql`${ANONYMISED_PREFIX} || ${users.id} || '@invalid'`,
+    /* The sign-in phone (0167). Nullable, and its unique index is partial on
+     * NOT NULL, so NULL both erases and releases the number. */
+    phone: null,
     passwordHash: null,
   }),
   alsoApply: async (tx, ids, orgId) => {
@@ -893,7 +932,9 @@ export const insuranceIncidentDetailEraser: DataClassEraser = operationalEraser(
 
 /** The customer's name as copied onto a job.
  *
- *  **Cleared:** `customer_name` only.
+ *  **Cleared:** `customer_name`, and `customer_note` — the customer's own
+ *  note copied from the booking (0179), free text that can name or reach a
+ *  person.
  *
  *  **Kept:** everything about the work — the vehicle, the service, the stage,
  *  the technician, the money. That is the workshop's own record of what it did,
@@ -915,7 +956,7 @@ export const jobCardContactEraser: DataClassEraser = operationalEraser({
   subjectColumn: 'customer_id',
   subject: jobCards.customerId,
   clock: sql`${jobCards.createdAt}`,
-  clear: () => ({ customerName: 'Erased customer' }),
+  clear: () => ({ customerName: 'Erased customer', customerNote: null }),
 })
 
 /* ── appointment_contact ───────────────────────────────────────────────────── */
@@ -923,7 +964,11 @@ export const jobCardContactEraser: DataClassEraser = operationalEraser({
 /** The customer's name on a booking.
  *
  *  **Cleared:** `customer_name` and `vin`, matching what `vehicle_owner`
- *  decided for the master row — the same two facts, copied.
+ *  decided for the master row — the same two facts, copied — and the
+ *  customer's own note (0178), free text that can name or reach a person,
+ *  together with its copy on the job card the booking opened (0179). The copy
+ *  is a column of its own, so it is cleared by the card's `appointment_id`,
+ *  never found by matching text.
  *
  *  **Kept:** the plate, for the reason `vehicle_owner` gives at length: it
  *  identifies a car rather than a person and the workshop's history is filed
@@ -941,7 +986,12 @@ export const appointmentContactEraser: DataClassEraser = operationalEraser({
   subjectColumn: 'customer_id',
   subject: appointments.customerId,
   clock: sql`coalesce(${appointments.scheduledDate}::timestamptz, ${appointments.createdAt})`,
-  clear: () => ({ customerName: 'Erased customer', vin: null }),
+  clear: () => ({ customerName: 'Erased customer', vin: null, customerNote: null }),
+  alsoApply: (tx, ids, orgId) =>
+    tx
+      .update(jobCards)
+      .set({ customerNote: null })
+      .where(and(eq(jobCards.orgId, orgId), inArray(jobCards.appointmentId, ids))),
 })
 
 /* ── appointment_series_contact ────────────────────────────────────────────── */
@@ -1162,6 +1212,111 @@ export const storedItemDetailEraser: DataClassEraser = operationalEraser({
   clear: () => ({ notes: null }),
 })
 
+/* ── employee_record ───────────────────────────────────────────────────────── */
+
+/** A terminated employee's personal identifiers (live-platform audit, PR #316).
+ *
+ *  **Only a terminated employee is ever selectable.** The plan requires
+ *  `status = 'terminated'` on BOTH selectors, and it is load-bearing the way
+ *  `portal_login`'s staff restriction is: `employees` holds current staff too,
+ *  and an age-based sweep without it would anonymise a long-serving colleague
+ *  whose row had simply not been edited for a while. Termination is final in
+ *  this product (`EMPLOYMENT_STATUS_TRANSITIONS`: a rehire is a new record),
+ *  so a row that qualifies once cannot come back to life under the eraser.
+ *
+ *  **Cleared:** `name` (NOT NULL, so it takes a marker), `name_ar`, `phone`,
+ *  `nationality`, `gosi_number`, and the two OC-02 sealed columns —
+ *  `national_id` and `iban`, which hold ciphertext at rest
+ *  (`security/encrypted-fields.ts`); nulling the column destroys the
+ *  ciphertext and with it the sealed value, with no unseal on the way.
+ *  `user_id` goes too: it points at a staff login whose `users.name` no class
+ *  erases (staff accounts are deliberately outside `portal_login`), so keeping
+ *  the link would leave the "anonymised" employee one join away from their own
+ *  name. Its unique index is partial on `user_id IS NOT NULL`, so NULL both
+ *  erases and releases the login for nothing.
+ *
+ *  **Kept:** `employee_number` (the workshop's own key, under a unique index),
+ *  `title`, `department_id`, `hire_date`, `status` and `salary_halalas` — the
+ *  employment facts payroll history, GOSI reconciliation and headcount figures
+ *  are built on, which identify nobody once the columns above are gone.
+ *
+ *  **Counted from** `updated_at`, which `bump_version` (drizzle/0001) stamps
+ *  on every UPDATE, so it reliably means "the row's last change". The table
+ *  carries no termination-date column,
+ *  and `hire_date` means something else — counting from it would make long
+ *  service itself the trigger. A terminated row's `updated_at` is approximately
+ *  when the termination was recorded, and a later edit only pushes erasure
+ *  further out, which is the conservative direction while the KSA labour-law
+ *  retention period is an open counsel question
+ *  (`docs/gov-access/employee-records-retention.md`). Saying so is better than
+ *  counting from a column that means something else (see `job_card_contact`).
+ *
+ *  **Subject:** null. The OC-03 data subject is a `customers` row, and an
+ *  employee is not one; there is no honest way to select "this customer's
+ *  employee record". An employee's own request would be a different feature
+ *  with a different subject — recorded in the doc file, not guessed here. */
+export const employeeRecordEraser: DataClassEraser = {
+  dataClass: 'employee_record',
+  sourceTable: 'employees',
+  subjectColumn: null,
+
+  plan(tx, selector) {
+    return planIds({
+      dataClass: 'employee_record',
+      sourceTable: 'employees',
+      subjectColumn: null,
+      selector,
+      due: (cutoff) =>
+        tx
+          .select({ id: employees.id })
+          .from(employees)
+          .where(
+            and(
+              isNull(employees.deletedAt),
+              sameTenant('employees'),
+              /* Current staff are never due, whatever their age. */
+              sql`${employees.status} = 'terminated'`,
+              olderThan(sql`${employees.updatedAt}`, cutoff),
+              notAlreadyErased('employee_record', 'employees'),
+            ),
+          ),
+      /* Unreachable: `subjectColumn` is null, so `resolveSelector` throws
+       * `SubjectSelectionUnsupported` first. Written as a throw rather than
+       * left off for the reason `lead_contact` gives: the day employees gain
+       * a subject of their own, the compiler points here. */
+      forSubjects: () => {
+        throw new SubjectSelectionUnsupported('employee_record')
+      },
+    })
+  },
+
+  async apply(tx, plan, action, by) {
+    return applyWithColumns(tx, plan, action, by, {
+      /* For `archive` the snapshot captures the row as stored — the sealed
+       * columns as ciphertext, never unsealed on the way into the ledger. */
+      snapshotSelect: () =>
+        tx
+          .select()
+          .from(employees)
+          .where(inArray(employees.id, [...plan.sourceIds])),
+      anonymise: (ids, orgId) =>
+        tx
+          .update(employees)
+          .set({
+            name: 'Erased employee',
+            nameAr: null,
+            phone: null,
+            nationality: null,
+            nationalId: null,
+            gosiNumber: null,
+            iban: null,
+            userId: null,
+          })
+          .where(and(eq(employees.orgId, orgId), inArray(employees.id, ids))),
+    })
+  },
+}
+
 /** Every eraser, in taxonomy order. */
 export const SHIPPED_ERASERS: readonly DataClassEraser[] = [
   customerContactEraser,
@@ -1183,4 +1338,5 @@ export const SHIPPED_ERASERS: readonly DataClassEraser[] = [
   gatePassContactEraser,
   receptionQueueContactEraser,
   storedItemDetailEraser,
+  employeeRecordEraser,
 ]

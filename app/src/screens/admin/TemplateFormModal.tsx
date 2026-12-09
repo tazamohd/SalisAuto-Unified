@@ -12,9 +12,10 @@ import { DESTRUCTIVE_BUTTON, Modal, useModal } from '@/components/ui/Modal'
 import { Field, Form, FormErrorSummary, useUnsavedChangesGuard, useZodForm } from '@/components/ui/Form'
 import { useToast } from '@/components/ui/Toast'
 import { adminRemainderApi, type TemplatePreviewResult } from '@/data/repository'
-import { RepositoryError, useCreate, useDelete, useUpdate, type RowOf } from '@/data/useCollection'
+import { useCreate, useDelete, useUpdate, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, refuseDemoWrite, repositoryMessage, rowId, serverFieldError } from '../registry/writes'
+import { refusalText } from '@/lib/refusal-text'
 
 type Template = RowOf<'documentTemplates'>
 
@@ -150,7 +151,7 @@ export function TemplateFormModal({
       )
     } catch (cause) {
       setPreview(null)
-      setPreviewError(cause instanceof RepositoryError ? cause.message : String(cause))
+      setPreviewError(refusalText(cause, t, rtl))
     } finally {
       setPreviewing(false)
     }
@@ -173,7 +174,7 @@ export function TemplateFormModal({
     } catch (cause) {
       toast.show({
         title: t('Delete failed'),
-        description: repositoryMessage(cause, t, rtl) ?? String(cause),
+        description: repositoryMessage(cause, t, rtl) ?? refusalText(cause, t, rtl),
         error: true,
       })
       return

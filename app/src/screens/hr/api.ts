@@ -102,6 +102,52 @@ export function postPayrollRun(ref: string): Promise<Record<string, unknown>> {
   return post(`payroll/runs/${encodeURIComponent(ref)}/post`, {})
 }
 
+/** What `POST /payroll/runs/:id/generate-lines` answers: how many lines were
+ *  created (one per active employee, base salary as gross) and how many
+ *  employees were already on the run and therefore skipped. Idempotent — a
+ *  second call reports `created: 0` rather than duplicating anyone. */
+export interface GenerateLinesResult {
+  created: number
+  skippedExisting: number
+}
+
+/** Lines up every active employee on a draft run with their base salary as
+ *  gross. The figures are read from `employees` on the server; nothing is sent
+ *  but the run reference. A posted run 409s (`conflict`). */
+export function generatePayrollLines(ref: string): Promise<GenerateLinesResult> {
+  return post(`payroll/runs/${encodeURIComponent(ref)}/generate-lines`, {})
+}
+
+/** One technician punch as `GET /hr/reports/technician-clock` attributes it to
+ *  an employee — joined on the login (`user_id`) both records carry. Times are
+ *  `HH:MM` in the org's attendance time zone; `minutes` is zero while the
+ *  shift is still open (worked time is computed at clock-out, never guessed). */
+export interface TechnicianClockRow {
+  entryId: string
+  employeeId: string
+  employeeName: string
+  technicianName: string
+  workDate: string
+  clockIn: string
+  clockOut: string | null
+  minutes: number
+  status: 'open' | 'on_break' | 'closed'
+}
+
+export interface TechnicianClockReport {
+  windowDays: number
+  timeZone: string
+  rows: readonly TechnicianClockRow[]
+  /** Punches in the window whose login no employee record carries — counted,
+   *  not dropped, so HR knows time exists that the directory cannot attribute. */
+  unlinkedEntries: number
+}
+
+/** The last month of technician punches, for the Timesheets screen. */
+export function technicianClockReport(): Promise<TechnicianClockReport> {
+  return send('GET', 'hr/reports/technician-clock')
+}
+
 /** Approves a leave request. The reason is optional on approval. */
 export function approveLeave(ref: string, reason?: string): Promise<Record<string, unknown>> {
   return post(`leave-requests/${encodeURIComponent(ref)}/approve`, reason ? { reason } : {})
@@ -194,9 +240,13 @@ export function commissionStatement(period: string): Promise<CommissionStatement
  *  payroll run is already posted and cannot be reopened"), a version conflict or
  *  a validation issue — so replacing its sentence with a generic one is a
  *  downgrade. Only the two failures the server has no sentence for get a client
- *  one. */
-export function actionFailureMessage(error: unknown, fallback: string): string {
+ *  one. When the server said it in both languages (`messages`), the reader's
+ *  half is used (Sprint 6, live-audit M1), so the English sentence is only a
+ *  fallback for a refusal the server did not translate. */
+export function actionFailureMessage(error: unknown, fallback: string, rtl = false): string {
   if (error instanceof RepositoryError) {
+    const both = error.messages
+    if (both) return rtl ? both.ar : both.en
     if (error.code === 'unauthenticated') return 'Your session has ended. Sign in and try again.'
     if (error.code === 'network') return 'The server could not be reached. Nothing was saved.'
     return error.message || fallback

@@ -56,20 +56,26 @@ async function odoo(
   org: Org,
   entity: 'odoo-accounts' | 'odoo-partners',
   csv: string,
-  opts: { role?: RoleId; dryRun?: boolean } = {},
+  opts: { role?: RoleId; dryRun?: boolean; applyRenames?: boolean } = {},
 ) {
   const bearer = await harness.token(opts.role ?? 'owner', { orgId: org.orgId, branchId: org.branchId })
   return harness.app.inject({
     method: 'POST',
     url: `/api/v1/data-import/${entity}?dryRun=${opts.dryRun === false ? 'false' : 'true'}`,
     headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json' },
-    payload: { csv },
+    payload: { csv, ...(opts.applyRenames === undefined ? {} : { applyRenames: opts.applyRenames }) },
   })
 }
 
-/** A real run as the owner (`admin:c`), the only role that commits. */
-async function run(org: Org, entity: 'odoo-accounts' | 'odoo-partners', csv: string): Promise<OdooImportResult> {
-  const res = await odoo(org, entity, csv, { dryRun: false })
+/** A real run as the owner (`admin:c`). `applyRenames` opts in to the file's
+ *  renames of existing rows (audit O1); without it they are kept and reported. */
+async function run(
+  org: Org,
+  entity: 'odoo-accounts' | 'odoo-partners',
+  csv: string,
+  opts: { applyRenames?: boolean } = {},
+): Promise<OdooImportResult> {
+  const res = await odoo(org, entity, csv, { dryRun: false, ...opts })
   expect(res.statusCode, res.body).toBe(200)
   return res.json() as OdooImportResult
 }
@@ -102,14 +108,17 @@ describe('ODOO_IMPORT_ENABLED (P0-1): a real run is refused until it is set', ()
 
   it('the dry run stays open with the flag off, and says the commit is not available', async () => {
     setEnv({ ...env(), ODOO_IMPORT_ENABLED: false })
-    const result = await check(org, 'odoo-accounts', CHART)
+    const res = await odoo(org, 'odoo-accounts', CHART, { dryRun: true })
+    expect(res.statusCode, res.body).toBe(200)
+    const result = res.json() as OdooImportResult
     expect(result.commitAvailable).toBe(false)
     expect(result.dryRun).toBe(true)
   })
 
   it('with the flag on, a dry run reports the commit as available', async () => {
-    const result = await check(org, 'odoo-accounts', CHART)
-    expect(result.commitAvailable).toBe(true)
+    const res = await odoo(org, 'odoo-accounts', CHART, { dryRun: true })
+    expect(res.statusCode, res.body).toBe(200)
+    expect((res.json() as OdooImportResult).commitAvailable).toBe(true)
   })
 })
 
@@ -236,10 +245,11 @@ describe('the 186-row chart (Odoo 17, Saudi localisation layout)', () => {
     expect(before).toHaveLength(138 + 48 + 186)
   })
 
-  it('a re-run with a changed name updates that one row and leaves the archive choice alone', async () => {
+  it('a re-run with a changed name updates that one row (with applyRenames) and leaves the archive choice alone', async () => {
     const edited = CHART.replace('101001,Cash Box,', '101001,Cash Box Renamed,')
-    const result = await run(org, 'odoo-accounts', edited)
+    const result = await run(org, 'odoo-accounts', edited, { applyRenames: true })
     expect(counts(result)).toMatchObject({ created: 0, groupsCreated: 0, updated: 1, unchanged: 185, archived: 0 })
+    expect(result.findings.filter((f) => f.kind === 'account_renamed').map((f) => [f.ref, f.action])).toEqual([['101001', 'review']])
     const [account] = await rows<{ name: string }>(org, sql`select name from chart_of_accounts where org_id = ${org.orgId} and code = '101001'`)
     expect(account?.name).toBe('Cash Box Renamed')
     const [{ n }] = await rows<{ n: number }>(org, sql`select count(*)::int as n from chart_of_accounts where org_id = ${org.orgId}`)
@@ -340,7 +350,7 @@ describe('the findings a dry run reports, each with an action', () => {
     const csv = `${HEADER}101099,Cash Box Moved,Current Liabilities,False,,a.1\n`
     const dry = await check(org, 'odoo-accounts', csv)
     expect(dry.findings.filter((f) => f.kind === 'code_locked').map((f) => f.action)).toEqual(['keep'])
-    const result = await run(org, 'odoo-accounts', csv)
+    const result = await run(org, 'odoo-accounts', csv, { applyRenames: true })
     expect(result.updated).toBe(1)
     const [after] = await rows<{ code: string; name: string }>(org, sql`select code, name from chart_of_accounts where id = ${account!.id}`)
     expect(after).toEqual({ code: '101001', name: 'Cash Box Moved' })
@@ -634,11 +644,18 @@ describe('who may check a file and who may commit it', () => {
     }
   })
 
-  it('a real run needs admin:c: the accountant may check a file but only the owner commits it', async () => {
-    expect((await odoo(org, 'odoo-accounts', csv, { role: 'accountant', dryRun: false })).statusCode).toBe(403)
-    expect((await odoo(org, 'odoo-accounts', csv, { role: 'manager', dryRun: false })).statusCode).toBe(403)
+  /* Audit O4, deliberately: the old gate required admin:c to commit, which left
+   * the accountant unable to finish the migration only they could judge. A real
+   * run now takes the same grants as the dry run — accounting:c or admin:c. */
+  it('a real run takes accounting:c or admin:c: the accountant completes the migration; nobody else commits', async () => {
+    for (const role of ['manager', 'advisor', 'technician', 'customer'] as RoleId[]) {
+      expect((await odoo(org, 'odoo-accounts', csv, { role, dryRun: false })).statusCode, role).toBe(403)
+    }
     const [{ n }] = await rows<{ n: number }>(org, sql`select count(*)::int as n from chart_of_accounts where org_id = ${org.orgId}`)
     expect(n).toBe(0)
+    expect((await odoo(org, 'odoo-accounts', csv, { role: 'accountant', dryRun: false })).statusCode).toBe(200)
+    const [after] = await rows<{ n: number }>(org, sql`select count(*)::int as n from chart_of_accounts where org_id = ${org.orgId}`)
+    expect(after?.n).toBe(1)
     expect((await odoo(org, 'odoo-accounts', csv, { role: 'owner', dryRun: false })).statusCode).toBe(200)
   })
 
@@ -653,5 +670,154 @@ describe('who may check a file and who may commit it', () => {
       { action: 'create', source: 'import', n: 1 },
       { action: 'import', source: 'import', n: 1 },
     ])
+  })
+})
+
+describe('audit O1: renaming an existing group or account is never silent', () => {
+  let org: Org
+  /* Seeded without Odoo ids, so the later file can match by code and bring its
+   * own ids (an id already held would make the row a `code_taken` skip). */
+  const SEEDED = 'Code,Account Name,Type\n10,Cash and Bank,View\n101001,Cash Box,Bank and Cash\n'
+  const RENAMING = 'Code,Account Name,Type,id\n10,تكاليف النشاط,View,g.ren\n101001,Petty Cash,Bank and Cash,a.ren\n'
+
+  beforeAll(async () => {
+    org = await freshOrg()
+    await run(org, 'odoo-accounts', SEEDED)
+  })
+
+  const names = () =>
+    rows<{ kind: string; name: string; name_ar: string | null; odoo_external_id: string | null }>(
+      org,
+      sql`select 'group' as kind, name, name_ar, odoo_external_id from account_groups where org_id = ${org.orgId}
+          union all select 'account', name, name_ar, odoo_external_id from chart_of_accounts where org_id = ${org.orgId}
+          order by 1, 2`,
+    )
+
+  it('the dry run reports each rename as its own finding, current → incoming, action review', async () => {
+    const dry = await check(org, 'odoo-accounts', RENAMING)
+    const group = dry.findings.filter((f) => f.kind === 'group_renamed')
+    const account = dry.findings.filter((f) => f.kind === 'account_renamed')
+    expect(group.map((f) => [f.ref, f.action])).toEqual([['10', 'review']])
+    expect(account.map((f) => [f.ref, f.action])).toEqual([['101001', 'review']])
+    /* The Arabic-only file name lands on name_ar, so the group's rename is of
+     * the Arabic name; the account's is of the English one. Both show current
+     * and incoming. */
+    expect(group[0]?.message.en).toContain('تكاليف النشاط')
+    expect(group[0]?.message.ar).toContain('تكاليف النشاط')
+    expect(account[0]?.message.en).toContain('"Cash Box"')
+    expect(account[0]?.message.en).toContain('"Petty Cash"')
+    expect(account[0]?.message.ar).toContain('Petty Cash')
+    const after = await names()
+    expect(after).toEqual([
+      { kind: 'account', name: 'Cash Box', name_ar: null, odoo_external_id: null },
+      { kind: 'group', name: 'Cash and Bank', name_ar: null, odoo_external_id: null },
+    ])
+  })
+
+  it('a real run without the flag keeps every existing name, still links the Odoo ids, and says the names were kept', async () => {
+    const result = await run(org, 'odoo-accounts', RENAMING)
+    expect(result.findings.filter((f) => f.kind === 'group_renamed' || f.kind === 'account_renamed')).toHaveLength(2)
+    expect(result.findings.find((f) => f.kind === 'account_renamed')?.message.en).toContain('kept')
+    expect(await names()).toEqual([
+      { kind: 'account', name: 'Cash Box', name_ar: null, odoo_external_id: 'a.ren' },
+      { kind: 'group', name: 'Cash and Bank', name_ar: null, odoo_external_id: 'g.ren' },
+    ])
+    const index = await rows<{ odoo_xml_id: string }>(
+      org,
+      sql`select odoo_xml_id from odoo_external_ids where org_id = ${org.orgId} and deleted_at is null order by odoo_xml_id`,
+    )
+    expect(index.map((r) => r.odoo_xml_id)).toEqual(['a.ren', 'g.ren'])
+  })
+
+  it('a real run with applyRenames applies them — and new rows never needed the flag', async () => {
+    const withNew = RENAMING + '101002,Brand New Account,Bank and Cash,a.new\n'
+    const result = await run(org, 'odoo-accounts', withNew, { applyRenames: true })
+    expect(counts(result)).toMatchObject({ created: 1, updated: 2 })
+    expect(await names()).toEqual([
+      { kind: 'account', name: 'Brand New Account', name_ar: null, odoo_external_id: 'a.new' },
+      { kind: 'account', name: 'Petty Cash', name_ar: null, odoo_external_id: 'a.ren' },
+      { kind: 'group', name: 'Cash and Bank', name_ar: 'تكاليف النشاط', odoo_external_id: 'g.ren' },
+    ])
+  })
+})
+
+describe('audit O2: an Excel upload is refused by what it is', () => {
+  let org: Org
+
+  beforeAll(async () => {
+    org = await freshOrg()
+  })
+
+  it('a PK-prefixed body (an .xlsx is a ZIP) gets a 400 with the bilingual export-as-CSV message, for the dry run and the real run', async () => {
+    const xlsx = 'PK\u0003\u0004 not a csv at all'
+    for (const dryRun of [true, false]) {
+      const res = await odoo(org, 'odoo-accounts', xlsx, { dryRun })
+      expect(res.statusCode, res.body).toBe(400)
+      const body = res.json() as { error: { message: string; field: string; messages: { en: string; ar: string } } }
+      expect(body.error.field).toBe('csv')
+      expect(body.error.message).toContain('Excel')
+      expect(body.error.messages.en).toContain('pick CSV')
+      expect(body.error.messages.ar).toContain('CSV')
+      expect(body.error.messages.ar).toMatch(/[؀-ۿ]/)
+    }
+  })
+
+  it('NUL bytes (a legacy .xls read as text) are refused the same way, on the generic entities too', async () => {
+    const res = await odoo(org, 'odoo-accounts', 'Code,Account Name,Type\n1,\u0000\u0001Cash,Bank and Cash\n', { dryRun: true })
+    expect(res.statusCode).toBe(400)
+    expect(res.body).toContain('Excel')
+    const generic = await harness.app.inject({
+      method: 'POST',
+      url: '/api/v1/data-import/customers?dryRun=true',
+      headers: { authorization: `Bearer ${await harness.token('owner', { orgId: org.orgId, branchId: org.branchId })}`, 'content-type': 'application/json' },
+      payload: { csv: 'PK\u0003\u0004zipbytes' },
+    })
+    expect(generic.statusCode).toBe(400)
+    expect(generic.body).toContain('Excel')
+  })
+})
+
+describe('audit O3: the code↔type check follows the tenant’s own chart, not Odoo’s digit conventions', () => {
+  let org: Org
+  /* A Saudi-style layout: 1 assets, 2 liabilities AND equity, 3 expenses,
+   * 4 revenue — exactly the chart the generic digit map misjudges. */
+  const SAUDI =
+    'Code,Account Name,Type\n' +
+    '1,الأصول,View\n11,الأصول المتداولة,View\n' +
+    '2,الخصوم وحقوق الملكية,View\n21,الخصوم,View\n25,حقوق الملكية,View\n' +
+    '3,المصروفات,View\n4,الإيرادات,View\n' +
+    '1101,Cash,Bank and Cash\n2101,Trade Payables,Payable\n2501,Capital,Equity\n' +
+    '3101,Rent Expense,Expenses\n4101,Sales,Income\n'
+
+  beforeAll(async () => {
+    org = await freshOrg()
+    await run(org, 'odoo-accounts', SAUDI)
+  })
+
+  it('rows that follow the tenant’s layout raise no type_mismatch, and the one genuine mismatch still does', async () => {
+    const csv =
+      'Code,Account Name,Type\n' +
+      '1102,Bank,Bank and Cash\n' +
+      '2102,VAT Payable,Current Liabilities\n' +
+      '2502,Retained Earnings,Equity\n' + // digit map would call 2 Liabilities: false warning
+      '3102,Salaries,Expenses\n' + // digit map would call 3 Equity: false warning
+      '4102,Service Revenue,Income\n' + // digit map would call 4 Revenue — true here too
+      '1105001,Related Party Balances,Current Liabilities\n' // a liability sitting under assets: real
+    const dry = await check(org, 'odoo-accounts', csv)
+    const mismatches = dry.findings.filter((f) => f.kind === 'type_mismatch')
+    expect(mismatches.map((f) => [f.ref, f.action])).toEqual([['1105001', 'review']])
+    expect(mismatches[0]?.message.en).toContain('Assets')
+    expect(dry.errors).toEqual([])
+  })
+
+  it('a range that holds two classes (the Saudi 2) expects either, and an empty chart still gets the generic map', async () => {
+    /* Directly under 2 — covered by no populated subgroup narrower than 2,
+     * whose accounts are both liability and equity: neither is a mismatch. */
+    const dry = await check(org, 'odoo-accounts', 'Code,Account Name,Type\n2901,Deferred Item,Equity\n2902,Other Deferred,Current Liabilities\n')
+    expect(dry.findings.filter((f) => f.kind === 'type_mismatch')).toEqual([])
+
+    const empty = await freshOrg()
+    const fallback = await check(empty, 'odoo-accounts', 'Code,Account Name,Type\n101001,Cash Box,Current Liabilities\n')
+    expect(fallback.findings.filter((f) => f.kind === 'type_mismatch').map((f) => f.ref)).toEqual(['101001'])
   })
 })

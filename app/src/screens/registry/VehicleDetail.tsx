@@ -43,6 +43,7 @@ import {
   type VehicleWithParts,
 } from './vehicle-detail-parts'
 import { rowId } from './writes'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Vehicle profile — one car's page, drawn to
  *  `VehicleProfile{,.Mobile}.dc.html` (the canvas's name; the registry's is
@@ -96,7 +97,7 @@ const LINK_BUTTON =
 const LINK_PRIMARY = `${LINK_BUTTON} border-salis-orange bg-salis-orange text-on-orange`
 
 export function VehicleDetail() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -259,7 +260,7 @@ export function VehicleDetail() {
     } catch (cause) {
       toast.show({
         title: t('Remove failed'),
-        description: cause instanceof Error ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     }
@@ -271,7 +272,7 @@ export function VehicleDetail() {
     void downloadDocument(row).catch((cause: unknown) => {
       toast.show({
         title: t('Download failed'),
-        description: cause instanceof Error ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     })
@@ -325,7 +326,7 @@ export function VehicleDetail() {
         <AppointmentForm
           open
           onClose={() => setBooking(false)}
-          prefill={{ customerName: vehicle.owner, customerId: vehicle.customerId ?? undefined, plate: vehicle.plate }}
+          prefill={{ customerName: vehicle.owner, customerId: vehicle.customerId ?? undefined, plate: vehicle.plate, vehicleId }}
         />
       ) : null}
       {editing ? <VehicleFormModal open onClose={() => setEditing(false)} vehicle={vehicle} /> : null}

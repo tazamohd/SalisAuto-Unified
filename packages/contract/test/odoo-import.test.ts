@@ -6,6 +6,8 @@ import {
   checkOdooHeaders,
   classifyOdooAccountRow,
   classOfCodeDigit,
+  deriveTenantCodeClasses,
+  looksLikeExcelUpload,
   mapOdooAccountType,
   odooIban,
   odooLanguage,
@@ -67,6 +69,49 @@ describe('classOfCodeDigit', () => {
     ])
     expect(classOfCodeDigit('900')).toBeNull()
     expect(classOfCodeDigit('X10')).toBeNull()
+  })
+})
+
+describe('deriveTenantCodeClasses (audit O3)', () => {
+  /* A Saudi layout the digit map misreads: 2 holds liabilities and equity. */
+  const groups = [group('1'), group('11'), group('2'), group('21'), group('25'), group('3')]
+  const accounts = [
+    { code: '1101', accountType: 'asset_cash' as const },
+    { code: '2101', accountType: 'liability_payable' as const },
+    { code: '2501', accountType: 'equity' as const },
+    { code: '3101', accountType: 'expense' as const },
+  ]
+  const expected = deriveTenantCodeClasses(groups, accounts)
+
+  it('judges a code by the narrowest populated covering group of the tenant’s own chart', () => {
+    expect(expected('1102')).toEqual(['Assets'])
+    expect(expected('2102')).toEqual(['Liabilities'])
+    expect(expected('2502')).toEqual(['Equity'])
+    expect(expected('3102')).toEqual(['Expense'])
+  })
+
+  it('a range holding two classes expects either, and an uncovered code gets no opinion, not the digit map’s', () => {
+    expect(expected('2901')).toEqual(['Equity', 'Liabilities'])
+    expect(expected('4101')).toBeNull()
+  })
+
+  it('classifyOdooAccountRow prefers it over the digit map and still catches a genuine mismatch', () => {
+    const context = { groups, expectedClasses: expected }
+    expect(classifyOdooAccountRow(row({ code: '3102', accountType: 'expense' }), context)).toEqual([])
+    const found = classifyOdooAccountRow(row({ code: '1105001', accountType: 'liability_current' }), context)
+    expect(found.map((f) => [f.kind, f.action])).toEqual([['type_mismatch', 'review']])
+    expect(found[0]?.message.en).toContain('Assets')
+  })
+})
+
+describe('looksLikeExcelUpload (audit O2)', () => {
+  it('recognises the XLSX ZIP magic and NUL bytes, and nothing about a real CSV', () => {
+    expect(looksLikeExcelUpload('PK\u0003\u0004rest-of-a-zip')).toBe(true)
+    expect(looksLikeExcelUpload('Code,Account Name\n1,\u0000binary\n')).toBe(true)
+    expect(looksLikeExcelUpload('Code,Account Name,Type\n101001,Cash,Bank and Cash\n')).toBe(false)
+    /* A ZIP always *starts* with the magic; the sequence inside a field is just
+     * text and stays importable. */
+    expect(looksLikeExcelUpload('Code\n"PK\u0003\u0004 mentioned mid-file"\n')).toBe(false)
   })
 })
 

@@ -36,6 +36,7 @@ import {
   type RoleId,
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
+import { normalizePhoneE164 } from '../normalization'
 import {
   branches,
   customers,
@@ -1352,7 +1353,15 @@ export function createAuthService(deps: AuthDeps) {
         if (keepCustomer) {
           await tx
             .update(customers)
-            .set({ name, phone, branchId: garage.branchId, updatedAt: now, updatedBy: userId })
+            .set({
+              name,
+              phone,
+              /* Audit H4/B1: the stored canonical phone follows the raw one. */
+              phoneNormalized: normalizePhoneE164(phone),
+              branchId: garage.branchId,
+              updatedAt: now,
+              updatedBy: userId,
+            })
             .where(eq(customers.id, customerId))
         } else {
           await tx.insert(customers).values({
@@ -1361,6 +1370,8 @@ export function createAuthService(deps: AuthDeps) {
             branchId: garage.branchId,
             name,
             phone,
+            /* Audit H4/B1: the stored canonical phone follows the raw one. */
+            phoneNormalized: normalizePhoneE164(phone),
             type: 'individual',
             createdBy: userId,
             updatedBy: userId,

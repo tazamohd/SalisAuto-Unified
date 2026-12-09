@@ -8,6 +8,7 @@ import { useToast } from '@/components/ui/Toast'
 import { formatDate, DATE_TIME } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import type { Language } from '@/data/types'
+import { refusalText } from '@/lib/refusal-text'
 import {
   platformRegistrationApi,
   type RegistrationValue,
@@ -15,7 +16,6 @@ import {
   type VerificationStateValue,
   type VerificationStatusKey,
 } from '@/data/repository/apis-registration'
-import { errorMessage } from './admin-shared'
 import {
   VERIFICATION_STATE_LABEL,
   VERIFICATION_STATUS_LABEL,
@@ -49,7 +49,7 @@ export function RegistrationVerificationPanel({
   orgId: string
   canDecide: boolean
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const queue = useQuery({
     queryKey: ['platform-registrations', orgId],
     queryFn: () => platformRegistrationApi!.list({ pageSize: 100 }),
@@ -71,7 +71,7 @@ export function RegistrationVerificationPanel({
         <Heading />
         <ErrorState
           title={t('Could not read the business registration')}
-          description={errorMessage(queue.error)}
+          description={refusalText(queue.error, t, rtl)}
           onRetry={() => void queue.refetch()}
         />
       </section>
@@ -124,7 +124,7 @@ const ACTION_LABEL: Record<VerificationStatusKey, string> = {
 }
 
 function Detail({ id, canDecide }: { id: string; canDecide: boolean }) {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const [deciding, setDeciding] = useState<{
@@ -155,7 +155,7 @@ function Detail({ id, canDecide }: { id: string; canDecide: boolean }) {
         <Heading />
         <ErrorState
           title={t('Could not read the business registration')}
-          description={errorMessage(detail.error)}
+          description={refusalText(detail.error, t, rtl)}
           onRetry={() => void detail.refetch()}
         />
       </section>
@@ -183,7 +183,7 @@ function Detail({ id, canDecide }: { id: string; canDecide: boolean }) {
     } catch (cause) {
       toast.show({
         title: t('Could not record the decision'),
-        description: errorMessage(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {
@@ -203,7 +203,7 @@ function Detail({ id, canDecide }: { id: string; canDecide: boolean }) {
        * languages, and that reason is what the operator is shown. */
       toast.show({
         title: t('The automatic check could not be run'),
-        description: errorMessage(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

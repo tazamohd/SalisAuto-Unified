@@ -19,6 +19,7 @@ import { useServerSearch } from '@/data/useServerSearch'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { normalizeVin, vinAcceptable } from '@/lib/vin'
 import { NoWritesNotice, asPatch, refuseDemoWrite, repositoryMessage, rowId, serverFieldError } from './writes'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Add / Edit Vehicle.
  *
@@ -182,7 +183,8 @@ export function VehicleFormModal({
           await create.mutateAsync({ input: asPatch<Vehicle>(values) })
         }
       } catch (cause) {
-        const attributed = serverFieldError(cause)
+        /* `rtl` so a duplicate plate (audit H4) refuses in the session's language. */
+        const attributed = serverFieldError(cause, rtl)
         if (attributed) throw attributed
         const localized = repositoryMessage(cause, t, rtl)
         if (localized) throw new Error(localized)
@@ -227,7 +229,7 @@ export function VehicleFormModal({
     } catch (cause) {
       toast.show({
         title: t('Delete failed'),
-        description: repositoryMessage(cause, t, rtl) ?? String(cause),
+        description: repositoryMessage(cause, t, rtl) ?? refusalText(cause, t, rtl),
         error: true,
       })
       return

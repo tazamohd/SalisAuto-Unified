@@ -38,3 +38,9 @@ export const dailyCloseApi: DailyCloseApi | null = API_URL ? createDailyCloseApi
 
 /** React Query key for one business day. */
 export const dailyCloseKey = (date: string) => ['daily-close', date] as const
+
+/** The prefix of every day's key. A write that adds a `payments` row (an
+ *  invoice payment, a receipt) moves the day's per-tender totals, so it drops
+ *  every cached day under this prefix: the Invoices screen's «Collected today»
+ *  tile and the Daily Close screen both read from it. */
+export const dailyCloseRoot = ['daily-close'] as const

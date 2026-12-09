@@ -106,10 +106,11 @@ describe('PATCH /procurement/requisitions/:id', () => {
 
   it('refuses a role without edit (403) and another tenant (404)', async () => {
     const draft = await draftRequisition([{ description: 'Bulbs', qty: 1, estUnitPriceHalalas: 900 }])
-    /* manager holds v+c+a+x on procurement, not e. (parts gained e in P1-5 so
-     * the storekeeper can receive goods; see DECISIONS.md.) */
+    /* accountant holds `vax` on procurement — approve and export, never edit.
+     * (parts was this case until the role-handoff audit of 23 Nov 2026 gave
+     * the warehouse `e` so it can receive stock.) */
     expectStatus(
-      await api('manager').patch('/api/v1/procurement/requisitions/:id', { id: draft.code }, { notes: 'x' }),
+      await api('accountant').patch('/api/v1/procurement/requisitions/:id', { id: draft.code }, { notes: 'x' }),
       403,
     )
     expectStatus(
@@ -227,9 +228,9 @@ describe('PATCH /procurement/purchase-orders/:id', () => {
     expect(expectStatus(reread, 200).totalHalalas).toBe(3_450)
   })
 
-  it('refuses a role without edit (403) and another tenant (404)', async () => {
+  it('refuses accountant, which holds no edit (403), and another tenant (404)', async () => {
     const po = await draftPurchaseOrder([{ description: 'Clips', qty: 1, unitPriceHalalas: 100 }])
-    expectStatus(await api('manager').patch('/api/v1/procurement/purchase-orders/:id', { id: po.code }, { notes: 'x' }), 403)
+    expectStatus(await api('accountant').patch('/api/v1/procurement/purchase-orders/:id', { id: po.code }, { notes: 'x' }), 403)
     expectStatus(
       await api('owner', OTHER).patch('/api/v1/procurement/purchase-orders/:id', { id: po._id }, { notes: 'x' }),
       404,

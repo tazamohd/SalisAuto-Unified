@@ -1006,6 +1006,7 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "A receipt is not stored as a document, so the supplier invoice photo cannot be attached to it.": "لا يُحفظ الاستلام كمستند، لذا لا يمكن إرفاق صورة فاتورة المورد به.",
   /* lead: refusal-text — localized fallbacks for refused reads and writes (src/lib/refusal-text.ts). */
   "Your session has ended. Sign in again.": "انتهت جلستك. سجّل الدخول مرة أخرى.",
+  "The server hit a problem. Try again in a moment.": "واجه الخادم مشكلة. حاول مرة أخرى بعد قليل.",
   "This record could not be found. It may have been removed.": "تعذّر العثور على هذا السجل. ربما حُذف.",
   "The server refused this because of a workshop rule.": "رفض الخادم هذا الإجراء بسبب إحدى قواعد الورشة.",
   "This needs an approval before it can go ahead.": "يحتاج هذا إلى موافقة قبل المتابعة.",
@@ -1798,6 +1799,56 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "−{pct}% · contract": "−{pct}% · عقد",
   "−{pct}% · {count} branches": "−{pct}% · {count} فروع",
   "Empty, error, connectivity and permission states for the insurer, fleet and supplier portals · implementation reference": "الفارغ والخطأ والاتصال والصلاحيات لبوابات التأمين والأسطول والمورد · مرجع للتنفيذ",
+  /* lead: estimate lines editor (EstimateLinesEditor.tsx) — the two literals the i18n gate found uncovered. */
+  "Description (Arabic)": "الوصف (بالعربية)",
+  "Edit line items": "تعديل البنود",
+  "Send & approve": "إرسال وموافقة",
+  "Saving a change rewrites the estimate’s lines and totals, so an approval link already sent to the customer goes stale and must be reissued.": "حفظ أي تعديل يعيد كتابة بنود عرض السعر وإجمالياته، لذا يصبح رابط الموافقة المرسل للعميل غير صالح ويجب إعادة إرساله.",
+  // Estimate lines editor — the add/edit/delete flow (C2, 22–23 Nov audit).
+  "Add a line": "إضافة بند جديد",
+  "Edit the line": "تعديل البند",
+  "Save line": "حفظ البند",
+  "Line added": "أُضيف البند",
+  "Line saved": "حُفظ البند",
+  "Line deleted": "حُذف البند",
+  "Could not save the line": "تعذّر حفظ البند",
+  "Could not delete the line": "تعذّر حذف البند",
+  "Delete this line?": "حذف هذا البند؟",
+  "Delete line": "حذف البند",
+  // In-shop approval of a draft estimate (C3, 22–23 Nov audit): the confirm
+  // dialog of the send-then-approve flow.
+  "Send and approve?": "إرسال واعتماد؟",
+  "Couldn't send the estimate": "تعذّر إرسال عرض السعر",
+  "This estimate is still a draft. It will be marked as sent — put forward to the customer — and then approved in one step. The customer still signs separately (approval link, or the SMS code at the counter).": "ما زال عرض السعر مسودة. سيُعلَّم أنه أُرسل — أي قُدِّم للعميل — ثم يُعتمد في خطوة واحدة. ويبقى توقيع العميل منفصلاً (عبر رابط الموافقة، أو رمز التحقق عند الاستقبال).",
+  // The server's own estimate refusal sentences (lifecycle, ceiling,
+  // segregation of duties) are NOT here: they arrive from the API at runtime,
+  // never as a literal `t()` key, so in this catalog they would be orphans
+  // against ar-coverage.test.ts's ratchet. Their Arabic readings live beside
+  // their one consumer in screens/workshop/estimate-refusals.ts.
+  // ── Job card customer lookup and vehicle autofill (H5, 22–23 Nov audit) ──
+  "Pick a registered customer to list their vehicles, or type a walk-in's name.":
+    "اختر عميلاً مسجّلاً لعرض مركباته، أو اكتب اسم عميل زائر.",
+  "Showing this customer's registered vehicles. Picking one fills the fields below.":
+    "تُعرض مركبات هذا العميل المسجّلة. واختيار إحداها يملأ الحقول أدناه.",
+  // A vehicle picked before any customer brings the owner's NAME as a hint
+  // only; the server resolves the responsible payer (V5-05).
+  "The vehicle's owner on record. The card is billed to the vehicle's responsible payer — pick the customer here to bill them explicitly.":
+    "مالك المركبة كما في السجل. تُقيَّد البطاقة على الدافع المسؤول عن المركبة — اختر العميل هنا لتقييدها عليه صراحةً.",
+
+  // ── Supplier and customer tax identity (live audit M4 / M12) ──────────────
+  "not a VAT number": "ليس رقمًا ضريبيًا صحيحًا",
+  "not a CR number": "ليس رقم سجل تجاري صحيحًا",
+  // ── KSA HR master fields and lead contact (live audit H7 / H8): the
+  //    contract's own zod messages, surfaced by the staff and lead forms. ────
+  "not a phone number": "ليس رقم هاتف",
+  "not a national ID or iqama number": "ليس رقم هوية وطنية أو إقامة",
+  "not a GOSI number": "ليس رقم تأمينات اجتماعية",
+  "not a Saudi IBAN": "ليس آيبان سعوديًا",
+  "the IBAN check digits do not match": "أرقام التحقق في الآيبان غير متطابقة",
+  "Invalid email address": "عنوان بريد إلكتروني غير صالح",
+  "Enter the VAT number.": "أدخل الرقم الضريبي.",
+  "Enter the commercial registration.": "أدخل رقم السجل التجاري.",
+  "Select the customer type.": "اختر نوع العميل.",
   // ── PublicPortal.Landing · the HUD homepage (hud/*, CommandDeck) ──
   // Appended to shard 4 rather than 1/2 only for room: shard 2 is already
   // near the per-chunk size the bundle gate allows.
@@ -1969,4 +2020,7 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Cylinders": "الأسطوانات",
   "Transmission": "ناقل الحركة",
   "Built in": "بلد الصنع",
+  "Search appointments": "البحث في المواعيد",
+  "Customer, vehicle or plate": "العميل أو المركبة أو اللوحة",
+  "Closed": "مغلق",
 }

@@ -8,7 +8,6 @@ import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
 import {
   brandingApi,
-  RepositoryError,
   type BrandedDocumentArchiveRow,
   type BrandedDocumentPreview,
   type BrandedKind,
@@ -18,6 +17,7 @@ import { usePagedCollection, MAX_PAGE_SIZE } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { rowId } from '../registry/writes'
+import { refusalText } from '@/lib/refusal-text'
 
 /** Preview, print, download, archive and send a branded document (V5-02 · P0-12).
  *
@@ -49,8 +49,6 @@ const KIND_OPTIONS: ReadonlyArray<{ value: BrandedKind; label: string }> = [
   { value: 'job-card', label: 'Job Card' },
 ]
 
-const messageOf = (cause: unknown): string => (cause instanceof RepositoryError ? cause.message : String(cause))
-
 function saveHtml(html: string, fileName: string): void {
   const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }))
   const link = document.createElement('a')
@@ -63,7 +61,7 @@ function saveHtml(html: string, fileName: string): void {
 }
 
 export function BrandedDocumentModal({ open, onClose, initial }: BrandedDocumentModalProps) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const { can } = useSession()
   const frame = useRef<HTMLIFrameElement>(null)
@@ -127,7 +125,7 @@ export function BrandedDocumentModal({ open, onClose, initial }: BrandedDocument
       await loadArchive(drawn.recordCode ?? record.trim())
     } catch (cause) {
       setPreview(null)
-      setError(messageOf(cause))
+      setError(refusalText(cause, t, rtl))
     } finally {
       setBusy(null)
     }
@@ -142,7 +140,7 @@ export function BrandedDocumentModal({ open, onClose, initial }: BrandedDocument
       toast.show({ title: t('Document archived'), description: row.title })
       await loadArchive(row.recordCode)
     } catch (cause) {
-      setError(messageOf(cause))
+      setError(refusalText(cause, t, rtl))
     } finally {
       setBusy(null)
     }
@@ -159,7 +157,7 @@ export function BrandedDocumentModal({ open, onClose, initial }: BrandedDocument
         description: row.title,
       })
     } catch (cause) {
-      setError(messageOf(cause))
+      setError(refusalText(cause, t, rtl))
     } finally {
       setBusy(null)
     }
@@ -170,7 +168,7 @@ export function BrandedDocumentModal({ open, onClose, initial }: BrandedDocument
     try {
       saveHtml(await brandingApi.archivedHtml(row.id), `${row.recordCode}.html`)
     } catch (cause) {
-      setError(messageOf(cause))
+      setError(refusalText(cause, t, rtl))
     }
   }
 

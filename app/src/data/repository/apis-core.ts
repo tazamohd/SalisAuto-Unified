@@ -487,6 +487,33 @@ export interface TimesheetSummary {
   utilisationTracked: boolean
 }
 
+/* ---------------------------------------------------- customer registry totals */
+
+/** `GET /customers/reports/summary` — the registry's size by customer type
+ *  (live-audit B7).
+ *
+ *  The `/customers` screen used to learn these three figures by firing one
+ *  `pageSize=1` list read per figure — all, individual, fleet. One endpoint,
+ *  one filtered-count query, exact counts (not the list router's capped,
+ *  lower-bound total). */
+export interface CustomersSummary {
+  total: number
+  individual: number
+  fleet: number
+}
+
+export interface CustomerReportsApi {
+  summary(): Promise<CustomersSummary>
+}
+
+export function createCustomerReports(baseUrl: string): CustomerReportsApi {
+  return {
+    async summary() {
+      return request<CustomersSummary>(reportUrl(baseUrl, 'customers/reports/summary'))
+    },
+  }
+}
+
 export interface CrmReportsApi {
   feedbackSummary(): Promise<FeedbackSummary>
 }

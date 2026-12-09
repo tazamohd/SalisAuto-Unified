@@ -14,8 +14,8 @@ import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@
 import { PageHeader } from '@/components/ui/PageHeader'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { refusalText } from '@/lib/refusal-text'
 import {
-  RepositoryError,
   subscriptionApi,
   subscriptionPlanLabel,
   type SubscriptionOverview,
@@ -59,7 +59,7 @@ const STATUS_STYLE: Record<string, readonly [string, string]> = {
  *  `SuperAdmin` screens this table's RLS policy already carves out for
  *  (`project-control/BLK013_SCOPE.md`), which have no screen yet either. */
 export function Subscription() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
@@ -94,7 +94,7 @@ export function Subscription() {
     } catch (cause) {
       toast.show({
         title: t('Could not submit the request'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

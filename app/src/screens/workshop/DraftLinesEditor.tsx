@@ -10,8 +10,8 @@ import { useCollection, queryKeys } from '@/data/useCollection'
 import { fromHalalas, toHalalas } from '@/screens/finance/money'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import type { PartRow } from '@/data/repository'
-import { RepositoryError } from '@/data/repository'
 import { replaceEstimateLines, type EstimateLineRow } from './api'
+import { refusalText } from '@/lib/refusal-text'
 
 /** The draft estimate's live line editor (P1-1, C2).
  *
@@ -36,6 +36,11 @@ import { replaceEstimateLines, type EstimateLineRow } from './api'
 
 interface DraftLine {
   key: number
+  /** The server row this line edits (`EstimateLineRow.id`); null for a row
+   *  added here. Sent as `_id` on save so the line keeps its id across the
+   *  full-replace PATCH — a released inspection finding's `estimateLineId`
+   *  link to it stays live instead of orphaned by every save. */
+  serverId: string | null
   kind: 'part' | 'labour'
   desc: string
   /** The line's Arabic description as the server holds it (a canned job's
@@ -60,6 +65,7 @@ export interface EditableFinding {
 function fromServer(rows: readonly EstimateLineRow[]): DraftLine[] {
   return rows.map((row, index) => ({
     key: index + 1,
+    serverId: row.id,
     kind: row.kind === 'labour' ? 'labour' : 'part',
     desc: row.description ?? '',
     descAr: row.descriptionAr ?? null,
@@ -70,7 +76,7 @@ function fromServer(rows: readonly EstimateLineRow[]): DraftLine[] {
 }
 
 function blank(key: number, kind: DraftLine['kind']): DraftLine {
-  return { key, kind, desc: '', descAr: null, qty: '1', unit: '', partSku: '' }
+  return { key, serverId: null, kind, desc: '', descAr: null, qty: '1', unit: '', partSku: '' }
 }
 
 export function DraftLinesEditor({
@@ -84,7 +90,7 @@ export function DraftLinesEditor({
   openFindings: readonly EditableFinding[]
   onSaved: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const parts = useCollection('parts')
@@ -191,6 +197,7 @@ export function DraftLinesEditor({
     const submitted = revision.current
     try {
       await replaceEstimateLines(estimateRef, rows.map((row) => ({
+        ...(row.serverId ? { _id: row.serverId } : {}),
         description: row.desc.trim(),
         ...(row.descAr?.trim() ? { descriptionAr: row.descAr.trim() } : {}),
         kind: row.kind,
@@ -206,7 +213,7 @@ export function DraftLinesEditor({
     } catch (cause) {
       toast.show({
         title: t('Could not save the lines'),
-        description: cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
+        description: refusalText(cause, t, rtl),
         error: true,
       })
     } finally {

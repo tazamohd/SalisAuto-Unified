@@ -16,7 +16,8 @@ import { useSession } from '@/providers/SessionProvider'
 import { chatApi, type CallLogRow, type ChatThreadDetail } from '@/data/repository'
 import { portalInboxApi, type StaffPortalMessageList } from '@/data/repository/apis-inbox'
 import { CALL_DIRECTION_LABEL, CALL_DISPOSITION_LABEL, CALL_STATUS_LABEL } from '../call-log'
-import { CALL_TONE, ChannelChip, POLL_MS, When, messageOf, type Channel, type Conversation } from './shared'
+import { CALL_TONE, ChannelChip, POLL_MS, When, type Channel, type Conversation } from './shared'
+import { refusalText } from '@/lib/refusal-text'
 
 export function ThreadPane({
   selected,
@@ -164,7 +165,7 @@ function Composer({
 }
 
 function useWrite() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   return async (work: () => Promise<unknown>, after: () => void, done?: string) => {
     try {
@@ -173,14 +174,14 @@ function useWrite() {
       if (done) toast.show({ title: t(done) })
       return true
     } catch (cause) {
-      toast.show({ title: t('That did not go through'), description: messageOf(cause), error: true })
+      toast.show({ title: t('That did not go through'), description: refusalText(cause, t, rtl), error: true })
       return false
     }
   }
 }
 
 function ChatThread({ threadId }: { threadId: string }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const client = useQueryClient()
   const write = useWrite()
@@ -204,7 +205,7 @@ function ChatThread({ threadId }: { threadId: string }) {
   if (thread.error || !thread.data) {
     return (
       <Card>
-        <ErrorState title={t('Could not read the conversation')} description={thread.error ? messageOf(thread.error) : undefined} onRetry={() => void thread.refetch()} />
+        <ErrorState title={t('Could not read the conversation')} description={thread.error ? refusalText(thread.error, t, rtl) : undefined} onRetry={() => void thread.refetch()} />
       </Card>
     )
   }
@@ -258,7 +259,7 @@ function ChatThread({ threadId }: { threadId: string }) {
 }
 
 function PortalThread({ customerId, customerName }: { customerId: string; customerName: string }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const { can } = useSession()
   const client = useQueryClient()
   const write = useWrite()
@@ -281,7 +282,7 @@ function PortalThread({ customerId, customerName }: { customerId: string; custom
   if (thread.error || !thread.data) {
     return (
       <Card>
-        <ErrorState title={t('Could not read the conversation')} description={thread.error ? messageOf(thread.error) : undefined} onRetry={() => void thread.refetch()} />
+        <ErrorState title={t('Could not read the conversation')} description={thread.error ? refusalText(thread.error, t, rtl) : undefined} onRetry={() => void thread.refetch()} />
       </Card>
     )
   }

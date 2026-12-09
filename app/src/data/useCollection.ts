@@ -352,6 +352,16 @@ export interface MutationContext<K extends CollectionKey> {
 
 export interface UseCreateInput<K extends CollectionKey> {
   input: Partial<RowOf<K>>
+  /** Extra fields for the optimistic row only — never sent to the server.
+   *
+   *  For some collections the create body and the presented row are different
+   *  shapes (an appointment is booked with `timeLabel`/`customerName` but
+   *  listed as `time`/`cust`/`status`), so the raw input shown as a row is a
+   *  partial object missing fields the list renders. Every list must survive
+   *  that render anyway — the live audit's H1 crashes came from reads of such
+   *  missing fields — but a caller that knows the mapping can supply the
+   *  presented fields here so the optimistic row also *looks* complete. */
+  optimistic?: Partial<RowOf<K>>
   options?: MutationOptions
 }
 
@@ -366,11 +376,11 @@ export function useCreate<K extends CollectionKey>(
     mutationFn: ({ input, options }: UseCreateInput<K>) =>
       (repository[key] as Collection<RowOf<K>>).create(input, options),
 
-    async onMutate({ input }) {
+    async onMutate({ input, optimistic }) {
       await client.cancelQueries({ queryKey: queryKeys.all(key) })
       const snapshot = snapshotLists<K>(client, key)
-      const optimistic = { ...(input as object), _optimistic: true } as RowOf<K>
-      patchLists<K>(client, key, (rows) => [...rows, optimistic], 1)
+      const row = { ...(input as object), ...(optimistic as object | undefined), _optimistic: true } as RowOf<K>
+      patchLists<K>(client, key, (rows) => [...rows, row], 1)
       return { snapshot }
     },
 

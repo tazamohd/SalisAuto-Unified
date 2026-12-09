@@ -21,6 +21,10 @@ export interface ServerSearchOptions {
   debounceMs?: number
   /** Hold the read until the picker is on screen (a closed modal asks nothing). */
   enabled?: boolean
+  /** Narrow the search server-side (`filter[field]=value`) — the job-card
+   *  picker lists one customer's vehicles this way. Pass a memoized object:
+   *  the query is rebuilt whenever this reference changes. */
+  filter?: Query['filter']
 }
 
 export const SERVER_SEARCH_LIMIT = 20
@@ -32,9 +36,15 @@ export function useServerSearch<K extends CollectionKey>(
 ) {
   const needle = useDebouncedValue(term.trim(), options.debounceMs ?? 250)
   const limit = options.limit ?? SERVER_SEARCH_LIMIT
+  const filter = options.filter
   const query = useMemo<Query>(
-    () => ({ pageSize: limit, sort: 'createdAt:desc', ...(needle ? { q: needle } : {}) }),
-    [limit, needle],
+    () => ({
+      pageSize: limit,
+      sort: 'createdAt:desc',
+      ...(filter ? { filter } : {}),
+      ...(needle ? { q: needle } : {}),
+    }),
+    [limit, needle, filter],
   )
   const result = useCollection(key, query, { keepPrevious: true, enabled: options.enabled ?? true })
   return {

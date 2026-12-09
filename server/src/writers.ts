@@ -142,11 +142,15 @@ import {
   towTrucks,
   workflowBuilder as workflowBuilderTable,
 } from './db/schema'
-import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
+import { ApiError, badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
+/* ── audit H4/B1: duplicates by spelling ── */
+import { normalizeIdentityCode, normalizePhoneE164 } from './normalization'
 /* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
 import { blindIndexOrNull, context, sealOrNull } from './security/encrypted-fields'
 import { assertFleetContractUsable } from './fleet-contract'
 import { recordOdometerReading } from './odometer'
+/* Audit M2/B6: past-dated bookings need a supervisor override. */
+import { assertDateNotPast } from './past-date'
 import {
   editedSingleLine,
   editsSinglePart,
@@ -172,7 +176,7 @@ import { AH2_WRITERS } from './writers-admin'
 import { insuranceProviderCreate, insuranceProviderUpdate } from '@salis/contract'
 /* ── BLK-013 pack R: call center ── */
 import { callLogCreate, callLogUpdate } from '@salis/contract'
-import { customers, jobCards, vehicles } from './db/schema'
+import { crmTasks, customers, jobCards, vehicles } from './db/schema'
 /* ── end pack R ── */
 /* Vehicle party roles (V5-05). */
 import { organizations } from './db/schema'
@@ -272,6 +276,48 @@ function fillVehicleLabel(value: Record<string, unknown>, labelKey: 'vehicleLabe
   if (label) value[labelKey] = label
 }
 
+/** Audit H4/B1: writes the canonical column beside an identity field (the
+ *  phone in E.164, the plate or SKU upper-cased with whitespace collapsed —
+ *  `src/normalization.ts`, stored by `drizzle/0170`) and refuses a write
+ *  whose canonical form another live row of this tenant already carries,
+ *  with a 409 in both languages on the field's own control.
+ *
+ *  Runs only when the field is being *changed*: an edit that keeps the raw
+ *  value keeps the stored canonical value too, so a legacy duplicate row —
+ *  one 0170 found already colliding and left with a NULL canonical column —
+ *  stays editable until someone actually touches the colliding field. A value
+ *  that does not normalize (a phone that is not a number) stores NULL and is
+ *  judged by the raw-value unique index alone, as before. The partial unique
+ *  index 0170 created is the backstop under concurrency and beyond a
+ *  branch-scoped writer's visibility; this check is the message a person
+ *  sees first. */
+async function refuseNormalizedDuplicate(
+  ctx: WriteContext,
+  existing: Record<string, unknown> | null,
+  value: Record<string, unknown>,
+  spec: {
+    rawKey: string
+    normalizedKey: string
+    normalize: (raw: string) => string | null
+    /** Whether a live row other than `excludeId` carries this canonical form.
+     *  A lambda per table so the helper stays free of drizzle's table generics. */
+    find: (tx: Tx, normalized: string, excludeId: string | null) => Promise<boolean>
+    field: string
+    messages: { en: string; ar: string }
+  },
+): Promise<void> {
+  const raw = value[spec.rawKey]
+  if (typeof raw !== 'string') return
+  if (existing && raw === existing[spec.rawKey]) return
+  const normalized = spec.normalize(raw)
+  value[spec.normalizedKey] = normalized
+  if (!normalized) return
+  const excludeId = existing ? String(existing.id) : null
+  if (await spec.find(ctx.tx, normalized, excludeId)) {
+    throw new ApiError('conflict', spec.messages.en, { field: spec.field, messages: spec.messages })
+  }
+}
+
 const RAW_WRITERS: Record<string, Writer> = {
   branches: {
     create: branchCreate,
@@ -305,13 +351,39 @@ const RAW_WRITERS: Record<string, Writer> = {
   customers: {
     create: customerCreate,
     update: customerUpdate,
-    async toColumns(input, _ctx, existing) {
+    async toColumns(input, ctx, existing) {
       const { fleetId, ...rest } = input as Record<string, unknown>
       /* On create an absent fleet is "no fleet". On an update, absent means
        * "not being changed": writing `null` there detached a fleet customer
        * from its fleet on every rename or bulk note. */
-      if (existing && !('fleetId' in input)) return rest
-      return { ...rest, fleetId: fleetId ?? null }
+      const value: Record<string, unknown> =
+        existing && !('fleetId' in input) ? rest : { ...rest, fleetId: fleetId ?? null }
+      /* Audit H4/B1: `0500000001` and `+966500000001` are one phone. */
+      await refuseNormalizedDuplicate(ctx, existing, value, {
+        rawKey: 'phone',
+        normalizedKey: 'phoneNormalized',
+        normalize: normalizePhoneE164,
+        field: 'phone',
+        messages: {
+          en: 'A customer with this phone number already exists.',
+          ar: 'يوجد عميل مسجّل بهذا رقم الجوال بالفعل.',
+        },
+        find: async (tx, normalized, excludeId) => {
+          const [dup] = await tx
+            .select({ id: customers.id })
+            .from(customers)
+            .where(
+              and(
+                eq(customers.phoneNormalized, normalized),
+                isNull(customers.deletedAt),
+                ...(excludeId ? [ne(customers.id, excludeId)] : []),
+              ),
+            )
+            .limit(1)
+          return Boolean(dup)
+        },
+      })
+      return value
     },
   },
 
@@ -328,6 +400,31 @@ const RAW_WRITERS: Record<string, Writer> = {
       if (ctx.principal.scope === 'self') value.ownerName = ctx.principal.name ?? ''
       else if (!value.ownerName && !existing) value.ownerName = ''
       fillVehicleLabel(value, 'makeModel')
+      /* Audit H4/B1: `AUDIT 0001` and `audit 0001` are one plate. */
+      await refuseNormalizedDuplicate(ctx, existing, value, {
+        rawKey: 'plate',
+        normalizedKey: 'plateNormalized',
+        normalize: normalizeIdentityCode,
+        field: 'plate',
+        messages: {
+          en: 'A vehicle with this plate number already exists.',
+          ar: 'توجد مركبة مسجّلة بهذا رقم اللوحة بالفعل.',
+        },
+        find: async (tx, normalized, excludeId) => {
+          const [dup] = await tx
+            .select({ id: vehicles.id })
+            .from(vehicles)
+            .where(
+              and(
+                eq(vehicles.plateNormalized, normalized),
+                isNull(vehicles.deletedAt),
+                ...(excludeId ? [ne(vehicles.id, excludeId)] : []),
+              ),
+            )
+            .limit(1)
+          return Boolean(dup)
+        },
+      })
       return value
     },
   },
@@ -480,7 +577,13 @@ const RAW_WRITERS: Record<string, Writer> = {
             'stage',
           )
         }
-        value.code = jobCode()
+        /* M6/B4: the sequential display code, JC-0001… per organization, from
+         * the same counter every other generated document uses (drizzle/0029;
+         * 0172 teaches the resync the JC prefix). Cards opened before the
+         * sequence keep their random eight-hex codes — they are printed on
+         * documents and snapshotted into `job_code` columns, so they are never
+         * rewritten. */
+        value.code = await nextDocumentCode(ctx.tx, 'JC', { yearly: false })
         /* SALIS §12 rule 2: opening a job card for a fleet customer is a
          * transaction raised against its service contract, so the contract
          * must be usable now. A no-op for a walk-in or an individual customer;
@@ -558,6 +661,28 @@ const RAW_WRITERS: Record<string, Writer> = {
       const value = { ...input } as Record<string, unknown>
       if (typeof value.timeLabel === 'string' && value.startMinute === undefined) {
         value.startMinute = minuteOfDay(value.timeLabel)
+      }
+      /* Audit M2/B6: a booking cannot be made for a date already gone — today
+       * is the org's own calendar day — unless a supervisor with the approve
+       * grant records why (same discipline as the odometer rollback). Checked
+       * on create and when an edit moves the date, so an old booking can still
+       * be marked no-show without tripping over its own history. Not a column:
+       * stripped before the row is written. */
+      const pastOverride = value.pastDateOverride as
+        | { reason: string; supervisorId?: string }
+        | null
+        | undefined
+      delete value.pastDateOverride
+      if (
+        typeof value.scheduledDate === 'string' &&
+        (!existing || value.scheduledDate !== (existing.scheduledDate as string | null))
+      ) {
+        await assertDateNotPast(ctx.tx, ctx.principal, {
+          date: value.scheduledDate,
+          field: 'scheduledDate',
+          label: { en: 'appointment date', ar: 'تاريخ الموعد' },
+          override: pastOverride,
+        })
       }
       fillVehicleLabel(value, 'vehicleLabel')
       /* A customer's booking is a request: the workshop confirms it and picks
@@ -640,6 +765,31 @@ const RAW_WRITERS: Record<string, Writer> = {
           .limit(1)
         if (!zone) throw notFound('Warehouse zone')
       }
+      /* Audit H4/B1: `AUDIT-BP-01` and `audit-bp-01` are one SKU. */
+      await refuseNormalizedDuplicate(ctx, existing, rest, {
+        rawKey: 'sku',
+        normalizedKey: 'skuNormalized',
+        normalize: normalizeIdentityCode,
+        field: 'sku',
+        messages: {
+          en: 'A part with this SKU already exists.',
+          ar: 'يوجد صنف مسجّل بهذا الرمز التعريفي (SKU) بالفعل.',
+        },
+        find: async (tx, normalized, excludeId) => {
+          const [dup] = await tx
+            .select({ id: parts.id })
+            .from(parts)
+            .where(
+              and(
+                eq(parts.skuNormalized, normalized),
+                isNull(parts.deletedAt),
+                ...(excludeId ? [ne(parts.id, excludeId)] : []),
+              ),
+            )
+            .limit(1)
+          return Boolean(dup)
+        },
+      })
       if (existing) return passthrough(rest)
       return { ...rest, onHand: openingStock ?? 0, reserved: 0 }
     },
@@ -694,11 +844,33 @@ const RAW_WRITERS: Record<string, Writer> = {
     toColumns: passthrough,
   },
 
+  /* A task the call log derived (`syncCallFollowUpTask`) is linked to its
+   * call by two columns only: `type = call_follow_up` and the CALL code as the
+   * title's tail. An edit to either from the CRM side would cut that link, so
+   * the next call edit would spawn a duplicate and resolving or deleting the
+   * call would leave the edited task open. Those two columns therefore belong
+   * to the call: the CRM may still move the status, date, assignee and
+   * priority. A field resent unchanged (a form posts the whole row) passes.
+   * The reverse is refused too: a hand-made task cannot claim the type, or a
+   * call it does not follow would adopt it. */
   crmTasks: {
     create: crmTaskCreate,
     update: crmTaskUpdate,
     lifecycle: 'crmTask',
-    toColumns: passthrough,
+    async toColumns(input, _ctx, existing) {
+      if (existing?.type === CALL_FOLLOW_UP_TASK_TYPE) {
+        const owned = CALL_TASK_OWNED.en
+        if (input.type !== undefined && input.type !== existing.type) {
+          throw ruleViolated(owned, 'type', CALL_TASK_OWNED)
+        }
+        if (input.title !== undefined && input.title !== existing.title) {
+          throw ruleViolated(owned, 'title', CALL_TASK_OWNED)
+        }
+      } else if (input.type === CALL_FOLLOW_UP_TASK_TYPE) {
+        throw ruleViolated(CALL_TASK_RESERVED.en, 'type', CALL_TASK_RESERVED)
+      }
+      return input
+    },
   },
 
   /* Fleet contracts. The lifecycle lives on `contractStatus`, not `status`,
@@ -841,6 +1013,23 @@ const RAW_WRITERS: Record<string, Writer> = {
        * screen never invents it — `EMP-0001`, sequential within the tenant. */
       if (!existing && !value.employeeNumber) {
         value.employeeNumber = await nextEmployeeNumber(ctx.tx)
+      }
+      /* OC-02 (`drizzle/0174_employee_ksa_fields.sql`): national ID and IBAN are sealed at rest, so
+       * the plaintext the contract validated is replaced here and never
+       * reaches the insert. `in` rather than truthiness because `update` is
+       * partial: a body that does not mention a column must leave the stored
+       * value alone, which is a different thing from a body that sends null. */
+      if ('nationalId' in value) {
+        value.nationalId = sealOrNull(
+          value.nationalId == null ? null : String(value.nationalId),
+          context('employees', 'national_id'),
+        )
+      }
+      if ('iban' in value) {
+        value.iban = sealOrNull(
+          value.iban == null ? null : String(value.iban),
+          context('employees', 'iban'),
+        )
       }
       return value
     },
@@ -1666,6 +1855,16 @@ const RAW_WRITERS: Record<string, Writer> = {
     update: callLogUpdate,
     lifecycle: 'callLog',
     toColumns: callLogWrite,
+    /* The derived CRM task (audit: a follow-up call created no task). After
+     * the row is written, same transaction, every path — create, PATCH and
+     * bulk-update — so Mark-resolved closes the task too. */
+    afterWrite: (ctx, row) => syncCallFollowUpTask(ctx, row),
+    /* Deleting the call closes the task it derived (live-platform audit, PR
+     * #316 follow-up: a soft-deleted call left its task open, so staff chased
+     * a call that no longer existed). Same transaction as the soft delete on
+     * both the single and the bulk route, so a refused delete leaves the task
+     * exactly as it was. */
+    beforeDelete: (ctx, existing) => closeCallFollowUpTasks(ctx, existing),
   },
   /* ── end pack R ── */
   /* ── BLK-013 pack S: accounts payable & refunds ──
@@ -2196,14 +2395,13 @@ async function loadEmployee(tx: Tx, employeeId: string): Promise<{ id: string; n
   return employee
 }
 
-/** The eight-character code the job board shows. Random rather than sequential
- *  so one tenant's volume is not readable from another's job numbers. */
-/** The job-card code the board shows, e.g. `A3F8B2C1`. Exported so the route
- *  that opens a job card from an appointment mints the same shape — one owner
- *  for the format, not two that can drift. */
-export function jobCode(): string {
-  return randomBytes(4).toString('hex').toUpperCase()
-}
+/* The job-card code used to be minted here as eight random hex characters
+ * (`jobCode()`, e.g. `A3F8B2C1`) so one tenant's volume was not readable from
+ * another's job numbers. The counter in `document_sequences` is per
+ * organization, so JC-0001… discloses nothing across tenants either, and the
+ * live audit (M6/B4) found the hash fragment unreadable next to INV-/EST-/PO-
+ * numbers on the same documents. New cards are numbered in `toColumns` above
+ * and in `POST /appointments/:id/job-card`; legacy hex codes stay valid. */
 
 /* ── BLK-013 pack R: call center ── */
 
@@ -2414,6 +2612,140 @@ async function callLogWrite(
     value.resolvedBy = resolved ? ctx.principal.userId : null
   }
   return value
+}
+
+/** The task `type` that marks a row as derived from a call log. */
+const CALL_FOLLOW_UP_TASK_TYPE = 'call_follow_up'
+
+/** The refusals the CRM task writer gives for the two columns that link a
+ *  derived task to its call (see the `crmTasks` writer). */
+const CALL_TASK_OWNED = {
+  en: 'This task follows a call log. Change its title from the call.',
+  ar: 'هذه المهمة تتبع سجل مكالمة. غيّر عنوانها من المكالمة.',
+}
+const CALL_TASK_RESERVED = {
+  en: 'Call follow-up tasks are created by logging a call.',
+  ar: 'مهام متابعة المكالمات تُنشأ بتسجيل مكالمة.',
+}
+
+/** The derived CRM task's title. The call's code is its tail, which is how the
+ *  task is found again — `crm_tasks` carries no link columns, and widening it
+ *  is a migration this fix does not make. The code is unique per org. */
+function callFollowUpTitle(code: string, who: string): string {
+  return `Follow up ${who} · ${code}`.slice(0, 300)
+}
+
+/** Keeps the CRM task board in step with a call's follow-up (audit: a call
+ *  saved as `follow_up_required` created no task, so it never reached the CRM
+ *  "today's follow-ups"). Runs as the call-log writer's `afterWrite`, in the
+ *  same transaction as the call-log row, so neither can exist without the
+ *  other's state.
+ *
+ *  Idempotent by lookup, not by insert: the one open derived task for this
+ *  call (found by its `type` and the CALL code in the title) is updated in
+ *  place, so a re-save of the call log — new notes, a reschedule — never
+ *  spawns a second task. Resolving the call marks the task done; a task the
+ *  CRM side already ticked done stays done unless the follow-up is re-dated,
+ *  which reopens it with the new date. */
+async function syncCallFollowUpTask(
+  ctx: WriteContext,
+  row: Record<string, unknown>,
+): Promise<void> {
+  const code = String(row.code ?? '')
+  if (!code) return
+  const status = String(row.status ?? '')
+  const [task] = await ctx.tx
+    .select({ id: crmTasks.id, title: crmTasks.title, dueDate: crmTasks.dueDate, status: crmTasks.status })
+    .from(crmTasks)
+    .where(
+      and(
+        eq(crmTasks.type, CALL_FOLLOW_UP_TASK_TYPE),
+        sql`${crmTasks.title} like ${`% · ${code}`}`,
+        isNull(crmTasks.deletedAt),
+      ),
+    )
+    .limit(1)
+
+  if (status === 'follow_up_required') {
+    /* The writer already refused a follow-up with no date (step 5). */
+    const due = row.followUpDue == null ? null : String(row.followUpDue)
+    const who = (typeof row.customerName === 'string' && row.customerName) || String(row.phone ?? '')
+    const title = callFollowUpTitle(code, who)
+    if (task) {
+      /* Only a re-dated follow-up reopens a task the CRM side ticked done: a
+       * re-save that changes nothing the task carries (new call notes, say)
+       * must leave their tick exactly as they left it. */
+      const redated = task.dueDate !== due
+      if (redated || task.title !== title) {
+        await ctx.tx
+          .update(crmTasks)
+          .set({
+            dueDate: due,
+            title,
+            ...(task.status === 'done' && redated ? { status: 'todo' as const } : {}),
+            updatedBy: ctx.principal.userId,
+          })
+          .where(eq(crmTasks.id, task.id))
+      }
+      return
+    }
+    await ctx.tx.insert(crmTasks).values({
+      id: ulid(),
+      orgId: ctx.principal.orgId,
+      branchId: ctx.principal.branchId,
+      title,
+      assignedTo: (typeof row.agentName === 'string' && row.agentName) || null,
+      dueDate: due,
+      priority: 'medium',
+      status: 'todo',
+      type: CALL_FOLLOW_UP_TASK_TYPE,
+      createdBy: ctx.principal.userId,
+      updatedBy: ctx.principal.userId,
+    } as never)
+    return
+  }
+
+  /* The call no longer owes a follow-up: a derived task still open is done. */
+  if (status === 'resolved' && task && task.status !== 'done') {
+    await ctx.tx
+      .update(crmTasks)
+      .set({ status: 'done', updatedBy: ctx.principal.userId })
+      .where(eq(crmTasks.id, task.id))
+  }
+}
+
+/** Closes every still-open task derived from a call when the call log itself
+ *  is deleted — the call-log writer's `beforeDelete`, so it runs inside the
+ *  DELETE route's transaction and a refused delete rolls the close back too.
+ *
+ *  The linkage is the one `syncCallFollowUpTask` writes: the task's `type`
+ *  and the CALL code as the title's tail, scoped to the call's own org (RLS
+ *  confines a tenant already; the predicate keeps a platform-scope principal,
+ *  which `p_tenant` admits to every org, from matching a neighbour's task
+ *  whose code happens to collide). `crmTaskStatus` offers no `cancelled` —
+ *  it is `todo | in_progress | done` — so the honest terminal status is
+ *  `done`, the same one resolving the call uses for "no longer owed". A task
+ *  the CRM side already ticked done records a follow-up that was made and
+ *  stays exactly as the user left it: the `ne` predicate means no write at
+ *  all, not a rewrite to the same value. */
+async function closeCallFollowUpTasks(
+  ctx: WriteContext,
+  existing: Record<string, unknown>,
+): Promise<void> {
+  const code = String(existing.code ?? '')
+  if (!code) return
+  await ctx.tx
+    .update(crmTasks)
+    .set({ status: 'done', updatedBy: ctx.principal.userId })
+    .where(
+      and(
+        eq(crmTasks.orgId, String(existing.orgId)),
+        eq(crmTasks.type, CALL_FOLLOW_UP_TASK_TYPE),
+        sql`${crmTasks.title} like ${`% · ${code}`}`,
+        ne(crmTasks.status, 'done'),
+        isNull(crmTasks.deletedAt),
+      ),
+    )
 }
 
 /* ── end pack R ── */

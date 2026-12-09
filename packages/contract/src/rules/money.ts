@@ -271,6 +271,36 @@ export function applyCreditToInvoice(args: {
 
 export type RuleFailure = { code: 'rule_violated'; message: string; field?: string }
 
+/** `0 ≤ discount ≤ subtotal`, for a discount a person typed (audit M3/B6).
+ *
+ *  `computeInvoiceTotals` still clamps, deliberately: a *derived* discount may
+ *  legitimately exceed the subtotal (a fixed-value promotion code worth more
+ *  than the document, a kept discount after lines shrink — see the estimate
+ *  PATCH), and there clamping is the stated behaviour. But a figure typed at a
+ *  form that is larger than the document is a mistake, and silently clamping
+ *  it bills a number nobody entered. The route that accepts a typed
+ *  `discountHalalas` calls this before computing and refuses with 422. */
+export function checkDiscountEntry(args: {
+  discountHalalas: number
+  subtotalHalalas: number
+}): RuleFailure | null {
+  if (!Number.isSafeInteger(args.discountHalalas) || args.discountHalalas < 0) {
+    return {
+      code: 'rule_violated',
+      message: 'A discount cannot be negative.',
+      field: 'discountHalalas',
+    }
+  }
+  if (args.discountHalalas > args.subtotalHalalas) {
+    return {
+      code: 'rule_violated',
+      message: 'A discount cannot be more than the subtotal.',
+      field: 'discountHalalas',
+    }
+  }
+  return null
+}
+
 export function ok(): null {
   return null
 }

@@ -12,7 +12,7 @@ import { MobilePageHeader, MobileCardHeader, MobileCardRow } from '@/components/
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useCollection, useCreate, useUpdate } from '@/data/useCollection'
-import { RepositoryError, type WorkflowBuilderRow, type WorkflowStepRow } from '@/data/repository'
+import { type WorkflowBuilderRow, type WorkflowStepRow } from '@/data/repository'
 import { ROLES } from '@/data/generated/rbac'
 import { can } from '@/data/rbac'
 import { useSession } from '@/providers/SessionProvider'
@@ -20,6 +20,8 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 import { getRbacMatrix, type RbacMatrix } from './api'
+import { RepositoryError } from '@/data/repository'
+import { refusalMessage } from '@/screens/accounting/AccountFormModal'
 
 /** A workflow drafted on this device before definitions were stored on the
  *  server, under `salis-workflows`. Nothing writes these any more; the screen
@@ -158,7 +160,7 @@ const blankStep = (title = ''): EditorStep => ({ uid: nextUid++, title, titleAr:
  *  a chain is valid and whether it may go live; this screen sends what was
  *  built and shows back what was refused. */
 export function WorkflowBuilder() {
-  const { t, language } = usePreferences()
+  const { t, language, rtl } = usePreferences()
   const session = useSession()
   const isMobile = useIsMobile()
   const toast = useToast()
@@ -223,10 +225,20 @@ export function WorkflowBuilder() {
 
   const fail = useCallback(
     (cause: unknown) => {
-      const description = cause instanceof RepositoryError || cause instanceof Error ? cause.message : undefined
-      toast.show({ title: t('The workflow was not saved'), description, error: true })
+      toast.show({
+        title: t('The workflow was not saved'),
+        // workflow-builder tests pin the server's own sentence (it names which
+        // workflow is already active): bilingual half when sent, else its words.
+        description:
+          cause instanceof RepositoryError
+            ? refusalMessage(cause, rtl)
+            : cause instanceof Error
+              ? cause.message
+              : undefined,
+        error: true,
+      })
     },
-    [toast, t],
+    [toast, t, rtl],
   )
 
   const openNew = () => {

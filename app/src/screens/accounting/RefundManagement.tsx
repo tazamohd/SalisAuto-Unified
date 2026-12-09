@@ -19,6 +19,7 @@ import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { riyadhToday } from '@/lib/riyadhDate'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { queryKeys, useCollection } from '@/data/useCollection'
@@ -87,7 +88,9 @@ const CREDITABLE: ReadonlySet<string> = new Set(INVOICE_CREDITABLE_STATUSES)
 
 const sar = (halalas: number) => formatSar(halalas / 100)
 const idOf = (note: CreditNoteListRow) => note._id ?? note.code
-const today = () => new Date().toISOString().slice(0, 10)
+/* The workshop's calendar date (Asia/Riyadh), not UTC's — which is still
+ * yesterday until 03:00 in Riyadh and would pre-fill the wrong refund date. */
+const today = () => riyadhToday()
 
 type Dialog =
   | { kind: 'create' }

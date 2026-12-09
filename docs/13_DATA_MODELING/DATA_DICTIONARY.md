@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-09
 
-Every column of every table, 5259 in total.
+Every column of every table, 5275 in total.
 
 ## `organizations`
 
@@ -422,6 +422,7 @@ An approval decision on a version. Append-only like the version itself: the deci
 | `version` | integer | NOT NULL | — | 1 | — |
 | `name` | varchar(200) | NOT NULL | — | — | — |
 | `phone` | varchar(32) | NOT NULL | — | — | — |
+| `phone_normalized` | varchar(20) | nullable | — | — | — |
 | `email` | varchar(254) | nullable | — | — | — |
 | `type` | varchar(16) | NOT NULL | — | 'individual' | — |
 | `fleet_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
@@ -430,12 +431,15 @@ An approval decision on a version. Append-only like the version itself: the deci
 | `total_spent_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `last_visit_at` | timestamptz | nullable | — | — | — |
 | `last_visit_label` | varchar(64) | nullable | — | — | presentation string from the design bundle |
+| `vat_number` | varchar(15) | nullable | — | — | — |
+| `cr_number` | varchar(10) | nullable | — | — | — |
 | `notes` | text | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `customers_org_idx` | no | orgId, branchId |
 | `customers_org_phone_idx` | yes | orgId, phone |
+| `customers_norm_org_phone_idx` | yes | orgId, phoneNormalized |
 | `customers_org_id_key` | yes | orgId, id |
 
 ## `vehicles`
@@ -452,6 +456,7 @@ An approval decision on a version. Append-only like the version itself: the deci
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `plate` | varchar(16) | NOT NULL | — | — | — |
+| `plate_normalized` | varchar(16) | nullable | — | — | — |
 | `make_model` | varchar(160) | NOT NULL | — | — | — |
 | `vehicle_brand` | varchar(60) | nullable | — | — | — |
 | `vehicle_series` | varchar(80) | nullable | — | — | — |
@@ -471,6 +476,7 @@ An approval decision on a version. Append-only like the version itself: the deci
 | --- | --- | --- |
 | `vehicles_org_idx` | no | orgId, branchId |
 | `vehicles_org_plate_idx` | yes | orgId, plate |
+| `vehicles_norm_org_plate_idx` | yes | orgId, plateNormalized |
 | `vehicles_org_vin_idx` | yes | orgId, vin |
 | `vehicles_org_id_key` | yes | orgId, id |
 
@@ -786,6 +792,7 @@ A template attached to one vehicle, with the last service it has seen (MM-03, 01
 | `priority` | varchar(16) | NOT NULL | — | 'medium' | — |
 | `assigned_tech_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `complaint` | text | nullable | — | — | — |
+| `customer_note` | varchar(500) | nullable | — | — | — |
 | `qc_passed_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `appointment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `booked_start_at` | timestamptz | nullable | — | — | — |
@@ -839,6 +846,7 @@ A template attached to one vehicle, with the last service it has seen (MM-03, 01
 | `technician_name` | varchar(200) | nullable | — | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'awaiting' | — |
 | `series_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `customer_note` | varchar(500) | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -1772,6 +1780,7 @@ A debit note (ZATCA 383): additional charges on an issued invoice, as its own re
 | `version` | integer | NOT NULL | — | 1 | — |
 | `name` | varchar(200) | NOT NULL | — | — | — |
 | `sku` | varchar(64) | NOT NULL | — | — | — |
+| `sku_normalized` | varchar(64) | nullable | — | — | — |
 | `price_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `cost_halalas` | bigint | nullable | — | — | money — integer halalas |
 | `on_hand` | integer | NOT NULL | — | 0 | — |
@@ -1784,6 +1793,7 @@ A debit note (ZATCA 383): additional charges on an issued invoice, as its own re
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `parts_org_sku_idx` | yes | orgId, sku |
+| `parts_norm_org_sku_idx` | yes | orgId, skuNormalized |
 | `parts_org_idx` | no | orgId, branchId |
 | `parts_org_zone_idx` | no | orgId, zoneCode |
 | `parts_org_id_key` | yes | orgId, id |
@@ -1853,6 +1863,8 @@ A tenant-owned vendor directory. The parts network carried only free-text suppli
 | `contact_phone` | varchar(32) | nullable | — | — | — |
 | `contact_email` | varchar(254) | nullable | — | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'active' | — |
+| `vat_number` | varchar(15) | nullable | — | — | — |
+| `cr_number` | varchar(10) | nullable | — | — | — |
 | `notes` | text | nullable | — | — | — |
 
 | Index | Unique | Columns |
@@ -2067,6 +2079,8 @@ Auto-reorder rules (BLK-013 wave 2, pack AB). One live rule per part: the record
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `name` | varchar(200) | NOT NULL | — | — | — |
+| `phone` | varchar(32) | nullable | — | — | — |
+| `email` | varchar(254) | nullable | — | — | — |
 | `company` | varchar(200) | nullable | — | — | — |
 | `value_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `source` | varchar(64) | nullable | — | — | — |
@@ -3387,6 +3401,11 @@ Employees — a member of staff who belongs to a department (the existing `depar
 | `hire_date` | date | nullable | — | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'active' | — |
 | `salary_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `nationality` | varchar(80) | nullable | — | — | — |
+| `national_id` | text | nullable | ref (no constraint) | — | — |
+| `gosi_number` | varchar(20) | nullable | — | — | — |
+| `iban` | text | nullable | — | — | — |
+| `phone` | varchar(32) | nullable | — | — | — |
 | `user_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |

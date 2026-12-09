@@ -17,6 +17,7 @@ import { RepositoryError } from '@/data/repository'
 import { impersonationApi, type ImpersonationRow } from '@/data/repository/apis-oc07'
 import { cn } from '@/lib/cn'
 import { DATE_TIME, formatDate } from '@/lib/format'
+import { refusalText } from '@/lib/refusal-text'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { isNotServed, useCrTenant } from './data'
@@ -353,7 +354,7 @@ function RecentSessions() {
     onError: (cause) => {
       toast.show({
         title: t('The support session could not be ended.'),
-        description: cause instanceof RepositoryError ? cause.message : undefined,
+        description: refusalText(cause, t, rtl),
       })
     },
   })
@@ -412,7 +413,7 @@ function RecentSessions() {
       ) : feed.isError ? (
         <ErrorState
           title={t('The support session record could not be read.')}
-          description={feed.error instanceof RepositoryError ? feed.error.message : undefined}
+          description={refusalText(feed.error, t, rtl)}
           onRetry={() => void feed.refetch()}
         />
       ) : feed.data.rows.length === 0 ? (

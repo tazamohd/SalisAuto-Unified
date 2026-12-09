@@ -9,6 +9,7 @@ import { isLive } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MenuAction } from './StageFrame'
 import { railLabelFor, type JobRow, type JobStage } from './stages'
+import { refusalText } from '@/lib/refusal-text'
 
 /** The job card's single primary action and its secondary-action menu. */
 export function JobCardHeaderActions({
@@ -30,7 +31,7 @@ export function JobCardHeaderActions({
   busy: boolean
   onAdvance: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const [open, setOpen] = useState(false)
   const modal = useModal()
   const toast = useToast()
@@ -38,12 +39,15 @@ export function JobCardHeaderActions({
   const remove = useDelete('jobs')
 
   const share = async () => {
+    if (!navigator.clipboard) {
+      toast.show({ title: t('Could not share the link'), description: t('Clipboard access is unavailable.'), error: true })
+      return
+    }
     try {
-      if (!navigator.clipboard) throw new Error(t('Clipboard access is unavailable.'))
       await navigator.clipboard.writeText(window.location.href)
       toast.show({ title: t('Link copied') })
     } catch (cause) {
-      toast.show({ title: t('Could not share the link'), description: cause instanceof Error ? cause.message : String(cause), error: true })
+      toast.show({ title: t('Could not share the link'), description: refusalText(cause, t, rtl), error: true })
     }
   }
 
@@ -63,7 +67,7 @@ export function JobCardHeaderActions({
       await remove.mutateAsync({ id: job._id ?? job.id })
       navigate('/job-cards')
     } catch (cause) {
-      toast.show({ title: t('Could not cancel the job card'), description: cause instanceof Error ? cause.message : String(cause), error: true })
+      toast.show({ title: t('Could not cancel the job card'), description: refusalText(cause, t, rtl), error: true })
     }
   }
 
