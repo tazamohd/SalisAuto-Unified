@@ -346,28 +346,28 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-Departments | `/departments` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-HRPayroll | `/hrpayroll` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-TechnicianKB | `/technician-kb` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-Technicians | `/technicians` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-TechnicianSchedule | `/technician-schedule` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-Departments | `/departments` | app | data-backed | yes | yes | yes | verified | yes |
+| D-HRPayroll | `/hrpayroll` | app | data-backed | yes | yes | yes | verified | yes |
+| D-TechnicianKB | `/technician-kb` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Technicians | `/technicians` | app | data-backed | yes | yes | yes | verified | yes |
+| D-TechnicianSchedule | `/technician-schedule` | app | data-backed | yes | yes | yes | verified | yes |
 | F-092 | `/technician-portal-time-clock` | app | data-backed | yes | yes | yes | verified | yes |
 | F-096 | `/technician-portal-attendance` | app | data-backed | yes | yes | yes | verified | yes |
-| F-099 | `/technician-management` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-100 | `/technician-leaderboards` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-101 | `/technician-performance` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-099 | `/technician-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-100 | `/technician-leaderboards` | app | data-backed | yes | yes | yes | verified | yes |
+| F-101 | `/technician-performance` | app | data-backed | yes | yes | yes | verified | yes |
 | F-105 | `/technician-app-clock` | app | data-backed | yes | yes | yes | verified | yes |
 | F-134 | `/productivity-tracker` | app | data-backed | yes | yes | yes | verified | yes |
-| F-135 | `/hr-management` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-136 | `/staff-directory` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-137 | `/staff-scheduling` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-139 | `/timesheet-management` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-140 | `/timeclock-payroll` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-141 | `/payroll-management` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-142 | `/leave-requests` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-143 | `/training-lms` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-144 | `/wearable-integration` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-208 | `/ar-repair-guide` | app | external dependency | — | — | — | PARTIAL | yes |
+| F-135 | `/hr-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-136 | `/staff-directory` | app | data-backed | yes | yes | yes | verified | yes |
+| F-137 | `/staff-scheduling` | app | data-backed | yes | yes | yes | verified | yes |
+| F-139 | `/timesheet-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-140 | `/timeclock-payroll` | app | data-backed | yes | yes | yes | verified | yes |
+| F-141 | `/payroll-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-142 | `/leave-requests` | app | data-backed | yes | yes | yes | verified | yes |
+| F-143 | `/training-lms` | app | data-backed | yes | yes | yes | verified | yes |
+| F-144 | `/wearable-integration` | app | external dependency | — | — | — | verified | yes |
+| F-208 | `/ar-repair-guide` | app | external dependency | — | — | — | verified | yes |
 
 ## Known gaps in this domain
 

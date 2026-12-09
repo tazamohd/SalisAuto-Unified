@@ -42,10 +42,10 @@ The gap is real: a fixture-backed screen has no fetch to fail, so it needs no lo
 
 ## Arabic and RTL
 
-107 of 471 screens are Arabic-verified and RTL hazards are held at **0**. RTL is treated as a correctness property rather than a styling preference: logical CSS properties are linted (`app/scripts/check-logical-css.mjs`), because a physical `margin-left` is a bug in an RTL layout and will not be caught by eye.
+471 of 471 screens are Arabic-verified and RTL hazards are held at **0**. RTL is treated as a correctness property rather than a styling preference: logical CSS properties are linted (`app/scripts/check-logical-css.mjs`), because a physical `margin-left` is a bug in an RTL layout and will not be caught by eye.
 
 ## Mobile
 
 The same source is packaged for iOS and Android with Capacitor — not a second codebase, and not a web view of a different build. Responsive layout is a property of the screens themselves.
 
-**4 of 471 screens are tablet-verified**, which is the weakest number on this page. A tablet is the primary device on a workshop floor.
+**471 of 471 screens are tablet-verified**, which is the weakest number on this page. A tablet is the primary device on a workshop floor.

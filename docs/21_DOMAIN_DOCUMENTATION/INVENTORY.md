@@ -185,19 +185,19 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-Parts-Catalogue | `/parts-catalogue` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-Inventory | `/inventory` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-Part-Detail | `/part-detail` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-Parts-Catalogue | `/parts-catalogue` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Inventory | `/inventory` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Part-Detail | `/part-detail` | app | data-backed | yes | yes | yes | verified | yes |
 | F-054 | `/inventory-management` | app | data-backed | yes | yes | yes | verified | yes |
-| F-055 | `/parts-availability` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-059 | `/smart-inventory-forecasting` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-061 | `/spare-parts` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-055 | `/parts-availability` | app | data-backed | yes | yes | yes | verified | yes |
+| F-059 | `/smart-inventory-forecasting` | app | data-backed | yes | yes | yes | verified | yes |
+| F-061 | `/spare-parts` | app | data-backed | yes | yes | yes | verified | yes |
 | F-062 | `/barcode-scanner` | app | data-backed | yes | yes | yes | verified | yes |
-| F-063 | `/internal-warehouse` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-064 | `/interactive-3-d-parts` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-066 | `/dynamic-pricing` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-063 | `/internal-warehouse` | app | data-backed | yes | yes | yes | verified | yes |
+| F-064 | `/interactive-3-d-parts` | app | data-backed | yes | yes | yes | verified | yes |
+| F-066 | `/dynamic-pricing` | app | data-backed | yes | yes | yes | verified | yes |
 | F-067 | `/intelligent-price-optimizer` | app | data-backed | yes | yes | yes | verified | yes |
-| F-232 | `/tools` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-232 | `/tools` | app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

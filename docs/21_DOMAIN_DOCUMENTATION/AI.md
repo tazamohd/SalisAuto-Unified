@@ -150,28 +150,28 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-AgentDashboard | `/agent-dashboard` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-AgentRegistry | `/agent-registry` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-AI-Automation | `/ai-automation` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-AgentDashboard | `/agent-dashboard` | app | data-backed | yes | yes | yes | verified | yes |
+| D-AgentRegistry | `/agent-registry` | app | data-backed | yes | yes | yes | verified | yes |
+| D-AI-Automation | `/ai-automation` | app | data-backed | yes | yes | yes | verified | yes |
 | D-AIAnalytics | `/aianalytics` | app | data-backed | yes | yes | yes | verified | yes |
-| D-AIAssistant | `/aiassistant` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-AutomationRules | `/automation-rules` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-ConversationHistory | `/conversation-history` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-KnowledgeBase | `/knowledge-base` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-AIAssistant | `/aiassistant` | app | data-backed | yes | yes | yes | verified | yes |
+| D-AutomationRules | `/automation-rules` | app | data-backed | yes | yes | yes | verified | yes |
+| D-ConversationHistory | `/conversation-history` | app | data-backed | yes | yes | yes | verified | yes |
+| D-KnowledgeBase | `/knowledge-base` | app | data-backed | yes | yes | yes | verified | yes |
 | D-ML-Fraud-Detection | `/ml-fraud-detection` | app | external dependency | — | — | yes | verified | yes |
 | D-ModelSettings | `/model-settings` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Neural-Network-Prediction | `/neural-network-prediction` | app | external dependency | — | — | yes | verified | yes |
-| D-PromptLibrary | `/prompt-library` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-PromptLibrary | `/prompt-library` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Voice-Command-Interface | `/voice-command-interface` | app | external dependency | — | — | yes | verified | yes |
 | D-Voice-Commands | `/voice-commands` | app | external dependency | — | — | yes | verified | yes |
-| D-WorkflowBuilder | `/workflow-builder` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-202 | `/emerging-technologies` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-203 | `/next-gen-technologies` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-204 | `/io-t-dashboard` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-205 | `/edge-computing` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-206 | `/digital-twin-viewer` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-209 | `/ar-overlay` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-213 | `/quantum-computing` | app | external dependency | — | — | — | PARTIAL | yes |
+| D-WorkflowBuilder | `/workflow-builder` | app | data-backed | yes | yes | yes | verified | yes |
+| F-202 | `/emerging-technologies` | app | data-backed | yes | yes | yes | verified | yes |
+| F-203 | `/next-gen-technologies` | app | data-backed | yes | yes | yes | verified | yes |
+| F-204 | `/io-t-dashboard` | app | external dependency | — | — | — | verified | yes |
+| F-205 | `/edge-computing` | app | external dependency | — | — | — | verified | yes |
+| F-206 | `/digital-twin-viewer` | app | external dependency | — | — | — | verified | yes |
+| F-209 | `/ar-overlay` | app | external dependency | — | — | — | verified | yes |
+| F-213 | `/quantum-computing` | app | external dependency | — | — | — | verified | yes |
 
 ## Known gaps in this domain
 

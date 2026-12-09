@@ -207,19 +207,19 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-InvoiceCreate | `/invoice-create` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-InvoiceDetail | `/invoice-detail` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-InvoicePreview | `/invoice-preview` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-Invoices | `/invoices` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-Payments | `/payments` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-Receipts | `/receipts` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-FleetInvoice | `/fleet-invoice` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-InvoiceCreate | `/invoice-create` | app | data-backed | yes | yes | yes | verified | yes |
+| D-InvoiceDetail | `/invoice-detail` | app | data-backed | yes | yes | yes | verified | yes |
+| D-InvoicePreview | `/invoice-preview` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Invoices | `/invoices` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Payments | `/payments` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Receipts | `/receipts` | app | data-backed | yes | yes | yes | verified | yes |
+| D-FleetInvoice | `/fleet-invoice` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Daily-Close | `/daily-close` | app | data-backed | yes | yes | yes | verified | yes |
-| D-RecordPayment | `/invoice-payment` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-052 | `/stripe-payment-processing` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-053 | `/refund-management` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-152 | `/accounts-receivable` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-166 | `/sales-management` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-RecordPayment | `/invoice-payment` | app | data-backed | yes | yes | yes | verified | yes |
+| F-052 | `/stripe-payment-processing` | app | external dependency | — | — | — | verified | yes |
+| F-053 | `/refund-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-152 | `/accounts-receivable` | app | data-backed | yes | yes | yes | verified | yes |
+| F-166 | `/sales-management` | app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

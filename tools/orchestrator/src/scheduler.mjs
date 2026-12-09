@@ -5,14 +5,32 @@
 import { STATUS, isSchedulable, touch, event } from './ledger.mjs'
 import { canAfford, resetAt } from './usage.mjs'
 
-// Agents allowed to run on a device, that still have budget and match the task.
-function candidateAgents(cfg, ledger, device, task, now) {
+// Per-agent concurrency cap: how many tasks one subscription may run at once.
+// Keeping this low (default 2) makes the scheduler SPREAD a device's slots across
+// different lanes (glm + opencode + gemini all at once) instead of stacking them
+// on the single cheapest lane — real parallelism = faster throughput.
+function agentCap(cfg, agent) {
+  return agent.maxConcurrent ?? cfg.scheduler.maxPerAgent ?? 2
+}
+
+// Agents allowed to run on a device, that still have budget, match the task, and
+// are under their per-agent concurrency cap. `load` is the live count of tasks
+// already assigned/running per agent (including ones placed earlier this pass).
+function candidateAgents(cfg, ledger, device, task, now, load = {}) {
   const allowed = device.agents || []
   return cfg.workers
     .filter((a) => allowed.includes(a.id))
     .filter((a) => capMatch(a, task))
+    .filter((a) => (load[a.id] || 0) < agentCap(cfg, a))
     .filter((a) => canAfford(ledger.usage, a, task.estimatedTokens, cfg.scheduler.reserveBudgetPct, now))
     .sort((a, b) => {
+      // Soft routing hint: a task's preferredAgent wins when it's a candidate here
+      // (allowed on this device, capable, in budget). If it isn't, we fall through
+      // to the normal cost/LRU order so work still flows — max subscription use.
+      if (task.preferredAgent) {
+        if (a.id === task.preferredAgent && b.id !== task.preferredAgent) return -1
+        if (b.id === task.preferredAgent && a.id !== task.preferredAgent) return 1
+      }
       if (cfg.scheduler.preferCheapestCapableAgent && a.costTier !== b.costTier) return a.costTier - b.costTier
       // tie-break: least-recently-used by request count keeps lanes balanced
       const au = ledger.usage[a.id]?.requests || 0
@@ -30,7 +48,20 @@ function activeCountForDevice(ledger, deviceId) {
   return ledger.tasks.filter((t) => t.device === deviceId && [STATUS.ASSIGNED, STATUS.IN_PROGRESS].includes(t.status)).length
 }
 
-// Assign as many schedulable tasks as capacity and budgets allow.
+// Live per-agent load: tasks already assigned or running, keyed by agent id.
+function agentLoadMap(ledger) {
+  const m = {}
+  for (const t of ledger.tasks) {
+    if (t.agent && [STATUS.ASSIGNED, STATUS.IN_PROGRESS].includes(t.status)) m[t.agent] = (m[t.agent] || 0) + 1
+  }
+  return m
+}
+
+// Assign as many schedulable tasks as capacity and budgets allow. Two passes:
+//   Pass 1 honors each task's preferredAgent on that agent's home device, so a
+//   task pinned to a DELL lane is never stolen by an HP lane just because HP is
+//   iterated first. Pass 2 fills remaining capacity with normal cheapest-capable
+//   routing (this is where a pinned task falls back if its lane was full / broke).
 // Returns the list of assignments made.
 export function assign(cfg, ledger, { now = new Date() } = {}) {
   const byId = Object.fromEntries(ledger.tasks.map((t) => [t.id, t]))
@@ -39,18 +70,38 @@ export function assign(cfg, ledger, { now = new Date() } = {}) {
     .sort((a, b) => a.priority - b.priority || new Date(a.createdAt) - new Date(b.createdAt))
 
   const assignments = []
+  const free = Object.fromEntries(cfg.devices.map((d) => [d.id, (d.maxConcurrent ?? cfg.scheduler.maxTasksPerDevice) - activeCountForDevice(ledger, d.id)]))
+  const load = agentLoadMap(ledger) // per-agent concurrency, updated as we place
+  const deviceOf = (agentId) => cfg.devices.find((d) => (d.agents || []).includes(agentId))
+  const pending = (t) => t.status !== STATUS.ASSIGNED && t.status !== STATUS.IN_PROGRESS
+  const place = (task, agent, device) => {
+    touch(task, 'assigned', { status: STATUS.ASSIGNED, device: device.id, agent: agent.id })
+    ledger.events.push(event('assigned', { taskId: task.id, device: device.id, agent: agent.id }))
+    assignments.push({ taskId: task.id, device: device.id, agent: agent.id })
+    free[device.id]--
+    load[agent.id] = (load[agent.id] || 0) + 1
+  }
+
+  // Pass 1 — preferredAgent on its home device (respecting its per-agent cap).
+  for (const task of queue) {
+    if (!pending(task) || !task.preferredAgent) continue
+    const agent = cfg.agentsById[task.preferredAgent]
+    const device = deviceOf(task.preferredAgent)
+    if (!agent || !device || free[device.id] <= 0) continue
+    if (!capMatch(agent, task)) continue
+    if ((load[agent.id] || 0) >= agentCap(cfg, agent)) continue
+    if (!canAfford(ledger.usage, agent, task.estimatedTokens, cfg.scheduler.reserveBudgetPct, now)) continue
+    place(task, agent, device)
+  }
+
+  // Pass 2 — fill remaining capacity, spreading across lanes (per-agent cap).
   for (const device of cfg.devices) {
-    let free = (device.maxConcurrent ?? cfg.scheduler.maxTasksPerDevice) - activeCountForDevice(ledger, device.id)
     for (const task of queue) {
-      if (free <= 0) break
-      if (task.status === STATUS.ASSIGNED || task.status === STATUS.IN_PROGRESS) continue
-      const cands = candidateAgents(cfg, ledger, device, task, now)
+      if (free[device.id] <= 0) break
+      if (!pending(task)) continue
+      const cands = candidateAgents(cfg, ledger, device, task, now, load)
       if (!cands.length) continue
-      const agent = cands[0]
-      touch(task, 'assigned', { status: STATUS.ASSIGNED, device: device.id, agent: agent.id })
-      ledger.events.push(event('assigned', { taskId: task.id, device: device.id, agent: agent.id }))
-      assignments.push({ taskId: task.id, device: device.id, agent: agent.id })
-      free--
+      place(task, cands[0], device)
     }
   }
   return assignments

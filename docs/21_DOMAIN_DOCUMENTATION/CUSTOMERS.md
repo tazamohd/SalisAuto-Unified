@@ -145,11 +145,11 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-CustomerDetail | `/customer-detail` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-CustomerFeedback | `/customer-feedback` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-Customers | `/customers` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-NewCustomer | `/customers/new` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-004 | `/customers-list` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-CustomerDetail | `/customer-detail` | app | data-backed | yes | yes | yes | verified | yes |
+| D-CustomerFeedback | `/customer-feedback` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Customers | `/customers` | app | data-backed | yes | yes | yes | verified | yes |
+| D-NewCustomer | `/customers/new` | app | data-backed | yes | yes | yes | verified | yes |
+| F-004 | `/customers-list` | app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

@@ -290,25 +290,25 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-FleetContract | `/fleet-contract` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-FleetManagement | `/fleet-management` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-VehicleDetail | `/vehicle-detail` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-Vehicles | `/vehicles` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-FleetContract | `/fleet-contract` | app | data-backed | yes | yes | yes | verified | yes |
+| D-FleetManagement | `/fleet-management` | app | data-backed | yes | yes | yes | verified | yes |
+| D-VehicleDetail | `/vehicle-detail` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Vehicles | `/vehicles` | app | data-backed | yes | yes | yes | verified | yes |
 | D-FleetPlan | `/fleet-plan` | app | data-backed | yes | yes | yes | verified | yes |
-| F-020 | `/vehicles-list` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-023 | `/vehicle-history` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-024 | `/vehicle-health-monitoring` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-025 | `/vehicle-tracking` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-026 | `/vehicle-storage` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-027 | `/vin-decoder` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-020 | `/vehicles-list` | app | data-backed | yes | yes | yes | verified | yes |
+| F-023 | `/vehicle-history` | app | data-backed | yes | yes | yes | verified | yes |
+| F-024 | `/vehicle-health-monitoring` | app | data-backed | yes | yes | yes | verified | yes |
+| F-025 | `/vehicle-tracking` | app | external dependency | — | — | — | verified | yes |
+| F-026 | `/vehicle-storage` | app | data-backed | yes | yes | yes | verified | yes |
+| F-027 | `/vin-decoder` | app | data-backed | yes | yes | yes | verified | yes |
 | F-029 | `/fleet-tracking` | app | external dependency | — | — | yes | verified | yes |
-| F-030 | `/tire-management` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-031 | `/loaner-vehicles` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-034 | `/telematics-integration` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-036 | `/license-plate-recognition` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-039 | `/predictive-maintenance` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-211 | `/blockchain-service-history` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-237 | `/fuel-log` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-030 | `/tire-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-031 | `/loaner-vehicles` | app | data-backed | yes | yes | yes | verified | yes |
+| F-034 | `/telematics-integration` | app | external dependency | — | — | — | verified | yes |
+| F-036 | `/license-plate-recognition` | app | external dependency | — | — | — | verified | yes |
+| F-039 | `/predictive-maintenance` | app | data-backed | yes | yes | yes | verified | yes |
+| F-211 | `/blockchain-service-history` | app | external dependency | — | — | — | verified | yes |
+| F-237 | `/fuel-log` | app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

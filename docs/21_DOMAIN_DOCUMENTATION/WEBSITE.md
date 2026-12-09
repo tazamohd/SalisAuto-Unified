@@ -56,44 +56,44 @@ _No lifecycle in the contract belongs to this domain._
 | D-PublicPortal.AI | `/public-portal/ai` | public | content only | — | — | — | verified | yes |
 | D-PublicPortal.Automation | `/public-portal/automation` | public | content only | — | — | — | verified | yes |
 | D-PublicPortal.Blog | `/public-portal/blog` | public | content only | — | — | — | verified | yes |
-| D-PublicPortal.BookDemo | `/public-portal/book-demo` | public | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-PublicPortal.BookDemo | `/public-portal/book-demo` | public | data-backed | yes | yes | yes | verified | yes |
 | D-PublicPortal.Careers | `/public-portal/careers` | public | content only | — | — | — | verified | yes |
-| D-PublicPortal.CompanyStory | `/public-portal/story` | public | content only | — | — | — | PARTIAL | yes |
-| D-PublicPortal.ComparePlans | `/public-portal/compare-plans` | public | content only | — | — | — | PARTIAL | yes |
-| D-PublicPortal.Contact | `/public-portal/contact` | public | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-PublicPortal.FindGarage | `/find-a-garage` | public | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-PublicPortal.CompanyStory | `/public-portal/story` | public | content only | — | — | — | verified | yes |
+| D-PublicPortal.ComparePlans | `/public-portal/compare-plans` | public | content only | — | — | — | verified | yes |
+| D-PublicPortal.Contact | `/public-portal/contact` | public | data-backed | yes | yes | yes | verified | yes |
+| D-PublicPortal.FindGarage | `/find-a-garage` | public | data-backed | yes | yes | yes | verified | yes |
 | D-PublicPortal.CRM | `/public-portal/crm` | public | content only | — | — | — | verified | yes |
 | D-PublicPortal.CustomerPortal | `/public-portal/customer-portal` | public | content only | — | — | — | verified | yes |
-| D-PublicPortal.DealsOffers | `/public-portal/deals-offers` | public | content only | — | — | — | PARTIAL | yes |
+| D-PublicPortal.DealsOffers | `/public-portal/deals-offers` | public | content only | — | — | — | verified | yes |
 | D-PublicPortal.FAQ | `/public-portal/faq` | public | content only | — | — | — | verified | yes |
 | D-PublicPortal.Features | `/public-portal/features` | public | content only | — | — | — | verified | yes |
 | D-PublicPortal.Fleet | `/public-portal/fleet` | public | content only | — | — | — | verified | yes |
-| D-PublicPortal.GettingStarted | `/public-portal/getting-started` | public | content only | — | — | — | PARTIAL | yes |
-| D-PublicPortal.Industries | `/public-portal/industries` | public | content only | — | — | — | PARTIAL | yes |
-| D-PublicPortal.Insurance | `/public-portal/insurance` | public | content only | — | — | — | PARTIAL | yes |
-| D-PublicPortal.Integrations | `/public-portal/integrations` | public | content only | — | — | — | PARTIAL | yes |
+| D-PublicPortal.GettingStarted | `/public-portal/getting-started` | public | content only | — | — | — | verified | yes |
+| D-PublicPortal.Industries | `/public-portal/industries` | public | content only | — | — | — | verified | yes |
+| D-PublicPortal.Insurance | `/public-portal/insurance` | public | content only | — | — | — | verified | yes |
+| D-PublicPortal.Integrations | `/public-portal/integrations` | public | content only | — | — | — | verified | yes |
 | D-PublicPortal.Landing | `/public-portal/landing` | public | content only | — | — | — | verified | yes |
-| D-PublicPortal.Loans | `/public-portal/loans` | public | content only | — | — | — | PARTIAL | yes |
+| D-PublicPortal.Loans | `/public-portal/loans` | public | content only | — | — | — | verified | yes |
 | D-PublicPortal.MiniERP | `/public-portal/mini-erp` | public | content only | — | — | — | verified | yes |
-| D-PublicPortal.PartsAccessories | `/public-portal/parts-accessories` | public | content only | — | — | — | PARTIAL | yes |
+| D-PublicPortal.PartsAccessories | `/public-portal/parts-accessories` | public | content only | — | — | — | verified | yes |
 | D-PublicPortal.Platform | `/public-portal/platform` | public | content only | — | — | — | verified | yes |
-| D-PublicPortal.Pricing | `/public-portal/pricing` | public | content only | — | — | — | PARTIAL | yes |
+| D-PublicPortal.Pricing | `/public-portal/pricing` | public | content only | — | — | — | verified | yes |
 | D-PublicPortal.Products | `/public-portal/products` | public | content only | — | — | — | verified | yes |
-| D-PublicPortal.RequestDemo | `/public-portal/request-demo` | public | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-PublicPortal.Resources | `/public-portal/resources` | public | content only | — | — | — | PARTIAL | yes |
-| D-PublicPortal.RoiCalculator | `/public-portal/roi-calculator` | public | content only | — | — | — | PARTIAL | yes |
-| D-PublicPortal.Security | `/public-portal/security` | public | content only | — | — | — | PARTIAL | yes |
+| D-PublicPortal.RequestDemo | `/public-portal/request-demo` | public | data-backed | yes | yes | yes | verified | yes |
+| D-PublicPortal.Resources | `/public-portal/resources` | public | content only | — | — | — | verified | yes |
+| D-PublicPortal.RoiCalculator | `/public-portal/roi-calculator` | public | content only | — | — | — | verified | yes |
+| D-PublicPortal.Security | `/public-portal/security` | public | content only | — | — | — | verified | yes |
 | D-PublicPortal.Services | `/public-portal/services` | public | content only | — | — | — | verified | yes |
 | D-PublicPortal.Solutions | `/public-portal/solutions` | public | content only | — | — | — | verified | yes |
 | D-PublicPortal.SpareParts | `/public-portal/spare-parts` | public | content only | — | — | — | verified | yes |
 | D-PublicPortal.SupplierPortal | `/public-portal/supplier-portal` | public | content only | — | — | — | verified | yes |
-| D-PublicPortal.SupplyChain | `/public-portal/supply-chain` | public | content only | — | — | — | PARTIAL | yes |
+| D-PublicPortal.SupplyChain | `/public-portal/supply-chain` | public | content only | — | — | — | verified | yes |
 | D-PublicPortal.Support | `/public-portal/support` | public | content only | — | — | — | verified | yes |
 | D-PublicPortal.TechnicianPortal | `/public-portal/technician-portal` | public | content only | — | — | — | verified | yes |
 | D-PublicPortal.Workshop | `/public-portal/workshop` | public | content only | — | — | — | verified | yes |
-| D-EstimateApproval | `/estimate-approval` | public | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-WaitingRoomBoard | `/waiting-room` | public | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-SharedVehicleHistory | `/shared-vehicle-history` | public | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-EstimateApproval | `/estimate-approval` | public | data-backed | yes | yes | yes | verified | yes |
+| D-WaitingRoomBoard | `/waiting-room` | public | data-backed | yes | yes | yes | verified | yes |
+| D-SharedVehicleHistory | `/shared-vehicle-history` | public | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

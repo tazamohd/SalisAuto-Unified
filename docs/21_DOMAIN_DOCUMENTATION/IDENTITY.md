@@ -92,31 +92,31 @@ _No lifecycle in the contract belongs to this domain._
 | D-BiometricSetup | `/biometric-setup` | auth | data-backed | yes | yes | yes | verified | yes |
 | D-CookiePolicy | `/cookie-policy` | auth | content only | yes | yes | yes | verified | yes |
 | D-CreatePIN | `/create-pin` | auth | content only | yes | yes | yes | verified | yes |
-| D-CustomerRegister | `/customer-register` | auth | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-CustomerRegister | `/customer-register` | auth | data-backed | yes | yes | yes | verified | yes |
 | D-Error404 | `/error404` | auth | content only | yes | yes | yes | verified | yes |
 | D-ForgotPassword | `/forgot-password` | auth | data-backed | yes | yes | yes | verified | yes |
-| D-InviteAcceptance | `/invite-acceptance` | auth | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-InviteAcceptance | `/invite-acceptance` | auth | data-backed | yes | yes | yes | verified | yes |
 | D-LanguageSelection | `/language-selection` | auth | content only | yes | yes | yes | verified | yes |
-| D-Login | `/login` | auth | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-Login | `/login` | auth | data-backed | yes | yes | yes | verified | yes |
 | D-LogoutConfirmation | `/logout-confirmation` | auth | content only | yes | yes | yes | verified | yes |
 | D-Maintenance | `/maintenance` | auth | content only | yes | yes | yes | verified | yes |
-| D-Onboarding | `/onboarding` | auth | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-Onboarding | `/onboarding` | auth | data-backed | yes | yes | yes | verified | yes |
 | D-OrganizationSelection | `/organization-selection` | auth | data-backed | yes | yes | yes | verified | yes |
-| D-OTPVerification | `/otpverification` | auth | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-OTPVerification | `/otpverification` | auth | data-backed | yes | yes | yes | verified | yes |
 | D-PrivacyPolicy | `/privacy-policy` | auth | content only | yes | yes | yes | verified | yes |
-| D-ProfileCompletion | `/profile-completion` | auth | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-RegionSelection | `/region-selection` | auth | content only | yes | yes | yes | PARTIAL | yes |
-| D-Register | `/register` | auth | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-ProfileCompletion | `/profile-completion` | auth | data-backed | yes | yes | yes | verified | yes |
+| D-RegionSelection | `/region-selection` | auth | content only | yes | yes | yes | verified | yes |
+| D-Register | `/register` | auth | data-backed | yes | yes | yes | verified | yes |
 | D-ResetPassword | `/reset-password` | auth | data-backed | yes | yes | yes | verified | yes |
-| D-RoleSelection | `/role-selection` | auth | content only | yes | yes | yes | PARTIAL | yes |
+| D-RoleSelection | `/role-selection` | auth | content only | yes | yes | yes | verified | yes |
 | D-SessionExpired | `/session-expired` | auth | content only | yes | yes | yes | verified | yes |
 | D-SocialLogin | `/social-login` | auth | content only | yes | yes | yes | verified | yes |
 | D-Splash | `/splash` | auth | content only | yes | yes | yes | verified | yes |
-| D-SSOLogin | `/ssologin` | auth | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-SSOLogin | `/ssologin` | auth | data-backed | yes | yes | yes | verified | yes |
 | D-TermsConditions | `/terms-conditions` | auth | content only | yes | yes | yes | verified | yes |
-| D-TwoFactorVerification | `/two-factor-verification` | auth | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-TwoFactorVerification | `/two-factor-verification` | auth | data-backed | yes | yes | yes | verified | yes |
 | D-Unauthorized | `/unauthorized` | auth | content only | yes | yes | yes | verified | yes |
-| D-Welcome | `/welcome` | auth | content only | yes | yes | yes | PARTIAL | yes |
+| D-Welcome | `/welcome` | auth | content only | yes | yes | yes | verified | yes |
 | D-WorkspaceSelection | `/workspace-selection` | auth | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain

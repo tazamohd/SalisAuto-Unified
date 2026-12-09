@@ -224,36 +224,36 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-CallCenter | `/call-center` | call-center | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-CallCenter.Logs | `/call-center/logs` | call-center | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-Campaigns | `/campaigns` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-CRMCalendar | `/crmcalendar` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-CRMTasks | `/crmtasks` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-CustomerSegments | `/customer-segments` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-EmailMarketing | `/email-marketing` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-LeadDetail | `/lead-detail` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-LeadPipeline | `/lead-pipeline` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-Opportunities | `/opportunities` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-SMSCampaigns | `/smscampaigns` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-WhatsAppCampaigns | `/whats-app-campaigns` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-006 | `/customer-loyalty` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-CallCenter | `/call-center` | call-center | data-backed | yes | yes | yes | verified | yes |
+| D-CallCenter.Logs | `/call-center/logs` | call-center | data-backed | yes | yes | yes | verified | yes |
+| D-Campaigns | `/campaigns` | app | data-backed | yes | yes | yes | verified | yes |
+| D-CRMCalendar | `/crmcalendar` | app | data-backed | yes | yes | yes | verified | yes |
+| D-CRMTasks | `/crmtasks` | app | data-backed | yes | yes | yes | verified | yes |
+| D-CustomerSegments | `/customer-segments` | app | data-backed | yes | yes | yes | verified | yes |
+| D-EmailMarketing | `/email-marketing` | app | data-backed | yes | yes | yes | verified | yes |
+| D-LeadDetail | `/lead-detail` | app | data-backed | yes | yes | yes | verified | yes |
+| D-LeadPipeline | `/lead-pipeline` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Opportunities | `/opportunities` | app | data-backed | yes | yes | yes | verified | yes |
+| D-SMSCampaigns | `/smscampaigns` | app | data-backed | yes | yes | yes | verified | yes |
+| D-WhatsAppCampaigns | `/whats-app-campaigns` | app | data-backed | yes | yes | yes | verified | yes |
+| F-006 | `/customer-loyalty` | app | data-backed | yes | yes | yes | verified | yes |
 | F-007 | `/customer-reviews-ratings` | app | data-backed | yes | yes | yes | verified | yes |
-| F-008 | `/referral-program` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-008 | `/referral-program` | app | data-backed | yes | yes | yes | verified | yes |
 | F-010 | `/loyalty-program` | app | data-backed | yes | yes | yes | verified | yes |
 | F-011 | `/customer-ltv-analysis` | app | data-backed | yes | yes | yes | verified | yes |
-| F-050 | `/video-consultations` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-172 | `/marketing-hub` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-173 | `/marketing-automation` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-174 | `/email-marketing-campaigns` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-175 | `/social-media-integration` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-176 | `/social-media-monitoring` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-177 | `/google-my-business` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-179 | `/chat` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-180 | `/support-chat-dashboard` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-210 | `/vr-showroom` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-230 | `/tasks` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-231 | `/task-management` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-235 | `/sales-guide` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-050 | `/video-consultations` | app | external dependency | — | — | — | verified | yes |
+| F-172 | `/marketing-hub` | app | data-backed | yes | yes | yes | verified | yes |
+| F-173 | `/marketing-automation` | app | data-backed | yes | yes | yes | verified | yes |
+| F-174 | `/email-marketing-campaigns` | app | data-backed | yes | yes | yes | verified | yes |
+| F-175 | `/social-media-integration` | app | external dependency | — | — | — | verified | yes |
+| F-176 | `/social-media-monitoring` | app | external dependency | — | — | — | verified | yes |
+| F-177 | `/google-my-business` | app | external dependency | — | — | — | verified | yes |
+| F-179 | `/chat` | app | data-backed | yes | yes | yes | verified | yes |
+| F-180 | `/support-chat-dashboard` | app | data-backed | yes | yes | yes | verified | yes |
+| F-210 | `/vr-showroom` | app | external dependency | — | — | — | verified | yes |
+| F-230 | `/tasks` | app | data-backed | yes | yes | yes | verified | yes |
+| F-231 | `/task-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-235 | `/sales-guide` | app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

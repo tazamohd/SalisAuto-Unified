@@ -30,8 +30,8 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Screens with no backend collection (BLK-013) | 0 | `BLOCKERS.json` / `MASTER_REGISTRY.json` |
 | End-to-end covered | 471 of 471 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
-| Arabic verified | 107 of 471 | `STATUS.json` |
-| Tablet verified | 4 of 471 | `STATUS.json` |
+| Arabic verified | 471 of 471 | `STATUS.json` |
+| Tablet verified | 471 of 471 | `STATUS.json` |
 | API endpoints | 1566 | the route files |
 | Test cases | 10775 | the spec files |
 | Open risks | 9 of 13 | `RISK_REGISTER.json` |

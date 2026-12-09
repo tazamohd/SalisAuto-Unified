@@ -208,14 +208,14 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-ApprovalInbox | `/approval-inbox` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-AuditLog | `/audit-log` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-182 | `/compliance-management` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-186 | `/safety-incidents` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-187 | `/environmental-compliance` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-188 | `/iso-quality-management` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-189 | `/equipment-calibration` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-239 | `/privacy-requests` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-ApprovalInbox | `/approval-inbox` | app | data-backed | yes | yes | yes | verified | yes |
+| D-AuditLog | `/audit-log` | app | data-backed | yes | yes | yes | verified | yes |
+| F-182 | `/compliance-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-186 | `/safety-incidents` | app | data-backed | yes | yes | yes | verified | yes |
+| F-187 | `/environmental-compliance` | app | data-backed | yes | yes | yes | verified | yes |
+| F-188 | `/iso-quality-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-189 | `/equipment-calibration` | app | data-backed | yes | yes | yes | verified | yes |
+| F-239 | `/privacy-requests` | app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

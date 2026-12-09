@@ -451,59 +451,59 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-AdvancedSettings | `/advanced-settings` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Backup | `/backup` | app | data-backed | yes | yes | yes | verified | yes |
-| D-Branches | `/branches` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-Dashboard | `/dashboard` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-Branches | `/branches` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Dashboard | `/dashboard` | app | data-backed | yes | yes | yes | verified | yes |
 | D-ForcePasswordChange | `/force-password-change` | app | data-backed | yes | yes | yes | verified | yes |
-| D-GlobalSearch | `/global-search` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-Integrations | `/integrations` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-NotificationCenter | `/notification-center` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-OEMIntegrations | `/oemintegrations` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-Organizations | `/organizations` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-PartsNetwork | `/parts-network` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-PartsNetwork.Incoming | `/parts-network/incoming` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-PartsNetwork.Members | `/parts-network/members` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-PartsNetwork.Orders | `/parts-network/orders` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-GlobalSearch | `/global-search` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Integrations | `/integrations` | app | data-backed | yes | yes | yes | verified | yes |
+| D-NotificationCenter | `/notification-center` | app | data-backed | yes | yes | yes | verified | yes |
+| D-OEMIntegrations | `/oemintegrations` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Organizations | `/organizations` | app | data-backed | yes | yes | yes | verified | yes |
+| D-PartsNetwork | `/parts-network` | app | data-backed | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Incoming | `/parts-network/incoming` | app | data-backed | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Members | `/parts-network/members` | app | data-backed | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Orders | `/parts-network/orders` | app | data-backed | yes | yes | yes | verified | yes |
 | D-PartsNetwork.Quotations | `/parts-network/quotations` | app | data-backed | yes | yes | yes | verified | yes |
-| D-PartsNetwork.Requests | `/parts-network/requests` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-PartsNetwork.SendRequest | `/parts-network/send-request` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-PartsSupplyNetwork | `/parts-supply-network` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-Profile | `/profile` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-PartsNetwork.Requests | `/parts-network/requests` | app | data-backed | yes | yes | yes | verified | yes |
+| D-PartsNetwork.SendRequest | `/parts-network/send-request` | app | data-backed | yes | yes | yes | verified | yes |
+| D-PartsSupplyNetwork | `/parts-supply-network` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Profile | `/profile` | app | data-backed | yes | yes | yes | verified | yes |
 | D-RolesPermissions | `/roles-permissions` | app | data-backed | yes | yes | yes | verified | yes |
 | D-Settings | `/settings` | app | data-backed | yes | yes | yes | verified | yes |
-| D-Subscription | `/subscription` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-Subscription | `/subscription` | app | data-backed | yes | yes | yes | verified | yes |
 | D-SuperAdmin | `/super-admin` | app | data-backed | yes | yes | yes | verified | yes |
-| D-SystemIntegrations | `/system-integrations` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-Templates | `/templates` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-UsersTeams | `/users-teams` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-Notification-Settings | `/notification-settings` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-System-Status | `/system-status` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-001 | `/dashboard-home` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-002 | `/welcome-page` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-003 | `/dashboard-main` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-040 | `/oem-software-subscriptions` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-SystemIntegrations | `/system-integrations` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Templates | `/templates` | app | data-backed | yes | yes | yes | verified | yes |
+| D-UsersTeams | `/users-teams` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Notification-Settings | `/notification-settings` | app | data-backed | yes | yes | yes | verified | yes |
+| D-System-Status | `/system-status` | app | data-backed | yes | yes | yes | verified | yes |
+| F-001 | `/dashboard-home` | app | data-backed | yes | yes | yes | verified | yes |
+| F-002 | `/welcome-page` | app | data-backed | yes | yes | yes | verified | yes |
+| F-003 | `/dashboard-main` | app | data-backed | yes | yes | yes | verified | yes |
+| F-040 | `/oem-software-subscriptions` | app | data-backed | yes | yes | yes | verified | yes |
 | F-065 | `/parts-marketplace` | app | data-backed | yes | yes | yes | verified | yes |
-| F-071 | `/parts-network-dashboard` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-073 | `/parts-network-my-requests` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-074 | `/parts-network-incoming-requests` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-071 | `/parts-network-dashboard` | app | data-backed | yes | yes | yes | verified | yes |
+| F-073 | `/parts-network-my-requests` | app | data-backed | yes | yes | yes | verified | yes |
+| F-074 | `/parts-network-incoming-requests` | app | data-backed | yes | yes | yes | verified | yes |
 | F-087 | `/purchase-agent-price-compare` | app | data-backed | yes | yes | yes | verified | yes |
-| F-138 | `/staff-performance-review` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-181 | `/notifications` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-190 | `/franchise-management` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-191 | `/globalization-layer` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-214 | `/sustainable-energy-monitoring` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-215 | `/digital-signage` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-217 | `/security-cameras` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-218 | `/mobile-device-management` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-219 | `/document-management` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-220 | `/document-ocr` | app | external dependency | — | — | — | PARTIAL | yes |
-| F-221 | `/data-import-export` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-138 | `/staff-performance-review` | app | data-backed | yes | yes | yes | verified | yes |
+| F-181 | `/notifications` | app | data-backed | yes | yes | yes | verified | yes |
+| F-190 | `/franchise-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-191 | `/globalization-layer` | app | data-backed | yes | yes | yes | verified | yes |
+| F-214 | `/sustainable-energy-monitoring` | app | external dependency | — | — | — | verified | yes |
+| F-215 | `/digital-signage` | app | external dependency | — | — | — | verified | yes |
+| F-217 | `/security-cameras` | app | external dependency | — | — | — | verified | yes |
+| F-218 | `/mobile-device-management` | app | external dependency | — | — | — | verified | yes |
+| F-219 | `/document-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-220 | `/document-ocr` | app | external dependency | — | — | — | verified | yes |
+| F-221 | `/data-import-export` | app | data-backed | yes | yes | yes | verified | yes |
 | F-222 | `/data-backup` | app | data-backed | yes | yes | yes | verified | yes |
 | F-224 | `/user-profile` | app | data-backed | yes | yes | yes | verified | yes |
-| F-225 | `/system-settings` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-226 | `/user-settings` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-228 | `/security-settings` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-229 | `/role-management` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-233 | `/dashboard-widgets` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-225 | `/system-settings` | app | data-backed | yes | yes | yes | verified | yes |
+| F-226 | `/user-settings` | app | data-backed | yes | yes | yes | verified | yes |
+| F-228 | `/security-settings` | app | data-backed | yes | yes | yes | verified | yes |
+| F-229 | `/role-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-233 | `/dashboard-widgets` | app | data-backed | yes | yes | yes | verified | yes |
 | F-234 | `/sms-integration` | app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain

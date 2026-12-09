@@ -92,16 +92,16 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-CustomerApp.Appointments | `/customer-app/appointments` | customer-app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-CustomerApp.Garage | `/customer-app/garage` | customer-app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-CustomerApp.Home | `/customer-app/home` | customer-app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-CustomerApp.Insurance | `/customer-app/insurance` | customer-app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-CustomerApp.Loans | `/customer-app/loans` | customer-app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-CustomerApp.Marketplace | `/customer-app/marketplace` | customer-app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-CustomerApp.Appointments | `/customer-app/appointments` | customer-app | data-backed | yes | yes | yes | verified | yes |
+| D-CustomerApp.Garage | `/customer-app/garage` | customer-app | data-backed | yes | yes | yes | verified | yes |
+| D-CustomerApp.Home | `/customer-app/home` | customer-app | data-backed | yes | yes | yes | verified | yes |
+| D-CustomerApp.Insurance | `/customer-app/insurance` | customer-app | data-backed | yes | yes | yes | verified | yes |
+| D-CustomerApp.Loans | `/customer-app/loans` | customer-app | data-backed | yes | yes | yes | verified | yes |
+| D-CustomerApp.Marketplace | `/customer-app/marketplace` | customer-app | data-backed | yes | yes | yes | verified | yes |
 | D-CustomerApp.Notifications | `/customer-app/notifications` | customer-app | data-backed | yes | yes | yes | verified | yes |
-| D-CustomerApp.Orders | `/customer-app/orders` | customer-app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-CustomerApp.Profile | `/customer-app/profile` | customer-app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-CustomerApp.ServiceTracking | `/customer-app/service-tracking` | customer-app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-CustomerApp.Orders | `/customer-app/orders` | customer-app | data-backed | yes | yes | yes | verified | yes |
+| D-CustomerApp.Profile | `/customer-app/profile` | customer-app | data-backed | yes | yes | yes | verified | yes |
+| D-CustomerApp.ServiceTracking | `/customer-app/service-tracking` | customer-app | data-backed | yes | yes | yes | verified | yes |
 | D-CustomerApp.Wallet | `/customer-app/wallet` | customer-app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain

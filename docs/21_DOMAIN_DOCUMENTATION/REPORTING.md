@@ -64,23 +64,23 @@ _No lifecycle in the contract belongs to this domain._
 
 | Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-BIDashboard | `/bidashboard` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-CustomReports | `/custom-reports` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-ExecutiveReports | `/executive-reports` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-BIDashboard | `/bidashboard` | app | data-backed | yes | yes | yes | verified | yes |
+| D-CustomReports | `/custom-reports` | app | data-backed | yes | yes | yes | verified | yes |
+| D-ExecutiveReports | `/executive-reports` | app | data-backed | yes | yes | yes | verified | yes |
 | D-InsuranceReports | `/insurance-reports` | app | data-backed | yes | yes | yes | verified | yes |
-| D-InventoryReports | `/inventory-reports` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-InventoryReports | `/inventory-reports` | app | data-backed | yes | yes | yes | verified | yes |
 | D-LoanReports | `/loan-reports` | app | data-backed | yes | yes | yes | verified | yes |
-| D-OperationalReports | `/operational-reports` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-Reports | `/reports` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-OperationalReports | `/operational-reports` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Reports | `/reports` | app | data-backed | yes | yes | yes | verified | yes |
 | D-ReportsAnalytics | `/reports-analytics` | app | data-backed | yes | yes | yes | verified | yes |
-| D-SalesReports | `/sales-reports` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-WorkshopReports | `/workshop-reports` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| D-Report-Export | `/report-export` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-129 | `/business-intelligence` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| D-SalesReports | `/sales-reports` | app | data-backed | yes | yes | yes | verified | yes |
+| D-WorkshopReports | `/workshop-reports` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Report-Export | `/report-export` | app | data-backed | yes | yes | yes | verified | yes |
+| F-129 | `/business-intelligence` | app | data-backed | yes | yes | yes | verified | yes |
 | F-130 | `/business-intelligence-dashboard` | app | data-backed | yes | yes | yes | verified | yes |
-| F-131 | `/business-heatmaps` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-132 | `/profit-analysis` | app | data-backed | yes | yes | yes | PARTIAL | yes |
-| F-133 | `/kpi-dashboard` | app | data-backed | yes | yes | yes | PARTIAL | yes |
+| F-131 | `/business-heatmaps` | app | data-backed | yes | yes | yes | verified | yes |
+| F-132 | `/profit-analysis` | app | data-backed | yes | yes | yes | verified | yes |
+| F-133 | `/kpi-dashboard` | app | data-backed | yes | yes | yes | verified | yes |
 | F-192 | `/multi-location-dashboard` | app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
