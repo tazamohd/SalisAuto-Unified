@@ -272,6 +272,9 @@ test.describe('Live API — GP-MVP-02 on the floor: booking to job card, clock, 
       const phone = sessions.at(-1)!.page
       await phone.goto('/login')
       await phone.evaluate(() => localStorage.setItem('salis-lang', 'en'))
+      /* The language is read when the page loads: reload so the form is in
+       *  English before its English button is looked up. */
+      await phone.goto('/login')
       await phone.locator('#email').fill(FRONTDESK)
       await phone.locator('#pw').fill(DEMO_PASSWORD)
       await phone.getByRole('button', { name: 'Sign In', exact: true }).click()
