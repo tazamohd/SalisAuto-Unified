@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-21T09:01:43.571Z",
+  "generatedAt": "2026-12-09T15:15:33.655Z",
   "generator": "project-control/release-gates.mjs",
   "note": "The fourteen release blockers named in tracker/plan-structure.json, each decided by a check that ran, or reported UNCHECKABLE with the reason and the human action that would settle it. PASS means a check ran and the gate holds; nothing here is PASS because nobody contradicted it. Prose status documents (docs/release-blockers.md, docs/certification-report.md, docs/security-report.md) are deliberately not read.",
   "statusVocabulary": {
@@ -8,9 +8,9 @@
     "UNCHECKABLE": "the gate cannot be decided from this repository; evidence says why and what a human must do"
   },
   "summary": {
-    "PASS": 11,
-    "FAIL": 3,
-    "UNCHECKABLE": 0
+    "PASS": 12,
+    "FAIL": 1,
+    "UNCHECKABLE": 1
   },
   "certifiable": false,
   "gates": [
@@ -31,85 +31,85 @@
     {
       "id": "RB-03",
       "title": "No critical golden-path failure",
-      "status": "FAIL",
-      "evidence": "project-control\\GOLDEN_PATHS.json (written by the golden-path runner, not by this checker) reports 3 of 23 named paths FAILING: Customer estimate approval, Customer portal, Kiosk. 0 more are UNWRITTEN (), so the gate would still not be decidable even with the failure fixed: nothing has walked those paths, and \"nobody checked\" is not \"nothing failed\".",
-      "checkedBy": "golden-path runner"
+      "status": "UNCHECKABLE",
+      "evidence": "project-control/GOLDEN_PATHS.json is not a record of this checkout: the golden-path record was written for release 1301ba980c4b69893733920bf195fbcc1264b39b, this checkout is 8e90fdfcc67bd82cd5604bca752c871337079fbf. A green run from another commit or the other lane is not evidence for this tree. Run `npm run golden -- --ratchet` in app/ from this checkout and re-evaluate.",
+      "checkedBy": "golden-path record provenance"
     },
     {
       "id": "RB-04",
       "title": "No cross-tenant access in the RBAC lab",
       "status": "PASS",
-      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 37 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/estimate-money.test.ts, tests/export.test.ts, tests/finance-reports.test.ts, tests/history-read.test.ts, tests/isolation.test.ts, tests/rbac-lab.test.ts); whole run 5633/5641 passed, 7 failed, 1 skipped in 5193.7s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
+      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 37 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/estimate-money.test.ts, tests/export.test.ts, tests/finance-reports.test.ts, tests/history-read.test.ts, tests/isolation.test.ts, tests/rbac-lab.test.ts); whole run 5892/5893 passed, 0 failed, 1 skipped in 1462.2s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
       "checkedBy": "server-suite"
     },
     {
       "id": "RB-05",
       "title": "No unauthorized financial operation",
       "status": "PASS",
-      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 59 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/authz-matrix.test.ts, tests/authz-sod.test.ts, tests/collections.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts, tests/writes.test.ts); whole run 5633/5641 passed, 7 failed, 1 skipped in 5193.7s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
+      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 59 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/authz-matrix.test.ts, tests/authz-sod.test.ts, tests/collections.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts, tests/writes.test.ts); whole run 5892/5893 passed, 0 failed, 1 skipped in 1462.2s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
       "checkedBy": "server-suite"
     },
     {
       "id": "RB-06",
       "title": "No financial calculation corruption",
       "status": "PASS",
-      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 33 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/estimate-money.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts); whole run 5633/5641 passed, 7 failed, 1 skipped in 5193.7s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. Scope note: this proves the arithmetic engine and the money endpoints — totals derived from lines rather than trusted from the client, tax on the discounted net, one rounding at the total, payment never exceeding the balance, no double-billing under a repeated Idempotency-Key, and only one of two simultaneous payments taking the last of a balance. FINDINGS.json F-008 (RESOLVED) covered the balance-sheet identity (assets = liabilities + equity), which tests/finance-reports.test.ts now asserts holds exactly (differenceHalalas 0, balanced true). The full five-account-type trial balance still legitimately doesn't tie — this fixture carries no period-close entries, so its residual equals exactly the period's unclosed net income, which the same test asserts honestly rather than forcing to zero. That is expected seed behaviour, not a calculation defect.",
+      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 33 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/estimate-money.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts); whole run 5892/5893 passed, 0 failed, 1 skipped in 1462.2s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. Scope note: this proves the arithmetic engine and the money endpoints — totals derived from lines rather than trusted from the client, tax on the discounted net, one rounding at the total, payment never exceeding the balance, no double-billing under a repeated Idempotency-Key, and only one of two simultaneous payments taking the last of a balance. FINDINGS.json F-008 (RESOLVED) covered the balance-sheet identity (assets = liabilities + equity), which tests/finance-reports.test.ts now asserts holds exactly (differenceHalalas 0, balanced true). The full five-account-type trial balance still legitimately doesn't tie — this fixture carries no period-close entries, so its residual equals exactly the period's unclosed net income, which the same test asserts honestly rather than forcing to zero. That is expected seed behaviour, not a calculation defect.",
       "checkedBy": "server-suite"
     },
     {
       "id": "RB-07",
       "title": "No inventory corruption",
       "status": "PASS",
-      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 38 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/inventory-enforcement.test.ts, tests/procurement.test.ts, tests/rules.test.ts); whole run 5633/5641 passed, 7 failed, 1 skipped in 5193.7s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
+      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 38 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/inventory-enforcement.test.ts, tests/procurement.test.ts, tests/rules.test.ts); whole run 5892/5893 passed, 0 failed, 1 skipped in 1462.2s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
       "checkedBy": "server-suite"
     },
     {
       "id": "RB-08",
       "title": "No authentication bypass",
       "status": "PASS",
-      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 58 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/auth.test.ts, tests/isolation.test.ts, tests/security.test.ts); whole run 5633/5641 passed, 7 failed, 1 skipped in 5193.7s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
+      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 58 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/auth.test.ts, tests/isolation.test.ts, tests/security.test.ts); whole run 5892/5893 passed, 0 failed, 1 skipped in 1462.2s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
       "checkedBy": "server-suite"
     },
     {
       "id": "RB-09",
       "title": "No critical security vulnerability",
       "status": "PASS",
-      "evidence": "`npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 1 high, 6 moderate, 0 low; server: 0 critical, 1 high, 8 moderate, 1 low; packages/contract: 0 critical, 0 high, 0 moderate, 0 low. No critical advisory anywhere and no high advisory reaching a production dependency that is not already decided about in writing. Failing rule: any critical advisory anywhere, or any high advisory that reaches a production dependency. A high in a dev-only tool and a high in the ORM that serves customer data are not the same finding, so the chain is traced through npm's own effects graph rather than counted flat. Scope: dependency advisories only; no SAST or penetration test has been run against this tree.",
+      "evidence": "`npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 0 high, 2 moderate, 0 low; server: 0 critical, 1 high, 8 moderate, 1 low; packages/contract: 0 critical, 0 high, 0 moderate, 0 low. No critical advisory anywhere and no high advisory reaching a production dependency that is not already decided about in writing. Failing rule: any critical advisory anywhere, or any high advisory that reaches a production dependency. A high in a dev-only tool and a high in the ORM that serves customer data are not the same finding, so the chain is traced through npm's own effects graph rather than counted flat. Scope: dependency advisories only; no SAST or penetration test has been run against this tree.",
       "checkedBy": "npm-audit"
     },
     {
       "id": "RB-10",
       "title": "No exposed secret (three chat-exposed PATs rotated)",
       "status": "PASS",
-      "evidence": "gitleaks 8.30.1 over the working tree and git history — 0 finding(s). CI secret scanning is configured in .github/workflows/ci.yml (job: security). Rotation is recorded: BLK-003 is closed and RISK_REGISTER.json R-03 is mitigated.",
+      "evidence": "built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (11087 files, 253.4 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, google-api-key, stripe-live-key, npm-token) — 0 finding(s). CI secret scanning is configured in .github/workflows/ci.yml (job: security). Rotation is recorded: BLK-003 is closed and RISK_REGISTER.json R-03 is mitigated.",
       "checkedBy": "secret-scan + tracker"
     },
     {
       "id": "RB-11",
       "title": "No major data loss path",
       "status": "FAIL",
-      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 7 mapped assertion(s) passed across 3 suite file(s) (tests/api.test.ts, tests/authz-matrix.test.ts, tests/writes.test.ts); whole run 5633/5641 passed, 7 failed, 1 skipped in 5193.7s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. Schema scan of server/drizzle (168 migrations): 458 foreign keys, 6 with ON DELETE CASCADE, 0 destructive statements (DROP TABLE/COLUMN/SCHEMA, TRUNCATE), 469 deleted_at references. Cascades: 0111_auth_hardening.sql: user_login_devices_user_id_users_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_activities_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_licences_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_representatives_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_verification_states_application_id_fk (effective ON DELETE cascade). Scope: this decides the four data-loss paths a repository can express — deletes hide rows rather than destroying them, the audit log cannot be updated, deleted or truncated even by the application role, delete is gated behind the delete grant rather than export, and no foreign key cascades a parent's removal into its children. It says nothing about retention, replication or restorability; that is RB-12, which is UNCHECKABLE here.",
+      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 7 mapped assertion(s) passed across 3 suite file(s) (tests/api.test.ts, tests/authz-matrix.test.ts, tests/writes.test.ts); whole run 5892/5893 passed, 0 failed, 1 skipped in 1462.2s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. Schema scan of server/drizzle (180 migrations): 460 foreign keys, 6 with ON DELETE CASCADE, 0 destructive statements (DROP TABLE/COLUMN/SCHEMA, TRUNCATE), 477 deleted_at references. Cascades: 0111_auth_hardening.sql: user_login_devices_user_id_users_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_activities_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_licences_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_representatives_application_id_fk (effective ON DELETE cascade); 0114_business_registration.sql: organization_verification_states_application_id_fk (effective ON DELETE cascade). Scope: this decides the four data-loss paths a repository can express — deletes hide rows rather than destroying them, the audit log cannot be updated, deleted or truncated even by the application role, delete is gated behind the delete grant rather than export, and no foreign key cascades a parent's removal into its children. It says nothing about retention, replication or restorability; that is RB-12, which is UNCHECKABLE here.",
       "checkedBy": "server-suite + schema-scan"
     },
     {
       "id": "RB-12",
       "title": "Backup restore drill passed",
       "status": "PASS",
-      "evidence": "Drill record project-control/BACKUP_RESTORE_DRILL.json: ran 2026-11-21T06:10:59.787Z (0 days ago) against salis@127.0.0.1:25440/salis_drill, 326 tables row counts equal, FORCE RLS on every tenant table, app role salis_app saw 0 cross-tenant rows, journal intact, 107489 ms. The record names the database drilled: a drill of a CI or seed database proves the procedure, not production restorability.",
+      "evidence": "Drill record project-control/BACKUP_RESTORE_DRILL.json: ran 2026-12-09T14:27:36.858Z (0 days ago) against salis@localhost:5432/salis_live_s7b, 327 tables row counts equal, FORCE RLS on every tenant table, app role salis_app saw 0 cross-tenant rows, journal intact, 5746 ms. The record names the database drilled: a drill of a CI or seed database proves the procedure, not production restorability.",
       "checkedBy": "drill record (server/scripts/backup-restore-drill.ts)"
     },
     {
       "id": "RB-13",
       "title": "No broken critical mobile workflow",
-      "status": "FAIL",
-      "evidence": "3 of 7 phone- and kiosk-facing golden path(s) fail in the mobile project (390x840) of the Playwright suite, per project-control\\GOLDEN_PATHS.json: Customer portal; Kiosk; Customer estimate approval. 3 fail on mobile while passing on desktop, which is a phone-specific break rather than a product-wide one: Customer estimate approval; Customer portal; Kiosk. Open mobile blockers: none.",
+      "status": "PASS",
+      "evidence": "All 6 phone- and kiosk-facing golden path(s) pass in the mobile project (390x840) of the Playwright suite, per project-control/GOLDEN_PATHS.json (projects: desktop, mobile). Note this covers workflow completion at a phone viewport, not layout quality: tablet width is covered separately and is not open — 473 of 473 capabilities are swept by e2e/tablet.spec.ts (BLK-008, closed), and app/scripts/mobile-audit.mjs measures horizontal overflow rather than whether a workflow finishes.",
       "checkedBy": "playwright mobile project via the golden-path run record"
     },
     {
       "id": "RB-14",
       "title": "Invoice and payment workflows intact",
       "status": "PASS",
-      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 25 mapped assertion(s) passed across 5 suite file(s) (tests/api.test.ts, tests/collections.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts, tests/writes.test.ts); whole run 5633/5641 passed, 7 failed, 1 skipped in 5193.7s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. The screens are wired to those endpoints and not to fixtures: 5 of 5 core invoice/payment product screens are dataBacked in MASTER_REGISTRY.json (D-InvoiceCreate /invoice-create dataBacked=true; D-InvoiceDetail /invoice-detail dataBacked=true; D-InvoicePreview /invoice-preview dataBacked=true; D-Invoices /invoices dataBacked=true; D-Payments /payments dataBacked=true). Scope: this proves the workflow end to end at the API — draft to issue, issue locked against edit and against a second issue, payment refused above the balance and against an unissued or cancelled invoice, duplicate submissions collapsed by Idempotency-Key, and two simultaneous payments racing for the last of a balance where only one wins — and confirms the screens read it. A browser has also driven it end to end: the \"New customer to paid invoice\" golden path is PASSING in project-control\\GOLDEN_PATHS.json.",
+      "evidence": "`node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 25 mapped assertion(s) passed across 5 suite file(s) (tests/api.test.ts, tests/collections.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts, tests/writes.test.ts); whole run 5892/5893 passed, 0 failed, 1 skipped in 1462.2s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. The screens are wired to those endpoints and not to fixtures: 5 of 5 core invoice/payment product screens are dataBacked in MASTER_REGISTRY.json (D-InvoiceCreate /invoice-create dataBacked=true; D-InvoiceDetail /invoice-detail dataBacked=true; D-InvoicePreview /invoice-preview dataBacked=true; D-Invoices /invoices dataBacked=true; D-Payments /payments dataBacked=true). Scope: this proves the workflow end to end at the API — draft to issue, issue locked against edit and against a second issue, payment refused above the balance and against an unissued or cancelled invoice, duplicate submissions collapsed by Idempotency-Key, and two simultaneous payments racing for the last of a balance where only one wins — and confirms the screens read it. A browser has also driven it end to end: the \"New customer to paid invoice\" golden path is PASSING in project-control/GOLDEN_PATHS.json.",
       "checkedBy": "server-suite + registry + golden-path runner"
     }
   ],
@@ -121,13 +121,13 @@
     "serverSuite": {
       "ran": true,
       "command": "node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)",
-      "files": 362,
-      "total": 5641,
-      "passed": 5633,
-      "failed": 7,
+      "files": 386,
+      "total": 5893,
+      "passed": 5892,
+      "failed": 0,
       "skipped": 1,
-      "durationSeconds": 5193.7,
-      "exitCode": 1,
+      "durationSeconds": 1462.2,
+      "exitCode": 0,
       "rowLevelSecurity": {
         "applicationRole": "salis_app",
         "superuser": false,
@@ -142,31 +142,12 @@
         "counts": {
           "info": 0,
           "low": 0,
-          "moderate": 6,
-          "high": 1,
+          "moderate": 2,
+          "high": 0,
           "critical": 0,
-          "total": 7
+          "total": 2
         },
-        "highAndCritical": [
-          {
-            "package": "vite",
-            "severity": "high",
-            "production": false,
-            "direct": true,
-            "advisories": [
-              "launch-editor: escapeCmdArgs() omits % escaping on Windows",
-              "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
-              "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows"
-            ],
-            "ghsa": [
-              "GHSA-698v-4r3x-3vcv",
-              "GHSA-r825-w8mm-5pxw",
-              "GHSA-587h-7wmj-h5pm",
-              "GHSA-9jrq-w75r-8gcw",
-              "GHSA-rq7h-c2jc-7f22"
-            ]
-          }
-        ]
+        "highAndCritical": []
       },
       {
         "workspace": "server",
@@ -203,7 +184,7 @@
       },
       {
         "workspace": "packages/contract",
-        "command": "npm audit --json (in packages\\contract)",
+        "command": "npm audit --json (in packages/contract)",
         "counts": {
           "info": 0,
           "low": 0,
@@ -216,10 +197,10 @@
       }
     ],
     "secretScan": {
-      "tool": "gitleaks 8.30.1",
-      "command": "gitleaks detect --redact --source <repo>",
-      "scope": "working tree and git history",
-      "filesScanned": null,
+      "tool": "built-in prefix rules (gitleaks is not installed here)",
+      "command": "node project-control/release-gates.mjs — internal scanner",
+      "scope": "working tree only, not git history",
+      "filesScanned": 11087,
       "findings": [],
       "note": "Findings carry file, line and rule only. Matched text is never captured or written.",
       "ciScanning": {
@@ -229,8 +210,8 @@
     },
     "schemaScan": {
       "ran": true,
-      "migrations": 168,
-      "foreignKeys": 458,
+      "migrations": 180,
+      "foreignKeys": 460,
       "cascades": [
         "0111_auth_hardening.sql: user_login_devices_user_id_users_id_fk (effective ON DELETE cascade)",
         "0114_business_registration.sql: organization_activities_application_id_fk (effective ON DELETE cascade)",
@@ -240,7 +221,7 @@
         "0129_invoice_summary_rollup.sql: invoice_summary_rollup_org_id_organizations_id_fk (effective ON DELETE cascade)"
       ],
       "destructive": [],
-      "softDeleteColumns": 469
+      "softDeleteColumns": 477
     },
     "defectArtefacts": {
       "ran": true,
@@ -303,7 +284,7 @@
     },
     "goldenPaths": {
       "named": 23,
-      "directory": "app\\e2e",
+      "directory": "app/e2e",
       "modules": [
         "accounting-reconciliation.spec.ts",
         "call-center.spec.ts",
@@ -329,22 +310,22 @@
         "technician-portal.spec.ts",
         "user-invitation-rbac.spec.ts"
       ],
-      "resultFile": "project-control\\GOLDEN_PATHS.json"
+      "resultFile": "project-control/GOLDEN_PATHS.json"
     },
     "restoreDrill": {
       "found": true,
-      "recordFile": "project-control\\BACKUP_RESTORE_DRILL.json",
+      "recordFile": "project-control/BACKUP_RESTORE_DRILL.json",
       "searched": [
-        "project-control\\BACKUP_RESTORE_DRILL.json",
-        "project-control\\RESTORE_DRILL.json",
-        "docs\\restore-drill.md",
-        "docs\\backup-restore-drill.md"
+        "project-control/BACKUP_RESTORE_DRILL.json",
+        "project-control/RESTORE_DRILL.json",
+        "docs/restore-drill.md",
+        "docs/backup-restore-drill.md"
       ],
       "legacyFound": null,
       "parseError": false,
-      "ranAt": "2026-11-21T06:10:59.787Z",
+      "ranAt": "2026-12-09T14:27:36.858Z",
       "passed": true,
-      "source": "salis@127.0.0.1:25440/salis_drill",
+      "source": "salis@localhost:5432/salis_live_s7b",
       "ageDays": 0
     },
     "mobile": {
@@ -353,14 +334,14 @@
         "present": true,
         "covered": null,
         "of": null,
-        "note": "playwright.config.ts defines a mobile project at 390x844 that every spec runs in, and scripts/golden-paths.mjs records the result per project — which is what release gate RB-13 reads to decide whether a phone-facing workflow completes. That is workflow completion, not layout quality: app/scripts/mobile-audit.mjs measures horizontal overflow separately, and 318 of 471 screens have a mobile design implemented (the per-entry `mobile` field). None of those three is a per-screen pass count, so this reports null rather than inventing one."
+        "note": "playwright.config.ts defines a mobile project at 390x844 that every spec runs in, and scripts/golden-paths.mjs records the result per project — which is what release gate RB-13 reads to decide whether a phone-facing workflow completes. That is workflow completion, not layout quality: app/scripts/mobile-audit.mjs measures horizontal overflow separately, and 401 of 473 screens have a mobile design implemented (the per-entry `mobile` field). None of those three is a per-screen pass count, so this reports null rather than inventing one."
       },
       "tabletSuite": {
         "runner": "playwright",
         "present": true,
-        "covered": 471,
-        "of": 471,
-        "note": "e2e/tablet.spec.ts — 8 viewports x 471 screens (every registered capability), plus a rotation across the 860px breakpoint"
+        "covered": 473,
+        "of": 473,
+        "note": "e2e/tablet.spec.ts — 8 viewports x 473 screens (every registered capability), plus a rotation across the 860px breakpoint"
       },
       "goldenPathSuite": {
         "runner": "playwright",

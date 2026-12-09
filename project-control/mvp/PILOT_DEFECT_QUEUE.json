@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-09",
+  "source": "project-control/mvp/SPRINT_9_PILOT_READINESS_GO_NO_GO.md",
+  "decision": {
+    "production": "NO-GO",
+    "pilot": "NO-GO-CONDITIONAL",
+    "authority": "repository owner; this file is not an authorization"
+  },
+  "fields": {
+    "pilotGate": "true when the pilot cannot start until this item closes",
+    "owner": "human = an owner, counsel or external action; engineering = closable in the repository",
+    "loopBackSprint": "the sprint of SPRINT_0_9_TASK_COMMANDS_PROMPTS_MODELS.md this item returns to"
+  },
+  "items": [
+    { "id": "PQ-01", "title": "Staging cannot be signed into and holds no tenant data", "checklistRow": 9, "pilotGate": true, "owner": "human", "loopBackSprint": 0, "evidence": "project-control/completion/evidence/STAGING_ACCEPTANCE_4018cb962f.json", "nextAction": "Unblock GitHub Actions and run the three seeding dispatches in deploy/staging/SEEDING_RUNBOOK.md; then rerun GP-MVP-01/02/03 against staging" },
+    { "id": "PQ-02", "title": "BLK-M02 (P1 OPEN): main and feat/rbac-matrix diverged; integration undecided", "checklistRow": 12, "pilotGate": true, "owner": "human", "loopBackSprint": 0, "evidence": "project-control/mvp/MVP_BLOCKERS.json", "nextAction": "Owner decides how the branches integrate; then close BLK-M02 and BLK-M03" },
+    { "id": "PQ-03", "title": "Legal documents are PMO-approved, not counsel-reviewed; DPA is still a draft", "checklistRow": 5, "pilotGate": true, "owner": "human", "loopBackSprint": 9, "evidence": "docs/legal/*.md; docs/legal/counsel-handoff-dpa-*.md", "nextAction": "Counsel reviews the terms, privacy policy, EULA, acceptable-use policy and DPA under PDPL; Arabic versions; record the review" },
+    { "id": "PQ-04", "title": "No signed pilot agreement; only an outline exists", "checklistRow": 7, "pilotGate": true, "owner": "human", "loopBackSprint": 9, "evidence": "project/salisauto_POC_Commercial_Bundle7/02_pilot_agreement_outline.md", "nextAction": "Draft from the outline, then counsel review and signature" },
+    { "id": "PQ-05", "title": "Pilot SLOs proposed, not ratified", "checklistRow": 11, "pilotGate": true, "owner": "human", "loopBackSprint": 9, "evidence": "docs/30_RELEASE_CERTIFICATION/PILOT_SLO_PROPOSAL.md", "nextAction": "Owner ratifies or amends PILOT_SLO_BUDGETS.json" },
+    { "id": "PQ-06", "title": "OTP sign-in needs a real SMS or email transport in production", "checklistRow": 10, "pilotGate": true, "owner": "human", "loopBackSprint": 8, "evidence": "project-control/mvp/INTEGRATION_READINESS.md; server/tests/production-mock-refusal.test.ts", "nextAction": "Provide Unifonic or SMTP credentials and run a sandbox send; record the evidence in INTEGRATION_READINESS.json" },
+    { "id": "PQ-07", "title": "Pricing tiers are candidates only, not approved for quotation", "checklistRow": 8, "pilotGate": true, "owner": "human", "loopBackSprint": 9, "evidence": "outputs/marketing-department-build-2026-10-24/03-positioning-pricing-offer.md", "nextAction": "Owner, finance and legal approve a pilot price, or a free pilot, and its VAT treatment" },
+    { "id": "PQ-08", "title": "No named support owner or on-call rota for the pilot", "checklistRow": 3, "pilotGate": true, "owner": "human", "loopBackSprint": 9, "evidence": "docs/29_OPERATIONS_DEVOPS/ON_CALL.md; docs/training/support-staff-course.md", "nextAction": "Name the support owner and rota; deliver the support-staff course to pilot staff" },
+    { "id": "PQ-09", "title": "Requirements baseline lacks the owner countersignature", "checklistRow": 17, "pilotGate": false, "owner": "human", "loopBackSprint": 0, "evidence": "project-control/REQUIREMENTS_BASELINE.json", "nextAction": "Owner countersigns, or records scope changes" },
+    { "id": "PQ-10", "title": "RB-11 fails on 5 ON DELETE CASCADE foreign keys", "checklistRow": 12, "pilotGate": false, "owner": "human", "loopBackSprint": 8, "evidence": "project-control/mvp/SECURITY_EVIDENCE_GAPS.md", "nextAction": "Owner decides between keeping the cascade and RESTRICT or soft delete; an engineer then writes the migration" },
+    { "id": "PQ-11", "title": "onboarding-flows.md marks the garage path Planned, but registration.ts implements it", "checklistRow": 4, "pilotGate": false, "owner": "engineering", "loopBackSprint": 0, "evidence": "docs/user-documentation/workflows/onboarding-flows.md; server/src/routes/registration.ts", "nextAction": "Update the document against the built route and screens" },
+    { "id": "PQ-12", "title": "195 endpoints have no matched test (PR-12)", "checklistRow": 16, "pilotGate": false, "owner": "engineering", "loopBackSprint": 0, "evidence": "docs/30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md", "nextAction": "Cover the write endpoints first" },
+    { "id": "PQ-13", "title": "46 of 106 lifecycles declare no legal transitions (PR-14)", "checklistRow": 16, "pilotGate": false, "owner": "engineering", "loopBackSprint": 0, "evidence": "docs/30_RELEASE_CERTIFICATION/KNOWN_LIMITATIONS.md L-03", "nextAction": "Declare the transitions in packages/contract" },
+    { "id": "PQ-14", "title": "No error tracking and no pilot KPI sheet", "checklistRow": 13, "pilotGate": false, "owner": "engineering", "loopBackSprint": 8, "evidence": "project-control/mvp/OBSERVABILITY_GAP.md", "nextAction": "Owner picks an error-tracking provider; an engineer writes the KPI sheet mapping pilot questions to the in-app reports" },
+    { "id": "PQ-15", "title": "Moyasar webhook secret_token mode does not bind the body; no replay window", "checklistRow": 10, "pilotGate": false, "owner": "human", "loopBackSprint": 8, "evidence": "project-control/mvp/SECURITY_EVIDENCE_GAPS.md", "nextAction": "Confirm Moyasar's signing scheme, then implement it; it is not guessed" },
+    { "id": "PQ-16", "title": "Cross-organization supplier trading is undecided", "checklistRow": 1, "pilotGate": false, "owner": "human", "loopBackSprint": 7, "evidence": "project-control/mvp/SPRINT_7_GP_MVP_03_CERTIFICATION.md", "nextAction": "Owner chooses between shared network tables and an explicit buyer-seller link" },
+    { "id": "PQ-17", "title": "Vercel Security Review finding #13 still open in the dashboard", "checklistRow": 12, "pilotGate": false, "owner": "human", "loopBackSprint": 8, "evidence": "migration 0179; SECURITY_EVIDENCE_GAPS.md", "nextAction": "Close it in the Vercel dashboard" },
+    { "id": "PQ-18", "title": "No production environment; the cutover pack is unexecuted", "checklistRow": 18, "pilotGate": false, "owner": "human", "loopBackSprint": 9, "evidence": "docs/30_RELEASE_CERTIFICATION/CUTOVER_EXECUTION_PACK.md", "nextAction": "Only after the pilot: provision production and authorize the cutover" }
+  ]
+}

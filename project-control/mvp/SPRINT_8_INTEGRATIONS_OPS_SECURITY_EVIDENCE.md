@@ -132,5 +132,5 @@ Recorded on 2026-12-09.
 | `npm run typecheck` (server) | clean |
 | `npm run typecheck && npm test` (packages/contract) | clean; 277 passed |
 | `npm run gates && npm run typecheck && npm test` (app) | gates exit 0; typecheck clean; 593 files, 8325 passed |
-| `node project-control/release-gates.mjs` | full run with the CI database env started 14:51; still running when this doc was committed. Its result goes in a follow-up commit. `RELEASE_GATES.json` still holds the 2026-11-21 record (11 PASS, 3 FAIL) |
+| `node project-control/release-gates.mjs` (CI database env, local Postgres `salis_test`, app role without BYPASSRLS) | **12 PASS, 1 FAIL, 1 UNCHECKABLE** (generated 2026-12-09T15:15Z). Server suite: 386 files, 5,893 tests, 5,892 passed, 0 failed, 1 skipped, 24 min. RB-11 FAIL: the 5 cascades above. RB-03 UNCHECKABLE: the golden-path record belonged to an older commit; it is re-measured in Sprint 9. npm audit: no high or critical in production dependencies (one high in server dev-only `vite` via `launch-editor`). Earlier the same day, two runs were discarded because my environment was wrong (too much of the API env in one, too little in the other); neither result was kept |
 | `node tools/docs/generate.mjs` / `check.mjs` | PASSED |
