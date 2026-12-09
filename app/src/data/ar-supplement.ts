@@ -4977,4 +4977,14 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "That passkey could not be verified.": "لم يتم التحقق من بصمة الإصبع.",
   "The passkey check did not complete.": "لم تكتمل عملية التحقق من بصمة الإصبع.",
   "Biometric sign-in is not configured on this server.": "الدخول بالبصمة غير مُعدّ على هذا الخادم.",
+  // AR Repair Guide (/ar-repair-guide): copy passed to t() from the screen definition.
+  "Augmented reality overlays guiding technicians through repairs": "طبقات واقع معزز ترشد الفنيين خلال خطوات الإصلاح",
+  "Guides Available": "الأدلة المتاحة",
+  "Sessions Today": "جلسات اليوم",
+  "AR sessions": "جلسات AR",
+  "Steps finished": "الخطوات المنجزة",
+  "Devices Offline": "أجهزة غير متصلة",
+  "Needs connection": "تحتاج إلى اتصال",
+  "No AR repair guides available": "لا توجد أدلة إصلاح AR متاحة",
+  "Connect an AR headset and upload repair guides to get started.": "وصّل نظارة AR وارفع أدلة الإصلاح للبدء.",
 }
