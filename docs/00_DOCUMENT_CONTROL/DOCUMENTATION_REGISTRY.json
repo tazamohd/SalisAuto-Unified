@@ -1905,7 +1905,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 92883,
+      "bytes": 92895,
       "lines": 1126,
       "type": "GENERATED",
       "archived": false,
@@ -18339,8 +18339,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 442223,
-      "lines": 993,
+      "bytes": 443101,
+      "lines": 995,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

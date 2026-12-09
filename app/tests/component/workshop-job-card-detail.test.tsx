@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { useLocation } from 'react-router'
 import { JobCardDetail } from '@/screens/workshop/JobCardDetail'
 import { JOBS } from '@/data/generated/tables'
 import { repository, type JobRow } from '@/data/repository'
@@ -8,6 +9,12 @@ import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from '../helpers/render'
 
 const FIRST = JOBS[0]
+
+/** Where a click took the router, path and query, read from inside it. */
+function Where() {
+  const location = useLocation()
+  return <output data-testid="where">{location.pathname + location.search}</output>
+}
 
 /** `JobCardDetail.dc.html` + `JobCardDetail.Mobile.dc.html`.
  *
@@ -43,6 +50,27 @@ describe('JobCardDetail — desktop', () => {
     expect(await screen.findByText('Not invoiced yet')).toBeInTheDocument()
     // The design's 1,546.75 SAR was a constant. Nothing may render it from air.
     expect(screen.queryByText(/1,546\.75/)).not.toBeInTheDocument()
+  })
+
+  it('offers the accountant the draft invoice raised from this job card', async () => {
+    // P0-3: the empty totals card is where an invoice starts from the card.
+    renderWithProviders(
+      <>
+        <JobCardDetail />
+        <Where />
+      </>,
+      { route: '/job-card-detail', role: 'accountant' }
+    )
+    await screen.findByText('Not invoiced yet')
+    fireEvent.click(screen.getByRole('button', { name: 'Create invoice' }))
+    expect(screen.getByTestId('where')).toHaveTextContent(`/invoice-create?job=${FIRST.id}`)
+  })
+
+  it('offers no invoice to a role the server would refuse', async () => {
+    // A technician holds no `invoices:c`; the button would only earn a 403.
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail', role: 'technician' })
+    await screen.findByText('Not invoiced yet')
+    expect(screen.queryByRole('button', { name: 'Create invoice' })).not.toBeInTheDocument()
   })
 
   it('offers a route back when the id matches no record', async () => {

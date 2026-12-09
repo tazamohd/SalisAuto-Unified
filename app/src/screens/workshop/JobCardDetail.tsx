@@ -286,7 +286,7 @@ export function JobCardDetail() {
         </div>
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6" aria-label={t('Customer')}>
           <CustomerPanel job={job} customer={customer} vehicle={vehicle} hideContact={hideContact} />
-          <CostSummary invoice={invoice} heading />
+          <CostSummary invoice={invoice} jobRef={job.id ?? job._id} heading />
           <ActivityCard job={job} rows={workRows} estimate={approvedEstimate} />
         </aside>
       </div>
@@ -446,7 +446,7 @@ function MobileLayout({
         <ServicesPanel job={job} />
         <PartsPanel lines={lines} loading={linesLoading} invoice={invoice} />
         <PartWarrantyPanel jobCardId={job._id} lines={lines} />
-        <CostSummary invoice={invoice} />
+        <CostSummary invoice={invoice} jobRef={job.id ?? job._id} />
 
         {hideContact || !customer ? null : (
           <Card dense className="flex flex-col gap-1">
@@ -693,10 +693,13 @@ function PartsPanel({
  *  — `invoices` exposes subtotal, tax and total, so those are the three rows. */
 function CostSummary({
   invoice,
+  jobRef,
   className,
   heading,
 }: {
   invoice?: InvoiceRow
+  /** The job card's code (or id), for the draft invoice raised from it. */
+  jobRef?: string
   className?: string
   /** The desktop board titles this card «الملخص المالي · Totals»; the
    *  heading stays when there is no invoice, so the region says what it is
@@ -704,6 +707,8 @@ function CostSummary({
   heading?: boolean
 }) {
   const { t } = usePreferences()
+  const { can } = useSession()
+  const navigate = useNavigate()
   const title = heading ? (
     <h2 className="m-0 font-display text-title-md text-heading">{t('Totals')}</h2>
   ) : null
@@ -716,6 +721,17 @@ function CostSummary({
           icon="Receipt"
           title={t('Not invoiced yet')}
           description={t('Totals appear once this job card is invoiced.')}
+          /* P0-3: the way off this empty state is the draft that starts from
+           * this card's approved estimate. It is offered only to a role the
+           * server will accept, and the server refuses it with the DF-002
+           * message until the card reaches delivery. */
+          action={
+            can('invoices', 'c') && jobRef ? (
+              <Button size="sm" onClick={() => navigate(`/invoice-create?job=${encodeURIComponent(jobRef)}`)}>
+                {t('Create invoice')}
+              </Button>
+            ) : undefined
+          }
         />
       </Card>
     )
