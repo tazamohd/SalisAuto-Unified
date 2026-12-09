@@ -51,7 +51,7 @@ The statuses used below:
 | 16 | Production readiness criteria | GAP | `PRODUCTION_READINESS.md`: 13 of 15 met. PR-12 fails (195 endpoints have no matched test); PR-14 fails (60 of 106 lifecycles declare their transitions) | Engineering work, already in the queue |
 | 17 | Requirements baseline sign-off | BLOCKED | `PRODUCTION_READINESS.md` PR-15: PRD and SRS Approved, owner countersignature PENDING | Owner countersignature |
 | 18 | Cutover and hyper-care | BLOCKED | `docs/30_RELEASE_CERTIFICATION/CUTOVER_EXECUTION_PACK.md`: UNEXECUTED; no production environment (OA-14 OPEN) | A production environment and owner authorization |
-| 19 | Release gates | GAP | `project-control/RELEASE_GATES.json`: 12 PASS, 1 FAIL, 1 UNCHECKABLE | RB-11 (PQ-10, owner decision) and RB-03 (golden re-measure) |
+| 19 | Release gates | GAP | `project-control/RELEASE_GATES.json`: 13 PASS, 1 FAIL (RB-11), 0 UNCHECKABLE | RB-11 (PQ-10, owner decision) |
 
 ## Commands and results
 
@@ -59,11 +59,11 @@ Recorded on 2026-12-09.
 
 | Command | Result |
 | --- | --- |
-| `node project-control/release-gates.mjs` (CI database env, run for Sprint 8, finished 15:15Z) | 12 PASS, 1 FAIL (RB-11), 1 UNCHECKABLE (RB-03: the golden-path record was for an older commit). Server suite 5,892 of 5,893 passed, 1 skipped, 0 failed. **Not certifiable** (needs 14 PASS) |
+| `node project-control/release-gates.mjs` (CI database env; local Postgres `salis_test`; app role without BYPASSRLS; finished 15:54Z, after the golden re-measure) | **13 PASS, 1 FAIL (RB-11), 0 UNCHECKABLE.** Server suite: 386 files, 5,892 of 5,893 passed, 0 failed, 1 skipped (24 min). **Not certifiable**: certification needs 14 PASS, and RB-11 is waiting on the owner (PQ-10). An earlier run at 15:15Z had RB-03 UNCHECKABLE (the golden record was for another commit) |
 | `npm run gates --prefix app` | exit 0 |
 | `npm run typecheck --prefix app` | clean |
 | `npm run typecheck --prefix server` | clean |
-| `npm run golden -- --ratchet` (app, fixture lane, this checkout) | running when this file was first committed; the result and an RB-03 re-check follow in a later commit |
+| `npm run golden -- --ratchet` (app, fixture lane, commit `f4b4f02b`) | **23 of 23 golden paths PASSING**: 308 tests on desktop and mobile, 10.1 min. Two earlier attempts were discarded. In the first, I committed during the run, and the runner refused to attribute the record. In the second, Playwright looked for a Chromium build this container does not have, so every test failed to launch; it was rerun with `PLAYWRIGHT_CHROMIUM_PATH` set |
 | `node tools/docs/generate.mjs` / `check.mjs` | PASSED |
 
 ## What an agent may not do here
