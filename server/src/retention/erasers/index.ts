@@ -965,21 +965,32 @@ export const jobCardContactEraser: DataClassEraser = operationalEraser({
 })
 
 /** Removes a customer's booking note from the complaint of the job card the
- *  booking opened (0178 copies it there on the hand-off), keeping the rest of
- *  the complaint — the service booked and anything the workshop wrote — as the
- *  workshop's record of the work.
+ *  booking opened, keeping the service booked and anything the workshop wrote
+ *  as the workshop's record of the work.
  *
  *  The note is free text the customer typed, so it can name a person or carry
  *  a phone number, and neither class may leave it behind: `job_card_contact`
  *  calls this for its own cards, and `appointment_contact` calls it for the
  *  cards its bookings opened, BEFORE it clears `customer_note`, because the
  *  note is how the copy is found. Whichever class comes due first removes the
- *  copy; the other then finds nothing to do. */
+ *  copy; the other then finds nothing to do.
+ *
+ *  Only the copy is removed, recognised by the exact shape the hand-off
+ *  (`POST /appointments/:id/job-card`) writes: the service label, a line
+ *  break, the note — either the whole complaint, or its opening lines with the
+ *  workshop's own text after a further line break. Never a bare substring
+ *  match: the customer chooses the note, and a short one ("brakes") would
+ *  otherwise cut the same word out of the workshop's own wording, or out of a
+ *  complaint the counter wrote in place of the copy. */
 function stripBookingNote(tx: Tx, orgId: string, where: SQL) {
+  const copied = sql`${appointments.serviceLabel} || chr(10) || ${appointments.customerNote}`
   return tx
     .update(jobCards)
     .set({
-      complaint: sql`nullif(rtrim(replace(${jobCards.complaint}, ${appointments.customerNote}, ''), chr(10)), '')`,
+      complaint: sql`case
+        when ${jobCards.complaint} = ${copied} then ${appointments.serviceLabel}
+        else ${appointments.serviceLabel} || substr(${jobCards.complaint}, length(${copied}) + 1)
+      end`,
     })
     .from(appointments)
     .where(
@@ -988,7 +999,8 @@ function stripBookingNote(tx: Tx, orgId: string, where: SQL) {
         eq(appointments.orgId, orgId),
         eq(jobCards.appointmentId, appointments.id),
         sql`${appointments.customerNote} <> ''`,
-        sql`strpos(${jobCards.complaint}, ${appointments.customerNote}) > 0`,
+        sql`(${jobCards.complaint} = ${copied}
+             or left(${jobCards.complaint}, length(${copied}) + 1) = ${copied} || chr(10))`,
         where,
       ),
     )
@@ -1043,8 +1055,7 @@ export const appointmentSeriesContactEraser: DataClassEraser = operationalEraser
   subjectColumn: 'customer_id',
   subject: appointmentSeries.customerId,
   clock: sql`coalesce(${appointmentSeries.endDate}::timestamptz, ${appointmentSeries.scheduledDate}::timestamptz, ${appointmentSeries.createdAt})`,
-  clear: () => ({ customerName: 'Erased customer', vin: null, customerNote: null }),
-  beforeClear: (tx, ids, orgId) => stripBookingNote(tx, orgId, inArray(appointments.id, ids)),
+  clear: () => ({ customerName: 'Erased customer', vin: null }),
 })
 
 /* ── estimate_contact ──────────────────────────────────────────────────────── */

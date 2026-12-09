@@ -49393,7 +49393,7 @@
         "clears a vehicle’s owner and VIN but keeps the plate the job history is filed under",
         "never touches another tenant’s rows, even an identically aged one",
         "clears a call’s contact details but keeps the call-centre’s own record",
-        "clears a booking’s note, and its copy in the job card’s complaint",
+        "clears a booking’s note, and only its exact copy in the job card’s complaint",
         "returns the taxonomy, the counsel notice and the last run",
         "records a policy, and reports it inactive until counsel confirms",
         "re-dates the confirmation when the period changes, and keeps it when it does not",

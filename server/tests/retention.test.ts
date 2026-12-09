@@ -824,63 +824,86 @@ describe('the erasers', () => {
     expect(row.disposition).toBe('answered')
     expect(row.agentName).toBe('Front desk')
   })
-  it('clears a booking’s note, and its copy in the job card’s complaint', async () => {
+  it('clears a booking’s note, and only its exact copy in the job card’s complaint', async () => {
     await withTenant(admin.db, principal(), (tx) => tx.delete(retentionPolicies))
     await givenActivePolicy('appointment_contact', 12, 'anonymise')
 
     /* The note is what the customer typed for the workshop (0178), so it can
      * name a person or carry a phone number; the hand-off copies it under the
-     * service label into the complaint of the card the booking opens. */
-    const note = 'Call my brother Faisal on 0551234567 when it is ready'
-    const appointmentId = ulid()
-    const jobId = ulid()
+     * service label into the complaint of the card the booking opens. Three
+     * cards: the copy as the hand-off wrote it, the copy with the workshop's
+     * own lines after it, and a complaint the counter wrote in place of the
+     * copy whose wording happens to contain a short note. Only the copy goes;
+     * the customer's choice of note must never cut the workshop's words. */
+    const stamp = Date.now().toString().slice(-6)
+    const cases = [
+      {
+        note: 'Call my brother Faisal on 0551234567 when it is ready',
+        complaint: 'Brake inspection\nCall my brother Faisal on 0551234567 when it is ready',
+        kept: 'Brake inspection',
+      },
+      {
+        note: 'Faisal will collect, 0551234567',
+        complaint: 'Brake inspection\nFaisal will collect, 0551234567\nPads worn to 2 mm; brakes replaced',
+        kept: 'Brake inspection\nPads worn to 2 mm; brakes replaced',
+      },
+      {
+        note: 'brakes',
+        complaint: 'Front brakes squeal; brakes pull to the left',
+        kept: 'Front brakes squeal; brakes pull to the left',
+      },
+    ].map((c, i) => ({ ...c, appointmentId: ulid(), jobId: ulid(), code: `NOTE${stamp}${i}` }))
+
     await withTenant(admin.db, principal(), async (tx) => {
-      await tx.insert(appointments).values({
-        id: appointmentId,
-        orgId: SEED.orgId,
-        branchId: SEED.mainBranchId,
-        scheduledDate: '2015-03-01',
-        timeLabel: '09:00',
-        startMinute: 540,
-        durationMins: 60,
-        customerName: 'Huda Al-Qahtani',
-        vehicleLabel: 'Toyota Camry 2019',
-        plate: `NOTE${Date.now().toString().slice(-4)}`,
-        serviceLabel: 'Brake inspection',
-        bay: 'Bay 1',
-        status: 'completed',
-        customerNote: note,
-      })
-      await tx.insert(jobCards).values({
-        id: jobId,
-        orgId: SEED.orgId,
-        branchId: SEED.mainBranchId,
-        code: `NOTE${Date.now().toString().slice(-6)}`,
-        customerName: 'Huda Al-Qahtani',
-        vehicleLabel: 'Toyota Camry 2019',
-        service: 'repair',
-        appointmentId,
-        complaint: `Brake inspection\n${note}`,
-      })
-      await tx.execute(
-        sql`update appointments set created_at = now() - interval '10 years' where id = ${appointmentId}`,
-      )
+      for (const c of cases) {
+        await tx.insert(appointments).values({
+          id: c.appointmentId,
+          orgId: SEED.orgId,
+          branchId: SEED.mainBranchId,
+          scheduledDate: '2015-03-01',
+          timeLabel: '09:00',
+          startMinute: 540,
+          durationMins: 60,
+          customerName: 'Huda Al-Qahtani',
+          vehicleLabel: 'Toyota Camry 2019',
+          plate: c.code.slice(0, 16),
+          serviceLabel: 'Brake inspection',
+          bay: 'Bay 1',
+          status: 'completed',
+          customerNote: c.note,
+        })
+        await tx.insert(jobCards).values({
+          id: c.jobId,
+          orgId: SEED.orgId,
+          branchId: SEED.mainBranchId,
+          code: c.code,
+          customerName: 'Huda Al-Qahtani',
+          vehicleLabel: 'Toyota Camry 2019',
+          service: 'repair',
+          appointmentId: c.appointmentId,
+          complaint: c.complaint,
+        })
+        await tx.execute(
+          sql`update appointments set created_at = now() - interval '10 years' where id = ${c.appointmentId}`,
+        )
+      }
     })
 
     await runRetentionForOrg({ db: appDb.db, principal: principal(), trigger: 'manual' })
 
-    const [booking] = await withTenant(admin.db, principal(), (tx) =>
-      tx.select().from(appointments).where(eq(appointments.id, appointmentId)),
-    )
-    expect(booking.customerName).toBe('Erased customer')
-    expect(booking.customerNote).toBeNull()
-    expect(booking.serviceLabel).toBe('Brake inspection')
+    for (const c of cases) {
+      const [booking] = await withTenant(admin.db, principal(), (tx) =>
+        tx.select().from(appointments).where(eq(appointments.id, c.appointmentId)),
+      )
+      expect(booking.customerName).toBe('Erased customer')
+      expect(booking.customerNote).toBeNull()
+      expect(booking.serviceLabel).toBe('Brake inspection')
 
-    const [job] = await withTenant(admin.db, principal(), (tx) =>
-      tx.select().from(jobCards).where(eq(jobCards.id, jobId)),
-    )
-    /* Kept: the service booked, which is the workshop's record of the work. */
-    expect(job.complaint).toBe('Brake inspection')
+      const [job] = await withTenant(admin.db, principal(), (tx) =>
+        tx.select().from(jobCards).where(eq(jobCards.id, c.jobId)),
+      )
+      expect(job.complaint, c.note).toBe(c.kept)
+    }
   })
 })
 
