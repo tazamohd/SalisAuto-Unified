@@ -62,8 +62,11 @@ describe('purchase orders are now reachable', () => {
     const procurement = read('server/src/routes/procurement.ts')
     expect(procurement).toMatch(/purchase-orders\/:id\/approve/)
     expect(procurement).toMatch(/purchase-orders\/:id\/receive/)
-    expect(procurement).toMatch(/requireApproval/)
-    expect(procurement).toMatch(/requireDifferentApprover/)
+    /* The ceiling and segregation-of-duties checks live in the module's
+     * service since the routes/service/repository split (phase 4e). */
+    const service = read('server/src/modules/procurement/procurement.service.ts')
+    expect(service).toMatch(/requireApproval/)
+    expect(service).toMatch(/requireDifferentApprover/)
     expect(appTs).toMatch(/registerProcurementRoutes/)
   })
 })
