@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1121,
-    "cases": 10794,
+    "cases": 10795,
     "byKind": {
       "INVENTORY_INTEGRITY": 439,
       "ACCESSIBILITY": 22,
       "E2E": 933,
       "FINANCIAL_INTEGRITY": 659,
       "SECURITY": 343,
-      "UNIT_OR_API": 7983,
+      "UNIT_OR_API": 7984,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -49393,6 +49393,7 @@
         "clears a vehicle’s owner and VIN but keeps the plate the job history is filed under",
         "never touches another tenant’s rows, even an identically aged one",
         "clears a call’s contact details but keeps the call-centre’s own record",
+        "clears a booking’s note, and its copy in the job card’s complaint",
         "returns the taxonomy, the counsel notice and the last run",
         "records a policy, and reports it inactive until counsel confirms",
         "re-dates the confirmation when the period changes, and keeps it when it does not",
@@ -49403,7 +49404,7 @@
         "never shows another tenant its policies or runs",
         "runs on demand, and the run is the same work the nightly job does"
       ],
-      "caseCount": 31,
+      "caseCount": 32,
       "touches": [
         {
           "method": "PUT",

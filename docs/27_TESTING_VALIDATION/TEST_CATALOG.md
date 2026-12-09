@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-08
+**Status:** GENERATED · **Sources as of:** 2026-12-09
 
-1121 spec files containing 10794 test cases.
+1121 spec files containing 10795 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 852 | 7983 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 852 | 7984 | Handler behaviour, repository seam, presentation |
 | E2E | 127 | 933 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 60 | 659 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 32 | 439 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 385 | 4965 |
+| server | 385 | 4966 |
 | app | 591 | 4765 |
 | browser | 145 | 1064 |
 
@@ -1089,7 +1089,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/repository-swap.test.ts` | UNIT_OR_API | 6 | owner, technician |
 | `server/tests/retention-coverage.test.ts` | UNIT_OR_API | 7 | customer, technician |
 | `server/tests/retention-employees.test.ts` | UNIT_OR_API | 7 | technician |
-| `server/tests/retention.test.ts` | UNIT_OR_API | 31 | owner, manager, frontdesk, technician, customer |
+| `server/tests/retention.test.ts` | UNIT_OR_API | 32 | owner, manager, frontdesk, technician, customer |
 | `server/tests/rls-gap-tables.test.ts` | UNIT_OR_API | 7 | — |
 | `server/tests/rls-initplan.test.ts` | UNIT_OR_API | 2 | — |
 | `server/tests/role-handoff-audit.test.ts` | UNIT_OR_API | 5 | frontdesk, parts, procurement, owner, qc, manager, advisor |
