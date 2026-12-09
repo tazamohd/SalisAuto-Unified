@@ -171,6 +171,14 @@ export function useJobStage(): JobStageValue {
     if (to === 'inspection' && job?.stage === 'checkin') {
       return can('jobcards', 'c') || can('jobcards', 'e')
     }
+    /* Failing QC is the gate's other outcome, and the route takes `a` for it
+     * the same way it does for passing: `qc -> repair` only, since `estimate
+     * -> repair` is the work starting rather than a judgement on it. The qc
+     * role holds `va`, so without this the inspector could pass a car and not
+     * fail one, and the screen would be right to disable the button. */
+    if (to === 'repair' && job?.stage === 'qc') {
+      return can('jobcards', 'a') || can('jobcards', 'e')
+    }
     return can('jobcards', 'e')
   }
 
