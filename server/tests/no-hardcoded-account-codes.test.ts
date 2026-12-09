@@ -26,6 +26,7 @@ const POSTING_CALLERS = [
   'routes/debit-notes.ts',
   'routes/payables.ts',
   'routes/procurement.ts',
+  'modules/procurement/procurement.service.ts',
   'routes/payroll.ts',
   'routes/insurance-claims.ts',
   'routes/expenses.ts',
