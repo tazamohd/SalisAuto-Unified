@@ -188,7 +188,7 @@ export function UIMessages() {
           {messages.map((m, i) => (
             <div key={i} className={`flex ${m.from === 'staff' ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-[75%] rounded-2xl px-4 py-2.5 ${m.from === 'staff' ? 'bg-salis-blue text-white' : 'border border-border bg-card'}`}>
-                <p className="text-xs font-semibold opacity-80">{m.name}</p>
+                <p className="text-xs font-semibold opacity-90">{m.name}</p>
                 <p className="mt-1 text-sm">{t(m.text)}</p>
                 <p className={`mt-1 text-[10px] ${m.from === 'staff' ? 'opacity-90' : 'text-muted'}`}>{m.time}</p>
               </div>
