@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-09
 
-1089 spec files containing 10676 test cases.
+1089 spec files containing 10680 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,10 +22,10 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 823 | 7873 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 823 | 7876 | Handler behaviour, repository seam, presentation |
 | E2E | 125 | 929 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 59 | 653 | Money arithmetic, VAT, invoice and payment consistency |
-| INVENTORY_INTEGRITY | 32 | 438 | Stock movement, reservation, procurement receipt arithmetic |
+| INVENTORY_INTEGRITY | 32 | 439 | Stock movement, reservation, procurement receipt arithmetic |
 | CONTRACT | 22 | 397 | The shared rule functions both sides depend on |
 | SECURITY | 20 | 346 | Permission grants, tenant isolation, segregation of duties, session handling |
 | ACCESSIBILITY | 5 | 22 | Axe sweeps, ratcheted per route and viewport |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 375 | 4923 |
-| app | 571 | 4693 |
+| server | 375 | 4926 |
+| app | 571 | 4694 |
 | browser | 143 | 1060 |
 
 ## Suites
@@ -532,7 +532,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-job-cards.test.tsx` | UNIT_OR_API | 8 | owner, technician |
 | `app/tests/component/workshop-job-detail.test.tsx` | UNIT_OR_API | 6 | owner, technician, parts |
 | `app/tests/component/workshop-list-paging.test.tsx` | UNIT_OR_API | 3 | technician, advisor, manager |
-| `app/tests/component/workshop-live-wiring.test.tsx` | UNIT_OR_API | 25 | owner, manager, technician, customer |
+| `app/tests/component/workshop-live-wiring.test.tsx` | UNIT_OR_API | 26 | owner, manager, technician, customer |
 | `app/tests/component/workshop-obd-bridge.test.tsx` | UNIT_OR_API | 4 | technician |
 | `app/tests/component/workshop-obd.test.tsx` | UNIT_OR_API | 5 | technician |
 | `app/tests/component/workshop-schedule.test.tsx` | UNIT_OR_API | 13 | owner, technician |
@@ -855,7 +855,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/customer-approval-flow.test.ts` | UNIT_OR_API | 2 | test, advisor |
 | `server/tests/customer-fleet-link-regression.test.ts` | UNIT_OR_API | 4 | manager, frontdesk |
 | `server/tests/customer-notification-preferences.test.ts` | UNIT_OR_API | 13 | manager, owner, customer, advisor |
-| `server/tests/customer-pin-passkey.test.ts` | UNIT_OR_API | 35 | customer, advisor, owner, manager |
+| `server/tests/customer-pin-passkey.test.ts` | UNIT_OR_API | 37 | customer, advisor, owner, manager |
 | `server/tests/customer-registration.test.ts` | UNIT_OR_API | 16 | customer, owner |
 | `server/tests/customer-segments.test.ts` | UNIT_OR_API | 13 | owner, manager, advisor, technician, frontdesk, accountant, parts |
 | `server/tests/customer-self-profile.test.ts` | UNIT_OR_API | 9 | customer, owner |
@@ -930,7 +930,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/insurance-loans.test.ts` | UNIT_OR_API | 14 | accountant, technician, owner |
 | `server/tests/integration-center.test.ts` | UNIT_OR_API | 19 | owner, superadmin, technician, customer, supplier, advisor |
 | `server/tests/integration-status-honesty.test.ts` | UNIT_OR_API | 9 | — |
-| `server/tests/inventory-enforcement.test.ts` | INVENTORY_INTEGRITY | 21 | owner, parts, supplier |
+| `server/tests/inventory-enforcement.test.ts` | INVENTORY_INTEGRITY | 22 | owner, parts, supplier |
 | `server/tests/inventory-stock-writes.test.ts` | INVENTORY_INTEGRITY | 17 | owner, parts, advisor, accountant |
 | `server/tests/inventory-valuation.test.ts` | INVENTORY_INTEGRITY | 15 | owner, advisor, parts, hr, callcenter |
 | `server/tests/invoice-moves.test.ts` | FINANCIAL_INTEGRITY | 8 | owner, accountant, advisor |

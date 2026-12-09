@@ -7,7 +7,7 @@
 | Owner | 19 Arabic & RTL (facts) / 24 Documentation (structure) |
 | Source of truth | `app/scripts/check-i18n.mjs`, `app/scripts/audit-arabic.mjs`, `app/scripts/check-logical-css.mjs`, `app/src/data/generated/ar.ts`, `app/src/lib/format.ts` |
 | Generated | No |
-| Last verified | 2026-09-24 — every product route clean in Arabic, desktop and 390px, all 15 roles |
+| Last verified | 2026-12-09 — all 471 registry routes clean in both directions, desktop and 390px, role owner; 2026-09-24 — all 15 roles in Arabic |
 
 Related: [Design System](components.md) · [Accessibility audit (archived)](99_ARCHIVE/A11Y_AUDIT.md) · [Handoff I18N spec](../project/handoff/I18N.md)
 
@@ -184,6 +184,7 @@ cd app && npm run build && npx vite preview --port 4173 &
 npm run audit-arabic                     # 1440px, owner
 npm run audit-arabic -- --mobile         # 390px card layouts
 npm run audit-arabic -- --role customer  # any of the 15 roles
+npm run audit-arabic -- --lang en        # the reverse: Arabic on an English page
 ```
 
 CI runs desktop and mobile. Exempt, because translating it would be wrong:
@@ -193,6 +194,27 @@ companies, catalogue parts, user-written text), identifiers, and data shapes
 `app/scripts/arabic-audit-allow.json`, grouped with a reason each; the shapes
 in `app/scripts/lib/arabic-exempt.mjs`, which `check-i18n` shares so both gates
 mean the same thing by "fully Arabic". UI copy never goes in the allowlist.
+
+### The reverse direction, and text that is foreign on purpose
+
+`--lang en` asks the same question backwards: what Arabic is on an *English*
+page? A hardcoded Arabic literal reads to an English reader exactly as a
+hardcoded English one reads to an Arabic reader, so each counts as a leak of
+the script the reader did not ask for.
+
+Some text is foreign deliberately and must stay so. A language switcher names
+the language it switches **to**, in that language — «عربي» on the English page.
+A picker offering both names each in its own. The platform page prints each
+domain's Arabic name under its English one. A Hijri date is Arabic in either
+session (MASTER §9). Such text declares itself with `lang` on the element that
+carries it: `lang="ar"` for a fixed string, `lang={rtl ? 'en' : 'ar'}` where the
+label follows the session. That is both what the audit exempts and what a screen
+reader needs in order to pronounce it. `dir` is not a declaration — it says
+which way the text runs, not which language it is in, so `dir="rtl"` alone
+leaves Arabic undeclared.
+
+CI gates the Arabic direction only, so run the reverse by hand after touching a
+language switcher, a bilingual pairing or a date.
 
 Identifiers inside prose — a collection or endpoint named in a gap notice — go
 through `EndpointRef`, which keeps the path Latin and `translate="no"` and

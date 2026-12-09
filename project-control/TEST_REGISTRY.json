@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1089,
-    "cases": 10676,
+    "cases": 10680,
     "byKind": {
-      "INVENTORY_INTEGRITY": 438,
+      "INVENTORY_INTEGRITY": 439,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 346,
-      "UNIT_OR_API": 7873,
+      "UNIT_OR_API": 7876,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -16022,6 +16022,7 @@
         "shows the per-device DTC readings from diagnostics.readings",
         "handles the SMS 503 as the honest not-connected state",
         "completes the sign-off when the code verifies",
+        "keeps the confirmation after the refetch shows the estimate signed",
         "a wrong code keeps the input and says how many attempts remain",
         "an expired challenge says so and offers a new code",
         "keeps Verify and sign disabled for a code shorter than the server accepts",
@@ -16034,7 +16035,7 @@
         "treats an id the server does not have as no estimate at all",
         "still offers the signature step when the details failed to load for another reason"
       ],
-      "caseCount": 25,
+      "caseCount": 26,
       "touches": [
         {
           "method": null,
@@ -31830,7 +31831,8 @@
         "the trusted-device list",
         "the PIN lockout",
         "a customer passkey",
-        "sign-up"
+        "sign-up",
+        "the credential-change code"
       ],
       "cases": [
         "is for customers only",
@@ -31867,9 +31869,11 @@
         "opens the session on request, without a PIN",
         "answers exactly as before without either flag",
         "refuses a trivial PIN at sign-up before the code is checked",
-        "stores no PIN when the code is wrong"
+        "stores no PIN when the code is wrong",
+        "goes to the verified sign-in number, not the profile number the session just changed",
+        "is refused with no_phone to an account that has no sign-in number, for a PIN and for a passkey"
       ],
-      "caseCount": 35,
+      "caseCount": 37,
       "touches": [
         {
           "method": null,
@@ -31985,6 +31989,11 @@
           "method": "POST",
           "path": "/public/customers/verify-otp",
           "norm": "public/customers/verify-otp"
+        },
+        {
+          "method": "PATCH",
+          "path": "/portal/customer/profile",
+          "norm": "portal/customer/profile"
         }
       ],
       "touchesRoles": [
@@ -36773,6 +36782,7 @@
         "refuses a movement with no Idempotency-Key with 400, applying nothing",
         "replays the same key instead of booking the receipt twice",
         "writes the paired credit row in the same transaction, sharing a transferId",
+        "orders a transfer’s legs by when they were written, not by chance",
         "requires toBranchId on a transfer",
         "refuses a destination branch that does not exist in this organization",
         "refuses a transfer to the branch the stock is already at",
@@ -36792,7 +36802,7 @@
         "cannot be grown from here: creating a branch is refused even to the owner",
         "is hidden from external roles"
       ],
-      "caseCount": 21,
+      "caseCount": 22,
       "touches": [
         {
           "method": "POST",
