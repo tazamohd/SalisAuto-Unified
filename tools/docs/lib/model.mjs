@@ -197,6 +197,48 @@ function screenWiring(screens) {
  * a claim that cannot be shown to hold is not a claim. */
 export { CAPABILITIES, capabilityOfEndpoint, capabilityOfScreen }
 
+/** How a screen is wired, in the words the registry uses.
+ *
+ *  The registry already separates a screen that renders business rows from
+ *  fixtures (MOCK_ONLY) from one that reads no collection by design
+ *  (CONTENT_ONLY), from a reference surface (REFERENCE_ONLY) and from one
+ *  waiting on an external service (EXTERNAL_DEPENDENCY). A generator that
+ *  printed "mock" for every screen that is not data-backed called the 28
+ *  design-system reference surfaces mocks, which is the opposite of what the
+ *  registry says about them: they are reference material, not unwired
+ *  product screens.
+ *
+ *  This is the one place that reads those flags, so a domain document and
+ *  the capability rollup cannot drift apart. */
+export function screenWiringLabel(screen) {
+  if (screen.dataBacked) return 'data-backed'
+  const flags = screen.flags ?? []
+  if (screen.category === 'REFERENCE_ONLY') return 'reference only'
+  if (screen.category === 'EXTERNAL_DEPENDENCY') return 'external dependency'
+  if (flags.includes('CONTENT_ONLY')) return 'content only'
+  if (flags.includes('MOCK_ONLY')) return 'mock'
+  if (flags.includes('NO_BACKEND')) return 'no backend'
+  if (flags.includes('PLACEHOLDER')) return 'placeholder'
+  return 'not wired'
+}
+
+/** The screens in a domain that are unwired for a reason someone can act on.
+ *
+ *  A reference surface and a content-only page read no collection by design,
+ *  so listing them as outstanding work would be wrong in the same way
+ *  "connect the remaining 0" was. Only MOCK_ONLY and NO_BACKEND name a
+ *  screen that is meant to read the API and does not yet. */
+export function screensAwaitingData(screens) {
+  const flagsOf = (screen) => screen.flags ?? []
+  return screens.filter(
+    (screen) =>
+      !screen.dataBacked &&
+      screen.category !== 'REFERENCE_ONLY' &&
+      screen.category !== 'EXTERNAL_DEPENDENCY' &&
+      !flagsOf(screen).includes('CONTENT_ONLY') &&
+      !flagsOf(screen).includes('PLACEHOLDER'),
+  )
+}
 export function buildModel() {
   const { entities, unparsed } = extractEntities()
   const relationships = extractRelationships(entities)

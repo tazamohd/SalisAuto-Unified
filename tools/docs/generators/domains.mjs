@@ -11,6 +11,7 @@
 import { join } from 'node:path'
 import { P } from '../lib/paths.mjs'
 import { banner, mermaid, mid, table, write } from '../lib/write.mjs'
+import { screenWiringLabel, screensAwaitingData } from '../lib/model.mjs'
 import { DOMAIN_TABLES } from './data.mjs'
 
 const SOURCES = [
@@ -204,12 +205,12 @@ export function generateDomains(model) {
       '',
       screens.length
         ? table(
-            ['Screen', 'Route', 'Surface', 'Data-backed', 'Loading', 'Error', 'Empty', 'Arabic', 'e2e'],
+            ['Screen', 'Route', 'Surface', 'Wiring', 'Loading', 'Error', 'Empty', 'Arabic', 'e2e'],
             screens.map((s) => [
               s.screenId,
               `\`${s.route}\``,
               s.surface,
-              s.dataBacked ? 'yes' : '**mock**',
+              screenWiringLabel(s),
               s.loadingState === 'MISSING' ? '' : 'yes',
               s.errorState === 'MISSING' ? '' : 'yes',
               s.emptyState === 'MISSING' ? '' : 'yes',
@@ -261,8 +262,19 @@ export function generateDomains(model) {
       'One document per domain, all to the same standard: purpose, actors and their data scopes, entities and relationships, API surface, business rules, lifecycles, screens, and the gaps. Derived from the registries, so a domain document cannot quietly fall behind the code it describes.',
       '',
       table(
-        ['Domain', 'Document', 'Screens', 'Endpoints', 'Entities', 'Data-backed screens'],
-        model.capabilities.map((c) => [c.name, `[${c.id}](${c.id.replace('CAP-', '')}.md)`, c.screenCount, c.endpointCount, c.entities.length, `${c.dataBackedScreens} of ${c.screenCount}`]),
+        ['Domain', 'Document', 'Screens', 'Endpoints', 'Entities', 'Data-backed screens', 'Wiring of the rest'],
+        model.capabilities.map((c) => {
+          const owned = model.screens.filter((s) => c.screens.includes(s.screenId))
+          return [
+            c.name,
+            `[${c.id}](${c.id.replace('CAP-', '')}.md)`,
+            c.screenCount,
+            c.endpointCount,
+            c.entities.length,
+            `${c.dataBackedScreens} of ${c.screenCount}`,
+            wiringBreakdown(owned),
+          ]
+        }),
       ),
       '',
     ].join('\n'),
@@ -271,10 +283,28 @@ export function generateDomains(model) {
   return { domains: written.length }
 }
 
+/** How a domain's unwired screens are wired, in one phrase.
+ *
+ *  A domain of reference surfaces has nothing left to wire, and saying so
+ *  is the honest answer: the index would otherwise print "0 of 28" in the
+ *  data-backed column for a domain that reads no collection on purpose, and
+ *  read it as outstanding work. */
+function wiringBreakdown(screens) {
+  if (!screens.length) return '—'
+  const groups = new Map()
+  for (const screen of screens) {
+    const label = screenWiringLabel(screen)
+    groups.set(label, (groups.get(label) ?? 0) + 1)
+  }
+  return [...groups.entries()]
+    .map(([label, count]) => `${count} ${label}`)
+    .join(', ')
+}
+
 function gapsFor(capability, { endpoints, screens, entities, rules, machines, relationships }) {
   const gaps = []
-  const mock = screens.filter((s) => !s.dataBacked).length
-  if (mock) gaps.push(`- **${mock} of ${screens.length} screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.`)
+  const mock = screensAwaitingData(screens)
+  if (mock.length) gaps.push(`- **${mock.length} of ${screens.length} screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.`)
   const untested = endpoints.filter((e) => !(e.tests ?? []).length).length
   if (untested) gaps.push(`- **${untested} of ${endpoints.length} endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.`)
   const undeclared = machines.filter((m) => !m.transitionsDeclared)
@@ -282,8 +312,17 @@ function gapsFor(capability, { endpoints, screens, entities, rules, machines, re
   const inferred = relationships.filter((r) => r.enforcement !== 'DECLARED').length
   if (inferred) gaps.push(`- **${inferred} of ${relationships.length} relationships have no foreign key.** Integrity depends on application code; nothing cascades.`)
   if (!rules.length && endpoints.length) gaps.push('- **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.')
-  const noStates = screens.filter((s) => s.loadingState === 'MISSING' && s.errorState === 'MISSING').length
-  if (noStates) gaps.push(`- **${noStates} screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.`)
+  const noError = screens.filter((s) => s.errorState === 'MISSING')
+  const noLoading = screens.filter((s) => s.loadingState === 'MISSING')
+  if (noError.length) {
+    const owed = noError.filter((s) => mock.includes(s)).length
+    gaps.push(
+      `- **${noError.length} of ${screens.length} screens declare no error state**` +
+        (noLoading.length ? `, and ${noLoading.length} declare no loading state` : '') +
+        '. Acceptable for a static reference screen; a defect for one that fetches.' +
+        (owed ? ` **${owed} of them are screens that are meant to read the API.**` : ''),
+    )
+  }
   const noRls = entities.filter((e) => e.tenantScoped && !e.rlsEnabled)
   if (noRls.length) gaps.push(`- **${noRls.length} tenant-scoped table(s) have no row-level-security policy**: ${noRls.map((e) => `\`${e.table}\``).join(', ')}. This is a tenant-isolation gap.`)
   return gaps.length ? gaps.join('\n') : '_None identified by the generated checks. That is not the same as none existing — the checks look for absent tests, absent states, unguarded lifecycles and unenforced integrity, and cannot see a rule that was never written down._'

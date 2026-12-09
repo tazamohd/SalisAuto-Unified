@@ -2893,6 +2893,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Action Legend": "مفتاح الإجراءات",
   "Customer App": "تطبيق العميل",
   "Public Portal": "البوابة العامة",
+  // The tile that opens the shared dialog in the six modal galleries.
+  "Open dialog": "فتح النافذة",
 
   // ── NS7 UI-state raises (loading/empty on data-backed screens) ──
   "Built-in and custom template versions appear here.": "تظهر إصدارات القوالب المدمجة والمخصصة هنا.",
