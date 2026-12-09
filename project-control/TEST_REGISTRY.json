@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1123,
-    "cases": 10802,
+    "suites": 1124,
+    "cases": 10807,
     "byKind": {
       "INVENTORY_INTEGRITY": 440,
       "ACCESSIBILITY": 22,
       "E2E": 935,
       "FINANCIAL_INTEGRITY": 659,
       "SECURITY": 343,
-      "UNIT_OR_API": 7988,
+      "UNIT_OR_API": 7993,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -45211,6 +45211,28 @@
         "procurement",
         "manager",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PRODUCTION-MOCK-REFUSAL-TEST-TS",
+      "file": "server/tests/production-mock-refusal.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "production refuses mock provider transports",
+        "production refuses development OTP transports"
+      ],
+      "cases": [
+        "refuses ${name}=mock in production and accepts it outside production",
+        "names every mocked switch at once",
+        "boots in production with every switch left unconfigured",
+        "refuses OTP_TRANSPORT=${transport} in production and accepts it in test",
+        "accepts live and unconfigured in production"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "test"
       ]
     },
     {

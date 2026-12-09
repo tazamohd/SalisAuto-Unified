@@ -353,6 +353,24 @@ export function zatcaBaseUrl(config: Pick<IntegrationConfig, 'ZATCA_MODE' | 'ZAT
   return FATOORA_BASE[config.ZATCA_MODE]
 }
 
+/** Every provider switch whose `mock` value fabricates an outcome, named as
+ *  `VAR=mock` for the boot error. Exported for the test that pins the list. */
+export function productionMockSwitches(value: z.infer<typeof schema>): string[] {
+  const switches: ReadonlyArray<[string, string]> = [
+    ['PAYMENT_GATEWAY', value.PAYMENT_GATEWAY],
+    ['PAYMENT_TOKENISER_TRANSPORT', value.PAYMENT_TOKENISER_TRANSPORT],
+    ['MESSAGING_TRANSPORT', value.MESSAGING_TRANSPORT],
+    ['EMAIL_TRANSPORT', value.EMAIL_TRANSPORT],
+    ['PUSH_TRANSPORT', value.PUSH_TRANSPORT],
+    ['OBD_TRANSPORT', value.OBD_TRANSPORT],
+    ['VIN_SERVICE_TRANSPORT', value.VIN_SERVICE_TRANSPORT],
+    ['TECDOC_TRANSPORT', value.TECDOC_TRANSPORT],
+    ['VISION_QC_TRANSPORT', value.VISION_QC_TRANSPORT],
+    ['ZATCA_MODE', value.ZATCA_MODE],
+  ]
+  return switches.filter(([, mode]) => mode === 'mock').map(([name]) => `${name}=mock`)
+}
+
 export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): IntegrationConfig {
   const parsed = schema.safeParse(source)
   if (!parsed.success) {
@@ -360,6 +378,20 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
     throw new Error(`Invalid integration environment: ${detail}`)
   }
   const value = parsed.data
+  /* A mock transport answers as if the provider had acted: the card gateway's
+   * mock settles an invoice into the books, the mail and push mocks report
+   * "delivered", the ZATCA mock clears invoices against a local fake. Each is a
+   * development and test seam, so production refuses to boot on one rather than
+   * serve a customer a result no provider produced. */
+  if (source.NODE_ENV === 'production') {
+    const mocked = productionMockSwitches(value)
+    if (mocked.length > 0) {
+      throw new Error(
+        `Invalid integration environment: ${mocked.join(', ')} ${mocked.length === 1 ? 'is' : 'are'} refused in production, ` +
+          "since a mock answers for a provider that never acted. Use the real provider or leave it unconfigured, which refuses with 503.",
+      )
+    }
+  }
   /* The public origin is the base an emailed link is built from, so it must be
    * an absolute URL with no query or fragment of its own. The structural rules
    * hold everywhere; https and a reachable host are production's. */

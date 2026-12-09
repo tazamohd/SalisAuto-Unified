@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-09
 
-1123 spec files containing 10802 test cases.
+1124 spec files containing 10807 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 852 | 7988 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 853 | 7993 | Handler behaviour, repository seam, presentation |
 | E2E | 128 | 935 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 60 | 659 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 33 | 440 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 385 | 4967 |
+| server | 386 | 4972 |
 | app | 592 | 4769 |
 | browser | 146 | 1066 |
 
@@ -1057,6 +1057,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/procurement-receive-regression.test.ts` | INVENTORY_INTEGRITY | 1 | owner, procurement |
 | `server/tests/procurement-writes.test.ts` | INVENTORY_INTEGRITY | 20 | procurement, owner, accountant, parts |
 | `server/tests/procurement.test.ts` | INVENTORY_INTEGRITY | 11 | owner, procurement, manager, technician |
+| `server/tests/production-mock-refusal.test.ts` | UNIT_OR_API | 5 | test |
 | `server/tests/promotions.test.ts` | UNIT_OR_API | 29 | owner, advisor, accountant, technician, customer |
 | `server/tests/proof-actions-1.test.ts` | UNIT_OR_API | 16 | qc |
 | `server/tests/proof-actions-2.test.ts` | UNIT_OR_API | 22 | — |

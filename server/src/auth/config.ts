@@ -140,6 +140,15 @@ export function loadAuthConfig(source: NodeJS.ProcessEnv = process.env): AuthCon
     throw new Error(`Invalid authentication environment: ${detail}`)
   }
   const value = parsed.data
+  /* `log` writes each one-time code to the server log and `memory` keeps it for
+   * the test suite; both report the code as sent. In production that is a
+   * sign-in gate anyone with log access walks through, so boot refuses. */
+  if (source.NODE_ENV === 'production' && (value.OTP_TRANSPORT === 'log' || value.OTP_TRANSPORT === 'memory')) {
+    throw new Error(
+      `Invalid authentication environment: OTP_TRANSPORT=${value.OTP_TRANSPORT} is a development transport and is refused in production. ` +
+        'Use OTP_TRANSPORT=live with a configured provider, or leave it unconfigured, which refuses with 503.',
+    )
+  }
   if (value.AUTH_ENCRYPTION_KEY && !validKey(value.AUTH_ENCRYPTION_KEY)) {
     /* A malformed key is refused at boot rather than read as "unconfigured":
      * someone meant to turn second factors on. */
