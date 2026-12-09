@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-09
 
-1106 spec files containing 10760 test cases.
+1107 spec files containing 10764 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 834 | 7934 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 835 | 7938 | Handler behaviour, repository seam, presentation |
 | E2E | 130 | 946 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 59 | 653 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 33 | 447 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 381 | 4950 |
-| app | 577 | 4733 |
+| app | 578 | 4737 |
 | browser | 148 | 1077 |
 
 ## Suites
@@ -766,6 +766,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/workshop-next-step.test.tsx` | UNIT_OR_API | 3 | qc, manager |
 | `app/tests/workshop-qc-recorded.test.tsx` | UNIT_OR_API | 7 | qc |
 | `app/tests/workshop-reception-check-in.test.tsx` | UNIT_OR_API | 3 | manager, technician |
+| `app/tests/workshop-stage-gate-targets.test.tsx` | UNIT_OR_API | 4 | qc, technician, advisor |
 | `app/tests/workshop-stage-vocabulary.test.ts` | UNIT_OR_API | 3 | — |
 | `app/tests/workshop-vehicle-history.test.tsx` | UNIT_OR_API | 2 | manager |
 | `server/tests/access-policy-failure.test.ts` | UNIT_OR_API | 9 | accountant, owner |

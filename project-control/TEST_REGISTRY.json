@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1106,
-    "cases": 10760,
+    "suites": 1107,
+    "cases": 10764,
     "byKind": {
       "INVENTORY_INTEGRITY": 447,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7934,
+      "UNIT_OR_API": 7938,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -24132,6 +24132,39 @@
       "touchesRoles": [
         "manager",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-WORKSHOP-STAGE-GATE-TARGETS-TEST-TSX",
+      "file": "app/tests/workshop-stage-gate-targets.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "a stage action is gated by its own target"
+      ],
+      "cases": [
+        "offers «Return to Repair» to the technician the server accepts for it",
+        "still withholds the QC approval from the technician, who holds no `a`",
+        "still lets the advisor complete a delivery on a card sitting at delivery",
+        "still offers «Complete Delivery» once payment and the sign-off have closed the card"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-qc",
+          "norm": "workshop-qc"
+        },
+        {
+          "method": null,
+          "path": "/workshop-delivery",
+          "norm": "workshop-delivery"
+        }
+      ],
+      "touchesRoles": [
+        "qc",
+        "technician",
+        "advisor"
       ]
     },
     {
