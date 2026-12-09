@@ -99,7 +99,6 @@ const TECH_NAME = 'Roster Only Tech'
 let techId: string
 let jobId: string
 let jobCode: string
-let emptyJobId: string
 let neighbourJobId: string
 let neighbourTechId: string
 
@@ -108,7 +107,7 @@ beforeAll(async () => {
   techId = await insertTech(SEED.orgId, SEED.mainBranchId, TECH_NAME)
   jobCode = 'TEC-1'
   jobId = await insertJob(SEED.orgId, SEED.mainBranchId, jobCode, techId)
-  emptyJobId = await insertJob(SEED.orgId, SEED.mainBranchId, 'TEC-2', null)
+  await insertJob(SEED.orgId, SEED.mainBranchId, 'TEC-2', null)
   neighbourTechId = await insertTech(SEED.otherOrgId, SEED.otherBranchId, 'Neighbour Tech')
   neighbourJobId = await insertJob(SEED.otherOrgId, SEED.otherBranchId, 'TEC-N', neighbourTechId)
 }, 120_000)
@@ -158,7 +157,7 @@ describe('a job card names the technician working on it', () => {
 
   it('drops the name when the technician is removed', async () => {
     const goneTechId = await insertTech(SEED.orgId, SEED.mainBranchId, 'Removed Tech')
-    const goneJobId = await insertJob(SEED.orgId, SEED.mainBranchId, 'TEC-3', goneTechId)
+    await insertJob(SEED.orgId, SEED.mainBranchId, 'TEC-3', goneTechId)
     const before = await readJob('accountant', 'TEC-3')
     expect(before.assignedTechName).toBe('Removed Tech')
 
@@ -167,7 +166,6 @@ describe('a job card names the technician working on it', () => {
     const after = await readJob('accountant', 'TEC-3')
     expect(after.assignedTechId).toBe(goneTechId)
     expect(after.assignedTechName).toBeNull()
-    expect(goneJobId).toBeTruthy()
   })
 
   it("does not carry another organization's technician name", async () => {

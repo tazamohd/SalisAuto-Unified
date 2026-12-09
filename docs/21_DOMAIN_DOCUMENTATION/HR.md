@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-04
 
 ## Purpose and scope
 
@@ -150,7 +150,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/staff-schedules/bulk-delete` | technicians:? | generated | — | 1 |
 | POST | `/api/v1/staff-schedules/bulk-update` | technicians:? | generated | — | 1 |
 | GET | `/api/v1/staff-schedules/export` | technicians:? | generated | — | 2 |
-| GET | `/api/v1/technicians` | technicians:? | generated | — | 8 |
+| GET | `/api/v1/technicians` | technicians:? | generated | — | 9 |
 | GET | `/api/v1/technicians/:id` | technicians:? | generated | — | 2 |
 | GET | `/api/v1/technicians/:id/history` | technicians:v | explicit | — | 1 |
 | GET | `/api/v1/technicians/export` | technicians:? | generated | — | 2 |

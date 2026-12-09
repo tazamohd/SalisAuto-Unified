@@ -300,7 +300,11 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       expect(invoiceRes.status(), `read invoice ${invoiceCode}`).toBe(200)
       const invoice = (await invoiceRes.json()) as { totalHalalas: number; status: string }
       expect(invoice.totalHalalas).toBe(98_900)
-      expect(invoice.status).toBe('issued')
+      /* The invoice's own lifecycle names the issued-but-unpaid state
+       * `unpaid` — `draft → unpaid` is the issue transition, and `unpaid` is
+       * what a payment moves on from. There is no `issued` status in the
+       * invoice domain; the assertion used to name one. */
+      expect(invoice.status).toBe('unpaid')
 
       /* ---- Payment, in full, at the invoice's own desk. */
       await accountant.getByRole('button', { name: 'Record payment' }).click()

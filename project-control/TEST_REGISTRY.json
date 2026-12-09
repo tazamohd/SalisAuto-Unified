@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1085,
-    "cases": 10604,
+    "suites": 1088,
+    "cases": 10615,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 929,
-      "FINANCIAL_INTEGRITY": 653,
+      "FINANCIAL_INTEGRITY": 654,
       "SECURITY": 343,
-      "UNIT_OR_API": 7804,
+      "UNIT_OR_API": 7814,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -1355,6 +1355,30 @@
       "touchesRoles": [
         "frontdesk"
       ]
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-ACCOUNTANT-INVOICE-FROM-CARD-SPEC-TS",
+      "file": "app/e2e/live/accountant-invoice-from-card.spec.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "the accountant sees who is on the card and can raise its invoice"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-E2E-LIVE-CUSTOMER-PERSISTENCE-SPEC-TS",
@@ -11556,6 +11580,24 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-JOB-CARD-TECHNICIAN-NAME-TEST-TSX",
+      "file": "app/tests/component/job-card-technician-name.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the job card names its technician without the roster"
+      ],
+      "cases": [
+        "shows the name the card carries, for a role that holds no roster grant",
+        "says nobody is on a card that carries no name"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-JOURNAL-ENTRY-SEARCH-TEST-TSX",
       "file": "app/tests/component/journal-entry-search.test.tsx",
       "kind": "UNIT_OR_API",
@@ -15773,6 +15815,8 @@
         "shows the six-stage rail with the record’s own stage marked",
         "says the job card is not invoiced instead of showing a total it never got",
         "offers a route back when the id matches no record",
+        "offers the accountant a way to raise the invoice from this card",
+        "withholds that action from a role the server would refuse",
         "redacts the customer’s contact line for a role that may not see it",
         "keeps the job code and the plate pinned LTR under an RTL page",
         "titles the panels in both languages, Arabic leading an RTL session",
@@ -15781,7 +15825,7 @@
         "shows the server’s live estimate in the Est. Completion cell",
         "says the work is paused instead of a time the server has withdrawn"
       ],
-      "caseCount": 11,
+      "caseCount": 13,
       "touches": [
         {
           "method": null,
@@ -15795,6 +15839,7 @@
         }
       ],
       "touchesRoles": [
+        "accountant",
         "technician",
         "owner"
       ]
@@ -37121,6 +37166,44 @@
         "accountant",
         "frontdesk",
         "hr"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOB-CARD-ASSIGNED-TECH-NAME-TEST-TS",
+      "file": "server/tests/job-card-assigned-tech-name.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a job card names the technician working on it"
+      ],
+      "cases": [
+        "carries the technician name to a role that holds no roster grant",
+        "still refuses that role the technician roster",
+        "names the technician on the list as well as the detail",
+        "says nothing on a card with nobody on it",
+        "drops the name when the technician is removed",
+        "does not carry another organization's technician name"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs/${ref}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/technicians",
+          "norm": "technicians"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        }
+      ],
+      "touchesRoles": [
+        "accountant"
       ]
     },
     {
