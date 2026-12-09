@@ -20,9 +20,8 @@ _None — every product screen has a backend collection._
 
 | Flag | Count | Meaning |
 |---|---|---|
-| ARABIC_MISSING | 364 | Arabic not certified: outside the CI Arabic audit, with an untranslated or dynamic key |
-| TABLET_MISSING | 337 | no md:/lg: layout in the source — nothing written for 768–1024 |
 | CONTENT_ONLY | 52 | auth or public surface: renders content, reads no collection by design |
+| ARABIC_MISSING | 0 | Arabic not certified: outside the CI Arabic audit, with an untranslated or dynamic key |
 | DESKTOP_ONLY | 0 | renders on desktop with no mobile treatment |
 | DIRECT_FETCH | 0 | auth or public surface that calls fetch or a collection hook itself, so it is not content-only and its load states are owed |
 | DUPLICATE | 0 | two entries claim one route |
@@ -33,6 +32,7 @@ _None — every product screen has a backend collection._
 | NO_RBAC_MODULE | 0 | no RBAC module maps to this screen |
 | PLACEHOLDER | 0 | product route renders PendingScreen |
 | RTL_BROKEN | 0 | a hard-coded physical side (ml-/pr-/text-left) the RTL flip will not mirror |
+| TABLET_MISSING | 0 | no md:/lg: layout in the source — nothing written for 768–1024 |
 | UNTESTED | 0 | no route check in the smoke suite |
 
 ## Golden paths

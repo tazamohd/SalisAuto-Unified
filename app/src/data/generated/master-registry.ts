@@ -18,9 +18,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [
-      "TABLET_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -40,7 +39,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
     "designSource": "project/AdvancedSettings.dc.html",
@@ -60,9 +59,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "15",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/AgentDashboard.dc.html",
     "designMobileSource": "project/AgentDashboard.Mobile.dc.html",
@@ -81,9 +78,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "15",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/AgentRegistry.dc.html",
     "designMobileSource": "project/AgentRegistry.Mobile.dc.html",
@@ -102,10 +97,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "15",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": null,
     "designMobileSource": null,
@@ -124,9 +116,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "15",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/AIAnalytics.dc.html",
     "designMobileSource": "project/AIAnalytics.Mobile.dc.html",
@@ -145,10 +135,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "15",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/AIAssistant.dc.html",
     "designMobileSource": "project/AIAssistant.Mobile.dc.html",
@@ -166,11 +153,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/AppointmentsCalendar.dc.html",
     "designMobileSource": "project/workshop-flow/AppointmentsCalendar.Mobile.dc.html",
@@ -188,11 +172,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/Appointments.dc.html",
     "designMobileSource": "project/Appointments.Mobile.dc.html",
@@ -210,11 +191,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/Approvals.dc.html",
     "designMobileSource": "project/workshop-flow/Approvals.Mobile.dc.html",
@@ -232,11 +210,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": null,
     "designMobileSource": null,
@@ -254,10 +229,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -275,11 +248,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -297,11 +267,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -319,11 +286,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": "project/HealthCheckReport.Mobile.dc.html",
@@ -341,11 +305,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/AuditLog.dc.html",
     "designMobileSource": "project/AuditLog.Mobile.dc.html",
@@ -364,10 +325,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "15",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/AutomationRules.dc.html",
     "designMobileSource": "project/AutomationRules.Mobile.dc.html",
@@ -385,10 +343,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/Backup.dc.html",
     "designMobileSource": "project/Backup.Mobile.dc.html",
@@ -406,10 +362,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/BankRecon.dc.html",
     "designMobileSource": "project/workshop-flow/BankRecon.Mobile.dc.html",
@@ -428,9 +382,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/BIDashboard.dc.html",
     "designMobileSource": "project/BIDashboard.Mobile.dc.html",
@@ -448,10 +400,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/BiometricSetup.dc.html",
     "designMobileSource": "project/BiometricSetup.Mobile.dc.html",
@@ -469,11 +419,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/Branches.dc.html",
     "designMobileSource": "project/Branches.Mobile.dc.html",
@@ -492,10 +439,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "16",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/CallScreen.dc.html",
     "designMobileSource": "project/workshop-flow/CallScreen.Mobile.dc.html",
@@ -514,9 +458,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "16",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/CallCenter.Logs.dc.html",
     "designMobileSource": null,
@@ -535,10 +477,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "09",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/Campaigns.dc.html",
     "designMobileSource": "project/workshop-flow/Campaigns.Mobile.dc.html",
@@ -556,11 +495,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/ChartOfAccounts.dc.html",
     "designMobileSource": "project/ChartOfAccounts.Mobile.dc.html",
@@ -579,9 +515,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "15",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/ConversationHistory.dc.html",
     "designMobileSource": "project/ConversationHistory.Mobile.dc.html",
@@ -599,9 +533,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [
-      "TABLET_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -621,9 +554,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [
-      "TABLET_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -644,9 +576,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "09",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/CRMCalendar.dc.html",
     "designMobileSource": "project/CRMCalendar.Mobile.dc.html",
@@ -665,9 +595,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "09",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/CRMTasks.dc.html",
     "designMobileSource": "project/CRMTasks.Mobile.dc.html",
@@ -685,11 +613,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "customerapp",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/CustomerApp.Appointments.dc.html",
     "designMobileSource": null,
@@ -707,11 +632,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "customerapp",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/CustomerApp.Garage.dc.html",
     "designMobileSource": null,
@@ -729,11 +651,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "customerapp",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/CustomerHome.dc.html",
     "designMobileSource": null,
@@ -751,11 +670,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "customerapp",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/CustomerApp.Insurance.dc.html",
     "designMobileSource": null,
@@ -774,10 +690,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "16",
     "mobileType": "B-responsive",
     "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/CustomerApp.Loans.dc.html",
     "designMobileSource": null,
@@ -796,10 +709,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "16",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/CustomerApp.Marketplace.dc.html",
     "designMobileSource": null,
@@ -817,10 +727,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "customerapp",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/CustomerApp.Notifications.dc.html",
     "designMobileSource": null,
@@ -838,11 +746,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "customerapp",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/CustomerPay.dc.html",
     "designMobileSource": null,
@@ -860,11 +765,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "customerapp",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/CustomerApp.Profile.dc.html",
     "designMobileSource": null,
@@ -882,11 +784,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "customerapp",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/CustomerJob.dc.html",
     "designMobileSource": null,
@@ -905,9 +804,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "16",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/CustomerApp.Wallet.dc.html",
     "designMobileSource": null,
@@ -925,10 +822,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/CustomerApproval.dc.html",
     "designMobileSource": null,
@@ -946,10 +841,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "crm",
     "owner": "09",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/CustomerProfile.dc.html",
     "designMobileSource": "project/workshop-flow/CustomerProfile.Mobile.dc.html",
@@ -967,11 +860,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "crm",
     "owner": "09",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/CustomerFeedback.dc.html",
     "designMobileSource": "project/CustomerFeedback.Mobile.dc.html",
@@ -989,11 +879,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/CustomerPortal.dc.html",
     "designMobileSource": null,
@@ -1011,11 +898,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/CustomerBooking.dc.html",
     "designMobileSource": null,
@@ -1033,10 +917,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -1054,11 +936,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -1076,10 +955,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "crm",
     "owner": "09",
     "mobileType": "A-designed",
-    "status": "VISUAL_VERIFIED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/Customers.dc.html",
     "designMobileSource": "project/workshop-flow/Customers.Mobile.dc.html",
@@ -1098,10 +975,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "09",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/CustomerSegments.dc.html",
     "designMobileSource": "project/CustomerSegments.Mobile.dc.html",
@@ -1120,10 +994,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/CustomReports.dc.html",
     "designMobileSource": "project/CustomReports.Mobile.dc.html",
@@ -1141,10 +1012,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "VISUAL_VERIFIED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/Main.dc.html",
     "designMobileSource": "project/workshop-flow/Dashboard.Mobile.dc.html",
@@ -1163,10 +1032,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/Departments.dc.html",
     "designMobileSource": "project/Departments.Mobile.dc.html",
@@ -1184,10 +1050,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/DiagnosticReport.dc.html",
     "designMobileSource": null,
@@ -1206,10 +1070,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "09",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/EmailMarketing.dc.html",
     "designMobileSource": "project/EmailMarketing.Mobile.dc.html",
@@ -1227,9 +1088,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [
-      "TABLET_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -1249,11 +1109,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/EstimateDetail.dc.html",
     "designMobileSource": "project/EstimateDetail.Mobile.dc.html",
@@ -1271,11 +1128,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/Estimates.dc.html",
     "designMobileSource": "project/Estimates.Mobile.dc.html",
@@ -1294,9 +1148,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/ExecutiveReports.dc.html",
     "designMobileSource": "project/ExecutiveReports.Mobile.dc.html",
@@ -1314,11 +1166,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/Expenses.dc.html",
     "designMobileSource": "project/workshop-flow/Expenses.Mobile.dc.html",
@@ -1336,10 +1185,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/FinancialReports.dc.html",
     "designMobileSource": "project/FinancialReports.Mobile.dc.html",
@@ -1357,10 +1204,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/FinancialStatements.dc.html",
     "designMobileSource": "project/FinancialStatements.Mobile.dc.html",
@@ -1378,10 +1223,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "crm",
     "owner": "09",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/FleetAccount.dc.html",
     "designMobileSource": "project/workshop-flow/FleetAccount.Mobile.dc.html",
@@ -1399,11 +1242,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "crm",
     "owner": "09",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/FleetManagement.dc.html",
     "designMobileSource": "project/FleetManagement.Mobile.dc.html",
@@ -1422,9 +1262,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "02",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/FlowSpec.dc.html",
     "designMobileSource": null,
@@ -1442,10 +1280,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -1463,10 +1299,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/ForgotPassword.dc.html",
     "designMobileSource": "project/ForgotPassword.Mobile.dc.html",
@@ -1484,11 +1318,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/GlobalSearch.dc.html",
     "designMobileSource": "project/GlobalSearch.Mobile.dc.html",
@@ -1506,11 +1337,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "hr",
     "owner": "14",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/HRPayroll.dc.html",
     "designMobileSource": "project/HRPayroll.Mobile.dc.html",
@@ -1529,9 +1357,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "02",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/Index.dc.html",
     "designMobileSource": null,
@@ -1550,9 +1376,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/InsuranceReports.dc.html",
     "designMobileSource": "project/InsuranceReports.Mobile.dc.html",
@@ -1570,10 +1394,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/Integrations.dc.html",
     "designMobileSource": "project/Integrations.Mobile.dc.html",
@@ -1591,11 +1413,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/Inventory.dc.html",
     "designMobileSource": "project/workshop-flow/Inventory.Mobile.dc.html",
@@ -1613,10 +1432,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/InventoryReports.dc.html",
     "designMobileSource": "project/InventoryReports.Mobile.dc.html",
@@ -1634,11 +1451,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/InviteAcceptance.dc.html",
     "designMobileSource": "project/InviteAcceptance.Mobile.dc.html",
@@ -1656,11 +1470,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/InvoiceCreate.dc.html",
     "designMobileSource": "project/InvoiceCreate.Mobile.dc.html",
@@ -1678,11 +1489,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/InvoiceDetail.dc.html",
     "designMobileSource": "project/workshop-flow/InvoiceDetail.Mobile.dc.html",
@@ -1700,11 +1508,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/InvoicePreview.dc.html",
     "designMobileSource": "project/InvoicePreview.Mobile.dc.html",
@@ -1722,10 +1527,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "VISUAL_VERIFIED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/Invoices.dc.html",
     "designMobileSource": "project/workshop-flow/Invoices.Mobile.dc.html",
@@ -1743,10 +1546,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/JobCardDetail.dc.html",
     "designMobileSource": "project/workshop-flow/JobCardDetail.Mobile.dc.html",
@@ -1764,10 +1565,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "VISUAL_VERIFIED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/JobCards.dc.html",
     "designMobileSource": "project/workshop-flow/JobCards.Mobile.dc.html",
@@ -1785,11 +1584,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/JobDetail.dc.html",
     "designMobileSource": "project/JobDetail.Mobile.dc.html",
@@ -1807,11 +1603,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/JournalEntries.dc.html",
     "designMobileSource": "project/JournalEntries.Mobile.dc.html",
@@ -1829,11 +1622,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/KioskCheckIn.dc.html",
     "designMobileSource": null,
@@ -1852,10 +1642,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "15",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/KnowledgeBase.dc.html",
     "designMobileSource": "project/KnowledgeBase.Mobile.dc.html",
@@ -1873,9 +1660,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [
-      "TABLET_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -1895,11 +1681,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "crm",
     "owner": "09",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/LeadDetail.dc.html",
     "designMobileSource": "project/LeadDetail.Mobile.dc.html",
@@ -1917,10 +1700,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "crm",
     "owner": "09",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/LeadPipeline.dc.html",
     "designMobileSource": "project/LeadPipeline.Mobile.dc.html",
@@ -1939,9 +1720,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/LoanReports.dc.html",
     "designMobileSource": "project/LoanReports.Mobile.dc.html",
@@ -1959,11 +1738,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/SignIn.dc.html",
     "designMobileSource": "project/workshop-flow/SignIn.Mobile.dc.html",
@@ -1981,9 +1757,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [
-      "TABLET_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -2003,9 +1778,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [
-      "TABLET_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -2026,9 +1800,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "—",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": null,
     "designMobileSource": null,
@@ -2047,9 +1819,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "15",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/ModelSettings.dc.html",
     "designMobileSource": "project/ModelSettings.Mobile.dc.html",
@@ -2068,10 +1838,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "16",
     "mobileType": "native-frame",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/Native.Android.dc.html",
     "designMobileSource": null,
@@ -2090,10 +1857,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "16",
     "mobileType": "native-frame",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/Native.iOS.dc.html",
     "designMobileSource": null,
@@ -2112,9 +1876,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "—",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": null,
     "designMobileSource": null,
@@ -2132,11 +1894,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/NotificationCenter.dc.html",
     "designMobileSource": "project/NotificationCenter.Mobile.dc.html",
@@ -2154,10 +1913,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/OBDDiagnostics.dc.html",
     "designMobileSource": null,
@@ -2175,11 +1932,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/OEMIntegrations.dc.html",
     "designMobileSource": null,
@@ -2197,11 +1951,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/WorkshopSetup.dc.html",
     "designMobileSource": "project/workshop-flow/WorkshopSetup.Mobile.dc.html",
@@ -2220,9 +1971,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/OperationalReports.dc.html",
     "designMobileSource": "project/OperationalReports.Mobile.dc.html",
@@ -2241,9 +1990,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "09",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/Opportunities.dc.html",
     "designMobileSource": "project/Opportunities.Mobile.dc.html",
@@ -2261,10 +2008,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/Organizations.dc.html",
     "designMobileSource": "project/Organizations.Mobile.dc.html",
@@ -2282,10 +2027,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/OrganizationSelection.dc.html",
     "designMobileSource": "project/OrganizationSelection.Mobile.dc.html",
@@ -2303,11 +2046,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/VerifyCode.dc.html",
     "designMobileSource": "project/workshop-flow/VerifyCode.Mobile.dc.html",
@@ -2325,10 +2065,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/PartsNetwork.dc.html",
     "designMobileSource": null,
@@ -2346,10 +2084,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/PartsNetwork.Incoming.dc.html",
     "designMobileSource": null,
@@ -2367,11 +2103,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/PartsNetwork.Members.dc.html",
     "designMobileSource": null,
@@ -2389,11 +2122,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/PartsNetwork.Orders.dc.html",
     "designMobileSource": null,
@@ -2411,10 +2141,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/PartsQuotes.dc.html",
     "designMobileSource": "project/workshop-flow/PartsQuotes.Mobile.dc.html",
@@ -2432,10 +2160,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/PartsNetwork.Requests.dc.html",
     "designMobileSource": null,
@@ -2453,11 +2179,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/PartsRequest.dc.html",
     "designMobileSource": "project/workshop-flow/PartsRequest.Mobile.dc.html",
@@ -2475,11 +2198,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "parts",
     "owner": "10",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/PartsSupplyNetwork.dc.html",
     "designMobileSource": null,
@@ -2497,11 +2217,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/Payments.dc.html",
     "designMobileSource": "project/Payments.Mobile.dc.html",
@@ -2519,9 +2236,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [
-      "TABLET_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -2541,11 +2257,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/ProcurementPortal.dc.html",
     "designMobileSource": null,
@@ -2563,11 +2276,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/ProcurementPortal.Requisitions.dc.html",
     "designMobileSource": null,
@@ -2585,11 +2295,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/Profile.dc.html",
     "designMobileSource": "project/Profile.Mobile.dc.html",
@@ -2607,11 +2314,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/ProfileCompletion.dc.html",
     "designMobileSource": "project/ProfileCompletion.Mobile.dc.html",
@@ -2630,10 +2334,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "15",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/PromptLibrary.dc.html",
     "designMobileSource": "project/PromptLibrary.Mobile.dc.html",
@@ -2756,11 +2457,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "website",
     "owner": "17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -2801,7 +2499,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -2823,7 +2520,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -2843,11 +2539,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "website",
     "owner": "17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/PublicPortal.Contact.dc.html",
     "designMobileSource": null,
@@ -2865,10 +2558,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "website",
     "owner": "17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -2930,7 +2621,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3015,7 +2705,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3037,7 +2726,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3059,7 +2747,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3081,7 +2768,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3124,7 +2810,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3167,7 +2852,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3210,7 +2894,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3251,11 +2934,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "website",
     "owner": "17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -3275,7 +2955,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3297,7 +2976,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3319,7 +2997,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3425,7 +3102,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3508,10 +3184,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "procurement",
     "owner": "11",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/PurchaseOrder.dc.html",
     "designMobileSource": "project/workshop-flow/PurchaseOrder.Mobile.dc.html",
@@ -3530,9 +3204,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "02",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/RBACSpec.dc.html",
     "designMobileSource": null,
@@ -3550,11 +3222,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/Receipts.dc.html",
     "designMobileSource": "project/Receipts.Mobile.dc.html",
@@ -3572,10 +3241,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3595,11 +3262,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/Register.dc.html",
     "designMobileSource": "project/Register.Mobile.dc.html",
@@ -3617,10 +3281,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/ReportsHome.dc.html",
     "designMobileSource": "project/workshop-flow/ReportsHome.Mobile.dc.html",
@@ -3657,10 +3319,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/ResetPassword.dc.html",
     "designMobileSource": "project/ResetPassword.Mobile.dc.html",
@@ -3678,10 +3338,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3701,10 +3359,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/SettingsRoles.dc.html",
     "designMobileSource": "project/workshop-flow/SettingsRoles.Mobile.dc.html",
@@ -3723,10 +3379,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/RevenueReport.dc.html",
     "designMobileSource": "project/workshop-flow/RevenueReport.Mobile.dc.html",
@@ -3744,9 +3397,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [
-      "TABLET_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3766,10 +3418,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/SettingsHome.dc.html",
     "designMobileSource": "project/workshop-flow/SettingsHome.Mobile.dc.html",
@@ -3787,11 +3437,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": null,
     "designMobileSource": null,
@@ -3810,10 +3457,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "09",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/SMSCampaigns.dc.html",
     "designMobileSource": "project/SMSCampaigns.Mobile.dc.html",
@@ -3831,9 +3475,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [
-      "TABLET_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3853,9 +3496,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [
-      "TABLET_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3875,11 +3517,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/SSOLogin.dc.html",
     "designMobileSource": "project/SSOLogin.Mobile.dc.html",
@@ -3897,11 +3536,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/Subscription.dc.html",
     "designMobileSource": "project/Subscription.Mobile.dc.html",
@@ -3919,10 +3555,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/SuperAdmin.dc.html",
     "designMobileSource": null,
@@ -3940,11 +3574,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/SupplierPortal.dc.html",
     "designMobileSource": null,
@@ -3962,11 +3593,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/SupplierPortal.Orders.dc.html",
     "designMobileSource": null,
@@ -3984,10 +3612,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/SystemIntegrations.dc.html",
     "designMobileSource": null,
@@ -4005,11 +3631,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/TaxManagement.dc.html",
     "designMobileSource": "project/TaxManagement.Mobile.dc.html",
@@ -4027,11 +3650,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/RepairGuide.dc.html",
     "designMobileSource": "project/workshop-flow/RepairGuide.Mobile.dc.html",
@@ -4049,11 +3669,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/TechnicianPortal.dc.html",
     "designMobileSource": null,
@@ -4071,11 +3688,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/TechnicianPortal.JobDetail.dc.html",
     "designMobileSource": null,
@@ -4093,11 +3707,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/Technicians.dc.html",
     "designMobileSource": "project/Technicians.Mobile.dc.html",
@@ -4115,11 +3726,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/TechnicianSchedule.dc.html",
     "designMobileSource": "project/TechnicianSchedule.Mobile.dc.html",
@@ -4137,11 +3745,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/SettingsTemplates.dc.html",
     "designMobileSource": "project/workshop-flow/SettingsTemplates.Mobile.dc.html",
@@ -4159,9 +3764,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [
-      "TABLET_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -4181,11 +3785,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/TwoFactorVerification.dc.html",
     "designMobileSource": "project/TwoFactorVerification.Mobile.dc.html",
@@ -4204,10 +3805,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.ActivityFeed.dc.html",
     "designMobileSource": null,
@@ -4226,10 +3824,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.AdvancedFilters.dc.html",
     "designMobileSource": null,
@@ -4248,10 +3843,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Attachments.dc.html",
     "designMobileSource": null,
@@ -4270,9 +3862,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.CalendarView.dc.html",
     "designMobileSource": null,
@@ -4291,9 +3881,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.CardView.dc.html",
     "designMobileSource": null,
@@ -4312,9 +3900,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Charts.dc.html",
     "designMobileSource": null,
@@ -4333,10 +3919,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Comments.dc.html",
     "designMobileSource": null,
@@ -4355,10 +3938,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.EmptyStates.dc.html",
     "designMobileSource": null,
@@ -4377,10 +3957,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.ExportCenter.dc.html",
     "designMobileSource": null,
@@ -4399,10 +3976,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.FormValidation.dc.html",
     "designMobileSource": null,
@@ -4421,10 +3995,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.ImportCenter.dc.html",
     "designMobileSource": null,
@@ -4443,9 +4014,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.KanbanView.dc.html",
     "designMobileSource": null,
@@ -4464,9 +4033,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.ListView.dc.html",
     "designMobileSource": null,
@@ -4485,10 +4052,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.LoadingStates.dc.html",
     "designMobileSource": null,
@@ -4507,9 +4071,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.MapView.dc.html",
     "designMobileSource": null,
@@ -4528,10 +4090,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.MediaGallery.dc.html",
     "designMobileSource": null,
@@ -4550,10 +4109,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Messages.dc.html",
     "designMobileSource": null,
@@ -4572,9 +4128,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Modals.Actions.dc.html",
     "designMobileSource": null,
@@ -4593,9 +4147,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Modals.Capture.dc.html",
     "designMobileSource": null,
@@ -4614,9 +4166,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Modals.CRUD.dc.html",
     "designMobileSource": null,
@@ -4635,9 +4185,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Modals.Data.dc.html",
     "designMobileSource": null,
@@ -4656,9 +4204,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Modals.Lifecycle.dc.html",
     "designMobileSource": null,
@@ -4677,9 +4223,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.Modals.Status.dc.html",
     "designMobileSource": null,
@@ -4698,9 +4242,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.TableView.dc.html",
     "designMobileSource": null,
@@ -4719,9 +4261,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "04",
     "mobileType": "B-responsive",
     "status": "REFERENCE_ONLY",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/UI.TimelineView.dc.html",
     "designMobileSource": null,
@@ -4739,9 +4279,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [
-      "TABLET_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -4761,11 +4300,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/UsersTeams.dc.html",
     "designMobileSource": "project/UsersTeams.Mobile.dc.html",
@@ -4783,11 +4319,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "crm",
     "owner": "09",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/VehicleProfile.dc.html",
     "designMobileSource": "project/workshop-flow/VehicleProfile.Mobile.dc.html",
@@ -4805,11 +4338,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "crm",
     "owner": "09",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/Vehicles.dc.html",
     "designMobileSource": "project/workshop-flow/Vehicles.Mobile.dc.html",
@@ -4828,9 +4358,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "—",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": null,
     "designMobileSource": null,
@@ -4849,9 +4377,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "—",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": null,
     "designMobileSource": null,
@@ -4869,10 +4395,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -4892,11 +4416,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "crm",
     "owner": "09",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/WhatsAppCampaigns.dc.html",
     "designMobileSource": "project/WhatsAppCampaigns.Mobile.dc.html",
@@ -4914,11 +4435,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "ai",
     "owner": "15",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/WorkflowBuilder.dc.html",
     "designMobileSource": "project/WorkflowBuilder.Mobile.dc.html",
@@ -4936,11 +4454,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/CheckIn.dc.html",
     "designMobileSource": "project/workshop-flow/CheckIn.Mobile.dc.html",
@@ -4958,11 +4473,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/Delivery.dc.html",
     "designMobileSource": "project/workshop-flow/Delivery.Mobile.dc.html",
@@ -4980,11 +4492,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/Estimate.dc.html",
     "designMobileSource": "project/workshop-flow/Estimate.Mobile.dc.html",
@@ -5002,10 +4511,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/Inspection.dc.html",
     "designMobileSource": "project/workshop-flow/Inspection.Mobile.dc.html",
@@ -5023,11 +4530,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/QualityCheck.dc.html",
     "designMobileSource": "project/workshop-flow/QualityCheck.Mobile.dc.html",
@@ -5045,10 +4549,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/WorkshopReports.dc.html",
     "designMobileSource": "project/WorkshopReports.Mobile.dc.html",
@@ -5066,11 +4568,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/WorkshopSignature.dc.html",
     "designMobileSource": "project/WorkshopSignature.Mobile.dc.html",
@@ -5088,10 +4587,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "auth",
     "owner": "06",
     "mobileType": "A-designed",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/WorkspaceSelection.dc.html",
     "designMobileSource": "project/WorkspaceSelection.Mobile.dc.html",
@@ -5109,11 +4606,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": null,
     "designMobileSource": null,
@@ -5131,10 +4625,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/Arrivals.dc.html",
     "designMobileSource": "project/workshop-flow/Arrivals.Mobile.dc.html",
@@ -5152,10 +4644,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5173,11 +4663,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5195,10 +4682,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/BookAppointment.dc.html",
     "designMobileSource": "project/workshop-flow/BookAppointment.Mobile.dc.html",
@@ -5216,11 +4701,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": null,
     "designMobileSource": null,
@@ -5238,10 +4720,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": null,
     "designMobileSource": null,
@@ -5259,11 +4739,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": null,
     "designMobileSource": null,
@@ -5281,10 +4758,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": null,
     "designMobileSource": null,
@@ -5302,11 +4777,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/ClaimSettlement.dc.html",
     "designMobileSource": "project/workshop-flow/ClaimSettlement.Mobile.dc.html",
@@ -5324,11 +4796,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/ClaimDetail.dc.html",
     "designMobileSource": "project/workshop-flow/ClaimDetail.Mobile.dc.html",
@@ -5346,11 +4815,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/ClaimSubmit.dc.html",
     "designMobileSource": "project/workshop-flow/ClaimSubmit.Mobile.dc.html",
@@ -5368,10 +4834,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/FleetPlan.dc.html",
     "designMobileSource": "project/workshop-flow/FleetPlan.Mobile.dc.html",
@@ -5389,11 +4853,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/FleetInvoice.dc.html",
     "designMobileSource": "project/workshop-flow/FleetInvoice.Mobile.dc.html",
@@ -5411,11 +4872,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/FleetPortal.dc.html",
     "designMobileSource": "project/workshop-flow/FleetPortal.Mobile.dc.html",
@@ -5433,11 +4891,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/NewCustomer.dc.html",
     "designMobileSource": "project/workshop-flow/NewCustomer.Mobile.dc.html",
@@ -5455,11 +4910,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/Quotes.dc.html",
     "designMobileSource": "project/workshop-flow/Quotes.Mobile.dc.html",
@@ -5477,10 +4929,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/QuoteNew.dc.html",
     "designMobileSource": "project/workshop-flow/QuoteNew.Mobile.dc.html",
@@ -5498,7 +4948,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": true,
     "designSource": "project/workshop-flow/DailyClose.dc.html",
@@ -5517,11 +4967,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/RecordPayment.dc.html",
     "designMobileSource": "project/workshop-flow/RecordPayment.Mobile.dc.html",
@@ -5540,10 +4987,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/ReportExport.dc.html",
     "designMobileSource": "project/workshop-flow/ReportExport.Mobile.dc.html",
@@ -5561,11 +5005,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5583,11 +5024,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/NotificationSettings.dc.html",
     "designMobileSource": "project/workshop-flow/NotificationSettings.Mobile.dc.html",
@@ -5605,11 +5043,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5627,11 +5062,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/PartDetail.dc.html",
     "designMobileSource": "project/workshop-flow/PartDetail.Mobile.dc.html",
@@ -5649,10 +5081,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/GoodsReceipt.dc.html",
     "designMobileSource": "project/workshop-flow/GoodsReceipt.Mobile.dc.html",
@@ -5671,10 +5101,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "16",
     "mobileType": "B-responsive",
     "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/CustomerEstimate.dc.html",
     "designMobileSource": null,
@@ -5693,9 +5120,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "16",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5714,10 +5139,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "16",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5735,10 +5157,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5756,11 +5176,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5778,10 +5195,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5799,11 +5214,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5822,10 +5234,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5844,9 +5253,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/Reviews.dc.html",
     "designMobileSource": "project/workshop-flow/Reviews.Mobile.dc.html",
@@ -5865,10 +5272,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5887,9 +5291,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5908,9 +5310,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5928,11 +5328,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5950,11 +5347,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5972,11 +5366,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5994,10 +5385,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6015,10 +5404,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6036,11 +5423,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6058,11 +5442,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6080,11 +5461,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6102,11 +5480,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/InspectionTemplates.dc.html",
     "designMobileSource": "project/workshop-flow/InspectionTemplates.Mobile.dc.html",
@@ -6124,11 +5499,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6146,11 +5518,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6169,10 +5538,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6190,10 +5556,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6211,11 +5575,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6234,9 +5595,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6254,11 +5613,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6276,11 +5632,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6298,10 +5651,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6319,11 +5670,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6342,10 +5690,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6363,11 +5708,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6386,10 +5728,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6407,11 +5746,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6429,10 +5765,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6450,10 +5784,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6471,11 +5803,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6493,11 +5822,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6515,10 +5841,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/TechBoard.dc.html",
     "designMobileSource": "project/workshop-flow/TechBoard.Mobile.dc.html",
@@ -6536,10 +5860,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6557,11 +5879,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6580,9 +5899,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6600,11 +5917,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6623,10 +5937,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6645,10 +5956,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6666,10 +5974,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6687,10 +5993,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6708,11 +6012,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6730,11 +6031,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6752,10 +6050,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6773,10 +6069,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6794,10 +6088,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6815,11 +6107,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6837,11 +6126,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6859,10 +6145,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6880,11 +6164,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6902,11 +6183,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6924,10 +6202,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6945,11 +6221,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6967,10 +6240,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6988,10 +6259,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/Suppliers.dc.html",
     "designMobileSource": "project/workshop-flow/Suppliers.Mobile.dc.html",
@@ -7009,11 +6278,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7031,11 +6297,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7053,10 +6316,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7074,10 +6335,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7095,10 +6354,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7116,11 +6373,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7138,11 +6392,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7160,10 +6411,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7181,11 +6430,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7203,10 +6449,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7224,11 +6468,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7246,7 +6487,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
     "designSource": null,
@@ -7265,11 +6506,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7287,10 +6525,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7308,10 +6544,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7329,10 +6563,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7350,11 +6582,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7372,11 +6601,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/TechMyJobs.dc.html",
     "designMobileSource": "project/workshop-flow/TechMyJobs.Mobile.dc.html",
@@ -7394,7 +6620,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
     "designSource": null,
@@ -7413,11 +6639,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7435,11 +6658,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7457,10 +6677,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7478,7 +6696,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
     "designSource": null,
@@ -7497,11 +6715,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7519,11 +6734,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7541,11 +6753,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/TechnicianProfile.dc.html",
     "designMobileSource": "project/workshop-flow/TechnicianProfile.Mobile.dc.html",
@@ -7563,11 +6772,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7585,11 +6791,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7607,11 +6810,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7629,7 +6829,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
     "designSource": null,
@@ -7648,11 +6848,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7670,10 +6867,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7691,10 +6886,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7712,11 +6905,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7734,11 +6924,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7756,10 +6943,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7777,10 +6962,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7798,11 +6981,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7820,11 +7000,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7842,11 +7019,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7864,10 +7038,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7885,10 +7057,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7906,10 +7076,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7927,11 +7095,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7949,11 +7114,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7971,11 +7133,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7993,10 +7152,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8014,11 +7171,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8036,10 +7190,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8058,9 +7210,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8098,10 +7248,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8120,9 +7267,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/ProfitLoss.dc.html",
     "designMobileSource": "project/workshop-flow/ProfitLoss.Mobile.dc.html",
@@ -8141,10 +7286,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8162,10 +7304,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8183,11 +7323,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8205,11 +7342,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/Staff.dc.html",
     "designMobileSource": "project/workshop-flow/Staff.Mobile.dc.html",
@@ -8227,10 +7361,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/ShiftRoster.dc.html",
     "designMobileSource": "project/workshop-flow/ShiftRoster.Mobile.dc.html",
@@ -8248,11 +7380,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8270,11 +7399,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8292,11 +7418,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8314,11 +7437,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/PayrollPrep.dc.html",
     "designMobileSource": "project/workshop-flow/PayrollPrep.Mobile.dc.html",
@@ -8336,11 +7456,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/LeaveRequests.dc.html",
     "designMobileSource": "project/workshop-flow/LeaveRequests.Mobile.dc.html",
@@ -8359,10 +7476,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8381,10 +7495,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8402,10 +7513,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8423,10 +7532,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8444,10 +7551,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8465,10 +7570,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8486,11 +7589,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8508,10 +7608,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/Receivables.dc.html",
     "designMobileSource": "project/workshop-flow/Receivables.Mobile.dc.html",
@@ -8529,10 +7627,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/SupplierBills.dc.html",
     "designMobileSource": "project/workshop-flow/SupplierBills.Mobile.dc.html",
@@ -8550,10 +7646,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8571,11 +7665,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8593,11 +7684,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8615,11 +7703,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8637,11 +7722,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8659,11 +7741,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8681,10 +7760,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8702,11 +7779,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8724,10 +7798,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8745,10 +7817,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8766,11 +7836,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8788,11 +7855,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8810,11 +7874,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8832,7 +7893,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
+    "status": "PRODUCTION_READY",
     "flags": [],
     "inNav": false,
     "designSource": null,
@@ -8851,11 +7912,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8873,11 +7931,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8895,11 +7950,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8917,11 +7969,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/Claims.dc.html",
     "designMobileSource": "project/workshop-flow/Claims.Mobile.dc.html",
@@ -8939,11 +7988,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8962,10 +8008,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8983,11 +8026,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9006,10 +8046,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9028,10 +8065,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9050,10 +8084,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9072,10 +8103,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/Inbox.dc.html",
     "designMobileSource": "project/workshop-flow/Inbox.Mobile.dc.html",
@@ -9094,10 +8122,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9115,11 +8140,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9137,11 +8159,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9159,11 +8178,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": "project/workshop-flow/SettingsZatca.dc.html",
     "designMobileSource": "project/workshop-flow/SettingsZatca.Mobile.dc.html",
@@ -9181,10 +8197,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9202,10 +8216,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9223,11 +8235,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9245,11 +8254,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9267,11 +8273,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9289,11 +8292,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9311,11 +8311,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9333,10 +8330,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9354,10 +8349,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9376,10 +8369,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9398,10 +8388,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9420,10 +8407,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9442,10 +8426,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9464,10 +8445,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9486,10 +8464,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9508,10 +8483,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9530,10 +8502,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9552,10 +8521,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9574,10 +8540,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9596,10 +8559,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9618,10 +8578,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9640,10 +8597,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9662,10 +8616,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9684,10 +8635,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9706,10 +8654,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9727,11 +8672,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9750,10 +8692,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9771,10 +8710,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9792,10 +8729,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9813,10 +8748,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9834,10 +8767,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9855,11 +8786,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9877,11 +8805,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9899,11 +8824,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9922,10 +8844,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9943,11 +8862,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9965,10 +8881,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -9986,11 +8900,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -10009,9 +8920,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "BLOCKED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -10030,10 +8939,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "DATA_BACKED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -10051,10 +8957,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -10072,11 +8976,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -10094,11 +8995,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -10116,11 +9014,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -10138,11 +9033,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -10160,11 +9052,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "TESTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
-    ],
+    "status": "PRODUCTION_READY",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,

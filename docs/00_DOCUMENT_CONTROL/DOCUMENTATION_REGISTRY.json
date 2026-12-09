@@ -1905,7 +1905,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 95682,
+      "bytes": 95681,
       "lines": 1157,
       "type": "GENERATED",
       "archived": false,
@@ -3753,8 +3753,8 @@
     {
       "path": "I18N_RTL.md",
       "section": "(root)",
-      "bytes": 13041,
-      "lines": 292,
+      "bytes": 14363,
+      "lines": 314,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

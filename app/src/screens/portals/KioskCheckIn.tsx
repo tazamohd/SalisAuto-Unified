@@ -466,7 +466,7 @@ function LanguageToggle() {
       aria-label={t('Switch language')}
     >
       <Icon name="Languages" size={18} aria-hidden />
-      {language === 'ar' ? 'English' : 'عربي'}
+      <span lang={language === 'ar' ? 'en' : 'ar'}>{language === 'ar' ? 'English' : 'عربي'}</span>
     </button>
   )
 }

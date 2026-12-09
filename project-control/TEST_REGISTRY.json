@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1111,
-    "cases": 10771,
+    "cases": 10775,
     "byKind": {
-      "INVENTORY_INTEGRITY": 447,
+      "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 347,
-      "UNIT_OR_API": 7941,
+      "UNIT_OR_API": 7944,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -20869,27 +20869,35 @@
       "surface": "app",
       "describes": [
         "OEM Integrations reads oemTools",
-        "System Integrations reads the honest diagnostics endpoint",
+        "the Integration Center refuses to answer from fixtures",
+        "Accounting Integrations requires authoritative server capability evidence",
+        "Marketing Hub reads campaigns",
+        "SMS Integration reads integrations, filtered to Messaging",
         "Expenses Management reads expenses",
         "Email Marketing Campaigns reads campaigns",
-        "the reports hub reads savedReports",
-        "the Workflow Builder reads workflowDefinitions"
+        "the reports hub reads savedReports"
       ],
       "cases": [
         "renders the tools the collection returned",
         "GAP: drops the sync clock and record count it cannot source, and names the read",
-        "shows no connectors in demo mode and names the live-only read",
+        "names the live read it needs instead of listing connectors",
+        "GAP: shows no provider and no status claim without the API",
+        "does not present a fixture provider as a selected connection without the API",
+        "names the missing provider authorization without fabricating sync evidence",
+        "renders the real campaigns, with totals computed from the rows",
+        "GAP: invents no hardcoded KPI tiles the old array used to print",
+        "renders the real messaging connectors, none of them fabricated as Connected",
+        "GAP: shows no sent-today or delivery-rate figure, and names the read",
+        "GAP: shows no fabricated message log, and names the missing data source",
         "shows each expense with the amount the server formatted",
         "GAP: invents no budget, and names the aggregate that would supply one",
         "counts records rather than summing money",
         "shows the email channel only, with each campaign’s own rates",
         "GAP: carries over no subject line, send count or send date",
         "lists what the server holds, and says so honestly when it holds none",
-        "keeps the report links, which are navigation rather than data",
-        "shows no hardcoded workflows in demo mode, and names what persistence needs",
-        "GAP: drops the invented run figures, and names why run history is absent"
+        "keeps the report links, which are navigation rather than data"
       ],
-      "caseCount": 12,
+      "caseCount": 18,
       "touches": [
         {
           "method": null,
@@ -37237,6 +37245,7 @@
         "refuses a movement with no Idempotency-Key with 400, applying nothing",
         "replays the same key instead of booking the receipt twice",
         "writes the paired credit row in the same transaction, sharing a transferId",
+        "orders a transfer’s legs by when they were written, not by chance",
         "requires toBranchId on a transfer",
         "refuses a destination branch that does not exist in this organization",
         "refuses a transfer to the branch the stock is already at",
@@ -37256,7 +37265,7 @@
         "is grown by the administration grant: the owner may, the directory may not",
         "is hidden from external roles"
       ],
-      "caseCount": 21,
+      "caseCount": 22,
       "touches": [
         {
           "method": "POST",
@@ -40927,22 +40936,20 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "the live OBD bridge adapter",
-        "adapter selection and the status surface"
+        "a usable bridge reply is recorded exactly as the bridge read it",
+        "an unusable reply is a 503, never a fabricated scan",
+        "the factory selects the transport honestly"
       ],
       "cases": [
-        "returns exactly what the bridge reports, flagged as a real read",
-        "clears through the clear action, not the rescan action",
-        "refuses rather than reporting an empty scan when the bridge is unreachable",
-        "refuses when the bridge answers an error status",
-        "refuses a body it cannot read rather than treating it as a clear scan",
-        "refuses a DTC entry with no code, which cannot be shown or cleared",
-        "refuses when the transport says live but a credential is missing",
-        "keeps the default and the mock honest about what they are",
-        "only calls the bridge configured when live AND both credentials are present",
-        "reports the OBD row from the real config, never a hardcoded state"
+        "POSTs rescan with the bearer token and the command body, and maps the reply",
+        "POSTs clear the same way, and an empty DTC list is a real answer — the car is clear",
+        "keeps description and severity when the bridge sends them, and empties them when it does not",
+        "${name}: ProviderFailure, 503, external_dependency_unavailable",
+        "live with both credentials is the live bridge",
+        "live selected without a credential stays unconfigured — no fallback to the mock",
+        "mock and the default are unchanged"
       ],
-      "caseCount": 10,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": []
     },

@@ -17,7 +17,7 @@
  *  - the Idempotency-Key header is mandatory (400 without), so two identical
  *    unkeyed POSTs can no longer be two movements.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { startHarness, SEED, type Harness } from './harness'
 
 let harness: Harness
@@ -37,6 +37,7 @@ interface MovementView {
   delta: number
   toBranchId: string | null
   transferId: string | null
+  createdAt: string
 }
 
 let keySeq = 0
@@ -162,6 +163,73 @@ describe('a transfer conserves the organization’s books', () => {
 
     // The deltas sum to zero: five units moved, none left the books.
     expect((await readPart(part._id)).stock).toBe(30)
+  })
+
+  /** The two legs read back out-then-in, every time.
+   *
+   *  `created_at` defaults to `now()`, which in PostgreSQL is the
+   *  transaction's start time, so both legs of one transfer carry the *same*
+   *  timestamp — measured, not assumed: the assertion below holds on every
+   *  iteration. `GET /inventory/:id/movements` orders by `created_at, id`, so
+   *  with the timestamps equal the order is decided by the id alone, and a
+   *  plain `ulid()` randomises the tail of two ids minted in one millisecond.
+   *  The ids come from a monotonic factory instead, which strictly increases
+   *  within the process, so the leg written first always sorts first.
+   *
+   *  The clock is frozen for the loop, and that is the whole point rather
+   *  than a convenience. `bookMovement` mints the second id *after* awaiting
+   *  the first leg's INSERT, and that insert normally takes more than a
+   *  millisecond — so in wall-clock time the two ids usually land in
+   *  different milliseconds and even a plain `ulid()` sorts them correctly.
+   *  Measured on a reverted build: the two ids shared a millisecond in 3 runs
+   *  out of 120 and the ledger misordered in 1 of 120. A test that just books
+   *  transfers and checks the order would therefore miss a revert ~99% of the
+   *  time per transfer, which is worse than no test — it would report the
+   *  invariant as guarded while catching almost nothing.
+   *
+   *  Freezing `Date` forces every id in the loop into one millisecond, which
+   *  is the case the monotonic factory exists for. A plain `ulid()` is then a
+   *  coin toss per transfer, so TRANSFERS of them fail with probability
+   *  1 - 2^-TRANSFERS: at 20, a revert is caught essentially every run.
+   *  Only `Date` is faked, so the driver's own timers are untouched, and the
+   *  frozen instant is the real one, so the suite's JWTs stay valid. The
+   *  database's `now()` is unaffected either way — it is the server's clock,
+   *  not this process's. */
+  it('orders a transfer’s legs by when they were written, not by chance', async () => {
+    const TRANSFERS = 20
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() })
+    try {
+      for (let index = 0; index < TRANSFERS; index += 1) {
+        const part = await createPart(`ENF-TRF-ORDER-${index}`, 4)
+        const response = await move(part._id, {
+          type: 'transfer',
+          qty: 1,
+          toBranchId: SEED.secondBranchId,
+        })
+        expect(response.statusCode, response.body).toBe(200)
+
+        const rows = await ledger(part._id)
+        expect(rows).toHaveLength(2)
+
+        /* The premise. Both legs are written in one transaction, so `now()`
+         * gives them one timestamp and the id is what breaks the tie. If this
+         * ever stops holding, the ordering asserted below is no longer decided
+         * by the id and this test has stopped testing what it was written for. */
+        expect(rows[0]!.createdAt, `transfer ${index} legs did not share created_at`)
+          .toBe(rows[1]!.createdAt)
+
+        /* The withdrawal from the source shelf was written first, so it reads
+         * first; the deposit on the destination's shelf second. */
+        expect(rows[0]!.delta, `transfer ${index} read the in-leg first`).toBe(-1)
+        expect(rows[1]!.delta, `transfer ${index} read the out-leg second`).toBe(1)
+        expect(
+          rows[0]!.id < rows[1]!.id,
+          `transfer ${index} ids not ascending: ${rows[0]!.id} then ${rows[1]!.id}`,
+        ).toBe(true)
+      }
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('requires toBranchId on a transfer', async () => {
