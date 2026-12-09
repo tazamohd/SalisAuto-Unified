@@ -20,7 +20,7 @@ Spec: `app/e2e/live/gp-mvp-01-customer.spec.ts` (one test, ~1.2 min).
 | sign-in | `/login` → lands on `/customer-portal` | refresh token issued |
 | REG-02 vehicle | `/customer-portal/vehicles` → Add Vehicle | vehicle `customerId` = the new customer |
 | REG-04 booking | `/customer-portal/book` with a note for the workshop | booking `awaiting`, `customerNote` stored |
-| job card / inspection / estimate (garage, via API) | — | job card belongs to the customer; `complaint` carries the note |
+| job card / inspection / estimate (garage, via API) | — | job card belongs to the customer; `customerNote` carries the note |
 | REG-05 estimate approval + OTP | work card → "Review and approve" → `/estimate-approval` → code → typed signature → Approve | `customerSignedAt` set |
 | REG-06 tracking | `/customer-app/service-tracking` shows the job | — |
 | repair → QC → delivery (garage, via API) | — | work lines done, QC pass, stage `delivery` |
@@ -49,13 +49,13 @@ Inspection, estimate, approval, repair, QC, invoice and payment from the garage 
 
 | Gap | Fix |
 | --- | --- |
-| The customer's booking note was dropped | `appointments.customer_note` (migration 0178), contract `customerNote`, sent by `CustomerPortalBooking`, carried into the job card `complaint` |
-| The job card never served its `complaint` | presented by `server/src/registry.ts`; shown as "Reason for visit" on `JobCardDetail` (desktop and phone layouts) |
+| The customer's booking note was dropped | `appointments.customer_note` (migration 0178), contract `customerNote`, sent by `CustomerPortalBooking`, carried into the job card's own `customer_note` column (migration 0179; first built as a copy inside `complaint`, moved out after the security review, findings #13 and #14) |
+| The job card never served its `complaint` | presented by `server/src/registry.ts`; shown as "Reason for visit" on `JobCardDetail` (desktop and phone layouts), with the booking note under "Customer note from the booking" |
 | The Appointments list read page 1 only (25 rows), and its chip counts were counts of that page | server paging, search and status filter through `useRegistryPage`; each chip counts from the server total |
 | An Appointments row could not be opened | a row click opens the booking editor |
 | The work-card stage chip showed raw keys in Arabic ("invoiced") | stage labels translated |
 
-Tests added: `app/tests/appointments-list-open.test.tsx`, and the server test "keeps the customer's booking note and carries it into the card's complaint (0178)". Two existing Appointments component tests were adjusted to the server-paged list. Neither assertion was weakened: the filter test now waits for the filtered page, and the partial-row test mocks the paged hook the screen reads.
+Tests added: `app/tests/appointments-list-open.test.tsx`, and the server test "keeps the customer's booking note and copies it onto the card beside the complaint (0178, 0179)". Two existing Appointments component tests were adjusted to the server-paged list. Neither assertion was weakened: the filter test now waits for the filtered page, and the partial-row test mocks the paged hook the screen reads.
 
 ## Gaps that remain (not fixed this sprint)
 

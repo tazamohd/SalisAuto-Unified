@@ -333,8 +333,10 @@ async function journey(): Promise<Record<string, unknown>> {
   const lineB = poLines.find((l) => l.partSku === skuB.sku)
   if (!lineA || !lineB) throw new Error('PO lines not found by SKU')
 
-  /* Boundary: the storekeeper cannot receive — the module's `e` is not theirs. */
-  await expect('parts', 'boundary: parts role cannot receive (no procurement:e)', 'POST', '…/receive (parts)', 403, await call(tokens.parts, 'POST', `/procurement/purchase-orders/${poA._id}/receive`, { lines: [{ lineId: lineA._id, qty: 1 }] }, { 'idempotency-key': `mvp13-recv-parts-${RUN}` }))
+  /* Boundary: a role that holds neither `procurement:e` nor `receiving:e`
+   * cannot receive. The accountant reads and approves orders but books no
+   * stock. (The storekeeper may: `receiving:e` is theirs, see the route.) */
+  await expect('accountant', 'boundary: accountant cannot receive (no procurement:e, no receiving:e)', 'POST', '…/receive (accountant)', 403, await call(tokens.accountant, 'POST', `/procurement/purchase-orders/${poA._id}/receive`, { lines: [{ lineId: lineA._id, qty: 1 }] }, { 'idempotency-key': `mvp13-recv-accountant-${RUN}` }))
 
   /* No Idempotency-Key: refused. */
   await expect('procurement', 'boundary: receipt without Idempotency-Key refused', 'POST', '…/receive (no key)', 400, await call(tokens.procurement, 'POST', `/procurement/purchase-orders/${poA._id}/receive`, { lines: [{ lineId: lineA._id, qty: 25 }] }))
