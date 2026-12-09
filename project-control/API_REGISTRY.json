@@ -47073,8 +47073,9 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "procurement.PurchaseOrderCreate",
+        "procurement.PurchaseOrderRow",
         "procurement.RequisitionRow",
-        "procurement.SupplierRow",
         "procurement.purchaseOrderCreate"
       ],
       "capability": "CAP-PROCUREMENT",
@@ -47172,7 +47173,7 @@
       "validates": true,
       "contracts": [
         "procurement.PurchaseOrderRow",
-        "procurement.SupplierRow",
+        "procurement.PurchaseOrderUpdate",
         "procurement.purchaseOrderUpdate"
       ],
       "capability": "CAP-PROCUREMENT",
@@ -47351,6 +47352,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "procurement.PurchaseOrderReceiveBody",
         "procurement.PurchaseOrderRow",
         "procurement.purchaseOrderReceiveBody"
       ],
@@ -47675,6 +47677,8 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "procurement.RequisitionCreate",
+        "procurement.RequisitionRow",
         "procurement.requisitionCreate"
       ],
       "capability": "CAP-PROCUREMENT",
@@ -47765,6 +47769,7 @@
       "validates": true,
       "contracts": [
         "procurement.RequisitionRow",
+        "procurement.RequisitionUpdate",
         "procurement.requisitionUpdate"
       ],
       "capability": "CAP-PROCUREMENT",
