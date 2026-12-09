@@ -19043,6 +19043,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "portal.PortalStaffReply",
         "portal.portalStaffReply"
       ],
       "capability": "CAP-CRM",
@@ -46396,6 +46397,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "portal.PortalMessageCreate",
         "portal.portalMessageCreate"
       ],
       "capability": "CAP-PORTALS",
@@ -46530,9 +46532,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "portal.REVIEWABLE_JOB_STATUSES"
-      ],
+      "contracts": [],
       "capability": "CAP-PORTALS",
       "tests": [
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS"
@@ -46565,6 +46565,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "portal.PortalReviewCreate",
         "portal.REVIEWABLE_JOB_STATUSES",
         "portal.portalReviewCreate"
       ],
