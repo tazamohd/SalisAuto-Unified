@@ -12,7 +12,7 @@
 
 # Requirements traceability matrix
 
-**Status:** GENERATED · **Sources as of:** 2026-12-04
+**Status:** GENERATED · **Sources as of:** 2026-12-08
 
 ## The chain
 

@@ -9,7 +9,7 @@
 
 # Production readiness
 
-**Sources as of:** 2026-12-01 · **13 of 15 criteria met**
+**Sources as of:** 2026-12-08 · **13 of 15 criteria met**
 
 Each criterion names the evidence that decided it. No criterion is marked met on judgement alone.
 

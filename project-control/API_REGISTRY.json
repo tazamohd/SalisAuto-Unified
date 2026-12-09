@@ -51565,6 +51565,7 @@
       "validates": true,
       "contracts": [
         "jobCard.vehicleYear",
+        "repair-case.RepairCaseCreate",
         "repair-case.repairCaseCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -51721,6 +51722,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "repair-case.RepairCaseReferencesBody",
         "repair-case.repairCaseReferencesBody"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -51888,6 +51890,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "repair-case.RepairCaseDecisionBody",
         "repair-case.repairCaseDecisionBody"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -51983,6 +51986,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "repair-case.RepairCaseLinesReplaceBody",
         "repair-case.repairCaseLinesReplaceBody"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -52017,6 +52021,7 @@
       "validates": true,
       "contracts": [
         "invoice.zatcaProfile",
+        "repair-case.RepairCaseLinkInvoicesBody",
         "repair-case.repairCaseLinkInvoicesBody"
       ],
       "capability": "CAP-ACCOUNTING",
