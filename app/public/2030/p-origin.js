@@ -15,7 +15,7 @@
     ['2025', 'Happened', 'ZATCA Phase 2, and the audit row',
      'E-invoicing with a QR and a hash on every invoice, and a rule that never got an exception: who changed what, when, from what, to what — for everything, forever.'],
     ['2026', 'Shipping now', 'Thirteen subsystems, fourteen roles',
-     'Workshop, registry, finance, accounting, CRM, administration, authentication, AI, parts, call centre, reports, HR and portals. Twenty-eight modules, three portals, two languages.'],
+     'Workshop, registry, finance, accounting, CRM, administration, authentication, AI, parts, call centre, reports, HR and portals. Thirty-nine modules, three portals, two languages.'],
     ['2028', 'Planned', 'The data starts paying us back',
      'Two years of job records is enough to forecast with. Stock stops being ordered against a floor and starts being ordered against next month&rsquo;s diary — the first time the system is trusted to reason about money.'],
     ['2030', 'You are here', 'The workshop stops guessing',
@@ -75,7 +75,7 @@
     }).join('');
 
     $('#openRoles').innerHTML = OPEN.map(function (r) {
-      return '<div class="role"><div><h4>' + r[0] + '</h4><p>' + r[2] + '</p></div>' +
+      return '<div class="role"><div><h3 class="lvl4">' + r[0] + '</h3><p>' + r[2] + '</p></div>' +
              '<div class="where">' + r[1] + '</div></div>';
     }).join('');
   });

@@ -29,7 +29,23 @@
       "destination": "/2030/index.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/2030/ar",
+      "destination": "/2030/ar/index.html"
+    },
+    {
+      "source": "/2030/ar/",
+      "destination": "/2030/ar/index.html"
+    },
+    {
+      "source": "/2030/ar/:page([a-z0-9-]+)",
+      "destination": "/2030/ar/:page.html"
+    },
+    {
+      "source": "/2030/:page([a-z0-9-]+)",
+      "destination": "/2030/:page.html"
+    },
+    {
+      "source": "/((?!2030(?:/|$)).*)",
       "destination": "/index.html"
     }
   ],

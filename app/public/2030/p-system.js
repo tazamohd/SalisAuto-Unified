@@ -30,7 +30,7 @@
       mods: [['Service reminders', 'condition-based'], ['Campaigns: SMS, email, WhatsApp', 'unchanged'], ['Loyalty', 'unchanged']] },
     { key: 'bounds', name: 'Boundaries', then: 'Administration', ring: 1,
       blurb: 'Organisation, branch, user. Eleven branches on one tenancy, each seeing its own floor, with the group able to see all of it and nobody able to see across.',
-      mods: [['Organisation, branch, user', 'unchanged'], ['14 roles, 34 modules', 'unchanged'], ['Branch settings', 'unchanged']] },
+      mods: [['Organisation, branch, user', 'unchanged'], ['14 roles, 39 modules', 'unchanged'], ['Branch settings', 'unchanged']] },
     { key: 'identity', name: 'Identity', then: 'Authentication', ring: 1,
       blurb: 'Who signed in, on what, and what they were allowed to do. The least glamorous subsystem on this page and the one a regulator asks about first.',
       mods: [['Password policy', 'unchanged'], ['SMS OTP', 'unchanged'], ['Session control', 'unchanged']] },
@@ -144,7 +144,8 @@
 
     svg.innerHTML = parts.join('');
 
-    var chosen = -1;
+    var chosen = -1, detail = $('#constelDetail');
+    function announce(on) { if (detail) detail.setAttribute('aria-live', on ? 'polite' : 'off'); }
     function select(i) {
       if (i === chosen) return;
       chosen = i;
@@ -164,10 +165,10 @@
 
     $$('.node-hit', svg).forEach(function (g) {
       var i = parseInt(g.getAttribute('data-i'), 10);
-      g.addEventListener('click', function () { auto = false; select(i); });
+      g.addEventListener('click', function () { auto = false; announce(true); select(i); });
       g.addEventListener('mouseenter', function () { if (auto) select(i); });
       g.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); auto = false; select(i); }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); auto = false; announce(true); select(i); }
       });
     });
 
@@ -176,6 +177,7 @@
     if (auto) {
       window.setInterval(function () {
         if (!auto) return;
+        announce(false);
         k = (k + 1) % SUB.length;
         select(k);
       }, 5200);
@@ -199,7 +201,7 @@
 
   function roles() {
     $('#roleList').innerHTML = ROLES.map(function (r) {
-      return '<div class="role"><div><h4>' + r[0] + '</h4><p>' + r[2] + '</p></div>' +
+      return '<div class="role"><div><h3 class="lvl4">' + r[0] + '</h3><p>' + r[2] + '</p></div>' +
              '<div class="where">' + r[1] + '</div></div>';
     }).join('');
   }
