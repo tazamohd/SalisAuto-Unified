@@ -192,3 +192,23 @@ a3df0883cf97287f2ecba4ef007ae90c29327a0c  task/accounting-billing-mvp
 4b442607288bb2fe6f72851c2027782aba37159e  worktree-agent-ad5a40d09d9f9efc9
 4b442607288bb2fe6f72851c2027782aba37159e  worktree-agent-ad6367ec04e71f3f3
 4b442607288bb2fe6f72851c2027782aba37159e  worktree-agent-afad9f1e40519d816
+
+
+## Duplicate-tip remote refs deleted 2026-12-10 (13, zero commit loss — each tip is preserved by its kept twin)
+
+584ee22fd2fb2f33da4a6e20603944a1cb017ea9  pr207  (identical tip kept at: fix/fuel-log-wiring)
+c02415228413729590c278b41be3a3e06e815ad2  pr216  (identical tip kept at: claude/cross-branch-stock)
+4e94e21257ada2d4cb46ad8be811d82698cea4cb  pr221  (identical tip kept at: fix/site-arabic-and-role-count)
+815358981d33d049e4e374052a2eb1cd7430b35c  pr209  (identical tip kept at: feat/vehicle-history-shares)
+0b6857e768bcfb8583a07dfb8031dd9609d6f56a  pr217  (identical tip kept at: claude/ios-16-4-floor)
+39d1ca165dd53c43878e7d8e81e9f50bdc700e01  pr219  (identical tip kept at: claude/docs-generator-accuracy)
+4c660b2465b26b22c226f54c0073626c7cd2c0c7  claude/dazzling-boyd-a6cea2  (identical tip kept at: mvp/p0-certification)
+4c660b2465b26b22c226f54c0073626c7cd2c0c7  claude/festive-kalam-62e92c  (identical tip kept at: mvp/p0-certification)
+4c660b2465b26b22c226f54c0073626c7cd2c0c7  claude/infallible-booth-bc9d95  (identical tip kept at: mvp/p0-certification)
+4c660b2465b26b22c226f54c0073626c7cd2c0c7  claude/lucid-shaw-df8ab7  (identical tip kept at: mvp/p0-certification)
+b63a0f4c5cba33d3fb621363f85e567f5f833f37  claude/happy-feynman-77a64f  (identical tip kept at: main-local-backup)
+341dfbe5e25fcef85f1977645503a18a461f89b5  worktree-2a1fdf24-409a-4310-ba47-84797e636b35-Portal-Shell-Integration  (identical tip kept at: backup/hp-local-2026-10-09)
+341dfbe5e25fcef85f1977645503a18a461f89b5  worktree-602cab58-0f98-477b-8571-f47ef2de4d57-Admin-Settings-Integration  (identical tip kept at: backup/hp-local-2026-10-09)
+
+## Remote branch count: 352 (pre-cleanup) -> 254 (2026-12-09, 98 merged deleted) -> 241 (2026-12-10, 13 duplicate tips deleted)
+
