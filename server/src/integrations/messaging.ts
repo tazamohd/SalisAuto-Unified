@@ -294,6 +294,18 @@ export interface UnifonicClient {
   sendSms(to: string, body: string): Promise<{ messageId: string | null }>
   sendWhatsAppTemplate(to: string, template: string, locale: Locale, params: string[]): Promise<{ messageId: string | null }>
   readonly whatsapp: boolean
+  /** Present only when one-time codes go through a code-delivery service
+   *  (Twilio Verify) instead of a plain SMS. */
+  readonly verify?: CodeDelivery
+}
+
+/** A provider service that carries a code the server generated (Twilio
+ *  Verify's custom codes). The server stays the only judge of the code;
+ *  `approve` only tells the provider the person entered it, which Twilio asks
+ *  for to keep its routes healthy. */
+export interface CodeDelivery {
+  send(to: string, code: string, locale: Locale): Promise<{ messageId: string }>
+  approve(messageId: string): Promise<void>
 }
 export type SmsClient = UnifonicClient
 
@@ -396,9 +408,11 @@ export function twilioClient(config: IntegrationConfig, fetchImpl: FetchLike = f
     ? [config.TWILIO_API_KEY.trim(), config.TWILIO_API_SECRET.trim()]
     : [sid, config.TWILIO_AUTH_TOKEN.trim()]
   const authorization = `Basic ${Buffer.from(`${user}:${secret}`).toString('base64')}`
+  const verifyService = config.TWILIO_VERIFY_SERVICE_SID
   return {
     provider: 'twilio',
     whatsapp: false,
+    ...(verifyService ? { verify: twilioVerify(config, verifyService, authorization, fetchImpl) } : {}),
     async sendSms(to, body) {
       /* `to` arrives normalised without the plus (`9665…`); Twilio wants E.164. */
       const form = new URLSearchParams({ To: `+${to}`, From: config.TWILIO_FROM.trim(), Body: body })
@@ -423,6 +437,52 @@ export function twilioClient(config: IntegrationConfig, fetchImpl: FetchLike = f
     },
     async sendWhatsAppTemplate() {
       throw new MessagingUnavailable(WHATSAPP_KEYS, 'WhatsApp through the Twilio SMS adapter')
+    },
+  }
+}
+
+interface TwilioVerificationResponse {
+  sid?: string
+  status?: string
+}
+
+/** Twilio Verify with a custom code — `POST /v2/Services/{VA…}/Verifications`
+ *  with `To`, `Channel=sms`, `CustomCode` and `Locale`; Twilio texts the code
+ *  in its pre-registered template from its own registered senders.
+ *  https://www.twilio.com/docs/verify/api/customization-options
+ *
+ *  `approve` is `POST /v2/Services/{VA…}/Verifications/{VE…}` with
+ *  `Status=approved`, sent once the server has accepted the code. Same
+ *  credentials as the Messages API (auth token or API key). */
+function twilioVerify(config: IntegrationConfig, service: string, authorization: string, fetchImpl: FetchLike): CodeDelivery {
+  const base = `${config.TWILIO_VERIFY_API_BASE.replace(/\/+$/, '')}/v2/Services/${encodeURIComponent(service)}/Verifications`
+  return {
+    async send(to, code, locale) {
+      /* `to` arrives normalised without the plus (`9665…`); Verify wants E.164. */
+      const form = new URLSearchParams({ To: `+${to}`, Channel: 'sms', CustomCode: code, Locale: locale })
+      const { body: response } = await callProvider<TwilioVerificationResponse>(
+        'Twilio Verify',
+        { method: 'POST', url: base, headers: { authorization }, body: form },
+        fetchImpl,
+      )
+      if (!response?.sid) {
+        throw new ApiError('external_dependency_unavailable', 'Twilio Verify answered without a verification SID. No code is recorded as sent.', {
+          detail: { provider: 'twilio', upstream: response },
+        })
+      }
+      return { messageId: response.sid }
+    },
+    async approve(messageId) {
+      await callProvider<TwilioVerificationResponse>(
+        'Twilio Verify',
+        {
+          method: 'POST',
+          url: `${base}/${encodeURIComponent(messageId)}`,
+          headers: { authorization },
+          body: new URLSearchParams({ Status: 'approved' }),
+        },
+        fetchImpl,
+      )
     },
   }
 }
@@ -454,7 +514,17 @@ export interface SmsSender {
    *  customer-initiated session needs a pre-approved template, and the only
    *  OTP template takes a code, not a sentence. */
   sendText(input: { to: string; body: string; purpose: string }): Promise<void>
+  /** The person entered the last code sent to `to` correctly. Tells a
+   *  code-delivery service (Twilio Verify) so; a no-op without one. Never
+   *  throws: a sign-in that succeeded must not fail on this report. */
+  confirmOtp(to: string): Promise<void>
 }
+
+/** How long a sent Verify code is remembered for its approval report, and
+ *  how many are kept at most. Past either, the report is skipped — it is
+ *  advisory to Twilio, never part of whether a code is accepted. */
+const VERIFY_MEMORY_MS = 30 * 60_000
+const VERIFY_MEMORY_MAX = 10_000
 
 export function createSmsSender(
   config: IntegrationConfig,
@@ -463,10 +533,32 @@ export function createSmsSender(
 ): SmsSender {
   const fallback: MessagingChannel = config.OTP_SMS_CHANNEL === 'whatsapp' && client.whatsapp ? 'whatsapp' : 'sms'
   const provider = client.provider ?? 'unifonic'
+  /* recipient → the Verify verification its latest code went out as. */
+  const pendingVerify = new Map<string, { messageId: string; at: number }>()
+  const remember = (recipient: string, messageId: string) => {
+    const now = Date.now()
+    for (const [key, entry] of pendingVerify) {
+      if (now - entry.at > VERIFY_MEMORY_MS) pendingVerify.delete(key)
+    }
+    if (pendingVerify.size >= VERIFY_MEMORY_MAX) {
+      const oldest = pendingVerify.keys().next().value
+      if (oldest !== undefined) pendingVerify.delete(oldest)
+    }
+    pendingVerify.delete(recipient)
+    pendingVerify.set(recipient, { messageId, at: now })
+  }
   return {
     provider,
     channel: fallback,
     whatsapp: client.whatsapp,
+    async confirmOtp(to) {
+      const recipient = normalizeMsisdn(to)
+      const entry = recipient ? pendingVerify.get(recipient) : undefined
+      if (!recipient || !entry || !client.verify) return
+      pendingVerify.delete(recipient)
+      if (Date.now() - entry.at > VERIFY_MEMORY_MS) return
+      await client.verify.approve(entry.messageId).catch(() => undefined)
+    },
     async sendOtp({ to, code, purpose, locale, ttlMinutes, via }) {
       const channel = via ?? fallback
       if (channel === 'whatsapp' && !client.whatsapp) {
@@ -479,8 +571,11 @@ export function createSmsSender(
         const sent =
           channel === 'whatsapp'
             ? await client.sendWhatsAppTemplate(recipient, config.WHATSAPP_OTP_TEMPLATE, locale, [code])
-            : await client.sendSms(recipient, renderOtpSms(purpose, locale, code, ttlMinutes))
+            : client.verify
+              ? await client.verify.send(recipient, code, locale)
+              : await client.sendSms(recipient, renderOtpSms(purpose, locale, code, ttlMinutes))
         await ledger.markSent(id, sent.messageId)
+        if (channel === 'sms' && client.verify && sent.messageId) remember(recipient, sent.messageId)
       } catch (error) {
         await ledger.markFailed(id, error instanceof Error ? error.message : String(error))
         throw error
@@ -642,7 +737,7 @@ export function messagingStatus(config: IntegrationConfig, transport: MessagingT
         ? `live: Unifonic SMS${config.whatsappConfigured ? ' and WhatsApp' : ' (WhatsApp not configured)'}; ` +
           `${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
         : transport.name === 'twilio'
-          ? `live: Twilio SMS (no WhatsApp, no delivery reports); ${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
+          ? `live: Twilio SMS${config.TWILIO_VERIFY_SERVICE_SID ? ', one-time codes through Twilio Verify' : ''} (no WhatsApp, no delivery reports); ${config.MESSAGING_PER_NUMBER_PER_HOUR} messages per number per hour`
           : transport.name === 'mock'
             ? 'mock transport: dispatch accepted deterministically, no provider is called'
             : config.MESSAGING_TRANSPORT === 'unifonic' || twilio

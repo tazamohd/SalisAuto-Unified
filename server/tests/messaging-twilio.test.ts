@@ -17,7 +17,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { loadAuthConfig } from '../src/auth/config'
-import { TransportUnavailable, deliverableChannels } from '../src/auth/otp'
+import { TransportUnavailable, deliverableChannels, reportCodeUsed } from '../src/auth/otp'
 import { loadIntegrationConfig } from '../src/integrations/config'
 import type { EmailSender } from '../src/integrations/email'
 import { ApiError } from '../src/http/errors'
@@ -240,5 +240,102 @@ describe('campaigns and status on Twilio', () => {
     expect(refusal).toBeInstanceOf(MessagingUnavailable)
     expect((refusal as MessagingUnavailable).requires).toEqual(['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM'])
     expect((refusal as MessagingUnavailable).detail).toContain('MESSAGING_TRANSPORT=twilio')
+  })
+})
+
+/* Twilio Verify with a custom code (TWILIO_VERIFY_SERVICE_SID). Saudi
+ * carriers refuse a plain long-code SMS (error 21612); Verify carries the
+ * server's own code on routes Twilio registered. The server still makes and
+ * checks every code — Verify only delivers it, and is told when it was used. */
+const VERIFY_SID = 'VA0123456789abcdef0123456789abcdef'
+const VERIFY_ENV = { ...TWILIO_ENV, TWILIO_VERIFY_SERVICE_SID: VERIFY_SID, TWILIO_VERIFY_API_BASE: 'https://verify.invalid/' }
+
+function verifyAnswers(): Response {
+  return json({ sid: 'VE0001', status: 'pending' }, 201)
+}
+
+describe('one-time codes through Twilio Verify', () => {
+  it('accepts only a VA service SID', () => {
+    expect(() => loadIntegrationConfig({ ...TWILIO_ENV, TWILIO_VERIFY_SERVICE_SID: 'MG0123456789abcdef0123456789abcdef' })).toThrow(
+      /TWILIO_VERIFY_SERVICE_SID/,
+    )
+    expect(loadIntegrationConfig(VERIFY_ENV).TWILIO_VERIFY_SERVICE_SID).toBe(VERIFY_SID)
+  })
+
+  it('sends the server-made code as a Verify custom code, never as a Messages API text', async () => {
+    const { transport, rows, calls } = build(VERIFY_ENV, fakeTwilio(verifyAnswers))
+    await transport.send({ channel: 'sms', destination: '+966532001855', code: '482910', purpose: 'login', locale: 'ar' })
+
+    expect(calls).toHaveLength(1)
+    const [call] = calls
+    expect(call?.method).toBe('POST')
+    expect(call?.url).toBe(`https://verify.invalid/v2/Services/${VERIFY_SID}/Verifications`)
+    expect(call?.headers.authorization).toBe(
+      `Basic ${Buffer.from('AC0000000000000000000000000000test:test-auth-token').toString('base64')}`,
+    )
+    expect(Object.fromEntries(call!.form)).toEqual({ To: '+966532001855', Channel: 'sms', CustomCode: '482910', Locale: 'ar' })
+    expect(rows).toEqual([{ channel: 'sms', recipient: '966532001855', provider: 'twilio', status: 'sent', messageId: 'VE0001' }])
+  })
+
+  it('reports the verification approved once the code is accepted, and only once', async () => {
+    const twilio = fakeTwilio(verifyAnswers)
+    const { transport, calls } = build(VERIFY_ENV, twilio)
+    await transport.send({ channel: 'sms', destination: '+966532001855', code: '482910', purpose: 'login' })
+
+    await transport.codeUsed!('+966532001855')
+    expect(calls).toHaveLength(2)
+    expect(calls[1]?.url).toBe(`https://verify.invalid/v2/Services/${VERIFY_SID}/Verifications/VE0001`)
+    expect(Object.fromEntries(calls[1]!.form)).toEqual({ Status: 'approved' })
+
+    await transport.codeUsed!('+966532001855')
+    expect(calls).toHaveLength(2)
+  })
+
+  it('reports nothing for a verdict that is not verified, or a number it never sent to', async () => {
+    const { transport, calls } = build(VERIFY_ENV, fakeTwilio(verifyAnswers))
+    await transport.send({ channel: 'sms', destination: '+966532001855', code: '482910', purpose: 'login' })
+
+    reportCodeUsed(transport, { kind: 'wrong_code', attemptsLeft: 4 })
+    await transport.codeUsed!('+966551234567')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(calls).toHaveLength(1)
+  })
+
+  it('never lets a failed approval report reach the caller', async () => {
+    let call = 0
+    const { transport } = build(
+      VERIFY_ENV,
+      fakeTwilio(() => (call++ === 0 ? verifyAnswers() : json({ code: 20404, message: 'not found' }, 404))),
+    )
+    await transport.send({ channel: 'sms', destination: '+966532001855', code: '482910', purpose: 'login' })
+    await expect(transport.codeUsed!('+966532001855')).resolves.toBeUndefined()
+    expect(() =>
+      reportCodeUsed(transport, { kind: 'verified', challengeId: '01H', destination: '+966532001855' }),
+    ).not.toThrow()
+  })
+
+  it("turns Verify's refusal into TransportUnavailable and records the send as failed", async () => {
+    const { transport, rows } = build(
+      VERIFY_ENV,
+      fakeTwilio(() => json({ code: 60200, message: 'Invalid parameter: CustomCode' }, 400)),
+    )
+    await expect(
+      transport.send({ channel: 'sms', destination: '+966532001855', code: '482910', purpose: 'login' }),
+    ).rejects.toThrow(TransportUnavailable)
+    expect(rows.map((row) => row.status)).toEqual(['failed'])
+  })
+
+  it('keeps every other text on the Messages API from TWILIO_FROM', async () => {
+    const { transport, calls } = build(VERIFY_ENV)
+    await transport.notify!({ channel: 'sms', destination: '+966532001855', body: 'Your estimate is ready.' })
+    expect(calls).toHaveLength(1)
+    expect(calls[0]?.url).toBe('https://twilio.invalid/2010-04-01/Accounts/AC0000000000000000000000000000test/Messages.json')
+    expect(calls[0]?.form.get('From')).toBe('+15005550006')
+  })
+
+  it('says on the integrations status that codes go through Verify', () => {
+    const config = loadIntegrationConfig(VERIFY_ENV)
+    const transport = messagingTransportFor(config, { client: twilioClient(config, fakeTwilio().fetchImpl), ledger: fakeLedger().ledger })
+    expect(messagingStatus(config, transport).state).toContain('one-time codes through Twilio Verify')
   })
 })
