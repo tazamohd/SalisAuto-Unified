@@ -19,6 +19,8 @@ import {
   type RegistrationValue,
   type VerificationStateValue,
 } from '@/data/repository/apis-registration'
+import { RepositoryError } from '@/data/repository/types'
+import { refusalText } from '@/lib/refusal-text'
 import { errorMessage } from './admin-shared'
 import {
   AUTHORIZATIONS,
@@ -183,12 +185,15 @@ function RegistrationCard({
   form: RegistrationFormResponse
   canEdit: boolean
 }) {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
   const [open, setOpen] = useState(current === null)
   const [saving, setSaving] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
+  /** The server's refusal when the CR number is already held by another
+   *  registration, shown on the CR field itself and cleared when it is edited. */
+  const [crProblem, setCrProblem] = useState<string | null>(null)
 
   const [legalName, setLegalName] = useState(current?.legalName ?? '')
   const [legalNameAr, setLegalNameAr] = useState(current?.legalNameAr ?? '')
@@ -279,6 +284,7 @@ function RegistrationCard({
     if (!registrationApi || !ready) return
     setSaving(true)
     setProblem(null)
+    setCrProblem(null)
     const trimmedAddress = addressTouched ? cleanAddress(address) : undefined
     const body: RegistrationSubmitBody = {
       legalName: legalName.trim(),
@@ -344,10 +350,17 @@ function RegistrationCard({
         description: t('Every verification state goes back to the platform for review.'),
       })
     } catch (cause) {
-      setProblem(errorMessage(cause))
+      /* The CR number is held by another registration: the server sends that
+       * refusal in both languages and names the field, so it is shown in the
+       * reader's language on the CR field. Every other failure reads as it did. */
+      const crTaken =
+        cause instanceof RepositoryError && cause.code === 'conflict' && cause.field === 'crNumber'
+      const text = crTaken ? refusalText(cause, t, rtl) : errorMessage(cause)
+      if (crTaken) setCrProblem(text)
+      setProblem(crTaken ? null : text)
       toast.show({
         title: t('Could not submit the registration'),
-        description: errorMessage(cause),
+        description: text,
         error: true,
       })
     } finally {
@@ -503,13 +516,22 @@ function RegistrationCard({
             <Labelled label={t('Commercial registration number on this registration')}>
               <Input
                 value={crNumber}
-                onChange={(event) => setCrNumber(event.target.value)}
+                onChange={(event) => {
+                  setCrNumber(event.target.value)
+                  setCrProblem(null)
+                }}
                 inputSize="sm"
                 dir="ltr"
                 maxLength={10}
-                invalid={!crValid}
+                invalid={!crValid || crProblem !== null}
+                aria-describedby={crProblem ? 'registration-cr-problem' : undefined}
               />
               {!crValid ? <Hint>{t('10 digits.')}</Hint> : null}
+              {crProblem ? (
+                <p id="registration-cr-problem" role="alert" className="text-[12px] text-salis-orange">
+                  {crProblem}
+                </p>
+              ) : null}
             </Labelled>
             <Labelled label={t('Registration standing')}>
               <Select

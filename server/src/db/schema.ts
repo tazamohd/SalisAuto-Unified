@@ -5540,7 +5540,17 @@ export const garageApplications = pgTable('garage_applications', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp('deleted_at', { withTimezone: true }),
   version: integer('version').notNull().default(1),
-})
+}, (t) => ({
+  /* One live registration per commercial registration number, platform-wide
+   * (`drizzle/0173`). A database index and not a route-side lookup because RLS
+   * hides other tenants' rows from a tenant-scoped read, and because only an
+   * index holds when two submissions race. Not named `_org_<column>_idx`, so
+   * `app.ts` does not guess a field from it: the registration route catches
+   * this constraint by name and answers with the contract's bilingual message. */
+  crNumberKey: uniqueIndex('garage_applications_cr_number_key')
+    .on(t.crNumber)
+    .where(sql`${t.deletedAt} is null and ${t.crNumber} is not null`),
+}))
 
 /* ── V5-01: the registration's children, and the six verification states ── */
 

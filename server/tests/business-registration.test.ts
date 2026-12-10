@@ -26,7 +26,7 @@ import { eq, sql } from 'drizzle-orm'
 import { withAuthPlane } from '../src/auth/context'
 import { garageApplications, organizationVerificationStates, organizations } from '../src/db/schema'
 import { applyTenantContext } from '../src/db/tenant'
-import { platformRegistrationRow, registrationRow } from '@salis/contract'
+import { CR_NUMBER_TAKEN_MESSAGE, platformRegistrationRow, registrationRow } from '@salis/contract'
 import {
   registerCommercialRegistryVerifier,
   unregisterCommercialRegistryVerifier,
@@ -575,6 +575,140 @@ describe('business registration (V5-01)', () => {
     const customer = await harness.token('customer', { customerId: null })
     const response = await api.get('/registration', customer)
     expect(response.statusCode).toBe(403)
+  })
+})
+
+/** One commercial registration number, one live registration, platform-wide
+ *  (`drizzle/0173`). The second tenant is the seed's other organization: its
+ *  owner cannot see the first tenant's rows (RLS), so these cases prove the
+ *  refusal comes from the database's index and not from a read the second
+ *  tenant could never have made. */
+describe('a commercial registration number belongs to one registration', () => {
+  let otherOwner: string
+
+  /** A submission the other organization can make: its own branch, or none. */
+  function otherSubmission(overrides: Record<string, unknown> = {}) {
+    return submission({ locations: [], legalName: 'Second Garage Establishment', ...overrides })
+  }
+  const submitAsOther = (overrides: Record<string, unknown> = {}) =>
+    api.post('/registration', otherOwner, otherSubmission(overrides))
+
+  beforeAll(async () => {
+    otherOwner = await harness.token('owner', {
+      orgId: SEED.otherOrgId,
+      branchId: SEED.otherBranchId,
+      sub: '01JBBBBBBBBBBBBBBBBBBOWNER',
+    })
+  })
+
+  it('refuses a number another organization already holds, in both languages, on the CR field', async () => {
+    await clearRegistrations()
+    await submit({ crNumber: '1010101010' })
+
+    const response = await submitAsOther({ crNumber: '1010101010' })
+    expect(response.statusCode, response.body).toBe(409)
+    const { error } = response.json()
+    expect(error.code).toBe('conflict')
+    expect(error.field).toBe('crNumber')
+    expect(error.message).toBe(CR_NUMBER_TAKEN_MESSAGE.en)
+    expect(error.messages).toEqual({ en: CR_NUMBER_TAKEN_MESSAGE.en, ar: CR_NUMBER_TAKEN_MESSAGE.ar })
+    expect(error.messages.ar).toMatch(/[\u0600-\u06FF]/)
+
+    /* The refused organization has no registration: the transaction rolled back. */
+    const rows = await withAuthPlane(harness.handle.db, (tx) =>
+      tx
+        .select({ id: garageApplications.id })
+        .from(garageApplications)
+        .where(sql`${garageApplications.orgId} = ${SEED.otherOrgId}`),
+    )
+    expect(rows).toHaveLength(0)
+  })
+
+  it('says nothing about who holds the number', async () => {
+    await clearRegistrations()
+    await submit({ crNumber: '1010101010', legalName: 'Al Salis Workshop Establishment' })
+
+    const response = await submitAsOther({ crNumber: '1010101010' })
+    expect(response.statusCode).toBe(409)
+    /* Neither the holder's name, nor its organization id, nor its registration
+     * id appears anywhere in the body a stranger receives. */
+    const body = response.body
+    expect(body).not.toContain('Al Salis')
+    expect(body).not.toContain(SEED.orgId)
+    expect(body).not.toMatch(/garage_applications/)
+  })
+
+  it('accepts a different number from the other organization', async () => {
+    await clearRegistrations()
+    await submit({ crNumber: '1010101010' })
+
+    const response = await submitAsOther({ crNumber: '2020202020' })
+    expect(response.statusCode, response.body).toBe(201)
+    expect(response.json().registration.crNumber).toBe('2020202020')
+  })
+
+  it('lets an organization resubmit its own registration with its own number', async () => {
+    await clearRegistrations()
+    const first = await submit({ crNumber: '1010101010' })
+    const second = await submit({ crNumber: '1010101010', legalName: 'Al Salis Workshop Company' })
+    expect(second).not.toBe(first)
+  })
+
+  it('releases a number when its registration is superseded', async () => {
+    await clearRegistrations()
+    await submit({ crNumber: '1010101010' })
+    /* The first organization corrects its number: the old registration is
+     * superseded, and 1010101010 is nobody's again. */
+    await submit({ crNumber: '3030303030' })
+
+    const response = await submitAsOther({ crNumber: '1010101010' })
+    expect(response.statusCode, response.body).toBe(201)
+  })
+
+  it('lets only one of two simultaneous submissions take the number', async () => {
+    await clearRegistrations()
+    const [a, b] = await Promise.all([
+      api.post('/registration', owner, submission({ crNumber: '4040404040' })),
+      submitAsOther({ crNumber: '4040404040' }),
+    ])
+    expect([a.statusCode, b.statusCode].sort()).toEqual([201, 409])
+
+    const live = await withAuthPlane(harness.handle.db, (tx) =>
+      tx
+        .select({ orgId: garageApplications.orgId })
+        .from(garageApplications)
+        .where(sql`${garageApplications.deletedAt} is null and ${garageApplications.crNumber} = '4040404040'`),
+    )
+    expect(live).toHaveLength(1)
+  })
+
+  it('does not treat a missing number as a clash: two registrations without one are both accepted', async () => {
+    await clearRegistrations()
+    const withoutNumber = { crNumber: undefined, crStanding: undefined, crIssuedOn: undefined, crExpiresOn: undefined }
+    await submit(withoutNumber)
+    const response = await submitAsOther(withoutNumber)
+    expect(response.statusCode, response.body).toBe(201)
+  })
+
+  it('is held by the database itself: a second live row with the same number is refused at the index', async () => {
+    await clearRegistrations()
+    await submit({ crNumber: '5050505050' })
+
+    let failure: unknown = null
+    try {
+      await withAuthPlane(harness.handle.db, (tx) =>
+        tx.execute(sql`
+          insert into garage_applications
+            (id, org_id, kind, legal_name, legal_entity_type, cr_number, contact_name, phone, email, submitted_at)
+          values
+            ('01JCRDUPLICATE000000000001', ${SEED.otherOrgId}, 'garage', 'Duplicate', 'establishment',
+             '5050505050', 'X', '0550000000', 'x@example.sa', now())`),
+      )
+    } catch (error) {
+      failure = error
+    }
+    expect(failure, 'the insert should have been refused').not.toBeNull()
+    expect(codeOf(failure)).toBe('23505')
   })
 })
 

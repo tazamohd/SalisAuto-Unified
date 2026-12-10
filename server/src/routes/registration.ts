@@ -49,6 +49,7 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import {
   BUSINESS_ACTIVITIES,
+  CR_NUMBER_TAKEN_MESSAGE,
   LEGAL_ENTITY_TYPE_LABELS,
   VERIFICATION_STATES,
   activityForPath,
@@ -231,6 +232,28 @@ async function activeForm(tx: Tx, kind: string): Promise<RegistrationFormDefinit
 }
 
 /* ------------------------------------------------------------- the routes */
+
+/** The unique index that lets a commercial registration number sit on only one
+ *  live registration (`drizzle/0173`). */
+const CR_NUMBER_INDEX = 'garage_applications_cr_number_key'
+
+/** Did this failure come from that index?
+ *
+ *  A tenant-scoped read cannot see another tenant's registration — RLS hides
+ *  it — so a "does anyone hold this number" query in the route would always
+ *  answer no. The index compares against every row, so the insert itself is
+ *  the check, and it is also the only check that holds when two submissions
+ *  race. The driver error is found by walking the cause chain, as `app.ts`'s
+ *  `driverErrorOf` does, because drizzle wraps what the driver throws. */
+function isCrNumberTaken(error: unknown): boolean {
+  let current: unknown = error
+  for (let depth = 0; depth < 8 && typeof current === 'object' && current !== null; depth += 1) {
+    const candidate = current as { code?: unknown; constraint_name?: unknown }
+    if (candidate.code === '23505') return candidate.constraint_name === CR_NUMBER_INDEX
+    current = (current as { cause?: unknown }).cause
+  }
+  return false
+}
 
 export function registerRegistrationRoutes(app: FastifyInstance, deps: RegistrationDeps): void {
   /* ---------------------------------------------------- the form to fill in */
@@ -544,6 +567,19 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
       })
 
       return present(tx, loaded)
+    }).catch((error: unknown) => {
+      /* The number belongs to another live registration. 409, both languages,
+       * bound to the CR field — and nothing about whose it is: this is the
+       * answer a stranger would get, so it must not work as a directory of
+       * other workshops. The transaction rolled back, so the organization's
+       * own earlier registration is exactly as it was. */
+      if (isCrNumberTaken(error)) {
+        throw new ApiError('conflict', CR_NUMBER_TAKEN_MESSAGE.en, {
+          field: 'crNumber',
+          messages: CR_NUMBER_TAKEN_MESSAGE,
+        })
+      }
+      throw error
     })
 
     reply.code(201)
