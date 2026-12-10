@@ -81,7 +81,7 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/auth/switch-role` | — | explicit | — | 5 |
 | POST | `/api/v1/auth/verify-otp` | — | explicit | — | 7 |
 | POST | `/api/v1/public/customers/register` | — | explicit | — | 3 |
-| POST | `/api/v1/public/customers/resend-otp` | — | explicit | — | 1 |
+| POST | `/api/v1/public/customers/resend-otp` | — | explicit | — | 2 |
 | POST | `/api/v1/public/customers/verify-otp` | — | explicit | — | 2 |
 
 ## Business rules

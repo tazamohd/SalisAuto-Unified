@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1119,
-    "cases": 10889,
+    "cases": 10890,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 347,
-      "UNIT_OR_API": 8058,
+      "UNIT_OR_API": 8059,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -32646,10 +32646,11 @@
         "answers exactly as before without either flag",
         "refuses a trivial PIN at sign-up before the code is checked",
         "stores no PIN when the code is wrong",
+        "never sends or accepts the code on a staff-edited contact phone instead of the account's own",
         "goes to the verified sign-in number, not the profile number the session just changed",
         "is refused with no_phone to an account that has no sign-in number, for a PIN and for a passkey"
       ],
-      "caseCount": 37,
+      "caseCount": 38,
       "touches": [
         {
           "method": null,
@@ -32765,6 +32766,11 @@
           "method": "POST",
           "path": "/public/customers/verify-otp",
           "norm": "public/customers/verify-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/resend-otp",
+          "norm": "public/customers/resend-otp"
         },
         {
           "method": "PATCH",

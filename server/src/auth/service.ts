@@ -1475,16 +1475,16 @@ export function createAuthService(deps: AuthDeps) {
               eq(users.role, 'customer'),
               eq(users.status, 'pending'),
               isNull(users.deletedAt),
-              /* The link is what ties the code's destination to an account:
-               * the phone number lives on the `customers` row, not on `users`. */
-              eq(
-                users.customerId,
-                tx
-                  .select({ id: customers.id })
-                  .from(customers)
-                  .where(and(eq(customers.phone, destination), isNull(customers.deletedAt)))
-                  .limit(1),
-              ),
+              /* The account's own sign-in phone — the number `registerCustomer`
+               * wrote and texted — ties the code to the account. Never the
+               * `customers.phone` contact field: staff with `customers:e`
+               * can edit that, and since this answer can now open the
+               * customer's session, matching on it would let them point a
+               * pending account at their own phone and sign in as the
+               * customer. A staff-created pending account with no login phone
+               * of its own simply never matches here. */
+              eq(users.phone, destination),
+              isNotNull(users.customerId),
             ),
           )
           .returning({ id: users.id, orgId: users.orgId, branchId: users.branchId, customerId: users.customerId })
@@ -1536,10 +1536,13 @@ export function createAuthService(deps: AuthDeps) {
         tx
           .select({ id: users.id })
           .from(users)
-          .innerJoin(customers, eq(customers.id, users.customerId))
           .where(
             and(
-              eq(customers.phone, destination),
+              /* The account's sign-in phone, as `verifyCustomer` matches it —
+               * never the staff-editable `customers.phone`. */
+              eq(users.phone, destination),
+              eq(users.role, 'customer'),
+              isNotNull(users.customerId),
               eq(users.status, 'pending'),
               isNull(users.deletedAt),
             ),

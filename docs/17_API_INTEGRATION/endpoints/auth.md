@@ -59,7 +59,7 @@
 | POST | `/api/v1/auth/switch-role` | — | token | — | — | 5 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/verify-otp` | — | public | — | — | 7 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/register` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/public/customers/resend-otp` | — | public | — | — | 1 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/public/customers/resend-otp` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/verify-otp` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/public/garages` | — | public | — | — | 1 | `server/src/auth/routes.ts` |
 

@@ -49197,6 +49197,7 @@
       ],
       "capability": "CAP-IDENTITY",
       "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS"
       ]
     },

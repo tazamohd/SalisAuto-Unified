@@ -28,7 +28,8 @@ import type { FastifyInstance } from 'fastify'
 import { buildApp } from '../src/app'
 import { createDb, type DbHandle } from '../src/db/client'
 import type { Env } from '../src/env'
-import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
+import { issueChallenge, memoryTransport, type MemoryTransport } from '../src/auth/otp'
+import { loadAuthConfig } from '../src/auth/config'
 import { withAuthPlane } from '../src/auth/context'
 import { withTenant } from '../src/db/tenant'
 import { stageGateFacts } from '../src/routes/stage-gates'
@@ -792,6 +793,43 @@ describe('sign-up', () => {
     const refused = await call('POST', '/public/customers/verify-otp', undefined, { phone, code: '000000', pin: '2468' })
     expect(refused.statusCode).toBe(401)
     expect(refused.body).not.toContain('accessToken')
+  })
+
+  /* Vercel Security Review #20: `customers.phone` is the workshop's editable
+   * contact field (`customers:e`, held by frontdesk and callcenter). A staff
+   * member who re-points a pending customer's contact phone to their own
+   * must not get that customer's code — and so their session. */
+  it("never sends or accepts the code on a staff-edited contact phone instead of the account's own", async () => {
+    const phone = '+966557770606'
+    const staffPhone = '+966557770707'
+    await register(phone, 'layla.hijack@example.sa')
+    const [account] = (await withAuthPlane(handle.db, (tx) =>
+      tx.execute(sql`select customer_id from users where phone = ${phone} and deleted_at is null`),
+    )) as unknown as { customer_id: string }[]
+    await asOrg(handle, SEED.orgId, (tx) =>
+      tx.execute(sql`update customers set phone = ${staffPhone} where id = ${account!.customer_id}`),
+    )
+
+    const resent = await call('POST', '/public/customers/resend-otp', undefined, { phone: staffPhone })
+    expect(resent.statusCode).toBeLessThan(300)
+    expect(codes.codeFor(staffPhone)).toBeUndefined()
+
+    /* Even a valid code for that number (here issued directly) opens
+     * nothing: the account is matched on its own sign-in phone. */
+    const issued = await withAuthPlane(handle.db, (tx) =>
+      issueChallenge(tx, { channel: 'sms', destination: staffPhone }, loadAuthConfig()),
+    )
+    const verified = await call('POST', '/public/customers/verify-otp', undefined, {
+      phone: staffPhone,
+      code: issued.code,
+      signIn: true,
+    })
+    expect(verified.statusCode).toBe(401)
+    expect(verified.body).not.toContain('accessToken')
+    const [victim] = (await withAuthPlane(handle.db, (tx) =>
+      tx.execute(sql`select status from users where phone = ${phone} and deleted_at is null`),
+    )) as unknown as { status: string }[]
+    expect(victim!.status).toBe('pending')
   })
 })
 
