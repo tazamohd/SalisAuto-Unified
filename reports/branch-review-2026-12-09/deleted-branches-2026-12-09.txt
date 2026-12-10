@@ -345,3 +345,13 @@ bd6a50451a2824b3423e3b0bd0108f806fb2f3d8  worktree-agent-acda938dc18f34a30  (tip
 ## Remote branch count: 352 (pre-cleanup) -> 254 (98 merged) -> 241 (13 duplicate tips) -> 114 (127 dormant auto-named/snapshots)
 # Restore any branch: git push origin <sha>:refs/heads/<name>
 
+
+## Newly-merged remote refs deleted 2026-12-10 afternoon (3, verified against live remote, base 18a7801e55)
+
+f572cc8e7c34f4b53f65b2f40cc311ca45b2665e  feat/cap-procurement  (merged into origin/main@18a7801e55)
+8c85dc69a6967d681fdab8b090e99538e32014d6  otpcode  (merged into origin/main@18a7801e55)
+6c7ae921f5ed154c7b1a63333d5e2f89bcca7eec  feat/twilio-verify-otp  (merged into origin/main@18a7801e55)
+
+## Remote branch count: 352 -> 254 (98 merged) -> 241 (13 duplicate tips) -> 114 (127 dormant) -> 118 (regrowth: 3-4 new lanes) -> 115 (3 newly merged)
+# Restore any branch: git push origin <sha>:refs/heads/<name>
+
