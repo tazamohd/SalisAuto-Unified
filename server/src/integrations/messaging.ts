@@ -306,6 +306,11 @@ export interface UnifonicClient {
 export interface CodeDelivery {
   send(to: string, code: string, locale: Locale): Promise<{ messageId: string }>
   approve(messageId: string): Promise<void>
+  /** Ends a pending verification so the next `send` to that number starts a
+   *  new one with the new code. Twilio keeps a pending verification's code
+   *  until it is approved, cancelled or expires (10 minutes), so without this
+   *  a resend would text the *old* code while the server accepts only the new. */
+  cancel(messageId: string): Promise<void>
 }
 export type SmsClient = UnifonicClient
 
@@ -456,6 +461,18 @@ interface TwilioVerificationResponse {
  *  credentials as the Messages API (auth token or API key). */
 function twilioVerify(config: IntegrationConfig, service: string, authorization: string, fetchImpl: FetchLike): CodeDelivery {
   const base = `${config.TWILIO_VERIFY_API_BASE.replace(/\/+$/, '')}/v2/Services/${encodeURIComponent(service)}/Verifications`
+  const setStatus = async (messageId: string, status: 'approved' | 'canceled') => {
+    await callProvider<TwilioVerificationResponse>(
+      'Twilio Verify',
+      {
+        method: 'POST',
+        url: `${base}/${encodeURIComponent(messageId)}`,
+        headers: { authorization },
+        body: new URLSearchParams({ Status: status }),
+      },
+      fetchImpl,
+    )
+  }
   return {
     async send(to, code, locale) {
       /* `to` arrives normalised without the plus (`9665…`); Verify wants E.164. */
@@ -473,16 +490,10 @@ function twilioVerify(config: IntegrationConfig, service: string, authorization:
       return { messageId: response.sid }
     },
     async approve(messageId) {
-      await callProvider<TwilioVerificationResponse>(
-        'Twilio Verify',
-        {
-          method: 'POST',
-          url: `${base}/${encodeURIComponent(messageId)}`,
-          headers: { authorization },
-          body: new URLSearchParams({ Status: 'approved' }),
-        },
-        fetchImpl,
-      )
+      await setStatus(messageId, 'approved')
+    },
+    async cancel(messageId) {
+      await setStatus(messageId, 'canceled')
     },
   }
 }
@@ -567,6 +578,14 @@ export function createSmsSender(
       const recipient = normalizeMsisdn(to)
       if (!recipient) throw new ApiError('bad_request', 'That is not a phone number a code can be sent to.', { field: 'destination' })
       const id = await ledger.reserve({ channel, purpose: purpose === 'approval' ? 'approval' : 'otp', recipient, provider })
+      /* A resend: end the number's pending Verify session first, or Twilio
+       * would text its old code again. A failed cancel (already expired or
+       * approved) does not stop the new send. */
+      const previous = channel === 'sms' && client.verify ? pendingVerify.get(recipient) : undefined
+      if (previous && client.verify) {
+        pendingVerify.delete(recipient)
+        await client.verify.cancel(previous.messageId).catch(() => undefined)
+      }
       try {
         const sent =
           channel === 'whatsapp'

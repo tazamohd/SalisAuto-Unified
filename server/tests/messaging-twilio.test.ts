@@ -301,6 +301,38 @@ describe('one-time codes through Twilio Verify', () => {
     expect(calls).toHaveLength(1)
   })
 
+  it('cancels the pending Verify session before a resend, so the new code is the one texted', async () => {
+    let sent = 0
+    const twilio = fakeTwilio(() => json({ sid: `VE000${++sent}`, status: 'pending' }, 201))
+    const { transport, calls } = build(VERIFY_ENV, twilio)
+    await transport.send({ channel: 'sms', destination: '+966532001855', code: '111111', purpose: 'login' })
+    await transport.send({ channel: 'sms', destination: '+966532001855', code: '222222', purpose: 'login' })
+
+    expect(calls.map((call) => [call.url, Object.fromEntries(call.form)])).toEqual([
+      [`https://verify.invalid/v2/Services/${VERIFY_SID}/Verifications`, { To: '+966532001855', Channel: 'sms', CustomCode: '111111', Locale: 'ar' }],
+      [`https://verify.invalid/v2/Services/${VERIFY_SID}/Verifications/VE0001`, { Status: 'canceled' }],
+      [`https://verify.invalid/v2/Services/${VERIFY_SID}/Verifications`, { To: '+966532001855', Channel: 'sms', CustomCode: '222222', Locale: 'ar' }],
+    ])
+
+    await transport.codeUsed!('+966532001855')
+    expect(calls.at(-1)?.url).toBe(`https://verify.invalid/v2/Services/${VERIFY_SID}/Verifications/VE0003`)
+    expect(Object.fromEntries(calls.at(-1)!.form)).toEqual({ Status: 'approved' })
+  })
+
+  it('still sends the new code when cancelling the old session fails', async () => {
+    let call = 0
+    const twilio = fakeTwilio(() => {
+      call += 1
+      return call === 2 ? json({ code: 20404, message: 'not found' }, 404) : json({ sid: `VE00${call}`, status: 'pending' }, 201)
+    })
+    const { transport, calls, rows } = build(VERIFY_ENV, twilio)
+    await transport.send({ channel: 'sms', destination: '+966532001855', code: '111111', purpose: 'login' })
+    await transport.send({ channel: 'sms', destination: '+966532001855', code: '222222', purpose: 'login' })
+    expect(calls).toHaveLength(3)
+    expect(calls[2]?.form.get('CustomCode')).toBe('222222')
+    expect(rows.map((row) => row.status)).toEqual(['sent', 'sent'])
+  })
+
   it('never lets a failed approval report reach the caller', async () => {
     let call = 0
     const { transport } = build(

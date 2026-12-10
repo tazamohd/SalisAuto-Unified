@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09",
+  "generatedAt": "2026-12-10",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1111,
-    "cases": 10783,
+    "cases": 10785,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 347,
-      "UNIT_OR_API": 7952,
+      "UNIT_OR_API": 7954,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -40119,12 +40119,14 @@
         "sends the server-made code as a Verify custom code, never as a Messages API text",
         "reports the verification approved once the code is accepted, and only once",
         "reports nothing for a verdict that is not verified, or a number it never sent to",
+        "cancels the pending Verify session before a resend, so the new code is the one texted",
+        "still sends the new code when cancelling the old session fails",
         "never lets a failed approval report reach the caller",
         "turns Verify's refusal into TransportUnavailable and records the send as failed",
         "keeps every other text on the Messages API from TWILIO_FROM",
         "says on the integrations status that codes go through Verify"
       ],
-      "caseCount": 21,
+      "caseCount": 23,
       "touches": [],
       "touchesRoles": []
     },
