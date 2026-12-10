@@ -13,6 +13,11 @@ test.describe('Loan Workflow (Golden Path 13)', () => {
   })
 
   test('owner views loan reports', async ({ context, page }) => {
+    // Same budget as the lifecycle test below, for the same reason: the
+    // fixture build has no server aggregate behind /loan-reports, and the
+    // summary query's retries keep the network busy past the default 30s
+    // before the screen settles on its honest gap card.
+    test.setTimeout(90_000)
     await seedRole(context, 'owner')
     await gotoReady(page, '/loan-reports')
     const text = await bodyText(page)
