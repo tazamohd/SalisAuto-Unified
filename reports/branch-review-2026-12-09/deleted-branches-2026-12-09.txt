@@ -355,3 +355,12 @@ f572cc8e7c34f4b53f65b2f40cc311ca45b2665e  feat/cap-procurement  (merged into ori
 ## Remote branch count: 352 -> 254 (98 merged) -> 241 (13 duplicate tips) -> 114 (127 dormant) -> 118 (regrowth: 3-4 new lanes) -> 115 (3 newly merged)
 # Restore any branch: git push origin <sha>:refs/heads/<name>
 
+
+c1647c4e030b1cd3507bba2fd345cfd0a0f806f2  fix/technician-job-timer-route  (merged into origin/main@853255f7, PR #408)
+
+## Newly-merged remote ref deleted 2026-12-10 late (1: fix/technician-job-timer-route, PR #408)
+
+c1647c4e030b1cd3507bba2fd345cfd0a0f806f2  fix/technician-job-timer-route  (merged into origin/main@853255f7)
+
+## Remote branch count: 352 -> 114 (see history above). Verified 2026-12-10 late: 114 live, 0 merged, 0 duplicate tips.
+
