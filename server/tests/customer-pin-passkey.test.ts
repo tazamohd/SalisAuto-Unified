@@ -69,7 +69,7 @@ let phoneSeq = 600
 const IPHONE_SAFARI =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'
 
-function call(method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, bearer?: string, body?: unknown, userAgent?: string) {
+function call(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', url: string, bearer?: string, body?: unknown, userAgent?: string) {
   return app.inject({
     method,
     url: `/api/v1${url}`,
@@ -108,12 +108,15 @@ async function pinEvents(): Promise<string[]> {
 }
 const advisorToken = () => tokenFor(env, 'advisor', { sub: ADVISOR })
 
-/** A fresh number for Ahmed, so a code request is not held by the previous
- *  test's resend cooldown on the old one. */
+/** A fresh sign-in number for Ahmed, so a code request is not held by the
+ *  previous test's resend cooldown on the old one. Written to `users.phone`
+ *  — the verified sign-in number the credential-change code goes to — on the
+ *  auth plane, the way sign-up's activation writes it; `customers.phone` is
+ *  the workshop's editable contact field and plays no part. */
 async function freshPhone(): Promise<string> {
   phoneSeq += 1
   const phone = `+966500000${phoneSeq}`
-  await asOrg(handle, SEED.orgId, (tx) => tx.execute(sql`update customers set phone = ${phone} where id = ${ahmed.customerId}`))
+  await withAuthPlane(handle.db, (tx) => tx.execute(sql`update users set phone = ${phone} where id = ${ahmed.userId}`))
   ahmed.phone = phone
   return phone
 }
@@ -789,5 +792,67 @@ describe('sign-up', () => {
     const refused = await call('POST', '/public/customers/verify-otp', undefined, { phone, code: '000000', pin: '2468' })
     expect(refused.statusCode).toBe(401)
     expect(refused.body).not.toContain('accessToken')
+  })
+})
+
+/* ------------------------------------------------- where the code goes */
+
+describe('the credential-change code', () => {
+  /** The `customers.phone` the session itself can rewrite. */
+  const SESSION_PICKED = '+966511119901'
+
+  it('goes to the verified sign-in number, not the profile number the session just changed', async () => {
+    const bearer = await ahmedToken()
+    const signInPhone = await freshPhone()
+    /* What a stolen session can do with nothing but the session: point the
+     * profile number at its own phone. */
+    const patched = await call('PATCH', '/portal/customer/profile', bearer, { phone: SESSION_PICKED })
+    expect(patched.statusCode, patched.body).toBe(200)
+    const [contact] = (await asOrg(handle, SEED.orgId, (tx) =>
+      tx.execute(sql`select phone from customers where id = ${ahmed.customerId}`),
+    )) as unknown as { phone: string }[]
+    expect(contact?.phone).toBe(SESSION_PICKED)
+
+    const requested = await call('POST', '/auth/customer/pin/request-otp', bearer)
+    expect(requested.statusCode, requested.body).toBe(202)
+    const answer = requested.json() as { challengeId: string; destination: string }
+    expect(answer.destination.endsWith(signInPhone.slice(-3))).toBe(true)
+    expect(codes.codeFor(SESSION_PICKED)).toBeUndefined()
+    const code = codes.codeFor(signInPhone)
+    expect(code).toBeTruthy()
+
+    /* And the code verifies against that number: it sets the PIN. */
+    const set = await call('PUT', '/auth/customer/pin', bearer, { pin: '592817', challengeId: answer.challengeId, code })
+    expect(set.statusCode, set.body).toBe(200)
+  })
+
+  it('is refused with no_phone to an account that has no sign-in number, for a PIN and for a passkey', async () => {
+    const bearer = await fatimaToken()
+    const [login] = (await withAuthPlane(handle.db, (tx) =>
+      tx.execute(sql`select phone from users where id = ${FATIMA_USER}`),
+    )) as unknown as { phone: string | null }[]
+    expect(login?.phone).toBeNull()
+    /* A contact number on the customer record does not stand in for it. */
+    const [contact] = (await asOrg(handle, SEED.orgId, (tx) =>
+      tx.execute(sql`select phone from customers where id = ${fatimaCustomerId}`),
+    )) as unknown as { phone: string }[]
+    expect(contact?.phone).toBeTruthy()
+
+    const requested = await call('POST', '/auth/customer/pin/request-otp', bearer)
+    expect(requested.statusCode).toBe(400)
+    expect((requested.json() as { error: { message: string } }).error.message).toMatch(/no verified sign-in phone/)
+    expect(codes.codeFor(contact!.phone)).toBeUndefined()
+
+    const enrol = await call('POST', '/auth/biometric/enrol', bearer, {})
+    expect(enrol.statusCode, enrol.body).toBe(200)
+    const options = enrol.json() as { challengeId: string; options: { challenge: string } }
+    const verify = await call('POST', '/auth/biometric/enrol/verify', bearer, {
+      challengeId: options.challengeId,
+      response: new SoftAuthenticator().register(options.options.challenge),
+      otpChallengeId: '01JEPINNOPHONECHALLENGE001',
+      otpCode: '123456',
+    })
+    expect(verify.statusCode).toBe(400)
+    expect((verify.json() as { error: { message: string } }).error.message).toMatch(/no verified sign-in phone/)
   })
 })

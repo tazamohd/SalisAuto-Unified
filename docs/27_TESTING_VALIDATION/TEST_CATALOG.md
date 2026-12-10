@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-12-09
 
-1089 spec files containing 10680 test cases.
+1089 spec files containing 10681 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 823 | 7876 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 823 | 7877 | Handler behaviour, repository seam, presentation |
 | E2E | 125 | 929 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 59 | 653 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 32 | 439 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 375 | 4926 |
-| app | 571 | 4694 |
+| app | 571 | 4695 |
 | browser | 143 | 1060 |
 
 ## Suites
@@ -378,7 +378,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/otp-alternatives-public-link.test.tsx` | UNIT_OR_API | 1 | — |
 | `app/tests/component/otp-alternatives-signin.test.tsx` | UNIT_OR_API | 9 | customer |
 | `app/tests/component/otp-alternatives-signing.test.tsx` | UNIT_OR_API | 18 | customer, advisor, technician, owner, manager |
-| `app/tests/component/otp-alternatives-signup.test.tsx` | UNIT_OR_API | 11 | customer |
+| `app/tests/component/otp-alternatives-signup.test.tsx` | UNIT_OR_API | 12 | customer |
 | `app/tests/component/pack-aa-bi.test.tsx` | UNIT_OR_API | 14 | owner |
 | `app/tests/component/pack-aa-finance.test.tsx` | FINANCIAL_INTEGRITY | 11 | accountant, owner, manager |
 | `app/tests/component/pack-ah-admin.test.tsx` | UNIT_OR_API | 7 | owner, test, manager |

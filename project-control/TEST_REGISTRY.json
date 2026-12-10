@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1089,
-    "cases": 10680,
+    "cases": 10681,
     "byKind": {
       "INVENTORY_INTEGRITY": 439,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 346,
-      "UNIT_OR_API": 7876,
+      "UNIT_OR_API": 7877,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -12009,11 +12009,12 @@
         "can be skipped, and skipping lands on the portal with nothing enrolled",
         "can be completed: the passkey is saved, then Continue lands on the portal",
         "stays on the step with a plain sentence when the device step fails",
+        "offers a new code after a short wait, and uses the new one",
         "says passkeys are unavailable when the server refuses with 503",
         "is not offered when the browser has no WebAuthn",
         "is not offered when the server says no relying party is configured"
       ],
-      "caseCount": 11,
+      "caseCount": 12,
       "touches": [
         {
           "method": null,

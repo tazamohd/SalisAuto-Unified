@@ -46848,6 +46848,7 @@
       ],
       "capability": "CAP-PORTALS",
       "tests": [
+        "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-PROFILE-TEST-TS",
         "TS-SERVER-TESTS-PORTAL-CUSTOMER-TEST-TS"
       ]

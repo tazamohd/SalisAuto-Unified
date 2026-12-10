@@ -45,7 +45,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { Database } from '../db/client'
-import { customerPinDevices, customerPins, customers, users } from '../db/schema'
+import { customerPinDevices, customerPins, users } from '../db/schema'
 import { familyOf } from './devices'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { writeAudit } from '../audit/audit'
@@ -115,15 +115,41 @@ export function createCustomerPinService(deps: {
 }) {
   const { db, config, transport } = deps
 
+  /** Where the credential-change code goes, and the only number it verifies
+   *  against: the account's own sign-in number, `users.phone`.
+   *
+   *  Never `customers.phone`. That is the workshop's contact field, and the
+   *  customer edits it from the portal with nothing but the session
+   *  (`PATCH /portal/customer/profile`). Sending the code there would let a
+   *  stolen session point it at its own phone, receive the code, and then set
+   *  a PIN or enrol a passkey — the very thing the code exists to stop.
+   *  `users.phone` is the number sign-up proved with a code
+   *  (`registerCustomer` writes it, `verifyCustomer` activates on it) and the
+   *  one phone sign-in matches; no route lets a session change it.
+   *
+   *  An account without one — a portal login a member of staff granted by
+   *  e-mail — is refused rather than sent anywhere else. */
   async function phoneOf(principal: Principal & { customerId: string }): Promise<string> {
-    const [row] = await withTenant(db, principal, (tx) =>
+    const [row] = await withAuthPlane(db, (tx) =>
       tx
-        .select({ phone: customers.phone })
-        .from(customers)
-        .where(and(eq(customers.id, principal.customerId), isNull(customers.deletedAt)))
+        .select({ phone: users.phone })
+        .from(users)
+        .where(
+          and(
+            eq(users.id, principal.userId),
+            eq(users.orgId, principal.orgId),
+            eq(users.customerId, principal.customerId),
+            isNull(users.deletedAt),
+          ),
+        )
         .limit(1),
     )
-    if (!row?.phone) throw new PinRefused('no_phone', 'This account has no phone number on record to send a code to.')
+    if (!row?.phone) {
+      throw new PinRefused(
+        'no_phone',
+        'This account has no verified sign-in phone number to send a code to. Sign in with a code to your phone first, or ask the workshop.',
+      )
+    }
     return row.phone
   }
 
