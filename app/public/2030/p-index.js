@@ -230,11 +230,11 @@
       }
       ctx.shadowBlur = 0;
       /* Vertices, with one ember node travelling the hull. */
-      var live = Math.floor(t * 3) % pts.length;
+      var hot = Math.floor(t * 3) % pts.length;
       for (var v2 = 0; v2 < pts.length; v2++) {
         var P = pts[v2];
-        ctx.fillStyle = v2 === live ? pal.ember : pal.vertex;
-        ctx.beginPath(); ctx.arc(P[0], P[1], v2 === live ? 3.2 : 1.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = v2 === hot ? pal.ember : pal.vertex;
+        ctx.beginPath(); ctx.arc(P[0], P[1], v2 === hot ? 3.2 : 1.2, 0, Math.PI * 2); ctx.fill();
       }
       /* Ground reflection pad */
       var grad = ctx.createRadialGradient(cx, cy + scale * 1.5, 0, cx, cy + scale * 1.5, scale * 2.6);
