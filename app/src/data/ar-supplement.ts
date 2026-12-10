@@ -5039,7 +5039,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Signed with a passkey": "وُقّع بمفتاح المرور",
   "Signed with a PIN": "وُقّع برمز PIN",
   "Signed by a staff member on the customer's behalf": "وقّع أحد الموظفين نيابةً عن العميل",
-  "This estimate has already been signed by the customer.": "وقّع العميل هذا العرض بالفعل.",
   "Choose a PIN that is not all one digit or a run like 1234.": "اختر رمز PIN ليس رقمًا واحدًا مكررًا ولا تسلسلًا مثل 1234.",
   "Your PIN is switched off after too many wrong tries. Reset it in your profile with a new code.": "أُوقف رمز PIN بعد محاولات خاطئة كثيرة. أعد تعيينه من ملفك الشخصي برمز جديد.",
   "Your PIN is switched off after too many wrong tries. Reset it with a new code: choose Change PIN.": "أُوقف رمز PIN بعد محاولات خاطئة كثيرة. أعد تعيينه برمز جديد: اختر تغيير رمز PIN.",
@@ -5087,10 +5086,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   // The enrolment screen already says what a passkey is for ("Use your
   // fingerprint or face to sign in faster"); these are the lines the sign-in
   // screen says when that device is used to sign in, and when it cannot be.
-  "Sign in with your fingerprint or face": "تسجيل الدخول ببصمة الإصبع أو الوجه",
   "That passkey could not be verified.": "لم يتم التحقق من بصمة الإصبع.",
   "The passkey check did not complete.": "لم تكتمل عملية التحقق من بصمة الإصبع.",
-  "Biometric sign-in is not configured on this server.": "الدخول بالبصمة غير مُعدّ على هذا الخادم.",
   // AR Repair Guide (/ar-repair-guide): copy passed to t() from the screen definition.
   "Augmented reality overlays guiding technicians through repairs": "طبقات واقع معزز ترشد الفنيين خلال خطوات الإصلاح",
   "Guides Available": "الأدلة المتاحة",
