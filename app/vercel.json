@@ -13,6 +13,16 @@
       "source": "/",
       "destination": "/2030/",
       "permanent": false
+    },
+    {
+      "source": "/2030",
+      "destination": "/2030/",
+      "permanent": true
+    },
+    {
+      "source": "/2030/ar",
+      "destination": "/2030/ar/",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -21,16 +31,8 @@
       "destination": "https://api.salisauto.app/api/$1"
     },
     {
-      "source": "/2030",
-      "destination": "/2030/index.html"
-    },
-    {
       "source": "/2030/",
       "destination": "/2030/index.html"
-    },
-    {
-      "source": "/2030/ar",
-      "destination": "/2030/ar/index.html"
     },
     {
       "source": "/2030/ar/",
