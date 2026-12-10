@@ -138,6 +138,27 @@ const schema = z.object({
   /** Twilio's API root. Fixed in practice; overridable so tests can point the
    *  client at a local fake, like every provider base URL. */
   TWILIO_API_BASE: z.string().default('https://api.twilio.com'),
+  /** A Twilio Verify service (`VA…`) to carry one-time codes. Set, a phone
+   *  code goes out through Verify as a *custom code* — the server still
+   *  generates, hashes, limits and checks it — on routes Twilio has already
+   *  registered with each country's carriers (Saudi carriers refuse a plain
+   *  long-code SMS, error 21612). Every other text (approval links,
+   *  reminders) stays on the Messages API from `TWILIO_FROM`. The service
+   *  needs "Enable Custom Verification Code" ticked in the Twilio console.
+   *  Empty, codes go by the Messages API like any other SMS. */
+  TWILIO_VERIFY_SERVICE_SID: z
+    .string()
+    .trim()
+    .regex(/^(VA[0-9a-fA-F]{32})?$/, 'TWILIO_VERIFY_SERVICE_SID must be a Verify service SID: VA followed by 32 hex characters.')
+    .default(''),
+  /** Twilio Verify's API root. Overridable for tests, like TWILIO_API_BASE.
+   *  A blank value (`TWILIO_VERIFY_API_BASE=`, as `.env.example` lists it)
+   *  means Twilio's own root, never a relative URL. */
+  TWILIO_VERIFY_API_BASE: z
+    .string()
+    .trim()
+    .default('')
+    .transform((value) => value || 'https://verify.twilio.com'),
   /** Unifonic's WhatsApp Business API root and its credentials. WhatsApp is
    *  optional on top of SMS: with these empty, a WhatsApp send refuses and SMS
    *  keeps working. */

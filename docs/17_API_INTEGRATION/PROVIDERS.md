@@ -28,6 +28,7 @@ A provider that fails at runtime (timeout, refusal, bad credentials) also answer
 | W | Unifonic SMS | `MESSAGING_TRANSPORT=unifonic` | `MESSAGING_PROVIDER_URL`, `MESSAGING_PROVIDER_TOKEN`, `MESSAGING_SENDER_ID`, `MESSAGING_WEBHOOK_SECRET` | `POST /api/v1/webhooks/messaging/unifonic` |
 | W | Unifonic WhatsApp (optional, on top of SMS) | as above | `WHATSAPP_PROVIDER_URL`, `WHATSAPP_PUBLIC_ID`, `WHATSAPP_SECRET` | same |
 | W | Twilio SMS | `MESSAGING_TRANSPORT=twilio` | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | — |
+| W | Twilio Verify (codes only) | `TWILIO_VERIFY_SERVICE_SID` set, on top of Twilio SMS | `TWILIO_VERIFY_SERVICE_SID` (`VA…`, custom codes enabled) | — |
 | W | SMSGate test gateway (self-hosted, open source; §4.4, testing only) | `MESSAGING_TRANSPORT=smsgate` | `SMSGATE_API_BASE`, `SMSGATE_USERNAME`, `SMSGATE_PASSWORD` | — |
 | W | One-time codes | `OTP_TRANSPORT=live` | the messaging keys (phone) and/or the SMTP keys (email) | — |
 | X | SMTP email | `EMAIL_TRANSPORT=smtp` | `SMTP_HOST`, `EMAIL_FROM`, `APP_PUBLIC_URL` (+ `SMTP_USER`/`SMTP_PASSWORD` if the relay authenticates) | — |

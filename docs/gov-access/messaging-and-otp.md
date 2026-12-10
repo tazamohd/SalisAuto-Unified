@@ -55,7 +55,11 @@ are completed.
 `WHATSAPP_PUBLIC_ID`, `WHATSAPP_SECRET`, `WHATSAPP_OTP_TEMPLATE`,
 `WHATSAPP_CAMPAIGN_TEMPLATE`, `OTP_SMS_CHANNEL`, `MESSAGING_PER_NUMBER_PER_HOUR`,
 `MESSAGING_DEFAULT_LOCALE`, `OTP_TRANSPORT`. Twilio: `TWILIO_ACCOUNT_SID`,
-`TWILIO_AUTH_TOKEN`, `TWILIO_FROM`, `TWILIO_API_BASE`.
+`TWILIO_AUTH_TOKEN`, `TWILIO_FROM`, `TWILIO_API_BASE`, and optionally
+`TWILIO_VERIFY_SERVICE_SID` / `TWILIO_VERIFY_API_BASE` — with a Verify service set,
+one-time codes go out through `POST {TWILIO_VERIFY_API_BASE}/v2/Services/{VA…}/Verifications`
+as custom codes (the server still generates and checks them), and an accepted code is
+reported back as `Status=approved`.
 
 ## KSA authorization evidence the owner must obtain and record
 

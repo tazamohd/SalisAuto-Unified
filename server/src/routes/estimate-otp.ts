@@ -92,6 +92,7 @@ import {
   assertCanDeliver,
   issueBoundChallengeOnAuthPlane,
   verifyBoundChallengeOnAuthPlane,
+  reportCodeUsed,
   verifiedBoundChallengeOnAuthPlane,
   ResendTooSoon,
   TransportUnavailable,
@@ -279,6 +280,7 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
       },
       app.auth.config,
     )
+    reportCodeUsed(app.auth.transport, verdict)
     if (verdict.kind !== 'verified') {
       /* Honest failure states — the same taxonomy the auth OTP uses. */
       reply.code(verdict.kind === 'wrong_code' ? 401 : 410)
