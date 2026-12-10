@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Route, Routes } from 'react-router'
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
 
@@ -10,6 +10,7 @@ import { renderWithProviders } from '../helpers/render'
 const h = vi.hoisted(() => ({
   verify: vi.fn(),
   enrol: vi.fn(),
+  requestCode: vi.fn(),
   passkeySupported: true,
   configured: true as boolean | null,
 }))
@@ -39,7 +40,7 @@ vi.mock('@/lib/customerSigning', async (importOriginal) => {
   return {
     ...actual,
     passkeyConfigured: () => Promise.resolve(h.configured),
-    signingApi: { requestEnrolCode: () => Promise.resolve({ challengeId: '01H', expiresAt: '2026-12-06', destination: '••• 201' }) },
+    signingApi: { requestEnrolCode: (...args: unknown[]) => h.requestCode(...args) },
   }
 })
 
@@ -61,6 +62,8 @@ const session = (role = 'customer') => ({
 beforeEach(() => {
   h.verify.mockReset()
   h.enrol.mockReset()
+  h.requestCode.mockReset()
+  h.requestCode.mockResolvedValue({ challengeId: '01H', expiresAt: '2026-12-06', destination: '••• 201' })
   h.passkeySupported = true
   h.configured = true
   forgetPinDevice()
@@ -206,6 +209,33 @@ describe('Customer sign-up — the optional passkey', () => {
     await user.click(screen.getByRole('button', { name: 'Verify and add passkey' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('The passkey was not saved')
     expect(screen.getByRole('button', { name: 'Skip for now' })).toBeEnabled()
+  })
+
+  it('offers a new code after a short wait, and uses the new one', async () => {
+    await toPasskeyStep()
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+      h.enrol.mockResolvedValue({ id: 'cred-1' })
+      await user.click(screen.getByRole('button', { name: 'Add a passkey' }))
+      await user.type(await screen.findByLabelText('One-time code'), '111111')
+      /* Right after a send the button waits out the cooldown. */
+      expect(screen.getByRole('button', { name: /Resend code \(\d+s\)/ })).toBeDisabled()
+      act(() => {
+        vi.advanceTimersByTime(31_000)
+      })
+      h.requestCode.mockResolvedValue({ challengeId: '01J', expiresAt: '2026-12-06', destination: '••• 201' })
+      await user.click(screen.getByRole('button', { name: 'Resend code' }))
+      await waitFor(() => expect(h.requestCode).toHaveBeenCalledTimes(2))
+      /* The old code is cleared; the new code goes with the new challenge. */
+      expect(screen.getByLabelText('One-time code')).toHaveValue('')
+      await user.type(screen.getByLabelText('One-time code'), '482913')
+      await user.click(screen.getByRole('button', { name: 'Verify and add passkey' }))
+      expect(await screen.findByText('Passkey saved')).toBeInTheDocument()
+      expect(h.enrol).toHaveBeenCalledWith(expect.any(String), { challengeId: '01J', code: '482913' })
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('says passkeys are unavailable when the server refuses with 503', async () => {

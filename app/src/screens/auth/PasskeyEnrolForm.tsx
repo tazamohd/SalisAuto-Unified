@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
@@ -6,6 +6,10 @@ import { RepositoryError } from '@/data/repository'
 import { isPasskeyUnavailable, signingApi, type PinOtpRequested } from '@/lib/customerSigning'
 import { enrolPasskey, PasskeyDeviceError } from '@/lib/passkeyEnrolment'
 import { usePreferences } from '@/providers/PreferencesProvider'
+
+/** Seconds before another code can be sent; the server holds a resend
+ *  cooldown too, this only keeps the button honest about it. */
+const RESEND_COOLDOWN_SECONDS = 30
 
 /** Adding a passkey to a customer account: a fresh code texted to the phone on
  *  record is verified first, then the device creates the key. Right after
@@ -17,6 +21,13 @@ export function PasskeyEnrolForm({ onSaved }: { onSaved: () => void }) {
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
+  const [resendAfter, setResendAfter] = useState(0)
+
+  useEffect(() => {
+    if (resendAfter <= 0) return
+    const timer = window.setInterval(() => setResendAfter((value) => Math.max(0, value - 1)), 1000)
+    return () => window.clearInterval(timer)
+  }, [resendAfter])
 
   function describe(cause: unknown): string {
     if (cause instanceof PasskeyDeviceError) {
@@ -36,6 +47,9 @@ export function PasskeyEnrolForm({ onSaved }: { onSaved: () => void }) {
     setMessage(null)
     try {
       setChallenge(await signingApi.requestEnrolCode())
+      /* A new code replaces the old one: clear what was typed for it. */
+      setCode('')
+      setResendAfter(RESEND_COOLDOWN_SECONDS)
     } catch (cause) {
       setMessage(describe(cause))
     } finally {
@@ -75,10 +89,22 @@ export function PasskeyEnrolForm({ onSaved }: { onSaved: () => void }) {
             value={code}
             onChange={(event) => setCode(event.target.value)}
           />
-          <Button type="submit" size="lg" className="self-start" disabled={busy || code.trim().length < 4}>
-            <Icon name="Fingerprint" size={18} />
-            {t(busy ? 'Waiting for your device...' : 'Verify and add passkey')}
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="submit" size="lg" disabled={busy || code.trim().length < 4}>
+              <Icon name="Fingerprint" size={18} />
+              {t(busy ? 'Waiting for your device...' : 'Verify and add passkey')}
+            </Button>
+            {/* The code expires or never arrives: ask for another without
+             *  starting over. */}
+            <button
+              type="button"
+              onClick={() => void sendCode()}
+              disabled={busy || resendAfter > 0}
+              className="min-h-11 border-none bg-transparent p-0 text-sm font-semibold text-salis-blue disabled:cursor-not-allowed disabled:text-muted"
+            >
+              {resendAfter > 0 ? `${t('Resend code')} (${resendAfter}s)` : t('Resend code')}
+            </button>
+          </div>
         </>
       ) : (
         <Button size="lg" className="self-start" onClick={() => void sendCode()} disabled={busy}>
