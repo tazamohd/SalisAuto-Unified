@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1111,
-    "cases": 10785,
+    "cases": 10786,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 347,
-      "UNIT_OR_API": 7954,
+      "UNIT_OR_API": 7955,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -40116,6 +40116,7 @@
         "dispatches an SMS campaign through Twilio",
         "refuses dispatch on a half-configured Twilio deployment, telling the owner to set twilio keys",
         "accepts only a VA service SID",
+        "reads a blank TWILIO_VERIFY_API_BASE as Twilio's own root, not a relative URL",
         "sends the server-made code as a Verify custom code, never as a Messages API text",
         "reports the verification approved once the code is accepted, and only once",
         "reports nothing for a verdict that is not verified, or a number it never sent to",
@@ -40126,7 +40127,7 @@
         "keeps every other text on the Messages API from TWILIO_FROM",
         "says on the integrations status that codes go through Verify"
       ],
-      "caseCount": 23,
+      "caseCount": 24,
       "touches": [],
       "touchesRoles": []
     },

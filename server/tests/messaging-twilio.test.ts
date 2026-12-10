@@ -262,6 +262,13 @@ describe('one-time codes through Twilio Verify', () => {
     expect(loadIntegrationConfig(VERIFY_ENV).TWILIO_VERIFY_SERVICE_SID).toBe(VERIFY_SID)
   })
 
+  it("reads a blank TWILIO_VERIFY_API_BASE as Twilio's own root, not a relative URL", () => {
+    expect(loadIntegrationConfig({ ...VERIFY_ENV, TWILIO_VERIFY_API_BASE: '' }).TWILIO_VERIFY_API_BASE).toBe('https://verify.twilio.com')
+    expect(loadIntegrationConfig({ ...VERIFY_ENV, TWILIO_VERIFY_API_BASE: '   ' }).TWILIO_VERIFY_API_BASE).toBe('https://verify.twilio.com')
+    const { TWILIO_VERIFY_API_BASE: _unused, ...withoutBase } = VERIFY_ENV
+    expect(loadIntegrationConfig(withoutBase).TWILIO_VERIFY_API_BASE).toBe('https://verify.twilio.com')
+  })
+
   it('sends the server-made code as a Verify custom code, never as a Messages API text', async () => {
     const { transport, rows, calls } = build(VERIFY_ENV, fakeTwilio(verifyAnswers))
     await transport.send({ channel: 'sms', destination: '+966532001855', code: '482910', purpose: 'login', locale: 'ar' })

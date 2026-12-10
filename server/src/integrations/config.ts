@@ -151,8 +151,14 @@ const schema = z.object({
     .trim()
     .regex(/^(VA[0-9a-fA-F]{32})?$/, 'TWILIO_VERIFY_SERVICE_SID must be a Verify service SID: VA followed by 32 hex characters.')
     .default(''),
-  /** Twilio Verify's API root. Overridable for tests, like TWILIO_API_BASE. */
-  TWILIO_VERIFY_API_BASE: z.string().default('https://verify.twilio.com'),
+  /** Twilio Verify's API root. Overridable for tests, like TWILIO_API_BASE.
+   *  A blank value (`TWILIO_VERIFY_API_BASE=`, as `.env.example` lists it)
+   *  means Twilio's own root, never a relative URL. */
+  TWILIO_VERIFY_API_BASE: z
+    .string()
+    .trim()
+    .default('')
+    .transform((value) => value || 'https://verify.twilio.com'),
   /** Unifonic's WhatsApp Business API root and its credentials. WhatsApp is
    *  optional on top of SMS: with these empty, a WhatsApp send refuses and SMS
    *  keeps working. */
