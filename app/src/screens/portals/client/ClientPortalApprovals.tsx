@@ -26,10 +26,12 @@ import { usePreferences } from '@/providers/PreferencesProvider'
  *  filters by identity, and an account with no customer link gets an empty
  *  list rather than someone else's.
  *
- *  Approval is the whole estimate, signed by the customer with a one-time code
- *  on `CustomerApproval` (`POST /estimates/:id/request-approval-otp` and
- *  `/verify-approval-otp`, open to a self-scoped caller on their own
- *  estimate). This screen only routes there; it signs nothing itself. The
+ *  Approval is the whole estimate, signed by the customer on `CustomerApproval`
+ *  in three steps — a one-time code requested and verified
+ *  (`POST /estimates/:id/request-approval-otp`, `/verify-approval-otp`), then
+ *  the captured signature sent with the proven code (`/customer-sign`), all
+ *  open to a self-scoped caller on their own estimate (DF-007).
+ *  This screen only routes there; it signs nothing itself. The
  *  staff approval and per-line decline routes need `estimates:a`, which the
  *  customer role does not hold, so the design's per-line selection, its
  *  automatic approval under a threshold and its credit-limit tile have no

@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
 import { ValidationSummary } from '@/components/ui/ValidationSummary'
-// Phone and password sign-in share the same session provider.
+// Phone, password and passkey sign-in share the same session provider.
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { destinationFor } from '@/data/rbac'

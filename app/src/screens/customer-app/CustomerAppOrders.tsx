@@ -222,7 +222,7 @@ export function CustomerAppOrders() {
           <AppListRow
             key={job._id ?? `${job.id}-${index}`}
             icon="Wrench"
-            title={t(job.veh)}
+            title={job.veh}
             subtitle={<MonoId id={job.id} className="text-xs font-normal text-muted" />}
             onClick={() => navigate('/customer-app/service-tracking')}
             trailing={<StatusChip tone={toneOf(job.stage ?? job.st)}>{t(job.stage ?? job.st)}</StatusChip>}

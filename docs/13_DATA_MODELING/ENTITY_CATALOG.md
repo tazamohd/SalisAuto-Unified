@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-05
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-10
 
-289 tables. 278 are tenant-scoped (carry `org_id`) and 287 have row-level security enabled and forced.
+290 tables. 279 are tenant-scoped (carry `org_id`) and 288 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -27,7 +27,7 @@
 | ENT-ORGANIZATIONS | `organizations` | 17 | no | no | yes | yes | no | yes | — | 0 |
 | ENT-PLANS | `plans` | 7 | no | no | no | no | no | yes | — | 0 |
 | ENT-TENANT-FEATURE-FLAGS | `tenant_feature_flags` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-BRANCHES | `branches` | 30 | yes | yes | yes | yes | yes | yes | — | 6 |
+| ENT-BRANCHES | `branches` | 30 | yes | yes | yes | yes | yes | yes | — | 5 |
 | ENT-USERS | `users` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-PREFS | `user_prefs` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-SESSIONS | `user_sessions` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -50,7 +50,7 @@
 | ENT-MAINTENANCE-TEMPLATES | `maintenance_templates` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-VEHICLE-MAINTENANCE-SCHEDULES | `vehicle_maintenance_schedules` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SERVICES | `services` | 11 | yes | yes | yes | yes | yes | yes | — | 3 |
-| ENT-JOB-CARDS | `job_cards` | 36 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-JOB-CARDS | `job_cards` | 40 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-APPOINTMENTS | `appointments` | 29 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-APPOINTMENT-SERIES | `appointment_series` | 31 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-APPOINTMENT-SERIES-EXCEPTIONS | `appointment_series_exceptions` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -95,7 +95,7 @@
 | ENT-CAMPAIGNS | `campaigns` | 22 | yes | yes | yes | yes | yes | yes | 2 | 8 |
 | ENT-SEGMENTS | `segments` | 15 | yes | yes | yes | yes | yes | yes | — | 3 |
 | ENT-CRM-TASKS | `crm_tasks` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-PUBLIC-LEADS | `public_leads` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PUBLIC-LEADS | `public_leads` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CUSTOMER-FEEDBACK | `customer_feedback` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CHART-OF-ACCOUNTS | `chart_of_accounts` | 23 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-ACCOUNT-GROUPS | `account_groups` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -174,7 +174,8 @@
 | ENT-AI-OUTPUTS | `ai_outputs` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-AI-PENDING-ACTIONS | `ai_pending_actions` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-AUTOMATION-RULES | `automation_rules` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-AUTOMATION-RUNS | `automation_runs` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-AUTOMATION-EVENTS | `automation_events` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-AUTOMATION-RUNS | `automation_runs` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DAMAGE-ASSESSMENTS | `damage_assessments` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-GARAGE-APPLICATIONS | `garage_applications` | 36 | yes | no | yes | yes | no | yes | — | 0 |
 | ENT-ORGANIZATION-ACTIVITIES | `organization_activities` | 11 | yes | yes | yes | yes | yes | yes | — | 0 |

@@ -1189,6 +1189,25 @@ export const jobCards = pgTable(
     /** The `own`/`assigned` data scope keys off this column. */
     assignedTechId: varchar('assigned_tech_id', { length: ULID_LENGTH }),
     complaint: text('complaint'),
+    /* ── Check-in intake (0173) ─────────────────────────────────────────────
+     * The structured half of completing a check-in (`checkin → inspection`),
+     * which until now travelled only as the transition's free-text reason.
+     * Each is null until a check-in records it: a blank is never stored as a
+     * zero or an empty list, so "not read" and "read as empty" stay apart.
+     * Written by `POST /jobs/:id/transition` alone, in the same transaction
+     * as the stage move and the odometer reading (`odometer.ts`). */
+    /** The fuel level on arrival, in eighths of a tank — the unit
+     *  `vehicles.fuel_eighths` and the loaner register use (CHECK 0..8). */
+    fuelEighths: integer('fuel_eighths'),
+    /** The personal belongings left in the car, by the contract's stable keys
+     *  (`CHECK_IN_BELONGINGS`; a CHECK holds the set). */
+    belongings: text('belongings').array(),
+    /** The service packages the customer accepted at the counter, by name. */
+    addOnsAccepted: text('addons_accepted').array(),
+    /** The customer's own words about the problem, as typed at the counter.
+     *  Beside `complaint` (what the booking said), never over it. */
+    reportedIssues: text('reported_issues'),
+    /* ── end check-in intake ── */
     qcPassedBy: varchar('qc_passed_by', { length: ULID_LENGTH }),
     /** The appointment this job card was opened from, when it came from one
      *  (DF-007). A partial unique index makes one appointment produce at most
@@ -1241,6 +1260,10 @@ export const jobCards = pgTable(
     etaPaused: boolean('eta_paused').notNull().default(false),
   },
   (t) => ({
+    /* A legal composite FK target for the diagnostic rows that name a card
+     * (0174), the same `(org_id, id)` key users, vehicles and customers carry.
+     * `id` is already the primary key, so this enforces nothing new. */
+    orgScopedId: uniqueIndex('job_cards_org_id_key').on(t.orgId, t.id),
     codePerOrg: uniqueIndex('job_cards_org_code_idx').on(t.orgId, t.code),
     byOrg: index('job_cards_org_idx').on(t.orgId, t.branchId, t.status),
     byTech: index('job_cards_tech_idx').on(t.orgId, t.assignedTechId),
@@ -1428,7 +1451,7 @@ export const estimates = pgTable(
     customerSignatureChallengeId: varchar('customer_signature_challenge_id', {
       length: ULID_LENGTH,
     }),
-    /** A `staff_on_behalf` signature (0173): the owner, manager or advisor who
+    /** A `staff_on_behalf` signature (0179): the owner, manager or advisor who
      *  recorded that the customer accepted, the reason they wrote, and how the
      *  customer said yes (`in_person` · `phone` · `written` · `other`). A
      *  CHECK holds that the first two are set exactly when the channel is
@@ -1436,7 +1459,7 @@ export const estimates = pgTable(
     customerSignedByUserId: varchar('customer_signed_by_user_id', { length: ULID_LENGTH }),
     customerSignatureNote: varchar('customer_signature_note', { length: 500 }),
     customerSignatureMethod: varchar('customer_signature_method', { length: 16 }),
-    /** The on-behalf signer's display name when they signed (0173). */
+    /** The on-behalf signer's display name when they signed (0179). */
     customerSignedByName: varchar('customer_signed_by_name', { length: 200 }),
     notes: text('notes'),
   },
@@ -1446,7 +1469,7 @@ export const estimates = pgTable(
     /* ADR-009 (`drizzle/0137`): legal composite FK target for
      *  `invoices.estimate_id`, `estimate_lines` and `declined_jobs`. */
     orgScopedId: uniqueIndex('estimates_org_id_key').on(t.orgId, t.id),
-    /* 0173: the staff member who signed on the customer's behalf is an
+    /* 0179: the staff member who signed on the customer's behalf is an
      *  account of this organization. */
     customerSignedBy: foreignKey({
       name: 'estimates_customer_signed_by_user_fk',
@@ -2816,11 +2839,35 @@ export const publicLeads = pgTable(
     company: varchar('company', { length: 200 }),
     message: text('message'),
     source: varchar('source', { length: 64 }),
-    /** Intake triage status; a later tranche promotes an accepted one into the
-     *  CRM `leads` pipeline. */
+    /** Intake triage status: `new` until the row is promoted into the CRM
+     *  `leads` pipeline, then `promoted`. */
     status: varchar('status', { length: 16 }).notNull().default('new'),
+    /** The visitor agreed to be contacted about this request (CAP-WEBSITE).
+     *
+     *  The evidence of consent, kept on the row rather than in the request
+     *  log: a marketing contact may only be worked once the agreement is on
+     *  the record, and the promotion into the CRM pipeline is gated on it. */
+    consentGiven: boolean('consent_given').notNull().default(false),
+    /** When the agreement was given (server clock, timestamptz). */
+    consentAt: timestamp('consent_at', { withTimezone: true }),
+    /** The policy the visitor agreed to — the version the form showed. */
+    consentPolicy: varchar('consent_policy', { length: 64 }),
+    /** The CRM lead this intake was promoted into (CAP-WEBSITE).
+     *
+     *  Set once and never twice: its presence is what makes a replayed
+     *  promotion a no-op that returns the same lead, exactly as
+     *  `leads.converted_opportunity_id` does for the lead→opportunity
+     *  conversion. */
+    promotedLeadId: varchar('promoted_lead_id', { length: ULID_LENGTH }),
+    /** When the promotion happened. */
+    promotedAt: timestamp('promoted_at', { withTimezone: true }),
   },
-  (t) => ({ byOrg: index('public_leads_org_idx').on(t.orgId, t.status) }),
+  (t) => ({
+    byOrg: index('public_leads_org_idx').on(t.orgId, t.status),
+    /** One CRM lead per intake, enforced by the database rather than by the
+     *  route's good manners. */
+    byPromotedLead: index('public_leads_promoted_lead_idx').on(t.promotedLeadId),
+  }),
 )
 
 /** Customer feedback (F-027). A rating and optional comment against a job card
@@ -5268,59 +5315,131 @@ export const approvalLines = pgTable('approval_lines', {
   noteAr: text('note_ar'),
 })
 
-export const diagStages = pgTable('diag_stages', {
-  ...tenant,
-  stageKey: varchar('stage_key', { length: 40 }).notNull(),
-  role: varchar('role', { length: 32 }),
-  label: varchar('label', { length: 160 }).notNull(),
-  labelAr: varchar('label_ar', { length: 160 }),
-  ownerName: varchar('owner_name', { length: 200 }),
-  ownerNameAr: varchar('owner_name_ar', { length: 200 }),
-  atLabel: varchar('at_label', { length: 64 }),
-  action: varchar('action', { length: 160 }),
-  actionAr: varchar('action_ar', { length: 160 }),
-  adds: text('adds'),
-  addsAr: text('adds_ar'),
-})
+/* ── Diagnostic report rows (0174) ───────────────────────────────────────────
+ * Each of the five tables carries the job card it is a record of. Null on a
+ * row from before the link existed: those rows are never back-filled, because
+ * a diagnostic row's job cannot be recovered from a date, a description or a
+ * name without guessing, and a guessed link would put one car's faults on
+ * another's report. The composite foreign key is ADR-009 Tier 2 (the form
+ * 0138/0142 gave the card's own links): the database refuses a row naming
+ * another tenant's card whatever scope the writer runs under. */
+const DIAG_JOB_CARD = {
+  jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+}
 
-export const diagFindings = pgTable('diag_findings', {
-  ...tenant,
-  dtc: varchar('dtc', { length: 16 }),
-  finding: varchar('finding', { length: 300 }).notNull(),
-  findingAr: varchar('finding_ar', { length: 300 }),
-  system: varchar('system', { length: 64 }),
-  systemAr: varchar('system_ar', { length: 64 }),
-  severity: varchar('severity', { length: 16 }),
-  evidence: varchar('evidence', { length: 32 }),
-})
+export const diagStages = pgTable(
+  'diag_stages',
+  {
+    ...tenant,
+    ...DIAG_JOB_CARD,
+    stageKey: varchar('stage_key', { length: 40 }).notNull(),
+    role: varchar('role', { length: 32 }),
+    label: varchar('label', { length: 160 }).notNull(),
+    labelAr: varchar('label_ar', { length: 160 }),
+    ownerName: varchar('owner_name', { length: 200 }),
+    ownerNameAr: varchar('owner_name_ar', { length: 200 }),
+    atLabel: varchar('at_label', { length: 64 }),
+    action: varchar('action', { length: 160 }),
+    actionAr: varchar('action_ar', { length: 160 }),
+    adds: text('adds'),
+    addsAr: text('adds_ar'),
+  },
+  (t) => ({
+    jobCard: foreignKey({
+      name: 'diag_stages_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
+    byJobCard: index('diag_stages_job_card_idx').on(t.orgId, t.jobCardId),
+  }),
+)
 
-export const diagParts = pgTable('diag_parts', {
-  ...tenant,
-  partSku: varchar('part_sku', { length: 64 }).notNull(),
-  description: varchar('description', { length: 300 }).notNull(),
-  descriptionAr: varchar('description_ar', { length: 300 }),
-  qty: doublePrecision('qty').notNull().default(1),
-  priceHalalas: money('price_halalas').notNull().default(0),
-  stock: varchar('stock', { length: 16 }),
-  eta: varchar('eta', { length: 32 }),
-})
+export const diagFindings = pgTable(
+  'diag_findings',
+  {
+    ...tenant,
+    ...DIAG_JOB_CARD,
+    dtc: varchar('dtc', { length: 16 }),
+    finding: varchar('finding', { length: 300 }).notNull(),
+    findingAr: varchar('finding_ar', { length: 300 }),
+    system: varchar('system', { length: 64 }),
+    systemAr: varchar('system_ar', { length: 64 }),
+    severity: varchar('severity', { length: 16 }),
+    evidence: varchar('evidence', { length: 32 }),
+  },
+  (t) => ({
+    jobCard: foreignKey({
+      name: 'diag_findings_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
+    byJobCard: index('diag_findings_job_card_idx').on(t.orgId, t.jobCardId),
+  }),
+)
 
-export const diagLabour = pgTable('diag_labour', {
-  ...tenant,
-  task: varchar('task', { length: 300 }).notNull(),
-  taskAr: varchar('task_ar', { length: 300 }),
-  hours: doublePrecision('hours').notNull().default(0),
-  rateHalalas: money('rate_halalas').notNull().default(0),
-})
+export const diagParts = pgTable(
+  'diag_parts',
+  {
+    ...tenant,
+    ...DIAG_JOB_CARD,
+    partSku: varchar('part_sku', { length: 64 }).notNull(),
+    description: varchar('description', { length: 300 }).notNull(),
+    descriptionAr: varchar('description_ar', { length: 300 }),
+    qty: doublePrecision('qty').notNull().default(1),
+    priceHalalas: money('price_halalas').notNull().default(0),
+    stock: varchar('stock', { length: 16 }),
+    eta: varchar('eta', { length: 32 }),
+  },
+  (t) => ({
+    jobCard: foreignKey({
+      name: 'diag_parts_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
+    byJobCard: index('diag_parts_job_card_idx').on(t.orgId, t.jobCardId),
+  }),
+)
 
-export const diagCopies = pgTable('diag_copies', {
-  ...tenant,
-  recipient: varchar('recipient', { length: 120 }).notNull(),
-  recipientAr: varchar('recipient_ar', { length: 120 }),
-  icon: varchar('icon', { length: 64 }),
-  atLabel: varchar('at_label', { length: 64 }),
-  state: varchar('state', { length: 24 }),
-})
+export const diagLabour = pgTable(
+  'diag_labour',
+  {
+    ...tenant,
+    ...DIAG_JOB_CARD,
+    task: varchar('task', { length: 300 }).notNull(),
+    taskAr: varchar('task_ar', { length: 300 }),
+    hours: doublePrecision('hours').notNull().default(0),
+    rateHalalas: money('rate_halalas').notNull().default(0),
+  },
+  (t) => ({
+    jobCard: foreignKey({
+      name: 'diag_labour_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
+    byJobCard: index('diag_labour_job_card_idx').on(t.orgId, t.jobCardId),
+  }),
+)
+
+export const diagCopies = pgTable(
+  'diag_copies',
+  {
+    ...tenant,
+    ...DIAG_JOB_CARD,
+    recipient: varchar('recipient', { length: 120 }).notNull(),
+    recipientAr: varchar('recipient_ar', { length: 120 }),
+    icon: varchar('icon', { length: 64 }),
+    atLabel: varchar('at_label', { length: 64 }),
+    state: varchar('state', { length: 24 }),
+  },
+  (t) => ({
+    jobCard: foreignKey({
+      name: 'diag_copies_job_card_fk',
+      columns: [t.orgId, t.jobCardId],
+      foreignColumns: [jobCards.orgId, jobCards.id],
+    }).onDelete('restrict'),
+    byJobCard: index('diag_copies_job_card_idx').on(t.orgId, t.jobCardId),
+  }),
+)
 
 /* ---------------------------------------------------------------- AI tables */
 
@@ -5452,6 +5571,27 @@ export const automationRules = pgTable('automation_rules', {
   byEvent: index('automation_rules_event_idx').on(t.orgId, t.event, t.enabled),
 }))
 
+/** The automation outbox (0176): one durable row per triggering write,
+ *  committed before the response that acknowledges the write, and drained by
+ *  a recoverable worker. `claimedUntil` is the lease that lets two API
+ *  replicas claim disjoint events and lets a crashed claim expire on its
+ *  own. */
+export const automationEvents = pgTable('automation_events', {
+  ...tenant,
+  event: varchar('event', { length: 48 }).notNull(),
+  subjectId: varchar('subject_id', { length: 64 }).notNull(),
+  /** `pending` — due; `done` — every rule has run or been refused; `failed`
+   *  — the evaluation kept throwing and recovery gave up (`lastError`). */
+  status: varchar('status', { length: 12 }).notNull().default('pending'),
+  attempts: integer('attempts').notNull().default(0),
+  claimedUntil: timestamp('claimed_until', { withTimezone: true }),
+  /** Why a `failed` row was given up on: the evaluation's own error. */
+  lastError: text('last_error'),
+}, (t) => ({
+  byDue: index('automation_events_due_idx').on(t.status, t.createdAt),
+  byOrgCreated: index('automation_events_org_created_idx').on(t.orgId, t.createdAt),
+}))
+
 export const automationRuns = pgTable('automation_runs', {
   ...tenant,
   ruleId: varchar('rule_id', { length: ULID_LENGTH }).notNull(),
@@ -5460,8 +5600,15 @@ export const automationRuns = pgTable('automation_runs', {
   action: varchar('action', { length: 16 }).notNull(),
   outcome: varchar('outcome', { length: 16 }).notNull(),
   detail: text('detail'),
+  /** The outbox row this run evaluated, when it came through the outbox.
+   *  Unique with `rule_id` (0176): one run per (event, rule) is what makes a
+   *  redelivered event idempotent — a rule cannot act twice on one event. */
+  eventId: varchar('event_id', { length: ULID_LENGTH }),
 }, (t) => ({
   byCreated: index('automation_runs_org_created_idx').on(t.orgId, t.createdAt),
+  byEventRule: uniqueIndex('automation_runs_event_rule_idx')
+    .on(t.eventId, t.ruleId)
+    .where(sql`event_id IS NOT NULL`),
 }))
 
 /** An advisory damage draft. Never an estimate; never money totals. */
@@ -6070,7 +6217,7 @@ export const webauthnCredentials = pgTable(
   }),
 )
 
-/** A customer's PIN (0173) — an alternative to a texted code for signing an
+/** A customer's PIN (0179) — an alternative to a texted code for signing an
  *  estimate while signed in, and for signing in on a device that has already
  *  completed a code. One live row per account. The PIN is argon2id-hashed with
  *  the password primitive (`auth/password.ts`); five wrong tries lock it for
@@ -6096,7 +6243,7 @@ export const customerPins = pgTable(
   }),
 )
 
-/** A device trusted for PIN sign-in (0173). Issued only to a device that has
+/** A device trusted for PIN sign-in (0179). Issued only to a device that has
  *  just answered a texted code; the token is 256 random bits, shown once and
  *  stored as its SHA-256. Revoked when the PIN changes or is removed. */
 export const customerPinDevices = pgTable(
@@ -6253,12 +6400,17 @@ export const approvalLinks = pgTable(
  *  Both the drawn SVG path and the typed full-name surface use the same row —
  *  one of `signatureSvgPath` / `fullName` is set, `signatureShape` says which.
  *  The audit log carries a digest of the path and the originating IP/user-agent;
- *  the row itself holds the artifact for replay. */
+ *  the row itself holds the artifact for replay.
+ *
+ *  `approvalLinkId` names the one-time link the customer signed through, or is
+ *  NULL when they signed while signed in — at the counter or in the portal,
+ *  with no link (0175). Such a row still carries `challengeId`: the one-time
+ *  code that proved the phone stands in for the token. */
 export const approvalEvidence = pgTable(
   'approval_evidence',
   {
     ...tenant,
-    approvalLinkId: varchar('approval_link_id', { length: ULID_LENGTH }).notNull(),
+    approvalLinkId: varchar('approval_link_id', { length: ULID_LENGTH }),
     estimateId: varchar('estimate_id', { length: ULID_LENGTH }).notNull(),
     estimateVersion: integer('estimate_version').notNull(),
     /** `'drawn'` — `signatureSvgPath` carries the path. `'typed'` —
@@ -7787,35 +7939,55 @@ export const fuelLogs = pgTable(
 /* ── BLK-013 pack P: settings ── */
 /** Organization and branch settings (drizzle/0035_org_settings.sql). One
  *  org-level row (`branchId` null) and at most one live override per branch —
- *  both enforced by partial unique indexes declared in the SQL only, because
- *  they are partial on `deleted_at`. Every value column is nullable: null on
- *  the org row is "not configured", null on a branch row is "inherit". The
- *  legal-entity fields (invoice text, locale, display prefixes) are org-only,
- *  held to that by `org_settings_org_only_fields_chk`. No VAT rate (deployment
- *  configuration, `routes/organization.ts`) and no status column (no
- *  lifecycle). Written only by `routes/org-settings.ts`, never the generic
- *  router — see that file's header for why. */
-export const orgSettings = pgTable('org_settings', {
-  ...tenant,
-  contactPhone: varchar('contact_phone', { length: 24 }),
-  businessHours: jsonb('business_hours').$type<
-    { day: number; closed: boolean; opensAt: string | null; closesAt: string | null }[] | null
-  >(),
-  notifyEmail: boolean('notify_email'),
-  notifySms: boolean('notify_sms'),
-  invoiceTerms: text('invoice_terms'),
-  invoiceTermsAr: text('invoice_terms_ar'),
-  invoiceFooter: text('invoice_footer'),
-  invoiceFooterAr: text('invoice_footer_ar'),
-  defaultLanguage: varchar('default_language', { length: 2 }),
-  timezone: varchar('timezone', { length: 64 }),
-  calendar: varchar('calendar', { length: 20 }),
-  /** Display labels only — never read by `document_sequences` or any code. */
-  displayPrefixes: jsonb('display_prefixes').$type<Record<string, string> | null>(),
-  /** CC-04: how far a reading may fall below the vehicle's peak before it is
-   *  a rollback. Null is "not configured" (read as zero). Org-only. */
-  odometerRollbackToleranceKm: integer('odometer_rollback_tolerance_km'),
-})
+ *  both enforced by the partial unique indexes modelled below. Every value
+ *  column is nullable: null on the org row is "not configured", null on a
+ *  branch row is "inherit". The legal-entity fields (invoice text, locale,
+ *  display prefixes) and the odometer rollback tolerance are org-only, held
+ *  to that by `org_settings_org_only_fields_chk` — which 0175 extended to
+ *  the tolerance, the one field 0097 added after the CHECK was written. No
+ *  VAT rate (deployment configuration, `routes/organization.ts`) and no
+ *  status column (no lifecycle). Written only by `routes/org-settings.ts`,
+ *  never the generic router — see that file's header for why. */
+export const orgSettings = pgTable(
+  'org_settings',
+  {
+    ...tenant,
+    contactPhone: varchar('contact_phone', { length: 24 }),
+    businessHours: jsonb('business_hours').$type<
+      { day: number; closed: boolean; opensAt: string | null; closesAt: string | null }[] | null
+    >(),
+    notifyEmail: boolean('notify_email'),
+    notifySms: boolean('notify_sms'),
+    invoiceTerms: text('invoice_terms'),
+    invoiceTermsAr: text('invoice_terms_ar'),
+    invoiceFooter: text('invoice_footer'),
+    invoiceFooterAr: text('invoice_footer_ar'),
+    defaultLanguage: varchar('default_language', { length: 2 }),
+    timezone: varchar('timezone', { length: 64 }),
+    calendar: varchar('calendar', { length: 20 }),
+    /** Display labels only — never read by `document_sequences` or any code. */
+    displayPrefixes: jsonb('display_prefixes').$type<Record<string, string> | null>(),
+    /** CC-04: how far a reading may fall below the vehicle's peak before it is
+     *  a rollback. Null is "not configured" (read as zero). Org-only. */
+    odometerRollbackToleranceKm: integer('odometer_rollback_tolerance_km'),
+  },
+  (t) => ({
+    /* One live org row per organization, and one live override per branch —
+     * the two partial unique indexes 0035 created. They were declared in the
+     * SQL only, because they are partial on `deleted_at` and on
+     * `branch_id`, and a schema that did not model them could not say so.
+     * A generated `drizzle-kit` migration would have dropped them: the
+     * snapshot is the only record of what the database holds, and it did not
+     * know about them. Modelled here now, so the schema and the database
+     * agree and the next `generate` has nothing to write. */
+    orgDefault: uniqueIndex('org_settings_single_default_idx')
+      .on(t.orgId)
+      .where(sql`${t.branchId} is null and ${t.deletedAt} is null`),
+    branchOverride: uniqueIndex('org_settings_branch_override_idx')
+      .on(t.orgId, t.branchId)
+      .where(sql`${t.branchId} is not null and ${t.deletedAt} is null`),
+  }),
+)
 /* ── end pack P ── */
 /* ── BLK-013 pack R: call center ── */
 

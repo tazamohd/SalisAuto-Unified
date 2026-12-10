@@ -1,0 +1,34 @@
+-- 0175 — a customer signature taken without an approval link: the evidence it
+-- leaves behind no longer has to name a link.
+--
+-- `approval_evidence` was built (0072) around the one-time approval link, and
+-- every row named the link it came through, so `approval_link_id` was NOT
+-- NULL. The customer who signs while signed in — at the counter, or in the
+-- portal — goes through no link at all: the advisor opens the estimate, the
+-- customer signs, confirms the code sent to their phone and approves. Until
+-- now that flow skipped the signature and wrote only the three signature
+-- columns on `estimates`, which say that the customer signed and when, but
+-- keep nothing of what they signed.
+--
+-- One change: `approval_link_id` becomes nullable.
+--
+--   * No row changes. Every existing row still names its link; only the
+--     signed-in flow writes a NULL here.
+--   * NULL means "no link", never "unknown link". The signer was
+--     authenticated (a session, not a token), and `challenge_id` still names
+--     the one-time code that proved the phone.
+--   * `approval_evidence_link_idx` (org_id, approval_link_id) is left alone:
+--     it serves the lookups by link, which a NULL never matches. A signature
+--     is found by estimate through `approval_evidence_estimate_idx`.
+--
+-- Row-level security is unchanged and needs nothing re-applied: nullability
+-- is not a policy concern, and `approval_evidence` already carries the full
+-- set — `p_tenant` and `r_branch` (0072), `r_self` (0072, narrowed through
+-- `estimates`), `r_external` (0085). The self-scoped customer the new flow
+-- signs as inserts under `r_self`, on exactly the estimates they can already
+-- read.
+--
+-- Evidence stays append-only: the immutability triggers from 0011 are
+-- untouched.
+
+ALTER TABLE "approval_evidence" ALTER COLUMN "approval_link_id" DROP NOT NULL;

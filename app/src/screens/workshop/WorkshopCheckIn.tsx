@@ -1,7 +1,15 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { decodeVin } from '@contract'
+import {
+  CHECK_IN_BELONGINGS,
+  FUEL_LEVELS,
+  decodeVin,
+  fuelLevel,
+  type CheckInBelonging,
+  type FuelLevel,
+  type JobCheckInIntake,
+} from '@contract'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Bilingual } from '@/components/ui/Bilingual'
@@ -17,10 +25,11 @@ import { vehicleBrandByName } from '@/data/vehicle-catalog'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { checkInPolicyApi } from '@/data/repository'
+import { checkInPolicyApi, isLive } from '@/data/repository'
 import { MAX_PAGE_SIZE, useCollection, type RowOf } from '@/data/useCollection'
 import { StageNotice, stageBusy } from './StageNotice'
 import { InfoField, StageActions, StageHeader, StagePanel } from './StageFrame'
+import { useJobCustomer, useJobVehicle } from './jobLinks'
 import type { JobRow } from './stages'
 import { useJobStage } from './useJobStage'
 import { useStageDraft } from './useStageDraft'
@@ -33,14 +42,29 @@ import { WalkaroundPhotos, WALKAROUND } from './WalkaroundPhotos'
  *  The board draws them as the mono glyphs `E · 1/4 · 1/2 · 3/4 · F`, to fit
  *  five across. They are words here because the glyphs are abbreviations, and
  *  `Empty`/`Full` already carry Arabic (`فارغ`/`كامل`) where `E`/`F` would be
- *  two new keys that mean nothing to read aloud in either language. */
-const FUEL_LEVELS = ['Empty', '1/4', '1/2', '3/4', 'Full'] as const
-const BELONGINGS = ['Sunglasses', 'Phone charger', 'Documents', 'Spare key', 'GPS device'] as const
+ *  two new keys that mean nothing to read aloud in either language. The
+ *  contract's stable keys are what the draft holds and the server stores; the
+ *  label is the screen's to translate. */
+const FUEL_LABEL: Readonly<Record<FuelLevel, string>> = {
+  empty: 'Empty',
+  quarter: '1/4',
+  half: '1/2',
+  three_quarter: '3/4',
+  full: 'Full',
+}
+const BELONGING_LABEL: Readonly<Record<CheckInBelonging, string>> = {
+  sunglasses: 'Sunglasses',
+  phone_charger: 'Phone charger',
+  documents: 'Documents',
+  spare_key: 'Spare key',
+  gps_device: 'GPS device',
+}
+const BELONGING_KEYS: ReadonlySet<string> = new Set(CHECK_IN_BELONGINGS)
 const EMPTY_CHECK_IN = {
   odometer: '',
-  fuel: '1/2',
+  fuel: 'half' as FuelLevel,
   issues: '',
-  belongings: [] as readonly string[],
+  belongings: [] as readonly CheckInBelonging[],
   addOns: [] as readonly string[],
 }
 
@@ -59,27 +83,39 @@ const ODOMETER_PATTERN = /^\d{1,7}$/
  *  Completing check-in is `POST /jobs/:id/transition` to `inspection`. It used
  *  to be a toast and a 700ms `setTimeout` into the next screen, which is the
  *  precise shape §60 forbids: the stage appeared to advance and nothing
- *  recorded it. The reported issues and the odometer reading travel with the
- *  request as its reason, so the trail says what was found on arrival. */
+ *  recorded it. The intake — the odometer, the fuel level, the belongings, the
+ *  reported issues and the add-ons accepted — travels with the request as
+ *  structured fields (`intake`), and the server stores them on the card with
+ *  the move and takes the odometer through the one odometer writer, against
+ *  the vehicle the card is linked to. */
 export function WorkshopCheckIn() {
   const { t } = usePreferences()
-  const { fieldHidden } = useSession()
+  const { fieldHidden, can } = useSession()
   const stage = useJobStage()
   const isMobile = useIsMobile()
   /* Whether the URL names a card. The sidebar's «رحلة العمل» opens this
-   *  route bare; the first card on file then loads as the design draws it,
-   *  and the picker strip below offers the rest — including raising a new
-   *  one — instead of pretending bare meant "nothing to check in". */
+   * route bare; the first card on file then loads as the design draws it,
+   * and the picker strip below offers the rest — including raising a new
+   * one — instead of pretending bare meant "nothing to check in". */
   const [params] = useSearchParams()
   const requested = params.get('id')
-  /* The job names its customer and vehicle rather than linking them, so both
-   * are searched on the server by the customer's name, at the page-size
-   * ceiling, once the job is known — and matched exactly below. Not page 1 of
-   * each list, where a customer past row 25 simply was not (DEF-002). */
-  const byCustomer = { q: stage.job?.cust ?? '', pageSize: MAX_PAGE_SIZE }
-  const ready = { enabled: Boolean(stage.job?.cust) }
-  const customers = useCollection('customers', byCustomer, ready)
-  const vehicles = useCollection('vehicles', byCustomer, ready)
+  /* The card's customer and vehicle by the ids the card carries, and by name
+   * only for an older card that was never linked — and then only when exactly
+   * one record fits (`jobLinks.ts`). The name search runs at the page-size
+   * ceiling, so a record past row 25 is still found (DEF-002). */
+  const {
+    customer,
+    ambiguous: customerAmbiguous,
+    error: customerError,
+    refetch: refetchCustomer,
+  } = useJobCustomer(stage.job)
+  const {
+    vehicle,
+    linked: vehicleLinked,
+    ambiguous: vehicleAmbiguous,
+    error: vehicleError,
+    refetch: refetchVehicle,
+  } = useJobVehicle(stage.job)
 
   const jobRef = stage.job?._id ?? stage.job?.id ?? ''
   const walkaround = useCollection(
@@ -97,6 +133,11 @@ export function WorkshopCheckIn() {
     queryFn: () => checkInPolicyApi!.read(),
     enabled: checkInPolicyApi !== null,
   })
+  /* One submission at a time (see `complete`). A hook, so it is declared with
+   * the others and before any early return: a live load renders the loading
+   * state first, and a hook reached only on a later render changes the hook
+   * count between renders, which React refuses (rules of Hooks). */
+  const submitting = useRef(false)
 
   /* The shop's own service packages, offered as add-ons at the counter when
    * the garage turned `workshop.checkInAddOnSuggestions` on. Real packages from
@@ -111,11 +152,16 @@ export function WorkshopCheckIn() {
   )
 
   const { draft, setDraft, saved, clear } = useStageDraft('check-in', stage.job?.id, EMPTY_CHECK_IN)
-  const { odometer, fuel, issues, belongings, addOns } = draft
+  /* A draft written before the keys were stable holds display labels; one
+   * that no longer names a level falls back to the default rather than
+   * selecting a chip that is not on the board. */
+  const fuel: FuelLevel = fuelLevel.safeParse(draft.fuel).success ? draft.fuel : EMPTY_CHECK_IN.fuel
+  const { odometer, issues, addOns } = draft
+  const belongings = draft.belongings.filter((key): key is CheckInBelonging => BELONGING_KEYS.has(key))
   const setOdometer = (value: string) => setDraft((current) => ({ ...current, odometer: value }))
-  const setFuel = (value: string) => setDraft((current) => ({ ...current, fuel: value }))
+  const setFuel = (value: FuelLevel) => setDraft((current) => ({ ...current, fuel: value }))
   const setIssues = (value: string) => setDraft((current) => ({ ...current, issues: value }))
-  const setBelongings = (update: (current: readonly string[]) => readonly string[]) =>
+  const setBelongings = (update: (current: readonly CheckInBelonging[]) => readonly CheckInBelonging[]) =>
     setDraft((current) => ({ ...current, belongings: update(current.belongings) }))
   const setAddOns = (update: (current: readonly string[]) => readonly string[]) =>
     setDraft((current) => ({ ...current, addOns: update(current.addOns) }))
@@ -132,16 +178,26 @@ export function WorkshopCheckIn() {
     ? [{ fieldId: 'odometer', message: `${t('Odometer Reading')}: ${odometerError}` }]
     : []
 
-  const isLoading = stage.loading || customers.isLoading || vehicles.isLoading
-  const loadError = customers.error || vehicles.error
-  const refetch = () => { void customers.refetch(); void vehicles.refetch() }
-  if (isLoading) return <Loading label="Loading check-in..." />
-  if (loadError) return <ErrorState description={loadError.message} onRetry={refetch} />
+  if (stage.loading) return <Loading label="Loading check-in..." />
+  if (stage.loadError) return <ErrorState description={stage.loadError} onRetry={stage.reload} />
+  /* A register that cannot be read is not a register with nobody in it: the
+   * screen says it could not look the customer and the vehicle up, and offers
+   * to try again, rather than the "not in the register" note below. */
+  const lookupError = customerError ?? vehicleError
+  if (lookupError) {
+    return (
+      <ErrorState
+        description={lookupError.message}
+        onRetry={() => {
+          void refetchCustomer()
+          void refetchVehicle()
+        }}
+      />
+    )
+  }
 
   const hideContact = fieldHidden('Customer contact details')
   const job = stage.job
-  const customer = (customers.data ?? []).find((row) => row.name === job?.cust)
-  const vehicle = (vehicles.data ?? []).find((row) => row.make === job?.veh && row.owner === job?.cust)
   const decoded = vehicle?.vin ? decodeVin(vehicle.vin) : null
   const decodedOk = decoded !== null && decoded.problems.length === 0
   const decodedBrand = decodedOk && decoded.make ? (vehicleBrandByName(decoded.make)?.name ?? decoded.make) : null
@@ -184,25 +240,42 @@ export function WorkshopCheckIn() {
       ? t('A check-in photo is required by this workshop before continuing.')
       : null
 
+  /* One submission at a time. The server refuses a repeat by the stage
+   * machine anyway; this is so a double tap never sends the second request
+   * at all, and so the form is not cleared or navigated twice. */
   async function complete() {
+    if (submitting.current) return
     setSubmitted(true)
     if (odometerError) return
-    const noted = [
-      odometer.trim() ? `odometer ${odometer.trim()}` : '',
-      `fuel ${fuel}`,
-      belongings.length ? `belongings: ${belongings.join(', ')}` : '',
-      addOns.length ? `add-ons accepted: ${addOns.join(', ')}` : '',
-      issues.trim(),
-    ]
-      .filter(Boolean)
-      .join(' · ')
-    if (await stage.advance('inspection', { reason: noted.slice(0, 500), then: '/workshop-inspection' })) clear()
+    /* A blank field is `null` — nothing was read, nothing is recorded and the
+     * vehicle's mileage is left alone — where "0" is a real reading and is
+     * sent as one. The vehicle is not named here: the server takes the reading
+     * against the one the card is linked to. */
+    const reading = odometer.trim() === '' ? null : Number(odometer.trim())
+    const intake: JobCheckInIntake = {
+      odometerKm: reading,
+      fuelLevel: fuel,
+      belongings: [...belongings],
+      ...(issues.trim() ? { reportedIssues: issues.trim() } : {}),
+      ...(addOns.length ? { addOnsAccepted: [...addOns] } : {}),
+    }
+    submitting.current = true
+    try {
+      if (await stage.advance('inspection', { intake, then: '/workshop-inspection' })) clear()
+    } finally {
+      submitting.current = false
+    }
   }
 
+  /* The server lets the front desk complete the one move that is theirs with
+   * `jobcards:c` alone (P1-5); the shared `mayAdvance` asks for `e` or `a`,
+   * which every *other* stage move needs. This screen is that one move. */
+  const mayComplete = stage.mayAdvance || (isLive && stage.chosen && can('jobcards', 'c'))
+
   /* P1-4 (H9): the sidebar's «رحلة العمل» opens this route with no card,
-   *  which used to answer «بطاقة العمل غير موجودة» over a dead form. With no
-   *  card chosen the page IS the picker: the cards waiting at check-in, and
-   *  the way to raise a new one. */
+   * which used to answer «بطاقة العمل غير موجودة» over a dead form. With no
+   * card chosen the page IS the picker: the cards waiting at check-in, and
+   * the way to raise a new one. */
   if (!job) {
     return (
       <>
@@ -255,14 +328,19 @@ export function WorkshopCheckIn() {
               <InfoField label={t('Email')} value={customer?.email ?? '—'} code redacted={hideContact} />
               <InfoField label={t('Total Visits')} value={customer?.vehicles ?? '—'} code />
             </div>
-            {/* The job names its customer rather than linking one, so a name
-              * with no exact match on file is a real case — said here rather
-              * than left as a row of dashes (BLK-013 pack U). */}
+            {/* The card carries no customer id and no record matches its name
+              * exactly — a real case for a walk-in, said here rather than left
+              * as a row of dashes (BLK-013 pack U). A name two records share
+              * matches neither, and that is said too. */}
             {job && !customer ? (
               <EmptyState
                 icon="UserSearch"
                 title={t('Customer not in the register')}
-                description={t('No customer record matches this job card, so contact details cannot be shown. Check-in can still go ahead.')}
+                description={
+                  customerAmbiguous
+                    ? t('More than one customer record has this name, so none is shown. Link the customer on the job card to show the right one.')
+                    : t('No customer record matches this job card, so contact details cannot be shown. Check-in can still go ahead.')
+                }
               />
             ) : null}
           </StagePanel>
@@ -287,8 +365,27 @@ export function WorkshopCheckIn() {
               <EmptyState
                 icon="Car"
                 title={t('Vehicle not in the register')}
-                description={t('No vehicle record matches this job card, so plate, status and VIN cannot be shown. Check-in can still go ahead.')}
+                description={
+                  vehicleAmbiguous
+                    ? t('More than one vehicle record matches this job card’s name, so none is shown. Link the vehicle on the job card to show the right one.')
+                    : t('No vehicle record matches this job card, so plate, status and VIN cannot be shown. Check-in can still go ahead.')
+                }
               />
+            ) : null}
+            {/* An older card that names its car but was never linked to the
+              * record. The record shown is the one that matches by name, but
+              * nothing is written against it: the server records the odometer
+              * on the card and leaves this vehicle's mileage alone, because a
+              * name is not a link. Said plainly, with the way to fix it. */}
+            {job && vehicle && !vehicleLinked && isLive ? (
+              <Card tint="orange" role="note" className="flex items-start gap-2 p-3 text-xs font-medium text-orange-ink">
+                <Icon name="Info" size={16} className="flex-shrink-0" />
+                <span>
+                  {t(
+                    'This job card is not linked to a vehicle record, so the odometer is kept on the job card and no vehicle’s mileage is updated. Link the vehicle on the job card to record the reading against it.',
+                  )}
+                </span>
+              </Card>
             ) : null}
           </StagePanel>
         </div>
@@ -343,7 +440,7 @@ export function WorkshopCheckIn() {
                   {FUEL_LEVELS.map((level) => (
                     <Chip
                       key={level}
-                      label={t(level)}
+                      label={t(FUEL_LABEL[level])}
                       selected={fuel === level}
                       onToggle={() => setFuel(level)}
                     />
@@ -370,11 +467,11 @@ export function WorkshopCheckIn() {
               <div className="flex flex-col gap-1.5">
                 <span className="text-sm font-semibold text-heading">{t('Personal Belongings')}</span>
                 <ChipGroup label={t('Personal Belongings')} multi>
-                  {BELONGINGS.map((item) => (
+                  {CHECK_IN_BELONGINGS.map((item) => (
                     <Chip
                       key={item}
                       multi
-                      label={t(item)}
+                      label={t(BELONGING_LABEL[item])}
                       selected={belongings.includes(item)}
                       onToggle={() =>
                         setBelongings((prev) =>
@@ -447,7 +544,7 @@ export function WorkshopCheckIn() {
             className={isMobile ? 'flex-1' : 'min-w-[240px]'}
             onClick={() => void complete()}
             loading={stage.status === 'saving'}
-            disabled={!stage.job || !stage.mayAdvance || policyBlock !== null}
+            disabled={!stage.job || !mayComplete || policyBlock !== null}
           >
             <Icon name="Check" size={18} />
             {primaryLabel}
@@ -472,7 +569,7 @@ function CheckInPicker({ current }: { current?: string }) {
   const navigate = useNavigate()
   const jobs = useCollection('jobs', { pageSize: MAX_PAGE_SIZE })
   /* `stage` is the API's column; the design fixture predates it, so a fixture
-   *  row is simply never "waiting" and the list says so honestly. */
+   * row is simply never "waiting" and the list says so honestly. */
   const waiting = (jobs.data ?? []).filter(
     (row) => (row as JobRow).stage === 'checkin' && row.id !== current,
   )
@@ -485,7 +582,7 @@ function CheckInPicker({ current }: { current?: string }) {
           {t('Choose a job card to check in')}
         </p>
         {/* The way to raise a card: the Job Cards screen's own modal owns the
-         *  form, so the button goes there rather than restating it. */}
+         * form, so the button goes there rather than restating it. */}
         <Button variant="outline" size="sm" onClick={() => navigate('/job-cards')}>
           <Icon name="Plus" size={14} />
           {t('New job card')}

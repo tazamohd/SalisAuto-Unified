@@ -4,8 +4,8 @@
   "warning": "GENERATED from source. Do not hand-edit. Re-run the generator instead.",
   "source": "packages/contract/src/**/*.ts",
   "totals": {
-    "files": 147,
-    "schemas": 751
+    "files": 148,
+    "schemas": 767
   },
   "modules": [
     {
@@ -167,6 +167,7 @@
         "signatureShape",
         "signatureSvgPath",
         "signatureTyped",
+        "estimateCustomerSignResult",
         "approvalLinkIssued",
         "publicEstimate",
         "publicOtpRequested",
@@ -180,6 +181,8 @@
         "ApprovalLinkAction",
         "SignatureShape",
         "ApprovalLinkSign",
+        "EstimateCustomerSign",
+        "EstimateCustomerSignResult",
         "ApprovalLinkIssued",
         "PublicEstimate",
         "PublicOtpRequested",
@@ -197,13 +200,18 @@
       "schemas": [
         "authOtpRequest",
         "otpChannelAvailability",
-        "authOtpVerification"
+        "authOtpVerification",
+        "invitePreview",
+        "inviteAcceptance"
       ],
       "types": [
         "AuthOtpRequest",
         "OtpDeliveryChannel",
         "OtpChannelAvailability",
-        "AuthOtpVerification"
+        "AuthOtpVerification",
+        "InviteMembership",
+        "InvitePreview",
+        "InviteAcceptance"
       ]
     },
     {
@@ -756,6 +764,30 @@
       "types": [
         "DepartmentCreate",
         "DepartmentUpdate"
+      ]
+    },
+    {
+      "source": "packages/contract/src/entities/diagnostics.ts",
+      "group": "entities",
+      "schemas": [
+        "diagnosticSeverity",
+        "diagnosticStock",
+        "diagnosticCopyState",
+        "diagnosticStageCreateBody",
+        "diagnosticFindingCreateBody",
+        "diagnosticPartCreateBody",
+        "diagnosticLabourCreateBody",
+        "diagnosticCopyCreateBody"
+      ],
+      "types": [
+        "DiagnosticSeverity",
+        "DiagnosticStock",
+        "DiagnosticCopyState",
+        "DiagnosticStageCreateBody",
+        "DiagnosticFindingCreateBody",
+        "DiagnosticPartCreateBody",
+        "DiagnosticLabourCreateBody",
+        "DiagnosticCopyCreateBody"
       ]
     },
     {
@@ -1376,6 +1408,10 @@
         "jobService",
         "odometerKm",
         "jobCardCreate",
+        "fuelLevel",
+        "checkInBelonging",
+        "jobCheckInIntake",
+        "jobCheckInIntakeRow",
         "jobTransitionBody",
         "expectedSource",
         "expectedMinutes",
@@ -1395,6 +1431,11 @@
         "JobStatus",
         "JobStage",
         "JobPriority",
+        "FuelLevel",
+        "CheckInBelonging",
+        "JobCheckInIntake",
+        "JobCheckInIntakeRow",
+        "JobTransitionBody",
         "ExpectedSource",
         "JobExpectedDuration",
         "JobAssignBody",
@@ -1959,6 +2000,7 @@
         "purchaseOrderLine",
         "purchaseOrderUpdate",
         "purchaseOrderApproveBody",
+        "purchaseOrderSendBody",
         "purchaseOrderReceiptLine",
         "purchaseOrderReceiveBody",
         "captureBlockedBy",
@@ -1983,6 +2025,7 @@
         "PurchaseOrderCreate",
         "PurchaseOrderUpdate",
         "PurchaseOrderApproveBody",
+        "PurchaseOrderSendBody",
         "PurchaseOrderReceiptLine",
         "PurchaseOrderReceiveBody",
         "PurchaseOrderRow",

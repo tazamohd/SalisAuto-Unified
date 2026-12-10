@@ -1,4 +1,4 @@
-**Status:** NORMATIVE · **Owner:** Process architect
+**Status:** NORMATIVE · **Owner:** Process architect · **Last reviewed:** 2026-12-08 (the `public_leads` store now has a reader: the CRM intake and the promotion into the pipeline)
 
 # Data flow diagrams
 
@@ -331,7 +331,7 @@ Every data store referenced above, with the endpoint families that write it. Tab
 | `chart_of_accounts`, `journal_entries`, `expenses` | nothing in the API | trial balance, tax return |
 | `loan_contracts`, `loan_repayments` | nothing in the API | loans summary report |
 | `leads`, `opportunities`, `crm_tasks`, `customer_feedback` | PRC-003, generated collection routes under `crm` | CRM screens |
-| `public_leads` | PRC-002 | nothing — no endpoint reads this table |
+| `public_leads` | PRC-002, PRC-027 | the CRM intake read and the promotion into the pipeline |
 | `otp_challenges` | PRC-001, PRC-010, auth OTP routes | the verify handlers |
 | `idempotency_keys` | PRC-013, PRC-014, PRC-016, PRC-019 | the same endpoints on replay |
 | `audit_log` | every mutating endpoint, append-only at the database level | PRC-006 and PRC-013 SOD checks, `GET /{collection}/:id/history` |

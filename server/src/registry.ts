@@ -491,6 +491,16 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       vehicleModel: row.vehicleModel ?? null,
       vehicleYear: row.vehicleYear ?? null,
       odometerKm: row.odometerKm ?? null,
+      /* The check-in intake (0173), as the counter recorded it. Null where
+       * nothing was read — never a zero or an empty list standing in for "not
+       * recorded" — so a screen can tell a car that arrived dry from a card
+       * whose fuel nobody noted. Belongings and add-ons come back as arrays
+       * because that is what they are; an untouched card holds none. */
+      complaint: row.complaint ?? null,
+      fuelEighths: row.fuelEighths ?? null,
+      belongings: row.belongings ?? [],
+      addOnsAccepted: row.addOnsAccepted ?? [],
+      reportedIssues: row.reportedIssues ?? null,
       svc: row.service,
       st: row.status,
       pr: row.priority,
@@ -633,7 +643,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
         : null,
       customerSignatureChannel: row.customerSignatureChannel ?? null,
       /* Set only when staff recorded the signature on the customer's behalf
-       * (0173): who, why, and how the customer said yes. */
+       * (0179): who, why, and how the customer said yes. */
       customerSignedByUserId: row.customerSignedByUserId ?? null,
       customerSignedByName: row.customerSignedByName ?? null,
       customerSignatureNote: row.customerSignatureNote ?? null,
@@ -3255,6 +3265,14 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
+  /* ── Diagnostic report (D-DiagnosticReport), five collections ─────────────
+   * Every row names the job card it is a record of (`jobCardId`, 0174), and
+   * the card is a filterable column on each: the report asks for
+   * `?filter[jobCardId]=…` and the database returns that card's rows alone,
+   * under the caller's own tenant and grants — never page one of the whole
+   * organization filtered in the browser. `jobCardId` is null on a row that
+   * predates the link; the filter never matches those, so an unlinked row is
+   * on file, lists unscoped, and is never shown as any card's record. */
   define({
     key: 'diagStages',
     path: 'diagnostics/stages',
@@ -3263,10 +3281,11 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     entity: 'diag_stage',
     search: ['label', 'ownerName'],
     sortable: ['createdAt'],
-    filterable: ['role'],
+    filterable: ['role', 'jobCardId'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     present: (row) => ({
       ...meta(row),
+      jobCardId: row.jobCardId ?? null,
       id: row.stageKey,
       role: row.role ?? '',
       label: row.label,
@@ -3289,10 +3308,11 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     entity: 'diag_finding',
     search: ['finding', 'dtc'],
     sortable: ['createdAt', 'severity'],
-    filterable: ['severity', 'system'],
+    filterable: ['severity', 'system', 'jobCardId'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     present: (row) => ({
       ...meta(row),
+      jobCardId: row.jobCardId ?? null,
       dtc: row.dtc ?? '',
       finding: row.finding,
       ar: row.findingAr ?? '',
@@ -3311,10 +3331,11 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     entity: 'diag_part',
     search: ['partSku', 'description'],
     sortable: ['createdAt'],
-    filterable: ['stock'],
+    filterable: ['stock', 'jobCardId'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     present: (row) => ({
       ...meta(row),
+      jobCardId: row.jobCardId ?? null,
       part: row.partSku,
       desc: row.description,
       ar: row.descriptionAr ?? '',
@@ -3333,10 +3354,11 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     entity: 'diag_labour',
     search: ['task'],
     sortable: ['createdAt'],
-    filterable: [],
+    filterable: ['jobCardId'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     present: (row) => ({
       ...meta(row),
+      jobCardId: row.jobCardId ?? null,
       task: row.task,
       ar: row.taskAr ?? '',
       hrs: row.hours,
@@ -3352,10 +3374,11 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     entity: 'diag_copy',
     search: ['recipient'],
     sortable: ['createdAt'],
-    filterable: ['state'],
+    filterable: ['state', 'jobCardId'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     present: (row) => ({
       ...meta(row),
+      jobCardId: row.jobCardId ?? null,
       to: row.recipient,
       ar: row.recipientAr ?? '',
       icon: row.icon ?? '',

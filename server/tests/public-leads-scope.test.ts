@@ -43,7 +43,7 @@ describe('S2-4: public lead intake under the external scope', () => {
       method: 'POST',
       url: '/api/v1/public/leads',
       headers: { 'content-type': 'application/json' },
-      payload: { name: 'Scope Narrowing Probe', email: 'probe@example.com' },
+      payload: { name: 'Scope Narrowing Probe', email: 'probe@example.com', consent: true },
     })
     expect(response.statusCode, response.body).toBe(202)
     expect(response.json()).toEqual({ status: 'accepted' })

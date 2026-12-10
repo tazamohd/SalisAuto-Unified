@@ -13,11 +13,11 @@ import { StatusChip, statusTone } from '@/components/ui/StatusChip'
 import { WORKSHOP_STAGES, WorkflowStepper, type WorkshopStage } from '@/components/ui/WorkflowStepper'
 import { BottomActionBar } from '@/components/shell/BottomActionBar'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
-import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { cn } from '@/lib/cn'
 import { useIsMobile, useMediaQuery } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { StageNotice } from './StageNotice'
+import { useJobVehicle } from './jobLinks'
 import { RAIL_STAGES, STAGE_ROUTES, railLabelFor, type JobRow } from './stages'
 import type { JobStageValue } from './useJobStage'
 
@@ -106,12 +106,13 @@ export function useIsWorkshopTablet(): boolean {
  *  is the spine"): the job ID as a mono link to the card, the plate in its
  *  bordered tag, the vehicle and the customer, and the card's own stage.
  *
- *  The plate is not on the job row — the job names its vehicle rather than
- *  linking it — so it comes from the same exact-match search the check-in and
- *  the job card already run (`vehicles` by the customer's name, matched on
- *  make and owner). Same query key, so a screen that runs it too shares the
- *  one request. A vehicle with no register entry shows no plate tag rather
- *  than a dash dressed as one. */
+ *  The plate is not on the job row. It comes from the vehicle the card is
+ *  linked to by id, and — for an older card that was never linked — from the
+ *  one vehicle that matches its name, when exactly one does (`jobLinks.ts`,
+ *  the same rule the check-in and the job card apply). Two of a customer's
+ *  cars with the same label show no plate rather than one of the two. A
+ *  vehicle with no register entry shows no plate tag rather than a dash
+ *  dressed as one. */
 function JobIdentity({
   job,
   screenStage,
@@ -122,12 +123,7 @@ function JobIdentity({
   showPlate: boolean
 }) {
   const { t } = usePreferences()
-  const vehicles = useCollection(
-    'vehicles',
-    { q: job.cust ?? '', pageSize: MAX_PAGE_SIZE },
-    { enabled: showPlate && Boolean(job.cust) },
-  )
-  const vehicle = (vehicles.data ?? []).find((row) => row.make === job.veh && row.owner === job.cust)
+  const { vehicle } = useJobVehicle(showPlate ? job : undefined)
   const cardStage = railLabelFor(job.stage)
 
   return (

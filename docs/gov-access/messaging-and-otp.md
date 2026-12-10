@@ -10,15 +10,16 @@ matter; inbound messaging is row **G-18** and is a different dependency.
 
 | What | File:line | What it does |
 |---|---|---|
-| SMS send | `server/src/integrations/messaging.ts:310-312` | `POST {smsBase}/rest/SMS/messages`, form-encoded, via `callProvider('Unifonic', …)` |
-| WhatsApp template send | `server/src/integrations/messaging.ts:325-334` | `POST {waBase}/v1/messages`, headers `PublicId` / `Secret` |
-| One-time code | `server/src/integrations/messaging.ts:379-395` | SMS or WhatsApp template, chosen by `OTP_SMS_CHANNEL` |
-| Refusal | `server/src/integrations/messaging.ts:114-115`, `:327`, `:426`, `:462` | `MessagingUnavailable` → 503 `external_dependency_unavailable`, naming the missing keys |
+| SMS send | `server/src/integrations/messaging.ts:319` | `POST {smsBase}/rest/SMS/messages`, form-encoded, via `callProvider('Unifonic', …)` |
+| WhatsApp template send | `server/src/integrations/messaging.ts:340` | `POST {waBase}/v1/messages`, headers `PublicId` / `Secret` |
+| Twilio SMS send | `server/src/integrations/messaging.ts:394` | `POST {TWILIO_API_BASE}/2010-04-01/Accounts/{AccountSid}/Messages.json`, HTTP Basic auth (`MESSAGING_TRANSPORT=twilio`, SMS only) |
+| One-time code | `server/src/integrations/messaging.ts:455-467` | SMS or WhatsApp template, chosen by `OTP_SMS_CHANNEL` |
+| Refusal | `server/src/integrations/messaging.ts:114`, `:334`, `:458`, `:461` | `MessagingUnavailable` → 503 `external_dependency_unavailable`, naming the missing keys |
 | Delivery-report webhook | `server/src/routes/messaging.ts:51` | HMAC-SHA256 over the raw body under `MESSAGING_WEBHOOK_SECRET`, header `x-unifonic-signature` |
 
 The refusal names the exact keys that are missing. A live transport selected with a
 credential missing **does not fall back to the mock**; it stays unconfigured and refuses
-(`server/src/integrations/config.ts:339-355`). A WhatsApp send refuses on its own
+(`server/src/integrations/config.ts:391-405`). A WhatsApp send refuses on its own
 credentials while SMS keeps working — that is the documented behaviour, not an accident.
 
 ### Passwordless mobile sign-in consumer
@@ -85,7 +86,8 @@ a deployment configuration step, and the owner actions below still apply to it.
 `MESSAGING_SENDER_ID`, `MESSAGING_WEBHOOK_SECRET`, `WHATSAPP_PROVIDER_URL`,
 `WHATSAPP_PUBLIC_ID`, `WHATSAPP_SECRET`, `WHATSAPP_OTP_TEMPLATE`,
 `WHATSAPP_CAMPAIGN_TEMPLATE`, `OTP_SMS_CHANNEL`, `MESSAGING_PER_NUMBER_PER_HOUR`,
-`MESSAGING_DEFAULT_LOCALE`, `OTP_TRANSPORT`.
+`MESSAGING_DEFAULT_LOCALE`, `OTP_TRANSPORT`. Twilio: `TWILIO_ACCOUNT_SID`,
+`TWILIO_AUTH_TOKEN`, `TWILIO_FROM`, `TWILIO_API_BASE`.
 
 ## KSA authorization evidence the owner must obtain and record
 

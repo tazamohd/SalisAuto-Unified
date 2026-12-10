@@ -27,6 +27,16 @@ export const publicLeadCreate = z
     /** Where the visitor came from, if the site knows — bounded free text, not
      *  a channel the caller can use to smuggle markup. */
     source: z.string().max(64).optional(),
+    /** Explicit consent to be contacted about this request.
+     *
+     *  Required rather than optional, because the row this writes is the
+     *  evidence of consent: a marketing contact may not be recorded without
+     *  it, and a later promotion into the CRM pipeline is gated on it. The
+     *  literal is the whole point — a missing key and an explicit `false` are
+     *  both refused, and a truthy string cannot stand in for the agreement. */
+    consent: z.literal(true, {
+      error: 'We need your consent before we can contact you about this request.',
+    }),
   })
   .strict()
   .refine((value) => Boolean(value.email || value.phone), {

@@ -1,0 +1,5 @@
+# Regenerable outputs: node build.mjs, LANG_VIDEO=en|ar node capture.mjs, python mux.py
+out/
+preview/
+_sheet-*.jpg
+*.log

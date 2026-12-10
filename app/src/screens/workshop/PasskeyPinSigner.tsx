@@ -224,3 +224,37 @@ export function PinSigner({
     </form>
   )
 }
+
+export type SigningMethod = 'otp' | 'passkey' | 'pin'
+
+const SIGNING_METHODS = [
+  { key: 'otp', label: 'One-time code', icon: 'Smartphone' },
+  { key: 'passkey', label: 'Passkey', icon: 'Fingerprint' },
+  { key: 'pin', label: 'PIN', icon: 'Lock' },
+] as const
+
+/** The signed-in customer's choice of how to sign: the texted code (always
+ *  offered), a passkey or a PIN. */
+export function SigningMethodPicker({ method, onChange }: { method: SigningMethod; onChange: (next: SigningMethod) => void }) {
+  const { t } = usePreferences()
+  return (
+    <div role="radiogroup" aria-label={t('How to sign')} className="flex flex-wrap gap-2">
+      {SIGNING_METHODS.map((entry) => (
+        <button
+          key={entry.key}
+          type="button"
+          role="radio"
+          aria-checked={method === entry.key}
+          onClick={() => onChange(entry.key)}
+          className={
+            'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-salis-blue ' +
+            (method === entry.key ? 'border-salis-blue bg-blue-tint text-blue-ink' : 'border-border bg-card text-body')
+          }
+        >
+          <Icon name={entry.icon} size={13} />
+          {t(entry.label)}
+        </button>
+      ))}
+    </div>
+  )
+}

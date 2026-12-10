@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-01",
+  "generatedAt": "2026-12-09",
   "source": "project-control/MASTER_REGISTRY.json + CAPABILITY_REGISTRY.json + API_REGISTRY.json",
   "rule": {
     "screenAttribution": "surface, then permission module, then domain",
-    "endpointAttribution": "own path namespace (/api/v1/customer-app/*, /api/v1/public/garages, /api/v1/public/leads), otherwise the guard module",
+    "endpointAttribution": "own path namespace (/api/v1/customer-app/*, /api/v1/public/garages, /api/v1/public/leads), then the identity domain (auth), otherwise the guard module",
     "scopeClass": {
       "MVP": "slice scope MVP_REQUIRED — a step of a frozen journey",
       "FULL": "in the full product, not this MVP (includes POST_MVP, NOT_FROZEN, FUTURE and EXTERNAL DEPENDENCY)",
@@ -12,7 +12,7 @@
   },
   "totals": {
     "screens": 471,
-    "endpoints": 1573,
+    "endpoints": 1566,
     "byDeliveryClass": {
       "DONE": 360,
       "NEEDS OWNERSHIP FIX": 50,
@@ -64,8 +64,8 @@
       "ok": true
     },
     "endpoints": {
-      "total": 1573,
-      "attributed": 1573,
+      "total": 1566,
+      "attributed": 1566,
       "ok": true
     },
     "surfaces": [
@@ -1891,7 +1891,7 @@
       "domain": "auth",
       "accountAbilityOwner": "06",
       "repoStatus": "PRODUCTION_READY",
-      "dataBacked": false,
+      "dataBacked": true,
       "deliveryClassification": "DONE",
       "scopeClass": "MVP",
       "slice": "AUTH",
@@ -2890,7 +2890,7 @@
       "domain": "auth",
       "accountAbilityOwner": "06",
       "repoStatus": "PRODUCTION_READY",
-      "dataBacked": false,
+      "dataBacked": true,
       "deliveryClassification": "DONE",
       "scopeClass": "MVP",
       "slice": "AUTH",
@@ -3335,7 +3335,7 @@
       "domain": "auth",
       "accountAbilityOwner": "06",
       "repoStatus": "PRODUCTION_READY",
-      "dataBacked": false,
+      "dataBacked": true,
       "deliveryClassification": "DONE",
       "scopeClass": "MVP",
       "slice": "AUTH",

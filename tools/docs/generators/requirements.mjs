@@ -65,7 +65,7 @@ export function buildRequirements(model) {
       capability: capability.id,
       type: 'FUNCTIONAL',
       derivation: 'IMPLEMENTATION_DERIVED',
-      statement: `The system provides ${capability.name.toLowerCase()} through ${capability.screenCount} screens and ${capability.endpointCount} API endpoints, gated by the ${capability.modules.length ? capability.modules.map((m) => `\`${m}\``).join(', ') : 'domain'} permission module${capability.modules.length === 1 ? '' : 's'}.`,
+      statement: `The system provides ${capability.name.toLowerCase()} through ${capability.screenCount} screens and ${capability.endpointCount} API endpoints, ${capability.modules.length ? `gated by the ${capability.modules.map((m) => `\`${m}\``).join(', ')} permission module${capability.modules.length === 1 ? '' : 's'}` : (capability.gate ?? 'with no permission module of its own')}.`,
       objective: capability.objective,
       endpoints: capability.endpoints,
       screens: capability.screens,

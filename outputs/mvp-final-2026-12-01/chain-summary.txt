@@ -1,0 +1,21 @@
+=== app gates — started 15:43:14
+=== app gates — exit 1 — 15:43:22
+=== app typecheck — started 15:43:22
+=== app typecheck — exit 0 — 15:44:01
+=== app test (full) — started 15:44:01
+=== app test (full) — exit 1 — 15:47:43
+=== app golden paths — started 15:47:43
+=== app golden paths — exit 1 — 16:11:09
+=== contract typecheck — started 16:11:09
+=== contract typecheck — exit 0 — 16:11:14
+=== contract test — started 16:11:14
+=== contract test — exit 0 — 16:11:22
+=== server typecheck — started 16:11:22
+=== server typecheck — exit 0 — 16:12:01
+=== server check-migrations — started 16:12:01
+=== server check-migrations — exit 0 — 16:12:08
+=== server test (full) — started 16:12:08
+=== server test (full) — exit 1 — 17:06:01
+=== release gates — started 17:06:01
+=== release gates — exit 1 — 17:22:59
+=== chain finished 17:22:59

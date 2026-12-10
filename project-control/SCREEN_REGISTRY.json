@@ -3,7 +3,7 @@
   "generator": "app/scripts/build-doc-registries.mjs",
   "warning": "GENERATED from source. Do not hand-edit. Re-run the generator instead.",
   "source": "app/src/screens/**",
-  "screen_files": 706,
+  "screen_files": 710,
   "domain_barrels": [
     "app/src/screens/domains/accounting.ts",
     "app/src/screens/domains/admin.ts",

@@ -38,7 +38,7 @@
  *    enrolment (`consumeCredentialCode`, used by `/auth/biometric/enrol/verify`)
  *    for the same reason. Changing it also revokes every trusted
  *    device; the device that changed it is trusted again in the same answer.
- *  - Rows are the account's own under RLS (0173): staff — the owner included —
+ *  - Rows are the account's own under RLS (0179): staff — the owner included —
  *    cannot read a customer's PIN hash or devices.
  */
 import { createHash, randomBytes } from 'node:crypto'

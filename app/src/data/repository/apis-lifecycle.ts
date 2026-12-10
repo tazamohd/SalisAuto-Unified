@@ -477,6 +477,9 @@ export interface ProcurementApi {
     options?: MutationOptions,
   ): Promise<PurchaseOrderRow>
   approvePurchaseOrder(id: string, reason?: string): Promise<PurchaseOrderRow>
+  /** Publishes an approved order to the supplier's portal — the step that
+   *  makes it visible to the supplier at all. */
+  sendPurchaseOrder(id: string, reason?: string): Promise<PurchaseOrderRow>
   receivePurchaseOrder(
     id: string,
     body: { lines: readonly PurchaseOrderReceipt[]; overReceiptApproved?: boolean; reason?: string },
@@ -538,6 +541,12 @@ export function createProcurementApi(baseUrl: string): ProcurementApi {
     },
     async approvePurchaseOrder(id, reason) {
       return request<PurchaseOrderRow>(`${po(id)}/approve`, {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      })
+    },
+    async sendPurchaseOrder(id, reason) {
+      return request<PurchaseOrderRow>(`${po(id)}/send`, {
         method: 'POST',
         body: JSON.stringify({ reason }),
       })

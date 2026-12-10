@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-09
 
 ## Purpose and scope
 
@@ -344,38 +344,37 @@ stateDiagram-v2
 
 ## Screens
 
-| Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
+| Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-Departments | `/departments` | app | yes | yes | yes | yes | verified | yes |
-| D-HRPayroll | `/hrpayroll` | app | yes | yes | yes | yes | verified | yes |
-| D-TechnicianKB | `/technician-kb` | app | yes | yes | yes | yes | verified | yes |
-| D-Technicians | `/technicians` | app | yes | yes | yes | yes | verified | yes |
-| D-TechnicianSchedule | `/technician-schedule` | app | yes | yes | yes | yes | verified | yes |
-| F-092 | `/technician-portal-time-clock` | app | yes | yes | yes | yes | verified | yes |
-| F-096 | `/technician-portal-attendance` | app | yes | yes | yes | yes | verified | yes |
-| F-099 | `/technician-management` | app | yes | yes | yes | yes | verified | yes |
-| F-100 | `/technician-leaderboards` | app | yes | yes | yes | yes | verified | yes |
-| F-101 | `/technician-performance` | app | yes | yes | yes | yes | verified | yes |
-| F-105 | `/technician-app-clock` | app | yes | yes | yes | yes | verified | yes |
-| F-134 | `/productivity-tracker` | app | yes | yes | yes | yes | verified | yes |
-| F-135 | `/hr-management` | app | yes | yes | yes | yes | verified | yes |
-| F-136 | `/staff-directory` | app | yes | yes | yes | yes | verified | yes |
-| F-137 | `/staff-scheduling` | app | yes | yes | yes | yes | verified | yes |
-| F-139 | `/timesheet-management` | app | yes | yes | yes | yes | verified | yes |
-| F-140 | `/timeclock-payroll` | app | yes | yes | yes | yes | verified | yes |
-| F-141 | `/payroll-management` | app | yes | yes | yes | yes | verified | yes |
-| F-142 | `/leave-requests` | app | yes | yes | yes | yes | verified | yes |
-| F-143 | `/training-lms` | app | yes | yes | yes | yes | verified | yes |
-| F-144 | `/wearable-integration` | app | **mock** | — | — | — | verified | yes |
-| F-208 | `/ar-repair-guide` | app | **mock** | — | — | — | verified | yes |
+| D-Departments | `/departments` | app | data-backed | yes | yes | yes | verified | yes |
+| D-HRPayroll | `/hrpayroll` | app | data-backed | yes | yes | yes | verified | yes |
+| D-TechnicianKB | `/technician-kb` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Technicians | `/technicians` | app | data-backed | yes | yes | yes | verified | yes |
+| D-TechnicianSchedule | `/technician-schedule` | app | data-backed | yes | yes | yes | verified | yes |
+| F-092 | `/technician-portal-time-clock` | app | data-backed | yes | yes | yes | verified | yes |
+| F-096 | `/technician-portal-attendance` | app | data-backed | yes | yes | yes | verified | yes |
+| F-099 | `/technician-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-100 | `/technician-leaderboards` | app | data-backed | yes | yes | yes | verified | yes |
+| F-101 | `/technician-performance` | app | data-backed | yes | yes | yes | verified | yes |
+| F-105 | `/technician-app-clock` | app | data-backed | yes | yes | yes | verified | yes |
+| F-134 | `/productivity-tracker` | app | data-backed | yes | yes | yes | verified | yes |
+| F-135 | `/hr-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-136 | `/staff-directory` | app | data-backed | yes | yes | yes | verified | yes |
+| F-137 | `/staff-scheduling` | app | data-backed | yes | yes | yes | verified | yes |
+| F-139 | `/timesheet-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-140 | `/timeclock-payroll` | app | data-backed | yes | yes | yes | verified | yes |
+| F-141 | `/payroll-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-142 | `/leave-requests` | app | data-backed | yes | yes | yes | verified | yes |
+| F-143 | `/training-lms` | app | data-backed | yes | yes | yes | verified | yes |
+| F-144 | `/wearable-integration` | app | external dependency | — | — | — | verified | yes |
+| F-208 | `/ar-repair-guide` | app | external dependency | — | — | — | verified | yes |
 
 ## Known gaps in this domain
 
-- **2 of 22 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **11 of 130 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 lifecycles (`commissionLineStatus`, `jobPauseStatus`, `timeClockLocationStatus`, `timeClockApprovalStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
-- **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **2 of 22 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

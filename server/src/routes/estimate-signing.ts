@@ -23,7 +23,7 @@
  *  - **On the customer's behalf** (`/sign-on-behalf`) — owner, manager or
  *    service advisor (`signonbehalf:c`), with a written note of at least ten
  *    characters saying why. The note, the signer and how the customer said
- *    yes are stored on the estimate (0173's CHECK requires them) and the note
+ *    yes are stored on the estimate (0179's CHECK requires them) and the note
  *    is the audit row's reason, and the audit row carries the version and
  *    total signed. A draft cannot be signed for (422), and the shop's
  *    approver and the on-behalf signer must be two different people, in
@@ -136,7 +136,7 @@ async function writeSignature(
     }
   }
   /* The signer's name as it is now, from their account rather than the
-   * token's claim, kept on the estimate so a read names who signed (0173). */
+   * token's claim, kept on the estimate so a read names who signed (0179). */
   let signerName: string | null = null
   if (input.onBehalf) {
     const [signer] = await tx

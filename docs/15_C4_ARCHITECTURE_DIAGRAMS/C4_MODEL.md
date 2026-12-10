@@ -10,7 +10,7 @@
 
 # C4 model
 
-**Status:** GENERATED · **Sources as of:** 2026-12-05 · **Scope:** CURRENT implementation
+**Status:** GENERATED · **Sources as of:** 2026-12-10 · **Scope:** CURRENT implementation
 
 Everything on these diagrams exists in the repository today. Nothing planned is drawn.
 
@@ -43,9 +43,9 @@ flowchart TB
 flowchart TB
   browser["Web browser / Capacitor shell<br/>iOS + Android"]
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
-  api["<b>API</b><br/>Fastify 5 on Node<br/>1573 endpoints under /api/v1<br/>server/"]
+  api["<b>API</b><br/>Fastify 5 on Node<br/>1578 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
-  db[("<b>PostgreSQL</b><br/>289 tables<br/>Row-level security on 319<br/>Drizzle ORM")]
+  db[("<b>PostgreSQL</b><br/>290 tables<br/>Row-level security on 320<br/>Drizzle ORM")]
   browser --> spa
   spa -->|"HTTPS, Bearer token"| api
   spa -.->|"types, RBAC, rules"| contract
@@ -65,8 +65,8 @@ flowchart TB
     authn["authn onRequest hook<br/>authenticated by default"]
   end
   subgraph routing[Routing]
-    generic["collections.ts<br/>758 generated routes<br/>from registry.ts"]
-    explicit["815 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
+    generic["collections.ts<br/>757 generated routes<br/>from registry.ts"]
+    explicit["821 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
   end
   subgraph guards[Guards]
     perms["security/permissions.ts<br/>module + action"]
@@ -104,13 +104,15 @@ sequenceDiagram
   API->>DB: INSERT estimate + lines in one transaction
   API-->>SPA: 201 with server-computed totals
   SA->>SPA: request customer approval
+  C->>SPA: sign (drawn or typed), then confirm the code sent to the phone
   SPA->>API: POST /api/v1/estimates/:id/request-approval-otp
   API->>DB: INSERT otp_challenges
   API-->>C: OTP delivered by the configured transport
   C->>API: POST /api/v1/estimates/:id/verify-approval-otp
-  API->>R: checkEstimateFresh(validUntil)
-  R-->>API: not expired
-  API->>DB: UPDATE estimates SET status = 'approved'
+  API->>DB: UPDATE otp_challenges SET verified_at (nothing on the estimate yet)
+  C->>API: POST /api/v1/estimates/:id/customer-sign (signature + verified challenge)
+  API->>DB: INSERT approval_evidence (the signature, append-only)
+  API->>DB: UPDATE estimates SET customer_signed_at (status unchanged: not the shop's approval)
   API->>DB: INSERT audit_log (append-only)
   API-->>SPA: 200
 ```
@@ -120,20 +122,20 @@ sequenceDiagram
 | Domain | Endpoints | Capability |
 | --- | --- | --- |
 | accounting | 149 | CAP-ACCOUNTING |
-| admin | 84 | CAP-PLATFORM |
+| admin | 85 | CAP-PLATFORM |
 | ai | 35 | CAP-AI |
 | aiadmin | 16 | CAP-AI |
 | appointments | 29 | CAP-WORKSHOP |
 | approvals | 5 | CAP-GOVERNANCE |
 | audit | 3 | CAP-GOVERNANCE |
-| auth | 25 | CAP-IDENTITY |
+| auth | 48 | CAP-IDENTITY |
 | callcenter | 20 | CAP-CRM |
 | compliance | 25 | CAP-GOVERNANCE |
-| crm | 92 | CAP-CRM |
+| crm | 95 | CAP-CRM |
 | customers | 34 | CAP-CUSTOMERS |
-| dashboard | 24 | CAP-PLATFORM |
+| dashboard | 23 | CAP-PLATFORM |
 | departments | 9 | CAP-PLATFORM |
-| estimates | 49 | CAP-WORKSHOP |
+| estimates | 50 | CAP-WORKSHOP |
 | execreports | 5 | CAP-REPORTING |
 | hr | 81 | CAP-HR |
 | insurance | 102 | CAP-ACCOUNTING |
@@ -143,11 +145,11 @@ sequenceDiagram
 | network | 38 | CAP-PLATFORM |
 | payments | 23 | CAP-BILLING |
 | performance | 12 | CAP-HR |
-| platform | 71 | CAP-PLATFORM |
+| platform | 48 | CAP-PLATFORM |
 | portalcustomer | 31 | CAP-PORTALS |
 | portalsupplier | 1 | CAP-PORTALS |
 | portaltech | 5 | CAP-PORTALS |
-| procurement | 39 | CAP-PROCUREMENT |
+| procurement | 40 | CAP-PROCUREMENT |
 | quality | 29 | CAP-GOVERNANCE |
 | safety | 10 | CAP-GOVERNANCE |
 | settings | 34 | CAP-PLATFORM |

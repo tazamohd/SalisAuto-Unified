@@ -9,18 +9,21 @@ import { MonoId } from '@/components/ui/MonoId'
 import { Button } from '@/components/ui/Button'
 import { ACTION_BAR_CLEARANCE, BottomActionBar } from '@/components/shell/BottomActionBar'
 import { Money, SummaryRow, parseSar } from '@/components/ui/Money'
+import { Tabs, Tab, TabList, TabPanel } from '@/components/ui/Tabs'
+import { SignaturePad } from '@/components/ui/SignaturePad'
 import { EmptyState, Loading } from '@/components/ui/States'
 import { PhoneBoard } from '@/components/shell/BoardPage'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { useEntity, type RowOf } from '@/data/useCollection'
 import { useQuery } from '@tanstack/react-query'
-import { approvalLinks, estimateOtp, RepositoryError, type ApprovalLinkIssued } from '@/data/repository'
+import { estimateOtp, RepositoryError } from '@/data/repository'
 import { signingApi } from '@/lib/customerSigning'
-import { PasskeySigner, PinSigner } from './PasskeyPinSigner'
+import { PasskeySigner, PinSigner, SigningMethodPicker, type SigningMethod } from './PasskeyPinSigner'
+import { SendApprovalLinkCard } from './SendApprovalLinkCard'
 import { SignatureRecord, type SignatureFields } from './SignatureRecord'
 import { SignOnBehalfAction } from './SignOnBehalfDialog'
-import { useSession } from '@/providers/SessionProvider'
 import {
   fetchEstimateLines,
   isExternalDependency,
@@ -40,20 +43,29 @@ type Estimate = RowOf<'estimates'> & SignatureFields & {
   taxHalalas?: number
   discountHalalas?: number
   validUntil?: string | null
+  customerSignedAt?: string | null
+  customerSignatureChannel?: string | null
 }
 
-/** The one-time-code step's state. `unavailable` is the honest §40 state: SMS is
+/** The signing ceremony's state. `unavailable` is the honest §40 state: SMS is
  *  an external dependency and `request-approval-otp` refuses with a 503 until a
  *  provider is configured — the screen says so rather than reporting a code as
  *  sent that was not. `rejected` carries the server's verdict token
  *  (`wrong_code` / `expired` / `exhausted` / `no_challenge`), which is turned
- *  into copy by `rejectionCopy` — the raw token never reaches the page. */
+ *  into copy by `rejectionCopy` — the raw token never reaches the page.
+ *
+ *  A verified code on its own signs nothing (DF-007): `codeVerified` holds the
+ *  proven challenge while the customer captures a signature, and only the
+ *  Approve press (`POST /estimates/:id/customer-sign`) moves the ceremony to
+ *  `signed`. */
 type OtpState =
   | { kind: 'idle' }
   | { kind: 'requesting' }
   | { kind: 'sent'; destination: string }
   | { kind: 'verifying' }
-  | { kind: 'verified' }
+  | { kind: 'codeVerified'; challengeId: string }
+  | { kind: 'signing'; challengeId: string }
+  | { kind: 'signed' }
   | { kind: 'rejected'; reason?: string; attemptsLeft?: number }
   | { kind: 'unavailable'; message: string }
   | { kind: 'error'; message: string }
@@ -226,17 +238,16 @@ export function CustomerApproval() {
     return estimate.totalHalalas != null ? estimate.totalHalalas / 100 : parseSar(estimate.amount)
   }, [estimate])
 
-  /* The shop's approval and the customer's signature are two facts, shown and
-   * gated separately: the shop may approve the spend before the customer has
-   * signed, and the signing step stays open until `customerSignedAt` is set
-   * (unless the estimate is rejected or expired). */
+  /* Shop approval (`status === 'approved'`) and customer signature
+   * (`customerSignedAt`) are separate states: the shop may authorize the spend
+   * before the customer has signed, and OTP signing must stay open until
+   * `customerSignedAt` is recorded (unless the estimate is rejected or expired). */
   const shopApproved = estimate?.status === 'approved'
   const rejected = estimate?.status === 'rejected'
   const customerSigned = Boolean(estimate?.customerSignedAt)
-  const linkClosed = shopApproved || rejected
   const expired = Boolean(
     estimate?.status === 'expired' ||
-      (estimate?.validUntil && new Date(estimate.validUntil).getTime() < Date.now()),
+    (estimate?.validUntil && new Date(estimate.validUntil).getTime() < Date.now()),
   )
 
   /* The id to sign against: the estimate's own id once resolved, else the id
@@ -248,7 +259,7 @@ export function CustomerApproval() {
   /* A signed-in customer may sign with a passkey or PIN as well as a code. The
    * public approval link is a different screen (`EstimateApproval`) and offers
    * the code only, which is what the server accepts there. */
-  const [method, setMethod] = useState<'otp' | 'passkey' | 'pin'>('otp')
+  const [method, setMethod] = useState<SigningMethod>('otp')
   const altMethods = role === 'customer' && signingApi !== null
   const [otp, setOtp] = useState<OtpState>({ kind: 'idle' })
   const [code, setCode] = useState('')
@@ -256,32 +267,13 @@ export function CustomerApproval() {
    * this estimate and returns its id; verification must name it (DEF-004).
    * Held only for as long as that challenge can still be answered. */
   const [challengeId, setChallengeId] = useState<string | null>(null)
-  const [deliveryChannel, setDeliveryChannel] = useState<'sms' | 'whatsapp'>('whatsapp')
-  const [sendingLink, setSendingLink] = useState(false)
-  const [issuedLink, setIssuedLink] = useState<ApprovalLinkIssued | null>(null)
-  const [linkMessage, setLinkMessage] = useState<string | null>(null)
-
-  async function sendApprovalLink() {
-    if (!approvalLinks || !ref) return
-    setSendingLink(true)
-    setLinkMessage(null)
-    try {
-      setIssuedLink(await approvalLinks.issue(ref, { channel: deliveryChannel }))
-    } catch (cause) {
-      setLinkMessage(cause instanceof RepositoryError ? cause.message : t('Could not send the approval link.'))
-    } finally {
-      setSendingLink(false)
-    }
-  }
-
-  async function copyApprovalLink(url: string) {
-    try {
-      await navigator.clipboard.writeText(url)
-      setLinkMessage(t('Approval link copied.'))
-    } catch {
-      setLinkMessage(t('Could not copy the link. Select it and copy it yourself.'))
-    }
-  }
+  /* The signature the customer captures once the code is verified — the two
+   * surfaces the approval-link page takes: drawn on the pad, or typed with a
+   * consent tick. The sign sends it with the proven challenge. */
+  const [signatureMode, setSignatureMode] = useState<'drawn' | 'typed'>('drawn')
+  const [drawnPath, setDrawnPath] = useState('')
+  const [typedName, setTypedName] = useState('')
+  const [typedConsent, setTypedConsent] = useState(false)
 
   async function requestCode() {
     if (!estimateOtp || !otpTarget) return
@@ -306,11 +298,10 @@ export function CustomerApproval() {
     try {
       const res = await estimateOtp.verify(otpTarget, challengeId, code)
       if (res.verified) {
-        setChallengeId(null)
-        setOtp({ kind: 'verified' })
-        /* The signature just landed on the estimate row (customerSignedAt);
-         * refetch so this screen shows it without a reload. */
-        void estimateQuery.refetch()
+        /* The code is proven, and that is all: nothing is signed yet. The
+         * challenge is carried into the signature step, which sends it back
+         * with the captured signature. */
+        setOtp({ kind: 'codeVerified', challengeId: res.challengeId ?? challengeId })
       } else {
         /* Only a wrong code leaves the challenge answerable; every other
          * reason asks for a new code (see `rejectionCopy`). */
@@ -321,6 +312,47 @@ export function CustomerApproval() {
       if (isExternalDependency(cause)) {
         setOtp({ kind: 'unavailable', message: (cause as RepositoryError).message })
       } else {
+        setOtp({ kind: 'error', message: transitionFailureMessage(cause, t('Something went wrong.')) })
+      }
+    }
+  }
+
+  /** Whether the captured signature is enough to send: a drawn path, or a
+   *  typed name with the consent tick — the contract refuses anything less. */
+  const signatureReady =
+    signatureMode === 'drawn' ? drawnPath.length > 0 : typedName.trim().length > 0 && typedConsent
+
+  async function signEstimate() {
+    if (!estimateOtp || !otpTarget || otp.kind !== 'codeVerified' || !signatureReady) return
+    const proven = otp.challengeId
+    setOtp({ kind: 'signing', challengeId: proven })
+    try {
+      await estimateOtp.sign(otpTarget, {
+        challengeId: proven,
+        signatureShape: signatureMode,
+        ...(signatureMode === 'drawn' ? { signatureSvgPath: drawnPath } : {}),
+        ...(signatureMode === 'typed' ? { fullName: typedName.trim(), consent: typedConsent } : {}),
+      })
+      setChallengeId(null)
+      setOtp({ kind: 'signed' })
+      /* The signature just landed on the estimate row (customerSignedAt);
+       * refetch so this screen shows it without a reload. */
+      void estimateQuery.refetch()
+    } catch (cause) {
+      const error = cause as RepositoryError
+      if (error?.code === 'conflict') {
+        /* This code already signed the estimate — the signature is on the
+         * record, so show it as such. */
+        setChallengeId(null)
+        setOtp({ kind: 'signed' })
+        void estimateQuery.refetch()
+      } else if (isExternalDependency(cause)) {
+        setOtp({ kind: 'unavailable', message: error.message })
+      } else {
+        /* A proof that no longer counts (the challenge expired between code
+         * and signature) comes back 400: ask for a fresh code rather than
+         * leaving a dead Approve button. */
+        setChallengeId(null)
         setOtp({ kind: 'error', message: transitionFailureMessage(cause, t('Something went wrong.')) })
       }
     }
@@ -342,7 +374,7 @@ export function CustomerApproval() {
    * ask for the code, then verify it. Both act on the same OTP state above. */
   const answering =
     otp.kind === 'sent' || otp.kind === 'verifying' || (otp.kind === 'rejected' && otp.reason === 'wrong_code')
-  const showBar = otpReady && otp.kind !== 'verified' && method === 'otp'
+  const showBar = otpReady && otp.kind !== 'signed' && method === 'otp'
 
   /* ── the shared panels ───────────────────────────────────────────────────
    *
@@ -358,8 +390,12 @@ export function CustomerApproval() {
       <div className="min-w-0">
         <p className="text-xs font-bold text-salis-orange-ink">{t('This estimate has expired')}</p>
         <p className="mt-0.5 text-xs text-body">
-          {t('It was valid until')}{' '}
-          <span>{formatDate(estimate!.validUntil as string, language)}</span>.{' '}
+          {estimate?.validUntil ? (
+            <>
+              {t('It was valid until')}{' '}
+              <span>{formatDate(estimate.validUntil, language)}</span>.{' '}
+            </>
+          ) : null}
           {t('Ask your advisor for a current estimate before approving.')}
         </p>
       </div>
@@ -402,57 +438,14 @@ export function CustomerApproval() {
     </Card>
   )
 
-  /* Approval — the live OTP e-signature against this exact estimate. */
+  /* Approval — the live OTP e-signature against this exact estimate. Shop
+   * approval (`status === 'approved'`) and customer signature
+   * (`customerSignedAt`) are shown and gated separately so a shop-approved,
+   * unsigned estimate still offers OTP signing rather than claiming the
+   * customer already signed. */
   const approvalCard = (
     <Card className="p-4">
       <p className="mb-1 font-display text-[13.5px] font-bold text-heading">{t('Authorise the work')}</p>
-
-      {can('estimates', 'e') ? (
-        <div className="mb-3 flex flex-col gap-2.5 rounded-lg bg-inset p-3">
-          <p className="m-0 text-xs leading-relaxed text-body">
-            {t('Send the customer a secure link to review and approve on their own phone. They complete the OTP there, so you do not need to wait with them.')}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="sr-only" htmlFor="approval-link-channel">{t('Send by')}</label>
-            <select
-              id="approval-link-channel"
-              aria-label={t('Send by')}
-              className="h-9 rounded border border-border bg-card px-3 text-[13px] text-heading"
-              value={deliveryChannel}
-              onChange={(event) => setDeliveryChannel(event.target.value === 'sms' ? 'sms' : 'whatsapp')}
-            >
-              <option value="whatsapp">{t('WhatsApp')}</option>
-              <option value="sms">{t('SMS')}</option>
-            </select>
-            <Button size="sm" onClick={() => void sendApprovalLink()} disabled={!approvalLinks || !ref || sendingLink || linkClosed || expired}>
-              <Icon name="Send" size={13} />
-              {t(sendingLink ? 'Sending...' : 'Send approval link')}
-            </Button>
-          </div>
-          {issuedLink ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <Input readOnly value={issuedLink.url} dir="ltr" aria-label={t('Approval link')} className="min-w-0 flex-1" />
-              <Button variant="outline" size="sm" onClick={() => void copyApprovalLink(issuedLink.url)}>
-                <Icon name="Copy" size={13} />
-                {t('Copy link')}
-              </Button>
-            </div>
-          ) : null}
-          {!approvalLinks ? (
-            <p className="m-0 text-xs text-muted">{t('Sending an approval link needs the live API.')}</p>
-          ) : null}
-          {issuedLink?.delivery ? (
-            <p role="status" className="m-0 text-xs text-muted">
-              {issuedLink.delivery.outcome === 'accepted'
-                ? t('Sent. The provider accepted the message.')
-                : issuedLink.delivery.outcome === 'sent_mock'
-                  ? t('Sent through the test messaging transport; no real message left the system.')
-                  : t('The message could not be sent. Copy the link and send it yourself.')}
-            </p>
-          ) : null}
-          {linkMessage ? <p role="status" className="m-0 text-xs text-muted">{linkMessage}</p> : null}
-        </div>
-      ) : null}
 
       {estimate && !rejected ? (
         <ul className="m-0 mb-3 flex list-none flex-col gap-2 border-0 border-b border-solid border-border p-0 pb-3 pt-1">
@@ -466,7 +459,7 @@ export function CustomerApproval() {
           </li>
           <li className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-heading">{t('Customer signature')}</span>
-            {customerSigned || otp.kind === 'verified' ? (
+            {customerSigned || otp.kind === 'signed' ? (
               <StatusChip tone="done" icon={<Icon name="Check" size={12} />}>
                 {t('Signed')}
                 {estimate.customerSignedAt ? (
@@ -488,14 +481,24 @@ export function CustomerApproval() {
           <Icon name="XCircle" size={14} className="flex-shrink-0" />
           <span>{t('This estimate has already been declined.')}</span>
         </div>
-      ) : customerSigned || otp.kind === 'verified' ? (
+      ) : otp.kind === 'signed' ? (
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2 rounded-lg bg-blue-tint p-2.5 text-xs font-semibold text-blue-ink">
             <Icon name="CheckCircle" size={14} className="flex-shrink-0" />
-            {/* Whoever just signed on this screen sees the confirmation, even
-             *  after the refetch brings back `customerSignedAt`; only a visit
-             *  to an estimate signed earlier reads "already signed". */}
-            <span>{t(otp.kind === 'verified' ? 'Signed and authorised' : 'This estimate has already been signed by the customer.')}</span>
+            <span>{t('Signed and authorised')}</span>
+          </div>
+          <p className="m-0 text-xs leading-relaxed text-muted">
+            {shopApproved
+              ? t('Approved and signed. The job card moves to repair.')
+              : t('Repair starts once the shop has approved the estimate and the customer has signed it.')}
+          </p>
+          <SignatureRecord estimate={estimate ?? {}} className="flex flex-col gap-1 text-xs" />
+        </div>
+      ) : customerSigned ? (
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2 rounded-lg bg-blue-tint p-2.5 text-xs font-semibold text-blue-ink">
+            <Icon name="CheckCircle" size={14} className="flex-shrink-0" />
+            <span>{t('This estimate has already been signed by the customer.')}</span>
           </div>
           <SignatureRecord estimate={estimate ?? {}} className="flex flex-col gap-1 text-xs" />
           <p className="m-0 text-xs leading-relaxed text-muted">
@@ -508,6 +511,58 @@ export function CustomerApproval() {
         <p className="text-xs leading-relaxed text-muted">
           {t('An expired estimate cannot be signed. Ask your advisor for a current one.')}
         </p>
+      ) : otp.kind === 'codeVerified' || otp.kind === 'signing' ? (
+        /* The code is proven; now the signature itself (DF-007). The same two
+         * surfaces the approval-link page takes: drawn on the pad, or typed
+         * with a consent tick. Approve sends both facts together. */
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-center gap-2 rounded-lg bg-blue-tint p-2.5 text-xs font-semibold text-blue-ink">
+            <Icon name="CheckCircle" size={14} className="flex-shrink-0" />
+            <span>{t('Code confirmed. Add your signature, then approve.')}</span>
+          </div>
+          <Tabs
+            value={signatureMode}
+            onChange={(value) => setSignatureMode(value as 'drawn' | 'typed')}
+            variant="pill"
+            className="mb-1"
+          >
+            <TabList>
+              <Tab id="drawn">{t('Draw')}</Tab>
+              <Tab id="typed">{t('Type')}</Tab>
+            </TabList>
+            <TabPanel id="drawn">
+              <SignaturePad onChange={setDrawnPath} hint={t('Sign here')} />
+            </TabPanel>
+            <TabPanel id="typed">
+              <div className="flex flex-col gap-3 rounded-xl border border-border-strong bg-inset p-4">
+                <Input
+                  value={typedName}
+                  onChange={(event) => setTypedName(event.target.value)}
+                  placeholder={t('Type your full name')}
+                  inputSize="md"
+                  aria-label={t('Full name')}
+                />
+                <label className="flex items-start gap-2 text-xs text-body">
+                  <input
+                    type="checkbox"
+                    checked={typedConsent}
+                    onChange={(event) => setTypedConsent(event.target.checked)}
+                    className="mt-0.5 h-4 w-4 cursor-pointer rounded-sm border-border-strong accent-salis-blue"
+                  />
+                  <span>{t('I confirm my typed name is my legally binding signature.')}</span>
+                </label>
+                {typedName.trim() ? (
+                  <p
+                    className="m-0 rounded-lg bg-card p-3 text-[26px] text-salis-blue"
+                    style={{ fontFamily: "'Brush Script MT', cursive" }}
+                  >
+                    {typedName}
+                  </p>
+                ) : null}
+              </div>
+            </TabPanel>
+          </Tabs>
+        </div>
       ) : otpReady ? (
         <div className="flex flex-col gap-2.5">
           {shopApproved ? (
@@ -516,34 +571,7 @@ export function CustomerApproval() {
             </p>
           ) : null}
 
-          {altMethods ? (
-            <div role="radiogroup" aria-label={t('How to sign')} className="flex flex-wrap gap-2">
-              {(
-                [
-                  { key: 'otp', label: 'One-time code', icon: 'Smartphone' },
-                  { key: 'passkey', label: 'Passkey', icon: 'Fingerprint' },
-                  { key: 'pin', label: 'PIN', icon: 'Lock' },
-                ] as const
-              ).map((entry) => (
-                <button
-                  key={entry.key}
-                  type="button"
-                  role="radio"
-                  aria-checked={method === entry.key}
-                  onClick={() => setMethod(entry.key)}
-                  className={
-                    'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-salis-blue ' +
-                    (method === entry.key
-                      ? 'border-salis-blue bg-blue-tint text-blue-ink'
-                      : 'border-border bg-card text-body')
-                  }
-                >
-                  <Icon name={entry.icon} size={13} />
-                  {t(entry.label)}
-                </button>
-              ))}
-            </div>
-          ) : null}
+          {altMethods ? <SigningMethodPicker method={method} onChange={setMethod} /> : null}
 
           {altMethods && method === 'passkey' && otpTarget ? (
             <PasskeySigner
@@ -616,6 +644,11 @@ export function CustomerApproval() {
         /* No API in this build: the step is shown, disabled, with the
          * reason — never a button that pretends to send a code. */
         <div className="flex flex-col gap-2.5">
+          {shopApproved ? (
+            <p className="m-0 rounded-lg border border-blue-tint-border bg-blue-tint p-2.5 text-xs text-blue-ink">
+              {t('Shop approval is recorded. Customer signature by one-time code is still required.')}
+            </p>
+          ) : null}
           <Button size="sm" disabled>
             <Icon name="Smartphone" size={13} />
             {t('Send one-time code')}
@@ -642,8 +675,39 @@ export function CustomerApproval() {
     </Card>
   )
 
-  /* The screen's one primary action: ask for the code, then verify it. */
-  const primaryAction = answering ? (
+  /* Staff with `estimates:e` can send a secure approval link alongside the
+   * in-person OTP flow so the customer verifies OTP and signs on their own
+   * device. The link-issue endpoint refuses already-approved or rejected
+   * estimates, and no link is offered once the estimate is expired or signed. */
+  const sendLinkCard =
+    can('estimates', 'e') &&
+    !shopApproved &&
+    !rejected &&
+    !expired &&
+    !customerSigned &&
+    otp.kind !== 'signed' ? (
+      <SendApprovalLinkCard
+        key={estimateId}
+        targetId={otpTarget}
+        loadingEstimate={estimateQuery.isLoading}
+        onIssued={estimate?.status === 'draft' ? () => void estimateQuery.refetch() : undefined}
+      />
+    ) : null
+
+  /* The screen's one primary action, one per step of the ceremony: ask for
+   * the code, verify it, then approve with the captured signature. */
+  const primaryAction = otp.kind === 'codeVerified' || otp.kind === 'signing' ? (
+    <Button
+      variant="primary"
+      size="lg"
+      className="flex-1"
+      onClick={() => void signEstimate()}
+      disabled={otp.kind === 'signing' || !signatureReady}
+    >
+      <Icon name="PenTool" size={18} />
+      {t(otp.kind === 'signing' ? 'Signing...' : 'Approve and sign')}
+    </Button>
+  ) : answering ? (
     <Button
       variant="primary"
       size="lg"
@@ -652,7 +716,7 @@ export function CustomerApproval() {
       disabled={otp.kind === 'verifying' || code.trim().length < MIN_CODE_LENGTH}
     >
       <Icon name="Check" size={18} />
-      {t(otp.kind === 'verifying' ? 'Verifying...' : 'Verify and sign')}
+      {t(otp.kind === 'verifying' ? 'Verifying...' : 'Verify code')}
     </Button>
   ) : (
     <Button
@@ -696,19 +760,21 @@ export function CustomerApproval() {
         <Header estimate={estimate} />
         {expiredNotice}
 
-        {/* The estimate's own reference and status, the same block the wide
-         * layout titles its lines with. A customer on a phone is approving a
-         * specific estimate, so its number is on the page, not only in the
-         * link they tapped. */}
+        {/* The estimate's status, beside the block the wide layout titles its
+         * lines with. The reference is not repeated here: it is drawn once,
+         * under the heading above. */}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="m-0 font-display text-[15px] font-bold text-heading">{t('What we found')}</h2>
-            <p className="m-0 mt-0.5"><MonoId id={estimate?.id ?? estimateId ?? ''} /></p>
             <p className="mt-1 text-xs text-muted">
               {t('The work your advisor recommends, with the reason for each.')}
             </p>
           </div>
-          {estimate ? <StatusChip tone={toneOf(estimate.status)}>{t(estimate.status)}</StatusChip> : null}
+          {estimate ? (
+            <StatusChip tone={toneOf(estimate.status)}>
+              {shopApproved ? t('Shop approved') : t(estimate.status)}
+            </StatusChip>
+          ) : null}
         </div>
 
         {estimateQuery.isLoading ? (
@@ -788,6 +854,7 @@ export function CustomerApproval() {
 
         {summaryCard}
         {approvalCard}
+        {sendLinkCard}
       </PhoneBoard>
     )
   }
@@ -817,7 +884,11 @@ export function CustomerApproval() {
                   {t('The work your advisor recommends, with the reason for each.')}
                 </p>
               </div>
-              {estimate ? <StatusChip tone={toneOf(estimate.status)}>{t(estimate.status)}</StatusChip> : null}
+              {estimate ? (
+            <StatusChip tone={toneOf(estimate.status)}>
+              {shopApproved ? t('Shop approved') : t(estimate.status)}
+            </StatusChip>
+          ) : null}
             </div>
             {estimateQuery.isLoading ? (
               <div className="p-4">
@@ -891,6 +962,7 @@ export function CustomerApproval() {
         <div className="flex min-w-0 flex-col gap-3.5">
           {summaryCard}
           {approvalCard}
+          {sendLinkCard}
         </div>
       </div>
 

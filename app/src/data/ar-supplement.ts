@@ -1,5 +1,13 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Estimate customer-sign split (2026-12) ──────────────────────────────────
+  // The workshop/portal approval screen's third step: the code only verifies,
+  // and the captured signature plus Approve does the signing (DF-007).
+  "Code confirmed. Add your signature, then approve.": "تم تأكيد الرمز. أضف توقيعك ثم اعتمد.",
+  "Approve and sign": "اعتمد ووقّع",
+  "Signing...": "جارٍ التوقيع...",
+  "Verify code": "تحقق من الرمز",
+
   // ── Workshop Flow data-display kit (2026-11) ────────────────────────────────
   // BreadcrumbNav, BulkActionBar, AiSuggestionCard and the KPI target bar.
   // Wording is the design's: «اقتراح فقط» is fixed copy on every AI card.
@@ -800,7 +808,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Weighted": "مرجّح",
   "Weighted Forecast": "التوقعات المرجّحة",
   "Workshop Equipment Upgrade": "ترقية معدات الورشة",
-  "This deployment has no organization directory to select from. Nothing is shown here rather than invented organizations.": "لا يتضمن هذا النشر دليل مؤسسات للاختيار منه. لا يُعرض شيء هنا بدلاً من اختلاق مؤسسات.",
   "Draft orders": "مسودات الطلبات",
   "New Rule": "قاعدة جديدة",
   "Parts Auto-Reorder": "إعادة الطلب التلقائي للقطع",
@@ -874,8 +881,9 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Real-time Ledger": "دفتر أستاذ لحظي",
   "Structured account hierarchy tailored for automotive businesses": "دليل حسابات منظم مصمم لقطاع السيارات",
   "Transact in SAR, USD, EUR and more with real-time conversion": "تعامل بالريال SAR والدولار USD واليورو EUR وغيرها مع تحويل لحظي",
-  "Built for e-invoicing & tax reporting": "مصمَّم للفوترة الإلكترونية والإقرار الضريبي",
-  "VAT computed on the server at the ZATCA rate, with Phase 2 e-invoicing": "ضريبة القيمة المضافة تُحسب على الخادم بمعدل ZATCA، مع الفوترة الإلكترونية للمرحلة الثانية",
+  "Built for ZATCA Phase 2": "مصمَّم للمرحلة الثانية من ZATCA",
+  "E-invoicing & tax reporting": "الفوترة الإلكترونية والإقرار الضريبي",
+  "VAT computed server-side at the ZATCA rate, with UBL 2.1 e-invoicing": "ضريبة القيمة المضافة تُحسب على الخادم بمعدل ZATCA، مع الفوترة الإلكترونية بصيغة UBL 2.1",
   "24/7 Automation": "أتمتة على مدار الساعة",
   "AI & Automation": "الذكاء الاصطناعي والأتمتة",
   "AI Diagnostics": "التشخيص بالذكاء الاصطناعي",
@@ -2894,6 +2902,8 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Action Legend": "مفتاح الإجراءات",
   "Customer App": "تطبيق العميل",
   "Public Portal": "البوابة العامة",
+  // The tile that opens the shared dialog in the six modal galleries.
+  "Open dialog": "فتح النافذة",
 
   // ── NS7 UI-state raises (loading/empty on data-backed screens) ──
   "Built-in and custom template versions appear here.": "تظهر إصدارات القوالب المدمجة والمخصصة هنا.",
@@ -5013,7 +5023,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "You have not set a PIN. Set one in your profile, or use a one-time code.": "لم تعيّن رمز PIN. عيّن واحدًا من ملفك الشخصي أو استخدم رمز التحقق.",
   "Sign with passkey": "التوقيع بمفتاح المرور",
   "Sign with PIN": "التوقيع برمز PIN",
-  "Signing...": "جارٍ التوقيع…",
   "How the customer agreed (optional)": "كيف وافق العميل (اختياري)",
   "How the customer agreed": "كيف وافق العميل",
   "Record the customer's signature": "تسجيل توقيع العميل",
@@ -5043,6 +5052,45 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "No trusted devices.": "لا توجد أجهزة موثوقة.",
   "The estimate changed or is already signed. Refresh it and try again.": "تغيّر عرض السعر أو أنه موقّع بالفعل. حدّثه وحاول مجددًا.",
 
+  // ── Invite Acceptance · the membership an accepted invite created (2026-12) ──
+  // The line above the confirmed organization and role
+  // (`InviteAcceptance.tsx`). The organization's own name and the catalogue's
+  // role label follow it; neither is translated here.
+  "You have joined": "انضممت إلى",
+  // ── Workshop Check-In · the card's customer and vehicle by link, not by name
+  // (2026-12). The two notes are for an older card that was never linked: a
+  // shared name matches nobody, and an unlinked car's mileage never moves.
+  "More than one customer record has this name, so none is shown. Link the customer on the job card to show the right one.":
+    "يوجد أكثر من سجل عميل بهذا الاسم، لذلك لا يُعرض أيٌّ منها. اربط العميل في بطاقة العمل لعرض السجل الصحيح.",
+  "More than one vehicle record matches this job card’s name, so none is shown. Link the vehicle on the job card to show the right one.":
+    "يوجد أكثر من سجل مركبة يطابق اسم بطاقة العمل هذه، لذلك لا يُعرض أيٌّ منها. اربط المركبة في بطاقة العمل لعرض السجل الصحيح.",
+  "This job card is not linked to a vehicle record, so the odometer is kept on the job card and no vehicle’s mileage is updated. Link the vehicle on the job card to record the reading against it.":
+    "بطاقة العمل هذه غير مرتبطة بسجل مركبة، لذا يُحفظ قراء العداد على بطاقة العمل ولا يُحدَّث عداد أي مركبة. اربط المركبة في بطاقة العمل لتُسجَّل القراءة عليها.",
+  // ── Organization Selection · an account belongs to one organization (2026-12)
+  // The screen shows the session's own organization and its Continue leads
+  // somewhere real; nothing here offers a choice the product cannot make.
+  "An account belongs to one organization": "ينتمي الحساب إلى منظمة واحدة",
+  "Loading your organization...": "جارٍ تحميل منظمتك...",
+  "Couldn't load your organization": "تعذّر تحميل منظمتك",
+  "This is the only organization your account belongs to. To work in another one, ask it for an invite and sign in from its address.":
+    "هذه هي المنظمة الوحيدة التي ينتمي إليها حسابك. للعمل في منظمة أخرى، اطلب منها دعوة وسجّل الدخول من عنوانها.",
+  "No organization on this account": "لا توجد منظمة على هذا الحساب",
+  "The server named no organization for this account. Continue to your home screen, or sign in again.":
+    "لم يُسمِّ الخادم أي منظمة لهذا الحساب. تابع إلى شاشتك الرئيسية، أو سجّل الدخول مجددًا.",
+  "Your organization is the one you registered, or the one that invited you. Sign in from your email address and you are placed in it.":
+    "منظمتك هي التي سجّلتها، أو التي دعتك. سجّل الدخول ببريدك الإلكتروني وستُوضع فيها.",
+  "Starting a new workshop or company? Register and its organization is created with you as its owner.":
+    "تبدأ ورشة أو شركة جديدة؟ سجّل وستُنشأ منظمتها وتكون مالكًا لها.",
+  "Register a new organization": "تسجيل منظمة جديدة",
+
+  // ── Passkey sign-in · the way back in with the device's own biometric ──────
+  // The enrolment screen already says what a passkey is for ("Use your
+  // fingerprint or face to sign in faster"); these are the lines the sign-in
+  // screen says when that device is used to sign in, and when it cannot be.
+  "Sign in with your fingerprint or face": "تسجيل الدخول ببصمة الإصبع أو الوجه",
+  "That passkey could not be verified.": "لم يتم التحقق من بصمة الإصبع.",
+  "The passkey check did not complete.": "لم تكتمل عملية التحقق من بصمة الإصبع.",
+  "Biometric sign-in is not configured on this server.": "الدخول بالبصمة غير مُعدّ على هذا الخادم.",
   // AR Repair Guide (/ar-repair-guide): copy passed to t() from the screen definition.
   "Augmented reality overlays guiding technicians through repairs": "طبقات واقع معزز ترشد الفنيين خلال خطوات الإصلاح",
   "Guides Available": "الأدلة المتاحة",

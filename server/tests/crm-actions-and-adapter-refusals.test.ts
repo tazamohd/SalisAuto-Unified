@@ -20,6 +20,11 @@ let api: ReturnType<typeof client>
 const OTHER = { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId }
 
 beforeAll(async () => {
+  /* The refusals this file asserts are the default configuration's. Pin the
+   * transports so a developer's server/.env (OTP_TRANSPORT=log) cannot make
+   * the default lane issue codes where this expects the honest 503. */
+  process.env.OTP_TRANSPORT = 'unconfigured'
+  process.env.MESSAGING_TRANSPORT = 'unconfigured'
   harness = await startHarness()
   api = client(harness)
 }, 120_000)

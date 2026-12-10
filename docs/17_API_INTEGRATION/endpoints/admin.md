@@ -10,7 +10,7 @@
 
 # API — admin
 
-**Status:** GENERATED · **Sources as of:** 2026-11-16 · 84 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-08 · 85 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -30,13 +30,14 @@
 | DELETE | `/api/v1/admin/sso` | admin:e | token | — | — | 1 | `server/src/auth/factor-routes.ts` |
 | GET | `/api/v1/admin/sso` | admin:v | token | — | — | 1 | `server/src/auth/factor-routes.ts` |
 | PUT | `/api/v1/admin/sso` | admin:e | token | — | — | 2 | `server/src/auth/factor-routes.ts` |
-| GET | `/api/v1/admin/staff` | admin:v | token | — | — | 2 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/admin/staff` | admin:c | token | — | — | 8 | `server/src/auth/routes.ts` |
+| GET | `/api/v1/admin/staff` | admin:v | token | — | — | 3 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/admin/staff` | admin:c | token | — | — | 10 | `server/src/auth/routes.ts` |
 | PATCH | `/api/v1/admin/staff/:id/expiry` | admin:e | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/admin/staff/:id/reset-password` | admin:e | token | — | — | 3 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/admin/user-access-grants` | admin:v | token | — | — | 1 | `server/src/routes/access-policy.ts` |
 | PUT | `/api/v1/admin/user-access-grants` | admin:e | token | — | — | 1 | `server/src/routes/access-policy.ts` |
 | DELETE | `/api/v1/admin/user-access-grants/:id` | admin:d | token | — | — | 2 | `server/src/routes/access-policy.ts` |
+| POST | `/api/v1/branches` | admin:c | token | — | — | 7 | `server/src/routes/branches.ts` |
 | GET | `/api/v1/brand-profile` | admin:v | token | — | — | 1 | `server/src/routes/brand-profile.ts` |
 | PUT | `/api/v1/brand-profile` | admin:e | token | — | — | 1 | `server/src/routes/brand-profile.ts` |
 | PUT | `/api/v1/brand-profile/branches/:branchId` | admin:e | token | — | — | 1 | `server/src/routes/brand-profile.ts` |

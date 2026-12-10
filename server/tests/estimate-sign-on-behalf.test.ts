@@ -80,7 +80,7 @@ beforeAll(async () => {
     one<{ id: string }>(tx, sql`select id from customers where name = 'Ahmed Al-Rashid' limit 1`),
   )
   customerId = row.id
-  /* The signer is a real account of the organization (0173's FK). */
+  /* The signer is a real account of the organization (0179's FK). */
   await asOrg(handle, SEED.orgId, async (tx) => {
     for (const [key, id] of Object.entries(STAFF)) {
       const role = (key === 'manager2' ? 'manager' : key === 'advisorElsewhere' ? 'advisor' : key) as RoleId
@@ -315,7 +315,7 @@ describe('the database', () => {
     ).toBe('23514')
     expect(await attempt(sql`customer_signed_at = now(), customer_signature_channel = 'sms', customer_signed_by_name = 'Someone'`)).toBe('23514')
     expect(await attempt(sql`customer_signature_channel = 'carrier_pigeon'`)).toBe('23514')
-    /* A signer who is no account of this organization (0173's FK). */
+    /* A signer who is no account of this organization (0179's FK). */
     expect(
       await attempt(
         sql`customer_signed_at = now(), customer_signature_channel = 'staff_on_behalf', customer_signed_by_user_id = '01JENOSUCHUSER000000000001', customer_signed_by_name = 'Nobody', customer_signature_note = ${NOTE}`,

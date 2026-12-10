@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09",
+  "generatedAt": "2026-12-10",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1089,
-    "cases": 10681,
+    "suites": 1119,
+    "cases": 10878,
     "byKind": {
-      "INVENTORY_INTEGRITY": 439,
+      "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
-      "E2E": 929,
+      "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
-      "SECURITY": 346,
-      "UNIT_OR_API": 7877,
+      "SECURITY": 347,
+      "UNIT_OR_API": 8047,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -537,13 +537,15 @@
         "Customer Estimate Approval (Golden Path 5)",
         "estimate detail loads with a real reference number",
         "estimate detail shows the server-computed total, never a client sum",
+        "estimate detail opens the estimate the link names, not the first one",
         "approving an estimate without a live API surfaces a real refusal",
         "customer approval without an estimate says the link is empty",
         "customer approval with an estimate shows that estimate and its total",
+        "customer approval opens the estimate the link names, not the first one",
         "Customer estimate approval lifecycle",
         "advisor raises estimate → customer reviews real lines → approve is refused honestly"
       ],
-      "caseCount": 8,
+      "caseCount": 10,
       "touches": [
         {
           "method": null,
@@ -576,18 +578,19 @@
         "customer portal dashboard loads with the active job and the garage",
         "customer portal booking page loads",
         "customer app home loads with welcome and quick actions",
-        "customer app garage loads and points at where a car is added",
+        "customer app garage shows the customer’s cars and points at where a car is added",
         "customer app appointments loads",
-        "customer app service tracking loads",
+        "customer app service tracking follows the customer’s active job through the real stages",
         "customer app wallet names the missing balance instead of inventing one",
         "customer app orders has no data source yet",
         "customer app notifications has no data source yet",
         "customer app profile loads",
+        "customer app garage and service tracking read in Arabic, right-to-left",
         "customer approval page loads with real approval lines",
         "Customer portal lifecycle",
         "portal → booking → service tracking → wallet → orders"
       ],
-      "caseCount": 15,
+      "caseCount": 16,
       "touches": [
         {
           "method": null,
@@ -603,6 +606,11 @@
           "method": null,
           "path": "/customer-app/home",
           "norm": "customer-app/home"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal/vehicles",
+          "norm": "customer-portal/vehicles"
         },
         {
           "method": null,
@@ -1357,6 +1365,58 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-LIVE-BOOK-DEMO-SPEC-TS",
+      "file": "app/e2e/live/book-demo.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — Book a Demo"
+      ],
+      "cases": [
+        "Live API — Book a Demo",
+        "the page submits, the server accepts, and the lead is on file in the expected organization",
+        "invalid input creates no lead: no request leaves the browser",
+        "an API failure keeps the form recoverable, and the retry then succeeds",
+        "a double click while saving creates one lead"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/public/leads",
+          "norm": "public/leads"
+        },
+        {
+          "method": null,
+          "path": "/public-portal/book-demo",
+          "norm": "public-portal/book-demo"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-BRANCH-CREATE-SPEC-TS",
+      "file": "app/e2e/live/branch-create.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — branch creation"
+      ],
+      "cases": [
+        "Live API — branch creation",
+        "the owner adds a branch, and it is still there after a reload"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": null,
+          "path": "/branches",
+          "norm": "branches"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-E2E-LIVE-CUSTOMER-PERSISTENCE-SPEC-TS",
       "file": "app/e2e/live/customer-persistence.spec.ts",
       "kind": "E2E",
@@ -1417,6 +1477,27 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-E2E-LIVE-DIAGNOSTIC-REPORT-SPEC-TS",
+      "file": "app/e2e/live/diagnostic-report.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [],
+      "cases": [
+        "records made against one job card are on that card’s report after a reopen, and on no other card’s"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/diagnostic-report",
+          "norm": "diagnostic-report"
+        }
+      ],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-E2E-LIVE-ESTIMATE-APPROVAL-SPEC-TS",
       "file": "app/e2e/live/estimate-approval.spec.ts",
       "kind": "E2E",
@@ -1442,6 +1523,62 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-INVITE-ACCEPTANCE-SPEC-TS",
+      "file": "app/e2e/live/invite-acceptance.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — invite acceptance"
+      ],
+      "cases": [
+        "Live API — invite acceptance",
+        "the page shows the organization and role, the acceptance joins them, and the database agrees",
+        "a tampered link is an invalid invitation, and nothing is joined"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/admin/staff",
+          "norm": "admin/staff"
+        },
+        {
+          "method": null,
+          "path": "/invite-acceptance",
+          "norm": "invite-acceptance"
+        },
+        {
+          "method": null,
+          "path": "/auth/invite/",
+          "norm": "auth/invite"
+        },
+        {
+          "method": null,
+          "path": "/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/auth/me",
+          "norm": "auth/me"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/auth/invite/${encodeURIComponent(invite)}/accept",
+          "norm": "auth/invite/*/accept"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/auth/invite/${encodeURIComponent(invite)}",
+          "norm": "auth/invite/*"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-E2E-LIVE-INVOICE-PAID-SPEC-TS",
@@ -1752,6 +1889,68 @@
           "method": "POST",
           "path": "/api/v1/auth/2fa/disable",
           "norm": "auth/2fa/disable"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
+      "file": "app/e2e/live/workshop-check-in.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — workshop check-in intake"
+      ],
+      "cases": [
+        "Live API — workshop check-in intake",
+        "completing a check-in stores the intake and moves only the linked vehicle’s mileage"
+      ],
+      "caseCount": 2,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/vehicles",
+          "norm": "vehicles"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        },
+        {
+          "method": null,
+          "path": "/transition",
+          "norm": "transition"
+        },
+        {
+          "method": null,
+          "path": "/jobs/${encodeURIComponent(job.id)}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": null,
+          "path": "/vehicles/${linked._id}",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": null,
+          "path": "/odometer-readings",
+          "norm": "odometer-readings"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/jobs/${encodeURIComponent(job.id)}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": null,
+          "path": "/job-card-detail",
+          "norm": "job-card-detail"
         }
       ],
       "touchesRoles": []
@@ -2316,6 +2515,7 @@
         "superadmin views organizations",
         "owner admin views",
         "branches page loads",
+        "the branch action is offered to the role that may administer, and to nobody else",
         "departments page loads",
         "settings page loads",
         "advanced settings page loads",
@@ -2324,7 +2524,7 @@
         "Org/branch setup lifecycle",
         "superadmin views orgs → owner sets up branches → departments → settings"
       ],
-      "caseCount": 11,
+      "caseCount": 12,
       "touches": [
         {
           "method": null,
@@ -2364,7 +2564,8 @@
       ],
       "touchesRoles": [
         "superadmin",
-        "owner"
+        "owner",
+        "manager"
       ]
     },
     {
@@ -5589,7 +5790,7 @@
       ],
       "cases": [
         "Supplier Order (Golden Path 9)",
-        "supplier sees their storefront identity on the portal",
+        "supplier opens their portal, which says what it needs to show their orders",
         "supplier can see their orders list",
         "procurement sees requisitions raised against suppliers",
         "owner holds the purchase order the supplier order is billed against",
@@ -6342,6 +6543,42 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-SRC-LIB-PASSKEYENROLMENT-TEST-TS",
+      "file": "app/src/lib/passkeyEnrolment.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "enrolPasskey"
+      ],
+      "cases": [
+        "asks the server for the challenge, lets the device make the key, and reports the server\\'s answer",
+        "surfaces the server\\'s bilingual refusal when WebAuthn is not configured",
+        "reports a refused attestation as the server\\'s refusal, and enrols nothing",
+        "reports a device that will not take part as a device refusal, not a server one",
+        "says a device with no WebAuthn cannot enrol at all"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-SRC-LIB-PASSKEYSIGNIN-TEST-TS",
+      "file": "app/src/lib/passkeySignIn.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "requestPasskeyAssertion"
+      ],
+      "cases": [
+        "asks the device to verify its owner and shapes the assertion for the server",
+        "reports a device that will not take part as a device refusal",
+        "says a device with no authenticator cannot sign in at all"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-SRC-LIB-PUNCHATTENDANCE-TEST-TS",
       "file": "app/src/lib/punchAttendance.test.ts",
       "kind": "UNIT_OR_API",
@@ -6410,6 +6647,37 @@
       "caseCount": 26,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-SRC-PROVIDERS-PASSKEY-SIGN-IN-TEST-TS",
+      "file": "app/src/providers/passkey-sign-in.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "exchangePasskeyForSession"
+      ],
+      "cases": [
+        "asks for a challenge, lets the device answer it, and returns the server\\'s token pair",
+        "reports the server\\'s refusal when WebAuthn is not configured",
+        "reports a passkey the server would not verify as a refusal",
+        "never sends anything when the device will not take part"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/biometric/challenge",
+          "norm": "biometric/challenge"
+        },
+        {
+          "method": null,
+          "path": "/biometric/verify",
+          "norm": "biometric/verify"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-ACCOUNT-DELETION-TEST-TSX",
@@ -6554,6 +6822,27 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-ADMIN-BRANCHES-CREATE-TEST-TSX",
+      "file": "app/tests/admin-branches-create.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Branches — adding a branch"
+      ],
+      "cases": [
+        "offers the action to a role that may administer",
+        "does not offer it to a role that may not",
+        "creates a branch through the create mutation",
+        "sends the pin only when both coordinates are there"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-ADMIN-DATA-BACKUP-IMPORT-EXPORT-TEST-TSX",
       "file": "app/tests/admin-data-backup-import-export.test.tsx",
       "kind": "UNIT_OR_API",
@@ -6607,6 +6896,29 @@
       "touches": [],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-ADMIN-ROLES-PERMISSIONS-MATRIX-TEST-TSX",
+      "file": "app/tests/admin-roles-permissions-matrix.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "RolesPermissions — the permission matrix"
+      ],
+      "cases": [
+        "reads the matrix from the server rather than the shipped table",
+        "keeps the gate static: a role that may read may not edit",
+        "saves a changed cell through the server editor",
+        "creates the cell when the organization has no override for it yet",
+        "refuses a save that would take the owner\\u2019s edit grant away"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "advisor"
       ]
     },
     {
@@ -7001,6 +7313,45 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-AUTH-ORGANIZATION-SELECTION-TEST-TSX",
+      "file": "app/tests/auth-organization-selection.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "OrganizationSelection — signed out",
+        "OrganizationSelection — signed in"
+      ],
+      "cases": [
+        "offers no list, because the product has no list to offer",
+        "says where the organization comes from, and its Continue is no dead end",
+        "offers the way to register a new organization, which makes you its owner",
+        "says the same in Arabic, and Continue is enabled there too",
+        "shows the session’s own organization, as the server names it, and continues to the role’s home",
+        "continues to the technician’s portal for a technician",
+        "shows the Arabic name in an Arabic session, and the Latin one when no Arabic name is recorded",
+        "falls back to the Latin name in Arabic when none is recorded",
+        "offers to try again when the organization cannot be read, and recovers on retry",
+        "says so when the server names no organization, and still lets the reader continue"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/organization-selection",
+          "norm": "organization-selection"
+        },
+        {
+          "method": null,
+          "path": "/register",
+          "norm": "register"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-AUTH-PASSWORD-SCREENS-LIVE-TEST-TSX",
       "file": "app/tests/auth-password-screens-live.test.tsx",
       "kind": "UNIT_OR_API",
@@ -7077,8 +7428,7 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "RoleSelection — the role the session holds",
-        "OrganizationSelection — no organization directory to pick from"
+        "RoleSelection — the role the session holds"
       ],
       "cases": [
         "shows the role the session carries and what it is for",
@@ -7086,12 +7436,9 @@
         "says who sets the role",
         "continues to the destination the role belongs to",
         "continues to the dashboard for an owner",
-        "says the same in Arabic",
-        "says so instead of showing an invented list",
-        "keeps Continue disabled, because there is nothing to continue with",
         "says the same in Arabic"
       ],
-      "caseCount": 9,
+      "caseCount": 6,
       "touches": [
         {
           "method": null,
@@ -7107,11 +7454,6 @@
           "method": null,
           "path": "/dashboard",
           "norm": "dashboard"
-        },
-        {
-          "method": null,
-          "path": "/organization-selection",
-          "norm": "organization-selection"
         }
       ],
       "touchesRoles": [
@@ -8594,7 +8936,7 @@
         "stacks the actions full width on a phone",
         "states the outage and the estimated return",
         "uses the narrow phone padding at 390px",
-        "shows the honest empty state, not invented organizations, and cannot continue",
+        "invents no organization, says where the real one comes from, and can continue",
         "drops the 440px desktop frame on a phone",
         "explains that roles are assigned, and continues",
         "drops the 560px desktop frame on a phone",
@@ -8863,7 +9205,7 @@
         "keeps Reject disabled until a reason is typed, then enables it",
         "says what it does not have instead of drawing invented rules or suggestions",
         "is titled Approvals, as the board names it",
-        "draws the matrix and the role list, and marks editing as not available",
+        "draws the matrix and the role list, and edits the matrix rather than calling it unavailable",
         "shows no staff count without a live staff list, rather than a zero"
       ],
       "caseCount": 12,
@@ -10165,10 +10507,15 @@
       ],
       "cases": [
         "shows a disabled send button and the no-API note, and never calls the OTP endpoints",
+        "hides the approval-link note from roles without estimates:e in the demo build",
         "shows the visible heading, the summary and the refusal at 390px",
+        "names the estimate once, under the heading, from the record that loaded",
+        "shows the reference of whichever estimate the link names, once",
+        "reads the reference off the record, not the id the link carried",
+        "keeps the reference left-to-right and names it on an Arabic page",
         "keeps the wide composition on a wide viewport"
       ],
-      "caseCount": 3,
+      "caseCount": 8,
       "touches": [
         {
           "method": null,
@@ -10177,7 +10524,40 @@
         }
       ],
       "touchesRoles": [
-        "advisor"
+        "advisor",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APPROVAL-SEND-LINK-TEST-TSX",
+      "file": "app/tests/component/customer-approval-send-link.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerApproval — Send approval link"
+      ],
+      "cases": [
+        "lets staff with estimates:e send via WhatsApp or SMS alongside the in-person OTP flow without bypassing OTP",
+        "copies the link to the clipboard when supported",
+        "falls back to selecting the link and showing a manual-copy alert when clipboard copy fails",
+        "falls back cleanly when navigator.clipboard is unavailable",
+        "shows an error alert if the approval-links API refuses the request",
+        "hides Send approval link for shop-approved, customer-signed, rejected, or expired estimates while keeping OTP open for shop-approved unsigned estimates",
+        "renders the Send approval link option in Arabic/RTL and on mobile viewports"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-approval",
+          "norm": "customer-approval"
+        }
+      ],
+      "touchesRoles": [
+        "advisor",
+        "customer",
+        "technician",
+        "owner"
       ]
     },
     {
@@ -11780,6 +12160,26 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-OPERATIONAL-LISTS-SCALE-TEST-TSX",
+      "file": "app/tests/component/operational-lists-scale.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the invoice register past 25 invoices",
+        "the job-card register past 200 job cards"
+      ],
+      "cases": [
+        "counts, finds and reaches invoice 31 — past the API default page",
+        "counts the whole rail and finds card 215 — past the page-size ceiling"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "accountant",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-ORGANIZATIONS-TEST-TSX",
       "file": "app/tests/component/organizations.test.tsx",
       "kind": "UNIT_OR_API",
@@ -13086,9 +13486,10 @@
         "shows every validation message in Arabic",
         "has no pinned bar at desktop width",
         "moves focus to the first invalid field, then shows the fixture outcome",
-        "stays optional on the form"
+        "stays optional on the form",
+        "refuses a booking that never gave consent"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [],
       "touchesRoles": []
     },
@@ -13125,6 +13526,32 @@
       ],
       "caseCount": 5,
       "touches": [],
+      "touchesRoles": [
+        "procurement"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PURCHASE-DASHBOARD-OPEN-ORDERS-TEST-TSX",
+      "file": "app/tests/component/purchase-dashboard-open-orders.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the purchase dashboard's open-order figures"
+      ],
+      "cases": [
+        "takes both figures from the server's report, not from the register's first page",
+        "leaves both figures absent when the report read fails, rather than showing the page sum",
+        "reads the whole collection on a build with no server, where that is the whole figure",
+        "shows a fallback count the API capped as the lower bound it is, and no value for it"
+      ],
+      "caseCount": 4,
+      "touches": [
+        {
+          "method": null,
+          "path": "/purchase-agent-dashboard",
+          "norm": "purchase-agent-dashboard"
+        }
+      ],
       "touchesRoles": [
         "procurement"
       ]
@@ -13261,6 +13688,30 @@
       "touchesRoles": [
         "owner"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-REFERENCE-MODALS-TEST-TSX",
+      "file": "app/tests/component/reference-modals.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "reference modal galleries",
+        "reference gallery shared components"
+      ],
+      "cases": [
+        "${name}: opens the shared dialog from the keyboard and keeps focus inside it",
+        "reaches the first tile with Tab, and opens it with Space",
+        "closes the dialog from its own footer and returns the focus to the tile",
+        "uses the shared page header, not a copy of it",
+        "renders money through the shared Money component",
+        "renders the KPI revenue through the shared Money component",
+        "renders a role limit through the shared Money component",
+        "keeps the money on the phone card layout",
+        "opens the shared dialog from a phone viewport too"
+      ],
+      "caseCount": 9,
+      "touches": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-REFERRAL-PROGRAM-TEST-TSX",
@@ -15554,6 +16005,45 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-CHECK-IN-INTAKE-TEST-TSX",
+      "file": "app/tests/component/workshop-check-in-intake.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "which customer and vehicle the screen shows",
+        "the intake the screen sends",
+        "who may complete the intake"
+      ],
+      "cases": [
+        "renders through a live load — the loading state first, then the card — without changing its hooks",
+        "fetches the linked records by their ids and never searches by name",
+        "matches an older unlinked card by name only when exactly one vehicle fits",
+        "shows neither of two same-named vehicles, and says why",
+        "says the same in Arabic",
+        "sends every field as structure, with no vehicle and no free-text reason",
+        "tells a blank odometer from a typed zero",
+        "sends a typed zero as a real reading",
+        "refuses a non-numeric odometer before asking the server",
+        "keeps the form and what was typed when the server refuses the reading",
+        "sends once however many times the button is pressed while it saves",
+        "lets the front desk complete it, which is the one move their grant carries",
+        "offers the move to a technician, who holds the edit grant"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": null,
+          "path": "/workshop-check-in",
+          "norm": "workshop-check-in"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "frontdesk",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-DECLINED-JOBS-PHONE-TEST-TSX",
       "file": "app/tests/component/workshop-declined-jobs.phone.test.tsx",
       "kind": "UNIT_OR_API",
@@ -15652,11 +16142,45 @@
       "cases": [
         "shows the selected card\\'s findings and no other card\\'s",
         "keeps another card\\'s finding and an unlinked one out, even when the server ignores the filter",
-        "sends no job-card filter, which the API would refuse with a 400",
+        "sends the job card as a filter on all five reads, so the server scopes the report",
+        "sends no filter when no card is named, and the report says so",
         "says so when no card is named, rather than reading as one job\\'s report",
-        "names the scope in Arabic too"
+        "names the scope in Arabic too",
+        "offers no way to write a record when there is no API behind the build"
       ],
-      "caseCount": 5,
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/diagnostic-report",
+          "norm": "diagnostic-report"
+        }
+      ],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-DIAGNOSTIC-WRITE-TEST-TSX",
+      "file": "app/tests/component/workshop-diagnostic-write.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "DiagnosticRecordForm",
+        "DiagnosticReport — where a record can be written"
+      ],
+      "cases": [
+        "keeps Save off until the record is one the server will take",
+        "sends what was typed — text trimmed, riyals as halalas — and hands the row back",
+        "leaves out what nobody filled in, so the route’s defaults apply",
+        "shows the server’s refusal in its own words and adds nothing",
+        "says it all in Arabic too",
+        "offers an Add for each of the five kinds on a report about one job card",
+        "offers no way to write when the URL names no job card: a record must name its card",
+        "offers no way to write to a user who may not edit job cards",
+        "refetches that section once a record is saved, so the report shows it"
+      ],
+      "caseCount": 9,
       "touches": [
         {
           "method": null,
@@ -16022,16 +16546,16 @@
         "handles a 503 from a device command as the honest bridge-not-connected state",
         "shows the per-device DTC readings from diagnostics.readings",
         "handles the SMS 503 as the honest not-connected state",
-        "completes the sign-off when the code verifies",
+        "completes the sign-off when the code verifies and a signature is captured",
         "keeps the confirmation after the refetch shows the estimate signed",
         "a wrong code keeps the input and says how many attempts remain",
         "an expired challenge says so and offers a new code",
-        "keeps Verify and sign disabled for a code shorter than the server accepts",
+        "keeps Verify code disabled for a code shorter than the server accepts",
         "says the link carries no estimate rather than offering a signature for nothing",
         "shows the real customer, vehicle and server-computed total for the linked estimate",
-        "refuses to sign an estimate the customer has already signed, regardless of OTP configuration",
-        "keeps the signing step open after the shop approved but the customer has not signed",
-        "refuses to sign a declined estimate",
+        "allows customer OTP signing when shop-approved but not yet customer-signed",
+        "refuses to sign when customerSignedAt is already recorded",
+        "refuses to sign a rejected estimate, regardless of OTP configuration",
         "refuses to sign an expired estimate",
         "treats an id the server does not have as no estimate at all",
         "still offers the signature step when the details failed to load for another reason"
@@ -18112,22 +18636,35 @@
         "InviteAcceptance — a link that has already been used"
       ],
       "cases": [
-        "previews the invite, then accepts it and sets the password",
+        "previews the invite with its organization and role, then accepts it and sets the password",
+        "confirms the organization and role the acceptance wrote, not the preview copy of them",
+        "shows the same organization and role in Arabic, with the Arabic names where they exist",
+        "falls back to the Latin name in Arabic when no Arabic name is recorded",
+        "invents no membership when the server sent none",
         "refuses mismatched passwords without calling the server",
         "shows an invalid-invitation state for an expired or unknown token",
-        "reports the acceptance with what the server sent, and nothing more",
+        "sends no request at all for a link with no token",
         "does not report a second success when the invite is accepted again",
-        "says why when the server refuses the second acceptance"
+        "turns a refusal at accept time into the invalid-invitation state, in the reader language",
+        "keeps a password-policy refusal on the form, in the server words"
       ],
-      "caseCount": 6,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
           "path": "/invite-acceptance",
           "norm": "invite-acceptance"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
         }
       ],
-      "touchesRoles": []
+      "touchesRoles": [
+        "advisor",
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-TESTS-INVOICE-BOARDS-TEST-TSX",
@@ -19641,6 +20178,27 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-PROCUREMENT-SEND-TEST-TSX",
+      "file": "app/tests/procurement-send.test.tsx",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "the purchase-order board — sending an order to the supplier"
+      ],
+      "cases": [
+        "offers the send on an approved order and calls the server when it is confirmed",
+        "does not send when the confirmation is dismissed",
+        "offers no send on a draft order — it is not approved yet",
+        "offers no send to a role that may not edit procurement orders"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "procurement",
+        "parts"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-PRODUCTION-DELIVERY-TEST-TS",
       "file": "app/tests/production-delivery.test.ts",
       "kind": "UNIT_OR_API",
@@ -19668,13 +20226,14 @@
       ],
       "cases": [
         "POSTs the lead to /public/leads and reports success only on the server\\'s 202",
+        "sends nothing when the visitor never gave consent",
         "spends no request on a form that is not valid yet",
         "keeps what the visitor typed when the request fails",
         "maps a 429 to a wait-and-retry message",
         "falls back to a transport message when the server cannot be reached",
         "sends one request however many times the button is pressed while it is saving"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touches": [
         {
           "method": null,
@@ -19696,8 +20255,10 @@
       ],
       "cases": [
         "rejects an empty submission with per-field errors",
+        "refuses a submission that never gave consent",
         "rejects a malformed email and ties the error to the field",
         "validateContact accepts a complete, well-formed message",
+        "validateContact refuses a message that never gave consent",
         "a valid submission states messaging is not live in this build, with working fallback channels",
         "never fakes a success state on the fixture build",
         "renders one column with an email keyboard, a pinned send bar and thumb-sized channels",
@@ -19705,7 +20266,7 @@
         "moves focus to the first invalid field, then shows the fixture outcome",
         "keeps the desktop layout without a pinned bar"
       ],
-      "caseCount": 9,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
@@ -19725,11 +20286,12 @@
       ],
       "cases": [
         "POSTs the lead to /public/leads with no auth header and shows a real confirmation on 202",
+        "sends nothing when the visitor never gave consent",
         "maps a 429 rate-limit to a wait-and-retry message with working channels",
         "surfaces a 400 validation message from the server envelope",
         "falls back to a transport message when the server cannot be reached"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touches": [
         {
           "method": null,
@@ -20693,6 +21255,29 @@
       ],
       "caseCount": 3,
       "touches": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-SESSION-CACHE-ISOLATION-TEST-TSX",
+      "file": "app/tests/session-cache-isolation.test.tsx",
+      "kind": "SECURITY",
+      "surface": "app",
+      "describes": [
+        "the query cache is the previous account’s until the session clears it"
+      ],
+      "cases": [
+        "shows the failure, not the first account’s rows, when the second account’s refetch fails"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/vehicles",
+          "norm": "vehicles"
+        }
+      ],
       "touchesRoles": [
         "owner"
       ]
@@ -22260,7 +22845,8 @@
       "surface": "app",
       "describes": [
         "estimate OTP — request",
-        "estimate OTP — verify"
+        "estimate OTP — verify",
+        "estimate OTP — sign (DF-007 step 3)"
       ],
       "cases": [
         "POSTs {} to the encoded estimate path",
@@ -22269,9 +22855,12 @@
         "resolves a 200 verification",
         "resolves a wrong-code 401 verdict instead of throwing",
         "resolves a dead-challenge 410 verdict instead of throwing",
-        "still rejects a 401 that carries the error envelope (no session)"
+        "still rejects a 401 that carries the error envelope (no session)",
+        "POSTs the signature with the proven challenge to customer-sign",
+        "rejects an unverified or outlived challenge as the 400 it is",
+        "rejects a replayed challenge as the 409 conflict it is"
       ],
-      "caseCount": 7,
+      "caseCount": 10,
       "touches": [],
       "touchesRoles": []
     },
@@ -22482,6 +23071,42 @@
       "cases": [
         "matches a fresh measurement of the source",
         "reports every literal key as covered, as check-i18n requires"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-IDENTITY-REGISTRY-TEST-TS",
+      "file": "app/tests/unit/identity-registry.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the auth screens that call the API",
+        "the registry"
+      ],
+      "cases": [
+        "credits registration with the route it posts to",
+        "credits the second factor with the route it redeems the ticket against",
+        "credits the OTP screen with the two routes it posts to",
+        "keeps each screen\\'s routes to the screen that calls them",
+        "credits organization selection with the read it makes"
+      ],
+      "caseCount": 5,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-IDENTITY-SECRETS-TEST-TS",
+      "file": "app/tests/unit/identity-secrets.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the identity area holds no secret"
+      ],
+      "cases": [
+        "reads every file of the area",
+        "contains no credential in any of the formats one takes"
       ],
       "caseCount": 2,
       "touches": [],
@@ -23389,23 +24014,28 @@
       "surface": "app",
       "describes": [
         "transitionJob",
-        "assignJob"
+        "assignJob",
+        "recordDiagnostic"
       ],
       "cases": [
         "posts the stage to the job’s own transition endpoint, authenticated",
         "omits an absent reason rather than sending an empty one",
+        "carries the check-in intake as its own object, beside an optional reason",
         "surfaces a segregation-of-duties refusal in the server’s own words",
         "reports a skipped gate as a rule violation, not a network problem",
         "turns an unreachable server into a failure that names itself",
         "escapes the reference so a crafted id cannot reshape the path",
         "uses the dedicated route, which checks the technician is in this tenant",
         "sends the expected duration and its source together when one is given",
-        "omits the key entirely rather than sending a null duration"
+        "omits the key entirely rather than sending a null duration",
+        "carries the server’s refusal — a card the caller cannot see — as its own words"
       ],
-      "caseCount": 9,
+      "caseCount": 11,
       "touches": [],
       "touchesRoles": [
-        "qc"
+        "qc",
+        "technician",
+        "parts"
       ]
     },
     {
@@ -23867,6 +24497,26 @@
       "touches": [],
       "touchesRoles": [
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ACCESS-CACHE-STALENESS-TEST-TS",
+      "file": "server/tests/access-cache-staleness.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the authorization caches past their TTL"
+      ],
+      "cases": [
+        "serves the cached matrix inside the TTL and re-reads past it",
+        "serves the cached access policy inside the TTL and re-reads past it",
+        "serves a user's cached grants inside the TTL and reads a new one past it",
+        "stops serving a grant revoked through another replica once the TTL has passed"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -24815,6 +25465,41 @@
       "caseCount": 17,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-AI-AUTOMATION-DURABILITY-TEST-TS",
+      "file": "server/tests/ai-automation-durability.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the automation outbox"
+      ],
+      "cases": [
+        "commits the event before the response that acknowledges the write",
+        "refuses to acknowledge a write whose outbox row could not be written",
+        "records an event for a requester whose own scope the table refuses",
+        "recovers a pending event a crash left behind, and the rule is dispositioned once",
+        "delivers a duplicate without acting twice — one run row per (event, rule)",
+        "takes over an expired claim — the crashed holder cannot keep the row",
+        "gives up on an event whose evaluation keeps throwing, and records why"
+      ],
+      "caseCount": 7,
+      "touches": [
+        {
+          "method": null,
+          "path": "/ai/automation/rules",
+          "norm": "ai/automation/rules"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "customer"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS",
@@ -25883,17 +26568,23 @@
       "surface": "server",
       "describes": [
         "a staff invitation, end to end",
+        "the membership an invitation creates",
         "customer portal access",
         "sign-in adapters this build does not have"
       ],
       "cases": [
         "previews only what the invitee needs, and a tampered link is nothing",
         "produces an account whose sessions can be revoked one at a time",
+        "names the organization and the assigned role on the preview, and nothing else about the organization",
+        "accepts into exactly one membership, with the organization and role the database holds",
+        "a repeat acceptance writes nothing and answers as an invalid link",
+        "two acceptances of the same link at once leave one membership",
+        "an expired invitation previews and accepts as nothing, and creates no membership",
         "is refused for another tenant's customer (404) and for a role without customer edit (403)",
         "binds the accepted account to exactly that customer",
         "refuses social sign-in with 503 for any provider, and mints no token"
       ],
-      "caseCount": 5,
+      "caseCount": 10,
       "touches": [
         {
           "method": "POST",
@@ -25998,6 +26689,31 @@
       "touchesRoles": [
         "owner",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-AUTH-ME-ORGANIZATION-TEST-TS",
+      "file": "server/tests/auth-me-organization.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /auth/me · the account’s organization"
+      ],
+      "cases": [
+        "names the organization the signed-in account belongs to, in both scripts",
+        "answers a neighbouring tenant’s account with the neighbour’s organization, never this one’s",
+        "answers nothing when the token’s organization and its account disagree"
+      ],
+      "caseCount": 3,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/auth/me",
+          "norm": "auth/me"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -27222,6 +27938,65 @@
         "parts",
         "supplier",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-BRANCHES-CREATE-TEST-TS",
+      "file": "server/tests/branches-create.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /branches — a real role can add a branch"
+      ],
+      "cases": [
+        "the owner creates a branch: 201, and it belongs to their own organization",
+        "the new branch joins the organization’s directory, and no other tenant’s",
+        "the same branch can still be edited through the generic router",
+        "the body cannot choose the organization, the parent branch, or the main flag",
+        "only a role with administration create may add a branch",
+        "a branch-scoped role is refused even when the matrix grants it the letter",
+        "the organization keeps exactly one main branch",
+        "an organization’s first branch is the organization’s own, and is the main one",
+        "the body is validated, and the refusal names the field",
+        "the create is audited as a branch"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/branches",
+          "norm": "branches"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/branches",
+          "norm": "branches"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/branches/:id",
+          "norm": "branches/*"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/branches/:id",
+          "norm": "branches/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "parts",
+        "manager",
+        "advisor",
+        "technician",
+        "qc",
+        "accountant",
+        "hr",
+        "frontdesk",
+        "callcenter",
+        "procurement",
+        "customer",
+        "supplier"
       ]
     },
     {
@@ -32912,6 +33687,74 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-DIAGNOSTIC-REPORT-SCOPE-TEST-TS",
+      "file": "server/tests/diagnostic-report-scope.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a job card’s diagnostic report"
+      ],
+      "cases": [
+        "finds a record that sits past the first page of the unfiltered list",
+        "never shows an unlinked historical record as a card’s, however much it resembles one",
+        "holds only this tenant’s records, and another tenant holds only its own",
+        "refuses a diagnostic row that names another tenant’s card, at the database",
+        "is refused to a role without the module grant"
+      ],
+      "caseCount": 5,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "procurement"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
+      "file": "server/tests/diagnostics-write.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the diagnostic report’s write path"
+      ],
+      "cases": [
+        "returns each record on its own card only, on a fresh read by another user",
+        "carries what the write sent: the code, the system, the riyals, the hours",
+        "records what was not sent honestly: defaults, a key from the label, a time from the server",
+        "refuses a blank record and writes nothing",
+        "answers 404 for another tenant’s card and writes nothing, for either tenant",
+        "refuses a technician who is not assigned the card, before writing",
+        "refuses a role that cannot edit job cards",
+        "audits every create under its own entity"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/job-cards/${id}/diagnostic-${kind}",
+          "norm": "job-cards/*/*"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "parts",
+        "owner",
+        "advisor",
+        "frontdesk",
+        "procurement"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
       "file": "server/tests/document-chain.test.ts",
       "kind": "UNIT_OR_API",
@@ -33978,7 +34821,7 @@
         "DEF-004: a code is bound to its estimate and its purpose"
       ],
       "cases": [
-        "requests by code, is told a wrong code, then signs — and only the signature moves",
+        "requests by code, is told a wrong code, verifies, then signs — and only the signature moves",
         "works by ULID as well as by code",
         "audits the self-served signature as coming from the portal, actor Ahmed",
         "is answered 404 on another customer's estimate, by code and by id, and no SMS goes out",
@@ -34011,6 +34854,11 @@
           "method": "POST",
           "path": "/estimates/${ref}/verify-approval-otp",
           "norm": "estimates/*/verify-approval-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${ref}/customer-sign",
+          "norm": "estimates/*/customer-sign"
         },
         {
           "method": "POST",
@@ -35892,6 +36740,83 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
+      "file": "server/tests/identity-area.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "role and action enforcement",
+        "the identity plane is self-service",
+        "session invalidation",
+        "tenant isolation"
+      ],
+      "cases": [
+        "refuses a role with no grant on the module",
+        "lets a role that holds the letter call it",
+        "refuses the action the role does not hold, even when it may view",
+        "lets a role with no module grant read its own account and sessions",
+        "refuses the same routes without a session",
+        "refuses to end an impersonation a session is not in",
+        "kills the session when the caller revokes every device",
+        "stops the whole family, not only the session that asked",
+        "answers 404, not 403, for another account’s session id"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "norm": "auth/login"
+        },
+        {
+          "method": "GET",
+          "path": "/admin/staff",
+          "norm": "admin/staff"
+        },
+        {
+          "method": "POST",
+          "path": "/admin/staff",
+          "norm": "admin/staff"
+        },
+        {
+          "method": "GET",
+          "path": "/auth/me",
+          "norm": "auth/me"
+        },
+        {
+          "method": "GET",
+          "path": "/auth/sessions",
+          "norm": "auth/sessions"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/impersonation/end",
+          "norm": "auth/impersonation/end"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/sessions/revoke-all",
+          "norm": "auth/sessions/revoke-all"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/refresh",
+          "norm": "auth/refresh"
+        },
+        {
+          "method": "DELETE",
+          "path": "/auth/sessions/${theirSessionId}",
+          "norm": "auth/sessions/*"
+        }
+      ],
+      "touchesRoles": [
+        "technician",
+        "manager",
+        "advisor",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-IDENTITY-CALLBACKS-TEST-TS",
       "file": "server/tests/identity-callbacks.test.ts",
       "kind": "UNIT_OR_API",
@@ -36800,7 +37725,7 @@
         "SOD: adjust_down is the same duty as adjust — refused to whoever issued stock",
         "SOD: a receipt is not an adjustment — issuing stock does not lock out receiving",
         "lists the organization’s branches read-only, even to a branch-scoped role",
-        "cannot be grown from here: creating a branch is refused even to the owner",
+        "is grown by the administration grant: the owner may, the directory may not",
         "is hidden from external roles"
       ],
       "caseCount": 22,
@@ -40509,8 +41434,8 @@
         "reports both integrations as EXTERNAL_DEPENDENCY with the dependency named",
         "the unconfigured transport refuses to send with a 503",
         "the memory transport completes the flow: request, a wrong code refuses, the right code verifies",
-        "writes the verified signature back to the estimate, and leaves its status alone",
-        "leaves no signature behind when the code is wrong"
+        "writes the signed signature back to the estimate, and leaves its status alone",
+        "leaves no signature behind when the code is wrong — and none when the sign has no verified code"
       ],
       "caseCount": 10,
       "touches": [
@@ -40543,6 +41468,11 @@
           "method": null,
           "path": "/estimates/${estimateWithCustomer}/verify-approval-otp",
           "norm": "estimates/*/verify-approval-otp"
+        },
+        {
+          "method": null,
+          "path": "/estimates/${target.code}/customer-sign",
+          "norm": "estimates/*/customer-sign"
         },
         {
           "method": null,
@@ -43987,6 +44917,7 @@
         "the requisition → PO lifecycle",
         "invariant: a purchase order cannot exceed the approval ceiling",
         "invariant: receiving quantity ≤ ordered quantity",
+        "the send step — publishing an order to the supplier",
         "tenant isolation — a cross-tenant read is a 404"
       ],
       "cases": [
@@ -43999,10 +44930,15 @@
         "accepts an over-receipt only when explicitly approved by an authorised caller",
         "is idempotent — a replayed receipt books the quantity once",
         "refuses receiving without an idempotency key",
+        "sends an approved order to the supplier",
+        "refuses to send an order that is not approved",
+        "refuses to send an order that names no supplier in the directory",
+        "refuses to send the same order twice",
+        "refuses a send from a role that may not edit procurement orders",
         "hides another organization’s requisition, PO and suppliers",
         "refuses a role without procurement access and serves one with it"
       ],
-      "caseCount": 11,
+      "caseCount": 16,
       "touches": [
         {
           "method": null,
@@ -44053,6 +44989,11 @@
           "method": null,
           "path": "/api/v1/procurement/suppliers?pageSize=50",
           "norm": "procurement/suppliers"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/procurement/purchase-orders/${id}/send",
+          "norm": "procurement/purchase-orders/*/send"
         }
       ],
       "touchesRoles": [
@@ -47179,6 +48120,63 @@
         }
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS",
+      "file": "server/tests/public-leads-promotion.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "CAP-WEBSITE: consent on the public intake",
+        "CAP-WEBSITE: reading the intake",
+        "CAP-WEBSITE: promoting an intake into the CRM pipeline"
+      ],
+      "cases": [
+        "refuses a submission that never gave consent",
+        "records the agreement on the row when consent is given",
+        "lets a role that may work the CRM read it, and refuses a role that may not",
+        "keeps an intake of another tenant invisible (404, not 403)",
+        "creates the CRM lead once and returns the same one on a replay",
+        "refuses a promotion from a role that may not create CRM leads, and writes no lead",
+        "refuses to promote an intake with no recorded consent",
+        "answers 404 for an intake that does not exist",
+        "records the promotion in the audit log, under the organization that owns the intake"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/public/leads",
+          "norm": "public/leads"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/crm/public-leads",
+          "norm": "crm/public-leads"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/crm/public-leads/${row.id}",
+          "norm": "crm/public-leads/*"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/public-leads/${intake.id}/promote",
+          "norm": "crm/public-leads/*/promote"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/crm/public-leads/01JPUBLICLEADDOESNOTEXIST/promote",
+          "norm": "crm/public-leads/01JPUBLICLEADDOESNOTEXIST/promote"
+        }
+      ],
+      "touchesRoles": [
+        "callcenter",
+        "technician",
+        "advisor",
+        "owner",
+        "superadmin"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-PUBLIC-LEADS-SCOPE-TEST-TS",
@@ -51693,6 +52691,65 @@
         "accountant",
         "technician",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
+      "file": "server/tests/workshop-check-in-intake.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "completing a check-in with an intake",
+        "the intake across tenants"
+      ],
+      "cases": [
+        "stores the intake on the card and moves the linked vehicle’s mileage — and only that vehicle",
+        "takes the vehicle from the card, never from the caller",
+        "tells a blank reading from a zero",
+        "refuses a rollback and leaves the card, the vehicle and the intake untouched",
+        "refuses a repeat check-in and writes nothing the second time",
+        "keeps the reading on a card opened from a label alone, and moves no car",
+        "refuses an intake on any edge that is not a check-in, rather than dropping it",
+        "lets the front desk complete the intake, and refuses a role that may not",
+        "cannot be read or changed by another organization"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/${jobId}/transition",
+          "norm": "jobs/*/transition"
+        },
+        {
+          "method": "GET",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "GET",
+          "path": "/vehicles/${twin}",
+          "norm": "vehicles/*"
+        },
+        {
+          "method": "GET",
+          "path": "/odometer-readings",
+          "norm": "odometer-readings"
+        },
+        {
+          "method": "PATCH",
+          "path": "/jobs/${jobId}",
+          "norm": "jobs/*"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "frontdesk",
+        "customer"
       ]
     },
     {

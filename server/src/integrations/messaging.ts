@@ -27,7 +27,13 @@ import { ResendTooSoon } from '../auth/otp'
 import type { Database } from '../db/client'
 import { messageDeliveries } from '../db/schema'
 import { ApiError } from '../http/errors'
-import { MESSAGING_KEYS, TWILIO_KEYS, WHATSAPP_KEYS, type IntegrationConfig } from './config'
+import {
+  MESSAGING_KEYS,
+  twilioKeysFor,
+  twilioUsesApiKey,
+  WHATSAPP_KEYS,
+  type IntegrationConfig,
+} from './config'
 import { callProvider, type FetchLike } from './http'
 import type { IntegrationStatus } from './config'
 import { renderOtpSms, whatsappLanguage, type Locale, type OtpPurpose } from './templates'
@@ -366,8 +372,14 @@ interface TwilioMessageResponse {
 }
 
 /** Twilio Programmable Messaging — `POST /2010-04-01/Accounts/{AccountSid}/
- *  Messages.json`, HTTP Basic auth (account SID : auth token), form-encoded
- *  `To` / `From` / `Body`. https://www.twilio.com/docs/messaging/api/message-resource
+ *  Messages.json`, HTTP Basic auth, form-encoded `To` / `From` / `Body`.
+ *  https://www.twilio.com/docs/messaging/api/message-resource
+ *
+ *  The Basic user is the API key SID when a key pair is set, else the account
+ *  SID with its auth token. The account SID stays in the path either way — it
+ *  says which account the message is billed to; the credential only proves who
+ *  is asking. A key scoped to Messaging is the safer of the two, so it wins
+ *  whenever both are present.
  *
  *  The server still generates, hashes and checks every code itself; Twilio
  *  only carries the text, so the OTP rules are the same as on Unifonic.
@@ -380,7 +392,10 @@ interface TwilioMessageResponse {
 export function twilioClient(config: IntegrationConfig, fetchImpl: FetchLike = fetch): SmsClient {
   const base = config.TWILIO_API_BASE.replace(/\/+$/, '')
   const sid = config.TWILIO_ACCOUNT_SID.trim()
-  const authorization = `Basic ${Buffer.from(`${sid}:${config.TWILIO_AUTH_TOKEN.trim()}`).toString('base64')}`
+  const [user, secret] = twilioUsesApiKey(config)
+    ? [config.TWILIO_API_KEY.trim(), config.TWILIO_API_SECRET.trim()]
+    : [sid, config.TWILIO_AUTH_TOKEN.trim()]
+  const authorization = `Basic ${Buffer.from(`${user}:${secret}`).toString('base64')}`
   return {
     provider: 'twilio',
     whatsapp: false,
@@ -606,7 +621,7 @@ export function messagingTransportFor(
             config.missing.messaging.length
               ? config.missing.messaging
               : config.MESSAGING_TRANSPORT === 'twilio'
-                ? TWILIO_KEYS
+                ? twilioKeysFor(config)
                 : MESSAGING_KEYS,
           )
         },
@@ -621,7 +636,7 @@ export function messagingStatus(config: IntegrationConfig, transport: MessagingT
   return {
     id: 'messaging',
     configured: transport.configured,
-    requires: twilio ? TWILIO_KEYS : MESSAGING_KEYS,
+    requires: twilio ? twilioKeysFor(config) : MESSAGING_KEYS,
     state:
       transport.name === 'unifonic'
         ? `live: Unifonic SMS${config.whatsappConfigured ? ' and WhatsApp' : ' (WhatsApp not configured)'}; ` +

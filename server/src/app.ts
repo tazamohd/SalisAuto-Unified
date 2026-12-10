@@ -67,6 +67,7 @@ import { registerInsuranceClaimRoutes } from './routes/insurance-claims'
 import { registerInsuranceCaseRoutes } from './routes/insurance-incidents'
 import { registerRepairCaseRoutes } from './routes/repair-cases'
 import { registerInspectionRoutes } from './routes/inspection'
+import { registerDiagnosticsRoutes } from './routes/diagnostics'
 import { registerInventoryRoutes } from './routes/inventory'
 import { registerInvoiceRoutes } from './routes/invoices'
 import { registerLeaveRoutes } from './routes/leave'
@@ -88,6 +89,7 @@ import { registerVehicleCostRoutes } from './routes/vehicle-costs'
 /* ── MM-04: fuel log writes and reconciliation ── */
 import { registerFuelLogRoutes } from './routes/fuel-logs'
 import { registerPublicRoutes } from './routes/public'
+import { registerPublicLeadRoutes } from './routes/public-leads'
 import { registerWorkshopRoutes } from './routes/workshop'
 /* ── CC-03: the technician answers an assignment ── */
 import { registerJobAssignmentRoutes } from './routes/job-assignment'
@@ -123,6 +125,9 @@ import { registerOemSubscriptionRoutes } from './routes/oem-subscriptions'
 /* ── BLK-013 pack P: settings ── */
 import { registerOrgSettingsRoutes } from './routes/org-settings'
 /* ── end pack P ── */
+/* ── CAP-PLATFORM: branch creation ── */
+import { registerBranchRoutes } from './routes/branches'
+/* ── end CAP-PLATFORM ── */
 /* ── BLK-013 pack Q: platform administration ── */
 import { registerPlatformRoutes } from './routes/platform'
 /* ── OC-07: support impersonation ── */
@@ -460,6 +465,12 @@ const AUTOMATION_TRIGGERS: readonly {
   { method: 'POST', url: '/api/v1/inventory/:id/movement', event: 'part.low_stock', subject: 'param' },
   { method: 'POST', url: '/api/v1/inventory/:id/reservation', event: 'part.low_stock', subject: 'param' },
 ]
+
+/** How soon after boot the outbox recovery runs once, and how often after
+ *  that. Short enough that a restart recovers promptly; long enough that the
+ *  tick is not the database's busiest client. */
+const OUTBOX_RECOVERY_FIRST_PASS_MS = 5_000
+const OUTBOX_RECOVERY_INTERVAL_MS = 30_000
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -843,7 +854,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const automation = new AutomationEngine(deps.db, app.log)
   app.decorate('automation', automation)
   /* Evaluations queued after a response must finish before the pool closes,
-   * or they are lost without a run record and die on a closed connection. */
+   * or they die on a closed connection. Since 0176 the event itself is
+   * already durable — the outbox row is committed before the response — so
+   * this drain is about latency, not loss: whatever it cannot finish, the
+   * recovery tick picks up once its lease expires. Recovery is deliberately
+   * not run here: closing is not the moment to start new work. */
   app.addHook('onClose', async () => {
     await automation.drain()
   })
@@ -851,7 +866,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.addHook('onSend', async (request, reply, payload) => {
     reply.header('x-request-id', request.id)
     /* AI3: a successful write that is an automation event is queued for
-     * evaluation after this response. Never awaited, never able to fail it. */
+     * evaluation after this response. The outbox row itself is awaited here,
+     * before the response leaves: a client told "created" implies a durable
+     * record of what automation was due, so a crash after the response can
+     * only postpone the evaluation, never lose the event. The evaluation
+     * stays fire-and-forget — a slow rule must not hold the response — and
+     * only the insert can fail the response, which is the honest outcome
+     * where the old behaviour was a silent loss. */
     if (reply.statusCode >= 200 && reply.statusCode < 300 && request.principal) {
       const trigger = AUTOMATION_TRIGGERS.find(
         (t) => t.method === request.method && t.url === request.routeOptions.url,
@@ -870,7 +891,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
             subjectId = undefined
           }
         }
-        if (subjectId) automation.emit(request.principal, trigger.event, subjectId)
+        if (subjectId) await automation.emit(request.principal, trigger.event, subjectId)
       }
     }
     return payload
@@ -1152,6 +1173,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerExpectedDurationRoutes(api, { db: deps.db })
       /* ── end CC-02 ── */
       registerInspectionRoutes(api, { db: deps.db, mediaStore })
+      /* D-DiagnosticReport: records written against the job card the report is about. */
+      registerDiagnosticsRoutes(api, { db: deps.db })
       registerDeliveryRoutes(api, { db: deps.db, mediaStore })
       /* MM-09: the gate pass — issued at the desk, spent at the barrier. */
       registerGatePassRoutes(api, { db: deps.db })
@@ -1235,6 +1258,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerReceivablesRoutes(api, { db: deps.db })
       /* ── end F2-09 ── */
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
+      /* CAP-WEBSITE: the staff side of the public intake — read it, and
+       * promote a triaged lead into the CRM pipeline. */
+      registerPublicLeadRoutes(api, { db: deps.db })
       // ── BLK-013 wave 2 · pack AH1 ──
       registerCustomerAppRoutes(api, {
         db: deps.db,
@@ -1320,6 +1346,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── BLK-013 pack P: settings ── */
       registerOrgSettingsRoutes(api, { db: deps.db })
       /* ── end pack P ── */
+      /* ── CAP-PLATFORM: the branch create the generic router cannot own ── */
+      registerBranchRoutes(api, { db: deps.db })
+      /* ── end CAP-PLATFORM ── */
       /* ── BLK-013 pack Q: platform administration ── */
       registerPlatformRoutes(api, { db: deps.db })
       /* ── end pack Q ── */
@@ -1408,6 +1437,30 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const expiry: ExpiryScheduler = startExpiryScheduler({ db: deps.db, log: app.log, notifier })
   app.addHook('onClose', async () => {
     expiry.stop()
+  })
+
+  /* The automation outbox recovery tick (AI3 durability, 0176). Started
+   * unconditionally like the retention and expiry workers: it only reads and
+   * writes this database. No job lease (`jobs/lease.ts`) because the claim
+   * itself is `FOR UPDATE SKIP LOCKED` with a committed `claimed_until` — two
+   * replicas take disjoint rows, and a process that dies mid-evaluation
+   * leaves only an expiring lease for the next tick to take over. A first
+   * pass runs shortly after boot, so a restart recovers what the previous
+   * process dropped without waiting a whole interval. Redelivery cannot act
+   * twice: the unique `(event_id, rule_id)` index on `automation_runs` is the
+   * refusal. One failure does not stop the tick; the next one runs anyway. */
+  const recoverOutbox = (): void => {
+    void automation
+      .recoverPending()
+      .catch((error: unknown) => app.log.error({ err: error }, 'automation outbox recovery tick failed'))
+  }
+  const outboxFirstPass = setTimeout(recoverOutbox, OUTBOX_RECOVERY_FIRST_PASS_MS)
+  const outboxRecovery = setInterval(recoverOutbox, OUTBOX_RECOVERY_INTERVAL_MS)
+  outboxFirstPass.unref?.()
+  outboxRecovery.unref?.()
+  app.addHook('onClose', async () => {
+    clearTimeout(outboxFirstPass)
+    clearInterval(outboxRecovery)
   })
 
   return app

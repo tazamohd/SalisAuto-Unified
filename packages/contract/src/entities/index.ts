@@ -17,6 +17,7 @@ export * from './part'
 export * from './crm'
 export * from './declined-job'
 export * from './inspection'
+export * from './diagnostics'
 export * from './approval'
 export * from './deliverySignoff'
 /* -- MM-09: QR gate pass — the one-time release of a vehicle from the yard -- */

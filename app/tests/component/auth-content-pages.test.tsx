@@ -104,11 +104,15 @@ describe('Maintenance', () => {
 })
 
 describe('OrganizationSelection', () => {
-  it('shows the honest empty state, not invented organizations, and cannot continue', () => {
+  it('invents no organization, says where the real one comes from, and can continue', () => {
     renderWithProviders(<OrganizationSelection />)
     expect(screen.getByRole('heading', { name: 'Organization Selection' })).toBeInTheDocument()
-    expect(screen.getByText('Organization selection has no data source yet')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
+    expect(screen.getByText('An account belongs to one organization')).toBeInTheDocument()
+    expect(screen.getByText(/Your organization is the one you registered/)).toBeInTheDocument()
+    /* No dead end: signed out, Continue leads to sign-in (`auth-organization-
+     * selection.test.tsx` proves the destination and the live read). */
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled()
+    expect(screen.queryByTestId('my-organization')).toBeNull()
   })
 
   it('drops the 440px desktop frame on a phone', () => {
