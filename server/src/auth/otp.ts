@@ -99,6 +99,19 @@ export interface OtpTransport {
    *  would throw `TransportUnavailable` without attempting anything; omitted
    *  means the transport carries every channel it is configured for. */
   canSend?(channel: OtpChannel, via?: PhoneDelivery): boolean
+  /** The person entered the code sent to `destination` correctly. Lets a
+   *  code-delivery provider (Twilio Verify) mark its verification approved.
+   *  Optional, advisory, and must never throw: `reportCodeUsed` calls it
+   *  without waiting. */
+  codeUsed?(destination: string): Promise<void>
+}
+
+/** After a verdict, tell the transport a code was used — fire and forget.
+ *  Call it right after a successful verification; the verdict is returned
+ *  as-is, and nothing the provider answers can change it. */
+export function reportCodeUsed(transport: OtpTransport, verdict: OtpVerdict): void {
+  if (verdict.kind !== 'verified' || !transport.codeUsed) return
+  void transport.codeUsed(verdict.destination).catch(() => undefined)
 }
 
 export class TransportUnavailable extends Error {
