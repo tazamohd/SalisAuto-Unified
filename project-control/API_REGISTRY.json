@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50614,6 +50614,7 @@
       "validates": true,
       "contracts": [
         "registration.BUSINESS_ACTIVITIES",
+        "registration.CR_NUMBER_TAKEN_MESSAGE",
         "registration.LEGAL_ENTITY_TYPE_LABELS",
         "registration.RegistrationFormDefinition",
         "registration.VERIFICATION_STATES",

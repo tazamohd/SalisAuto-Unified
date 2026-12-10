@@ -797,3 +797,21 @@ export const COMMERCIAL_REGISTRY_NOT_CONFIGURED_MESSAGE: LocalizedMessage = {
   en: 'Checking a commercial registration automatically needs government access, which this platform does not have yet. A platform operator can verify the registration from the documents instead.',
   ar: 'التحقق التلقائي من السجل التجاري يحتاج إلى وصول حكومي لم يُمنح لهذه المنصة بعد. يمكن لمشغّل المنصة توثيق السجل من المستندات بدلًا من ذلك.',
 }
+
+/** The refusal when a commercial registration number is already held by
+ *  another business's live registration.
+ *
+ *  One CR number identifies one legal entity, so it can sit on only one live
+ *  registration across the whole platform. The sentence names no business and
+ *  no tenant: the caller learns that the number is taken and what to do about
+ *  it, never who holds it, because a lookup that answered "taken by X" would
+ *  turn the registration form into a directory of other workshops.
+ *
+ *  One definition so the API's 409 and the screen's field message cannot
+ *  disagree. A business that really does own the number — because somebody
+ *  else registered it by mistake or in bad faith — resolves it with the
+ *  platform operator, who can see both registrations. */
+export const CR_NUMBER_TAKEN_MESSAGE: LocalizedMessage = {
+  en: 'This commercial registration number is already used by another registration. Check the number against your commercial registration certificate. If it is correct, contact the platform operator.',
+  ar: 'رقم السجل التجاري هذا مستخدم بالفعل في تسجيل آخر. تحقق من الرقم في شهادة السجل التجاري. إذا كان الرقم صحيحًا فتواصل مع مشغّل المنصة.',
+}

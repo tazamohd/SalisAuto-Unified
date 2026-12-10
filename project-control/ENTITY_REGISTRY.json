@@ -56784,7 +56784,15 @@
           "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "garage_applications_cr_number_key",
+          "unique": true,
+          "columns": [
+            "crNumber"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],

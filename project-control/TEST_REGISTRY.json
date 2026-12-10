@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1081,
-    "cases": 10576,
+    "cases": 10584,
     "byKind": {
       "INVENTORY_INTEGRITY": 439,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 346,
-      "UNIT_OR_API": 7772,
+      "UNIT_OR_API": 7780,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -27213,7 +27213,8 @@
       "kind": "UNIT_OR_API",
       "surface": "server",
       "describes": [
-        "business registration (V5-01)"
+        "business registration (V5-01)",
+        "a commercial registration number belongs to one registration"
       ],
       "cases": [
         "serves the industry form from the table, not from the code",
@@ -27234,9 +27235,17 @@
         "refuses the automatic registry check explicitly, and changes nothing",
         "runs the check through the port once an adapter exists, and leaves the state to a person",
         "lists the queue for the platform, and only for the platform",
-        "keeps the registration out of a customer-portal login"
+        "keeps the registration out of a customer-portal login",
+        "refuses a number another organization already holds, in both languages, on the CR field",
+        "says nothing about who holds the number",
+        "accepts a different number from the other organization",
+        "lets an organization resubmit its own registration with its own number",
+        "releases a number when its registration is superseded",
+        "lets only one of two simultaneous submissions take the number",
+        "does not treat a missing number as a clash: two registrations without one are both accepted",
+        "is held by the database itself: a second live row with the same number is refused at the index"
       ],
-      "caseCount": 19,
+      "caseCount": 27,
       "touches": [
         {
           "method": "POST",
