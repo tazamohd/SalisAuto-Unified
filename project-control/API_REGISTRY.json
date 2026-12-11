@@ -34670,9 +34670,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "part.PartRow"
-      ],
+      "contracts": [],
       "capability": "CAP-INVENTORY",
       "tests": [
         "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS"
