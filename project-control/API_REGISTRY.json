@@ -60460,6 +60460,7 @@
       "contracts": [
         "workshop-ops.ChecklistAnswer",
         "workshop-ops.ChecklistTemplateItem",
+        "workshop-ops.VehicleChecklistCreate",
         "workshop-ops.mergeChecklistAnswers",
         "workshop-ops.tallyChecklist",
         "workshop-ops.vehicleChecklistCreate"
@@ -60550,6 +60551,7 @@
       "contracts": [
         "workshop-ops.ChecklistAnswer",
         "workshop-ops.ChecklistTemplateItem",
+        "workshop-ops.VehicleChecklistAnswerBody",
         "workshop-ops.mergeChecklistAnswers",
         "workshop-ops.tallyChecklist",
         "workshop-ops.vehicleChecklistAnswerBody"
