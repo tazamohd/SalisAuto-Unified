@@ -10169,7 +10169,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "ai.AutomationRule"
+      ],
       "capability": "CAP-AI",
       "tests": [
         "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS"
@@ -10202,6 +10204,7 @@
       "validates": true,
       "contracts": [
         "ai.AutomationRule",
+        "ai.AutomationRuleCreate",
         "ai.automationRuleCreate"
       ],
       "capability": "CAP-AI",
@@ -10334,7 +10337,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "ai.AutomationRun"
+      ],
       "capability": "CAP-AI",
       "tests": [
         "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS"
@@ -10935,6 +10940,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "ai.AiSettingsUpdate",
         "ai.aiSettingsUpdate"
       ],
       "capability": "CAP-AI",
@@ -11004,6 +11010,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "ai.AiTemplateCreate",
         "ai.aiTemplateCreate"
       ],
       "capability": "CAP-AI",
