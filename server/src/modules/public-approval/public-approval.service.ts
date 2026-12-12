@@ -1,0 +1,517 @@
+/** The public approval link's rules (Sprint 03): resolving the token to its
+ *  link, the page the customer sees, the running quote of a selection, the
+ *  phone the one-time code goes to, and the `/sign` use case that consumes
+ *  the link and records the customer's answer on the estimate.
+ *
+ *  Queries live in `public-approval.repository.ts`. Talking to the auth plane
+ *  (issuing and verifying the bound OTP challenge) and to the SMS transport is
+ *  not done here: those are their own committed transactions or outside
+ *  calls, and the route makes them between the steps below. What a customer
+ *  `approve` is, and what a code proves, is written at the top of
+ *  `routes/public-approval.ts`.
+ */
+import { ulid } from 'ulid'
+import type { ApprovalLinkSign } from '@salis/contract'
+import { computeInvoiceTotals, lineAmountHalalas } from '@salis/contract/rules'
+import { writeAudit } from '../../audit/audit'
+import type { Database } from '../../db/client'
+import { applyTenantContext, systemPrincipal, type Principal, type Tx } from '../../db/tenant'
+import type { RequestMeta } from '../../http/context'
+import { badRequest, notFound, ruleViolated } from '../../http/errors'
+import {
+  LinkExpired,
+  LinkNotFound,
+  LinkUsed,
+  LinkVersionStale,
+  assertVersionCurrent,
+  consume,
+  loadByToken,
+  loadLinkRow,
+  publicPrincipal,
+  type LoadedLink,
+} from '../../services/approval-link-service'
+import * as repo from './public-approval.repository'
+import type { EstimateLineRow, EstimatePatch, EstimateRow } from './public-approval.repository'
+
+/** Request facts for the audit trail; empty when no request is behind the call. */
+export type AuditMeta = Partial<RequestMeta>
+
+/* ------------------------------------------------------------ the link */
+
+/** A pseudo-principal for the cross-tenant link lookup. The token-hash query
+ *  has to find the row before the orgId is known, and `withAuthPlane` is
+ *  off-limits outside `src/auth/**` (`isolation-plane.test.ts`). This
+ *  principal carries `scope: 'external'`, which the RLS policy on
+ *  `approval_links` opens to all rows for the hash-lookup alone. Once the
+ *  orgId is known, all subsequent work runs under the link's own
+ *  `publicPrincipal(orgId)`. */
+const lookupPrincipal: Principal = {
+  userId: 'public-approval-lookup',
+  orgId: '00000000000000000000000000',
+  branchId: null,
+  role: 'customer',
+  scope: 'external',
+  name: 'public approval lookup',
+}
+
+export type LinkOutcome =
+  | { kind: 'ok'; orgId: string; link: LoadedLink }
+  | { kind: 'not_found' }
+  | { kind: 'expired' }
+  | { kind: 'used' }
+  | { kind: 'stale'; boundVersion: number; currentVersion: number }
+
+/** Resolves the token in the URL to its link, or to the reason it is refused.
+ *  It opens its own transaction rather than taking the caller's `tx`, because
+ *  it has to change scope half-way through. */
+export async function openLink(db: Database, token: string): Promise<LinkOutcome> {
+  /* Two hops in one transaction, because they need different scopes.
+   *
+   * The first finds which org the token belongs to: `scope: 'external'` is
+   * what the RLS policy on `approval_links` opens for the hash lookup, and
+   * `approval_links` is the only table that grants it. The second checks the
+   * link against the live estimate, which is only visible once the context
+   * has moved to the link's own org — running it under the lookup scope
+   * reports every valid link as `LinkNotFound`.
+   *
+   * Both `set_config` calls are transaction-local, so the narrower context
+   * replaces the lookup one for the rest of the transaction and nothing
+   * afterwards runs cross-tenant. */
+  const result = await db.transaction(async (tx) => {
+    await applyTenantContext(tx as Tx, lookupPrincipal)
+    try {
+      const link = await loadLinkRow(tx, token)
+      await applyTenantContext(tx as Tx, publicPrincipal(link.orgId, link.branchId))
+      await assertVersionCurrent(tx, link)
+      return { kind: 'ok' as const, link }
+    } catch (error) {
+      if (error instanceof LinkNotFound) return { kind: 'not_found' as const }
+      if (error instanceof LinkExpired) return { kind: 'expired' as const }
+      if (error instanceof LinkUsed) return { kind: 'used' as const }
+      if (error instanceof LinkVersionStale) {
+        return {
+          kind: 'stale' as const,
+          boundVersion: error.boundVersion,
+          currentVersion: error.currentVersion,
+        }
+      }
+      throw error
+    }
+  })
+
+  if (result.kind !== 'ok') return result
+  return { kind: 'ok', orgId: result.link.orgId, link: result.link }
+}
+
+/** The phone number as the customer is shown it: all but the last three
+ *  digits masked. */
+export function lastThree(phone: string): string {
+  const digits = phone.replace(/\s+/g, '')
+  return digits.length <= 3 ? '***' : `${'*'.repeat(Math.max(0, digits.length - 3))}${digits.slice(-3)}`
+}
+
+/* ------------------------------------------------------------ /quote */
+
+/** The totals of the lines the customer has ticked so far. The sum is
+ *  `computeInvoiceTotals` over the kept lines with the estimate's own
+ *  discount, which is exactly what `sign` writes back when the customer
+ *  approves that selection. */
+export async function quote(tx: Tx, estimateId: string, acceptedLineIds: string[]) {
+  const est = await repo.findEstimateDiscount(tx, estimateId)
+  if (!est) throw notFound('Estimate')
+  const lines = await repo.listLivePricedLines(tx, est.id)
+  const wanted = new Set(acceptedLineIds)
+  const kept = lines.filter((line) => wanted.has(line.id))
+  if (kept.length !== wanted.size) {
+    throw badRequest('One or more selected lines are not on this estimate.', 'acceptedLineIds')
+  }
+  const totals = computeInvoiceTotals(
+    kept.map((line) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas })),
+    est.discountHalalas,
+  )
+  return {
+    subtotalHalalas: totals.subtotalHalalas,
+    taxHalalas: totals.taxHalalas,
+    totalHalalas: totals.totalHalalas,
+  }
+}
+
+/* ---------------------------------------------------------- GET estimate */
+
+/** The estimate, lines, customer, vehicle, advisor and the link's expiry, for
+ *  the approval page to render. */
+export async function approvalPage(tx: Tx, link: LoadedLink) {
+  const est = await repo.findEstimateForPage(tx, link.estimateId)
+  if (!est) throw notFound('Estimate')
+
+  const lines = await repo.listPageLines(tx, est.id)
+
+  /* `lineTotalHalalas` is `qty * unitPriceHalalas`, computed here so the
+   * browser never sums. Integer halalas, no rounding surprise. */
+  const linesWithTotals = lines.map((line) => ({
+    ...line,
+    lineTotalHalalas: line.qty * line.unitPriceHalalas,
+    urgency: undefined,
+    note: null,
+    noteAr: null,
+  }))
+
+  const customer = est.customerId
+    ? await repo.findCustomer(tx, est.customerId)
+    : { name: est.customerName, phone: null }
+
+  const vehicle = est.vehicleId
+    ? await repo.findVehicle(tx, est.vehicleId)
+    : { makeModel: est.vehicleLabel, plate: null }
+
+  const advisor = await repo.findUserName(tx, link.createdBy ?? '')
+
+  const expiresAt = link.expiresAt
+  const hoursLeft = Math.max(0, Math.floor((expiresAt.getTime() - Date.now()) / 3_600_000))
+
+  return {
+    estimate: {
+      id: est.id,
+      code: est.code,
+      version: est.version,
+      status: est.status,
+      subtotalHalalas: est.subtotalHalalas,
+      taxHalalas: est.taxHalalas,
+      discountHalalas: est.discountHalalas,
+      totalHalalas: est.totalHalalas,
+      notes: est.notes,
+      validUntil: est.validUntil ? est.validUntil.toISOString() : null,
+    },
+    customer: {
+      name: customer?.name ?? est.customerName,
+      phone: customer?.phone ?? null,
+    },
+    vehicle: {
+      label: vehicle?.makeModel ?? est.vehicleLabel,
+      plate: vehicle?.plate ?? null,
+    },
+    advisor: { name: advisor?.name ?? 'Service advisor' },
+    lines: linesWithTotals,
+    hoursLeft,
+    expiresAt: expiresAt.toISOString(),
+  }
+}
+
+/* ---------------------------------------------------------------- OTP */
+
+async function customerPhone(tx: Tx, estimateId: string): Promise<string | null> {
+  const row = await repo.findCustomerPhone(tx, estimateId)
+  return row?.phone ?? null
+}
+
+/** The phone `/request-otp` sends the code to; a 400 when there is none. */
+export async function phoneToSendTo(tx: Tx, estimateId: string): Promise<string> {
+  const phone = await customerPhone(tx, estimateId)
+  if (!phone) {
+    throw badRequest(
+      'This estimate has no customer phone on record to send a code to.',
+      'customerId',
+    )
+  }
+  return phone
+}
+
+/** The phone `/verify-otp` checks the code against; a 400 when there is none. */
+export async function phoneToVerify(tx: Tx, estimateId: string): Promise<string> {
+  const phone = await customerPhone(tx, estimateId)
+  if (!phone) throw badRequest('This estimate has no customer phone on record.', 'customerId')
+  return phone
+}
+
+/** Audits a code sent for this link. Runs after the send. */
+export async function recordOtpRequested(
+  tx: Tx,
+  principal: Principal,
+  linkId: string,
+  phone: string,
+  meta: AuditMeta = {},
+): Promise<void> {
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'command',
+    entity: 'approval_link',
+    entityId: linkId,
+    after: { command: 'request_otp', channel: 'sms', destination: lastThree(phone) },
+    ...meta,
+  })
+}
+
+/** Stashes the verified challenge on the link so `/sign` can prove it ran the
+ *  OTP step. The challenge row is already marked `verified_at`. */
+export async function recordVerifiedChallenge(tx: Tx, linkId: string, challengeId: string) {
+  await repo.setSignatureChallenge(tx, linkId, challengeId)
+  return { verified: true as const, challengeId }
+}
+
+/* --------------------------------------------------------------- /sign */
+
+/** Carries the customer's answer onto the inspection findings an advisor
+ *  released onto these lines (GL-06). The route builds it from
+ *  `settleFindingsForLines`, which records the request on each finding's
+ *  audit row. */
+export type SettleFindings = (
+  tx: Tx,
+  lines: { acceptedLineIds: string[]; declinedLineIds: string[] },
+) => Promise<void>
+
+/** One `declined_jobs` row per line not already tracked as declined, each
+ *  with its own audit row — the record a staff per-line decline writes. */
+async function recordDeclinedLines(
+  tx: Tx,
+  principal: Principal,
+  est: EstimateRow,
+  advisorId: string | null,
+  lines: EstimateLineRow[],
+  reason: { category: string; notes: string; audit: string },
+  meta: AuditMeta,
+): Promise<void> {
+  const tracked = await repo.listTrackedDeclines(
+    tx,
+    lines.map((line) => line.id),
+  )
+  const alreadyTracked = new Set(tracked.map((row) => row.estimateLineId))
+  for (const line of lines) {
+    if (alreadyTracked.has(line.id)) continue
+    const declinedId = ulid()
+    const row = {
+      id: declinedId,
+      orgId: est.orgId,
+      branchId: est.branchId,
+      estimateId: est.id,
+      estimateLineId: line.id,
+      jobCardId: est.jobCardId ?? null,
+      customerId: est.customerId ?? null,
+      customerName: est.customerName,
+      vehicleId: est.vehicleId ?? null,
+      vehicleLabel: est.vehicleLabel,
+      advisorId,
+      description: line.description,
+      reasonCategory: reason.category,
+      reasonNotes: reason.notes,
+      safetySeverity: 'monitor',
+      valueHalalas: lineAmountHalalas({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas }),
+      status: 'declined',
+      createdBy: null,
+      updatedBy: null,
+    }
+    await repo.insertDeclinedJob(tx, row)
+    await writeAudit(tx, {
+      actor: principal,
+      action: 'decline',
+      entity: 'declined_job',
+      entityId: declinedId,
+      after: row,
+      reason: reason.audit,
+      ...meta,
+    })
+  }
+}
+
+/** Consumes the link: writes the evidence row, records the customer's answer
+ *  on the estimate, and audit-trails it all in the caller's transaction. */
+export async function sign(
+  tx: Tx,
+  principal: Principal,
+  token: string,
+  input: ApprovalLinkSign,
+  settleFindings: SettleFindings,
+  meta: AuditMeta = {},
+) {
+  /* Refresh the link under the tenant context so the `consume` call sees
+   * it through RLS. */
+  const link = await loadByToken(tx, token)
+  if (link.signatureChallengeId !== input.challengeId) {
+    throw badRequest('The one-time code has not been verified for this link.', 'challengeId')
+  }
+
+  /* The estimate, locked, and its live lines — read before `consume` so a
+   * bad line selection refuses without burning the link. (Everything is
+   * one transaction either way; this just keeps the order honest.) */
+  const est = await repo.lockEstimate(tx, link.estimateId)
+  if (!est) throw notFound('Estimate')
+
+  const lines = await repo.listLiveLines(tx, est.id)
+
+  /* The accepted scope. Omitted = every line (the contract's "approve
+   * all"). Given, it must name at least one line, and only lines of this
+   * estimate: an id from another estimate — or another tenant — is a 400,
+   * never silently ignored, because the evidence row would otherwise record
+   * a selection that does not match what proceeds. */
+  let acceptedLineIds: string[] | null = null
+  let declinedLines: typeof lines = []
+  if (input.action === 'approve') {
+    /* Server-side freshness (F-029). An estimate the shop already approved
+     * or that was rejected is past the customer's say. */
+    if (est.status === 'approved') throw ruleViolated('This estimate is already approved.')
+    if (est.status === 'rejected') throw ruleViolated('This estimate was rejected.')
+    if (est.validUntil && est.validUntil.getTime() <= Date.now()) {
+      throw ruleViolated('This estimate has expired and cannot be approved.')
+    }
+    if (input.acceptedLineIds !== undefined) {
+      const wanted = [...new Set(input.acceptedLineIds)]
+      if (wanted.length === 0) {
+        throw badRequest('Select at least one line to approve, or decline the estimate.', 'acceptedLineIds')
+      }
+      const onEstimate = new Set(lines.map((line) => line.id))
+      if (wanted.some((lineId) => !onEstimate.has(lineId))) {
+        throw badRequest('One or more selected lines are not on this estimate.', 'acceptedLineIds')
+      }
+      acceptedLineIds = wanted
+      const keep = new Set(wanted)
+      declinedLines = lines.filter((line) => !keep.has(line.id))
+    }
+  }
+
+  /* `consume` flips `used_at` and writes the evidence row in the same
+   * transaction as the estimate mutation below — atomic by construction. */
+  const consumed = await consume(tx, link, {
+    action: input.action,
+    signatureShape: input.signatureShape,
+    signatureSvgPath: input.signatureShape === 'drawn' ? input.signatureSvgPath ?? null : null,
+    fullName: input.signatureShape === 'typed' ? input.fullName ?? null : null,
+    acceptedLineIds,
+    reason: input.reason ?? null,
+    ip: meta.ip ?? null,
+    userAgent: meta.userAgent ?? null,
+    challengeId: input.challengeId,
+    actorUserId: null,
+  })
+
+  const before = { status: est.status, totalHalalas: est.totalHalalas }
+  let after: { status: string; totalHalalas: number; customerSignedAt?: string; declinedLineIds?: string[] } = {
+    ...before,
+  }
+
+  if (input.action === 'approve') {
+    /* Customer acceptance, not staff approval. `status`, `approvedBy` and
+     * `approvedAt` are left alone: the internal approval stays the
+     * separate `POST /estimates/:id/approve`, with its permission, SAR
+     * ceiling and segregation-of-duties checks, and invoicing still waits
+     * for it. The acceptance lands in the same signature columns the
+     * signed-in OTP path writes (DF-007). */
+    const signedAt = new Date()
+    const patch: EstimatePatch = {
+      customerSignedAt: signedAt,
+      customerSignatureChannel: 'sms',
+      customerSignatureChallengeId: input.challengeId,
+      updatedBy: link.createdBy,
+    }
+
+    if (declinedLines.length > 0) {
+      /* The deselected lines, recorded the way a staff per-line decline is
+       * (`declined_jobs`), skipping any line already tracked as declined. */
+      const declinedIds = declinedLines.map((line) => line.id)
+      await recordDeclinedLines(
+        tx,
+        principal,
+        est,
+        link.createdBy,
+        declinedLines,
+        {
+          category: 'other',
+          notes: 'Deselected by the customer on the approval link.',
+          audit: 'customer_deselected_line',
+        },
+        meta,
+      )
+
+      /* Retire the declined lines from the estimate (soft delete — the row
+       * stays for the record, and `declined_jobs` carries the follow-up)
+       * and recompute the totals from what is left, by the same function
+       * the estimate editor and the invoice use. The staff approval is
+       * then judged against the accepted total, and the invoice's
+       * lines-vs-total check agrees with it. */
+      await repo.retireLines(tx, est.id, declinedIds, link.createdBy)
+      const kept = lines.filter((line) => !declinedIds.includes(line.id))
+      Object.assign(
+        patch,
+        computeInvoiceTotals(
+          kept.map((line) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas })),
+          est.discountHalalas,
+        ),
+      )
+      after.declinedLineIds = declinedIds
+    }
+
+    const updated = await repo.updateEstimate(tx, est.id, patch)
+    if (!updated) throw notFound('Estimate')
+    after = { ...after, status: updated.status, totalHalalas: updated.totalHalalas, customerSignedAt: signedAt.toISOString() }
+    /* No automatic move here: a link is only issued on an estimate the
+     * shop has not approved yet, and the shop's approval moves the version
+     * the link is bound to, so a link signature always comes first. The
+     * move to repair happens on the shop's approval (`estimates.ts`). */
+  } else if (input.action === 'reject') {
+    const updated = await repo.markEstimateRejected(tx, est.id, link.createdBy)
+    if (!updated) throw notFound('Estimate')
+
+    /* A whole-estimate rejection declines every live line, exactly like
+     * `POST /estimates/:id/reject`: one `declined_jobs` row per line under
+     * the customer's chosen reason code, skipping lines already tracked. */
+    await recordDeclinedLines(
+      tx,
+      principal,
+      est,
+      link.createdBy,
+      lines,
+      { category: input.reasonCategory!, notes: input.reason!, audit: 'customer_rejected_estimate' },
+      meta,
+    )
+
+    after = { status: updated.status, totalHalalas: est.totalHalalas }
+  } else {
+    /* `request_changes` keeps the estimate open (`sent`) so the advisor
+     * can revise; the evidence row records what was requested. */
+    after = before
+  }
+
+  /* GL-06: carry the customer's answer onto the inspection findings an
+   * advisor released onto these lines. `inspection_findings` denies the
+   * `external` scope outright (its `r_external`), and widening that for a
+   * token holder would open the table to every external principal. So the
+   * one UPDATE runs under a branch-scoped system context for the link's
+   * own org and branch — the hand-off `notify/events.ts` uses — and the
+   * context returns to the link principal straight after. The set it can
+   * touch is fixed by the server: released findings on this estimate's
+   * own lines, nothing the request names. */
+  if (input.action !== 'request_changes') {
+    const acceptedIds =
+      input.action === 'approve'
+        ? lines.filter((line) => !declinedLines.some((d) => d.id === line.id)).map((line) => line.id)
+        : []
+    const declinedIds = input.action === 'approve' ? declinedLines.map((line) => line.id) : lines.map((line) => line.id)
+    await applyTenantContext(tx, {
+      ...systemPrincipal(est.orgId, 'public-approval'),
+      branchId: link.branchId,
+      scope: 'branch',
+    })
+    await settleFindings(tx, { acceptedLineIds: acceptedIds, declinedLineIds: declinedIds })
+    await applyTenantContext(tx, principal)
+  }
+
+  await writeAudit(tx, {
+    actor: principal,
+    action: input.action === 'approve' ? 'approve' : input.action === 'reject' ? 'reject' : 'command',
+    entity: 'estimate',
+    entityId: est.id,
+    before,
+    after,
+    reason: input.reason ?? (input.action === 'approve' ? 'customer_link_signature' : null),
+    ...meta,
+  })
+
+  return {
+    action: input.action,
+    /* Named so a client cannot mistake the customer's acceptance for the
+     * shop's approval: on `approve` this is still `sent` (or whatever the
+     * estimate was), never `approved`. */
+    estimateStatus: after.status,
+    /* The total of what the customer accepted, after any deselection. */
+    totalHalalas: after.totalHalalas,
+    evidenceId: consumed.evidenceId,
+  }
+}
