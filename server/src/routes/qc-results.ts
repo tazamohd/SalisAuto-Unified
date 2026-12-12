@@ -22,7 +22,7 @@ import { hasPermission, requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
 import { collectionByKey } from '../registry'
 import { readOrgDecision } from '../services/org-decisions'
-import { loadJob } from './workshop'
+import { loadJob } from '../modules/workshop/workshop.service'
 
 /** The garage's QC checklist, or the standard six when it has not set one. */
 export async function readQcChecklist(tx: Tx, orgId: string): Promise<{ configured: boolean; items: readonly QcChecklistItem[] }> {

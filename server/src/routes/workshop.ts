@@ -2,35 +2,20 @@
  *
  *  The stepper in the UI is a convenience. The state machine is here, so a
  *  direct API call cannot skip a gate that the screen would have blocked.
+ *
+ *  The rules live in `modules/workshop/workshop.service.ts` and the queries in
+ *  `modules/workshop/workshop.repository.ts`; this file is the HTTP side.
  */
-import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
 import { z } from 'zod'
-import {
-  checkInPolicy,
-  jobAssignBody,
-  jobPriority,
-  jobService,
-  jobTransitionBody,
-  type CheckInPolicy,
-  type ExpectedSource,
-  type JobAssignBody,
-  type JobStage,
-} from '@salis/contract'
-import { checkCheckInPolicy, checkQcIndependence, checkStageTransition, mayCloseJobByHand } from '@salis/contract/rules'
-import { writeAudit } from '../audit/audit'
-import { appointments, inspectionFindings, inspectionMedia, jobCards, technicians } from '../db/schema'
-import { assertTransition, jobCode } from '../writers'
-import { withTenant, type Principal, type Tx } from '../db/tenant'
-import { orgTimeZone } from '../db/org-timezone'
-import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
+import { jobAssignBody, jobPriority, jobService, jobTransitionBody } from '@salis/contract'
+import { mayCloseJobByHand } from '@salis/contract/rules'
+import { withTenant } from '../db/tenant'
+import { badRequest, forbidden } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { hasPermission, requirePermission } from '../security/permissions'
-import { requireSodClear } from '../security/sod'
 import { presentRow, type RouteDeps } from './collections'
-import { readOrgDecision } from '../services/org-decisions'
 /* CC-02: the role gate and the duration advice live in their own module, so
  * this file gains two call sites rather than a block of new logic. */
 import { assertMayAssign, expectedDurationFor } from './expected-duration'
@@ -38,6 +23,8 @@ import { events } from '../notify/events'
 import { announceServiceMove } from '../notifications/service-moves'
 import { offerAssignment } from './job-assignment'
 import { STATUS_FOR_STAGE, checkJobStageGates, moveJobStage } from './stage-gates'
+import * as workshop from '../modules/workshop/workshop.service'
+import type { WorkshopFlow } from '../modules/workshop/workshop.service'
 
 function def() {
   const found = collectionByKey('jobs')
@@ -49,6 +36,16 @@ function def() {
  * the automatic moves write exactly what this route writes. Re-exported for
  * the tests that pin it here. */
 export { STATUS_FOR_STAGE }
+
+/** The parts of the workshop flow the service needs from other route files. */
+const workshopFlow: WorkshopFlow = {
+  statusForStage: STATUS_FOR_STAGE,
+  checkStageGates: checkJobStageGates,
+  moveStage: moveJobStage,
+  assertMayAssign,
+  expectedDurationFor,
+  offerAssignment,
+}
 
 export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.post('/jobs/:id/transition', async (request) => {
@@ -107,85 +104,20 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
     }
     const { id } = request.params as { id: string }
 
-    const moved = await withTenant(deps.db, principal, async (tx) => {
-      const before = await loadJob(tx, id, { forUpdate: true })
-      /* The P1-5 carve-out above is for completing check-in only. */
-      if (parsed.data.to === 'inspection' && before.stage !== 'checkin') {
-        requirePermission(principal, 'jobcards', 'e')
-      }
-      const failure = checkStageTransition(before.stage as JobStage, parsed.data.to)
-      if (failure) throw ruleViolated(failure.message, failure.field)
-      /* The board status is a projection of the stage; the stage check above
-       * already decided the move, so this only fires if the projection and
-       * `JOB_STATUS_TRANSITIONS` ever disagree (or the row carries a status the
-       * table does not know) — a backstop, never a second opinion. */
-      const nextStatus = STATUS_FOR_STAGE[parsed.data.to] ?? before.status
-      if (nextStatus !== before.status) assertTransition('jobStatus', before.status, nextStatus)
-
-      /* Passing QC is an approval action, and the technician who did the work
-       * may not be the one who passes it. Two checks, because they catch
-       * different things:
-       *
-       *  - the record check: the actor is the technician currently assigned;
-       *  - the trail check: the actor *performed* the repair, whoever is
-       *    assigned now. That is the control the SOD table actually declares —
-       *    four of its six pairs are held on both sides by one role, so no role
-       *    check can express any of them (F-004). A manager who moved the job
-       *    through repair and then signs off their own work passes the first
-       *    check and fails the second. */
-      if (parsed.data.to === 'delivery' && before.stage === 'qc') {
-        requirePermission(principal, 'jobcards', 'a')
-        /* F-015: `assigned_tech_id` holds a `technicians.id`, and the actor is
-         * a *user* id — comparing the two could never match, so this check was
-         * dead and only the audit-trail check below fired. The assignment is
-         * resolved through `technicians.user_id` before the comparison. */
-        const conflictFound = checkQcIndependence({
-          actorUserId: principal.userId,
-          performedByUserId: await assignedTechUserId(tx, before.assignedTechId),
-        })
-        if (conflictFound) throw forbidden(conflictFound.message)
-        await requireSodClear(deps.db, tx, principal, {
-          activity: 'Pass quality check',
-          entity: 'job_card',
-          entityId: before.id,
-          ...metaOf(request),
-        })
-      }
-
-      /* CC-09: completing check-in (`checkin → inspection`) honours the
-       * garage's check-in policy. The decision itself is the contract's pure
-       * `checkCheckInPolicy`, so the screen and this route cannot drift and
-       * the rule is tested without a database; everything here is the facts it
-       * judges. The screen blocks on the same two walkaround flags, but this
-       * is the gate a direct API call cannot skip.
-       *
-       * "Approved" for a late arrival means a principal holding `jobcards:a`
-       * completed the check-in: the transition's audit row already names them
-       * and carries the reason they typed, so the approval is on the record
-       * without a second queue to clear. */
-      if (parsed.data.to === 'inspection') {
-        const policy = await readCheckInPolicy(tx, principal.orgId)
-        const walkaround = await walkaroundState(tx, before.id)
-        const failure = checkCheckInPolicy(policy, {
-          ...walkaround,
-          minutesLate: policy.lateArrivalApproval ? minutesPastBookedArrival(before) : null,
-          actorMayApprove: hasPermission(principal, 'jobcards', 'a'),
-        })
-        if (failure) throw ruleViolated(failure.message, failure.field)
-      }
-
-      /* Workshop flow phase 2: the business gate on this edge — customer
-       * approval before repair, work stopped before QC, an issued invoice,
-       * payment and sign-off before closing. The garage's `workshop.gate*`
-       * decisions say which apply; unset means on. */
-      const gate = await checkJobStageGates(tx, principal.orgId, before, before.stage as JobStage, parsed.data.to)
-      if (gate) throw ruleViolated(gate.message, gate.field)
-
-      return moveJobStage(tx, principal, before, parsed.data.to, {
-        reason: parsed.data.reason ?? null,
-        meta: metaOf(request),
-      })
-    })
+    /* The checks that need the loaded card — the P1-5 carve-out is for
+     * completing check-in only, the QC approval, the check-in policy and the
+     * stage gates — are made by the service, under the row lock. */
+    const moved = await withTenant(deps.db, principal, (tx) =>
+      workshop.transitionJob(
+        deps.db,
+        tx,
+        principal,
+        id,
+        { to: parsed.data.to, reason: parsed.data.reason },
+        workshopFlow,
+        metaOf(request),
+      ),
+    )
 
     /* QC passed: the job is ready to go back to its owner. Filed after the
      * commit, so a notification fault cannot undo the transition. */
@@ -238,53 +170,10 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
     }
     const { id } = request.params as { id: string }
 
-    return withTenant(deps.db, principal, async (tx) => {
-      /* CC-02: the per-garage role gate, before anything is read or written. */
-      await assertMayAssign(tx, principal)
-      const before = await loadJob(tx, id)
-      /* The technician is looked up under the caller's own RLS context, so a
-       * job cannot be assigned to someone in another organization by id. */
-      const [tech] = await tx
-        .select()
-        .from(technicians)
-        .where(and(eq(technicians.id, parsed.data.techId), isNull(technicians.deletedAt)))
-        .limit(1)
-      if (!tech) throw notFound('Technician')
-
-      const expectedPatch = await resolveAssignedExpected(tx, principal, before, parsed.data)
-
-      const [after] = await tx
-        .update(jobCards)
-        .set({ assignedTechId: tech.id, updatedBy: principal.userId, ...expectedPatch })
-        .where(and(eq(jobCards.id, before.id), eq(jobCards.version, before.version)))
-        .returning()
-      if (!after) throw conflict('This job changed since you loaded it.')
-
-      /* CC-03: assigning is an *offer* the technician answers — accepted,
-       * rejected (back to the pool) or change_requested. Filed in this
-       * transaction, so an offer cannot exist for an assignment that did not
-       * commit; the outgoing offer is superseded, never deleted. */
-      await offerAssignment(tx, principal, after, tech)
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'assign',
-        entity: 'job_card',
-        entityId: after.id,
-        before: {
-          assignedTechId: before.assignedTechId,
-          expectedMinutes: before.expectedMinutes,
-          expectedSource: before.expectedSource,
-        },
-        after: {
-          assignedTechId: after.assignedTechId,
-          expectedMinutes: after.expectedMinutes,
-          expectedSource: after.expectedSource,
-        },
-        ...metaOf(request),
-      })
-      return presentRow(def(), principal, after as Record<string, unknown>)
-    })
+    const after = await withTenant(deps.db, principal, (tx) =>
+      workshop.assignJob(tx, principal, id, parsed.data, workshopFlow, metaOf(request)),
+    )
+    return presentRow(def(), principal, after as Record<string, unknown>)
   })
 
   /** `GET /workshop/check-in-policy` — the effective per-garage check-in
@@ -297,7 +186,7 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
     }
     requirePermission(principal, 'jobcards', 'v')
 
-    return withTenant(deps.db, principal, async (tx) => readCheckInPolicy(tx, principal.orgId))
+    return withTenant(deps.db, principal, (tx) => workshop.readCheckInPolicy(tx, principal.orgId))
   })
 
   /** `POST /appointments/:id/job-card` — the third of the joins DF-007 names.
@@ -343,105 +232,10 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
     }
     const { id } = request.params as { id: string }
 
-    const created = await withTenant(deps.db, principal, async (tx) => {
-      const [appointment] = await tx
-        .select()
-        .from(appointments)
-        .where(and(eq(appointments.id, id), isNull(appointments.deletedAt)))
-        .limit(1)
-        .for('update')
-      if (!appointment) throw notFound('Appointment')
-
-      if (appointment.status === 'cancelled' || appointment.status === 'no-show') {
-        throw ruleViolated(
-          `A ${appointment.status} appointment was not kept, so no job card can be opened from it.`,
-          'status',
-        )
-      }
-
-      const [existing] = await tx
-        .select({ code: jobCards.code })
-        .from(jobCards)
-        .where(and(eq(jobCards.appointmentId, appointment.id), isNull(jobCards.deletedAt)))
-        .limit(1)
-      if (existing) {
-        throw conflict(`This appointment already opened job card ${existing.code}.`)
-      }
-
-      const jobId = ulid()
-      const [job] = await tx
-        .insert(jobCards)
-        .values({
-          id: jobId,
-          orgId: principal.orgId,
-          branchId: appointment.branchId ?? principal.branchId,
-          code: jobCode(),
-          appointmentId: appointment.id,
-          /* The booked instant, in this organization's own zone, so the
-           * late-arrival rule reads it off the card rather than back out of
-           * `appointments` through whatever row scope the caller happens to
-           * hold (0120). */
-          bookedStartAt: sql`(${appointment.scheduledDate}::timestamp + make_interval(mins => ${appointment.startMinute})) at time zone ${await orgTimeZone(tx, principal.orgId)}`,
-          customerId: appointment.customerId,
-          customerName: appointment.customerName,
-          vehicleId: appointment.vehicleId,
-          vehicleLabel: appointment.vehicleLabel,
-          /* The label's parts (0052) ride along; the odometer does not — it is
-           * read off the dash at check-in, not promised at booking. */
-          vehicleBrand: appointment.vehicleBrand,
-          vehicleSeries: appointment.vehicleSeries,
-          vehicleModel: appointment.vehicleModel,
-          vehicleYear: appointment.vehicleYear,
-          service: parsed.data.service,
-          /* The start of the stage machine, always. */
-          status: 'pending',
-          stage: 'checkin',
-          priority: parsed.data.priority ?? 'medium',
-          /* The booked technician carries over when there was one. */
-          assignedTechId: appointment.technicianId,
-          /* The appointment's own words, kept where a technician will read
-           * them, since they cannot be mapped into `service`. */
-          complaint: parsed.data.complaint ?? appointment.serviceLabel,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        })
-        .returning()
-      if (!job) throw notFound('Job card')
-
-      /* The booking is done; the work is now the job card's to track. The
-       * refusals above keep their own words (a not-kept booking, a second job
-       * card); the table is the backstop for any other state. Same-state is
-       * allowed, so a booking already marked completed without a job card
-       * (before this route was the only way in) can still open one. */
-      assertTransition('appointment', appointment.status, 'completed')
-      const [closed] = await tx
-        .update(appointments)
-        .set({ status: 'completed', updatedBy: principal.userId })
-        .where(and(eq(appointments.id, appointment.id), eq(appointments.version, appointment.version)))
-        .returning({ status: appointments.status })
-      if (!closed) throw conflict('This appointment changed since you loaded it.')
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'create',
-        entity: 'job_card',
-        entityId: jobId,
-        after: job,
-        reason: `opened from appointment ${appointment.plate} ${appointment.timeLabel}`,
-        ...metaOf(request),
-      })
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'transition',
-        entity: 'appointment',
-        entityId: appointment.id,
-        before: { status: appointment.status, jobCardId: null },
-        after: { status: closed.status, jobCardId: jobId, jobCardCode: job.code },
-        reason: 'kept — job card opened',
-        ...metaOf(request),
-      })
-      return presentRow(def(), principal, job as Record<string, unknown>)
-    })
+    const job = await withTenant(deps.db, principal, (tx) =>
+      workshop.openJobCardFromAppointment(tx, principal, id, parsed.data, metaOf(request)),
+    )
+    const created = presentRow(def(), principal, job as Record<string, unknown>)
 
     reply.code(201)
     return created
@@ -457,160 +251,3 @@ const appointmentJobCardBody = z.object({
   priority: jobPriority.optional(),
   complaint: z.string().max(4000).optional(),
 })
-
-type JobRow = typeof jobCards.$inferSelect
-
-/** The user behind a technician assignment, or null when the job is
- *  unassigned or the technician row carries no user mapping. Looked up under
- *  the caller's RLS context, like everything else in this file. */
-async function assignedTechUserId(tx: Tx, assignedTechId: string | null): Promise<string | null> {
-  if (!assignedTechId) return null
-  const [tech] = await tx
-    .select({ userId: technicians.userId })
-    .from(technicians)
-    .where(and(eq(technicians.id, assignedTechId), isNull(technicians.deletedAt)))
-    .limit(1)
-  return tech?.userId ?? null
-}
-
-/** The garage's effective check-in policy (CC-09). Every flag is a
- *  `workshop.*` org decision with no default, so an unset key is "off" — a
- *  garage that was never asked the question is not held to the answer. Read by
- *  `GET /workshop/check-in-policy` for the screen and by the
- *  `checkin → inspection` transition for the gate, from this one place so the
- *  two cannot disagree. */
-async function readCheckInPolicy(tx: Tx, orgId: string): Promise<CheckInPolicy> {
-  const [requirePhoto, conditionLog, addOnSuggestions, lateArrivalApproval] = await Promise.all([
-    readOrgDecision(tx, orgId, 'workshop.checkInRequirePhoto'),
-    readOrgDecision(tx, orgId, 'workshop.checkInConditionLog'),
-    readOrgDecision(tx, orgId, 'workshop.checkInAddOnSuggestions'),
-    readOrgDecision(tx, orgId, 'workshop.checkInLateArrivalApproval'),
-  ])
-  return checkInPolicy.parse({
-    requirePhoto: requirePhoto ?? false,
-    conditionLog: conditionLog ?? false,
-    addOnSuggestions: addOnSuggestions ?? false,
-    lateArrivalApproval: lateArrivalApproval ?? false,
-  })
-}
-
-/** The check-in walkaround as recorded so far: whether the exterior-condition
- *  record exists at all, and how many photos hang off it. The check-in screen
- *  records the walkaround as an `inspection_findings` row (category
- *  `Walkaround`) and uploads each capture into it, so the condition log is the
- *  finding and the mandatory photo is its media — two policy flags over one
- *  record, counted across every walkaround finding on the job rather than
- *  whichever one came back first. */
-async function walkaroundState(
-  tx: Tx,
-  jobCardId: string,
-): Promise<{ conditionLogged: boolean; walkaroundPhotos: number }> {
-  const [row] = await tx
-    .select({
-      findings: sql<string>`count(distinct ${inspectionFindings.id})`,
-      photos: sql<string>`count(${inspectionMedia.id})`,
-    })
-    .from(inspectionFindings)
-    .leftJoin(
-      inspectionMedia,
-      and(
-        eq(inspectionMedia.findingId, inspectionFindings.id),
-        eq(inspectionMedia.jobCardId, inspectionFindings.jobCardId),
-        isNull(inspectionMedia.deletedAt),
-      ),
-    )
-    .where(
-      and(
-        eq(inspectionFindings.jobCardId, jobCardId),
-        eq(inspectionFindings.category, 'Walkaround'),
-        isNull(inspectionFindings.deletedAt),
-      ),
-    )
-  return {
-    conditionLogged: Number(row?.findings ?? 0) > 0,
-    walkaroundPhotos: Number(row?.photos ?? 0),
-  }
-}
-
-/** How many minutes past its booked start the vehicle is being checked in, or
- *  null when there is no booking to be late for — a walk-in job card, or one
- *  opened before 0120 whose appointment was deleted before the backfill ran.
- *  `checkCheckInPolicy` reads null as "not late", which is the honest answer
- *  when no slot was promised.
- *
- *  Both sides come off the job card, which is the point. This used to read
- *  `appointments` through the caller's own transaction, and that table carries
- *  `r_own`: under `own`/`assigned` scope a booking is visible only to the
- *  technician booked on it or the row's creator. A technician completing a
- *  check-in therefore found no row, got null, and the rule allowed the
- *  transition — switching the control off for precisely the principal
- *  `actorMayApprove: false` exists to stop, while the screen went on showing
- *  it. `job_cards.booked_start_at` carries the instant instead, governed by the
- *  card's own policy. See 0120.
- *
- *  No time zone at this point: the zone was applied once when the instant was
- *  stored, so lateness is a subtraction. Measured at the moment check-in
- *  completes, which is the moment the policy asks about. */
-function minutesPastBookedArrival(job: { bookedStartAt: Date | string | null }): number | null {
-  if (job.bookedStartAt === null) return null
-  return (Date.now() - new Date(job.bookedStartAt).getTime()) / 60_000
-}
-
-/** CC-02: what the assign route writes to the three `expected_*` columns.
- *
- *  Four cases, and only the first two write anything:
- *
- *   1. the caller sent a duration and its source — recorded as sent, with the
- *      setter and the server's clock stamped beside it;
- *   2. the card has no duration yet, the garage switched auto-fill on (D-095)
- *      and its own history has a median — recorded as `suggested`;
- *   3. the card already carries a duration — left alone. A reassignment is not
- *      a re-estimate, and silently moving the number the work will be measured
- *      against is how an efficiency figure becomes unfalsifiable;
- *   4. nothing to go on — left null, and the KPI is withheld for that job.
- *
- *  The source is what the setter *declares* about where the number came from.
- *  It is not re-derived: a garage may legitimately type the standard time by
- *  hand after reading it off the screen, and refusing `manual` for a number
- *  that happens to equal the standard would be refusing the truth. */
-async function resolveAssignedExpected(
-  tx: Tx,
-  principal: Principal,
-  before: JobRow,
-  body: JobAssignBody,
-): Promise<Record<string, unknown>> {
-  /* `now()`, not the application's clock: `expected_set_at` is the provenance
-   * of a figure someone is accountable for, and 0039 and 0094 both put every
-   * such stamp on the database's clock so two app servers cannot disagree. */
-  const stamp = (minutes: number, source: ExpectedSource) => ({
-    expectedMinutes: minutes,
-    expectedSource: source,
-    expectedSetBy: principal.userId,
-    expectedSetAt: sql`now()`,
-  })
-
-  if (body.expected) return stamp(body.expected.minutes, body.expected.source)
-  if (before.expectedMinutes !== null) return {}
-
-  const advice = await expectedDurationFor(tx, principal, before.service)
-  if (advice.autoFill === true && advice.suggestedMinutes !== null) {
-    return stamp(advice.suggestedMinutes, 'suggested')
-  }
-  return {}
-}
-
-export async function loadJob(
-  tx: Tx,
-  ref: string,
-  options: { forUpdate?: boolean } = {},
-): Promise<JobRow> {
-  const base = tx
-    .select()
-    .from(jobCards)
-    .where(and(isNull(jobCards.deletedAt), sql`(${jobCards.id} = ${ref} or ${jobCards.code} = ${ref})`))
-    .limit(1)
-  const rows = options.forUpdate ? await base.for('update') : await base
-  const row = rows[0]
-  if (!row) throw notFound('Job card')
-  return row
-}

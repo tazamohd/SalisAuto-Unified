@@ -75,7 +75,7 @@ import { assignmentEvents } from '../notify/events'
 import { requirePermission } from '../security/permissions'
 import { assertTransition } from '../writers'
 import { type RouteDeps } from './collections'
-import { loadJob } from './workshop'
+import { loadJob } from '../modules/workshop/workshop.service'
 
 const ENTITY = 'job_assignment_offer'
 
