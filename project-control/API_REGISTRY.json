@@ -41740,7 +41740,6 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "parts-catalog.PARTS_CATALOG_PROVIDER_KEY",
         "parts-catalog.PartsCatalogLookupList"
       ],
       "capability": "CAP-INVENTORY",
@@ -41782,6 +41781,7 @@
         "parts-catalog.PARTS_CATALOG_PROVIDER_KEY",
         "parts-catalog.PartsCatalogArticle",
         "parts-catalog.PartsCatalogLookupKind",
+        "parts-catalog.PartsCatalogSearchQuery",
         "parts-catalog.PartsCatalogSearchResult",
         "parts-catalog.PartsCatalogSearchType",
         "parts-catalog.PartsCatalogSource",
@@ -41864,13 +41864,13 @@
       "contracts": [
         "integration-center.IntegrationStatusValue",
         "integration-center.integrationStatus",
-        "jobCard.vehicleYear",
         "parts-catalog.PARTS_CATALOG_PROVIDER_KEY",
         "parts-catalog.PartsCatalogArticle",
         "parts-catalog.PartsCatalogLookupKind",
         "parts-catalog.PartsCatalogSearchResult",
         "parts-catalog.PartsCatalogSearchType",
         "parts-catalog.PartsCatalogSource",
+        "parts-catalog.PartsCatalogVehicleQuery",
         "parts-catalog.PartsCatalogVehicleRef",
         "parts-catalog.PartsCatalogVehicleResult",
         "parts-catalog.normalizePartNumber",
@@ -43757,6 +43757,7 @@
       "validates": true,
       "contracts": [
         "parts-catalog.PARTS_CATALOG_PROVIDER_KEY",
+        "parts-catalog.PartCatalogReferenceInput",
         "parts-catalog.PartCatalogReferenceRow",
         "parts-catalog.PartsCatalogArticle",
         "parts-catalog.normalizePartNumber",
