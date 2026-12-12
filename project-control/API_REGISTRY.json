@@ -52747,8 +52747,10 @@
       "validates": true,
       "contracts": [
         "retention.DATA_CLASSES",
+        "retention.DataClass",
         "retention.RetentionAction",
         "retention.RetentionPolicyRow",
+        "retention.RetentionPolicyUpsert",
         "retention.RetentionPolicyView",
         "retention.dataClassOf",
         "retention.retentionPolicyActive",
