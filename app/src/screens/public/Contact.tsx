@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type FormEvent } from 'react'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { API_URL } from '@/data/repository'
+import { PUBLIC_LEADS_LIVE, submitPublicLead } from '@/data/public-leads'
 import { useT } from '@/providers/PreferencesProvider'
 import { Textarea } from '@/components/ui/Textarea'
 import { cn } from '@/lib/cn'
@@ -22,9 +22,10 @@ import {
  *  Form on the start side, contact channels on the end side. The form validates
  *  for real, then submits to `POST /public/leads` — the one public write in the
  *  product (F-025): unauthenticated, rate-limited, landing in a single
- *  server-configured org. It is called directly with `fetch` and no token,
- *  mirroring the auth screens' transport but without the Authorization header,
- *  because this is the only surface a signed-out visitor writes from.
+ *  server-configured org. It goes through `submitPublicLead`
+ *  (`data/public-leads.ts`), the one function every public lead form shares:
+ *  an anonymous call with no token, because this is the only surface a
+ *  signed-out visitor writes from.
  *
  *  Two honest outcomes flank the success path:
  *  - **Fixture build** (`VITE_API_URL` unset): there is no server to accept the
@@ -44,7 +45,7 @@ import {
  *  the form is on screen, and thumb-sized call and email links below it. */
 
 /** The fixture build ships no backend; a set `VITE_API_URL` is the live API. */
-const LIVE = API_URL !== ''
+const LIVE = PUBLIC_LEADS_LIVE
 
 type Status = 'idle' | 'sending' | 'sent' | 'unavailable' | 'error'
 interface Channel {
@@ -161,47 +162,37 @@ export function PublicContact() {
     }
 
     setStatus('sending')
-    try {
-      const response = await fetch(`${API_URL.replace(/\/$/, '')}/public/leads`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify({
-          name: values.name.trim(),
-          email: values.email.trim(),
-          message: values.message.trim(),
-          source: 'Website',
-        }),
-      })
+    const result = await submitPublicLead({
+      name: values.name.trim(),
+      email: values.email.trim(),
+      message: values.message.trim(),
+      source: 'Website',
+    })
 
-      // 202 Accepted `{status:'accepted'}` — a bare acknowledgement, nothing to
-      // read back. Clear the form so a second submit is a deliberate act.
-      if (response.status === 202) {
-        setValues({ name: '', email: '', message: '' })
-        setStatus('sent')
-        return
-      }
+    // 202 Accepted — a bare acknowledgement, nothing to read back. Clear the
+    // form so a second submit is a deliberate act.
+    if (result.ok) {
+      setValues({ name: '', email: '', message: '' })
+      setStatus('sent')
+      return
+    }
 
-      if (response.status === 429) {
-        // The rate-limit plugin answers with its own envelope, not the API's,
-        // so map the status rather than trusting a `error.message` shape here.
-        setErrorMessage(
-          t('Too many messages from this address. Please wait a minute and try again.')
-        )
-      } else {
-        const body = (await response.json().catch(() => null)) as {
-          error?: { message?: string }
-        } | null
-        setErrorMessage(
-          body?.error?.message ?? t('We could not send your message. Please try again.')
-        )
-      }
-      setStatus('error')
-    } catch {
+    if (result.reason === 'unreachable') {
       setErrorMessage(
         t('We could not reach the server. Please try again, or contact us directly.')
       )
-      setStatus('error')
+    } else if (result.reason === 'rate_limited') {
+      // The rate-limit plugin answers with its own envelope, not the API's,
+      // so the status is mapped rather than its `error.message` trusted.
+      setErrorMessage(
+        t('Too many messages from this address. Please wait a minute and try again.')
+      )
+    } else {
+      setErrorMessage(
+        result.message ?? t('We could not send your message. Please try again.')
+      )
     }
+    setStatus('error')
   }
 
   const field = (

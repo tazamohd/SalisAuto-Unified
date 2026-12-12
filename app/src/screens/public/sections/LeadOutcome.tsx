@@ -1,5 +1,5 @@
 import { Icon } from '@/components/ui/Icon'
-import { API_URL } from '@/data/repository'
+import { PUBLIC_LEADS_LIVE, submitPublicLead, type PublicLead } from '@/data/public-leads'
 import { useT } from '@/providers/PreferencesProvider'
 
 /** What happens after a public lead form is submitted, shared by the demo
@@ -24,34 +24,19 @@ import { useT } from '@/providers/PreferencesProvider'
 export type LeadStatus = 'idle' | 'sending' | 'sent' | 'unavailable' | 'error'
 
 /** The fixture build ships no backend; a set `VITE_API_URL` is the live API. */
-export const LEADS_LIVE = API_URL !== ''
+export const LEADS_LIVE = PUBLIC_LEADS_LIVE
 
-export interface LeadPayload {
-  name: string
-  email: string
-  phone?: string
-  message: string
-  /** Which form it came from — "Book a Demo", "Request Demo". */
-  source: string
-}
+export type LeadPayload = PublicLead
 
 export type LeadResult = { ok: true } | { ok: false; message: string | null; transport?: boolean }
 
-/** `POST /public/leads` — the one public write (F-025). No token. */
+/** `POST /public/leads` — the one public write (F-025), through the shared
+ *  `submitPublicLead`. No token. */
 export async function submitLead(payload: LeadPayload): Promise<LeadResult> {
-  try {
-    const response = await fetch(`${API_URL.replace(/\/$/, '')}/public/leads`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify(payload),
-    })
-    if (response.status === 202) return { ok: true }
-    if (response.status === 429) return { ok: false, message: null }
-    const body = (await response.json().catch(() => null)) as { error?: { message?: string } } | null
-    return { ok: false, message: body?.error?.message ?? null }
-  } catch {
-    return { ok: false, message: null, transport: true }
-  }
+  const result = await submitPublicLead(payload)
+  if (result.ok) return { ok: true }
+  if (result.reason === 'unreachable') return { ok: false, message: null, transport: true }
+  return { ok: false, message: result.message }
 }
 
 export function LeadOutcome({

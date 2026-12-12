@@ -14,9 +14,10 @@ export const AUTH_ENDPOINT_CALLS = [
   [/\/auth\/verify-otp/, 'auth/verify-otp'],
   [/\/auth\/request-otp/, 'auth/request-otp'],
   /* The website's lead forms (Book Demo, Contact, Request Demo) submit to the
-   * public, rate-limited `POST /public/leads`; reading them as content-only
-   * hid a real write behind the CONTENT_ONLY label. */
-  [/\/public\/leads/, 'public/leads'],
+   * public, rate-limited `POST /public/leads` through the one shared
+   * `submitPublicLead()` (`data/public-leads.ts`); reading them as
+   * content-only hid a real write behind the CONTENT_ONLY label. */
+  [/\/public\/leads|\bsubmitPublicLead\(/, 'public/leads'],
   /* Biometric Setup enrols a passkey through `lib/passkeyEnrolment.ts`
    * (`POST /auth/biometric/enrol` + `/enrol/verify`). */
   [/\benrolPasskey\(/, 'auth/biometric/enrol'],
