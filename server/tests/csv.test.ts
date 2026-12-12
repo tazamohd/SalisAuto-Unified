@@ -12,8 +12,10 @@ import {
   coerceCell,
   containsPanLikeDigits,
   cardDataKeysIn,
+  groupCannedJobImportRows,
   parseCsv,
   validateImportRow,
+  type CannedJobImportRow,
 } from '@salis/contract'
 
 describe('parseCsv', () => {
@@ -123,6 +125,66 @@ describe('import row validation', () => {
     expect(negative.errors[0]?.column).toBe('priceHalalas')
     const decimal = validateImportRow(parts, ['name', 'sku', 'priceHalalas'], ['Filter', 'F-1', '18.40'], 2)
     expect(decimal.errors[0]?.message).toContain('halalas')
+  })
+})
+
+describe('service-package rows', () => {
+  const spec = IMPORT_SPECS['canned-jobs']
+  const headers = ['name', 'category', 'service', 'standardMinutes', 'lineDescription', 'lineKind', 'qty', 'unitPriceHalalas']
+  const read = (rows: string[][]) =>
+    rows.map((cells, index) => {
+      const judged = validateImportRow(spec, headers, cells, index + 2)
+      if (!judged.input) throw new Error(JSON.stringify(judged.errors))
+      return { line: index + 2, row: judged.input as CannedJobImportRow }
+    })
+
+  it('reads a fee as hours at an hourly rate, labour unless the row says otherwise', () => {
+    const row = validateImportRow(spec, headers, ['Oil change', '', '', '', 'Labour', '', '0.5', '12000'], 2)
+    expect(row.input).toMatchObject({ lineKind: 'labour', qty: 0.5, unitPriceHalalas: 12000 })
+    const bad = validateImportRow(spec, headers, ['Oil change', '', 'valet', '', 'Labour', 'fee', '0', '120.5'], 3)
+    expect(bad.errors.map((e) => e.column)).toEqual(['unitPriceHalalas'])
+    const enums = validateImportRow(spec, headers, ['Oil change', '', 'valet', '', '', 'fee', '0', '12000'], 4)
+    expect(enums.errors.map((e) => e.column).sort()).toEqual(['lineDescription', 'lineKind', 'qty', 'service'])
+  })
+
+  it('groups the rows of one name into one package, in file order', () => {
+    const { groups, errors } = groupCannedJobImportRows(
+      read([
+        ['Major', 'Maintenance', 'maintenance', '90', 'Labour A', '', '3', '12000'],
+        ['Scan', '', '', '', 'Labour scan', '', '0.75', '20000'],
+        ['Major', '', '', '', 'Filter', 'part', '1', '4500'],
+        ['Major', 'Maintenance', '', '', 'Labour B', '', '1', '15000'],
+      ]),
+    )
+    expect(errors).toEqual([])
+    expect(groups.map((g) => [g.line, g.input.name, g.input.lines.length])).toEqual([
+      [2, 'Major', 3],
+      [3, 'Scan', 1],
+    ])
+    expect(groups[0]?.input).toMatchObject({ category: 'Maintenance', service: 'maintenance', standardMinutes: 90 })
+    expect(groups[0]?.input.lines.map((l) => l.kind)).toEqual(['labour', 'part', 'labour'])
+  })
+
+  it('refuses a later row that contradicts the package, and a standard time with no service', () => {
+    const { groups, errors } = groupCannedJobImportRows(
+      read([
+        ['Brakes', 'Brakes', '', '', 'Pads', '', '1', '15000'],
+        ['Brakes', 'Tyres', '', '', 'Discs', '', '1', '15000'],
+        ['Timed', '', '', '45', 'Labour', '', '1', '10000'],
+      ]),
+    )
+    expect(groups).toEqual([])
+    expect(errors).toEqual([
+      { line: 3, column: 'category', message: 'differs from line 2 for the same service ("Brakes")' },
+      expect.objectContaining({ line: 4, column: 'service' }),
+    ])
+  })
+
+  it('reports a package with more lines than a canned job may carry on its first row', () => {
+    const many = Array.from({ length: 51 }, (_, i) => ['Huge', '', '', '', `Line ${i}`, '', '1', '100'])
+    const { groups, errors } = groupCannedJobImportRows(read(many))
+    expect(groups).toEqual([])
+    expect(errors).toEqual([expect.objectContaining({ line: 2, column: null })])
   })
 })
 
