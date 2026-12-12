@@ -12,7 +12,7 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-12-12
 
 ## Purpose and scope
 
@@ -160,6 +160,10 @@ stateDiagram-v2
   received --> closed
 ```
 
+### `partWarrantyStatus` (partWarranty)
+
+**State set only** — states: `pending`, `fitted`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -186,6 +190,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **4 of 39 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **1 lifecycle (`partWarrantyStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **2 of 4 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence

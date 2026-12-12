@@ -36022,7 +36022,9 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "partWarranty.partWarrantyCreate"
+        "partWarranty.PartWarrantyCreate",
+        "partWarranty.partWarrantyCreate",
+        "warranty.WarrantyRow"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -40949,6 +40951,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "partWarranty.PartWarrantyClaimCreate",
         "partWarranty.partWarrantyClaimCreate"
       ],
       "capability": "CAP-PROCUREMENT",
@@ -40983,9 +40986,9 @@
       "validates": false,
       "contracts": [
         "partWarranty.PART_PHOTO_PURPOSE",
-        "partWarranty.PART_WARRANTY_PHOTOS_FLAG",
         "partWarranty.PartPhotoKind",
-        "partWarranty.missingPartPhotos"
+        "partWarranty.missingPartPhotos",
+        "warranty.WarrantyRow"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -41059,7 +41062,9 @@
       "validates": true,
       "contracts": [
         "partWarranty.PART_PHOTO_PURPOSE",
-        "partWarranty.partPhotoKind"
+        "partWarranty.PartPhotoKind",
+        "partWarranty.partPhotoKind",
+        "warranty.WarrantyRow"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -41261,6 +41266,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "partWarranty.PartWarrantyClaimTransition",
         "partWarranty.partWarrantyClaimTransition"
       ],
       "capability": "CAP-PROCUREMENT",
@@ -41334,9 +41340,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "partWarranty.PART_WARRANTY_PHOTOS_FLAG"
-      ],
+      "contracts": [],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS"
@@ -41372,6 +41376,7 @@
       "validates": false,
       "contracts": [
         "partWarranty.PART_WARRANTY_PHOTOS_FLAG",
+        "partWarranty.PartWarrantySettings",
         "partWarranty.partWarrantySettings"
       ],
       "capability": "CAP-PLATFORM",

@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-04
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-12
 
 ## Purpose and scope
 
@@ -534,10 +534,6 @@ stateDiagram-v2
 
 **State set only** — states: `issued`, `used`. No transition table is declared; legal moves are whatever the route handlers check.
 
-### `partWarrantyStatus` (partWarranty)
-
-**State set only** — states: `pending`, `fitted`. No transition table is declared; legal moves are whatever the route handlers check.
-
 ### `discountCodeStatus` (promotion)
 
 **State set only** — states: `active`, `paused`. No transition table is declared; legal moves are whatever the route handlers check.
@@ -619,7 +615,7 @@ stateDiagram-v2
 
 - **1 of 51 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **33 of 281 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **8 lifecycles (`reminderStatus`, `gatePassStatus`, `partWarrantyStatus`, `discountCodeStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **7 lifecycles (`reminderStatus`, `gatePassStatus`, `discountCodeStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **10 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
