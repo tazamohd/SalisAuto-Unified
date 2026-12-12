@@ -11085,6 +11085,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "appointment.AppointmentRow",
         "appointment.timeLabel",
         "crm-loyalty.appointmentStartsAt"
       ],
@@ -11892,6 +11893,8 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "appointment.AppointmentRow",
+        "crm-loyalty.ReminderCreate",
         "crm-loyalty.appointmentStartsAt",
         "crm-loyalty.reminderCreate",
         "crm-loyalty.reminderSendAt"
