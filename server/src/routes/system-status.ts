@@ -20,7 +20,7 @@ import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
 import { forbidden } from '../http/errors'
 import { principalOf } from '../http/context'
-import * as systemStatus from '../modules/system-status/system-status.service'
+import * as statusService from '../modules/system-status/system-status.service'
 import { requirePermission } from '../security/permissions'
 
 function requireStaff(principal: Principal): void {
@@ -37,16 +37,16 @@ export function registerSystemStatusRoutes(app: FastifyInstance, deps: { db: Dat
 
     let ready = true
     try {
-      await systemStatus.probeDatabase(deps.db)
+      await statusService.probeDatabase(deps.db)
     } catch (error) {
       app.log.error({ err: error }, 'system status: database probe failed')
       ready = false
     }
 
     /* A failed probe answers without opening the tenant transaction; the why
-     * is at `systemStatus.unreadStatus`. */
-    if (!ready) return systemStatus.unreadStatus()
+     * is at `statusService.unreadStatus`. */
+    if (!ready) return statusService.unreadStatus()
 
-    return withTenant(deps.db, principal, (tx) => systemStatus.readStatus(tx, principal))
+    return withTenant(deps.db, principal, (tx) => statusService.readStatus(tx, principal))
   })
 }
