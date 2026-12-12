@@ -8631,6 +8631,7 @@
         "account.accountCode",
         "year-end.RETAINED_EARNINGS_CODE",
         "year-end.YEAR_END_CLOSE_SOURCE",
+        "year-end.YearEndCloseCreate",
         "year-end.yearEndCloseCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -8665,8 +8666,7 @@
       "validates": false,
       "contracts": [
         "account.accountCode",
-        "year-end.RETAINED_EARNINGS_CODE",
-        "year-end.YEAR_END_CLOSE_SOURCE"
+        "year-end.RETAINED_EARNINGS_CODE"
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
