@@ -28406,7 +28406,9 @@
       "audited": true,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "estimate.EstimateRow"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
@@ -28475,6 +28477,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "estimate.EstimateRow",
         "estimate.estimateStatus"
       ],
       "capability": "CAP-WORKSHOP",
