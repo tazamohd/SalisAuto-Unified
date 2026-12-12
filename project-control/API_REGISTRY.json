@@ -35947,7 +35947,9 @@
       "validates": false,
       "contracts": [
         "deliverySignoff.DELIVERY_SIGNATURE_MAX_BYTES",
-        "deliverySignoff.DELIVERY_SIGNATURE_MIME_TYPE"
+        "deliverySignoff.DELIVERY_SIGNATURE_MIME_TYPE",
+        "jobCard.JobStage",
+        "jobCard.JobWorkLine"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
