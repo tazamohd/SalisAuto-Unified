@@ -10,22 +10,21 @@
  *
  *  Everything else about the row (the checklist, the odometer reading) is
  *  filled in afterwards through the generic collection's `PATCH`, once the
- *  advisor has actually walked the hand-off. */
-import { and, eq, isNull } from 'drizzle-orm'
+ *  advisor has actually walked the hand-off.
+ *
+ *  The rules live in `modules/delivery/delivery.service.ts` and the queries in
+ *  its repository; this file parses, checks the grant and presents. */
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
 import { DELIVERY_SIGNATURE_MAX_BYTES, DELIVERY_SIGNATURE_MIME_TYPE } from '@salis/contract'
-import { writeAudit } from '../audit/audit'
-import { deliverySignoffs } from '../db/schema'
 import { withTenant } from '../db/tenant'
-import { badRequest, conflict, notFound } from '../http/errors'
+import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { autoAdvanceJob } from '../modules/stage-gates/stage-gates.service'
 import { collectionByKey } from '../registry'
-import { findOne } from '../query'
 import { requirePermission } from '../security/permissions'
 import type { MediaStore } from '../storage/media'
 import { presentRow, type RouteDeps } from './collections'
+import * as delivery from '../modules/delivery/delivery.service'
 
 export interface DeliveryRouteDeps extends RouteDeps {
   mediaStore: MediaStore
@@ -34,12 +33,6 @@ export interface DeliveryRouteDeps extends RouteDeps {
 function signoffsDef() {
   const found = collectionByKey('deliverySignoffs')
   if (!found) throw new Error('collection "deliverySignoffs" is not registered')
-  return found
-}
-
-function jobsDef() {
-  const found = collectionByKey('jobs')
-  if (!found) throw new Error('collection "jobs" is not registered')
   return found
 }
 
@@ -64,58 +57,16 @@ export function registerDeliveryRoutes(app: FastifyInstance, deps: DeliveryRoute
     }
 
     const created = await withTenant(deps.db, principal, async (tx) => {
-      /* Under the caller's own RLS: a job card not visible to them (wrong
-       * tenant, wrong branch) 404s here rather than at the insert's foreign
-       * key. */
-      const job = await findOne(tx, jobsDef(), jobCardIdParam)
-      const jobCardId = String(job.id)
-
-      const existing = await tx
-        .select({ id: deliverySignoffs.id })
-        .from(deliverySignoffs)
-        .where(and(eq(deliverySignoffs.jobCardId, jobCardId), isNull(deliverySignoffs.deletedAt)))
-        .limit(1)
-      if (existing.length > 0) {
-        throw conflict('A signature has already been captured for this job card.')
-      }
-
-      const { storageKey, sizeBytes } = await deps.mediaStore.save({
-        orgId: principal.orgId,
-        mimeType: file.mimetype,
-        bytes,
-      })
-
-      const [row] = await tx
-        .insert(deliverySignoffs)
-        .values({
-          id: ulid(),
-          orgId: principal.orgId,
-          branchId: principal.branchId,
-          jobCardId,
-          signedByName: String(job.customerName),
-          agreedAt: new Date(),
-          checklist: {},
-          odometerOut: null,
-          storageKey,
-          mimeType: file.mimetype,
-          sizeBytes,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        } as never)
-        .returning()
-      if (!row) throw notFound('Delivery sign-off')
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'create',
-        entity: 'delivery_signoff',
-        entityId: String((row as { id: string }).id),
-        after: row as Record<string, unknown>,
-        ...metaOf(request),
-      })
-      /* Workshop flow: signed off after the invoice was paid closes the card. */
-      await autoAdvanceJob(tx, principal, jobCardId, 'invoiced', 'closed', 'delivery signed off', metaOf(request))
-      return presentRow(signoffsDef(), principal, row as Record<string, unknown>)
+      const row = await delivery.captureSignoff(
+        tx,
+        principal,
+        deps.mediaStore,
+        jobCardIdParam,
+        { mimeType: file.mimetype, bytes },
+        autoAdvanceJob,
+        metaOf(request),
+      )
+      return presentRow(signoffsDef(), principal, row)
     })
 
     reply.code(201)
@@ -131,7 +82,7 @@ export function registerDeliveryRoutes(app: FastifyInstance, deps: DeliveryRoute
     requirePermission(principal, 'jobcards', 'v')
     const { id } = request.params as { id: string }
 
-    const row = await withTenant(deps.db, principal, (tx) => findOne(tx, signoffsDef(), id))
+    const row = await withTenant(deps.db, principal, (tx) => delivery.loadSignoff(tx, id))
     const stream = await deps.mediaStore.read(String(row.storageKey), String(row.orgId))
     reply.header('content-type', String(row.mimeType))
     reply.header('content-disposition', 'inline')
