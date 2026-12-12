@@ -11162,6 +11162,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "appointment.AppointmentSeriesCreate",
         "appointment.appointmentSeriesCreate",
         "appointment.minuteOfDay",
         "appointment.recurrenceDates",
