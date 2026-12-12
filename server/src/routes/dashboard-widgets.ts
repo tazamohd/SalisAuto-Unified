@@ -13,18 +13,18 @@
  *
  *  `GET /dashboard-widgets` still comes from the generic router
  *  (`registry.ts`), under the same `v` gate as every other collection.
+ *
+ *  The rules live in `modules/dashboard-widgets/dashboard-widgets.service.ts`
+ *  and the queries in its repository; this file is HTTP only.
  */
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
 import { dashboardWidgetPrefUpsert } from '@salis/contract'
-import { writeAudit } from '../audit/audit'
-import { dashboardWidgetPrefs } from '../db/schema'
 import { withTenant } from '../db/tenant'
-import { and, eq, isNull } from 'drizzle-orm'
 import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
+import * as dashboardWidgets from '../modules/dashboard-widgets/dashboard-widgets.service'
 import { presentRow, type RouteDeps } from './collections'
 
 function def() {
@@ -44,65 +44,9 @@ export function registerDashboardWidgetRoutes(app: FastifyInstance, deps: RouteD
       throw badRequest(issue?.message ?? 'Invalid widget preference.', issue?.path.join('.'))
     }
 
-    const result = await withTenant(deps.db, principal, async (tx) => {
-      const [existing] = await tx
-        .select()
-        .from(dashboardWidgetPrefs)
-        .where(and(eq(dashboardWidgetPrefs.widgetKey, widgetKey), isNull(dashboardWidgetPrefs.deletedAt)))
-        .limit(1)
-
-      if (existing) {
-        const [updated] = await tx
-          .update(dashboardWidgetPrefs)
-          .set({
-            enabled: parsed.data.enabled,
-            position: parsed.data.position,
-            updatedBy: principal.userId,
-          })
-          .where(eq(dashboardWidgetPrefs.id, existing.id))
-          .returning()
-        if (!updated) throw badRequest('Could not update the widget preference.')
-
-        await writeAudit(tx, {
-          actor: principal,
-          action: 'update',
-          entity: 'dashboard_widget_pref',
-          entityId: updated.id,
-          before: existing as Record<string, unknown>,
-          after: updated as Record<string, unknown>,
-          ...metaOf(request),
-        })
-
-        return { row: updated, created: false }
-      }
-
-      const id = ulid()
-      const [created] = await tx
-        .insert(dashboardWidgetPrefs)
-        .values({
-          id,
-          orgId: principal.orgId,
-          branchId: principal.branchId,
-          widgetKey,
-          enabled: parsed.data.enabled,
-          position: parsed.data.position,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        } as never)
-        .returning()
-      if (!created) throw badRequest('Could not create the widget preference.')
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'create',
-        entity: 'dashboard_widget_pref',
-        entityId: created.id,
-        after: created as Record<string, unknown>,
-        ...metaOf(request),
-      })
-
-      return { row: created, created: true }
-    })
+    const result = await withTenant(deps.db, principal, (tx) =>
+      dashboardWidgets.saveWidgetPreference(tx, principal, widgetKey, parsed.data, metaOf(request)),
+    )
 
     reply.code(result.created ? 201 : 200)
     return presentRow(def(), principal, result.row as Record<string, unknown>)
