@@ -7320,6 +7320,7 @@
         "journal.journalCode",
         "ledger-report.GENERAL_LEDGER_MAX_LINES",
         "ledger-report.GeneralLedger",
+        "ledger-report.generalLedger",
         "ledger-report.generalLedgerQuery",
         "ledger-report.signedBalanceOf"
       ],
