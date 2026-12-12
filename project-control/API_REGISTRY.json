@@ -20258,6 +20258,7 @@
       "contracts": [
         "customer-notification-preferences.CONSENT_EVENT",
         "customer-notification-preferences.MARKETING_CONSENT_POLICY_VERSION",
+        "customer-notification-preferences.MarketingConsentDecision",
         "customer-notification-preferences.MarketingConsentView",
         "customer-notification-preferences.marketingConsentDecision"
       ],
