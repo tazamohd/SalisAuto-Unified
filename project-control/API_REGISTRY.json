@@ -14562,6 +14562,7 @@
       "contracts": [
         "account.accountCode",
         "account.accountType",
+        "budget.BudgetCreate",
         "budget.budgetCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -14598,6 +14599,7 @@
       "contracts": [
         "account.accountCode",
         "account.accountType",
+        "budget.BudgetUpdate",
         "budget.budgetUpdate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -14621,7 +14623,7 @@
           "kind": "permission",
           "module": "accounting",
           "action": "v",
-          "via": "transitionColumns"
+          "via": "requireStep"
         },
         {
           "kind": "approval",
@@ -14643,6 +14645,7 @@
         "account.accountCode",
         "account.accountType",
         "budget.BudgetStatus",
+        "budget.BudgetTransition",
         "budget.budgetTransition",
         "budget.canBudgetTransition"
       ],
