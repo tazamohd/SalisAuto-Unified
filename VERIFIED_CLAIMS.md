@@ -35,7 +35,7 @@ Each of these is a scale, leadership, performance or certification claim with no
 
 ## 2. Approved facts — publishable as-is
 
-These describe what the software *is*, not what a market thinks of it. They are verifiable by demonstration, which is the standard the site should hold itself to. Figures verified against the registries on 2026-10-04.
+These describe what the software *is*, not what a market thinks of it. They are verifiable by demonstration, which is the standard the site should hold itself to. Figures verified against the registries on 2026-12-04.
 
 | Fact | Public phrasing | Evidence |
 |---|---|---|
