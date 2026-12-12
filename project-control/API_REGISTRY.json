@@ -17702,6 +17702,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-segment.SegmentUpsert",
         "customer-segment.SegmentView",
         "customer-segment.describeSegment",
         "customer-segment.segmentCriteria",
@@ -17770,6 +17771,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-segment.SegmentCriteria",
         "customer-segment.SegmentPreview",
         "customer-segment.SegmentView",
         "customer-segment.describeSegment",
@@ -17806,6 +17808,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-segment.SegmentUpsert",
         "customer-segment.SegmentView",
         "customer-segment.describeSegment",
         "customer-segment.segmentCriteria",
@@ -17842,7 +17845,9 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-notification-preferences.CustomerNotificationChannel",
         "customer-notification-preferences.customerNotificationChannel",
+        "customer-segment.SegmentAudience",
         "customer-segment.SegmentCriteria",
         "customer-segment.segmentCriteria"
       ],
@@ -17949,6 +17954,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-segment.SegmentCriteria",
         "customer-segment.SegmentPreview",
         "customer-segment.segmentPreviewBody"
       ],
