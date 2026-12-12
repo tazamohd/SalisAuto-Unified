@@ -16325,7 +16325,6 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "compliance.RECYCLING_METHODS",
         "compliance.WasteMonthlyLimit",
         "compliance.wasteType",
         "org-decisions.ORG_DECISIONS"
