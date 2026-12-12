@@ -5754,6 +5754,7 @@
       "validates": true,
       "contracts": [
         "account.accountCode",
+        "journal.JournalDocumentKind",
         "journal.journalDocumentKind"
       ],
       "capability": "CAP-ACCOUNTING",
