@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04",
+  "generatedAt": "2026-12-10",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1561,
-    "endpointsTotal": 1561
+    "endpointsMapped": 1563,
+    "endpointsTotal": 1563
   },
   "capabilities": [
     {
@@ -2243,7 +2243,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 252,
+      "endpointCount": 254,
       "endpoints": [
         "API-GET-ADMIN-ACCESS-POLICY",
         "API-PATCH-ADMIN-ACCESS-POLICY",
@@ -2454,6 +2454,8 @@
         "API-POST-PLATFORM-ORGANIZATIONS-ID-SUSPEND",
         "API-GET-PLATFORM-REGISTRATIONS",
         "API-GET-PLATFORM-REGISTRATIONS-ID",
+        "API-POST-PLATFORM-REGISTRATIONS-ID-CR-DISPUTE",
+        "API-POST-PLATFORM-REGISTRATIONS-ID-CR-NUMBER-RELEASE",
         "API-POST-PLATFORM-REGISTRATIONS-ID-REGISTRY-CHECK",
         "API-POST-PLATFORM-REGISTRATIONS-ID-VERIFICATION-STATE",
         "API-GET-PORTAL-CUSTOMER-JOB-CARDS-ID-GATE-PASS",

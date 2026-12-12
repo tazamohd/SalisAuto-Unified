@@ -692,6 +692,87 @@ export type RegistrationActivityRow = z.infer<typeof registrationActivityRow>
  *  `GET /platform/registrations/:id` to the operator. `null` for an
  *  organization that has never submitted one — which is a state the screen
  *  renders as an invitation, not an error. */
+/* ------------------------------------------------------ who holds a CR number */
+
+/** How a commercial registration number comes to be *held* (`CR_CLAIM_POLICY`
+ *  on the server, `drizzle/0174`). Submitting a number is a claim; holding it is
+ *  what makes it exclusive. The three policies answer a squatter — a tenant
+ *  who submits another business's number first — differently:
+ *
+ *   - `first_claim`   a submission holds at once. A rejection or an audited
+ *                     operator release ends the hold. **The active policy.**
+ *   - `verified_only` a submission holds nothing. The number is held only once
+ *                     an operator verifies the legal-registration state, so
+ *                     competing unverified claims coexist. Built for the day a
+ *                     registry adapter (register row G-05) can verify.
+ *   - `dispute`       a submission against a held number is accepted but
+ *                     flagged, and an operator rules on it. */
+export const CR_CLAIM_POLICIES = ['first_claim', 'verified_only', 'dispute'] as const
+export const crClaimPolicy = z.enum(CR_CLAIM_POLICIES)
+export type CrClaimPolicy = z.infer<typeof crClaimPolicy>
+
+/** Where one registration stands on its own number. */
+export const CR_CLAIM_STATES = ['none', 'held', 'unheld', 'disputed', 'released'] as const
+export const crClaimState = z.enum(CR_CLAIM_STATES)
+export type CrClaimState = z.infer<typeof crClaimState>
+
+/** What the tenant is shown about its own claim. Never who else is involved. */
+export const crClaimRow = z.object({
+  state: crClaimState,
+  policy: crClaimPolicy,
+  releasedAt: z.string().nullable(),
+  releaseReason: z.string().nullable(),
+  disputeOpenedAt: z.string().nullable(),
+  /** What to tell the tenant about a number it does not hold, in both
+   *  languages, so a screen shows the server's sentence and keeps no copy. */
+  note: z.object({ en: z.string(), ar: z.string() }).nullable(),
+})
+export type CrClaimRow = z.infer<typeof crClaimRow>
+
+/** The state, from the facts on the row. One function so the server and a test
+ *  cannot disagree about which fact wins: holding beats everything, an open
+ *  dispute beats a past release. */
+export function crClaimStateOf(row: {
+  crNumber: string | null
+  crNumberHold: boolean
+  crDisputeState: string | null
+  crReleasedAt: Date | string | null
+}): CrClaimState {
+  if (!row.crNumber) return 'none'
+  if (row.crNumberHold) return 'held'
+  if (row.crDisputeState === 'open') return 'disputed'
+  if (row.crReleasedAt) return 'released'
+  return 'unheld'
+}
+
+/** The other live registrations naming the same number, as only an operator
+ *  sees them — the tenant's own answers never carry this. */
+export const crContenderRow = z.object({
+  id: z.string(),
+  orgId: z.string(),
+  legalName: z.string(),
+  status: z.string(),
+  holdsNumber: z.boolean(),
+  legalRegistrationVerified: z.boolean(),
+  disputeState: z.string().nullable(),
+})
+export type CrContenderRow = z.infer<typeof crContenderRow>
+
+/** An operator ends one registration's hold on its number. A reason is
+ *  required: a release with no reason cannot be audited. */
+export const crNumberRelease = z.object({
+  reason: z.string().trim().min(10, 'Give the reason, in at least ten characters.').max(500),
+})
+export type CrNumberRelease = z.infer<typeof crNumberRelease>
+
+/** An operator rules on a disputed claim. `uphold`: this registration takes
+ *  the number and the current holder loses it. `dismiss`: this claim loses. */
+export const crDisputeRuling = z.object({
+  ruling: z.enum(['uphold', 'dismiss']),
+  reason: z.string().trim().min(10, 'Give the reason, in at least ten characters.').max(500),
+})
+export type CrDisputeRuling = z.infer<typeof crDisputeRuling>
+
 export const registrationRow = z.object({
   id: z.string(),
   orgId: z.string(),
@@ -705,6 +786,9 @@ export const registrationRow = z.object({
    *  of `LEGAL_ENTITY_TYPE_LABELS` in step. */
   legalEntityLabel: z.string().nullable(),
   crNumber: z.string().nullable(),
+  /** Whether this registration holds the number, and what it may tell the
+   *  tenant about it. */
+  crClaim: crClaimRow,
   crStanding: registrationStanding.nullable(),
   crIssuedOn: z.string().nullable(),
   crExpiresOn: z.string().nullable(),
@@ -814,4 +898,37 @@ export const COMMERCIAL_REGISTRY_NOT_CONFIGURED_MESSAGE: LocalizedMessage = {
 export const CR_NUMBER_TAKEN_MESSAGE: LocalizedMessage = {
   en: 'This commercial registration number is already used by another registration. Check the number against your commercial registration certificate. If it is correct, contact the platform operator.',
   ar: 'رقم السجل التجاري هذا مستخدم بالفعل في تسجيل آخر. تحقق من الرقم في شهادة السجل التجاري. إذا كان الرقم صحيحًا فتواصل مع مشغّل المنصة.',
+}
+
+/** What a tenant is told about a number it does not hold. Each names the next
+ *  step and none names the other party. */
+export const CR_CLAIM_NOTES: Record<'unheld' | 'disputed' | 'released', LocalizedMessage> = {
+  unheld: {
+    en: 'This registration does not hold its commercial registration number yet. Until it does, the number can also be claimed by another registration.',
+    ar: 'هذا التسجيل لا يحتفظ برقم السجل التجاري بعد. وإلى أن يحتفظ به قد يُطالَب بالرقم نفسه في تسجيل آخر.',
+  },
+  disputed: {
+    en: 'Another registration already holds this number. Yours was accepted, and a platform operator will rule on the claim. Keep your commercial registration certificate ready.',
+    ar: 'رقم السجل التجاري هذا محتفَظ به في تسجيل آخر. قُبل تسجيلك، وسيفصل مشغّل المنصة في المطالبة. أبقِ شهادة السجل التجاري جاهزة.',
+  },
+  released: {
+    en: 'A platform operator ended this registration’s hold on its commercial registration number. Contact the operator if you believe the number is yours.',
+    ar: 'أنهى مشغّل المنصة احتفاظ هذا التسجيل برقم السجل التجاري. تواصل مع المشغّل إذا كنت ترى أن الرقم يخصك.',
+  },
+}
+
+/** The refusal when an operator tries to verify a registration whose number
+ *  another registration already holds. It is an operator's message, so it may
+ *  say what to do about the other holder. */
+export const CR_NUMBER_HELD_MESSAGE: LocalizedMessage = {
+  en: 'Another registration already holds this commercial registration number. Release that hold with a reason, or reject this registration, before verifying it.',
+  ar: 'تسجيل آخر يحتفظ بالفعل برقم السجل التجاري هذا. أنهِ ذلك الاحتفاظ مع ذكر السبب، أو ارفض هذا التسجيل، قبل توثيقه.',
+}
+
+/** The refusal when a hold cannot be ended because the legal-registration
+ *  state behind it is verified: a verified number is the one that is
+ *  exclusive, and removing it is a verification decision, not a release. */
+export const CR_HOLD_VERIFIED_MESSAGE: LocalizedMessage = {
+  en: 'This number is held by a registration whose legal registration is verified, so it cannot be released here. Change that verification first.',
+  ar: 'هذا الرقم محتفَظ به في تسجيل تم توثيق سجله النظامي، لذلك لا يمكن إنهاء الاحتفاظ به من هنا. غيّر ذلك التوثيق أولًا.',
 }

@@ -426,6 +426,16 @@ function RegistrationCard({
             />
           </dl>
 
+          {current.crClaim.note ? (
+            <p
+              role="note"
+              className="m-0 flex items-start gap-1.5 rounded-lg border border-salis-orange/40 bg-tint-orange p-3 text-[12.5px] text-heading"
+            >
+              <Icon name="Info" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange" />
+              {rtl ? current.crClaim.note.ar : current.crClaim.note.en}
+            </p>
+          ) : null}
+
           <section className="flex flex-col gap-2">
             <h3 className="m-0 text-[12.5px] font-bold text-heading">{t('Verification')}</h3>
             <p className="m-0 text-[12px] text-muted">

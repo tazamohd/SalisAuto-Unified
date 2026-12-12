@@ -82,23 +82,33 @@ Routing that through an adapter would dress a human decision up as a check.
 8. **Rate limits and cost.** Unknown. An adapter that polls every tenant's CR
    nightly is a different integration from one that checks on submission.
 
-9. **Two businesses claim one CR number.** Since `drizzle/0173` a CR number
-   can sit on only one live registration across the platform, and the second
-   submission is refused with a 409 that says the number is taken and names no
-   one. That is our own consistency rule, not a registry lookup: it cannot tell
-   which claimant is the real holder. Which evidence should a platform
-   operator rely on to decide — the certificate the tenant uploaded, a
-   registry answer once an adapter exists, or both — and should a
-   registration the operator has `rejected` keep holding its number or release
-   it? Today a rejected registration still holds the number until its
-   organization resubmits (which supersedes it), because nothing releases it
-   automatically.
+9. **Two businesses claim one CR number.** Submitting a number is a *claim*;
+   *holding* it is what makes it exclusive (`drizzle/0174`, the
+   `CR_CLAIM_POLICY` setting). Three policies are built and only the first is
+   on:
+   - `first_claim` (**active**): a submission holds the number at once, a
+     rejection releases it, and a platform operator can end a hold with a
+     recorded reason. A squatter's *pending* claim still blocks the real owner
+     until an operator acts, which is the residue of this policy.
+   - `verified_only` (built, off): a submission holds nothing; the number is
+     held when an operator verifies the legal-registration state. It needs no
+     adapter to run, and an adapter would make that verification an answer
+     instead of a reading of papers.
+   - `dispute` (built, off): a claim against a held number is accepted and
+     flagged, and an operator upholds or dismisses it.
+   Still open: which evidence the operator relies on to rule (the certificate
+   the tenant uploaded, a registry answer once an adapter exists, or both), and
+   which of the three policies the product wants as the default once operators
+   are staffed to handle disputes.
 10. **Does a registry answer settle it?** If an adapter later returns the legal
     name behind a CR number, a name that matches one claimant and not the other
     is strong evidence. Whether we may use a registry answer to move a number
     from one registration to another, and who records that decision, is a
     product and PDPL question (see question 2 and register row G-07), not
-    something an adapter should do on its own.
+    something an adapter should do on its own. Today the operator moves it by
+    hand: `POST /platform/registrations/:id/cr-number/release` and
+    `POST /platform/registrations/:id/cr-dispute` both require a reason and
+    write a platform audit row.
 
 ## What an adapter must satisfy
 

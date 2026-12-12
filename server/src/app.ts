@@ -1348,7 +1348,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerFeatureFlagRoutes(api, { db: deps.db })
       /* ── end RBAC matrix ── */
       /* ── V5-01: business registration and verification states ── */
-      registerRegistrationRoutes(api, { db: deps.db })
+      registerRegistrationRoutes(api, { db: deps.db, crClaimPolicy: deps.env.CR_CLAIM_POLICY })
       /* ── end V5-01 ── */
       registerPublicApprovalRoutes(api, { db: deps.db })
       registerPublicWaitingRoomRoutes(api, { db: deps.db })

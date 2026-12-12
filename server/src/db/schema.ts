@@ -5531,6 +5531,18 @@ export const garageApplications = pgTable('garage_applications', {
   answers: jsonb('answers').$type<Record<string, unknown>>().notNull().default({}),
   notes: text('notes'),
   status: varchar('status', { length: 16 }).notNull().default('pending'),
+  /** Whether this registration currently *holds* its CR number (`drizzle/0174`).
+   *  Claiming a number and holding it are different facts: the unique index is
+   *  on holders, so a number someone merely submitted cannot lock out the real
+   *  owner. `CR_CLAIM_POLICY` decides when a registration becomes a holder. */
+  crNumberHold: boolean('cr_number_hold').notNull().default(false),
+  /** The dispute policy's record: `open` while an operator has not ruled. */
+  crDisputeState: varchar('cr_dispute_state', { length: 16 }),
+  crDisputeOpenedAt: timestamp('cr_dispute_opened_at', { withTimezone: true }),
+  /** An operator ended this registration's hold, and why. */
+  crReleasedAt: timestamp('cr_released_at', { withTimezone: true }),
+  crReleasedBy: varchar('cr_released_by', { length: ULID_LENGTH }),
+  crReleaseReason: text('cr_release_reason'),
   reviewedBy: varchar('reviewed_by', { length: ULID_LENGTH }),
   reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
   rejectionReason: text('rejection_reason'),
@@ -5542,14 +5554,14 @@ export const garageApplications = pgTable('garage_applications', {
   version: integer('version').notNull().default(1),
 }, (t) => ({
   /* One live registration per commercial registration number, platform-wide
-   * (`drizzle/0173`). A database index and not a route-side lookup because RLS
+   * (`drizzle/0173`, on holders since `0174`). A database index and not a route-side lookup because RLS
    * hides other tenants' rows from a tenant-scoped read, and because only an
    * index holds when two submissions race. Not named `_org_<column>_idx`, so
    * `app.ts` does not guess a field from it: the registration route catches
    * this constraint by name and answers with the contract's bilingual message. */
-  crNumberKey: uniqueIndex('garage_applications_cr_number_key')
+  crNumberKey: uniqueIndex('garage_applications_cr_number_hold_key')
     .on(t.crNumber)
-    .where(sql`${t.deletedAt} is null and ${t.crNumber} is not null`),
+    .where(sql`${t.deletedAt} is null and ${t.crNumberHold}`),
 }))
 
 /* ── V5-01: the registration's children, and the six verification states ── */

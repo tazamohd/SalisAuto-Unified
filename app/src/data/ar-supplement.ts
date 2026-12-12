@@ -4947,4 +4947,36 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Needs connection": "تحتاج إلى اتصال",
   "No AR repair guides available": "لا توجد أدلة إصلاح AR متاحة",
   "Connect an AR headset and upload repair guides to get started.": "وصّل نظارة AR وارفع أدلة الإصلاح للبدء.",
+  "No number recorded":
+    "لا يوجد رقم مسجّل",
+  "Holds the number":
+    "يحتفظ بالرقم",
+  "Does not hold the number yet":
+    "لا يحتفظ بالرقم بعد",
+  "Claim under dispute":
+    "مطالبة قيد النزاع",
+  "Hold released by an operator":
+    "أنهى المشغّل الاحتفاظ بالرقم",
+  "Other registrations naming this number":
+    "تسجيلات أخرى تذكر هذا الرقم",
+  "holds the number":
+    "يحتفظ بالرقم",
+  "does not hold the number":
+    "لا يحتفظ بالرقم",
+  "legal registration verified":
+    "تم توثيق السجل النظامي",
+  "Release this number":
+    "إنهاء الاحتفاظ بهذا الرقم",
+  "Uphold this claim":
+    "قبول هذه المطالبة",
+  "Dismiss this claim":
+    "رفض هذه المطالبة",
+  "Required, at least ten characters. Say what was checked and why.":
+    "مطلوب، عشرة أحرف على الأقل. اذكر ما جرى فحصه وسببه.",
+  "The number was released":
+    "أُنهي الاحتفاظ بالرقم",
+  "The dispute was ruled on":
+    "تم الفصل في النزاع",
+  "Could not record the action":
+    "تعذّر تسجيل الإجراء",
 }

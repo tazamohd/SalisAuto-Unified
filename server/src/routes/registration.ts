@@ -44,7 +44,7 @@
  *
  *  Money: none.
  */
-import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import {
@@ -57,6 +57,14 @@ import {
   registrationFormDefinition,
   registrationSubmit,
   ulid as ulidSchema,
+  CR_CLAIM_NOTES,
+  CR_HOLD_VERIFIED_MESSAGE,
+  CR_NUMBER_HELD_MESSAGE,
+  crDisputeRuling,
+  crNumberRelease,
+  crClaimStateOf,
+  type CrClaimPolicy,
+  type CrContenderRow,
   validateRegistrationAnswers,
   verificationDecision,
   verificationState as verificationStateSchema,
@@ -102,6 +110,9 @@ import {
 
 export interface RegistrationDeps {
   db: Database
+  /** When a CR number becomes held (`CR_CLAIM_POLICY`). Absent means the active
+   *  policy, `first_claim`. */
+  crClaimPolicy?: CrClaimPolicy
 }
 
 /** The module the registration is administered under. A legal identity is
@@ -125,7 +136,7 @@ function requireStaff(principal: Principal): void {
  *  number comes back as its last four characters only: the whole number is
  *  personal data neither screen needs, and the operator deciding
  *  `representative` reads the document, not this field. */
-async function present(tx: Tx, loaded: LoadedRegistration) {
+async function present(tx: Tx, loaded: LoadedRegistration, policy: CrClaimPolicy) {
   const app = loaded.application
   const activities = await presentActivities(tx, loaded)
   const rep = loaded.representative
@@ -140,6 +151,14 @@ async function present(tx: Tx, loaded: LoadedRegistration) {
       ? LEGAL_ENTITY_TYPE_LABELS[app.legalEntityType as keyof typeof LEGAL_ENTITY_TYPE_LABELS] ?? app.legalEntityType
       : null,
     crNumber: app.crNumber,
+    crClaim: {
+      state: crClaimStateOf(app),
+      note: claimNoteOf(crClaimStateOf(app)),
+      policy,
+      releasedAt: app.crReleasedAt?.toISOString() ?? null,
+      releaseReason: app.crReleaseReason,
+      disputeOpenedAt: app.crDisputeOpenedAt?.toISOString() ?? null,
+    },
     crStanding: app.crStanding,
     crIssuedOn: app.crIssuedOn,
     crExpiresOn: app.crExpiresOn,
@@ -233,9 +252,9 @@ async function activeForm(tx: Tx, kind: string): Promise<RegistrationFormDefinit
 
 /* ------------------------------------------------------------- the routes */
 
-/** The unique index that lets a commercial registration number sit on only one
- *  live registration (`drizzle/0173`). */
-const CR_NUMBER_INDEX = 'garage_applications_cr_number_key'
+/** The unique index that lets a commercial registration number be *held* by
+ *  only one live registration (`drizzle/0173`, on holders since `0174`). */
+const CR_NUMBER_INDEX = 'garage_applications_cr_number_hold_key'
 
 /** Did this failure come from that index?
  *
@@ -255,7 +274,80 @@ function isCrNumberTaken(error: unknown): boolean {
   return false
 }
 
+/** What the tenant is told about a number it does not hold. */
+function claimNoteOf(state: ReturnType<typeof crClaimStateOf>) {
+  return state === 'unheld' || state === 'disputed' || state === 'released' ? CR_CLAIM_NOTES[state] : null
+}
+
+/** Makes this registration the holder of its number, or says who stands in the
+ *  way. The 23505 aborts the transaction, so the caller's only move is to
+ *  throw, which rolls everything back: nothing is half-held. Used where a
+ *  registration earns the hold — a legal-registration verification, a reopened
+ *  rejection, an upheld dispute. */
+async function acquireHold(tx: Tx, applicationId: string): Promise<void> {
+  try {
+    await tx
+      .update(garageApplications)
+      .set({ crNumberHold: true, updatedAt: new Date() })
+      .where(
+        and(
+          eq(garageApplications.id, applicationId),
+          isNotNull(garageApplications.crNumber),
+          eq(garageApplications.crNumberHold, false),
+        ),
+      )
+  } catch (error) {
+    if (isCrNumberTaken(error)) {
+      throw new ApiError('conflict', CR_NUMBER_HELD_MESSAGE.en, {
+        field: 'crNumber',
+        messages: CR_NUMBER_HELD_MESSAGE,
+      })
+    }
+    throw error
+  }
+}
+
+/** The other live registrations naming the same number, for an operator. */
+async function contendersOf(tx: Tx, app: typeof garageApplications.$inferSelect): Promise<CrContenderRow[]> {
+  if (!app.crNumber) return []
+  const rows = await tx
+    .select({
+      id: garageApplications.id,
+      orgId: garageApplications.orgId,
+      legalName: garageApplications.legalName,
+      status: garageApplications.status,
+      holdsNumber: garageApplications.crNumberHold,
+      disputeState: garageApplications.crDisputeState,
+      legal: organizationVerificationStates.status,
+    })
+    .from(garageApplications)
+    .leftJoin(
+      organizationVerificationStates,
+      and(
+        eq(organizationVerificationStates.applicationId, garageApplications.id),
+        eq(organizationVerificationStates.state, 'legal_registration'),
+      ),
+    )
+    .where(
+      and(
+        eq(garageApplications.crNumber, app.crNumber),
+        isNull(garageApplications.deletedAt),
+        ne(garageApplications.id, app.id),
+      ),
+    )
+  return rows.map((row) => ({
+    id: row.id,
+    orgId: row.orgId ?? '',
+    legalName: row.legalName,
+    status: row.status,
+    holdsNumber: row.holdsNumber,
+    legalRegistrationVerified: row.legal === 'verified',
+    disputeState: row.disputeState,
+  }))
+}
+
 export function registerRegistrationRoutes(app: FastifyInstance, deps: RegistrationDeps): void {
+  const policy: CrClaimPolicy = deps.crClaimPolicy ?? 'first_claim'
   /* ---------------------------------------------------- the form to fill in */
   app.get('/registration/form', async (request) => {
     const principal = principalOf(request)
@@ -329,7 +421,7 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
         return { registration: null, organizationKind: org?.kind ?? 'garage' }
       }
       return {
-        registration: await present(tx, loaded),
+        registration: await present(tx, loaded, policy),
         organizationKind: loaded.application.kind,
       }
     })
@@ -431,7 +523,7 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
 
       const id = ulid()
       const address = input.nationalAddress
-      await tx.insert(garageApplications).values({
+      const application = {
         id,
         orgId: principal.orgId,
         kind: org.kind,
@@ -463,7 +555,32 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
         status: 'pending',
         submittedAt: now,
         submittedBy: principal.userId,
-      })
+      }
+      /* Claiming a number is not the same as holding it. `first_claim` holds on
+       * submission; `verified_only` holds nothing until an operator verifies
+       * the legal registration; `dispute` tries to hold and, when another
+       * registration already does, is accepted as an open dispute instead of
+       * refused. The attempt runs in a savepoint so a refused hold does not
+       * abort the registration being filed. */
+      if (!input.crNumber || policy === 'verified_only') {
+        await tx.insert(garageApplications).values({ ...application, crNumberHold: false })
+      } else if (policy === 'first_claim') {
+        await tx.insert(garageApplications).values({ ...application, crNumberHold: true })
+      } else {
+        try {
+          await tx.transaction(async (sp) => {
+            await sp.insert(garageApplications).values({ ...application, crNumberHold: true })
+          })
+        } catch (error) {
+          if (!isCrNumberTaken(error)) throw error
+          await tx.insert(garageApplications).values({
+            ...application,
+            crNumberHold: false,
+            crDisputeState: 'open',
+            crDisputeOpenedAt: now,
+          })
+        }
+      }
 
       if (input.activities.length > 0) {
         await tx.insert(organizationActivities).values(
@@ -566,7 +683,7 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
         ...metaOf(request),
       })
 
-      return present(tx, loaded)
+      return present(tx, loaded, policy)
     }).catch((error: unknown) => {
       /* The number belongs to another live registration. 409, both languages,
        * bound to the CR field — and nothing about whose it is: this is the
@@ -714,11 +831,14 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
       })
 
       return {
-        registration: await present(tx, loaded),
+        registration: await present(tx, loaded, policy),
         organization: org ? { name: org.name, nameAr: org.nameAr, status: org.status } : null,
         /* So the screen can disable the automatic check *with a reason*
          * instead of offering an action that always fails. */
         registryCheck: commercialRegistryAvailability(),
+        /* Who else names this number. An operator's view only: the tenant's own
+         * registration never carries it. */
+        crContenders: await contendersOf(tx, loaded.application),
       }
     })
   })
@@ -793,6 +913,28 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
           .where(eq(garageApplications.id, loaded.application.id))
       }
 
+      /* The hold follows the decision. A rejection ends it — a rejected claim
+       * must not keep a number from the business that owns it. Verifying the
+       * legal registration earns it, under every policy: it is the one basis
+       * that is exclusive. Reopening a rejection earns it back only under
+       * `first_claim`, where a submission holds; a collision refuses the
+       * decision with the operator's message and rolls the whole thing back. */
+      if (state === 'platform_approval' && decision.status === 'rejected') {
+        await tx
+          .update(garageApplications)
+          .set({ crNumberHold: false, updatedAt: now })
+          .where(eq(garageApplications.id, loaded.application.id))
+      }
+      if (
+        (state === 'legal_registration' && decision.status === 'verified') ||
+        (state === 'platform_approval' &&
+          decision.status !== 'rejected' &&
+          existing.status === 'rejected' &&
+          policy === 'first_claim')
+      ) {
+        await acquireHold(tx, loaded.application.id)
+      }
+
       const after = await loadRegistrationById(tx, id)
       if (!after) throw new ApiError('internal', 'The registration vanished mid-decision.')
       const copied = await applyVerifiedStateToOrganization(tx, after, state, decision.status)
@@ -811,7 +953,141 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
         ...metaOf(request),
       })
 
-      return { registration: await present(tx, after) }
+      return { registration: await present(tx, after, policy) }
+    })
+  })
+
+  /* --------------------------------------------- end a hold on a CR number */
+  app.post('/platform/registrations/:id/cr-number/release', async (request) => {
+    const principal = principalOf(request)
+    requirePlatformOperator(principal, 'e')
+    const id = idOf(request.params)
+    const parsed = crNumberRelease.safeParse(request.body)
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw badRequest(issue?.message ?? 'Give the reason for the release.', issue?.path.join('.') || 'reason')
+    }
+    const reason = parsed.data.reason
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const loaded = await loadRegistrationById(tx, id)
+      if (!loaded) throw notFound('Registration')
+      const app_ = loaded.application
+      if (!app_.crNumberHold) throw conflict('This registration does not hold its commercial registration number.')
+      /* A verified number is the exclusive one. Taking it away is changing a
+       * verification, which has its own route and its own reasons. */
+      const legal = loaded.states.find((row) => row.state === 'legal_registration')
+      if (legal?.status === 'verified') {
+        throw new ApiError('conflict', CR_HOLD_VERIFIED_MESSAGE.en, {
+          field: 'crNumber',
+          messages: CR_HOLD_VERIFIED_MESSAGE,
+        })
+      }
+
+      const now = new Date()
+      await tx
+        .update(garageApplications)
+        .set({
+          crNumberHold: false,
+          crReleasedAt: now,
+          crReleasedBy: principal.userId,
+          crReleaseReason: reason,
+          updatedAt: now,
+        })
+        .where(eq(garageApplications.id, app_.id))
+
+      await writePlatformAudit(tx, {
+        actor: principal,
+        action: 'update',
+        entity: ENTITY,
+        entityId: id,
+        before: { crNumber: app_.crNumber, crNumberHold: true },
+        after: { crNumber: app_.crNumber, crNumberHold: false },
+        reason: `commercial registration number released: ${reason}`,
+        ...metaOf(request),
+      })
+
+      const after = await loadRegistrationById(tx, id)
+      if (!after) throw new ApiError('internal', 'The registration vanished mid-release.')
+      return { registration: await present(tx, after, policy) }
+    })
+  })
+
+  /* ------------------------------------------------------ rule on a dispute */
+  app.post('/platform/registrations/:id/cr-dispute', async (request) => {
+    const principal = principalOf(request)
+    requirePlatformOperator(principal, 'e')
+    const id = idOf(request.params)
+    const parsed = crDisputeRuling.safeParse(request.body)
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw badRequest(issue?.message ?? 'Invalid ruling.', issue?.path.join('.'))
+    }
+    const { ruling, reason } = parsed.data
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const loaded = await loadRegistrationById(tx, id)
+      if (!loaded) throw notFound('Registration')
+      const claim = loaded.application
+      if (claim.crDisputeState !== 'open') throw conflict('This registration has no open dispute.')
+      const now = new Date()
+
+      if (ruling === 'uphold') {
+        /* The holder loses the number, unless a verification stands behind it:
+         * a verified number is exclusive, and that is not this route's call. */
+        const others = (await contendersOf(tx, claim)).filter((row) => row.holdsNumber)
+        if (others.some((row) => row.legalRegistrationVerified)) {
+          throw new ApiError('conflict', CR_HOLD_VERIFIED_MESSAGE.en, {
+            field: 'crNumber',
+            messages: CR_HOLD_VERIFIED_MESSAGE,
+          })
+        }
+        for (const holder of others) {
+          await tx
+            .update(garageApplications)
+            .set({
+              crNumberHold: false,
+              crReleasedAt: now,
+              crReleasedBy: principal.userId,
+              crReleaseReason: `lost a dispute: ${reason}`,
+              updatedAt: now,
+            })
+            .where(eq(garageApplications.id, holder.id))
+          await writePlatformAudit(tx, {
+            actor: principal,
+            action: 'update',
+            entity: ENTITY,
+            entityId: holder.id,
+            before: { crNumber: claim.crNumber, crNumberHold: true },
+            after: { crNumber: claim.crNumber, crNumberHold: false },
+            reason: `commercial registration number awarded to another claim: ${reason}`,
+            ...metaOf(request),
+          })
+        }
+        await acquireHold(tx, claim.id)
+      }
+      await tx
+        .update(garageApplications)
+        .set({
+          crDisputeState: ruling === 'uphold' ? 'upheld' : 'dismissed',
+          updatedAt: now,
+        })
+        .where(eq(garageApplications.id, claim.id))
+
+      await writePlatformAudit(tx, {
+        actor: principal,
+        action: 'update',
+        entity: ENTITY,
+        entityId: id,
+        before: { crDisputeState: 'open' },
+        after: { crDisputeState: ruling === 'uphold' ? 'upheld' : 'dismissed' },
+        reason: `commercial registration number dispute ${ruling === 'uphold' ? 'upheld' : 'dismissed'}: ${reason}`,
+        ...metaOf(request),
+      })
+
+      const after = await loadRegistrationById(tx, id)
+      if (!after) throw new ApiError('internal', 'The registration vanished mid-ruling.')
+      return { registration: await present(tx, after, policy) }
     })
   })
 

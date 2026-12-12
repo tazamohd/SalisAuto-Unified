@@ -134,6 +134,28 @@ export interface RegistrationLicenceValue {
   activityCode: string | null
 }
 
+export type CrClaimStateKey = 'none' | 'held' | 'unheld' | 'disputed' | 'released'
+
+export interface CrClaimValue {
+  state: CrClaimStateKey
+  policy: 'first_claim' | 'verified_only' | 'dispute'
+  releasedAt: string | null
+  releaseReason: string | null
+  disputeOpenedAt: string | null
+  note: { en: string; ar: string } | null
+}
+
+/** Another live registration naming the same number — an operator's view. */
+export interface CrContenderValue {
+  id: string
+  orgId: string
+  legalName: string
+  status: string
+  holdsNumber: boolean
+  legalRegistrationVerified: boolean
+  disputeState: string | null
+}
+
 export interface RegistrationValue {
   id: string
   orgId: string | null
@@ -143,6 +165,9 @@ export interface RegistrationValue {
   legalEntityType: string | null
   legalEntityLabel: string | null
   crNumber: string | null
+  /** Whether this registration holds its number, and what the server says to
+   *  the tenant about it when it does not. */
+  crClaim: CrClaimValue
   crStanding: RegistrationStandingKey | null
   crIssuedOn: string | null
   crExpiresOn: string | null
@@ -288,6 +313,7 @@ export interface PlatformRegistrationDetail {
   registration: RegistrationValue
   organization: { name: string; nameAr: string | null; status: string } | null
   registryCheck: RegistryCheckAvailability
+  crContenders: CrContenderValue[]
 }
 
 export interface PlatformRegistrationApi {
@@ -310,6 +336,13 @@ export interface PlatformRegistrationApi {
    *  with the reason in both languages. Kept because the boundary is real and
    *  the day GV-04 lands this call is the one that starts working. */
   registryCheck(id: string): Promise<unknown>
+  /** Ends this registration's hold on its CR number. A reason is required. */
+  releaseCrNumber(id: string, reason: string): Promise<{ registration: RegistrationValue }>
+  /** Rules on a disputed claim: `uphold` takes the number, `dismiss` refuses it. */
+  ruleCrDispute(
+    id: string,
+    body: { ruling: 'uphold' | 'dismiss'; reason: string },
+  ): Promise<{ registration: RegistrationValue }>
 }
 
 export function createPlatformRegistrationApi(baseUrl: string): PlatformRegistrationApi {
@@ -328,6 +361,18 @@ export function createPlatformRegistrationApi(baseUrl: string): PlatformRegistra
         `${root}/platform/registrations/${encodeURIComponent(id)}/verification/${state}`,
         { method: 'POST', body: JSON.stringify(body) },
       )
+    },
+    async releaseCrNumber(id, reason) {
+      return request(`${root}/platform/registrations/${encodeURIComponent(id)}/cr-number/release`, {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      })
+    },
+    async ruleCrDispute(id, body) {
+      return request(`${root}/platform/registrations/${encodeURIComponent(id)}/cr-dispute`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      })
     },
     async registryCheck(id) {
       return request(`${root}/platform/registrations/${encodeURIComponent(id)}/registry-check`, {

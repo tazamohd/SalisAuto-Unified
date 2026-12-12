@@ -8,7 +8,7 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-10
 
 287 tables. 276 are tenant-scoped (carry `org_id`) and 285 have row-level security enabled and forced.
 
@@ -176,7 +176,7 @@
 | ENT-AUTOMATION-RULES | `automation_rules` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-AUTOMATION-RUNS | `automation_runs` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DAMAGE-ASSESSMENTS | `damage_assessments` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-GARAGE-APPLICATIONS | `garage_applications` | 36 | yes | no | yes | yes | no | yes | — | 0 |
+| ENT-GARAGE-APPLICATIONS | `garage_applications` | 42 | yes | no | yes | yes | no | yes | — | 0 |
 | ENT-ORGANIZATION-ACTIVITIES | `organization_activities` | 11 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ORGANIZATION-LICENCES | `organization_licences` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-ORGANIZATION-REPRESENTATIVES | `organization_representatives` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |

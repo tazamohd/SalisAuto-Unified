@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Sources as of:** 2026-12-10
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-372 behavioural use cases.
+374 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -277,6 +277,8 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-PLATFORM-ORGANIZATIONS-ID-ACTIVATE | POST /platform/organizations/:id/activate | — | public / auth | — | — | — | yes | `server/src/routes/platform.ts` |
 | UC-POST-PLATFORM-ORGANIZATIONS-ID-ADMIN-IP-ALLOWLIST-DISABLE | POST /platform/organizations/:id/admin-ip-allowlist/disable | — | public / auth | — | — | — | yes | `server/src/routes/platform.ts` |
 | UC-POST-PLATFORM-ORGANIZATIONS-ID-SUSPEND | POST /platform/organizations/:id/suspend | — | public / auth | — | — | — | yes | `server/src/routes/platform.ts` |
+| UC-POST-PLATFORM-REGISTRATIONS-ID-CR-DISPUTE | POST /platform/registrations/:id/cr-dispute | — | public / auth | — | — | — | yes | `server/src/routes/registration.ts` |
+| UC-POST-PLATFORM-REGISTRATIONS-ID-CR-NUMBER-RELEASE | POST /platform/registrations/:id/cr-number/release | — | public / auth | — | — | — | yes | `server/src/routes/registration.ts` |
 | UC-POST-PLATFORM-REGISTRATIONS-ID-REGISTRY-CHECK | POST /platform/registrations/:id/registry-check | — | public / auth | — | — | — | yes | `server/src/routes/registration.ts` |
 | UC-POST-PLATFORM-REGISTRATIONS-ID-VERIFICATION-STATE | POST /platform/registrations/:id/verification/:state | — | public / auth | — | — | — | yes | `server/src/routes/registration.ts` |
 | UC-POST-PORTAL-CUSTOMER-MESSAGES | POST /portal/customer/messages | customer, test | portalcustomer:c | — | — | — | yes | `server/src/routes/portal.ts` |
@@ -306,7 +308,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-RECEIPTS-ID-EMAIL | POST /receipts/:id/email | owner, manager, advisor, accountant, frontdesk +1 | payments:c | — | — | — | yes | `server/src/routes/messaging.ts` |
 | UC-POST-RECEPTION-QUEUE | POST /reception/queue | owner, manager, advisor, frontdesk, callcenter +2 | appointments:c | — | — | — | yes | `server/src/routes/workshop-floor.ts` |
 | UC-POST-RECEPTION-QUEUE-ID-TRANSITION | POST /reception/queue/:id/transition | owner, manager, advisor, frontdesk, callcenter +1 | appointments:e | — | — | — | yes | `server/src/routes/workshop-floor.ts` |
-| UC-POST-REGISTRATION | POST /registration | owner, superadmin, test | admin:e | — | — | — | yes | `server/src/routes/registration.ts` |
+| UC-POST-REGISTRATION | POST /registration | owner, superadmin, test | admin:e | — | — | yes | yes | `server/src/routes/registration.ts` |
 | UC-POST-REPAIR-CASES | POST /repair-cases | accountant, test | insurance:c | — | — | — | yes | `server/src/routes/repair-cases.ts` |
 | UC-POST-REPAIR-CASES-ID-CLOSE | POST /repair-cases/:id/close | owner, accountant, test | insurance:a | yes | — | — | — | `server/src/routes/repair-cases.ts` |
 | UC-POST-REPAIR-CASES-ID-COMPLETE | POST /repair-cases/:id/complete | accountant, test | insurance:e | — | — | — | — | `server/src/routes/repair-cases.ts` |

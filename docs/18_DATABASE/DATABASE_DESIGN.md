@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Sources as of:** 2026-12-10
 
-PostgreSQL, accessed through Drizzle ORM. 287 tables, 5259 columns, 174 migrations.
+PostgreSQL, accessed through Drizzle ORM. 287 tables, 5265 columns, 175 migrations.
 
 ## Migrations
 
@@ -190,6 +190,7 @@ PostgreSQL, accessed through Drizzle ORM. 287 tables, 5259 columns, 174 migratio
 | `server/drizzle/0171_appointment_bay_slots.sql` | — |
 | `server/drizzle/0172_rls_auth_challenge_tables.sql` | — |
 | `server/drizzle/0173_registration_cr_number_unique.sql` | — |
+| `server/drizzle/0174_registration_cr_claim_policy.sql` | — |
 
 ## Structural guarantees
 
@@ -507,7 +508,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `automation_rules` | `automation_rules_event_idx` | no | orgId, event, enabled |
 | `automation_runs` | `automation_runs_org_created_idx` | no | orgId, createdAt |
 | `damage_assessments` | `damage_assessments_job_idx` | no | orgId, jobCardId |
-| `garage_applications` | `garage_applications_cr_number_key` | yes | crNumber |
+| `garage_applications` | `garage_applications_cr_number_hold_key` | yes | crNumber |
 | `organization_activities` | `organization_activities_org_idx` | no | orgId, applicationId |
 | `organization_activities` | `organization_activities_key` | yes | applicationId, activityCode |
 | `organization_licences` | `organization_licences_org_idx` | no | orgId, applicationId |

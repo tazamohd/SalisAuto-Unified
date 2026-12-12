@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09",
+  "generatedAt": "2026-12-10",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12148,7 +12148,8 @@
       "server/drizzle/0170_customer_branch_name.sql",
       "server/drizzle/0171_appointment_bay_slots.sql",
       "server/drizzle/0172_rls_auth_challenge_tables.sql",
-      "server/drizzle/0173_registration_cr_number_unique.sql"
+      "server/drizzle/0173_registration_cr_number_unique.sql",
+      "server/drizzle/0174_registration_cr_claim_policy.sql"
     ]
   },
   "authenticationSurface": [

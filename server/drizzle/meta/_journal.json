@@ -1217,6 +1217,13 @@
       "when": 1795709005160,
       "tag": "0173_registration_cr_number_unique",
       "breakpoints": true
+    },
+    {
+      "idx": 174,
+      "version": "7",
+      "when": 1795709006160,
+      "tag": "0174_registration_cr_claim_policy",
+      "breakpoints": true
     }
   ]
 }
