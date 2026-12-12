@@ -31759,6 +31759,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceRepairAuthorizationCreate",
         "insurance.insuranceRepairAuthorizationCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -31825,6 +31826,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceCaseEventCreate",
         "insurance.insuranceCaseEventCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -31956,6 +31958,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceSupplementCreate",
         "insurance.insuranceSupplementCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -32254,6 +32257,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceIncidentCreate",
         "insurance.insuranceIncidentCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -32334,6 +32338,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceClaimCreate",
         "insurance.insuranceClaimCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -32367,6 +32372,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceCaseEventCreate",
         "insurance.insuranceCaseEventCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -32429,6 +32435,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceIncidentPartyCreate",
         "insurance.insuranceIncidentPartyCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -33258,6 +33265,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceSupplementRespondBody",
         "insurance.insuranceSupplementRespondBody"
       ],
       "capability": "CAP-ACCOUNTING",
