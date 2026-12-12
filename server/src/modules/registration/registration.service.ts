@@ -49,7 +49,7 @@ import {
   stateCounts,
   type LoadedRegistration,
 } from '../../registration/service'
-import { assertTransition } from '../../writers'
+import { assertTransition } from '../../writers/writers'
 import * as repo from './registration.repository'
 import type { BranchRecord } from './registration.repository'
 

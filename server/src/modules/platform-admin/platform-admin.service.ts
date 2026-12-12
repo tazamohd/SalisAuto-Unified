@@ -21,7 +21,7 @@ import { writePlatformAudit } from '../../audit/platform'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound, ruleViolated, versionConflict } from '../../http/errors'
-import { assertTransition } from '../../writers'
+import { assertTransition } from '../../writers/writers'
 import * as repo from './platform-admin.repository'
 import type { OrganizationRow } from './platform-admin.repository'
 

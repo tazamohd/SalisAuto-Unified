@@ -25,7 +25,7 @@ import {
   type QuotationLine,
   type RequestLine,
 } from '../../parts-network-lines'
-import { assertTransition } from '../../writers'
+import { assertTransition } from '../../writers/writers'
 import * as repo from './parts-network.repository'
 import type { OrderRow, QuotationRow } from './parts-network.repository'
 

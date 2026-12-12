@@ -33,7 +33,7 @@ import { findOne } from '../../query'
 import { collectionByKey } from '../../registry'
 import { requireDifferentApprover } from '../../security/permissions'
 import type { MediaStore } from '../../storage/media'
-import { assertTransition } from '../../writers'
+import { assertTransition } from '../../writers/writers'
 import * as repo from './inspection.repository'
 import type { EstimateRow, FindingRow } from './inspection.repository'
 

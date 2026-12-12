@@ -13,9 +13,9 @@
  */
 import { and, eq, isNull } from 'drizzle-orm'
 import { paymentMethodLineCreate, paymentMethodLineUpdate } from '@salis/contract'
-import { accountJournals, accountPayments, branches, chartOfAccounts, paymentMethodLines } from './db/schema'
-import { conflict } from './http/errors'
-import { bilingualBadRequest } from './accounting/taxes'
+import { accountJournals, accountPayments, branches, chartOfAccounts, paymentMethodLines } from '../db/schema'
+import { conflict } from '../http/errors'
+import { bilingualBadRequest } from '../accounting/taxes'
 import type { Writer } from './writers'
 
 const bilingualConflict = (en: string, ar: string) => conflict(en, { en, ar })

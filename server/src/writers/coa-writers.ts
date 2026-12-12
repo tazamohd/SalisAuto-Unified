@@ -33,9 +33,9 @@ import {
   narrowestCoveringGroup,
   type AccountType,
 } from '@salis/contract'
-import { accountGroups, budgets, chartOfAccounts, journalLines } from './db/schema'
-import type { Tx } from './db/tenant'
-import { badRequest, conflict } from './http/errors'
+import { accountGroups, budgets, chartOfAccounts, journalLines } from '../db/schema'
+import type { Tx } from '../db/tenant'
+import { badRequest, conflict } from '../http/errors'
 import type { Writer } from './writers'
 
 const bilingual = (en: string, ar: string) => conflict(en, { en, ar })

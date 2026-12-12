@@ -17,7 +17,7 @@
  *  all of them.
  *
  *  Every "overdue", "expiring" and "next due" is derived here from recorded
- *  dates and today (UTC) — `compliance-derive.ts` holds the rules, and the SQL
+ *  dates and today (UTC) — `modules/compliance-reports/compliance-reports.derive.ts` holds the rules, and the SQL
  *  in the repository applies the same ones. RLS scopes every query: a branch manager's
  *  figures are their branch's, and another organization's rows are not there
  *  to count.
@@ -37,7 +37,7 @@
  *  layer.
  */
 import type { FastifyInstance } from 'fastify'
-import { todayIso } from '../compliance-derive'
+import { todayIso } from '../modules/compliance-reports/compliance-reports.derive'
 import { withTenant } from '../db/tenant'
 import { principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'

@@ -51,10 +51,10 @@ import {
   wasteDisposalUpdate,
   type TransitionTable,
 } from '@salis/contract'
-import { todayIso } from './compliance-derive'
-import { calibrationEquipment, customers, jobCards, suppliers } from './db/schema'
-import { notFound, ruleViolated } from './http/errors'
-import type { Tx } from './db/tenant'
+import { todayIso } from '../modules/compliance-reports/compliance-reports.derive'
+import { calibrationEquipment, customers, jobCards, suppliers } from '../db/schema'
+import { notFound, ruleViolated } from '../http/errors'
+import type { Tx } from '../db/tenant'
 import type { Writer } from './writers'
 
 const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'

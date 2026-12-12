@@ -21,9 +21,9 @@ import {
   tyreSetUpdate,
   tyreUpdate,
 } from '@salis/contract'
-import { serviceBays, storageSlots, tyreSets, vehicles } from './db/schema'
-import type { Tx } from './db/tenant'
-import { notFound } from './http/errors'
+import { serviceBays, storageSlots, tyreSets, vehicles } from '../db/schema'
+import type { Tx } from '../db/tenant'
+import { notFound } from '../http/errors'
 import type { Writer } from './writers'
 
 /** Counted within what the caller can see, the same fallback the zone and

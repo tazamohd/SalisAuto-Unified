@@ -23,7 +23,7 @@ import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
 import { count } from '../../present'
 import { requireDifferentApprover } from '../../security/permissions'
-import { assertTransition } from '../../writers'
+import { assertTransition } from '../../writers/writers'
 import * as repo from './fleets.repository'
 import type { DecisionRow, FleetRow, SlaTargetRow, TierRow, VersionRow } from './fleets.repository'
 

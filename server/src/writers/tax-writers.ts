@@ -19,9 +19,9 @@ import {
   debitNoteLines,
   invoiceLines,
   journalLines,
-} from './db/schema'
-import { conflict } from './http/errors'
-import { assertUsableAccounts } from './accounting/taxes'
+} from '../db/schema'
+import { conflict } from '../http/errors'
+import { assertUsableAccounts } from '../accounting/taxes'
 import type { Writer } from './writers'
 
 const bilingualConflict = (en: string, ar: string) => conflict(en, { en, ar })

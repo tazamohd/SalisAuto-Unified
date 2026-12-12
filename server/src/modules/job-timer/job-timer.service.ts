@@ -28,7 +28,7 @@ import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound, ruleViolated } from '../../http/errors'
 import { refreshJobEta } from '../../notifications/service-moves'
-import { assertTransition } from '../../writers'
+import { assertTransition } from '../../writers/writers'
 import * as repo from './job-timer.repository'
 import type { EntryRow, PauseRow } from './job-timer.repository'
 

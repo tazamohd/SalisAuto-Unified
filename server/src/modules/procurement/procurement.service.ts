@@ -69,7 +69,7 @@ import {
   runsForSubject,
   startRun,
 } from '../../workflow/runner'
-import { assertTransition } from '../../writers'
+import { assertTransition } from '../../writers/writers'
 import * as repo from './procurement.repository'
 import { NOW, type PurchaseOrderRow, type RequisitionRow } from './procurement.repository'
 

@@ -47,7 +47,7 @@ import type { RequestMeta } from '../../http/context'
 import { requireDifferentApprover } from '../../security/permissions'
 import type { MediaStore } from '../../storage/media'
 import type { AcceptedPhoto } from '../../storage/workshop-photos'
-import { assertTransition } from '../../writers'
+import { assertTransition } from '../../writers/writers'
 import * as repo from './repair-cases.repository'
 import type {
   CaseDecisionRow,

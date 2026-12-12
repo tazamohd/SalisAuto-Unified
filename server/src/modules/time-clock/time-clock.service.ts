@@ -51,7 +51,7 @@ import {
 } from '../../http/errors'
 import { findOne } from '../../query'
 import { collectionByKey } from '../../registry'
-import { assertTransition, loadTimeClockPolicy, WRITERS } from '../../writers'
+import { assertTransition, loadTimeClockPolicy, WRITERS } from '../../writers/writers'
 import * as repo from './time-clock.repository'
 import type { EntryRecord } from './time-clock.repository'
 

@@ -27,7 +27,7 @@ import { MAX_EXPORT_ROWS } from '../modules/collections/collections.service'
 import { COLLECTIONS, REDACTIONS, type CollectionDef } from '../registry'
 import { hasPermission, redact, requirePermission } from '../security/permissions'
 import { assertNotImpersonating } from '../security/impersonation'
-import { WRITERS, type Writer } from '../writers'
+import { WRITERS, type Writer } from '../writers/writers'
 
 export interface RouteDeps {
   db: Database

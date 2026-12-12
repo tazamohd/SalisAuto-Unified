@@ -10,9 +10,9 @@ import { randomBytes } from 'node:crypto'
 import { ulid } from 'ulid'
 import { and, eq, isNull, ne, sql } from 'drizzle-orm'
 import { z } from 'zod'
-import { nextDocumentCode } from './db/document-sequences'
-import { lockBayDates, lockBaySlots, type BaySlot } from './db/bay-lock'
-import { assertActivatable } from './workflow/runner'
+import { nextDocumentCode } from '../db/document-sequences'
+import { lockBayDates, lockBaySlots, type BaySlot } from '../db/bay-lock'
+import { assertActivatable } from '../workflow/runner'
 import {
   canWorkflowTransition,
   workflowCreate,
@@ -141,12 +141,12 @@ import {
   towProviders,
   towTrucks,
   workflowBuilder as workflowBuilderTable,
-} from './db/schema'
-import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
+} from '../db/schema'
+import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 /* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
-import { blindIndexOrNull, context, sealOrNull } from './security/encrypted-fields'
-import { assertFleetContractUsable } from './fleet-contract'
-import { recordOdometerReading } from './odometer'
+import { blindIndexOrNull, context, sealOrNull } from '../security/encrypted-fields'
+import { assertFleetContractUsable } from '../fleet-contract'
+import { recordOdometerReading } from '../odometer'
 import {
   editedSingleLine,
   editsSinglePart,
@@ -162,24 +162,24 @@ import {
   resolveQuotationLines,
   syncSingleOrderLine,
   updateSingleRequestLine,
-} from './parts-network-lines'
+} from '../parts-network-lines'
 import { COMPLIANCE_WRITERS } from './compliance-writers'
-import { WORKSHOP_OPS_WRITERS } from './writers-workshop-ops'
-import type { Principal, Tx } from './db/tenant'
+import { WORKSHOP_OPS_WRITERS } from './workshop-ops-writers'
+import type { Principal, Tx } from '../db/tenant'
 // ── BLK-013 wave 2 · pack AH2 ──
-import { AH2_WRITERS } from './writers-admin'
+import { AH2_WRITERS } from './admin-writers'
 /* ── NS7: insurance provider register ── */
 import { insuranceProviderCreate, insuranceProviderUpdate } from '@salis/contract'
 /* ── BLK-013 pack R: call center ── */
 import { callLogCreate, callLogUpdate } from '@salis/contract'
-import { customers, jobCards, vehicles } from './db/schema'
+import { customers, jobCards, vehicles } from '../db/schema'
 /* ── end pack R ── */
 /* Vehicle party roles (V5-05). */
-import { organizations } from './db/schema'
-import { resolvePayerForBilling } from './vehicle-parties'
+import { organizations } from '../db/schema'
+import { resolvePayerForBilling } from '../vehicle-parties'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { supplierBillCreate, supplierBillUpdate } from '@salis/contract'
-import { chartOfAccounts, purchaseOrders } from './db/schema'
+import { chartOfAccounts, purchaseOrders } from '../db/schema'
 /* ── end pack S ── */
 /* ── BLK-013 pack T: time & attendance ── */
 import { timeClockCorrection, timeClockEntryCreate } from '@salis/contract'
@@ -189,7 +189,7 @@ import {
   workedMinutes,
   type TimeClockPolicyValues,
 } from '@salis/contract/rules'
-import { timeClockPolicies } from './db/schema'
+import { timeClockPolicies } from '../db/schema'
 /* ── end pack T ── */
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 import { STAFF_WRITERS } from './staff-writers'
@@ -1648,12 +1648,12 @@ const RAW_WRITERS: Record<string, Writer> = {
 
   // ── BLK-013 wave 2 · pack AH2 ──
   /* Templates, documents, franchise units, workshop tools and the sales
-   * playbook — kept in `writers-admin.ts` so this pack's rules sit together. */
+   * playbook — kept in `admin-writers.ts` so this pack's rules sit together. */
   ...AH2_WRITERS,
 
   // ── BLK-013 wave 2 · pack AC ──
   /* Bays, checklist templates, tyre sets, tyres, storage slots and loaner
-   * cars — defined in `writers-workshop-ops.ts`. */
+   * cars — defined in `workshop-ops-writers.ts`. */
   ...WORKSHOP_OPS_WRITERS,
   /* ── BLK-013 pack R: call center ── */
   /* Call logs. Everything the record says about *who* and *how long* is the

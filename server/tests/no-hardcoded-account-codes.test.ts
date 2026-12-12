@@ -33,7 +33,7 @@ const POSTING_CALLERS = [
   'routes/finance-statements.ts',
   'routes/accounting-settings.ts',
   'zatca/service.ts',
-  'journal-writers.ts',
+  'writers/journal-writers.ts',
 ].map((file) => join(SRC, file))
 
 /* The two files that are chart *data* rather than posting rules: the template

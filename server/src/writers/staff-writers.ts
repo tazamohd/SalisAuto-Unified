@@ -27,10 +27,10 @@ import {
   MINUTES_PER_DAY,
 } from '@salis/contract'
 import { checkShiftFree } from '@salis/contract/rules'
-import { employees, performanceCriteria, staffSchedules, users } from './db/schema'
-import type { Tx } from './db/tenant'
-import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
-import { hasPermission } from './security/permissions'
+import { employees, performanceCriteria, staffSchedules, users } from '../db/schema'
+import type { Tx } from '../db/tenant'
+import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
+import { hasPermission } from '../security/permissions'
 import type { Writer } from './writers'
 
 /** The employee facts this pack's writers and routes need. Separate from

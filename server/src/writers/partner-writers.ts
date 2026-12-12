@@ -35,10 +35,10 @@ import {
   paymentTermUpdate,
   type ModuleId,
 } from '@salis/contract'
-import { chartOfAccounts, partners, paymentTerms } from './db/schema'
-import type { Tx } from './db/tenant'
-import { badRequest, conflict } from './http/errors'
-import { requirePermission } from './security/permissions'
+import { chartOfAccounts, partners, paymentTerms } from '../db/schema'
+import type { Tx } from '../db/tenant'
+import { badRequest, conflict } from '../http/errors'
+import { requirePermission } from '../security/permissions'
 import type { Writer } from './writers'
 
 const bilingual = (en: string, ar: string) => conflict(en, { en, ar })

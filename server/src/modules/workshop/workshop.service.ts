@@ -30,7 +30,7 @@ import { conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
 import { hasPermission, requirePermission } from '../../security/permissions'
 import { requireSodClear } from '../../security/sod'
 import { readOrgDecision } from '../../services/org-decisions'
-import { assertTransition, jobCode } from '../../writers'
+import { assertTransition, jobCode } from '../../writers/writers'
 import * as repo from './workshop.repository'
 import type { ExpectedStamp, JobRow, TechnicianRow } from './workshop.repository'
 

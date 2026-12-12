@@ -13,9 +13,9 @@
  */
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import { accountJournalCreate, accountJournalUpdate } from '@salis/contract'
-import { branches, chartOfAccounts, journalSequences } from './db/schema'
-import type { Tx } from './db/tenant'
-import { badRequest, conflict } from './http/errors'
+import { branches, chartOfAccounts, journalSequences } from '../db/schema'
+import type { Tx } from '../db/tenant'
+import { badRequest, conflict } from '../http/errors'
 import type { Writer } from './writers'
 
 const ACCOUNT_FIELDS = ['defaultAccountId', 'suspenseAccountId', 'profitAccountId', 'lossAccountId'] as const

@@ -11,7 +11,7 @@
  *  Nothing here writes, so nothing here audits.
  */
 import { ORG_DECISIONS, type CalibrationState, type WasteMonthlyLimit } from '@salis/contract'
-import { calibrationStateOf } from '../../compliance-derive'
+import { calibrationStateOf } from './compliance-reports.derive'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { readOrgDecision } from '../../services/org-decisions'

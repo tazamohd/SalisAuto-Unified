@@ -14,7 +14,7 @@ import { seedFinanceSetup } from '../../accounting/templates/seed-finance-setup'
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { assertLiveAccounts } from '../../journal-writers'
+import { assertLiveAccounts } from '../../writers/journal-writers'
 import * as repo from './accounting-settings.repository'
 import type { AccountingSettingsRow } from './accounting-settings.repository'
 

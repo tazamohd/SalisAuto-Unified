@@ -14,7 +14,7 @@ import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound } from '../../http/errors'
 import { requireApproval, requireDifferentApprover } from '../../security/permissions'
-import { assertTransition } from '../../writers'
+import { assertTransition } from '../../writers/writers'
 import * as repo from './insurance-claims.repository'
 import type { ClaimRow, PolicyRow } from './insurance-claims.repository'
 

@@ -43,7 +43,7 @@ import {
   isoDateOf,
   isoTimestamp,
   driverDerived,
-} from './compliance-derive'
+} from './modules/compliance-reports/compliance-reports.derive'
 import { WORKSHOP_OPS_COLLECTIONS } from './registry-workshop-ops'
 import {
   orderLinesOf,
@@ -2758,7 +2758,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
    * `packages/contract/src/entities/compliance.ts`.
    *
    * The derived flags (`overdue`, `expiring`, `lapsed`, `noticeDeadline`) are
-   * computed here on every read by `compliance-derive.ts` from recorded dates
+   * computed here on every read by `modules/compliance-reports/compliance-reports.derive.ts` from recorded dates
    * and today's date — none is a column, so none can go stale. A tool's next
    * calibration date needs its records, which a presenter cannot join, so it is
    * served by `GET /quality/calibration/status` instead. */

@@ -15,7 +15,7 @@ import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound, ruleViolated } from '../../http/errors'
-import { assertTransition } from '../../writers'
+import { assertTransition } from '../../writers/writers'
 import { verifyChain } from '../../zatca/chain'
 import type { CsidResponse, FatooraClient } from '../../zatca/fatoora'
 import {

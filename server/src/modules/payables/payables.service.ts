@@ -52,7 +52,7 @@ import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, forbidden, notFound, ruleViolated, versionConflict } from '../../http/errors'
 import { requireApproval, requireDifferentApprover, requirePermission } from '../../security/permissions'
-import { WRITERS, assertTransition } from '../../writers'
+import { WRITERS, assertTransition } from '../../writers/writers'
 import * as repo from './payables.repository'
 import type { BillInsert, BillPaymentRecord, BillRecord, PurchaseOrderLineSummary, PurchaseOrderSummary } from './payables.repository'
 

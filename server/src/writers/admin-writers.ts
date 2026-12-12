@@ -25,12 +25,12 @@ import {
   type DocumentEntityType,
   type TemplateKind,
 } from '@salis/contract'
-import { equipmentWarranties, franchiseUnits, technicians } from './db/schema'
-import type { Principal, Tx } from './db/tenant'
-import { badRequest, conflict, notFound, ruleViolated } from './http/errors'
-import { findOne } from './query'
-import { collectionByKey } from './registry'
-import { requirePermission } from './security/permissions'
+import { equipmentWarranties, franchiseUnits, technicians } from '../db/schema'
+import type { Principal, Tx } from '../db/tenant'
+import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
+import { findOne } from '../query'
+import { collectionByKey } from '../registry'
+import { requirePermission } from '../security/permissions'
 import type { Writer } from './writers'
 
 /** Which collection a document's `entityType` names. Each is a real

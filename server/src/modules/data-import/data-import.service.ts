@@ -30,7 +30,7 @@ import { ApiError, badRequest, notFound } from '../../http/errors'
 import { importOdooAccounts } from '../../odoo-import/accounts'
 import { importOdooPartners } from '../../odoo-import/partners'
 import { collectionByKey, type CollectionDef } from '../../registry'
-import { WRITERS, type Writer } from '../../writers'
+import { WRITERS, type Writer } from '../../writers/writers'
 import * as repo from './data-import.repository'
 
 /** Request facts for the audit trail; empty when no request is behind the call. */

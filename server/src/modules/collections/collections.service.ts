@@ -15,7 +15,7 @@ import type { Principal, Tx } from '../../db/tenant'
 import { badRequest, forbidden, notFound, versionConflict } from '../../http/errors'
 import type { ListResult } from '../../query'
 import type { CollectionDef } from '../../registry'
-import type { Writer } from '../../writers'
+import type { Writer } from '../../writers/writers'
 import * as repo from './collections.repository'
 
 type Row = Record<string, unknown>
