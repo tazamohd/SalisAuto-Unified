@@ -43,59 +43,45 @@
  *  `docs/gov-access/commercial-registry.md` (register row G-05, GV-04).
  *
  *  Money: none.
+ *
+ *  This file is HTTP only: parse, check the grant, open the tenant
+ *  transaction and present the registration. The rules are in
+ *  `modules/registration/registration.service.ts` and the queries in
+ *  `registration.repository.ts`.
  */
-import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { ulid } from 'ulid'
+import type { ZodType } from 'zod'
 import {
-  BUSINESS_ACTIVITIES,
   LEGAL_ENTITY_TYPE_LABELS,
   VERIFICATION_STATES,
   activityForPath,
   platformRegistrationListQuery,
-  registrationFormDefinition,
   registrationSubmit,
   ulid as ulidSchema,
-  validateRegistrationAnswers,
   verificationDecision,
   verificationState as verificationStateSchema,
-  type RegistrationFormDefinition,
   type VerificationState,
 } from '@salis/contract'
-import { writeAudit } from '../audit/audit'
-import { writePlatformAudit } from '../audit/platform'
 import type { Database } from '../db/client'
-import {
-  branches,
-  garageApplications,
-  organizationActivities,
-  organizationLicences,
-  organizationRepresentatives,
-  organizationVerificationStates,
-  organizations,
-  registrationFormDefinitions,
-} from '../db/schema'
 import { systemPrincipal, withTenant, type Principal, type Tx } from '../db/tenant'
 import { metaOf, principalOf } from '../http/context'
-import { ApiError, badRequest, conflict, externalDependencyUnavailable, forbidden, notFound } from '../http/errors'
+import { ApiError, badRequest, forbidden } from '../http/errors'
+import { commercialRegistryAvailability } from '../gov/ports/commercial-registry'
 import {
-  commercialRegistryAvailability,
-  commercialRegistryVerifierFor,
-} from '../gov/ports/commercial-registry'
-import { GovAccessNotConfigured } from '../gov/ports/document-verifier'
+  decideVerificationState,
+  ownRegistration,
+  registrationForReview,
+  registrationForm,
+  registrationQueue,
+  runRegistryCheck,
+  submitRegistration,
+} from '../modules/registration/registration.service'
 import { requirePermission } from '../security/permissions'
 import { requirePlatformOperator } from '../security/platform'
-import { assertTransition } from '../writers'
 import {
   activityRefusal,
   addressOf,
-  applyVerifiedStateToOrganization,
-  initialStateRows,
-  loadRegistrationById,
-  loadRegistrationByOrg,
   presentActivities,
-  recomputeActivityFlags,
-  stateCounts,
   type LoadedRegistration,
 } from '../registration/service'
 
@@ -107,7 +93,6 @@ export interface RegistrationDeps {
  *  organization administration — the same grant `PATCH /organization` needs to
  *  record a VAT number — not a workshop or finance concern. */
 const MODULE = 'admin'
-const ENTITY = 'business_registration'
 
 /** A customer-portal or supplier login is not a party to its workshop's
  *  registration. Stated here rather than left to RLS, so the refusal is an
@@ -116,6 +101,16 @@ function requireStaff(principal: Principal): void {
   if (principal.scope === 'self' || principal.scope === 'external') {
     throw forbidden('A business registration is an administration view.')
   }
+}
+
+/** The body or query, or a 400 naming the first field that failed. */
+function parse<T>(schema: ZodType<T>, value: unknown, fallback: string): T {
+  const parsed = schema.safeParse(value)
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0]
+    throw badRequest(issue?.message ?? fallback, issue?.path.join('.'))
+  }
+  return parsed.data
 }
 
 /* ------------------------------------------------------------- presentation */
@@ -202,34 +197,6 @@ async function present(tx: Tx, loaded: LoadedRegistration) {
   }
 }
 
-/** The active form definition for a kind, parsed through the contract so a
- *  hand-edited row cannot reach a screen as something the renderer does not
- *  understand. */
-async function activeForm(tx: Tx, kind: string): Promise<RegistrationFormDefinition | null> {
-  const [row] = await tx
-    .select({
-      kind: registrationFormDefinitions.kind,
-      version: registrationFormDefinitions.version,
-      title: registrationFormDefinitions.title,
-      sections: registrationFormDefinitions.sections,
-    })
-    .from(registrationFormDefinitions)
-    .where(
-      and(eq(registrationFormDefinitions.kind, kind), eq(registrationFormDefinitions.isActive, true)),
-    )
-    .limit(1)
-  if (!row) return null
-  const parsed = registrationFormDefinition.safeParse(row)
-  if (!parsed.success) {
-    throw new ApiError(
-      'internal',
-      `The registration form for ${kind} is stored in a shape this build cannot render.`,
-      { detail: { kind, issues: parsed.error.issues } },
-    )
-  }
-  return parsed.data
-}
-
 /* ------------------------------------------------------------- the routes */
 
 export function registerRegistrationRoutes(app: FastifyInstance, deps: RegistrationDeps): void {
@@ -241,29 +208,11 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
     const query = (request.query ?? {}) as { kind?: string }
 
     return withTenant(deps.db, principal, async (tx) => {
-      const [org] = await tx
-        .select({ kind: organizations.kind })
-        .from(organizations)
-        .where(and(eq(organizations.id, principal.orgId), isNull(organizations.deletedAt)))
-        .limit(1)
-      if (!org) throw notFound('Organization')
-      /* A caller may ask for another kind's form — a parts business deciding
-       * which it is before it commits — but what it registers as is its own
-       * `kind`, which the submission reads from the organization row. */
-      const kind = query.kind?.trim() || org.kind
-      const form = await activeForm(tx, kind)
-      /* The organization's own sites, because locations *are* branches: the
-       * form needs the list to attach a national address to each, and a
-       * first-time submitter has no registration to read it from yet. */
-      const sites = await tx
-        .select()
-        .from(branches)
-        .where(and(eq(branches.orgId, principal.orgId), isNull(branches.deletedAt)))
-        .orderBy(branches.name)
+      const found = await registrationForm(tx, principal.orgId, query.kind)
       return {
-        kind,
-        organizationKind: org.kind,
-        locations: sites.map((row) => ({
+        kind: found.kind,
+        organizationKind: found.organizationKind,
+        locations: found.sites.map((row) => ({
           branchId: row.id,
           branchName: row.name,
           address: addressOf(row),
@@ -271,17 +220,8 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
         /* Null is an honest answer: no industry form is configured for that
          * kind yet, and the screen says so instead of rendering an empty one.
          * Adding one is a `registration_form_definitions` row. */
-        form,
-        /* What the catalogue says this kind may declare, and what each needs.
-         * Sent with the form so the screen never hard-codes the list. */
-        activities: Object.entries(BUSINESS_ACTIVITIES)
-          .filter(([, meta]) => meta.kinds.includes(kind as never))
-          .map(([code, meta]) => ({
-            code,
-            label: meta.label,
-            restricted: meta.requires.length > 0,
-            requires: [...meta.requires],
-          })),
+        form: found.form,
+        activities: found.activities,
       }
     })
   })
@@ -293,21 +233,10 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
     requirePermission(principal, MODULE, 'v')
 
     return withTenant(deps.db, principal, async (tx) => {
-      const loaded = await loadRegistrationByOrg(tx, principal.orgId)
-      if (!loaded) {
-        /* Never submitted. Not an error — the organization is outside the
-         * registration regime, every unrestricted activity works, and the
-         * screen renders an invitation. */
-        const [org] = await tx
-          .select({ kind: organizations.kind })
-          .from(organizations)
-          .where(and(eq(organizations.id, principal.orgId), isNull(organizations.deletedAt)))
-          .limit(1)
-        return { registration: null, organizationKind: org?.kind ?? 'garage' }
-      }
+      const { loaded, organizationKind } = await ownRegistration(tx, principal.orgId)
       return {
-        registration: await present(tx, loaded),
-        organizationKind: loaded.application.kind,
+        registration: loaded ? await present(tx, loaded) : null,
+        organizationKind,
       }
     })
   })
@@ -317,235 +246,11 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
     const principal = principalOf(request)
     requireStaff(principal)
     requirePermission(principal, MODULE, 'e')
-    const parsed = registrationSubmit.safeParse(request.body)
-    if (!parsed.success) {
-      const issue = parsed.error.issues[0]
-      throw badRequest(issue?.message ?? 'Invalid registration.', issue?.path.join('.'))
-    }
-    const input = parsed.data
+    const input = parse(registrationSubmit, request.body, 'Invalid registration.')
 
-    const created = await withTenant(deps.db, principal, async (tx) => {
-      const [org] = await tx
-        .select({ id: organizations.id, kind: organizations.kind })
-        .from(organizations)
-        .where(and(eq(organizations.id, principal.orgId), isNull(organizations.deletedAt)))
-        .limit(1)
-      if (!org) throw notFound('Organization')
-
-      /* The industry form decides what else had to be answered. A kind with no
-       * configured form accepts no answers rather than accepting anything. */
-      const form = await activeForm(tx, org.kind)
-      if (form) {
-        const problems = validateRegistrationAnswers(form, input.answers)
-        const first = problems[0]
-        if (first) throw badRequest(first.message, `answers.${first.field}`)
-      } else if (Object.keys(input.answers).length > 0) {
-        throw badRequest(`No registration form is configured for a ${org.kind} yet.`, 'answers')
-      }
-
-      /* Only activities this kind may declare. A code from another industry is
-       * a client sending the wrong form, not a business doing two things. */
-      for (const code of input.activities) {
-        if (!BUSINESS_ACTIVITIES[code]!.kinds.includes(org.kind as never)) {
-          throw badRequest(
-            `${BUSINESS_ACTIVITIES[code]!.label} is not an activity a ${org.kind} registers.`,
-            'activities',
-          )
-        }
-      }
-      /* A licence held for an activity nobody declared cannot unblock one. */
-      for (const licence of input.licences) {
-        if (licence.activityCode && !input.activities.includes(licence.activityCode)) {
-          throw badRequest(
-            'A licence names an activity this registration does not declare.',
-            'licences',
-          )
-        }
-      }
-
-      /* Locations are branches: every id has to be one of this tenant's own.
-       * RLS already confines the read, so a foreign branch and a missing one
-       * are the same 404. */
-      const branchIds = input.locations.map((location) => location.branchId)
-      if (branchIds.length > 0) {
-        const own = await tx
-          .select({ id: branches.id })
-          .from(branches)
-          .where(and(inArray(branches.id, branchIds), isNull(branches.deletedAt)))
-        if (own.length !== new Set(branchIds).size) throw notFound('Branch')
-      }
-
-      /* Replacing, not merging: one legal identity per organization. The old
-       * row is soft-deleted so the history of what was once claimed survives,
-       * and its children go with it — the partial unique indexes are all on
-       * `deleted_at IS NULL`, so the new row can take the same keys. */
-      const previous = await loadRegistrationByOrg(tx, principal.orgId)
-      const now = new Date()
-      if (previous) {
-        for (const table of [
-          organizationActivities,
-          organizationLicences,
-          organizationRepresentatives,
-        ] as const) {
-          await tx
-            .update(table)
-            .set({ deletedAt: now, updatedBy: principal.userId })
-            .where(eq(table.applicationId, previous.application.id))
-        }
-        /* The old verification states are **left as they are**, attached to
-         * the superseded registration: they are the record of what was
-         * checked, and a tenant must not be able to erase a rejection by
-         * resubmitting. They go out of view with their application — every
-         * read here loads the live row — and the new registration gets six
-         * fresh `pending` rows, because what was checked is no longer what is
-         * on record. 0103's trigger would refuse a tenant touching them
-         * anyway, and nothing here tries. */
-        await tx
-          .update(garageApplications)
-          .set({ deletedAt: now, updatedAt: now, status: 'superseded' })
-          .where(eq(garageApplications.id, previous.application.id))
-      }
-
-      const id = ulid()
-      const address = input.nationalAddress
-      await tx.insert(garageApplications).values({
-        id,
-        orgId: principal.orgId,
-        kind: org.kind,
-        legalName: input.legalName,
-        legalNameAr: input.legalNameAr ?? null,
-        legalEntityType: input.legalEntityType,
-        crNumber: input.crNumber ?? null,
-        crStanding: input.crStanding ?? null,
-        crIssuedOn: input.crIssuedOn ?? null,
-        crExpiresOn: input.crExpiresOn ?? null,
-        vatRequired: input.vatRequired,
-        vatNumber: input.vatNumber ?? null,
-        /* The intake columns 0000 built the table with. For a registration
-         * submitted from a workspace they are the representative's details:
-         * the person who filed it is the person to come back to. */
-        contactName: input.representative.name,
-        phone: input.representative.phone,
-        email: input.representative.email,
-        city: address?.city ?? null,
-        addrBuildingNumber: address?.buildingNumber ?? null,
-        addrStreet: address?.street ?? null,
-        addrSecondaryNumber: address?.secondaryNumber ?? null,
-        addrDistrict: address?.district ?? null,
-        addrPostalCode: address?.postalCode ?? null,
-        addrShortAddress: address?.shortAddress ?? null,
-        formVersion: form?.version ?? 1,
-        answers: input.answers,
-        notes: input.notes ?? null,
-        status: 'pending',
-        submittedAt: now,
-        submittedBy: principal.userId,
-      })
-
-      if (input.activities.length > 0) {
-        await tx.insert(organizationActivities).values(
-          input.activities.map((code) => ({
-            id: ulid(),
-            orgId: principal.orgId,
-            branchId: null,
-            applicationId: id,
-            activityCode: code,
-            createdBy: principal.userId,
-            updatedBy: principal.userId,
-          })),
-        )
-      }
-      if (input.licences.length > 0) {
-        await tx.insert(organizationLicences).values(
-          input.licences.map((licence) => ({
-            id: ulid(),
-            orgId: principal.orgId,
-            branchId: null,
-            applicationId: id,
-            authority: licence.authority,
-            licenceType: licence.licenceType,
-            number: licence.number,
-            issuedOn: licence.issuedOn ?? null,
-            expiresOn: licence.expiresOn ?? null,
-            standing: licence.standing ?? null,
-            evidenceRef: licence.evidenceRef ?? null,
-            activityCode: licence.activityCode ?? null,
-            createdBy: principal.userId,
-            updatedBy: principal.userId,
-          })),
-        )
-      }
-      await tx.insert(organizationRepresentatives).values({
-        id: ulid(),
-        orgId: principal.orgId,
-        branchId: null,
-        applicationId: id,
-        name: input.representative.name,
-        nameAr: input.representative.nameAr ?? null,
-        identityType: input.representative.identityType,
-        identityNumber: input.representative.identityNumber,
-        position: input.representative.position,
-        authorization: input.representative.authorization,
-        authorizationRef: input.representative.authorizationRef ?? null,
-        authorizationExpiresOn: input.representative.authorizationExpiresOn ?? null,
-        phone: input.representative.phone,
-        email: input.representative.email ?? null,
-        adminPermissions: input.representative.adminPermissions,
-        createdBy: principal.userId,
-        updatedBy: principal.userId,
-      })
-
-      /* The six states, all `pending`. Inserted by the tenant, which 0103's
-       * trigger allows precisely because the status is `pending`. */
-      await tx.insert(organizationVerificationStates).values(
-        initialStateRows(principal.orgId, id, principal.userId),
-      )
-
-      /* Each location's national address onto its branch row. */
-      for (const location of input.locations) {
-        await tx
-          .update(branches)
-          .set({
-            addrBuildingNumber: location.address.buildingNumber,
-            addrStreet: location.address.street,
-            addrSecondaryNumber: location.address.secondaryNumber ?? null,
-            addrDistrict: location.address.district,
-            addrPostalCode: location.address.postalCode,
-            addrShortAddress: location.address.shortAddress ?? null,
-            city: location.address.city,
-            updatedBy: principal.userId,
-          })
-          .where(eq(branches.id, location.branchId))
-      }
-
-      const loaded = await loadRegistrationByOrg(tx, principal.orgId)
-      if (!loaded) throw new ApiError('internal', 'The registration vanished as it was written.')
-      /* A replacement can only take flags away — every state is `pending`
-       * again — and leaving them on would let a licence that is being
-       * re-reviewed keep its activity open. */
-      await recomputeActivityFlags(tx, loaded, principal.userId)
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: previous ? 'update' : 'create',
-        entity: ENTITY,
-        entityId: id,
-        after: {
-          legalName: input.legalName,
-          legalEntityType: input.legalEntityType,
-          crNumber: input.crNumber ?? null,
-          vatRequired: input.vatRequired,
-          activities: input.activities,
-          licences: input.licences.length,
-          replaced: previous?.application.id ?? null,
-        },
-        reason: previous ? 'registration replaced' : 'registration submitted',
-        ...metaOf(request),
-      })
-
-      return present(tx, loaded)
-    })
-
+    const created = await withTenant(deps.db, principal, async (tx) =>
+      present(tx, await submitRegistration(tx, principal, input, metaOf(request))),
+    )
     reply.code(201)
     return { registration: created }
   })
@@ -554,103 +259,11 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
   app.get('/platform/registrations', async (request) => {
     const principal = principalOf(request)
     requirePlatformOperator(principal, 'v')
-    const parsed = platformRegistrationListQuery.safeParse(request.query ?? {})
-    if (!parsed.success) {
-      const issue = parsed.error.issues[0]
-      throw badRequest(issue?.message ?? 'Invalid query.', issue?.path.join('.'))
-    }
-    const query = parsed.data
+    const query = parse(platformRegistrationListQuery, request.query ?? {}, 'Invalid query.')
 
-    return withTenant(deps.db, principal, async (tx) => {
-      /* The filter is a state's status, so it is an EXISTS over the state rows
-       * rather than a join: a registration matches when *one* of its six
-       * states does, and joining would return it once per matching row. */
-      const matching =
-        query.state || query.status
-          ? sql`exists (
-              select 1 from organization_verification_states v
-               where v.application_id = garage_applications.id
-                 and v.deleted_at is null
-                 ${query.state ? sql`and v.state = ${query.state}` : sql``}
-                 ${query.status ? sql`and v.status = ${query.status}` : sql``})`
-          : sql`true`
-
-      const where = and(
-        isNull(garageApplications.deletedAt),
-        sql`${garageApplications.orgId} is not null`,
-        matching,
-      )
-
-      const [{ total }] = (await tx
-        .select({ total: sql<number>`count(*)`.mapWith(Number) })
-        .from(garageApplications)
-        .where(where)) as { total: number }[]
-
-      const rows = await tx
-        .select({
-          id: garageApplications.id,
-          orgId: garageApplications.orgId,
-          orgName: organizations.name,
-          kind: garageApplications.kind,
-          legalName: garageApplications.legalName,
-          crNumber: garageApplications.crNumber,
-          submittedAt: garageApplications.submittedAt,
-          createdAt: garageApplications.createdAt,
-        })
-        .from(garageApplications)
-        .innerJoin(organizations, eq(organizations.id, garageApplications.orgId))
-        .where(where)
-        .orderBy(desc(garageApplications.submittedAt), asc(garageApplications.id))
-        .limit(query.pageSize)
-        .offset((query.page - 1) * query.pageSize)
-
-      const ids = rows.map((row) => row.id)
-      const states = ids.length
-        ? await tx
-            .select({
-              applicationId: organizationVerificationStates.applicationId,
-              status: organizationVerificationStates.status,
-            })
-            .from(organizationVerificationStates)
-            .where(
-              and(
-                inArray(organizationVerificationStates.applicationId, ids),
-                isNull(organizationVerificationStates.deletedAt),
-              ),
-            )
-        : []
-
-      await writePlatformAudit(tx, {
-        actor: principal,
-        action: 'read',
-        entity: ENTITY,
-        entityId: null,
-        reason: 'registration queue',
-        ...metaOf(request),
-      })
-
-      return {
-        rows: rows.map((row) => {
-          const counts = stateCounts(states.filter((state) => state.applicationId === row.id))
-          return {
-            id: row.id,
-            orgId: row.orgId,
-            orgName: row.orgName,
-            kind: row.kind,
-            legalName: row.legalName,
-            crNumber: row.crNumber,
-            submittedAt: (row.submittedAt ?? row.createdAt).toISOString(),
-            ...counts,
-          }
-        }),
-        page: {
-          page: query.page,
-          pageSize: query.pageSize,
-          total,
-          totalPages: Math.max(1, Math.ceil(total / query.pageSize)),
-        },
-      }
-    })
+    return withTenant(deps.db, principal, (tx) =>
+      registrationQueue(tx, principal, query, metaOf(request)),
+    )
   })
 
   /* -------------------------------------------------- one registration, full */
@@ -660,26 +273,10 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
     const id = idOf(request.params)
 
     return withTenant(deps.db, principal, async (tx) => {
-      const loaded = await loadRegistrationById(tx, id)
-      if (!loaded) throw notFound('Registration')
-      const [org] = await tx
-        .select({ name: organizations.name, nameAr: organizations.nameAr, status: organizations.status })
-        .from(organizations)
-        .where(eq(organizations.id, loaded.application.orgId ?? ''))
-        .limit(1)
-
-      await writePlatformAudit(tx, {
-        actor: principal,
-        action: 'read',
-        entity: ENTITY,
-        entityId: id,
-        reason: 'registration reviewed',
-        ...metaOf(request),
-      })
-
+      const found = await registrationForReview(tx, principal, id, metaOf(request))
       return {
-        registration: await present(tx, loaded),
-        organization: org ? { name: org.name, nameAr: org.nameAr, status: org.status } : null,
+        registration: await present(tx, found.loaded),
+        organization: found.organization,
         /* So the screen can disable the automatic check *with a reason*
          * instead of offering an action that always fails. */
         registryCheck: commercialRegistryAvailability(),
@@ -697,86 +294,14 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
     )
     if (!stateParsed.success) throw badRequest('That is not one of the verification states.', 'state')
     const state: VerificationState = stateParsed.data
+    const decision = parse(verificationDecision, request.body, 'Invalid decision.')
 
-    const parsed = verificationDecision.safeParse(request.body)
-    if (!parsed.success) {
-      const issue = parsed.error.issues[0]
-      throw badRequest(issue?.message ?? 'Invalid decision.', issue?.path.join('.'))
-    }
-    const decision = parsed.data
-
-    return withTenant(deps.db, principal, async (tx) => {
-      const loaded = await loadRegistrationById(tx, id)
-      if (!loaded) throw notFound('Registration')
-      const existing = loaded.states.find((row) => row.state === state)
-      if (!existing) throw notFound('Verification state')
-
-      /* A repeat of the same answer is a 409, the way every other same-state
-       * action in this API is: the thing already happened and the client's
-       * answer is to reload. A wrong-state move is the lifecycle's 422. */
-      if (existing.status === decision.status) {
-        throw conflict(`That verification state is already ${decision.status}.`)
-      }
-      assertTransition('verificationState', existing.status, decision.status)
-
-      const now = new Date()
-      const decided = decision.status !== 'pending'
-      await tx
-        .update(organizationVerificationStates)
-        .set({
-          status: decision.status,
-          reason: decision.reason?.trim() ?? null,
-          decidedBy: decided ? principal.userId : null,
-          decidedByName: decided ? principal.name ?? null : null,
-          decidedAt: decided ? now : null,
-          /* `manual` is the truth: a person decided this. `gov_api` is written
-           * only by an adapter, and none exists. */
-          source: decided ? 'manual' : null,
-          updatedBy: principal.userId,
-          updatedAt: now,
-        })
-        .where(eq(organizationVerificationStates.id, existing.id))
-
-      /* `platform_approval` is also the registration's own headline status, so
-       * the row 0000 built keeps meaning what it says. */
-      if (state === 'platform_approval') {
-        await tx
-          .update(garageApplications)
-          .set({
-            status:
-              decision.status === 'verified'
-                ? 'approved'
-                : decision.status === 'rejected'
-                  ? 'rejected'
-                  : 'pending',
-            rejectionReason: decision.status === 'rejected' ? decision.reason?.trim() ?? null : null,
-            reviewedBy: principal.userId,
-            reviewedAt: now,
-            updatedAt: now,
-          })
-          .where(eq(garageApplications.id, loaded.application.id))
-      }
-
-      const after = await loadRegistrationById(tx, id)
-      if (!after) throw new ApiError('internal', 'The registration vanished mid-decision.')
-      const copied = await applyVerifiedStateToOrganization(tx, after, state, decision.status)
-      await recomputeActivityFlags(tx, after, principal.userId)
-
-      await writePlatformAudit(tx, {
-        actor: principal,
-        action: 'update',
-        entity: ENTITY,
-        entityId: id,
-        before: { state, status: existing.status },
-        after: { state, status: decision.status, copiedToOrganization: copied },
-        reason:
-          decision.reason?.trim() ??
-          (decision.status === 'in_review' ? 'picked up for review' : 'returned to the queue'),
-        ...metaOf(request),
-      })
-
-      return { registration: await present(tx, after) }
-    })
+    return withTenant(deps.db, principal, async (tx) => ({
+      registration: await present(
+        tx,
+        await decideVerificationState(tx, principal, id, state, decision, metaOf(request)),
+      ),
+    }))
   })
 
   /* --------------------------------------------- the automatic registry check */
@@ -785,49 +310,9 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
     requirePlatformOperator(principal, 'e')
     const id = idOf(request.params)
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const loaded = await loadRegistrationById(tx, id)
-      if (!loaded) throw notFound('Registration')
-      if (!loaded.application.crNumber) {
-        throw badRequest('This registration carries no commercial registration number to check.')
-      }
-
-      /* The boundary. No adapter is registered, so this raises, the route
-       * answers 503 with the reason in both languages, and nothing about the
-       * registration changes. An operator can still verify the state from the
-       * documents — which is what the refusal says. */
-      try {
-        const verifier = commercialRegistryVerifierFor('gov_api')
-        const record = await verifier.check({
-          crNumber: loaded.application.crNumber,
-          legalName: loaded.application.legalName,
-          orgId: loaded.application.orgId ?? '',
-        })
-        /* Reached only once an adapter exists. The answer is recorded as
-         * evidence for the operator, and the state is still theirs to move:
-         * an automatic check that decided a verification on its own would be
-         * the thing GV-04 has to be allowed to do deliberately, not a side
-         * effect of this route shipping first. */
-        await writePlatformAudit(tx, {
-          actor: principal,
-          action: 'read',
-          entity: ENTITY,
-          entityId: id,
-          after: { registryCheck: record },
-          reason: 'commercial registry checked',
-          ...metaOf(request),
-        })
-        return { check: record }
-      } catch (cause) {
-        if (cause instanceof GovAccessNotConfigured) {
-          throw externalDependencyUnavailable(cause.messageEn, {
-            en: cause.messageEn,
-            ar: cause.messageAr,
-          })
-        }
-        throw cause
-      }
-    })
+    return withTenant(deps.db, principal, (tx) =>
+      runRegistryCheck(tx, principal, id, metaOf(request)),
+    )
   })
 }
 

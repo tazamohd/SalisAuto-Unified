@@ -46138,6 +46138,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "registration.PlatformRegistrationListQuery",
         "registration.platformRegistrationListQuery"
       ],
       "capability": "CAP-PLATFORM",
@@ -46246,6 +46247,7 @@
       "contracts": [
         "registration.LEGAL_ENTITY_TYPE_LABELS",
         "registration.VERIFICATION_STATES",
+        "registration.VerificationDecision",
         "registration.VerificationState",
         "registration.legalEntityType",
         "registration.nationalAddress",
@@ -50657,6 +50659,7 @@
         "registration.BUSINESS_ACTIVITIES",
         "registration.LEGAL_ENTITY_TYPE_LABELS",
         "registration.RegistrationFormDefinition",
+        "registration.RegistrationSubmit",
         "registration.VERIFICATION_STATES",
         "registration.legalEntityType",
         "registration.nationalAddress",
