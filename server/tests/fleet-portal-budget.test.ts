@@ -2,7 +2,7 @@
  *  signed remainder, and the auto-approval threshold. */
 import { describe, expect, it } from 'vitest'
 import { fleetBudgetOf, fleetPortalDecisionBody, fleetPortalSettingsUpdate } from '@salis/contract'
-import { overAutoApprovalLimit } from '../src/routes/fleet-portal'
+import { overAutoApprovalLimit } from '../src/modules/fleet-portal/fleet-portal.service'
 
 describe('fleet budget arithmetic (halalas)', () => {
   it('commits spent + pending and leaves the signed remainder', () => {
