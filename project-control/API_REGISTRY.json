@@ -61421,6 +61421,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "workshop-ops.StorageCheckInBody",
         "workshop-ops.storageCheckInBody"
       ],
       "capability": "CAP-VEHICLES",
