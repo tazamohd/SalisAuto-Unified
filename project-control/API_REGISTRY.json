@@ -60869,6 +60869,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "document-verification.VehicleDriverDocumentCreate",
         "document-verification.VehicleDriverDocumentRow",
         "document-verification.VehicleDriverDocumentType",
         "document-verification.subjectForDocumentType",
