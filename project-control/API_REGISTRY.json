@@ -22991,6 +22991,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "push.DeviceTokenRegister",
         "push.DeviceTokenRow",
         "push.deviceTokenRegister"
       ],
@@ -39761,6 +39762,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "notification.NotificationCategory",
         "notification.notificationCategory",
         "push.NotificationPreferenceRow",
         "push.notificationPreferenceUpsert"
