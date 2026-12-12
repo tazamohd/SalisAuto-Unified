@@ -228,9 +228,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | explicit | — | 6 |
 | POST | `/api/v1/job-cards/:id/part-warranties` | jobcards:e | explicit | — | 1 |
 | POST | `/api/v1/job-holds/:id/release` | jobcards:e | explicit | — | 2 |
-| GET | `/api/v1/jobs` | jobcards:? | generated | — | 18 |
-| POST | `/api/v1/jobs` | jobcards:? | generated | — | 26 |
-| DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 7 |
+| GET | `/api/v1/jobs` | jobcards:? | generated | — | 17 |
+| POST | `/api/v1/jobs` | jobcards:? | generated | — | 25 |
+| DELETE | `/api/v1/jobs/:id` | jobcards:? | generated | — | 6 |
 | GET | `/api/v1/jobs/:id` | jobcards:? | generated | — | 19 |
 | PATCH | `/api/v1/jobs/:id` | jobcards:? | generated | — | 7 |
 | POST | `/api/v1/jobs/:id/assign` | jobcards:e | explicit | — | 8 |

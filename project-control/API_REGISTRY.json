@@ -36533,7 +36533,6 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS",
@@ -36602,7 +36601,6 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
         "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
@@ -36679,7 +36677,6 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
@@ -56268,7 +56265,8 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "system-status.SystemStatus"
+        "system-status.SystemStatus",
+        "system-status.systemStatus"
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
@@ -61858,7 +61856,6 @@
         "TS-APP-E2E-QUADRANTS-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-QUADRANTS-VEHICLES-SPEC-TS",
         "TS-APP-E2E-SAL-BATCH-1-SPEC-TS",
-        "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
         "TS-APP-TESTS-COMPONENT-SERVER-SEARCH-REGISTRIES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLES-BOARD-TEST-TSX",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
