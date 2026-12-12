@@ -36,7 +36,7 @@ import { withTenant, type Principal } from '../db/tenant'
 import { badRequest, notFound } from '../http/errors'
 import { principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
-import { rows } from './finance-reports'
+import { rows } from '../modules/finance/finance-statements.service'
 
 export interface LedgerReportDeps {
   db: Database
