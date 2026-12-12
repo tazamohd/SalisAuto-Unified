@@ -28986,6 +28986,7 @@
       "validates": true,
       "contracts": [
         "fleet-portal.FleetPortalSettingsRow",
+        "fleet-portal.FleetPortalSettingsUpdate",
         "fleet-portal.fleetPortalSettingsUpdate"
       ],
       "capability": "CAP-CUSTOMERS",
@@ -46694,6 +46695,7 @@
       "validates": true,
       "contracts": [
         "fleet-portal.FleetPortalBudget",
+        "fleet-portal.FleetPortalDecisionBody",
         "fleet-portal.FleetPortalDecisionKind",
         "fleet-portal.FleetPortalDecisionResult",
         "fleet-portal.fleetBudgetOf",
