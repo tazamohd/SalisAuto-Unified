@@ -34712,7 +34712,6 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "part.LowStockRow",
         "part.lowStockRow"
       ],
       "capability": "CAP-INVENTORY",
@@ -40787,6 +40786,10 @@
           "kind": "permission",
           "module": "inventory",
           "action": "e"
+        },
+        {
+          "kind": "approval",
+          "helper": "requireSodClear"
         }
       ],
       "requiresApproval": false,
@@ -40799,7 +40802,9 @@
       "contracts": [
         "job-part-request.JobPartRequestRow",
         "job-part-request.JobPartRequestStatus",
-        "job-part-request.jobPartRequestIssue"
+        "job-part-request.jobPartRequestIssue",
+        "part.MovementCreate",
+        "part.PartRow"
       ],
       "capability": "CAP-INVENTORY",
       "tests": [
