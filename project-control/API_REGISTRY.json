@@ -54684,6 +54684,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "service-reminder.ServiceReminderCreate",
         "service-reminder.serviceReminderCreate",
         "service-reminder.serviceReminderDue"
       ],
@@ -54757,6 +54758,7 @@
       "contracts": [
         "service-reminder.SERVICE_REMINDER_STATUS_TRANSITIONS",
         "service-reminder.ServiceReminderStatus",
+        "service-reminder.ServiceReminderStatusPatch",
         "service-reminder.serviceReminderStatusPatch"
       ],
       "capability": "CAP-VEHICLES",
