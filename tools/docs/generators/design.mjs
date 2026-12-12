@@ -95,7 +95,7 @@ export function generateDesign(model) {
       '',
       'drizzle-orm 0.44 began wrapping every driver failure in a `DrizzleQueryError` whose message is the generated SQL and whose `code` is undefined; the `PostgresError` carrying the SQLSTATE moved to `.cause`. Reading `error.code` directly therefore stopped seeing 23505 and 23503, and **a duplicate phone number started answering 500 instead of 409**.',
       '',
-      'The failure was silent because both shapes are plain objects — neither TypeScript nor the driver complains about a property that is simply absent. `server/src/app.ts` walks the cause chain rather than importing the wrapper class, so it keeps working across driver versions and if a future one adds another layer. `code` is trusted only in SQLSTATE shape.',
+      'The failure was silent because both shapes are plain objects — neither TypeScript nor the driver complains about a property that is simply absent. `server/src/platform/http/db-errors.ts` (via `server/src/db/driver-error.ts`) walks the cause chain rather than importing the wrapper class, so it keeps working across driver versions and if a future one adds another layer. `code` is trusted only in SQLSTATE shape.',
       '',
       'This is the kind of thing that belongs in a design document: it is not recoverable from reading the current code, and the next person to touch error handling needs it.',
       '',
