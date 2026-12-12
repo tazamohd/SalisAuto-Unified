@@ -13788,10 +13788,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "account.ACCOUNT_CLASSES",
-        "account.AccountClass"
-      ],
+      "contracts": [],
       "capability": "CAP-REPORTING",
       "tests": [
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS"
@@ -13822,11 +13819,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "account.ACCOUNT_CLASSES",
-        "account.AccountClass",
-        "account.accountCode"
-      ],
+      "contracts": [],
       "capability": "CAP-REPORTING",
       "tests": [
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS"
@@ -13857,11 +13850,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "account.ACCOUNT_CLASSES",
-        "account.AccountClass",
-        "account.accountCode"
-      ],
+      "contracts": [],
       "capability": "CAP-REPORTING",
       "tests": [
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS",
