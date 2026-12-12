@@ -20006,6 +20006,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-app.CustomerInsuranceIncidentCreate",
         "customer-app.customerInsuranceIncidentCreate"
       ],
       "capability": "CAP-CUSTOMERAPP",
@@ -20316,6 +20317,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "customer-app.CustomerNotificationCreate",
         "customer-app.CustomerNotificationView",
         "customer-app.customerNotificationCreate"
       ],
@@ -20535,7 +20537,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "payment-token.PaymentMethodView"
+      ],
       "capability": "CAP-CUSTOMERAPP",
       "tests": [
         "TS-APP-E2E-CUSTOMER-PORTAL-SPEC-TS",
