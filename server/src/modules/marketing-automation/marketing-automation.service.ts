@@ -21,7 +21,7 @@ import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound } from '../../http/errors'
 import { MessagingUnavailable, type MessagingChannel, type MessagingTransport } from '../../integrations/messaging'
-import { partitionRecipientsInTx, type ContactChannel } from '../../notify/customer-preferences'
+import { partitionRecipientsInTx, type ContactChannel } from '../../notifications/customer-preferences'
 import * as repo from './marketing-automation.repository'
 import type { LastRunRow, Recipient, RuleRow, RunRow } from './marketing-automation.repository'
 

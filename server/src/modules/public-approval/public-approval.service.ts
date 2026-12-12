@@ -474,7 +474,7 @@ export async function sign(
    * `external` scope outright (its `r_external`), and widening that for a
    * token holder would open the table to every external principal. So the
    * one UPDATE runs under a branch-scoped system context for the link's
-   * own org and branch — the hand-off `notify/events.ts` uses — and the
+   * own org and branch — the hand-off `notifications/events.ts` uses — and the
    * context returns to the link principal straight after. The set it can
    * touch is fixed by the server: released findings on this estimate's
    * own lines, nothing the request names. */

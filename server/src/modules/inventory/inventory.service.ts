@@ -30,7 +30,7 @@ import type { Database } from '../../db/client'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { notFound, ruleViolated } from '../../http/errors'
-import { crossedReorderPoint } from '../../notify/events'
+import { crossedReorderPoint } from '../../notifications/events'
 import { requireSodClear } from '../../security/sod'
 import {
   applyShelf,

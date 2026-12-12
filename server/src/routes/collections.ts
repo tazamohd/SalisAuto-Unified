@@ -9,7 +9,7 @@
  *  queries in its repository. The grant checks, the presenting and the
  *  `writeAudit` calls stay here, where the API registry reads them.
  */
-import type { Notifier } from '../notify/events'
+import type { Notifier } from '../notifications/events'
 import type { FastifyInstance } from 'fastify'
 import {  bulkDeleteBody,
   bulkUpdateBody,
@@ -31,7 +31,7 @@ import { WRITERS, type Writer } from '../writers'
 
 export interface RouteDeps {
   db: Database
-  /** Files the product events a route causes (`notify/events.ts`). Optional:
+  /** Files the product events a route causes (`notifications/events.ts`). Optional:
    *  a route registered without one simply files nothing. */
   notifier?: Notifier
   /** CC-08: the messaging boundary the service-move notifications go through.

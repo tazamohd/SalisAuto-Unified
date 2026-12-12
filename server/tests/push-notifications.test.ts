@@ -33,8 +33,8 @@ import {
   type FetchLike,
   type Http2Post,
   type MockPushTransport,
-} from '../src/notify/push'
-import { buildPushPayload, PUSH_TEMPLATES } from '../src/notify/templates'
+} from '../src/notifications/push'
+import { buildPushPayload, PUSH_TEMPLATES } from '../src/notifications/templates'
 import { resetDatabase, SEED } from './harness'
 
 let handle: DbHandle

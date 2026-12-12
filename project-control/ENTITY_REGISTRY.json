@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04",
+  "generatedAt": "2026-12-12",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -39106,7 +39106,7 @@
       "id": "ENT-DEVICE-TOKENS",
       "property": "deviceTokens",
       "table": "device_tokens",
-      "description": "Device tokens (MB2) — the push address of one user's phone. **Own-scope, for every role.** `drizzle/0071` narrows both tables below to `user_id = app_user()` with no platform or owner exception: a push token is a way to put text on one person's lock screen, and nobody else needs to read it. The dispatcher (`src/notify/notify.ts`) reads a recipient's tokens *as that recipient*, never with a wider principal. The token is stored as given because it is what the provider needs to deliver; it is an address, not a credential — sending to it still takes the server's FCM/APNs key. It is never echoed in a response.",
+      "description": "Device tokens (MB2) — the push address of one user's phone. **Own-scope, for every role.** `drizzle/0071` narrows both tables below to `user_id = app_user()` with no platform or owner exception: a push token is a way to put text on one person's lock screen, and nobody else needs to read it. The dispatcher (`src/notifications/notify.ts`) reads a recipient's tokens *as that recipient*, never with a wider principal. The token is stored as given because it is what the provider needs to deliver; it is an address, not a credential — sending to it still takes the server's FCM/APNs key. It is never echoed in a response.",
       "columns": [
         {
           "property": "id",

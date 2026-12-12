@@ -48,7 +48,7 @@
  *  **The assigner is notified by name, not by role.** Whoever made the offer is
  *  the one who must decide what happens next, and they may be an advisor, a
  *  manager or the owner, so the event carries their user id (`assignmentEvents`
- *  in `notify/events.ts`). Filed after the commit, like every other product
+ *  in `notifications/events.ts`). Filed after the commit, like every other product
  *  event: a notification fault must never undo an answer.
  *
  *  **The offer itself is not notified.** The brief asks for the assigner to be
@@ -70,7 +70,7 @@ import {
 import { withTenant } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
-import { assignmentEvents } from '../notify/events'
+import { assignmentEvents } from '../notifications/events'
 import { requirePermission } from '../security/permissions'
 import { type RouteDeps } from './collections'
 import * as jobAssignment from '../modules/workshop/job-assignment.service'

@@ -13,7 +13,7 @@ import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { badRequest, conflict, notFound } from '../../http/errors'
 import { MessagingUnavailable, type MessagingTransport } from '../../integrations/messaging'
-import { mayContact } from '../../notify/customer-preferences'
+import { mayContact } from '../../notifications/customer-preferences'
 import { issueLink, revokeLink, type IssuedLink } from '../../services/approval-link-service'
 import * as repo from './approval-links.repository'
 

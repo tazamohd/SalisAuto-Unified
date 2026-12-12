@@ -40,7 +40,7 @@ export interface ServiceReminderDeps {
   db: Database
   messaging: MessagingTransport
   config: IntegrationConfig
-  notifier?: import('../notify/events').Notifier
+  notifier?: import('../notifications/events').Notifier
 }
 
 function presentReminder(row: ReminderRow) {

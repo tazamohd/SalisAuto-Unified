@@ -4090,7 +4090,7 @@ export const dashboardWidgetPrefs = pgTable(
  *  **Own-scope, for every role.** `drizzle/0071` narrows both tables below to
  *  `user_id = app_user()` with no platform or owner exception: a push token is
  *  a way to put text on one person's lock screen, and nobody else needs to
- *  read it. The dispatcher (`src/notify/notify.ts`) reads a recipient's tokens
+ *  read it. The dispatcher (`src/notifications/notify.ts`) reads a recipient's tokens
  *  *as that recipient*, never with a wider principal.
  *
  *  The token is stored as given because it is what the provider needs to

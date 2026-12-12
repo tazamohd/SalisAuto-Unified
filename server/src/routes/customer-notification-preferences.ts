@@ -7,7 +7,7 @@
  *  `portalcustomer:v` is refused with 403 rather than served the whole tenant's
  *  preferences, because their scope is not narrowed by a customer — RLS alone
  *  would hand them every customer's switches. Reading them for dispatch is a
- *  different act and lives in `notify/customer-preferences.ts`, under the
+ *  different act and lives in `notifications/customer-preferences.ts`, under the
  *  caller's own scope, where a marketing run needs it.
  *
  *  **Marketing is not a preference, it is a consent.** `PUT …/marketing/sms`

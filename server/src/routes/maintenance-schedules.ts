@@ -27,7 +27,7 @@
  *  **Reminder is recorded before it is sent.** The rung is claimed with a
  *  conditional UPDATE inside the transaction; the notification is emitted
  *  after the commit (the notifier swallows and logs its own failures, by
- *  design, see `notify/events.ts`). Two concurrent sweeps therefore cannot
+ *  design, see `notifications/events.ts`). Two concurrent sweeps therefore cannot
  *  both claim a rung, at the cost that a notifier fault loses that rung's
  *  inbox row — the schedule still reads `due`/`overdue` on the vehicle.
  *
@@ -51,7 +51,7 @@ import { z } from 'zod'
 import type { Database } from '../db/client'
 import { withTenant } from '../db/tenant'
 import { metaOf, principalOf } from '../http/context'
-import { events, type Notifier } from '../notify/events'
+import { events, type Notifier } from '../notifications/events'
 import { requirePermission } from '../security/permissions'
 import { parseBody, requireStaff } from './crm-loyalty-common'
 import * as maintenance from '../modules/maintenance-schedules/maintenance-schedules.service'

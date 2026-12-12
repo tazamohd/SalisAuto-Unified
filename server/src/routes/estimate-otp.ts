@@ -74,7 +74,7 @@ import {
   TransportUnavailable,
 } from '../auth/otp'
 import type { RouteDeps } from './collections'
-import { events } from '../notify/events'
+import { events } from '../notifications/events'
 import * as estimateOtp from '../modules/estimate-otp/estimate-otp.service'
 import { maskPhone, type SettleFindings } from '../modules/estimate-otp/estimate-otp.service'
 

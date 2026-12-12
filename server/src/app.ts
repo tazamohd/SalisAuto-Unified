@@ -196,9 +196,9 @@ import { captureRawBody, registerPaymentRoutes, registerPaymentWebhooks } from '
 // ── Workshop Flow · finance ──
 import { registerDailyCloseRoutes } from './routes/daily-close'
 import { mediaStoreFor, storageStatus } from './storage/media'
-import { pushTransportFor, type PushTransport } from './notify/push'
+import { pushTransportFor, type PushTransport } from './notifications/push'
 import { registerPushRoutes } from './routes/push'
-import { createNotifier } from './notify/events'
+import { createNotifier } from './notifications/events'
 // ── BLK-013 wave 2 · pack AC ──
 import { registerWorkshopOpsRoutes } from './routes/workshop-ops'
 // ── MVP-12 · Quality Control (F-045) ──

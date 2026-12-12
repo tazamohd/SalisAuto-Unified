@@ -242,7 +242,7 @@
     {
       "who": "Google Firebase Cloud Messaging (Android)",
       "role": "service provider",
-      "data": "push token; a fixed category sentence and an opaque notification id — no personal data (server/src/notify/templates.ts)"
+      "data": "push token; a fixed category sentence and an opaque notification id — no personal data (server/src/notifications/templates.ts)"
     },
     {
       "who": "Apple Push Notification service (iOS)",

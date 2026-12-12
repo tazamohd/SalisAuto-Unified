@@ -27,7 +27,7 @@ import {
 import type { IntegrationStatus } from '../integrations/config'
 import type { IntegrationConfig } from '../integrations/config'
 import { messagingStatus, type MessagingTransport } from '../integrations/messaging'
-import { pushStatus, type PushTransport } from '../notify/push'
+import { pushStatus, type PushTransport } from '../notifications/push'
 import { presentRow, type RouteDeps } from './collections'
 import * as obd from '../modules/obd/obd.service'
 

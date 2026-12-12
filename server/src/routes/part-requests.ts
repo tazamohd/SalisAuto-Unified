@@ -43,7 +43,7 @@ import {
 import { withTenant } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
-import { events } from '../notify/events'
+import { events } from '../notifications/events'
 import { hasPermission, requirePermission } from '../security/permissions'
 import * as partRequests from '../modules/part-requests/part-requests.service'
 import { DECISION_ID, presentPartRequest } from '../modules/part-requests/part-requests.service'

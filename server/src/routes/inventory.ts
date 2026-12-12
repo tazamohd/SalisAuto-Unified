@@ -48,7 +48,7 @@ import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import { collectionByKey } from '../registry'
 import { redact, requirePermission, type RedactionRule } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
-import { events } from '../notify/events'
+import { events } from '../notifications/events'
 import * as inventory from '../modules/inventory/inventory.service'
 
 const MODULE = 'inventory'

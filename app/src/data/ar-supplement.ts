@@ -157,7 +157,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Could not record the check": "لم يتم تسجيل عملية التحقق",
   "Could not reach the official source": "لم يتم الوصول إلى المصدر الرسمي",
 
-  // ── Notification event titles (server/src/notify/events.ts), 2026-10 ──
+  // ── Notification event titles (server/src/notifications/events.ts), 2026-10 ──
   // Stored once in English on the row; NotificationCenter renders t(title).
   "Job ready for delivery": "أمر عمل جاهز للتسليم",
   "Customer approved an estimate": "وافق العميل على عرض سعر",
@@ -3377,7 +3377,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Ticket numbers are handed out by the database so that two counters never call the same one; they cannot be numbered from fixtures.": "تُصدر قاعدة البيانات أرقام التذاكر حتى لا ينادي كاونتران الرقم نفسه؛ ولا يمكن ترقيمها من بيانات تجريبية.",
 
   // ── CC-03: the technician answers an assignment (W9 · N20), 2026-10 ──
-  // The four notification titles the server files (notify/events.ts), then the
+  // The four notification titles the server files (notifications/events.ts), then the
   // offer panel and the technician's three answers.
   "Technician accepted an assigned job": "قبل الفني أمر عمل مُسنَدًا إليه",
   "Technician rejected an assigned job": "رفض الفني أمر عمل مُسنَدًا إليه",

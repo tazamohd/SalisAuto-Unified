@@ -22,7 +22,7 @@ import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict, notFound, ruleViolated } from '../../http/errors'
 import { MessagingUnavailable, type MessagingTransport } from '../../integrations/messaging'
-import type { Notifier } from '../../notify/events'
+import type { Notifier } from '../../notifications/events'
 import {
   fileReminderDueNotification,
   platesForReminders,
