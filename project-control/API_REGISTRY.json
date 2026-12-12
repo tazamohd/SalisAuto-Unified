@@ -40821,10 +40821,6 @@
           "kind": "permission",
           "module": "inventory",
           "action": "e"
-        },
-        {
-          "kind": "approval",
-          "helper": "requireSodClear"
         }
       ],
       "requiresApproval": false,
@@ -40837,9 +40833,7 @@
       "contracts": [
         "job-part-request.JobPartRequestRow",
         "job-part-request.JobPartRequestStatus",
-        "job-part-request.jobPartRequestIssue",
-        "part.MovementCreate",
-        "part.PartRow"
+        "job-part-request.jobPartRequestIssue"
       ],
       "capability": "CAP-INVENTORY",
       "tests": [
@@ -46881,6 +46875,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "job-part-request.JobPartRequestCreate",
         "job-part-request.JobPartRequestRow",
         "job-part-request.JobPartRequestStatus",
         "job-part-request.jobPartRequestCreate"
@@ -46917,6 +46912,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "job-part-request.JobPartRequestRow",
         "jobCard.jobStatus"
       ],
       "capability": "CAP-PORTALS",
