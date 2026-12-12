@@ -13,6 +13,16 @@
       ],
       "destination": "/2030/",
       "permanent": false
+    },
+    {
+      "source": "/2030",
+      "destination": "/2030/",
+      "permanent": true
+    },
+    {
+      "source": "/2030/ar",
+      "destination": "/2030/ar/",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -21,15 +31,23 @@
       "destination": "https://api.salisauto.app/api/$1"
     },
     {
-      "source": "/2030",
-      "destination": "/2030/index.html"
-    },
-    {
       "source": "/2030/",
       "destination": "/2030/index.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/2030/ar/",
+      "destination": "/2030/ar/index.html"
+    },
+    {
+      "source": "/2030/ar/:page([a-z0-9-]+)",
+      "destination": "/2030/ar/:page.html"
+    },
+    {
+      "source": "/2030/:page([a-z0-9-]+)",
+      "destination": "/2030/:page.html"
+    },
+    {
+      "source": "/((?!2030(?:/|$)).*)",
       "destination": "/index.html"
     }
   ],

@@ -6,7 +6,10 @@
 (function () {
   'use strict';
   var OS = window.SalisOS;
-  var $ = OS.$, $$ = OS.$$, esc = OS.esc, between = OS.between, reduced = OS.reduced;
+  var $ = OS.$, $$ = OS.$$, esc = OS.esc, reduced = OS.reduced;
+
+  var pal = OS.palette();
+  OS.onMood(function (p) { pal = p; });
 
   /* تحويل الأرقام الغربية إلى أرقام عربية شرقية للعرض */
   function toAr(n) {
@@ -35,7 +38,7 @@
       mods: [['تذكيرات الخدمة', 'حسب الحالة'], ['حملات: رسائل نصية، بريد إلكتروني، واتساب', 'بدون تغيير'], ['الولاء', 'بدون تغيير']] },
     { key: 'bounds', name: 'الحدود', then: 'Administration', ring: 1,
       blurb: 'المنشأة، الفرع، المستخدم. أحد عشر فرعًا على عقد واحد، كلٌّ يرى أرضيته، والمجموعة ترى الكل ولا أحد يرى ما ليس له.',
-      mods: [['المنشأة، الفرع، المستخدم', 'بدون تغيير'], ['١٤ دورًا، ٣٤ وحدة', 'بدون تغيير'], ['إعدادات الفرع', 'بدون تغيير']] },
+      mods: [['المنشأة، الفرع، المستخدم', 'بدون تغيير'], ['١٤ دورًا، ٣٩ وحدة', 'بدون تغيير'], ['إعدادات الفرع', 'بدون تغيير']] },
     { key: 'identity', name: 'الهوية', then: 'Authentication', ring: 1,
       blurb: 'من سجّل الدخول، وعلى ماذا، وما سُمح له به. أقل الأنظمة الفرعية بريقًا في هذه الصفحة والأول الذي يسأل عنه المنظّم.',
       mods: [['سياسة كلمة المرور', 'بدون تغيير'], ['رمز تحقق عبر الرسائل', 'بدون تغيير'], ['التحكم بالجلسة', 'بدون تغيير']] },
@@ -147,7 +150,8 @@
 
     svg.innerHTML = parts.join('');
 
-    var chosen = -1;
+    var chosen = -1, detail = $('#constelDetail');
+    function announce(on) { if (detail) detail.setAttribute('aria-live', on ? 'polite' : 'off'); }
     function select(i) {
       if (i === chosen) return;
       chosen = i;
@@ -167,10 +171,10 @@
 
     $$('.node-hit', svg).forEach(function (g) {
       var i = parseInt(g.getAttribute('data-i'), 10);
-      g.addEventListener('click', function () { auto = false; select(i); });
+      g.addEventListener('click', function () { auto = false; announce(true); select(i); });
       g.addEventListener('mouseenter', function () { if (auto) select(i); });
       g.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); auto = false; select(i); }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); auto = false; announce(true); select(i); }
       });
     });
 
@@ -179,6 +183,7 @@
     if (auto) {
       window.setInterval(function () {
         if (!auto) return;
+        announce(false);
         k = (k + 1) % SUB.length;
         select(k);
       }, 5200);
@@ -190,8 +195,7 @@
     $('#subsystemCards').innerHTML = SUB.map(function (s, i) {
       return '<article class="panel card rise">' +
         '<i class="corner tl"></i><i class="corner br"></i>' +
-        '<div class="idx"><span>نظام فرعي ' + toAr(OS.pad(i + 1)) + '</span><b>' +
-          toAr(Math.round(between(96, 99.9) * 10) / 10) + '٪ يعمل</b></div>' +
+        '<div class="idx"><span>نظام فرعي ' + toAr(OS.pad(i + 1)) + '</span><b>يعمل اليوم</b></div>' +
         '<h3>' + s.name + '</h3>' +
         '<div class="then">' + s.then + '</div>' +
         '<p>' + s.blurb + '</p>' +
@@ -202,7 +206,7 @@
 
   function roles() {
     $('#roleList').innerHTML = ROLES.map(function (r) {
-      return '<div class="role"><div><h4>' + r[0] + '</h4><p>' + r[2] + '</p></div>' +
+      return '<div class="role"><div><h3 class="lvl4">' + r[0] + '</h3><p>' + r[2] + '</p></div>' +
              '<div class="where">' + r[1] + '</div></div>';
     }).join('');
   }
