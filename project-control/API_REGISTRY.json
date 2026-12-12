@@ -18429,6 +18429,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "crm-loyalty.LoyaltyEntryCreate",
         "crm-loyalty.loyaltyEntryCreate",
         "crm-loyalty.pointsForSpend"
       ],
@@ -18463,6 +18464,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "crm-loyalty.LoyaltyReversalCreate",
         "crm-loyalty.loyaltyReversalCreate"
       ],
       "capability": "CAP-CRM",
@@ -18561,6 +18563,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "crm-loyalty.LoyaltySettingsUpdate",
         "crm-loyalty.loyaltySettingsUpdate"
       ],
       "capability": "CAP-PLATFORM",
