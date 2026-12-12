@@ -7,11 +7,11 @@
 
 # Exception scenarios
 
-**Status:** GENERATED · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Sources as of:** 2026-12-07
 
 Every refusal the system can produce from a business rule, derived from the guard functions rather than imagined. Each is a scenario somebody has to design a screen for: a user who hits it needs to know what happened and what to do next.
 
-27 guards, each returning a named failure with a message intended for the user.
+28 guards, each returning a named failure with a message intended for the user.
 
 | Scenario | Trigger | What the user is told | Enforced in |
 | --- | --- | --- | --- |
@@ -31,6 +31,7 @@ Every refusal the system can produce from a business rule, derived from the guar
 | SCN-PAYABLES-checkBillPaidOn | A payment's date lies between the bill's own date and today, both inclusive. Before `billDate` there was nothing to pay: the supplier's tax invoice did not exist, and the ledger would carry a Dr 2000 settling a payable that was only credited later. After `today` it is a payment not yet made, and the entry would sit in a period nobody has reached. All three are plain `YYYY-MM-DD` calendar dates, so the string comparison is the date comparison. No clock here: the caller passes `today` — the server its Riyadh calendar date (`riyadhToday` in `routes/payables.ts`), the screen the same. The field is the route's own body field, `paidOn`. | "A payment cannot be dated before the bill date (${args.billDate})." / "A payment cannot be dated in the future (today is ${args.today})." | `packages/contract/src/rules/payables.ts` |
 | SCN-PAYABLES-checkBillPayment | A payment against a bill may not exceed what is still owed on it, and must move something. The field is the route's own body field, `amountHalalas`. | "A payment must be greater than zero." / "This bill has ${formatSar(remaining)} left to pay; ${formatSar(args.amountHalalas)} was requested." | `packages/contract/src/rules/payables.ts` |
 | SCN-PROCUREMENT-checkPurchaseOrderApprovable | A purchase order may only be approved while it is a draft. | "This purchase order is already approved." / "A ${status} purchase order can no longer be approved." | `packages/contract/src/rules/procurement.ts` |
+| SCN-PROCUREMENT-checkPurchaseOrderSendable | A purchase order may only be sent to the supplier once it is approved. Sending publishes the order to the supplier's portal, so an unapproved order must never reach a supplier: the ceiling and the segregation of duties around the approval are the controls that keep a commitment honest, and the supplier only sees the order after they have passed. | "This purchase order has already been sent to the supplier." / "A ${status} purchase order cannot be sent to the supplier — approve it first." | `packages/contract/src/rules/procurement.ts` |
 | SCN-PROCUREMENT-checkReceive | Receiving quantity ≤ ordered quantity (§5b). An over-receipt is never returned as `ok`: the caller must refuse it or route it to approval. | "Receive a positive whole number of units." / "Receiving ${incomingQty} takes this line to ${after} of ${orderedQty} ordered — ${" | `packages/contract/src/rules/procurement.ts` |
 | SCN-PROMOTIONS-checkDiscountCode | Whether `code` may be applied to a document worth `subtotalHalalas` at `nowIso`, and if not, why — in the order a person would say it. Dates and status first (the code is not running), then the money floor, then the two caps. The failure names `code` because that is the field the request body carries; the caller renames nothing. A caller that wants a different field (a form with `promoCode`) rewrites it once, where it knows the name. | "That discount code is paused." / "This document already has a discount code on it." / "That discount code starts on ${facts.startsAt}." / "That discount code ended on ${facts.endsAt}." | `packages/contract/src/rules/promotions.ts` |
 | SCN-TRANSITIONS-checkTransition | The one transition guard. Checks, in order: the target is a known state; the current state is known (a legacy or corrupt row fails closed — nothing may move from a state the table does not recognise); same-state handling; the edit whitelist; the table. | "string): RuleFailure => ({" | `packages/contract/src/rules/transitions.ts` |

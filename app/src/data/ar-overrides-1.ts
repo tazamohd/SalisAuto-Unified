@@ -1287,6 +1287,7 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Create a draft run for a month, add its lines, then post it.": "أنشئ دورة مسودة لشهر، وأضف بنودها، ثم رحّلها.",
   "Create a supplier": "إنشاء مورّد",
   "Create an employee record": "إنشاء سجل موظف",
+  "Create invoice": "إنشاء فاتورة",
   "Create, update and delete confirmations": "تأكيدات الإنشاء والتحديث والحذف",
   "Created": "أُنشئ",
   "Creating your account…": "جارٍ إنشاء حسابك…",
@@ -3434,4 +3435,31 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Sign above to send your decision": "وقّع أعلاه لإرسال قرارك",
   "Send decision": "إرسال القرار",
   "Back to tracking": "العودة للتتبع",
+
+  // ── D-DiagnosticReport · the write path (DiagnosticRecordForm) ──────────
+  // The "Add …" buttons, their field labels and choices, and the toasts. One
+  // form renders all five kinds, so most of these reach `t()` through a
+  // variable and check-i18n cannot see them; they are listed all the same.
+  "Add stage": "إضافة مرحلة",
+  "Add finding": "إضافة ملاحظة",
+  "Add labour": "إضافة عمل",
+  "Add copy": "إضافة نسخة",
+  "Stage added.": "تمت إضافة المرحلة.",
+  "Finding added.": "تمت إضافة الملاحظة.",
+  "Part added.": "تمت إضافة القطعة.",
+  "Labour line added.": "تمت إضافة بند العمل.",
+  "Copy added.": "تمت إضافة النسخة.",
+  "Fill in what is marked to save.": "أكمل الحقول المعلّمة بالنجمة لتتمكن من الحفظ.",
+  "Could not add the record.": "تعذّرت إضافة السجل.",
+  "Nothing was saved. Try again.": "لم يُحفظ شيء. حاول مرة أخرى.",
+  "Desk": "المكتب",
+  "Stage (Arabic)": "المرحلة (بالعربية)",
+  "Finding (Arabic)": "الملاحظة (بالعربية)",
+  "Fault code": "رمز العطل",
+  "Part (Arabic)": "القطعة (بالعربية)",
+  "Task (Arabic)": "المهمة (بالعربية)",
+  "Rate (SAR per hour)": "السعر (ر.س للساعة)",
+  "Sent to (Arabic)": "أُرسلت إلى (بالعربية)",
+  "Supervisor": "المشرف",
+  "Reading": "القراءة",
 }

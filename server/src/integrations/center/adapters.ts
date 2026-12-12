@@ -257,6 +257,17 @@ export function messagingAdapter(deps: AdapterDeps): IntegrationAdapter {
           },
         }
       }
+      if (messaging.name === 'smsgate' && messaging.configured) {
+        return {
+          ok: true,
+          mode: 'live',
+          missingCredentialKeys: [],
+          detail: {
+            en: 'Test gateway: texts go out from a team Android phone\'s SIM through a self-hosted SMSGate server. It is not a provider — no approved sender name stands behind it. WhatsApp is not available, and a send stops at "sent".',
+            ar: 'بوابة اختبار: تُرسل الرسائل النصية من شريحة هاتف Android خاص بالفريق عبر خادم SMSGate مستضاف ذاتيًا. ليست مزوّدًا — لا يقف خلفها اسم مُرسل معتمد. واتساب غير متاح، ويتوقف الإرسال عند حالة «أُرسلت».',
+          },
+        }
+      }
       if (messaging.name === 'mock') {
         return {
           ok: true,

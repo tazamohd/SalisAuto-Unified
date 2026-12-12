@@ -110,13 +110,15 @@ export function generateArchitecture(model) {
   API->>DB: INSERT estimate + lines in one transaction
   API-->>SPA: 201 with server-computed totals
   SA->>SPA: request customer approval
+  C->>SPA: sign (drawn or typed), then confirm the code sent to the phone
   SPA->>API: POST /api/v1/estimates/:id/request-approval-otp
   API->>DB: INSERT otp_challenges
   API-->>C: OTP delivered by the configured transport
   C->>API: POST /api/v1/estimates/:id/verify-approval-otp
-  API->>R: checkEstimateFresh(validUntil)
-  R-->>API: not expired
-  API->>DB: UPDATE estimates SET status = 'approved'
+  API->>DB: UPDATE otp_challenges SET verified_at (nothing on the estimate yet)
+  C->>API: POST /api/v1/estimates/:id/customer-sign (signature + verified challenge)
+  API->>DB: INSERT approval_evidence (the signature, append-only)
+  API->>DB: UPDATE estimates SET customer_signed_at (status unchanged: not the shop's approval)
   API->>DB: INSERT audit_log (append-only)
   API-->>SPA: 200`),
       '',

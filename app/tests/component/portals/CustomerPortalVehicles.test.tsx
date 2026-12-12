@@ -18,10 +18,13 @@ describe('CustomerPortalVehicles', () => {
       async ({ dir, t, label }) => {
         expect(document.documentElement.dir, label).toBe(dir)
 
-        /* The screen's own collection: the plate stays a Latin island in
-         * Arabic, while the make goes through `t()`. */
-        expect(await screen.findByText('RUH 4821'), label).toBeInTheDocument()
-        expect(screen.getByText(t('Toyota Camry 2022')), label).toBeInTheDocument()
+        /* The screen's own collection: the plate and the car's own label
+         * stay Latin islands in Arabic — a vehicle's name is data, and the
+         * dictionary was renaming it (the same fix the garage screen took,
+         * Task 48 of the 50-screen pass). Only the screen's chrome
+         * translates. */
+        expect(await screen.findByText('Toyota Camry 2022'), label).toBeInTheDocument()
+        expect(screen.getByText('RUH 4821'), label).toBeInTheDocument()
 
         expect(headingText(), label).toContain(t('My Vehicles'))
 

@@ -8,7 +8,7 @@
 
 # CUSTOMER ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-19 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-09 · 5 tables
 
 ### CUSTOMER
 
@@ -69,6 +69,11 @@ erDiagram
     text message
     varchar source
     varchar status
+    boolean consent_given
+    timestamptz consent_at
+    varchar consent_policy
+    varchar promoted_lead_id FK
+    timestamptz promoted_at
   }
   customer_feedback {
     varchar id PK

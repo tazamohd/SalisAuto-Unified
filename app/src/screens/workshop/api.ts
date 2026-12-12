@@ -31,6 +31,14 @@
  *  and the error mapping are proven without a session.
  */
 import { API_URL, RepositoryError, getAccessToken, isLive } from '@/data/repository'
+import type {
+  DiagnosticCopyCreateBody,
+  DiagnosticFindingCreateBody,
+  DiagnosticLabourCreateBody,
+  DiagnosticPartCreateBody,
+  DiagnosticStageCreateBody,
+  JobCheckInIntake,
+} from '@contract'
 import type { JobStage } from './stages'
 
 type TokenReader = () => string | null | undefined
@@ -122,13 +130,23 @@ async function get<TResult>(path: string): Promise<TResult> {
  *
  *  `ref` is the ULID or the business code — the route accepts either. The
  *  returned row is the job card *as the server left it*, which is the only
- *  version worth putting back in the cache. */
+ *  version worth putting back in the cache.
+ *
+ *  `intake` is the check-in's structured fields (odometer, fuel, belongings,
+ *  reported issues, add-ons), read by the server only on `checkin →
+ *  inspection` and stored on the card with the stage move. It carries no
+ *  vehicle id on purpose: the reading is taken against the vehicle the card
+ *  is linked to, which the server reads off the card itself. */
 export function transitionJob(
   ref: string,
   to: JobStage,
-  reason?: string
+  reason?: string,
+  intake?: JobCheckInIntake
 ): Promise<Record<string, unknown>> {
-  return post(`jobs/${encodeURIComponent(ref)}/transition`, reason ? { to, reason } : { to })
+  const body: Record<string, unknown> = { to }
+  if (reason) body.reason = reason
+  if (intake) body.intake = intake
+  return post(`jobs/${encodeURIComponent(ref)}/transition`, body)
 }
 
 /** The expected duration an assignment sets (CC-02): the minutes, and where
@@ -478,6 +496,60 @@ export function recordFinding(
   body: { category: string; item: string; severity: 'monitor' | 'attention' | 'urgent' | 'unsafe'; internalNote?: string },
 ): Promise<Record<string, unknown>> {
   return post(`job-cards/${encodeURIComponent(jobRef)}/inspection-findings`, body)
+}
+
+/* ── Diagnostic Report: the write path (D-DiagnosticReport) ──────────────── */
+
+/** The five kinds of diagnostic record, as the route's last segment spells them. */
+export type DiagnosticKind = 'stages' | 'findings' | 'parts' | 'labour' | 'copies'
+
+/** Any one diagnostic record body — what a caller holds once it has validated
+ *  the body itself, as `DiagnosticRecordForm` does with the contract schema. */
+export type DiagnosticCreateBody =
+  | DiagnosticStageCreateBody
+  | DiagnosticFindingCreateBody
+  | DiagnosticPartCreateBody
+  | DiagnosticLabourCreateBody
+  | DiagnosticCopyCreateBody
+
+/** `POST /job-cards/:id/diagnostic-<kind>` — one record written against the
+ *  job card the report is about. The card is the URL's, never the body's: the
+ *  server reads it under the caller's own scope before it writes, so a card
+ *  the caller cannot see is a 404 and nothing is recorded. Needs `jobcards:e`. */
+export function recordDiagnostic(
+  jobRef: string,
+  kind: 'stages',
+  body: DiagnosticStageCreateBody,
+): Promise<Record<string, unknown>>
+export function recordDiagnostic(
+  jobRef: string,
+  kind: 'findings',
+  body: DiagnosticFindingCreateBody,
+): Promise<Record<string, unknown>>
+export function recordDiagnostic(
+  jobRef: string,
+  kind: 'parts',
+  body: DiagnosticPartCreateBody,
+): Promise<Record<string, unknown>>
+export function recordDiagnostic(
+  jobRef: string,
+  kind: 'labour',
+  body: DiagnosticLabourCreateBody,
+): Promise<Record<string, unknown>>
+export function recordDiagnostic(
+  jobRef: string,
+  kind: 'copies',
+  body: DiagnosticCopyCreateBody,
+): Promise<Record<string, unknown>>
+/** The kind decided at run time — the form picks one of the five — with a body
+ *  the caller has already validated. Last, so the five above match first. */
+export function recordDiagnostic(
+  jobRef: string,
+  kind: DiagnosticKind,
+  body: DiagnosticCreateBody,
+): Promise<Record<string, unknown>>
+export function recordDiagnostic(jobRef: string, kind: DiagnosticKind, body: Record<string, unknown>) {
+  return post(`job-cards/${encodeURIComponent(jobRef)}/diagnostic-${kind}`, body)
 }
 
 /* ── Workshop flow phase 5: quality control that is recorded ── */

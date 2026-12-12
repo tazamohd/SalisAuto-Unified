@@ -8,7 +8,7 @@
 
 # WORKSHOP ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-11-15 · 12 tables
+**Status:** GENERATED · **Sources as of:** 2026-12-06 · 12 tables
 
 ### WORKSHOP
 
@@ -156,6 +156,11 @@ erDiagram
   job_cards |o--o{ estimates : "job_card_id"
   estimates ||--o{ estimate_lines : "org_id"
   estimates ||--o{ estimate_lines : "estimate_id"
+  job_cards ||--o{ diag_stages : "org_id"
+  job_cards ||--o{ diag_findings : "org_id"
+  job_cards ||--o{ diag_parts : "org_id"
+  job_cards ||--o{ diag_labour : "org_id"
+  job_cards ||--o{ diag_copies : "org_id"
 ```
 
 

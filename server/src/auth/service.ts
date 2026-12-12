@@ -30,6 +30,8 @@ import {
   type ImpersonationBanner,
   type ImpersonationRow,
   type ImpersonationStart,
+  type InviteMembership,
+  type InvitePreview,
   type OrganizationKind,
   type PublicGarage,
   type PublicGarageQuery,
@@ -65,6 +67,7 @@ import {
   splitRecoveryToken,
   verifyChallenge,
   verifyRecoveryToken,
+  reportCodeUsed,
   type OtpChannel,
   type OtpDeliveryChannel,
   type OtpTransport,
@@ -1452,6 +1455,7 @@ export function createAuthService(deps: AuthDeps) {
       const verdict = await withAuthPlane(db, (tx) =>
         verifyChallenge(tx, { destination, code: code.trim(), channel: 'sms' }, config),
       )
+      reportCodeUsed(transport, verdict)
       if (verdict.kind !== 'verified') {
         throw new AuthFailure('invalid_credentials', 'That code is not valid. Request a new one.')
       }
@@ -1925,7 +1929,7 @@ export function createAuthService(deps: AuthDeps) {
     async previewInvite(
       token: string,
       facts: RequestFacts = {},
-    ): Promise<{ name: string; email: string } | null> {
+    ): Promise<InvitePreview | null> {
       /* Split before reserving: a token with no `.` at all names no challenge,
        * so counting it would let a caller burn an id's budget without ever
        * naming that id. */
@@ -1942,24 +1946,53 @@ export function createAuthService(deps: AuthDeps) {
        * code and must not be charged as one. */
       await throttle.succeed(keys)
 
+      /* The organization's display name comes from its own row, beside the
+       * account's `org_id` and `role`: the link carries only a challenge, so
+       * the screen cannot be told where the invite lands somebody from
+       * anything but the membership itself. `InviteMembership` is strict, so
+       * this is the whole of what the holder of a not-yet-accepted link learns
+       * about the organization. */
       const [row] = await withAuthPlane(db, async (tx) =>
         tx
-          .select({ name: users.name, email: users.email })
+          .select({
+            name: users.name,
+            email: users.email,
+            organizationName: organizations.name,
+            organizationNameAr: organizations.nameAr,
+            role: users.role,
+          })
           .from(users)
+          .innerJoin(organizations, eq(organizations.id, users.orgId))
           .where(and(eq(users.id, preview.destination), eq(users.status, 'pending')))
           .limit(1),
       )
-      return row ?? null
+      if (!row) return null
+      return {
+        name: row.name,
+        email: row.email,
+        membership: {
+          organizationName: row.organizationName,
+          organizationNameAr: row.organizationNameAr,
+          role: row.role,
+        },
+      }
     },
 
     /** `POST /auth/invite/:token/accept` — sets the first password on a
      *  staff account `createStaffUser` created `pending`, and activates it.
      *  Mirrors `resetPassword` below, with `channel: 'invite'` where that one
-     *  reads `'reset'` so the two token kinds can never be swapped. */
+     *  reads `'reset'` so the two token kinds can never be swapped.
+     *
+     *  The membership it returns is the one it wrote: the activation is a
+     *  single `UPDATE … WHERE status = 'pending' … RETURNING`, so the
+     *  organization and role in the answer are read off the row that just
+     *  became active, and a second acceptance — the challenge is spent, and
+     *  even if it were not the row is no longer pending — writes nothing and
+     *  answers as an invalid link rather than a second membership. */
     async acceptInvite(
       input: { token: string; password: string },
       facts: RequestFacts,
-    ): Promise<{ ok: true } | { ok: false; reason: string }> {
+    ): Promise<{ ok: true; membership: InviteMembership } | { ok: false; reason: string }> {
       const policy = checkPasswordPolicy(input.password)
       if (policy) return { ok: false, reason: policy.message }
 
@@ -1982,11 +2015,29 @@ export function createAuthService(deps: AuthDeps) {
       const user = toUser(row as UserRow)
       const principal = principalOf(user)
       const hashed = await hashPassword(input.password, config)
-      await withTenant(db, principal, async (tx) => {
-        await tx
+      const membership = await withTenant(db, principal, async (tx) => {
+        /* `status = 'pending'` again, in the write itself: the row was read
+         * as pending above, and this is what makes that observation and the
+         * activation one step. Two requests that both proved the same code
+         * (a replayed body inside the refresh grace, say) cannot both pass
+         * here — the second matches no row and changes nothing. */
+        const [activated] = await tx
           .update(users)
           .set({ passwordHash: hashed, status: 'active', updatedBy: user.id })
-          .where(eq(users.id, user.id))
+          .where(and(eq(users.id, user.id), eq(users.status, 'pending')))
+          .returning({ orgId: users.orgId, role: users.role })
+        if (!activated) return null
+        /* The organization's display name, read in the same transaction under
+         * the account's own tenant (`p_self` on organizations). An account
+         * whose organization cannot be read is not activated either: the
+         * throw rolls the whole transaction back, so the answer never names a
+         * membership that was not written complete. */
+        const [organization] = await tx
+          .select({ name: organizations.name, nameAr: organizations.nameAr })
+          .from(organizations)
+          .where(eq(organizations.id, activated.orgId))
+          .limit(1)
+        if (!organization) throw new Error(`invite acceptance: organization ${activated.orgId} not readable`)
         await writeAudit(tx, {
           actor: principal,
           action: 'update',
@@ -1996,8 +2047,14 @@ export function createAuthService(deps: AuthDeps) {
           after: { event: 'invite_accepted', status: 'active' },
           ...facts,
         })
+        return {
+          organizationName: organization.name,
+          organizationNameAr: organization.nameAr,
+          role: activated.role,
+        }
       })
-      return { ok: true }
+      if (!membership) return { ok: false, reason: 'That invite link is invalid or has expired.' }
+      return { ok: true, membership }
     },
 
     /** `POST /customers/:id/portal-access` — the second way a customer gets
@@ -2830,9 +2887,11 @@ export function createAuthService(deps: AuthDeps) {
 
     /** `POST /auth/verify-otp` without a login purpose: verification only. */
     async verifyOtp(input: { destination: string; code: string }) {
-      return withAuthPlane(db, async (tx) =>
+      const verdict = await withAuthPlane(db, async (tx) =>
         verifyChallenge(tx, { destination: input.destination, code: input.code }, config),
       )
+      reportCodeUsed(transport, verdict)
+      return verdict
     },
 
     /** Exchange a fresh SMS code for an ordinary session. The code, account
@@ -2852,6 +2911,7 @@ export function createAuthService(deps: AuthDeps) {
       const verdict = await withAuthPlane(db, (tx) =>
         verifyChallenge(tx, { destination, code: input.code, channel: 'sms' }, config),
       )
+      reportCodeUsed(transport, verdict)
       if (verdict.kind !== 'verified') {
         throw new AuthFailure('invalid_credentials', 'That phone number or code is not correct.')
       }
@@ -3177,6 +3237,28 @@ export function createAuthService(deps: AuthDeps) {
           .limit(1),
       )
       return row ? toUser(row) : null
+    },
+
+    /** `GET /auth/me` → `organization`: the one organization the signed-in
+     *  account belongs to, by display name.
+     *
+     *  An account belongs to exactly one organization (`users.org_id`), and a
+     *  session is bound to it: this is the whole of the permitted membership,
+     *  not the first of a list. Read under the account's own tenant, where
+     *  `p_self` on `organizations` admits its own row and no other, so another
+     *  tenant's name cannot be reached by this route whatever principal is
+     *  presented. Null when the account is gone — the same answer `me` gives. */
+    async organization(
+      principal: Principal,
+    ): Promise<{ id: string; name: string; nameAr: string | null } | null> {
+      const [row] = await withTenant(db, principal, async (tx) =>
+        tx
+          .select({ id: organizations.id, name: organizations.name, nameAr: organizations.nameAr })
+          .from(organizations)
+          .where(and(eq(organizations.id, principal.orgId), isNull(organizations.deletedAt)))
+          .limit(1),
+      )
+      return row ?? null
     },
 
     /** `PATCH /auth/me`. The only self-editable field is `name` — email is the

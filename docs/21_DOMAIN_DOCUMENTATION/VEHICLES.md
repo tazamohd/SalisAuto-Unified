@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-04
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-12-09
 
 ## Purpose and scope
 
@@ -111,7 +111,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/maintenance-templates` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/maintenance-templates` | vehicles:c | explicit | — | 1 |
 | PATCH | `/api/v1/maintenance-templates/:id` | vehicles:e | explicit | — | **0** |
-| GET | `/api/v1/odometer-readings` | vehicles:? | generated | — | 2 |
+| GET | `/api/v1/odometer-readings` | vehicles:? | generated | — | 4 |
 | GET | `/api/v1/odometer-readings/:id` | vehicles:? | generated | — | **0** |
 | GET | `/api/v1/odometer-readings/:id/history` | vehicles:v | explicit | — | **0** |
 | GET | `/api/v1/odometer-readings/export` | vehicles:? | generated | — | **0** |
@@ -178,11 +178,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-storage/items` | vehicles:c | explicit | — | 1 |
 | POST | `/api/v1/vehicle-storage/items/:id/release` | vehicles:e | explicit | — | 1 |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 23 |
-| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 32 |
-| DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 3 |
-| GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 9 |
-| PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 7 |
+| GET | `/api/v1/vehicles` | vehicles:? | generated | — | 24 |
+| POST | `/api/v1/vehicles` | vehicles:? | generated | — | 34 |
+| DELETE | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 4 |
+| GET | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 11 |
+| PATCH | `/api/v1/vehicles/:id` | vehicles:? | generated | — | 8 |
 | GET | `/api/v1/vehicles/:id/history` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicles/:id/history-shares` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/:id/history-shares` | vehicles:e | explicit | — | 1 |
@@ -190,9 +190,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/vehicles/:id/maintenance` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vehicles/:id/maintenance` | vehicles:c | explicit | — | 1 |
 | PUT | `/api/v1/vehicles/:id/vehicle-type` | vehicles:e | explicit | — | **0** |
-| POST | `/api/v1/vehicles/bulk-delete` | vehicles:? | generated | — | 3 |
-| POST | `/api/v1/vehicles/bulk-update` | vehicles:? | generated | — | 4 |
-| GET | `/api/v1/vehicles/export` | vehicles:? | generated | — | 9 |
+| POST | `/api/v1/vehicles/bulk-delete` | vehicles:? | generated | — | 4 |
+| POST | `/api/v1/vehicles/bulk-update` | vehicles:? | generated | — | 5 |
+| GET | `/api/v1/vehicles/export` | vehicles:? | generated | — | 11 |
 | GET | `/api/v1/vehicles/tyres/summary` | vehicles:v | explicit | — | 1 |
 | POST | `/api/v1/vin/decode` | vehicles:c | explicit | — | 2 |
 | GET | `/api/v1/vin/decodes` | vehicles:? | generated | — | 1 |
@@ -288,36 +288,35 @@ stateDiagram-v2
 
 ## Screens
 
-| Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
+| Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-FleetContract | `/fleet-contract` | app | yes | yes | yes | yes | verified | yes |
-| D-FleetManagement | `/fleet-management` | app | yes | yes | yes | yes | verified | yes |
-| D-VehicleDetail | `/vehicle-detail` | app | yes | yes | yes | yes | verified | yes |
-| D-Vehicles | `/vehicles` | app | yes | yes | yes | yes | verified | yes |
-| D-FleetPlan | `/fleet-plan` | app | yes | yes | yes | yes | verified | yes |
-| F-020 | `/vehicles-list` | app | yes | yes | yes | yes | verified | yes |
-| F-023 | `/vehicle-history` | app | yes | yes | yes | yes | verified | yes |
-| F-024 | `/vehicle-health-monitoring` | app | yes | yes | yes | yes | verified | yes |
-| F-025 | `/vehicle-tracking` | app | **mock** | — | — | — | verified | yes |
-| F-026 | `/vehicle-storage` | app | yes | yes | yes | yes | verified | yes |
-| F-027 | `/vin-decoder` | app | yes | yes | yes | yes | verified | yes |
-| F-029 | `/fleet-tracking` | app | **mock** | — | — | yes | verified | yes |
-| F-030 | `/tire-management` | app | yes | yes | yes | yes | verified | yes |
-| F-031 | `/loaner-vehicles` | app | yes | yes | yes | yes | verified | yes |
-| F-034 | `/telematics-integration` | app | **mock** | — | — | — | verified | yes |
-| F-036 | `/license-plate-recognition` | app | **mock** | — | — | — | verified | yes |
-| F-039 | `/predictive-maintenance` | app | yes | yes | yes | yes | verified | yes |
-| F-211 | `/blockchain-service-history` | app | **mock** | — | — | — | verified | yes |
-| F-237 | `/fuel-log` | app | yes | yes | yes | yes | verified | yes |
+| D-FleetContract | `/fleet-contract` | app | data-backed | yes | yes | yes | verified | yes |
+| D-FleetManagement | `/fleet-management` | app | data-backed | yes | yes | yes | verified | yes |
+| D-VehicleDetail | `/vehicle-detail` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Vehicles | `/vehicles` | app | data-backed | yes | yes | yes | verified | yes |
+| D-FleetPlan | `/fleet-plan` | app | data-backed | yes | yes | yes | verified | yes |
+| F-020 | `/vehicles-list` | app | data-backed | yes | yes | yes | verified | yes |
+| F-023 | `/vehicle-history` | app | data-backed | yes | yes | yes | verified | yes |
+| F-024 | `/vehicle-health-monitoring` | app | data-backed | yes | yes | yes | verified | yes |
+| F-025 | `/vehicle-tracking` | app | external dependency | — | — | — | verified | yes |
+| F-026 | `/vehicle-storage` | app | data-backed | yes | yes | yes | verified | yes |
+| F-027 | `/vin-decoder` | app | data-backed | yes | yes | yes | verified | yes |
+| F-029 | `/fleet-tracking` | app | external dependency | — | — | yes | verified | yes |
+| F-030 | `/tire-management` | app | data-backed | yes | yes | yes | verified | yes |
+| F-031 | `/loaner-vehicles` | app | data-backed | yes | yes | yes | verified | yes |
+| F-034 | `/telematics-integration` | app | external dependency | — | — | — | verified | yes |
+| F-036 | `/license-plate-recognition` | app | external dependency | — | — | — | verified | yes |
+| F-039 | `/predictive-maintenance` | app | data-backed | yes | yes | yes | verified | yes |
+| F-211 | `/blockchain-service-history` | app | external dependency | — | — | — | verified | yes |
+| F-237 | `/fuel-log` | app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **5 of 19 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **62 of 135 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **7 lifecycles (`documentVerificationStatus`, `vinCheckDigitStatus`, `tyreSetStatus`, `storageSlotStatus`, `storedItemStatus`, `loanerStatus`, `loanerAgreementStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **6 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **5 of 19 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

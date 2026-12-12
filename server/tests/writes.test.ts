@@ -174,7 +174,7 @@ describe('write validation — 400 when the body does not match the schema', () 
   it('refuses an unknown field where the schema is strict (the public lead form)', async () => {
     const res = await api
       .post('/api/v1/public/leads')
-      .send({ name: 'Has Extra', email: 'a@b.com', bogus: true })
+      .send({ name: 'Has Extra', email: 'a@b.com', bogus: true, consent: true })
     expect(res.status).toBe(400)
   })
 })

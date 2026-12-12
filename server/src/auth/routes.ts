@@ -505,7 +505,13 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
         error: { code: 'bad_request', message: result.reason, requestId: request.id },
       })
     }
-    return reply.code(200).send({ message: 'Your password has been set. Sign in to continue.' })
+    /* The membership the acceptance wrote — organization display name and
+     * assigned role, read back off the activated account row — so the screen's
+     * confirmation shows what the database now holds (`InviteAcceptance`). */
+    return reply.code(200).send({
+      message: 'Your password has been set. Sign in to continue.',
+      membership: result.membership,
+    })
   })
 
   app.post('/auth/request-otp', veryStrictLimit, async (request, reply) => {
@@ -712,7 +718,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     if (!user) {
       /* The token verified but the row is gone — deleted while a token was
        * still live. Not an error: an absent user is simply not signed in. */
-      return { user: null, entitlements: null, impersonation: null }
+      return { user: null, entitlements: null, impersonation: null, organization: null }
     }
     return {
       user: presentUser(user),
@@ -723,6 +729,10 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
        * person whose account is being driven is entitled to know who is
        * driving it, and the banner is where they find out. */
       impersonation: await service.impersonationBanner(principal),
+      /* The one organization this account belongs to, by display name — what
+       * the organization selection screen shows as the account's whole
+       * membership (D-OrganizationSelection). Null only with the user. */
+      organization: await service.organization(principal),
     }
   })
 

@@ -297,6 +297,18 @@ jobs:
           npm run audit-arabic
           npm run audit-arabic -- --mobile
 
+      # The same question backwards: what Arabic is on an *English* page? A
+      # hardcoded Arabic literal reads to an English reader exactly as a
+      # hardcoded English one reads to an Arabic reader. Text that is foreign
+      # on purpose — a language switcher, a bilingual pairing, a Hijri date —
+      # declares itself with `lang` and is exempt; anything else is a leak.
+      # Gated beside the Arabic direction so the two cannot drift apart.
+      # See docs/I18N_RTL.md.
+      - name: English — every route rendered in English, desktop and mobile
+        run: |
+          npm run audit-arabic -- --lang en
+          npm run audit-arabic -- --lang en --mobile
+
   golden:
     name: Golden paths
     runs-on: ubuntu-latest

@@ -7,6 +7,7 @@ import { Card, CardHeader } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
 import { Input } from '@/components/ui/Input'
+import { Money } from '@/components/ui/Money'
 import { ScrollRegion } from '@/components/ui/ScrollRegion'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -200,6 +201,16 @@ export function ScreenIndex() {
 // ---------------------------------------------------------------------------
 // 28. RBACSpec (Documentation)
 // ---------------------------------------------------------------------------
+/** The role chip: the role's own colour as a tint, with the ink that
+ *  clears AA on it, so the glyph reads in both themes. */
+const ROLE_TONES: Record<string, { bg: string; fg: string }> = {
+  'var(--salis-blue)': { bg: 'var(--tint-blue)', fg: 'var(--blue-ink)' },
+  'var(--salis-navy)': { bg: 'var(--tint-navy)', fg: 'var(--text-heading)' },
+  'var(--salis-blue-bright)': { bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+  'var(--salis-orange)': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+}
+const ROLE_TONE_FALLBACK = { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' }
+
 export function RBACSpec() {
   const { t, language } = usePreferences()
   const isMobile = useIsMobile()
@@ -208,13 +219,16 @@ export function RBACSpec() {
   const ACTION_LABELS: Record<string, string> = {
     v: 'View', c: 'Create', e: 'Edit', d: 'Delete', a: 'Approve', x: 'Export',
   }
+  /* A tint and the ink that clears AA on it — in both themes. The old
+     alphas were mixed by hand and the export cell's cyan sat under a light
+     fill, so the letter was the only thing left to read it. */
   const ACTION_COLORS: Record<string, [string, string]> = {
-    v: ['var(--tint-blue)', 'var(--salis-blue)'],
+    v: ['var(--tint-blue)', 'var(--blue-ink)'],
     c: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
     e: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
     d: ['var(--tint-neutral)', 'var(--text-muted)'],
-    a: ['rgba(10,94,215,.15)', 'var(--salis-blue)'],
-    x: ['rgba(56,189,248,.1)', 'var(--chart-3)'],
+    a: ['var(--tint-navy)', 'var(--blue-ink)'],
+    x: ['var(--row-hover)', 'var(--text-primary)'],
   }
 
   return (
@@ -228,20 +242,26 @@ export function RBACSpec() {
       {/* Role overview */}
       <Section title={t('Roles')}>
         <div className={`grid gap-3 ${isMobile ? 'grid-cols-1' : 'grid-cols-2 lg:grid-cols-3'}`}>
-          {ROLES.map(role => (
-            <div key={role.id} className="flex items-center gap-3 rounded-lg border border-border p-3">
-              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full" style={{ background: `${role.color}20` }}>
-                <Icon name={role.icon} size={18} style={{ color: role.color }} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-heading">{language === 'ar' ? role.ar : role.label}</p>
-                <p className="text-xs text-muted">
-                  {t('Scope')}: {t(role.scope)} &middot; {t('Limit')}:{' '}
-                  {role.limit === null ? t('Unlimited') : <span dir="ltr" translate="no">{(role.limit ?? 0).toLocaleString()} SAR</span>}
-                </p>
+          {ROLES.map(role => {
+            const tone = ROLE_TONES[role.color] ?? ROLE_TONE_FALLBACK
+            return (
+              <div key={role.id} className="flex items-center gap-3 rounded-lg border border-border p-3">
+                <span
+                  className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full"
+                  style={{ background: tone.bg }}
+                >
+                  <Icon name={role.icon} size={18} style={{ color: tone.fg }} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-heading">{language === 'ar' ? role.ar : role.label}</p>
+                  <p className="text-xs text-muted">
+                    {t('Scope')}: {t(role.scope)} &middot; {t('Limit')}:{' '}
+                    {role.limit === null ? t('Unlimited') : <Money sar={role.limit ?? 0} />}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </Section>
 
@@ -259,7 +279,11 @@ export function RBACSpec() {
                 {ROLES.map(r => (
                   <th key={r.id} className="whitespace-nowrap px-2 py-2 text-center font-semibold text-heading">
                     <div className="flex flex-col items-center gap-0.5">
-                      <Icon name={r.icon} size={14} style={{ color: r.color }} />
+                      <Icon
+                        name={r.icon}
+                        size={14}
+                        style={{ color: (ROLE_TONES[r.color] ?? ROLE_TONE_FALLBACK).fg }}
+                      />
                               <span translate="no" className="text-[10px]">{r.id}</span>
                     </div>
                   </th>

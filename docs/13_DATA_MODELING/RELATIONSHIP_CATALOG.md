@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-09
 
 ## The one thing to read first
 
-Of 860 relationships in the model, **416 are backed by a database foreign key** and **444 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 862 relationships in the model, **417 are backed by a database foreign key** and **445 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -467,15 +467,15 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-KB-PROCEDURES-BRANCH-ID | `kb_procedures` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-APPROVAL-LINES-ORG-ID | `approval_lines` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-APPROVAL-LINES-BRANCH-ID | `approval_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-DIAG-STAGES-ORG-ID | `diag_stages` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-DIAG-STAGES-ORG-ID | `diag_stages` | `org_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DIAG-STAGES-BRANCH-ID | `diag_stages` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-DIAG-FINDINGS-ORG-ID | `diag_findings` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-DIAG-FINDINGS-ORG-ID | `diag_findings` | `org_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DIAG-FINDINGS-BRANCH-ID | `diag_findings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-DIAG-PARTS-ORG-ID | `diag_parts` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-DIAG-PARTS-ORG-ID | `diag_parts` | `org_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DIAG-PARTS-BRANCH-ID | `diag_parts` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-DIAG-LABOUR-ORG-ID | `diag_labour` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-DIAG-LABOUR-ORG-ID | `diag_labour` | `org_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DIAG-LABOUR-BRANCH-ID | `diag_labour` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-DIAG-COPIES-ORG-ID | `diag_copies` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-DIAG-COPIES-ORG-ID | `diag_copies` | `org_id` | `job_cards` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-DIAG-COPIES-BRANCH-ID | `diag_copies` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-AI-AGENTS-ORG-ID | `ai_agents` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-AI-AGENTS-BRANCH-ID | `ai_agents` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
@@ -499,6 +499,8 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-AI-PENDING-ACTIONS-USER-ID | `ai_pending_actions` | `user_id` | `users` | many-to-one | mandatory | **INFERRED** | no |
 | REL-AUTOMATION-RULES-ORG-ID | `automation_rules` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-AUTOMATION-RULES-BRANCH-ID | `automation_rules` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-AUTOMATION-EVENTS-ORG-ID | `automation_events` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-AUTOMATION-EVENTS-BRANCH-ID | `automation_events` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-AUTOMATION-RUNS-ORG-ID | `automation_runs` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-AUTOMATION-RUNS-BRANCH-ID | `automation_runs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-DAMAGE-ASSESSMENTS-ORG-ID | `damage_assessments` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -547,7 +549,7 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-APPROVAL-LINKS-CUSTOMER-ID | `approval_links` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
 | REL-APPROVAL-EVIDENCE-ORG-ID | `approval_evidence` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-APPROVAL-EVIDENCE-BRANCH-ID | `approval_evidence` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-APPROVAL-EVIDENCE-APPROVAL-LINK-ID | `approval_evidence` | `approval_link_id` | `approval_links` | one-to-many | mandatory | **INFERRED** | yes |
+| REL-APPROVAL-EVIDENCE-APPROVAL-LINK-ID | `approval_evidence` | `approval_link_id` | `approval_links` | one-to-many | optional | **INFERRED** | yes |
 | REL-APPROVAL-EVIDENCE-ESTIMATE-ID | `approval_evidence` | `estimate_id` | `estimates` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-AUDIT-LOG-ORG-ID | `audit_log` | `org_id` | `organizations` | many-to-one | optional | **INFERRED** | yes |
 | REL-AUDIT-LOG-BRANCH-ID | `audit_log` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
@@ -696,8 +698,8 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-FUEL-LOGS-BRANCH-ID | `fuel_logs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-FUEL-LOGS-VEHICLE-ID | `fuel_logs` | `vehicle_id` | `vehicles` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-FUEL-LOGS-DRIVER-ID | `fuel_logs` | `driver_id` | `drivers` | many-to-one | optional | **INFERRED** | no |
-| REL-ORG-SETTINGS-ORG-ID | `org_settings` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
-| REL-ORG-SETTINGS-BRANCH-ID | `org_settings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-ORG-SETTINGS-ORG-ID | `org_settings` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ORG-SETTINGS-BRANCH-ID | `org_settings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-CALL-LOGS-ORG-ID | `call_logs` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-CALL-LOGS-BRANCH-ID | `call_logs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-CALL-LOGS-CUSTOMER-ID | `call_logs` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | yes |
@@ -906,6 +908,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `inventory_movements` | `to_branch_id` |
 | `inventory_movements` | `transfer_id` |
 | `leads` | `converted_opportunity_id` |
+| `public_leads` | `promoted_lead_id` |
 | `chart_of_accounts` | `parent_id` |
 | `chart_of_accounts` | `odoo_external_id` |
 | `chart_of_accounts` | `group_id` |
@@ -929,7 +932,9 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `ai_messages` | `output_id` |
 | `ai_outputs` | `template_id` |
 | `ai_pending_actions` | `thread_id` |
+| `automation_events` | `subject_id` |
 | `automation_runs` | `rule_id` |
+| `automation_runs` | `event_id` |
 | `organization_activities` | `application_id` |
 | `organization_licences` | `application_id` |
 | `organization_representatives` | `application_id` |

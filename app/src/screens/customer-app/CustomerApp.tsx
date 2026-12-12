@@ -109,7 +109,7 @@ export function CustomerAppHome() {
           <h1 className="m-0 truncate font-display text-[22px] font-bold leading-[30px] text-on-navy">{userName}</h1>
           {today ? (
             <p className="m-0 truncate text-xs text-on-navy-muted">
-              {today.hijri} · <span dir="ltr" lang="en">{today.gregorian}</span>
+              <span lang="ar">{today.hijri}</span> · <span dir="ltr" lang="en">{today.gregorian}</span>
             </p>
           ) : null}
         </div>
@@ -216,7 +216,7 @@ export function CustomerAppHome() {
                   key={vehicle._id ?? `${vehicle.plate}-${index}`}
                   className="flex items-center justify-between gap-3 border-t border-border pt-3"
                 >
-                  <span className="min-w-0 truncate text-sm font-semibold text-heading">{t(vehicle.make)}</span>
+                  <span className="min-w-0 truncate text-sm font-semibold text-heading">{vehicle.make}</span>
                   <PlateTag plate={vehicle.plate} className="flex-shrink-0" />
                 </li>
               ))}
@@ -655,7 +655,7 @@ export function CustomerAppServiceTracking() {
               {eta ?? (active.etaPaused ? t('Paused') : '—')}
             </p>
             <h2 id="tracking-car" className="m-0 truncate text-xs font-normal text-on-navy-idle">
-              {t(active.veh)}
+              {active.veh}
             </h2>
           </div>
           <StatusChip tone={waiting ? 'attention' : 'progress'}>{waiting ? t('Awaiting your approval') : t(stageLabel)}</StatusChip>

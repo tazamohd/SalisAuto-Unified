@@ -17,7 +17,7 @@
 import { TransportUnavailable, type OtpTransport } from '../auth/otp'
 import type { AuthConfig } from '../auth/config'
 import { ApiError } from '../http/errors'
-import { EMAIL_KEYS, MESSAGING_KEYS, TWILIO_KEYS, WHATSAPP_KEYS, type IntegrationConfig } from './config'
+import { EMAIL_KEYS, MESSAGING_KEYS, WHATSAPP_KEYS, twilioKeysFor, type IntegrationConfig } from './config'
 import type { EmailSender } from './email'
 import type { SmsSender } from './messaging'
 
@@ -29,11 +29,16 @@ export function liveOtpTransport(input: {
 }): OtpTransport {
   const { sms, email, integration, auth } = input
   const base = integration.APP_PUBLIC_URL.replace(/\/+$/, '')
-  /* Refusals name the provider actually selected: `MESSAGING_TRANSPORT=twilio`
+  /* Refusals name the transport actually selected: `MESSAGING_TRANSPORT=twilio`
    * must not be told to set `unifonic`. */
   const twilio = integration.MESSAGING_TRANSPORT === 'twilio'
   const smsProvider = twilio ? 'twilio' : 'unifonic'
-  const smsKeys = (integration.missing.messaging.length ? integration.missing.messaging : twilio ? TWILIO_KEYS : MESSAGING_KEYS).join(', ')
+  const smsKeys = (integration.missing.messaging.length
+    ? integration.missing.messaging
+    : twilio
+      ? twilioKeysFor(integration)
+      : MESSAGING_KEYS
+  ).join(', ')
 
   const needEmail = (): EmailSender => {
     if (!email || (!email.configured && email.name !== 'mock')) {
@@ -62,6 +67,9 @@ export function liveOtpTransport(input: {
       channel === 'sms'
         ? Boolean(sms) && (via !== 'whatsapp' || Boolean(sms?.whatsapp))
         : Boolean(email && (email.configured || email.name === 'mock')),
+    async codeUsed(destination) {
+      await sms?.confirmOtp(destination)
+    },
     async send(message) {
       const locale = message.locale ?? integration.MESSAGING_DEFAULT_LOCALE
       if (message.channel === 'sms') {

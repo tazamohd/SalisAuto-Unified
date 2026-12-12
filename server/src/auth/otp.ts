@@ -19,7 +19,7 @@
  *  `API_ENDPOINTS.md` `POST /public/customers/resend-otp`.
  */
 import { createHash, randomInt, timingSafeEqual } from 'node:crypto'
-import { and, desc, eq, gt, inArray, isNull } from 'drizzle-orm'
+import { and, desc, eq, gt, inArray, isNotNull, isNull } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { otpChallenges } from '../db/schema'
 import type { Database } from '../db/client'
@@ -96,6 +96,19 @@ export interface OtpTransport {
    *  would throw `TransportUnavailable` without attempting anything; omitted
    *  means the transport carries every channel it is configured for. */
   canSend?(channel: OtpChannel, via?: PhoneDelivery): boolean
+  /** The person entered the code sent to `destination` correctly. Lets a
+   *  code-delivery provider (Twilio Verify) mark its verification approved.
+   *  Optional, advisory, and must never throw: `reportCodeUsed` calls it
+   *  without waiting. */
+  codeUsed?(destination: string): Promise<void>
+}
+
+/** After a verdict, tell the transport a code was used — fire and forget.
+ *  Call it right after a successful verification; the verdict is returned
+ *  as-is, and nothing the provider answers can change it. */
+export function reportCodeUsed(transport: OtpTransport, verdict: OtpVerdict): void {
+  if (verdict.kind !== 'verified' || !transport.codeUsed) return
+  void transport.codeUsed(verdict.destination).catch(() => undefined)
 }
 
 export class TransportUnavailable extends Error {
@@ -451,6 +464,38 @@ export async function verifyBoundChallenge(
   return settle(tx, challenge, input.code, config, now)
 }
 
+/** Read-only proof that a bound challenge was verified: the same row
+ *  `verifyBoundChallenge` consumed — `approval` channel, this purpose, this
+ *  subject, this destination — with `verified_at` set, and still inside its
+ *  own expiry. Nothing is consumed and no attempt is counted, so a route can
+ *  ask "did the code step run?" before it writes what the code authorises.
+ *
+ *  The expiry bound is what keeps a signature close to its code: a challenge
+ *  verified an hour ago no longer authorises anything. As with verification,
+ *  the lookup does not say which part failed to match. */
+export async function isBoundChallengeVerified(
+  tx: Tx,
+  input: { challengeId: string; destination: string; purpose: OtpPurpose; subjectId: string },
+  now = new Date(),
+): Promise<boolean> {
+  const [challenge] = await tx
+    .select({ verifiedAt: otpChallenges.verifiedAt, expiresAt: otpChallenges.expiresAt })
+    .from(otpChallenges)
+    .where(
+      and(
+        eq(otpChallenges.id, input.challengeId),
+        eq(otpChallenges.channel, 'approval'),
+        eq(otpChallenges.purpose, input.purpose),
+        eq(otpChallenges.subjectId, input.subjectId),
+        eq(otpChallenges.destination, input.destination),
+        isNotNull(otpChallenges.verifiedAt),
+      ),
+    )
+    .limit(1)
+
+  return challenge !== undefined && challenge.expiresAt.getTime() > now.getTime()
+}
+
 /** A recovery token is `<challengeId>.<code>`: the id names the row so the user
  *  can be found without the email being resubmitted, and the code is the secret.
  *  Only its digest is stored. */
@@ -559,6 +604,14 @@ export async function verifyBoundChallengeOnAuthPlane(
   config: AuthConfig,
 ): Promise<OtpVerdict> {
   return withAuthPlane(db, (tx) => verifyBoundChallenge(tx, input, config))
+}
+
+/** Asks the auth plane whether a bound challenge was verified, for routes. */
+export function verifiedBoundChallengeOnAuthPlane(
+  db: Database,
+  input: { challengeId: string; destination: string; purpose: OtpPurpose; subjectId: string },
+): Promise<boolean> {
+  return withAuthPlane(db, (tx) => isBoundChallengeVerified(tx, input))
 }
 
 /** Live challenges for a destination, used by the tests and by the throttle. */

@@ -38,6 +38,19 @@ export const signatureTyped = z.object({
   }),
 })
 
+/** The artefact the chosen surface must carry: a path when drawn, a full name
+ *  and a ticked consent when typed. Every signing surface refuses without it. */
+function carriesSignature(v: {
+  signatureShape: z.infer<typeof signatureShape>
+  signatureSvgPath?: string
+  fullName?: string
+  consent?: boolean
+}): boolean {
+  return v.signatureShape === 'drawn'
+    ? typeof v.signatureSvgPath === 'string' && v.signatureSvgPath.length > 0
+    : typeof v.fullName === 'string' && v.fullName.length > 0 && v.consent === true
+}
+
 /** The line-selection the customer is signing. Omitting it on `approve` means
  *  "approve all"; an explicit list means "approve selected". */
 export const approvalLinkSign = z
@@ -61,13 +74,7 @@ export const approvalLinkSign = z
     challengeId: z.string().min(1).max(64),
   })
   .strict()
-  .refine(
-    (v) =>
-      v.signatureShape === 'drawn'
-        ? typeof v.signatureSvgPath === 'string' && v.signatureSvgPath.length > 0
-        : typeof v.fullName === 'string' && v.fullName.length > 0 && v.consent === true,
-    { message: 'A signature is required.', path: ['signatureShape'] },
-  )
+  .refine(carriesSignature, { message: 'A signature is required.', path: ['signatureShape'] })
   .refine(
     (v) => (v.action === 'reject' || v.action === 'request_changes') ? typeof v.reason === 'string' && v.reason.length > 0 : true,
     { message: 'A reason is required when declining or requesting changes.', path: ['reason'] },
@@ -80,6 +87,44 @@ export const approvalLinkSign = z
 export type ApprovalLinkAction = z.infer<typeof approvalLinkAction>
 export type SignatureShape = z.infer<typeof signatureShape>
 export type ApprovalLinkSign = z.infer<typeof approvalLinkSign>
+
+/** `POST /estimates/:id/customer-sign` body — the customer signing while signed
+ *  in, at the counter or in the portal, where there is no approval link.
+ *
+ *  Signing is three steps and this request is the last of them: the customer
+ *  captures a signature (either surface the link page takes), confirms the
+ *  one-time code sent to their phone, and presses Approve. `challengeId` is
+ *  the `approval` challenge that `verify-approval-otp` has just verified for
+ *  this estimate; the server refuses a sign whose challenge was never
+ *  verified, has passed its expiry, or has already signed this estimate. A
+ *  verified code on its own signs nothing. */
+export const estimateCustomerSign = z
+  .object({
+    challengeId: ulid,
+    signatureShape: signatureShape,
+    signatureSvgPath: signatureSvgPath.optional(),
+    fullName: nonEmpty.max(200).optional(),
+    consent: z.boolean().optional(),
+  })
+  .strict()
+  .refine(carriesSignature, { message: 'A signature is required.', path: ['signatureShape'] })
+
+export type EstimateCustomerSign = z.infer<typeof estimateCustomerSign>
+
+/** What the signed-in sign returns. `customerSignedAt` is the moment the
+ *  signature was recorded and `evidenceId` the append-only row that holds the
+ *  signature itself. `estimateStatus` is the estimate's status, unchanged by
+ *  the sign: the customer's acceptance is not the shop's approval, which stays
+ *  with `POST /estimates/:id/approve`. */
+export const estimateCustomerSignResult = z.object({
+  signed: z.literal(true),
+  challengeId: z.string(),
+  customerSignedAt: isoDateTime,
+  estimateStatus: z.enum(['draft', 'sent', 'approved', 'rejected', 'expired']),
+  evidenceId: z.string(),
+})
+
+export type EstimateCustomerSignResult = z.infer<typeof estimateCustomerSignResult>
 
 /** The issuance response. The plaintext token is shown here **once** and never
  *  again — the database only stores its hash. */

@@ -892,4 +892,7 @@ export type EstimateRow = WithMeta<(typeof T.ESTIMATES)[number]> & {
   jobCardId?: string | null
   submittedBy?: string | null
   approvedBy?: string | null
+  customerSignedAt?: string | null
+  customerSignatureChannel?: string | null
+  validUntil?: string | null
 }

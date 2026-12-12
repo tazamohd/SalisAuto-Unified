@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-09
 
-Every column of every table, 5259 in total.
+Every column of every table, 5284 in total.
 
 ## `organizations`
 
@@ -786,6 +786,10 @@ A template attached to one vehicle, with the last service it has seen (MM-03, 01
 | `priority` | varchar(16) | NOT NULL | — | 'medium' | — |
 | `assigned_tech_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `complaint` | text | nullable | — | — | — |
+| `fuel_eighths` | integer | nullable | — | — | — |
+| `belongings` | text | nullable | — | — | — |
+| `addons_accepted` | text | nullable | — | — | — |
+| `reported_issues` | text | nullable | — | — | — |
 | `qc_passed_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `appointment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `booked_start_at` | timestamptz | nullable | — | — | — |
@@ -800,6 +804,7 @@ A template attached to one vehicle, with the last service it has seen (MM-03, 01
 
 | Index | Unique | Columns |
 | --- | --- | --- |
+| `job_cards_org_id_key` | yes | orgId, id |
 | `job_cards_org_code_idx` | yes | orgId, code |
 | `job_cards_org_idx` | no | orgId, branchId, status |
 | `job_cards_tech_idx` | no | orgId, assignedTechId |
@@ -2189,10 +2194,16 @@ Public marketing intake (F-025). A raw, unauthenticated web submission — it ca
 | `message` | text | nullable | — | — | — |
 | `source` | varchar(64) | nullable | — | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'new' | — |
+| `consent_given` | boolean | NOT NULL | — | false | — |
+| `consent_at` | timestamptz | nullable | — | — | — |
+| `consent_policy` | varchar(64) | nullable | — | — | — |
+| `promoted_lead_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `promoted_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `public_leads_org_idx` | no | orgId, status |
+| `public_leads_promoted_lead_idx` | no | promotedLeadId |
 
 ## `customer_feedback`
 
@@ -4159,6 +4170,10 @@ Catalogue references on a stock part (TecDoc, `drizzle/0156`). A brand's article
 | `adds` | text | nullable | — | — | — |
 | `adds_ar` | text | nullable | — | — | — |
 
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `diag_stages_job_card_idx` | no | orgId, jobCardId |
+
 ## `diag_findings`
 
 | Column | Type | Null | Key | Default | Notes |
@@ -4179,6 +4194,10 @@ Catalogue references on a stock part (TecDoc, `drizzle/0156`). A brand's article
 | `system_ar` | varchar(64) | nullable | — | — | — |
 | `severity` | varchar(16) | nullable | — | — | — |
 | `evidence` | varchar(32) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `diag_findings_job_card_idx` | no | orgId, jobCardId |
 
 ## `diag_parts`
 
@@ -4201,6 +4220,10 @@ Catalogue references on a stock part (TecDoc, `drizzle/0156`). A brand's article
 | `stock` | varchar(16) | nullable | — | — | — |
 | `eta` | varchar(32) | nullable | — | — | — |
 
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `diag_parts_job_card_idx` | no | orgId, jobCardId |
+
 ## `diag_labour`
 
 | Column | Type | Null | Key | Default | Notes |
@@ -4218,6 +4241,10 @@ Catalogue references on a stock part (TecDoc, `drizzle/0156`). A brand's article
 | `task_ar` | varchar(300) | nullable | — | — | — |
 | `hours` | double precision | NOT NULL | — | 0 | — |
 | `rate_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `diag_labour_job_card_idx` | no | orgId, jobCardId |
 
 ## `diag_copies`
 
@@ -4237,6 +4264,10 @@ Catalogue references on a stock part (TecDoc, `drizzle/0156`). A brand's article
 | `icon` | varchar(64) | nullable | — | — | — |
 | `at_label` | varchar(64) | nullable | — | — | presentation string from the design bundle |
 | `state` | varchar(24) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `diag_copies_job_card_idx` | no | orgId, jobCardId |
 
 ## `ai_agents`
 
@@ -4464,6 +4495,33 @@ A write the assistant drafted and a human has not yet decided on.
 | --- | --- | --- |
 | `automation_rules_event_idx` | no | orgId, event, enabled |
 
+## `automation_events`
+
+The automation outbox (0176): one durable row per triggering write, committed before the response that acknowledges the write, and drained by a recoverable worker. `claimedUntil` is the lease that lets two API replicas claim disjoint events and lets a crashed claim expire on its own.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `event` | varchar(48) | NOT NULL | — | — | — |
+| `subject_id` | varchar(64) | NOT NULL | ref (no constraint) | — | — |
+| `status` | varchar(12) | NOT NULL | — | 'pending' | — |
+| `attempts` | integer | NOT NULL | — | 0 | — |
+| `claimed_until` | timestamptz | nullable | — | — | — |
+| `last_error` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `automation_events_due_idx` | no | status, createdAt |
+| `automation_events_org_created_idx` | no | orgId, createdAt |
+
 ## `automation_runs`
 
 | Column | Type | Null | Key | Default | Notes |
@@ -4483,10 +4541,12 @@ A write the assistant drafted and a human has not yet decided on.
 | `action` | varchar(16) | NOT NULL | — | — | — |
 | `outcome` | varchar(16) | NOT NULL | — | — | — |
 | `detail` | text | nullable | — | — | — |
+| `event_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `automation_runs_org_created_idx` | no | orgId, createdAt |
+| `automation_runs_event_rule_idx` | yes | eventId, ruleId |
 
 ## `damage_assessments`
 
@@ -5111,7 +5171,7 @@ One per customer-approval session. The customer reaches the approval page throug
 
 ## `approval_evidence`
 
-The evidence a customer-side approval leaves behind. Append-only; the trigger from 0011 applies so it cannot be edited after capture. Both the drawn SVG path and the typed full-name surface use the same row — one of `signatureSvgPath` / `fullName` is set, `signatureShape` says which. The audit log carries a digest of the path and the originating IP/user-agent; the row itself holds the artifact for replay.
+The evidence a customer-side approval leaves behind. Append-only; the trigger from 0011 applies so it cannot be edited after capture. Both the drawn SVG path and the typed full-name surface use the same row — one of `signatureSvgPath` / `fullName` is set, `signatureShape` says which. The audit log carries a digest of the path and the originating IP/user-agent; the row itself holds the artifact for replay. `approvalLinkId` names the one-time link the customer signed through, or is NULL when they signed while signed in — at the counter or in the portal, with no link (0175). Such a row still carries `challengeId`: the one-time code that proved the phone stands in for the token.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -5124,7 +5184,7 @@ The evidence a customer-side approval leaves behind. Append-only; the trigger fr
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `approval_link_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `approval_link_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `estimate_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
 | `estimate_version` | integer | NOT NULL | — | — | — |
 | `signature_shape` | varchar(16) | NOT NULL | — | — | — |
@@ -6649,7 +6709,7 @@ What a vehicle was put in, and when (MM-04, `drizzle/0088_fuel_logs.sql`). A rec
 
 ## `org_settings`
 
-Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by partial unique indexes declared in the SQL only, because they are partial on `deleted_at`. Every value column is nullable: null on the org row is "not configured", null on a branch row is "inherit". The legal-entity fields (invoice text, locale, display prefixes) are org-only, held to that by `org_settings_org_only_fields_chk`. No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.
+Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by the partial unique indexes modelled below. Every value column is nullable: null on the org row is "not configured", null on a branch row is "inherit". The legal-entity fields (invoice text, locale, display prefixes) and the odometer rollback tolerance are org-only, held to that by `org_settings_org_only_fields_chk` — which 0175 extended to the tolerance, the one field 0097 added after the CHECK was written. No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -6675,6 +6735,11 @@ Organization and branch settings (drizzle/0035_org_settings.sql). One org-level 
 | `calendar` | varchar(20) | nullable | — | — | — |
 | `display_prefixes` | jsonb | nullable | — | — | — |
 | `odometer_rollback_tolerance_km` | integer | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `org_settings_single_default_idx` | yes | orgId |
+| `org_settings_branch_override_idx` | yes | orgId, branchId |
 
 ## `call_logs`
 

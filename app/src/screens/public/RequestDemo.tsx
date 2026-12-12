@@ -222,6 +222,10 @@ export function PublicRequestDemo() {
           company: values.company.trim(),
           message: composeMessage(values) || undefined,
           source: 'Website — Request a Demo',
+          /* The agreement to be contacted. The checkbox above is never
+           * pre-selected, the server refuses the submission without it, and
+           * the flag that travels is the one the visitor actually gave. */
+          consent: values.consent,
         }),
       })
 

@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-12-05
+**Sources as of:** 2026-12-10
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -18,21 +18,21 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 137 |
-| Documents authored by hand | 725 |
+| Documents authored by hand | 729 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 287 of 287 |
-| Relationships documented | 860 (416 FK-backed, 444 convention only) |
-| Endpoints documented | 1561 of 1561 |
-| Endpoints with a linked test | 1366 of 1561 |
-| Business rules documented | 138, each naming its enforcing function |
+| Entities documented | 288 of 288 |
+| Relationships documented | 862 (417 FK-backed, 445 convention only) |
+| Endpoints documented | 1566 of 1566 |
+| Endpoints with a linked test | 1371 of 1566 |
+| Business rules documented | 139, each naming its enforcing function |
 | Lifecycles with a declared transition table | 60 of 106 |
 | Screens registered and mapped to a capability | 471 of 471 |
-| Screens wired to the live API | 357 of 471 |
+| Screens wired to the live API | 360 of 471 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 0 of 471 |
-| Test suites catalogued | 1080 containing 10563 cases |
+| Test suites catalogued | 1111 containing 10786 cases |
 | Capabilities with no linked test suite | 1 |
-| Canonical registers at least 3 days behind the newest | 5 of 9 |
-| Direct contradictions between registers | 1 |
+| Canonical registers at least 3 days behind the newest | 7 of 9 |
+| Direct contradictions between registers | 0 |
 
 ## What is not verified
 
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-444 of 860 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+445 of 862 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 60 of 106 lifecycles declare their legal transitions
 
@@ -54,7 +54,11 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 3. Authenticated endpoints and their stated gates
 
-**8 state no gate this parser can find** — each needs a human to confirm whether it is deliberate.
+**0 state no gate this parser can find** — each needs a human to confirm whether it is deliberate.
+
+_None._
+
+**17 are deliberate self-service**: non-public routes of the auth plane, which act on the caller's own session or account (profile, password, sessions, role switch) and are gated by holding that session rather than by a module grant.
 
 | Method | Path | Declared in |
 | --- | --- | --- |
@@ -66,13 +70,9 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 | DELETE | `/api/v1/auth/biometric/credentials/:id` | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/biometric/enrol/verify` | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/biometric/punch-challenge` | `server/src/auth/factor-routes.ts` |
-
-**8 are deliberate self-service**: non-public routes of the auth plane, which act on the caller's own session or account (profile, password, sessions, role switch) and are gated by holding that session rather than by a module grant.
-
-| Method | Path | Declared in |
-| --- | --- | --- |
 | POST | `/api/v1/auth/change-password` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/delete-account` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/impersonation/end` | `server/src/routes/platform-impersonation.ts` |
 | GET | `/api/v1/auth/me` | `server/src/auth/routes.ts` |
 | PATCH | `/api/v1/auth/me` | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/sessions` | `server/src/auth/routes.ts` |
@@ -104,9 +104,9 @@ The named helper guards (`requirePlatformOperator`, `requireAnyPermission`, `req
 
 Matching is by normalised path — parameters and literal ids wildcarded — and by HTTP method where the spec states one. A test that reaches an endpoint through a golden path or a wrapper that hides the path still does not match, so the number over-reports and is still the right one to drive down.
 
-### 5. 114 of 471 screens are not wired to the live API
+### 5. 111 of 471 screens are not wired to the live API
 
-Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 0 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 114 are unwired by design: 55 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 31 waiting on an external service. 471 of 471 have a content assertion.
+Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 0 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 111 are unwired by design: 52 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 31 waiting on an external service. 471 of 471 have a content assertion.
 
 ## Implementation findings surfaced by documenting the system
 
@@ -128,7 +128,7 @@ The four findings that shared one shape — **a rule exists, is tested, and does
 | DF-004 | Goods receipt does not move stock | Receiving now locks the part by SKU, raises on_hand and writes an inventory_movements row referencing the purchase order. The route header had recorded a deliberate decision not to do this, on the grounds that booking stock for the lines that resolve and silently skipping the rest would be half-wired — a fair objection. It is answered by making the skip loud rather than by leaving stock unmoved: every received line comes back as stocked, with the part and new on-hand, or notStocked, with the reason, in both the response and the audit row. |
 | DF-005 | The approval inbox carries estimates only | routes/approvals.ts carries four sources: estimates ('sent'), requisitions ('submitted'), purchase orders ('draft') and insurance claims ('submitted'/'under_review') — every document with a ceiling-gated approve endpoint behind it. Each source folds in only when the caller holds view on that source's own module, each row carries the caller's standing computed server-side, and each names the endpoint that decides it (approvePath / rejectPath), so a mixed queue cannot post a requisition to /estimates/:id/approve. A byKind roll-up sits beside byModule, because requisitions and purchase orders share the procurement module. The ApprovalInbox screen renders the mixed queue and actions each row against its own path. |
 | DF-006 | Bulk export is not audited | The export route writes an audit row with action 'export', inside the same transaction that gathered the rows, so there is no state in which the data left and the record of it did not. It records the actor, the collection, the row count that actually left, the total in scope, whether the egress cap truncated it, and the narrowing (q, sort, filter, includeDeleted) — because which rows left is as much the question as how many. entityId is null: an export acts on a set, not a record. A refused export writes nothing, which is correct — requirePermission throws before the transaction opens and nothing was disclosed. |
-| DF-007 | The document chain is broken at three joins | All three joins are endpoints, and migration 0016 adds the columns they write. POST /estimates/:id/invoice raises a draft invoice from an approved estimate, copying the lines from the database rather than the request, recomputing the totals with the same function the estimate used and refusing when they no longer match what was approved; invoices.estimate_id carries a partial unique index, so one estimate bills once even under a race. POST /estimates/:id/verify-approval-otp now writes the verified signature back to the estimate (customer_signed_at, channel, challenge id). POST /appointments/:id/job-card opens a job card from a kept appointment, copying the customer, vehicle and booked technician across and closing the booking out; job_cards.appointment_id carries the same kind of partial unique index. |
+| DF-007 | The document chain is broken at three joins | All three joins are endpoints, and migration 0016 adds the columns they write. POST /estimates/:id/invoice raises a draft invoice from an approved estimate, copying the lines from the database rather than the request, recomputing the totals with the same function the estimate used and refusing when they no longer match what was approved; invoices.estimate_id carries a partial unique index, so one estimate bills once even under a race. POST /estimates/:id/customer-sign writes the customer's signature back to the estimate (customer_signed_at, channel, challenge id) and keeps what they signed in approval_evidence; it takes the signature and a code verified by POST /estimates/:id/verify-approval-otp together, and a code on its own signs nothing. POST /appointments/:id/job-card opens a job card from a kept appointment, copying the customer, vehicle and booked technician across and closing the booking out; job_cards.appointment_id carries the same kind of partial unique index. |
 | DF-008 | The API registry under-reported the surface by 69 endpoints | Fixed. Recorded because it is the failure mode this toolchain exists to prevent, and because it shows the limit of the approach: a parser reports what it can match, and what it cannot match is invisible rather than flagged. The Mermaid, capability-coverage and schema-completeness checks in docs:check exist for that reason. |
 
 One of them is closed only in part, and says so rather than reading as finished:
@@ -141,23 +141,19 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-12-01; 5 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-12-09; 7 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/FINDINGS.json` | 2026-09-22 | 70 |
-| `project-control/DEPENDENCIES.json` | 2026-09-25 | 67 |
-| `project-control/BASELINE.json` | 2026-09-26 | 66 |
-| `project-control/RISK_REGISTER.json` | 2026-10-05 | 57 |
-| `project-control/RELEASE_GATES.json` | 2026-11-21 | 10 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 78 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 75 |
+| `project-control/BASELINE.json` | 2026-09-26 | 74 |
+| `project-control/RISK_REGISTER.json` | 2026-10-05 | 65 |
+| `project-control/GOLDEN_PATHS.json` | 2026-11-30 | 9 |
+| `project-control/BLOCKERS.json` | 2026-12-01 | 8 |
+| `project-control/RELEASE_GATES.json` | 2026-12-01 | 7 |
 
-Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
-
-| Claim | Current reality |
-| --- | --- |
-| RELEASE_GATES.json gate RB-13 reports 3 failing golden paths | GOLDEN_PATHS.json records 23 of 23 passing and 0 failing |
-
-A contradiction between two canonical registers is worse than a single stale document, because it carries the authority of two sources. It is reported rather than resolved here: picking a winner would hide the disagreement, which is the fact a reader most needs. Regenerating the stale registers is the fix, and it belongs to their owners rather than to the documentation toolchain.
+_No cross-register contradictions detected._
 
 ## Gaps in the documentation itself
 
@@ -243,5 +239,5 @@ _None — every required document is present._
 3. **Confirm the 29 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
 4. **Drive the 195 test-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
-6. **Every product screen that reads data is wired to the API.** The 114 unwired screens read no collection by design.
+6. **Every product screen that reads data is wired to the API.** The 111 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.
