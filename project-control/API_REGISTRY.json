@@ -5509,6 +5509,7 @@
       "validates": true,
       "contracts": [
         "account.accountCode",
+        "ledger.JournalEntryCreate",
         "ledger.journalEntryCreate",
         "ledger.periodOf"
       ],
@@ -5666,6 +5667,7 @@
       "validates": true,
       "contracts": [
         "account.accountCode",
+        "ledger.JournalEntryReverse",
         "ledger.journalEntryReverse",
         "ledger.periodOf",
         "year-end.YEAR_END_CLOSE_SOURCE"
