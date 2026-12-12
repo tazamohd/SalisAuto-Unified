@@ -65550,7 +65550,6 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "invoice.zatcaProfile",
         "invoice.zatcaStatus"
       ],
       "capability": "CAP-BILLING",
