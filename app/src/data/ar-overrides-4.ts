@@ -759,7 +759,7 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Rules per workshop": "قواعد كل ورشة",
   "Discount, purchase order, stock adjustment and refund thresholds are not stored per workshop yet.": "حدود الخصم وأوامر الشراء وتسوية المخزون والاسترداد غير محفوظة لكل ورشة بعد.",
   "There is no source for suggestions yet.": "لا يوجد مصدر للاقتراحات بعد.",
-  /* NotAvailableYet — the shared note for a board region nothing backs.
+  /* NotAvailable — the shared note for a board region nothing backs.
    * "Not available yet" itself is declared once, above (DailyClose block). */
   /* RolesPermissions (SettingsRoles board). */
   "Users & roles": "المستخدمون والصلاحيات",

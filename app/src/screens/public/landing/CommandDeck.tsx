@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ROLE_MODULE_MATRIX } from '@/lib/platform-figures'
+import { ROLE_MODULE_MATRIX } from '@/data/generated/platform-figures'
 import type { T } from './types'
 
 /** The command deck (`#deck`) — a real controlled component, not a `<pre>`

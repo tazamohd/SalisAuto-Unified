@@ -3,7 +3,6 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { BoardPage } from '@/components/shell/BoardPage'
 import { NotAvailable } from '@/components/shell/NotAvailable'
-import { NotAvailableYet } from '@/components/ui/NotAvailableYet'
 import { Unavailable } from '@/components/ui/Unavailable'
 import { ApprovalInbox } from '@/screens/workshop/ApprovalInbox'
 import { RolesPermissions } from '@/screens/admin/RolesPermissions'
@@ -12,18 +11,18 @@ import { arabic, renderWithProviders } from '../helpers/render'
 /** The Approvals and SettingsRoles boards, and the shared «not available yet»
  *  note both lean on where a board draws a region nothing backs. */
 
-describe('NotAvailableYet (kept for existing imports)', () => {
+describe('NotAvailable — a nested region', () => {
   it('draws the canonical region: labelled, saying so, with no figure', () => {
-    renderWithProviders(<NotAvailableYet title="Quiet hours">Not stored.</NotAvailableYet>)
+    renderWithProviders(<NotAvailable level={3} title="Quiet hours" reason="Not stored." />)
     const region = screen.getByRole('group', { name: 'Quiet hours · Not available yet' })
-    expect(within(region).getByRole('heading', { name: /Quiet hours/ })).toBeInTheDocument()
+    expect(within(region).getByRole('heading', { level: 3, name: /Quiet hours/ })).toBeInTheDocument()
     expect(within(region).getByText('Not available yet')).toBeInTheDocument()
     expect(within(region).getByText('Not stored.')).toBeInTheDocument()
     expect(region.textContent).not.toMatch(/\d/)
   })
 
   it('translates its fixed phrase', () => {
-    renderWithProviders(<NotAvailableYet title="x" />, { language: 'ar' })
+    renderWithProviders(<NotAvailable title="x" />, { language: 'ar' })
     expect(screen.getByRole('group').textContent).toContain(arabic('Not available yet'))
   })
 })

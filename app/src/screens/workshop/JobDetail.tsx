@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { BreadcrumbNav } from '@/components/ui/BreadcrumbNav'
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Avatar } from '@/components/ui/Avatar'
@@ -184,7 +184,8 @@ export function JobDetail() {
       {isMobile ? (
         <StageProgressBar current={railIndexFor(job.stage) + 1} className="-mx-4 -mt-4 border-b border-border bg-card" />
       ) : (
-        <BreadcrumbNav
+        <Breadcrumbs
+          separator="slash"
           items={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Job Cards', to: '/job-cards' }, { label: job.id }]}
         />
       )}

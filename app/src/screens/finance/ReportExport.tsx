@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Bilingual } from '@/components/ui/Bilingual'
 import { Card } from '@/components/ui/Card'
 import { ExportCenter, type ExportFormat } from '@/components/ui/ExportCenter'
-import { NotAvailableYet } from '@/components/ui/NotAvailableYet'
+import { NotAvailable } from '@/components/shell/NotAvailable'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { API_URL, ENDPOINTS, getAccessToken, repository, type CollectionKey } from '@/data/repository'
@@ -270,20 +270,14 @@ export function ReportExport() {
           <section aria-labelledby="report-export-format">
             <Card padded className="flex flex-col gap-3">
               <SectionHeading id="report-export-format" step={2} en="Format and schedule" />
-              <NotAvailableYet title={t('Excel and PDF')}>
-                {t('Files are written as CSV. The app has no Excel or PDF writer.')}
-              </NotAvailableYet>
-              <NotAvailableYet title={t('Scheduled delivery')}>
-                {t('Reports are exported on demand. The server does not send scheduled reports.')}
-              </NotAvailableYet>
+              <NotAvailable level={3} title="Excel and PDF" reason="Files are written as CSV. The app has no Excel or PDF writer." />
+              <NotAvailable level={3} title="Scheduled delivery" reason="Reports are exported on demand. The server does not send scheduled reports." />
             </Card>
           </section>
           <section aria-labelledby="report-export-recipients">
             <Card padded className="flex flex-col gap-3">
               <SectionHeading id="report-export-recipients" step={3} en="Recipients" />
-              <NotAvailableYet title={t('Recipients')}>
-                {t('Reports are not emailed, so there is no recipient list.')}
-              </NotAvailableYet>
+              <NotAvailable level={3} title="Recipients" reason="Reports are not emailed, so there is no recipient list." />
             </Card>
           </section>
         </div>

@@ -1,7 +1,7 @@
 export const AR_SUPPLEMENT: Record<string, string> = {
 
   // ── Workshop Flow data-display kit (2026-11) ────────────────────────────────
-  // BreadcrumbNav, BulkActionBar, AiSuggestionCard and the KPI target bar.
+  // Breadcrumbs (slash trail), BulkActionBar, AiSuggestionCard and the KPI target bar.
   // Wording is the design's: «اقتراح فقط» is fixed copy on every AI card.
   "Force password change": "تغيير كلمة المرور إلزامي",
   "Please enter your mobile number.": "يرجى إدخال رقم الجوال.",

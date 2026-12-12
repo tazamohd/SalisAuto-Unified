@@ -8753,7 +8753,7 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "NotAvailableYet (kept for existing imports)",
+        "NotAvailable — a nested region",
         "NotAvailable — the canonical region",
         "Unavailable — one value slot",
         "BoardPage — the canonical frame",
