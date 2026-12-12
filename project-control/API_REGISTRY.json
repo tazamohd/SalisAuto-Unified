@@ -19119,6 +19119,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "crm-loyalty.ReferralCreate",
         "crm-loyalty.normalizeReferralCode",
         "crm-loyalty.referralCreate"
       ],
@@ -19184,6 +19185,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "crm-loyalty.ReferralReward",
         "crm-loyalty.referralReward"
       ],
       "capability": "CAP-CRM",
@@ -19218,6 +19220,7 @@
       "validates": false,
       "contracts": [
         "crm-loyalty.REFERRAL_CODE_ALPHABET",
+        "crm-loyalty.ReferralCodeCreate",
         "crm-loyalty.referralCodeCreate"
       ],
       "capability": "CAP-CRM",
