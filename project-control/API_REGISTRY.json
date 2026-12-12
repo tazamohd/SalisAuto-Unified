@@ -64283,6 +64283,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "workshop-tool.ToolRequestDecisionBody",
         "workshop-tool.toolRequestDecisionBody"
       ],
       "capability": "CAP-INVENTORY",
@@ -64316,6 +64317,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "workshop-tool.ToolRequestDecisionBody",
         "workshop-tool.toolRequestDecisionBody"
       ],
       "capability": "CAP-INVENTORY",
@@ -64378,6 +64380,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "workshop-tool.ToolRequestDecisionBody",
         "workshop-tool.toolRequestDecisionBody"
       ],
       "capability": "CAP-INVENTORY",
@@ -64704,6 +64707,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "workshop-tool.ToolCheckoutBody",
         "workshop-tool.toolCheckoutBody"
       ],
       "capability": "CAP-INVENTORY",
@@ -64768,6 +64772,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "workshop-tool.ToolRequestCreate",
         "workshop-tool.toolRequestCreate"
       ],
       "capability": "CAP-INVENTORY",
@@ -64801,6 +64806,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "workshop-tool.ToolReturnBody",
         "workshop-tool.toolReturnBody"
       ],
       "capability": "CAP-INVENTORY",
@@ -64835,6 +64841,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "workshop-tool.ToolServiceBody",
         "workshop-tool.toolServiceBody"
       ],
       "capability": "CAP-INVENTORY",
