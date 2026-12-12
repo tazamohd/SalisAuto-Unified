@@ -6,9 +6,13 @@ import type { SQL } from 'drizzle-orm'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { ZodTypeAny, output as ZodOutput } from 'zod'
 import type { Principal, Tx } from '../db/tenant'
+import { driverErrorOf, type DriverError } from '../db/driver-error'
 import { ApiError, badRequest, conflict, forbidden } from '../http/errors'
 import { messagingStatus, type MessagingTransport, type MessagingUnavailable } from '../integrations/messaging'
 import type { IntegrationConfig } from '../integrations/config'
+
+/** Re-exported for the route files that already import it from here. */
+export { driverErrorOf } from '../db/driver-error'
 
 export async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
   return (await tx.execute(query)) as unknown as T[]
@@ -51,23 +55,6 @@ export function requireCustomerPortal(principal: Principal): void {
   if (principal.scope !== 'self') {
     throw forbidden('This endpoint serves a signed-in customer their own records.')
   }
-}
-
-interface DriverError {
-  code?: string
-  constraint_name?: string
-  constraint?: string
-  message?: string
-}
-
-export function driverErrorOf(error: unknown): DriverError | undefined {
-  let current: unknown = error
-  for (let depth = 0; depth < 8 && typeof current === 'object' && current !== null; depth += 1) {
-    const code = (current as DriverError).code
-    if (typeof code === 'string' && /^[0-9A-Z]{5}$/.test(code)) return current as DriverError
-    current = (current as { cause?: unknown }).cause
-  }
-  return undefined
 }
 
 function constraintOf(driver: DriverError): string {
