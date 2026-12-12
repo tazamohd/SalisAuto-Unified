@@ -6099,6 +6099,7 @@
       "contracts": [
         "account.accountCode",
         "account.accountType",
+        "opening-balance.OpeningBalanceRequest",
         "opening-balance.OpeningBalanceState",
         "opening-balance.openingBalanceRequest"
       ],
