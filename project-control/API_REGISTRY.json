@@ -8738,6 +8738,7 @@
       "validates": true,
       "contracts": [
         "user-access.ACTIVE_ACCESS_MODELS",
+        "user-access.AccessModel",
         "user-access.DEFAULT_ACCESS_POLICY",
         "user-access.INACTIVE_ACCESS_MODEL_MESSAGE",
         "user-access.accessModel",
