@@ -8,19 +8,19 @@
 
 # Documentation status
 
-**Sources as of:** 2026-12-09
+**Sources as of:** 2026-12-05
 
 ## Coverage
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 2145 |
+| Documents in `docs/` | 918 |
 | In the numbered architecture | 276 |
-| In the pre-existing folders (classified, not yet migrated) | 1869 |
+| In the pre-existing folders (classified, not yet migrated) | 642 |
 | Machine-generated from source | 137 |
 | Authored | 729 |
-| Substantive (> 1.2 kB) | 2009 |
-| Thin — placeholder or stub | 136 |
+| Substantive (> 1.2 kB) | 798 |
+| Thin — placeholder or stub | 120 |
 | Required documents present | 37 of 37 |
 
 ## What is generated, and therefore cannot go stale silently
