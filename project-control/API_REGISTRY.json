@@ -17084,6 +17084,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "crm-loyalty.MarketingAutomationRuleCreate",
         "crm-loyalty.marketingAutomationRuleCreate"
       ],
       "capability": "CAP-CRM",
@@ -17118,6 +17119,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "crm-loyalty.MarketingAutomationRuleUpdate",
         "crm-loyalty.marketingAutomationRuleUpdate"
       ],
       "capability": "CAP-CRM",
