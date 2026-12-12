@@ -29006,6 +29006,7 @@
         "compliance.contractStatus",
         "compliance.contractType",
         "fleet.FLEET_CONTRACT_STATUS_TRANSITIONS",
+        "fleet.FleetRenewBody",
         "fleet.FleetRow",
         "fleet.fleetRenewBody"
       ],
@@ -29079,6 +29080,7 @@
       "contracts": [
         "compliance.contractType",
         "fleet.FleetRow",
+        "fleet.FleetVersionCreate",
         "fleet.fleetVersionCreate"
       ],
       "capability": "CAP-CUSTOMERS",
@@ -29118,6 +29120,7 @@
       "contracts": [
         "compliance.contractType",
         "fleet.FleetRow",
+        "fleet.FleetVersionDecision",
         "fleet.fleetVersionDecision"
       ],
       "capability": "CAP-CUSTOMERS",
