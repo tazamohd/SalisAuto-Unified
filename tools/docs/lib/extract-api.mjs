@@ -2,7 +2,7 @@
  *
  *  Two shapes produce endpoints and both are covered:
  *
- *  1. `server/src/registry.ts` describes each collection once, and
+ *  1. `server/src/registry/` describes each collection once, and
  *     `routes/collections.ts` generates eight uniform routes per collection
  *     (list, export, detail, create, update, delete, bulk-update,
  *     bulk-delete), gated by the collection's permission module. A
@@ -591,23 +591,59 @@ function contractsIn(text, owners) {
   return [...refs].sort()
 }
 
-/** `server/src/registry.ts` parsed for the fields the API contract needs.
+/** The domain files under `server/src/registry/domains/`, in the order their
+ *  collections are documented.
  *
- *  The registry is split: `registry.ts` holds the main `COLLECTIONS` array and
- *  spreads in siblings (`registry-workshop-ops.ts`, committed in the "eleven
- *  workshop features" wave), which define their collections with the same
- *  local `define({...})` shape. Reading only the main file under-documented
- *  every sibling collection — the runtime-parity test caught the omissions —
- *  so every `registry-*.ts` beside the main one is read too. */
+ *  `registry/collections.ts` builds `COLLECTIONS` by spreading one array per
+ *  domain file (`...WORKSHOP_COLLECTIONS`), each imported from
+ *  `./domains/<file>`. That spread order is the runtime order, and a new domain
+ *  file is picked up from its spread; a domain file nothing spreads is still
+ *  read, last, so a collection is never silently undocumented.
+ *
+ *  One exception keeps the documented order where it was before the registry
+ *  became a folder: `fuel`, `payments` and `workshop-ops` were then sibling
+ *  `registry-*.ts` files, read alphabetically ahead of `registry.ts` itself, so
+ *  their collections come first in `API_REGISTRY.json`. They still do. */
+const REGISTRY_FORMER_SIBLINGS = ['fuel.ts', 'payments.ts', 'workshop-ops.ts']
+
+function registryDomainFiles() {
+  const domainsDir = join(P.registryDir, 'domains')
+  const present = sortedNames(domainsDir).filter((f) => f.endsWith('.ts'))
+  const assembly = blankComments(readFileSync(join(P.registryDir, 'collections.ts'), 'utf8'))
+  const fileOf = new Map()
+  for (const m of assembly.matchAll(/import\s*\{([^}]*)\}\s*from\s*'\.\/domains\/([\w-]+)'/g)) {
+    for (const name of m[1].split(',').map((x) => x.replace(/^\s*type\s+/, '').trim()).filter(Boolean)) {
+      fileOf.set(name, `${m[2]}.ts`)
+    }
+  }
+  const body = assembly.slice(assembly.indexOf('export const COLLECTIONS'))
+  const spread = []
+  for (const m of body.matchAll(/\.\.\.(\w+)/g)) {
+    const file = fileOf.get(m[1])
+    if (!file) {
+      throw new Error(
+        `extract-api: registry/collections.ts spreads ${m[1]}, which is not imported from ./domains/. ` +
+          'Import each domain array from its own file so the docs can find its collections.',
+      )
+    }
+    if (!spread.includes(file)) spread.push(file)
+  }
+  const ordered = [
+    ...REGISTRY_FORMER_SIBLINGS.filter((f) => present.includes(f)),
+    ...spread.filter((f) => !REGISTRY_FORMER_SIBLINGS.includes(f)),
+  ]
+  return [...ordered, ...present.filter((f) => !ordered.includes(f))].map((f) => join(domainsDir, f))
+}
+
+/** `server/src/registry/domains/*.ts` parsed for the fields the API contract
+ *  needs. Every domain file defines its collections with the same
+ *  `define({...})` shape (from `registry/types.ts`); the order the files are
+ *  read in is `registryDomainFiles`'. */
 export function extractCollections() {
-  const main = dirname(P.collections)
-  const files = sortedNames(main)
-    .filter((f) => /^registry.*\.ts$/.test(f))
-    .sort()
   const collections = []
   const owners = contractOwners()
-  for (const file of files) {
-    const source = blankComments(readFileSync(join(main, file), 'utf8'))
+  for (const file of registryDomainFiles()) {
+    const source = blankComments(readFileSync(file, 'utf8'))
     for (const m of source.matchAll(/define\(\{([\s\S]*?)\n  \}\)/g)) {
       const body = m[1]
       const str = (field) => {

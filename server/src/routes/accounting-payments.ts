@@ -4,7 +4,7 @@
  *   POST /accounting/payments/:id/cancel   accounting:e, Idempotency-Key required
  *
  *  The list and the detail (`GET /accounting/payments[/:id]`) are the generic
- *  collection (`registry-payments.ts`), read-only.
+ *  collection (`registry/domains/payments.ts`), read-only.
  *
  *  Register: pick a customer's invoices or a vendor's bills — the partner and
  *  the amount default from their open residuals — or name a partner alone for

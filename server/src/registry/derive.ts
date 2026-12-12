@@ -1,0 +1,93 @@
+/** Derivations the collection presenters and `augment` hooks share: partner
+ *  resolution (finance F1-05) and the time & attendance value normalisers. */
+import { inArray, or } from 'drizzle-orm'
+import * as s from '../db/schema'
+import type { Tx } from '../db/tenant'
+import type { DbRow } from './types'
+
+/* ── finance F1-05: partner resolution for presenters ── */
+
+export interface PartnerSummary {
+  id: string
+  name: string
+  nameAr: string | null
+}
+
+/** Partners by any id a ledger row may hold for them: the partner's own id,
+ *  or the customer / supplier id F1-04 stored. Under the caller's RLS. */
+export async function partnersByAnyId(tx: Tx, keys: readonly string[]): Promise<Map<string, PartnerSummary>> {
+  const byKey = new Map<string, PartnerSummary>()
+  if (keys.length === 0) return byKey
+  const found = await tx
+    .select({
+      id: s.partners.id,
+      name: s.partners.name,
+      nameAr: s.partners.nameAr,
+      customerId: s.partners.customerId,
+      supplierId: s.partners.supplierId,
+    })
+    .from(s.partners)
+    .where(
+      or(
+        inArray(s.partners.id, [...keys]),
+        inArray(s.partners.customerId, [...keys]),
+        inArray(s.partners.supplierId, [...keys]),
+      ),
+    )
+  /* The partner's own id wins over a back-reference (COALESCE order). */
+  for (const p of found) {
+    const summary = { id: p.id, name: p.name, nameAr: p.nameAr }
+    if (p.customerId && !byKey.has(p.customerId)) byKey.set(p.customerId, summary)
+    if (p.supplierId && !byKey.has(p.supplierId)) byKey.set(p.supplierId, summary)
+  }
+  for (const p of found) byKey.set(p.id, { id: p.id, name: p.name, nameAr: p.nameAr })
+  return byKey
+}
+
+export const partnerOfRow = (row: object): PartnerSummary | null =>
+  (row as { partner?: PartnerSummary | null }).partner ?? null
+
+/** Adds each customer's / supplier's partner id to its row. */
+export async function withPartnerIds(tx: Tx, rows: DbRow[], side: 'customer' | 'supplier'): Promise<DbRow[]> {
+  const ids = rows.map((row) => String(row.id))
+  if (ids.length === 0) return rows
+  const column = side === 'customer' ? s.partners.customerId : s.partners.supplierId
+  const found = await tx
+    .select({ id: s.partners.id, ref: column })
+    .from(s.partners)
+    .where(inArray(column, ids))
+  const byRef = new Map(found.map((p) => [String(p.ref), p.id]))
+  return rows.map((row) => ({ ...row, partnerRowId: byRef.get(String(row.id)) ?? null }))
+}
+
+export const partnerIdOfRow = (row: object): string | null =>
+  (row as { partnerRowId?: string | null }).partnerRowId ?? null
+
+/* ── BLK-013 pack T: time & attendance ── */
+/** A `timestamptz` as ISO-8601. The driver hands back a `Date` from a drizzle
+ *  select and a string from raw SQL; both are normalised here. */
+export function isoInstant(value: unknown): string {
+  return new Date(value as string | Date).toISOString()
+}
+
+/** A `date` column as `YYYY-MM-DD`. Drizzle's default `date` mode is already
+ *  that string; a `Date` (raw SQL through another driver path) is cut to it. */
+export function isoDay(value: unknown): string {
+  if (value instanceof Date) return value.toISOString().slice(0, 10)
+  return String(value).slice(0, 10)
+}
+
+/** A JSON-array text column as a real array. Unparseable or missing content
+ *  yields `[]` rather than throwing — a register row whose capabilities blob
+ *  was hand-edited in SQL must still list. */
+export function parseJsonArray(value: unknown): string[] {
+  if (Array.isArray(value)) return value.map(String)
+  if (typeof value !== 'string' || value.trim() === '') return []
+  try {
+    const parsed: unknown = JSON.parse(value)
+    return Array.isArray(parsed) ? parsed.map(String) : []
+  } catch {
+    return []
+  }
+}
+/* ── end pack T ── */

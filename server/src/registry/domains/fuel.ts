@@ -2,7 +2,7 @@
  *  screen lists it.
  *
  *  Kept in its own module and spread onto the end of `COLLECTIONS`
- *  (`registry.ts`), so a pack adding collections at once meets in one line of
+ *  (`registry/collections.ts`), so a pack adding collections at once meets in one line of
  *  the shared file rather than in a hundred.
  *
  *  Module: `vehicles` — the same module the workshop-ops assets live under
@@ -19,17 +19,9 @@
  *  plate under the caller's RLS. Both happen in
  *  `routes/fuel-logs.ts`, which owns the writes end-to-end.
  */
-import type { PgTable } from 'drizzle-orm/pg-core'
-import * as s from './db/schema'
-import { count, meta, sarString } from './present'
-import type { CollectionDef } from './registry'
-
-const define = <T extends PgTable>(
-  def: Omit<CollectionDef, 'table' | 'present'> & {
-    table: T
-    present: (row: T['$inferSelect']) => unknown
-  },
-): CollectionDef => def as unknown as CollectionDef
+import * as s from '../../db/schema'
+import { count, meta, sarString } from '../../present'
+import { define, type CollectionDef } from '../types'
 
 const iso = (value: Date | string | null | undefined): string | null =>
   value ? new Date(value).toISOString() : null

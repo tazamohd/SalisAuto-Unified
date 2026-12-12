@@ -1,5 +1,5 @@
 /** Payments and payment method lines (finance F1-07), spread onto the end of
- *  `COLLECTIONS` (`registry.ts`).
+ *  `COLLECTIONS` (`registry/collections.ts`).
  *
  *  `paymentMethodLines` (Odoo `account.payment.method.line`) is writable
  *  through the generic router on `accounting` (`payment-writers.ts`).
@@ -12,20 +12,12 @@
  *  is still open (on account).
  */
 import { and, eq, inArray, isNull, or } from 'drizzle-orm'
-import type { PgTable } from 'drizzle-orm/pg-core'
-import * as s from './db/schema'
-import type { Tx } from './db/tenant'
-import { count, meta } from './present'
-import type { CollectionDef } from './registry'
+import * as s from '../../db/schema'
+import type { Tx } from '../../db/tenant'
+import { count, meta } from '../../present'
+import { define, type CollectionDef } from '../types'
 
 type DbRow = Record<string, unknown>
-
-const define = <T extends PgTable>(
-  def: Omit<CollectionDef, 'table' | 'present'> & {
-    table: T
-    present: (row: T['$inferSelect']) => unknown
-  },
-): CollectionDef => def as unknown as CollectionDef
 
 interface PaymentFacts {
   partnerName: string | null

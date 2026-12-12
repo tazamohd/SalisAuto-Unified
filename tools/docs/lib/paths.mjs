@@ -14,7 +14,7 @@ export const P = {
   docs: join(ROOT, 'docs'),
   control: join(ROOT, 'project-control'),
   schema: join(ROOT, 'server', 'src', 'db', 'schema.ts'),
-  collections: join(ROOT, 'server', 'src', 'registry.ts'),
+  registryDir: join(ROOT, 'server', 'src', 'registry'),
   routesDir: join(ROOT, 'server', 'src', 'routes'),
   authRoutes: join(ROOT, 'server', 'src', 'auth', 'routes.ts'),
   serverApp: join(ROOT, 'server', 'src', 'app.ts'),

@@ -9,7 +9,7 @@
  *    PUT  /part-warranty-settings                 switch it (an org-wide `settings:e` holder)
  *
  *  The two collections are read through the generic router
- *  (`registry-workshop-ops.ts`); every write is here, because each one reads
+ *  (`registry/domains/workshop-ops.ts`); every write is here, because each one reads
  *  another row first. A part line takes its job card, vehicle and customer
  *  from the job card in the URL — never from a body — and an invoice line is
  *  accepted only if it belongs to an invoice raised on that same job card.

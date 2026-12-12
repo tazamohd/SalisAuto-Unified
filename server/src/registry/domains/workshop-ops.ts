@@ -1,7 +1,7 @@
 /** The collections of BLK-013 wave 2 · pack AC — workshop operations A.
  *
  *  Kept in its own module and spread onto the end of `COLLECTIONS`
- *  (`registry.ts`), so five packs adding collections at once meet in one line
+ *  (`registry/collections.ts`), so five packs adding collections at once meet in one line
  *  of the shared file rather than in a hundred.
  *
  *  Module choices, each the narrowest existing module whose holders do the
@@ -23,17 +23,9 @@
  *  rows under a lock (a bay, a loaner, a slot) or appends to a ledger.
  */
 import type { ChecklistTemplateItem } from '@salis/contract'
-import type { PgTable } from 'drizzle-orm/pg-core'
-import * as s from './db/schema'
-import { count, meta } from './present'
-import type { CollectionDef } from './registry'
-
-const define = <T extends PgTable>(
-  def: Omit<CollectionDef, 'table' | 'present'> & {
-    table: T
-    present: (row: T['$inferSelect']) => unknown
-  },
-): CollectionDef => def as unknown as CollectionDef
+import * as s from '../../db/schema'
+import { count, meta } from '../../present'
+import { define, type CollectionDef } from '../types'
 
 const iso = (value: Date | string | null | undefined): string | null =>
   value ? new Date(value).toISOString() : null

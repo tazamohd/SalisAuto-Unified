@@ -23,7 +23,12 @@ const REPO = path.resolve(HERE, '..', '..')
 
 const read = (rel: string) => fs.readFileSync(path.join(REPO, rel), 'utf8')
 
-const registry = read('server/src/registry.ts')
+/* The collection registry is a folder (`server/src/registry/`): every file in it. */
+const registry = (fs.readdirSync(path.join(REPO, 'server/src/registry'), { recursive: true }) as string[])
+  .filter((name) => name.endsWith('.ts'))
+  .sort()
+  .map((name) => read(`server/src/registry/${name}`))
+  .join('\n')
 const schema = read('server/src/db/schema.ts')
 const sod = read('server/src/security/sod.ts')
 const appTs = read('server/src/app.ts')
