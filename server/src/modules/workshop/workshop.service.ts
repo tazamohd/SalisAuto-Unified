@@ -39,11 +39,13 @@ export type { JobRow, TechnicianRow } from './workshop.repository'
 /** Request facts for the audit trail; empty when no request is behind the call. */
 export type AuditMeta = Partial<RequestMeta>
 
-/** The parts of the workshop flow other route files own: the status a stage
+/** The parts of the workshop flow owned elsewhere: the status a stage
  *  projects to, the stage gates and the one stage-move writer
  *  (`stage-gates.ts`), the per-garage assign gate and the duration advice
- *  (`expected-duration.ts`), and the assignment offer (`job-assignment.ts`).
- *  Passed in by the route, so this module does not import a route file. */
+ *  (`expected-duration.ts`), and the assignment offer
+ *  (`job-assignment.service.ts`, which itself reads `loadJob` from here).
+ *  Passed in by the route, so this module imports no route file and the two
+ *  services do not import each other. */
 export interface WorkshopFlow {
   statusForStage: Partial<Record<JobStage, string>>
   checkStageGates(tx: Tx, orgId: string, job: Pick<JobRow, 'id'>, from: JobStage, to: JobStage): Promise<RuleFailure | null>
