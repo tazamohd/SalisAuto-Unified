@@ -17,7 +17,7 @@ import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { addDaysIso } from '@salis/contract'
 import { DEFAULT_ORG_TIMEZONE } from '../src/db/org-timezone'
-import { calendarDay } from '../src/routes/maintenance-schedules'
+import { calendarDay } from '../src/modules/maintenance-schedules/maintenance-schedules.service'
 import { EVENT_TITLES } from '../src/notify/events'
 import { asPlatform, call, SEED, startKit, type Kit } from './crm-loyalty-kit'
 

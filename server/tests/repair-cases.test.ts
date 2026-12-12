@@ -26,7 +26,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { DEFAULT_ORG_TIMEZONE } from '../src/db/org-timezone'
-import { calendarDay } from '../src/routes/maintenance-schedules'
+import { calendarDay } from '../src/modules/maintenance-schedules/maintenance-schedules.service'
 import { SEED, startHarness, type Harness } from './harness'
 import { client, expectStatus } from './route-client'
 
