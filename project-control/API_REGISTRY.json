@@ -31644,6 +31644,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceClaimCreate",
         "insurance.insuranceClaimCreate"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -31746,6 +31747,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "insurance.InsuranceClaimApproveBody",
         "insurance.insuranceClaimApproveBody"
       ],
       "capability": "CAP-ACCOUNTING",
