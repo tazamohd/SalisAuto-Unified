@@ -14339,7 +14339,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "brand-profile.BrandedKind"
+      ],
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-BRAND-PROFILE-TEST-TS"
@@ -14492,7 +14494,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "brand-profile.BrandedKind",
+        "brand-profile.BrandedDocumentPreview",
         "brand-profile.BrandedLocale",
         "brand-profile.brandedDocumentRequest",
         "brand-profile.renderBrandedDocument",
