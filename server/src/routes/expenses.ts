@@ -40,24 +40,19 @@
  *  segregation of duties against whoever recorded it — the same order as
  *  claims and estimates. Paying is `accounting:e`, which only the accountant
  *  holds: the owner's `vax` on accounting authorises, it does not operate.
+ *
+ *  The rules (the status moves, the postings, the approval ceiling and
+ *  segregation of duties) live in `modules/expenses/expenses.service.ts` and
+ *  the queries in `expenses.repository.ts`; this file is HTTP only.
  */
-import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { expenseSummary } from '@salis/contract'
-import { postOnce } from '../accounting/posting'
-import { writeAudit } from '../audit/audit'
-import { expenses } from '../db/schema'
-import { withTenant, type Principal, type Tx } from '../db/tenant'
-import { conflict, notFound } from '../http/errors'
+import { withTenant } from '../db/tenant'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
-import {
-  requireApproval,
-  requireDifferentApprover,
-  requirePermission,
-} from '../security/permissions'
+import { requirePermission } from '../security/permissions'
 import { assertNotImpersonating } from '../security/impersonation'
 import { presentRow, type RouteDeps } from './collections'
+import * as expenses from '../modules/expenses/expenses.service'
 
 const EXPENSE_MODULE = 'accounting'
 
@@ -79,36 +74,7 @@ export function registerExpenseRoutes(app: FastifyInstance, deps: RouteDeps): vo
   app.get('/accounting/expenses/summary', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, EXPENSE_MODULE, 'v')
-    const rows = await withTenant(deps.db, principal, (tx) =>
-      tx.execute<{
-        status: string
-        category: string
-        count: number
-      }>(sql`
-        select status, coalesce(category, '') as category, count(*)::int as count
-        from expenses
-        where org_id = ${principal.orgId} and deleted_at is null
-        group by status, coalesce(category, '')
-      `),
-    )
-    const statuses = new Map<string, number>()
-    const byCategory = new Map<string, number>()
-    for (const row of rows) {
-      statuses.set(row.status, (statuses.get(row.status) ?? 0) + row.count)
-      byCategory.set(row.category, (byCategory.get(row.category) ?? 0) + row.count)
-    }
-    const categories = [...byCategory.entries()]
-      .map(([category, count]) => ({ category, count }))
-      .sort((a, b) => b.count - a.count || a.category.localeCompare(b.category))
-    return expenseSummary.parse({
-      total: rows.reduce((sum, row) => sum + row.count, 0),
-      pending: statuses.get('pending') ?? 0,
-      approved: statuses.get('approved') ?? 0,
-      paid: statuses.get('paid') ?? 0,
-      rejected: statuses.get('rejected') ?? 0,
-      categoryCount: categories.length,
-      categories,
-    })
+    return withTenant(deps.db, principal, (tx) => expenses.expenseStatusSummary(tx, principal))
   })
 
   /* ------------------------------------------------------ approve an expense */
@@ -118,39 +84,7 @@ export function registerExpenseRoutes(app: FastifyInstance, deps: RouteDeps): vo
     const { id } = request.params as { id: string }
 
     return withTenant(deps.db, principal, async (tx) => {
-      /* FOR UPDATE: two concurrent approvals serialise here, and the second
-       * sees `approved` and 409s — the primary guard against a double post. */
-      const before = await loadExpense(tx, id, { forUpdate: true })
-      if (before.status === 'approved') throw conflict('This expense is already approved.')
-      if (before.status === 'paid') throw conflict('This expense has already been paid.')
-      if (before.status === 'rejected') throw conflict('A rejected expense cannot be approved.')
-      if (before.status !== 'pending') {
-        throw conflict(`A ${before.status} expense cannot be approved.`)
-      }
-
-      /* Ceiling first, then segregation of duties — the order claims use. */
-      requireApproval(principal, before.amountHalalas, EXPENSE_MODULE)
-      requireDifferentApprover(principal, before.createdBy)
-
-      const [after] = await tx
-        .update(expenses)
-        .set({ status: 'approved', updatedBy: principal.userId })
-        .where(and(eq(expenses.id, before.id), eq(expenses.version, before.version)))
-        .returning()
-      if (!after) throw conflict('This expense changed since you loaded it.')
-
-      await postExpenseApproval(tx, principal, after)
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'approve',
-        entity: 'expense',
-        entityId: after.id,
-        before: { status: before.status },
-        after: { status: after.status },
-        reason: `expense ${after.code} approved`,
-        ...metaOf(request),
-      })
+      const after = await expenses.approveExpense(tx, principal, id, metaOf(request))
       return presentRow(def(), principal, after as Record<string, unknown>)
     })
   })
@@ -171,107 +105,8 @@ export function registerExpenseRoutes(app: FastifyInstance, deps: RouteDeps): vo
     const { id } = request.params as { id: string }
 
     return withTenant(deps.db, principal, async (tx) => {
-      const before = await loadExpense(tx, id, { forUpdate: true })
-      if (before.status === 'paid') throw conflict('This expense has already been paid.')
-      if (before.status !== 'approved') {
-        throw conflict('An expense must be approved before it can be paid.')
-      }
-
-      /* Catch-up. An expense approved before approvals were posted (the
-       * seeded approved rows) has no 2000 credit, and paying it would drive
-       * AP down with no bill behind it. Recognise it first, in this
-       * transaction; for an expense whose approval did post this is a no-op. */
-      await postExpenseApproval(tx, principal, before)
-
-      const [after] = await tx
-        .update(expenses)
-        .set({ status: 'paid', updatedBy: principal.userId })
-        .where(and(eq(expenses.id, before.id), eq(expenses.version, before.version)))
-        .returning()
-      if (!after) throw conflict('This expense changed since you loaded it.')
-
-      /* Settle the bill: Dr 2000 / Cr 1000, for the amount on the row. */
-      /* An expense records no tender, so its payment is a miscellaneous
-       * operation against the cash role, as it always posted (finance F1-03). */
-      await postOnce(tx, principal, {
-        journal: 'MISC',
-        entryDate: new Date().toISOString().slice(0, 10),
-        ref: after.code,
-        narration: `Expense ${after.code} paid`,
-        source: 'expense_payment',
-        sourceId: after.id,
-        /* An expense's vendor is free text with no stable id, so the entry
-         * names no partner (F1-04); the payable line matures on the payment date. */
-        lines: [
-          {
-            role: 'payable',
-            debitHalalas: after.amountHalalas,
-            name: `Expense ${after.code}`,
-            dateMaturity: new Date().toISOString().slice(0, 10),
-          },
-          { role: 'cash', creditHalalas: after.amountHalalas, name: `Expense ${after.code}` },
-        ],
-      })
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'pay',
-        entity: 'expense',
-        entityId: after.id,
-        before: { status: before.status },
-        after: { status: after.status },
-        reason: `expense ${after.code} paid`,
-        ...metaOf(request),
-      })
+      const after = await expenses.payExpense(tx, principal, id, metaOf(request))
       return presentRow(def(), principal, after as Record<string, unknown>)
     })
   })
-}
-
-type ExpenseRow = typeof expenses.$inferSelect
-
-/** Recognises an approved expense: Dr 6000 / Cr 2000, dated the expense's own
- *  date — the cost belongs to the day it was incurred, not the day it was
- *  approved. Idempotent by (source, expense id) through `postOnce`. */
-async function postExpenseApproval(
-  tx: Tx,
-  principal: Principal,
-  expense: ExpenseRow,
-): Promise<void> {
-  await postOnce(tx, principal, {
-    journal: 'MISC',
-    entryDate: expense.expenseDate,
-    ref: expense.code,
-    narration: `Expense ${expense.code}: ${expense.category ?? 'uncategorised'} (${expense.vendor ?? 'no vendor'})`,
-    source: 'expense_approval',
-    sourceId: expense.id,
-    /* No partner: the vendor is free text (F1-04). */
-    lines: [
-      { role: 'expense', debitHalalas: expense.amountHalalas, name: `Expense ${expense.code}` },
-      {
-        role: 'payable',
-        creditHalalas: expense.amountHalalas,
-        name: `Expense ${expense.code}`,
-        dateMaturity: expense.expenseDate,
-      },
-    ],
-  })
-}
-
-/** By id or by code (`EXP-0044`), live rows only, in the caller's tenant —
- *  RLS makes another organization's expense a 404, never a 403. */
-async function loadExpense(
-  tx: Tx,
-  ref: string,
-  options: { forUpdate?: boolean } = {},
-): Promise<ExpenseRow> {
-  const base = tx
-    .select()
-    .from(expenses)
-    .where(and(isNull(expenses.deletedAt), sql`(${expenses.id} = ${ref} or ${expenses.code} = ${ref})`))
-    .limit(1)
-  const rows = options.forUpdate ? await base.for('update') : await base
-  const row = rows[0]
-  if (!row) throw notFound('Expense')
-  return row
 }
