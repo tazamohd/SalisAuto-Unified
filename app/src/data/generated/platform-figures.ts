@@ -5,4 +5,4 @@
 export const OPERATIONAL_ROLES = 14
 
 /** Modules in the permission matrix. */
-export const PERMISSION_MODULES = 39
+export const PERMISSION_MODULES = 40

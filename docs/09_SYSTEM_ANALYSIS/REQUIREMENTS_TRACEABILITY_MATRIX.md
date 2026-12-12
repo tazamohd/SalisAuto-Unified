@@ -12,7 +12,7 @@
 
 # Requirements traceability matrix
 
-**Status:** GENERATED · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Sources as of:** 2026-12-10
 
 ## The chain
 
@@ -26,7 +26,7 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 31 | 282 | 12 | 51 | 0 | 126 |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 31 | 286 | 12 | 51 | 0 | 128 |
 | OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 3 | 34 | 9 | 5 | 0 | 67 |
 | OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 13 | 135 | 11 | 19 | 0 | 57 |
 | OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 6 | 75 | 9 | 13 | 9 | 43 |
@@ -37,10 +37,10 @@ Every link below is derived from a real identifier — a permission module, a ta
 | OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 9 | 114 | 7 | 30 | 0 | 36 |
 | OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 5 | 10 | 18 | 0 | 2 |
 | OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 72 | 10 | 8 | 4 | 18 |
-| OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 17 | 14 | 42 | 0 | 10 |
+| OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 17 | 14 | 42 | 0 | 11 |
 | OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 6 | 51 | 6 | 22 | 0 | 20 |
 | OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 13 | 236 | 14 | 56 | 0 | 131 |
-| OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 39 | 0 | 30 | 0 | 46 |
+| OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 47 | 0 | 30 | 0 | 48 |
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 2 | 0 | 43 | 0 | 6 |
 | OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 23 | 0 | 11 | 0 | 12 |
 | OBJ-VISIBILITY | CAP-DESIGNSYSTEM | FR-DESIGNSYSTEM-001 | 0 | 0 | 0 | 28 | 0 | **0** |
@@ -70,7 +70,7 @@ The honest part of a traceability matrix is the list of links that do not exist.
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (195 of 1566)
+### Endpoints with no linked test (196 of 1578)
 
 Linkage is by normalised path — parameters and literal ids wildcarded on both sides — and by HTTP method where the spec states one. A test that exercises an endpoint indirectly, through a golden path or a wrapper that hides the path, will not match, so this over-reports. It is still the right number to drive down.
 
@@ -111,6 +111,7 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | POST | `/api/v1/auth/2fa/recovery-codes` | — |
 | DELETE | `/api/v1/auth/biometric/credentials/:id` | — |
 | POST | `/api/v1/auth/biometric/punch-challenge` | — |
+| DELETE | `/api/v1/auth/customer/pin` | — |
 | GET | `/api/v1/call-logs/:id/history` | callcenter:v |
 | GET | `/api/v1/checklist-templates` | jobcards:? |
 | DELETE | `/api/v1/checklist-templates/:id` | jobcards:? |
@@ -135,9 +136,8 @@ Linkage is by normalised path — parameters and literal ids wildcarded on both 
 | POST | `/api/v1/drivers/bulk-delete` | vehicles:? |
 | POST | `/api/v1/drivers/bulk-update` | vehicles:? |
 | GET | `/api/v1/emerging-technologies/:id/history` | ai:v |
-| GET | `/api/v1/environment/waste-disposals/:id/history` | compliance:v |
 
-_…and 135 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
+_…and 136 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
 
 ### Rule guards with no test naming them (9 of 31)
 

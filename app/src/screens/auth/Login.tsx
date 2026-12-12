@@ -11,12 +11,12 @@ import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
 import { ValidationSummary } from '@/components/ui/ValidationSummary'
-import { passkeySignInSupported } from '@/lib/passkeySignIn'
 // Phone, password and passkey sign-in share the same session provider.
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { destinationFor } from '@/data/rbac'
 import { BrandLogoOnNavy } from '@/components/shell/BrandLogo'
+import { AlternativeSignIn } from './AlternativeSignIn'
 import { AuthBrandPanel, BrandFeature } from './AuthBrandPanel'
 import { EnglishPair } from './EnglishPair'
 import { emailFromState, returnPathFromState, storedRegion } from './firstRun'
@@ -103,7 +103,7 @@ export function Login() {
    * hides itself below the desktop breakpoint, so it needs nothing here. */
   const isMobile = useIsMobile()
   const { t, rtl, theme, toggleTheme, toggleLanguage } = usePreferences()
-  const { signInWithPassword, signInWithPasskey, requestPhoneSignInCode, signInWithPhone, live } = useSession()
+  const { signInWithPassword, requestPhoneSignInCode, signInWithPhone, live } = useSession()
   const toast = useToast()
   const navigate = useNavigate()
   const location = useLocation()
@@ -255,42 +255,6 @@ export function Login() {
     setBusy(false)
     if (!result.ok) {
       toast.show({ title: t('Sign in failed'), description: t(phoneRefusal(result)), error: true })
-      return
-    }
-    if (result.mustChangePassword) {
-      navigate('/force-password-change', { replace: true })
-      return
-    }
-    navigate(returnTo ?? destinationFor(result.role), { replace: true })
-  }
-
-  /** What a refused passkey sign-in says, in the reader's language.
-   *  The server's own sentence is not shown: it names the passkey, and this
-   *  screen says what the reader can do about it. */
-  function passkeyRefusal(result: { code: string }): string {
-    const messages: Record<string, string> = {
-      network: 'The server could not be reached.',
-      unauthenticated: 'That passkey could not be verified.',
-      external_dependency_unavailable: 'Biometric sign-in is not configured on this server.',
-      unsupported: 'This device or browser cannot use biometric sign-in.',
-      cancelled: 'The passkey check did not complete.',
-    }
-    return messages[result.code] ?? REFUSAL_FALLBACK
-  }
-
-  /** Sign in with the passkey this device holds — the fingerprint or face
-   *  check the person enrolled on the device-security screen. The server
-   *  names the account, not this screen: the assertion carries it. */
-  async function signInWithDevice() {
-    if (!live) {
-      liveServerRefusal()
-      return
-    }
-    setBusy(true)
-    const result = await signInWithPasskey()
-    setBusy(false)
-    if (!result.ok) {
-      toast.show({ title: t('Sign in failed'), description: t(passkeyRefusal(result)), error: true })
       return
     }
     if (result.mustChangePassword) {
@@ -700,24 +664,9 @@ export function Login() {
             </form>
           )}
 
-          {/* The passkey this device holds is a way in as well as a way to
-              prove who the person is. The button is offered only where the
-              device has an authenticator to offer — a browser without
-              WebAuthn cannot honour it, and a button that cannot work is not
-              a button. */}
-          {passkeySignInSupported() ? (
-            <Button
-              type="button"
-              variant="secondary"
-              size="lg"
-              className="w-full"
-              icon="Fingerprint"
-              disabled={busy}
-              onClick={() => void signInWithDevice()}
-            >
-              {t('Sign in with your fingerprint or face')}
-            </Button>
-          ) : null}
+          {/* A passkey, and a PIN on a device already trusted for it: beside the
+              code and the password, never in place of them. */}
+          <AlternativeSignIn returnTo={returnTo} />
 
           {/* The board keeps this on a white bar against the page's tinted
               background, centred, below the scrolling form. */}

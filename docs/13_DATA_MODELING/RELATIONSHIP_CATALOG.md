@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-10
 
 ## The one thing to read first
 
-Of 862 relationships in the model, **417 are backed by a database foreign key** and **445 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 870 relationships in the model, **420 are backed by a database foreign key** and **450 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -109,12 +109,13 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-APPOINTMENT-SERIES-EXCEPTIONS-BRANCH-ID | `appointment_series_exceptions` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-APPOINTMENT-SERIES-EXCEPTIONS-SERIES-ID | `appointment_series_exceptions` | `series_id` | `appointment_series` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-APPOINTMENT-SERIES-EXCEPTIONS-APPOINTMENT-ID | `appointment_series_exceptions` | `appointment_id` | `appointments` | many-to-one | optional | **INFERRED** | no |
-| REL-ESTIMATES-ORG-ID | `estimates` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ESTIMATES-ORG-ID | `estimates` | `org_id` | `users` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-ESTIMATES-BRANCH-ID | `estimates` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-ESTIMATES-JOB-CARD-ID | `estimates` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | no |
 | REL-ESTIMATES-CUSTOMER-ID | `estimates` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
 | REL-ESTIMATES-VEHICLE-ID | `estimates` | `vehicle_id` | `vehicles` | many-to-one | optional | **INFERRED** | no |
 | REL-ESTIMATES-DISCOUNT-CODE-ID | `estimates` | `discount_code_id` | `discount_codes` | many-to-one | optional | **INFERRED** | no |
+| REL-ESTIMATES-CUSTOMER-SIGNED-BY-USER-ID | `estimates` | `customer_signed_by_user_id` | `users` | many-to-one | optional | DECLARED (FK) | no |
 | REL-ESTIMATE-LINES-ORG-ID | `estimate_lines` | `org_id` | `estimates` | one-to-many | mandatory | DECLARED (FK) | yes |
 | REL-ESTIMATE-LINES-BRANCH-ID | `estimate_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-ESTIMATE-LINES-ESTIMATE-ID | `estimate_lines` | `estimate_id` | `estimates` | one-to-many | mandatory | DECLARED (FK) | yes |
@@ -537,6 +538,13 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-WEBAUTHN-CREDENTIALS-ORG-ID | `webauthn_credentials` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-WEBAUTHN-CREDENTIALS-BRANCH-ID | `webauthn_credentials` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-WEBAUTHN-CREDENTIALS-USER-ID | `webauthn_credentials` | `user_id` | `users` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-CUSTOMER-PINS-ORG-ID | `customer_pins` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-CUSTOMER-PINS-BRANCH-ID | `customer_pins` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-CUSTOMER-PINS-USER-ID | `customer_pins` | `user_id` | `users` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-CUSTOMER-PINS-CUSTOMER-ID | `customer_pins` | `customer_id` | `customers` | many-to-one | mandatory | **INFERRED** | no |
+| REL-CUSTOMER-PIN-DEVICES-ORG-ID | `customer_pin_devices` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-CUSTOMER-PIN-DEVICES-BRANCH-ID | `customer_pin_devices` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-CUSTOMER-PIN-DEVICES-USER-ID | `customer_pin_devices` | `user_id` | `users` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-AUTH-CHALLENGES-USER-ID | `auth_challenges` | `user_id` | `users` | many-to-one | optional | **INFERRED** | no |
 | REL-ORG-IDENTITY-PROVIDERS-ORG-ID | `org_identity_providers` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-ORG-IDENTITY-PROVIDERS-BRANCH-ID | `org_identity_providers` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |

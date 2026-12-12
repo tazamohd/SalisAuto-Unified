@@ -10,15 +10,15 @@
 
 # API overview
 
-**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-12-10
 
-1566 endpoints under `/api/v1`, plus the two unauthenticated probes.
+1578 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **757 of them are generated.** `server/src/registry.ts` describes each of the 138 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 138 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**809 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**821 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -43,6 +43,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | POST | `/api/v1/auth/biometric/challenge` | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/biometric/enrol` | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/biometric/verify` | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/customer/pin/sign-in` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/forgot-password` | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/invite/:token` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/invite/:token/accept` | `server/src/auth/routes.ts` |
@@ -85,14 +86,14 @@ Everything reachable without a token, in full. This list is short on purpose and
 | appointments | 29 | 11 | 18 | 29 |
 | approvals | 5 | 3 | 2 | 5 |
 | audit | 3 | 0 | 3 | 3 |
-| auth | 40 | 0 | 40 | 0 |
+| auth | 48 | 0 | 48 | 0 |
 | callcenter | 20 | 11 | 9 | 20 |
 | compliance | 25 | 16 | 9 | 25 |
 | crm | 95 | 51 | 44 | 95 |
 | customers | 34 | 22 | 12 | 34 |
 | dashboard | 23 | 16 | 7 | 23 |
 | departments | 9 | 8 | 1 | 9 |
-| estimates | 47 | 17 | 30 | 47 |
+| estimates | 50 | 17 | 33 | 47 |
 | execreports | 5 | 0 | 5 | 5 |
 | hr | 81 | 64 | 17 | 81 |
 | insurance | 102 | 47 | 55 | 102 |
@@ -110,6 +111,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 | quality | 29 | 24 | 5 | 29 |
 | safety | 10 | 8 | 2 | 10 |
 | settings | 34 | 6 | 28 | 34 |
+| signonbehalf | 1 | 0 | 1 | 1 |
 | superadmin | 2 | 0 | 2 | 2 |
 | technicians | 13 | 11 | 2 | 13 |
 | timeclock | 24 | 3 | 21 | 24 |

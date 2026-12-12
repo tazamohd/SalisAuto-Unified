@@ -131,7 +131,7 @@ function maskPhone(phone: string): string {
   return digits.length <= 3 ? '***' : `${'*'.repeat(Math.max(0, digits.length - 3))}${digits.slice(-3)}`
 }
 
-async function loadEstimate(tx: Tx, ref: string) {
+export async function loadEstimate(tx: Tx, ref: string) {
   const [row] = await tx
     .select()
     .from(estimates)
@@ -161,7 +161,7 @@ async function customerPhone(tx: Tx, customerId: string | null): Promise<string 
  *  `requireOwnEstimate` keep those to the customer's own estimate. Keyed on
  *  the scope rather than the role name, so the rule follows ROLE_META instead
  *  of a string compare that could drift. */
-function signsAsCustomer(principal: Principal): boolean {
+export function signsAsCustomer(principal: Principal): boolean {
   return principal.scope === 'self' && hasPermission(principal, 'estimates', 'v')
 }
 
@@ -171,7 +171,7 @@ function signsAsCustomer(principal: Principal): boolean {
  *  — the same answer customer-self-scope.test.ts pins for every other read.
  *  Runs before the phone lookup and the challenge, so a refusal never writes a
  *  challenge, sends an SMS or records a signature. */
-function requireOwnEstimate(principal: Principal, estimate: { customerId: string | null }): void {
+export function requireOwnEstimate(principal: Principal, estimate: { customerId: string | null }): void {
   if (!principal.customerId || estimate.customerId !== principal.customerId) throw notFound('Estimate')
 }
 
@@ -395,6 +395,13 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
           customerSignedAt: sql`now()`,
           customerSignatureChannel: 'sms',
           customerSignatureChallengeId: challengeId,
+          /* A restamp by the customer's own code replaces a signature staff
+           * recorded on their behalf, so the who/why of that one goes too
+           * (0179's CHECK pairs them with `staff_on_behalf` only). */
+          customerSignedByUserId: null,
+          customerSignatureNote: null,
+          customerSignatureMethod: null,
+          customerSignedByName: null,
           updatedBy: principal.userId,
         })
         .where(eq(estimates.id, current.id))

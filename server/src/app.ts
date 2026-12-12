@@ -31,6 +31,7 @@ import { registerEstimateRoutes } from './routes/estimates'
 import { registerExpenseRoutes } from './routes/expenses'
 import { registerEquipmentWarrantyRoutes } from './routes/equipment-warranties'
 import { registerEstimateOtpRoutes } from './routes/estimate-otp'
+import { registerEstimateSigningRoutes } from './routes/estimate-signing'
 import { registerObdRoutes } from './routes/obd'
 import { registerAiReportRoutes } from './routes/ai-reports'
 import { registerCrmReportRoutes } from './routes/crm-reports'
@@ -1215,6 +1216,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         registerMessagingWebhooks(hooks, messagingDeps)
       })
       registerEstimateOtpRoutes(api, { db: deps.db, notifier })
+      /* Passkey, PIN and staff-on-behalf signatures — beside the OTP, never
+       * instead of it (owner request 2026-12-05). */
+      registerEstimateSigningRoutes(api, { db: deps.db, notifier })
       registerInventoryRoutes(api, { db: deps.db, notifier })
       registerPartRequestRoutes(api, { db: deps.db, notifier })
       registerCrmRoutes(api, { db: deps.db, messaging: messagingTransport })

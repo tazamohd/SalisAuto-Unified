@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-10
 
-Every column of every table, 5284 in total.
+Every column of every table, 5320 in total.
 
 ## `organizations`
 
@@ -952,6 +952,10 @@ One date of a series that was not booked, and why. Read by the board to explain 
 | `customer_signed_at` | timestamptz | nullable | — | — | — |
 | `customer_signature_channel` | varchar(16) | nullable | — | — | — |
 | `customer_signature_challenge_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `customer_signed_by_user_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `customer_signature_note` | varchar(500) | nullable | — | — | — |
+| `customer_signature_method` | varchar(16) | nullable | — | — | — |
+| `customer_signed_by_name` | varchar(200) | nullable | — | — | — |
 | `notes` | text | nullable | — | — | — |
 
 | Index | Unique | Columns |
@@ -5051,6 +5055,61 @@ Registered passkeys / security keys (WebAuthn).
 | --- | --- | --- |
 | `webauthn_credentials_credential_idx` | yes | credentialId |
 | `webauthn_credentials_user_idx` | no | orgId, userId |
+
+## `customer_pins`
+
+A customer's PIN (0179) — an alternative to a texted code for signing an estimate while signed in, and for signing in on a device that has already completed a code. One live row per account. The PIN is argon2id-hashed with the password primitive (`auth/password.ts`); five wrong tries lock it for fifteen minutes. Setting or changing it always needs a fresh code.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `pin_hash` | text | NOT NULL | — | — | — |
+| `failed_attempts` | integer | NOT NULL | — | 0 | — |
+| `locked_until` | timestamptz | nullable | — | — | — |
+| `lock_count` | integer | NOT NULL | — | 0 | — |
+| `locked_attempts` | integer | NOT NULL | — | 0 | — |
+| `reset_required` | boolean | NOT NULL | — | false | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `customer_pins_user_idx` | yes | userId |
+
+## `customer_pin_devices`
+
+A device trusted for PIN sign-in (0179). Issued only to a device that has just answered a texted code; the token is 256 random bits, shown once and stored as its SHA-256. Revoked when the PIN changes or is removed.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `token_hash` | varchar(64) | NOT NULL | — | — | — |
+| `expires_at` | timestamptz | NOT NULL | — | — | — |
+| `last_used_at` | timestamptz | nullable | — | — | — |
+| `revoked_at` | timestamptz | nullable | — | — | — |
+| `label` | varchar(80) | NOT NULL | — | 'Unknown device' | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `customer_pin_devices_token_idx` | yes | tokenHash |
+| `customer_pin_devices_user_idx` | no | orgId, userId |
 
 ## `auth_challenges`
 

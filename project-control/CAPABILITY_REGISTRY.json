@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09",
+  "generatedAt": "2026-12-10",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 471,
     "screensTotal": 471,
-    "endpointsMapped": 1566,
-    "endpointsTotal": 1566
+    "endpointsMapped": 1578,
+    "endpointsTotal": 1578
   },
   "capabilities": [
     {
@@ -60,14 +60,15 @@
       "modules": [
         "jobcards",
         "appointments",
-        "estimates"
+        "estimates",
+        "signonbehalf"
       ],
       "domains": [
         "workshop"
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 282,
+      "endpointCount": 286,
       "endpoints": [
         "API-GET-AI-DAMAGE-ASSESSMENTS",
         "API-POST-AI-DAMAGE-ASSESSMENTS",
@@ -187,9 +188,13 @@
         "API-POST-ESTIMATES-ID-ISSUE-APPROVAL-LINK",
         "API-GET-ESTIMATES-ID-LINES",
         "API-POST-ESTIMATES-ID-LINES-LINEID-DECLINE",
+        "API-POST-ESTIMATES-ID-PASSKEY-SIGN",
+        "API-POST-ESTIMATES-ID-PASSKEY-SIGN-OPTIONS",
         "API-POST-ESTIMATES-ID-REJECT",
         "API-POST-ESTIMATES-ID-REQUEST-APPROVAL-OTP",
         "API-POST-ESTIMATES-ID-REVOKE-APPROVAL-LINK",
+        "API-POST-ESTIMATES-ID-SIGN-ON-BEHALF",
+        "API-POST-ESTIMATES-ID-SIGN-WITH-PIN",
         "API-POST-ESTIMATES-ID-VERIFY-APPROVAL-OTP",
         "API-POST-ESTIMATES-ID-VIDEOS",
         "API-ESTIMATES-GETEXPORT",
@@ -2595,7 +2600,7 @@
       "objective": "OBJ-CONTROL",
       "gate": "with no permission module of its own — the identity plane is pre-authorization, and its routes are gated by the caller holding their own session",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 39,
+      "endpointCount": 47,
       "endpoints": [
         "API-GET-AUTH-2FA",
         "API-POST-AUTH-2FA-CONFIRM",
@@ -2611,6 +2616,14 @@
         "API-POST-AUTH-BIOMETRIC-PUNCH-CHALLENGE",
         "API-POST-AUTH-BIOMETRIC-VERIFY",
         "API-POST-AUTH-CHANGE-PASSWORD",
+        "API-DELETE-AUTH-CUSTOMER-PIN",
+        "API-GET-AUTH-CUSTOMER-PIN",
+        "API-PUT-AUTH-CUSTOMER-PIN",
+        "API-GET-AUTH-CUSTOMER-PIN-DEVICES",
+        "API-POST-AUTH-CUSTOMER-PIN-DEVICES",
+        "API-DELETE-AUTH-CUSTOMER-PIN-DEVICES-ID",
+        "API-POST-AUTH-CUSTOMER-PIN-REQUEST-OTP",
+        "API-POST-AUTH-CUSTOMER-PIN-SIGN-IN",
         "API-POST-AUTH-DELETE-ACCOUNT",
         "API-POST-AUTH-FORGOT-PASSWORD",
         "API-POST-AUTH-IMPERSONATION-END",

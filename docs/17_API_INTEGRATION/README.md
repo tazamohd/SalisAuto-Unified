@@ -9,7 +9,7 @@
 
 # API and integration
 
-**Status:** GENERATED · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Sources as of:** 2026-12-10
 
 The API surface, per domain, generated from the routers.
 
@@ -50,6 +50,7 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/quality.md`](endpoints/quality.md) | API — quality | generated |
 | [`endpoints/safety.md`](endpoints/safety.md) | API — safety | generated |
 | [`endpoints/settings.md`](endpoints/settings.md) | API — settings | generated |
+| [`endpoints/signonbehalf.md`](endpoints/signonbehalf.md) | API — signonbehalf | generated |
 | [`endpoints/superadmin.md`](endpoints/superadmin.md) | API — superadmin | generated |
 | [`endpoints/technicians.md`](endpoints/technicians.md) | API — technicians | generated |
 | [`endpoints/timeclock.md`](endpoints/timeclock.md) | API — timeclock | generated |
@@ -98,6 +99,7 @@ The documents here are views; these are the sources. When a number disagrees, th
 | [`docs/gov-access/obd-bridge.md`](../gov-access/obd-bridge.md) | The on-prem OBD scan-tool bridge — open questions | `KEEP` |
 | [`docs/gov-access/object-storage.md`](../gov-access/object-storage.md) | Object storage and the local document volume — open questions | `KEEP` |
 | [`docs/gov-access/online-payment.md`](../gov-access/online-payment.md) | Online payment of an invoice balance | `KEEP` |
+| [`docs/gov-access/otp-alternatives-api.md`](../gov-access/otp-alternatives-api.md) | API: alternatives to a texted code (passkey, PIN, staff on behalf) | `KEEP` |
 | [`docs/gov-access/part-warranty.md`](../gov-access/part-warranty.md) | Part warranties and supplier/OEM claims: open questions (GL-07) | `KEEP` |
 | [`docs/gov-access/payment-acceptance.md`](../gov-access/payment-acceptance.md) | Payment acceptance — decision pack, operator run and evidence | `KEEP` |
 | [`docs/gov-access/pdpl-attendance-location.md`](../gov-access/pdpl-attendance-location.md) | PDPL and the attendance punch (CC-05) | `KEEP` |

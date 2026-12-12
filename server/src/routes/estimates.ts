@@ -14,7 +14,7 @@ import { writeAudit } from '../audit/audit'
 import { nextDocumentCode } from '../db/document-sequences'
 import { declinedJobs, estimateLines, estimates, jobCards } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
-import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
+import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { autoAdvanceJob } from './stage-gates'
 import { collectionByKey } from '../registry'
@@ -283,6 +283,13 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
        * else. */
       requireApproval(principal, before.totalHalalas)
       requireDifferentApprover(principal, before.submittedBy)
+      /* The same rule from the other side: whoever signed for the customer
+       * (`/sign-on-behalf`) cannot also be the shop's approval. Two people
+       * must stand behind an estimate nobody heard the customer accept
+       * through their own device. */
+      if (before.customerSignedByUserId && before.customerSignedByUserId === principal.userId) {
+        throw forbidden('You signed this estimate for the customer, so someone else must approve it.')
+      }
 
       const [after] = await tx
         .update(estimates)

@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1111,
-    "cases": 10786,
+    "suites": 1119,
+    "cases": 10890,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 347,
-      "UNIT_OR_API": 7955,
+      "UNIT_OR_API": 8059,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -12215,6 +12215,228 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-APPROVER-TEST-TSX",
+      "file": "app/tests/component/otp-alternatives-approver.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SignOnBehalfAction — the approver"
+      ],
+      "cases": [
+        "is hidden from the user who approved the estimate",
+        "is offered to a different user"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-PROFILE-TEST-TSX",
+      "file": "app/tests/component/otp-alternatives-profile.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SigningSecurityCard — PIN",
+        "SigningSecurityCard — passkeys"
+      ],
+      "cases": [
+        "asks for a fresh code before it shows the PIN form",
+        "keeps Save PIN disabled until the code is in and the PIN is 4 to 6 digits typed twice",
+        "saves with the code and challenge, and keeps the trusted-device token",
+        "shows the server’s refusal of a wrong code and keeps the form",
+        "lists each trusted device and revokes one after a confirmation",
+        "points to a reset when the PIN was switched off",
+        "offers to forget the device token held here, locally",
+        "lists the saved passkeys and removes one after a confirmation",
+        "says so when there are none",
+        "asks for a fresh code before the device step"
+      ],
+      "caseCount": 10,
+      "touches": [],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-PUBLIC-LINK-TEST-TSX",
+      "file": "app/tests/component/otp-alternatives-public-link.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "EstimateApproval — the public link signs with a one-time code only"
+      ],
+      "cases": [
+        "offers the code and no passkey, PIN or method choice"
+      ],
+      "caseCount": 1,
+      "touches": [
+        {
+          "method": null,
+          "path": "/estimate-approval",
+          "norm": "estimate-approval"
+        }
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-SIGNIN-TEST-TSX",
+      "file": "app/tests/component/otp-alternatives-signin.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Login — passkey",
+        "Login — PIN"
+      ],
+      "cases": [
+        "offers a passkey beside the code and password forms",
+        "does not offer a passkey in a browser that cannot run one",
+        "signs in with the server’s challenge and assertion and lands on the role’s page",
+        "says the check was cancelled and signs nobody in",
+        "says passkeys are unavailable when the deployment has no relying party",
+        "is not offered on a device that was never trusted",
+        "is offered on a trusted device, validates the PIN and sends the device token with it",
+        "refuses with one sentence and clears the PIN",
+        "forgets the device on request, which hides the PIN option"
+      ],
+      "caseCount": 9,
+      "touches": [
+        {
+          "method": null,
+          "path": "/auth/providers",
+          "norm": "auth/providers"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal",
+          "norm": "customer-portal"
+        },
+        {
+          "method": null,
+          "path": "/dashboard",
+          "norm": "dashboard"
+        },
+        {
+          "method": null,
+          "path": "/auth/biometric/challenge",
+          "norm": "auth/biometric/challenge"
+        },
+        {
+          "method": null,
+          "path": "/auth/biometric/verify",
+          "norm": "auth/biometric/verify"
+        },
+        {
+          "method": null,
+          "path": "/auth/me",
+          "norm": "auth/me"
+        },
+        {
+          "method": null,
+          "path": "/auth/customer/pin/sign-in",
+          "norm": "auth/customer/pin/sign-in"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-SIGNING-TEST-TSX",
+      "file": "app/tests/component/otp-alternatives-signing.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerApproval — choosing how to sign",
+        "CustomerApproval — how it was signed",
+        "Sign on the customer’s behalf"
+      ],
+      "cases": [
+        "offers a code, a passkey and a PIN to a signed-in customer, and the code stays the default",
+        "offers the code only to staff, who are not the customer",
+        "shows shop approval and customer signature as separate states and keeps signing open",
+        "keeps Sign with PIN disabled until the PIN is 4 to 6 digits, then signs against the shown total",
+        "keeps only digits and at most six of them in the PIN field",
+        "says the attempts left after a wrong PIN, and clears the field",
+        "treats a 422 wrong PIN as a refusal, not a sign-out, and sends the estimate version",
+        "points to a reset when the PIN has been switched off",
+        "says when the PIN is locked, in minutes",
+        "signs with a passkey against the version and total the customer is shown",
+        "asks for a refresh when the estimate changed before the passkey signed it (409)",
+        "shows a refused passkey as a plain sentence and signs nothing",
+        "shows the note and the way the customer agreed for a signature a staff member recorded",
+        "needs a note of 10 to 500 characters, counts live, and says it is not shop approval",
+        "refuses a note over 500 characters",
+        "sends the trimmed note and the chosen method, then closes",
+        "leaves the method out when none is chosen",
+        "keeps the dialog open and shows the server’s refusal"
+      ],
+      "caseCount": 18,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-approval",
+          "norm": "customer-approval"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "advisor",
+        "technician",
+        "owner",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OTP-ALTERNATIVES-SIGNUP-TEST-TSX",
+      "file": "app/tests/component/otp-alternatives-signup.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Customer sign-up — the optional PIN",
+        "Customer sign-up — the optional passkey"
+      ],
+      "cases": [
+        "is optional: the code alone verifies, with the session asked for and no PIN sent",
+        "refuses a trivial PIN, a repeated digit or a run, before sending anything",
+        "refuses a PIN that is not 4 to 6 digits, or not typed twice the same, before sending anything",
+        "sends the PIN with the code and keeps the device token it is given",
+        "falls back to the old hand-over to sign-in when the server opens no session",
+        "can be skipped, and skipping lands on the portal with nothing enrolled",
+        "can be completed: the passkey is saved, then Continue lands on the portal",
+        "stays on the step with a plain sentence when the device step fails",
+        "offers a new code after a short wait, and uses the new one",
+        "says passkeys are unavailable when the server refuses with 503",
+        "is not offered when the browser has no WebAuthn",
+        "is not offered when the server says no relying party is configured"
+      ],
+      "caseCount": 12,
+      "touches": [
+        {
+          "method": null,
+          "path": "/customer-register",
+          "norm": "customer-register"
+        },
+        {
+          "method": null,
+          "path": "/customer-portal",
+          "norm": "customer-portal"
+        },
+        {
+          "method": null,
+          "path": "/login",
+          "norm": "login"
+        }
+      ],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-PACK-AA-BI-TEST-TSX",
       "file": "app/tests/component/pack-aa-bi.test.tsx",
       "kind": "UNIT_OR_API",
@@ -16325,6 +16547,7 @@
         "shows the per-device DTC readings from diagnostics.readings",
         "handles the SMS 503 as the honest not-connected state",
         "completes the sign-off when the code verifies and a signature is captured",
+        "keeps the confirmation after the refetch shows the estimate signed",
         "a wrong code keeps the input and says how many attempts remain",
         "an expired challenge says so and offers a new code",
         "keeps Verify code disabled for a code shorter than the server accepts",
@@ -16337,7 +16560,7 @@
         "treats an id the server does not have as no estimate at all",
         "still offers the signature step when the details failed to load for another reason"
       ],
-      "caseCount": 25,
+      "caseCount": 26,
       "touches": [
         {
           "method": null,
@@ -20491,7 +20714,7 @@
       ],
       "cases": [
         "defines exactly 15 roles",
-        "defines exactly 39 modules",
+        "defines exactly 40 modules",
         "ROLES ids match the expected list",
         "PERMS keys match the expected module list",
         "every role has required metadata fields",
@@ -23288,7 +23511,7 @@
         "effective grants override static PERMS in the client checks"
       ],
       "cases": [
-        "is the documented 15 roles × 39 modules × 6 actions",
+        "is the documented 15 roles × 40 modules × 6 actions",
         "grants no action to a role the module never names",
         "denies an unknown module and an unknown role outright",
         "agrees with the matrix for all role × module × action combinations",
@@ -32373,6 +32596,196 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-CUSTOMER-PIN-PASSKEY-TEST-TS",
+      "file": "server/tests/customer-pin-passkey.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "setting a PIN",
+        "signing an estimate with the PIN",
+        "PIN sign-in",
+        "the trusted-device list",
+        "the PIN lockout",
+        "a customer passkey",
+        "sign-up",
+        "the credential-change code"
+      ],
+      "cases": [
+        "is for customers only",
+        "needs the fresh code: a wrong code and a missing challenge are refused, the right one sets it",
+        "is invisible to staff — the owner included — in both tables",
+        "refuses a trivial PIN — one digit repeated or a plain run — before the code is spent",
+        "refuses a PIN that is not 4–6 digits",
+        "a PIN-change code cannot sign an estimate (the bindings differ)",
+        "signs with the `_version` and `totalHalalas` the customer’s own estimate read returns",
+        "signs at the total the customer saw — channel pin, no challenge, status untouched",
+        "refuses a total or version that moved (409), no version (400), another customer’s estimate (404), a signed one (409) and staff (403)",
+        "needs the device token and the PIN together",
+        "trusts another device only with a fresh code",
+        "changing the PIN revokes every old device and trusts the one that changed it",
+        "lists the caller’s own active devices — label, dates — and never the token or its digest",
+        "revokes one of the caller’s own devices; that token then signs in to nothing",
+        "is the account’s own: another customer sees none and cannot revoke one (404); staff get 403",
+        "locks after five wrong tries for fifteen minutes, refuses the right PIN while locked, and audits each failure",
+        "holds across every device token, and counts and audits each try made while locked",
+        "after the lock runs out: the right PIN works, and a wrong one starts a fresh count of five",
+        "the third lock ends the PIN: devices revoked, every use refused, until it is set again with a code",
+        "cannot be enrolled from a session alone — so a stolen session cannot passkey-sign",
+        "is enrolled by the signed-in customer with a fresh code, and signs them in, username-less",
+        "signs an estimate against a challenge bound to it — channel passkey, challenge recorded",
+        "refuses a challenge issued for another estimate, and that challenge is spent",
+        "refuses another customer’s challenge without spending it",
+        "refuses a replayed assertion",
+        "refuses when the estimate changed after the challenge was issued (409)",
+        "is the customer’s own: staff get 403, another customer’s estimate 404",
+        "binds the challenge to the version and total the customer was shown: a mismatch is 409, a missing one 400",
+        "an edit between the customer’s read and “Sign with passkey” is refused before any challenge is issued",
+        "answers 503 naming WebAuthn when it is not configured, and writes nothing",
+        "sets the PIN beside the code, opens the session, and the PIN signs in on that device",
+        "opens the session on request, without a PIN",
+        "answers exactly as before without either flag",
+        "refuses a trivial PIN at sign-up before the code is checked",
+        "stores no PIN when the code is wrong",
+        "never sends or accepts the code on a staff-edited contact phone instead of the account's own",
+        "goes to the verified sign-in number, not the profile number the session just changed",
+        "is refused with no_phone to an account that has no sign-in number, for a PIN and for a passkey"
+      ],
+      "caseCount": 38,
+      "touches": [
+        {
+          "method": null,
+          "path": "/public/customers/verify-otp",
+          "norm": "public/customers/verify-otp"
+        },
+        {
+          "method": null,
+          "path": "/sign-with-pin",
+          "norm": "sign-with-pin"
+        },
+        {
+          "method": null,
+          "path": "/passkey-sign",
+          "norm": "passkey-sign"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/customer/pin/request-otp",
+          "norm": "auth/customer/pin/request-otp"
+        },
+        {
+          "method": "GET",
+          "path": "/auth/customer/pin",
+          "norm": "auth/customer/pin"
+        },
+        {
+          "method": "PUT",
+          "path": "/auth/customer/pin",
+          "norm": "auth/customer/pin"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate.id}/verify-approval-otp",
+          "norm": "estimates/*/verify-approval-otp"
+        },
+        {
+          "method": "GET",
+          "path": "/estimates/${estimate.code}",
+          "norm": "estimates/*"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate.id}/sign-with-pin",
+          "norm": "estimates/*/sign-with-pin"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/customer/pin/sign-in",
+          "norm": "auth/customer/pin/sign-in"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/customer/pin/devices",
+          "norm": "auth/customer/pin/devices"
+        },
+        {
+          "method": "GET",
+          "path": "/auth/customer/pin/devices",
+          "norm": "auth/customer/pin/devices"
+        },
+        {
+          "method": "DELETE",
+          "path": "/auth/customer/pin/devices/${target.id}",
+          "norm": "auth/customer/pin/devices/*"
+        },
+        {
+          "method": "DELETE",
+          "path": "/auth/customer/pin/devices/not-a-ulid",
+          "norm": "auth/customer/pin/devices/not-a-ulid"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate.id}/passkey-sign/options",
+          "norm": "estimates/*/passkey-sign/options"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/biometric/enrol",
+          "norm": "auth/biometric/enrol"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/biometric/enrol/verify",
+          "norm": "auth/biometric/enrol/verify"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/biometric/challenge",
+          "norm": "auth/biometric/challenge"
+        },
+        {
+          "method": "POST",
+          "path": "/auth/biometric/verify",
+          "norm": "auth/biometric/verify"
+        },
+        {
+          "method": "POST",
+          "path": "/estimates/${estimate.id}/passkey-sign",
+          "norm": "estimates/*/passkey-sign"
+        },
+        {
+          "method": null,
+          "path": "/estimates/${estimate.id}/passkey-sign/options",
+          "norm": "estimates/*/passkey-sign/options"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/register",
+          "norm": "public/customers/register"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/verify-otp",
+          "norm": "public/customers/verify-otp"
+        },
+        {
+          "method": "POST",
+          "path": "/public/customers/resend-otp",
+          "norm": "public/customers/resend-otp"
+        },
+        {
+          "method": "PATCH",
+          "path": "/portal/customer/profile",
+          "norm": "portal/customer/profile"
+        }
+      ],
+      "touchesRoles": [
+        "customer",
+        "advisor",
+        "owner",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
       "file": "server/tests/customer-registration.test.ts",
       "kind": "UNIT_OR_API",
@@ -34481,6 +34894,62 @@
         "frontdesk",
         "technician",
         "supplier"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ESTIMATE-SIGN-ON-BEHALF-TEST-TS",
+      "file": "server/tests/estimate-sign-on-behalf.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "who may sign on the customer’s behalf",
+        "the note",
+        "which estimates may be signed",
+        "the repair gate",
+        "segregation of duties between signing for the customer and approving",
+        "the database"
+      ],
+      "cases": [
+        "refuses the customer themselves — they sign with a code, a PIN or a passkey",
+        "audits the note as the reason, with the signer and their role",
+        "refuses one the customer has already signed (409), and keeps the first signature",
+        "refuses an estimate past its valid-until date (422)",
+        "refuses a draft (422) — nobody has put that price to the customer yet",
+        "answers 404 to an advisor of another branch, and writes nothing",
+        "answers 404 for an estimate in another tenant",
+        "passes on an approved estimate signed on the customer’s behalf, and not before approval",
+        "refuses an approved estimate that carries no signature at all",
+        "still answers the shop approval with its own permission — an advisor who signed cannot approve",
+        "a manager who signed for the customer cannot approve; another manager can",
+        "a manager who approved cannot sign for the customer; another manager can",
+        "refuses an on-behalf signature with no note or no signer, and a note on any other channel"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/${estimateId}/sign-on-behalf",
+          "norm": "estimates/*/sign-on-behalf"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/estimates/${estimateId}/approve",
+          "norm": "estimates/*/approve"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/estimates/${estimate.code}",
+          "norm": "estimates/*"
+        }
+      ],
+      "touchesRoles": [
+        "manager",
+        "advisor",
+        "owner",
+        "technician",
+        "frontdesk",
+        "accountant",
+        "customer"
       ]
     },
     {

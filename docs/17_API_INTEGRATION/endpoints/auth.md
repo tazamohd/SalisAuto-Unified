@@ -10,7 +10,7 @@
 
 # API — auth
 
-**Status:** GENERATED · **Sources as of:** 2026-12-09 · 40 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-10 · 48 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -20,14 +20,22 @@
 | POST | `/api/v1/auth/2fa/enrol` | — | public | — | — | 3 | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/2fa/recovery-codes` | — | token | — | — | — | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/2fa/verify` | — | public | — | — | 3 | `server/src/auth/factor-routes.ts` |
-| POST | `/api/v1/auth/biometric/challenge` | — | public | — | — | 2 | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/biometric/challenge` | — | public | — | — | 4 | `server/src/auth/factor-routes.ts` |
 | GET | `/api/v1/auth/biometric/credentials` | — | token | — | — | 1 | `server/src/auth/factor-routes.ts` |
 | DELETE | `/api/v1/auth/biometric/credentials/:id` | — | token | — | — | — | `server/src/auth/factor-routes.ts` |
-| POST | `/api/v1/auth/biometric/enrol` | — | public | — | — | 2 | `server/src/auth/factor-routes.ts` |
-| POST | `/api/v1/auth/biometric/enrol/verify` | — | token | — | — | 1 | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/biometric/enrol` | — | public | — | — | 3 | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/biometric/enrol/verify` | — | token | — | — | 2 | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/biometric/punch-challenge` | — | token | — | — | — | `server/src/auth/factor-routes.ts` |
-| POST | `/api/v1/auth/biometric/verify` | — | public | — | — | 1 | `server/src/auth/factor-routes.ts` |
+| POST | `/api/v1/auth/biometric/verify` | — | public | — | — | 3 | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/change-password` | — | token | — | — | 4 | `server/src/auth/routes.ts` |
+| DELETE | `/api/v1/auth/customer/pin` | — | token | — | — | — | `server/src/auth/customer-pin-routes.ts` |
+| GET | `/api/v1/auth/customer/pin` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
+| PUT | `/api/v1/auth/customer/pin` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
+| GET | `/api/v1/auth/customer/pin/devices` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
+| POST | `/api/v1/auth/customer/pin/devices` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
+| DELETE | `/api/v1/auth/customer/pin/devices/:id` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
+| POST | `/api/v1/auth/customer/pin/request-otp` | — | token | — | — | 1 | `server/src/auth/customer-pin-routes.ts` |
+| POST | `/api/v1/auth/customer/pin/sign-in` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/delete-account` | — | token | — | — | 2 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/forgot-password` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/impersonation/end` | — | token | — | — | 2 | `server/src/routes/platform-impersonation.ts` |
@@ -35,9 +43,9 @@
 | POST | `/api/v1/auth/invite/:token/accept` | — | public | — | — | 6 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/login` | — | public | — | — | 25 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/logout` | — | public | — | — | 4 | `server/src/auth/routes.ts` |
-| GET | `/api/v1/auth/me` | — | token | — | — | 20 | `server/src/auth/routes.ts` |
-| PATCH | `/api/v1/auth/me` | — | token | — | — | 11 | `server/src/auth/routes.ts` |
-| GET | `/api/v1/auth/providers` | — | public | — | — | 5 | `server/src/auth/routes.ts` |
+| GET | `/api/v1/auth/me` | — | token | — | — | 21 | `server/src/auth/routes.ts` |
+| PATCH | `/api/v1/auth/me` | — | token | — | — | 12 | `server/src/auth/routes.ts` |
+| GET | `/api/v1/auth/providers` | — | public | — | — | 6 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/refresh` | — | public | — | — | 17 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/register` | — | public | — | — | 5 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/request-otp` | — | public | — | — | 7 | `server/src/auth/routes.ts` |
@@ -50,9 +58,9 @@
 | POST | `/api/v1/auth/sso/start` | — | public | — | — | 4 | `server/src/auth/factor-routes.ts` |
 | POST | `/api/v1/auth/switch-role` | — | token | — | — | 5 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/verify-otp` | — | public | — | — | 7 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/public/customers/register` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/public/customers/resend-otp` | — | public | — | — | 1 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/public/customers/verify-otp` | — | public | — | — | 1 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/public/customers/register` | — | public | — | — | 3 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/public/customers/resend-otp` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/public/customers/verify-otp` | — | public | — | — | 2 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/public/garages` | — | public | — | — | 1 | `server/src/auth/routes.ts` |
 
 ## Query contract for generated collection routes

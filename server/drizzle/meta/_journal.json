@@ -1252,6 +1252,13 @@
       "when": 1795709013160,
       "tag": "0178_automation_outbox",
       "breakpoints": true
+    },
+    {
+      "idx": 179,
+      "version": "7",
+      "when": 1795709014160,
+      "tag": "0179_customer_signing_alternatives",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09",
+  "generatedAt": "2026-12-10",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -77,6 +77,8 @@
       "customer_notification_preferences",
       "customer_notifications",
       "customer_part_warranties",
+      "customer_pin_devices",
+      "customer_pins",
       "customers",
       "daily_closes",
       "damage_assessments",
@@ -397,6 +399,8 @@
       "customer_notification_preferences",
       "customer_notifications",
       "customer_part_warranties",
+      "customer_pin_devices",
+      "customer_pins",
       "customers",
       "daily_closes",
       "damage_assessments",
@@ -9990,6 +9994,78 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0178_automation_outbox.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "customer_pins",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0179_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "customer_pins",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
+        "purpose": null,
+        "file": "server/drizzle/0179_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "customer_pins",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
+        "purpose": null,
+        "file": "server/drizzle/0179_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "customer_pins",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
+        "purpose": null,
+        "file": "server/drizzle/0179_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "customer_pin_devices",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0179_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "customer_pin_devices",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
+        "purpose": null,
+        "file": "server/drizzle/0179_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "customer_pin_devices",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
+        "purpose": null,
+        "file": "server/drizzle/0179_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "customer_pin_devices",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR user_id = (SELECT app_user())",
+        "purpose": null,
+        "file": "server/drizzle/0179_customer_signing_alternatives.sql"
       }
     ],
     "triggers": [
@@ -12003,6 +12079,18 @@
         "table": "automation_events",
         "function": "bump_version",
         "file": "server/drizzle/0178_automation_outbox.sql"
+      },
+      {
+        "name": "customer_pins_bump_version",
+        "table": "customer_pins",
+        "function": "bump_version",
+        "file": "server/drizzle/0179_customer_signing_alternatives.sql"
+      },
+      {
+        "name": "customer_pin_devices_bump_version",
+        "table": "customer_pin_devices",
+        "function": "bump_version",
+        "file": "server/drizzle/0179_customer_signing_alternatives.sql"
       }
     ],
     "contextFunctions": [
@@ -12012,9 +12100,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 277,
-      "rlsEnabled": 318,
-      "forced": 318,
+      "tenantScopedTables": 279,
+      "rlsEnabled": 320,
+      "forced": 320,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -12197,7 +12285,8 @@
       "server/drizzle/0175_org_settings_odometer_org_only.sql",
       "server/drizzle/0176_public_leads_consent_promotion.sql",
       "server/drizzle/0177_customer_signature_without_link.sql",
-      "server/drizzle/0178_automation_outbox.sql"
+      "server/drizzle/0178_automation_outbox.sql",
+      "server/drizzle/0179_customer_signing_alternatives.sql"
     ]
   },
   "authenticationSurface": [
@@ -12225,6 +12314,11 @@
       "method": "POST",
       "path": "/api/v1/auth/biometric/verify",
       "source": "server/src/auth/factor-routes.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/customer/pin/sign-in",
+      "source": "server/src/auth/routes.ts"
     },
     {
       "method": "POST",
