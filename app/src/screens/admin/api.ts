@@ -2,9 +2,9 @@
  *
  *  Not a registered collection, so — exactly as `screens/hr/api.ts`,
  *  `screens/workshop/api.ts` and `screens/crm/api.ts` document — there is no
- *  base URL that turns `createHttpRepository` into it. This module makes the
- *  call itself and reads the bearer token from `getAccessToken`, the one
- *  source `repository.ts` attaches to every request.
+ *  base URL that turns `createHttpRepository` into it. Each call is named by
+ *  its path and sent with `apiCall`, through the same `request()` and bearer
+ *  token `repository.ts` attaches to every request.
  *
  *  `POST /admin/staff` is gated on `admin:c`, which today only `owner`,
  *  `superadmin` and `test` hold (the matrix gives `manager` view-only on
@@ -12,70 +12,24 @@
  *  403, and the screen shows the server's own message for that rather than
  *  hiding the button, since the server is the one source of truth for who may
  *  add staff. */
-import { API_URL, RepositoryError, getAccessToken, isLive } from '@/data/repository'
+import { RepositoryError, isLive } from '@/data/repository'
+import { apiCall, type ApiMethod } from '@/data/api-call'
 
-type TokenReader = () => string | null | undefined
-
-let readAccessToken: TokenReader = getAccessToken
-
-/** Supplies the bearer token to the calls that cannot go through the
- *  repository. See the module note. */
-export function setAdminAccessTokenProvider(read: TokenReader): void {
-  readAccessToken = read
-}
-
-interface ErrorBody {
-  error?: { code?: string; message?: string; field?: string; requestId?: string }
-}
-
-function errorFrom(body: unknown, status: number): RepositoryError {
-  const envelope = (body ?? {}) as ErrorBody
-  return new RepositoryError(
-    (envelope.error?.code as RepositoryError['code']) ?? 'internal',
-    envelope.error?.message ?? `Request failed with status ${status}.`,
-    { field: envelope.error?.field, status, requestId: envelope.error?.requestId },
-  )
-}
-
-function authHeaders(): Headers {
-  const headers = new Headers({ accept: 'application/json', 'content-type': 'application/json' })
-  const token = readAccessToken()
-  if (token) headers.set('authorization', `Bearer ${token}`)
-  return headers
-}
-
-async function call<TResult>(path: string, init: RequestInit = {}): Promise<TResult> {
+async function call<TResult>(method: ApiMethod, path: string, body?: unknown): Promise<TResult> {
   if (!isLive) {
     throw new RepositoryError(
       'unsupported',
       'The fixture build cannot perform this action. Set VITE_API_URL to run against the API.',
     )
   }
-  let response: Response
-  try {
-    response = await fetch(`${API_URL.replace(/\/$/, '')}/${path}`, {
-      ...init,
-      headers: authHeaders(),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-
-  const text = await response.text()
-  const parsed: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) throw errorFrom(parsed, response.status)
-  return parsed as TResult
+  return apiCall<TResult>(method, path, { body })
 }
 
-const get = <TResult>(path: string) => call<TResult>(path, { method: 'GET' })
-const post = <TResult>(path: string, body: unknown) =>
-  call<TResult>(path, { method: 'POST', body: JSON.stringify(body) })
-const patch = <TResult>(path: string, body: unknown) =>
-  call<TResult>(path, { method: 'PATCH', body: JSON.stringify(body) })
-const put = <TResult>(path: string, body: unknown) =>
-  call<TResult>(path, { method: 'PUT', body: JSON.stringify(body) })
-const del = <TResult>(path: string) => call<TResult>(path, { method: 'DELETE' })
+const get = <TResult>(path: string) => call<TResult>('GET', path)
+const post = <TResult>(path: string, body: unknown) => call<TResult>('POST', path, body)
+const patch = <TResult>(path: string, body: unknown) => call<TResult>('PATCH', path, body)
+const put = <TResult>(path: string, body: unknown) => call<TResult>('PUT', path, body)
+const del = <TResult>(path: string) => call<TResult>('DELETE', path)
 
 /** The internal roles `POST /admin/staff` may create — mirrors the server's
  *  own `STAFF_ROLES` allowlist (`server/src/auth/service.ts`). Kept as a
