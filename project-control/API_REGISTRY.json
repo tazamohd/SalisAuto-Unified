@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09",
+  "generatedAt": "2026-12-11",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -22055,6 +22055,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "debitNote.DebitNoteReversalCreate",
         "debitNote.debitNoteReversalCreate"
       ],
       "capability": "CAP-BILLING",
@@ -22095,6 +22096,7 @@
       "validates": false,
       "contracts": [
         "debitNote.ZATCA_DEBIT_NOTE_TYPE_CODE",
+        "invoice.InvoiceRow",
         "invoice.buyerAddress",
         "invoice.zatcaProfile",
         "invoice.zatcaStatus"
@@ -22133,6 +22135,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "debitNote.DebitNotePaymentCreate",
         "debitNote.ZATCA_DEBIT_NOTE_TYPE_CODE",
         "debitNote.debitNotePaymentCreate",
         "invoice.zatcaProfile",
@@ -35392,6 +35395,7 @@
       "validates": false,
       "contracts": [
         "debitNote.ZATCA_DEBIT_NOTE_TYPE_CODE",
+        "invoice.InvoiceRow",
         "invoice.zatcaProfile",
         "invoice.zatcaStatus"
       ],
@@ -35426,8 +35430,10 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "debitNote.DebitNoteCreate",
         "debitNote.ZATCA_DEBIT_NOTE_TYPE_CODE",
         "debitNote.debitNoteCreate",
+        "invoice.InvoiceRow",
         "invoice.zatcaProfile",
         "invoice.zatcaStatus"
       ],
