@@ -24271,7 +24271,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "promotion.DiscountCodeRow"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-PROMOTIONS-TEST-TS"
@@ -24303,6 +24305,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "promotion.DiscountCodeCreate",
         "promotion.DiscountCodeRow",
         "promotion.discountCodeCreate"
       ],
@@ -24338,6 +24341,7 @@
       "validates": false,
       "contracts": [
         "promotion.DiscountCodeRow",
+        "promotion.DiscountCodeUpdate",
         "promotion.discountCodeUpdate"
       ],
       "capability": "CAP-PLATFORM",
@@ -24405,6 +24409,7 @@
       "validates": false,
       "contracts": [
         "promotion.DiscountCodeRow",
+        "promotion.DiscountCodeValidateBody",
         "promotion.discountCodeValidateBody"
       ],
       "capability": "CAP-WORKSHOP",
