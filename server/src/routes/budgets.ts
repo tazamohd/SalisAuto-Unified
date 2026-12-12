@@ -49,7 +49,7 @@ import {
   requireDifferentApprover,
   requirePermission,
 } from '../security/permissions'
-import { natural, num, resolvePeriod, rows } from './finance-statements'
+import { natural, num, resolvePeriod, rows } from '../modules/finance/finance-statements.service'
 
 export interface BudgetDeps {
   db: Database
@@ -200,7 +200,7 @@ export function registerBudgetRoutes(app: FastifyInstance, deps: BudgetDeps): vo
     requirePermission(principal, MODULE, 'v')
 
     return withTenant(deps.db, principal, async (tx) => {
-      const period = await resolvePeriod(tx, principal, request)
+      const period = await resolvePeriod(tx, principal, request.query)
       const overlap: SQL[] = []
       if (period.to) overlap.push(sql`${budgets.periodStart} <= ${period.to}`)
       if (period.from) overlap.push(sql`${budgets.periodEnd} >= ${period.from}`)

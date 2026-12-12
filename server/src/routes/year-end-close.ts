@@ -84,7 +84,7 @@ import { badRequest, conflict, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import { count } from '../present'
-import { accountLedger, includesCarried, type AccountLedgerRow } from './finance-statements'
+import { accountLedger, includesCarried, type AccountLedgerRow } from '../modules/finance/finance-statements.service'
 import { readOrgDecision } from '../services/org-decisions'
 
 export interface YearEndCloseDeps {

@@ -58,7 +58,7 @@ import {
   resolvePeriod,
   rows,
   type Period,
-} from './finance-statements'
+} from '../modules/finance/finance-statements.service'
 
 export interface BiReportDeps {
   db: Database
@@ -168,7 +168,7 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
     requirePermission(principal, 'execreports', 'v')
 
     return withTenant(deps.db, principal, async (tx) => {
-      const period = await resolvePeriod(tx, principal, request)
+      const period = await resolvePeriod(tx, principal, request.query)
       const classes = classTotals(await accountLedger(tx, period, includesCarried(principal)))
       const splits = await ledgerSplits(tx, period)
 
@@ -274,7 +274,7 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
     requirePermission(principal, 'execreports', 'v')
 
     return withTenant(deps.db, principal, async (tx) => {
-      const period = await resolvePeriod(tx, principal, request)
+      const period = await resolvePeriod(tx, principal, request.query)
       const ledger = await accountLedger(tx, period, includesCarried(principal))
       const classes = classTotals(ledger)
       const revenue = classes.Revenue.movementHalalas
@@ -315,7 +315,7 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
     requirePermission(principal, 'execreports', 'v')
 
     return withTenant(deps.db, principal, async (tx) => {
-      const period = await resolvePeriod(tx, principal, request)
+      const period = await resolvePeriod(tx, principal, request.query)
       const zone = await readOrgDecision(tx, principal.orgId, 'bi.reportingTimeZone')
       const tz = zone ?? 'UTC'
       const local = (c: SQLWrapper) => sql`(${c} at time zone ${tz})`
@@ -482,7 +482,7 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
     requirePermission(principal, 'crm', 'v')
 
     return withTenant(deps.db, principal, async (tx) => {
-      const period = await resolvePeriod(tx, principal, request)
+      const period = await resolvePeriod(tx, principal, request.query)
       const lapseDays = await readOrgDecision(tx, principal.orgId, 'crm.lapsedCustomerDays')
 
       const perCustomer = await rows<{
@@ -616,7 +616,7 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
     requirePermission(principal, 'execreports', 'v')
 
     return withTenant(deps.db, principal, async (tx) => {
-      const period = await resolvePeriod(tx, principal, request)
+      const period = await resolvePeriod(tx, principal, request.query)
 
       /* The catalog index: a bundle-line description and the categories that
        * contain it. `categories` is the count of *distinct* ones, so a
@@ -780,7 +780,7 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
     requirePermission(principal, 'crm', 'v')
 
     return withTenant(deps.db, principal, async (tx) => {
-      const period = await resolvePeriod(tx, principal, request)
+      const period = await resolvePeriod(tx, principal, request.query)
       const returnDays = (await readOrgDecision(
         tx,
         principal.orgId,
