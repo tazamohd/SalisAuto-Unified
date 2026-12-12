@@ -45851,6 +45851,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "organization.PlatformAuditQuery",
         "organization.platformAuditQuery"
       ],
       "capability": "CAP-PLATFORM",
