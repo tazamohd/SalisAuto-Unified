@@ -21710,6 +21710,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "daily-close.DailyCloseBody",
         "daily-close.DailyCloseExpected",
         "daily-close.DailyCloseRow",
         "daily-close.DailyCloseView",
