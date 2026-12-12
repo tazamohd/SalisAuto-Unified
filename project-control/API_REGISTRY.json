@@ -24563,6 +24563,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "document-expiry.ExpiryLeadTime",
         "document-expiry.expirySettingsUpdate",
         "document-expiry.normaliseLeadTimes"
       ],
@@ -60737,6 +60738,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "document-expiry.VehicleDocumentCreate",
         "document-expiry.vehicleDocumentCreate"
       ],
       "capability": "CAP-VEHICLES",
@@ -60805,6 +60807,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "document-expiry.VehicleDocumentUpdate",
         "document-expiry.vehicleDocumentUpdate"
       ],
       "capability": "CAP-VEHICLES",
