@@ -26,7 +26,7 @@
  *
  *  **What it creates, and what it never does.** One draft requisition per due
  *  rule, through the same table, code sequence and line model
- *  `routes/procurement.ts` uses for a hand-raised one: `status = 'draft'`,
+ *  `modules/procurement/procurement.service.ts` uses for a hand-raised one: `status = 'draft'`,
  *  `approvedBy = null`, `submittedBy` = the person who ran the evaluation (the
  *  raiser, exactly as the manual create records it, so segregation of duties
  *  still stops them approving it). It never submits, approves, raises a

@@ -1,6 +1,6 @@
 /** What "issued" and "paid" mean for a job card's invoices.
  *
- *  The stage gates (`routes/stage-gates.ts`), the gate pass and the shared
+ *  The stage gates (`modules/stage-gates/stage-gates.service.ts`), the gate pass and the shared
  *  vehicle history all count invoices; they read the rule from here so they
  *  cannot drift apart, and so none of them has to import a route file. */
 import { and, eq, isNotNull, isNull, notInArray, sql } from 'drizzle-orm'

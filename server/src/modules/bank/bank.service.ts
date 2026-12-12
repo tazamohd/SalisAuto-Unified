@@ -7,7 +7,7 @@
  *  already moved its own cash account:
  *
  *   - a receipt's payment debited cash when it was taken (`routes/invoices.ts`);
- *   - an `account_payments` payment is posted by `accounting/payment.ts` when
+ *   - an `account_payments` payment is posted by `accounting/account-payments.ts` when
  *     it is confirmed, and only a payment whose money has moved is offered
  *     here at all;
  *   - a journal entry a line is matched to is *already posted* — that is the

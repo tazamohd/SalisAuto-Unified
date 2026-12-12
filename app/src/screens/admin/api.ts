@@ -200,7 +200,8 @@ export interface UserAccessGrant {
 
 /** The tenant's effective RBAC matrix — module → role → granted letters — with
  *  the organization's own rows laid over the shipped defaults
- *  (`server/src/routes/rbac-matrix.ts`, `loadPermsMatrix`). Needs `admin:v`. */
+ *  (`server/src/routes/rbac-matrix.ts`; `loadPermsMatrix` is in
+ *  `server/src/modules/rbac-matrix/rbac-matrix.service.ts`). Needs `admin:v`. */
 export type RbacMatrix = Readonly<Record<string, Readonly<Record<string, string>>>>
 
 export function getRbacMatrix(): Promise<RbacMatrix> {

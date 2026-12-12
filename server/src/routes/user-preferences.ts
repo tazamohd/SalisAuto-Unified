@@ -22,7 +22,7 @@
  *  `r_self` (0168) is an unconditional `user_id = app_user()` — a manager
  *  with scope `all` reaches exactly their own row, the same row an advisor
  *  reaches. The reads below carry no `WHERE user_id = …` on purpose, the same
- *  way `portal.ts`'s `readPrefs` does not: which row is "mine" is the policy's
+ *  way `modules/portal/portal.service.ts`'s `readPrefs` does not: which row is "mine" is the policy's
  *  answer, and the tests prove that with a bare select and a second login.
  *
  *  The rules live in `modules/user-preferences/user-preferences.service.ts`,

@@ -8,7 +8,7 @@
  *  notification after commit all stay in the route, in their original order,
  *  because each runs outside these tenant transactions. Two things other files
  *  own reach this service as functions the route hands in — the automatic
- *  stage move (`routes/stage-gates.ts`) and the findings settlement, which
+ *  stage move (`modules/stage-gates/stage-gates.service.ts`) and the findings settlement, which
  *  records the request on each finding's audit row — so this layer never
  *  imports a route file.
  */
@@ -26,7 +26,7 @@ export type { EstimateRow } from './estimate-otp.repository'
 export type AuditMeta = Partial<RequestMeta>
 
 /** Moves a job card one stage on by itself — `autoAdvanceJob` in
- *  `routes/stage-gates.ts`, handed in by the route. */
+ *  `modules/stage-gates/stage-gates.service.ts`, handed in by the route. */
 export type AdvanceJob = (
   tx: Tx,
   principal: Principal,

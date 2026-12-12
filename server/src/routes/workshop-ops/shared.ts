@@ -1,7 +1,8 @@
 /** Helpers shared by the pack-AC routes (BLK-013 wave 2).
  *
- *  HTTP helpers only. The raw-SQL read these routes once shared (`rows`) lives
- *  in `modules/workshop/workshop-ops.repository.ts`. */
+ *  HTTP helpers only. The raw-SQL read these routes once shared (`rows`) is
+ *  gone from here: each module's repository keeps its own (for example
+ *  `modules/service-bays/service-bays.repository.ts`). */
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { ModuleId } from '@salis/contract'
 import type { z } from 'zod'

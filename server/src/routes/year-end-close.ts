@@ -57,7 +57,7 @@
  *  useless. So three call sites exclude `year_end_close` lines from a period's
  *  trading figures: `accountLedger`'s movement and period debit/credit (it
  *  stays in `closing`, or `unclosedEarnings` would double-count against
- *  retained earnings), `ledgerSplits` in `bi-reports.ts`, and
+ *  retained earnings), `ledgerSplits` in `modules/bi/bi-reports.service.ts`, and
  *  `GET /accounting/reports/net-income-by-year`. Each carries the reason.
  *
  *  Gated `accounting:a`, the authority that locks a period — not `:c`, which is
