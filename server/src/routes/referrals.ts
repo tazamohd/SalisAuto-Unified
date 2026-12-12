@@ -45,7 +45,7 @@ import { conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import { driverErrorOf, iso, num, parseBody, rows } from './crm-loyalty-common'
-import { appendEntry, loadCustomer } from './loyalty'
+import { appendEntry, loadCustomer } from '../modules/loyalty/loyalty.service'
 
 export interface ReferralDeps {
   db: Database
