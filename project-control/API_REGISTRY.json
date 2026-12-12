@@ -56265,8 +56265,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "system-status.SystemStatus",
-        "system-status.systemStatus"
+        "system-status.SystemStatus"
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
