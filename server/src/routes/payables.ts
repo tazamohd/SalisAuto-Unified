@@ -10,48 +10,20 @@
  *   - create  POST  /accounting/supplier-bills              accounting:c   → draft
  *   - edit    PATCH /accounting/supplier-bills/:id          accounting:e   draft only
  *   - post    POST  /accounting/supplier-bills/:id/post     accounting:a   draft → posted
- *   - pay     POST  /accounting/supplier-bills/:id/payments accounting:e   → partially_paid | paid
+ *   - pay     POST  /accounting/supplier-bills/:id/payments payments:c + accounting:v → partially_paid | paid
  *   - void    POST  /accounting/supplier-bills/:id/void     draft: accounting:e; posted: accounting:a
  *   - read    GET   /accounting/supplier-bills/:id/payments accounting:v
+ *   - lines   GET   /accounting/supplier-bills/:id/lines    accounting:v
  *   - summary GET   /accounting/payables/summary            accounting:v
  *
- *  The postings (normative in docs/21_DOMAIN_DOCUMENTATION/
- *  CHART_OF_ACCOUNTS_MAPPING.md), each in the transaction that moves the
- *  status and after its version-checked update, so a failed posting rolls the
- *  transition back:
+ *  Paying requires an `Idempotency-Key` (400 without), because it moves
+ *  money; a draft's creation takes one optionally.
  *
- *   - post: Dr expense account (net − accrual cleared), Dr 1400 input VAT /
- *     Cr 2000 accounts payable (VAT + net − accrual cleared). Dated the bill
- *     date — the supplier's tax point.
- *   - pay:  Dr 2000 / Cr 1000 for the amount, dated the paid-on date.
- *   - void of a posted bill: the exact mirror of the posting, read back from
- *     the ledger, dated today.
- *
- *  The goods-receipt accrual. `POST /procurement/purchase-orders/:id/receive`
- *  already credits 2000 with the received NET value (Dr 1200/6000). A bill for
- *  those goods must therefore not credit 2000 for that net again. A bill linked
- *  to the order CLEARS up to the received value not yet claimed by another
- *  live posted bill on the same order — measured under the order's row lock —
- *  and credits 2000 only for its VAT and any remainder. A bill whose net
- *  exceeds what is left to clear is refused (tolerance 0): a freight or other
- *  extra charge is a separate bill with no purchase order. There is no
- *  separate GRNI account; see the mapping doc's known gaps.
- *
- *  Authority. Posting and voiding a posted bill are `accounting:a` under the
- *  role's ceiling on the gross; posting also refuses the person who recorded
- *  the bill (segregation of duties) — ceiling first, then SOD, the order
- *  expenses and claims use. Paying is `accounting:e` under the ceiling on the
- *  bill's CUMULATIVE paid total (paid so far + this payment), so a payout
- *  cannot be split under the ceiling — the credit-note refund rule. Paying
- *  requires an `Idempotency-Key` (400 without), because it moves money.
- *
- *  Lock order: supplier bill → purchase order → chart_of_accounts (inside
- *  postJournalEntry) → the JE document sequence. The receive route takes
- *  purchase order → purchase_order_lines → parts → chart → sequence, so the two
- *  meet only in the same direction and cannot deadlock. */
-import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
+ *  This file is the HTTP layer: it parses, checks the caller's grants and
+ *  presents. The rules, the postings and the lock order are in
+ *  `modules/payables/payables.service.ts`, the queries in
+ *  `payables.repository.ts`. */
 import type { FastifyInstance, FastifyRequest } from 'fastify'
-import { ulid } from 'ulid'
 import {
   AP_AGING_BUCKETS,
   IDEMPOTENCY_HEADER,
@@ -60,78 +32,39 @@ import {
   idempotencyKey as idempotencyKeySchema,
   supplierBillPaymentCreate,
   supplierBillVoid,
-  type ApAgingBucket,
 } from '@salis/contract'
-import { checkBillPaidOn, checkBillPayment } from '@salis/contract/rules'
-import { documentPayable, partnerFor, partnerIdFor, supplierDocumentPosting } from '../accounting/accounts'
-import { agingBucketCase } from '../accounting/aging'
-import { postOnce, postedEntryIdOf } from '../accounting/posting'
-import { recordAccountPayment } from '../accounting/account-payments'
-import { syncPaymentState } from '../accounting/document-postings'
-import { matchLineAgainstEntries } from '../accounting/reconcile'
-import { writeAudit } from '../audit/audit'
-import { nextDocumentCode } from '../db/document-sequences'
-import {
-  auditLog,
-  journalEntries,
-  purchaseOrderLines,
-  purchaseOrders,
-  supplierBillPayments,
-  supplierBills,
-} from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
-import { badRequest, conflict, forbidden, notFound, ruleViolated, versionConflict } from '../http/errors'
+import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import { collectionByKey } from '../registry'
-import {
-  ceilingHalalas,
-  granted,
-  requireApproval,
-  requireDifferentApprover,
-  requirePermission,
-} from '../security/permissions'
+import { ceilingHalalas, granted, requirePermission } from '../security/permissions'
 import { assertNotImpersonating } from '../security/impersonation'
 import { count } from '../present'
-import { WRITERS, assertTransition } from '../writers'
+import {
+  billOrderLines,
+  billPayments,
+  billWriter,
+  createBill,
+  payBill,
+  payablesSummary,
+  postBill,
+  riyadhToday,
+  updateBill,
+  voidBill,
+  type BillPaymentRecord,
+  type BillRecord,
+} from '../modules/payables/payables.service'
 import { presentRow, type RouteDeps } from './collections'
 
 const MODULE = 'accounting'
-/** The ceiling a supplier payment is held under — the same one customer
- *  refunds use, so every money-out action answers to one limit per role. */
+/** The ceiling a supplier payment is held under; `canPay` below reports it. */
 const PAY_APPROVAL_MODULE = 'approvals'
-
-/** The statuses in which a bill is on the books: posted, and not voided. */
-const POSTED_STATUSES = ['posted', 'partially_paid', 'paid'] as const
 
 function billsDef() {
   const found = collectionByKey('supplierBills')
   if (!found) throw new Error('collection "supplierBills" is not registered')
   return found
-}
-
-function writer() {
-  const found = WRITERS.supplierBills
-  if (!found) throw new Error('writer "supplierBills" is not registered')
-  return found
-}
-
-/** Today in Riyadh, `YYYY-MM-DD`. The aging question — "how late is this
- *  bill?" — is asked in the workshop's own calendar, which observes no
- *  daylight saving; UTC would move every bill a day late for three hours each
- *  evening. */
-function riyadhToday(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Riyadh',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now)
-}
-
-/** Today in UTC, the date every other posting route stamps an action with. */
-function utcToday(): string {
-  return new Date().toISOString().slice(0, 10)
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -194,33 +127,11 @@ async function once<T>(
   return { status: args.status, body }
 }
 
-type BillRow = typeof supplierBills.$inferSelect
-type PaymentRow = typeof supplierBillPayments.$inferSelect
-
-/** By id or by code (`BILL-2026-0001`), live rows only, in the caller's tenant
- *  — RLS makes another organization's bill a 404, never a 403. */
-async function loadBill(tx: Tx, ref: string, options: { forUpdate?: boolean } = {}): Promise<BillRow> {
-  const base = tx
-    .select()
-    .from(supplierBills)
-    .where(
-      and(
-        isNull(supplierBills.deletedAt),
-        sql`(${supplierBills.id} = ${ref} or ${supplierBills.code} = ${ref})`,
-      ),
-    )
-    .limit(1)
-  const rows = options.forUpdate ? await base.for('update') : await base
-  const row = rows[0]
-  if (!row) throw notFound('Supplier bill')
-  return row
-}
-
-function presentBill(principal: Principal, row: BillRow) {
+function presentBill(principal: Principal, row: BillRecord) {
   return presentRow(billsDef(), principal, row as unknown as Record<string, unknown>)
 }
 
-function presentPayment(row: PaymentRow) {
+function presentPayment(row: BillPaymentRecord) {
   return {
     _id: row.id,
     supplierBillId: row.supplierBillId,
@@ -242,69 +153,18 @@ function parseOr400<T>(schema: { safeParse(v: unknown): { success: true; data: T
   return parsed.data
 }
 
-async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
-  return (await tx.execute(query)) as unknown as T[]
-}
-
-/** Refuses the post when `principal` ever edited this draft. The recorder and
- *  last-editor columns are checked by the caller; this is the audit-trail half
- *  that sees an edit a later edit overwrote. 403 forbidden, the status
- *  `requireDifferentApprover` uses for the same control. `audit_log` is FORCE RLS, org-scoped: the read cannot see
- *  another tenant's rows. */
-async function requireNotAnEditor(tx: Tx, principal: Principal, billId: string): Promise<void> {
-  const [hit] = await tx
-    .select({ id: auditLog.id })
-    .from(auditLog)
-    .where(
-      and(
-        eq(auditLog.entity, 'supplier_bill'),
-        eq(auditLog.entityId, billId),
-        inArray(auditLog.action, ['create', 'update']),
-        eq(auditLog.actorId, principal.userId),
-      ),
-    )
-    .limit(1)
-  if (hit) throw forbidden('The person who edited this bill cannot also post it.')
-}
-
 export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): void {
   /* --------------------------------------------------------- create a draft */
   app.post('/accounting/supplier-bills', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'c')
-    const input = parseOr400<Record<string, unknown>>(writer().create as never, request.body, 'Invalid supplier bill.')
+    const input = parseOr400<Record<string, unknown>>(billWriter().create as never, request.body, 'Invalid supplier bill.')
     const key = idempotencyKeyOf(request, null)
 
     const result = await withTenant(deps.db, principal, async (tx) =>
-      once(tx, request, { principal, endpoint: 'POST /accounting/supplier-bills', status: 201, key }, async () => {
-        const columns = await writer().toColumns(input, { tx, principal }, null)
-        const id = ulid()
-        const [row] = await tx
-          .insert(supplierBills)
-          .values({
-            ...(columns as Record<string, never>),
-            id,
-            orgId: principal.orgId,
-            branchId: principal.branchId,
-            code: await nextDocumentCode(tx, 'BILL', { yearly: true }),
-            status: 'draft',
-            paidHalalas: 0,
-            accrualClearedHalalas: 0,
-            createdBy: principal.userId,
-            updatedBy: principal.userId,
-          } as typeof supplierBills.$inferInsert)
-          .returning()
-        if (!row) throw notFound('Supplier bill')
-        await writeAudit(tx, {
-          actor: principal,
-          action: 'create',
-          entity: 'supplier_bill',
-          entityId: id,
-          after: row,
-          ...metaOf(request),
-        })
-        return presentBill(principal, row)
-      }),
+      once(tx, request, { principal, endpoint: 'POST /accounting/supplier-bills', status: 201, key }, async () =>
+        presentBill(principal, await createBill(tx, principal, input, metaOf(request))),
+      ),
     )
     reply.code(result.status)
     return result.body
@@ -318,7 +178,7 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
     /* `_version` is the optimistic-concurrency claim, not a field: lifted out
      * before the strict schema sees the body. */
     const { _version: bodyVersion, ...patchBody } = raw
-    const input = parseOr400<Record<string, unknown>>(writer().update as never, patchBody, 'Invalid supplier bill.')
+    const input = parseOr400<Record<string, unknown>>(billWriter().update as never, patchBody, 'Invalid supplier bill.')
     const header = request.headers[IF_MATCH_VERSION_HEADER]
     const fromHeader = typeof header === 'string' ? Number(header) : Number.NaN
     const claimed = Number.isInteger(fromHeader)
@@ -328,27 +188,9 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
         : null
     const { id } = request.params as { id: string }
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const before = await loadBill(tx, id, { forUpdate: true })
-      if (claimed !== null && claimed !== before.version) throw versionConflict()
-      const columns = await writer().toColumns(input, { tx, principal }, before as unknown as Record<string, unknown>)
-      const [after] = await tx
-        .update(supplierBills)
-        .set({ ...(columns as Record<string, never>), updatedBy: principal.userId })
-        .where(and(eq(supplierBills.id, before.id), eq(supplierBills.version, before.version)))
-        .returning()
-      if (!after) throw versionConflict()
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'update',
-        entity: 'supplier_bill',
-        entityId: after.id,
-        before,
-        after,
-        ...metaOf(request),
-      })
-      return presentBill(principal, after)
-    })
+    return withTenant(deps.db, principal, async (tx) =>
+      presentBill(principal, await updateBill(tx, principal, id, input, claimed, metaOf(request))),
+    )
   })
 
   /* -------------------------------------------------------------------- post */
@@ -356,152 +198,9 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'a')
     const { id } = request.params as { id: string }
-
-    return withTenant(deps.db, principal, async (tx) => {
-      /* FOR UPDATE: two concurrent posts serialise here, and the second sees
-       * `posted` and gets 409 — the primary guard against a double posting;
-       * postOnce's (source, sourceId) check is the belt. */
-      const before = await loadBill(tx, id, { forUpdate: true })
-      if ((POSTED_STATUSES as readonly string[]).includes(before.status)) {
-        throw conflict('This bill has already been posted.')
-      }
-      assertTransition('supplierBill', before.status, 'posted', { allowSame: false })
-
-      /* Ceiling first, then segregation of duties — the order expenses and
-       * claims use. Both before any write. */
-      requireApproval(principal, before.grossHalalas, MODULE)
-      /* Segregation of duties covers everyone who AUTHORED the figures, not
-       * only the recorder. A draft's PATCH rewrites every money field — net,
-       * VAT, supplier, expense account, PO link — so a colleague who edits a
-       * placeholder draft and then posts it has written and approved the same
-       * liability. Three checks, cheapest first: the recorder column, the
-       * last-editor column (stamped by every PATCH), and the audit trail,
-       * which catches an editor whose change was later overwritten by someone
-       * else's (A records, B edits the figures, A touches a note, B posts —
-       * `updatedBy` is A again, but B's `update` row is still in the log).
-       * The audit row is written in the same transaction as the edit, so the
-       * log cannot lag the bill. */
-      requireDifferentApprover(principal, before.createdBy)
-      requireDifferentApprover(principal, before.updatedBy)
-      await requireNotAnEditor(tx, principal, before.id)
-
-      /* How much of the net the linked order's goods receipts already put in
-       * 2000. Measured under the order's row lock (the receive route takes the
-       * same lock), so a concurrent receipt or a second bill's posting on the
-       * same order is serialised, and the second bill sees the first's
-       * clearance in `alreadyCleared`. */
-      let cleared = 0
-      let poCode: string | null = null
-      if (before.purchaseOrderId) {
-        const [po] = await tx
-          .select({ id: purchaseOrders.id, code: purchaseOrders.code })
-          .from(purchaseOrders)
-          .where(and(eq(purchaseOrders.id, before.purchaseOrderId), isNull(purchaseOrders.deletedAt)))
-          .limit(1)
-          .for('update')
-        if (!po) {
-          throw ruleViolated('The purchase order this bill is linked to no longer exists.', 'purchaseOrderId')
-        }
-        poCode = po.code
-        /* received_qty and qty are integers and unit_price_halalas a bigint,
-         * so the received value is exact — the same figure the receipts
-         * posted, Σ received × unit price. Raw SQL: sums arrive as strings. */
-        const [received] = await rows<{ value: string | number | null }>(
-          tx,
-          sql`select coalesce(sum(received_qty::bigint * unit_price_halalas), 0)::bigint as value
-                from purchase_order_lines
-               where purchase_order_id = ${po.id} and deleted_at is null`,
-        )
-        const [claimedByOthers] = await rows<{ value: string | number | null }>(
-          tx,
-          sql`select coalesce(sum(accrual_cleared_halalas), 0)::bigint as value
-                from supplier_bills
-               where purchase_order_id = ${po.id}
-                 and id <> ${before.id}
-                 and deleted_at is null
-                 and status in ('posted', 'partially_paid', 'paid')`,
-        )
-        const available = Number(received?.value ?? 0) - Number(claimedByOthers?.value ?? 0)
-        if (before.netHalalas > available) {
-          throw ruleViolated(
-            `${before.code} is for ${formatSar(before.netHalalas)} net, but only ${formatSar(Math.max(available, 0))} received against ${po.code} is not yet billed. Record freight or other extra charges as a separate bill with no purchase order.`,
-            'netHalalas',
-          )
-        }
-        cleared = before.netHalalas
-      }
-
-      const postedAt = new Date()
-      const [after] = await tx
-        .update(supplierBills)
-        .set({
-          status: 'posted',
-          postedAt,
-          postedBy: principal.userId,
-          accrualClearedHalalas: cleared,
-          updatedBy: principal.userId,
-        })
-        .where(and(eq(supplierBills.id, before.id), eq(supplierBills.version, before.version)))
-        .returning()
-      if (!after) throw conflict('This bill changed since you loaded it.')
-
-      /* Dr the expense for the part of the net no receipt accrued, Dr input
-       * VAT for the supplier's VAT, Cr payables for both. A linked bill fully
-       * cleared by its receipts with no VAT moves nothing, and postOnce posts
-       * nothing for it: its 2000 credit already exists. */
-      const expensed = after.netHalalas - cleared
-      /* F1-05: the vendor's partner — its id, its own payable account (else
-       * the default payable), and the due date from its payment term (else
-       * the bill's own due date). */
-      const counterparty = await supplierDocumentPosting(
-        tx,
-        after.orgId,
-        after.supplierId,
-        after.billDate,
-        after.dueDate,
-      )
-      await postOnce(tx, principal, {
-        journal: 'BILL',
-        entryDate: after.billDate,
-        ref: after.code,
-        narration: `Supplier bill ${after.code} (${after.supplierName} ${after.supplierBillNumber})${poCode ? ` against ${poCode}` : ''}`,
-        source: 'supplier_bill',
-        sourceId: after.id,
-        moveType: 'in_invoice',
-        partnerId: counterparty.partnerId,
-        invoiceDate: after.billDate,
-        invoiceDateDue: counterparty.dueDate,
-        /* The whole bill is what the supplier is owed, even when receipts
-         * already accrued part of it on an earlier entry (`cleared`): this
-         * entry's payable line carries only the rest, but the payment route
-         * settles the full total. */
-        residualHalalas: after.netHalalas + after.vatHalalas,
-        lines: [
-          /* The account the person chose on the bill — data, not a literal. */
-          { accountCode: after.expenseAccountCode, debitHalalas: expensed, name: `Bill ${after.code}` },
-          { role: 'inputVat', debitHalalas: after.vatHalalas, name: 'VAT' },
-          {
-            ...counterparty.payable,
-            creditHalalas: after.vatHalalas + expensed,
-            partnerId: counterparty.partnerId,
-            name: `Bill ${after.code}`,
-            dateMaturity: counterparty.dueDate,
-          },
-        ],
-      })
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'post',
-        entity: 'supplier_bill',
-        entityId: after.id,
-        before: { status: before.status },
-        after: { status: after.status, accrualClearedHalalas: cleared },
-        reason: `supplier bill ${after.code} posted`,
-        ...metaOf(request),
-      })
-      return presentBill(principal, after)
-    })
+    return withTenant(deps.db, principal, async (tx) =>
+      presentBill(principal, await postBill(tx, principal, id, metaOf(request))),
+    )
   })
 
   /* --------------------------------------------------------------------- pay */
@@ -514,7 +213,7 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
     assertNotImpersonating(principal, 'payments')
     /* Money out follows the refund precedent (POST /credit-notes/:id/refund):
      * the gate is `payments:c` — the grant that moves cash — plus sight of the
-     * bill (`accounting:v`), and the ceiling below is the `approvals` one.
+     * bill (`accounting:v`), and the ceiling is the `approvals` one.
      * Gating on `accounting:e` + the accounting ceiling locked the owner out
      * (accounting is `vax` for the owner — no `e`) and capped everyone else at
      * the accountant's SAR 25,000, so a larger bill could be part-paid and
@@ -534,122 +233,8 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
         { principal, endpoint: 'POST /accounting/supplier-bills/:id/payments', status: 201, key },
         async () => {
           const { id } = request.params as { id: string }
-          const bill = await loadBill(tx, id, { forUpdate: true })
-          if (bill.status === 'paid') throw conflict('This bill has already been paid.')
-          if (bill.status !== 'posted' && bill.status !== 'partially_paid') {
-            /* A draft (not yet on the books) or a void bill: the lifecycle
-             * table's 422 says which. */
-            assertTransition('supplierBill', bill.status, 'paid', { allowSame: false })
-          }
-
-          const remaining = bill.grossHalalas - bill.paidHalalas
-          const amount = input.amountHalalas ?? remaining
-          const failure = checkBillPayment({
-            grossHalalas: bill.grossHalalas,
-            paidHalalas: bill.paidHalalas,
-            amountHalalas: amount,
-          })
-          if (failure) throw ruleViolated(failure.message, failure.field)
-
-          /* Money out, under the ceiling on the bill's RUNNING paid total, read
-           * under the bill lock: several sub-ceiling payments cannot settle a
-           * bill the role could not have paid in one. Above it, 403
-           * approval_required and nothing is written. */
-          requireApproval(principal, bill.paidHalalas + amount, PAY_APPROVAL_MODULE)
-
-          const paid = bill.paidHalalas + amount
-          const next = paid === bill.grossHalalas ? 'paid' : 'partially_paid'
-          assertTransition('supplierBill', bill.status, next)
-
-          /* ── a6-defects/minors ──
-           * The paid-on date is bounded by the bill's own date and today, both
-           * inclusive, checked under the bill lock before anything is written
-           * (422 rule_violated, field `paidOn`). "Today" is the workshop's
-           * Riyadh calendar date — the same clock the aging summary asks "how
-           * late is it?" on — and the default is that date too: a UTC default
-           * would be yesterday between midnight and 03:00 in Riyadh, and would
-           * refuse a same-day bill paid in that window. Riyadh's date is never
-           * behind UTC's, so nothing the old UTC default accepted is refused. */
-          const today = riyadhToday()
-          const paidOn = input.paidOn ?? today
-          const dateFailure = checkBillPaidOn({ paidOn, billDate: String(bill.billDate), today })
-          if (dateFailure) throw ruleViolated(dateFailure.message, dateFailure.field)
-          /* ── end ── */
-          const [payment] = await tx
-            .insert(supplierBillPayments)
-            .values({
-              id: ulid(),
-              orgId: principal.orgId,
-              /* The bill's branch, not the caller's: the payment belongs with
-               * the document it settles, and r_branch shows both or neither. */
-              branchId: bill.branchId,
-              supplierBillId: bill.id,
-              paidOn,
-              method: input.method,
-              reference: input.reference ?? null,
-              amountHalalas: amount,
-              note: input.note ?? null,
-              createdBy: principal.userId,
-              updatedBy: principal.userId,
-            })
-            .returning()
-          if (!payment) throw notFound('Payment')
-
-          const [after] = await tx
-            .update(supplierBills)
-            .set({ paidHalalas: paid, status: next, updatedBy: principal.userId })
-            .where(and(eq(supplierBills.id, bill.id), eq(supplierBills.version, bill.version)))
-            .returning()
-          if (!after) throw conflict('This bill changed since you loaded it.')
-
-          /* Settles the payable. No `alreadyPosted` guard: the payment id was
-           * minted above and cannot already be posted; a retried request is
-           * stopped by the required Idempotency-Key before it gets here.
-           * F1-07: an outbound `account_payments` row through the tender's
-           * payment method line — the cash journal's own account for cash,
-           * outstanding payments for a transfer or cheque from the bank. */
-          /* F1-05: debits the payable the bill's own entry credited. */
-          const payable = await documentPayable(tx, bill.orgId, bill.supplierId, 'supplier_bill', bill.id)
-          const partner = await partnerFor(tx, { orgId: bill.orgId, supplierId: bill.supplierId })
-          const recorded = await recordAccountPayment(tx, principal, {
-            paymentType: 'outbound',
-            partnerType: 'supplier',
-            partnerRowId: partner?.id ?? null,
-            linePartnerId: partner?.id ?? bill.supplierId,
-            method: input.method,
-            amountHalalas: amount,
-            paymentDate: paidOn,
-            memo: input.note ?? null,
-            reference: input.reference ?? null,
-            counterpart: payable,
-            posting: {
-              source: 'supplier_bill_payment',
-              sourceId: payment.id,
-              ref: bill.code,
-              narration: `Payment to ${bill.supplierName} against ${bill.code}`,
-              name: `Payment ${bill.code}`,
-            },
-            source: 'supplier_bill_payment',
-            sourceId: payment.id,
-          })
-          await matchBillPayment(tx, principal, bill, recorded.counterpartLineId)
-          await syncPaymentState(tx, 'supplier_bill', bill.id, {
-            totalHalalas: after.grossHalalas,
-            paidHalalas: after.paidHalalas,
-            creditAppliedHalalas: 0,
-          })
-
-          await writeAudit(tx, {
-            actor: principal,
-            action: 'pay',
-            entity: 'supplier_bill',
-            entityId: bill.id,
-            before: { status: bill.status, paidHalalas: bill.paidHalalas },
-            after: { status: after.status, paidHalalas: after.paidHalalas, paymentId: payment.id },
-            reason: input.note ?? null,
-            ...metaOf(request),
-          })
-          return { payment: presentPayment(payment), bill: presentBill(principal, after) }
+          const { payment, bill } = await payBill(tx, principal, id, input, metaOf(request))
+          return { payment: presentPayment(payment), bill: presentBill(principal, bill) }
         },
       ),
     )
@@ -661,15 +246,9 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'v')
     const { id } = request.params as { id: string }
-    return withTenant(deps.db, principal, async (tx) => {
-      const bill = await loadBill(tx, id)
-      const payments = await tx
-        .select()
-        .from(supplierBillPayments)
-        .where(and(eq(supplierBillPayments.supplierBillId, bill.id), isNull(supplierBillPayments.deletedAt)))
-        .orderBy(supplierBillPayments.createdAt)
-      return { rows: payments.map(presentPayment) }
-    })
+    return withTenant(deps.db, principal, async (tx) => ({
+      rows: (await billPayments(tx, id)).map(presentPayment),
+    }))
   })
 
   /* ------------------------------------------------------------------- lines */
@@ -690,7 +269,8 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
    *  were copied from the order when the bill was created. So the lines here
    *  are the order's, labelled the same way, and `origin` says where they
    *  came from — `purchase_order`, or `none` for a bill with no order behind
-   *  it, whose line detail this system simply does not hold.
+   *  it (or whose order was removed after the bill was linked to it), whose
+   *  line detail this system simply does not hold.
    *
    *  The bill's own totals are NOT recomputed here. The supplier's net, VAT
    *  and gross are the bill's figures and stay the ones the server holds; a
@@ -701,52 +281,8 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
     requirePermission(principal, MODULE, 'v')
     const { id } = request.params as { id: string }
     return withTenant(deps.db, principal, async (tx) => {
-      const bill = await loadBill(tx, id)
-      if (!bill.purchaseOrderId) {
-        return { purchaseOrder: null, lines: [], origin: 'none' as const }
-      }
-
-      const [order] = await tx
-        .select({
-          id: purchaseOrders.id,
-          code: purchaseOrders.code,
-          status: purchaseOrders.status,
-          supplierName: purchaseOrders.supplierName,
-          expectedAt: purchaseOrders.expectedAt,
-          subtotalHalalas: purchaseOrders.subtotalHalalas,
-          taxHalalas: purchaseOrders.taxHalalas,
-          totalHalalas: purchaseOrders.totalHalalas,
-        })
-        .from(purchaseOrders)
-        .where(and(eq(purchaseOrders.id, bill.purchaseOrderId), isNull(purchaseOrders.deletedAt)))
-        .limit(1)
-      if (!order) {
-        /* The order was removed after the bill was linked to it. The bill
-         * stands; its line detail does not exist, and the screen says so
-         * rather than showing an empty table. */
-        return { purchaseOrder: null, lines: [], origin: 'none' as const }
-      }
-
-      const lines = await tx
-        .select({
-          id: purchaseOrderLines.id,
-          partSku: purchaseOrderLines.partSku,
-          description: purchaseOrderLines.description,
-          descriptionAr: purchaseOrderLines.descriptionAr,
-          qty: purchaseOrderLines.qty,
-          receivedQty: purchaseOrderLines.receivedQty,
-          unitPriceHalalas: purchaseOrderLines.unitPriceHalalas,
-          sort: purchaseOrderLines.sort,
-        })
-        .from(purchaseOrderLines)
-        .where(
-          and(
-            eq(purchaseOrderLines.purchaseOrderId, order.id),
-            isNull(purchaseOrderLines.deletedAt),
-          ),
-        )
-        .orderBy(purchaseOrderLines.sort)
-
+      const { order, lines } = await billOrderLines(tx, id)
+      if (!order) return { purchaseOrder: null, lines: [], origin: 'none' as const }
       return {
         purchaseOrder: {
           id: order.id,
@@ -778,102 +314,13 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
   app.post('/accounting/supplier-bills/:id/void', async (request) => {
     const principal = principalOf(request)
     /* The floor before any read; the action's own grant (e for a draft, a for
-     * a posted bill) is decided once the status is known. */
+     * a posted bill) is decided by the service once the status is known. */
     requirePermission(principal, MODULE, 'v')
     const input = parseOr400(supplierBillVoid, request.body, 'A void needs a reason.')
     const { id } = request.params as { id: string }
-
-    return withTenant(deps.db, principal, async (tx) => {
-      const before = await loadBill(tx, id, { forUpdate: true })
-      if (before.status === 'void') throw conflict('This bill has already been voided.')
-      /* partially_paid and paid list no `void`: money has moved against them. */
-      assertTransition('supplierBill', before.status, 'void', { allowSame: false })
-
-      const wasPosted = before.status === 'posted'
-      if (wasPosted) {
-        /* Un-recognising a liability is an authorisation, under the same
-         * ceiling as recognising it was. */
-        requirePermission(principal, MODULE, 'a')
-        requireApproval(principal, before.grossHalalas, MODULE)
-      } else {
-        requirePermission(principal, MODULE, 'e')
-      }
-
-      const [after] = await tx
-        .update(supplierBills)
-        .set({
-          status: 'void',
-          voidedAt: new Date(),
-          voidedBy: principal.userId,
-          voidReason: input.reason,
-          updatedBy: principal.userId,
-        })
-        .where(and(eq(supplierBills.id, before.id), eq(supplierBills.version, before.version)))
-        .returning()
-      if (!after) throw conflict('This bill changed since you loaded it.')
-
-      if (wasPosted) {
-        /* The exact mirror of what was posted, read back from the ledger
-         * rather than recomputed — so the reversal is right even if the rule
-         * that produced the original ever changes. A cleared accrual returns
-         * to 2000 (the void bill drops out of the order's Σ, so its receipts
-         * are available to the next bill), the input VAT leaves 1400. A bill
-         * whose posting moved nothing has nothing to mirror, and postOnce
-         * posts nothing. */
-        const posted = await rows<{
-          account_id: string
-          debit_halalas: string | number
-          credit_halalas: string | number
-          partner_id: string | null
-          date_maturity: string | null
-        }>(
-          tx,
-          sql`select l.account_id, l.debit_halalas, l.credit_halalas, l.partner_id, l.date_maturity::text as date_maturity
-                from journal_lines l
-                join journal_entries e on e.id = l.journal_entry_id
-               where e.source = 'supplier_bill'
-                 and e.source_id = ${before.id}
-                 and e.deleted_at is null
-                 and l.deleted_at is null
-               order by l.sort`,
-        )
-        await postOnce(tx, principal, {
-          journal: 'BILL',
-          entryDate: utcToday(),
-          ref: after.code,
-          narration: `Supplier bill ${after.code} voided: ${input.reason}`,
-          source: 'supplier_bill_void',
-          sourceId: after.id,
-          /* F1-04: a vendor credit note naming the bill's own entry as the one
-           * it reverses; its lines keep the original's partner. */
-          moveType: 'in_refund',
-          partnerId: await partnerIdFor(tx, { orgId: after.orgId, supplierId: after.supplierId }),
-          invoiceDate: utcToday(),
-          invoiceDateDue: utcToday(),
-          reversedEntryId: await postedEntryIdOf(tx, 'supplier_bill', before.id),
-          lines: posted.map((line) => ({
-            accountId: line.account_id,
-            debitHalalas: Number(line.credit_halalas),
-            creditHalalas: Number(line.debit_halalas),
-            partnerId: line.partner_id,
-            name: `Void ${after.code}`,
-            dateMaturity: line.date_maturity,
-          })),
-        })
-      }
-
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'transition',
-        entity: 'supplier_bill',
-        entityId: after.id,
-        before: { status: before.status },
-        after: { status: after.status },
-        reason: `voided: ${input.reason}`,
-        ...metaOf(request),
-      })
-      return presentBill(principal, after)
-    })
+    return withTenant(deps.db, principal, async (tx) =>
+      presentBill(principal, await voidBill(tx, principal, id, input, metaOf(request))),
+    )
   })
 
   /* ----------------------------------------------------------------- summary */
@@ -882,11 +329,6 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
    *  screen's KPIs and aging, computed in SQL over every open bill in the
    *  caller's scope (§A10: the list caps pageSize at 200, so a screen summing
    *  its own page would report a page's worth of payables as the whole).
-   *
-   *  "Open" is posted or partially paid; a draft is not yet owed and a paid or
-   *  void bill no longer is. The balance is gross − paid. These are BILLS
-   *  outstanding, not the 2000 ledger balance, which also carries receipts not
-   *  yet billed and approved expenses.
    *
    *  `authority` is the caller's standing, as the server will judge it: the
    *  ceiling (null = unlimited) and which actions the matrix grants. The
@@ -905,53 +347,16 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
     }
 
     return withTenant(deps.db, principal, async (tx) => {
-      const open = sql`deleted_at is null and status in ('posted', 'partially_paid')`
-      const [totals] = await rows<{
-        open_count: number
-        outstanding: string | number
-        overdue: string | number
-        due_soon: string | number
-      }>(
-        tx,
-        sql`select
-              count(*)::int                                                                  as open_count,
-              coalesce(sum(gross_halalas - paid_halalas), 0)::bigint                         as outstanding,
-              coalesce(sum(gross_halalas - paid_halalas)
-                       filter (where due_date < ${asOf}::date), 0)::bigint                    as overdue,
-              coalesce(sum(gross_halalas - paid_halalas)
-                       filter (where due_date >= ${asOf}::date
-                                 and due_date <= ${asOf}::date + 7), 0)::bigint              as due_soon
-            from supplier_bills
-           where ${open}`,
-      )
-      /* The boundaries themselves are `agingBucketCase` in
-       * `accounting/aging.ts` — this summary and the receivables side of the
-       * aging report read the one CASE, so "over 90 days" cannot come to mean
-       * two different things on two screens. It still agrees with
-       * `apAgingBucket` in the contract, and the fixture test below holds the
-       * two together. */
-      const grouped = await rows<{ bucket: ApAgingBucket; n: number; balance: string | number }>(
-        tx,
-        sql`select
-              ${agingBucketCase(asOf, sql`due_date`)}               as bucket,
-              count(*)::int                                         as n,
-              coalesce(sum(gross_halalas - paid_halalas), 0)::bigint as balance
-            from supplier_bills
-           where ${open}
-           group by 1`,
-      )
-      const byBucket = new Map(grouped.map((row) => [row.bucket, row]))
+      const { totals, byBucket } = await payablesSummary(tx, asOf)
+      const buckets = new Map(byBucket.map((row) => [row.bucket, row]))
       const role = principal.role
       return {
         asOf,
-        openCount: Number(totals?.open_count ?? 0),
-        outstandingHalalas: Number(totals?.outstanding ?? 0),
-        overdueHalalas: Number(totals?.overdue ?? 0),
-        dueNext7DaysHalalas: Number(totals?.due_soon ?? 0),
+        ...totals,
         buckets: AP_AGING_BUCKETS.map((bucket) => ({
           bucket,
-          count: Number(byBucket.get(bucket)?.n ?? 0),
-          balanceHalalas: Number(byBucket.get(bucket)?.balance ?? 0),
+          count: buckets.get(bucket)?.count ?? 0,
+          balanceHalalas: buckets.get(bucket)?.balanceHalalas ?? 0,
         })),
         authority: {
           ceilingHalalas: ceilingHalalas(role),
@@ -972,36 +377,3 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
 /* Exported for the unit test that holds the SQL CASE and `apAgingBucket` to
  * the same fixtures. */
 export { riyadhToday }
-
-/** Matches a bill payment's payable line (finance F1-07): first against the
- *  bill's own payable line, then — for a bill on a purchase order, whose net
- *  its goods receipts accrued to payables — against those receipts' payable
- *  lines, oldest first. */
-export async function matchBillPayment(
-  tx: Tx,
-  principal: Principal,
-  bill: typeof supplierBills.$inferSelect,
-  paymentLineId: string,
-): Promise<void> {
-  const billEntryId = await postedEntryIdOf(tx, 'supplier_bill', bill.id)
-  if (billEntryId) await matchLineAgainstEntries(tx, principal, paymentLineId, [billEntryId])
-  if (!bill.purchaseOrderId || bill.accrualClearedHalalas <= 0) return
-  const [po] = await tx
-    .select({ code: purchaseOrders.code })
-    .from(purchaseOrders)
-    .where(eq(purchaseOrders.id, bill.purchaseOrderId))
-    .limit(1)
-  if (!po) return
-  const receipts = await tx
-    .select({ id: journalEntries.id })
-    .from(journalEntries)
-    .where(
-      and(
-        eq(journalEntries.orgId, bill.orgId),
-        eq(journalEntries.source, 'goods_receipt'),
-        eq(journalEntries.ref, po.code),
-        isNull(journalEntries.deletedAt),
-      ),
-    )
-  if (receipts.length) await matchLineAgainstEntries(tx, principal, paymentLineId, receipts.map((r) => r.id))
-}

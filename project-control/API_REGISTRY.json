@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11",
+  "generatedAt": "2026-12-12",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -6129,8 +6129,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "supplierBill.AP_AGING_BUCKETS",
-        "supplierBill.ApAgingBucket"
+        "supplierBill.AP_AGING_BUCKETS"
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
@@ -7877,7 +7876,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "payment.PaymentRow",
+        "supplierBill.SupplierBillPaymentCreate",
         "supplierBill.supplierBillPaymentCreate"
       ],
       "capability": "CAP-BILLING",
@@ -7973,6 +7972,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "supplierBill.SupplierBillVoid",
         "supplierBill.supplierBillVoid"
       ],
       "capability": "CAP-ACCOUNTING",

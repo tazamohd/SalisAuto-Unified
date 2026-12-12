@@ -52,7 +52,7 @@ import { assertNotImpersonating } from '../security/impersonation'
 import { requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
 import { idempotencyKeyOf, once } from './invoices'
-import { matchBillPayment } from './payables'
+import { matchBillPayment } from '../modules/payables/payables.service'
 
 function refuse(en: string, ar: string, field?: string): ApiError {
   return new ApiError('rule_violated', en, { messages: { en, ar }, ...(field ? { field } : {}) })
