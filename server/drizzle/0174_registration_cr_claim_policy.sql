@@ -10,9 +10,9 @@
 --     unique index is on holders, so the database still refuses two holders and
 --     still holds under a race. Whether a submission becomes a holder is the
 --     server's `CR_CLAIM_POLICY`:
---       first_claim   a submission holds at once (what 0173 did). Active.
+--       first_claim   a submission holds at once (what 0173 did).
 --       verified_only a submission holds nothing; the number is held only once
---                     an operator verifies the legal-registration state.
+--                     an operator verifies the legal-registration state. Default.
 --       dispute       a submission against a held number is accepted but
 --                     flagged, and an operator rules on it.
 --     A rejection, a supersede and an operator release all end the hold.

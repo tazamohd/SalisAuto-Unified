@@ -110,8 +110,8 @@ import {
 
 export interface RegistrationDeps {
   db: Database
-  /** When a CR number becomes held (`CR_CLAIM_POLICY`). Absent means the active
-   *  policy, `first_claim`. */
+  /** When a CR number becomes held (`CR_CLAIM_POLICY`). Absent means the default
+   *  policy, `verified_only`. */
   crClaimPolicy?: CrClaimPolicy
 }
 
@@ -347,7 +347,7 @@ async function contendersOf(tx: Tx, app: typeof garageApplications.$inferSelect)
 }
 
 export function registerRegistrationRoutes(app: FastifyInstance, deps: RegistrationDeps): void {
-  const policy: CrClaimPolicy = deps.crClaimPolicy ?? 'first_claim'
+  const policy: CrClaimPolicy = deps.crClaimPolicy ?? 'verified_only'
   /* ---------------------------------------------------- the form to fill in */
   app.get('/registration/form', async (request) => {
     const principal = principalOf(request)

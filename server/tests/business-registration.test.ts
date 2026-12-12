@@ -45,6 +45,9 @@ import { requester } from './workshop-ops-b-helpers'
 
 let harness: Harness
 let api: ReturnType<typeof requester>
+/** The app exactly as the environment builds it, with no policy chosen. */
+let defaultApi: ReturnType<typeof requester>
+let pinned: Awaited<ReturnType<typeof buildApp>>
 let owner: string
 let operator: string
 /** The CR numbers the fake adapter was asked about. */
@@ -159,12 +162,22 @@ async function clearRegistrations(): Promise<void> {
 
 beforeAll(async () => {
   harness = await startHarness()
-  api = requester(harness.app)
+  /* The default policy is `verified_only` (see the last describe). The cases
+   * written for 0173 — one live registration per number, the second submission
+   * refused — are the `first_claim` policy, so this file's app pins it. */
+  pinned = await buildApp({
+    db: harness.handle.db,
+    env: { ...harness.env, CR_CLAIM_POLICY: 'first_claim' },
+  })
+  await pinned.ready()
+  api = requester(pinned)
+  defaultApi = requester(harness.app)
   owner = await harness.token('owner')
   operator = await harness.token('superadmin')
 }, 180_000)
 
 afterAll(async () => {
+  await pinned?.close()
   await harness?.close()
 })
 
@@ -723,9 +736,9 @@ describe('a commercial registration number belongs to one registration', () => {
 
 /** Who *holds* a number (`drizzle/0174`). Submitting a number is a claim;
  *  holding it is what makes it exclusive, and the server's `CR_CLAIM_POLICY`
- *  decides when a claim becomes a hold. `first_claim` is the active policy; the
- *  other two are built, and these cases run each on its own app instance over
- *  the same database so the switch is proved to be configuration. */
+ *  decides when a claim becomes a hold. `verified_only` is the default; the other
+ *  two are built, and these cases run each on its own app instance over the same
+ *  database so the switch is proved to be configuration. */
 describe('who holds a commercial registration number', () => {
   let otherOwner: string
   const apps: Record<CrClaimPolicy, ReturnType<typeof requester>> = {} as never
@@ -759,7 +772,19 @@ describe('who holds a commercial registration number', () => {
   const decideOn = (policy: CrClaimPolicy, id: string, state: string, body: Record<string, unknown>) =>
     apps[policy].post(`/platform/registrations/${id}/verification/${state}`, operator, body)
 
-  describe('first_claim (the active policy)', () => {
+  describe('the default policy', () => {
+    it('is verified_only: unverified claims coexist and the tenant is told so', async () => {
+      await clearRegistrations()
+      const mine = await defaultApi.post('/registration', owner, submission({ crNumber: '9191919191' }))
+      expect(mine.statusCode, mine.body).toBe(201)
+      /* The same number, from the other organization, is not refused. */
+      const theirs = await defaultApi.post('/registration', otherOwner, submission({ locations: [], legalName: 'Second Garage Establishment', crNumber: '9191919191' }))
+      expect(theirs.statusCode, theirs.body).toBe(201)
+      expect(mine.json().registration.crClaim).toMatchObject({ state: 'unheld', policy: 'verified_only' })
+    })
+  })
+
+  describe('first_claim (the pinned policy for the 0173 cases)', () => {
     it('lets a rejection release the number to the business that owns it', async () => {
       await clearRegistrations()
       const squatter = (await second({ crNumber: '6060606060' })).json().registration.id as string

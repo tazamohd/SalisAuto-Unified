@@ -84,22 +84,25 @@ Routing that through an adapter would dress a human decision up as a check.
 
 9. **Two businesses claim one CR number.** Submitting a number is a *claim*;
    *holding* it is what makes it exclusive (`drizzle/0174`, the
-   `CR_CLAIM_POLICY` setting). Three policies are built and only the first is
-   on:
-   - `first_claim` (**active**): a submission holds the number at once, a
+   `CR_CLAIM_POLICY` setting). Three policies are built and `verified_only` is
+   the default:
+   - `first_claim` (built, off): a submission holds the number at once, a
      rejection releases it, and a platform operator can end a hold with a
      recorded reason. A squatter's *pending* claim still blocks the real owner
      until an operator acts, which is the residue of this policy.
-   - `verified_only` (built, off): a submission holds nothing; the number is
-     held when an operator verifies the legal-registration state. It needs no
-     adapter to run, and an adapter would make that verification an answer
+   - `verified_only` (**default**): a submission holds nothing; the number is
+     held when an operator verifies the legal-registration state, so a claim
+     nobody has verified cannot lock a business out. It needs no adapter to
+     run, and an adapter would make that verification an answer
      instead of a reading of papers.
    - `dispute` (built, off): a claim against a held number is accepted and
      flagged, and an operator upholds or dismisses it.
    Still open: which evidence the operator relies on to rule (the certificate
    the tenant uploaded, a registry answer once an adapter exists, or both), and
-   which of the three policies the product wants as the default once operators
-   are staffed to handle disputes.
+   whether the product wants `dispute` instead once operators are staffed to
+   handle disputes. Two businesses can both submit the same unverified number
+   under the default; the second to be verified is refused with the operator's
+   message.
 10. **Does a registry answer settle it?** If an adapter later returns the legal
     name behind a CR number, a name that matches one claimant and not the other
     is strong evidence. Whether we may use a registry answer to move a number

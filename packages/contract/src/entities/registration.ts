@@ -700,11 +700,12 @@ export type RegistrationActivityRow = z.infer<typeof registrationActivityRow>
  *  who submits another business's number first — differently:
  *
  *   - `first_claim`   a submission holds at once. A rejection or an audited
- *                     operator release ends the hold. **The active policy.**
+ *                     operator release ends the hold.
  *   - `verified_only` a submission holds nothing. The number is held only once
  *                     an operator verifies the legal-registration state, so
- *                     competing unverified claims coexist. Built for the day a
- *                     registry adapter (register row G-05) can verify.
+ *                     competing unverified claims coexist. **The default**: a
+ *                     claim nobody has verified cannot lock anyone out. A
+ *                     registry adapter (register row G-05) would verify.
  *   - `dispute`       a submission against a held number is accepted but
  *                     flagged, and an operator rules on it. */
 export const CR_CLAIM_POLICIES = ['first_claim', 'verified_only', 'dispute'] as const

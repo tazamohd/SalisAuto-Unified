@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1081,
-    "cases": 10594,
+    "cases": 10595,
     "byKind": {
       "INVENTORY_INTEGRITY": 439,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 346,
-      "UNIT_OR_API": 7790,
+      "UNIT_OR_API": 7791,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -27216,7 +27216,8 @@
         "business registration (V5-01)",
         "a commercial registration number belongs to one registration",
         "who holds a commercial registration number",
-        "first_claim (the active policy)",
+        "the default policy",
+        "first_claim (the pinned policy for the 0173 cases)",
         "verified_only (built, not active)",
         "dispute (built, not active)"
       ],
@@ -27248,6 +27249,7 @@
         "lets only one of two simultaneous submissions take the number",
         "does not treat a missing number as a clash: two registrations without one are both accepted",
         "is held by the database itself: a second live row with the same number is refused at the index",
+        "is verified_only: unverified claims coexist and the tenant is told so",
         "lets a rejection release the number to the business that owns it",
         "keeps a verified number held when the platform approval is later rejected",
         "lets an operator release a squatted number, with a reason, and records it",
@@ -27259,7 +27261,7 @@
         "does not take a verified holder\\u2019s number away",
         "makes exactly one of two simultaneous submissions the holder"
       ],
-      "caseCount": 37,
+      "caseCount": 38,
       "touches": [
         {
           "method": "POST",

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10",
+  "generatedAt": "2026-12-12",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -18339,7 +18339,7 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 447641,
+      "bytes": 447770,
       "lines": 1003,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -18405,8 +18405,8 @@
     {
       "path": "gov-access/commercial-registry.md",
       "section": "gov-access",
-      "bytes": 7493,
-      "lines": 127,
+      "bytes": 7700,
+      "lines": 130,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

@@ -199,13 +199,14 @@ const schema = z.object({
 
   /** When a commercial registration number becomes *held* — exclusive to one
    *  registration (`drizzle/0174`, `CR_CLAIM_POLICIES` in the contract).
-   *  `first_claim` is the active policy; the other two are built and switched on
-   *  by changing this value, not by a code change. */
+   *  `verified_only` is the default: a submitted number holds nothing, and only
+   *  a verified legal registration is exclusive. The other two are built and
+   *  switched on by changing this value, not by a code change. */
   CR_CLAIM_POLICY: z.preprocess(
     /* `.env.example` lists the name with no value, and a copied file must boot:
-     * an empty string means "not set", which is the active policy. */
+     * an empty string means "not set", which is the default policy. */
     (value) => (value === '' ? undefined : value),
-    z.enum(['first_claim', 'verified_only', 'dispute']).default('first_claim'),
+    z.enum(['first_claim', 'verified_only', 'dispute']).default('verified_only'),
   ),
 
   /** Where inspection-media files (`server/src/storage/media.ts`) are written.
