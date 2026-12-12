@@ -54131,9 +54131,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "admin-ip-allowlist.adminIpAllowlist"
-      ],
+      "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-IP-ALLOWLIST-TEST-TS"
@@ -54165,7 +54163,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "admin-ip-allowlist.adminIpAllowlist",
+        "admin-ip-allowlist.AdminIpAllowlistUpdate",
         "admin-ip-allowlist.adminIpAllowlistUpdate"
       ],
       "capability": "CAP-PLATFORM",
@@ -54199,7 +54197,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "admin-ip-allowlist.adminIpAllowlist",
+        "admin-ip-allowlist.AdminIpAllowlistRuleCreate",
         "admin-ip-allowlist.adminIpAllowlistRuleCreate"
       ],
       "capability": "CAP-PLATFORM",
@@ -54232,9 +54230,7 @@
       "audited": true,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "admin-ip-allowlist.adminIpAllowlist"
-      ],
+      "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-IP-ALLOWLIST-TEST-TS"
@@ -54263,9 +54259,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "admin-ip-allowlist.adminIpAllowlist"
-      ],
+      "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ADMIN-IP-ALLOWLIST-TEST-TS",
