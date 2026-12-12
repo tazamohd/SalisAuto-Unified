@@ -6,7 +6,8 @@ import { ExportCenter, type ExportFormat } from '@/components/ui/ExportCenter'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { API_URL, ENDPOINTS, getAccessToken, repository, type CollectionKey } from '@/data/repository'
+import { API_URL, ENDPOINTS, repository, type CollectionKey } from '@/data/repository'
+import { apiCall } from '@/data/api-call'
 import { MAX_PAGE_SIZE, RepositoryError, usePagedCollection } from '@/data/useCollection'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -114,26 +115,19 @@ async function everyRow(key: CollectionKey): Promise<readonly Record<string, unk
 }
 
 async function fetchExportCsv(key: CollectionKey): Promise<string> {
-  const headers = new Headers({ accept: 'text/csv' })
-  const token = getAccessToken()
-  if (token) headers.set('authorization', `Bearer ${token}`)
-  let response: Response
   try {
-    response = await fetch(`${API_URL.replace(/\/$/, '')}/${ENDPOINTS[key]}/export`, { headers, credentials: 'include' })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-  const text = await response.text()
-  if (!response.ok) {
-    let message = `Export failed with status ${response.status}.`
-    try {
-      message = (JSON.parse(text) as { error?: { message?: string } }).error?.message ?? message
-    } catch {
-      /* Not an error envelope; keep the status line. */
+    return await apiCall<string>('GET', `${ENDPOINTS[key]}/export`, {
+      headers: { accept: 'text/csv' },
+      responseType: 'text',
+      fallbackMessage: (status) => `Export failed with status ${status}.`,
+    })
+  } catch (error) {
+    /* A refusal with no envelope still reads as forbidden when it was a 403. */
+    if (error instanceof RepositoryError && error.status === 403 && error.code === 'internal') {
+      throw new RepositoryError('forbidden', error.message, { status: 403, requestId: error.requestId })
     }
-    throw new RepositoryError(response.status === 403 ? 'forbidden' : 'internal', message, { status: response.status })
+    throw error
   }
-  return text
 }
 
 /** One numbered board section heading: the step, then the bilingual title. */
