@@ -22,7 +22,7 @@ import { ulid } from 'ulid'
 import { waitingRoomBoard } from '@salis/contract'
 import type { DbHandle } from '../src/db/client'
 import { applyTenantContext, type Tx as TenantTx } from '../src/db/tenant'
-import { boardPrincipal } from '../src/routes/public-waiting-room'
+import { boardPrincipal } from '../src/modules/public-waiting-room/public-waiting-room.service'
 import { SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
