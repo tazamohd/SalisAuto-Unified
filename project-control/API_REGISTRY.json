@@ -21947,6 +21947,7 @@
         "data-import.importEntity",
         "data-import.importRequest",
         "data-import.validateImportRow",
+        "odoo-import.OdooImportEntity",
         "odoo-import.isOdooImportEntity"
       ],
       "capability": "CAP-PLATFORM",
