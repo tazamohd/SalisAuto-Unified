@@ -36,7 +36,7 @@ import { conflict, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import { iso, num, parseBody, requireCustomerPortal, rows } from './crm-loyalty-common'
-import { loadCustomer } from './loyalty'
+import { loadCustomer } from '../modules/loyalty/loyalty.service'
 
 export interface ChatDeps {
   db: Database

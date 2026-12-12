@@ -20,7 +20,7 @@
  *
  *  The route's check is an optimisation and an explanation. The guard is the
  *  enforcement point, exactly as the loyalty ledger's balance guard is
- *  (`crm-loyalty-common.ledgerError`).
+ *  (`loyalty.service.ledgerError`).
  *
  *  ── ZATCA ──
  *
