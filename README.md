@@ -46,7 +46,7 @@ One branch, three deployed environments; the same commit moves from one to the n
 acceptance, a `vX.Y.Z-rc.N` tag) → **production** (a `vX.Y.Z` tag, after a reviewer
 approves). How to set them up: [`deploy/env/README.md`](deploy/env/README.md).
 
-There is no root workspace: run npm commands inside `app/`, `server/` and `packages/contract/`. The rules every change must follow are in [`AGENTS.md`](AGENTS.md).
+There is no root workspace: run npm commands inside `app/`, `server/` and `packages/contract/`. How the code is layered is in [`ARCHITECTURE.md`](ARCHITECTURE.md); the rules every change must follow are in [`AGENTS.md`](AGENTS.md).
 
 ## What was moved out
 
