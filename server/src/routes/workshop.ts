@@ -18,7 +18,7 @@ import { hasPermission, requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
 /* CC-02: the role gate and the duration advice live in their own module, so
  * this file gains two call sites rather than a block of new logic. */
-import { assertMayAssign, expectedDurationFor } from './expected-duration'
+import { assertMayAssign, expectedDurationFor } from '../modules/expected-duration/expected-duration.service'
 import { events } from '../notify/events'
 import { announceServiceMove } from '../notifications/service-moves'
 import { offerAssignment } from '../modules/workshop/job-assignment.service'
