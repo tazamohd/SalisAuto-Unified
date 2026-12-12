@@ -18208,7 +18208,9 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "crm.LeadConvertBody",
         "crm.LeadRow",
+        "crm.OpportunityRow",
         "crm.leadConvertBody"
       ],
       "capability": "CAP-CRM",
