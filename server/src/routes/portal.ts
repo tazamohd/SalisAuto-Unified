@@ -31,8 +31,8 @@ import { withTenant, type Principal } from '../db/tenant'
 import { badRequest, forbidden } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import * as portal from '../modules/portal/portal.service'
+import { listOwnPartRequests } from '../modules/part-requests/part-requests.service'
 import { requirePermission, type GrantAction } from '../security/permissions'
-import { listOwnPartRequests } from './part-requests'
 
 export { iso, ownCustomer, type OwnCustomer } from '../modules/portal/portal.service'
 

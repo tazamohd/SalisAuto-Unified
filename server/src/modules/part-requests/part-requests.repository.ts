@@ -1,0 +1,124 @@
+/** Part requests: every query behind a technician's request for more parts on
+ *  a job, the approval and issue queue, and the decided and issued states
+ *  (GL-05, `drizzle/0135_job_part_requests.sql`).
+ *
+ *  Each function takes the caller's `tx` (opened by `withTenant()`) and
+ *  returns rows, or `undefined` when nothing matched. No read names the
+ *  caller: row level security (`r_own` for a technician, the branch policies
+ *  for staff) decides which rows answer. Nothing here selects a price.
+ */
+import { and, eq, isNull, sql, type SQL } from 'drizzle-orm'
+import { jobCards, jobPartRequests, technicians } from '../../db/schema'
+import type { Tx } from '../../db/tenant'
+
+export type RequestRow = typeof jobPartRequests.$inferSelect
+
+/* ─────────────────────────────────────────────────────────────── reads */
+
+/** The caller's own requests, newest first. */
+export function listOwnRequests(tx: Tx): Promise<RequestRow[]> {
+  return tx
+    .select()
+    .from(jobPartRequests)
+    .where(isNull(jobPartRequests.deletedAt))
+    .orderBy(sql`${jobPartRequests.createdAt} desc`, sql`${jobPartRequests.id} desc`)
+}
+
+/** The queue, oldest first, optionally narrowed to one status. */
+export function listRequests(tx: Tx, status: string | undefined): Promise<RequestRow[]> {
+  const filters: SQL[] = [isNull(jobPartRequests.deletedAt)]
+  if (status) filters.push(eq(jobPartRequests.status, status))
+  return tx
+    .select()
+    .from(jobPartRequests)
+    .where(and(...filters))
+    .orderBy(jobPartRequests.createdAt, jobPartRequests.id)
+}
+
+export async function findRequestForUpdate(tx: Tx, id: string): Promise<RequestRow | undefined> {
+  const [row] = await tx
+    .select()
+    .from(jobPartRequests)
+    .where(and(eq(jobPartRequests.id, id), isNull(jobPartRequests.deletedAt)))
+    .limit(1)
+    .for('update')
+  return row
+}
+
+export async function findJob(tx: Tx, id: string) {
+  const [job] = await tx
+    .select({
+      id: jobCards.id,
+      code: jobCards.code,
+      vehicleLabel: jobCards.vehicleLabel,
+      branchId: jobCards.branchId,
+      status: jobCards.status,
+    })
+    .from(jobCards)
+    .where(and(eq(jobCards.id, id), isNull(jobCards.deletedAt)))
+    .limit(1)
+  return job
+}
+
+/** The technician record linked to a user account. */
+export async function findTechnicianByUser(tx: Tx, userId: string) {
+  const [tech] = await tx
+    .select({ name: technicians.name })
+    .from(technicians)
+    .where(and(eq(technicians.userId, userId), isNull(technicians.deletedAt)))
+    .limit(1)
+  return tech
+}
+
+/* ────────────────────────────────────────────────────────────── writes */
+
+export async function insertRequest(
+  tx: Tx,
+  values: typeof jobPartRequests.$inferInsert,
+): Promise<RequestRow | undefined> {
+  const [row] = await tx.insert(jobPartRequests).values(values).returning()
+  return row
+}
+
+/** Records an approval or a decline, stamped with the database's `now()`.
+ *  Matches only the version that was locked and checked. */
+export async function markDecided(
+  tx: Tx,
+  row: Pick<RequestRow, 'id' | 'version'>,
+  values: { status: 'approved' | 'declined'; decidedBy: string; decisionNote: string | null; updatedBy: string },
+): Promise<RequestRow | undefined> {
+  const [after] = await tx
+    .update(jobPartRequests)
+    .set({
+      status: values.status,
+      decidedBy: values.decidedBy,
+      decidedAt: sql`now()`,
+      decisionNote: values.decisionNote,
+      updatedBy: values.updatedBy,
+    } as never)
+    .where(and(eq(jobPartRequests.id, row.id), eq(jobPartRequests.version, row.version)))
+    .returning()
+  return after
+}
+
+/** Records the issue against the stock movement that was booked for it. */
+export async function markIssued(
+  tx: Tx,
+  row: Pick<RequestRow, 'id' | 'version'>,
+  values: { issuedBy: string; issuedPartId: string; issuedPartSku: string; movementId: string; updatedBy: string },
+): Promise<RequestRow | undefined> {
+  const [after] = await tx
+    .update(jobPartRequests)
+    .set({
+      status: 'issued',
+      issuedBy: values.issuedBy,
+      issuedAt: sql`now()`,
+      issuedPartId: values.issuedPartId,
+      issuedPartSku: values.issuedPartSku,
+      movementId: values.movementId,
+      updatedBy: values.updatedBy,
+    } as never)
+    .where(and(eq(jobPartRequests.id, row.id), eq(jobPartRequests.version, row.version)))
+    .returning()
+  return after
+}

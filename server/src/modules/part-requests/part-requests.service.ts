@@ -1,0 +1,297 @@
+/** Part requests (GL-05): a technician raising one on an assigned job, the
+ *  approval queue, approving or declining under the organization's D-096
+ *  decision, and issuing an approved request through the inventory ledger.
+ *
+ *  Each use case takes the caller's `tx` (opened by `withTenant()` in the
+ *  route) and returns records. Queries live in `part-requests.repository.ts`.
+ *  The grants (`jobcards:e`/`v`, `inventory:e`, the technician persona) are
+ *  checked by the route; the "why" of the approver rule and of issuing is
+ *  written at the top of `routes/part-requests.ts`.
+ *
+ *  `listOwnPartRequests` is also read by the technician portal
+ *  (`GET /portal/technician/parts`).
+ */
+import { ulid } from 'ulid'
+import {
+  PART_REQUEST_APPROVER_ROLES_KEY,
+  type JobPartRequestCreate,
+  type JobPartRequestRow,
+  type JobPartRequestStatus,
+} from '@salis/contract'
+import { writeAudit } from '../../audit/audit'
+import { randomCode } from '../../compliance-writers'
+import type { Database } from '../../db/client'
+import type { Principal, Tx } from '../../db/tenant'
+import type { RequestMeta } from '../../http/context'
+import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
+import { requireDifferentApprover } from '../../security/permissions'
+import { readOrgDecision } from '../../services/org-decisions'
+import { assertTransition } from '../../writers'
+import { bookMovement } from '../inventory/inventory.service'
+import { iso } from '../portal/portal.service'
+import * as repo from './part-requests.repository'
+import type { RequestRow } from './part-requests.repository'
+
+export type { RequestRow } from './part-requests.repository'
+
+/** Request facts for the audit trail; empty when no request is behind the call. */
+export type AuditMeta = Partial<RequestMeta>
+
+const ENTITY = 'job_part_request'
+
+/** The audit verb each decided state is reached by. */
+const AUDIT_ACTION = { approved: 'approve', declined: 'decline', issued: 'issue' } as const
+export const DECISION_ID = 'D-096'
+
+/** A job still being worked on. A delivered or cancelled job needs no more
+ *  parts, and a completed one is waiting for QC or the customer, not a fitter. */
+const REQUESTABLE_JOB_STATUSES = new Set(['pending', 'in_progress'])
+
+export function presentPartRequest(row: RequestRow): JobPartRequestRow {
+  return {
+    id: row.id,
+    code: row.code,
+    status: row.status as JobPartRequestStatus,
+    jobCardId: row.jobCardId,
+    jobCode: row.jobCode,
+    vehicle: row.vehicleLabel,
+    technicianName: row.technicianName,
+    requestedBy: row.requestedBy,
+    description: row.description,
+    partSku: row.partSku,
+    qty: row.qty,
+    reason: row.reason,
+    decidedBy: row.decidedBy,
+    decidedAt: iso(row.decidedAt),
+    decisionNote: row.decisionNote,
+    issuedBy: row.issuedBy,
+    issuedAt: iso(row.issuedAt),
+    issuedPartSku: row.issuedPartSku,
+    createdAt: iso(row.createdAt),
+  }
+}
+
+/** The caller's own requests, newest first. No predicate names the caller:
+ *  under the technician's `own` scope `r_own` leaves only their rows. */
+export async function listOwnPartRequests(tx: Tx): Promise<JobPartRequestRow[]> {
+  const rows = await repo.listOwnRequests(tx)
+  return rows.map(presentPartRequest)
+}
+
+async function lockRequest(tx: Tx, id: string): Promise<RequestRow> {
+  const row = await repo.findRequestForUpdate(tx, id)
+  /* RLS decides visibility: another tenant's or another branch's request is
+   * the same 404 as one that does not exist. */
+  if (!row) throw notFound('Part request')
+  return row
+}
+
+/** The approver roles the organization configured, or null when D-096 is open. */
+async function approverRoles(tx: Tx, principal: Principal): Promise<readonly string[] | null> {
+  return readOrgDecision(tx, principal.orgId, PART_REQUEST_APPROVER_ROLES_KEY)
+}
+
+/** Throws unless `principal` may decide `row`: D-096 configured, the
+ *  principal's role listed in it, and the principal not the requester. */
+function requireApprover(principal: Principal, roles: readonly string[] | null, row: RequestRow): void {
+  if (roles === null) {
+    throw ruleViolated(
+      `No role may approve part requests yet: the organization has not decided who approves them (${DECISION_ID}, ${PART_REQUEST_APPROVER_ROLES_KEY}).`,
+      'status',
+    )
+  }
+  if (!roles.includes(principal.role)) {
+    throw forbidden(`The ${principal.role} role is not one this organization lets approve part requests.`)
+  }
+  requireDifferentApprover(principal, row.requestedBy)
+}
+
+/** Same-state repeat → 409 (reload); a move the lifecycle forbids → 422. */
+function requireMove(row: RequestRow, to: JobPartRequestStatus): void {
+  if (row.status === to) throw conflict(`This part request is already ${to}.`)
+  assertTransition('jobPartRequest', row.status, to)
+}
+
+async function transitionAudit(
+  tx: Tx,
+  principal: Principal,
+  meta: AuditMeta,
+  before: RequestRow,
+  after: RequestRow,
+  reason?: string | null,
+): Promise<void> {
+  await writeAudit(tx, {
+    actor: principal,
+    action: AUDIT_ACTION[after.status as Exclude<JobPartRequestStatus, 'requested'>],
+    entity: ENTITY,
+    entityId: after.id,
+    before: { status: before.status },
+    after: {
+      status: after.status,
+      qty: after.qty,
+      ...(after.movementId ? { movementId: after.movementId, partId: after.issuedPartId } : {}),
+    },
+    reason: reason ?? null,
+    ...meta,
+  })
+}
+
+/* ────────────────────────────────────────────────────────── technician */
+
+export async function createRequest(
+  tx: Tx,
+  principal: Principal,
+  body: JobPartRequestCreate,
+  meta: AuditMeta = {},
+): Promise<RequestRow> {
+  /* Under `own`, `job_cards.r_own` leaves only the jobs assigned to the
+   * caller, so another technician's job is a 404 like a missing one. */
+  const job = await repo.findJob(tx, body.jobCardId)
+  if (!job) throw notFound('Job card')
+  if (!REQUESTABLE_JOB_STATUSES.has(job.status)) {
+    throw ruleViolated(`Parts can be requested only while a job is pending or in progress; this job is ${job.status}.`, 'jobCardId')
+  }
+
+  const tech = await repo.findTechnicianByUser(tx, principal.userId)
+  if (!tech) throw forbidden('This account is not linked to a technician record.')
+
+  const row = await repo.insertRequest(tx, {
+    id: ulid(),
+    orgId: principal.orgId,
+    branchId: job.branchId,
+    code: randomCode('JPR'),
+    jobCardId: job.id,
+    jobCode: job.code,
+    vehicleLabel: job.vehicleLabel,
+    technicianName: tech.name,
+    requestedBy: principal.userId,
+    description: body.description,
+    partSku: body.partSku ?? null,
+    qty: body.qty,
+    reason: body.reason,
+    status: 'requested',
+    createdBy: principal.userId,
+    updatedBy: principal.userId,
+  })
+  if (!row) throw conflict('The part request could not be recorded.')
+
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'create',
+    entity: ENTITY,
+    entityId: row.id,
+    after: { status: row.status, jobCardId: row.jobCardId, description: row.description, qty: row.qty },
+    reason: row.reason,
+    ...meta,
+  })
+  return row
+}
+
+/* ─────────────────────────────────────────────────────────────── queue */
+
+/** The queue and the D-096 approver roles (null while the decision is open). */
+export async function queue(
+  tx: Tx,
+  principal: Principal,
+  status: string | undefined,
+): Promise<{ rows: RequestRow[]; roles: readonly string[] | null }> {
+  const rows = await repo.listRequests(tx, status)
+  const roles = await approverRoles(tx, principal)
+  return { rows, roles }
+}
+
+/* ──────────────────────────────────────────────────── approve, decline */
+
+async function decide(
+  tx: Tx,
+  principal: Principal,
+  id: string,
+  to: 'approved' | 'declined',
+  decisionNote: string | null,
+  reason: string | undefined,
+  meta: AuditMeta,
+): Promise<RequestRow> {
+  const row = await lockRequest(tx, id)
+  requireApprover(principal, await approverRoles(tx, principal), row)
+  requireMove(row, to)
+
+  const after = await repo.markDecided(tx, row, {
+    status: to,
+    decidedBy: principal.userId,
+    decisionNote,
+    updatedBy: principal.userId,
+  })
+  if (!after) throw conflict('This part request changed since it was loaded.')
+  await transitionAudit(tx, principal, meta, row, after, reason)
+  return after
+}
+
+export function approveRequest(
+  tx: Tx,
+  principal: Principal,
+  id: string,
+  body: { note?: string },
+  meta: AuditMeta = {},
+): Promise<RequestRow> {
+  return decide(tx, principal, id, 'approved', body.note || null, body.note, meta)
+}
+
+export function declineRequest(
+  tx: Tx,
+  principal: Principal,
+  id: string,
+  body: { note: string },
+  meta: AuditMeta = {},
+): Promise<RequestRow> {
+  return decide(tx, principal, id, 'declined', body.note, body.note, meta)
+}
+
+/* ─────────────────────────────────────────────────────────────── issue */
+
+export interface IssueResult {
+  row: RequestRow
+  part: { id: string; sku: string; onHand: number }
+  /** Set when the movement took the part to or below its reorder point; the
+   *  route notifies after the transaction commits. */
+  lowStock: { sku: string; branchId: string | null } | null
+}
+
+export async function issueRequest(
+  db: Database,
+  tx: Tx,
+  principal: Principal,
+  id: string,
+  body: { partId?: string },
+  meta: AuditMeta = {},
+): Promise<IssueResult> {
+  const row = await lockRequest(tx, id)
+  /* Only an approved request moves to issued: a `requested` one is refused
+   * by the lifecycle (422), an `issued` one is a 409 and books nothing. */
+  requireMove(row, 'issued')
+
+  const partRef = body.partId ?? row.partSku
+  if (!partRef) {
+    throw badRequest('This request names no SKU; choose the part to issue.', 'partId')
+  }
+  const booked = await bookMovement(db, tx, principal, meta, partRef, {
+    type: 'out',
+    qty: row.qty,
+    ref: row.code,
+    reason: `Part request ${row.code} for job ${row.jobCode}`,
+  })
+
+  const after = await repo.markIssued(tx, row, {
+    issuedBy: principal.userId,
+    issuedPartId: booked.updated.id,
+    issuedPartSku: booked.updated.sku,
+    movementId: booked.movementId,
+    updatedBy: principal.userId,
+  })
+  if (!after) throw conflict('This part request changed since it was loaded.')
+  await transitionAudit(tx, principal, meta, row, after)
+  return {
+    row: after,
+    part: { id: booked.updated.id, sku: booked.updated.sku, onHand: booked.updated.onHand },
+    lowStock: booked.lowStock,
+  }
+}
