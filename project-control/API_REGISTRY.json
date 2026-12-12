@@ -15838,6 +15838,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "commission.CommissionRuleCreate",
         "commission.commissionRuleCreate"
       ],
       "capability": "CAP-HR",
@@ -15869,6 +15870,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "commission.CommissionRuleUpdate",
         "commission.commissionRuleUpdate"
       ],
       "capability": "CAP-HR",
