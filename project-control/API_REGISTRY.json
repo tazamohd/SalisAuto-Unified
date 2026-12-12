@@ -39269,8 +39269,7 @@
         {
           "kind": "permission",
           "module": "vehicles",
-          "action": "e",
-          "via": "mutate"
+          "action": "e"
         },
         {
           "kind": "staff-only"
@@ -39310,8 +39309,7 @@
         {
           "kind": "permission",
           "module": "vehicles",
-          "action": "e",
-          "via": "mutate"
+          "action": "e"
         },
         {
           "kind": "staff-only"
@@ -39352,8 +39350,7 @@
         {
           "kind": "permission",
           "module": "vehicles",
-          "action": "e",
-          "via": "mutate"
+          "action": "e"
         },
         {
           "kind": "staff-only"
@@ -39477,6 +39474,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "document-template.TemplateCreate",
         "maintenance-schedule.maintenanceTemplateCreate"
       ],
       "capability": "CAP-VEHICLES",
@@ -39513,6 +39511,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "document-template.TemplateUpdate",
         "maintenance-schedule.maintenanceTemplateUpdate"
       ],
       "capability": "CAP-VEHICLES",
@@ -62213,6 +62212,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "maintenance-schedule.MaintenanceVehicleType",
         "maintenance-schedule.maintenanceVehicleType",
         "vehicle.VehicleRow"
       ],
