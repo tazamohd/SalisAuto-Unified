@@ -27861,6 +27861,8 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "estimate.EstimateCreate",
+        "estimate.EstimateRow",
         "estimate.estimateCreate"
       ],
       "capability": "CAP-WORKSHOP",
@@ -27973,6 +27975,7 @@
       "validates": true,
       "contracts": [
         "estimate.EstimateRow",
+        "estimate.EstimateUpdate",
         "estimate.estimateUpdate"
       ],
       "capability": "CAP-WORKSHOP",
@@ -28303,6 +28306,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "declined-job.DeclinedJobDeclineBody",
         "declined-job.declinedJobDeclineBody",
         "estimate.EstimateRow"
       ],
