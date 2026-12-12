@@ -22,7 +22,7 @@ import { assertMayAssign, expectedDurationFor } from '../modules/expected-durati
 import { events } from '../notify/events'
 import { announceServiceMove } from '../notifications/service-moves'
 import { offerAssignment } from '../modules/workshop/job-assignment.service'
-import { STATUS_FOR_STAGE, checkJobStageGates, moveJobStage } from './stage-gates'
+import { STATUS_FOR_STAGE, checkJobStageGates, moveJobStage } from '../modules/stage-gates/stage-gates.service'
 import * as workshop from '../modules/workshop/workshop.service'
 import type { WorkshopFlow } from '../modules/workshop/workshop.service'
 
@@ -32,9 +32,9 @@ function def() {
   return found
 }
 
-/* The status projection moved to `stage-gates.ts` with the move itself, so
- * the automatic moves write exactly what this route writes. Re-exported for
- * the tests that pin it here. */
+/* The status projection moved to the stage gates (`modules/stage-gates/`)
+ * with the move itself, so the automatic moves write exactly what this route
+ * writes. Re-exported for the tests that pin it here. */
 export { STATUS_FOR_STAGE }
 
 /** The parts of the workshop flow the service needs from other route files. */

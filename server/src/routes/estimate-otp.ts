@@ -63,7 +63,7 @@ import { settleFindingsForLines } from '../services/finding-review'
 import { withTenant, type Principal } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
-import { autoAdvanceJob } from './stage-gates'
+import { autoAdvanceJob } from '../modules/stage-gates/stage-gates.service'
 import { hasPermission, requirePermission } from '../security/permissions'
 import { ulid as ulidSchema } from '@salis/contract'
 import {

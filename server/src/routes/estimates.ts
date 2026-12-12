@@ -13,7 +13,7 @@ import { declinedJobDeclineBody, estimateApproveBody, estimateCreate, estimateUp
 import { withTenant, type Principal } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
-import { autoAdvanceJob } from './stage-gates'
+import { autoAdvanceJob } from '../modules/stage-gates/stage-gates.service'
 import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
 import { settleFindingsForLines } from '../services/finding-review'

@@ -6,75 +6,31 @@
  *
  *  "Approved work" is read, never copied: the live lines of every estimate on
  *  the card the shop approved. A line the customer declined was soft-deleted by
- *  their signature and is not asked for. `approvedWorkLines` is also what the
- *  repair → qc gate counts (D-216), so the checklist and the gate agree.
+ *  their signature and is not asked for. `approvedWorkLines` (in
+ *  `modules/stage-gates/stage-gates.service.ts`, beside the gate) is also what
+ *  the repair → qc gate counts (D-216), so the checklist and the gate agree.
  *
  *  Prices are not returned: the technician needs the work, not the bill, and
  *  the technician role does not hold `invoices:v`. Under a technician's scope,
  *  RLS (`job_cards.r_own`, and 0143's `r_own`) limits all of it to their own
  *  cards; another card reads as not found.
  */
-import { and, asc, eq, isNull, sql } from 'drizzle-orm'
+import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
-import { jobWorkLineDone, type JobWorkLine } from '@salis/contract'
+import { jobWorkLineDone } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
-import { estimateLines, estimates, jobCards, jobLineProgress } from '../db/schema'
+import { jobCards, jobLineProgress } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import type { RouteDeps } from './collections'
-
-/** The live lines of the card's approved estimates, each with its live
- *  progress row if any. */
-export async function approvedWorkLines(tx: Tx, jobCardId: string): Promise<JobWorkLine[]> {
-  const rows = await tx
-    .select({
-      lineId: estimateLines.id,
-      estimateId: estimates.id,
-      estimateCode: estimates.code,
-      description: estimateLines.description,
-      descriptionAr: estimateLines.descriptionAr,
-      kind: estimateLines.kind,
-      qty: estimateLines.qty,
-      doneAt: jobLineProgress.doneAt,
-      doneBy: jobLineProgress.doneBy,
-      note: jobLineProgress.note,
-    })
-    .from(estimateLines)
-    .innerJoin(estimates, eq(estimates.id, estimateLines.estimateId))
-    .leftJoin(
-      jobLineProgress,
-      and(eq(jobLineProgress.estimateLineId, estimateLines.id), isNull(jobLineProgress.deletedAt)),
-    )
-    .where(
-      and(
-        eq(estimates.jobCardId, jobCardId),
-        eq(estimates.status, 'approved'),
-        isNull(estimates.deletedAt),
-        isNull(estimateLines.deletedAt),
-      ),
-    )
-    .orderBy(asc(estimates.createdAt), asc(estimateLines.sort))
-  return rows.map((row) => ({
-    lineId: row.lineId,
-    estimateId: row.estimateId,
-    estimateCode: row.estimateCode,
-    description: row.description,
-    descriptionAr: row.descriptionAr ?? null,
-    kind: row.kind === 'labour' ? 'labour' : 'part',
-    qty: Number(row.qty),
-    done: row.doneAt !== null,
-    doneAt: row.doneAt ? new Date(row.doneAt).toISOString() : null,
-    doneBy: row.doneBy ?? null,
-    note: row.note ?? null,
-  }))
-}
+import { approvedWorkLines } from '../modules/stage-gates/stage-gates.service'
 
 /** The job card by ULID or code, under the caller's RLS. Local rather than
- *  `workshop.ts`'s `loadJob`, because `stage-gates.ts` imports this module and
- *  `workshop.ts` imports `stage-gates.ts`. */
+ *  `workshop.ts`'s `loadJob`: it was kept apart when the stage gates imported
+ *  this file and `workshop.ts` imported the stage gates, and stays so. */
 async function loadJob(tx: Tx, ref: string, options: { forUpdate?: boolean } = {}) {
   const base = tx
     .select()
