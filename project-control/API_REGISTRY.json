@@ -15254,6 +15254,8 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "cannedJob.CannedJobCreate",
+        "cannedJob.CannedJobRow",
         "cannedJob.cannedJobCreate"
       ],
       "capability": "CAP-WORKSHOP",
@@ -15331,6 +15333,8 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "cannedJob.CannedJobRow",
+        "cannedJob.CannedJobUpdate",
         "cannedJob.cannedJobUpdate"
       ],
       "capability": "CAP-WORKSHOP",
@@ -15396,7 +15400,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "cannedJob.CannedJobRow"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS",
