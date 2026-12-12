@@ -7352,9 +7352,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "account.accountCode"
-      ],
+      "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-TEST-TS",
@@ -8202,9 +8200,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "invoice.zatcaStatus"
-      ],
+      "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
@@ -27343,6 +27339,7 @@
       "validates": true,
       "contracts": [
         "erasure-request.ErasureRequestChannel",
+        "erasure-request.ErasureRequestCreate",
         "erasure-request.ErasureRequestItemRow",
         "erasure-request.ErasureRequestRow",
         "erasure-request.ErasureRequestStatus",
@@ -27430,6 +27427,7 @@
         "erasure-request.ErasureRequestRow",
         "erasure-request.ErasureRequestStatus",
         "erasure-request.canTransitionErasureRequest",
+        "erasure-request.erasureOutcome",
         "retention.DATA_CLASSES"
       ],
       "capability": "CAP-PLATFORM",
@@ -27470,6 +27468,7 @@
       "validates": true,
       "contracts": [
         "erasure-request.ErasureRequestChannel",
+        "erasure-request.ErasureRequestIdentify",
         "erasure-request.ErasureRequestItemRow",
         "erasure-request.ErasureRequestRow",
         "erasure-request.ErasureRequestStatus",
@@ -27512,6 +27511,7 @@
       "contracts": [
         "erasure-request.ErasureRequestChannel",
         "erasure-request.ErasureRequestItemRow",
+        "erasure-request.ErasureRequestRefuse",
         "erasure-request.ErasureRequestRow",
         "erasure-request.ErasureRequestStatus",
         "erasure-request.canTransitionErasureRequest",
@@ -27556,6 +27556,7 @@
         "erasure-request.ErasureRequestItemRow",
         "erasure-request.ErasureRequestRow",
         "erasure-request.ErasureRequestStatus",
+        "erasure-request.ErasureRequestVerifyIdentity",
         "erasure-request.canTransitionErasureRequest",
         "erasure-request.erasureRequestVerifyIdentity",
         "retention.DATA_CLASSES"
