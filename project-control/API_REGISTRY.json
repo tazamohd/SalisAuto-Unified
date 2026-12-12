@@ -56079,6 +56079,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "crm-loyalty.ChatThreadCreate",
         "crm-loyalty.chatThreadCreate"
       ],
       "capability": "CAP-CRM",
@@ -56176,7 +56177,9 @@
       "audited": true,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "crm-loyalty.ChatThreadStatus"
+      ],
       "capability": "CAP-CRM",
       "tests": [
         "TS-SERVER-TESTS-CHAT-TEST-TS"
