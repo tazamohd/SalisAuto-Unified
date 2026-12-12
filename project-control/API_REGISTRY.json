@@ -53696,6 +53696,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "sales-target.SalesTargetCreate",
         "sales-target.salesTargetCreate"
       ],
       "capability": "CAP-BILLING",
@@ -53760,6 +53761,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "sales-target.SalesTargetUpdate",
         "sales-target.salesTargetUpdate"
       ],
       "capability": "CAP-BILLING",
