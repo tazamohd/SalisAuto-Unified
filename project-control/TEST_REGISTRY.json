@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1079,
-    "cases": 10538,
+    "cases": 10543,
     "byKind": {
       "INVENTORY_INTEGRITY": 438,
       "ACCESSIBILITY": 22,
       "E2E": 929,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 343,
-      "UNIT_OR_API": 7738,
+      "UNIT_OR_API": 7743,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -22126,7 +22126,8 @@
         "http repository — reading",
         "http repository — headers",
         "http repository — writing",
-        "http repository — errors"
+        "http repository — errors",
+        "request() — actions, downloads and public calls"
       ],
       "cases": [
         "GETs the documented path for the collection, and a namespaced one for CRM",
@@ -22140,10 +22141,21 @@
         "update PATCHes the url-encoded id path and sends the expected version",
         "delete DELETEs the id path and resolves undefined on 204",
         "maps the documented error envelope onto RepositoryError",
-        "refuses a malformed list payload as internal rather than wrapping it"
+        "refuses a malformed list payload as internal rather than wrapping it",
+        "sends a multipart body as it is, without claiming JSON",
+        "reads a download as bytes, and a CSV as text, with the accept the caller asked for",
+        "sends no token and no cookies on an anonymous call",
+        "words a refusal with no envelope by the caller's fallback, and keeps Retry-After",
+        "names an action by its path under the API"
       ],
-      "caseCount": 12,
-      "touches": [],
+      "caseCount": 17,
+      "touches": [
+        {
+          "method": null,
+          "path": "/jobs/J1/transition",
+          "norm": "jobs/J1/transition"
+        }
+      ],
       "touchesRoles": []
     },
     {
