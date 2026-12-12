@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var OS = window.SalisOS;
-  var $ = OS.$, $$ = OS.$$, esc = OS.esc, between = OS.between, reduced = OS.reduced;
+  var $ = OS.$, $$ = OS.$$, esc = OS.esc, reduced = OS.reduced;
 
   var pal = OS.palette();
   OS.onMood(function (p) { pal = p; });
@@ -195,8 +195,7 @@
     $('#subsystemCards').innerHTML = SUB.map(function (s, i) {
       return '<article class="panel card rise">' +
         '<i class="corner tl"></i><i class="corner br"></i>' +
-        '<div class="idx"><span>نظام فرعي ' + toAr(OS.pad(i + 1)) + '</span><b>' +
-          toAr(Math.round(between(96, 99.9) * 10) / 10) + '٪ يعمل</b></div>' +
+        '<div class="idx"><span>نظام فرعي ' + toAr(OS.pad(i + 1)) + '</span><b>يعمل اليوم</b></div>' +
         '<h3>' + s.name + '</h3>' +
         '<div class="then">' + s.then + '</div>' +
         '<p>' + s.blurb + '</p>' +

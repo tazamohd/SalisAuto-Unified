@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var OS = window.SalisOS;
-  var $ = OS.$, $$ = OS.$$, esc = OS.esc, between = OS.between, reduced = OS.reduced;
+  var $ = OS.$, $$ = OS.$$, esc = OS.esc, reduced = OS.reduced;
 
   /* name    — what it is called in 2030
      then    — the module that ships today, verbatim from the product
@@ -189,8 +189,7 @@
     $('#subsystemCards').innerHTML = SUB.map(function (s, i) {
       return '<article class="panel card rise">' +
         '<i class="corner tl"></i><i class="corner br"></i>' +
-        '<div class="idx"><span>SUBSYSTEM ' + OS.pad(i + 1) + '</span><b>' +
-          Math.round(between(96, 99.9) * 10) / 10 + '% UP</b></div>' +
+        '<div class="idx"><span>SUBSYSTEM ' + OS.pad(i + 1) + '</span><b>SHIPS TODAY</b></div>' +
         '<h3>' + s.name + '</h3>' +
         '<div class="then">' + s.then + '</div>' +
         '<p>' + s.blurb + '</p>' +
