@@ -23,99 +23,40 @@
  *  for `/invoices/:id/payments` needs the last path segment to be a registered
  *  endpoint name, and neither of these is).
  *
- *  So this module makes the call itself and needs the bearer token. It reads it
- *  from `getAccessToken`, the same source `repository.ts` attaches to every
- *  collection request, so a live transition now carries the caller's identity
- *  instead of returning a 401. `setWorkshopAccessTokenProvider` remains for the
- *  tests, which override the reader directly — so the request shape, the gating
- *  and the error mapping are proven without a session.
+ *  So each is named by its path and sent with `apiCall` (`data/api-call.ts`),
+ *  which goes through the same `request()` the collections use: the same
+ *  bearer token, the same cookie policy and the same error envelope, so a live
+ *  transition carries the caller's identity instead of returning a 401.
  */
-import { API_URL, RepositoryError, getAccessToken, isLive } from '@/data/repository'
+import { RepositoryError, isLive } from '@/data/repository'
+import { apiCall } from '@/data/api-call'
 import type { JobStage } from './stages'
 
-type TokenReader = () => string | null | undefined
-
-let readAccessToken: TokenReader = getAccessToken
-
-/** Supplies the bearer token to the calls that cannot go through the
- *  repository. See the module note. */
-export function setWorkshopAccessTokenProvider(read: TokenReader): void {
-  readAccessToken = read
-}
-
-interface ErrorBody {
-  error?: { code?: string; message?: string; field?: string; requestId?: string }
-}
-
-function errorFrom(body: unknown, status: number): RepositoryError {
-  const envelope = (body ?? {}) as ErrorBody
-  return new RepositoryError(
-    (envelope.error?.code as RepositoryError['code']) ?? 'internal',
-    envelope.error?.message ?? `Request failed with status ${status}.`,
-    { field: envelope.error?.field, status, requestId: envelope.error?.requestId }
-  )
-}
-
-function authHeaders(withBody: boolean): Headers {
-  const headers = new Headers(
-    withBody
-      ? { accept: 'application/json', 'content-type': 'application/json' }
-      : { accept: 'application/json' }
-  )
-  const token = readAccessToken()
-  if (token) headers.set('authorization', `Bearer ${token}`)
-  return headers
-}
-
-async function post<TResult>(path: string, body: unknown): Promise<TResult> {
+function post<TResult>(path: string, body: unknown): Promise<TResult> {
   if (!isLive) {
-    throw new RepositoryError(
-      'unsupported',
-      'The fixture repository cannot change a job card. Set VITE_API_URL to run against the API.'
+    return Promise.reject(
+      new RepositoryError(
+        'unsupported',
+        'The fixture repository cannot change a job card. Set VITE_API_URL to run against the API.'
+      )
     )
   }
-  let response: Response
-  try {
-    response = await fetch(`${API_URL.replace(/\/$/, '')}/${path}`, {
-      method: 'POST',
-      headers: authHeaders(true),
-      body: JSON.stringify(body),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-
-  const text = await response.text()
-  const parsed: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) throw errorFrom(parsed, response.status)
-  return parsed as TResult
+  return apiCall<TResult>('POST', path, { body })
 }
 
 /** A read that is a sub-resource action, not a registered collection. The
  *  estimate lines live under `GET /estimates/:id/lines`, which the repository
  *  seam does not model — only whole collections. */
-async function get<TResult>(path: string): Promise<TResult> {
+function get<TResult>(path: string): Promise<TResult> {
   if (!isLive) {
-    throw new RepositoryError(
-      'unsupported',
-      'The fixture repository does not serve estimate line items. Set VITE_API_URL to run against the API.'
+    return Promise.reject(
+      new RepositoryError(
+        'unsupported',
+        'The fixture repository does not serve estimate line items. Set VITE_API_URL to run against the API.'
+      )
     )
   }
-  let response: Response
-  try {
-    response = await fetch(`${API_URL.replace(/\/$/, '')}/${path}`, {
-      method: 'GET',
-      headers: authHeaders(false),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-  const text = await response.text()
-  const parsed: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) throw errorFrom(parsed, response.status)
-  return parsed as TResult
+  return apiCall<TResult>('GET', path)
 }
 
 /** Moves a job card to the next stage.
@@ -359,28 +300,16 @@ export interface EstimateLineInput {
   partSku?: string
 }
 
-async function patch<TResult>(path: string, body: unknown): Promise<TResult> {
+function patch<TResult>(path: string, body: unknown): Promise<TResult> {
   if (!isLive) {
-    throw new RepositoryError(
-      'unsupported',
-      'The fixture repository cannot change an estimate. Set VITE_API_URL to run against the API.'
+    return Promise.reject(
+      new RepositoryError(
+        'unsupported',
+        'The fixture repository cannot change an estimate. Set VITE_API_URL to run against the API.'
+      )
     )
   }
-  let response: Response
-  try {
-    response = await fetch(`${API_URL.replace(/\/$/, '')}/${path}`, {
-      method: 'PATCH',
-      headers: authHeaders(true),
-      body: JSON.stringify(body),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-  const text = await response.text()
-  const parsed: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) throw errorFrom(parsed, response.status)
-  return parsed as TResult
+  return apiCall<TResult>('PATCH', path, { body })
 }
 
 /** Replaces an estimate's line items — `PATCH /estimates/:id`'s existing

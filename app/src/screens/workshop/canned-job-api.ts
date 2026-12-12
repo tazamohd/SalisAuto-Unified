@@ -12,7 +12,8 @@
  *  is already writable through — `useUpdate('estimates')` from
  *  `data/useCollection.ts` is the right tool for that, not a function here.
  */
-import { API_URL, RepositoryError, getAccessToken, isLive } from '@/data/repository'
+import { RepositoryError, isLive } from '@/data/repository'
+import { apiCall } from '@/data/api-call'
 import type { CannedJobRow } from '@/data/repository'
 
 export interface CannedJobLineInput {
@@ -43,41 +44,6 @@ export interface CannedJobInput {
   lines: CannedJobLineInput[]
 }
 
-interface ErrorBody {
-  error?: { code?: string; message?: string; field?: string; requestId?: string }
-}
-
-function errorFrom(body: unknown, status: number): RepositoryError {
-  const envelope = (body ?? {}) as ErrorBody
-  return new RepositoryError(
-    (envelope.error?.code as RepositoryError['code']) ?? 'internal',
-    envelope.error?.message ?? `Request failed with status ${status}.`,
-    { field: envelope.error?.field, status, requestId: envelope.error?.requestId }
-  )
-}
-
-function apiUrl(path: string): string {
-  return `${API_URL.replace(/\/$/, '')}/${path}`
-}
-
-function authHeaders(withBody: boolean): Headers {
-  const headers = new Headers(
-    withBody
-      ? { accept: 'application/json', 'content-type': 'application/json' }
-      : { accept: 'application/json' }
-  )
-  const token = getAccessToken()
-  if (token) headers.set('authorization', `Bearer ${token}`)
-  return headers
-}
-
-async function readJson<TResult>(response: Response): Promise<TResult> {
-  const text = await response.text()
-  const parsed: unknown = text ? JSON.parse(text) : null
-  if (!response.ok) throw errorFrom(parsed, response.status)
-  return parsed as TResult
-}
-
 function unsupportedError(action: string): RepositoryError {
   return new RepositoryError(
     'unsupported',
@@ -85,47 +51,19 @@ function unsupportedError(action: string): RepositoryError {
   )
 }
 
-async function post<TResult>(path: string, body: unknown): Promise<TResult> {
+function post<TResult>(path: string, body: unknown): Promise<TResult> {
   if (!isLive) return Promise.reject(unsupportedError('save a canned job'))
-  let response: Response
-  try {
-    response = await fetch(apiUrl(path), {
-      method: 'POST',
-      headers: authHeaders(true),
-      body: JSON.stringify(body),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-  return readJson<TResult>(response)
+  return apiCall<TResult>('POST', path, { body })
 }
 
-async function patch<TResult>(path: string, body: unknown): Promise<TResult> {
+function patch<TResult>(path: string, body: unknown): Promise<TResult> {
   if (!isLive) return Promise.reject(unsupportedError('save a canned job'))
-  let response: Response
-  try {
-    response = await fetch(apiUrl(path), {
-      method: 'PATCH',
-      headers: authHeaders(true),
-      body: JSON.stringify(body),
-      credentials: 'include',
-    })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-  return readJson<TResult>(response)
+  return apiCall<TResult>('PATCH', path, { body })
 }
 
-async function get<TResult>(path: string): Promise<TResult> {
+function get<TResult>(path: string): Promise<TResult> {
   if (!isLive) return Promise.reject(unsupportedError('load a canned job'))
-  let response: Response
-  try {
-    response = await fetch(apiUrl(path), { method: 'GET', headers: authHeaders(false), credentials: 'include' })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-  return readJson<TResult>(response)
+  return apiCall<TResult>('GET', path)
 }
 
 /** `POST /canned-jobs`. Gated on `estimates:c` server-side — whoever can
