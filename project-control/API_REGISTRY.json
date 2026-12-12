@@ -19936,6 +19936,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "erasure-request.CustomerErasureRequestCreate",
         "erasure-request.customerErasureRequestCreate"
       ],
       "capability": "CAP-CUSTOMERAPP",
@@ -20466,7 +20467,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
-        "pdpl.DATA_SUBJECT_REQUEST_OPEN_STATUSES",
+        "pdpl.DataSubjectRequestCreate",
         "pdpl.DataSubjectRequestRow",
         "pdpl.DataSubjectRequestStatus",
         "pdpl.dataSubjectRequestCreate"
@@ -44785,6 +44786,7 @@
       "validates": true,
       "contracts": [
         "pdpl.CONSENT_TEXT_VERSION",
+        "pdpl.ConsentRecordCreate",
         "pdpl.ConsentRegisterRow",
         "pdpl.consentRecordCreate"
       ],
@@ -44891,6 +44893,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "pdpl.DataSubjectRequestAdvance",
         "pdpl.DataSubjectRequestRow",
         "pdpl.DataSubjectRequestStatus",
         "pdpl.dataSubjectRequestAdvance"
@@ -44959,6 +44962,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "pdpl.PdplSettingsPatch",
         "pdpl.PdplSettingsView",
         "pdpl.pdplSettingsPatch"
       ],
