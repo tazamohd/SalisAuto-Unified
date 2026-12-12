@@ -48708,9 +48708,11 @@
       "transactional": true,
       "validates": true,
       "contracts": [
+        "approval.ApprovalLinkSign",
         "approval.approvalLinkSign",
         "approval.signatureShape",
         "approval.signatureSvgPath",
+        "estimate.EstimateRow",
         "estimate.estimateStatus"
       ],
       "capability": "CAP-PLATFORM",
