@@ -65480,6 +65480,7 @@
         "quality-control.QC_SUMMARY_DEFAULT_LIMIT",
         "quality-control.QcCheck",
         "quality-control.QcSummary",
+        "quality-control.QcSummaryQuery",
         "quality-control.qcPercent",
         "quality-control.qcSummaryQuery"
       ],
