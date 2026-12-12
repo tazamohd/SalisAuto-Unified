@@ -147,7 +147,7 @@ const withParents = (body: Record<string, unknown>) => {
  *  each create takes the next course of the published pool. */
 const courseFor = (n: number) => PARENT_IDS.__COURSE_POOL__.split(',')[n % 12]
 
-/** Columns under a per-org unique index (schema.ts) — a bulk update writing
+/** Columns under a per-org unique index (src/db/schema/) — a bulk update writing
  *  one salted value to two rows would self-collide, so patches never carry
  *  them. */
 const UNIQUE_FIELDS = new Set([

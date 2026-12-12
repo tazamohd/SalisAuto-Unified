@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-12-08
+**Sources as of:** 2026-12-12
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -184,7 +184,7 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/17_API_INTEGRATION/endpoints/portalsupplier.md` | 826 |
 | `docs/17_API_INTEGRATION/endpoints/superadmin.md` | 923 |
 | `docs/32_METRICS_KPI_REPORTING/README.md` | 1190 |
-| `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 1017 |
+| `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 1015 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/DECISION_AUTHORITY.md` | 836 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/GOVERNANCE_MODEL.md` | 805 |
 | `docs/project-management/pmp/New folder/00_GOVERNANCE/SUCCESS_CRITERIA.md` | 1100 |

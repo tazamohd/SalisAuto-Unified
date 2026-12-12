@@ -29,7 +29,13 @@ const registry = (fs.readdirSync(path.join(REPO, 'server/src/registry'), { recur
   .sort()
   .map((name) => read(`server/src/registry/${name}`))
   .join('\n')
-const schema = read('server/src/db/schema.ts')
+/** The Drizzle schema, one file per domain under `server/src/db/schema/`. */
+const schema = fs
+  .readdirSync(path.join(REPO, 'server/src/db/schema'))
+  .filter((name) => name.endsWith('.ts'))
+  .sort()
+  .map((name) => read(`server/src/db/schema/${name}`))
+  .join('\n')
 const sod = read('server/src/security/sod.ts')
 const appTs = read('server/src/app.ts')
 const movementContract = read('packages/contract/src/entities/part.ts')

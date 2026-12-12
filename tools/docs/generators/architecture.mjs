@@ -237,7 +237,7 @@ export function generateArchitecture(model) {
   write(
     join(P.docs, '18_DATABASE', 'DATABASE_DESIGN.md'),
     [
-      banner('architecture.mjs', ['server/src/db/schema.ts', 'server/drizzle/*.sql']),
+      banner('architecture.mjs', ['server/src/db/schema/', 'server/drizzle/*.sql']),
       '# Database design',
       '',
       `**Status:** GENERATED · **Sources as of:** ${model.generatedAt}`,

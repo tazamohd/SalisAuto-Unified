@@ -189,7 +189,7 @@ export function generateDesign(model) {
   write(
     join(dir, 'MONEY_AND_RULES_DESIGN.md'),
     [
-      banner('design.mjs', ['packages/contract/src/rules/*.ts', 'server/src/db/schema.ts']),
+      banner('design.mjs', ['packages/contract/src/rules/*.ts', 'server/src/db/schema/']),
       '# Money and business-rule design',
       '',
       `**Status:** GENERATED · **Sources as of:** ${model.generatedAt}`,

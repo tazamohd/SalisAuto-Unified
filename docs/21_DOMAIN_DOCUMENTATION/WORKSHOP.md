@@ -624,7 +624,7 @@ stateDiagram-v2
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/ai.ts`, `server/src/routes/appointment-reminders.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/appointment-series.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |

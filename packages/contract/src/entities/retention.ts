@@ -120,7 +120,7 @@ export interface DataClass {
 
 /** The taxonomy itself.
  *
- *  Every `tables` entry is a real table in `server/src/db/schema.ts`, and
+ *  Every `tables` entry is a real table in `server/src/db/schema/`, and
  *  `tests/retention.test.ts` asserts that — a class naming a table that does
  *  not exist would be a policy an administrator could set and the job could
  *  never honour. */

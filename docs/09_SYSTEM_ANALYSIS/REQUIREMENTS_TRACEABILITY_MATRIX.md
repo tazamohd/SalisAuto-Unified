@@ -5,14 +5,14 @@
        - server/src/registry.ts + server/src/routes/*.ts (functional behaviour)
        - packages/contract/src/rules/*.ts (business rules)
        - packages/contract/src/rbac.ts (security requirements)
-       - server/src/db/schema.ts (data requirements)
+       - server/src/db/schema/ (data requirements)
        - server/drizzle/*.sql (isolation requirements)
        - project-control/MASTER_REGISTRY.json (interface requirements)
 -->
 
 # Requirements traceability matrix
 
-**Status:** GENERATED · **Sources as of:** 2026-12-08
+**Status:** GENERATED · **Sources as of:** 2026-12-12
 
 ## The chain
 

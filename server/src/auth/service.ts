@@ -2921,7 +2921,7 @@ export function createAuthService(deps: AuthDeps) {
       /* The operator's own row and the target's, both under the operator's
        * platform scope — the one scope that can read across tenants at all.
        * The operator's address and name are snapshotted onto the record (see
-       * the column's note in `schema.ts`): the banner is rendered by the
+       * the column's note in `db/schema/auth.ts`): the banner is rendered by the
        * subject's session, which cannot read an operator in another org. */
       const id = impersonations.newImpersonationId()
       const familyId = newFamilyId()

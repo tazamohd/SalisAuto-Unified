@@ -12,7 +12,7 @@
 
 # Domain — Reporting and analytics
 
-**Status:** GENERATED · **Capability:** CAP-REPORTING · **Sources as of:** 2026-11-19
+**Status:** GENERATED · **Capability:** CAP-REPORTING · **Sources as of:** 2026-12-12
 
 ## Purpose and scope
 
@@ -91,7 +91,7 @@ _No lifecycle in the contract belongs to this domain._
 
 | Fact | Source |
 | --- | --- |
-| Entities and columns | `server/src/db/schema.ts` |
+| Entities and columns | `server/src/db/schema/` |
 | Endpoints and guards | `server/src/routes/bi-reports.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |

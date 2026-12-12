@@ -5,14 +5,14 @@
        - server/src/registry.ts + server/src/routes/*.ts (functional behaviour)
        - packages/contract/src/rules/*.ts (business rules)
        - packages/contract/src/rbac.ts (security requirements)
-       - server/src/db/schema.ts (data requirements)
+       - server/src/db/schema/ (data requirements)
        - server/drizzle/*.sql (isolation requirements)
        - project-control/MASTER_REGISTRY.json (interface requirements)
 -->
 
 # Documentation traceability report
 
-**Status:** GENERATED · **Sources as of:** 2026-12-08
+**Status:** GENERATED · **Sources as of:** 2026-12-12
 
 Whether the traceability chain actually resolves, measured rather than asserted. The chain itself and the full matrix are in [the requirements traceability matrix](../09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md); this is the summary a reader needs before deciding how much to trust the set.
 

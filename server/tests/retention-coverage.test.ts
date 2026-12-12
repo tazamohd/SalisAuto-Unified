@@ -276,7 +276,7 @@ describe('the taxonomy covers the tables that hold a customer’s details', () =
      * `tax_invoice`'s reason, and the ZATCA hash chain it names. */
     const exemptByLaw = new Set(['invoices', 'credit_notes', 'debit_notes', 'receipts'])
     /* `*_ns_retired` are tombstones left by `drizzle/0064_retire_ns_overlap.sql`:
-     * renamed out of the way, modelled by nothing in `schema.ts`, written by no
+     * renamed out of the way, modelled by nothing in `src/db/schema/`, written by no
      * code. They are excused from coverage only on the condition below. */
     const retired = (t: string) => t.endsWith('_ns_retired')
 

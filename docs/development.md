@@ -91,7 +91,7 @@ Without this variable, the frontend uses the `mockRepository` (in-memory fixture
 
 ### Adding a New API Endpoint (Collection)
 
-1. **Define the Drizzle table** in `server/src/db/schema.ts`. Include a `pk` serial column (never exposed to API) and all contract columns.
+1. **Define the Drizzle table** in the matching domain file under `server/src/db/schema/`. Include a `pk` serial column (never exposed to API) and all contract columns.
 
 2. **Generate and run migration:**
    ```bash
