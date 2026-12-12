@@ -58,14 +58,24 @@ BEGIN
   END IF;
 END $$;
 
-/* Hold what 0173 enforced, except what a rejection should have released. The
- * platform scope is set so RLS lets the update see every tenant's row. */
+/* Hold what 0173 enforced, except what a rejection should have released. A
+ * rejected registration whose legal registration is verified still holds: that
+ * number is the exclusive one, and 0173 already kept it unique. The platform
+ * scope is set so RLS lets the update see every tenant's row. */
 SELECT set_config('app.scope', 'platform', true);
-UPDATE "garage_applications"
+UPDATE "garage_applications" AS ga
    SET "cr_number_hold" = true
- WHERE "deleted_at" IS NULL
-   AND "cr_number" IS NOT NULL
-   AND "status" <> 'rejected';
+ WHERE ga."deleted_at" IS NULL
+   AND ga."cr_number" IS NOT NULL
+   AND (
+     ga."status" <> 'rejected'
+     OR EXISTS (
+       SELECT 1 FROM "organization_verification_states" AS ovs
+        WHERE ovs."application_id" = ga."id"
+          AND ovs."state" = 'legal_registration'
+          AND ovs."status" = 'verified'
+     )
+   );
 
 DROP INDEX IF EXISTS "garage_applications_cr_number_key";
 CREATE UNIQUE INDEX IF NOT EXISTS "garage_applications_cr_number_hold_key"
