@@ -36051,6 +36051,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "workshop-floor.JobHoldRelease",
         "workshop-floor.jobHoldRelease"
       ],
       "capability": "CAP-WORKSHOP",
@@ -37106,6 +37107,7 @@
       "validates": true,
       "contracts": [
         "jobCard.JobStage",
+        "workshop-floor.JobHoldCreate",
         "workshop-floor.jobHoldCreate"
       ],
       "capability": "CAP-WORKSHOP",
@@ -50554,6 +50556,7 @@
         "workshop-floor.ReceptionQueueEntry",
         "workshop-floor.ReceptionQueueSource",
         "workshop-floor.ReceptionQueueStatus",
+        "workshop-floor.ReceptionWalkInCreate",
         "workshop-floor.receptionWalkInCreate"
       ],
       "capability": "CAP-WORKSHOP",
@@ -50593,6 +50596,7 @@
         "workshop-floor.ReceptionQueueEntry",
         "workshop-floor.ReceptionQueueSource",
         "workshop-floor.ReceptionQueueStatus",
+        "workshop-floor.ReceptionQueueTransition",
         "workshop-floor.canMoveQueueEntry",
         "workshop-floor.receptionQueueTransition"
       ],
@@ -62694,7 +62698,9 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "workshop-floor.WaitingRoomDisplay"
+      ],
       "capability": "CAP-WORKSHOP",
       "tests": []
     },
@@ -62728,6 +62734,7 @@
       "validates": true,
       "contracts": [
         "workshop-floor.WaitingRoomDisplay",
+        "workshop-floor.WaitingRoomDisplayCreate",
         "workshop-floor.waitingRoomDisplayCreate"
       ],
       "capability": "CAP-WORKSHOP",
@@ -62765,6 +62772,7 @@
       "validates": true,
       "contracts": [
         "workshop-floor.WaitingRoomDisplay",
+        "workshop-floor.WaitingRoomDisplayRevoke",
         "workshop-floor.waitingRoomDisplayRevoke"
       ],
       "capability": "CAP-WORKSHOP",
