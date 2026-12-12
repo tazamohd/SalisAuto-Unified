@@ -36894,6 +36894,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "jobCard.JobAssignmentAnswerBody",
         "jobCard.JobAssignmentStatus",
         "jobCard.jobAssignmentAnswerBody"
       ],
@@ -36928,6 +36929,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "jobCard.JobAssignmentRespondBody",
         "jobCard.JobAssignmentStatus",
         "jobCard.jobAssignmentRespondBody"
       ],
