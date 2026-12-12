@@ -37004,6 +37004,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "jobCard.JobCardRow",
         "jobCard.jobComebackBody"
       ],
       "capability": "CAP-WORKSHOP",
@@ -37038,6 +37039,7 @@
       "validates": true,
       "contracts": [
         "jobCard.ExpectedSource",
+        "jobCard.JobCardRow",
         "jobCard.expectedDurationAdvice"
       ],
       "capability": "CAP-WORKSHOP",
