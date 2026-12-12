@@ -23,7 +23,8 @@ import {
   ServerScopeNote,
 } from '@/screens/accounting/ReportControls'
 import { AccountingMenu, ACCOUNTING_DASHBOARD_ROUTE } from '@/screens/accounting/AccountingMenu'
-import { downloadCsv, inDateRange, rowDateIso, toCsv } from '@/screens/accounting/reporting'
+import { inDateRange, rowDateIso } from '@/screens/accounting/reporting'
+import { downloadCsv, toCsv } from '@/lib/csv'
 import {
   AccountSummary,
   groupByAccount,

@@ -10,7 +10,7 @@ import { API_URL, ENDPOINTS, getAccessToken, repository, type CollectionKey } fr
 import { MAX_PAGE_SIZE, RepositoryError, usePagedCollection } from '@/data/useCollection'
 import { cn } from '@/lib/cn'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { downloadCsv, parseCsv, toCsv } from '../accounting/reporting'
+import { downloadCsv, parseCsv, toCsv } from '@/lib/csv'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 
 /** Report export (ReportExport.dc.html, .Dark, .Mobile, .Mobile.Dark) — pick a

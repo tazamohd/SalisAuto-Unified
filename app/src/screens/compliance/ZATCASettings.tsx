@@ -15,7 +15,8 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { VAT_RATE_BPS } from '@/screens/finance/money'
-import { NoteLine, ORG_TAX_PROFILE_KEY, RecordedValue, TaxRow, percentOfBps } from './taxIdentity'
+import { ORG_TAX_PROFILE_KEY } from '@/data/query-keys'
+import { NoteLine, RecordedValue, TaxRow, percentOfBps } from './taxIdentity'
 
 /** ZATCA e-invoicing settings — read-only.
  *
