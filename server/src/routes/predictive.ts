@@ -28,53 +28,23 @@
  *
  *  **Isolation.** RLS scopes every read; an id from another tenant resolves to
  *  nothing and is a 404. Portal principals (`self`, `external`) are refused
- *  outright: these are the workshop's own planning views. */
-import { sql, type SQL } from 'drizzle-orm'
+ *  outright: these are the workshop's own planning views.
+ *
+ *  The rules live in `modules/predictive/predictive.service.ts` and the
+ *  queries in `predictive.repository.ts`; this file is HTTP only. */
 import type { FastifyInstance, FastifyRequest } from 'fastify'
-import { ORG_DECISIONS, fieldHidden, type OrgDecisionKey, type OrgDecisionValue } from '@salis/contract'
-import {
-  marginBps,
-  marginSuggestion,
-} from '@salis/contract/rules'
-import { withTenant, type Principal, type Tx } from '../db/tenant'
+import { fieldHidden } from '@salis/contract'
+import { withTenant, type Principal } from '../db/tenant'
 import { badRequest, forbidden, notFound } from '../http/errors'
 import { principalOf } from '../http/context'
 import { hasPermission, requirePermission } from '../security/permissions'
-import { readOrgDecision } from '../services/org-decisions'
+import * as predictive from '../modules/predictive/predictive.service'
 import type { RouteDeps } from './collections'
-
-async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
-  return (await tx.execute(query)) as unknown as T[]
-}
-
-function num(value: number | string | null | undefined): number {
-  if (value == null) return 0
-  return typeof value === 'number' ? value : Number(value)
-}
-
-function iso(value: Date | string | null | undefined): string | null {
-  if (value == null) return null
-  return new Date(value).toISOString()
-}
-
-
 
 function requireStaff(principal: Principal): void {
   if (principal.scope === 'external' || principal.scope === 'self') {
     throw forbidden('This view is for workshop staff.')
   }
-}
-
-interface SettingEcho<K extends OrgDecisionKey> {
-  key: K
-  decision: string
-  configured: boolean
-  value: OrgDecisionValue<K> | null
-}
-
-async function setting<K extends OrgDecisionKey>(tx: Tx, orgId: string, key: K): Promise<SettingEcho<K>> {
-  const value = await readOrgDecision(tx, orgId, key)
-  return { key, decision: ORG_DECISIONS[key].decision, configured: value !== null, value }
 }
 
 function paging(request: FastifyRequest, fallback = 50): { page: number; pageSize: number; q: string } {
@@ -89,22 +59,7 @@ function paging(request: FastifyRequest, fallback = 50): { page: number; pageSiz
   return { page, pageSize, q }
 }
 
-function pageOf<T>(all: readonly T[], page: number, pageSize: number) {
-  const total = all.length
-  return {
-    page: { page, pageSize, total, totalPages: Math.max(1, Math.ceil(total / pageSize)) },
-    rows: all.slice((page - 1) * pageSize, page * pageSize),
-  }
-}
-
 const ULID_OR_CODE = /^[0-9A-Za-z-]{1,32}$/
-
-
-/* ─────────────────────────────────────────────── shared: invoice baskets */
-
-
-
-
 
 export function registerPredictiveRoutes(app: FastifyInstance, deps: RouteDeps): void {
   /* ═════════════════════════════════════════════════ pricing & margins */
@@ -119,91 +74,11 @@ export function registerPredictiveRoutes(app: FastifyInstance, deps: RouteDeps):
     if (position && !['below', 'within', 'above'].includes(position)) {
       throw badRequest('"position" must be below, within or above.', 'position')
     }
+    const mayChangePrice = hasPermission(principal, 'inventory', 'e')
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const min = await setting(tx, principal.orgId, 'pricing.targetMarginMinBps')
-      const max = await setting(tx, principal.orgId, 'pricing.targetMarginMaxBps')
-      const invertedBand = min.value !== null && max.value !== null && min.value > max.value
-      const bandConfigured = min.configured && max.configured && !invertedBand
-
-      const parts = await rows<{
-        id: string
-        sku: string
-        name: string
-        price_halalas: string | number
-        cost_halalas: string | number | null
-        version: number
-        lines: string | number
-        qty: string | number | null
-        min_price: string | number | null
-        max_price: string | number | null
-        last_price: string | number | null
-        last_at: Date | string | null
-      }>(
-        tx,
-        sql`select p.id, p.sku, p.name, p.price_halalas, p.cost_halalas, p.version,
-                   coalesce(h.lines, 0) as lines, h.qty, h.min_price, h.max_price, h.last_price, h.last_at
-              from parts p
-              left join lateral (
-                select count(*) as lines, sum(l.qty) as qty,
-                       min(l.unit_price_halalas) as min_price, max(l.unit_price_halalas) as max_price,
-                       (array_agg(l.unit_price_halalas order by coalesce(i.issued_at, i.created_at) desc, l.id desc))[1] as last_price,
-                       max(coalesce(i.issued_at, i.created_at)) as last_at
-                  from invoice_lines l
-                  join invoices i on i.id = l.invoice_id and i.deleted_at is null
-                                 and i.status not in ('draft','cancelled')
-                 where l.deleted_at is null and l.kind = 'part' and l.part_sku = p.sku
-              ) h on true
-             where p.deleted_at is null
-             order by p.name, p.sku`,
-      )
-      const all = parts.map((p) => {
-        const price = num(p.price_halalas)
-        const cost = costVisible && p.cost_halalas !== null ? num(p.cost_halalas) : null
-        const suggestion =
-          bandConfigured && cost !== null
-            ? marginSuggestion({ priceHalalas: price, costHalalas: cost, minBps: min.value as number, maxBps: max.value as number })
-            : null
-        return {
-          _id: p.id,
-          sku: p.sku,
-          name: p.name,
-          version: num(p.version),
-          priceHalalas: price,
-          costHalalas: cost,
-          marginBps: cost === null ? null : marginBps(price, cost),
-          invoiced: {
-            lines: num(p.lines),
-            qty: p.qty === null ? 0 : Math.round(num(p.qty) * 100) / 100,
-            minUnitPriceHalalas: p.min_price === null ? null : num(p.min_price),
-            maxUnitPriceHalalas: p.max_price === null ? null : num(p.max_price),
-            lastUnitPriceHalalas: p.last_price === null ? null : num(p.last_price),
-            lastInvoicedAt: iso(p.last_at),
-          },
-          position: suggestion?.position ?? null,
-          suggestedPriceHalalas: suggestion?.suggestedPriceHalalas ?? null,
-        }
-      })
-      let filtered = q ? all.filter((p) => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)) : all
-      if (position) filtered = filtered.filter((p) => p.position === position)
-      return {
-        method: 'Gross margin on the sell price, (price − cost) / price, against the configured target band. Suggestions are never applied automatically.',
-        costVisible,
-        bandConfigured,
-        invertedBand,
-        settings: { min, max },
-        summary: {
-          parts: all.length,
-          costRecorded: costVisible ? all.filter((p) => p.costHalalas !== null).length : null,
-          invoicedParts: all.filter((p) => p.invoiced.lines > 0).length,
-          below: bandConfigured && costVisible ? all.filter((p) => p.position === 'below').length : null,
-          within: bandConfigured && costVisible ? all.filter((p) => p.position === 'within').length : null,
-          above: bandConfigured && costVisible ? all.filter((p) => p.position === 'above').length : null,
-        },
-        mayChangePrice: hasPermission(principal, 'inventory', 'e'),
-        ...pageOf(filtered, page, pageSize),
-      }
-    })
+    return withTenant(deps.db, principal, (tx) =>
+      predictive.pricing(tx, principal, { costVisible, mayChangePrice, q, position, page, pageSize }),
+    )
   })
 
   app.get('/predictive/pricing/:partId/history', async (request) => {
@@ -214,42 +89,6 @@ export function registerPredictiveRoutes(app: FastifyInstance, deps: RouteDeps):
     const { partId } = request.params as { partId: string }
     if (!ULID_OR_CODE.test(partId)) throw notFound('Part')
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const [part] = await rows<{ id: string; sku: string; name: string; price_halalas: string | number }>(
-        tx,
-        sql`select id, sku, name, price_halalas from parts where deleted_at is null and id = ${partId} limit 1`,
-      )
-      if (!part) throw notFound('Part')
-      const lines = await rows<{
-        code: string
-        status: string
-        at: Date | string
-        qty: number
-        unit_price_halalas: string | number
-        total: string | number
-      }>(
-        tx,
-        sql`select i.code, i.status, coalesce(i.issued_at, i.created_at) as at, l.qty, l.unit_price_halalas,
-                   count(*) over () as total
-              from invoice_lines l
-              join invoices i on i.id = l.invoice_id and i.deleted_at is null
-                             and i.status not in ('draft','cancelled')
-             where l.deleted_at is null and l.kind = 'part' and l.part_sku = ${part.sku}
-             order by coalesce(i.issued_at, i.created_at) desc, l.id desc
-             limit 200`,
-      )
-      return {
-        part: { _id: part.id, sku: part.sku, name: part.name, priceHalalas: num(part.price_halalas) },
-        invoicesVisible,
-        total: num(lines[0]?.total),
-        history: lines.map((l) => ({
-          invoiceCode: invoicesVisible ? l.code : null,
-          status: l.status,
-          at: iso(l.at),
-          qty: num(l.qty),
-          unitPriceHalalas: num(l.unit_price_halalas),
-        })),
-      }
-    })
+    return withTenant(deps.db, principal, (tx) => predictive.priceHistory(tx, partId, invoicesVisible))
   })
 }
