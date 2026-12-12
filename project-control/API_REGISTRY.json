@@ -29764,6 +29764,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [
+        "fuel-log.FuelLogCreate",
         "fuel-log.fuelLogCreate",
         "fuel-log.fuelTotalHalalas",
         "fuel-log.toLitresMilli",
