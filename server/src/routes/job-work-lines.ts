@@ -14,47 +14,29 @@
  *  the technician role does not hold `invoices:v`. Under a technician's scope,
  *  RLS (`job_cards.r_own`, and 0143's `r_own`) limits all of it to their own
  *  cards; another card reads as not found.
+ *
+ *  The rules live in `modules/job-work-lines/job-work-lines.service.ts` and the
+ *  writes in its repository; the job card is read through the workshop
+ *  module's `loadJob`. This file parses and checks the grant.
  */
-import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
-import { ulid } from 'ulid'
 import { jobWorkLineDone } from '@salis/contract'
-import { writeAudit } from '../audit/audit'
-import { jobCards, jobLineProgress } from '../db/schema'
-import { withTenant, type Tx } from '../db/tenant'
-import { badRequest, notFound, ruleViolated } from '../http/errors'
+import { withTenant } from '../db/tenant'
+import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import type { RouteDeps } from './collections'
-import { approvedWorkLines } from '../modules/stage-gates/stage-gates.service'
-
-/** The job card by ULID or code, under the caller's RLS. Local rather than
- *  `workshop.ts`'s `loadJob`: it was kept apart when the stage gates imported
- *  this file and `workshop.ts` imported the stage gates, and stays so. */
-async function loadJob(tx: Tx, ref: string, options: { forUpdate?: boolean } = {}) {
-  const base = tx
-    .select()
-    .from(jobCards)
-    .where(and(isNull(jobCards.deletedAt), sql`(${jobCards.id} = ${ref} or ${jobCards.code} = ${ref})`))
-    .limit(1)
-  const [row] = options.forUpdate ? await base.for('update') : await base
-  if (!row) throw notFound('Job card')
-  return row
-}
+import * as jobWorkLines from '../modules/job-work-lines/job-work-lines.service'
 
 export function registerJobWorkLineRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.get('/jobs/:id/work-lines', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'jobcards', 'v')
     const { id } = request.params as { id: string }
-    return withTenant(deps.db, principal, async (tx) => {
-      const job = await loadJob(tx, id)
-      return { jobCardId: job.id, stage: job.stage, rows: await approvedWorkLines(tx, job.id) }
-    })
+    return withTenant(deps.db, principal, (tx) => jobWorkLines.workLinesOnCard(tx, id))
   })
 
-  /** Marks or unmarks one line, only while the card is at repair: before it
-   *  the work has not started, after it quality control owns the car. */
+  /** Marks or unmarks one line (the rule is the service's `setWorkLineDone`). */
   async function setDone(request: FastifyRequest, done: boolean) {
     const principal = principalOf(request)
     requirePermission(principal, 'jobcards', 'e')
@@ -62,62 +44,9 @@ export function registerJobWorkLineRoutes(app: FastifyInstance, deps: RouteDeps)
     const body = jobWorkLineDone.safeParse(request.body ?? {})
     if (!body.success) throw badRequest(body.error.issues[0]?.message ?? 'Invalid note.', 'note')
 
-    return withTenant(deps.db, principal, async (tx) => {
-      const job = await loadJob(tx, id, { forUpdate: true })
-      if (job.stage !== 'repair') {
-        throw ruleViolated(`Job card ${job.code} is at ${job.stage}; lines are marked done during repair.`, 'stage')
-      }
-      const line = (await approvedWorkLines(tx, job.id)).find((row) => row.lineId === lineId)
-      if (!line) throw notFound('Approved line on this job card')
-
-      if (done && !line.done) {
-        const row = {
-          id: ulid(),
-          orgId: principal.orgId,
-          branchId: job.branchId,
-          jobCardId: job.id,
-          estimateLineId: line.lineId,
-          doneBy: principal.userId,
-          note: body.data.note ?? null,
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        }
-        await tx.insert(jobLineProgress).values(row)
-        await writeAudit(tx, {
-          actor: principal,
-          action: 'create',
-          entity: 'job_line_progress',
-          entityId: row.id,
-          after: { jobCardId: job.id, estimateLineId: line.lineId, note: row.note },
-          ...metaOf(request),
-        })
-      } else if (!done && line.done) {
-        const [undone] = await tx
-          .update(jobLineProgress)
-          .set({ deletedAt: new Date(), updatedBy: principal.userId })
-          .where(
-            and(
-              eq(jobLineProgress.estimateLineId, line.lineId),
-              eq(jobLineProgress.jobCardId, job.id),
-              isNull(jobLineProgress.deletedAt),
-            ),
-          )
-          .returning({ id: jobLineProgress.id })
-        if (undone) {
-          await writeAudit(tx, {
-            actor: principal,
-            action: 'delete',
-            entity: 'job_line_progress',
-            entityId: undone.id,
-            before: { jobCardId: job.id, estimateLineId: line.lineId, doneAt: line.doneAt, doneBy: line.doneBy },
-            ...metaOf(request),
-          })
-        }
-      }
-      /* Idempotent either way: marking a done line done, or an open line
-       * undone, changes nothing and answers with the current state. */
-      return { jobCardId: job.id, stage: job.stage, rows: await approvedWorkLines(tx, job.id) }
-    })
+    return withTenant(deps.db, principal, (tx) =>
+      jobWorkLines.setWorkLineDone(tx, principal, id, lineId, done, body.data.note, metaOf(request)),
+    )
   }
 
   app.post('/jobs/:id/work-lines/:lineId/done', (request) => setDone(request, true))
