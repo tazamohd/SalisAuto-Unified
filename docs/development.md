@@ -30,14 +30,14 @@ npm install
 npm run dev
 ```
 
-The Fastify server starts at `http://localhost:4000` using `tsx watch` for auto-reload on changes.
+The Fastify server starts at `http://localhost:3001` (its default `PORT`, `server/src/env.ts`) using `tsx watch` for auto-reload on changes.
 
 ### Connecting Frontend to Backend
 
 Set the environment variable before starting the frontend:
 
 ```bash
-VITE_API_BASE_URL=http://localhost:4000 npm run dev
+VITE_API_URL=http://localhost:3001/api/v1 npm run dev
 ```
 
 Without this variable, the frontend uses the `mockRepository` (in-memory fixture data from the design bundle). With it, the `RepositoryProvider` dynamically imports the HTTP client and switches to `httpRepository`.

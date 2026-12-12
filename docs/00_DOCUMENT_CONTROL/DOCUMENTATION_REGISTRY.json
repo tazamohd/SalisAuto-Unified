@@ -4028,7 +4028,7 @@
     {
       "path": "api.md",
       "section": "(root)",
-      "bytes": 14171,
+      "bytes": 14232,
       "lines": 370,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4270,7 +4270,7 @@
     {
       "path": "developer/onboarding-guide.md",
       "section": "developer",
-      "bytes": 12101,
+      "bytes": 12103,
       "lines": 287,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4292,7 +4292,7 @@
     {
       "path": "development.md",
       "section": "(root)",
-      "bytes": 9792,
+      "bytes": 9836,
       "lines": 302,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
