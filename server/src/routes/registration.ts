@@ -919,7 +919,15 @@ export function registerRegistrationRoutes(app: FastifyInstance, deps: Registrat
        * that is exclusive. Reopening a rejection earns it back only under
        * `first_claim`, where a submission holds; a collision refuses the
        * decision with the operator's message and rolls the whole thing back. */
-      if (state === 'platform_approval' && decision.status === 'rejected') {
+      const legalNow = loaded.states.find((row) => row.state === 'legal_registration')
+      if (
+        state === 'platform_approval' &&
+        decision.status === 'rejected' &&
+        legalNow?.status !== 'verified'
+      ) {
+        /* A verified number stays held: rejecting the platform approval does
+         * not undo the legal verification, and releasing here would let a
+         * second registration verify the same number. */
         await tx
           .update(garageApplications)
           .set({ crNumberHold: false, updatedAt: now })

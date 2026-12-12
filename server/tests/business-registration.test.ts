@@ -772,6 +772,17 @@ describe('who holds a commercial registration number', () => {
       expect(owned.statusCode, owned.body).toBe(201)
     })
 
+    it('keeps a verified number held when the platform approval is later rejected', async () => {
+      await clearRegistrations()
+      const holder = (await second({ crNumber: '8080808080' })).json().registration.id as string
+      expect((await decide(holder, 'legal_registration', { status: 'verified', reason: 'certificate seen' })).statusCode).toBe(200)
+      expect((await decide(holder, 'platform_approval', { status: 'rejected', reason: 'licence paperwork incomplete' })).statusCode).toBe(200)
+
+      /* Still the verified holder: the same number is not free for another
+       * business to submit, let alone verify. */
+      expect((await first({ crNumber: '8080808080' })).statusCode).toBe(409)
+    })
+
     it('lets an operator release a squatted number, with a reason, and records it', async () => {
       await clearRegistrations()
       const squatter = (await second({ crNumber: '7070707070' })).json().registration.id as string
