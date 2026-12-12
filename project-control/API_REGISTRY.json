@@ -40560,10 +40560,6 @@
         },
         {
           "kind": "tenant-scoped"
-        },
-        {
-          "kind": "local-guard-helper",
-          "helper": "assertOwnBranch"
         }
       ],
       "requiresApproval": false,
