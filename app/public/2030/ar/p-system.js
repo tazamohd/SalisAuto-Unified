@@ -8,6 +8,9 @@
   var OS = window.SalisOS;
   var $ = OS.$, $$ = OS.$$, esc = OS.esc, between = OS.between, reduced = OS.reduced;
 
+  var pal = OS.palette();
+  OS.onMood(function (p) { pal = p; });
+
   /* تحويل الأرقام الغربية إلى أرقام عربية شرقية للعرض */
   function toAr(n) {
     return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; });
@@ -147,7 +150,8 @@
 
     svg.innerHTML = parts.join('');
 
-    var chosen = -1;
+    var chosen = -1, detail = $('#constelDetail');
+    function announce(on) { if (detail) detail.setAttribute('aria-live', on ? 'polite' : 'off'); }
     function select(i) {
       if (i === chosen) return;
       chosen = i;
@@ -167,10 +171,10 @@
 
     $$('.node-hit', svg).forEach(function (g) {
       var i = parseInt(g.getAttribute('data-i'), 10);
-      g.addEventListener('click', function () { auto = false; select(i); });
+      g.addEventListener('click', function () { auto = false; announce(true); select(i); });
       g.addEventListener('mouseenter', function () { if (auto) select(i); });
       g.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); auto = false; select(i); }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); auto = false; announce(true); select(i); }
       });
     });
 
@@ -179,6 +183,7 @@
     if (auto) {
       window.setInterval(function () {
         if (!auto) return;
+        announce(false);
         k = (k + 1) % SUB.length;
         select(k);
       }, 5200);
@@ -202,7 +207,7 @@
 
   function roles() {
     $('#roleList').innerHTML = ROLES.map(function (r) {
-      return '<div class="role"><div><h4>' + r[0] + '</h4><p>' + r[2] + '</p></div>' +
+      return '<div class="role"><div><h3 class="lvl4">' + r[0] + '</h3><p>' + r[2] + '</p></div>' +
              '<div class="where">' + r[1] + '</div></div>';
     }).join('');
   }

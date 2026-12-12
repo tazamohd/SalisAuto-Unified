@@ -16,7 +16,7 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var isAr = document.documentElement.lang === 'ar';
   // Arabic pages live one folder deeper (/2030/ar/), so shared assets sit one more level up.
-  var LOGO = (isAr ? '../../' : '../') + 'assets/logo-blue-orange.png';
+  var LOGO = (isAr ? '../' : '') + 'assets/logo-blue-orange.png';
   var $  = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -71,6 +71,17 @@
   var isReal = function () { return document.body.hasAttribute('data-real'); };
 
   /* ── Chrome ──────────────────────────────────────────────────────── */
+  function wireMenu() {
+    var btn = $('#menuBtn'), panel = $('#menuPanel');
+    if (!btn || !panel || btn.getAttribute('data-wired')) return;
+    btn.setAttribute('data-wired', '1');
+    btn.addEventListener('click', function () {
+      var open = panel.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.textContent = open ? (isAr ? 'إغلاق' : 'Close') : (isAr ? 'القائمة' : 'Menu');
+    });
+  }
+
   function injectChrome() {
     var here = currentFile();
     var navHere = navFile();
@@ -116,12 +127,7 @@
     panel.innerHTML = menuHtml;
     body.appendChild(panel);
 
-    var btn = $('#menuBtn', top);
-    btn.addEventListener('click', function () {
-      var open = panel.classList.toggle('open');
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      btn.textContent = open ? (isAr ? 'إغلاق' : 'Close') : (isAr ? 'القائمة' : 'Menu');
-    });
+    wireMenu();
 
     /* The rail reads the page rather than being told about it. */
     var secs = $$('main > section[id][data-label]');
@@ -131,7 +137,8 @@
       railEl.id = 'rail';
       railEl.setAttribute('aria-label', 'Section navigation');
       railEl.innerHTML = secs.map(function (s) {
-        return '<a href="#' + s.id + '" data-label="' + esc(s.getAttribute('data-label')) + '"></a>';
+        return '<a href="#' + s.id + '" data-label="' + esc(s.getAttribute('data-label')) +
+               '" aria-label="' + esc(s.getAttribute('data-label')) + '"></a>';
       }).join('');
       body.appendChild(railEl);
     }
@@ -338,7 +345,10 @@
     var now = new Date();
     var clock = $('#hudClock'), lat = $('#hudLat');
     if (clock) {
-      clock.textContent = '2030·' + pad(now.getMonth() + 1) + '·' + pad(now.getDate()) + ' ' +
+      /* The study is set on Tuesday 12 March 2030, the same date as the hero
+         kicker and the invoice. The old clock took the month and day from the
+         visitor's machine, so it contradicted both. Only the time of day runs. */
+      clock.textContent = '2030·' + '03' + '·' + '12' + ' ' +
         pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
     }
     if (lat) lat.textContent = between(0.4, 2.9).toFixed(1) + ' MS';
@@ -372,17 +382,97 @@
     secs.forEach(function (s) { io.observe(s); });
   }
 
+  /* ── Mood, palette, visibility ──────────────────────────────────── */
+  var MOOD_KEY = 'salis-2030-mood';
+  var moodFns = [];
+
+  function currentMood() {
+    return document.documentElement.getAttribute('data-mood') === 'light' ? 'light' : 'dark';
+  }
+
+  /* The canvases and the constellation read their colours from the sheet, so
+     one switch in the CSS repaints every drawing on the page. */
+  function palette() {
+    var cs = window.getComputedStyle(document.documentElement);
+    function v(name, fallback) { var x = cs.getPropertyValue(name); return (x || "").trim() || fallback; }
+    return {
+      mood: currentMood(),
+      cyan: v('--cv-cyan', '#0BB3FF'),
+      cyanRgb: v('--cv-cyan-rgb', '11,179,255'),
+      ember: v('--cv-ember', '#F97316'),
+      emberRgb: v('--cv-ember-rgb', '249,115,22'),
+      blueRgb: v('--cv-blue-rgb', '10,94,215'),
+      vertex: v('--cv-vertex', 'rgba(255,255,255,.55)'),
+      labelRgb: v('--cv-label-rgb', '141,160,184'),
+      glow: v('--cv-glow', 'rgba(11,179,255,.85)')
+    };
+  }
+
+  function setMood(next) {
+    next = next === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-mood', next);
+    try { window.localStorage.setItem(MOOD_KEY, next); } catch (e) { /* private mode */ }
+    var metas = document.querySelectorAll('meta[name="theme-color"]');
+    if (metas.length) {
+      for (var mi = 1; mi < metas.length; mi++) metas[mi].parentNode.removeChild(metas[mi]);
+      metas[0].removeAttribute('media');
+      metas[0].setAttribute('content', next === 'light' ? '#F2F5F9' : '#05070E');
+    }
+    var btn = $('#moodBtn');
+    if (btn) {
+      var label = $('span', btn);
+      if (label) label.textContent = next === 'light' ? (isAr ? 'داكن' : 'Dark') : (isAr ? 'فاتح' : 'Light');
+      btn.setAttribute('aria-label', next === 'light'
+        ? (isAr ? 'التبديل إلى المظهر الداكن' : 'Switch to dark mood')
+        : (isAr ? 'التبديل إلى المظهر الفاتح' : 'Switch to light mood'));
+    }
+    var p = palette();
+    moodFns.forEach(function (fn) { try { fn(p); } catch (e) { /* one drawing must not stop the rest */ } });
+  }
+
+  function wireMood() {
+    var btn = $('#moodBtn');
+    if (!btn || btn.getAttribute('data-wired')) return;
+    btn.setAttribute('data-wired', '1');
+    btn.addEventListener('click', function () {
+      setMood(currentMood() === 'light' ? 'dark' : 'light');
+    });
+    setMood(currentMood());
+  }
+
+  /* Pause a canvas loop while it is off-screen or the tab is hidden. Both
+     canvases on the floor page used to repaint for the whole session. */
+  function onVisible(el, fn) {
+    if (!el) return;
+    var onScreen = true;
+    function report() { fn(onScreen && !document.hidden); }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        onScreen = entries[entries.length - 1].isIntersecting;
+        report();
+      }, { rootMargin: '150px' }).observe(el);
+    }
+    document.addEventListener('visibilitychange', report);
+  }
+
   /* ── Public surface for the page scripts ─────────────────────────── */
   window.SalisOS = {
     reduced: reduced,
     $: $, $$: $$, rand: rand, pick: pick, between: between, pad: pad, esc: esc,
+    palette: palette, mood: currentMood, setMood: setMood,
+    onMood: function (fn) { moodFns.push(fn); },
+    onVisible: onVisible,
     /** Register work that should run once the cold start has cleared. */
     start: function (fn) { if (booted) fn(); else startFns.push(fn); }
   };
 
   function boot() {
-    injectChrome();
-    injectFooter();
+    /* The built pages carry the chrome in their HTML, so it is only injected
+       when it is missing. */
+    if (!$('.hud-top')) injectChrome();
+    wireMenu();
+    wireMood();
+    if (!$('footer')) injectFooter();
     reveals();
     rail();
     hud();
