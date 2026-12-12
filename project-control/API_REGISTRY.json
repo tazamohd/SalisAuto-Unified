@@ -39198,6 +39198,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "workshop-ops.LoanerIssueBody",
         "workshop-ops.fuelEighths",
         "workshop-ops.loanerIssueBody"
       ],
@@ -39232,6 +39233,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "workshop-ops.LoanerReturnBody",
         "workshop-ops.fuelEighths",
         "workshop-ops.loanerReturnBody"
       ],
