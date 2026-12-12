@@ -56268,7 +56268,8 @@
       "transactional": false,
       "validates": false,
       "contracts": [
-        "system-status.SystemStatus"
+        "system-status.SystemStatus",
+        "system-status.systemStatus"
       ],
       "capability": "CAP-PLATFORM",
       "tests": [
