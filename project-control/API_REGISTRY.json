@@ -7208,6 +7208,7 @@
       "validates": false,
       "contracts": [
         "account.ACCOUNT_CLASSES",
+        "account.AccountClass",
         "account.accountCode"
       ],
       "capability": "CAP-ACCOUNTING",
@@ -7279,9 +7280,7 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [
-        "account.accountCode"
-      ],
+      "contracts": [],
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-STATEMENTS-TEST-TS",
@@ -7427,8 +7426,7 @@
       "validates": false,
       "contracts": [
         "account.ACCOUNT_CLASSES",
-        "account.AccountClass",
-        "account.accountCode"
+        "account.AccountClass"
       ],
       "capability": "CAP-ACCOUNTING",
       "tests": [
@@ -13790,7 +13788,10 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "contracts": [],
+      "contracts": [
+        "account.ACCOUNT_CLASSES",
+        "account.AccountClass"
+      ],
       "capability": "CAP-REPORTING",
       "tests": [
         "TS-SERVER-TESTS-BI-REPORTS-TEST-TS"
@@ -13822,6 +13823,8 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "account.ACCOUNT_CLASSES",
+        "account.AccountClass",
         "account.accountCode"
       ],
       "capability": "CAP-REPORTING",
@@ -13855,6 +13858,8 @@
       "transactional": false,
       "validates": false,
       "contracts": [
+        "account.ACCOUNT_CLASSES",
+        "account.AccountClass",
         "account.accountCode"
       ],
       "capability": "CAP-REPORTING",

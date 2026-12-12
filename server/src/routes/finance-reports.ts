@@ -40,7 +40,7 @@ import { principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import type { Database } from '../db/client'
 import type { Env } from '../env'
-import { EXCLUDES_CLOSE } from './finance-statements'
+import { EXCLUDES_CLOSE } from '../modules/finance/finance-statements.service'
 
 export interface FinanceReportDeps {
   db: Database

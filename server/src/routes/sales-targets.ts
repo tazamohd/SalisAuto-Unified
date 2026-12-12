@@ -44,7 +44,7 @@ import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
-import { num, rows } from './finance-statements'
+import { num, rows } from '../modules/finance/finance-statements.service'
 
 export interface SalesTargetDeps {
   db: Database
