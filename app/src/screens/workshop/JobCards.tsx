@@ -386,7 +386,8 @@ export function JobCards() {
           subtitle,
           breadcrumb: isMobile ? undefined : [{ label: 'Dashboard', to: '/dashboard' }, { label: 'Job Cards' }],
           compact: isMobile,
-          secondaryActions: isMobile ? undefined : (
+          // Export needs the export letter on job cards (audit RP3, RD5).
+          secondaryActions: isMobile || !can('jobcards', 'x') ? undefined : (
             <Button variant="secondary" onClick={() => exportRows(filtered)} disabled={filtered.length === 0}>
               <Icon name="Download" size={18} />
               {t('Export')}
