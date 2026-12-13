@@ -235,3 +235,25 @@ Label corrections vs the 2026-11-17 tables (all verified at committed HEAD `cb9e
   because every GitHub workflow is in startup_failure), and the working tree is an **unresolved
   merge** whose 19 conflicted files stop the app suite from loading even one test file.
 
+
+---
+
+## Final pass addendum — 2026-12-01 (branch `otpcode` @ `6c5e47deb4`, working tree)
+
+The three PARTIAL and the dead-end Organization Selection are closed; the full
+reconciliation with per-screen verdicts is
+`project-control/mvp/MVP_105_FINAL_RECONCILIATION_2026-12-01.md`.
+
+| Screen | What changed | Evidence |
+|---|---|---|
+| D-InviteAcceptance | Preview and acceptance now carry the membership (`InviteMembership`: organization display name in both scripts + assigned role, read off `users`⨝`organizations`; strict, nothing else about the org). Acceptance is `UPDATE … WHERE status='pending' RETURNING` in one transaction with the audit row; repeat/race/expired write nothing. Screen shows both before and after, bilingual, and turns the spent-link refusal into the translated invalid state | contract `invite-membership` (3); server `auth-invite-lifecycle` (10); app `invite-acceptance` (11) + `auth-invite-acceptance` phone (5); live lane `invite-acceptance` (2) with the row read from PostgreSQL |
+| D-WorkshopCheckIn | Intake travels as `intake` on `checkin→inspection` (0173: `fuel_eighths`, `belongings`, `addons_accepted`, `reported_issues` on `job_cards`, CHECK-constrained, no back-fill). Odometer goes through the one CC-04 writer against the card's `vehicle_id` — never a caller-named vehicle; blank ≠ zero; rollback refuses the whole transition; repeat refused by the stage machine. Customer/vehicle resolve by id first (`jobLinks.ts`), name only when unambiguous; front desk may complete with `jobcards:c` | contract `job-check-in-intake` (5); server `workshop-check-in-intake` (9) + odometer/stage-gate/check-in-policy neighbours (33); app `workshop-check-in-intake` (13, incl. the Rules-of-Hooks regression) + 32 existing; live lane `workshop-check-in` (1) with both vehicles and the reading read back |
+| D-DiagnosticReport | `job_card_id` on all five `diag_*` tables (0174) with the composite tenant FK and an index; `jobCardId` filterable and presented on each; the screen sends `filter[jobCardId]` and keeps the client guard. A concurrent session added the write path (`POST /job-cards/:id/diagnostic-…`); its two type errors in test files were fixed here, its work otherwise untouched | server `diagnostic-report-scope` (10) + `diagnostics-write` (13, concurrent session's, typing repaired); app `workshop-diagnostic-report` (6) + `workshop-approval-gaps` (8); schema parity + rls-initplan green |
+| D-OrganizationSelection | Single-organization is the shipped model (`users.org_id`, sign-in refuses ambiguous addresses, no membership API), so the screen shows the session's one organization from a new `GET /auth/me` → `organization` key and its Continue leads somewhere real (sign-in when signed out, `destinationFor(role)` when signed in) — no dead end, no invented list | server `auth-me-organization` (3); app `auth-organization-selection` (10) + `auth-selection-screens` (6) + `auth-content-pages` (20) |
+| Customer-app / portal screens | Vehicle and job labels no longer pass through `t()` (5 screens) — a car's own name was being renamed in Arabic | portal spec 26/26 desktop+mobile incl. the Arabic/RTL test; 87 related component tests |
+
+The 5 BLOCKED screens are unchanged in cause: D-CreatePIN and D-SocialLogin (no
+owner decision — see the decision list in the reconciliation), F-167 (no ERP
+vendor/access), D-OBDDiagnostics (no deployed bridge), D-SystemIntegrations
+(no provider credentials). Each keeps its honest refusal, boundary-verified at
+this revision.
