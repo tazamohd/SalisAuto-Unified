@@ -57,6 +57,7 @@ import { orgAccessPolicy, userAccessGrants } from '../db/schema'
 import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
 import { accessPolicyUnavailable } from '../http/errors'
+import { ACCESS_CACHE_TTL_MS } from './permission-matrix'
 import type { PermissionMatrix } from './permission-matrix'
 
 export interface AccessPolicy {
@@ -67,10 +68,13 @@ export interface AccessPolicy {
 /** module → actions, for one user. */
 export type UserGrants = Readonly<Record<string, string>>
 
-/** orgId → policy. Process-local, like the matrix cache beside it. */
-const policyCache = new Map<string, AccessPolicy>()
-/** `orgId:userId` → that user's grants. */
-const grantCache = new Map<string, UserGrants>()
+/** orgId → policy, and when. Process-local, like the matrix cache beside it.
+ *  Entries older than `ACCESS_CACHE_TTL_MS` are re-read, so a change made on
+ *  another replica becomes visible here within the TTL — the same bound the
+ *  matrix cache carries, for the same multi-instance reason. */
+const policyCache = new Map<string, { policy: AccessPolicy; at: number }>()
+/** `orgId:userId` → that user's grants, and when. */
+const grantCache = new Map<string, { grants: UserGrants; at: number }>()
 
 function grantKey(orgId: string, userId: string): string {
   return `${orgId}:${userId}`
@@ -105,9 +109,16 @@ export function clearAccessCachesForTests(): void {
   grantCache.clear()
 }
 
+/** Ages every cached entry by `ms`, so a test can cross the TTL without
+ *  waiting it out. Test-only, beside the clear function above. */
+export function ageAccessCachesForTests(ms: number): void {
+  for (const [key, entry] of policyCache) policyCache.set(key, { ...entry, at: entry.at - ms })
+  for (const [key, entry] of grantCache) grantCache.set(key, { ...entry, at: entry.at - ms })
+}
+
 export async function loadAccessPolicy(db: Database, principal: Principal): Promise<AccessPolicy> {
   const hit = policyCache.get(principal.orgId)
-  if (hit) return hit
+  if (hit && Date.now() - hit.at < ACCESS_CACHE_TTL_MS) return hit.policy
   try {
     const policy = await withTenant(db, principal, async (tx) => {
       const [row] = await tx
@@ -139,7 +150,7 @@ export async function loadAccessPolicy(db: Database, principal: Principal): Prom
         branchConfinement: confinement.success ? confinement.data : 'staff',
       }
     })
-    policyCache.set(principal.orgId, policy)
+    policyCache.set(principal.orgId, { policy, at: Date.now() })
     return policy
   } catch (error) {
     /* Fail closed. The shipped default is `role`/`off`, and `off` is
@@ -167,7 +178,7 @@ export async function loadAccessPolicy(db: Database, principal: Principal): Prom
 export async function loadUserGrants(db: Database, principal: Principal): Promise<UserGrants> {
   const key = grantKey(principal.orgId, principal.userId)
   const hit = grantCache.get(key)
-  if (hit) return hit
+  if (hit && Date.now() - hit.at < ACCESS_CACHE_TTL_MS) return hit.grants
   try {
     const grants = await withTenant(db, principal, async (tx) => {
       const rows = await tx
@@ -184,7 +195,7 @@ export async function loadUserGrants(db: Database, principal: Principal): Promis
       for (const row of rows) out[row.module] = row.actions
       return out
     })
-    grantCache.set(key, grants)
+    grantCache.set(key, { grants, at: Date.now() })
     return grants
   } catch {
     /* No grants rather than no access: a failed read must not lock a user out
