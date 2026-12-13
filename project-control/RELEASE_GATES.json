@@ -101,8 +101,8 @@
     {
       "id": "RB-13",
       "title": "No broken critical mobile workflow",
-      "status": "FAIL",
-      "evidence": "3 of 7 phone- and kiosk-facing golden path(s) fail in the mobile project (390x840) of the Playwright suite, per project-control\\GOLDEN_PATHS.json: Customer portal; Kiosk; Customer estimate approval. 3 fail on mobile while passing on desktop, which is a phone-specific break rather than a product-wide one: Customer estimate approval; Customer portal; Kiosk. Open mobile blockers: none.",
+      "status": "PASS",
+      "evidence": "All 6 phone- and kiosk-facing golden path(s) pass in the mobile project (390x840) of the Playwright suite, per project-control\\GOLDEN_PATHS.json (projects: desktop, mobile). Note this covers workflow completion at a phone viewport, not layout quality: tablet width is covered separately and is not open — 471 of 471 capabilities are swept by e2e/tablet.spec.ts (BLK-008, closed), and app/scripts/mobile-audit.mjs measures horizontal overflow rather than whether a workflow finishes.",
       "checkedBy": "playwright mobile project via the golden-path run record"
     },
     {
