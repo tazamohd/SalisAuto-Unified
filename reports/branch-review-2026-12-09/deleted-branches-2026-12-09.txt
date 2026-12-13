@@ -418,3 +418,11 @@ b63a0f4c5cba33d3fb621363f85e567f5f833f37  main-local-backup  (dormant human-name
 ## Remote branch count: 352 -> 254 (98 merged) -> 241 (13 dupes) -> 114 (127 dormant auto) -> 115 (regrowth) -> 114 (PR #408 head) -> 115 (phase-4g new) -> 67 (48 dormant human-named)
 # Restore any branch: git push origin <sha>:refs/heads/<name>
 
+
+## Newly-merged remote refs deleted 2026-12-13 evening (2, verified against live remote, base 56634c3c6a273456b12b48b67d4a8d00fed20932)
+
+6ead484a128a0edb104a908b2f0631f667754f8a  claude/salis-auto-mvp-design-ahzzag  (merged into origin/main@56634c3c6a273456b12b48b67d4a8d00fed20932)
+f46d652e0e40e1baa405cfae8b8d510d63f57c4e  docs/mvp-plan-reconciliation-2026-12-04  (merged into origin/main@56634c3c6a273456b12b48b67d4a8d00fed20932)
+
+## Remote branch count: 352 -> 254 (98 merged) -> 241 (13 dupes) -> 114 (127 dormant auto) -> 115 (regrowth) -> 114 (PR #408 head) -> 67 (48 dormant human-named) -> 227 (regrowth, restructure/phase-4 lanes) -> 225 (2 newly merged)
+# Restore any branch: git push origin <sha>:refs/heads/<name>
