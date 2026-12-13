@@ -55,6 +55,8 @@ export const EVENT_TITLES = {
   /** A service reminder's threshold has arrived — the odometer crossed its
    *  kilometre bound, or its date has passed. */
   serviceReminderDue: 'A vehicle service reminder is due',
+  /** A job card has stayed at one stage past the garage's threshold. */
+  jobStuck: 'A job is stuck at its stage',
 } as const
 
 export interface EventTarget {
@@ -93,6 +95,17 @@ export function createNotifier(deps: { db: Database; push: PushTransport }, log?
 
 /** The four events, as the inbox records them. Recipients by role: who has
  *  something to do once it happens. */
+/** `95` → `1h 35m`, `3000` → `2d 2h`. Digits and unit letters only, so the
+ *  message reads the same in both languages. */
+export function formatAge(minutes: number): string {
+  const days = Math.floor(minutes / 1440)
+  const hours = Math.floor((minutes % 1440) / 60)
+  const mins = minutes % 60
+  if (days > 0) return hours > 0 ? `${days}d ${hours}h` : `${days}d`
+  if (hours > 0) return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`
+  return `${mins}m`
+}
+
 export const events = {
   /** QC passed: the car can go back to its owner. */
   jobReady: (jobCode: string): NotificationEvent => ({
@@ -102,6 +115,20 @@ export const events = {
     message: jobCode,
     link: '/job-cards',
     recipientRoles: ['advisor', 'frontdesk', 'manager'],
+  }),
+  /** A job card has stayed at its stage past the garage's threshold
+   *  (`workshop.stuck*Minutes`). Filed once per stay by the stuck-job worker
+   *  (`jobs/stuck-jobs.ts`). The message is the job code, the stage and how
+   *  long it has been there; the title carries the meaning in both
+   *  languages. Managers and the owner, who can unblock it, and the advisor
+   *  who answers for the car. */
+  jobStuck: (jobCode: string, stage: string, ageMinutes: number): NotificationEvent => ({
+    category: 'job',
+    severity: 'warning',
+    title: EVENT_TITLES.jobStuck,
+    message: `${jobCode} · ${stage} · ${formatAge(ageMinutes)}`,
+    link: '/blocked-work',
+    recipientRoles: ['owner', 'manager', 'advisor'],
   }),
   /** The customer signed the estimate (OTP), so the work can start. */
   estimateSigned: (estimateCode: string): NotificationEvent => ({

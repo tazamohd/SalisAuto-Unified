@@ -217,6 +217,7 @@ import {
 } from './jobs/approval-link-reminders'
 import { startRetentionScheduler, type RetentionScheduler } from './jobs/retention'
 import { startExpiryScheduler, type ExpiryScheduler } from './jobs/document-expiry'
+import { startStuckJobScheduler, type StuckJobScheduler } from './jobs/stuck-jobs'
 import type { Database } from './db/client'
 import type { Env } from './env'
 // ── BLK-013 wave 2 · pack AH1 ──
@@ -1433,6 +1434,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const expiry: ExpiryScheduler = startExpiryScheduler({ db: deps.db, log: app.log, notifier })
   app.addHook('onClose', async () => {
     expiry.stop()
+  })
+
+  /* Stuck-job escalation (MVP fix list item 8). Started unconditionally like
+   * the expiry sweep: it only reads and writes this database and files inbox
+   * rows. Every five minutes, under its lease, it marks each job card that has
+   * stayed at one stage past the garage's threshold and tells managers once
+   * per stay (`jobs/stuck-jobs.ts`). */
+  const stuckJobs: StuckJobScheduler = startStuckJobScheduler({ db: deps.db, log: app.log, notifier })
+  app.addHook('onClose', async () => {
+    stuckJobs.stop()
   })
 
   /* The automation outbox recovery tick (AI3 durability, 0176). Started

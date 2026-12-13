@@ -257,6 +257,10 @@ export async function moveJobStage(
       stage: to,
       status: STATUS_FOR_STAGE[to] ?? before.status,
       qcPassedBy: to === 'delivery' ? principal.userId : before.qcPassedBy,
+      /* The stage clock (0180): a new stay starts now, and has not been
+       * escalated yet. */
+      stageEnteredAt: sql`now()`,
+      stageEscalatedAt: null,
       updatedBy: actorId,
       ...(options.intake ?? {}),
     })

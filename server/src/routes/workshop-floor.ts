@@ -69,6 +69,7 @@ import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import type { RouteDeps } from './collections'
+import { readStuckJobs } from '../jobs/stuck-jobs'
 
 /** Stages a job is still on the floor in. Invoiced and closed jobs are not
  *  blocked by anything; they are finished. */
@@ -312,6 +313,20 @@ export function registerWorkshopFloorRoutes(app: FastifyInstance, deps: RouteDep
     requireStaff(principal)
     const now = new Date()
     const rows = await withTenant(deps.db, principal, (tx) => readBlockedWork(tx, now))
+    return { generatedAt: now.toISOString(), rows }
+  })
+
+  /* Stuck jobs: live cards that have stayed at one stage past the garage's
+   * threshold (`workshop.stuck*Minutes`), longest overdue first. The same
+   * read the escalation worker uses (`jobs/stuck-jobs.ts`), so the list and
+   * the notifications cannot disagree; `escalatedAt` says whether managers
+   * have been told yet. */
+  app.get('/workshop/stuck-jobs', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'jobcards', 'v')
+    requireStaff(principal)
+    const now = new Date()
+    const rows = await withTenant(deps.db, principal, (tx) => readStuckJobs(tx, principal.orgId, now))
     return { generatedAt: now.toISOString(), rows }
   })
 

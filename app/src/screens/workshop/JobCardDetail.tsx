@@ -28,6 +28,7 @@ import { CloseJobCardButton } from './CloseJobCard'
 import { isJobStage, railIndexFor, railLabelFor, jobStatusFor, nextStageOf, stageScreenFor, type JobRow, type JobStatusSummary } from './stages'
 import { useJobStage } from './useJobStage'
 import { JobCardHeaderActions } from './JobCardHeaderActions'
+import { jobDeletable } from './job-delete'
 import { PartWarrantyPanel } from './PartWarrantyPanel'
 import { fetchWorkLines, type JobWorkLines } from './api'
 import {
@@ -191,7 +192,9 @@ export function JobCardDetail() {
        * give them (P1-5). */
       canAdvance={stageController.mayAdvanceTo(next)}
       mayAdvance={stageController.mayAdvance}
-      mayDelete={can('jobcards', 'd')}
+      /* Never on a card past QC: the shared rule the server's delete guard
+       * applies, so the menu does not offer what would be refused. */
+      mayDelete={can('jobcards', 'd') && jobDeletable(job)}
       busy={stageController.status === 'saving'}
       onAdvance={() => {
         if (next) void stageController.advance(next)

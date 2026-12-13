@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12",
+  "generatedAt": "2026-12-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12198,7 +12198,8 @@
       "server/drizzle/0176_public_leads_consent_promotion.sql",
       "server/drizzle/0177_customer_signature_without_link.sql",
       "server/drizzle/0178_automation_outbox.sql",
-      "server/drizzle/0179_payroll_period_month.sql"
+      "server/drizzle/0179_payroll_period_month.sql",
+      "server/drizzle/0180_job_card_stage_clock.sql"
     ]
   },
   "authenticationSurface": [

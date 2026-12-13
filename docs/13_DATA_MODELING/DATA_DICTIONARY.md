@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-12
 
-Every column of every table, 5284 in total.
+Every column of every table, 5286 in total.
 
 ## `organizations`
 
@@ -801,6 +801,8 @@ A template attached to one vehicle, with the last service it has seen (MM-03, 01
 | `redoes_job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `eta_at` | timestamptz | nullable | — | — | — |
 | `eta_paused` | boolean | NOT NULL | — | false | — |
+| `stage_entered_at` | timestamptz | NOT NULL | — | now() | — |
+| `stage_escalated_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -809,6 +811,7 @@ A template attached to one vehicle, with the last service it has seen (MM-03, 01
 | `job_cards_org_idx` | no | orgId, branchId, status |
 | `job_cards_tech_idx` | no | orgId, assignedTechId |
 | `job_cards_appointment_idx` | no | orgId, appointmentId |
+| `job_cards_stage_clock_idx` | no | orgId, stageEnteredAt |
 | `job_cards_redoes_idx` | no | orgId, redoesJobCardId |
 
 ## `appointments`

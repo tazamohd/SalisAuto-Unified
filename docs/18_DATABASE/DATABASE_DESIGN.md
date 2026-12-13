@@ -8,9 +8,9 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-12-12
+**Status:** GENERATED · **Sources as of:** 2026-12-13
 
-PostgreSQL, accessed through Drizzle ORM. 288 tables, 5284 columns, 180 migrations.
+PostgreSQL, accessed through Drizzle ORM. 288 tables, 5286 columns, 181 migrations.
 
 ## Migrations
 
@@ -196,6 +196,7 @@ PostgreSQL, accessed through Drizzle ORM. 288 tables, 5284 columns, 180 migratio
 | `server/drizzle/0177_customer_signature_without_link.sql` | — |
 | `server/drizzle/0178_automation_outbox.sql` | — |
 | `server/drizzle/0179_payroll_period_month.sql` | — |
+| `server/drizzle/0180_job_card_stage_clock.sql` | — |
 
 ## Structural guarantees
 
@@ -283,6 +284,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `job_cards` | `job_cards_org_idx` | no | orgId, branchId, status |
 | `job_cards` | `job_cards_tech_idx` | no | orgId, assignedTechId |
 | `job_cards` | `job_cards_appointment_idx` | no | orgId, appointmentId |
+| `job_cards` | `job_cards_stage_clock_idx` | no | orgId, stageEnteredAt |
 | `job_cards` | `job_cards_redoes_idx` | no | orgId, redoesJobCardId |
 | `appointments` | `appointments_date_idx` | no | orgId, branchId, scheduledDate |
 | `appointments` | `appointments_bay_idx` | no | orgId, scheduledDate, bay |

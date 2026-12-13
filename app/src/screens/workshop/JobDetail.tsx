@@ -26,6 +26,7 @@ import { history, RepositoryError, type EntityHistory, type InspectionMediaRow }
 import { DATE_TIME, formatDate } from '@/lib/format'
 import { JobCardForm } from './JobCardForm'
 import { railIndexFor, railLabelFor, type JobRow } from './stages'
+import { jobDeletable } from './job-delete'
 import { isDone } from '@/screens/portals/portal-data'
 
 /** A single job card: stage timeline, assigned technician, parts and costs.
@@ -216,7 +217,7 @@ export function JobDetail() {
               {t('Edit')}
             </Button>
           ) : null}
-          {can('jobcards', 'd') ? (
+          {can('jobcards', 'd') && jobDeletable(job) ? (
             /* The trigger is a plain secondary: the destructive fill belongs
                to the confirm dialog it opens (master §5). */
             <Button
@@ -366,6 +367,7 @@ const AUDIT_ACTION: Readonly<Record<string, string>> = {
   update: 'Job card edited',
   transition: 'Stage changed',
   assign: 'Technician assigned',
+  escalate: 'Flagged as stuck',
 }
 
 function CostRow({ label, halalas }: { label: string; halalas?: number }) {

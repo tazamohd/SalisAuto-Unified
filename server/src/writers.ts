@@ -13,6 +13,7 @@ import { z } from 'zod'
 import { nextDocumentCode } from './db/document-sequences'
 import { lockBayDates, lockBaySlots, type BaySlot } from './db/bay-lock'
 import { assertActivatable } from './workflow/runner'
+import { checkJobDeletable } from '@salis/contract/rules'
 import {
   canWorkflowTransition,
   workflowCreate,
@@ -535,6 +536,20 @@ const RAW_WRITERS: Record<string, Writer> = {
         })
       }
       return value
+    },
+    /* A job card that has passed QC is the record of work that was done: from
+     * `delivery` on it can carry an invoice, a payment, a gate pass and the
+     * vehicle's service history. The screen hides Delete on such a card; this
+     * is the refusal a direct API call meets, on DELETE and bulk-delete both.
+     * The rule itself is the contract's, so the two cannot disagree. */
+    async beforeDelete(_ctx, existing) {
+      const failure = checkJobDeletable({ stage: String(existing.stage), status: String(existing.status) })
+      if (failure) {
+        throw conflict(failure.message, {
+          en: failure.message,
+          ar: 'لا يمكن حذف أمر عمل اجتاز فحص الجودة.',
+        })
+      }
     },
   },
 

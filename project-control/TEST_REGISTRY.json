@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12",
+  "generatedAt": "2026-12-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1112,
-    "cases": 10799,
+    "suites": 1114,
+    "cases": 10815,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 347,
-      "UNIT_OR_API": 7968,
+      "UNIT_OR_API": 7984,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -16084,12 +16084,14 @@
         "asks for a link when the URL carries none",
         "renders in Arabic",
         "lists both kinds of block with age and owner, and offers release only on a recorded hold",
+        "lists the jobs stuck at a stage with the time allowed and whether managers were told",
+        "says no job is stuck when every job is within its time",
         "says the live API is needed rather than inventing holds",
         "calls a ticket and takes a booked arrival from its appointment",
         "revokes a display link with the reason the counter typed",
         "shows a new display link once, carrying its token"
       ],
-      "caseCount": 10,
+      "caseCount": 12,
       "touches": [
         {
           "method": null,
@@ -22939,6 +22941,25 @@
       "caseCount": 13,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-JOB-DELETE-TEST-TS",
+      "file": "app/tests/unit/job-delete.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "jobDeletable"
+      ],
+      "cases": [
+        "offers Delete while the job is in the workshop",
+        "hides Delete from delivery onwards",
+        "hides Delete on a delivered board status even without a stage"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "qc"
+      ]
     },
     {
       "id": "TS-APP-TESTS-UNIT-JOB-STATUS-TEST-TS",
@@ -37953,6 +37974,66 @@
         "accountant",
         "frontdesk",
         "hr"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOB-CARD-PROTECTION-ESCALATION-TEST-TS",
+      "file": "server/tests/job-card-protection-escalation.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "deleting a job card past QC",
+        "the stage clock",
+        "GET /workshop/stuck-jobs",
+        "escalating a stuck card"
+      ],
+      "cases": [
+        "refuses DELETE on a card at ${stage}, in both languages, and leaves it in place",
+        "refuses bulk-delete when any card in the set is past QC, and deletes none of them",
+        "still deletes a card that is in the workshop",
+        "restarts when the stage moves and clears the escalation",
+        "starts when a card opens",
+        "lists a card past its stage default and not one within it",
+        "follows the garage's own threshold, and 0 switches a stage off",
+        "does not show another organization's cards",
+        "is a staff surface: a customer is refused",
+        "tells managers once per stay, audits it, and does it again after the next move",
+        "reaches every organization from the tick, each under its own context"
+      ],
+      "caseCount": 11,
+      "touches": [
+        {
+          "method": "DELETE",
+          "path": "/jobs/${job.id}",
+          "norm": "jobs/*"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs/bulk-delete",
+          "norm": "jobs/bulk-delete"
+        },
+        {
+          "method": "POST",
+          "path": "/jobs",
+          "norm": "jobs"
+        },
+        {
+          "method": "GET",
+          "path": "/workshop/stuck-jobs",
+          "norm": "workshop/stuck-jobs"
+        },
+        {
+          "method": "PUT",
+          "path": "/org-decisions/workshop.stuckDeliveryMinutes",
+          "norm": "org-decisions/workshop.stuckDeliveryMinutes"
+        }
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "customer",
+        "qc",
+        "advisor"
       ]
     },
     {

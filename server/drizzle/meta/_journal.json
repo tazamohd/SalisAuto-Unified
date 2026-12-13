@@ -1259,6 +1259,13 @@
       "when": 1795709014160,
       "tag": "0179_payroll_period_month",
       "breakpoints": true
+    },
+    {
+      "idx": 180,
+      "version": "7",
+      "when": 1795709015160,
+      "tag": "0180_job_card_stage_clock",
+      "breakpoints": true
     }
   ]
 }
