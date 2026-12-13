@@ -8,6 +8,18 @@ import { queryKeys, useRecord } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { isRefusal, transitionFailureMessage, transitionJob } from './api'
 import { nextStageOf, railLabelFor, type JobRow, type JobStage } from './stages'
+import type { JobCheckInIntake } from '@contract'
+
+/** What a stage move may carry beside its destination. */
+export interface StageAdvanceOptions {
+  /** The transition's free-text reason, kept on the audit row. */
+  reason?: string
+  /** Where to go once the server has persisted the move. */
+  then?: string
+  /** The check-in's structured fields — read by the server on
+   *  `checkin → inspection` alone, stored on the card with the move. */
+  intake?: JobCheckInIntake
+}
 
 /** What every stage screen in the workshop loop shares.
  *
@@ -41,21 +53,26 @@ export interface JobStageValue {
   /** False when the screen was opened with no `?id=`: the card shown is only
    *  the first one, so nothing may be saved against it. */
   chosen: boolean
+  /** There is a card to act on and a server to act against: `?id=` was given
+   *  and this build has an API behind it. Role-independent - the half of the
+   *  old single gate that every action on every stage screen shares. */
+  ready: boolean
   /** The client's half of the permission check, for the move this card is
-   *  actually due (`nextStageOf` its stage). The server re-checks; this only
-   *  decides what the screen offers (§36).
+   *  actually due (`nextStageOf` its stage), `ready` included. The server
+   *  re-checks; this only decides what the screen offers (§36).
    *
-   *  Per target, because the grant differs per target: see `mayAdvanceTo`,
-   *  whose grant this is, and the two conditions no grant can supply — a card
-   *  named in the URL, and a build with a server behind it. */
+   *  Only for an action whose target *is* that move. Every other action
+   *  asks `mayAdvanceTo` for its own target: the grants differ per target, so
+   *  gating one action on another's permission is wrong in whichever direction
+   *  the two happen to differ. */
   mayAdvance: boolean
   /** Whether this person's *role* may ask for one named move, by the same rule
    *  the server applies in `POST /jobs/:id/transition`. The grant alone: a
    *  screen that draws an action only for the roles that hold it, and relies on
-   *  `mayAdvance` for whether it is live, asks this. */
+   *  `ready` for whether it is live, asks this. */
   mayAdvanceTo: (to: JobStage | undefined) => boolean
   /** Requests the move. Resolves true only when the server persisted it. */
-  advance: (to: JobStage, options?: { reason?: string; then?: string }) => Promise<boolean>
+  advance: (to: JobStage, options?: StageAdvanceOptions) => Promise<boolean>
   /** Clears a refusal so the user can change something and try again. */
   dismissError: () => void
 }
@@ -89,13 +106,13 @@ export function useJobStage(): JobStageValue {
   const job = jobs.data as JobRow | undefined
 
   const advance = useCallback(
-    async (to: JobStage, options: { reason?: string; then?: string } = {}) => {
+    async (to: JobStage, options: StageAdvanceOptions = {}) => {
       if (!job || !requested) return false
       setStatus('saving')
       setError(null)
       setRefused(false)
       try {
-        await transitionJob(job._id ?? job.id, to, options.reason)
+        await transitionJob(job._id ?? job.id, to, options.reason, options.intake)
       } catch (cause) {
         setStatus('error')
         setRefused(isRefusal(cause))
@@ -106,8 +123,11 @@ export function useJobStage(): JobStageValue {
       }
 
       /* The server is the authority on what the record now says — stage,
-       * status, version, who passed QC. Refetch rather than patch a guess in. */
+       * status, version, who passed QC, and the intake a check-in just stored.
+       * Refetch rather than patch a guess in. The vehicle's mileage moved with
+       * the same request, so the vehicle the card links to is refetched too. */
       await client.invalidateQueries({ queryKey: queryKeys.all('jobs') })
+      if (job.vehicleId) await client.invalidateQueries({ queryKey: queryKeys.entity('vehicles', job.vehicleId) })
       setStatus('idle')
       toast.show({ title: t(railLabelFor(to)), description: job.id })
       if (options.then) {
@@ -117,6 +137,12 @@ export function useJobStage(): JobStageValue {
     },
     [client, job, navigate, requested, t, toast]
   )
+
+  /* A card named in the URL and a build with a server behind it: the two
+   * conditions no grant can supply, which every action on every stage screen
+   * shares. Separate from the grants so that an action can be gated on its own
+   * target without losing them. */
+  const ready = isLive && Boolean(requested)
 
   /** The grant `POST /jobs/:id/transition` requires for one named move.
    *
@@ -145,6 +171,14 @@ export function useJobStage(): JobStageValue {
     if (to === 'inspection' && job?.stage === 'checkin') {
       return can('jobcards', 'c') || can('jobcards', 'e')
     }
+    /* Failing QC is the gate's other outcome, and the route takes `a` for it
+     * the same way it does for passing: `qc -> repair` only, since `estimate
+     * -> repair` is the work starting rather than a judgement on it. The qc
+     * role holds `va`, so without this the inspector could pass a car and not
+     * fail one, and the screen would be right to disable the button. */
+    if (to === 'repair' && job?.stage === 'qc') {
+      return can('jobcards', 'a') || can('jobcards', 'e')
+    }
     return can('jobcards', 'e')
   }
 
@@ -158,7 +192,8 @@ export function useJobStage(): JobStageValue {
     error,
     refused,
     chosen: Boolean(requested),
-    mayAdvance: mayAdvanceTo(nextStageOf(job?.stage)) && isLive && Boolean(requested),
+    ready,
+    mayAdvance: mayAdvanceTo(nextStageOf(job?.stage)) && ready,
     mayAdvanceTo,
     advance,
     dismissError: () => {

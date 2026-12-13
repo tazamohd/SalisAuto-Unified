@@ -12,14 +12,24 @@ import { PageHeader, PatternLabel, Section } from './shared'
 // ---------------------------------------------------------------------------
 // 9. UI.ActivityFeed
 // ---------------------------------------------------------------------------
+/** The three tones the feed's icons wear: the blue tint for the ordinary
+ *  event, the orange tint for the one that needs attention, the neutral chip
+ *  for the rest. A tint and its ink, so the glyph keeps its contrast in both
+ *  themes. */
+const ACTIVITY_TONES = {
+  blue: 'bg-blue-tint text-blue-ink',
+  orange: 'bg-orange-tint text-orange-ink',
+  neutral: 'bg-chip text-muted',
+}
+
 export function UIActivityFeed() {
   const { t } = usePreferences()
   const activities = [
-    { icon: 'UserPlus', user: 'Noura Al-Qahtani', action: 'created job card', target: 'JC-2401', time: '2 min ago', color: 'var(--salis-blue)' },
-    { icon: 'FileText', user: 'Faisal Al-Harbi', action: 'approved estimate', target: 'EST-1892', time: '15 min ago', color: 'var(--salis-orange)' },
-    { icon: 'Wrench', user: 'Saeed Al-Zahrani', action: 'started repair on', target: 'JC-2399', time: '1 hour ago', color: 'var(--salis-blue)' },
-    { icon: 'CreditCard', user: 'Hessa Al-Mutairi', action: 'recorded payment', target: 'INV-4521', time: '2 hours ago', color: 'var(--text-muted)' },
-    { icon: 'CheckCircle', user: 'Majed Al-Otaibi', action: 'completed QC for', target: 'JC-2395', time: '3 hours ago', color: 'var(--salis-blue)' },
+    { icon: 'UserPlus', user: 'Noura Al-Qahtani', action: 'created job card', target: 'JC-2401', time: '2 min ago', tone: 'blue' },
+    { icon: 'FileText', user: 'Faisal Al-Harbi', action: 'approved estimate', target: 'EST-1892', time: '15 min ago', tone: 'orange' },
+    { icon: 'Wrench', user: 'Saeed Al-Zahrani', action: 'started repair on', target: 'JC-2399', time: '1 hour ago', tone: 'blue' },
+    { icon: 'CreditCard', user: 'Hessa Al-Mutairi', action: 'recorded payment', target: 'INV-4521', time: '2 hours ago', tone: 'neutral' },
+    { icon: 'CheckCircle', user: 'Majed Al-Otaibi', action: 'completed QC for', target: 'JC-2395', time: '3 hours ago', tone: 'blue' },
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('ActivityFeed Pattern')}>
@@ -28,8 +38,8 @@ export function UIActivityFeed() {
         <div className="flex flex-col divide-y divide-border">
           {activities.map((a, i) => (
             <div key={i} className="flex items-start gap-3 py-3">
-              <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full" style={{ background: `${a.color}15` }}>
-                <Icon name={a.icon} size={16} style={{ color: a.color }} />
+              <span className={`mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${ACTIVITY_TONES[a.tone as keyof typeof ACTIVITY_TONES]}`}>
+                <Icon name={a.icon} size={16} />
               </span>
               <div className="flex-1">
                 <p className="text-sm text-body">
@@ -87,10 +97,10 @@ export function UIAttachments() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const files = [
-    { name: 'inspection_report.pdf', size: '2.4 MB', type: 'PDF', icon: 'FileText', color: 'var(--salis-blue)' },
-    { name: 'damage_front_bumper.jpg', size: '1.8 MB', type: 'Image', icon: 'Image', color: 'var(--salis-orange)' },
-    { name: 'customer_signature.png', size: '340 KB', type: 'Image', icon: 'Image', color: 'var(--salis-orange)' },
-    { name: 'parts_invoice.xlsx', size: '560 KB', type: 'Spreadsheet', icon: 'FileSpreadsheet', color: 'var(--text-muted)' },
+    { name: 'inspection_report.pdf', size: '2.4 MB', type: 'PDF', icon: 'FileText', tone: 'blue' },
+    { name: 'damage_front_bumper.jpg', size: '1.8 MB', type: 'Image', icon: 'Image', tone: 'orange' },
+    { name: 'customer_signature.png', size: '340 KB', type: 'Image', icon: 'Image', tone: 'orange' },
+    { name: 'parts_invoice.xlsx', size: '560 KB', type: 'Spreadsheet', icon: 'FileSpreadsheet', tone: 'neutral' },
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('Attachments Pattern')}>
@@ -99,8 +109,8 @@ export function UIAttachments() {
         <div className={`grid gap-3 ${isMobile ? 'grid-cols-1' : 'grid-cols-2'}`}>
           {files.map(f => (
             <div key={f.name} className="flex items-center gap-3 rounded-lg border border-border p-3">
-              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg" style={{ background: `${f.color}15` }}>
-                <Icon name={f.icon} size={20} style={{ color: f.color }} />
+              <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg ${ACTIVITY_TONES[f.tone as keyof typeof ACTIVITY_TONES]}`}>
+                <Icon name={f.icon} size={20} />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-heading">{f.name}</p>
@@ -148,7 +158,7 @@ export function UIMediaGallery() {
                 <Icon name="Camera" size={24} />
                 <span className="text-xs">{t(img.label)}</span>
               </div>
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[rgba(0,0,0,.6)] to-transparent p-3 opacity-0 transition-opacity group-hover:opacity-100">
+              <div className="absolute inset-x-0 bottom-0 bg-salis-navy/[.7] p-3 opacity-0 transition-opacity group-hover:opacity-100">
                 <p className="text-xs font-medium text-white">{t(img.label)}</p>
                 <p className="text-[10px] text-white/70">{img.date}</p>
               </div>
@@ -177,8 +187,8 @@ export function UIMessages() {
         <div className="flex flex-col gap-3">
           {messages.map((m, i) => (
             <div key={i} className={`flex ${m.from === 'staff' ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[75%] rounded-2xl px-4 py-2.5 ${m.from === 'staff' ? 'bg-salis-gradient text-white' : 'border border-border bg-card'}`}>
-                <p className="text-xs font-semibold opacity-80">{m.name}</p>
+              <div className={`max-w-[75%] rounded-2xl px-4 py-2.5 ${m.from === 'staff' ? 'bg-salis-blue text-white' : 'border border-border bg-card'}`}>
+                <p className="text-xs font-semibold opacity-90">{m.name}</p>
                 <p className="mt-1 text-sm">{t(m.text)}</p>
                 <p className={`mt-1 text-[10px] ${m.from === 'staff' ? 'opacity-90' : 'text-muted'}`}>{m.time}</p>
               </div>
