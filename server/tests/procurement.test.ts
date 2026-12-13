@@ -348,6 +348,133 @@ describe('invariant: receiving quantity ≤ ordered quantity', () => {
   })
 })
 
+
+describe('the send step — publishing an order to the supplier', () => {
+  /** A supplier row from the seeded directory — the supplier portal keys on
+   *  `supplier_id`, so an order sent to a supplier needs one. */
+  async function supplierId(token: string): Promise<string> {
+    const response = await harness.app.inject({
+      method: 'GET',
+      url: `${API}/procurement/suppliers?pageSize=50`,
+      ...json(token),
+    })
+    expect(response.statusCode, response.body).toBe(200)
+    const rows = (response.json() as { rows: { _id: string }[] }).rows
+    expect(rows.length).toBeGreaterThan(0)
+    return rows[0]!._id
+  }
+
+  /** Raises an order against a supplier in the directory, then approves it. */
+  async function approvedPoWithSupplier(): Promise<string> {
+    const owner = await harness.token('owner')
+    const procurement = await harness.token('procurement')
+    const created = await harness.app.inject({
+      method: 'POST',
+      url: `${API}/procurement/purchase-orders`,
+      ...json(owner, {
+        supplierId: await supplierId(owner),
+        lines: [{ description: 'Brake discs', qty: 4, unitPriceHalalas: 9000 }],
+      }),
+    })
+    expect(created.statusCode, created.body).toBe(201)
+    const code = (created.json() as { code: string }).code
+    const approve = await harness.app.inject({
+      method: 'POST',
+      url: `${API}/procurement/purchase-orders/${code}/approve`,
+      ...json(procurement, {}),
+    })
+    expect(approve.statusCode, approve.body).toBe(200)
+    return code
+  }
+
+  it('sends an approved order to the supplier', async () => {
+    const procurement = await harness.token('procurement')
+    const code = await approvedPoWithSupplier()
+
+    const send = await harness.app.inject({
+      method: 'POST',
+      url: `${API}/procurement/purchase-orders/${code}/send`,
+      ...json(procurement, {}),
+    })
+    expect(send.statusCode, send.body).toBe(200)
+    expect(send.json()).toMatchObject({ status: 'sent' })
+  })
+
+  it('refuses to send an order that is not approved', async () => {
+    const owner = await harness.token('owner')
+    const procurement = await harness.token('procurement')
+    const { code } = await raisePo(owner, [
+      { description: 'Air filter', qty: 2, unitPriceHalalas: 3500 },
+    ])
+
+    const send = await harness.app.inject({
+      method: 'POST',
+      url: `${API}/procurement/purchase-orders/${code}/send`,
+      ...json(procurement, {}),
+    })
+    expect(send.statusCode, send.body).toBe(422)
+    expect(send.json()).toMatchObject({ error: { code: 'rule_violated' } })
+  })
+
+  it('refuses to send an order that names no supplier in the directory', async () => {
+    const owner = await harness.token('owner')
+    const procurement = await harness.token('procurement')
+    // `raisePo` names an ad-hoc supplier, so the order has no `supplier_id` —
+    // and the supplier portal reads `supplier_id`, so there is nobody to show
+    // it to.
+    const { code } = await raisePo(owner, [
+      { description: 'Wiper blades', qty: 2, unitPriceHalalas: 3000 },
+    ])
+    const approve = await harness.app.inject({
+      method: 'POST',
+      url: `${API}/procurement/purchase-orders/${code}/approve`,
+      ...json(procurement, {}),
+    })
+    expect(approve.statusCode, approve.body).toBe(200)
+
+    const send = await harness.app.inject({
+      method: 'POST',
+      url: `${API}/procurement/purchase-orders/${code}/send`,
+      ...json(procurement, {}),
+    })
+    expect(send.statusCode, send.body).toBe(422)
+    expect(send.json()).toMatchObject({ error: { code: 'rule_violated' } })
+  })
+
+  it('refuses to send the same order twice', async () => {
+    const procurement = await harness.token('procurement')
+    const code = await approvedPoWithSupplier()
+
+    const first = await harness.app.inject({
+      method: 'POST',
+      url: `${API}/procurement/purchase-orders/${code}/send`,
+      ...json(procurement, {}),
+    })
+    expect(first.statusCode, first.body).toBe(200)
+
+    const second = await harness.app.inject({
+      method: 'POST',
+      url: `${API}/procurement/purchase-orders/${code}/send`,
+      ...json(procurement, {}),
+    })
+    expect(second.statusCode, second.body).toBe(409)
+  })
+
+  it('refuses a send from a role that may not edit procurement orders', async () => {
+    const code = await approvedPoWithSupplier()
+
+    // Sending is the procurement officer's act (`procurement:e`); a role with
+    // no procurement access at all is refused before the order is read.
+    const technician = await harness.token('technician')
+    const forbidden = await harness.app.inject({
+      method: 'POST',
+      url: `${API}/procurement/purchase-orders/${code}/send`,
+      ...json(technician, {}),
+    })
+    expect(forbidden.statusCode).toBe(403)
+  })
+})
+
 describe('tenant isolation — a cross-tenant read is a 404', () => {
   it('hides another organization’s requisition, PO and suppliers', async () => {
     const other = await harness.token('owner', {

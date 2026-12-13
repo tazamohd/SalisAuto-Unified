@@ -118,3 +118,15 @@ platform/super-app/.claude/skills/websocket-engineer/references/protocol.md:gene
 # example envvars were rewritten to sk_live_REPLACE_ME / pk_live_REPLACE_ME
 # (2026-11-20); gitleaks does not flag them, listed here only as the audit
 # asked for a recorded disposition.
+
+# ROT-006 (2026-12-08, user-approved suppression): six API keys leaked in the
+# QA transcript committed as d91d8e27. The keys are compromised and their
+# rotation is tracked in project-control/SECRET_ROTATION_LOG.json (gate RB-10
+# stays red until the owner confirms rotation); these lines only stop gitleaks
+# re-reporting the same immutable history commit on every push.
+d91d8e275cf2d365b7c573c80ebd86102f03136a:qa-reports/Unreachable on purpose, and review.txt:openai-api-key:92801
+d91d8e275cf2d365b7c573c80ebd86102f03136a:qa-reports/Unreachable on purpose, and review.txt:generic-api-key:92787
+d91d8e275cf2d365b7c573c80ebd86102f03136a:qa-reports/Unreachable on purpose, and review.txt:generic-api-key:92788
+d91d8e275cf2d365b7c573c80ebd86102f03136a:qa-reports/Unreachable on purpose, and review.txt:generic-api-key:92792
+d91d8e275cf2d365b7c573c80ebd86102f03136a:qa-reports/Unreachable on purpose, and review.txt:generic-api-key:92794
+d91d8e275cf2d365b7c573c80ebd86102f03136a:qa-reports/Unreachable on purpose, and review.txt:generic-api-key:92797
