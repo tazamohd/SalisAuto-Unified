@@ -30,6 +30,7 @@
 import { and, eq, isNull, sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
+import { formatPhone, normalizePhone } from '@salis/contract'
 import {
   REVIEWABLE_JOB_STATUSES,
   portalMessageCreate,
@@ -272,7 +273,8 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
                * issues cite this id. */
               customerNumber: customer.id,
               name: customer.name,
-              phone: customer.phone,
+              /* Stored in E.164 (drizzle/0179); shown as the design writes it. */
+              phone: formatPhone(customer.phone),
               email: customer.email,
               branchName: branch?.name ?? null,
             }
@@ -332,7 +334,7 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
           id: customer.id,
           customerNumber: customer.id,
           name: body.name ?? customer.name,
-          phone: body.phone ?? customer.phone,
+          phone: formatPhone(normalizePhone(body.phone ?? customer.phone) ?? body.phone ?? customer.phone),
           email: body.email !== undefined ? body.email : customer.email,
           branchName: branch?.name ?? null,
         },
