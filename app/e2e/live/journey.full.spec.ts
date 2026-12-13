@@ -226,8 +226,11 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       const smsCode = await smsCodeFromApiLog(logPath!, logOffset, phone)
       await advisor.getByRole('textbox', { name: 'One-time code' }).fill(smsCode)
       await advisor.getByRole('button', { name: 'Verify and sign' }).click()
-      /* The signed state reads «Signed and authorised» (CustomerApproval.tsx,
-       * the `otp.kind === 'verified'` branch) — not «Verified». */
+      /* On this branch the code is the signature: CustomerApproval.tsx signs
+       * as soon as the code is verified. Main's separate signature step
+       * (`codeVerified`, DF-007) has not been ported here, so the spec walks
+       * the screen this branch actually has. The signed state reads «Signed
+       * and authorised», not «Verified». */
       await expect(advisor.getByText('Signed and authorised')).toBeVisible()
 
       /* ---- Manager: the shop's approval; the card moves to repair by itself. */
