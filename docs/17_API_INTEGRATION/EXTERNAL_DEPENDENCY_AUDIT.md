@@ -836,3 +836,25 @@ The suites the task named are the ones below, and they were run together and pas
   application's own configuration only.
 - **The live-run evidence in §6.4 does not exist yet.** Nothing in this audit
   substitutes for it.
+
+---
+
+## 8. Post-audit changes (2026-11-20 – 2026-12-09)
+
+The audit rows above describe the tree as it stood on 2026-11-18. The register
+(`docs/gov-access/REGISTER.md`) is the living record; these are the changes that
+landed after the audit and how they map onto the rows here. Each was verified in
+code on 2026-12-09 by the session that restored the register rows.
+
+| Change | Landed | How it maps onto this audit |
+|---|---|---|
+| **A second SMS adapter: Twilio** — `twilioClient` (`server/src/integrations/messaging.ts`, `MESSAGING_TRANSPORT=twilio`, keys `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`, `TWILIO_API_BASE`) on the same `MessagingTransport` boundary | 2026-11-29 | Supersedes A2's "Adapters: `mock` and `unifonic`" — there are now two live adapters (Unifonic, Twilio), both behind the same refusal, rate limit and webhook idiom. A2's go-live, KSA-evidence and PDPL questions apply unchanged to whichever provider is selected; the CST sender-name approval question is specific to Unifonic. |
+| **G-35 — a live NHTSA vPIC VIN adapter** — `liveNhtsaVinService` (`server/src/integrations/vin-service.ts`, `VIN_SERVICE_TRANSPORT=unconfigured｜mock｜nhtsa`, base `NHTSA_VPIC_API_BASE`, key-less), wired into `POST /vin/decode` so the offline decode still answers when the service is off or unreachable; a reply that is not vPIC's shape or answers for a different VIN is a `ProviderFailure`, never a best-effort reading. Tests: `server/tests/vin-service.test.ts` | 2026-11-30 | Supersedes B9's "no call site". The cross-border question B9 raised (KSA VINs to a US federal API) is now the row's recorded **owner decision: the live adapter is kept** (2026-11-30, PR #345), off by default in every deployment. `docs/gov-access/vin-service.md` holds its open questions. |
+| **G-34 — the app stores** (Google Play Console, App Store Connect) | 2026-11-22 | New row; no runtime port on purpose (nothing in the server talks to a store). The audit's A8 note that the Apple D-U-N-S number takes time is the operative action; the row adds signing identities, review and tracks. |
+| **An SMSGate test stand-in on G-26, then removed** — `MESSAGING_TRANSPORT=smsgate` (self-hosted SMSGate → an Android SIM) added 2026-12-01 for testing, **taken back out on the owner's instruction 2026-12-07** | 2026-12-01 → 2026-12-07 | No trace remains in code. The G-26 row is again in its 2026-11-19 state: sends stop at Unifonic or Twilio, and an unconfigured transport refuses with 503. |
+| **Register rows restored** — G-23..G-25, G-27..G-33 and the MVP-X1..X9 canvas section this audit references were lost from the register (the 2026-11-16 canvas section had been dropped and G-27..G-33 never landed); re-verified against the tree and restored 2026-11-20, with the G-16/17/18 duplicates flagged in the register | 2026-11-20 | Makes §4 findings 1 and 2 true in the tree, not just on paper. |
+
+Nothing else in §2 or §3 changed state: no provider was configured, no
+credential was added, and no government or payment endpoint was called by any
+of the above. The register's own dated notes (2026-11-29 – 2026-12-08) carry
+the lane-by-lane checks since.
