@@ -24,6 +24,7 @@ async function fillValid(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText('Name'), 'Ahmed Al-Rashid')
   await user.type(screen.getByLabelText('Email'), 'ahmed@example.sa')
   await user.type(screen.getByLabelText('Message'), 'I would like a demo for my workshop.')
+  await user.click(screen.getByRole('checkbox', { name: /agree to be contacted/i }))
 }
 
 describe('contact form validation', () => {
@@ -34,7 +35,30 @@ describe('contact form validation', () => {
     expect(screen.getByText('Please enter your name.')).toBeInTheDocument()
     expect(screen.getByText('Please enter your email address.')).toBeInTheDocument()
     expect(screen.getByText('Please enter a message.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Please confirm you agree to be contacted about this request.')
+    ).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('refuses a submission that never gave consent', async () => {
+    const user = userEvent.setup()
+    renderContact()
+    await user.type(screen.getByLabelText('Name'), 'Ahmed Al-Rashid')
+    await user.type(screen.getByLabelText('Email'), 'ahmed@example.sa')
+    await user.type(screen.getByLabelText('Message'), 'I would like a demo for my workshop.')
+    // Every other field is valid; the agreement is not given.
+    await user.click(screen.getByRole('button', { name: 'Send Message' }))
+
+    expect(
+      screen.getByText('Please confirm you agree to be contacted about this request.')
+    ).toBeInTheDocument()
+    // Nothing was delivered, and no outcome is claimed either way.
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('checkbox', { name: /agree to be contacted/i })
+    ).toHaveAttribute('aria-invalid', 'true')
   })
 
   it('rejects a malformed email and ties the error to the field', async () => {
@@ -51,8 +75,16 @@ describe('contact form validation', () => {
 
   it('validateContact accepts a complete, well-formed message', () => {
     expect(
-      validateContact({ name: 'A', email: 'a@b.co', message: 'hi' })
+      validateContact({ name: 'A', email: 'a@b.co', message: 'hi', consent: true })
     ).toEqual({})
+  })
+
+  it('validateContact refuses a message that never gave consent', () => {
+    expect(
+      validateContact({ name: 'A', email: 'a@b.co', message: 'hi', consent: false })
+    ).toEqual({
+      consent: 'Please confirm you agree to be contacted about this request.',
+    })
   })
 })
 
@@ -123,7 +155,11 @@ describe('contact page on a phone (390px)', () => {
 
     // every validation message reads in Arabic, none falls back to its English source
     fireEvent.submit(screen.getByRole('form', { name: arabic('Contact form') }))
-    for (const source of ['Please enter your name.', 'Please enter a message.']) {
+    for (const source of [
+      'Please enter your name.',
+      'Please enter a message.',
+      'Please confirm you agree to be contacted about this request.',
+    ]) {
       expect(arabic(source)).not.toBe(source)
       expect(screen.getAllByText(arabic(source)).length).toBeGreaterThan(0)
       expect(screen.queryByText(source)).toBeNull()
@@ -140,6 +176,7 @@ describe('contact page on a phone (390px)', () => {
 
     await user.type(screen.getByLabelText('Email'), 'ahmed@example.sa')
     await user.type(screen.getByLabelText('Message'), 'Hello')
+    await user.click(screen.getByRole('checkbox', { name: /agree to be contacted/i }))
     await user.click(screen.getByRole('button', { name: 'Send Message' }))
     expect(screen.getByRole('alert')).toHaveTextContent('We could not send your message.')
   })
