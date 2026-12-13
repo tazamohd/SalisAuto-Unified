@@ -32,6 +32,7 @@ const wire = vi.hoisted(() => ({
   diagReadings: null as null | ((deviceId: string) => Promise<unknown>),
   otpRequest: null as null | ((id: string) => Promise<unknown>),
   otpVerify: null as null | ((id: string, challengeId: string, code: string) => Promise<unknown>),
+  otpSign: null as null | ((id: string, body: Record<string, unknown>) => Promise<unknown>),
   estimateRows: null as null | Record<string, unknown>[],
   estimateGet: null as null | ((id: string) => Promise<unknown>),
   purchaseOrderRows: null as null | Record<string, unknown>[],
@@ -56,6 +57,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
     estimateOtp: {
       request: (id: string) => wire.otpRequest!(id),
       verify: (id: string, challengeId: string, code: string) => wire.otpVerify!(id, challengeId, code),
+      sign: (id: string, body: Record<string, unknown>) => wire.otpSign!(id, body),
     },
     repository: {
       ...mod.repository,
@@ -411,12 +413,14 @@ describe('CustomerApproval — live OTP e-signature (estimateOtp)', () => {
     expect(await screen.findByText('SMS not connected')).toBeInTheDocument()
   })
 
-  it('completes the sign-off when the code verifies', async () => {
+  it('completes the sign-off when the code verifies and a signature is captured', async () => {
     const user = userEvent.setup()
     wire.otpRequest = () =>
       Promise.resolve({ challengeId: 'c1', expiresAt: '2026-08-16', destination: '••• 4471' })
     const verify = vi.fn(() => Promise.resolve({ verified: true }))
     wire.otpVerify = verify
+    const sign = vi.fn(() => Promise.resolve({ signed: true }))
+    wire.otpSign = sign
     renderWithProviders(<CustomerApproval />, {
       role: 'customer',
       route: '/customer-approval?estimate=EST-9001',
@@ -424,11 +428,24 @@ describe('CustomerApproval — live OTP e-signature (estimateOtp)', () => {
     await user.click(await screen.findByRole('button', { name: /Send one-time code/ }))
     const input = await screen.findByPlaceholderText('One-time code')
     await user.type(input, '123456')
-    await user.click(screen.getByRole('button', { name: /Verify and sign/ }))
-    expect(await screen.findByText('Signed and authorised')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Verify code/ }))
     /* The code is sent with the challenge the request returned: the server
      * binds each approval code to one estimate and checks the pair (DEF-004). */
     expect(verify).toHaveBeenCalledWith(expect.any(String), 'c1', '123456')
+    /* A proven code signs nothing by itself: the signature step follows, and
+     * the sign call carries the proven challenge with the captured signature. */
+    expect(await screen.findByText('Code confirmed. Add your signature, then approve.')).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'Type' }))
+    await user.type(screen.getByPlaceholderText('Type your full name'), 'Test Customer')
+    await user.click(screen.getByRole('checkbox'))
+    await user.click(screen.getByRole('button', { name: /Approve and sign/ }))
+    expect(sign).toHaveBeenCalledWith(expect.any(String), {
+      challengeId: 'c1',
+      signatureShape: 'typed',
+      fullName: 'Test Customer',
+      consent: true,
+    })
+    expect(await screen.findByText('Signed and authorised')).toBeInTheDocument()
   })
 
   /* The server answers a wrong code with 401 and a dead challenge with 410,
@@ -446,7 +463,7 @@ describe('CustomerApproval — live OTP e-signature (estimateOtp)', () => {
     })
     await user.click(await screen.findByRole('button', { name: /Send one-time code/ }))
     await user.type(await screen.findByPlaceholderText('One-time code'), '000000')
-    await user.click(screen.getByRole('button', { name: /Verify and sign/ }))
+    await user.click(screen.getByRole('button', { name: /Verify code/ }))
     expect(await screen.findByText(/The code did not match\. Attempts left: 2/)).toBeInTheDocument()
     // Never the raw machine token.
     expect(screen.queryByText(/wrong_code/)).toBeNull()
@@ -465,13 +482,13 @@ describe('CustomerApproval — live OTP e-signature (estimateOtp)', () => {
     })
     await user.click(await screen.findByRole('button', { name: /Send one-time code/ }))
     await user.type(await screen.findByPlaceholderText('One-time code'), '123456')
-    await user.click(screen.getByRole('button', { name: /Verify and sign/ }))
+    await user.click(screen.getByRole('button', { name: /Verify code/ }))
     expect(await screen.findByText('This code has expired. Send a new one.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Send one-time code/ })).toBeEnabled()
     expect(screen.queryByPlaceholderText('One-time code')).toBeNull()
   })
 
-  it('keeps Verify and sign disabled for a code shorter than the server accepts', async () => {
+  it('keeps Verify code disabled for a code shorter than the server accepts', async () => {
     const user = userEvent.setup()
     wire.otpRequest = () =>
       Promise.resolve({ challengeId: 'c1', expiresAt: '2026-08-16', destination: '••• 4471' })
@@ -482,9 +499,9 @@ describe('CustomerApproval — live OTP e-signature (estimateOtp)', () => {
     })
     await user.click(await screen.findByRole('button', { name: /Send one-time code/ }))
     await user.type(await screen.findByPlaceholderText('One-time code'), '123')
-    expect(screen.getByRole('button', { name: /Verify and sign/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Verify code/ })).toBeDisabled()
     await user.type(screen.getByPlaceholderText('One-time code'), '4')
-    expect(screen.getByRole('button', { name: /Verify and sign/ })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /Verify code/ })).toBeEnabled()
     expect(wire.otpVerify).not.toHaveBeenCalled()
   })
 
@@ -527,7 +544,8 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
     expect(screen.queryByText(/This link has no estimate attached/)).toBeNull()
   })
 
-  it('refuses to sign an already-decided estimate, regardless of OTP configuration', async () => {
+  it('allows customer OTP signing when shop-approved but not yet customer-signed', async () => {
+    const user = userEvent.setup()
     wire.estimateGet = () =>
       Promise.resolve({
         _id: 'id-EST-9011',
@@ -536,13 +554,90 @@ describe('CustomerApproval — the linked estimate itself (estimates.get)', () =
         veh: 'Kia Sportage',
         amount: '500.00 SAR',
         status: 'approved',
+        customerSignedAt: null,
         validUntil: null,
       })
+    const otpRequest = vi.fn(() =>
+      Promise.resolve({ challengeId: 'c-approved', expiresAt: '2026-12-02T20:00:00Z', destination: '••• 4471' }),
+    )
+    const otpVerify = vi.fn(() => Promise.resolve({ verified: true }))
+    wire.otpRequest = otpRequest
+    wire.otpVerify = otpVerify
+
     renderWithProviders(<CustomerApproval />, {
       role: 'customer',
       route: '/customer-approval?estimate=EST-9011',
     })
-    expect(await screen.findByText('This estimate has already been approved.')).toBeInTheDocument()
+
+    expect(
+      await screen.findByText('Shop approval is recorded. Customer signature by one-time code is still required.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Shop approval')).toBeInTheDocument()
+    expect(screen.getByText('Customer signature')).toBeInTheDocument()
+    expect(screen.getByText('Approved')).toBeInTheDocument()
+    expect(screen.getByText('Waiting')).toBeInTheDocument()
+    expect(screen.queryByText('This estimate has already been signed by the customer.')).toBeNull()
+
+    const otpSign = vi.fn(() => Promise.resolve({ signed: true }))
+    wire.otpSign = otpSign
+    await user.click(screen.getByRole('button', { name: /Send one-time code/ }))
+    expect(otpRequest).toHaveBeenCalledWith('id-EST-9011')
+    await user.type(await screen.findByPlaceholderText('One-time code'), '123456')
+    await user.click(screen.getByRole('button', { name: /Verify code/ }))
+    expect(otpVerify).toHaveBeenCalledWith('id-EST-9011', 'c-approved', '123456')
+    await user.click(await screen.findByRole('tab', { name: 'Type' }))
+    await user.type(screen.getByPlaceholderText('Type your full name'), 'Test Customer')
+    await user.click(screen.getByRole('checkbox'))
+    await user.click(screen.getByRole('button', { name: /Approve and sign/ }))
+    expect(otpSign).toHaveBeenCalledWith('id-EST-9011', {
+      challengeId: 'c-approved',
+      signatureShape: 'typed',
+      fullName: 'Test Customer',
+      consent: true,
+    })
+    expect(await screen.findByText('Signed and authorised')).toBeInTheDocument()
+  })
+
+  it('refuses to sign when customerSignedAt is already recorded', async () => {
+    wire.estimateGet = () =>
+      Promise.resolve({
+        _id: 'id-EST-9013',
+        id: 'EST-9013',
+        cust: 'Test Customer',
+        veh: 'Kia Sportage',
+        amount: '500.00 SAR',
+        status: 'sent',
+        customerSignedAt: '2026-12-01T10:30:00.000Z',
+        validUntil: null,
+      })
+    renderWithProviders(<CustomerApproval />, {
+      role: 'customer',
+      route: '/customer-approval?estimate=EST-9013',
+    })
+    expect(await screen.findByText('This estimate has already been signed by the customer.')).toBeInTheDocument()
+    expect(screen.getByText('Shop approval')).toBeInTheDocument()
+    expect(screen.getByText('Waiting')).toBeInTheDocument()
+    expect(screen.getByText(/Signed/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Send one-time code/ })).toBeNull()
+  })
+
+  it('refuses to sign a rejected estimate, regardless of OTP configuration', async () => {
+    wire.estimateGet = () =>
+      Promise.resolve({
+        _id: 'id-EST-9014',
+        id: 'EST-9014',
+        cust: 'Test Customer',
+        veh: 'Kia Sportage',
+        amount: '500.00 SAR',
+        status: 'rejected',
+        customerSignedAt: null,
+        validUntil: null,
+      })
+    renderWithProviders(<CustomerApproval />, {
+      role: 'customer',
+      route: '/customer-approval?estimate=EST-9014',
+    })
+    expect(await screen.findByText('This estimate has already been declined.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Send one-time code/ })).toBeNull()
   })
 

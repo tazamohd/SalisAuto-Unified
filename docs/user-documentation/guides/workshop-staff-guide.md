@@ -145,7 +145,7 @@ For each item, mark one of three verdicts:
 - **Fail** (red): Item needs attention. This feeds into the estimate.
 - **N/A** (grey): Not applicable for this service.
 
-The progress counter at the top shows checked items versus total (e.g., "15/22"). All items must be evaluated before you can submit the inspection.
+The progress counter at the top shows checked items versus total (e.g., "15/21"). All items must be evaluated before you can submit the inspection.
 
 Click **Complete Inspection** to advance the job to the Estimate stage.
 
