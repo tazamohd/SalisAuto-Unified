@@ -45,6 +45,7 @@ import {
   purchaseOrderApproveBody,
   purchaseOrderCreate,
   purchaseOrderReceiveBody,
+  purchaseOrderSendBody,
   purchaseOrderUpdate,
   requisitionApproveBody,
   requisitionCreate,
@@ -52,6 +53,7 @@ import {
 } from '@salis/contract'
 import {
   checkPurchaseOrderApprovable,
+  checkPurchaseOrderSendable,
   checkReceive,
   nextMovingAverageCost,
   purchaseOrderTotals,
@@ -630,6 +632,68 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
         entityId: after.id,
         before: { status: before.status, totalHalalas: before.totalHalalas },
         after: { status: after.status, approvedBy: after.approvedBy },
+        reason: parsed.data.reason ?? null,
+        ...metaOf(request),
+      })
+      return presentRow(poDef(), principal, after as Record<string, unknown>)
+    })
+  })
+
+  /* Sending is the handoff to the supplier: the order is published to the
+   * supplier's portal, which is where the supplier sees it (`0069_portal_scopes`
+   * grants a supplier the orders whose `supplier_id` is theirs, and only those
+   * whose status is sent or later). Until an order is sent, the supplier never
+   * sees it at all — the order sits in the buyer's books and nobody else knows
+   * it exists.
+   *
+   *  It is a separate action, not part of the approval, for two reasons. The
+   *  approval is the control — the ceiling and the segregation of duties that
+   *  keep a commitment honest — and it must not be bypassed by a shortcut. And
+   *  the send is an operational act with its own permission: `procurement:e`,
+   *  the right that edits the order, is held by the procurement officer, while
+   *  the approval right (`procurement:a`) is often held by someone else. */
+  app.post('/procurement/purchase-orders/:id/send', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, MODULE, 'e')
+    const parsed = purchaseOrderSendBody.safeParse(request.body ?? {})
+    if (!parsed.success) throw badRequest('Invalid send body.')
+    const { id } = request.params as { id: string }
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const before = await loadPurchaseOrder(tx, id, { forUpdate: true })
+      /* Sending twice is a 409 with the guard's own words; any other state is
+       * a 422 from the lifecycle table — an unapproved order is never sent. */
+      const notSendable = checkPurchaseOrderSendable(before.status)
+      if (notSendable) {
+        if (before.status === 'sent') throw conflict(notSendable.message)
+        assertTransition('purchaseOrder', before.status, 'sent', { allowSame: false })
+      }
+
+      /* The supplier portal reads `supplier_id`, so an order carrying only a
+       * free-text supplier name has no portal audience: sending it would put
+       * the order where nobody can see it. Name the supplier first. */
+      if (!before.supplierId) {
+        throw ruleViolated(
+          'Choose a supplier from the directory before sending this order to them.',
+          'supplierId',
+        )
+      }
+
+      /* `orderedAt` is when the order was placed with the supplier. An order
+       * raised as placed already carries it; one raised as a draft is stamped
+       * now, because this is the moment it was placed. */
+      const after = await updateRow(tx, purchaseOrders, before, {
+        status: 'sent',
+        orderedAt: before.orderedAt ?? sql`now()`,
+        updatedBy: principal.userId,
+      })
+      await writeAudit(tx, {
+        actor: principal,
+        action: 'issue',
+        entity: 'purchase_order',
+        entityId: after.id,
+        before: { status: before.status },
+        after: { status: after.status, supplierId: after.supplierId },
         reason: parsed.data.reason ?? null,
         ...metaOf(request),
       })

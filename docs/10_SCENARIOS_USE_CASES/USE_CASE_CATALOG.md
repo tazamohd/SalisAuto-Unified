@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Sources as of:** 2026-12-09
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-372 behavioural use cases.
+376 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -100,6 +100,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-BANK-STATEMENTS-ID-MATCH | POST /bank-statements/:id/match | accountant, test | accounting:e | — | — | — | yes | `server/src/routes/bank.ts` |
 | UC-POST-BANK-STATEMENTS-IMPORT | POST /bank-statements/import | — | public / auth | — | — | — | yes | `server/src/routes/bank.ts` |
 | UC-POST-BANK-STATEMENTS-SYNC | POST /bank-statements/sync | accountant, test | accounting:c | — | — | — | — | `server/src/routes/bank.ts` |
+| UC-POST-BRANCHES | POST /branches | owner, superadmin, test | admin:c | — | — | — | yes | `server/src/routes/branches.ts` |
 | UC-POST-BRANDED-DOCUMENTS | POST /branded-documents | — | (dynamic: MODULE_FOR_KIND[input.kind]):c | — | — | — | yes | `server/src/routes/branded-documents.ts` |
 | UC-POST-BRANDED-DOCUMENTS-ID-SEND | POST /branded-documents/:id/send | — | (dynamic: MODULE_FOR_KIND[row.kind as BrandedKind]):? | — | — | — | yes | `server/src/routes/branded-documents.ts` |
 | UC-POST-BRANDED-DOCUMENTS-PREVIEW | POST /branded-documents/preview | — | (dynamic: MODULE_FOR_KIND[input.kind]):v | — | — | — | yes | `server/src/routes/branded-documents.ts` |
@@ -126,6 +127,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-CRM-LOYALTY-CUSTOMERS-CUSTOMERID-ENTRIES | POST /crm/loyalty/customers/:customerId/entries | owner, manager, advisor, callcenter, test | crm:c | — | — | — | — | `server/src/routes/loyalty.ts` |
 | UC-POST-CRM-LOYALTY-ENTRIES-ENTRYID-REVERSE | POST /crm/loyalty/entries/:entryId/reverse | owner, manager, advisor, callcenter, test | crm:e | — | — | — | — | `server/src/routes/loyalty.ts` |
 | UC-POST-CRM-PORTAL-MESSAGES | POST /crm/portal-messages | owner, manager, advisor, callcenter, test | crm:c | — | — | — | yes | `server/src/routes/portal.ts` |
+| UC-POST-CRM-PUBLIC-LEADS-ID-PROMOTE | POST /crm/public-leads/:id/promote | owner, manager, advisor, callcenter, test | crm:c | — | — | — | — | `server/src/routes/public-leads.ts` |
 | UC-POST-CRM-REFERRALS | POST /crm/referrals | owner, manager, advisor, callcenter, test | crm:c | — | — | — | — | `server/src/routes/referrals.ts` |
 | UC-POST-CRM-REFERRALS-ID-CANCEL | POST /crm/referrals/:id/cancel | owner, manager, advisor, callcenter, test | crm:e | — | — | — | — | `server/src/routes/referrals.ts` |
 | UC-POST-CRM-REFERRALS-ID-REWARD | POST /crm/referrals/:id/reward | owner, manager, advisor, callcenter, test | crm:e | — | — | — | — | `server/src/routes/referrals.ts` |
@@ -173,6 +175,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-DELETE-ESTIMATES-ID-APPLY-DISCOUNT-CODE | DELETE /estimates/:id/apply-discount-code | owner, manager, advisor, test | estimates:c | — | — | — | — | `server/src/routes/promotions.ts` |
 | UC-POST-ESTIMATES-ID-APPLY-DISCOUNT-CODE | POST /estimates/:id/apply-discount-code | owner, manager, advisor, test | estimates:c | — | — | — | — | `server/src/routes/promotions.ts` |
 | UC-POST-ESTIMATES-ID-APPROVE | POST /estimates/:id/approve | owner, manager, test | estimates:a | yes | — | — | yes | `server/src/routes/estimates.ts` |
+| UC-POST-ESTIMATES-ID-CUSTOMER-SIGN | POST /estimates/:id/customer-sign | owner, manager, advisor, test | estimates:e | — | — | — | yes | `server/src/routes/estimate-otp.ts` |
 | UC-POST-ESTIMATES-ID-INVOICE | POST /estimates/:id/invoice | owner, manager, advisor, accountant, frontdesk +1 | invoices:c | — | yes | — | yes | `server/src/routes/invoices.ts` |
 | UC-POST-ESTIMATES-ID-ISSUE-APPROVAL-LINK | POST /estimates/:id/issue-approval-link | owner, manager, advisor, test | estimates:e | — | — | — | yes | `server/src/routes/approval-links.ts` |
 | UC-POST-ESTIMATES-ID-LINES-LINEID-DECLINE | POST /estimates/:id/lines/:lineId/decline | owner, manager, test | estimates:a | — | — | — | yes | `server/src/routes/estimates.ts` |
@@ -288,6 +291,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-PATCH-PROCUREMENT-PURCHASE-ORDERS-ID | PATCH /procurement/purchase-orders/:id | owner, procurement, test | procurement:e | — | — | — | yes | `server/src/routes/procurement.ts` |
 | UC-POST-PROCUREMENT-PURCHASE-ORDERS-ID-APPROVE | POST /procurement/purchase-orders/:id/approve | owner, manager, accountant, procurement, test | procurement:a | yes | — | — | yes | `server/src/routes/procurement.ts` |
 | UC-POST-PROCUREMENT-PURCHASE-ORDERS-ID-RECEIVE | POST /procurement/purchase-orders/:id/receive | owner, superadmin, manager, parts, accountant +3 | procurement:v | — | yes | — | yes | `server/src/routes/procurement.ts` |
+| UC-POST-PROCUREMENT-PURCHASE-ORDERS-ID-SEND | POST /procurement/purchase-orders/:id/send | owner, procurement, test | procurement:e | — | — | — | yes | `server/src/routes/procurement.ts` |
 | UC-POST-PROCUREMENT-REORDER-EVALUATE | POST /procurement/reorder/evaluate | owner, superadmin, manager, advisor, technician +4 | inventory:v | — | — | — | — | `server/src/routes/reorder.ts` |
 | UC-POST-PROCUREMENT-REQUISITIONS | POST /procurement/requisitions | owner, manager, parts, procurement, test | procurement:c | — | — | — | yes | `server/src/routes/procurement.ts` |
 | UC-PATCH-PROCUREMENT-REQUISITIONS-ID | PATCH /procurement/requisitions/:id | owner, procurement, test | procurement:e | — | — | — | yes | `server/src/routes/procurement.ts` |
