@@ -8,7 +8,7 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-20
+**Status:** GENERATED · **Sources as of:** 2026-12-07
 
 ## Money is an integer count of halalas
 
@@ -109,6 +109,7 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-PREDICTIVE-marginSuggestion | Where a part's margin sits against the organization's target band, and the price that would bring it to the nearest edge. A suggestion only — nothing here changes a price. `null` when the margin cannot be computed or the band is inverted. | HELPER | predictive | `predictive.ts` |
 | BR-PREDICTIVE-priceForMarginBps | The lowest whole-halala sell price that earns at least `targetBps` gross margin on `costHalalas`. `null` for a target of 100 % or more, which no finite price reaches. | HELPER | predictive | `predictive.ts` |
 | BR-PROCUREMENT-checkPurchaseOrderApprovable | A purchase order may only be approved while it is a draft. | GUARD | procurement | `procurement.ts` |
+| BR-PROCUREMENT-checkPurchaseOrderSendable | A purchase order may only be sent to the supplier once it is approved. Sending publishes the order to the supplier's portal, so an unapproved order must never reach a supplier: the ceiling and the segregation of duties around the approval are the controls that keep a commitment honest, and the supplier only sees the order after they have passed. | GUARD | procurement | `procurement.ts` |
 | BR-PROCUREMENT-checkReceive | Receiving quantity ≤ ordered quantity (§5b). An over-receipt is never returned as `ok`: the caller must refuse it or route it to approval. | GUARD | procurement | `procurement.ts` |
 | BR-PROCUREMENT-purchaseOrderTotals | `subtotal + VAT`, summed from the lines by the server. Never sent by the client — a purchase order's total is decided here. | HELPER | procurement | `procurement.ts` |
 | BR-PROCUREMENT-requisitionEstimatedTotalHalalas | The VAT-exclusive estimated value of a requisition's lines. | HELPER | procurement | `procurement.ts` |

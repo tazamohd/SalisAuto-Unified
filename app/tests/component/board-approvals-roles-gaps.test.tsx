@@ -111,12 +111,27 @@ describe('ApprovalInbox — reject needs a reason', () => {
 })
 
 describe('RolesPermissions — the board over real data', () => {
-  it('draws the matrix and the role list, and marks editing as not available', () => {
+  it('draws the matrix and the role list, and edits the matrix rather than calling it unavailable', () => {
     renderWithProviders(<RolesPermissions />, { role: 'owner' })
     expect(screen.getByText('Permission Matrix')).toBeInTheDocument()
     expect(screen.getByRole('radiogroup', { name: 'Role' })).toBeInTheDocument()
-    expect(screen.getByText('Editing permissions')).toBeInTheDocument()
-    expect(screen.getByText('New role')).toBeInTheDocument()
+    /* The editing region is a real editor now (CAP-PLATFORM): the module rows
+     * are drawn, so the «not available» note that stood here is gone. */
+    expect(screen.getByRole('table')).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Module' })).toBeInTheDocument()
+    expect(screen.queryByText('Editing permissions')).toBeNull()
+    /* The board's «New role» button became a grant form — a role is the
+     * shipped set, a grant is the server's cell. In this build there is no
+     * server, so the form draws nothing; the live behaviour is covered by
+     * tests/admin-roles-permissions-matrix.test.tsx. */
+    expect(screen.queryByText('New role')).toBeNull()
+    /* A build with no server says which matrix it is showing instead of
+     * pretending it can be changed. */
+    expect(
+      screen.getByText(
+        'This build has no API configured, so the matrix shown is the shipped one and cannot be changed.',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('shows no staff count without a live staff list, rather than a zero', () => {
