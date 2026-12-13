@@ -1,13 +1,14 @@
 /** Estimate-approval OTP: every query behind a customer's SMS signature on an
- *  estimate — loading the estimate, the customer's phone on record, stamping
- *  the signature, and the live lines it accepts.
+ *  estimate — loading the estimate, the customer's phone on record, keeping
+ *  the signature artefact, stamping the signature, and the live lines it
+ *  accepts.
  *
  *  Each function takes the caller's `tx` (opened by `withTenant()`) and
  *  returns rows, or `undefined` when nothing matched. The OTP challenge itself
  *  is auth-plane material and is not read or written here (`auth/otp.ts`).
  */
 import { and, eq, isNull, sql } from 'drizzle-orm'
-import { customers, estimateLines, estimates } from '../../db/schema'
+import { approvalEvidence, customers, estimateLines, estimates } from '../../db/schema'
 import type { Tx } from '../../db/tenant'
 
 export type EstimateRow = typeof estimates.$inferSelect
@@ -30,6 +31,25 @@ export async function findCustomerPhone(tx: Tx, customerId: string): Promise<{ p
     .where(and(eq(customers.id, customerId), isNull(customers.deletedAt)))
     .limit(1)
   return row
+}
+
+/** One live estimate by id, locked for the rest of the transaction, so two
+ *  Approve presses on the same screen cannot both write. */
+export async function lockLiveEstimate(tx: Tx, estimateId: string): Promise<EstimateRow | undefined> {
+  const [row] = await tx
+    .select()
+    .from(estimates)
+    .where(and(eq(estimates.id, estimateId), isNull(estimates.deletedAt)))
+    .limit(1)
+    .for('update')
+  return row
+}
+
+export type ApprovalEvidenceInsert = typeof approvalEvidence.$inferInsert
+
+/** The signature artefact itself, on the append-only evidence table (0011). */
+export async function insertApprovalEvidence(tx: Tx, row: ApprovalEvidenceInsert): Promise<void> {
+  await tx.insert(approvalEvidence).values(row)
 }
 
 /** Writes the signature columns, and only those, back to the estimate. */
