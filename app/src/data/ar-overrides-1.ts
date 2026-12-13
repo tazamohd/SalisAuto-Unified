@@ -3434,4 +3434,12 @@ export const AR_OVERRIDES_1: Record<string, string> = {
   "Sign above to send your decision": "وقّع أعلاه لإرسال قرارك",
   "Send decision": "إرسال القرار",
   "Back to tracking": "العودة للتتبع",
+
+  // ── Restored from main: this branch's screens still ask for these ──
+  "Create invoice": "إنشاء فاتورة",
+  "Add labour": "إضافة عمل",
+  "Desk": "المكتب",
+  "Fault code": "رمز العطل",
+  "Supervisor": "المشرف",
+  "Reading": "القراءة",
 }
