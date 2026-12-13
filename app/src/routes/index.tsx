@@ -13,6 +13,7 @@ import { controlRoomRoutes } from '@/screens/control-room/nav'
 import { FeatureScreenRoute } from './FeatureScreenRoute'
 import { lazyBarrel, lazyNamed } from './lazyScreens'
 import { partnerRouteElements, partnerScreenEntries } from './partnerPortals'
+import { jobTimerRouteElements } from './jobTimerRoutes'
 
 /** Everything below reaches its screen through `React.lazy(() => import(...))`
  *  rather than a static import. The routes, guards, shells and screen-name
@@ -959,6 +960,8 @@ function AppRouteTable() {
             />
           )
         })}
+
+        {jobTimerRouteElements(SCREEN_ENTRIES)}
 
         {/* The waiting-room board (CC-10). Ungated for the same reason as the
             approval page: a lobby screen has no session. The display token is
