@@ -37,7 +37,16 @@
 import { readFileSync, statSync } from 'node:fs'
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 import { DEMO_PASSWORD } from '../../../packages/contract/src/demo'
-import { apiCreateCustomer, apiToken, expect, freshEnglishPage, test, uniq, uniquePhone } from './fixtures'
+import {
+  apiCreateCustomer,
+  apiToken,
+  expect,
+  freshEnglishPage,
+  test,
+  uniq,
+  uniquePhone,
+  INSPECTION_CHECK_COUNT,
+} from './fixtures'
 
 const ADVISOR = 'advisor@salisauto.sa'
 const MANAGER = 'manager@salisauto.sa'
@@ -219,8 +228,8 @@ async function findingSeverity(request: APIRequestContext, token: string, jobUli
 
 async function markRestOk(page: Page, failed: string) {
   const groups = page.getByRole('radiogroup')
-  await expect(groups).toHaveCount(21)
-  for (let index = 0; index < 21; index += 1) {
+  await expect(groups).toHaveCount(INSPECTION_CHECK_COUNT)
+  for (let index = 0; index < INSPECTION_CHECK_COUNT; index += 1) {
     const group = groups.nth(index)
     if ((await group.getAttribute('aria-label'))?.startsWith(`${failed} — `)) continue
     const pass = group.getByRole('radio', { name: 'Pass', exact: true })
