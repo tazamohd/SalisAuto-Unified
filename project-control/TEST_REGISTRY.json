@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10",
+  "generatedAt": "2026-12-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1111,
-    "cases": 10786,
+    "suites": 1113,
+    "cases": 10800,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 347,
-      "UNIT_OR_API": 7955,
+      "UNIT_OR_API": 7969,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -24275,6 +24275,32 @@
       "touchesRoles": [
         "manager"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-ZATCA-ONBOARDING-PANEL-TEST-TSX",
+      "file": "app/tests/zatca-onboarding-panel.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ZatcaOnboardingPanel"
+      ],
+      "cases": [
+        "renders nothing while the deployment has ZATCA off",
+        "will not start with a demo VAT number against a real environment, and links to settings",
+        "asks for the branch and address, never the VAT or CR number",
+        "sends the portal OTP once, as typed digits only",
+        "shows the authority’s messages after a failed compliance run",
+        "offers the production certificate after the checks pass, and nothing once active"
+      ],
+      "caseCount": 6,
+      "touches": [
+        {
+          "method": null,
+          "path": "/settings",
+          "norm": "settings"
+        }
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-ACCESS-CACHE-STALENESS-TEST-TS",
@@ -53688,6 +53714,42 @@
       ],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ZATCA-SELLER-IDENTITY-TEST-TS",
+      "file": "server/tests/zatca-seller-identity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "against the simulation environment",
+        "against the local mock"
+      ],
+      "cases": [
+        "reports the seeded demo VAT number as a stand-in, and the missing CR, on the status",
+        "refuses to certify the demo VAT number",
+        "refuses while no VAT or CR number is recorded, naming both",
+        "refuses a body that names a different CR number",
+        "puts the recorded VAT and CR numbers on the unit when the body names none",
+        "takes a registered legal name in place of the display name",
+        "accepts the demo VAT number, whose certificate certifies nothing",
+        "still refuses a missing CR number"
+      ],
+      "caseCount": 8,
+      "touches": [
+        {
+          "method": "GET",
+          "path": "/zatca/status",
+          "norm": "zatca/status"
+        },
+        {
+          "method": "POST",
+          "path": "/zatca/onboarding/csr",
+          "norm": "zatca/onboarding/csr"
+        }
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {

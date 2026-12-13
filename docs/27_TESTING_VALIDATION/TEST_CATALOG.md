@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-10
+**Status:** GENERATED · **Sources as of:** 2026-12-12
 
-1111 spec files containing 10786 test cases.
+1113 spec files containing 10800 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 838 | 7955 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 840 | 7969 | Handler behaviour, repository seam, presentation |
 | E2E | 130 | 946 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 59 | 653 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 33 | 448 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 382 | 4961 |
-| app | 581 | 4748 |
+| server | 383 | 4969 |
+| app | 582 | 4754 |
 | browser | 148 | 1077 |
 
 ## Suites
@@ -772,6 +772,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/workshop-stage-gate-targets.test.tsx` | UNIT_OR_API | 5 | qc, technician, advisor |
 | `app/tests/workshop-stage-vocabulary.test.ts` | UNIT_OR_API | 3 | — |
 | `app/tests/workshop-vehicle-history.test.tsx` | UNIT_OR_API | 2 | manager |
+| `app/tests/zatca-onboarding-panel.test.tsx` | UNIT_OR_API | 6 | — |
 | `server/tests/access-cache-staleness.test.ts` | UNIT_OR_API | 4 | owner |
 | `server/tests/access-policy-failure.test.ts` | UNIT_OR_API | 9 | accountant, owner |
 | `server/tests/account-deletion.test.ts` | UNIT_OR_API | 9 | owner, advisor, manager, customer, qc, hr |
@@ -1152,5 +1153,6 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/zatca-e2e.test.ts` | UNIT_OR_API | 35 | owner, manager, accountant, advisor |
 | `server/tests/zatca-fatoora-client.test.ts` | UNIT_OR_API | 7 | — |
 | `server/tests/zatca-qr.test.ts` | UNIT_OR_API | 6 | accountant |
+| `server/tests/zatca-seller-identity.test.ts` | UNIT_OR_API | 8 | owner |
 | `server/tests/zatca-signing.test.ts` | UNIT_OR_API | 20 | — |
 | `server/tests/zatca-tax-mode-boundary.test.ts` | UNIT_OR_API | 9 | owner |

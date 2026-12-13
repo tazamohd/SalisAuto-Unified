@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09",
+  "generatedAt": "2026-12-12",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1608,8 +1608,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/BILLING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 12221,
-      "lines": 241,
+      "bytes": 11756,
+      "lines": 233,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1685,8 +1685,8 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/GOVERNANCE.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 12279,
-      "lines": 234,
+      "bytes": 11688,
+      "lines": 225,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 95681,
-      "lines": 1157,
+      "bytes": 95826,
+      "lines": 1159,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -18350,8 +18350,8 @@
     {
       "path": "gov-access/REGISTER.md",
       "section": "gov-access",
-      "bytes": 458871,
-      "lines": 1013,
+      "bytes": 460562,
+      "lines": 1015,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -18900,8 +18900,8 @@
     {
       "path": "gov-access/zatca-tax-mode.md",
       "section": "gov-access",
-      "bytes": 20899,
-      "lines": 225,
+      "bytes": 21841,
+      "lines": 230,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

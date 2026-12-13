@@ -1,11 +1,12 @@
 /** ZATCA administration, read side — the shapes `GET /zatca/status` and
  *  `GET /zatca/submissions` (`server/src/routes/zatca.ts`) answer with.
  *
- *  Read-only on purpose. These are the two answers a settings screen may
- *  present (register row G-06): the deployment's ZATCA mode, the EGS unit's
- *  onboarding progress, and the submission queue. Nothing here starts,
- *  renews or retries anything; the onboarding and drain routes are not part
- *  of this file.
+ *  The two read answers a settings screen presents (register row G-06): the
+ *  deployment's ZATCA mode, the EGS unit's onboarding progress, the seller
+ *  identity the organization records, and the submission queue — plus the
+ *  request bodies of the onboarding steps the settings screen drives
+ *  (`zatcaCsrRequest`, `zatcaOtpRequest`). The drain is not part of this
+ *  file.
  *
  *  Every value set below is the one the database's CHECK constraints allow
  *  (`server/drizzle/0047_zatca_phase2.sql`) or the server's config enum
@@ -14,7 +15,7 @@
  *  submission's `done` means the authority answered for that one document.
  */
 import { z } from 'zod'
-import { isoDateTime } from '../primitives'
+import { crNumber, isoDateTime, vatNumber } from '../primitives'
 
 /** `ZATCA_MODE` — `off` means this deployment submits nothing. */
 export const zatcaDeploymentMode = z.enum(['off', 'mock', 'sandbox', 'simulation', 'production'])
@@ -92,6 +93,91 @@ export const zatcaUnitView = z.object({
 })
 export type ZatcaUnitView = z.infer<typeof zatcaUnitView>
 
+/** VAT registration numbers that are published samples or this repository's
+ *  own demo data, never a real taxpayer's registration:
+ *
+ *   - `300000000000003` — the seller VAT number in ZATCA's e-invoicing SDK
+ *     samples and developer-portal examples;
+ *   - `399999999900003` — the VAT number ZATCA's SDK and sandbox samples use
+ *     for the EGS (also the UAT tenant's in `server/scripts/uat-tenant.ts`);
+ *   - `300123456700003` — the demo organization's in `server/scripts/seed.ts`.
+ *
+ *  A certificate issued for one of these would certify a registration the
+ *  organization does not hold, so the onboarding refuses them against the
+ *  `simulation` and `production` environments, and the settings screen names
+ *  them as stand-ins wherever they are found on an organization's record. */
+export const ZATCA_TEST_VAT_NUMBERS: readonly string[] = ['300000000000003', '399999999900003', '300123456700003']
+
+/** Why an organization's recorded seller identity cannot be put on a CSR. */
+export const zatcaSellerProblem = z.enum([
+  'vat_missing',
+  'vat_invalid',
+  'vat_test_number',
+  'cr_missing',
+  'cr_invalid',
+])
+export type ZatcaSellerProblem = z.infer<typeof zatcaSellerProblem>
+
+/** Checks the organization's own VAT and CR numbers — the ones a CSR, every
+ *  signed document and every QR code carry. Pure: the same answer on the
+ *  server, which refuses on it, and on the screen, which explains it. */
+export function zatcaSellerProblems(org: { vatNumber: string | null; crNumber: string | null }): ZatcaSellerProblem[] {
+  const problems: ZatcaSellerProblem[] = []
+  if (!org.vatNumber) problems.push('vat_missing')
+  else if (!vatNumber.safeParse(org.vatNumber).success) problems.push('vat_invalid')
+  else if (ZATCA_TEST_VAT_NUMBERS.includes(org.vatNumber)) problems.push('vat_test_number')
+  if (!org.crNumber) problems.push('cr_missing')
+  else if (!crNumber.safeParse(org.crNumber).success) problems.push('cr_invalid')
+  return problems
+}
+
+/** The organization's recorded seller identity as `GET /zatca/status` reports
+ *  it, with what stops it from going on a CSR. */
+export const zatcaSellerIdentity = z.object({
+  name: z.string(),
+  vatNumber: z.string().nullable(),
+  crNumber: z.string().nullable(),
+  problems: z.array(zatcaSellerProblem),
+})
+export type ZatcaSellerIdentity = z.infer<typeof zatcaSellerIdentity>
+
+/** `POST /zatca/onboarding/csr`. The seller's VAT number, CR number and name
+ *  are the organization's own (Settings → Organization); `seller.name` may
+ *  give the registered legal name where the organization's display name is a
+ *  trade name, and `seller.vatNumber` / `seller.crNumber`, when sent, must
+ *  equal the recorded ones. The national address is the branch's and is not
+ *  recorded on the organization, so it is sent here. */
+export const zatcaCsrRequest = z.object({
+  commonName: z.string().trim().min(1).max(200),
+  organizationalUnit: z.string().trim().min(1).max(200),
+  egsSerialNumber: z
+    .string()
+    .regex(/^1-[^|]+\|2-[^|]+\|3-[^|]+$/, 'expected "1-<solution>|2-<model>|3-<serial>"')
+    .max(200),
+  location: z.string().trim().min(1).max(200),
+  industry: z.string().trim().min(1).max(200).default('Automotive'),
+  invoiceType: z.string().regex(/^[01]{4}$/).default('1100'),
+  seller: z.object({
+    name: z.string().trim().min(1).max(200).optional(),
+    vatNumber: z.string().optional(),
+    crNumber: z.string().optional(),
+    address: z.object({
+      street: z.string().trim().min(1).max(200),
+      buildingNumber: z.string().regex(/^\d{4}$/, 'a building number is four digits'),
+      district: z.string().trim().min(1).max(120),
+      city: z.string().trim().min(1).max(120),
+      postalCode: z.string().regex(/^\d{5}$/, 'a postal code is five digits'),
+      additionalNumber: z.string().regex(/^\d{4}$/).nullable().optional(),
+    }),
+  }),
+})
+export type ZatcaCsrRequest = z.input<typeof zatcaCsrRequest>
+
+/** `POST /zatca/onboarding/compliance-csid` — the one-time code the taxpayer
+ *  generates on the Fatoora portal. Used once, stored nowhere. */
+export const zatcaOtpRequest = z.object({ otp: z.string().regex(/^\d{6}$/, 'the Fatoora OTP is six digits') })
+export type ZatcaOtpRequest = z.infer<typeof zatcaOtpRequest>
+
 /** `GET /zatca/status`. `queue` counts submissions per status; a status with
  *  no rows is absent rather than zero. */
 export const zatcaStatusView = z.object({
@@ -99,6 +185,7 @@ export const zatcaStatusView = z.object({
   configured: z.boolean(),
   missing: z.array(z.string()),
   unit: zatcaUnitView.nullable(),
+  seller: zatcaSellerIdentity,
   /* `partialRecord`, not `record`: zod 4 reads an enum-keyed record as
    * exhaustive, and the whole point here is that a status with no rows is
    * absent rather than zero. */

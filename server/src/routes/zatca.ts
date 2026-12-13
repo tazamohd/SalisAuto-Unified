@@ -20,6 +20,7 @@
  *  deployment has no ZATCA configuration, naming the missing keys. */
 import { and, desc, eq, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
+import { zatcaCsrRequest, zatcaOtpRequest, zatcaSellerProblems, type ZatcaSellerProblem } from '@salis/contract'
 import { ulid } from 'ulid'
 import { z } from 'zod'
 import { writeAudit } from '../audit/audit'
@@ -50,31 +51,10 @@ export interface ZatcaRouteDeps extends RouteDeps {
   zatca: ZatcaService
 }
 
-const address = z.object({
-  street: z.string().trim().min(1).max(200),
-  buildingNumber: z.string().regex(/^\d{4}$/, 'a building number is four digits'),
-  district: z.string().trim().min(1).max(120),
-  city: z.string().trim().min(1).max(120),
-  postalCode: z.string().regex(/^\d{5}$/, 'a postal code is five digits'),
-  additionalNumber: z.string().regex(/^\d{4}$/).nullable().optional(),
-})
-
-const csrBody = z.object({
-  commonName: z.string().trim().min(1).max(200),
-  organizationalUnit: z.string().trim().min(1).max(200),
-  egsSerialNumber: z.string().regex(/^1-[^|]+\|2-[^|]+\|3-[^|]+$/, 'expected "1-<solution>|2-<model>|3-<serial>"').max(200),
-  location: z.string().trim().min(1).max(200),
-  industry: z.string().trim().min(1).max(200).default('Automotive'),
-  invoiceType: z.string().regex(/^[01]{4}$/).default('1100'),
-  seller: z.object({
-    name: z.string().trim().min(1).max(200),
-    vatNumber: z.string().regex(/^3\d{13}3$/, 'a VAT number is 15 digits beginning and ending with 3'),
-    crNumber: z.string().trim().min(1).max(20),
-    address,
-  }),
-})
-
-const otpBody = z.object({ otp: z.string().regex(/^\d{6}$/, 'the Fatoora OTP is six digits') })
+/* The request bodies are the contract's: the settings screen sends the same
+ * shapes (`packages/contract/src/entities/zatca-admin.ts`). */
+const csrBody = zatcaCsrRequest
+const otpBody = zatcaOtpRequest
 const reasonBody = z.object({ reason: z.string().trim().min(1).max(1000) })
 
 function parse<S extends z.ZodTypeAny>(schema: S, body: unknown): z.output<S> {
@@ -149,6 +129,29 @@ function requireOrgWide(
   }
 }
 
+/** What each seller problem asks the administrator to do, in one sentence. */
+const SELLER_PROBLEM_MESSAGE: Record<ZatcaSellerProblem, string> = {
+  vat_missing: 'Record the organization’s VAT registration number in Settings → Organization before onboarding.',
+  vat_invalid: 'The organization’s VAT registration number is not 15 digits beginning and ending with 3. Correct it in Settings → Organization.',
+  vat_test_number:
+    'The organization’s VAT registration number is a published sample or demo number, not a real registration. Record the real one in Settings → Organization.',
+  cr_missing: 'Record the organization’s commercial registration (CR) number in Settings → Organization before onboarding.',
+  cr_invalid: 'The organization’s commercial registration number is not 10 digits. Correct it in Settings → Organization.',
+}
+
+/** The organization's own seller identity, read from its row: the VAT and CR
+ *  numbers a CSR certifies come from Settings, never from a typed body. */
+async function orgSellerIdentity(tx: Parameters<Parameters<typeof withTenant>[2]>[0], orgId: string) {
+  const [org] = await tx
+    .select({ name: organizations.name, vatNumber: organizations.vatNumber, crNumber: organizations.crNumber })
+    .from(organizations)
+    .where(eq(organizations.id, orgId))
+  const name = org?.name ?? ''
+  const vatNumber = org?.vatNumber ?? null
+  const crNumber = org?.crNumber ?? null
+  return { name, vatNumber, crNumber, problems: zatcaSellerProblems({ vatNumber, crNumber }) }
+}
+
 export function registerZatcaRoutes(app: FastifyInstance, deps: ZatcaRouteDeps): void {
   const { zatca } = deps
 
@@ -167,6 +170,7 @@ export function registerZatcaRoutes(app: FastifyInstance, deps: ZatcaRouteDeps):
         configured: zatca.configured,
         missing: zatca.config.zatcaMissing,
         unit: unit ? presentUnit(unit) : null,
+        seller: await orgSellerIdentity(tx, principal.orgId),
         queue: Object.fromEntries(queue.map((q) => [q.status, q.count])),
       }
     })
@@ -186,20 +190,35 @@ export function registerZatcaRoutes(app: FastifyInstance, deps: ZatcaRouteDeps):
           throw conflict('This organization already has an active EGS unit. Revoke it before onboarding a new one.')
         }
         /* The CSID certifies a VAT registration; it must be the one this
-         * organization issues invoices under. */
-        const [org] = await tx
-          .select({ vatNumber: organizations.vatNumber })
-          .from(organizations)
-          .where(eq(organizations.id, principal.orgId))
-        if (org?.vatNumber && org.vatNumber !== input.seller.vatNumber) {
+         * organization issues invoices under, so the VAT and CR numbers are
+         * read from the organization's record (Settings → Organization) and a
+         * body that names others is refused. A published sample or demo VAT
+         * number is accepted only against the mock and the developer sandbox,
+         * whose certificates certify nothing. */
+        const org = await orgSellerIdentity(tx, principal.orgId)
+        const testOnly = environment === 'mock' || environment === 'sandbox'
+        const blocking = org.problems.filter((p) => !(testOnly && p === 'vat_test_number'))
+        if (blocking.length > 0) {
+          throw ruleViolated(blocking.map((p) => SELLER_PROBLEM_MESSAGE[p]).join(' '), blocking[0]!.startsWith('vat') ? 'seller.vatNumber' : 'seller.crNumber')
+        }
+        if (input.seller.vatNumber !== undefined && input.seller.vatNumber !== org.vatNumber) {
           throw ruleViolated('The seller VAT number must be the organization’s registered VAT number.', 'seller.vatNumber')
+        }
+        if (input.seller.crNumber !== undefined && input.seller.crNumber !== org.crNumber) {
+          throw ruleViolated('The seller CR number must be the organization’s recorded commercial registration.', 'seller.crNumber')
+        }
+        const seller = {
+          name: input.seller.name ?? org.name,
+          vatNumber: org.vatNumber as string,
+          crNumber: org.crNumber as string,
+          address: input.seller.address,
         }
         const subject: CsrSubject = {
           commonName: input.commonName,
-          organization: input.seller.name,
+          organization: seller.name,
           organizationalUnit: input.organizationalUnit,
           egsSerialNumber: input.egsSerialNumber,
-          vatNumber: input.seller.vatNumber,
+          vatNumber: seller.vatNumber,
           invoiceType: input.invoiceType,
           location: input.location,
           industry: input.industry,
@@ -231,15 +250,15 @@ export function registerZatcaRoutes(app: FastifyInstance, deps: ZatcaRouteDeps):
             commonName: input.commonName,
             egsSerial: input.egsSerialNumber,
             invoiceType: input.invoiceType,
-            sellerName: input.seller.name,
-            vatNumber: input.seller.vatNumber,
-            crNumber: input.seller.crNumber,
-            street: input.seller.address.street,
-            buildingNumber: input.seller.address.buildingNumber,
-            district: input.seller.address.district,
-            city: input.seller.address.city,
-            postalCode: input.seller.address.postalCode,
-            additionalNumber: input.seller.address.additionalNumber ?? null,
+            sellerName: seller.name,
+            vatNumber: seller.vatNumber,
+            crNumber: seller.crNumber,
+            street: seller.address.street,
+            buildingNumber: seller.address.buildingNumber,
+            district: seller.address.district,
+            city: seller.address.city,
+            postalCode: seller.address.postalCode,
+            additionalNumber: seller.address.additionalNumber ?? null,
             privateKeySealed: seal(kek, principal.orgId, 'egs-private-key', privateKeyPem.reveal()),
             csr: csr.fatoora,
             createdBy: principal.userId,

@@ -10,7 +10,7 @@
 
 # API — admin
 
-**Status:** GENERATED · **Sources as of:** 2026-12-08 · 85 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-12-12 · 85 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -95,10 +95,10 @@
 | DELETE | `/api/v1/security/admin-ip-allowlist/rules/:id` | admin:e | token | — | — | 1 | `server/src/routes/security.ts` |
 | POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | token | — | — | 2 | `server/src/routes/zatca.ts` |
 | POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | token | — | — | 2 | `server/src/routes/zatca.ts` |
-| POST | `/api/v1/zatca/onboarding/csr` | admin:e | token | — | — | 2 | `server/src/routes/zatca.ts` |
+| POST | `/api/v1/zatca/onboarding/csr` | admin:e | token | — | — | 3 | `server/src/routes/zatca.ts` |
 | POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | token | — | — | 2 | `server/src/routes/zatca.ts` |
 | POST | `/api/v1/zatca/onboarding/revoke` | admin:e | token | — | — | 1 | `server/src/routes/zatca.ts` |
-| GET | `/api/v1/zatca/status` | admin:v | token | — | — | 2 | `server/src/routes/zatca.ts` |
+| GET | `/api/v1/zatca/status` | admin:v | token | — | — | 3 | `server/src/routes/zatca.ts` |
 
 ## Query contract for generated collection routes
 

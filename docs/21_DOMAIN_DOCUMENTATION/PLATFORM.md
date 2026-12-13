@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-12
 
 ## Purpose and scope
 
@@ -301,10 +301,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/workshop/qc/photos/:id/vision-score` | — | explicit | — | 1 |
 | POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 2 |
 | POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | explicit | — | 2 |
-| POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 2 |
+| POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 3 |
 | POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | explicit | — | 2 |
 | POST | `/api/v1/zatca/onboarding/revoke` | admin:e | explicit | — | 1 |
-| GET | `/api/v1/zatca/status` | admin:v | explicit | — | 2 |
+| GET | `/api/v1/zatca/status` | admin:v | explicit | — | 3 |
 | GET | `/health` | — | explicit | — | 5 |
 | GET | `/ready` | — | explicit | — | 3 |
 

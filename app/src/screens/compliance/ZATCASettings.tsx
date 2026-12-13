@@ -16,8 +16,9 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { VAT_RATE_BPS } from '@/screens/finance/money'
 import { NoteLine, ORG_TAX_PROFILE_KEY, RecordedValue, TaxRow, percentOfBps } from './taxIdentity'
+import { SellerProblemNotes, ZatcaOnboardingPanel } from './ZatcaOnboardingPanel'
 
-/** ZATCA e-invoicing settings — read-only.
+/** ZATCA e-invoicing settings, and the Phase 2 onboarding.
  *
  *  ── What it shows ────────────────────────────────────────────────────────
  *
@@ -42,14 +43,21 @@ import { NoteLine, ORG_TAX_PROFILE_KEY, RecordedValue, TaxRow, percentOfBps } fr
  *  unit when one exists. No tax identification number is recorded anywhere,
  *  so none is shown.
  *
+ *  **Onboarding**, for a role holding `admin:e` once the deployment's ZATCA
+ *  configuration is complete: `ZatcaOnboardingPanel` shows the one next step
+ *  the server accepts — the branch's EGS details, the Fatoora portal OTP, the
+ *  compliance checks, the production certificate — and drives
+ *  `POST /zatca/onboarding/*`. The seller's VAT and CR numbers are not typed
+ *  there: the server reads them from the organization's record, and both this
+ *  screen and the server name a missing number or a published sample / demo
+ *  number (`zatcaSellerProblems` in the contract) instead of accepting it.
+ *
  *  ── What it does not do ──────────────────────────────────────────────────
  *
- *  It starts, renews, tests and retries nothing. The design board's "Renew
- *  now" and "Send sandbox test" drive `POST /zatca/onboarding/*`, which talks
- *  to Fatoora and changes what is submitted; they are omitted, as are the
- *  board's ICV counter, its fifth "automatic submission" step and its
- *  regulatory retry sentence (register row G-06; gap list in
- *  `project-control/design-port/WAVE-0.md`, section 9). */
+ *  It does not renew a certificate, send a test submission, retry or drain the
+ *  queue, or revoke a unit. The board's ICV counter, its fifth "automatic
+ *  submission" step and its regulatory retry sentence stay omitted (register
+ *  row G-06; gap list in `project-control/design-port/WAVE-0.md`, section 9). */
 
 const MODE_LABEL: Record<string, string> = {
   off: 'Off',
@@ -192,6 +200,7 @@ export function ZATCASettings() {
           })}
         </ol>
         {!unit ? <NoteLine>{t('No EGS unit has been onboarded for this organization.')}</NoteLine> : null}
+        {can('admin', 'e') ? <ZatcaOnboardingPanel status={status.data} /> : null}
         {daysLeft !== null && daysLeft <= 0 ? (
           <NoteLine tone="warn">{t('The production certificate has expired.')}</NoteLine>
         ) : daysLeft !== null ? (
@@ -305,6 +314,7 @@ export function ZATCASettings() {
             description="Neither a VAT registration number nor a commercial registration is recorded on this organization."
           />
         ) : null}
+        {status.data ? <SellerProblemNotes problems={status.data.seller.problems.filter((p) => p === 'vat_test_number' || p === 'vat_invalid' || p === 'cr_invalid')} /> : null}
         {profile.data.vatNumber ? (
           <NoteLine>{t('This is the seller VAT number the server stamps onto every invoice it issues, and into its ZATCA QR payload.')}</NoteLine>
         ) : (
