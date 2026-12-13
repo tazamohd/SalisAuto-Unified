@@ -5182,4 +5182,7 @@ export const AR_OVERRIDES_3: Record<string, string> = {
   "Booking details": "تفاصيل الحجز",
   "Add a car in My Vehicles and it appears here.": "أضف مركبة في «مركباتي» فتظهر هنا.",
   "Try another status filter.": "جرّب مرشّح حالة أخرى.",
+
+  // ── Restored from main: this branch's screens still ask for these ──
+  "Purchase order sent": "تم إرسال أمر الشراء",
 }
