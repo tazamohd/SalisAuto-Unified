@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-12-12
+**Sources as of:** 2026-12-13
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -32,7 +32,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Test suites catalogued | 1081 containing 10570 cases |
 | Capabilities with no linked test suite | 1 |
 | Canonical registers at least 3 days behind the newest | 5 of 9 |
-| Direct contradictions between registers | 1 |
+| Direct contradictions between registers | 0 |
 
 ## What is not verified
 
@@ -151,13 +151,7 @@ The registries under `project-control/` are each generated at their own time by 
 | `project-control/RISK_REGISTER.json` | 2026-10-05 | 57 |
 | `project-control/RELEASE_GATES.json` | 2026-11-21 | 10 |
 
-Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
-
-| Claim | Current reality |
-| --- | --- |
-| RELEASE_GATES.json gate RB-13 reports 3 failing golden paths | GOLDEN_PATHS.json records 23 of 23 passing and 0 failing |
-
-A contradiction between two canonical registers is worse than a single stale document, because it carries the authority of two sources. It is reported rather than resolved here: picking a winner would hide the disagreement, which is the fact a reader most needs. Regenerating the stale registers is the fix, and it belongs to their owners rather than to the documentation toolchain.
+_No cross-register contradictions detected._
 
 ## Gaps in the documentation itself
 
