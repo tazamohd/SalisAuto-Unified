@@ -114,7 +114,7 @@ function DeliveryForJob() {
   /* Action-level RBAC (S3-3): the sign-off upload, the checklist PATCH and the
    * stage transition are all `jobcards:e` on the server. The capture and
    * complete controls are hidden, not disabled, from a role without it —
-   * `stage.mayAdvance` still carries the live-API half of the check. */
+   * `stage.ready` still carries the live-API half of the check. */
   const { can } = useSession()
   const mayDeliver = can('jobcards', 'e')
   const isMobile = useIsMobile()
@@ -296,6 +296,16 @@ function DeliveryForJob() {
   }
 
   const odometerInvalid = Boolean(odometerOut.trim()) && !/^\d{1,7}$/.test(odometerOut.trim())
+
+  /* What «Complete Delivery» asks the server for, which is not always a move.
+   * On a card still at delivery it is the hand-over, `delivery -> invoiced`.
+   * Past that, `completeDelivery` asks for no move at all - issuing the invoice
+   * moved the card on (D-217) and payment plus the sign-off may have closed it
+   * (D-218), so the checklist and the outgoing odometer are the last things
+   * left to save. Gating that on a move left the advisor unable to save them:
+   * `closed` is the end of the rail and has no next stage, so a gate keyed on
+   * the next stage refused every role. */
+  const completeTarget = stage.job?.stage === 'delivery' ? 'invoiced' : null
 
   /* Where the card stands on the billing rail. Closed is the card's own
    * stage. Paid / on account is reached once every invoice is settled, or
@@ -623,7 +633,7 @@ function DeliveryForJob() {
               className={isMobile ? 'flex-1' : 'min-w-[240px]'}
               onClick={() => void completeDelivery()}
               loading={completing || stage.status === 'saving'}
-              disabled={stageBusy(stage) && stage.status !== 'saving'}
+              disabled={stageBusy(stage, completeTarget) && stage.status !== 'saving'}
             >
               <Icon name="CheckCircle" size={18} />
               <Bilingual en="Complete Delivery" ar="تسليم المركبة" inline />
