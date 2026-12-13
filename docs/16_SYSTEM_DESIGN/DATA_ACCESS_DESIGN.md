@@ -14,13 +14,13 @@
 
 # Data access design
 
-**Status:** GENERATED · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Sources as of:** 2026-12-09
 
 Covers: the collection registry, the generic router, query contract, presentation, soft delete, the repository seam.
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 138 collections once. `server/src/routes/collections.ts` generates 758 endpoints from those descriptions — list, export, detail, and for the 72 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 138 collections once. `server/src/routes/collections.ts` generates 757 endpoints from those descriptions — list, export, detail, and for the 72 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 
@@ -49,7 +49,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 267 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 268 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
@@ -160,11 +160,11 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | integrations | `/integrations` | settings | read-only | 2 | 2 | 2 |
 | kbProcedures | `/kb/procedures` | jobcards | read-only | 4 | 4 | 2 |
 | approvalLines | `/approvals/lines` | approvals | read-only | 1 | 1 | 2 |
-| diagStages | `/diagnostics/stages` | jobcards | read-only | 2 | 1 | 1 |
-| diagFindings | `/diagnostics/findings` | jobcards | read-only | 2 | 2 | 2 |
-| diagParts | `/diagnostics/parts` | jobcards | read-only | 2 | 1 | 1 |
-| diagLabour | `/diagnostics/labour` | jobcards | read-only | 1 | 1 | 0 |
-| diagCopies | `/diagnostics/copies` | jobcards | read-only | 1 | 1 | 1 |
+| diagStages | `/diagnostics/stages` | jobcards | read-only | 2 | 1 | 2 |
+| diagFindings | `/diagnostics/findings` | jobcards | read-only | 2 | 2 | 3 |
+| diagParts | `/diagnostics/parts` | jobcards | read-only | 2 | 1 | 2 |
+| diagLabour | `/diagnostics/labour` | jobcards | read-only | 1 | 1 | 1 |
+| diagCopies | `/diagnostics/copies` | jobcards | read-only | 1 | 1 | 2 |
 | suppliers | `/procurement/suppliers` | procurement | yes | 4 | 4 | 1 |
 | requisitions | `/procurement/requisitions` | procurement | read-only | 3 | 6 | 2 |
 | purchaseOrders | `/procurement/purchase-orders` | procurement | read-only | 2 | 6 | 3 |

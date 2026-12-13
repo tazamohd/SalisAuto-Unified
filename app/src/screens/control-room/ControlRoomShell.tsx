@@ -245,7 +245,7 @@ function CrRail() {
         ))}
       </nav>
       <div className="flex flex-col gap-1 border-t border-white/15 p-2">
-        <button type="button" onClick={toggleLanguage} aria-label={rtl ? 'English' : 'عربي'} className={iconButton}>
+        <button type="button" onClick={toggleLanguage} lang={rtl ? 'en' : 'ar'} aria-label={rtl ? 'English' : 'عربي'} className={iconButton}>
           <Icon name="Globe" size={18} />
         </button>
         <Link to="/logout-confirmation" aria-label={t('Logout')} className={iconButton}>
