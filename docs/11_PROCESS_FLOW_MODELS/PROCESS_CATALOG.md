@@ -1,4 +1,4 @@
-**Status:** NORMATIVE · **Owner:** Process architect
+**Status:** NORMATIVE · **Owner:** Process architect · **Last reviewed:** 2026-12-08 against `otpcode` 89589226ba (PRC-018 carries the purchase-order send step; PRC-002 records the visitor's consent and PRC-027 is the public-lead promotion)
 
 # Process catalogue
 
@@ -33,7 +33,7 @@ This file catalogues the material business processes SALIS AUTO actually perform
 | PRC-015 | Invoice issue with ZATCA hash chain | accountant | invoices |
 | PRC-016 | Payment recording and receipt | accountant | payments |
 | PRC-017 | Requisition raise, submit and approve | procurement | procurement |
-| PRC-018 | Purchase order raise and approve | procurement | procurement |
+| PRC-018 | Purchase order raise, approve and send | procurement | procurement |
 | PRC-019 | Goods receipt against a purchase order | procurement | procurement |
 | PRC-020 | Insurance claim lifecycle | accountant | accounting |
 | PRC-021 | Leave request and decision | hr | hr |
@@ -71,12 +71,12 @@ This file catalogues the material business processes SALIS AUTO actually perform
 
 | Field | Content |
 | --- | --- |
-| Purpose | Accept a marketing contact-form submission from an anonymous visitor without exposing any tenant. |
+| Purpose | Accept a marketing contact-form submission from an anonymous visitor without exposing any tenant, and record the visitor's agreement to be contacted. |
 | Owner role | callcenter |
 | Actors | Website visitor |
 | Trigger | Visitor submits the site contact form |
 | Preconditions | `PUBLIC_LEAD_ORG_ID` is configured on the server |
-| Main flow | 1. `POST /api/v1/public/leads` — listed in `PUBLIC_PATHS` in `server/src/app.ts`, so no token is required. 2. Body parsed by the strict `publicLeadCreate` schema; unknown keys are refused. 3. A synthetic principal carrying the configured org writes one `public_leads` row under RLS. 4. `writeAudit` records `create` on `public_lead` with the contact details as the business record. 5. Answers 202 with a bare acknowledgement. |
+| Main flow | 1. `POST /api/v1/public/leads` — listed in `PUBLIC_PATHS` in `server/src/app.ts`, so no token is required. 2. Body parsed by the strict `publicLeadCreate` schema; unknown keys are refused, and `consent` must be the literal `true` — a missing key, `false` and the string `'true'` are each refused. 3. A synthetic principal carrying the configured org writes one `public_leads` row under RLS, with the agreement on the row (`consent_given`, `consent_at`, `consent_policy` — the policy is stamped by the server, never taken from the body). 4. `writeAudit` records `create` on `public_lead` with the contact details as the business record. 5. Answers 202 with a bare acknowledgement. |
 | Alternative flow | None |
 | Exceptions | Schema failure answers 400 with schema text, never an echo of what the visitor typed. Over the per-IP budget answers 429. |
 | Business rules applied | None |
@@ -86,8 +86,8 @@ This file catalogues the material business processes SALIS AUTO actually perform
 | Inventory impact | None |
 | Audit events | `create` on `public_lead` |
 | Systems and APIs | `POST /api/v1/public/leads` |
-| Evidence | `server/src/routes/public.ts`, `server/src/app.ts` |
-| Known gaps | Nothing promotes a `public_leads` row into `leads`. NOT IMPLEMENTED — no endpoint exists that converts a public lead into a CRM lead, so PRC-003 cannot consume the output of this process. |
+| Evidence | `server/src/routes/public.ts`, `packages/contract/src/entities/public.ts`, `server/src/app.ts` |
+| Known gaps | None for capture. The intake is read and triaged by PRC-027, which promotes a consented lead into the CRM `leads` pipeline; before it, the row was written by this process and read by nothing at all. |
 
 ## PRC-003 — Lead conversion to opportunity
 
@@ -419,7 +419,7 @@ This file catalogues the material business processes SALIS AUTO actually perform
 | Evidence | `server/src/routes/procurement.ts`, `packages/contract/src/rules/procurement.ts` |
 | Known gaps | Requisitions never appear in the approval inbox at PRC-011, so an approver has to know to go looking. `SM-PROCUREMENT-requisitionStatus` is `STATE_SET_ONLY`; the legal moves live only in these handlers' status checks. |
 
-## PRC-018 — Purchase order raise and approve
+## PRC-018 — Purchase order raise, approve and send
 
 | Field | Content |
 | --- | --- |
@@ -428,18 +428,18 @@ This file catalogues the material business processes SALIS AUTO actually perform
 | Actors | parts and procurement raise; procurement, manager, accountant and owner approve; supplier is a read-only party. Only procurement and owner hold `procurement:e`, so only they may edit a draft. |
 | Trigger | An approved requisition, or a direct buy |
 | Preconditions | Caller holds `procurement:c`; the supplier row is in the caller's tenant |
-| Main flow | 1. `POST /api/v1/procurement/purchase-orders` — `procurement:c`. 2. A named `supplierId` is resolved under RLS; a cross-tenant supplier 404s rather than leaks. 3. A named `requisitionId` must be at status `approved`, is locked `FOR UPDATE`, and is moved to `ordered` in the same transaction so it cannot be raised twice. 4. `purchaseOrderTotals` computes subtotal plus VAT from the lines; no total is ever client-sent. 5. Code `PO-nnnn`; status `draft`; `submittedBy` set; `orderedAt` stamped when `place` is true. 6. `PATCH .../:id` edits a draft only and recomputes totals when lines change. 7. `POST /api/v1/procurement/purchase-orders/:id/approve` — `procurement:a`; row locked; `checkPurchaseOrderApprovable` allows approval only from `draft`; `requireApproval` against `totalHalalas` on module `procurement`; `requireDifferentApprover` against `submittedBy`; status `approved` with `approvedBy` and `approvedAt`. |
+| Main flow | 1. `POST /api/v1/procurement/purchase-orders` — `procurement:c`. 2. A named `supplierId` is resolved under RLS; a cross-tenant supplier 404s rather than leaks. 3. A named `requisitionId` must be at status `approved`, is locked `FOR UPDATE`, and is moved to `ordered` in the same transaction so it cannot be raised twice. 4. `purchaseOrderTotals` computes subtotal plus VAT from the lines; no total is ever client-sent. 5. Code `PO-nnnn`; status `draft`; `submittedBy` set; `orderedAt` stamped when `place` is true. 6. `PATCH .../:id` edits a draft only and recomputes totals when lines change. 7. `POST /api/v1/procurement/purchase-orders/:id/approve` — `procurement:a`; row locked; `checkPurchaseOrderApprovable` allows approval only from `draft`; `requireApproval` against `totalHalalas` on module `procurement`; `requireDifferentApprover` against `submittedBy`; status `approved` with `approvedBy` and `approvedAt`. 8. `POST /api/v1/procurement/purchase-orders/:id/send` — `procurement:e`; row locked; `checkPurchaseOrderSendable` allows a send only from `approved`; the order must carry a `supplier_id`, because the supplier portal reads that column and an order with only a free-text name has no portal audience; status `sent`, and `orderedAt` is stamped when the order was raised as a draft rather than as placed. |
 | Alternative flow | A purchase order may be raised without a requisition. |
-| Exceptions | Non-draft approval answers 409 with a message naming the status. Above ceiling answers the approval-required envelope. Self-approval answers 403. |
-| Business rules applied | BR-PROCUREMENT-purchaseOrderTotals, BR-PROCUREMENT-checkPurchaseOrderApprovable, BR-APPROVALS-checkApprovalCeiling, BR-APPROVALS-checkSelfApproval, BR-MONEY-computeInvoiceTotals through `purchaseOrderTotals` |
+| Exceptions | Non-draft approval answers 409 with a message naming the status. Above ceiling answers the approval-required envelope. Self-approval answers 403. A send of an order that is not `approved` answers 422; a second send of the same order answers 409; an order with no `supplier_id` answers 422. |
+| Business rules applied | BR-PROCUREMENT-purchaseOrderTotals, BR-PROCUREMENT-checkPurchaseOrderApprovable, BR-PROCUREMENT-checkPurchaseOrderSendable, BR-APPROVALS-checkApprovalCeiling, BR-APPROVALS-checkSelfApproval, BR-MONEY-computeInvoiceTotals through `purchaseOrderTotals` |
 | Approvals and SOD | SOD pair `Raise purchase order` and `Approve purchase order`. The primary guard is the `submittedBy` column check. The audit-trail signatures for `create` and `approve` on `purchase_order` exist in `server/src/security/sod.ts`, but `requireSodClear` is not called on the approve route — only `requireDifferentApprover` is. |
 | Outputs | `purchase_orders` row and `purchase_order_lines`; the source requisition at `ordered` |
 | Financial impact | Commits the spend. NOT IMPLEMENTED — no journal entry, no supplier liability row. |
 | Inventory impact | None until receipt |
-| Audit events | `create`, `update`, `approve` on `purchase_order` |
-| Systems and APIs | `POST /api/v1/procurement/purchase-orders`, `PATCH .../:id`, `.../:id/approve`, `GET .../:id/lines` |
+| Audit events | `create`, `update`, `approve`, `issue` on `purchase_order` |
+| Systems and APIs | `POST /api/v1/procurement/purchase-orders`, `PATCH .../:id`, `.../:id/approve`, `.../:id/send`, `GET .../:id/lines` |
 | Evidence | `server/src/routes/procurement.ts`, `packages/contract/src/rules/procurement.ts`, `server/src/security/sod.ts` |
-| Known gaps | There is no send-to-supplier action. `SM-PROCUREMENT-purchaseOrderStatus` includes `sent` and `closed`, and no endpoint writes either; `sent` is only ever read, as one of the statuses receiving will accept. |
+| Known gaps | The send-to-supplier action exists (`.../:id/send`), and `sent` is now written by it — the supplier portal reads `supplier_id` plus a status of `sent` or later (`0069_portal_scopes.sql`), so before it an approved order was invisible to the supplier. `closed` still has no writer. Sending publishes the order in the SALIS AUTO supplier portal only: no email, SMS or WhatsApp message reaches a supplier, so the supplier must open the portal to see the order (the open questions are in `docs/gov-access/supplier-order-notification.md`). The financial impact below is still NOT IMPLEMENTED. |
 
 ## PRC-019 — Goods receipt against a purchase order
 
@@ -616,6 +616,30 @@ This file catalogues the material business processes SALIS AUTO actually perform
 | Systems and APIs | `GET /api/v1/{collection}/export`, one per collection in `project-control/API_REGISTRY.json` |
 | Evidence | `project-control/API_REGISTRY.json`, `server/src/routes/collections.ts`, `server/src/security/permissions.ts` |
 | Known gaps | Bulk egress of an entire collection is not audited. An operator cannot answer who exported the customer list and when from the audit log. |
+
+---
+
+## PRC-027 — Public lead triage and promotion
+
+| Field | Content |
+| --- | --- |
+| Purpose | Let the sales desk read the marketing intake and turn a triaged lead into a row of the CRM pipeline — once, in the right tenant, with a record of who did it. |
+| Owner role | callcenter |
+| Actors | callcenter, advisor, manager, owner — every role holding `crm:c` and `crm:e` |
+| Trigger | A lead in the marketing intake is judged worth working |
+| Preconditions | The intake row exists and carries the visitor's recorded consent (`consent_given`) |
+| Main flow | 1. `GET /api/v1/crm/public-leads` and `GET /api/v1/crm/public-leads/:id` — `requirePermission(principal, 'crm', 'v')`. The read runs inside the caller's tenant transaction, so row-level security decides which rows exist: another tenant's lead is 404, never 403. 2. `POST /api/v1/crm/public-leads/:id/promote` — `requirePermission` checks `crm:c` and `crm:e` before the body is read. 3. The intake row is locked `FOR UPDATE`, so two concurrent promotions cannot both pass the "not yet promoted" check. 4. If `promoted_lead_id` is already set, the CRM lead it names is returned with 200 and `alreadyPromoted: true` — the promotion is idempotent, not a 409. 5. Otherwise a `leads` row is inserted in the **intake's own organization**, carrying the visitor's name, company and source, with `value_halalas` 0 and stage `new`. 6. The intake moves to status `promoted` with `promoted_lead_id` and `promoted_at` set. 7. `writeAudit` records `transition` on `public_lead`, filed under the organization that owns the intake. 8. Answers 201 with the CRM lead. |
+| Alternative flow | An already-promoted intake returns the same CRM lead, 200. |
+| Exceptions | Missing lead 404 under RLS, so a cross-tenant id is indistinguishable from a non-existent one. A role that may read the pipeline but not write to it answers 403. An intake with no recorded consent answers 422 (`rule_violated`) and is not promoted — a marketing contact may only be worked once the agreement is on the record. |
+| Business rules applied | None from `BUSINESS_RULES.json`; the controls are the grants, RLS and the consent recorded on the row |
+| Approvals and SOD | None |
+| Outputs | One `leads` row at stage `new`; the intake at status `promoted` |
+| Financial impact | Pipeline value only — a promoted lead carries `value_halalas` 0, because no visitor types a number. No ledger entry. |
+| Inventory impact | None |
+| Audit events | `transition` on `public_lead` |
+| Systems and APIs | `GET /api/v1/crm/public-leads`, `GET /api/v1/crm/public-leads/:id`, `POST /api/v1/crm/public-leads/:id/promote` |
+| Evidence | `server/src/routes/public-leads.ts`, `server/src/routes/public.ts`, `server/drizzle/0176_public_leads_consent_promotion.sql`, `server/tests/public-leads-promotion.test.ts` |
+| Known gaps | No screen lists the intake: the read path is an API, and the promotion is done through it. The CRM `leads` table carries no contact column, so the visitor's email, phone and message stay on the intake row and are read through `GET /api/v1/crm/public-leads/:id` rather than from the pipeline row. |
 
 ---
 
