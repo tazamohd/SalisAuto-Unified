@@ -31,7 +31,7 @@ function bays(t: T): readonly BayRow[] {
     { id: 'BAY 06', job: t('Coolant flush · desert package'), vehicle: 'RUH 6612 · Ford Explorer', state: t('IN REPAIR'), eta: '60', labour: '2.1', alert: false },
     { id: 'BAY 07', job: t('Suspension arm, front left'), vehicle: 'JED 3390 · Lexus LX', state: t('READY FOR DELIVERY'), eta: '20', labour: '3.6', alert: false },
     { id: 'BAY 08', job: t('Four-wheel alignment'), vehicle: 'DMM 8115 · Chevrolet Tahoe', state: t('QUALITY CHECK'), eta: '30', labour: '1.4', alert: false },
-    { id: 'BAY 09', job: t('Walk-in · fault not yet named'), vehicle: 'RUH 5540 · Not on file', state: t('CHECK-IN'), eta: '15', labour: '0.5', alert: true },
+    { id: 'BAY 09', job: t('Walk-in · fault not yet named'), vehicle: `RUH 5540 · ${t('Not on file')}`, state: t('CHECK-IN'), eta: '15', labour: '0.5', alert: true },
   ]
 }
 
