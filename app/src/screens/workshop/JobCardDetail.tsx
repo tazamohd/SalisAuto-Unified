@@ -286,7 +286,7 @@ export function JobCardDetail() {
         </div>
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6" aria-label={t('Customer')}>
           <CustomerPanel job={job} customer={customer} vehicle={vehicle} hideContact={hideContact} />
-          <CostSummary invoice={invoice} heading />
+          <CostSummary invoice={invoice} job={job} heading />
           <ActivityCard job={job} rows={workRows} estimate={approvedEstimate} />
         </aside>
       </div>
@@ -446,7 +446,7 @@ function MobileLayout({
         <ServicesPanel job={job} />
         <PartsPanel lines={lines} loading={linesLoading} invoice={invoice} />
         <PartWarrantyPanel jobCardId={job._id} lines={lines} />
-        <CostSummary invoice={invoice} />
+        <CostSummary invoice={invoice} job={job} />
 
         {hideContact || !customer ? null : (
           <Card dense className="flex flex-col gap-1">
@@ -693,10 +693,14 @@ function PartsPanel({
  *  — `invoices` exposes subtotal, tax and total, so those are the three rows. */
 function CostSummary({
   invoice,
+  job,
   className,
   heading,
 }: {
   invoice?: InvoiceRow
+  /** The card the totals belong to, so an uninvoiced one can offer the draft
+   *  that raises its invoice (P0-3). */
+  job?: JobRow
   className?: string
   /** The desktop board titles this card «الملخص المالي · Totals»; the
    *  heading stays when there is no invoice, so the region says what it is
@@ -704,6 +708,8 @@ function CostSummary({
   heading?: boolean
 }) {
   const { t } = usePreferences()
+  const { can } = useSession()
+  const navigate = useNavigate()
   const title = heading ? (
     <h2 className="m-0 font-display text-title-md text-heading">{t('Totals')}</h2>
   ) : null
@@ -716,6 +722,25 @@ function CostSummary({
           icon="Receipt"
           title={t('Not invoiced yet')}
           description={t('Totals appear once this job card is invoiced.')}
+          /* P0-3: the offer «/job-detail» already carries, on the screen the
+           *  app actually opens. Every job-card link in the product lands
+           *  here — the Repair tab, the floor board, the QC queue, the
+           *  invoice's own back-link — so without it there is no way to
+           *  raise an invoice from a job card at all. Offered only to a role
+           *  the server will accept; the draft itself refuses with the
+           *  DF-002 message until the card reaches delivery. */
+          action={
+            can('invoices', 'c') && job ? (
+              <Button
+                size="sm"
+                onClick={() =>
+                  navigate(`/invoice-create?job=${encodeURIComponent(job.id ?? job._id ?? '')}`)
+                }
+              >
+                {t('Create invoice')}
+              </Button>
+            ) : undefined
+          }
         />
       </Card>
     )
