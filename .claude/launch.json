@@ -67,5 +67,6 @@
       "port": 5190,
       "autoPort": false
     }
-  ]
+  ],
+  "autoVerify": true
 }

@@ -45,6 +45,7 @@
 } from '@salis/contract'
 import {
   checkPurchaseOrderApprovable,
+  checkPurchaseOrderSendable,
   checkReceive,
   nextMovingAverageCost,
   purchaseOrderTotals,
@@ -588,6 +589,59 @@ export async function approvePurchaseOrder(
     entityId: after.id,
     before: { status: before.status, totalHalalas: before.totalHalalas },
     after: { status: after.status, approvedBy: after.approvedBy },
+    reason,
+    ...meta,
+  })
+  return after
+}
+
+/** Sending is the handoff to the supplier: the order is published to the
+ *  supplier's portal, which is where the supplier sees it (`0069_portal_scopes`
+ *  grants a supplier the orders whose `supplier_id` is theirs, and only those
+ *  whose status is sent or later). Until an order is sent, the supplier never
+ *  sees it at all.
+ *
+ *  It is a separate action from the approval: the approval is the control (the
+ *  ceiling and the segregation of duties) and must not be bypassed by a
+ *  shortcut, while the send is an operational act under `procurement:e`, often
+ *  held by someone other than the approver. */
+export async function sendPurchaseOrder(
+  tx: Tx,
+  principal: Principal,
+  id: string,
+  reason: string | null,
+  meta: AuditMeta,
+): Promise<PurchaseOrderRow> {
+  const before = await loadPurchaseOrder(tx, id, { forUpdate: true })
+  /* Sending twice is a 409 with the guard's own words; any other state is a
+   * 422 from the lifecycle table — an unapproved order is never sent. */
+  const notSendable = checkPurchaseOrderSendable(before.status)
+  if (notSendable) {
+    if (before.status === 'sent') throw conflict(notSendable.message)
+    assertTransition('purchaseOrder', before.status, 'sent', { allowSame: false })
+  }
+
+  /* The supplier portal reads `supplier_id`, so an order carrying only a
+   * free-text supplier name has no portal audience: sending it would put the
+   * order where nobody can see it. Name the supplier first. */
+  if (!before.supplierId) {
+    throw ruleViolated('Choose a supplier from the directory before sending this order to them.', 'supplierId')
+  }
+
+  /* `orderedAt` is when the order was placed with the supplier. An order raised
+   * as placed already carries it; one raised as a draft is stamped now. */
+  const after = await updateRow(tx, 'purchaseOrder', before, {
+    status: 'sent',
+    orderedAt: before.orderedAt ?? NOW,
+    updatedBy: principal.userId,
+  })
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'issue',
+    entity: 'purchase_order',
+    entityId: after.id,
+    before: { status: before.status },
+    after: { status: after.status, supplierId: after.supplierId },
     reason,
     ...meta,
   })
