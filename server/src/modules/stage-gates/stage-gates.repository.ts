@@ -163,6 +163,14 @@ export async function findJobForUpdate(tx: Tx, jobCardId: string): Promise<JobRo
 }
 
 /** Writes the move, only if the card is still at the version that was read. */
+/** The check-in intake columns a stage move may write alongside the stage. */
+export type CheckInIntakeColumns = Partial<
+  Pick<
+    typeof jobCards.$inferInsert,
+    'fuelEighths' | 'belongings' | 'addOnsAccepted' | 'reportedIssues' | 'odometerKm'
+  >
+>
+
 export async function updateJobAtVersion(
   tx: Tx,
   before: Pick<JobRow, 'id' | 'version'>,

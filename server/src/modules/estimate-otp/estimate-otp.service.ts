@@ -1,6 +1,7 @@
 /** Estimate-approval OTP rules: which estimate and phone a signature is for,
  *  the ownership check for a portal customer, the audit row for a code sent,
- *  and writing a verified signature back to the estimate (DF-007).
+ *  and recording a signature — the evidence row and the columns on the
+ *  estimate — once its code has been verified (DF-007).
  *
  *  Each use case takes the caller's `tx` (opened by `withTenant()` in the
  *  route). Queries live in `estimate-otp.repository.ts`. The grant, issuing
@@ -13,10 +14,11 @@
  *  imports a route file.
  */
 import type { JobStage } from '@salis/contract'
+import { ulid } from 'ulid'
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { badRequest, notFound } from '../../http/errors'
+import { badRequest, conflict, notFound } from '../../http/errors'
 import * as repo from './estimate-otp.repository'
 import type { EstimateRow } from './estimate-otp.repository'
 
@@ -133,42 +135,104 @@ export async function verifyTarget(
   return { estimate: row, phone: tel }
 }
 
-export interface SignatureOutcome {
-  verified: true
-  challengeId: string
-  customerSignedAt: string | null
-  estimateStatus: EstimateRow['status']
+/** The signature artefact the customer captured on `CustomerApproval`: drawn
+ *  on the pad, or typed with a consent tick. Parsed from the contract's
+ *  `estimateCustomerSign` body by the route. */
+export interface SignatureArtefact {
+  signatureShape: 'drawn' | 'typed'
+  signatureSvgPath?: string | null
+  fullName?: string | null
 }
 
-/** Writes a verified signature back to the estimate, settles the released
- *  findings, audits it and, when the shop has already approved, moves the job
- *  on. Returns the response and what the after-commit notification needs. */
+/** Who signed from where, kept on the evidence row. */
+export interface SignerOrigin {
+  ip: string | null
+  userAgent: string | null
+}
+
+export interface SignatureOutcome {
+  signed: true
+  challengeId: string
+  customerSignedAt: string
+  estimateStatus: EstimateRow['status']
+  evidenceId: string
+}
+
+/** Step 3 of the ceremony (sign, then code, then approve): keeps the
+ *  signature artefact as evidence, writes the signature back to the estimate,
+ *  settles the released findings, audits it and, when the shop has already
+ *  approved, moves the job on. The route has already proved, on the auth
+ *  plane, that `challengeId` was verified for this estimate. Returns the
+ *  response and what the after-commit notification needs. */
 export async function recordSignature(
   tx: Tx,
   principal: Principal,
-  input: { estimate: EstimateRow; phone: string; challengeId: string; asCustomer: boolean },
+  input: {
+    estimate: EstimateRow
+    phone: string
+    challengeId: string
+    asCustomer: boolean
+    artefact: SignatureArtefact
+    origin: SignerOrigin
+  },
   settleFindings: SettleFindings,
   advanceJob: AdvanceJob,
   meta: AuditMeta = {},
 ): Promise<{ outcome: SignatureOutcome; signed: { code: string; branchId: string | null } }> {
-  const { estimate, phone, challengeId, asCustomer } = input
+  const { estimate, phone, challengeId, asCustomer, artefact, origin } = input
+
+  /* Locked, so two Approve presses on the same screen cannot both write. */
+  const current = await repo.lockLiveEstimate(tx, estimate.id)
+  if (!current) throw notFound('Estimate')
+
+  /* One code, one signature. A code that has already signed this estimate
+   * is spent; signing again takes a fresh code and a fresh signature. */
+  if (current.customerSignatureChallengeId === challengeId) {
+    throw conflict('This code has already been used to sign this estimate.')
+  }
+
+  /* The signature itself, kept before the estimate is touched: append-only
+   * (0011), with no link to name because the signer was signed in — the
+   * verified challenge stands in for the token (0175). */
+  const evidenceId = ulid()
+  await repo.insertApprovalEvidence(tx, {
+    id: evidenceId,
+    orgId: current.orgId,
+    branchId: current.branchId,
+    approvalLinkId: null,
+    estimateId: current.id,
+    estimateVersion: current.version,
+    signatureShape: artefact.signatureShape,
+    signatureSvgPath: artefact.signatureShape === 'drawn' ? artefact.signatureSvgPath ?? null : null,
+    fullName: artefact.signatureShape === 'typed' ? artefact.fullName ?? null : null,
+    action: 'approve',
+    acceptedLineIds: null,
+    reason: null,
+    ip: origin.ip,
+    userAgent: origin.userAgent,
+    challengeId,
+    createdBy: principal.userId,
+    updatedBy: principal.userId,
+  })
+
   /* The e-signature, written back to the estimate itself (DF-007). Only
    * the signature fields move; `status`, `approvedBy` and `approvedAt` are
    * untouched, because the internal ceiling/SOD approval remains the
    * separate `/approve` route — this is the customer saying yes, not the
    * shop authorising the spend.
    *
-   * A second verification restamps the signature rather than conflicting:
-   * the customer signing again is not an error, and the latest acceptance
-   * is the one that stands. Every one of them is on the audit trail. */
-  const stamp = await repo.stampSignature(tx, estimate.id, challengeId, principal.userId)
+   * A later sign with a fresh code restamps the signature rather than
+   * conflicting: the customer signing again is not an error, and the
+   * latest acceptance is the one that stands. Every one of them is on the
+   * audit trail and in the evidence. */
+  const stamp = await repo.stampSignature(tx, current.id, challengeId, principal.userId)
   if (!stamp) throw notFound('Estimate')
-  const signed = { code: estimate.code, branchId: estimate.branchId }
+  const signed = { code: current.code, branchId: current.branchId }
 
   /* GL-06: the signature accepts every live line, so every finding an
    * advisor released onto them is approved — by the customer in the
    * portal, or recorded by staff on the shop's device. */
-  const liveLines = await repo.listLiveLineIds(tx, estimate.id)
+  const liveLines = await repo.listLiveLineIds(tx, current.id)
   await settleFindings(
     tx,
     liveLines.map((line) => line.id),
@@ -178,12 +242,16 @@ export async function recordSignature(
     actor: principal,
     action: 'approve',
     entity: 'estimate',
-    entityId: estimate.id,
-    reason: 'customer_otp_signature',
+    entityId: current.id,
+    reason: 'customer_signature',
     after: {
-      signature: 'otp',
+      /* Which surface the customer signed on, and what proved it was
+       * them: the one-time code. */
+      signature: artefact.signatureShape,
+      provedBy: 'otp',
       channel: 'sms',
       challengeId,
+      evidenceId,
       destination: maskPhone(phone),
       ...(asCustomer ? { via: 'customer_portal' } : {}),
     },
@@ -191,19 +259,18 @@ export async function recordSignature(
   })
   /* Workshop flow: the customer's signature on an estimate the shop has
    * already approved is the last thing repair waits on. */
-  if (estimate.status === 'approved') {
-    await advanceJob(tx, principal, estimate.jobCardId, 'estimate', 'repair', 'estimate approved and signed', meta)
+  if (current.status === 'approved') {
+    await advanceJob(tx, principal, current.jobCardId, 'estimate', 'repair', 'estimate approved and signed', meta)
   }
   return {
     outcome: {
-      verified: true,
+      signed: true,
       challengeId,
-      /* The signature as persisted, so the caller does not have to re-read
-       * the estimate to know it landed. */
-      customerSignedAt: stamp.signedAt?.toISOString() ?? null,
+      customerSignedAt: (stamp.signedAt as Date).toISOString(),
       /* Named so a client cannot mistake the signature for the internal
        * approval: the estimate is still whatever it was. */
-      estimateStatus: estimate.status,
+      estimateStatus: current.status,
+      evidenceId,
     },
     signed,
   }

@@ -37,6 +37,16 @@ export const WORKSHOP_COLLECTIONS: readonly CollectionDef[] = [
       vehicleModel: row.vehicleModel ?? null,
       vehicleYear: row.vehicleYear ?? null,
       odometerKm: row.odometerKm ?? null,
+      /* The check-in intake (0173), as the counter recorded it. Null where
+       * nothing was read — never a zero or an empty list standing in for "not
+       * recorded" — so a screen can tell a car that arrived dry from a card
+       * whose fuel nobody noted. Belongings and add-ons come back as arrays
+       * because that is what they are; an untouched card holds none. */
+      complaint: row.complaint ?? null,
+      fuelEighths: row.fuelEighths ?? null,
+      belongings: row.belongings ?? [],
+      addOnsAccepted: row.addOnsAccepted ?? [],
+      reportedIssues: row.reportedIssues ?? null,
       svc: row.service,
       st: row.status,
       pr: row.priority,
