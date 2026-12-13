@@ -1,7 +1,7 @@
 # MVP Plan Reconciliation — observed repository state vs. the execution plan
 
 Produced: 2026-12-04 · Addendum: 2026-12-13 (§8) · Days 2–3: 2026-12-13 (§9) · RB-09 graded:
-2026-12-13 (§10)
+2026-12-13 (§10) · DEF-091 / BLK-013 closed: 2026-12-13 (§11)
 Method: direct inspection of `tazamohd/SalisAuto-Unified` at `4bb8871` (shallow clone), its
 `project-control/` ledgers, the GitHub pull-request and Actions APIs.
 Scope: Phase 1 (Discovery), Day 1 only — repository and deployment baseline. Days 2–3 of the plan
@@ -132,6 +132,10 @@ portal, Kiosk** — fail in the Playwright *mobile* project (390×840) while pas
 phone-specific break, counted twice. `BLK-013` is the matching blocker and is the only open entry
 in `BLOCKERS.json`.
 
+> **True at `4bb8871`, not true a day later — see §11.2.** The `BLK-013` entry was removed from
+> `BLOCKERS.json` on 2026-12-05 (`c78ec796a`), which now reads `"open": 0`. The sentence above is
+> left as the Day-1 record.
+
 ### 2.5 The "all green" golden-path record was produced against no database — VERIFIED, with a VOID recommendation
 
 > **Corrected 2026-12-13 — see §8.2.** The finding holds; the instruction at the end of this
@@ -180,8 +184,10 @@ runner rewrite the record.
 > despite DEF-093's precedent for filing them.
 >
 > **Both are now filed and graded — see §10.** DEF-095 (P2) and DEF-096 (P3), both closed against
-> the commit that fixed them; the ledger's `updatedAt` is 2026-12-13. The count above is now 3
-> open of 20.
+> the commit that fixed them; the ledger's `updatedAt` is 2026-12-13.
+>
+> **DEF-091 is now closed too — see §11.1.** The count above is now **2 open of 20**: DEF-013 (P3)
+> and DEF-092 (P2). Still no P0 or P1 open, so RB-01 and RB-02 are unaffected.
 
 3 open of 18 total. No P0 or P1 open — consistent with RB-01 and RB-02 passing.
 
@@ -551,7 +557,8 @@ Nov 21 version correctly at `4bb8871` and is wrong now.
 
 - **RB-03 and RB-13 now PASS.** The mobile-only break on Customer estimate approval, Customer
   portal and Kiosk is fixed. `BLK-013`'s subject is gone; the blocker entry should be closed or
-  re-scoped.
+  re-scoped. **Corrected in §11.2: the entry was already removed on 2026-12-05, eight days before
+  this sentence was written. There was nothing left to close.**
 - **RB-11 remains FAIL**, for the reason established above.
 - **RB-09 is a new FAIL** — "No critical security vulnerability" — but see §10: both advisories
   below were fixed on 2026-12-05/06 and the gate record has not been regenerated since 2026-12-01,
@@ -973,3 +980,84 @@ records. §8.9 read the one requirement onto the other ledger.
 - **Whether `cross-spawn` is absent from an installed tree.** This checkout has no
   `app/node_modules`; both the audit and the chain read above are against the lockfile, which is
   what `npm audit` itself reads.
+
+---
+
+## 11. DEF-091 closed, BLK-013 already closed (2026-12-13)
+
+Written in answer to "close DEF-091 and BLK-013." One of the two was closable. The other had been
+closed for eight days, which is itself a correction to §8.8.
+
+### 11.1 DEF-091 — closed, on half its own closeWhen
+
+`DEF-091` ("Every GitHub Actions workflow in this repository fails to start with
+`startup_failure`") is now `closed` in `DEFECTS.json`, `closedAt` 2026-12-13, with no code change:
+GitHub re-registered this repository's workflows some time between 2026-10-27 and 2026-12-09.
+
+**The half that is met** — "a push to main produces a `ci.yml` run that starts its jobs instead of
+the synthetic BuildFailed run":
+
+| Evidence | Reading |
+|---|---|
+| Run `48989337752` — workflow `CI`, path `.github/workflows/ci.yml`, event `push`, branch `main`, 2026-12-12T15:06:08Z | **27 jobs, `completed/success`.** A push to main, starting its jobs. `Mobile` succeeded on the same push. |
+| 60 most recent runs on `main` (2026-12-09T15:59:10Z → 2026-12-13T03:32:19Z) | **Zero** with path `BuildFailed` or an empty name. |
+| Every run's displayed name | `CI`, `Mobile`, `Daily documentation sync` — the `name:` key, not the file path. The 2026-10-27 recheck recorded the file-path display as a second symptom; it is gone. |
+| Run `49080936528` on this branch, 2026-12-13T07:16:32Z | 21 jobs to completion, `Live E2E` and `Golden paths` among them. §8.9 cited this run; note it is on the docs branch, not `main`, so the `main` push above is the stronger evidence. |
+
+**The half that is not met, and cannot be met from a session** — "a dispatch of
+`staging-db-setup.yml` reaches its `Config present` step." That workflow (id `383844476`) is
+`state: active` and has 7 runs. The most recent is still `40501514386`, `workflow_dispatch`,
+`startup_failure`, 2026-10-27T12:09:06Z. **Nobody has dispatched it since**, so the condition is
+untested rather than satisfied. Dispatching it is an owner action, and it would stop at DEF-092's
+truncated secrets one step later in any case.
+
+So the closure rests on the cause being demonstrably gone, not on both conditions being walked.
+What is *not* established: the date it went, the reason, and whether the `[H]` Support ticket the
+closeWhen named was ever filed — nothing in this ledger records an outcome. The entry says to
+reopen rather than file anew if a dispatch ever returns `startup_failure` again.
+
+### 11.2 BLK-013 — nothing to close, and §8.8 was wrong about it
+
+`BLOCKERS.json` reads `"open": 0, "blockers": []`, `generatedAt` 2026-12-01. The `BLK-013` entry
+was removed in **`c78ec796a` (PR #357, 2026-12-05T01:01:06Z)** — the same commit that cleared the
+RB-09 advisories in §10. Its diff is the whole of it:
+
+```
+-  "open": 1,
+-  "blockers": [
+-    { "id": "BLK-013", "severity": "BLOCKER", "title": "3 golden paths fail", … } ]
++  "open": 0,
++  "blockers": []
+```
+
+**This corrects §8.8**, which said today that "`BLK-013`'s subject is gone; the blocker entry
+should be closed or re-scoped." The entry was already gone when that sentence was written. §2.4's
+Day-1 statement that BLK-013 "is the only open entry in `BLOCKERS.json`" was true at `4bb8871` on
+2026-12-04 and stopped being true the next day; it is left as written, as the Day-1 record.
+`BLK013_SCOPE.md` had in any case already declared the blocker closed twice before that — on
+2026-10-14 (3 capabilities left of 128) and again on 2026-10-27 (`noBackend: 0`, `mockOnly: 0`
+across 441 capabilities).
+
+### 11.3 One thing worth flagging: BLK-013 names two different subjects
+
+The entry removed on 2026-12-05 reads `severity: BLOCKER`, `title: "3 golden paths fail"`. But
+`SEVERITY_MAPPING.json`, ratified 2026-09-23, describes the same id as "BLK-013 (HIGH, 123
+capabilities without a backend collection)" and uses it as its worked example of a severity that is
+*ungraded rather than cleared*; `BLK013_SCOPE.md` describes it the same way ("honest no-backend gap
+states"). Same identifier, two unrelated subjects, and `BLOCKERS.json` carries `generatedAt`, so
+ids appear to be assigned by generation rather than held stable across runs. That matters for
+anything that cites a BLK id across time — including `SEVERITY_MAPPING.json`'s ratified example,
+which now points at an id whose entry described something else. Not investigated further here.
+
+### 11.4 What these closures do not change
+
+- **No gate moves.** DEF-091 is P2 and both RB-01 and RB-02 read only *open* P0/P1, of which there
+  are still none. The defect ledger now stands at **2 open of 20** — DEF-013 (P3, Arabic
+  mistranslations) and DEF-092 (P2, truncated staging secrets).
+- **DEF-092 is untouched and unverifiable.** The secrets are write-only; no session can read them.
+  It remains the Sprint-0 blocker §3 named, and it is what would stop the `staging-db-setup.yml`
+  dispatch in §11.1 even now that the workflow starts.
+- **RB-09 still reads FAIL** for the stale reason §10 established. Closing two ledger entries does
+  not regenerate `RELEASE_GATES.json`.
+- **Nothing was written to `BLOCKERS.json`.** It is a generated file that already says what the
+  closure would have said.
