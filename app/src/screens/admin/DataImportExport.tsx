@@ -15,6 +15,7 @@ import {
   dataTransferApi,
   IMPORT_COLUMNS,
   IMPORT_ROW_LIMIT,
+  type ExportEntityKey,
   type ImportEntityKey,
   type ImportResultView,
 } from '@/data/repository'
@@ -24,9 +25,10 @@ import { downloadCsv } from '@/screens/accounting/reporting'
  *
  *  Its operation log (`245 Customers imported`, "Total Imports: 142") was
  *  hardcoded, then an honest gap: no bulk import existed anywhere in the API.
- *  One exists now — `POST /data-import/:entity` — for the three entities that
- *  are safe to import (customers, vehicles, parts: flat records with no derived
- *  money, lines or lifecycle). The server parses the CSV (RFC 4180: quotes,
+ *  One exists now — `POST /data-import/:entity` — for the records that are
+ *  safe to import: customers, vehicles, parts and staff (flat records with no
+ *  derived money or lifecycle), and service packages, whose file carries one
+ *  row per labour fee or part and whose price the server sums. The server parses the CSV (RFC 4180: quotes,
  *  escaped quotes, CRLF, a BOM), validates every row against the same contract
  *  schema a single create uses, and answers with each row's errors.
  *
@@ -42,16 +44,26 @@ import { downloadCsv } from '@/screens/accounting/reporting'
  *  export is recorded in the audit log, which is where it is read (Audit Log),
  *  so no second, unaudited tally is kept here — and no count is shown. */
 
-const ENTITIES: readonly ImportEntityKey[] = ['customers', 'vehicles', 'parts']
+const EXPORT_ENTITIES: readonly ExportEntityKey[] = ['customers', 'vehicles', 'parts']
+const ENTITIES: readonly ImportEntityKey[] = [...EXPORT_ENTITIES, 'employees', 'canned-jobs']
 const ENTITY_LABEL: Record<ImportEntityKey, string> = {
   customers: 'Customers',
   vehicles: 'Vehicles',
   parts: 'Parts',
+  employees: 'Staff',
+  'canned-jobs': 'Services and labour fees',
+}
+
+/** What a file's shape means, where the column list alone does not say it. */
+const ENTITY_HINT: Partial<Record<ImportEntityKey, string>> = {
+  employees: 'Leave employeeNumber blank to have the next number assigned. Dates are YYYY-MM-DD.',
+  'canned-jobs':
+    'One row per labour fee or part. Rows with the same name form one service; its price is the sum of its rows (qty × unitPriceHalalas). For a labour fee, qty is hours and unitPriceHalalas is the hourly rate.',
 }
 
 /** The module each entity's rows live under — `GET /{collection}/export` is
  *  gated on that module's `x` grant, not on `admin` (`routes/collections.ts`). */
-const ENTITY_MODULE: Record<ImportEntityKey, string> = {
+const ENTITY_MODULE: Record<ExportEntityKey, string> = {
   customers: 'customers',
   vehicles: 'vehicles',
   parts: 'inventory',
@@ -115,7 +127,7 @@ export function DataImportExport() {
    *  same entity, with no problems. Anything else and Import stays disabled. */
   const [checked, setChecked] = useState<{ entity: ImportEntityKey; csv: string; result: ImportResultView } | null>(null)
   const [committed, setCommitted] = useState<ImportResultView | null>(null)
-  const [lastExport, setLastExport] = useState<ImportEntityKey>('customers')
+  const [lastExport, setLastExport] = useState<ExportEntityKey>('customers')
 
   const dryRun = useMutation({
     mutationFn: (input: { entity: ImportEntityKey; csv: string }) => dataTransferApi!.importCsv(input.entity, input.csv, true),
@@ -132,7 +144,7 @@ export function DataImportExport() {
     },
   })
   const exporter = useMutation({
-    mutationFn: async (target: ImportEntityKey) => {
+    mutationFn: async (target: ExportEntityKey) => {
       const text = await dataTransferApi!.exportCsv(target)
       downloadCsv(`${target}-${new Date().toISOString().slice(0, 10)}.csv`, text)
       return target
@@ -156,7 +168,7 @@ export function DataImportExport() {
     void file.text().then(setCsv)
   }
 
-  const exportable = ENTITIES.filter((key) => can(ENTITY_MODULE[key], 'x'))
+  const exportable = EXPORT_ENTITIES.filter((key) => can(ENTITY_MODULE[key], 'x'))
 
   const importCard = !mayImport ? null : (
     <Card className="flex flex-col gap-3 p-4">
@@ -196,6 +208,7 @@ export function DataImportExport() {
         {t('Money is in halalas (18.40 SAR is 1840). Up to this many rows per file:')}{' '}
         <span dir="ltr" className="font-mono">{IMPORT_ROW_LIMIT}</span>
       </p>
+      {ENTITY_HINT[entity] ? <p className="m-0 text-[12px] text-muted">{t(ENTITY_HINT[entity])}</p> : null}
       <label className="flex flex-col gap-1 text-[12.5px] text-body">
         {t('CSV file')}
         <input

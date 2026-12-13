@@ -1,18 +1,16 @@
-import { RepositoryError } from './types'
-import { accessToken, type ErrorBody, request } from './http'
+import { request } from './http'
 import { API_URL } from './active'
-import type { OdooImportEntity, OdooImportResult } from '@contract'
 
 /* One slice of `../repository.ts`, the module every importer uses. BLK-013
- * wave 2 packs AH1 and AG: customer app, restore drills, data transfer,
+ * wave 2 packs AH1 and AG: customer app, restore drills,
  * loyalty, referrals, automation, reminders, chat. */
 
 // ── BLK-013 wave 2 · pack AH1 ──
-/* Customer app (wallet, inbox, marketplace), restore-drill results and bulk
- * CSV import. Every accessor below is live only and `null` on the fixtures,
- * with no mock, for the reason each says: a saved card, a notification, a
- * catalogue price, a drill result or an import result invented locally would
- * be the fabrication BLK-013 exists to remove. */
+/* Customer app (wallet, inbox, marketplace) and restore-drill results; bulk
+ * CSV import and export live in `apis-data-transfer.ts`. Every accessor below
+ * is live only and `null` on the fixtures, with no mock, for the reason each
+ * says: a saved card, a notification, a catalogue price or a drill result
+ * invented locally would be the fabrication BLK-013 exists to remove. */
 
 /* The wire shapes, transcribed from `packages/contract/src/entities/
  * {payment-token,customer-app,data-import}.ts` because the app deliberately
@@ -207,36 +205,6 @@ export interface BackupDrillInput {
   rowsVerified: number
   outcome: 'pass' | 'fail'
   notes?: string
-}
-
-export type ImportEntityKey = 'customers' | 'vehicles' | 'parts'
-export type OdooImportEntityKey = OdooImportEntity
-export type { OdooImportResult }
-
-/** The columns each entity's import accepts — the contract create schema's
- *  field names, not the export's presented keys (`IMPORT_SPECS`). */
-export const IMPORT_COLUMNS: Readonly<Record<ImportEntityKey, readonly string[]>> = {
-  customers: ['name', 'phone', 'email', 'type', 'notes'],
-  vehicles: ['plate', 'makeModel', 'customerId', 'ownerName', 'vin', 'mileageKm', 'tankCapacityLitres', 'status'],
-  parts: ['name', 'sku', 'priceHalalas', 'costHalalas', 'reorderLevel', 'backorderable', 'openingStock'],
-}
-
-/** `IMPORT_MAX_ROWS` in the contract. */
-export const IMPORT_ROW_LIMIT = 1000
-
-export interface ImportRowErrorView {
-  line: number
-  column: string | null
-  message: string
-}
-
-export interface ImportResultView {
-  entity: ImportEntityKey
-  dryRun: boolean
-  rows: number
-  valid: number
-  created: number
-  errors: ImportRowErrorView[]
 }
 
 /** `GET /customer-app/wallet`. `balanceTracked` is false because no stored
@@ -459,72 +427,6 @@ export function createBackupDrillsApi(baseUrl: string): BackupDrillsApi {
 }
 
 export const backupDrillsApi: BackupDrillsApi | null = API_URL ? createBackupDrillsApi(API_URL) : null
-
-/** The export path each importable entity already has (`GET /{path}/export`,
- *  gated on the `x` grant and audited server-side). */
-export const IMPORT_EXPORT_PATHS: Readonly<Record<ImportEntityKey, string>> = {
-  customers: 'customers',
-  vehicles: 'vehicles',
-  parts: 'inventory',
-}
-
-export interface DataTransferApi {
-  /** `POST /data-import/:entity`. A dry run writes nothing; a real run is
-   *  all-or-nothing and refuses (422) if any row has an error. */
-  importCsv(entity: ImportEntityKey, csv: string, dryRun: boolean): Promise<ImportResultView>
-  /** The same route for Odoo's own export files (finance F1-08). A dry run
-   *  reports the plan; a real run is all-or-nothing and refuses (422) if any
-   *  row has an error. */
-  importOdoo(entity: OdooImportEntityKey, csv: string, dryRun: boolean): Promise<OdooImportResult>
-  /** The CSV text of an existing export, for the browser to save. */
-  exportCsv(entity: ImportEntityKey): Promise<string>
-}
-
-export function createDataTransferApi(baseUrl: string): DataTransferApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async importCsv(entity, csv, dryRun) {
-      return request<ImportResultView>(
-        `${root}/data-import/${encodeURIComponent(entity)}?dryRun=${dryRun ? 'true' : 'false'}`,
-        { method: 'POST', body: JSON.stringify({ csv }) },
-      )
-    },
-    async importOdoo(entity, csv, dryRun) {
-      return request<OdooImportResult>(
-        `${root}/data-import/${encodeURIComponent(entity)}?dryRun=${dryRun ? 'true' : 'false'}`,
-        { method: 'POST', body: JSON.stringify({ csv }) },
-      )
-    },
-    async exportCsv(entity) {
-      /* Text, not JSON, so this cannot go through `request()`; the token and
-       * the error envelope are handled the same way it would. */
-      const headers = new Headers({ accept: 'text/csv' })
-      const token = accessToken()
-      if (token) headers.set('authorization', `Bearer ${token}`)
-      let response: Response
-      try {
-        response = await fetch(`${root}/${IMPORT_EXPORT_PATHS[entity]}/export`, { headers, credentials: 'include' })
-      } catch {
-        throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-      }
-      const text = await response.text()
-      if (!response.ok) {
-        let message = `Export failed with status ${response.status}.`
-        try {
-          message = (JSON.parse(text) as ErrorBody).error?.message ?? message
-        } catch {
-          /* Not an envelope; keep the status line. */
-        }
-        throw new RepositoryError(response.status === 403 ? 'forbidden' : 'internal', message, {
-          status: response.status,
-        })
-      }
-      return text
-    },
-  }
-}
-
-export const dataTransferApi: DataTransferApi | null = API_URL ? createDataTransferApi(API_URL) : null
 
 // ── BLK-013 wave 2 · pack AG ──
 /* CRM / loyalty: the loyalty ledger and its program, referrals, marketing
