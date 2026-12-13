@@ -2,7 +2,7 @@
 
 ## Base URL
 
-The server listens on `PORT` (default `3001`, `server/src/env.ts`) and serves its routes under `/api/v1`. The frontend connects via `VITE_API_URL` (e.g. `http://localhost:3001/api/v1`).
+The server listens on `PORT` (default `4000`). The frontend connects via `VITE_API_BASE_URL` (e.g. `http://localhost:4000`).
 
 CORS is configured via the `CORS_ORIGIN` environment variable. A comma-separated list of origins or `*` for open access.
 

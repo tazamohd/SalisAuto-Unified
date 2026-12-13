@@ -27,6 +27,12 @@ export interface PublicLead {
   message?: string
   /** Which form it came from — "Website", "Website — Book a Demo", … */
   source: string
+  /** The visitor's agreement to be contacted.
+   *
+   *  Required, and the literal `true`: the intake contract refuses anything
+   *  else, so a caller of this helper cannot file a marketing contact without
+   *  the agreement behind it. */
+  consent: true
 }
 
 export type PublicLeadResult =
@@ -47,7 +53,7 @@ export async function submitPublicLead(lead: PublicLead): Promise<PublicLeadResu
     /* 202 Accepted `{ status: 'accepted' }` is a bare acknowledgement with
      * nothing to read back, so the body is taken as text and never parsed. */
     await apiCall<string>('POST', 'public/leads', {
-      body: lead,
+      body: { ...lead, consent: true },
       anonymous: true,
       responseType: 'text',
       fallbackMessage: '',

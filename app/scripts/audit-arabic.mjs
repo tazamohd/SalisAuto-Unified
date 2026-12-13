@@ -236,7 +236,7 @@ console.log(`  untranslated t() keys: ${uniq(results, (r) => r.misses)} unique`)
 console.log(`  ${LANG === 'en' ? 'Arabic in the DOM' : 'English in the DOM'}   : ${uniq(results, (r) => r.leaks.map((l) => l.kind + ':' + l.text))} unique`)
 
 if (!failing.length) {
-  console.log('\n  OK — every route renders fully in Arabic.')
+  console.log(`\n  OK — every route renders fully in ${LANG === 'en' ? 'English' : 'Arabic'}.`)
   process.exit(0)
 }
 if (!args.includes('--quiet')) {
@@ -247,5 +247,7 @@ if (!args.includes('--quiet')) {
     for (const l of r.leaks) console.log(`      ${l.kind.padEnd(10)} ${JSON.stringify(l.text)}`)
   }
 }
-console.log(`\n  ${failing.length} route(s) still show English in Arabic mode.`)
+console.log(
+  `\n  ${failing.length} route(s) still show ${LANG === 'en' ? 'Arabic in English' : 'English in Arabic'} mode.`,
+)
 process.exit(1)
