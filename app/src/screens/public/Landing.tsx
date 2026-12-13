@@ -106,7 +106,7 @@ export function PublicLanding() {
           <h2 id="deck-h">{t('Command deck')}</h2>
           <p>
             {t('A console with no backend behind it — it answers from this page alone. Type')}{' '}
-            <span className="mono">help</span> {t('to see what it knows.')}
+            <span className="mono" translate="no">help</span> {t('to see what it knows.')}
           </p>
         </div>
         <CommandDeck t={t} />
