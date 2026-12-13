@@ -141,6 +141,7 @@ function fakeApi(
       poRow({ id: 'PO-NEW', code: 'PO-2026-0001', supplierName: input.supplierName, status: 'draft' })
     ),
     approvePurchaseOrder: vi.fn(async (id: string) => poRow({ id, code: id, status: 'approved' })),
+    sendPurchaseOrder: vi.fn(async (id: string) => poRow({ id, code: id, status: 'sent' })),
     receivePurchaseOrder: vi.fn(async (id: string) => poRow({ id, code: id, status: 'receiving' })),
     purchaseOrderLines: vi.fn(async () => lines),
   }
