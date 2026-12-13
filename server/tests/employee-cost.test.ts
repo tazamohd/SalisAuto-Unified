@@ -4,6 +4,8 @@
  *  employee on the sheet's salary comes back with the sheet's total worked out
  *  by the server; a save replaces the lines and bumps the version; a stale
  *  version is refused; the read-only HR roles read and cannot save; a role
+ *  that may not see salaries but was granted hr:v gets every pay figure,
+ *  line amounts included, as zero or null; a role
  *  without `hr` is refused; bad input is a 400; the summary lists the
  *  employee; and another tenant's employee is a 404 with none of our rows
  *  visible to it.
@@ -13,7 +15,9 @@ import { and, eq, isNull, sql } from 'drizzle-orm'
 import { STANDARD_COST_PROFILE, STANDARD_COST_TEMPLATE } from '@salis/contract/rules'
 import type { EmployeeCostBreakdownRow, EmployeeCostSummary } from '@salis/contract'
 import { withAuthPlane } from '../src/auth/context'
-import { employeeCostLines, employees } from '../src/db/schema'
+import { employeeCostLines, employees, rbacMatrix } from '../src/db/schema'
+import { systemPrincipal, withTenant } from '../src/db/tenant'
+import { invalidatePermissionMatrix } from '../src/security/permission-matrix'
 import { insertUser, principalId, SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
@@ -152,6 +156,41 @@ describe('the employee cost breakdown', () => {
     for (const path of [url(), '/api/v1/employee-cost-breakdowns']) {
       const res = await harness.app.inject({ method: 'GET', url: path, ...json(technician) })
       expect(res.statusCode, path).toBe(403)
+    }
+  })
+
+  it('hides every pay figure, line amounts included, from a salary-hidden role granted hr:v', async () => {
+    const cellId = '01JRBACHRCOSTADVI000000000'
+    const asSystem = <T,>(work: Parameters<typeof withTenant<T>>[2]) =>
+      withTenant(harness.handle.db, systemPrincipal(SEED.orgId, principalId('hr')), work)
+    await asSystem((tx) =>
+      tx.insert(rbacMatrix).values({
+        id: cellId,
+        orgId: SEED.orgId,
+        branchId: null,
+        module: 'hr',
+        role: 'advisor',
+        actions: 'v',
+        updatedBy: principalId('hr'),
+      }),
+    )
+    invalidatePermissionMatrix(SEED.orgId)
+    try {
+      const advisor = await harness.token('advisor')
+      const res = await harness.app.inject({ method: 'GET', url: url(), ...json(advisor) })
+      expect(res.statusCode).toBe(200)
+      const body = res.json() as EmployeeCostBreakdownRow
+      expect(body.saved).toBe(true)
+      expect(body.lines.length).toBeGreaterThan(0)
+      for (const line of body.lines) {
+        expect(line.amountHalalas, line.code).toBe(0)
+        expect(line.monthlyHalalas, line.code).toBe(0)
+      }
+      expect(body.basicSalaryHalalas ?? null).toBeNull()
+      expect(body.totalMonthlyCostHalalas ?? null).toBeNull()
+    } finally {
+      await asSystem((tx) => tx.delete(rbacMatrix).where(eq(rbacMatrix.id, cellId)))
+      invalidatePermissionMatrix(SEED.orgId)
     }
   })
 

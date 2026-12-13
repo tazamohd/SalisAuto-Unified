@@ -134,7 +134,10 @@ function presentBreakdown(
     asOf,
   })
   /* A line's monthly amount gives the salary away as surely as the total
-   * does (leave salary is basic × days / 360), so it goes with the rest. */
+   * does (leave salary is basic × days / 360), so it goes with the rest. The
+   * line's own amount goes too: for a monthly allowance it is the payment, and
+   * redact() only reaches top-level keys, so a role that reads the screen
+   * through a tenant's own hr:v grant would otherwise see every allowance. */
   const hidePay = fieldHidden(SALARY_RULE, principal.role)
   const row: EmployeeCostBreakdownRow = {
     employeeId: employee.id,
@@ -158,7 +161,7 @@ function presentBreakdown(
       labelAr: line.labelAr,
       category: line.category as CostLineInput['category'],
       basis: line.basis as CostLineInput['basis'],
-      amountHalalas: line.amountHalalas,
+      amountHalalas: hidePay ? 0 : line.amountHalalas,
       periodMonths: line.periodMonths,
       rateBasisPoints: line.rateBasisPoints,
       inWageBase: line.inWageBase,

@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1114,
-    "cases": 10803,
+    "cases": 10804,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 347,
-      "UNIT_OR_API": 7972,
+      "UNIT_OR_API": 7973,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -33858,11 +33858,12 @@
         "refuses a breakdown that breaks the line rules with a 400",
         "lets the read-only HR roles read but not save",
         "refuses a role without the hr grant",
+        "hides every pay figure, line amounts included, from a salary-hidden role granted hr:v",
         "lists every employee in the summary, costed or not, and totals only saved breakdowns",
         "refuses a malformed asOf date",
         "404s our employee to a neighbour tenant and lists none of our rows"
       ],
-      "caseCount": 10,
+      "caseCount": 11,
       "touches": [
         {
           "method": null,
@@ -33884,7 +33885,8 @@
         "hr",
         "manager",
         "accountant",
-        "technician"
+        "technician",
+        "advisor"
       ]
     },
     {
