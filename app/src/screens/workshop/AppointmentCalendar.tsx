@@ -497,7 +497,7 @@ function MobileCalendar({
   return (
     <PhoneBoard
       title="Appointments"
-      subtitle={dual?.hijri}
+      subtitle={dual ? <span lang="ar">{dual.hijri}</span> : undefined}
       titleAction={
         <Link
           to="/reception-queue"

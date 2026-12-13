@@ -39,7 +39,14 @@ vi.mock('@/screens/workshop/useJobStage', () => ({
     error: null,
     refused: false,
     chosen: true,
+    ready: true,
     mayAdvance: true,
+    /* This suite stubs the hook out to drive the *record* - what QC checked
+     * and decided - so the gate answers yes and stays out of the way, as
+     * `mayAdvance: true` above already did. Which grant each target really
+     * needs is pinned against the real hook in
+     * `workshop-stage-gate-targets.test.tsx`. */
+    mayAdvanceTo: () => true,
     advance,
     dismissError: () => undefined,
   }),
