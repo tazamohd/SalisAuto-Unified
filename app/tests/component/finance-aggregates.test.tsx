@@ -2,14 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { FinanceTotalsApi, WarrantySummaryView } from '@/data/repository/apis-finance'
-import {
-  removeFixtureRows,
-  RepositoryError,
-  repository,
-  seedFixtureRows,
-  type Collection,
-  type CollectionKey,
-} from '@/data/repository'
+import { RepositoryError, repository, type Collection, type CollectionKey } from '@/data/repository'
+import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { setViewportWidth } from '@/test-setup'
 import { acceptFixtureWrites } from '../helpers/fixture-writes'
 import { arabic, renderWithProviders } from '../helpers/render'

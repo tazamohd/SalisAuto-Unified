@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TaskManagement } from '@/screens/tasks/TaskManagement'
-import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
+import { repository, type Collection, type CollectionKey } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 
 /** Task Board (BLK-013). Previously an honest GAP state (BLK-004 bucket C)

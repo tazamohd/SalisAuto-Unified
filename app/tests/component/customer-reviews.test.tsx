@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, seedFixtureRows, type Collection, type CollectionKey } from '@/data/repository'
+import { repository, type Collection, type CollectionKey } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 import { expectEndpointKept, expectNoDeveloperText } from '../helpers/server-gap'
 

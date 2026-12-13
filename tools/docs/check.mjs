@@ -13,6 +13,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join, relative, resolve, dirname } from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { P } from './lib/paths.mjs'
 import { toLf } from './lib/eol.mjs'
 import { REQUIRED } from './lib/structure.mjs'
@@ -292,6 +293,51 @@ if (model.staleness.stale.length) {
 for (const c of model.staleness.contradictions) {
   warn('registers-contradict', `${c.claim}, but ${c.reality}.`)
 }
+
+// 12 — Authored documents must say when a human last checked them.
+//
+// The diff above keeps generated documents true. Authored documents carry
+// reasoning and status in prose, and they go stale when the evidence moves,
+// not when the code does: on 2026-12-01 the executive summary still said three
+// golden paths failed, a day after they had all gone green. Each authored
+// required document carries `**Last reviewed:** YYYY-MM-DD` on its status
+// line. This warns when that field is missing, when it is older than
+// REVIEW_MAX_DAYS, or when a status register changed after the review. It is a
+// warning, not a failure: the fix is a human reading the document, which a
+// check cannot do for them.
+const REVIEW_MAX_DAYS = 30
+const STATUS_REGISTERS = ['GOLDEN_PATHS.json', 'BLOCKERS.json', 'RELEASE_GATES.json', 'STATUS.json'].map((f) => `project-control/${f}`)
+function lastCommitDate(paths) {
+  try {
+    const out = execFileSync('git', ['log', '-1', '--format=%cs', '--', ...paths], { cwd: P.root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+    return /^\d{4}-\d{2}-\d{2}$/.test(out) ? out : null
+  } catch {
+    return null
+  }
+}
+const evidenceMoved = lastCommitDate(STATUS_REGISTERS)
+const today = new Date().toISOString().slice(0, 10)
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000)
+const unreviewed = []
+const overdue = []
+const behindEvidence = []
+for (const entry of REQUIRED.filter((e) => !e.generated)) {
+  const abs = join(P.docs, entry.path)
+  if (!existsSync(abs)) continue
+  const head = readFileSync(abs, 'utf8').slice(0, 1500)
+  const m = head.match(/\*\*Last reviewed:\*\*\s*(\d{4}-\d{2}-\d{2})/)
+  if (!m) {
+    unreviewed.push(entry.path)
+    continue
+  }
+  if (daysBetween(m[1], today) > REVIEW_MAX_DAYS) overdue.push(`${entry.path} (${m[1]})`)
+  else if (evidenceMoved && /EXECUTIVE_SUMMARY|MASTER_ARCHITECTURE|SECURITY_ARCHITECTURE|OWNER_ACTIONS/.test(entry.path) && m[1] < evidenceMoved) {
+    behindEvidence.push(`${entry.path} (${m[1]} < ${evidenceMoved})`)
+  }
+}
+if (unreviewed.length) warn('authored-never-reviewed', `${unreviewed.length} authored required document(s) carry no **Last reviewed:** date: ${unreviewed.join(', ')}`)
+if (overdue.length) warn('authored-review-overdue', `reviewed more than ${REVIEW_MAX_DAYS} days ago: ${overdue.join(', ')}`)
+if (behindEvidence.length) warn('authored-review-behind-evidence', `a status register (golden paths, blockers, gates, status) changed after these were reviewed: ${behindEvidence.join(', ')}`)
 
 // ── Report ────────────────────────────────────────────────────────────────
 console.log('')

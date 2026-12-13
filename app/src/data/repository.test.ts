@@ -1,12 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  createRepository,
-  mockRepository,
-  removeFixtureRows,
-  seedFixtureRows,
-  RepositoryError,
-  type Repository,
-} from './repository'
+import { createRepository, deferredFixtureRepository, RepositoryError, type Repository } from './repository'
+import { mockRepository, removeFixtureRows, seedFixtureRows } from './repository/mock'
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -16,10 +10,45 @@ afterEach(() => {
  *  `createRepository()` need to keep working, so each ends up asserted. The
  *  backend is picked at module load from VITE_API_URL. */
 describe('createRepository', () => {
-  it('returns the same mockRepository reference when no base URL is set', async () => {
+  it('returns the deferred fixture handle when no base URL is set', async () => {
     vi.stubEnv('VITE_API_URL', '')
     const repo = await createRepository()
-    expect(repo).toBe(mockRepository)
+    expect(repo).toBe(deferredFixtureRepository)
+  })
+
+  /** What the deferred handle is for: the fixture rows live behind a dynamic
+   *  import so `data/generated/tables.ts` stays out of the entry chunk, and a
+   *  read through the handle has to arrive at exactly the rows the mock serves
+   *  — otherwise the saving came at the cost of the demo build. */
+  it('reads through the deferred handle reach the mock rows', async () => {
+    const [deferred, direct] = await Promise.all([
+      deferredFixtureRepository.vehicles.list(),
+      mockRepository.vehicles.list(),
+    ])
+    expect(deferred.rows.length).toBeGreaterThan(0)
+    expect(deferred.rows).toEqual(direct.rows)
+    expect(deferred.page).toEqual(direct.page)
+  })
+
+  /** `seedFixtureRows` keys its row stores by collection object, so a test
+   *  that arranges through `repository.x` — a deferred collection under the
+   *  fixtures — has to land in the same store the mock reads. */
+  it('seedFixtureRows accepts a deferred collection and the mock sees the row', async () => {
+    const [seeded] = seedFixtureRows(deferredFixtureRepository.equipmentWarranties, [
+      { vehicleId: 'VEH-DEFERRED', component: 'Compressor', provider: 'Deferred Co' },
+    ] as never)
+    const id = (seeded as { _id?: string })._id as string
+    try {
+      await expect(mockRepository.equipmentWarranties.get(id)).resolves.toMatchObject({ _id: id })
+      await expect(deferredFixtureRepository.equipmentWarranties.get(id)).resolves.toMatchObject({
+        _id: id,
+      })
+    } finally {
+      removeFixtureRows(deferredFixtureRepository.equipmentWarranties, (row) => row._id === id)
+    }
+    await expect(mockRepository.equipmentWarranties.get(id)).rejects.toMatchObject({
+      code: 'not_found',
+    })
   })
 
   it('returns an HTTP repository — different reference, same shape — when a base URL is set', async () => {
@@ -29,11 +58,12 @@ describe('createRepository', () => {
     // records the same finding). createRepository() must not re-read env per
     // call either — `isLive`, SessionProvider's LIVE and every *Api singleton
     // are fixed at that same moment. So the two halves are pinned separately:
-    // the load-time choice is exactly `httpRepository ?? mockRepository`, and
-    // the live branch is what `createHttpRepository(API_URL)` builds.
+    // the load-time choice is exactly
+    // `httpRepository ?? deferredFixtureRepository`, and the live branch is
+    // what `createHttpRepository(API_URL)` builds.
     const mod = await import('./repository')
     expect(await mod.createRepository()).toBe(mod.repository)
-    expect(mod.repository).toBe(mod.httpRepository ?? mod.mockRepository)
+    expect(mod.repository).toBe(mod.httpRepository ?? mod.deferredFixtureRepository)
     const repo = mod.createHttpRepository('https://api.test')
     expect(repo).not.toBe(mockRepository)
     // Shape parity is what makes every screen keep working: adding a
@@ -48,12 +78,12 @@ describe('createRepository', () => {
    *  changed it to return a new fixture object every call, screens would
    *  re-render on every provider swap and react-query's cache key wouldn't
    *  hold. Reference stability under repeated calls is the guarantee. */
-  it('returns the same mockRepository across repeated no-op calls', async () => {
+  it('returns the same reference across repeated no-op calls', async () => {
     vi.stubEnv('VITE_API_URL', '')
     const a = await createRepository()
     const b = await createRepository()
     expect(a).toBe(b)
-    expect(a).toBe(mockRepository as Repository)
+    expect(a).toBe(deferredFixtureRepository as Repository)
   })
 })
 

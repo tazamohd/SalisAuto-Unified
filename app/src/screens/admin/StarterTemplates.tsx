@@ -90,7 +90,14 @@ export function StarterTemplates({ existing, ready = true, onAdded }: StarterTem
             <li key={starter.key} className="flex min-h-[44px] items-center gap-3 rounded-lg border border-border bg-card px-3 py-2">
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-[13px] font-semibold text-heading">{label}</span>
-                <span dir={starter.locale === 'ar' ? 'rtl' : 'ltr'} className="truncate text-[12px] text-muted">
+                {/* The starter's own title, in the language of the document it adds: an
+                    English starter keeps its English title on an Arabic page. */}
+                <span
+                  lang={starter.locale}
+                  translate="no"
+                  dir={starter.locale === 'ar' ? 'rtl' : 'ltr'}
+                  className="truncate text-[12px] text-muted"
+                >
                   {starter.name}
                 </span>
               </span>

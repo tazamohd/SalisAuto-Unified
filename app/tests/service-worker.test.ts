@@ -219,6 +219,16 @@ describe('service worker — strategies', () => {
     expect(sw.stored.has('/index.html')).toBe(true)
   })
 
+  it('does not store the static 2030 site as the app shell', async () => {
+    /* `/` redirects to `/2030/`; the redirected response carries the final URL. */
+    sw.fetchMock.mockResolvedValueOnce({ ...response(200), url: `${ORIGIN}/2030/` })
+    const home = sw.fetchEvent({ url: `${ORIGIN}/`, mode: 'navigate' })
+    await home.responded
+    const page = sw.fetchEvent({ url: `${ORIGIN}/2030/ar/grid.html`, mode: 'navigate' })
+    await page.responded
+    expect(sw.stored.has('/index.html')).toBe(false)
+  })
+
   it('falls back to the cached shell when a navigation is offline', async () => {
     const shell = response(200)
     sw.stored.set('/index.html', shell)

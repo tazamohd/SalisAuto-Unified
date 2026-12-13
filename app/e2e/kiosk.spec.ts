@@ -1,5 +1,5 @@
-import { test, expect, type TestInfo } from '@playwright/test'
-import { seedRole, gotoReady, bodyText, onMobile } from './helpers'
+import { test, expect } from '@playwright/test'
+import { seedRole, gotoReady, bodyText } from './helpers'
 
 /** Self-service check-in kiosk: Identify -> Select Vehicle -> Confirm
  *  Service -> Done, a real step flow (`KioskCheckIn.tsx`) with large touch
@@ -14,23 +14,22 @@ import { seedRole, gotoReady, bodyText, onMobile } from './helpers'
  *  create/edit on it; walk-up customers never hold a session), so each test
  *  seeds that role — with no session the guard sends the device to /login.
  *
- *  The workshop name under the title is a wide-screen line only: the phone
- *  header keeps its width for the title and the language switch
- *  (`KioskCheckIn.tsx`), so on the mobile project it is checked as absent. */
-function expectWorkshopName(text: string, info: TestInfo): void {
-  if (onMobile(info)) expect(text).not.toContain('SALIS AUTO Workshop')
-  else expect(text).toContain('SALIS AUTO Workshop')
-}
+ *  The workshop name under the title is on at every width. It used to be
+ *  dropped on a phone to save room, which left the terminal with no brand on it
+ *  at all; the line fits under the title without growing the header, whose
+ *  height the 48px language switch already sets (`KioskCheckIn.tsx`). So it is
+ *  asserted present on both projects, where the mobile one used to require it
+ *  absent. */
 
 test.describe('Kiosk (Golden Path 23)', () => {
   test.beforeEach(async ({ context }) => {
     await seedRole(context, 'frontdesk')
   })
 
-  test('kiosk identify step loads with branding and both identify fields', async ({ page }, testInfo) => {
+  test('kiosk identify step loads with branding and both identify fields', async ({ page }) => {
     await gotoReady(page, '/kiosk-check-in')
     const text = await bodyText(page)
-    expectWorkshopName(text, testInfo)
+    expect(text).toContain('SALIS AUTO Workshop')
     expect(text).toContain('Self Check-In')
     expect(text).toContain('Identify Yourself')
     expect(text).toContain('License Plate')
@@ -55,12 +54,12 @@ test.describe('Kiosk lifecycle', () => {
     await seedRole(context, 'frontdesk')
   })
 
-  test('walk-up customer identifies by plate, and the flow honestly stops there', async ({ page }, testInfo) => {
+  test('walk-up customer identifies by plate, and the flow honestly stops there', async ({ page }) => {
     test.setTimeout(90_000)
 
     await gotoReady(page, '/kiosk-check-in')
     const text = await bodyText(page)
-    expectWorkshopName(text, testInfo)
+    expect(text).toContain('SALIS AUTO Workshop')
     expect(text).toContain('Self Check-In')
 
     // The progress indicator starts on step 1 of 3.

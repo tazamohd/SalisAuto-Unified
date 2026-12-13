@@ -1,5 +1,5 @@
 import type { Repository } from './collections'
-import { mockRepository } from './mock'
+import { deferredFixtureRepository } from './deferred-fixtures'
 import { createHttpRepository } from './http'
 import {
   type ApprovalsApi,
@@ -43,7 +43,14 @@ export const httpRepository: Repository | null = API_URL
   ? createHttpRepository(API_URL)
   : null
 
-export const repository: Repository = httpRepository ?? mockRepository
+/** The backend every screen reads through.
+ *
+ *  On the fixtures this is the deferred handle, not the mock itself: the rows
+ *  load on the first collection call instead of at module scope, which is what
+ *  keeps `generated/tables.ts` out of the entry chunk. The mock is still
+ *  reachable as `mockRepository` for the tests that arrange rows directly, and
+ *  both resolve to the same collection objects — see `./deferred-fixtures`. */
+export const repository: Repository = httpRepository ?? deferredFixtureRepository
 
 /** The financial aggregates (§A10), live only against the API. Null on the
  *  fixtures: a period total or a trial balance is a server computation, and a

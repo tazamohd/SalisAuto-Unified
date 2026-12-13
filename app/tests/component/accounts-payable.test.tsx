@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { RepositoryError, repository, seedFixtureRows, type Collection, type CollectionKey, type PayablesSummary } from '@/data/repository'
+import { RepositoryError, repository, type Collection, type CollectionKey, type PayablesSummary } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { QueryClient } from '@tanstack/react-query'
 import { apAgingBucket, checkBillPaidOn } from '../../../packages/contract/src/rules/payables'
 import { renderWithProviders } from '../helpers/render'

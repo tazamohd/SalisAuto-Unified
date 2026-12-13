@@ -109,7 +109,12 @@ export async function apiCreateCustomer(
 export async function apiCreateJob(
   request: APIRequestContext,
   token: string,
-  job: { customerName: string; vehicleLabel: string },
+  /** `customerId` is optional, but a spec that goes on to send an approval
+   *  link has to pass it: the one-time code goes to the phone on the
+   *  `customers` row, so a card carrying only a name reaches the approval
+   *  screen with "no customer phone on record" and no code can be sent.
+   *  Same reason `apiCreateEstimate` below requires it. */
+  job: { customerName: string; vehicleLabel: string; customerId?: string },
 ): Promise<{ _id: string; id: string }> {
   const res = await request.post('/api/v1/jobs', {
     headers: { authorization: `Bearer ${token}` },

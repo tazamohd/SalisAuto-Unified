@@ -1,12 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { WorkshopInspection } from '@/screens/workshop/WorkshopInspection'
-import {
-  repository,
-  seedFixtureRows,
-  type Collection,
-  type CollectionKey,
-} from '@/data/repository'
+import { repository, type Collection, type CollectionKey } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 
 /** What the inspection has found, as the Workshop Flow canvas's board reports

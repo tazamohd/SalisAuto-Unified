@@ -18,7 +18,7 @@ import { FEATURE_DEFS } from '@/screens/feature/definitions'
 import { FEATURE_LAYOUTS, withLayout } from '@/screens/feature/layouts'
 import { SCREENS } from '@/data/generated/screens'
 import { SPEC_SCREENS } from '@/data/generated/spec-screens'
-import { mockRepository } from '@/data/repository'
+import { mockRepository } from '@/data/repository/mock'
 
 const routes = new Set([...SCREENS.map((s) => s.route), ...SPEC_SCREENS.map((s) => s.route)])
 const defRoutes = new Set(FEATURE_DEFS.map((d) => d.route))

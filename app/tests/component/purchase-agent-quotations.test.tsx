@@ -2,12 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { PurchaseAgentQuotations } from '@/screens/portals/purchase/PurchaseAgentQuotations'
-import {
-  repository,
-  seedFixtureRows,
-  type PartsNetworkQuotationRow,
-  type PartsNetworkRequestRow,
-} from '@/data/repository'
+import { repository, type PartsNetworkQuotationRow, type PartsNetworkRequestRow } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { PartsMarketplace } from '@/screens/parts/PartsMarketplace'
 import { renderWithProviders } from '../helpers/render'
 

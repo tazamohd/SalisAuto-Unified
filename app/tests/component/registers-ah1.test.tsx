@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { fireEvent, screen } from '@testing-library/react'
-import { repository, removeFixtureRows, seedFixtureRows, type Collection } from '@/data/repository'
+import { repository, type Collection } from '@/data/repository'
+import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { arabic, renderWithProviders } from '../helpers/render'
 
 /** The AH1 registers (Sprint 3, PR-04) — the four screens that close BLK-013.

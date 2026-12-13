@@ -35,6 +35,19 @@ npm test
 If the suite needs a database and none is reachable, say so explicitly in your result
 rather than claiming it passed.
 
+**Documentation — after any change to code, migrations, the contract or tests** — from the repo root:
+```
+node tools/docs/generate.mjs   # rebuild docs/ and project-control/*_REGISTRY.json from the code
+node tools/docs/check.mjs      # must end in PASSED
+```
+No install needed (Node standard library only). Leave the regenerated files in the
+working tree with your change: a PR that changes the schema, a route, a rule or a spec
+without them fails the `docs` CI job, and while CI is down nothing else catches it.
+If your change alters a status or decision that an authored document states in prose
+(the executive summary, master or security architecture, an ADR), update that document
+too and set its `**Last reviewed:**` date. See
+`docs/00_DOCUMENT_CONTROL/DOCUMENTATION_MAINTENANCE.md`.
+
 ## Rules
 - **Report real output.** Never claim a gate or test passed without having run it.
 - **Reproduce before you fix.** For a reported failure, see it fail first, then show it pass.

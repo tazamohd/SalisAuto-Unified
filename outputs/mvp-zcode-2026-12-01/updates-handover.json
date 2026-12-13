@@ -1,0 +1,15 @@
+{
+  "cells": {
+    "D3": {"text": "Implemented and tested; browser run remaining. Contract bodies, the five POST /job-cards/:id/diagnostic-* routes and the report's Add forms are in the working tree: server suite 13/13, app suites 40/40 across four files, and the contract suite (which now includes the new bodies test) passed in the parallel session's 16:11 run. The live-stack browser verification is written but not yet run; restart steps are in the handoff."},
+    "E3": {"text": "Handoff: [HANDOFF.md](/C:/Users/Salisco/OneDrive/Desktop/SalisAuto-Unified/outputs/mvp-zcode-2026-12-01/HANDOFF.md). Spec ready, not yet run: app/e2e/live/diagnostic-report.spec.ts."},
+    "D4": {"text": "Done by the parallel session, verified in a real browser against a live API and database: the accepted account shows the organization and role and the database agrees (membership active, password set; a tampered link joins nothing), and completing a check-in stores the intake and moves only the linked vehicle's mileage (40,000 to 41,250 km; the twin vehicle untouched)."},
+    "E4": {"text": "outputs/mvp-final-2026-12-01/07-live-lane-final.log (9 passed, 08:02) and 20-live-db-assertions.txt; specs app/e2e/live/invite-acceptance.spec.ts and workshop-check-in.spec.ts."},
+    "D5": {"text": "Mostly done by the parallel session: customer-portal desktop and mobile reruns 26/26 green, Garage and Service Tracking included, Arabic RTL included. Still missing: the five consecutive estimate-approval runs with each result recorded."},
+    "E5": {"text": "outputs/mvp-final-2026-12-01/08-phase3-reruns.log (26 passed, 15:42)."},
+    "D6": {"text": "Done by the parallel session: the public form submitted in the browser, the lead row verified in PostgreSQL, and a double click while saving creates exactly one lead; invalid input creates no lead and no request."},
+    "E6": {"text": "outputs/mvp-final-2026-12-01/07-live-lane-final.log (book-demo, 4 passed) and 20-live-db-assertions.txt (BOOK_DEMO_DOUBLE_CLICK posts:1 rows:1)."},
+    "D7": {"text": "Not started. Draft dispositions for Organization Selection, Role Selection, Create PIN, Social Login and ERP integration; each stays awaiting owner decision until reviewed."},
+    "D8": {"text": "In progress (parallel session, chain started 16:12): app typecheck 0, app gates exit 1 (check-tokens false positive on the comment 'React #310' in WorkshopCheckIn.tsx), app test 4 failed / 8212 passed, contract typecheck 0 and contract test 0 (includes the new diagnostics bodies test), server typecheck 0, check-migrations 0; full server test running since 16:12 with the two known failures so far (jobs row shape; the local .env OTP leak — pin the transport selectors to defaults to clear it). Screen reconciliation and RB-03/RB-11/RB-13 reruns still pending."},
+    "E8": {"text": "Chain log inventory and per-step exits: outputs/mvp-final-2026-12-01/chain-summary.txt. My full-suite run 1 and the pinned re-check are in the handoff."}
+  }
+}

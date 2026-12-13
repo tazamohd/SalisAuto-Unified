@@ -40,7 +40,7 @@ import './landing/landing.css'
  *     2030`. The artifact's fabricated headline metrics — bay utilisation,
  *     job cards today, median turnaround, a throughput spectrum, "98.6% of
  *     inspection points cleared" — are gone, replaced by figures that are
- *     real and checkable (13 domains, 14 × 38 roles and permission modules, 6
+ *     real and checkable (13 domains, 14 × 39 roles and permission modules, 6
  *     separation-of-duty pairs, 6 stages of which 2 are gates). What remains
  *     with sample figures on it is a picture of a product screen — the bay
  *     board, the dispatch log, the invoice, the ceiling table — and every one
@@ -106,7 +106,7 @@ export function PublicLanding() {
           <h2 id="deck-h">{t('Command deck')}</h2>
           <p>
             {t('A console with no backend behind it — it answers from this page alone. Type')}{' '}
-            <span className="mono">help</span> {t('to see what it knows.')}
+            <span className="mono" translate="no">help</span> {t('to see what it knows.')}
           </p>
         </div>
         <CommandDeck t={t} />

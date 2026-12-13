@@ -195,7 +195,7 @@ async function openFinding(page: Page, card: RegExp, item: string) {
 
 /** Records every check on the inspection except `failed` as OK. Each verdict
  *  is saved as a finding, so a check already recorded on an earlier visit is
- *  left as it is; the screen submits only once all 22 are on the record. The
+ *  left as it is; the screen submits only once all 21 are on the record. The
  *  failed check's Severity rungs are a radiogroup of their own, skipped here. */
 /** One check's Pass / Fail / N/A group on the ported inspection board (#260),
  *  named "<item> — <category>". */
@@ -219,15 +219,15 @@ async function findingSeverity(request: APIRequestContext, token: string, jobUli
 
 async function markRestOk(page: Page, failed: string) {
   const groups = page.getByRole('radiogroup')
-  await expect(groups).toHaveCount(22)
-  for (let index = 0; index < 22; index += 1) {
+  await expect(groups).toHaveCount(21)
+  for (let index = 0; index < 21; index += 1) {
     const group = groups.nth(index)
     if ((await group.getAttribute('aria-label'))?.startsWith(`${failed} — `)) continue
     const pass = group.getByRole('radio', { name: 'Pass', exact: true })
     if ((await pass.getAttribute('aria-checked')) !== 'true') await pass.click()
     await expect(pass).toHaveAttribute('aria-checked', 'true')
   }
-  await expect(page.getByText('22/22 checks recorded')).toBeVisible()
+  await expect(page.getByText('21/21 checks recorded')).toBeVisible()
 }
 
 test.describe('Live API — one job card walked from check-in to closed', () => {

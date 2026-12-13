@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { WarrantyManagement } from '@/screens/accounting/WarrantyManagement'
 import { renderWithProviders } from '../helpers/render'
 import { acceptFixtureWrites } from '../helpers/fixture-writes'
-import { removeFixtureRows, repository, seedFixtureRows } from '@/data/repository'
+import { repository } from '@/data/repository'
+import { removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 
 /** Equipment warranties (BLK-004) — the screen no longer reads the fabricated
  *  `MOCK_WARRANTIES` array; it reads and writes `equipmentWarranties`

@@ -12,6 +12,16 @@ export interface FeatureRow {
   cells: readonly string[]
 }
 
+/** The page size a list read falls back to when a query names none.
+ *
+ *  Here rather than in `./mock`, where it used to sit: it is a property of the
+ *  list contract above, both backends answer to it, and `./mock` never read
+ *  it — `accessors.ts` imported it from there only to re-export it. That one
+ *  import was enough to pull the fixture rows into every build's entry chunk
+ *  alongside `deferred-fixtures.ts`'s own edge, so the constant moves to the
+ *  module it describes. */
+export const DEFAULT_PAGE_SIZE = 25
+
 /** The standard list query from `API_ENDPOINTS.md`. */
 export interface Query {
   page?: number

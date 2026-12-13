@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  mockRepository,
-  removeFixtureRows,
-  seedFixtureRows,
-  RepositoryError,
-  isVersionConflict,
-  ENDPOINTS,
-} from '@/data/repository'
+import { RepositoryError, isVersionConflict, ENDPOINTS } from '@/data/repository'
+import { mockRepository, removeFixtureRows, seedFixtureRows } from '@/data/repository/mock'
 import { VEHICLES, INVOICES } from '@/data/generated/tables'
 
 /** The mock fixture — the in-memory repository every screen reads when no API

@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TechnicianManagement } from '@/screens/hr/TechnicianManagement'
-import { repository, type CollectionKey, seedFixtureRows, type Collection } from '@/data/repository'
+import { repository, type CollectionKey, type Collection } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { renderWithProviders } from '../helpers/render'
 
 /** Technicians (BLK-013). Previously an honest GAP state (BLK-004 bucket C)

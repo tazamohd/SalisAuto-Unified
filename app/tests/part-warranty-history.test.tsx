@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
-import { repository, seedFixtureRows } from '@/data/repository'
+import { repository } from '@/data/repository'
+import { seedFixtureRows } from '@/data/repository/mock'
 import { coverOf, localToday } from '@/screens/workshop/PartWarrantyCover'
 import { renderScreen } from './helpers/render'
 

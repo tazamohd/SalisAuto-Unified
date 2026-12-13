@@ -9,7 +9,7 @@
 
 # Archive
 
-**Status:** GENERATED · **Sources as of:** 2026-11-16
+**Status:** GENERATED · **Sources as of:** 2026-12-09
 
 Superseded material, retained for history. Never current truth.
 
@@ -883,7 +883,7 @@ Superseded material, retained for history. Never current truth.
 | [`docs/_WRITING/04_wave2_discoveries/theme_01_saudi_regulatory/26_platform_architecture.md`](../_WRITING/04_wave2_discoveries/theme_01_saudi_regulatory/26_platform_architecture.md) | Platform Architecture | `ARCHIVE` |
 | [`docs/_WRITING/04_wave2_discoveries/theme_01_saudi_regulatory/26_project_history_and_governance.md`](../_WRITING/04_wave2_discoveries/theme_01_saudi_regulatory/26_project_history_and_governance.md) | Project History And Governance | `ARCHIVE` |
 | [`docs/_WRITING/04_wave2_discoveries/theme_01_saudi_regulatory/26_reporting_business_intelligence_custom_reports_sch.md`](../_WRITING/04_wave2_discoveries/theme_01_saudi_regulatory/26_reporting_business_intelligence_custom_reports_sch.md) | Reporting Business Intelligence Custom Reports Sch | `ARCHIVE` |
-| [`docs/_WRITING/04_wave2_discoveries/theme_01_saudi_regulatory/26_sales_and_demo_materials.md`](../_WRITING/04_wave2_discoveries/theme_01_saudi_regulatory/26_sales_and_demo_materials.md) | Sales And Demo Materials | `ARCHIVE` |
+| [`docs/_WRITING/04_wave2_discoveries/theme_01_saudi_regulatory/26_sales_and_demo_materials.md`](../_WRITING/04_wave2_discoveries/theme_01_saudi_regulatory/26_sales_and_demo_materials.md) | 26_sales_and_demo_materials.md | `ARCHIVE` |
 | [`docs/_WRITING/04_wave2_discoveries/theme_01_saudi_regulatory/26_salisauto_slis_gms_product_identity_vision.md`](../_WRITING/04_wave2_discoveries/theme_01_saudi_regulatory/26_salisauto_slis_gms_product_identity_vision.md) | Salisauto Slis Gms Product Identity Vision | `ARCHIVE` |
 | [`docs/_WRITING/04_wave2_discoveries/theme_01_saudi_regulatory/26_saudi_civil_defense_compliance.md`](../_WRITING/04_wave2_discoveries/theme_01_saudi_regulatory/26_saudi_civil_defense_compliance.md) | Saudi Civil Defense Compliance for SalisAuto / SLIS-GMS | `ARCHIVE` |
 | [`docs/_WRITING/04_wave2_discoveries/theme_01_saudi_regulatory/26_saudi_localization_regulatory_compliance.md`](../_WRITING/04_wave2_discoveries/theme_01_saudi_regulatory/26_saudi_localization_regulatory_compliance.md) | Saudi Localization Regulatory Compliance | `ARCHIVE` |

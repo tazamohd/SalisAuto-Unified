@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { ApiClient } from './client'
 import { createHttpRepository, MissingEndpointError } from './repository'
 import { ENDPOINTS, servedByApi } from './endpoints'
-import { mockRepository, RepositoryError, type CollectionKey } from '../repository'
+import { RepositoryError, type CollectionKey } from '../repository'
+import { mockRepository } from '../repository/mock'
 
 function clientReturning(body: unknown, seen?: { url?: string }) {
   const impl = (async (url: string) => {
