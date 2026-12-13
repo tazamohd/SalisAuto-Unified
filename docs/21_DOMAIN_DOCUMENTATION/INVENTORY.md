@@ -12,7 +12,7 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-12-14
 
 ## Purpose and scope
 
@@ -168,17 +168,37 @@ stateDiagram-v2
   maintenance --> closed
 ```
 
-### `toolStatus` (workshop-tool)
+### `TOOL_STATUS_TRANSITIONS` (workshop-tool)
 
-**State set only** — states: `available`, `checked_out`, `maintenance`, `retired`. No transition table is declared; legal moves are whatever the route handlers check.
+**Declared transition table** — 4 states, 8 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  available --> checked_out
+  available --> maintenance
+  available --> retired
+  checked_out --> available
+  maintenance --> available
+  maintenance --> retired
+  retired --> available
+  retired --> maintenance
+```
+
+### `TOOL_REQUEST_STATUS_TRANSITIONS` (workshop-tool)
+
+**Declared transition table** — 5 states, 4 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> approved
+  pending --> rejected
+  pending --> cancelled
+  approved --> fulfilled
+```
 
 ### `toolWritableStatus` (workshop-tool)
 
 **State set only** — states: `available`, `maintenance`, `retired`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `toolRequestStatus` (workshop-tool)
-
-**State set only** — states: `pending`, `approved`, `rejected`, `cancelled`, `fulfilled`. No transition table is declared; legal moves are whatever the route handlers check.
 
 
 ## Screens
@@ -202,7 +222,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **5 of 75 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **3 lifecycles (`toolStatus`, `toolWritableStatus`, `toolRequestStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **1 lifecycle (`toolWritableStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence

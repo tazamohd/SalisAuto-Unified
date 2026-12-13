@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-10
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-14
 
 ## Purpose and scope
 
@@ -219,6 +219,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Lifecycles
 
+### `COMMISSION_LINE_STATUS_TRANSITIONS` (commission)
+
+**Declared transition table** — 2 states, 0 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+```
+
 ### `EMPLOYMENT_STATUS_TRANSITIONS` (hr)
 
 **Declared transition table** — 3 states, 4 legal transitions, enforced for every caller.
@@ -325,10 +333,6 @@ stateDiagram-v2
   completed --> withdrawn
 ```
 
-### `commissionLineStatus` (commission)
-
-**State set only** — states: `accrued`, `reversed`. No transition table is declared; legal moves are whatever the route handlers check.
-
 ### `jobPauseStatus` (job-timer)
 
 **State set only** — states: `auto`, `pending`, `approved`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
@@ -372,7 +376,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **11 of 130 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **4 lifecycles (`commissionLineStatus`, `jobPauseStatus`, `timeClockLocationStatus`, `timeClockApprovalStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **3 lifecycles (`jobPauseStatus`, `timeClockLocationStatus`, `timeClockApprovalStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **2 of 22 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
 

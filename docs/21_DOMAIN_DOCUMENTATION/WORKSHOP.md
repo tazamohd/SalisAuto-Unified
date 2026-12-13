@@ -12,7 +12,7 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-10
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-12-14
 
 ## Purpose and scope
 
@@ -497,6 +497,25 @@ stateDiagram-v2
   change_requested --> rejected
 ```
 
+### `PART_WARRANTY_STATUS_TRANSITIONS` (partWarranty)
+
+**Declared transition table** — 2 states, 1 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> fitted
+```
+
+### `DISCOUNT_CODE_STATUS_TRANSITIONS` (promotion)
+
+**Declared transition table** — 2 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  active --> paused
+  paused --> active
+```
+
 ### `TOW_TRANSITIONS` (towing)
 
 **Declared transition table** — 7 states, 9 legal transitions, enforced for every caller.
@@ -534,14 +553,6 @@ stateDiagram-v2
 ### `gatePassStatus` (gatePass)
 
 **State set only** — states: `issued`, `used`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `partWarrantyStatus` (partWarranty)
-
-**State set only** — states: `pending`, `fitted`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `discountCodeStatus` (promotion)
-
-**State set only** — states: `active`, `paused`. No transition table is declared; legal moves are whatever the route handlers check.
 
 ### `towProviderStatus` (towing)
 
@@ -619,7 +630,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **33 of 282 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **8 lifecycles (`reminderStatus`, `gatePassStatus`, `partWarrantyStatus`, `discountCodeStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **6 lifecycles (`reminderStatus`, `gatePassStatus`, `towProviderStatus`, `towTruckStatus`, `serviceBayStatus`, `vehicleChecklistStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **10 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 of 51 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.

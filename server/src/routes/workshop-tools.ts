@@ -76,6 +76,7 @@ import { findOne } from '../query'
 import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
+import { assertTransition } from '../writers'
 
 const MODULE = 'inventory'
 
@@ -321,6 +322,7 @@ export function registerWorkshopToolRoutes(app: FastifyInstance, deps: RouteDeps
             : `A tool in "${String(before.status)}" cannot be checked out.`,
         )
       }
+      assertTransition('workshopTool', String(before.status), 'checked_out')
       const [tech] = await tx
         .select({ id: technicians.id, name: technicians.name })
         .from(technicians)
@@ -348,6 +350,7 @@ export function registerWorkshopToolRoutes(app: FastifyInstance, deps: RouteDeps
         if (found.status !== 'approved') {
           throw conflict(`That request is ${found.status}, so it cannot be fulfilled by a checkout.`)
         }
+        assertTransition('toolRequest', found.status, 'fulfilled')
         if (found.technicianId !== tech.id) {
           throw ruleViolated(`That request was approved for ${found.technicianName}.`, 'technicianId')
         }
@@ -441,6 +444,7 @@ export function registerWorkshopToolRoutes(app: FastifyInstance, deps: RouteDeps
     return withTenant(deps.db, principal, async (tx) => {
       const before = await findOne(tx, toolsDef(), id)
       if (before.status !== 'checked_out') throw conflict('This tool is not checked out.')
+      assertTransition('workshopTool', String(before.status), 'available')
 
       const [after] = await tx
         .update(workshopTools)
@@ -584,11 +588,13 @@ export function registerWorkshopToolRoutes(app: FastifyInstance, deps: RouteDeps
         if (before.status !== 'pending') {
           throw conflict(`This request is already ${String(before.status)}.`)
         }
+        const decided = outcome === 'approve' ? 'approved' : 'rejected'
+        assertTransition('toolRequest', String(before.status), decided)
 
         const [after] = await tx
           .update(workshopToolRequests)
           .set({
-            status: outcome === 'approve' ? 'approved' : 'rejected',
+            status: decided,
             decidedAt: new Date(),
             decidedBy: principal.userId,
             decisionNote: body.decisionNote ?? null,
@@ -626,6 +632,7 @@ export function registerWorkshopToolRoutes(app: FastifyInstance, deps: RouteDeps
       const before = await findOne(tx, requestsDef(), id)
       if (before.createdBy !== principal.userId) requirePermission(principal, MODULE, 'a')
       if (before.status !== 'pending') throw conflict(`This request is already ${String(before.status)}.`)
+      assertTransition('toolRequest', String(before.status), 'cancelled')
 
       const [after] = await tx
         .update(workshopToolRequests)

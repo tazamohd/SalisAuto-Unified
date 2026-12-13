@@ -60,6 +60,7 @@ import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { requireApproval, requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
+import { assertTransition } from '../writers'
 
 const CLAIM_MODULE = 'insurance'
 
@@ -750,6 +751,7 @@ export function registerInsuranceCaseRoutes(app: FastifyInstance, deps: RouteDep
           : input.insurerResponse === 'rejected'
             ? 'rejected'
             : 'approved' /* partial approves a reduced figure — still approved */
+      assertTransition('insuranceSupplement', before.status, status)
 
       const [after] = await tx
         .update(insuranceClaimSupplements)

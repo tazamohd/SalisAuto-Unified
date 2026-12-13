@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-12-14
 
 ## Purpose and scope
 
@@ -420,6 +420,31 @@ stateDiagram-v2
   pending --> rejected
 ```
 
+### `ZATCA_UNIT_STATUS_TRANSITIONS` (zatca-admin)
+
+**Declared transition table** — 5 states, 7 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  csr_generated --> compliance_issued
+  csr_generated --> revoked
+  compliance_issued --> compliance_checked
+  compliance_issued --> revoked
+  compliance_checked --> active
+  compliance_checked --> revoked
+  active --> revoked
+```
+
+### `ZATCA_SUBMISSION_STATUS_TRANSITIONS` (zatca-admin)
+
+**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> done
+  pending --> rejected
+```
+
 ### `templateStatus` (document-template)
 
 **State set only** — states: `draft`, `active`, `archived`. No transition table is declared; legal moves are whatever the route handlers check.
@@ -435,14 +460,6 @@ stateDiagram-v2
 ### `retentionRunStatus` (retention)
 
 **State set only** — states: `completed`, `failed`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `zatcaUnitStatus` (zatca-admin)
-
-**State set only** — states: `csr_generated`, `compliance_issued`, `compliance_checked`, `active`, `revoked`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `zatcaSubmissionStatus` (zatca-admin)
-
-**State set only** — states: `pending`, `done`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
 
 
 ## Screens
@@ -509,7 +526,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **6 of 236 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **6 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`, `zatcaUnitStatus`, `zatcaSubmissionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **4 lifecycles (`templateStatus`, `franchiseStatus`, `oemSubscriptionStatus`, `retentionRunStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **5 of 56 screens declare no error state**, and 5 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.

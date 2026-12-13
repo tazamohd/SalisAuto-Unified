@@ -40,6 +40,7 @@ import { requirePermission } from '../security/permissions'
 import { assertNotImpersonating } from '../security/impersonation'
 import { idempotencyKeyOf, once } from './invoices'
 import type { RouteDeps } from './collections'
+import { assertTransition } from '../writers'
 
 const ENDPOINT = 'POST /daily-close'
 
@@ -276,6 +277,7 @@ export function registerDailyCloseRoutes(app: FastifyInstance, deps: RouteDeps):
         const counted = body.countedCashHalalas ?? null
         const variance = counted === null ? null : counted - expected.cashHalalas
         const closing = body.action === 'close'
+        assertTransition('dailyClose', before.status, closing ? 'closed' : 'open')
         if (closing && variance !== 0 && !note) {
           throw ruleViolated('Explain the difference between the counted and the expected cash.', 'note')
         }

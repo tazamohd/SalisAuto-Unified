@@ -12,7 +12,7 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-14
 
 ## Purpose and scope
 
@@ -136,9 +136,15 @@ stateDiagram-v2
   expired --> active
 ```
 
-### `fleetVersionStatus` (fleet)
+### `FLEET_VERSION_STATUS_TRANSITIONS` (fleet)
 
-**State set only** — states: `draft`, `approved`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
+**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> approved
+  draft --> rejected
+```
 
 
 ## Screens
@@ -154,7 +160,6 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **2 of 34 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **1 lifecycle (`fleetVersionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **3 of 13 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

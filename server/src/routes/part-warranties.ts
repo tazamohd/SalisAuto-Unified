@@ -61,6 +61,7 @@ import type { MediaStore } from '../storage/media'
 import { acceptWorkshopPhoto } from '../storage/workshop-photos'
 import { presentRow, type RouteDeps } from './collections'
 import { def, parseBody, requireAnyPermission } from './workshop-ops/shared'
+import { assertTransition } from '../writers'
 
 export interface PartWarrantyDeps extends RouteDeps {
   mediaStore: MediaStore
@@ -294,6 +295,7 @@ export function registerPartWarrantyRoutes(app: FastifyInstance, deps: PartWarra
     return withTenant(deps.db, principal, async (tx) => {
       const warranty = await lockWarranty(tx, id)
       if (warranty.status === 'fitted') throw conflict('This part line is already closed.')
+      assertTransition('partWarranty', String(warranty.status), 'fitted')
 
       const required = (await photosFlag(tx, principal.orgId)) === true
       const missing = missingPartPhotos(required, await photoCounts(tx, String(warranty.id)))

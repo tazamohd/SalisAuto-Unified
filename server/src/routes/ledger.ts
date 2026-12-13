@@ -84,6 +84,7 @@ import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import { count } from '../present'
+import { assertTransition } from '../writers'
 
 export interface LedgerDeps {
   db: Database
@@ -525,6 +526,7 @@ async function setPeriod(
         : `${input.period} is already open.`,
     )
   }
+  assertTransition('fiscalPeriod', current, input.status)
 
   const now = new Date()
   const locking = input.status === 'locked'

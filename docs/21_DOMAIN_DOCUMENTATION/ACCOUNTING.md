@@ -12,7 +12,7 @@
 
 # Domain — Accounting and finance
 
-**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-ACCOUNTING · **Sources as of:** 2026-12-14
 
 ## Purpose and scope
 
@@ -349,6 +349,35 @@ stateDiagram-v2
   approved --> paid
 ```
 
+### `INSURANCE_REPAIR_AUTH_STATUS_TRANSITIONS` (insurance)
+
+**Declared transition table** — 5 states, 1 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  authorized --> superseded
+```
+
+### `INSURANCE_SUPPLEMENT_STATUS_TRANSITIONS` (insurance)
+
+**Declared transition table** — 4 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  submitted --> approved
+  submitted --> rejected
+```
+
+### `FISCAL_PERIOD_STATUS_TRANSITIONS` (ledger)
+
+**Declared transition table** — 2 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  open --> locked
+  locked --> open
+```
+
 ### `LOAN_CONTRACT_STATUS_TRANSITIONS` (loan)
 
 **Declared transition table** — 4 states, 4 legal transitions, enforced for every caller.
@@ -430,18 +459,6 @@ stateDiagram-v2
 
 **State set only** — states: `pending`, `covered`, `partial`, `denied`, `review_required`. No transition table is declared; legal moves are whatever the route handlers check.
 
-### `insuranceRepairAuthStatus` (insurance)
-
-**State set only** — states: `authorized`, `revoked`, `exhausted`, `expired`, `superseded`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `insuranceSupplementStatus` (insurance)
-
-**State set only** — states: `submitted`, `approved`, `rejected`, `withdrawn`. No transition table is declared; legal moves are whatever the route handlers check.
-
-### `fiscalPeriodStatus` (ledger)
-
-**State set only** — states: `open`, `locked`. No transition table is declared; legal moves are whatever the route handlers check.
-
 
 ## Screens
 
@@ -494,7 +511,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **53 of 251 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **6 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`, `insuranceRepairAuthStatus`, `insuranceSupplementStatus`, `fiscalPeriodStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **3 lifecycles (`insuranceFaultStatus`, `insuranceLiabilityStatus`, `insuranceCoverageStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 of 43 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.

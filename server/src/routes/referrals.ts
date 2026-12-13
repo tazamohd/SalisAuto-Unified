@@ -46,6 +46,7 @@ import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import { driverErrorOf, iso, num, parseBody, rows } from './crm-loyalty-common'
 import { appendEntry, loadCustomer } from './loyalty'
+import { assertTransition } from '../writers'
 
 export interface ReferralDeps {
   db: Database
@@ -343,6 +344,7 @@ export function registerReferralRoutes(app: FastifyInstance, deps: ReferralDeps)
       if (referral.status !== 'pending') {
         throw conflict(`This referral is already ${referral.status}.`)
       }
+      assertTransition('referral', referral.status, 'rewarded')
       const { entry, balance } = await appendEntry(tx, {
         principal,
         customerId: referral.referrerCustomerId,
@@ -380,6 +382,7 @@ export function registerReferralRoutes(app: FastifyInstance, deps: ReferralDeps)
       if (referral.status !== 'pending') {
         throw conflict(`Only a pending referral can be cancelled; this one is ${referral.status}.`)
       }
+      assertTransition('referral', referral.status, 'cancelled')
       const [updated] = await tx
         .update(referrals)
         .set({ status: 'cancelled', updatedBy: principal.userId })

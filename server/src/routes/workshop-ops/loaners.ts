@@ -35,6 +35,7 @@ import { findOne } from '../../query'
 import { requirePermission } from '../../security/permissions'
 import { presentRow, type RouteDeps } from '../collections'
 import { def, num, parseBody, rows } from './shared'
+import { assertTransition } from '../../writers'
 
 export function registerLoanerRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.post('/loaners/agreements', async (request, reply) => {
@@ -133,6 +134,7 @@ export function registerLoanerRoutes(app: FastifyInstance, deps: RouteDeps): voi
         .for('update')
       if (!before) throw notFound('Loan agreement')
       if (before.status !== 'out') throw ruleViolated(`This loan is already ${before.status}.`, 'status')
+      assertTransition('loanerAgreement', before.status, 'returned')
       if (body.inMileageKm < before.outMileageKm) {
         throw ruleViolated(
           `The odometer read ${before.outMileageKm} km when the car went out; a return cannot read less.`,

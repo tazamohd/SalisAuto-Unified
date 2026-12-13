@@ -212,6 +212,7 @@ export function registerZatcaRoutes(app: FastifyInstance, deps: ZatcaRouteDeps):
         /* An unfinished earlier attempt is retired, not reused: a new key
          * means a new CSR and a new unit. */
         if (existing) {
+          assertTransition('zatcaUnit', existing.status, 'revoked')
           await tx
             .update(zatcaEgsUnits)
             .set({ status: 'revoked', updatedBy: principal.userId })
@@ -409,6 +410,7 @@ export function registerZatcaRoutes(app: FastifyInstance, deps: ZatcaRouteDeps):
     return withTenant(deps.db, principal, async (tx) => {
       const unit = await liveUnit(tx)
       if (!unit) throw notFound('EGS unit')
+      assertTransition('zatcaUnit', unit.status, 'revoked')
       const [after] = await tx
         .update(zatcaEgsUnits)
         .set({ status: 'revoked', updatedBy: principal.userId })

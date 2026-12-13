@@ -31,6 +31,7 @@ import { metaOf, principalOf } from '../../http/context'
 import { requirePermission } from '../../security/permissions'
 import { presentRow, type RouteDeps } from '../collections'
 import { def, num, parseBody, rows } from './shared'
+import { assertTransition } from '../../writers'
 
 export function registerVehicleStorageRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.post('/vehicle-storage/items', async (request, reply) => {
@@ -155,6 +156,7 @@ export function registerVehicleStorageRoutes(app: FastifyInstance, deps: RouteDe
         .for('update')
       if (!before) throw notFound('Stored item')
       if (before.status !== 'stored') throw ruleViolated('This item was already released.', 'status')
+      assertTransition('storedItem', before.status, 'released')
 
       const checkedOutAt = new Date()
       const feeHalalas = storageFeeHalalas(new Date(before.checkedInAt), checkedOutAt, before.dailyRateHalalas)

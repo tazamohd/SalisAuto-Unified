@@ -12,7 +12,7 @@
 
 # Domain — Approvals, governance and compliance
 
-**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-12-14
 
 ## Purpose and scope
 
@@ -195,13 +195,30 @@ stateDiagram-v2
   out_of_service --> retired
 ```
 
-### `zatcaUnitStatus` (zatca-admin)
+### `ZATCA_UNIT_STATUS_TRANSITIONS` (zatca-admin)
 
-**State set only** — states: `csr_generated`, `compliance_issued`, `compliance_checked`, `active`, `revoked`. No transition table is declared; legal moves are whatever the route handlers check.
+**Declared transition table** — 5 states, 7 legal transitions, enforced for every caller.
 
-### `zatcaSubmissionStatus` (zatca-admin)
+```mermaid
+stateDiagram-v2
+  csr_generated --> compliance_issued
+  csr_generated --> revoked
+  compliance_issued --> compliance_checked
+  compliance_issued --> revoked
+  compliance_checked --> active
+  compliance_checked --> revoked
+  active --> revoked
+```
 
-**State set only** — states: `pending`, `done`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
+### `ZATCA_SUBMISSION_STATUS_TRANSITIONS` (zatca-admin)
+
+**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending --> done
+  pending --> rejected
+```
 
 
 ## Screens
@@ -220,7 +237,6 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **6 of 72 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **2 lifecycles (`zatcaUnitStatus`, `zatcaSubmissionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 
 ## Evidence
 

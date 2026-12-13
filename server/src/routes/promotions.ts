@@ -69,6 +69,7 @@ import { conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { hasPermission, requirePermission } from '../security/permissions'
 import { driverErrorOf, iso, parseBody } from './crm-loyalty-common'
+import { assertTransition } from '../writers'
 
 export interface PromotionsDeps {
   db: Database
@@ -501,6 +502,7 @@ export function registerPromotionRoutes(app: FastifyInstance, deps: PromotionsDe
     return withTenant(deps.db, principal, async (tx) => {
       const before = await requireCode(tx, principal.orgId, id)
       const input = parseBody(discountCodeUpdate, request.body, 'Invalid discount code change.')
+      if (input.status !== undefined) assertTransition('discountCode', before.status, input.status, { via: 'edit' })
       const patched = await tx
         .update(discountCodes)
         .set({

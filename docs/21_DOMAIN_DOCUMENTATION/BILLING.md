@@ -12,7 +12,7 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-12-14
 
 ## Purpose and scope
 
@@ -143,6 +143,15 @@ stateDiagram-v2
   draft --> cancelled
 ```
 
+### `DAILY_CLOSE_STATUS_TRANSITIONS` (daily-close)
+
+**Declared transition table** — 2 states, 1 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  open --> closed
+```
+
 ### `DEBIT_NOTE_STATUS_TRANSITIONS` (debitNote)
 
 **Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
@@ -190,17 +199,30 @@ stateDiagram-v2
   pending_reporting --> rejected
 ```
 
-### `dailyCloseStatus` (daily-close)
+### `ZATCA_UNIT_STATUS_TRANSITIONS` (zatca-admin)
 
-**State set only** — states: `open`, `closed`. No transition table is declared; legal moves are whatever the route handlers check.
+**Declared transition table** — 5 states, 7 legal transitions, enforced for every caller.
 
-### `zatcaUnitStatus` (zatca-admin)
+```mermaid
+stateDiagram-v2
+  csr_generated --> compliance_issued
+  csr_generated --> revoked
+  compliance_issued --> compliance_checked
+  compliance_issued --> revoked
+  compliance_checked --> active
+  compliance_checked --> revoked
+  active --> revoked
+```
 
-**State set only** — states: `csr_generated`, `compliance_issued`, `compliance_checked`, `active`, `revoked`. No transition table is declared; legal moves are whatever the route handlers check.
+### `ZATCA_SUBMISSION_STATUS_TRANSITIONS` (zatca-admin)
 
-### `zatcaSubmissionStatus` (zatca-admin)
+**Declared transition table** — 3 states, 2 legal transitions, enforced for every caller.
 
-**State set only** — states: `pending`, `done`, `rejected`. No transition table is declared; legal moves are whatever the route handlers check.
+```mermaid
+stateDiagram-v2
+  pending --> done
+  pending --> rejected
+```
 
 
 ## Screens
@@ -224,7 +246,6 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **1 of 60 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **3 lifecycles (`dailyCloseStatus`, `zatcaUnitStatus`, `zatcaSubmissionStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **7 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **1 of 13 screens declare no error state**, and 1 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
