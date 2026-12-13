@@ -7,9 +7,9 @@
 
 # Release gates
 
-**Status:** GENERATED · **Sources as of:** 2026-11-22
+**Status:** GENERATED · **Sources as of:** 2026-12-13
 
-14 gates: 11 passing, 3 failing, 0 uncheckable.
+14 gates: 12 passing, 2 failing, 0 uncheckable.
 
 ## Uncheckable is not passing
 
@@ -31,5 +31,5 @@
 | RB-10 | No exposed secret (three chat-exposed PATs rotated) | PASS | gitleaks 8.30.1 over the working tree and git history — 0 finding(s). CI secret scanning is configured in .github/workflows/ci.yml (job: security). Rotation is recorded: BLK-003 is closed and RISK_REGISTER.json R-03 is mitigated. |
 | RB-11 | No major data loss path | FAIL | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 7 mapped assertion(s) passed across 3 suite file(s) (tests/api.test.ts, tests/authz-matrix.test.ts, tests/writes.test.ts); whole run 5633/5641 passed, 7 failed, 1 skipped in 5193.7s. Row-level security was in |
 | RB-12 | Backup restore drill passed | PASS | Drill record project-control/BACKUP_RESTORE_DRILL.json: ran 2026-11-21T06:10:59.787Z (0 days ago) against salis@127.0.0.1:25440/salis_drill, 326 tables row counts equal, FORCE RLS on every tenant table, app role salis_app saw 0 cross-tenant rows, journal intact, 107489 ms. The record names the datab |
-| RB-13 | No broken critical mobile workflow | FAIL | 3 of 7 phone- and kiosk-facing golden path(s) fail in the mobile project (390x840) of the Playwright suite, per project-control\GOLDEN_PATHS.json: Customer portal; Kiosk; Customer estimate approval. 3 fail on mobile while passing on desktop, which is a phone-specific break rather than a product-wide |
+| RB-13 | No broken critical mobile workflow | PASS | All 6 phone- and kiosk-facing golden path(s) pass in the mobile project (390x840) of the Playwright suite, per project-control\GOLDEN_PATHS.json (projects: desktop, mobile). Note this covers workflow completion at a phone viewport, not layout quality: tablet width is covered separately and is not op |
 | RB-14 | Invoice and payment workflows intact | PASS | `node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<tmp> (in server/)` — 25 mapped assertion(s) passed across 5 suite file(s) (tests/api.test.ts, tests/collections.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts, tests/writes.test.ts); whole run 5633/5641 passed, 7 fai |
