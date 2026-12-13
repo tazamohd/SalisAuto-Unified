@@ -14,7 +14,15 @@
  *  module never imports a route.
  */
 import { ulid } from 'ulid'
-import { checkInPolicy, type CheckInPolicy, type ExpectedSource, type JobAssignBody, type JobStage } from '@salis/contract'
+import {
+  checkInPolicy,
+  FUEL_LEVEL_EIGHTHS,
+  type CheckInPolicy,
+  type ExpectedSource,
+  type JobAssignBody,
+  type JobCheckInIntake,
+  type JobStage,
+} from '@salis/contract'
 import {
   checkCheckInPolicy,
   checkQcIndependence,
@@ -26,15 +34,29 @@ import type { Database } from '../../db/client'
 import { orgTimeZone } from '../../db/org-timezone'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
-import { conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
+import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../../http/errors'
 import { hasPermission, requirePermission } from '../../security/permissions'
 import { requireSodClear } from '../../security/sod'
+import { recordOdometerReading } from '../../odometer'
 import { readOrgDecision } from '../../services/org-decisions'
 import { assertTransition, jobCode } from '../../writers'
 import * as repo from './workshop.repository'
 import type { ExpectedStamp, JobRow, TechnicianRow } from './workshop.repository'
 
 export type { JobRow, TechnicianRow } from './workshop.repository'
+
+/** The intake columns a check-in writes on the card, already resolved from the
+ *  request: fuel in eighths, belongings, accepted add-ons, reported issues and
+ *  the odometer. Every member is optional, so a partial intake leaves the
+ *  columns it does not name as they were. Same shape as `stage-gates.ts`'s
+ *  `CheckInIntakeColumns`, declared here so this module imports no route. */
+export interface CheckInIntake {
+  odometerKm?: number
+  fuelEighths?: number
+  belongings?: string[]
+  addOnsAccepted?: string[]
+  reportedIssues?: string | null
+}
 
 /** Request facts for the audit trail; empty when no request is behind the call. */
 export type AuditMeta = Partial<RequestMeta>
@@ -52,7 +74,7 @@ export interface WorkshopFlow {
     principal: Principal,
     before: JobRow,
     to: JobStage,
-    options: { reason?: string | null; meta: AuditMeta },
+    options: { reason?: string | null; meta: AuditMeta; intake?: CheckInIntake },
   ): Promise<{ before: JobRow; after: JobRow }>
   assertMayAssign(tx: Tx, principal: Principal): Promise<void>
   expectedDurationFor(
@@ -157,7 +179,7 @@ export async function transitionJob(
   tx: Tx,
   principal: Principal,
   id: string,
-  input: { to: JobStage; reason?: string | null },
+  input: { to: JobStage; reason?: string | null; intake?: JobCheckInIntake },
   flow: WorkshopFlow,
   meta: AuditMeta = {},
 ): Promise<{ before: JobRow; after: JobRow }> {
@@ -166,6 +188,11 @@ export async function transitionJob(
    * stage graph also allows `inspection` from `estimate` (sending a quote back
    * for another look), which is not intake, so that move is held to `e`. */
   if (input.to === 'inspection' && before.stage !== 'checkin') {
+    requirePermission(principal, 'jobcards', 'e')
+  }
+  /* And the route's carve-out for `repair` is for failing QC only: `estimate ->
+   * repair` is the work starting, which `a` does not carry. */
+  if (input.to === 'repair' && before.stage !== 'qc') {
     requirePermission(principal, 'jobcards', 'e')
   }
   const failure = checkStageTransition(before.stage as JobStage, input.to)
@@ -236,10 +263,61 @@ export async function transitionJob(
   const gate = await flow.checkStageGates(tx, principal.orgId, before, before.stage as JobStage, input.to)
   if (gate) throw ruleViolated(gate.message, gate.field)
 
+  /* The structured intake belongs to this edge alone (0173). On any other
+   * it is a request to write a check-in onto a card that is past its
+   * counter — refused, never quietly dropped. */
+  const intake = checkInIntakeColumns(input.intake, before, input.to)
+  /* The odometer goes through the one writer of `odometer_readings` and the
+   * one mover of `vehicles.mileage_km` (CC-04, `odometer.ts`) — against the
+   * vehicle the *card* is linked to, which the caller never names. A
+   * rollback without a supervisor's override throws here, and takes the
+   * whole transition with it: no stage move, no intake columns, no reading.
+   * A card opened from a label alone has no vehicle to move, so its reading
+   * stays on the card and the audit row says so. */
+  if (typeof input.intake?.odometerKm === 'number' && before.vehicleId) {
+    await recordOdometerReading(tx, principal, {
+      vehicleId: before.vehicleId,
+      jobCardId: before.id,
+      source: 'checkin',
+      km: input.intake.odometerKm,
+      override: input.intake.odometerOverride ?? null,
+    })
+  }
+
   return flow.moveStage(tx, principal, before, input.to, {
     reason: input.reason ?? null,
     meta,
+    intake,
   })
+}
+
+/** The intake columns one check-in transition writes, from the request.
+ *
+ *  Only the `checkin → inspection` edge carries an intake; a body that sends
+ *  one on any other edge is refused (`badRequest`) rather than dropped, so a
+ *  structured intake can never land on a card that is past its counter.
+ *  Within the intake, a field the caller did not send leaves its column as it
+ *  was, and a blank odometer (`null`) writes nothing — "not read" is not a
+ *  reading of zero. */
+function checkInIntakeColumns(
+  intake: JobCheckInIntake | undefined,
+  before: JobRow,
+  to: JobStage,
+): CheckInIntake {
+  if (!intake) return {}
+  if (to !== 'inspection' || before.stage !== 'checkin') {
+    throw badRequest(
+      'A check-in intake is recorded only when a card at check-in moves on to inspection.',
+      'intake',
+    )
+  }
+  return {
+    ...(typeof intake.odometerKm === 'number' ? { odometerKm: intake.odometerKm } : {}),
+    ...(intake.fuelLevel !== undefined ? { fuelEighths: FUEL_LEVEL_EIGHTHS[intake.fuelLevel] } : {}),
+    ...(intake.belongings !== undefined ? { belongings: [...intake.belongings] } : {}),
+    ...(intake.addOnsAccepted !== undefined ? { addOnsAccepted: [...intake.addOnsAccepted] } : {}),
+    ...(intake.reportedIssues !== undefined ? { reportedIssues: intake.reportedIssues } : {}),
+  }
 }
 
 /* ──────────────────────────────────────────────────────────── assignment */

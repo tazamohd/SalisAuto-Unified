@@ -224,7 +224,7 @@ export function CustomerPortalVehicles() {
                     {brand ? <BrandMark brand={brand} size={24} /> : <Icon name="Car" size={20} />}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-heading">{t(vehicle.make)}</p>
+                    <p className="truncate text-sm font-bold text-heading">{vehicle.make}</p>
                     <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
                       <PlateTag plate={vehicle.plate} />
                       {vehicle.mileage ? <span dir="ltr">{vehicle.mileage}</span> : null}
