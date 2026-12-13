@@ -42,6 +42,7 @@ import { isLive, RepositoryError } from '@/data/repository'
 import { PERMS, ROLES, can as staticCan } from '@/data/rbac'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { ScrollRegion } from '@/components/ui/ScrollRegion'
 import {
   actionFailureMessage,
   createRbacCell,
@@ -339,7 +340,7 @@ export function PermissionMatrixEditor({ roleId }: { roleId: string }) {
           <p className="m-0 text-xs text-muted">
             {roleName} · {visibleCount} {t('of')} {MODULES.length} {t('modules')}
           </p>
-          <div className="overflow-x-auto">
+          <ScrollRegion label="Permission Matrix">
             <table className="w-full min-w-[420px] border-collapse text-[13px]">
               <thead>
                 <tr>
@@ -435,7 +436,7 @@ export function PermissionMatrixEditor({ roleId }: { roleId: string }) {
                 })}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
 
           {refusal ? (
             <p role="alert" className="m-0 text-[12.5px] text-salis-orange">
