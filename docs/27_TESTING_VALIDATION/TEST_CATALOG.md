@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-07
+**Status:** GENERATED · **Sources as of:** 2026-12-08
 
-1081 spec files containing 10570 test cases.
+1081 spec files containing 10572 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 815 | 7770 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 815 | 7772 | Handler behaviour, repository seam, presentation |
 | E2E | 125 | 929 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 59 | 653 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 32 | 438 | Stock movement, reservation, procurement receipt arithmetic |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 374 | 4877 |
-| app | 564 | 4633 |
+| app | 564 | 4635 |
 | browser | 143 | 1060 |
 
 ## Suites
@@ -521,7 +521,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/workshop-floor.test.tsx` | UNIT_OR_API | 10 | qc, parts, manager |
 | `app/tests/component/workshop-inspection-result.test.tsx` | UNIT_OR_API | 2 | technician |
 | `app/tests/component/workshop-inspection.test.tsx` | UNIT_OR_API | 3 | technician |
-| `app/tests/component/workshop-job-card-detail.test.tsx` | UNIT_OR_API | 11 | technician, owner |
+| `app/tests/component/workshop-job-card-detail.test.tsx` | UNIT_OR_API | 13 | accountant, technician, owner |
 | `app/tests/component/workshop-job-cards-technician.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/component/workshop-job-cards.test.tsx` | UNIT_OR_API | 8 | owner, technician |
 | `app/tests/component/workshop-job-detail.test.tsx` | UNIT_OR_API | 6 | owner, technician, parts |
