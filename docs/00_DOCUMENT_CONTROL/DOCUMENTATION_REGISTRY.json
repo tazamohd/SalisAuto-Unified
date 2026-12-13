@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09",
+  "generatedAt": "2026-12-12",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1432,8 +1432,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 57215,
-      "lines": 770,
+      "bytes": 57270,
+      "lines": 771,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1905,8 +1905,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 95681,
-      "lines": 1157,
+      "bytes": 95747,
+      "lines": 1158,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

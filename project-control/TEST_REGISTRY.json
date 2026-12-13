@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10",
+  "generatedAt": "2026-12-12",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1111,
-    "cases": 10786,
+    "suites": 1112,
+    "cases": 10799,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 347,
-      "UNIT_OR_API": 7955,
+      "UNIT_OR_API": 7968,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -42853,6 +42853,49 @@
         "accountant",
         "advisor",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PAYROLL-PERIOD-TEST-TS",
+      "file": "server/tests/payroll-period.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "periodInZone across the year end",
+        "the payrollPeriod contract",
+        "creating payroll runs through the API",
+        "the payroll_runs_period_month_chk constraint and its migration"
+      ],
+      "cases": [
+        "files the first hours of a Riyadh new year under January, not December",
+        "keeps the last minute of December in December",
+        "handles the other month boundaries and a zone behind UTC",
+        "only ever produces a month from 01 to 12",
+        "accepts December and the January after it",
+        "refuses a month outside 01 to 12 and malformed periods",
+        "refuses 2026-13 and 2026-00 with a 400",
+        "accepts a December run and the next January run as two different periods",
+        "refuses re-labelling a draft run to month 13",
+        "is present and validated on a database that never stored a bad period",
+        "refuses a raw insert of 2026-13 that bypasses the contract",
+        "soft-deletes bad draft runs and their lines, keeps a posted one frozen, and leaves good rows alone",
+        "left nothing behind: the constraint is back and validated"
+      ],
+      "caseCount": 13,
+      "touches": [
+        {
+          "method": "POST",
+          "path": "/api/v1/payroll/runs",
+          "norm": "payroll/runs"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/payroll/runs/${_id}",
+          "norm": "payroll/runs/*"
+        }
+      ],
+      "touchesRoles": [
+        "hr"
       ]
     },
     {

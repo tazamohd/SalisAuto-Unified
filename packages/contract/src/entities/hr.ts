@@ -80,8 +80,12 @@ export const LEAVE_STATUS_TRANSITIONS: Readonly<Record<LeaveStatus, readonly Lea
   rejected: [],
 }
 
-/** `YYYY-MM` — a payroll period is a calendar month. */
-export const payrollPeriod = z.string().regex(/^\d{4}-\d{2}$/, 'expected YYYY-MM')
+/** `YYYY-MM` — a payroll period is a calendar month, so the month is 01–12.
+ *  `\d{2}` alone once let `2026-13` and `2026-00` through; a run with such a
+ *  period has no last day to date its ledger entry on. The same pattern is the
+ *  `payroll_runs_period_month_chk` constraint (drizzle/0179). */
+export const PAYROLL_PERIOD_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/
+export const payrollPeriod = z.string().regex(PAYROLL_PERIOD_PATTERN, 'expected YYYY-MM with a month from 01 to 12')
 
 /* --------------------------------------------------------------- employees */
 

@@ -40,6 +40,8 @@ import {
   technicians,
 } from './db/schema'
 import type { Principal, Tx } from './db/tenant'
+import { orgTimeZone } from './db/org-timezone'
+import { periodInZone } from './payroll-period'
 
 type RuleRow = typeof commissionRules.$inferSelect
 type InvoiceRow = typeof invoices.$inferSelect
@@ -47,9 +49,6 @@ type JobRow = typeof jobCards.$inferSelect
 type CreditNoteRow = typeof creditNotes.$inferSelect
 type LineRow = typeof invoiceLines.$inferSelect
 
-function periodOf(date: Date): string {
-  return date.toISOString().slice(0, 7)
-}
 
 async function loadLines(tx: Tx, invoiceId: string): Promise<LineRow[]> {
   return tx
@@ -141,6 +140,10 @@ export async function accrueForInvoice(
 
   const lines = await loadLines(tx, invoice.id)
   const job = invoice.jobCardId ? await loadJob(tx, invoice.jobCardId) : null
+  /* The payroll month this accrual lands in, by the org's calendar — not UTC,
+   * which files the first hours of a month (and of a year) under the one
+   * before. See `payroll-period.ts`. */
+  const period = periodInZone(new Date(), await orgTimeZone(tx, invoice.orgId))
 
   for (const rule of rules) {
     const ctx = {
@@ -199,7 +202,7 @@ export async function accrueForInvoice(
       invoiceId: invoice.id,
       employeeId: earner.id,
       employeeName: earner.name,
-      period: periodOf(new Date()),
+      period,
       baseKind: accrual.baseKind,
       baseAmountHalalas: accrual.baseAmountHalalas,
       type: rule.type,
@@ -267,6 +270,7 @@ export async function reverseForCreditNote(
   }
 
   const issuedAt = note.issuedAt ? new Date(note.issuedAt) : new Date()
+  const reversalPeriod = periodInZone(issuedAt, await orgTimeZone(tx, invoice.orgId))
   const noteNetHalalas = note.subtotalHalalas - note.discountHalalas
   // Whether the note cancels the whole invoice, which is what lets a
   // fixed-amount accrual on a zero base be reversed at all.
@@ -303,7 +307,7 @@ export async function reverseForCreditNote(
       reversesLineId: line.id,
       employeeId: line.employeeId,
       employeeName: line.employeeName,
-      period: periodOf(issuedAt),
+      period: reversalPeriod,
       baseKind: line.baseKind,
       baseAmountHalalas: line.baseAmountHalalas,
       type: line.type,

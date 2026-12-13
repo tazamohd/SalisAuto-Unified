@@ -526,10 +526,12 @@ export async function postOnce(
  *  someone pressed "post". It matters at a year end: December's payroll posted
  *  on 3 January still belongs to December's net income.
  *
- *  `payrollPeriod` in the contract only checks `\d{4}-\d{2}`, so a period
- *  such as `2026-13` is storable (and `hr.test.ts` creates them). Rather than
- *  throw and make that run unpostable, an unparseable period falls back to
- *  today. */
+ *  `payrollPeriod` in the contract and the `payroll_runs_period_month_chk`
+ *  constraint (drizzle/0179) now refuse a month outside 01–12. Before them a
+ *  period such as `2026-13` was storable; 0179 soft-deletes such draft runs,
+ *  but a run already posted with one is frozen and keeps it. Rather than throw
+ *  and make such a legacy row unpostable or unreadable, an unparseable period
+ *  falls back to today. */
 export function payrollEntryDate(period: string, today: Date = new Date()): string {
   const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(period)
   if (!match) return today.toISOString().slice(0, 10)
