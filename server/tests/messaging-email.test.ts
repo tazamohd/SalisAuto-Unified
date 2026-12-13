@@ -44,6 +44,14 @@ let live: FastifyInstance
 let liveEnv: Record<string, string>
 
 beforeAll(async () => {
+  /* This file asserts the *default* configuration's refusals. Pin the
+   * transports so a developer's server/.env (e.g. OTP_TRANSPORT=log for a
+   * local run) cannot make the default lane configured — loadDotEnvFile
+   * honours keys already in the environment, so this wins. The Unifonic and
+   * SMTP lanes below build their own app with their own env and are not
+   * affected. */
+  process.env.OTP_TRANSPORT = 'unconfigured'
+  process.env.MESSAGING_TRANSPORT = 'unconfigured'
   process.env.LOGIN_RATE_LIMIT_PER_MINUTE = '10000'
   process.env.AUTH_RATE_LIMIT_PER_MINUTE = '10000'
   harness = await startHarness()
