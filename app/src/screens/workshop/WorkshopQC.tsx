@@ -488,7 +488,10 @@ export function WorkshopQC() {
               className={cn(isMobile && 'w-full', isTablet && 'min-h-16')}
               onClick={() => void sendBack()}
               loading={recording && Boolean(returnReason.trim())}
-              disabled={stageBusy(stage) || !returnReason.trim()}
+              /* `repair`, the move `sendBack` actually makes. The card's
+               * next stage from `qc` is `delivery`, whose grant is the QC
+               * approval - which this button is not. */
+              disabled={stageBusy(stage, 'repair') || !returnReason.trim()}
             >
               <Icon name="RotateCcw" size={18} />
               <Bilingual en="Return to Repair" ar="إعادة للإصلاح" inline />

@@ -12,7 +12,7 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-11-30
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-12-09
 
 ## Purpose and scope
 
@@ -143,13 +143,13 @@ stateDiagram-v2
 
 ## Screens
 
-| Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
+| Screen | Route | Surface | Wiring | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-CustomerDetail | `/customer-detail` | app | yes | yes | yes | yes | verified | yes |
-| D-CustomerFeedback | `/customer-feedback` | app | yes | yes | yes | yes | verified | yes |
-| D-Customers | `/customers` | app | yes | yes | yes | yes | verified | yes |
-| D-NewCustomer | `/customers/new` | app | yes | yes | yes | yes | verified | yes |
-| F-004 | `/customers-list` | app | yes | yes | yes | yes | verified | yes |
+| D-CustomerDetail | `/customer-detail` | app | data-backed | yes | yes | yes | verified | yes |
+| D-CustomerFeedback | `/customer-feedback` | app | data-backed | yes | yes | yes | verified | yes |
+| D-Customers | `/customers` | app | data-backed | yes | yes | yes | verified | yes |
+| D-NewCustomer | `/customers/new` | app | data-backed | yes | yes | yes | verified | yes |
+| F-004 | `/customers-list` | app | data-backed | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
