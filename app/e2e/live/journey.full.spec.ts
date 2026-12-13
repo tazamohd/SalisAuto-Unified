@@ -225,16 +225,12 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       await expect(advisor.getByRole('textbox', { name: 'One-time code' })).toBeVisible()
       const smsCode = await smsCodeFromApiLog(logPath!, logOffset, phone)
       await advisor.getByRole('textbox', { name: 'One-time code' }).fill(smsCode)
-      await advisor.getByRole('button', { name: 'Verify code' }).click()
-      /* The proven code signs nothing by itself (CustomerApproval.tsx, the
-       * `otp.kind === 'codeVerified'` branch): the customer now captures a
-       * signature — typed here, with the consent tick — and approves. */
-      await expect(advisor.getByText('Code confirmed. Add your signature, then approve.')).toBeVisible()
-      await advisor.getByRole('tab', { name: 'Type' }).click()
-      await advisor.getByRole('textbox', { name: 'Full name' }).fill(customerName)
-      await advisor.getByLabel('I confirm my typed name is my legally binding signature.').check()
-      await advisor.getByRole('button', { name: 'Approve and sign' }).click()
-      /* The signed state reads «Signed and authorised» — not «Verified». */
+      await advisor.getByRole('button', { name: 'Verify and sign' }).click()
+      /* On this branch the code is the signature: CustomerApproval.tsx signs
+       * as soon as the code is verified. Main's separate signature step
+       * (`codeVerified`, DF-007) has not been ported here, so the spec walks
+       * the screen this branch actually has. The signed state reads «Signed
+       * and authorised», not «Verified». */
       await expect(advisor.getByText('Signed and authorised')).toBeVisible()
 
       /* ---- Manager: the shop's approval; the card moves to repair by itself. */
@@ -300,7 +296,9 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       expect(invoiceRes.status(), `read invoice ${invoiceCode}`).toBe(200)
       const invoice = (await invoiceRes.json()) as { totalHalalas: number; status: string }
       expect(invoice.totalHalalas).toBe(98_900)
-      expect(invoice.status).toBe('issued')
+      /* Issuing moves a simplified (customer) invoice from draft to `unpaid`;
+       * the contract has no `issued` invoice status. */
+      expect(invoice.status).toBe('unpaid')
 
       /* ---- Payment, in full, at the invoice's own desk. */
       await accountant.getByRole('button', { name: 'Record payment' }).click()
