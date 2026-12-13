@@ -1,10 +1,13 @@
 # MVP Plan Reconciliation — observed repository state vs. the execution plan
 
-Produced: 2026-12-04 · Addendum: 2026-12-13 (§8)
+Produced: 2026-12-04 · Addendum: 2026-12-13 (§8) · Days 2–3: 2026-12-13 (§9)
 Method: direct inspection of `tazamohd/SalisAuto-Unified` at `4bb8871` (shallow clone), its
 `project-control/` ledgers, the GitHub pull-request and Actions APIs.
 Scope: Phase 1 (Discovery), Day 1 only — repository and deployment baseline. Days 2–3 of the plan
 (frontend/API matrix, backend and database gap registers) are **not** covered here.
+
+> **Days 2–3 were since completed — see §9.** The sentence above describes the Day-1 scope as it
+> stood; it is left as written.
 
 Status vocabulary: VERIFIED = observed in this session. STALE = the artifact exists but is
 superseded by something newer. UNVERIFIED = not checked here.
@@ -282,7 +285,7 @@ standing between this project and a release decision that means anything.
 - No independent verification of the 471-capability registry, the 321 production-ready count, or
   any per-capability claim. Those are read from `STATUS.json` as of 2026-11-30.
 - No frontend-to-API mapping, backend endpoint gap register, or database schema audit — the plan's
-  Days 2–3.
+  Days 2–3. **Since completed — see §9.**
 - No test suite was executed in this session. The server suite is recorded at ~5,200s; the four CI
   job failures are read from the Actions API, not reproduced locally.
 - RB-11's FAIL reason was read only in part. Its evidence string cites 7 failing assertions of
@@ -413,9 +416,9 @@ Gating items that are owner actions rather than developer work are now three:
   smaller. The requirements were read; their sufficiency was not judged.
 - Why the three sweeps were skipped — path filter, event condition, or matrix definition. The
   skip was observed; its cause was not traced.
-- Anything about Days 2–3 of the plan, which remain uncovered. §7 stands in full.
-- RB-11's FAIL driver, still unread. §7's note stands.
-- §8.6 was written before §8.7, §8.8 and §8.9; each of those carries its own limits.
+- Anything about Days 2–3 of the plan. They were uncovered when §8 was written; §9 covers them.
+- RB-11's FAIL driver, still unread at the time this list was written. See §8.8.
+- §8.6 was written before §8.7, §8.8, §8.9 and §9; each of those carries its own limits.
 
 ### 8.7 §2.3's open question, answered: F1-01 → F1-05 landed via #243 — VERIFIED
 
@@ -619,3 +622,214 @@ that is not ours to take:
 - DEF-092's current state, which no session can check.
 - Whether any defect *closed* in the ledger has since regressed. Only the three open entries and
   the advisory gap were examined; the 15 closed ones were not re-tested.
+
+---
+
+## 9. Days 2–3 — frontend/API matrix, endpoint gap register, database gap register
+
+Produced 2026-12-13, same session as §8. §7 recorded Days 2–3 as the outstanding gap in Day 1's
+coverage; this section closes it. It is new scope, not a correction, so it is a top-level section
+rather than another §8.x entry. The Day-1 record above and §8's corrections stand as written.
+
+### 9.0 Method, and why this is analysis rather than a new register
+
+The plan asks for a screen-to-API matrix, a backend endpoint gap register and a database schema
+audit. The plan also says: *"Reuse existing equivalent project-control files rather than creating
+competing sources of truth."* All four inputs already exist and were regenerated 2026-12-09:
+
+| File | Generated | Contents |
+| --- | --- | --- |
+| `CAPABILITY_REGISTRY.json` | 2026-12-09 | 18 capabilities, each with `screens`, `dataBackedScreens`, `endpoints`, `entities`, `rules`, `roles`, `goldenPaths` |
+| `API_REGISTRY.json` | 2026-12-09 | 1,566 endpoints across 138 collections |
+| `RELATIONSHIP_REGISTRY.json` | 2026-12-09 | 862 relationships, DECLARED vs INFERRED |
+| `ENTITY_REGISTRY.json` | 2026-12-09 | 288 entities, 5,284 columns, RLS and tenancy flags |
+
+`CAPABILITY_REGISTRY.json` carries `handEdit: "Never. Edit the source, then regenerate."` So no new
+register was written. What follows is the analysis of those four, which is the part that did not
+exist. Figures below are computed from the files, not copied from their summaries.
+
+### 9.1 The screen-to-API matrix (Day 2)
+
+Columns: screens declared · screens backed by a real API call · gap · endpoints · entity refs ·
+business rules · golden-path refs.
+
+| Capability | Screens | Data-backed | Gap | Endpoints | Entities | Rules | GP |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CAP-PLATFORM | 56 | 51 | 5 | 236 | 13 | 0 | 0 |
+| CAP-WORKSHOP | 51 | 50 | 1 | 282 | 31 | 0 | 0 |
+| CAP-ACCOUNTING | 43 | 42 | 1 | 251 | 29 | 0 | 2 |
+| CAP-WEBSITE | 43 | 7 | **36** | 2 | 0 | 0 | 0 |
+| CAP-PORTALS | 42 | 40 | 2 | 17 | 0 | 0 | 1 |
+| CAP-CRM | 30 | 25 | 5 | 114 | 9 | 0 | 1 |
+| CAP-IDENTITY | 30 | 14 | **16** | 39 | 0 | 0 | 0 |
+| CAP-DESIGNSYSTEM | 28 | 0 | **28** | 0 | 0 | 0 | 0 |
+| CAP-HR | 22 | 20 | 2 | 130 | 12 | 16 | 0 |
+| CAP-AI | 22 | 13 | **9** | 51 | 6 | 0 | 2 |
+| CAP-VEHICLES | 19 | 14 | 5 | 135 | 13 | 0 | 0 |
+| CAP-REPORTING | 18 | 18 | 0 | 5 | 0 | 0 | 0 |
+| CAP-PROCUREMENT | 17 | 17 | 0 | 40 | 4 | 5 | 1 |
+| CAP-INVENTORY | 13 | 13 | 0 | 75 | 6 | 9 | 2 |
+| CAP-BILLING | 13 | 12 | 1 | 60 | 4 | 0 | 0 |
+| CAP-CUSTOMERAPP | 11 | 11 | 0 | 23 | 0 | 0 | 0 |
+| CAP-GOVERNANCE | 8 | 8 | 0 | 72 | 7 | 4 | 0 |
+| CAP-CUSTOMERS | 5 | 5 | 0 | 34 | 3 | 0 | 0 |
+| **Total** | **471** | **360** | **111** | **1,566** | **137** | **34** | **9** |
+
+**111 of 471 screens are not data-backed (23.6%).** Two capabilities account for 64 of them and are
+legitimately static: CAP-DESIGNSYSTEM (28 of 28, with 0 endpoints — a component gallery) and
+CAP-WEBSITE (36 of 43 — marketing pages). Excluding those, **47 screens sit inside data
+capabilities without a data path**, concentrated in CAP-IDENTITY (16 of 30) and CAP-AI (9 of 22).
+CAP-IDENTITY is the one worth a look: 30 screens, 39 endpoints, and a 16-screen gap in the surface
+that handles sign-in, invitation and RBAC.
+
+`rules` is 0 for 13 of 18 capabilities. All 34 declared business rules live in HR (16), inventory
+(9), procurement (5) and governance (4). Accounting, with 251 endpoints and 29 entities, declares
+none. That is a registry-extraction gap of the same kind as §9.2 below, not evidence that
+accounting has no rules — but it means the capability registry cannot be used to answer "what are
+this capability's invariants" for most of the product.
+
+### 9.2 Two apparent findings that are not findings
+
+Both were measured, looked alarming, and were disproved against the source before being recorded.
+They are kept here because the raw numbers will recur for anyone who reads the registries.
+
+**(a) "53 authenticated endpoints have no permission guard."** `API_REGISTRY.json` has 1,566
+endpoints, of which 1,468 carry `withPermissionGuard` and 21 carry another named guard. 35 are
+unauthenticated by design (23 `auth`, 12 `platform`, each stamped
+`tenantScope: "none — unauthenticated surface"`). That leaves 53 authenticated endpoints with no
+`permissionModule` — including `POST /api/v1/platform/organizations/:id/suspend` and the
+impersonation endpoints, which would be a serious hole. Grepping the source shows they are guarded:
+`routes/platform.ts` and `routes/platform-impersonation.ts` gate every one through
+`requirePlatformOperator` / `requireImpersonationOperator`, and others document their module in a
+comment instead of a field (`routes/bank.ts:4` says `accounting:c`,
+`routes/part-warranties.ts:383` says `procurement:e` or `a`). Decisive detail: **all 53 are
+`kind: EXPLICIT`, and all 757 `GENERATED` endpoints have the field.** The generator reads the
+field from a declaration the hand-written routes do not use. So this is a registry-extraction gap:
+the registry cannot be trusted as an authorization inventory, and a reader who takes it at face
+value will report a hole that is not there.
+
+**(b) "CAP-WORKSHOP has no golden path."** The matrix in §9.1 shows 9 golden-path references
+across 18 capabilities, with WORKSHOP — 282 endpoints, 51 screens, the core of the business — at
+zero. That reading is wrong. There are **23 golden-path spec files** in `app/e2e/`, and the
+capability registry's `goldenPaths` field maps only **8** of them. The 15 unmapped specs include
+`technician-job-completion.spec.ts`, `existing-customer-service.spec.ts`,
+`org-branch-setup.spec.ts`, `user-invitation-rbac.spec.ts`, `customer-portal.spec.ts`,
+`report-generation.spec.ts`, `fleet-contract.spec.ts` and `employee-onboarding.spec.ts`. Workshop,
+identity and reporting are covered by specs that the registry does not attribute to them. The `GP`
+column in §9.1 therefore measures the mapping, not the coverage, and should be read that way.
+
+### 9.3 The backend endpoint gap register (Day 2)
+
+`API_REGISTRY.json`, 2026-12-09: 1,566 endpoints · 757 generated · 809 explicit · 138 collections ·
+20 idempotent · 1,371 with tests. Three real gaps:
+
+**195 endpoints have no test** (102 EXPLICIT, 93 GENERATED):
+
+| Domain | Untested | Domain | Untested |
+| --- | --- | --- | --- |
+| vehicles | 62 | ai | 5 |
+| jobcards | 28 | inventory | 5 |
+| accounting | 27 | appointments | 4 |
+| insurance | 26 | timeclock | 4 |
+| admin | 6 | procurement | 4 |
+| hr | 5 | auth | 3 |
+
+Vehicles, jobcards and accounting are 117 of the 195. Accounting's 27 matter most against the
+plan's finance floor: §8.7 established that F1-01…F1-09 landed via #243, and 27 accounting
+endpoints with no test is the gap between "landed" and "verified" that the plan's
+*"distinguish implemented code from verified working behavior"* is aimed at.
+
+**84 of 746 write endpoints are not audited:** auth 33, platform 13, admin 8, ai 5, jobcards 3,
+crm 3, vehicles 3, payments 3, aiadmin 2, estimates 2. Auth and platform are 46 of the 84 — the two
+surfaces where an unaudited write is worst, since they are the ones that change who can do what.
+
+**Only 20 endpoints are idempotent** out of 746 writes. For payment and invoice creation that is a
+duplicate-submission risk; it is not graded here because no evidence was examined about how the
+client retries.
+
+Zero endpoints lack a capability mapping, so the screen-to-capability-to-endpoint chain is complete
+in that direction.
+
+### 9.4 The database gap register (Day 3)
+
+`ENTITY_REGISTRY.json`, 2026-12-09: 288 entities · 5,284 columns · 277 tenant-scoped ·
+270 branch-scoped · 268 soft-delete · 270 versioned · 266 audited · 83 with money columns ·
+286 RLS-enabled. 179 migration files; 277 `ENABLE ROW LEVEL SECURITY` statements across 112 of them.
+
+**Two entities have no RLS: `ENT-WEBHOOK-EVENTS` and `ENT-MESSAGE-DELIVERIES`.** Both are also
+non-tenant-scoped and both have `endpoints: []`. Of the 11 non-tenant-scoped entities
+(organizations, plans, registration form definitions, supplier applications, saas_plans,
+system_health, otp_challenges, webhook_events, message_deliveries, auth_challenges,
+login_throttle), nine are plausibly global by design. The two without RLS are the exception, and
+one of them is the finding below.
+
+**445 of 862 relationships have no foreign key.** The registry's own caveat, verbatim:
+
+> Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships
+> are naming-convention links with no constraint behind them; referential integrity for those rests
+> on application code and row-level security.
+
+417 DECLARED, 445 INFERRED, plus **126 orphan reference columns** — columns that look like foreign
+keys and point at nothing the generator could resolve. Top holders: audit_log 5, repair_cases 5,
+impersonation_sessions 4, brand_profiles 4, chart_of_accounts 3, referrals 3, workshop_tools 3,
+retention_erasures 3, job_cards 2, inventory_movements 2. `chart_of_accounts` is the one to look at
+first: three unresolved reference columns in the table the accounting core is built on.
+
+This 52% figure is not by itself a defect. Soft deletes (268 of 288 entities) and RLS make some FK
+behaviour awkward, and §8.8 established that RB-11 fails *because* of six FKs that do cascade. But
+it means that for most relationships in this schema the integrity guarantee is code, not the
+database, and the schema will not stop a bad write.
+
+### 9.5 `message_deliveries` — a structurally unenforceable cross-tenant read, correctly fenced today
+
+This is the top Day-3 finding, and the repository documents it against itself.
+`ENTITY_REGISTRY.json`, on `message_deliveries`:
+
+> **That last sentence is an invariant this table cannot enforce.** With no org_id there is no
+> policy to fall back on, and `scripts/migrate.ts` grants the application role blanket SELECT, so a
+> query keyed on `campaign_id`, `recipient_masked` or `purpose` that has *not* already resolved the
+> campaign under RLS reads every tenant's rows and the database will not object. The campaign lookup
+> is the fence — see `GET /crm/campaigns/:id/deliveries` in `routes/messaging.ts`, which does it in
+> that order on purpose.
+
+Every reader of the table was audited. There are two:
+
+1. `server/src/routes/messaging.ts:80-104` — correct, and verified line by line. The order is
+   `requirePermission(principal, 'crm', 'v')` → resolve the campaign inside `withTenant` under RLS
+   → `throw notFound('Campaign')` if it did not resolve → only then query `message_deliveries` by
+   `campaign.id`. A caller from another tenant gets a 404 at the campaign, never reaching the
+   untenanted table. The in-code comment states the reasoning.
+2. `server/src/integrations/messaging.ts:230-233` — the per-number rate limiter, keyed on
+   `recipientHash`, which reads across tenants **by design** and discloses only `createdAt` for an
+   already-hashed recipient.
+
+So there is no demonstrated cross-tenant read. The finding is that the invariant has no enforcement
+below the application layer: the next endpoint that queries this table — by `recipient_masked`,
+by `purpose`, or on a delivery-status webhook that arrives with no campaign in hand — reads every
+tenant's rows unless its author repeats the fence by hand, and nothing in the schema, the RLS
+policies or the test suite will catch the omission.
+
+Under `DEFECTS.json`'s own grading, a cross-tenant read is P0. This is not that: it is latent, and
+today's two call sites are correct. It is recorded here as a **structural P0 risk with no current
+defect**, which is a distinction the ledger has no category for. Deciding where it belongs — a
+graded defect, a blocker, or a note on the entity — is the owner's call, not this session's.
+
+### 9.6 What Days 2–3 do not establish
+
+- **No test was run.** Every figure comes from the four generated registries (2026-12-09) and from
+  reading source files. The clone is at `ba2edd8e` on the reconciliation branch; the registries were
+  generated three days before that from `main`.
+- **Whether the 111 non-data-backed screens are defects.** The registry records that a screen makes
+  no API call. For CAP-DESIGNSYSTEM and CAP-WEBSITE that is correct by design. For the other 47 it
+  was not determined whether the screen is unbuilt, intentionally static, or fed by props from a
+  parent that does call the API. That needs the screens read individually.
+- **Whether the 195 untested endpoints are untested or just unattributed.** The same extraction
+  weakness that produced §9.2(a) and §9.2(b) could understate test coverage for EXPLICIT routes.
+  The 93 GENERATED ones are more trustworthy; the 102 EXPLICIT ones were not checked against the
+  test tree.
+- **The severity of the `message_deliveries` risk.** Recorded as ungraded, deliberately, for the
+  same reason as the RB-09 advisories in §8.9.
+- **Whether the 126 orphan reference columns are dead columns or broken links.** Not one was traced
+  to its intended target.
+- **Anything about the 15 unmapped golden-path specs beyond their existence.** Whether they pass,
+  and in which lane, was not examined here; §8.2 and §8.3 cover what is known about the lanes.
