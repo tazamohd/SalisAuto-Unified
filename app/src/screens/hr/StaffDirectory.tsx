@@ -21,6 +21,7 @@ import { isLive, type EmployeeRow } from '@/data/repository'
 import type { RowOf } from '@/data/useCollection'
 import { actionFailureMessage } from './api'
 import { Avatar, Pay, StatCard, StatusPill } from './bits'
+import { EmployeeCostBreakdown } from './EmployeeCostBreakdown'
 import { NotAvailable } from '@/components/shell/NotAvailable'
 import { useMobileAppBar } from '@/components/shell/MobileAppBar'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -58,6 +59,7 @@ export function StaffDirectory() {
   const [filter, setFilter] = useState<'all' | EmployeeRow['status']>('all')
   const [selected, setSelected] = useState<EmployeeRow | null>(null)
   const [creating, setCreating] = useState(false)
+  const [costing, setCosting] = useState<string | null>(null)
 
   const query = useMemo(
     () => ({
@@ -227,8 +229,17 @@ export function StaffDirectory() {
           employee={selected}
           department={(selected.departmentId && deptName.get(selected.departmentId)) || null}
           onClose={() => setSelected(null)}
+          onCostBreakdown={
+            selected._id && can('hr', 'v', role)
+              ? () => {
+                  setCosting(selected._id ?? null)
+                  setSelected(null)
+                }
+              : undefined
+          }
         />
       ) : null}
+      {costing ? <EmployeeCostBreakdown employeeId={costing} onClose={() => setCosting(null)} /> : null}
       {creating ? <CreateEmployee onClose={() => setCreating(false)} /> : null}
     </div>
   )
@@ -250,11 +261,16 @@ function EmployeeDetail({
   employee,
   department,
   onClose,
+  onCostBreakdown,
 }: {
   employee: EmployeeRow
   department: string | null
   onClose: () => void
+  /** Opens the employee's cost breakdown; absent for a role without `hr:v`
+   *  or a record with no id (the fixture build). */
+  onCostBreakdown?: () => void
 }) {
+  const { t } = usePreferences()
   return (
     <Modal
       open
@@ -263,6 +279,14 @@ function EmployeeDetail({
       icon="User"
       title={employee.name}
       meta={<StatusPill value={employee.status} />}
+      footer={
+        onCostBreakdown ? (
+          <Button variant="subtle" size="lg" onClick={onCostBreakdown}>
+            <Icon name="Calculator" size={16} />
+            {t('Cost breakdown')}
+          </Button>
+        ) : undefined
+      }
     >
       <div className="flex flex-col divide-y divide-border">
         <div className="pb-1">

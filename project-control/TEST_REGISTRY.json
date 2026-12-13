@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10",
+  "generatedAt": "2026-12-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1111,
-    "cases": 10786,
+    "suites": 1114,
+    "cases": 10803,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 347,
-      "UNIT_OR_API": 7955,
+      "UNIT_OR_API": 7972,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -17719,6 +17719,44 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-HR-EMPLOYEE-COST-PARITY-TEST-TS",
+      "file": "app/tests/hr-employee-cost-parity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the transcribed employee cost rule agrees with the contract"
+      ],
+      "cases": [
+        "has the same standard template",
+        "has the same constants",
+        "works out the same breakdown: ${name}",
+        "rounds and counts years the same way"
+      ],
+      "caseCount": 4,
+      "touches": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-HR-EMPLOYEE-COST-TEST-TSX",
+      "file": "app/tests/hr-employee-cost.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the employee cost breakdown editor"
+      ],
+      "cases": [
+        "previews the sheet total from the standard lines and saves them as halalas",
+        "lets a read-only HR role read the breakdown without a save",
+        "shows a hidden salary as locked, never as a zero"
+      ],
+      "caseCount": 3,
+      "touches": [],
+      "touchesRoles": [
+        "hr",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-HR-FIXTURE-TEST-TSX",
       "file": "app/tests/hr-fixture.test.tsx",
       "kind": "UNIT_OR_API",
@@ -33801,6 +33839,52 @@
         "parts",
         "manager",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-EMPLOYEE-COST-TEST-TS",
+      "file": "server/tests/employee-cost.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the employee cost breakdown",
+        "cost breakdowns never cross the tenant boundary"
+      ],
+      "cases": [
+        "starts unsaved, with the standard profile and no lines",
+        "saves the standard template and works out the sheet total on the server",
+        "replaces the lines on the next save, adds overhead and markup, and bumps the version",
+        "refuses a save made against an old version",
+        "refuses a breakdown that breaks the line rules with a 400",
+        "lets the read-only HR roles read but not save",
+        "refuses a role without the hr grant",
+        "lists every employee in the summary, costed or not, and totals only saved breakdowns",
+        "refuses a malformed asOf date",
+        "404s our employee to a neighbour tenant and lists none of our rows"
+      ],
+      "caseCount": 10,
+      "touches": [
+        {
+          "method": null,
+          "path": "/api/v1/employees/${employeeId}/cost-breakdown",
+          "norm": "employees/*/cost-breakdown"
+        },
+        {
+          "method": null,
+          "path": "/api/v1/employee-cost-breakdowns",
+          "norm": "employee-cost-breakdowns"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/employee-cost-breakdowns",
+          "norm": "employee-cost-breakdowns"
+        }
+      ],
+      "touchesRoles": [
+        "hr",
+        "manager",
+        "accountant",
+        "technician"
       ]
     },
     {

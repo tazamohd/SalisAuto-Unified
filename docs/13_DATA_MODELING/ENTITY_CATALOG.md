@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-13
 
-288 tables. 277 are tenant-scoped (carry `org_id`) and 286 have row-level security enabled and forced.
+290 tables. 279 are tenant-scoped (carry `org_id`) and 288 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -312,6 +312,8 @@
 | ENT-ACCOUNT-PAYMENTS | `account_payments` | 24 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-JOURNAL-LINE-PARTIAL-RECONCILES | `journal_line_partial_reconciles` | 13 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-ODOO-EXTERNAL-IDS | `odoo_external_ids` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-EMPLOYEE-COST-PROFILES | `employee_cost_profiles` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-EMPLOYEE-COST-LINES | `employee_cost_lines` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 
 ## Tables without full universal-column coverage
 

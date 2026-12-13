@@ -12,11 +12,11 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-12-13
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 130 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 22 screens, 133 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -69,11 +69,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/commissions/rules` | hr:c | explicit | — | **0** |
 | PATCH | `/api/v1/commissions/rules/:id` | hr:e | explicit | — | **0** |
 | GET | `/api/v1/commissions/statement` | hr:v | explicit | — | **0** |
+| GET | `/api/v1/employee-cost-breakdowns` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/employees` | hr:? | generated | — | 20 |
 | POST | `/api/v1/employees` | hr:? | generated | — | 5 |
 | DELETE | `/api/v1/employees/:id` | hr:? | generated | — | 2 |
 | GET | `/api/v1/employees/:id` | hr:? | generated | — | 2 |
 | PATCH | `/api/v1/employees/:id` | hr:? | generated | — | 4 |
+| GET | `/api/v1/employees/:id/cost-breakdown` | hr:v | explicit | — | 1 |
+| PUT | `/api/v1/employees/:id/cost-breakdown` | hr:e | explicit | — | 1 |
 | GET | `/api/v1/employees/:id/history` | hr:v | explicit | — | 1 |
 | POST | `/api/v1/employees/bulk-delete` | hr:? | generated | — | 2 |
 | POST | `/api/v1/employees/bulk-update` | hr:? | generated | — | 2 |
@@ -371,7 +374,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **11 of 130 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **11 of 133 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 lifecycles (`commissionLineStatus`, `jobPauseStatus`, `timeClockLocationStatus`, `timeClockApprovalStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **2 of 22 screens declare no error state**, and 2 declare no loading state. Acceptable for a static reference screen; a defect for one that fetches.
@@ -381,7 +384,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/commissions.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/hr-reports.ts` |
+| Endpoints and guards | `server/src/routes/commissions.ts`, `server/src/routes/employee-cost.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | `packages/contract/src/rules/hr.ts`, `packages/contract/src/rules/technician-kpis.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

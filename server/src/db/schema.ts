@@ -10033,3 +10033,73 @@ export const odooExternalIds = pgTable(
       .where(sql`${t.deletedAt} is null`),
   }),
 )
+
+/* ── HR: employee cost breakdown (`drizzle/0179`) ── */
+
+/** One employee's cost profile: what the monthly cost and billing rate are
+ *  worked out from, besides the basic salary (`employees.salaryHalalas`) and
+ *  the lines below. One live row per employee. `annualLeaveDays` null means
+ *  the Labour Law default (21 days, 30 after five completed years); the
+ *  monthly figures are never stored, `computeCostBreakdown` in
+ *  `@salis/contract/rules` works them out on read. The nationality, leave-days
+ *  and markup CHECKs are SQL only. Gated on `hr`; RLS denies the own, self and
+ *  external scopes outright. */
+export const employeeCostProfiles = pgTable(
+  'employee_cost_profiles',
+  {
+    ...tenant,
+    employeeId: varchar('employee_id', { length: ULID_LENGTH }).notNull(),
+    /** `saudi` · `non_saudi`. */
+    nationality: varchar('nationality', { length: 12 }).notNull().default('non_saudi'),
+    annualLeaveDays: smallint('annual_leave_days'),
+    overheadHalalas: money('overhead_halalas').notNull().default(0),
+    /** 1000 = 10%. */
+    markupBasisPoints: integer('markup_basis_points').notNull().default(0),
+    notes: text('notes'),
+  },
+  (t) => ({
+    onePerEmployee: uniqueIndex('employee_cost_profiles_org_employee_idx').on(t.orgId, t.employeeId),
+    employee: foreignKey({
+      name: 'employee_cost_profiles_employee_fk',
+      columns: [t.orgId, t.employeeId],
+      foreignColumns: [employees.orgId, employees.id],
+    }).onDelete('restrict'),
+  }),
+)
+
+/** The lines of an employee's cost breakdown: allowances, provisions,
+ *  amortised benefits and government fees. A save replaces the whole set
+ *  (the old rows are soft-deleted). `amountHalalas` is the monthly amount for
+ *  `monthly`, the actual cost for `amortised` (spread over `periodMonths`),
+ *  and 0 for the derived bases (`leave_provision`, `eos_provision`,
+ *  `percent_of_wage`). The code, category, basis and shape CHECKs are SQL
+ *  only. Gated on `hr`. */
+export const employeeCostLines = pgTable(
+  'employee_cost_lines',
+  {
+    ...tenant,
+    employeeId: varchar('employee_id', { length: ULID_LENGTH }).notNull(),
+    code: varchar('code', { length: 24 }).notNull(),
+    label: varchar('label', { length: 120 }).notNull(),
+    labelAr: varchar('label_ar', { length: 120 }),
+    category: varchar('category', { length: 16 }).notNull(),
+    basis: varchar('basis', { length: 20 }).notNull(),
+    amountHalalas: money('amount_halalas').notNull().default(0),
+    periodMonths: smallint('period_months'),
+    rateBasisPoints: integer('rate_basis_points'),
+    inWageBase: boolean('in_wage_base').notNull().default(false),
+    active: boolean('active').notNull().default(true),
+    sort: integer('sort').notNull().default(0),
+  },
+  (t) => ({
+    codePerEmployee: uniqueIndex('employee_cost_lines_org_employee_code_idx')
+      .on(t.orgId, t.employeeId, t.code)
+      .where(sql`${t.code} <> 'CUSTOM' and ${t.deletedAt} is null`),
+    byEmployee: index('employee_cost_lines_employee_idx').on(t.orgId, t.employeeId, t.sort),
+    employee: foreignKey({
+      name: 'employee_cost_lines_employee_fk',
+      columns: [t.orgId, t.employeeId],
+      foreignColumns: [employees.orgId, employees.id],
+    }).onDelete('restrict'),
+  }),
+)

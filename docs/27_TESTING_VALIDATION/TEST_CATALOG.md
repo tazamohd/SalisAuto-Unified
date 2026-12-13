@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-12-10
+**Status:** GENERATED · **Sources as of:** 2026-12-13
 
-1111 spec files containing 10786 test cases.
+1114 spec files containing 10803 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 838 | 7955 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 841 | 7972 | Handler behaviour, repository seam, presentation |
 | E2E | 130 | 946 | Whole journeys through the browser, including content assertions |
 | FINANCIAL_INTEGRITY | 59 | 653 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 33 | 448 | Stock movement, reservation, procurement receipt arithmetic |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 382 | 4961 |
-| app | 581 | 4748 |
+| server | 383 | 4971 |
+| app | 583 | 4755 |
 | browser | 148 | 1077 |
 
 ## Suites
@@ -586,6 +586,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/global-search.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/hr-api.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/hr-commissions.test.tsx` | UNIT_OR_API | 11 | technician, hr, parts, manager |
+| `app/tests/hr-employee-cost-parity.test.ts` | UNIT_OR_API | 4 | — |
+| `app/tests/hr-employee-cost.test.tsx` | UNIT_OR_API | 3 | hr, accountant |
 | `app/tests/hr-fixture.test.tsx` | UNIT_OR_API | 7 | hr |
 | `app/tests/hr-leave-requests.test.tsx` | UNIT_OR_API | 5 | hr, manager |
 | `app/tests/hr-overview.test.tsx` | UNIT_OR_API | 3 | hr |
@@ -899,6 +901,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/driver-gate-pass-envelope.test.ts` | UNIT_OR_API | 2 | owner |
 | `server/tests/drivers.test.ts` | UNIT_OR_API | 8 | advisor, technician, customer |
 | `server/tests/email-delivery-boundary.test.ts` | UNIT_OR_API | 18 | owner, parts, manager, accountant |
+| `server/tests/employee-cost.test.ts` | UNIT_OR_API | 10 | hr, manager, accountant, technician |
 | `server/tests/env-example.test.ts` | UNIT_OR_API | 1 | — |
 | `server/tests/env-hardening.test.ts` | UNIT_OR_API | 27 | test |
 | `server/tests/env.test.ts` | UNIT_OR_API | 5 | — |

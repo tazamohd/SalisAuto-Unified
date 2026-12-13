@@ -8,11 +8,11 @@
 
 # Relationship catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-09
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-12-13
 
 ## The one thing to read first
 
-Of 862 relationships in the model, **417 are backed by a database foreign key** and **445 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 868 relationships in the model, **421 are backed by a database foreign key** and **447 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -882,6 +882,12 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-JOURNAL-LINE-PARTIAL-RECONCILES-CREDIT-LINE-ID | `journal_line_partial_reconciles` | `credit_line_id` | `journal_lines` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-ODOO-EXTERNAL-IDS-ORG-ID | `odoo_external_ids` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-ODOO-EXTERNAL-IDS-BRANCH-ID | `odoo_external_ids` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-EMPLOYEE-COST-PROFILES-ORG-ID | `employee_cost_profiles` | `org_id` | `employees` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-EMPLOYEE-COST-PROFILES-BRANCH-ID | `employee_cost_profiles` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-EMPLOYEE-COST-PROFILES-EMPLOYEE-ID | `employee_cost_profiles` | `employee_id` | `employees` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-EMPLOYEE-COST-LINES-ORG-ID | `employee_cost_lines` | `org_id` | `employees` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-EMPLOYEE-COST-LINES-BRANCH-ID | `employee_cost_lines` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-EMPLOYEE-COST-LINES-EMPLOYEE-ID | `employee_cost_lines` | `employee_id` | `employees` | many-to-one | mandatory | DECLARED (FK) | yes |
 
 ## Reference columns with no resolvable target
 
