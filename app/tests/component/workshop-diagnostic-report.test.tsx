@@ -8,22 +8,25 @@ import { arabic, renderWithProviders } from '../helpers/render'
 
 /** The diagnostic report's scope (D-DiagnosticReport).
  *
- *  The five `diag_*` tables carry no job or vehicle key yet — the server
- *  migration that adds `job_card_id` to them is the open item — so a report
- *  read from them used to be the whole tenant's diagnostics wearing one
- *  car's name. This suite pins the two halves of the fix that the app can
- *  carry on its own:
+ *  The five `diag_*` collections carry `jobCardId` since 0174, and the screen
+ *  sends it as a filter — so the server returns the named card's rows alone,
+ *  under the caller's own tenant, every page of them — where it used to fetch
+ *  the whole organization's diagnostics and filter page one in the browser.
+ *  This suite pins the two halves the screen owns:
  *
- *   1. **The read is scoped.** With a card named in the URL, the report asks
- *      for that card's records, and only those records are rendered.
+ *   1. **The read is scoped on the server.** With a card named in the URL,
+ *      every one of the five reads carries `filter[jobCardId]`, and only that
+ *      card's records are rendered. With no card named, no filter is sent.
  *   2. **The guard holds even when the server ignores the filter.** A server
  *      that has not been migrated returns everything; a row that names
  *      another card, or names none at all, is still never presented as the
  *      selected card's finding.
  *
- *  Nothing here calls a provider: the rows are seeded into the fixture
- *  repository, and the one stubbed read stands in for a server that has not
- *  been migrated. */
+ *  The server's own half — two cards in one tenant and one in another, a
+ *  record past page one, unlinked rows — is `server/tests/diagnostic-report-
+ *  scope.test.ts`. Nothing here calls a provider: the rows are seeded into
+ *  the fixture repository, and the one stubbed read stands in for a server
+ *  that has not been migrated. */
 
 const diagRows = repository.diagFindings as unknown as Collection<Record<string, unknown>>
 
@@ -96,17 +99,39 @@ describe('DiagnosticReport — the report is scoped to the job card the URL name
     expect(screen.queryByText('Unlinked finding from before the migration')).not.toBeInTheDocument()
   })
 
-  it('sends no job-card filter, which the API would refuse with a 400', async () => {
-    const list = vi.spyOn(repository.diagFindings, 'list')
+  it('sends the job card as a filter on all five reads, so the server scopes the report', async () => {
+    const spies = (['diagStages', 'diagFindings', 'diagParts', 'diagLabour', 'diagCopies'] as const).map(
+      (key) => [key, vi.spyOn(repository[key], 'list')] as const,
+    )
 
     renderWithProviders(<DiagnosticReport />, {
       role: 'advisor',
       route: '/diagnostic-report?jobCardId=JOB-A',
     })
 
-    await waitFor(() => expect(list).toHaveBeenCalled())
-    for (const [query] of list.mock.calls) {
-      expect((query as { filter?: Record<string, unknown> } | undefined)?.filter?.jobCardId).toBeUndefined()
+    for (const [key, list] of spies) {
+      await waitFor(() => expect(list, key).toHaveBeenCalled())
+      /* Every read the screen made carried the card, and only the card. */
+      expect(list.mock.calls.length, key).toBeGreaterThan(0)
+      for (const [query] of list.mock.calls) {
+        expect((query as { filter?: Record<string, unknown> }).filter, key).toEqual({ jobCardId: 'JOB-A' })
+      }
+    }
+  })
+
+  it('sends no filter when no card is named, and the report says so', async () => {
+    const spies = (['diagStages', 'diagFindings', 'diagParts', 'diagLabour', 'diagCopies'] as const).map(
+      (key) => [key, vi.spyOn(repository[key], 'list')] as const,
+    )
+
+    renderWithProviders(<DiagnosticReport />, { role: 'advisor', route: '/diagnostic-report' })
+
+    expect(await screen.findByText('This report is not scoped to a job card.')).toBeInTheDocument()
+    for (const [key, list] of spies) {
+      await waitFor(() => expect(list, key).toHaveBeenCalled())
+      for (const [query] of list.mock.calls) {
+        expect((query as { filter?: Record<string, unknown> }).filter?.jobCardId, key).toBeUndefined()
+      }
     }
   })
 
@@ -134,5 +159,16 @@ describe('DiagnosticReport — the report is scoped to the job card the URL name
       await screen.findByText(arabic('This report is not scoped to a job card.')),
     ).toBeInTheDocument()
     expect(screen.queryByText('This report is not scoped to a job card.')).not.toBeInTheDocument()
+  })
+
+  it('offers no way to write a record when there is no API behind the build', async () => {
+    /* The fixture repository cannot record anything (the write path refuses
+     * with `unsupported`), so the report shows no control it could not honour.
+     * The write path itself is `workshop-diagnostic-write.test.tsx`. */
+    renderWithProviders(<DiagnosticReport />, { role: 'advisor', route: '/diagnostic-report?jobCardId=JOB-A' })
+    await screen.findByText('Only records linked to the selected job card are shown in this report.')
+    for (const name of ['Add stage', 'Add finding', 'Add part', 'Add labour', 'Add copy']) {
+      expect(screen.queryByRole('button', { name }), name).not.toBeInTheDocument()
+    }
   })
 })
