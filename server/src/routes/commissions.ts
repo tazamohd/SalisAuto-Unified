@@ -1,8 +1,8 @@
 /** Commission configuration and the monthly statement (CC-07).
  *
- *  Rules are written here, gated on `hr`. Commission lines are derived by
- *  `server/src/commissions.ts` (inside the invoice/job/credit-note transactions)
- *  and are exposed read-only: the statement is the per-employee net feed for a
+ *  Rules are written here, gated on `hr`. Commission lines are derived by the
+ *  accrual functions in `commissions.service.ts` (inside the invoice, job and
+ *  credit-note transactions) and are exposed read-only: the statement is the per-employee net feed for a
  *  payroll run's allowances, never a client-supplied figure.
  *
  *  The rules live in `modules/commissions/commissions.service.ts` and the

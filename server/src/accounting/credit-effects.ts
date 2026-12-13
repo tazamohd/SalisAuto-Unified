@@ -26,7 +26,7 @@
 import { applyCreditToInvoice } from '@salis/contract/rules'
 import { eq } from 'drizzle-orm'
 import { writeAudit, type AuditInput } from '../audit/audit'
-import { reverseForCreditNote } from '../commissions'
+import { reverseForCreditNote } from '../modules/commissions/commissions.service'
 import { creditNotes, debitNotes, invoices } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 import { assertTransition } from '../writers/writers'

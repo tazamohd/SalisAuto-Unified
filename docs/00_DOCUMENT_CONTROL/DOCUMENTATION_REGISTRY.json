@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12",
+  "generatedAt": "2026-12-13",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -9198,7 +9198,7 @@
     {
       "path": "step-templates-design.md",
       "section": "(root)",
-      "bytes": 32576,
+      "bytes": 32632,
       "lines": 593,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

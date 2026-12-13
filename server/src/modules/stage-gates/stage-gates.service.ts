@@ -26,7 +26,7 @@ import {
   type StageGatePolicy,
 } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
-import { accrueDeliveredForJob } from '../../commissions'
+import { accrueDeliveredForJob } from '../commissions/commissions.service'
 import { applyTenantContext, systemPrincipal, type Principal, type Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
 import { conflict } from '../../http/errors'
