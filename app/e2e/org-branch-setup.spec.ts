@@ -23,6 +23,27 @@ test.describe('Organization / Branch Setup (Golden Path 15)', () => {
       expect(text).toContain('Branches')
     })
 
+    test('the branch action is offered to the role that may administer, and to nobody else', async ({ browser }) => {
+      /* UAT-15 step 5: adding a branch is an administration act (admin:c on
+       * the server), so the owner has the action and a branch-scoped role
+       * does not. This build has no API behind it, so the button is the
+       * disabled one — a screen that offers a control which saves nothing
+       * quietly is the thing this repository refuses. */
+      const ownerCtx = await browser.newContext()
+      await seedRole(ownerCtx, 'owner')
+      const ownerPage = await ownerCtx.newPage()
+      await gotoReady(ownerPage, '/branches')
+      await expect(ownerPage.getByRole('button', { name: 'Add Branch' })).toBeVisible()
+      await ownerCtx.close()
+
+      const managerCtx = await browser.newContext()
+      await seedRole(managerCtx, 'manager')
+      const managerPage = await managerCtx.newPage()
+      await gotoReady(managerPage, '/branches')
+      await expect(managerPage.getByRole('button', { name: 'Add Branch' })).toHaveCount(0)
+      await managerCtx.close()
+    })
+
     test('departments page loads', async ({ page }) => {
       await gotoReady(page, '/departments')
       const text = await bodyText(page)

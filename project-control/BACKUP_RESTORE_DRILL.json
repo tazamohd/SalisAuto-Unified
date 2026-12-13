@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "ranAt": "2026-12-08T12:27:43.683Z",
-  "source": "salis@127.0.0.1:55432/salis_test",
-  "target": "salis@127.0.0.1:55432/salis_test_drill_20261208122745_53860",
-  "durationMs": 9322,
-  "tableCount": 327,
+  "ranAt": "2026-11-21T06:10:59.787Z",
+  "source": "salis@127.0.0.1:25440/salis_drill",
+  "target": "salis@127.0.0.1:25440/salis_drill_drill_20261121061115_51684",
+  "durationMs": 107489,
+  "tableCount": 326,
   "tables": [
     {
       "table": "drizzle.__drizzle_migrations",
-      "source": 173,
-      "restored": 173,
+      "source": 168,
+      "restored": 168,
       "match": true
     },
     {
@@ -1795,12 +1795,6 @@
       "match": true
     },
     {
-      "table": "public.user_prefs",
-      "source": 0,
-      "restored": 0,
-      "match": true
-    },
-    {
       "table": "public.user_sessions",
       "source": 0,
       "restored": 0,
@@ -1978,7 +1972,7 @@
   "evidence": {
     "command": "cd server && npm run ops:restore-drill",
     "dumpFormat": "custom",
-    "dumpBytes": 2376628,
+    "dumpBytes": 2356673,
     "consistentSnapshot": true,
     "toolVersions": {
       "pgDump": "pg_dump (PostgreSQL) 16.16",
@@ -1987,7 +1981,7 @@
       "targetServer": 16
     },
     "rls": {
-      "forcedTables": 324,
+      "forcedTables": 321,
       "notForced": [],
       "policyMismatches": []
     },
@@ -1996,24 +1990,24 @@
       "appRole": "salis_app",
       "superuser": false,
       "bypassRls": false,
-      "tablesProbed": 315,
+      "tablesProbed": 314,
       "foreignRowsVisible": 0,
       "syntheticRowsVisible": 0,
       "observed": true
     },
     "journal": {
       "journalIntact": true,
-      "sourceEntries": 173,
-      "restoredEntries": 173,
-      "repoEntries": 173,
+      "sourceEntries": 168,
+      "restoredEntries": 168,
+      "repoEntries": 168,
       "matchesRepo": true
     },
     "timings": {
-      "dumpMs": 1019,
-      "restoreMs": 5509,
-      "verifyMs": 1459
+      "dumpMs": 13091,
+      "restoreMs": 62284,
+      "verifyMs": 28146
     },
-    "sourceDatabaseBytes": 37444631,
-    "sourceRows": 698
+    "sourceDatabaseBytes": 36994071,
+    "sourceRows": 693
   }
 }

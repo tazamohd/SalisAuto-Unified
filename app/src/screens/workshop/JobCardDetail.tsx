@@ -292,7 +292,7 @@ export function JobCardDetail() {
         </div>
         <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-6" aria-label={t('Customer')}>
           <CustomerPanel job={job} customer={customer} vehicle={vehicle} hideContact={hideContact} />
-          <CostSummary invoice={invoice} heading job={job} />
+          <CostSummary invoice={invoice} job={job} heading />
           <ActivityCard job={job} rows={workRows} estimate={approvedEstimate} />
         </aside>
       </div>
@@ -705,19 +705,19 @@ function PartsPanel({
  *  — `invoices` exposes subtotal, tax and total, so those are the three rows. */
 function CostSummary({
   invoice,
+  job,
   className,
   heading,
-  job,
 }: {
   invoice?: InvoiceRow
+  /** The card the totals belong to, so an uninvoiced one can offer the draft
+   *  that raises its invoice (P0-3). */
+  job?: JobRow
   className?: string
   /** The desktop board titles this card «الملخص المالي · Totals»; the
    *  heading stays when there is no invoice, so the region says what it is
    *  and that it is empty rather than vanishing. */
   heading?: boolean
-  /** The card this summary belongs to, when the screen can raise an invoice
-   *  from it. */
-  job?: JobRow
 }) {
   const { t } = usePreferences()
   const { can } = useSession()
@@ -734,17 +734,20 @@ function CostSummary({
           icon="Receipt"
           title={t('Not invoiced yet')}
           description={t('Totals appear once this job card is invoiced.')}
-          /* P0-3: the honest way off this empty state is the draft that
-           * starts from this card's approved estimate — offered only to a role
-           * the server will accept, and refused with the DF-002 message until
-           * the card reaches delivery. This card is the one the workshop flow
-           * lands on, so without it the accountant could raise an invoice
-           * only by finding some other screen first. */
+          /* P0-3: the offer «/job-detail» already carries, on the screen the
+           *  app actually opens. Every job-card link in the product lands
+           *  here — the Repair tab, the floor board, the QC queue, the
+           *  invoice's own back-link — so without it there is no way to
+           *  raise an invoice from a job card at all. Offered only to a role
+           *  the server will accept; the draft itself refuses with the
+           *  DF-002 message until the card reaches delivery. */
           action={
             can('invoices', 'c') && job ? (
               <Button
                 size="sm"
-                onClick={() => navigate(`/invoice-create?job=${encodeURIComponent(job.id ?? job._id ?? '')}`)}
+                onClick={() =>
+                  navigate(`/invoice-create?job=${encodeURIComponent(job.id ?? job._id ?? '')}`)
+                }
               >
                 {t('Create invoice')}
               </Button>
