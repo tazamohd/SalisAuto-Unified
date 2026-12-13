@@ -26,7 +26,17 @@
 import { readFileSync, statSync } from 'node:fs'
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 import { DEMO_PASSWORD } from '../../../packages/contract/src/demo'
-import { apiCreateCustomer, apiCreateJob, apiToken, expect, freshEnglishPage, test, uniq, uniquePhone } from './fixtures'
+import {
+  apiCreateCustomer,
+  apiCreateJob,
+  apiToken,
+  expect,
+  freshEnglishPage,
+  test,
+  uniq,
+  uniquePhone,
+  INSPECTION_CHECK_COUNT,
+} from './fixtures'
 
 const ADVISOR = 'advisor@salisauto.sa'
 const MANAGER = 'manager@salisauto.sa'
@@ -157,12 +167,14 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       const advisor = await as(ADVISOR)
       await advisor.goto(`/workshop-inspection?id=${encodeURIComponent(code)}`)
       const groups = advisor.getByRole('radiogroup')
-      await expect(groups).toHaveCount(22)
-      for (let index = 0; index < 22; index += 1) {
+      await expect(groups).toHaveCount(INSPECTION_CHECK_COUNT)
+      for (let index = 0; index < INSPECTION_CHECK_COUNT; index += 1) {
         const pass = groups.nth(index).getByRole('radio', { name: 'Pass', exact: true })
         if ((await pass.getAttribute('aria-checked')) !== 'true') await pass.click()
       }
-      await expect(advisor.getByText('22/22 checks recorded')).toBeVisible()
+      await expect(
+        advisor.getByText(`${INSPECTION_CHECK_COUNT}/${INSPECTION_CHECK_COUNT} checks recorded`),
+      ).toBeVisible()
       await advisor.getByRole('button', { name: 'Submit Inspection' }).click()
       await expect(advisor).toHaveURL(/\/workshop-estimate\?id=/)
       await expectStage(advisor.request, managerToken, code, 'estimate')
@@ -213,9 +225,16 @@ test.describe('Live API — journey.full: one car, the whole journey', () => {
       await expect(advisor.getByRole('textbox', { name: 'One-time code' })).toBeVisible()
       const smsCode = await smsCodeFromApiLog(logPath!, logOffset, phone)
       await advisor.getByRole('textbox', { name: 'One-time code' }).fill(smsCode)
-      await advisor.getByRole('button', { name: 'Verify and sign' }).click()
-      /* The signed state reads «Signed and authorised» (CustomerApproval.tsx,
-       * the `otp.kind === 'verified'` branch) — not «Verified». */
+      await advisor.getByRole('button', { name: 'Verify code' }).click()
+      /* The proven code signs nothing by itself (CustomerApproval.tsx, the
+       * `otp.kind === 'codeVerified'` branch): the customer now captures a
+       * signature — typed here, with the consent tick — and approves. */
+      await expect(advisor.getByText('Code confirmed. Add your signature, then approve.')).toBeVisible()
+      await advisor.getByRole('tab', { name: 'Type' }).click()
+      await advisor.getByRole('textbox', { name: 'Full name' }).fill(customerName)
+      await advisor.getByLabel('I confirm my typed name is my legally binding signature.').check()
+      await advisor.getByRole('button', { name: 'Approve and sign' }).click()
+      /* The signed state reads «Signed and authorised» — not «Verified». */
       await expect(advisor.getByText('Signed and authorised')).toBeVisible()
 
       /* ---- Manager: the shop's approval; the card moves to repair by itself. */
