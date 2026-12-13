@@ -119,14 +119,46 @@ const schema = z.object({
   /** Shared secret the delivery-report webhook is HMAC-signed with. */
   MESSAGING_WEBHOOK_SECRET: z.string().default(''),
   /** Twilio Programmable Messaging (`MESSAGING_TRANSPORT=twilio`), SMS only:
-   *  the account SID, its auth token and the sending number in E.164 (on a
+   *  the account SID, a credential, and the sending number in E.164 (on a
    *  trial account, the trial number; trial sends reach verified numbers only). */
   TWILIO_ACCOUNT_SID: z.string().default(''),
   TWILIO_AUTH_TOKEN: z.string().default(''),
   TWILIO_FROM: z.string().default(''),
+  /** An API key pair, preferred over the auth token. Twilio accepts a key as
+   *  the HTTP Basic user (`SK…` : secret) against the same account path, so a
+   *  deployment can hold a credential scoped to Messaging and revocable on its
+   *  own instead of the account's root token — which can do anything, exists
+   *  once, and breaks every integration when rotated.
+   *
+   *  Set BOTH halves. One alone is ignored and the auth token used instead,
+   *  which `missing.messaging` reports: a half-filled pair must not silently
+   *  fall back to a credential the operator meant to stop using. */
+  TWILIO_API_KEY: z.string().default(''),
+  TWILIO_API_SECRET: z.string().default(''),
   /** Twilio's API root. Fixed in practice; overridable so tests can point the
    *  client at a local fake, like every provider base URL. */
   TWILIO_API_BASE: z.string().default('https://api.twilio.com'),
+  /** A Twilio Verify service (`VA…`) to carry one-time codes. Set, a phone
+   *  code goes out through Verify as a *custom code* — the server still
+   *  generates, hashes, limits and checks it — on routes Twilio has already
+   *  registered with each country's carriers (Saudi carriers refuse a plain
+   *  long-code SMS, error 21612). Every other text (approval links,
+   *  reminders) stays on the Messages API from `TWILIO_FROM`. The service
+   *  needs "Enable Custom Verification Code" ticked in the Twilio console.
+   *  Empty, codes go by the Messages API like any other SMS. */
+  TWILIO_VERIFY_SERVICE_SID: z
+    .string()
+    .trim()
+    .regex(/^(VA[0-9a-fA-F]{32})?$/, 'TWILIO_VERIFY_SERVICE_SID must be a Verify service SID: VA followed by 32 hex characters.')
+    .default(''),
+  /** Twilio Verify's API root. Overridable for tests, like TWILIO_API_BASE.
+   *  A blank value (`TWILIO_VERIFY_API_BASE=`, as `.env.example` lists it)
+   *  means Twilio's own root, never a relative URL. */
+  TWILIO_VERIFY_API_BASE: z
+    .string()
+    .trim()
+    .default('')
+    .transform((value) => value || 'https://verify.twilio.com'),
   /** Unifonic's WhatsApp Business API root and its credentials. WhatsApp is
    *  optional on top of SMS: with these empty, a WhatsApp send refuses and SMS
    *  keeps working. */
@@ -329,8 +361,30 @@ export const MESSAGING_KEYS = [
   'MESSAGING_SENDER_ID',
   'MESSAGING_WEBHOOK_SECRET',
 ] as const
-/** What `MESSAGING_TRANSPORT=twilio` needs to send one SMS. */
+/** What `MESSAGING_TRANSPORT=twilio` needs to send one SMS, on the auth token. */
 export const TWILIO_KEYS = ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM'] as const
+/** The same, on an API key pair. The account SID still identifies the account:
+ *  it is in the request path, and the key only authenticates. */
+export const TWILIO_API_KEY_KEYS = [
+  'TWILIO_ACCOUNT_SID',
+  'TWILIO_API_KEY',
+  'TWILIO_API_SECRET',
+  'TWILIO_FROM',
+] as const
+
+/** True when the deployment means to authenticate with a key rather than the
+ *  auth token. Either half counts, so a pair with one half missing is reported
+ *  as incomplete instead of quietly falling back to the token. */
+export function twilioUsesApiKey(value: Pick<IntegrationConfig, 'TWILIO_API_KEY' | 'TWILIO_API_SECRET'>): boolean {
+  return Boolean(value.TWILIO_API_KEY.trim() || value.TWILIO_API_SECRET.trim())
+}
+
+/** The key list a Twilio deployment is held to, by the credential it picked. */
+export function twilioKeysFor(
+  value: Pick<IntegrationConfig, 'TWILIO_API_KEY' | 'TWILIO_API_SECRET'>,
+): readonly string[] {
+  return twilioUsesApiKey(value) ? TWILIO_API_KEY_KEYS : TWILIO_KEYS
+}
 export const WHATSAPP_KEYS = ['WHATSAPP_PROVIDER_URL', 'WHATSAPP_PUBLIC_ID', 'WHATSAPP_SECRET'] as const
 export const EMAIL_KEYS = ['SMTP_HOST', 'EMAIL_FROM', 'APP_PUBLIC_URL'] as const
 export const S3_KEYS = ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'] as const
@@ -389,7 +443,7 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
   /* The SMS key list follows the selected provider. WhatsApp stays
    * Unifonic-only: the Twilio client sends plain SMS. */
   const smsTransport = value.MESSAGING_TRANSPORT === 'unifonic' || value.MESSAGING_TRANSPORT === 'twilio'
-  const messaging = missingOf(value, value.MESSAGING_TRANSPORT === 'twilio' ? TWILIO_KEYS : MESSAGING_KEYS)
+  const messaging = missingOf(value, value.MESSAGING_TRANSPORT === 'twilio' ? twilioKeysFor(value) : MESSAGING_KEYS)
   const whatsapp = missingOf(value, WHATSAPP_KEYS)
   const email = missingOf(value, EMAIL_KEYS)
   const s3 = missingOf(value, S3_KEYS)
