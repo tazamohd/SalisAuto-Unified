@@ -3,6 +3,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { nextStageOf, type JobStage } from './stages'
 import type { JobStageValue } from './useJobStage'
 
 /** What a stage screen owes the user between pressing the button and the record
@@ -87,7 +88,14 @@ export function StageNotice({ stage }: { stage: JobStageValue }) {
     )
   }
 
-  if (!stage.mayAdvance) {
+  /* `mayAdvance` is the move the card's stage makes next, and this notice is
+   * about that move: `workshop-stage-grants.test.tsx` pins it that way per
+   * role, both directions. The one case it got wrong is a card with no next
+   * move at all - past `delivery`, the rail ends - where `mayAdvance` is false
+   * for every role and the notice claimed the reader held no edit grant and
+   * had no server. Nothing is pending on such a card; the screens that still
+   * have something to save there say so themselves. */
+  if (!stage.mayAdvance && nextStageOf(stage.job?.stage) !== undefined) {
     return (
       <ReadOnlyNotice
         message={t(
@@ -107,7 +115,21 @@ export function stageLabel(stage: JobStageValue, idle: string): string {
 }
 
 /** A stage action is offered only when there is a record to act on, the role
- *  holds the grant, and nothing is already in flight. */
-export function stageBusy(stage: JobStageValue): boolean {
-  return !stage.job || !stage.mayAdvance || stage.status === 'saving'
+ *  holds the grant **for the move this action makes**, and nothing is already
+ *  in flight.
+ *
+ *  `to` is that action's own target. Omitted, it is the move the card's stage
+ *  makes next, which is what most primary actions do. `null` is an action that
+ *  makes no move at all - the delivery checklist on a card the server has
+ *  already closed - and is gated on the record and the build alone.
+ *
+ *  It is a parameter because the grants differ per target (`a` to approve, `e`
+ *  to edit the work, `c` to complete the check-in). One boolean for every
+ *  action on a screen offered «Return to Repair» to the QC inspector the
+ *  server refuses it to, and withheld it from the technician the server
+ *  accepts. */
+export function stageBusy(stage: JobStageValue, to?: JobStage | null): boolean {
+  if (!stage.job || !stage.ready || stage.status === 'saving') return true
+  if (to === null) return false
+  return !stage.mayAdvanceTo(to === undefined ? nextStageOf(stage.job.stage) : to)
 }

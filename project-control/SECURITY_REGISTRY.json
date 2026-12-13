@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30",
+  "generatedAt": "2026-12-09",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -31,6 +31,7 @@
       "approval_links",
       "audit_log",
       "auth_challenges",
+      "automation_events",
       "automation_rules",
       "automation_runs",
       "backup_drill_results",
@@ -350,6 +351,7 @@
       "approval_links",
       "audit_log",
       "auth_challenges",
+      "automation_events",
       "automation_rules",
       "automation_runs",
       "backup_drill_results",
@@ -9952,6 +9954,42 @@
         "predicate": "(SELECT app_scope()) <> 'external'",
         "purpose": null,
         "file": "server/drizzle/0172_rls_auth_challenge_tables.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "automation_events",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) = 'platform' OR org_id = (SELECT app_org())",
+        "purpose": null,
+        "file": "server/drizzle/0178_automation_outbox.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "automation_events",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = (SELECT app_branch())",
+        "purpose": null,
+        "file": "server/drizzle/0178_automation_outbox.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "automation_events",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0178_automation_outbox.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "automation_events",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "(SELECT app_scope()) <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0178_automation_outbox.sql"
       }
     ],
     "triggers": [
@@ -11959,6 +11997,12 @@
         "table": "fleet_estimate_decisions",
         "function": "bump_version",
         "file": "server/drizzle/0165_fleet_estimate_decisions.sql"
+      },
+      {
+        "name": "automation_events_bump_version",
+        "table": "automation_events",
+        "function": "bump_version",
+        "file": "server/drizzle/0178_automation_outbox.sql"
       }
     ],
     "contextFunctions": [
@@ -11968,9 +12012,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 276,
-      "rlsEnabled": 317,
-      "forced": 317,
+      "tenantScopedTables": 277,
+      "rlsEnabled": 318,
+      "forced": 318,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -12147,7 +12191,13 @@
       "server/drizzle/0169_erasure_requests_self_file.sql",
       "server/drizzle/0170_customer_branch_name.sql",
       "server/drizzle/0171_appointment_bay_slots.sql",
-      "server/drizzle/0172_rls_auth_challenge_tables.sql"
+      "server/drizzle/0172_rls_auth_challenge_tables.sql",
+      "server/drizzle/0173_job_card_checkin_intake.sql",
+      "server/drizzle/0174_diag_job_card_link.sql",
+      "server/drizzle/0175_org_settings_odometer_org_only.sql",
+      "server/drizzle/0176_public_leads_consent_promotion.sql",
+      "server/drizzle/0177_customer_signature_without_link.sql",
+      "server/drizzle/0178_automation_outbox.sql"
     ]
   },
   "authenticationSurface": [

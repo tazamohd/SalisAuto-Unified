@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01",
+  "generatedAt": "2026-12-09",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -13,12 +13,12 @@
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 0,
-    "dataBacked": 357,
+    "dataBacked": 360,
     "e2eCovered": 471,
     "contentAsserted": 471,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 347,
-    "hasErrorState": 341,
+    "hasLoadingState": 348,
+    "hasErrorState": 342,
     "hasEmptyState": 351,
     "hasSuccessState": 95,
     "axeSwept": 471,
@@ -31,8 +31,8 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 74,
-    "crudRead": 234,
+    "crudCreate": 75,
+    "crudRead": 237,
     "crudUpdate": 75,
     "crudDelete": 47,
     "unregisteredDesigns": 0,
@@ -1596,7 +1596,7 @@
         "branches"
       ],
       "crud": {
-        "create": false,
+        "create": true,
         "read": true,
         "update": true,
         "delete": false
@@ -2300,7 +2300,7 @@
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -3111,7 +3111,7 @@
       "dataBacked": true,
       "dataSource": [
         "estimates",
-        "estimates/:id/issue-approval-link",
+        "estimates/:id/customer-sign",
         "estimates/:id/request-approval-otp",
         "estimates/:id/verify-approval-otp"
       ],
@@ -5817,7 +5817,7 @@
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -7664,13 +7664,15 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "N/A",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "N/A",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/me"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -7698,9 +7700,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-OTPVerification",
@@ -7735,6 +7735,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "auth/request-otp",
         "auth/verify-otp"
       ],
       "crud": {
@@ -11713,8 +11714,10 @@
       "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/register"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -11742,9 +11745,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Reports",
@@ -13610,8 +13611,10 @@
       "errorState": "N/A",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "auth/2fa/verify"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -13639,9 +13642,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "CONTENT_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.ActivityFeed",
@@ -15873,11 +15874,9 @@
       "dataBacked": true,
       "dataSource": [
         "cannedJobs",
-        "customers",
         "inspectionFindings",
         "inspectionMedia",
         "jobs",
-        "vehicles",
         "workshop/check-in-policy"
       ],
       "crud": {
@@ -23434,6 +23433,7 @@
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
+        "procurement/reports/open-payables",
         "purchaseOrders",
         "requisitions",
         "suppliers"
@@ -24472,7 +24472,7 @@
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
