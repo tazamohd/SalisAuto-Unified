@@ -14,6 +14,7 @@ import { listStaff } from './api'
 import { AccessPolicyPanel } from './AccessPolicyPanel'
 import { AdminIpAllowlistPanel } from './AdminIpAllowlistPanel'
 import type { Action } from '@/data/types'
+import { ScrollRegion } from '@/components/ui/ScrollRegion'
 
 /** Human labels for the enforced modules. This is a naming table, not the list
  *  of what exists: the list comes from `PERMS` below.
@@ -182,7 +183,7 @@ export function RolesPermissions() {
           {roleName} · {visibleCount} {t('of')} {MODULES.length} {t('modules')}
         </span>
       </h2>
-      <div className="overflow-x-auto">
+      <ScrollRegion label="Permission Matrix">
         <table className="w-full min-w-[420px] border-collapse text-[13px]">
           <thead>
             <tr>
@@ -226,7 +227,7 @@ export function RolesPermissions() {
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       <NotAvailable level={3} title="Editing permissions" reason="Permissions are fixed in the shipped matrix. Changing them per workshop is not available." />
     </section>
   )
