@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12",
+  "generatedAt": "2026-12-13",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -1905,7 +1905,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 95818,
+      "bytes": 95819,
       "lines": 1159,
       "type": "GENERATED",
       "archived": false,

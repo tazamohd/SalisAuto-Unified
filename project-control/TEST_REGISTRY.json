@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12",
+  "generatedAt": "2026-12-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 1113,
-    "cases": 10810,
+    "cases": 10811,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 347,
-      "UNIT_OR_API": 7979,
+      "UNIT_OR_API": 7980,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -47715,6 +47715,7 @@
         "makes exactly one call when no retry is asked for, as before",
         "retries a 503 once and returns the second answer",
         "honours a 429's Retry-After within the cap",
+        "reads an HTTP-date Retry-After and refuses to wait past the cap",
         "does not wait out a Retry-After longer than the cap, and throws the provider failure",
         "gives up after the last attempt with the last ProviderFailure",
         "retries a connection that never opened",
@@ -47722,7 +47723,7 @@
         "Unifonic",
         "Twilio"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touches": [],
       "touchesRoles": []
     },

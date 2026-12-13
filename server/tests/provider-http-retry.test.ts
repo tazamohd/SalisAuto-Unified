@@ -63,6 +63,13 @@ describe('callProvider retry', () => {
     expect(retry.waits).toEqual([1000])
   })
 
+  it('reads an HTTP-date Retry-After and refuses to wait past the cap', async () => {
+    const later = new Date(Date.now() + 60_000).toUTCString()
+    const fake = sequence(() => json({}, 503, { 'retry-after': later }), () => json({ ok: true }))
+    await expect(callProvider('P', request(policy()), fake.fetchImpl)).rejects.toMatchObject({ upstreamStatus: 503 })
+    expect(fake.count()).toBe(1)
+  })
+
   it('does not wait out a Retry-After longer than the cap, and throws the provider failure', async () => {
     const fake = sequence(() => json({}, 429, { 'retry-after': '60' }), () => json({ ok: true }))
     const failure = await callProvider('P', request(policy()), fake.fetchImpl).catch((error: unknown) => error)

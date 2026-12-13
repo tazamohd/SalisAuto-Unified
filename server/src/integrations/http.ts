@@ -85,10 +85,13 @@ function neverConnected(cause: unknown): boolean {
   return false
 }
 
-function retryAfterMs(header: string | null): number | null {
-  if (!header) return null
-  const seconds = Number(header.trim())
-  return Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000 : null
+/** `Retry-After` as milliseconds from now: delay-seconds or an HTTP-date. */
+function retryAfterMs(header: string | null, now = Date.now()): number | null {
+  const value = header?.trim()
+  if (!value) return null
+  if (/^\d+$/.test(value)) return Number(value) * 1000
+  const at = Date.parse(value)
+  return Number.isNaN(at) ? null : Math.max(0, at - now)
 }
 
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
