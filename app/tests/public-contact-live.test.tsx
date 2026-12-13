@@ -38,6 +38,7 @@ async function fillValid(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText('Name'), 'Ahmed Al-Rashid')
   await user.type(screen.getByLabelText('Email'), 'ahmed@example.sa')
   await user.type(screen.getByLabelText('Message'), 'I would like a demo for my workshop.')
+  await user.click(screen.getByRole('checkbox', { name: /agree to be contacted/i }))
 }
 
 const fetchMock = vi.fn()
@@ -76,9 +77,30 @@ describe('contact form delivery — live endpoint', () => {
       email: 'ahmed@example.sa',
       message: 'I would like a demo for my workshop.',
       source: 'Website',
+      // The agreement to be contacted travels with the lead: the server
+      // refuses a submission that arrives without it.
+      consent: true,
     })
     // The form clears after a real acceptance.
     expect(screen.getByLabelText('Name')).toHaveValue('')
+  })
+
+  it('sends nothing when the visitor never gave consent', async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ status: 'accepted' }), { status: 202 })
+    )
+    const user = userEvent.setup()
+    renderContact()
+    await user.type(screen.getByLabelText('Name'), 'Ahmed Al-Rashid')
+    await user.type(screen.getByLabelText('Email'), 'ahmed@example.sa')
+    await user.type(screen.getByLabelText('Message'), 'I would like a demo for my workshop.')
+    await user.click(screen.getByRole('button', { name: 'Send Message' }))
+
+    expect(
+      screen.getByText('Please confirm you agree to be contacted about this request.')
+    ).toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
   it('maps a 429 rate-limit to a wait-and-retry message with working channels', async () => {

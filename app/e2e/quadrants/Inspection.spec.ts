@@ -90,16 +90,16 @@ test.describe('Inspection — desktop', () => {
     const { context, page } = await open(browser, info)
     try {
       const main = page.locator('main')
-      // Six categories over twenty-two points, one radiogroup per point. The
+      // Six categories over twenty-one points, one radiogroup per point. The
       // escalation rungs behind the third reading are a second radiogroup and
       // appear only on a point already marked for repair, of which a build
-      // with no findings has none — so twenty-two exactly.
+      // with no findings has none — so twenty-one exactly.
       const groups = main.getByRole('radiogroup')
-      await expect(groups).toHaveCount(22)
+      await expect(groups).toHaveCount(21)
       // Three readings each: the stored ladder has five rungs, and the two
       // above the first repair rung live behind the third button rather than
       // as a fourth and fifth one.
-      await expect(main.getByRole('radio')).toHaveCount(66)
+      await expect(main.getByRole('radio')).toHaveCount(63)
 
       // Nothing is recorded in this build, so all three counters read zero and
       // no point claims a reading it was never given.
