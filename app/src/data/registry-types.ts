@@ -52,6 +52,11 @@ export type RegistryFlag =
    *  (directly or through a local helper), so it cannot carry CONTENT_ONLY:
    *  its load states are owed (`scripts/lib/content-only.mjs`). */
   | 'DIRECT_FETCH'
+  /** The four load-state gaps, one flag per missing state, so the ratchet
+   *  (`scripts/check-registry-ratchet.mjs`) can hold each on its own: a screen
+   *  that renders no loading, empty, error or success state for the data it
+   *  reads. Computed by the generator from the screen's source. */
+  | 'LOADING_MISSING' | 'EMPTY_MISSING' | 'ERROR_MISSING' | 'SUCCESS_MISSING'
   /** Shows the honest gap state (`GapCard` or the hand-written wave 6-9
    *  card): no collection exists yet for it to read. Counted under BLK-013. */
   | 'NO_BACKEND'
