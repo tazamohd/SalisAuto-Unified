@@ -10,6 +10,7 @@
  *   - POST  /procurement/purchase-orders                raise (draft)      procurement:c
  *   - PATCH /procurement/purchase-orders/:id            edit a draft       procurement:e
  *   - POST  /procurement/purchase-orders/:id/approve    approve            procurement:a
+ *   - POST  /procurement/purchase-orders/:id/send       send to supplier   procurement:e
  *   - POST  /procurement/purchase-orders/:id/receive    book a receipt     procurement:e or receiving:e, and procurement:v
  *   - GET   /procurement/purchase-orders/:id/lines      its lines          procurement:v
  *
@@ -27,6 +28,7 @@ import {
   purchaseOrderApproveBody,
   purchaseOrderCreate,
   purchaseOrderReceiveBody,
+  purchaseOrderSendBody,
   purchaseOrderUpdate,
   requisitionApproveBody,
   requisitionCreate,
@@ -201,6 +203,21 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
 
     const row = await withTenant(deps.db, principal, (tx) =>
       procurement.approvePurchaseOrder(tx, principal, id, parsed.data.reason ?? null, metaOf(request)),
+    )
+    return presentOrder(principal, row)
+  })
+
+  /* Publishes an approved order to the supplier's portal (rules in the
+   * service). `procurement:e`: the officer who edits the order sends it. */
+  app.post('/procurement/purchase-orders/:id/send', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, MODULE, 'e')
+    const parsed = purchaseOrderSendBody.safeParse(request.body ?? {})
+    if (!parsed.success) throw badRequest('Invalid send body.')
+    const { id } = request.params as { id: string }
+
+    const row = await withTenant(deps.db, principal, (tx) =>
+      procurement.sendPurchaseOrder(tx, principal, id, parsed.data.reason ?? null, metaOf(request)),
     )
     return presentOrder(principal, row)
   })
