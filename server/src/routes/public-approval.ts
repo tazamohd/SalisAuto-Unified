@@ -64,6 +64,7 @@ import {
   TransportUnavailable,
   issueBoundChallengeOnAuthPlane,
   verifyBoundChallengeOnAuthPlane,
+  reportCodeUsed,
 } from '../auth/otp'
 import {
   LinkExpired,
@@ -441,6 +442,7 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
       },
       app.auth.config,
     )
+    reportCodeUsed(app.auth.transport, verdict)
     if (verdict.kind !== 'verified') {
       reply.code(verdict.kind === 'wrong_code' ? 401 : 410)
       return {
