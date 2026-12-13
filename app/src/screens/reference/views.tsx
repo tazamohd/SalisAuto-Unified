@@ -13,13 +13,14 @@ import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
+import { Money } from '@/components/ui/Money'
 import { Timeline, type TimelineStep } from '@/components/ui/Timeline'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { CHART_COLORS } from '@/components/ui/Charts'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { PageHeader, Section } from './shared'
+import { ModalSample, PageHeader, PatternLabel, Section } from './shared'
 
 // ---------------------------------------------------------------------------
 // 1. UI.ListView
@@ -88,7 +89,7 @@ export function UITableView() {
     { header: 'Invoice', cell: r => r.id, code: true },
     { header: 'Customer', cell: r => r.customer },
     { header: 'Vehicle', cell: r => r.vehicle },
-    { header: 'Amount', cell: r => `${r.amount.toLocaleString()} SAR` },
+    { header: 'Amount', cell: r => <Money sar={r.amount} /> },
     {
       header: 'Status', cell: r => {
         const colors: Record<string, [string, string]> = {
@@ -125,7 +126,7 @@ export function UITableView() {
               } />
               <MobileCardRow label={t('Customer')} value={r.customer} />
               <MobileCardRow label={t('Vehicle')} value={r.vehicle} />
-              <MobileCardRow label={t('Amount')} value={`${r.amount.toLocaleString()} SAR`} />
+              <MobileCardRow label={t('Amount')} value={<Money sar={r.amount} />} />
             </>
           )}
         />
@@ -153,7 +154,7 @@ export function UICardView() {
         <div className={`grid gap-4 ${isMobile ? 'grid-cols-1' : 'grid-cols-2 lg:grid-cols-4'}`}>
           {cards.map(c => (
             <Card key={c.id} className="flex flex-col items-center gap-3 p-5 text-center">
-              <span className="flex rounded-xl bg-salis-gradient p-3 text-white shadow-[0_10px_15px_-3px_rgba(10,94,215,.25)]">
+              <span className="flex rounded-xl bg-salis-blue p-3 text-white">
                 <Icon name={c.icon} size={24} />
               </span>
               <h2 className="text-sm font-bold text-heading">{t(c.title)}</h2>
@@ -259,7 +260,10 @@ export function UIKanbanView() {
     { title: 'Review', icon: 'Eye', items: ['QC Check - BMW X5'] },
     { title: 'Done', icon: 'CheckCircle', items: ['Tire Rotation - Ford', 'Filter Replace - Kia'] },
   ]
-  const colColors = ['rgba(10,94,215,.08)', 'rgba(249,115,22,.08)', 'rgba(100,116,139,.08)', 'rgba(10,94,215,.05)']
+  /* The column washes are the design's tints, not hand-mixed alphas: the
+     blue tint for the column in flight, the orange tint for the one that
+     needs attention, the neutral chip for the rest. */
+  const colColors = ['var(--tint-blue)', 'var(--tint-orange)', 'var(--tint-neutral)', 'var(--row-hover)']
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('KanbanView Pattern')}>
       <PageHeader icon="Columns" title="KanbanView" subtitle="Drag-and-drop board for workflow management" />
@@ -273,7 +277,7 @@ export function UIKanbanView() {
             </div>
             <div className="flex flex-col gap-2">
               {col.items.map(item => (
-                <Card key={item} className="cursor-pointer p-3 transition-shadow hover:shadow-md">
+                <Card key={item} className="cursor-pointer p-3 transition-colors hover:bg-row-hover">
                   <p className="text-sm text-body">{t(item)}</p>
                 </Card>
               ))}
@@ -402,7 +406,7 @@ export function UICharts() {
       <Section title="KPI Tiles">
         <div className={`grid gap-4 ${isMobile ? 'grid-cols-2' : 'grid-cols-4'}`}>
           {[
-            { label: 'Revenue', value: '125K SAR', icon: 'TrendingUp', delta: '+12%' },
+            { label: 'Revenue', value: <Money sar={125000} />, icon: 'TrendingUp', delta: '+12%' },
             { label: 'Jobs', value: '284', icon: 'Wrench', delta: '+8%' },
             { label: 'Avg Time', value: '2.4h', icon: 'Clock', delta: '-15%' },
             { label: 'Satisfaction', value: '4.8', icon: 'Star', delta: '+3%' },
@@ -427,38 +431,44 @@ export function UICharts() {
 // ---------------------------------------------------------------------------
 export function UIModalsCRUD() {
   const { t } = usePreferences()
+  const samples = [
+    { title: 'Add Customer', icon: 'UserPlus', fields: ['Full Name', 'Phone Number', 'Email', 'National ID'] },
+    { title: 'Edit Vehicle', icon: 'Car', fields: ['Make', 'Model', 'Year', 'License Plate'] },
+  ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('CRUD Modals Pattern')}>
       <PageHeader icon="PlusCircle" title="Modals: CRUD" subtitle="Create, read, update and delete dialog patterns" />
       <div className="grid gap-4 sm:grid-cols-2">
-        {[
-          { title: 'Add Customer', icon: 'UserPlus', fields: ['Full Name', 'Phone Number', 'Email', 'National ID'] },
-          { title: 'Edit Vehicle', icon: 'Car', fields: ['Make', 'Model', 'Year', 'License Plate'] },
-        ].map(modal => (
-          <Card key={modal.title} className="flex flex-col">
-            <div className="flex items-center justify-between border-b border-border px-5 py-4">
-              <div className="flex items-center gap-2">
-                <Icon name={modal.icon} size={18} className="text-salis-blue" />
-                <h2 className="text-base font-bold text-heading">{t(modal.title)}</h2>
-              </div>
-              <Icon name="X" size={16} className="cursor-pointer text-muted" />
-            </div>
-            <div className="flex flex-col gap-3 p-5">
-              {modal.fields.map(f => {
-                const fieldId = `ref-${modal.title.toLowerCase().replace(/\s+/g, '-')}-${f.toLowerCase().replace(/\s+/g, '-')}`
-                return (
-                  <div key={f} className="flex flex-col gap-1">
-                    <label htmlFor={fieldId} className="text-xs font-medium text-muted">{t(f)}</label>
-                    <Input id={fieldId} placeholder={`${t('Enter')} ${t(f).toLowerCase()}...`} inputSize="md" />
-                  </div>
-                )
-              })}
-            </div>
-            <div className="flex justify-end gap-2 border-t border-border px-5 py-3">
-              <Button variant="ghost" size="sm">{t('Cancel')}</Button>
-              <Button variant="primary" size="sm">{t('Save')}</Button>
-            </div>
-          </Card>
+        {samples.map(sample => (
+          <ModalSample
+            key={sample.title}
+            title={sample.title}
+            icon={sample.icon}
+            variant="crud"
+            preview={
+              <span className="flex flex-wrap gap-1.5">
+                {sample.fields.map(field => (
+                  <PatternLabel key={field} text={t(field)} />
+                ))}
+              </span>
+            }
+            footer={close => (
+              <>
+                <Button variant="ghost" size="sm" onClick={close}>{t('Cancel')}</Button>
+                <Button variant="primary" size="sm" onClick={close}>{t('Save')}</Button>
+              </>
+            )}
+          >
+            {sample.fields.map(field => {
+              const fieldId = `ref-${sample.title.toLowerCase().replace(/\s+/g, '-')}-${field.toLowerCase().replace(/\s+/g, '-')}`
+              return (
+                <div key={field} className="flex flex-col gap-1">
+                  <label htmlFor={fieldId} className="text-xs font-medium text-muted">{t(field)}</label>
+                  <Input id={fieldId} placeholder={`${t('Enter')} ${t(field).toLowerCase()}...`} inputSize="md" />
+                </div>
+              )
+            })}
+          </ModalSample>
         ))}
       </div>
     </div>
@@ -469,30 +479,45 @@ export function UIModalsCRUD() {
 // 21. UI.Modals.Lifecycle
 // ---------------------------------------------------------------------------
 export function UIModalsLifecycle() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const stages = [
     { label: 'Check-In', from: 'New', to: 'Checked In', icon: 'ClipboardCheck' },
     { label: 'Start Work', from: 'Approved', to: 'In Progress', icon: 'Play' },
     { label: 'Complete', from: 'In Progress', to: 'Completed', icon: 'CheckCircle' },
   ]
+  // The transition points the way the page reads.
+  const arrow = rtl ? 'ArrowLeft' : 'ArrowRight'
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('Lifecycle Modals Pattern')}>
       <PageHeader icon="RotateCcw" title="Modals: Lifecycle" subtitle="Status transitions and workflow stage dialogs" />
       <Section title="Stage Transition Cards">
         <div className="grid gap-4 sm:grid-cols-3">
-          {stages.map(s => (
-            <Card key={s.label} className="p-5 text-center">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-salis-gradient text-white">
-                <Icon name={s.icon} size={24} />
-              </span>
-              <h2 className="mt-3 text-sm font-bold text-heading">{t(s.label)}</h2>
-              <div className="mt-2 flex items-center justify-center gap-2 text-xs text-muted">
-                <Badge background="var(--tint-neutral)" color="var(--text-muted)">{t(s.from)}</Badge>
-                <Icon name="ArrowRight" size={12} />
-                <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t(s.to)}</Badge>
+          {stages.map(stage => (
+            <ModalSample
+              key={stage.label}
+              title={stage.label}
+              icon={stage.icon}
+              variant="lifecycle"
+              preview={
+                <span className="flex items-center gap-2 text-xs text-muted">
+                  <Badge background="var(--tint-neutral)" color="var(--text-muted)">{t(stage.from)}</Badge>
+                  <Icon name={arrow} size={12} />
+                  <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t(stage.to)}</Badge>
+                </span>
+              }
+              footer={close => (
+                <>
+                  <Button variant="ghost" size="sm" onClick={close}>{t('Cancel')}</Button>
+                  <Button variant="primary" size="sm" onClick={close}>{t('Confirm Transition')}</Button>
+                </>
+              )}
+            >
+              <div className="flex items-center justify-center gap-2 py-2 text-xs text-muted">
+                <Badge background="var(--tint-neutral)" color="var(--text-muted)">{t(stage.from)}</Badge>
+                <Icon name={arrow} size={12} />
+                <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t(stage.to)}</Badge>
               </div>
-              <Button variant="outline" size="sm" className="mt-3">{t('Confirm Transition')}</Button>
-            </Card>
+            </ModalSample>
           ))}
         </div>
       </Section>
@@ -506,23 +531,26 @@ export function UIModalsLifecycle() {
 export function UIModalsStatus() {
   const { t } = usePreferences()
   const statusModals = [
-    { title: 'Operation Successful', desc: 'The job card has been created.', icon: 'CheckCircle', color: 'var(--salis-blue)', bg: 'var(--tint-blue)' },
-    { title: 'Warning', desc: 'This action cannot be undone.', icon: 'AlertTriangle', color: 'var(--salis-orange-ink)', bg: 'var(--tint-orange)' },
-    { title: 'Session Expiring', desc: 'Your session will expire in 5 minutes.', icon: 'Clock', color: 'var(--text-muted)', bg: 'var(--tint-neutral)' },
+    { title: 'Operation Successful', desc: 'The job card has been created.', icon: 'CheckCircle', chip: 'blue' as const },
+    { title: 'Warning', desc: 'This action cannot be undone.', icon: 'AlertTriangle', chip: 'orange' as const },
+    { title: 'Session Expiring', desc: 'Your session will expire in 5 minutes.', icon: 'Clock', chip: 'neutral' as const },
   ]
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('Status Modals Pattern')}>
       <PageHeader icon="Info" title="Modals: Status" subtitle="Confirmation, success and warning dialog patterns" />
       <div className="grid gap-4 sm:grid-cols-3">
         {statusModals.map(m => (
-          <Card key={m.title} className="flex flex-col items-center p-6 text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full" style={{ background: m.bg }}>
-              <Icon name={m.icon} size={28} style={{ color: m.color }} />
-            </span>
-            <h2 className="mt-3 text-base font-bold text-heading">{t(m.title)}</h2>
-            <p className="mt-1 text-sm text-muted">{t(m.desc)}</p>
-            <Button variant="primary" size="sm" className="mt-4">{t('OK')}</Button>
-          </Card>
+          <ModalSample
+            key={m.title}
+            title={m.title}
+            description={m.desc}
+            icon={m.icon}
+            variant="status"
+            chip={m.chip}
+            footer={close => (
+              <Button variant="primary" size="sm" onClick={close}>{t('OK')}</Button>
+            )}
+          />
         ))}
       </div>
     </div>
@@ -545,19 +573,19 @@ export function UIModalsActions() {
       <Section title="Action Cards">
         <div className="grid gap-3 sm:grid-cols-3">
           {actions.map(a => (
-            <Card key={a.title} className="flex flex-col p-5">
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-salis-gradient text-white">
-                  <Icon name={a.icon} size={20} />
-                </span>
-                <h2 className="text-sm font-bold text-heading">{t(a.title)}</h2>
-              </div>
-              <p className="mt-2 flex-1 text-xs text-muted">{t(a.desc)}</p>
-              <div className="mt-4 flex justify-end gap-2">
-                <Button variant="ghost" size="sm">{t('Cancel')}</Button>
-                <Button variant="primary" size="sm">{t('Confirm')}</Button>
-              </div>
-            </Card>
+            <ModalSample
+              key={a.title}
+              title={a.title}
+              description={a.desc}
+              icon={a.icon}
+              variant="actions"
+              footer={close => (
+                <>
+                  <Button variant="ghost" size="sm" onClick={close}>{t('Cancel')}</Button>
+                  <Button variant="primary" size="sm" onClick={close}>{t('Confirm')}</Button>
+                </>
+              )}
+            />
           ))}
         </div>
       </Section>
@@ -570,36 +598,55 @@ export function UIModalsActions() {
 // ---------------------------------------------------------------------------
 export function UIModalsData() {
   const { t } = usePreferences()
+  const details: [string, string][] = [
+    ['Make', 'Toyota'], ['Model', 'Camry'], ['Year', '2024'],
+    ['License Plate', 'ABC 1234'], ['VIN', '1HGCG5655WA044216'], ['Color', 'Silver'],
+  ]
+  const warehouses = ['Main Warehouse', 'North Branch Store', 'Jeddah Parts Center']
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('Data Modals Pattern')}>
       <PageHeader icon="Database" title="Modals: Data" subtitle="Data preview, detail view and selection dialogs" />
       <Section title="Record Preview">
-        <Card className="max-w-md">
-          <div className="flex items-center justify-between border-b border-border px-5 py-4">
-            <h2 className="text-base font-bold text-heading">{t('Vehicle Details')}</h2>
-            <Icon name="X" size={16} className="cursor-pointer text-muted" />
-          </div>
-          <div className="flex flex-col gap-3 p-5">
-              {[
-                ['Make', 'Toyota'], ['Model', 'Camry'], ['Year', '2024'],
-                ['License Plate', 'ABC 1234'], ['VIN', '1HGCG5655WA044216'], ['Color', 'Silver'],
-              ].map(([label, value]) => (
-                <div key={label} className="flex items-center justify-between">
-                  <span className="text-xs text-muted">{t(label)}</span>
-                  <span className="text-sm font-medium text-heading">{t(value)}</span>
-                </div>
-              ))}
-          </div>
-        </Card>
+        <ModalSample
+          title="Vehicle Details"
+          icon="Car"
+          variant="data"
+          preview={
+            <span className="text-xs text-muted">{t('Make')}: {t('Toyota')} &middot; {t('Model')}: {t('Camry')}</span>
+          }
+          footer={close => (
+            <Button variant="ghost" size="sm" onClick={close}>{t('Close')}</Button>
+          )}
+        >
+          <dl className="flex flex-col gap-3">
+            {details.map(([label, value]) => (
+              <div key={label} className="flex items-center justify-between gap-3">
+                <dt className="text-xs text-muted">{t(label)}</dt>
+                <dd className="m-0 text-sm font-medium text-heading">{t(value)}</dd>
+              </div>
+            ))}
+          </dl>
+        </ModalSample>
       </Section>
       <Section title="Selection List">
-        <Card className="max-w-md">
-          <div className="border-b border-border px-4 py-3">
-            <Input placeholder={t('Search...')} icon={<Icon name="Search" size={16} className="text-muted" />} inputSize="sm" />
-          </div>
+        <ModalSample
+          title="Selection List"
+          icon="List"
+          variant="data"
+          preview={
+            <span className="text-xs text-muted">{t(warehouses[0])}</span>
+          }
+          footer={close => (
+            <>
+              <Button variant="ghost" size="sm" onClick={close}>{t('Cancel')}</Button>
+              <Button variant="primary" size="sm" onClick={close}>{t('Confirm')}</Button>
+            </>
+          )}
+        >
+          <Input placeholder={t('Search...')} icon={<Icon name="Search" size={16} className="text-muted" />} inputSize="sm" />
           <div className="flex flex-col divide-y divide-border">
-            {['Main Warehouse', 'North Branch Store', 'Jeddah Parts Center'].map((item, i) => (
-              <div key={item} className={`flex cursor-pointer items-center gap-3 px-4 py-3 ${i === 0 ? 'bg-salis-blue/[.05]' : 'hover:bg-inset'}`}>
+            {warehouses.map((item, i) => (
+              <div key={item} className={`flex cursor-pointer items-center gap-3 px-4 py-3 ${i === 0 ? 'bg-blue-tint' : 'hover:bg-row-hover'}`}>
                 <span className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${i === 0 ? 'border-salis-blue bg-salis-blue' : 'border-border'}`}>
                   {i === 0 && <Icon name="Check" size={12} className="text-white" />}
                 </span>
@@ -607,7 +654,7 @@ export function UIModalsData() {
               </div>
             ))}
           </div>
-        </Card>
+        </ModalSample>
       </Section>
     </div>
   )
@@ -621,41 +668,57 @@ export function UIModalsCapture() {
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('Capture Modals Pattern')}>
       <PageHeader icon="Camera" title="Modals: Capture" subtitle="Photo capture, signature and barcode scanning dialogs" />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Section title="Photo Capture">
-          <Card className="p-5">
-            <div className="flex aspect-video flex-col items-center justify-center rounded-xl bg-inset">
-              <Icon name="Camera" size={40} className="text-muted" />
-              <p className="mt-2 text-sm text-muted">{t('Camera preview area')}</p>
-            </div>
-            <div className="mt-4 flex justify-center gap-3">
-              <Button variant="outline" size="sm"><Icon name="RotateCcw" size={14} /> {t('Retake')}</Button>
-              <Button variant="primary" size="sm"><Icon name="Camera" size={14} /> {t('Capture')}</Button>
-            </div>
-          </Card>
-        </Section>
-        <Section title="Signature Pad">
-          <Card className="p-5">
-            <div className="flex aspect-video flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-card">
-              <Icon name="PenTool" size={32} className="text-muted" />
-              <p className="mt-2 text-sm text-muted">{t('Sign here')}</p>
-            </div>
-            <div className="mt-4 flex justify-between">
-              <Button variant="ghost" size="sm"><Icon name="Eraser" size={14} /> {t('Clear')}</Button>
-              <Button variant="primary" size="sm"><Icon name="Check" size={14} /> {t('Accept')}</Button>
-            </div>
-          </Card>
-        </Section>
-      </div>
-      <Section title="Barcode Scanner">
-        <Card className="mx-auto max-w-sm p-5 text-center">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <ModalSample
+          title="Photo Capture"
+          icon="Camera"
+          variant="capture"
+          preview={<span className="text-xs text-muted">{t('Camera preview area')}</span>}
+          footer={close => (
+            <>
+              <Button variant="ghost" size="sm" onClick={close}>{t('Retake')}</Button>
+              <Button variant="primary" size="sm" onClick={close}>{t('Capture')}</Button>
+            </>
+          )}
+        >
+          <div className="flex aspect-video flex-col items-center justify-center rounded-xl bg-inset">
+            <Icon name="Camera" size={40} className="text-muted" />
+            <p className="mt-2 text-sm text-muted">{t('Camera preview area')}</p>
+          </div>
+        </ModalSample>
+        <ModalSample
+          title="Signature Pad"
+          icon="PenTool"
+          variant="capture"
+          preview={<span className="text-xs text-muted">{t('Sign here')}</span>}
+          footer={close => (
+            <>
+              <Button variant="ghost" size="sm" onClick={close}>{t('Clear')}</Button>
+              <Button variant="primary" size="sm" onClick={close}>{t('Accept')}</Button>
+            </>
+          )}
+        >
+          <div className="flex aspect-video flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-card">
+            <Icon name="PenTool" size={32} className="text-muted" />
+            <p className="mt-2 text-sm text-muted">{t('Sign here')}</p>
+          </div>
+        </ModalSample>
+        <ModalSample
+          title="Barcode Scanner"
+          icon="ScanLine"
+          variant="capture"
+          preview={<span className="text-xs text-muted">{t('Position barcode in frame')}</span>}
+          footer={close => (
+            <Button variant="primary" size="sm" onClick={close}>{t('Confirm')}</Button>
+          )}
+        >
           <div className="flex aspect-square flex-col items-center justify-center rounded-xl bg-inset">
             <Icon name="ScanLine" size={48} className="text-salis-blue" />
             <p className="mt-2 text-sm text-muted">{t('Position barcode in frame')}</p>
           </div>
-          <p className="mt-3 text-xs text-muted">{t('Supports QR, Code128, EAN-13')}</p>
-        </Card>
-      </Section>
+          <p className="text-xs text-muted">{t('Supports QR, Code128, EAN-13')}</p>
+        </ModalSample>
+      </div>
     </div>
   )
 }
