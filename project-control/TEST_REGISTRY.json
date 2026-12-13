@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10",
+  "generatedAt": "2026-12-12",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 1111,
-    "cases": 10786,
+    "suites": 1112,
+    "cases": 10788,
     "byKind": {
       "INVENTORY_INTEGRITY": 448,
       "ACCESSIBILITY": 22,
       "E2E": 946,
       "FINANCIAL_INTEGRITY": 653,
       "SECURITY": 347,
-      "UNIT_OR_API": 7955,
+      "UNIT_OR_API": 7957,
       "CONTRACT": 397,
       "DATA_FIDELITY": 18
     }
@@ -35314,6 +35314,24 @@
       "caseCount": 11,
       "touches": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-FK-NO-CASCADE-TEST-TS",
+      "file": "server/tests/fk-no-cascade.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "RB-11: no foreign key cascades a delete"
+      ],
+      "cases": [
+        "has no ON DELETE CASCADE key in the public schema",
+        "refuses to hard-delete a user who still owns a sign-in device"
+      ],
+      "caseCount": 2,
+      "touches": [],
+      "touchesRoles": [
+        "advisor"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-FK-TENANT-REFERENCES-TEST-TS",

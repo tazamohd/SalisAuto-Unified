@@ -482,12 +482,11 @@ export const impersonationSessions = pgTable(
  *  the safe direction for this feature to fail in — an alert too many, never
  *  one too few.
  *
- *  The `user_id` foreign key cascades, which is the one departure from the
- *  RESTRICT rule 0077 settled; `drizzle/0103` says why at length. In short: a
- *  digest and a browser-family label mean nothing once the account they belong
- *  to is gone, the event is already in the append-only audit log, and RESTRICT
- *  would make every hard delete of a `users` row fail the moment that user had
- *  ever signed in. */
+ *  The `user_id` foreign key is ON DELETE RESTRICT, the rule 0077 settled
+ *  (`drizzle/0183`, release gate RB-11; 0111 created it as cascade). Users are
+ *  soft-deleted, and `POST /auth/delete-account` deletes these rows explicitly
+ *  before anonymising the account, so a hard delete of a `users` row must
+ *  remove the user's devices first. */
 export const userLoginDevices = pgTable(
   'user_login_devices',
   {
@@ -1999,7 +1998,7 @@ export const invoiceSummaryRollup = pgTable(
   {
     orgId: varchar('org_id', { length: ULID_LENGTH })
       .notNull()
-      .references(() => organizations.id, { onDelete: 'cascade' }),
+      .references(() => organizations.id, { onDelete: 'restrict' }),
     branchId: varchar('branch_id', { length: ULID_LENGTH }),
     status: varchar('status', { length: 20 }).notNull(),
     invoiceCount: bigint('invoice_count', { mode: 'number' }).notNull().default(0),
