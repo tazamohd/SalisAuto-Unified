@@ -1969,4 +1969,9 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Cylinders": "الأسطوانات",
   "Transmission": "ناقل الحركة",
   "Built in": "بلد الصنع",
+
+  // ── Restored from main: this branch's screens still ask for these ──
+  "Edit Job Card": "تعديل بطاقة العمل",
+  "Reset to default": "إعادة تعيين إلى الافتراضي",
+  "The grant was not saved.": "لم يتم حفظ التخويل.",
 }
