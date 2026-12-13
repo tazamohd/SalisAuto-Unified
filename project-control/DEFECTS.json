@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-25",
+  "updatedAt": "2026-12-13",
   "policy": {
     "ratifiedAt": "2026-09-25",
     "ratifiedBy": "repository owner (instruction of 2026-09-25 to adopt standard practice for the release-gate severity mapping)",
@@ -225,6 +225,30 @@
       "closedAt": "2026-11-20",
       "closedBy": "verified already fixed at origin/main ffcf7e09db; no code change",
       "resolution": "Verified fixed on main rather than re-fixed: the committed journal is monotonic (every when strictly increases through the tip; new 0162/0163 entries were assigned tip+1000 timestamps), scripts/check-migrations.mjs fails CI on any non-monotonic journal (lines 66-78), and scripts/migration-journal.ts reconcileJournalTimestamps() — run by migrate.ts before every migrate() — repairs the recorded rows on live databases so a previously skipped migration applies. npm run check-migrations passes on this branch with the two new migrations appended."
+    },
+    {
+      "id": "DEF-095",
+      "severity": "P2",
+      "status": "closed",
+      "opened": "2026-12-01",
+      "title": "react-router 7.18.4, a direct production dependency of app, carried two high advisories - GHSA-2rq8-3rm6-2w8f (unauthenticated denial of service via unbounded route-manifest path expansion during SSR document rendering) and GHSA-qhgm-jj2j-75wj (prototype pollution via the vendored turbo-stream deserializer) - both fixed in 7.18.5",
+      "evidence": "Filed retrospectively 2026-12-13 against RB-09's own run (project-control/RELEASE_GATES.json, generatedAt 2026-12-01T15:19:43Z, committed at d91d8e275), which names the first of these as one of two blocking advisories and fails on the rule \"any critical advisory anywhere, or any high advisory that reaches a production dependency\". The advisory was never filed in this ledger when the gate first failed on it; this entry records it. Advisory ranges confirmed 2026-12-13 against registry.npmjs.org's advisory bulk endpoint for react-router 7.18.4: both GHSA-2rq8-3rm6-2w8f and GHSA-qhgm-jj2j-75wj cover >=7.0.0 <7.18.5. Exposure read on this tree 2026-12-13: app is a client-rendered SPA - app/src/App.tsx:2 imports BrowserRouter and nothing else from react-router; there is no SSR entry anywhere under app/ (no @react-router/node, no createStaticHandler, createStaticRouter or StaticRouterProvider, no renderToString or renderToPipeableStream), and app's build script is \"tsc -b && vite build\" with no server-render step. Both advisories sit on code paths this tree does not execute: the manifest expansion runs during SSR document rendering, and the turbo-stream deserializer runs in react-router's data-router fetch decode, which a BrowserRouter carrying no data APIs never reaches. Graded P2 rather than P1 on that basis - the dependency was vulnerable, the running application was not, and there was no bypass to contain. A note on the figures the gate quotes: npm audit counts affected packages by top severity, not advisories, so app's \"1 critical, 2 high\" is three packages, while react-router alone carried two advisories and cross-spawn (DEF-096) carried three.",
+      "closeWhen": "app declares react-router >= 7.18.5 and node tools/ci/npm-audit.mjs app reports nothing for react-router at high or above.",
+      "closedAt": "2026-12-05",
+      "closedBy": "c78ec796a (PR #357, 2026-12-05T01:01:06Z)",
+      "resolution": "react-router ^7.18.4 -> ^7.18.5 in app/package.json, lockfile 7.18.4 -> 7.18.5. Verified on this branch at 1144d5b0 on 2026-12-13: node tools/ci/npm-audit.mjs app prints \"npm audit in app/ - 0 critical, 0 high, 0 moderate, 0 low\" and exits 0, and npm audit --json for app reports metadata.vulnerabilities.total 0 over 429 resolved dependencies. RB-09 itself still reads FAIL because RELEASE_GATES.json has not been regenerated since 2026-12-01; the gate record is stale, not unexplained - see also DEF-096 and the 9298c578c follow-up that cleared the remaining app moderates and the server high chain."
+    },
+    {
+      "id": "DEF-096",
+      "severity": "P3",
+      "status": "closed",
+      "opened": "2026-12-01",
+      "title": "cross-spawn 7.0.6, reached through app's @capacitor/cli -> @ionic/utils-subprocess chain, carried GHSA-ghv9-86vm-4v8m (critical: command injection on Windows when spawning batch files) and two further Windows injection highs, all fixed by 7.1.2",
+      "evidence": "Filed retrospectively 2026-12-13 against RB-09's 2026-12-01 run (project-control/RELEASE_GATES.json), which names this as the second blocking advisory and labels it \"dev-only\"; the failing rule is \"any critical advisory anywhere\", so that label did not change the outcome. Chain read from app/package-lock.json 2026-12-13: root \"dependencies\" -> @capacitor/cli 8.6.3 -> @ionic/utils-subprocess ^3.0.1 -> cross-spawn ^7.0.3. Two corrections to the gate's framing, both checked here. (1) @capacitor/cli is declared in app/package.json \"dependencies\", not \"devDependencies\": \"dev-only\" is a judgement about what a build CLI does, not what the manifest says, so the next advisory on that chain will be counted against a production declaration and will fail RB-09 at high, not only at critical. Moving it to devDependencies is a separate decision and is not taken here. (2) The full set carried by 7.0.6 is three advisories, not one - GHSA-ghv9-86vm-4v8m (critical, >=7.0.0 <7.1.0), GHSA-m6qr-m48x-3xhh (high, >=7.0.4 <7.1.0) and GHSA-w3gc-668g-rf8f (high, >=7.0.0 <7.1.1) - per registry.npmjs.org's advisory bulk endpoint queried 2026-12-13. Exposure: all three require Windows and an attacker-chosen command or argument. The only caller in this tree is the Capacitor CLI, run by hand or in CI against this repository's own committed configuration; cross-spawn is not in the browser bundle and is absent from the server workspace. Graded P3 on that basis, notwithstanding the critical label the advisory carries in the abstract.",
+      "closeWhen": "The app tree resolves cross-spawn >= 7.1.1 and node tools/ci/npm-audit.mjs app reports nothing for it at high or above.",
+      "closedAt": "2026-12-05",
+      "closedBy": "c78ec796a (PR #357, 2026-12-05T01:01:06Z)",
+      "resolution": "cross-spawn 7.0.6 -> 7.1.2 in app/package-lock.json. The bump is within the existing ^7.0.3 range and came from re-resolving the lockfile for the react-router bump and the \"tar\": \"8.0.2\" override the same commit added to app/package.json; no manifest declares cross-spawn directly. Verified on this branch at 1144d5b0 on 2026-12-13: the lockfile records cross-spawn 7.1.2, above the highest vulnerable ceiling (<7.1.1), and node tools/ci/npm-audit.mjs app exits 0 with nothing at any severity. Not verified by install: this checkout has no app/node_modules, so the check is against the lockfile, which is what npm audit itself reads."
     }
   ]
 }

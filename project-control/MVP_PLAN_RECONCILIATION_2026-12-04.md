@@ -1,6 +1,7 @@
 # MVP Plan Reconciliation — observed repository state vs. the execution plan
 
-Produced: 2026-12-04 · Addendum: 2026-12-13 (§8) · Days 2–3: 2026-12-13 (§9)
+Produced: 2026-12-04 · Addendum: 2026-12-13 (§8) · Days 2–3: 2026-12-13 (§9) · RB-09 graded:
+2026-12-13 (§10)
 Method: direct inspection of `tazamohd/SalisAuto-Unified` at `4bb8871` (shallow clone), its
 `project-control/` ledgers, the GitHub pull-request and Actions APIs.
 Scope: Phase 1 (Discovery), Day 1 only — repository and deployment baseline. Days 2–3 of the plan
@@ -177,6 +178,10 @@ runner rewrite the record.
 > entries, no P0 or P1. Two amendments — DEF-091's symptom is resolved while its entry stays
 > open, and RB-09's `react-router` / `cross-spawn` advisories are filed nowhere in the ledger
 > despite DEF-093's precedent for filing them.
+>
+> **Both are now filed and graded — see §10.** DEF-095 (P2) and DEF-096 (P3), both closed against
+> the commit that fixed them; the ledger's `updatedAt` is 2026-12-13. The count above is now 3
+> open of 20.
 
 3 open of 18 total. No P0 or P1 open — consistent with RB-01 and RB-02 passing.
 
@@ -548,7 +553,9 @@ Nov 21 version correctly at `4bb8871` and is wrong now.
   portal and Kiosk is fixed. `BLK-013`'s subject is gone; the blocker entry should be closed or
   re-scoped.
 - **RB-11 remains FAIL**, for the reason established above.
-- **RB-09 is a new FAIL** — "No critical security vulnerability". `npm audit` reports
+- **RB-09 is a new FAIL** — "No critical security vulnerability" — but see §10: both advisories
+  below were fixed on 2026-12-05/06 and the gate record has not been regenerated since 2026-12-01,
+  so the FAIL is stale. `npm audit` reports
   `app/react-router` **high, reaching a production dependency** (unauthenticated denial of service
   via unbounded route-manifest path expansion during SSR), and `app/cross-spawn` **critical but
   dev-only**. The failing rule is any critical anywhere, or any high that reaches production.
@@ -561,7 +568,8 @@ Two things about RB-09 deserve attention beyond the gate status:
 - **#355 was the pull request that would have fixed this** ("fix(deps): patch the critical and
   high advisories in app") and it was closed without merging. Unlike the lockfile and app-test
   work in §8.1, this one does **not** appear to have landed another way, since the advisories are
-  still reported.
+  still reported. **Corrected in §10.2: it did land another way, in `c78ec796a` (#357) and
+  `9298c578c`. "Still reported" was read off the stale gate record, not off a run of the audit.**
 
 #### What this section does not establish
 
@@ -593,7 +601,7 @@ changed verdict. An unchanged ledger here is an un-updated one, not a stable one
 - **DEF-092 and DEF-013 — unchanged.** DEF-092's state cannot be verified from a session at all:
   the secrets are write-only. It remains the Sprint-0 blocker §3 named.
 
-#### The gap: RB-09's advisories are not in the ledger
+#### The gap: RB-09's advisories are not in the ledger — CLOSED, see §10
 
 Neither `react-router` nor `cross-spawn` appears anywhere in `DEFECTS.json` — not open, not
 closed. Yet RB-09 fails on them (§8.8), and filing dependency advisories here is established
@@ -828,8 +836,140 @@ graded defect, a blocker, or a note on the entity — is the owner's call, not t
   The 93 GENERATED ones are more trustworthy; the 102 EXPLICIT ones were not checked against the
   test tree.
 - **The severity of the `message_deliveries` risk.** Recorded as ungraded, deliberately, for the
-  same reason as the RB-09 advisories in §8.9.
+  same reason as the RB-09 advisories in §8.9. (Those have since been graded — §10 — on evidence
+  about reachability. `message_deliveries` still has none: it is a structural risk with no
+  observed defect, so it stays ungraded here.)
 - **Whether the 126 orphan reference columns are dead columns or broken links.** Not one was traced
   to its intended target.
 - **Anything about the 15 unmapped golden-path specs beyond their existence.** Whether they pass,
   and in which lane, was not examined here; §8.2 and §8.3 cover what is known about the lanes.
+
+---
+
+## 10. RB-09 graded (2026-12-13)
+
+Written in answer to "grade the RB-09 advisories so the ledger and the gate agree." Nothing above
+this line has been edited except the pointers added to §3, §8.8, §8.9 and §9.6, which this section
+corrects. The record above stands as it was written.
+
+The grading was done. It also found that the thing being graded had already been fixed, which
+changes what "so the ledger and the gate agree" means: the ledger was short, and the gate is stale.
+
+### 10.1 The measurement, first
+
+`node tools/ci/npm-audit.mjs <workspace>` run in this checkout at `1144d5b0` on 2026-12-13, which
+is the gate's own checker (`RELEASE_GATES.json` records RB-09 as `"checkedBy": "npm-audit"`):
+
+| Workspace | critical | high | moderate | low | gate exit |
+|---|---:|---:|---:|---:|---|
+| `app` | 0 | 0 | 0 | 0 | 0 |
+| `server` | 0 | 0 | 4 | 0 | 0 |
+| `packages/contract` | 0 | 0 | 0 | 0 | 0 |
+
+Against the figures RB-09's own evidence quotes from its 2026-12-01 run — app 1 critical / 2 high /
+5 moderate, server 0 / 1 high / 8 moderate / 1 low. Nothing is left at high or above in any
+workspace. `npm audit --json` for `app` independently reports `metadata.vulnerabilities.total` 0
+over 429 resolved dependencies, so the clean result is a real audit and not a degraded one.
+
+### 10.2 RB-09's FAIL is stale, not ungraded
+
+| When | What |
+|---|---|
+| 2026-12-01T15:19:43Z | The gate run that produced the record now in `RELEASE_GATES.json`. |
+| 2026-12-05T01:01:06Z | `c78ec796a` (PR #357) — `react-router` `^7.18.4` → `^7.18.5`, plus a `"tar": "8.0.2"` override; `cross-spawn` re-resolves `7.0.6` → `7.1.2` inside its existing `^7.0.3` range. **Both blocking advisories clear here.** |
+| 2026-12-05T22:51:14Z | `d91d8e275` commits `RELEASE_GATES.json` — still carrying the 12-01 run. Stale on arrival, by 22 hours. |
+| 2026-12-06T02:34:48Z | `9298c578c` clears the residue: app's two moderates (`glob` 13→14.0.7, `minimatch` 10.2.6→11.0.10, `rimraf` 6.1.4 under `@capacitor/cli`) and the server's high chain (`fastify` 5.12.8 header-validation bypass, `fast-uri` 4.2.4/3.1.9, `nodemailer` 10.6.3 addressparser recipient smuggling, and the `vitest` chain rebuilt so a nested `vite` 8.2.2 dedupes away). Lockfiles only; both `package.json` files untouched. |
+| 2026-12-13 | This branch carries all of it, via the `2df1b5bb` merge of `origin/main`. |
+
+**This corrects §8.8.** That section said #355 ("fix(deps): patch the critical and high advisories
+in app") was closed unmerged and, unlike the §8.1 lockfile work, "does **not** appear to have
+landed another way, since the advisories are still reported." It did land another way — twice, in
+`c78ec796a` and `9298c578c`. The §8.1 pattern (a closed-unmerged PR whose substance arrives by
+another route) holds here too. The inference was drawn from the gate record rather than from a run
+of the audit, which is precisely the mistake the gate record invites.
+
+### 10.3 The grades
+
+Both are filed in `DEFECTS.json` (`updatedAt` 2026-12-13), opened at the gate's discovery date and
+closed against the commit that fixed them, on DEF-093's precedent:
+
+- **DEF-095 — `react-router` 7.18.4, graded P2, closed.** Two high advisories, not one:
+  `GHSA-2rq8-3rm6-2w8f` (unauthenticated DoS via unbounded route-manifest path expansion during SSR
+  document rendering — the one the gate names) and `GHSA-qhgm-jj2j-75wj` (prototype pollution via
+  the vendored turbo-stream deserializer). Both cover `>=7.0.0 <7.18.5`.
+- **DEF-096 — `cross-spawn` 7.0.6, graded P3, closed.** Three advisories, not one:
+  `GHSA-ghv9-86vm-4v8m` (critical, `<7.1.0`, command injection on Windows when spawning batch
+  files), `GHSA-m6qr-m48x-3xhh` (high, `>=7.0.4 <7.1.0`) and `GHSA-w3gc-668g-rf8f` (high,
+  `<7.1.1`). Reached through root `dependencies` → `@capacitor/cli` 8.6.3 →
+  `@ionic/utils-subprocess` `^3.0.1` → `cross-spawn` `^7.0.3`. All three need Windows and an
+  attacker-chosen command or argument; the only caller is the Capacitor CLI, run against this
+  repository's own committed configuration.
+
+Advisory identifiers and ranges were read from `registry.npmjs.org`'s advisory bulk endpoint on
+2026-12-13, queried for the exact pre-fix versions.
+
+**§8.9's open question is answered.** It left "whether the `react-router` denial of service is
+exploitable in this deployment, or merely present in the tree" to "someone who knows how SSR
+document rendering is exposed here." It is not exposed at all. `app/src/App.tsx:2` imports
+`BrowserRouter` and nothing else from `react-router`; there is no SSR entry anywhere under `app/`
+— no `@react-router/node`, no `createStaticHandler`, `createStaticRouter` or
+`StaticRouterProvider`, no `renderToString` or `renderToPipeableStream` — and the build script is
+`tsc -b && vite build` with no server-render step. Both of DEF-095's advisories sit on code paths
+this tree does not execute. That is the whole basis for P2 over P1: the dependency was vulnerable,
+the running application was not, and there was no bypass to contain.
+
+**And §8.9 was wrong that the grading is the owner's call.** `DEFECTS.json`'s own policy says
+`"DEFECTS.json": "Graded directly on the P0–P3 scale above when each defect is recorded."` The
+ratification requirement in `SEVERITY_MAPPING.json` governs `FINDINGS.json` and `BLOCKERS.json`,
+whose vocabulary has to be *mapped* to P0/P1; this ledger grades at recording time, by whoever
+records. §8.9 read the one requirement onto the other ledger.
+
+### 10.4 Three corrections to how the gate states its own evidence
+
+1. **The figures count packages, not advisories.** `npm audit` reports affected packages by top
+   severity, so app's "1 critical, 2 high" is three packages — while `react-router` alone carried
+   two advisories and `cross-spawn` three. Six advisories, reported as three numbers.
+2. **"dev-only" is a judgement, not the manifest.** RB-09 labels `cross-spawn` "critical but
+   dev-only". `@capacitor/cli` is declared in `app/package.json` **`dependencies`**, not
+   `devDependencies`. The label is right about what a build CLI does and wrong about what the
+   file says, and the difference matters: the next advisory on that chain will be counted against
+   a production declaration, so it will fail RB-09 at **high**, not only at critical. Whether
+   `@capacitor/cli` should move is a separate decision and is not taken here.
+3. **The partial-scan note still stands.** §8.8's second point — that CI audits `app/` only, so the
+   server's advisories are gated nowhere — is unaffected by any of this. The server is clean today
+   because `9298c578c` cleaned it by hand, not because anything watches it.
+
+### 10.5 What is left under the gate's threshold
+
+- **Four moderates in `server`**, all one dev-only chain: `esbuild <=0.24.2`
+  (`GHSA-67mh-4wv8-2f99`, dev-server request/response disclosure) reached through
+  `drizzle-kit` → `@esbuild-kit/esm-loader` → `@esbuild-kit/core-utils`. `9298c578c` states the
+  only fix is a breaking downgrade to `drizzle-kit` 0.18.1 and records that it was deliberately not
+  taken. Below the gate's threshold, so not filed as a defect — the ledger's policy is for "something
+  wrong with what exists", and a dev-tooling moderate with no non-breaking fix is a disposition, not
+  a defect.
+- **Three allowlist entries the audit itself now reports as removable** — `launch-editor`
+  (`GHSA-587h-7wmj-h5pm`), `undici` (`GHSA-xjj6-f33q-929c`) and `picomatch`
+  (`GHSA-fc5q-39xc-vjpf`). Every run of `npm-audit.mjs` now prints `is allowed but npm audit no
+  longer reports it at high or above — the entry can go` for each. The `picomatch` entry expires
+  2026-12-31 regardless.
+
+### 10.6 What this section does not establish
+
+- **RB-09 still reads FAIL.** Grading an advisory does not regenerate a gate. Regenerating
+  `RELEASE_GATES.json` was not attempted: the full run includes the suite behind RB-11's
+  2212-second evidence and needs PostgreSQL. Until someone regenerates it, the record will keep
+  reporting two advisories that no longer exist — and `certifiable` will keep reading `false` for
+  a reason that is half stale.
+- **Nothing about application-code vulnerabilities.** RB-09's own scope note still holds: no SAST
+  and no penetration test has been run against this tree, and the gate decides dependency
+  advisories only.
+- **The server's four moderates were not exposure-read.** What is said about them above is what
+  `9298c578c`'s message says, not an independent reading of the `esbuild` dev-server surface.
+- **Whether an owner would grade DEF-095 the same way.** P2 rests on the SSR exposure read in
+  §10.3. An owner who weighs the advisory's own "high, production dependency" label above
+  reachability would grade it P1 — which blocks release. The reasoning is recorded in the entry so
+  that it can be overturned on its merits rather than re-derived.
+- **Whether `cross-spawn` is absent from an installed tree.** This checkout has no
+  `app/node_modules`; both the audit and the chain read above are against the lockfile, which is
+  what `npm audit` itself reads.
