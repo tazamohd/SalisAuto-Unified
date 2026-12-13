@@ -80,7 +80,11 @@ inventory, Tablet sweep, Route/behaviour/brand checks, Live API end-to-end, DAST
 evidence jobs are precisely the ones not running.** Turning the four red jobs green is what
 unlocks regeneration of the gate record — that is the critical path, not a parallel chore.
 
-### 2.3 The finance pull requests are already resolved — plan section 14 is STALE
+### 2.3 The finance pull requests are already resolved — plan section 14 is STALE; question CORRECTED
+
+> **Answered 2026-12-13 — see §8.7.** The open question below is closed: F1-01 → F1-05 landed
+> via #243 (merged 2026-11-12), which carries F1-01 through F1-09. The P0 finance floor is
+> known, and it is higher than this section assumes.
 
 The plan lists #254, #276 and #277 as pending review with "Unknown" merge readiness. Observed:
 
@@ -401,3 +405,66 @@ Gating items that are owner actions rather than developer work are now three:
   skip was observed; its cause was not traced.
 - Anything about Days 2–3 of the plan, which remain uncovered. §7 stands in full.
 - RB-11's FAIL driver, still unread. §7's note stands.
+- §8.6 was written before §8.7; that section carries its own limits.
+
+### 8.7 §2.3's open question, answered: F1-01 → F1-05 landed via #243 — VERIFIED
+
+§2.3 left one named task: *"#254 was closed without merging — did F1-01 → F1-05 land another way,
+or is the accounting core still absent?"*
+
+**It landed, and it goes further than #254 claimed.** The carrier is PR **#243**, "finance:
+Odoo-style accounting build, Phase 1 (F1-01 … F1-09)", merged **2026-11-12T13:49:19Z** — roughly
+ten hours after #254 was closed at 03:36 the same day. #254 (`claude/finance-f1-05-impl`) was the
+narrower sibling branch and was closed because #243 superseded it. #243's own body records the
+same relationship to an earlier attempt: *"F1-01 replaces #248 in every file both touched."*
+
+Traced from the files #254 named rather than from pull-request prose:
+`server/src/accounting/accounts.ts` carries `2fc12e1` ("finance(F1-05): partners and payment
+terms") and `bff2417` ("renumber finance migrations 014…"), and every one of those commits
+resolves to #243 (323 files, +368,690 / −21,959, 38 commits).
+
+| Package | Scope | Commit |
+|---|---|---|
+| F1-01 | Chart of accounts model and groups | `13e2605` |
+| F1-02 | Saudi garage template + seed at sign-up | `4214ac3` |
+| F1-03 | Journals, default accounts and gapless sequences | — |
+| F1-04 | Moves and items | `3682ec1` |
+| F1-05 | Partners and payment terms | `2fc12e1` |
+| F1-06 | Taxes and invoices as moves | `13c1ce2` |
+| F1-07 | Payments, matching, cash/bank journals, on-account | — |
+| F1-08 | Import from Odoo: chart, partners, external IDs | `5e71…` |
+| F1-09 | UX shell, roles, core reports, cleanup | — |
+
+F1-02 is in #243 but was absent from #254's own package list, so the narrower pull request had a
+gap the broader one closed.
+
+Present on `main` at `1cf8884`, checked rather than assumed:
+
+- All nine files #254 named exist, including `accounting/{accounts,journal-sequences,posting}.ts`,
+  `{coa,journal,partner}-writers.ts` and the `sa-garage` / `seed-finance-setup` templates.
+- The migrations shipped renumbered. #254 planned 0146–0149; `0146` and `0148` were taken by other
+  work, so they landed as `0147_coa_odoo_fields` (F1-01), `0149_journals_settings_sequences`
+  (F1-03), `0150_moves_and_items` (F1-04), `0151_partners_payment_terms` (F1-05) and
+  `0152_taxes` (F1-06).
+- The route is imported **and called** — `server/src/app.ts:44` and `server/src/app.ts:1133`. An
+  unused import is the usual signature of half-landed work, so the call site was checked.
+- Tests exist and run: `server/tests/coverage-accounting.test.ts`,
+  `accounting-integration-boundary.test.ts`, `accounting-settings.test.ts`, with
+  `Server / Unit Tests` green at the current head.
+- `ENTITY_REGISTRY.json` documents the entities against their migrations, including the F1-04
+  residual twins (`drizzle/0150`) and F1-06 `account.tax` (`drizzle/0152`).
+
+**What this changes in the plan.** Section 14 is not merely stale about #254; it understates what
+exists. The P0 "Accounting and Finance" scope was drawn as though the accounting core were open
+work. A month ago the project shipped through F1-09 — taxes, payment matching, Odoo import, and a
+reporting shell. That is scope to **verify, and possibly trim**, not scope to build. §2.3's
+closing sentence — "an unknown floor, not a known one" — is resolved: the floor is F1-09.
+
+**What this does not establish.** Files, wiring and unit tests are not verified working behaviour.
+Per §8.2 there is no end-to-end proof of any accounting flow against PostgreSQL: the live lane's
+named requirements are customer persistence and role scope, not journal posting or gapless
+sequencing. "The accounting core landed" is established here. "The accounting core works" is not,
+and should not be recorded as PASS anywhere on the strength of this section.
+
+Two figures elsewhere in this document are now also aged and were not re-read: §4's capability
+counts (`STATUS.json`, 2026-11-30) and §3's defect ledger.
