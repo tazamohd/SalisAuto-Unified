@@ -3,21 +3,22 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes, useLocation } from 'react-router'
 import { RoleSelection } from '@/screens/auth/RoleSelection'
-import { OrganizationSelection } from '@/screens/auth/OrganizationSelection'
 import { ROLES, destinationFor, roleMeta } from '@/data/rbac'
 import { arabic, renderWithProviders } from './helpers/render'
 
-/** The two screens that used to be pickers.
+/** The screen that used to be a picker.
  *
  *  `RoleSelection` shows the role the session carries and says who sets it —
  *  roles are assigned by an administrator, never chosen at sign-up, so there
  *  is nothing here a reader could pick and nothing a picker could honestly
- *  submit. `OrganizationSelection` has no organization directory to pick from
- *  in this deployment at all, so it says that and offers no Continue.
+ *  submit.
  *
- *  Both are proved as they are: the role shown comes from the session's own
+ *  It is proved as it is: the role shown comes from the session's own
  *  authorization model, and the destination after Continue is the same answer
- *  sign-in gives (`destinationFor`). Neither screen invents a list to fill. */
+ *  sign-in gives (`destinationFor`). The screen invents no list to fill.
+ *
+ *  `OrganizationSelection` moved to `tests/auth-organization-selection.test.tsx`
+ *  when it gained its live read of the session's organization. */
 
 /** Where the reader landed, by path. */
 function Landing() {
@@ -109,44 +110,5 @@ describe('RoleSelection — the role the session holds', () => {
         )
       )
     ).toBeInTheDocument()
-  })
-})
-
-describe('OrganizationSelection — no organization directory to pick from', () => {
-  it('says so instead of showing an invented list', () => {
-    const { container } = renderWithProviders(<OrganizationSelection />, {
-      route: '/organization-selection',
-    })
-    expect(screen.getByRole('heading', { level: 1, name: 'Organization Selection' })).toBeInTheDocument()
-    expect(screen.getByTestId('state-empty')).toHaveTextContent(
-      'Organization selection has no data source yet'
-    )
-    expect(screen.getByTestId('state-empty')).toHaveTextContent(
-      'This deployment has no organization directory to select from. Nothing is shown here rather than invented organizations.'
-    )
-    /* No organization to choose: no picker, no invented rows. */
-    expect(screen.queryByRole('radio')).toBeNull()
-    expect(screen.queryByRole('option')).toBeNull()
-    expect(container.querySelectorAll('input, select')).toHaveLength(0)
-    expect(container.querySelectorAll('li')).toHaveLength(0)
-  })
-
-  it('keeps Continue disabled, because there is nothing to continue with', () => {
-    renderWithProviders(<OrganizationSelection />, { route: '/organization-selection' })
-    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
-  })
-
-  it('says the same in Arabic', () => {
-    renderWithProviders(<OrganizationSelection />, {
-      route: '/organization-selection',
-      language: 'ar',
-    })
-    expect(
-      screen.getByRole('heading', { level: 1, name: arabic('Organization Selection') })
-    ).toBeInTheDocument()
-    expect(screen.getByTestId('state-empty')).toHaveTextContent(
-      arabic('Organization selection has no data source yet')
-    )
-    expect(screen.getByRole('button', { name: arabic('Continue') })).toBeDisabled()
   })
 })

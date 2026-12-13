@@ -249,11 +249,12 @@ export function CustomerPortalBooking() {
                     )}
                   >
                     <span className="min-w-0 flex-1">
-                      {/* Through t() like every other make in the app: the demo
-                          fleet has Arabic names, and a make a customer typed
-                          has no key, so it renders exactly as entered. */}
+                      {/* The car's own label, as data: a make a customer
+                          typed has no key, and the dictionary was renaming
+                          typed names it happened to match (the garage screen
+                          took the same fix). */}
                       <span className="block truncate text-[13px] font-semibold">
-                        {t(vehicle.make)}
+                        {vehicle.make}
                       </span>
                       <span className="block font-mono text-xs opacity-70" dir="ltr">
                         {vehicle.plate}
