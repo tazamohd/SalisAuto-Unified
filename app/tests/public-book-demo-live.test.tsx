@@ -62,6 +62,7 @@ async function fillValid(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(DATE), '2026-12-01')
   await user.selectOptions(screen.getByRole('combobox'), 'Morning')
   await user.type(screen.getByLabelText(MESSAGE), `I would like a demo. ${MARKER}`)
+  await user.click(screen.getByRole('checkbox', { name: /agree to be contacted/i }))
 }
 
 const fetchMock = vi.fn()
@@ -100,6 +101,9 @@ describe('book a demo — live endpoint', () => {
       email: 'ahmed@example.sa',
       company: `Al-Rashid ${MARKER}`,
       source: 'Website — Book a Demo',
+      // The agreement to be contacted travels with the lead: the server
+      // refuses a submission that arrives without it.
+      consent: true,
     })
     /* The date and the time slot are folded into the message, because the
      * lead contract does not model them as fields. */
@@ -108,6 +112,26 @@ describe('book a demo — live endpoint', () => {
     expect(body.message).toContain(MARKER)
     // The form clears only after a real acceptance.
     expect(screen.getByLabelText(NAME)).toHaveValue('')
+  })
+
+  it('sends nothing when the visitor never gave consent', async () => {
+    fetchMock.mockImplementation(
+      async () => new Response(JSON.stringify({ status: 'accepted' }), { status: 202 }),
+    )
+    const user = userEvent.setup()
+    renderDemo()
+    await user.type(screen.getByLabelText(NAME), `Ahmed ${MARKER}`)
+    await user.type(screen.getByLabelText(EMAIL), 'ahmed@example.sa')
+    await user.type(screen.getByLabelText(COMPANY), `Al-Rashid ${MARKER}`)
+    await user.type(screen.getByLabelText(DATE), '2026-12-01')
+    await user.selectOptions(screen.getByRole('combobox'), 'Morning')
+    await user.click(screen.getByRole('button', { name: 'Book Demo' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Please confirm you agree to be contacted about this request.',
+    )
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
   it('spends no request on a form that is not valid yet', async () => {

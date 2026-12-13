@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12",
+  "generatedAt": "2026-12-13",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,14 +9,14 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 1561,
-    "generated": 758,
-    "explicit": 803,
+    "endpoints": 1566,
+    "generated": 757,
+    "explicit": 809,
     "unauthenticated": 35,
-    "withPermissionGuard": 1463,
+    "withPermissionGuard": 1468,
     "withOtherNamedGuard": 21,
     "idempotent": 20,
-    "withTests": 1366
+    "withTests": 1371
   },
   "collections": [
     {
@@ -845,7 +845,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ]
     },
     {
@@ -3367,7 +3368,8 @@
         "createdAt"
       ],
       "filterable": [
-        "role"
+        "role",
+        "jobCardId"
       ],
       "codeColumn": null,
       "defaultSort": {
@@ -3395,7 +3397,8 @@
       ],
       "filterable": [
         "severity",
-        "system"
+        "system",
+        "jobCardId"
       ],
       "codeColumn": null,
       "defaultSort": {
@@ -3421,7 +3424,8 @@
         "createdAt"
       ],
       "filterable": [
-        "stock"
+        "stock",
+        "jobCardId"
       ],
       "codeColumn": null,
       "defaultSort": {
@@ -3445,7 +3449,9 @@
       "sortable": [
         "createdAt"
       ],
-      "filterable": [],
+      "filterable": [
+        "jobCardId"
+      ],
       "codeColumn": null,
       "defaultSort": {
         "column": "createdAt",
@@ -3469,7 +3475,8 @@
         "createdAt"
       ],
       "filterable": [
-        "state"
+        "state",
+        "jobCardId"
       ],
       "codeColumn": null,
       "defaultSort": {
@@ -9563,9 +9570,6 @@
           "kind": "permission",
           "module": "admin",
           "action": "v"
-        },
-        {
-          "kind": "self-service"
         }
       ],
       "requiresApproval": false,
@@ -9579,6 +9583,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS"
       ]
     },
@@ -9598,9 +9603,6 @@
           "kind": "permission",
           "module": "admin",
           "action": "c"
-        },
-        {
-          "kind": "self-service"
         }
       ],
       "requiresApproval": false,
@@ -9613,11 +9615,13 @@
       "contracts": [],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-APP-E2E-LIVE-INVITE-ACCEPTANCE-SPEC-TS",
         "TS-SERVER-TESTS-AUTH-INVITE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-INVITE-PREVIEW-THROTTLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-PASSWORD-CHANGE-DEVICES-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-EMAIL-DELIVERY-BOUNDARY-TEST-TS",
+        "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
@@ -9639,9 +9643,6 @@
           "kind": "permission",
           "module": "admin",
           "action": "e"
-        },
-        {
-          "kind": "self-service"
         }
       ],
       "requiresApproval": false,
@@ -9675,9 +9676,6 @@
           "kind": "permission",
           "module": "admin",
           "action": "e"
-        },
-        {
-          "kind": "self-service"
         }
       ],
       "requiresApproval": false,
@@ -10174,6 +10172,7 @@
       "contracts": [],
       "capability": "CAP-AI",
       "tests": [
+        "TS-SERVER-TESTS-AI-AUTOMATION-DURABILITY-TEST-TS",
         "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS"
       ]
     },
@@ -10208,6 +10207,7 @@
       ],
       "capability": "CAP-AI",
       "tests": [
+        "TS-SERVER-TESTS-AI-AUTOMATION-DURABILITY-TEST-TS",
         "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS"
       ]
     },
@@ -12305,12 +12305,16 @@
       "path": "/api/v1/auth/2fa",
       "source": "server/src/auth/factor-routes.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "auth",
       "purpose": null,
       "authentication": "Bearer access token (required)",
       "permissionModule": null,
       "permissionAction": null,
-      "guards": [],
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
@@ -12319,7 +12323,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [],
-      "capability": "CAP-PLATFORM",
+      "capability": "CAP-IDENTITY",
       "tests": [
         "TS-APP-E2E-LIVE-TWO-FACTOR-SPEC-TS",
         "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
@@ -12331,12 +12335,16 @@
       "path": "/api/v1/auth/2fa/confirm",
       "source": "server/src/auth/factor-routes.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "auth",
       "purpose": null,
       "authentication": "Bearer access token (required)",
       "permissionModule": null,
       "permissionAction": null,
-      "guards": [],
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
@@ -12345,7 +12353,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [],
-      "capability": "CAP-PLATFORM",
+      "capability": "CAP-IDENTITY",
       "tests": [
         "TS-APP-E2E-LIVE-TWO-FACTOR-SPEC-TS",
         "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
@@ -12357,12 +12365,16 @@
       "path": "/api/v1/auth/2fa/disable",
       "source": "server/src/auth/factor-routes.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "auth",
       "purpose": null,
       "authentication": "Bearer access token (required)",
       "permissionModule": null,
       "permissionAction": null,
-      "guards": [],
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
@@ -12371,7 +12383,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [],
-      "capability": "CAP-PLATFORM",
+      "capability": "CAP-IDENTITY",
       "tests": [
         "TS-APP-E2E-LIVE-TWO-FACTOR-SPEC-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
@@ -12384,7 +12396,7 @@
       "path": "/api/v1/auth/2fa/enrol",
       "source": "server/src/auth/factor-routes.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "auth",
       "purpose": null,
       "authentication": "None — listed in PUBLIC_PATHS or isPublicAuthPath (server/src/app.ts)",
       "permissionModule": null,
@@ -12398,7 +12410,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [],
-      "capability": "CAP-PLATFORM",
+      "capability": "CAP-IDENTITY",
       "tests": [
         "TS-APP-E2E-LIVE-TWO-FACTOR-SPEC-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
@@ -12411,12 +12423,16 @@
       "path": "/api/v1/auth/2fa/recovery-codes",
       "source": "server/src/auth/factor-routes.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "auth",
       "purpose": null,
       "authentication": "Bearer access token (required)",
       "permissionModule": null,
       "permissionAction": null,
-      "guards": [],
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
@@ -12425,7 +12441,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [],
-      "capability": "CAP-PLATFORM",
+      "capability": "CAP-IDENTITY",
       "tests": []
     },
     {
@@ -12434,7 +12450,7 @@
       "path": "/api/v1/auth/2fa/verify",
       "source": "server/src/auth/factor-routes.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "auth",
       "purpose": null,
       "authentication": "None — listed in PUBLIC_PATHS or isPublicAuthPath (server/src/app.ts)",
       "permissionModule": null,
@@ -12448,7 +12464,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [],
-      "capability": "CAP-PLATFORM",
+      "capability": "CAP-IDENTITY",
       "tests": [
         "TS-APP-E2E-LIVE-TWO-FACTOR-SPEC-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
@@ -12461,7 +12477,7 @@
       "path": "/api/v1/auth/biometric/challenge",
       "source": "server/src/auth/factor-routes.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "auth",
       "purpose": null,
       "authentication": "None — listed in PUBLIC_PATHS or isPublicAuthPath (server/src/app.ts)",
       "permissionModule": null,
@@ -12475,7 +12491,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [],
-      "capability": "CAP-PLATFORM",
+      "capability": "CAP-IDENTITY",
       "tests": [
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
@@ -12487,12 +12503,16 @@
       "path": "/api/v1/auth/biometric/credentials",
       "source": "server/src/auth/factor-routes.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "auth",
       "purpose": null,
       "authentication": "Bearer access token (required)",
       "permissionModule": null,
       "permissionAction": null,
-      "guards": [],
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
@@ -12501,7 +12521,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [],
-      "capability": "CAP-PLATFORM",
+      "capability": "CAP-IDENTITY",
       "tests": [
         "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
       ]
@@ -12512,12 +12532,16 @@
       "path": "/api/v1/auth/biometric/credentials/:id",
       "source": "server/src/auth/factor-routes.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "auth",
       "purpose": null,
       "authentication": "Bearer access token (required)",
       "permissionModule": null,
       "permissionAction": null,
-      "guards": [],
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
@@ -12526,7 +12550,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [],
-      "capability": "CAP-PLATFORM",
+      "capability": "CAP-IDENTITY",
       "tests": []
     },
     {
@@ -12535,7 +12559,7 @@
       "path": "/api/v1/auth/biometric/enrol",
       "source": "server/src/auth/factor-routes.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "auth",
       "purpose": null,
       "authentication": "None — listed in PUBLIC_PATHS or isPublicAuthPath (server/src/app.ts)",
       "permissionModule": null,
@@ -12549,7 +12573,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [],
-      "capability": "CAP-PLATFORM",
+      "capability": "CAP-IDENTITY",
       "tests": [
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
@@ -12561,12 +12585,16 @@
       "path": "/api/v1/auth/biometric/enrol/verify",
       "source": "server/src/auth/factor-routes.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "auth",
       "purpose": null,
       "authentication": "Bearer access token (required)",
       "permissionModule": null,
       "permissionAction": null,
-      "guards": [],
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
@@ -12575,7 +12603,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [],
-      "capability": "CAP-PLATFORM",
+      "capability": "CAP-IDENTITY",
       "tests": [
         "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
       ]
@@ -12586,12 +12614,16 @@
       "path": "/api/v1/auth/biometric/punch-challenge",
       "source": "server/src/auth/factor-routes.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "auth",
       "purpose": null,
       "authentication": "Bearer access token (required)",
       "permissionModule": null,
       "permissionAction": null,
-      "guards": [],
+      "guards": [
+        {
+          "kind": "self-service"
+        }
+      ],
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
@@ -12600,7 +12632,7 @@
       "transactional": false,
       "validates": false,
       "contracts": [],
-      "capability": "CAP-PLATFORM",
+      "capability": "CAP-IDENTITY",
       "tests": []
     },
     {
@@ -12609,7 +12641,7 @@
       "path": "/api/v1/auth/biometric/verify",
       "source": "server/src/auth/factor-routes.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "auth",
       "purpose": null,
       "authentication": "None — listed in PUBLIC_PATHS or isPublicAuthPath (server/src/app.ts)",
       "permissionModule": null,
@@ -12623,7 +12655,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [],
-      "capability": "CAP-PLATFORM",
+      "capability": "CAP-IDENTITY",
       "tests": [
         "TS-SERVER-TESTS-MFA-SSO-TEST-TS"
       ]
@@ -12723,7 +12755,7 @@
       "path": "/api/v1/auth/impersonation/end",
       "source": "server/src/routes/platform-impersonation.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "auth",
       "purpose": null,
       "authentication": "Bearer access token (required)",
       "permissionModule": null,
@@ -12731,6 +12763,9 @@
       "guards": [
         {
           "kind": "impersonation-session"
+        },
+        {
+          "kind": "self-service"
         }
       ],
       "requiresApproval": false,
@@ -12741,8 +12776,9 @@
       "transactional": false,
       "validates": false,
       "contracts": [],
-      "capability": "CAP-PLATFORM",
+      "capability": "CAP-IDENTITY",
       "tests": [
+        "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS"
       ]
     },
@@ -12768,6 +12804,7 @@
       "contracts": [],
       "capability": "CAP-IDENTITY",
       "tests": [
+        "TS-APP-E2E-LIVE-INVITE-ACCEPTANCE-SPEC-TS",
         "TS-SERVER-TESTS-AUTH-INVITE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-INVITE-PREVIEW-THROTTLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
@@ -12799,6 +12836,7 @@
       "contracts": [],
       "capability": "CAP-IDENTITY",
       "tests": [
+        "TS-APP-E2E-LIVE-INVITE-ACCEPTANCE-SPEC-TS",
         "TS-SERVER-TESTS-AUTH-INVITE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-INVITE-PREVIEW-THROTTLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
@@ -12828,6 +12866,7 @@
       "contracts": [],
       "capability": "CAP-IDENTITY",
       "tests": [
+        "TS-APP-E2E-LIVE-INVITE-ACCEPTANCE-SPEC-TS",
         "TS-APP-E2E-LIVE-TWO-FACTOR-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-NOTIFICATIONS-LIVE-SEAM-TEST-TSX",
         "TS-APP-TESTS-LOGIN-LIVE-TEST-TSX",
@@ -12840,6 +12879,7 @@
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-EMAIL-DELIVERY-BOUNDARY-TEST-TS",
+        "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-LOGGER-REDACTION-TEST-TS",
         "TS-SERVER-TESTS-LOGIN-LOCKOUT-TEST-TS",
@@ -12909,6 +12949,7 @@
       ],
       "capability": "CAP-IDENTITY",
       "tests": [
+        "TS-APP-E2E-LIVE-INVITE-ACCEPTANCE-SPEC-TS",
         "TS-APP-E2E-LIVE-TWO-FACTOR-SPEC-TS",
         "TS-APP-TESTS-AUTH-LOGOUT-CONFIRMATION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-NOTIFICATIONS-LIVE-SEAM-TEST-TSX",
@@ -12917,10 +12958,12 @@
         "TS-APP-TESTS-REGISTER-LIVE-TEST-TSX",
         "TS-APP-TESTS-SESSION-TWOFACTOR-TEST-TSX",
         "TS-SERVER-TESTS-ACCOUNT-DELETION-TEST-TS",
+        "TS-SERVER-TESTS-AUTH-ME-ORGANIZATION-TEST-TS",
         "TS-SERVER-TESTS-AUTH-PASSWORD-CHANGE-DEVICES-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-ENV-HARDENING-TEST-TS",
+        "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-RBAC-MATRIX-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-REFRESH-GRACE-TEST-TS",
@@ -13029,6 +13072,7 @@
         "TS-SERVER-TESTS-AUTH-INVITE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-PASSWORD-CHANGE-DEVICES-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
         "TS-SERVER-TESTS-IMPERSONATION-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-ADMIN-TEST-TS",
         "TS-SERVER-TESTS-REFRESH-COOKIE-TEST-TS",
@@ -13154,6 +13198,7 @@
       "tests": [
         "TS-SERVER-TESTS-AUTH-INVITE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
@@ -13185,6 +13230,7 @@
       "tests": [
         "TS-SERVER-TESTS-AUTH-INVITE-LIFECYCLE-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
@@ -13215,6 +13261,7 @@
       "capability": "CAP-IDENTITY",
       "tests": [
         "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-IDENTITY-AREA-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
@@ -13251,7 +13298,7 @@
       "path": "/api/v1/auth/sso/callback",
       "source": "server/src/auth/factor-routes.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "auth",
       "purpose": null,
       "authentication": "None — listed in PUBLIC_PATHS or isPublicAuthPath (server/src/app.ts)",
       "permissionModule": null,
@@ -13265,7 +13312,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [],
-      "capability": "CAP-PLATFORM",
+      "capability": "CAP-IDENTITY",
       "tests": [
         "TS-APP-TESTS-SSO-LOGIN-TEST-TSX",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
@@ -13278,7 +13325,7 @@
       "path": "/api/v1/auth/sso/start",
       "source": "server/src/auth/factor-routes.ts",
       "kind": "EXPLICIT",
-      "domain": "platform",
+      "domain": "auth",
       "purpose": null,
       "authentication": "None — listed in PUBLIC_PATHS or isPublicAuthPath (server/src/app.ts)",
       "permissionModule": null,
@@ -13292,7 +13339,7 @@
       "transactional": false,
       "validates": true,
       "contracts": [],
-      "capability": "CAP-PLATFORM",
+      "capability": "CAP-IDENTITY",
       "tests": [
         "TS-APP-TESTS-SSO-LOGIN-TEST-TSX",
         "TS-APP-TESTS-UNIT-SSO-START-TEST-TS",
@@ -13928,57 +13975,54 @@
       "audited": false,
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-APP-E2E-LIVE-BRANCH-CREATE-SPEC-TS",
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-ADMIN-SETTINGS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
+        "TS-SERVER-TESTS-BRANCHES-CREATE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
-      "id": "API-BRANCHES-POST-LIST",
+      "id": "API-POST-BRANCHES",
       "method": "POST",
       "path": "/api/v1/branches",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "dashboard",
-      "contracts": [
-        "towing.latMicro",
-        "towing.lngMicro"
+      "source": "server/src/routes/branches.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "admin",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "admin",
+          "action": "c"
+        },
+        {
+          "kind": "scope-refusal"
+        }
       ],
-      "purpose": "Create one row — branch.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "dashboard",
-      "permissionAction": null,
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "branch",
-      "table": "branches",
-      "search": [
-        "name",
-        "city"
-      ],
-      "sortable": [
-        "name",
-        "city",
-        "createdAt"
-      ],
-      "filterable": [
-        "isMain",
-        "orgId"
-      ],
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "asc"
-      },
       "idempotent": false,
       "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "branch.branchCreate"
+      ],
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-APP-E2E-LIVE-BRANCH-CREATE-SPEC-TS",
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-ADMIN-SETTINGS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
+        "TS-SERVER-TESTS-BRANCHES-CREATE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS"
       ]
@@ -14023,6 +14067,7 @@
       "audited": false,
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-BRANCHES-CREATE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
@@ -14068,6 +14113,7 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-BRANCHES-CREATE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
@@ -14191,6 +14237,7 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-BRANCHES-CREATE-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS"
@@ -19047,6 +19094,99 @@
       ]
     },
     {
+      "id": "API-GET-CRM-PUBLIC-LEADS",
+      "method": "GET",
+      "path": "/api/v1/crm/public-leads",
+      "source": "server/src/routes/public-leads.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-CRM-PUBLIC-LEADS-ID",
+      "method": "GET",
+      "path": "/api/v1/crm/public-leads/:id",
+      "source": "server/src/routes/public-leads.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": "v",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": "v"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-CRM-PUBLIC-LEADS-ID-PROMOTE",
+      "method": "POST",
+      "path": "/api/v1/crm/public-leads/:id/promote",
+      "source": "server/src/routes/public-leads.ts",
+      "kind": "EXPLICIT",
+      "domain": "crm",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "crm",
+      "permissionAction": "c",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "crm",
+          "action": "c"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "contracts": [],
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-CRM-REFERRALS",
       "method": "GET",
       "path": "/api/v1/crm/referrals",
@@ -21451,9 +21591,6 @@
           "kind": "permission",
           "module": "customers",
           "action": "e"
-        },
-        {
-          "kind": "self-service"
         }
       ],
       "requiresApproval": false,
@@ -23022,7 +23159,8 @@
         "createdAt"
       ],
       "filterable": [
-        "state"
+        "state",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -23059,7 +23197,8 @@
         "createdAt"
       ],
       "filterable": [
-        "state"
+        "state",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -23127,7 +23266,8 @@
         "createdAt"
       ],
       "filterable": [
-        "state"
+        "state",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -23430,7 +23570,8 @@
       ],
       "filterable": [
         "severity",
-        "system"
+        "system",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -23470,7 +23611,8 @@
       ],
       "filterable": [
         "severity",
-        "system"
+        "system",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -23541,7 +23683,8 @@
       ],
       "filterable": [
         "severity",
-        "system"
+        "system",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -23646,7 +23789,9 @@
       "sortable": [
         "createdAt"
       ],
-      "filterable": [],
+      "filterable": [
+        "jobCardId"
+      ],
       "defaultSort": {
         "column": "createdAt",
         "dir": "asc"
@@ -23681,7 +23826,9 @@
       "sortable": [
         "createdAt"
       ],
-      "filterable": [],
+      "filterable": [
+        "jobCardId"
+      ],
       "defaultSort": {
         "column": "createdAt",
         "dir": "asc"
@@ -23747,7 +23894,9 @@
       "sortable": [
         "createdAt"
       ],
-      "filterable": [],
+      "filterable": [
+        "jobCardId"
+      ],
       "defaultSort": {
         "column": "createdAt",
         "dir": "asc"
@@ -23815,7 +23964,8 @@
         "createdAt"
       ],
       "filterable": [
-        "stock"
+        "stock",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -23853,7 +24003,8 @@
         "createdAt"
       ],
       "filterable": [
-        "stock"
+        "stock",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -23922,7 +24073,8 @@
         "createdAt"
       ],
       "filterable": [
-        "stock"
+        "stock",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -24120,7 +24272,8 @@
         "createdAt"
       ],
       "filterable": [
-        "role"
+        "role",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -24158,7 +24311,8 @@
         "createdAt"
       ],
       "filterable": [
-        "role"
+        "role",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -24227,7 +24381,8 @@
         "createdAt"
       ],
       "filterable": [
-        "role"
+        "role",
+        "jobCardId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -28105,6 +28260,44 @@
       ]
     },
     {
+      "id": "API-POST-ESTIMATES-ID-CUSTOMER-SIGN",
+      "method": "POST",
+      "path": "/api/v1/estimates/:id/customer-sign",
+      "source": "server/src/routes/estimate-otp.ts",
+      "kind": "EXPLICIT",
+      "domain": "estimates",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "estimates",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "estimates",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "approval.estimateCustomerSign",
+        "approval.signatureShape",
+        "approval.signatureSvgPath",
+        "estimate.estimateStatus"
+      ],
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
+        "TS-SERVER-TESTS-OBD-OTP-TEST-TS",
+        "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-ESTIMATES-ID-HISTORY",
       "method": "GET",
       "path": "/api/v1/estimates/:id/history",
@@ -28426,12 +28619,10 @@
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": false,
-      "audited": true,
+      "audited": false,
       "transactional": false,
       "validates": true,
-      "contracts": [
-        "estimate.estimateStatus"
-      ],
+      "contracts": [],
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
@@ -35895,6 +36086,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-SERVER-TESTS-DELIVERY-SIGNOFF-TEST-TS",
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
@@ -35931,6 +36123,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
         "TS-SERVER-TESTS-DRIVER-GATE-PASS-ENVELOPE-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-AUDIT-TEST-TS",
         "TS-SERVER-TESTS-GATE-PASS-ON-ACCOUNT-TEST-TS",
@@ -35969,6 +36162,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDING-REVIEW-TEST-TS",
         "TS-SERVER-TESTS-INSPECTION-FINDINGS-TEST-TS",
         "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
@@ -36007,6 +36201,7 @@
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
         "TS-SERVER-TESTS-PART-WARRANTIES-TEST-TS"
       ]
     },
@@ -36417,7 +36612,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ],
       "purpose": "List the collection with search, sort, filter and pagination — job_card.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -36486,7 +36682,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ],
       "purpose": "Create one row — job_card.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -36524,7 +36721,9 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
+        "TS-SERVER-TESTS-AI-AUTOMATION-DURABILITY-TEST-TS",
         "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
@@ -36532,6 +36731,8 @@
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-DIAGNOSTIC-REPORT-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-DIAGNOSTICS-WRITE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-APPROVAL-LINK-SEND-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-ELIGIBILITY-TEST-TS",
         "TS-SERVER-TESTS-FLEET-CONTRACT-VERSIONS-TEST-TS",
@@ -36549,6 +36750,7 @@
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-IDENTITY-TEST-TS",
         "TS-SERVER-TESTS-VEHICLE-PARTIES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS"
       ]
     },
@@ -36563,7 +36765,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ],
       "purpose": "Soft-delete one row — job_card.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -36601,6 +36804,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
@@ -36621,7 +36825,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ],
       "purpose": "Read one row by ULID or business code — job_card.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -36660,6 +36865,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -36675,6 +36881,7 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
@@ -36691,7 +36898,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ],
       "purpose": "Update one row (optimistic concurrency on version) — job_card.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -36729,12 +36937,14 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
@@ -37054,7 +37264,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
@@ -37169,13 +37380,20 @@
       "validates": true,
       "contracts": [
         "jobCard.CheckInPolicy",
+        "jobCard.FUEL_LEVEL_EIGHTHS",
+        "jobCard.JobCheckInIntake",
         "jobCard.JobStage",
         "jobCard.checkInPolicy",
+        "jobCard.fuelLevel",
         "jobCard.jobStatus",
-        "jobCard.jobTransitionBody"
+        "jobCard.jobTransitionBody",
+        "jobCard.odometerKm",
+        "odometer.odometerOverride",
+        "workshop-ops.fuelEighths"
       ],
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-AUTHZ-SOD-TEST-TS",
         "TS-SERVER-TESTS-CHECK-IN-POLICY-TEST-TS",
@@ -37190,6 +37408,7 @@
         "TS-SERVER-TESTS-ROLE-WORKSHOP-PERMISSIONS-TEST-TS",
         "TS-SERVER-TESTS-SERVICE-TRACKING-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS",
@@ -37315,7 +37534,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ],
       "purpose": "Soft-delete many rows — job_card.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -37353,6 +37573,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
@@ -37372,7 +37593,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ],
       "purpose": "Apply one patch to many rows — job_card.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -37410,6 +37632,7 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-COVERAGE-JOBCARDS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
@@ -37429,7 +37652,8 @@
         "jobCard.expectedMinutes",
         "jobCard.expectedSource",
         "jobCard.odometerKm",
-        "jobCard.vehicleYear"
+        "jobCard.vehicleYear",
+        "workshop-ops.fuelEighths"
       ],
       "purpose": "Export the filtered collection as a file — job_card.",
       "authentication": "Bearer access token (required; app.ts authenticates by default)",
@@ -37468,6 +37692,7 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DATATABLE-TEST-TSX",
         "TS-SERVER-TESTS-API-TEST-TS",
@@ -37483,6 +37708,7 @@
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS",
         "TS-SERVER-TESTS-STAGE-GATES-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-FULL-FLOW-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-QC-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
@@ -40165,8 +40391,10 @@
       "audited": false,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-ODOMETER-ROLLBACK-TEST-TS",
-        "TS-SERVER-TESTS-ODOMETER-TEST-TS"
+        "TS-SERVER-TESTS-ODOMETER-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS"
       ]
     },
     {
@@ -47390,6 +47618,40 @@
       ]
     },
     {
+      "id": "API-POST-PROCUREMENT-PURCHASE-ORDERS-ID-SEND",
+      "method": "POST",
+      "path": "/api/v1/procurement/purchase-orders/:id/send",
+      "source": "server/src/routes/procurement.ts",
+      "kind": "EXPLICIT",
+      "domain": "procurement",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "procurement",
+      "permissionAction": "e",
+      "guards": [
+        {
+          "kind": "permission",
+          "module": "procurement",
+          "action": "e"
+        }
+      ],
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "contracts": [
+        "procurement.PurchaseOrderRow",
+        "procurement.purchaseOrderSendBody"
+      ],
+      "capability": "CAP-PROCUREMENT",
+      "tests": [
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS"
+      ]
+    },
+    {
       "id": "API-PURCHASEORDERS-GETEXPORT",
       "method": "GET",
       "path": "/api/v1/procurement/purchase-orders/export",
@@ -48792,7 +49054,9 @@
       ],
       "capability": "CAP-WEBSITE",
       "tests": [
+        "TS-APP-E2E-LIVE-BOOK-DEMO-SPEC-TS",
         "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",
+        "TS-SERVER-TESTS-PUBLIC-LEADS-PROMOTION-TEST-TS",
         "TS-SERVER-TESTS-PUBLIC-LEADS-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
@@ -61688,6 +61952,7 @@
         "TS-APP-E2E-SAL-BATCH-1-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-SERVER-SEARCH-REGISTRIES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLES-BOARD-TEST-TSX",
+        "TS-APP-TESTS-SESSION-CACHE-ISOLATION-TEST-TSX",
         "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
@@ -61749,6 +62014,7 @@
         "TS-APP-E2E-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-LIVE-JOURNEY-FULL-SPEC-TS",
         "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-FULL-FLOW-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-STAGE-SPEC-TS",
         "TS-APP-E2E-NATIVE-CAPTURE-SPEC-TS",
@@ -61759,6 +62025,7 @@
         "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
         "TS-APP-TESTS-COMPONENT-SERVER-SEARCH-REGISTRIES-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-VEHICLES-BOARD-TEST-TSX",
+        "TS-APP-TESTS-SESSION-CACHE-ISOLATION-TEST-TSX",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
@@ -61823,6 +62090,7 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
@@ -61871,6 +62139,7 @@
       "audited": false,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
@@ -61879,6 +62148,7 @@
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-VIN-DECODER-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
@@ -61926,6 +62196,7 @@
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-APP-E2E-LIVE-SAL-WRITE-INTEGRITY-SPEC-TS",
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-FUEL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
@@ -62220,6 +62491,7 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
@@ -62268,6 +62540,7 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
@@ -62317,6 +62590,7 @@
       "audited": true,
       "capability": "CAP-VEHICLES",
       "tests": [
+        "TS-APP-E2E-LIVE-WORKSHOP-CHECK-IN-SPEC-TS",
         "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
@@ -62325,6 +62599,7 @@
         "TS-SERVER-TESTS-ODOMETER-TEST-TS",
         "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-VIN-DECODER-TEST-TS",
+        "TS-SERVER-TESTS-WORKSHOP-CHECK-IN-INTAKE-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-VEHICLE-JOURNEY-TEST-TS"
       ]
     },
