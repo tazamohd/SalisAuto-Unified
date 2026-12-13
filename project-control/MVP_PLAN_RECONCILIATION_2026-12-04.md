@@ -1,6 +1,6 @@
 # MVP Plan Reconciliation — observed repository state vs. the execution plan
 
-Produced: 2026-12-04
+Produced: 2026-12-04 · Addendum: 2026-12-13 (§8)
 Method: direct inspection of `tazamohd/SalisAuto-Unified` at `4bb8871` (shallow clone), its
 `project-control/` ledgers, the GitHub pull-request and Actions APIs.
 Scope: Phase 1 (Discovery), Day 1 only — repository and deployment baseline. Days 2–3 of the plan
@@ -57,7 +57,10 @@ Two consequences, and they pull in opposite directions:
 `DEF-091` should be re-scoped (GitHub-side registration: resolved) rather than closed, and a new
 item opened for "`main` has no passing CI run".
 
-### 2.2 The four red CI jobs already have fixes in flight — VERIFIED
+### 2.2 The four red CI jobs already have fixes in flight — VERIFIED, then SUPERSEDED
+
+> **Superseded 2026-12-13 — see §8.1.** The defects are fixed on `main`, but all four of the
+> pull requests named below were closed without merging. The fixes landed another way.
 
 From the most recent completed run (PR #353):
 
@@ -116,7 +119,11 @@ portal, Kiosk** — fail in the Playwright *mobile* project (390×840) while pas
 phone-specific break, counted twice. `BLK-013` is the matching blocker and is the only open entry
 in `BLOCKERS.json`.
 
-### 2.5 The "all green" golden-path record was produced against no database — VERIFIED
+### 2.5 The "all green" golden-path record was produced against no database — VERIFIED, with a VOID recommendation
+
+> **Corrected 2026-12-13 — see §8.2.** The finding holds; the instruction at the end of this
+> section does not. There is no live golden-path lane to re-run the suite in, and the fixture
+> lane is what this record is defined to measure, not a misconfiguration.
 
 `GOLDEN_PATHS.json` (2026-11-30T04:48Z) reports **23 of 23 PASSING, 0 failing**. Three ledgers
 disagree about the same week:
@@ -270,3 +277,127 @@ standing between this project and a release decision that means anything.
   needs a dedicated read before the gate can be cleared.
 - Deployment state (what is actually running, at which commit, in staging and production) was not
   inspected. The plan's "deployment verification" remains open.
+
+---
+
+## 8. Addendum — 2026-12-13
+
+Produced: 2026-12-13
+Method: inspection of this branch at `2df1b5b` (`origin/main` merged in by the repository owner as a
+pre-landing sync), CI run `49080936528` and its job logs, and direct reading of
+`.github/workflows/ci.yml`, `app/playwright.config.ts`, `app/scripts/golden-paths.mjs` and
+`app/scripts/lib/journey-evidence.mjs`.
+
+Nothing above this line has been edited except two pointers added to §2.2 and §2.5, which this
+section corrects. The Day-1 record stands as it was written.
+
+### 8.1 CI is green again, and §2.2 was wrong about how it got there — VERIFIED
+
+All eight repository checks that failed on 2026-12-04 now pass at `2df1b5b`: `Lockfiles install`,
+`Live E2E (browser + API + PostgreSQL)`, `Backup and restore drill`, `Server / Typecheck`,
+`Server / Unit Tests`, `Documentation matches the implementation`, `Secrets and dependencies`, and
+`Typecheck, build and gates`. `Collect & Post Results` is green, which only happens when its
+`failedOurs` list is empty — so this is the aggregator's own verdict, not an inference.
+
+§2.2 said the fixes were "in flight" in #310, #353, #354 and #355. **All four are now closed
+without merging.** The defects they addressed are nonetheless fixed on `main`, so the work landed
+by some other route across the ~60 merges between 2026-12-04 and 2026-12-12. Which commits carried
+it is not established here. Anyone auditing the lockfile or app-test history should trace the
+commits, not those pull requests.
+
+### 8.2 There is no live golden-path lane — §2.5's closing recommendation is VOID
+
+§2.5 ended: *"Re-run the golden paths in the live lane once CI is green (the Live E2E job already
+passes, so the lane exists)."* That instruction cannot be carried out. It assumed one suite with a
+switchable backend. The repository is built the other way round, and three pieces of code say so:
+
+1. **`.github/workflows/ci.yml:313`** — the `golden` job has no `services:` block, no PostgreSQL,
+   no API process and no `VITE_API_URL`. `playwright.config.ts` owns its own `webServer`, and the
+   branch it takes here is the fixture one.
+
+2. **`app/playwright.config.ts:209`** — `SALIS_E2E_LIVE=1` switches the *test directory*, not just
+   the backend:
+   ```js
+   projects: LIVE
+     ? [{ name: 'live', testDir: './e2e/live', … }]
+     : [ desktop, mobile ]
+   ```
+   The 23 golden-path specs are `app/e2e/*.spec.ts`. The live lane's `testDir` is `app/e2e/live/`,
+   a different set of 18 specs. Setting the flag does not run the golden paths against a database;
+   it stops collecting them.
+
+3. **`app/scripts/golden-paths.mjs:255`** — the runner hard-codes the lane it will accept:
+   ```js
+   const provenance = verifyReportProvenance(report, { sha: RELEASE.sha, lane: 'fixture' })
+   ```
+   A literal, not a variable. A live-lane report fed to this script exits 2.
+
+`app/scripts/lib/journey-evidence.mjs` confirms the split by definition: lane `fixture` is
+`projects: ['desktop','mobile']`, `database: null`; lane `live-e2e` is `projects: ['live']`,
+`database: 'salis_live'`. Disjoint.
+
+**What this changes.** §2.5's diagnosis was right — `GOLDEN_PATHS.json` is fixture evidence and
+cannot speak to RB-03 or RB-13 — but its framing was wrong twice over. The fixture lane is not a
+misconfiguration to be corrected; it is what the golden-path record is *defined* to measure. And
+live evidence is not missing: `ci.yml:417` runs a real `live-e2e` job with a PostgreSQL 16 service,
+migrations and seed, `salis_app` as a non-superuser, and
+`journey-evidence.mjs --lane live-e2e`, against typed `REQUIREMENTS` naming specific persistence
+and role assertions. That job passes at `2df1b5b`.
+
+The real gap is coverage, not plumbing: **no path exists by which a given golden path is proven
+end-to-end against a database.** 23 paths are proven against fixtures; roughly 2 named persistence
+requirements are proven against PostgreSQL. Closing that is design work, not configuration —
+either declare golden paths inside `e2e/live/` so the live lane can claim them, or state in the
+gate ledger that golden paths are fixture-only and name which live requirements stand in for them.
+Until one of those happens, "23/23 passing" must not be quoted as release readiness.
+
+### 8.3 The golden job's comment understates its own gate — minor, worth fixing
+
+`ci.yml` (the step above `npm run golden -- --ratchet`) reads: *"Sixteen of twenty-three paths fail
+today, so a gate demanding green would be switched off within a day."* The run at `2df1b5b`
+reports 23 passing, 0 failing, over both desktop and mobile. `BASELINE.json` records
+`goldenPathsFailing: 0` and `goldenPathsUnwritten: 0`, so the ratchet is in fact at its tightest
+setting and any regression fails the job.
+
+The comment is stale prose, not a broken gate, and it misleads in the lenient direction — a reader
+would conclude the gate tolerates sixteen failures when it tolerates none.
+
+### 8.4 Three gate-evidence sweeps did not run but are tallied as passed — VERIFIED
+
+The CI report comment on #356 announces "All 21 repository checks passed" and renders these three
+as ✅:
+
+| Job | Conclusion | Steps | Timing |
+|---|---|---|---|
+| `RTL layout sweep` | skipped | 0 | completed 07:50:58, started 07:50:59 |
+| `Tablet sweep (${{ matrix.shard }}/4)` | skipped | 0 | same |
+| `Axe inventory (${{ matrix.shard }}/4)` | skipped | 0 | same |
+
+Zero steps, unexpanded matrix expressions in the names, completion stamped before start: these
+never ran. On a documentation-only diff that is correct behaviour and harmless. Inside a
+release-gate tally it is not, and it contradicts the aggregator's own stated rule that a check
+which never reported is not a pass. RB gates drawing evidence from the RTL or tablet sweeps got
+nothing from this run.
+
+### 8.5 A Vercel account block is the third owner-only gating item — VERIFIED
+
+Four Vercel projects (`salis-auto-unified`, `salisauto-app`, `salisauto-unified`, `salisco-site`)
+fail with `Account is blocked.` The same four fail identically on `main`'s own head, and passed on
+this branch on 2026-12-04, so the block landed on the account between 2026-12-10 and 2026-12-12.
+It is account-level and no branch can clear it.
+
+Gating items that are owner actions rather than developer work are now three:
+
+1. DEF-092 — truncated staging database secrets (write-only; not readable or reconstructable).
+2. One passing `ci.yml` run on `main`.
+3. The Vercel account block.
+
+### 8.6 What this addendum does not establish
+
+- Which commits actually carried the lockfile and app-test fixes onto `main` (§8.1).
+- Whether the `live-e2e` requirement set is adequate cover for the 23 golden paths, or merely
+  smaller. The requirements were read; their sufficiency was not judged.
+- Why the three sweeps were skipped — path filter, event condition, or matrix definition. The
+  skip was observed; its cause was not traced.
+- Anything about Days 2–3 of the plan, which remain uncovered. §7 stands in full.
+- RB-11's FAIL driver, still unread. §7's note stands.
