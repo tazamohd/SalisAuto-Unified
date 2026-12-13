@@ -87,6 +87,7 @@ import {
   assertCanDeliver,
   issueBoundChallengeOnAuthPlane,
   verifyBoundChallengeOnAuthPlane,
+  reportCodeUsed,
   ResendTooSoon,
   TransportUnavailable,
 } from '../auth/otp'
@@ -505,6 +506,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
       },
       app.auth.config,
     )
+    reportCodeUsed(app.auth.transport, verdict)
     if (verdict.kind !== 'verified') {
       await withTenant(deps.db, principal, (tx) =>
         writeAudit(tx, {
@@ -1265,6 +1267,7 @@ export function registerRepairCaseRoutes(app: FastifyInstance, deps: RepairCaseR
       },
       app.auth.config,
     )
+    reportCodeUsed(app.auth.transport, verdict)
     if (verdict.kind !== 'verified') {
       await withTenant(deps.db, principal, (tx) =>
         writeAudit(tx, {
