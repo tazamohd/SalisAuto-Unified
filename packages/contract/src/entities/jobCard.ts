@@ -143,10 +143,85 @@ export const jobCardCreate = z.object({
  *  cannot be sent. */
 export const jobCardUpdate = jobCardCreate.partial().omit({ stage: true, status: true })
 
+/* ── Check-in intake (the structured half of `checkin → inspection`) ──────── */
+
+/** The five fuel levels the check-in board offers, in eighths of a tank — the
+ *  unit `vehicles.fuel_eighths` and the loaner register already use, so a
+ *  reading taken at the counter can be compared with one taken later. `empty`
+ *  is a real reading (the car arrived dry), not "not recorded", which is what
+ *  a null column means. */
+export const FUEL_LEVELS = ['empty', 'quarter', 'half', 'three_quarter', 'full'] as const
+export const fuelLevel = z.enum(FUEL_LEVELS)
+export type FuelLevel = z.infer<typeof fuelLevel>
+export const FUEL_LEVEL_EIGHTHS: Readonly<Record<FuelLevel, number>> = {
+  empty: 0,
+  quarter: 2,
+  half: 4,
+  three_quarter: 6,
+  full: 8,
+}
+export const FUEL_EIGHTHS_MAX = 8
+
+/** The personal belongings the check-in board lets a receiver tick, by stable
+ *  key — the label is the screen's to translate. */
+export const CHECK_IN_BELONGINGS = [
+  'sunglasses',
+  'phone_charger',
+  'documents',
+  'spare_key',
+  'gps_device',
+] as const
+export const checkInBelonging = z.enum(CHECK_IN_BELONGINGS)
+export type CheckInBelonging = z.infer<typeof checkInBelonging>
+
+/** What the check-in screen records when it completes a card's intake. Sent on
+ *  `POST /jobs/:id/transition` as `intake`, read only for `checkin →
+ *  inspection`. Every field is optional so a card with nothing read yet can
+ *  still be checked in; what is sent is stored, and nothing is inferred from
+ *  what is not.
+ *
+ *  The vehicle is deliberately absent: the reading is taken against the
+ *  vehicle the job card is linked to (`job_cards.vehicle_id`), never one the
+ *  caller names — two of a customer's cars can share a label, and a browser
+ *  selection must not choose whose mileage moves. */
+export const jobCheckInIntake = z.object({
+  /** The odometer at check-in in whole kilometres. `null` or omitted is a
+   *  blank reading — nothing is recorded and the vehicle's mileage is left
+   *  alone — where `0` is a real reading, recorded through the same policy
+   *  (CC-04) as any other. */
+  odometerKm: odometerKm.nullable().optional(),
+  /** Carried when the reading is a rollback, as on job-card creation. */
+  odometerOverride: odometerOverride.optional(),
+  fuelLevel: fuelLevel.optional(),
+  belongings: z.array(checkInBelonging).max(CHECK_IN_BELONGINGS.length).optional(),
+  /** The customer's own words about the problem, in the receiver's typing.
+   *  Kept beside the booking's `complaint` rather than over it. */
+  reportedIssues: z.string().max(4000).optional(),
+  /** The service packages the customer accepted at the counter, by name. */
+  addOnsAccepted: z.array(z.string().trim().min(1).max(160)).max(20).optional(),
+})
+export type JobCheckInIntake = z.infer<typeof jobCheckInIntake>
+
+/** The intake as the job presenter returns it — what the card holds, null or
+ *  empty where nothing was recorded. */
+export const jobCheckInIntakeRow = z.object({
+  fuelEighths: z.number().int().min(0).max(FUEL_EIGHTHS_MAX).nullable(),
+  belongings: z.array(checkInBelonging),
+  addOnsAccepted: z.array(z.string()),
+  reportedIssues: z.string().nullable(),
+})
+export type JobCheckInIntakeRow = z.infer<typeof jobCheckInIntakeRow>
+
 export const jobTransitionBody = z.object({
   to: jobStage,
   reason: z.string().max(500).optional(),
+  /** Read only on `checkin → inspection`, the one transition that *is* the
+   *  intake; on any other edge it is refused rather than ignored, so a
+   *  structured intake never lands on a card that is already past its
+   *  counter. */
+  intake: jobCheckInIntake.optional(),
 })
+export type JobTransitionBody = z.infer<typeof jobTransitionBody>
 
 /* ── CC-02: expected duration on the job card ─────────────────────────────── */
 
