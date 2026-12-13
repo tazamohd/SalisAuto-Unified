@@ -94,6 +94,27 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
       ) {
         requirePermission(principal, 'jobcards', 'e')
       }
+    } else if (parsed.data.to === 'repair') {
+      /* The QC gate has two outcomes, and both are the inspector's to take.
+       * `JOB_STAGE_TRANSITIONS` says so: `qc: ['delivery', 'repair']` - pass
+       * and fail, the same decision at the same moment by the same person.
+       * `delivery` rode `jobcards:a` and `repair` did not, so the qc role
+       * (`va`) could pass a car and not fail one. `qc-results.ts` already
+       * takes `a` to *record* a return for rework, so one button's two guards
+       * disagreed: the record was written and the move was refused, leaving
+       * the card at `qc` with a failure recorded against it.
+       *
+       * `a` is admitted here and narrowed to that one move once the card is
+       * loaded, in the service - `repair` is also reachable from `estimate`,
+       * which is starting the work rather than judging it and stays on `e`.
+       * Same shape as the `inspection` carve-out above, for the same reason:
+       * the from-stage is not known until the row is read. */
+      if (
+        !hasPermission(principal, 'jobcards', 'a') &&
+        !hasPermission(principal, 'jobcards', 'e')
+      ) {
+        requirePermission(principal, 'jobcards', 'e')
+      }
     } else {
       requirePermission(principal, 'jobcards', parsed.data.to === 'delivery' || parsed.data.to === 'closed' ? 'a' : 'e')
     }
@@ -113,7 +134,7 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         tx,
         principal,
         id,
-        { to: parsed.data.to, reason: parsed.data.reason },
+        { to: parsed.data.to, reason: parsed.data.reason, intake: parsed.data.intake },
         workshopFlow,
         metaOf(request),
       ),

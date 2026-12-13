@@ -1210,6 +1210,48 @@
       "when": 1795709004160,
       "tag": "0172_rls_auth_challenge_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 173,
+      "version": "7",
+      "when": 1795709005160,
+      "tag": "0173_job_card_checkin_intake",
+      "breakpoints": true
+    },
+    {
+      "idx": 174,
+      "version": "7",
+      "when": 1795709006160,
+      "tag": "0174_diag_job_card_link",
+      "breakpoints": true
+    },
+    {
+      "idx": 175,
+      "version": "7",
+      "when": 1795709010160,
+      "tag": "0175_org_settings_odometer_org_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 176,
+      "version": "7",
+      "when": 1795709011160,
+      "tag": "0176_public_leads_consent_promotion",
+      "breakpoints": true
+    },
+    {
+      "idx": 177,
+      "version": "7",
+      "when": 1795709012160,
+      "tag": "0177_customer_signature_without_link",
+      "breakpoints": true
+    },
+    {
+      "idx": 178,
+      "version": "7",
+      "when": 1795709013160,
+      "tag": "0178_automation_outbox",
+      "breakpoints": true
     }
   ]
 }
