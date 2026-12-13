@@ -1146,9 +1146,17 @@ const DAILY_CLOSE_API_CALL = /\bdailyCloseApi\s*[!?]?\.\s*(?:get|save)\(/
  *  customer, and a screen that calls none of them cannot, however the build is
  *  configured. Read is `useCollection` / `usePagedCollection` / `useEntity` —
  *  reading real rows, not `built`, which only ever meant "a component
- *  renders". */
+ *  renders".
+ *
+ *  `useWholeCollection` is the same read a page at a time (every row, for a
+ *  screen that totals the whole set). `SEAM_CALL` above already names it, so
+ *  the registry kept listing the collection such a screen reads, but it was
+ *  missing here: a screen whose only read is that hook was recorded as reading
+ *  nothing. `InventoryReports` switched its one read to it for a report that
+ *  must not stop at page 1, and the screen lost its read and the CRUD total
+ *  one — while its data source still said `parts`. */
 const CRUD_OF_HOOK = {
-  Collection: 'read', PagedCollection: 'read', Entity: 'read', Record: 'read', ServerSearch: 'read', RegistryPage: 'read',
+  Collection: 'read', PagedCollection: 'read', WholeCollection: 'read', Entity: 'read', Record: 'read', ServerSearch: 'read', RegistryPage: 'read',
   Create: 'create', Update: 'update', Delete: 'delete',
 }
 const NO_CRUD = { create: false, read: false, update: false, delete: false }
@@ -1230,10 +1238,31 @@ const dataBackedScreens = (() => {
       if (usesProfileApi) keys.add('auth/me')
       const usesStaffApi = STAFF_API_CALL.test(body)
       if (usesStaffApi) keys.add('admin/staff')
-      for (const [pattern, label] of AUTH_ENDPOINT_CALLS) if (pattern.test(body)) keys.add(label)
+      /* The auth screens' own calls, matched against the screen's *own* body
+       * rather than the extended one. The extension adds the file's other
+       * functions to every screen that mounts one of them, and a file-local
+       * helper's slice runs to the next declaration — which, in a file whose
+       * next declaration is an export, carries that export's code with it.
+       * Matching the auth routes against the screen that calls them keeps
+       * each route with the screen that owns it: `VerificationScreens.tsx`
+       * holds the OTP screen and the second factor side by side, and the
+       * second factor's route belongs to the second factor alone.
+       *
+       * The optional third element is the CRUD letter, and it is what says a
+       * screen *reads* a route rather than writes it: a screen that reads
+       * owes the loading, empty and error states of a read, even where the
+       * route is one another screen only writes to (`auth/me` is
+       * `Profile`'s write pair and `OrganizationSelection`'s read). */
+      let authRead = false
+      for (const [pattern, label, letter] of AUTH_ENDPOINT_CALLS) {
+        if (!pattern.test(ownBody)) continue
+        keys.add(label)
+        if (letter === 'read') authRead = true
+      }
       const usesDailyCloseApi = DAILY_CLOSE_API_CALL.test(body)
       if (usesDailyCloseApi) keys.add('daily-close')
       const crud = crudFrom(calls, body)
+      if (authRead) crud.read = true
       if (reportCalls.length || usesProcurementApi || usesHealthCheckApi || usesStaffApi || usesDailyCloseApi) crud.read = true
       if (usesProfileApi) crud.update = true
       /* Every seam call a write and nothing else reached (no report hook, no
@@ -1425,7 +1454,13 @@ const NEVER_EMPTY_SOURCES = new Set(['templates', 'org-settings/effective'])
 const loadStateOf = (name, built, which) => {
   if (!built) return 'MISSING'
   const keys = dataBackedScreens.get(name)?.keys ?? []
-  if (keys.length && keys.every((k) => WRITE_ONLY_SOURCES.has(k))) return 'N/A'
+  /* A screen that reads owes the three states of a read, even when the route
+   * it reads is one another screen only writes to: `auth/me` is `Profile`'s
+   * write pair and `OrganizationSelection`'s read, and the second one renders
+   * a loading, an empty and an error state. The write-only rule below is
+   * about a screen that reads nothing at all. */
+  const reads = Boolean(dataBackedScreens.get(name)?.crud.read)
+  if (!reads && keys.length && keys.every((k) => WRITE_ONLY_SOURCES.has(k))) return 'N/A'
   if (dataBackedScreens.get(name)?.writeOnly) return 'N/A'
   if (which === 'empty' && keys.length && keys.every((k) => NEVER_EMPTY_SOURCES.has(k))) return 'N/A'
   return stateImplemented.get(name)?.[which] ? 'DONE' : 'MISSING'

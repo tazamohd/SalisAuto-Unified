@@ -109,7 +109,7 @@ function BoardView({ board, stale }: { board: Board; stale: boolean }) {
         </div>
         <Button variant="outline" onClick={toggleLanguage}>
           <Icon name="Globe" size={16} aria-hidden />
-          {language === 'ar' ? 'English' : 'العربية'}
+          <span lang={language === 'ar' ? 'en' : 'ar'}>{language === 'ar' ? 'English' : 'العربية'}</span>
         </Button>
       </header>
 
