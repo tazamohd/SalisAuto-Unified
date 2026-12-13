@@ -1,6 +1,8 @@
 /** Fleet contract rules (F-027 · MM-06): renewing a contract, proposing and
- *  deciding a revision of it, reading its history, and measuring the fleet's
- *  utilisation against the SLA in force.
+ *  deciding a revision of it, reading its history, measuring the fleet's
+ *  utilisation against the SLA in force, and the gate that refuses a
+ *  transaction raised against a fleet whose contract is not usable (§12,
+ *  rule 2 — `assertFleetContractUsable`).
  *
  *  Each use case takes the caller's `tx` (opened by `withTenant()` in the
  *  route) and returns records; the route presents them. Queries live in
@@ -17,6 +19,7 @@ import {
   type FleetVersionCreate,
   type FleetVersionDecision,
 } from '@salis/contract'
+import { checkContractUsable } from '@salis/contract/rules'
 import { writeAudit } from '../../audit/audit'
 import type { Principal, Tx } from '../../db/tenant'
 import type { RequestMeta } from '../../http/context'
@@ -461,4 +464,43 @@ export async function fleetMetrics(tx: Tx, principal: Principal, id: string) {
     slaTargets,
     openJobs,
   }
+}
+
+/* ───────────────────────────────────────────── the fleet-contract gate */
+
+/** SALIS §12, rule 2 — refuses a transaction (invoice, estimate or job card)
+ *  raised against a fleet customer whose service contract is not usable on
+ *  `on` (default: now).
+ *
+ *  The contract lifecycle and the renew action above existed before this
+ *  gate; nothing read `contract_status` / `contract_end_date` *at the moment a
+ *  transaction was raised*, so an expired or suspended fleet could still be
+ *  billed. This is that missing read, shared by every create path that links a
+ *  transaction to a customer so none can drift from the others.
+ *
+ *  A no-op for a walk-in (no `customerId`) or an individual customer (no
+ *  `fleetId`): the rule governs fleet service contracts only. The customer and
+ *  the fleet are read under the caller's RLS context, so another tenant's rows
+ *  are simply absent — the gate stays silent rather than confirm they exist,
+ *  and the write then meets its own tenant checks. The refusal is a
+ *  `rule_violated` on `customerName`, so the invoice and job-card forms show it
+ *  on the customer field through their existing server-error plumbing. */
+export async function assertFleetContractUsable(
+  tx: Tx,
+  customerId: string | null | undefined,
+  on: Date = new Date(),
+): Promise<void> {
+  if (!customerId) return
+
+  const customer = await repo.findCustomerFleetId(tx, customerId)
+  if (!customer?.fleetId) return
+
+  const fleet = await repo.findContractTerms(tx, customer.fleetId)
+  if (!fleet) return
+
+  const failure = checkContractUsable(
+    { status: fleet.status, startDate: fleet.startDate, endDate: fleet.endDate },
+    on,
+  )
+  if (failure) throw ruleViolated(failure.message, failure.field)
 }

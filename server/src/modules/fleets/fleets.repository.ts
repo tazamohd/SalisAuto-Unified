@@ -211,3 +211,36 @@ export function listJobsOfVehicles(
       ),
     )
 }
+
+/* ───────────────────────────────────────────── the fleet-contract gate */
+
+/** The fleet a live customer belongs to, or `undefined` for a walk-in id
+ *  that matched nothing. `fleetId` is null for an individual customer. */
+export async function findCustomerFleetId(
+  tx: Tx,
+  customerId: string,
+): Promise<{ fleetId: string | null } | undefined> {
+  const [row] = await tx
+    .select({ fleetId: customers.fleetId })
+    .from(customers)
+    .where(and(eq(customers.id, customerId), isNull(customers.deletedAt)))
+    .limit(1)
+  return row
+}
+
+/** The three fields the contract-usable rule reads, for a live fleet. */
+export async function findContractTerms(
+  tx: Tx,
+  fleetId: string,
+): Promise<{ status: FleetRow['contractStatus']; startDate: FleetRow['contractStartDate']; endDate: FleetRow['contractEndDate'] } | undefined> {
+  const [row] = await tx
+    .select({
+      status: fleets.contractStatus,
+      startDate: fleets.contractStartDate,
+      endDate: fleets.contractEndDate,
+    })
+    .from(fleets)
+    .where(and(eq(fleets.id, fleetId), isNull(fleets.deletedAt)))
+    .limit(1)
+  return row
+}

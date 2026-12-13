@@ -145,7 +145,7 @@ import {
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 /* OC-02: sealed identifier columns (`security/encrypted-fields.ts`). */
 import { blindIndexOrNull, context, sealOrNull } from '../security/encrypted-fields'
-import { assertFleetContractUsable } from '../fleet-contract'
+import { assertFleetContractUsable } from '../modules/fleets/fleets.service'
 import { recordOdometerReading } from '../odometer'
 import {
   editedSingleLine,
