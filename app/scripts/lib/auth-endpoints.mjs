@@ -11,8 +11,11 @@
  */
 export const AUTH_ENDPOINT_CALLS = [
   [/\bsignInWithPassword\(/, 'auth/login'],
-  [/\/auth\/verify-otp/, 'auth/verify-otp'],
-  [/\/auth\/request-otp/, 'auth/request-otp'],
+  /* The OTP screen posts through the file-local `postJson`, which prefixes
+   * the API root itself, so the route is named without its leading slash
+   * there. Both shapes are the same call. */
+  [/\bpostJson\(\s*['"]auth\/verify-otp['"]|\/auth\/verify-otp/, 'auth/verify-otp'],
+  [/\bpostJson\(\s*['"]auth\/request-otp['"]|\/auth\/request-otp/, 'auth/request-otp'],
   /* The website's lead forms (Book Demo, Contact, Request Demo) submit to the
    * public, rate-limited `POST /public/leads`; reading them as content-only
    * hid a real write behind the CONTENT_ONLY label. */
@@ -32,6 +35,27 @@ export const AUTH_ENDPOINT_CALLS = [
    * (`POST /auth/invite/:token/accept`). The read is real, so this label is
    * deliberately NOT write-only. */
   [/\/auth\/invite\/|\bfetchInvite\(/, 'auth/invite'],
+  /* The registration form's own call: `POST /auth/register`, through
+   * `useSession()`'s `register`. The session seam is what matches — the
+   * destructuring is the statement that the call is the session's — so a
+   * screen that merely has a function called `register` is not credited
+   * with it. */
+  [/\bconst\s*\{\s*register\s*\}\s*=\s*useSession\(/, 'auth/register'],
+  /* The second factor's own call: `POST /auth/2fa/verify`, through
+   * `useSession()`'s `verifySecondFactor` — the ticket and the
+   * authenticator's code, redeemed for the same token pair a password
+   * sign-in adopts. */
+  [/\bverifySecondFactor\s*\(/, 'auth/2fa/verify'],
+  /* Organization Selection's read: `GET /auth/me`, through the file-local
+   * `fetchMyOrganization` (`organization.ts`). The reference *is* the call
+   * site — it is handed to `useQuery` as the query function and never
+   * called directly — so the name is what matches.
+   *
+   * The third element is the CRUD letter, and it is the only entry that
+   * carries one: this screen *reads* the route, so it owes the loading, empty
+   * and error states of a read. `auth/me` is also `Profile`'s write pair,
+   * and a screen that writes a route is not one that reads it. */
+  [/\bfetchMyOrganization\b/, 'auth/me', 'read'],
 ]
 
 /** Labels above whose screens fire a write and load nothing when they open:
@@ -40,6 +64,10 @@ export const AUTH_ENDPOINT_CALLS = [
 export const AUTH_WRITE_ONLY_SOURCES = [
   'auth/login', 'auth/verify-otp', 'auth/request-otp',
   'auth/forgot-password', 'auth/reset-password',
+  /* Registration creates the account and signs it in; the second factor
+   * redeems a ticket for the same token pair. Neither loads anything when it
+   * opens, so loading, empty and error are states of a read they never make. */
+  'auth/register', 'auth/2fa/verify',
 ]
 
 /** The labels a source credits, in table order. */

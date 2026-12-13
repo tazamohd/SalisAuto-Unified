@@ -1,0 +1,21 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+  "unit: fast, no I/O",
+  "integration: exercises the HTTP app with a faked Twilio client",
+  "anyio: async test, run by anyio's pytest plugin",
+]
+
+[tool.ruff]
+line-length = 96
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+# S101: asserts are the point in tests.
+per-file-ignores = { "tests/*" = ["S101"] }
+
+[tool.black]
+line-length = 96
+target-version = ["py311"]

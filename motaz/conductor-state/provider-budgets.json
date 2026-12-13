@@ -1,8 +1,38 @@
 {
   "Codex": {
-    "fiveHourUsedPercent": 15,
-    "observedAt": "2026-10-25T06:05:07.6242457Z",
-    "evidence": "Live get_usage_limits heartbeat 2026-10-25T06:04:37Z; weekly reset=1793382634; five-hour reset=1792925794. Recorded through RecordQuota.",
-    "usedPercent": 31
+    "evidence": "Live get_usage_limits receipt heartbeat 2026-10-14T05:57:41Z; weekly reset=1792485775; five-hour reset=1791975475. RecordQuota unavailable: conductor missing.",
+    "usedPercent": 21,
+    "fiveHourUsedPercent": 2,
+    "observedAt": "2026-10-14T05:58:13.2871258Z"
+  },
+  "Claude": {
+    "observedAt": null,
+    "evidence": "Paid and signed in per user confirmation; quota not verified",
+    "usedPercent": null
+  },
+  "Copilot": {
+    "observedAt": null,
+    "evidence": "Paid and signed in per user confirmation; quota not verified",
+    "usedPercent": null
+  },
+  "GLM": {
+    "observedAt": null,
+    "evidence": "Paid and signed in per user confirmation; quota not verified",
+    "usedPercent": null
+  },
+  "OpenCodeGo": {
+    "observedAt": null,
+    "evidence": "Paid and signed in per user confirmation; quota not verified",
+    "usedPercent": null
+  },
+  "CommandCode": {
+    "observedAt": null,
+    "evidence": "Paid and signed in per user confirmation; quota not verified",
+    "usedPercent": null
+  },
+  "MiniMax": {
+    "observedAt": null,
+    "evidence": "Paid and signed in per user confirmation; quota not verified",
+    "usedPercent": null
   }
 }

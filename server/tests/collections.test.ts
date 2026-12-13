@@ -40,15 +40,20 @@ describe('collection list endpoints — shape parity with the frontend fixtures'
        * sit in among the rest rather than at the end. They are server-side
        * state the fixture has no column for, like `stage`, and null on a seeded
        * card because nobody has estimated it; the keys are part of the contract
-       * shape either way, and this stays an exact set so a leak still fails. */
-      'appointmentId', 'assignedTechId', 'cust',
+       * shape either way, and this stays an exact set so a leak still fails.
+       * The check-in intake (0173) joins them: the booking's complaint, the
+       * fuel level in eighths, the belongings, the add-ons accepted and the
+       * reported issues — empty or null on a seeded card, part of the shape
+       * the screen reads back after a check-in. */
+      'addOnsAccepted', 'appointmentId', 'assignedTechId', 'belongings', 'complaint', 'cust',
       /* The linked customer record, so a screen fetches the person by id
        * rather than by a display name two customers can share. */
       'customerId',
       /* CC-08's live finish estimate, from the same expected duration. */
       'etaAt', 'etaPaused',
       'expectedMinutes', 'expectedSetBy', 'expectedSource',
-      'id', 'odometerKm', 'pr', 'redoesJobCardId', 'st', 'stage', 'svc', 'veh',
+      'fuelEighths', 'id', 'odometerKm', 'pr', 'redoesJobCardId',
+      'reportedIssues', 'st', 'stage', 'svc', 'veh',
       /* The vehicle label's parts and the check-in odometer (0052): null on a
        * seeded card, which was opened with a label only. */
       'vehicleBrand', 'vehicleId', 'vehicleModel', 'vehicleSeries', 'vehicleYear',
