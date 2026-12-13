@@ -63,6 +63,23 @@ export function checkReceive(args: {
   return { kind: 'ok' }
 }
 
+/** A purchase order may only be sent to the supplier once it is approved.
+ *
+ *  Sending publishes the order to the supplier's portal, so an unapproved order
+ *  must never reach a supplier: the ceiling and the segregation of duties
+ *  around the approval are the controls that keep a commitment honest, and
+ *  the supplier only sees the order after they have passed. */
+export function checkPurchaseOrderSendable(status: string): RuleFailure | null {
+  if (status === 'approved') return null
+  if (status === 'sent') {
+    return { code: 'rule_violated', message: 'This purchase order has already been sent to the supplier.' }
+  }
+  return {
+    code: 'rule_violated',
+    message: `A ${status} purchase order cannot be sent to the supplier — approve it first.`,
+  }
+}
+
 /** A purchase order may only be approved while it is a draft. */
 export function checkPurchaseOrderApprovable(status: string): RuleFailure | null {
   if (status === 'draft') return null

@@ -48,11 +48,13 @@ function OrderCard({
   api,
   mayApprove,
   mayReceive,
+  maySend,
 }: {
   order: PurchaseOrderRow
   api: ProcurementApi
   mayApprove: boolean
   mayReceive: boolean
+  maySend: boolean
 }) {
   const { t } = usePreferences()
   const { role } = useSession()
@@ -118,6 +120,37 @@ function OrderCard({
     }
   }
 
+  /* Sending publishes the order to the supplier's portal. Until it is sent,
+   * the supplier cannot see the order at all — the server refuses the send
+   * on an order that is not approved, and says so in its own words. */
+  async function send() {
+    const ok = await confirm({
+      title: t('Send this order to the supplier?'),
+      description: t(
+        'Sending publishes the order to the supplier portal, where they can act on it.',
+      ),
+      icon: 'Send',
+      confirmLabel: t('Send the order'),
+    })
+    if (!ok) return
+    try {
+      await api.sendPurchaseOrder(order.id)
+      toast.show({ title: t('Purchase order sent'), description: order.code })
+      refreshOrders()
+    } catch (error) {
+      toast.show({
+        title: t('The order was not sent'),
+        description:
+          error instanceof RepositoryError
+            ? error.message
+            : error instanceof Error
+              ? error.message
+              : t('The request failed.'),
+        error: true,
+      })
+    }
+  }
+
   const receivingLine = receivingLineId
     ? lines.find((line) => line._id === receivingLineId) ?? null
     : null
@@ -147,6 +180,12 @@ function OrderCard({
           <Button variant="secondary" size="sm" onClick={() => void approve()}>
             <Icon name="CheckCircle2" size={14} />
             {t('Approve')}
+          </Button>
+        ) : null}
+        {order.status === 'approved' && maySend ? (
+          <Button variant="secondary" size="sm" onClick={() => void send()}>
+            <Icon name="Send" size={14} />
+            {t('Send to supplier')}
           </Button>
         ) : null}
       </div>
@@ -218,6 +257,9 @@ export function OrdersPanel({ api }: { api: ProcurementApi }) {
   const { can } = useSession()
   const mayApprove = can('procurement', 'a')
   const mayReceive = can('procurement', 'e') || can('receiving', 'e')
+  /* Sending is the procurement officer's act (`procurement:e`), the same right
+   * that edits the order — the approval right is a different person's. */
+  const maySend = can('procurement', 'e')
 
   const {
     data: orders = [],
@@ -250,6 +292,7 @@ export function OrdersPanel({ api }: { api: ProcurementApi }) {
           api={api}
           mayApprove={mayApprove}
           mayReceive={mayReceive}
+          maySend={maySend}
         />
       ))}
     </div>
