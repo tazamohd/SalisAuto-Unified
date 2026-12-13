@@ -28,11 +28,33 @@ export type PermissionMatrix = Readonly<Record<string, Readonly<Record<string, s
 
 const staticMatrix = PERMS as unknown as PermissionMatrix
 
-/** orgId → last loaded matrix. Process-local; tests clear it explicitly. */
-const cache = new Map<string, PermissionMatrix>()
+/** How long a cached authorization answer may be served without a re-read.
+ *
+ *  Invalidation after a write is in-process only, so a single-instance
+ *  deployment sees a revocation on the very next request and a
+ *  multi-instance one sees it when the writing replica's invalidation
+ *  reaches it — which it never does. The TTL is the bound on that: whatever
+ *  another replica changed becomes visible here within
+ *  `ACCESS_CACHE_TTL_MS`, without a restart and without adding a
+ *  cross-instance bus. A database blip shorter than the TTL is still
+ *  survived from the cache; a longer one re-reads and takes what that read
+ *  gives — for the matrix a refusal rather than a revocation that may have
+ *  landed in the meantime, and for the two caches in `user-access.ts` their
+ *  own documented answers, which differ. */
+export const ACCESS_CACHE_TTL_MS = 15_000
+
+/** orgId → last loaded matrix, and when. Process-local; tests clear it
+ *  explicitly. */
+const cache = new Map<string, { matrix: PermissionMatrix; at: number }>()
 
 export function clearPermissionMatrixCacheForTests(): void {
   cache.clear()
+}
+
+/** Ages every cached entry by `ms`, so a test can cross the TTL without
+ *  waiting it out. Test-only, beside the clear function above. */
+export function agePermissionMatrixCacheForTests(ms: number): void {
+  for (const [key, entry] of cache) cache.set(key, { ...entry, at: entry.at - ms })
 }
 
 /** Drop the cached matrix for one org (or all, when `orgId` is omitted). */
@@ -81,7 +103,7 @@ function matrixGranted(matrix: PermissionMatrix, module: string, action: GrantAc
 export async function loadPermissionMatrix(db: Database, principal: Principal): Promise<PermissionMatrix> {
   const key = principal.orgId
   const hit = cache.get(key)
-  if (hit) return hit
+  if (hit && Date.now() - hit.at < ACCESS_CACHE_TTL_MS) return hit.matrix
 
   try {
     const matrix = await withTenant(db, principal, async (tx) => {
@@ -91,7 +113,7 @@ export async function loadPermissionMatrix(db: Database, principal: Principal): 
         .where(and(eq(rbacMatrix.orgId, principal.orgId), isNull(rbacMatrix.deletedAt)))
       return overlay(staticMatrix, rows)
     })
-    cache.set(key, matrix)
+    cache.set(key, { matrix, at: Date.now() })
     return matrix
   } catch (error) {
     throw accessPolicyUnavailable(
