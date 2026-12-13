@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { PUBLIC_LEADS_LIVE, submitPublicLead } from '@/data/public-leads'
@@ -84,6 +85,7 @@ interface FieldErrors {
   name?: string
   email?: string
   message?: string
+  consent?: string
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -92,12 +94,17 @@ export function validateContact(values: {
   name: string
   email: string
   message: string
+  /** The visitor's agreement to be contacted about this request. */
+  consent: boolean
 }): FieldErrors {
   const errors: FieldErrors = {}
   if (!values.name.trim()) errors.name = 'Please enter your name.'
   if (!values.email.trim()) errors.email = 'Please enter your email address.'
   else if (!EMAIL_RE.test(values.email.trim())) errors.email = 'Please enter a valid email address.'
   if (!values.message.trim()) errors.message = 'Please enter a message.'
+  /* Consent is a required answer, not a nicety: the server refuses a
+   * submission without it, so the form says so before anything is sent. */
+  if (!values.consent) errors.consent = 'Please confirm you agree to be contacted about this request.'
   return errors
 }
 
@@ -134,7 +141,8 @@ export function PublicContact() {
   const nameId = useId()
   const emailId = useId()
   const messageId = useId()
-  const [values, setValues] = useState({ name: '', email: '', message: '' })
+  const consentId = useId()
+  const [values, setValues] = useState({ name: '', email: '', message: '', consent: false })
   const [errors, setErrors] = useState<FieldErrors>({})
   const [status, setStatus] = useState<Status>('idle')
   const [errorMessage, setErrorMessage] = useState('')
@@ -144,6 +152,11 @@ export function PublicContact() {
   const controlSize = isMobile ? 'lg' : 'md'
   const controlClass = isMobile ? PHONE_CONTROL : undefined
   const linkClass = isMobile ? PHONE_TAP : undefined
+  const checkboxClass = cn('accent-salis-blue', isMobile ? 'h-5 w-5 flex-shrink-0' : 'h-4 w-4')
+  const consentClass = cn(
+    'flex items-start gap-2 text-body',
+    isMobile ? 'min-h-[44px] text-sm' : 'text-[13px]',
+  )
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -167,12 +180,17 @@ export function PublicContact() {
       email: values.email.trim(),
       message: values.message.trim(),
       source: 'Website',
+      /* The agreement to be contacted. The checkbox is never
+       * pre-selected, the server refuses the submission without it, and
+       * validation has already refused an unticked box, so it is `true`
+       * here. */
+      consent: true,
     })
 
     // 202 Accepted — a bare acknowledgement, nothing to read back. Clear the
     // form so a second submit is a deliberate act.
     if (result.ok) {
-      setValues({ name: '', email: '', message: '' })
+      setValues({ name: '', email: '', message: '', consent: false })
       setStatus('sent')
       return
     }
@@ -288,6 +306,38 @@ export function PublicContact() {
                 aria-describedby={describedBy}
               />
             ))}
+
+            {/* The agreement to be contacted, last on the form: the server
+                refuses a submission that arrives without it, and the box is
+                never pre-selected. It follows the other fields so the first
+                invalid control on an empty submit is still the first field a
+                visitor missed. */}
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={consentId} className={consentClass}>
+                <input
+                  id={consentId}
+                  type="checkbox"
+                  required
+                  checked={values.consent}
+                  onChange={(e) => setValues((v) => ({ ...v, consent: e.target.checked }))}
+                  aria-describedby={errors.consent ? `${consentId}-error` : undefined}
+                  aria-invalid={!!errors.consent}
+                  className={cn('mt-0.5', checkboxClass)}
+                />
+                <span>
+                  {t('I agree to be contacted about this request, in line with the')}{' '}
+                  <Link to="/privacy-policy" className="text-salis-blue underline">
+                    {t('Privacy Policy')}
+                  </Link>
+                  .
+                </span>
+              </label>
+              {errors.consent ? (
+                <p id={`${consentId}-error`} className="m-0 text-xs text-salis-orange">
+                  {t(errors.consent)}
+                </p>
+              ) : null}
+            </div>
 
             {status === 'sent' ? (
               <div

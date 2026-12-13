@@ -153,12 +153,17 @@ export const approvalLinks = pgTable(
  *  Both the drawn SVG path and the typed full-name surface use the same row —
  *  one of `signatureSvgPath` / `fullName` is set, `signatureShape` says which.
  *  The audit log carries a digest of the path and the originating IP/user-agent;
- *  the row itself holds the artifact for replay. */
+ *  the row itself holds the artifact for replay.
+ *
+ *  `approvalLinkId` names the one-time link the customer signed through, or is
+ *  NULL when they signed while signed in — at the counter or in the portal,
+ *  with no link (0175). Such a row still carries `challengeId`: the one-time
+ *  code that proved the phone stands in for the token. */
 export const approvalEvidence = pgTable(
   'approval_evidence',
   {
     ...tenant,
-    approvalLinkId: varchar('approval_link_id', { length: ULID_LENGTH }).notNull(),
+    approvalLinkId: varchar('approval_link_id', { length: ULID_LENGTH }),
     estimateId: varchar('estimate_id', { length: ULID_LENGTH }).notNull(),
     estimateVersion: integer('estimate_version').notNull(),
     /** `'drawn'` — `signatureSvgPath` carries the path. `'typed'` —

@@ -759,7 +759,7 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Rules per workshop": "قواعد كل ورشة",
   "Discount, purchase order, stock adjustment and refund thresholds are not stored per workshop yet.": "حدود الخصم وأوامر الشراء وتسوية المخزون والاسترداد غير محفوظة لكل ورشة بعد.",
   "There is no source for suggestions yet.": "لا يوجد مصدر للاقتراحات بعد.",
-  /* NotAvailable — the shared note for a board region nothing backs.
+  /* NotAvailableYet — the shared note for a board region nothing backs.
    * "Not available yet" itself is declared once, above (DailyClose block). */
   /* RolesPermissions (SettingsRoles board). */
   "Users & roles": "المستخدمون والصلاحيات",
@@ -1969,9 +1969,24 @@ export const AR_OVERRIDES_4: Record<string, string> = {
   "Cylinders": "الأسطوانات",
   "Transmission": "ناقل الحركة",
   "Built in": "بلد الصنع",
-
-  // ── Restored from main: this branch's screens still ask for these ──
+  // The job card form title when editing (JobCardForm).
   "Edit Job Card": "تعديل بطاقة العمل",
+  // ── CAP-PLATFORM: the branches and the permission-matrix editor ──
+  "Branch created": "تم إنشاء الفرع",
+  "Create Branch": "إنشاء فرع",
+  "Loading the permission matrix…": "جارٍ تحميل مصفوفة الصلاحيات…",
+  "Could not load the permission matrix": "تعذّر تحميل مصفوفة الصلاحيات",
+  "The permissions were not changed.": "لم تتغيّر الصلاحيات.",
+  "Permissions saved": "تم حفظ الصلاحيات",
+  "Permissions reset": "تمت إعادة تعيين الصلاحيات",
   "Reset to default": "إعادة تعيين إلى الافتراضي",
+  "Unsaved changes": "تغييرات غير محفوظة",
+  "The owner keeps its edit grant on Administration. Removing it would lock the owner out of this screen.":
+    "يحتفظ المالك بصلاحية التعديل على الإدارة. وإزالتها تُخرج المالك من هذه الشاشة.",
+  "Grant a module to a role. The roles themselves are defined by the system.":
+    "امنح وحدة لدور. والأدوار نفسها محدّدة من النظام.",
+  "Add grant": "إضافة تخويل",
   "The grant was not saved.": "لم يتم حفظ التخويل.",
+  "This build has no API configured, so the matrix shown is the shipped one and cannot be changed.":
+    "هذه النسخة بلا واجهة API مهيّأة، لذا المصفوفة المعروضة هي المُسلَّمة ولا يمكن تغييرها.",
 }
