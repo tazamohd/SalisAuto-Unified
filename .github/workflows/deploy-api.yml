@@ -40,6 +40,13 @@ on:
         description: Commit, tag or branch to deploy
         type: string
         required: true
+      sha:
+        description: >-
+          The commit the caller means by `ref` (a tag push passes github.sha).
+          When set, the run refuses to start unless `ref` still points at it.
+        type: string
+        required: false
+        default: ''
   workflow_dispatch:
     inputs:
       environment:
@@ -57,7 +64,49 @@ permissions:
   actions: read
 
 jobs:
+  # Runs BEFORE the environment gate, so the commit a reviewer approves is fixed
+  # here and cannot change while the run waits. Moving a tag after this point
+  # does not change what ships: the deploy job checks out this exact SHA.
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.pin.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Passed through `with:`, never interpolated into a shell script.
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Pin the commit to deploy
+        id: pin
+        env:
+          REF: ${{ inputs.ref }}
+          EXPECTED: ${{ inputs.sha }}
+          TARGET: ${{ inputs.environment }}
+        run: |
+          set -euo pipefail
+          sha="$(git rev-parse HEAD)"
+          if [ -n "$EXPECTED" ] && [ "$EXPECTED" != "$sha" ]; then
+            echo "::error::$REF now points at $sha, not $EXPECTED (the commit this run was started for). Start a new run."
+            exit 1
+          fi
+          if [ "$TARGET" = production ]; then
+            # The ref must be a release tag by name, and that tag must point here.
+            tag="${REF#refs/tags/}"
+            if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Production deploys a release tag vX.Y.Z, not '$REF'."
+              exit 1
+            fi
+            [ "$(git rev-parse "refs/tags/$tag^{commit}")" = "$sha" ] \
+              || { echo "::error::Tag $tag does not point at $sha"; exit 1; }
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "### Deploying \`$sha\` ($REF) to $TARGET" >> "$GITHUB_STEP_SUMMARY"
+
   deploy:
+    needs: resolve
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # The GitHub Environment supplies this environment's secrets and, for
@@ -83,13 +132,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          # Passed through `with:`, never interpolated into a shell script.
-          ref: ${{ inputs.ref }}
+          # The SHA pinned before approval, not the (movable) ref name.
+          ref: ${{ needs.resolve.outputs.sha }}
           fetch-depth: 0
 
       - name: Check this commit may go to this environment
         env:
           REF: ${{ inputs.ref }}
+          PINNED: ${{ needs.resolve.outputs.sha }}
           REVIEWED: ${{ vars.PRODUCTION_REVIEW_REQUIRED }}
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -99,18 +149,14 @@ jobs:
             *) echo "::error::Unknown environment '$SALIS_ENV' (stage, delivery or production)"; exit 1 ;;
           esac
           sha="$(git rev-parse HEAD)"
+          [ "$sha" = "$PINNED" ] || { echo "::error::Checked out $sha, expected the pinned $PINNED"; exit 1; }
           echo "Deploying $REF ($sha) to $SALIS_ENV"
           [ "$SALIS_ENV" = stage ] && exit 0
 
           if [ "$SALIS_ENV" = production ]; then
-            # The ref must be a release tag by name, and that tag must point here.
-            tag="${REF#refs/tags/}"
-            if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "::error::Production deploys a release tag vX.Y.Z, not '$REF'."
-              exit 1
-            fi
-            [ "$(git rev-parse "refs/tags/$tag^{commit}")" = "$sha" ] \
-              || { echo "::error::Tag $tag does not point at $sha"; exit 1; }
+            # The tag name and the tag -> commit match were checked by the
+            # resolve job before approval; re-reading the tag here would
+            # follow it if it had been moved since.
             if [ "$REVIEWED" != true ]; then
               echo "::error::The production environment is not marked as reviewed. Add a required reviewer to Settings > Environments > production, then set its variable PRODUCTION_REVIEW_REQUIRED=true (deploy/env/README.md)."
               exit 1
